@@ -62,6 +62,13 @@ function lastDays(series) {
 // was recorded, which leave the 90 days as they age.
 const CUSTOMER_AND_UNKNOWN_CALLS = ["@customer", "@unknown"];
 
+// The 2xx calls of operators and scheduled jobs to HMRC and Companies House, shown at the start too:
+// a status class in the All mode, and each 2xx status code in an organisation's mode.
+const OPERATOR_SUCCESS_CALLS = ["hmrc 2xx@other", "companies-house 2xx@other"];
+const OPERATOR_SUCCESS_STATUSES = /^2\d\d@other$/;
+// In the by-group and by-API modes the status class sits after a group or before an API.
+const OPERATOR_SUCCESS_CLASS = /(^| )2xx(@| .*@)other$/;
+
 // Lines that start hidden, by chart id and mode id; the legend still shows them.
 const INITIALLY_HIDDEN_SERIES = {
   "visitors": {
@@ -74,12 +81,20 @@ const INITIALLY_HIDDEN_SERIES = {
     "api-calls": { showOnly: ["all"] },
   },
   "integration-requests": {
-    "all": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
-    "hmrc": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
-    "companies-house": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
+    "all": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShow: OPERATOR_SUCCESS_CALLS },
+    "hmrc": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_STATUSES },
+    "companies-house": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_STATUSES },
     "stripe": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
+    "hmrc-groups": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "hmrc-apis": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "companies-house-groups": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "companies-house-apis": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "stripe-groups": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
+    "stripe-apis": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
   },
-  "integration-duration": { organisation: { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS } },
+  "integration-duration": {
+    organisation: { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShow: ["hmrc@other", "companies-house@other"] },
+  },
   "conversion-to-submission": { funnel: ["sessions-from-spreadsheets", "sessions-from-www", "sessions-from-elsewhere"] },
   "low-running-cost": {
     cost: ["Tax"],
@@ -95,7 +110,8 @@ const INITIALLY_HIDDEN_SERIES = {
 
 // An entry is a list of hidden line ids, or { showOnly: [ids] } for a mode whose lines are not
 // known in advance: every other line, daily or hourly, starts hidden. { showOnlySuffix: [suffixes] }
-// hides every line whose id ends with none of the suffixes, as the lines of a caller class do, and
+// hides every line whose id ends with none of the suffixes, as the lines of a caller class do, apart
+// from the ids its alsoShow lists and those its alsoShowMatching pattern matches, and
 // { hide: [ids], hidePrefix } hides those lines and every line whose id starts with the prefix.
 function initiallyHidden(chart, modeIndex) {
   const byMode = INITIALLY_HIDDEN_SERIES[chart.id];
@@ -103,7 +119,11 @@ function initiallyHidden(chart, modeIndex) {
   const entry = byMode && byMode[mode.id];
   const lineIds = () => [...mode.series, ...(mode.hourly ? mode.hourly.series : [])].map((series) => series.id);
   if (entry && entry.showOnlySuffix) {
-    return new Set(lineIds().filter((id) => !entry.showOnlySuffix.some((suffix) => id.endsWith(suffix))));
+    const shown = (id) =>
+      entry.showOnlySuffix.some((suffix) => id.endsWith(suffix)) ||
+      (entry.alsoShow || []).includes(id) ||
+      Boolean(entry.alsoShowMatching && entry.alsoShowMatching.test(id));
+    return new Set(lineIds().filter((id) => !shown(id)));
   }
   if (entry && entry.showOnly) {
     return new Set(lineIds().filter((id) => !entry.showOnly.includes(id)));
@@ -533,6 +553,7 @@ const CHART_ORDER = [
   "integration-requests",
   "integration-duration",
   "low-running-cost",
+  "cost-and-value",
   "retention",
 ];
 
@@ -571,7 +592,11 @@ function renderChartCard(chart, days, hours) {
   const tableId = chartTableId(chart);
   if (tableId) decorateSectionHeading(heading, card.id, [["Table", "#" + tableId, "chart-table-link"]]);
 
-  const state = { chart, days, hours, range: "daily", modeIndex: 0, hidden: initiallyHidden(chart, 0), card };
+  const openingMode = Math.max(
+    0,
+    chart.modes.findIndex((mode) => mode.id === chart.defaultMode),
+  );
+  const state = { chart, days, hours, range: "daily", modeIndex: openingMode, hidden: initiallyHidden(chart, openingMode), card };
 
   if (chart.modes.length > 1) {
     const tabs = document.createElement("div");
@@ -584,7 +609,7 @@ function renderChartCard(chart, days, hours) {
       button.className = "chart-mode";
       button.dataset.modeId = mode.id;
       button.textContent = mode.label;
-      button.setAttribute("aria-pressed", String(index === 0));
+      button.setAttribute("aria-pressed", String(index === openingMode));
       button.addEventListener("click", () => {
         state.modeIndex = index;
         state.hidden = initiallyHidden(chart, index);

@@ -213,6 +213,119 @@ class ObservabilityStackTest {
     }
 
     @Test
+    void checksTheLiveDeploymentsImageHourlyAndAlarmsOnOneMissing() {
+        Template template = Template.fromStack(synthObservabilityStack());
+
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        "docs-env-live-image-check",
+                        "PackageType",
+                        "Image",
+                        "ImageConfig",
+                        Map.of("Command", List.of("app/functions/infra/liveImageCheck.ingestHandler")),
+                        "Environment",
+                        Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "ENVIRONMENT_NAME",
+                                        "docs",
+                                        "LIVE_HOSTS",
+                                        Match.stringLikeRegexp("^docs-[^,]+(,ci-set1\\.[^,]+,ci-set2\\.[^,]+)?$"),
+                                        "HOLDING_DOMAIN",
+                                        Match.stringLikeRegexp(".*holding.*"),
+                                        "LIVE_IMAGE_ALARM_NAME",
+                                        "docs-env-live-image-missing"))))));
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(
+                        Map.of("Name", "docs-env-live-image-check-schedule", "ScheduleExpression", "rate(1 hour)")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        "docs-env-live-image-missing",
+                        "Namespace",
+                        "Submit/Ops",
+                        "MetricName",
+                        "LiveImageMissing",
+                        "Dimensions",
+                        List.of(Map.of("Name", "EnvironmentName", "Value", "docs")),
+                        "Statistic",
+                        "Maximum",
+                        "Period",
+                        3600,
+                        "Threshold",
+                        1,
+                        "ComparisonOperator",
+                        "GreaterThanOrEqualToThreshold",
+                        "AlarmDescription",
+                        Match.stringLikeRegexp(".*npm run deploy:app-docs -- --deployment <name> --skip-web.*"))));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm", Match.objectLike(Map.of("AlarmName", "docs-env-live-image-check-errors")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        "docs-env-live-image-missing",
+                        "EvaluationPeriods",
+                        1,
+                        "TreatMissingData",
+                        "notBreaching")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        "docs-env-live-image-check-failed",
+                        "Namespace",
+                        "AWS/Events",
+                        "MetricName",
+                        "FailedInvocations",
+                        "Dimensions",
+                        List.of(Map.of("Name", "RuleName", "Value", "docs-env-live-image-check-schedule")),
+                        "Statistic",
+                        "Sum",
+                        "Period",
+                        3600,
+                        "Threshold",
+                        1,
+                        "EvaluationPeriods",
+                        1,
+                        "TreatMissingData",
+                        "notBreaching")));
+        var missingImageAlarm = template.findResources(
+                "AWS::CloudWatch::Alarm", Map.of("Properties", Map.of("AlarmName", "docs-env-live-image-missing")));
+        assertFalse(missingImageAlarm.toString().contains("DatapointsToAlarm"), missingImageAlarm.toString());
+    }
+
+    @Test
+    void liveImageCheckReadsOnlyThisEnvironmentsFunctionsAndSetsOnlyItsOwnAlarm() {
+        Template template = Template.fromStack(synthObservabilityStack());
+        var statements = template.findResources("AWS::IAM::Policy").values().stream()
+                .flatMap(policy -> ((List<?>)
+                                ((Map<?, ?>) ((Map<?, ?>) ((Map<?, ?>) policy).get("Properties")).get("PolicyDocument"))
+                                        .get("Statement"))
+                        .stream())
+                .map(statement -> (Map<?, ?>) statement)
+                .toList();
+        var reads = statements.stream()
+                .filter(statement -> List.of(
+                                "lambda:GetFunction", "cloudfront:ListTagsForResource", "cloudwatch:SetAlarmState")
+                        .contains(statement.get("Action")))
+                .toList();
+
+        assertEquals(3, reads.size(), reads.toString());
+        for (var statement : reads) {
+            assertFalse("*".equals(statement.get("Resource")), statement.toString());
+        }
+        var resources = reads.toString();
+        assertTrue(resources.contains(":function:docs-*-app-*"), resources);
+        assertTrue(resources.contains(":distribution/*"), resources);
+        assertTrue(resources.contains(":alarm:docs-env-live-image-missing"), resources);
+    }
+
+    @Test
     void createsNoCloudWatchDashboard() {
         Template template = Template.fromStack(synthObservabilityStack());
 

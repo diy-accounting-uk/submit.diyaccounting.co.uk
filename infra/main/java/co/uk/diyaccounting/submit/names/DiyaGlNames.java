@@ -84,6 +84,13 @@ public class DiyaGlNames {
     public boolean diyaGlBookLinkGetLambdaJwtAuthorizer;
     public boolean diyaGlBookLinkGetLambdaCustomAuthorizer;
 
+    public String diyaGlDocumentsIngestLambdaHandler;
+    public String diyaGlDocumentsIngestLambdaFunctionName;
+    public String diyaGlDocumentsIngestLambdaArn;
+    public String diyaGlDocumentsIngestProvisionedConcurrencyLambdaAliasArn;
+    public String diyaGlDocumentsLambdaUrlPath;
+    public String diyaGlInboxLambdaUrlPath;
+
     public String practiceClientBookMovePostIngestLambdaHandler;
     public String practiceClientBookMovePostIngestLambdaFunctionName;
     public String practiceClientBookMovePostIngestLambdaArn;
@@ -278,6 +285,22 @@ public class DiyaGlNames {
                 "Answers the stored zip of the book version a link names, until the link expires",
                 "openBookLink",
                 List.of(new ApiParameter("token", "path", true, "The sealed token the link carries"))));
+
+        // DIYA-GL Documents Lambda (books JWT auth): a book's documents (GET lists, PUT stores one) and
+        // its inbound email address (GET), for the hosted connector's attach_document and book_inbox_address
+        this.diyaGlDocumentsLambdaUrlPath = "/api/v1/books/{bookId}/documents";
+        this.diyaGlInboxLambdaUrlPath = "/api/v1/books/{bookId}/inbox";
+        var diyaGlDocumentsLambdaHandlerName = "diyaGlDocuments.ingestHandler";
+        var diyaGlDocumentsLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(diyaGlDocumentsLambdaHandlerName);
+        this.diyaGlDocumentsIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, diyaGlDocumentsLambdaHandlerDashed);
+        this.diyaGlDocumentsIngestLambdaHandler =
+                "%s/diyaGl/%s".formatted(root.appLambdaHandlerPrefix, diyaGlDocumentsLambdaHandlerName);
+        this.diyaGlDocumentsIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, diyaGlDocumentsLambdaHandlerDashed);
+        this.diyaGlDocumentsIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.diyaGlDocumentsIngestLambdaArn, root.provisionedConcurrencyAliasName);
 
         // Practice client book move POST Lambda: copies one of the practice's own books to a
         // client's book set and deletes the source. Standard JWT auth like the other practice

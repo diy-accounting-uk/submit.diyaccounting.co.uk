@@ -613,6 +613,94 @@ export function retentionChart() {
   };
 }
 
+// The cost and value chart: the day's bill split by activity, cost per activity by service, members by
+// bundle (one subscription with members, the rest at zero), value against cost and per active customer.
+export function costAndValueChart() {
+  const zero = (id, label) => ({ id, label, values: CHART_DAYS.map(() => 0) });
+  const byActivity = [chartSeries("submit-vat", "Submit VAT return", 0.4), chartSeries("vat-obligations", "VAT obligations", 0.2)];
+  const byService = [chartSeries("AWS Lambda", "AWS Lambda", 0.03), chartSeries("Amazon CloudFront", "Amazon CloudFront", 0.01)];
+  const members = [
+    chartSeries("resident-vat", "Resident VAT", 4),
+    zero("resident-ltd", "Resident Ltd"),
+    zero("resident-se", "Resident SE"),
+    zero("resident-pro", "Resident Pro"),
+    zero("resident-tax-agent", "Resident Tax Agent"),
+    zero("resident-vat-comp", "Resident VAT (Complimentary)"),
+    zero("resident-ltd-comp", "Resident Ltd (Complimentary)"),
+    zero("resident-se-comp", "Resident SE (Complimentary)"),
+    zero("resident-pro-comp", "Resident Tax Agent (Complimentary)"),
+  ];
+  const value = [
+    chartSeries("subscription-resident-vat", "Resident VAT subscriptions", 2),
+    chartSeries("stripe-donations", "Stripe donations", 5),
+    chartSeries("aws-cost", "AWS cost", 3),
+    chartSeries("contribution", "Contribution", 1),
+  ];
+  const perCustomer = [
+    chartSeries("revenue-per-customer", "Revenue per active customer", 0.5),
+    chartSeries("cost-per-customer", "Cost per active customer", 0.4),
+    chartSeries("contribution-per-customer", "Contribution per active customer", 0.1),
+  ];
+  return {
+    id: "cost-and-value",
+    objectiveId: "low-running-cost",
+    title: "Cost and value",
+    unit: "gbp",
+    note: "Pounds per UTC day; Members by bundle is a count.",
+    modes: [
+      { id: "cost-by-activity", label: "Cost by activity", series: [sumOfSeries("total", "All activities", byActivity), ...byActivity] },
+      {
+        id: "cost-per-activity-by-service",
+        label: "Cost per activity by service",
+        series: [sumOfSeries("total", "All services", byService), ...byService],
+      },
+      { id: "members-by-bundle", label: "Members by bundle", unit: "count", series: members },
+      { id: "value-against-cost", label: "Value against cost", series: value },
+      { id: "per-active-customer", label: "Per active customer", series: perCustomer },
+      {
+        id: "downloads-and-donations",
+        label: "Downloads and donations",
+        unit: "count",
+        series: [chartSeries("downloads", "Downloads", 12), chartSeries("donations", "Donations", 1)],
+      },
+      {
+        id: "downloads-by-package",
+        label: "Downloads by package",
+        unit: "count",
+        series: [
+          chartSeries("Company", "Company", 6),
+          chartSeries("Basic Sole Trader", "Basic Sole Trader", 4),
+          chartSeries("donations", "Donations", 1),
+        ],
+      },
+      {
+        id: "downloads-by-year-end",
+        label: "Downloads by year end",
+        unit: "count",
+        series: [
+          chartSeries("2026-03-31", "2026-03-31", 5),
+          chartSeries("2027-04-05", "2027-04-05", 3),
+          chartSeries("donations", "Donations", 1),
+        ],
+      },
+      {
+        id: "donations-per-100-downloads",
+        label: "Donations per 100 downloads",
+        unit: "count",
+        series: [chartSeries("per-100", "Per 100 downloads", 8), chartSeries("per-100-7d", "Per 100 downloads, 7 days", 7)],
+      },
+    ],
+  };
+}
+
+export const FIXTURE_SPREADSHEETS_DOWNLOADS = {
+  rows: [
+    { package: "Company", yearEnd: "2026-03-31", downloads: 40, days: 20, donations: 3 },
+    { package: "Basic Sole Trader", yearEnd: "2027-04-05", downloads: 12, days: 9, donations: 1 },
+  ],
+  totals: { downloads: 52 },
+};
+
 export const FIXTURE_DAILY_CHARTS = {
   days: CHART_DAYS,
   hours: CHART_HOURS,
@@ -701,7 +789,10 @@ export const FIXTURE_DAILY_CHARTS = {
             chartSeries("companies-house 2xx@customer", "Companies House 2xx, customer", 4),
             chartSeries("total@test", "All requests, test", 30, { isTotal: true }),
             chartSeries("hmrc 2xx@test", "HMRC 2xx, test", 30),
-            chartSeries("total@other", "All requests, other", 8, { isTotal: true }),
+            chartSeries("total@other", "All requests, other", 16, { isTotal: true }),
+            chartSeries("hmrc 2xx@other", "HMRC 2xx, other", 5),
+            chartSeries("hmrc 4xx@other", "HMRC 4xx, other", 1),
+            chartSeries("companies-house 2xx@other", "Companies House 2xx, other", 2),
             chartSeries("stripe 2xx@other", "Stripe 2xx, other", 8),
           ],
         },
@@ -714,6 +805,58 @@ export const FIXTURE_DAILY_CHARTS = {
             chartSeries("400@customer", "400, customer", 3),
             chartSeries("total@test", "All requests, test", 9, { isTotal: true }),
             chartSeries("200@test", "200, test", 9),
+            chartSeries("total@other", "All requests, other", 6, { isTotal: true }),
+            chartSeries("200@other", "200, other", 4),
+            chartSeries("201@other", "201, other", 1),
+            chartSeries("400@other", "400, other", 1),
+          ],
+        },
+        {
+          id: "hmrc-groups",
+          label: "HMRC by group",
+          series: [
+            chartSeries("total@customer", "All requests, customer", 24, { isTotal: true }),
+            chartSeries("hmrc-vat 2xx@customer", "VAT 2xx, customer", 16),
+            chartSeries("hmrc-sign-in 2xx@customer", "Sign-in 2xx, customer", 6),
+            chartSeries("hmrc-vat 4xx@customer", "VAT 4xx, customer", 2),
+            chartSeries("total@other", "All requests, other", 6, { isTotal: true }),
+            chartSeries("hmrc-fraud-prevention 2xx@other", "Fraud prevention test 2xx, other", 5),
+            chartSeries("hmrc-vat 4xx@other", "VAT 4xx, other", 1),
+          ],
+        },
+        {
+          id: "hmrc-apis",
+          label: "HMRC by API",
+          series: [
+            chartSeries("total@customer", "All requests, customer", 24, { isTotal: true }),
+            chartSeries(
+              "2xx POST /organisations/vat/{vrn}/returns@customer",
+              "VAT: POST /organisations/vat/{vrn}/returns 2xx, customer",
+              10,
+            ),
+            chartSeries(
+              "2xx GET /organisations/vat/{vrn}/obligations@customer",
+              "VAT: GET /organisations/vat/{vrn}/obligations 2xx, customer",
+              6,
+            ),
+            chartSeries("2xx POST /oauth/token@customer", "Sign-in: POST /oauth/token 2xx, customer", 6),
+            chartSeries("total@other", "All requests, other", 5, { isTotal: true }),
+            chartSeries(
+              "2xx GET /test/fraud-prevention-headers/validate@other",
+              "Fraud prevention test: GET /test/fraud-prevention-headers/validate 2xx, other",
+              5,
+            ),
+          ],
+        },
+        {
+          id: "all-sources",
+          label: "All by source",
+          series: [
+            chartSeries("total", "All requests", 64, { isTotal: true }),
+            chartSeries("submit 2xx", "Submit 2xx", 40),
+            chartSeries("spreadsheets 2xx", "Spreadsheets 2xx", 12),
+            chartSeries("github 2xx", "GitHub pipelines 2xx", 8),
+            chartSeries("scheduled 2xx", "Scheduled jobs 2xx", 4),
           ],
         },
       ],
@@ -735,7 +878,9 @@ export const FIXTURE_DAILY_CHARTS = {
             chartSeries("hmrc@customer", "HMRC, customer", 700),
             chartSeries("stripe@customer", "Stripe, customer", 280),
             chartSeries("companies-house@customer", "Companies House, customer", 1400),
+            chartSeries("hmrc@other", "HMRC, other", 650),
             chartSeries("stripe@other", "Stripe, other", 320),
+            chartSeries("companies-house@other", "Companies House, other", 1250),
           ],
         },
       ],

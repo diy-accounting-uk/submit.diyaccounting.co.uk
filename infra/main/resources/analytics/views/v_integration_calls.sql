@@ -10,6 +10,9 @@
 -- actor is the class of the caller: customer, operator, test-user, probe or system (a scheduled
 -- job). A record written before the column existed has none: the scheduled jobs read system by
 -- function_name and every other record reads unknown, which is never counted as a customer.
+-- source is where the request that made the call came from: submit, spreadsheets, diya-gl,
+-- github, workstation, scheduled (no inbound request) or other. A record written before the
+-- column existed reads scheduled for the scheduled jobs by function_name, and unknown otherwise.
 -- The raw request and response skeletons stay in the table and never reach the lake.
 CREATE OR REPLACE VIEW v_integration_calls AS
 SELECT CAST(at_timezone(with_timezone(started_at, 'UTC'), 'Europe/London') AS date) AS day,
@@ -21,6 +24,9 @@ SELECT CAST(at_timezone(with_timezone(started_at, 'UTC'), 'Europe/London') AS da
                 CASE WHEN regexp_like(function_name, '-env-(stripe-reconcile|trusted-event-to-github-issue)$')
                      THEN 'system' ELSE 'unknown' END) AS actor,
        api,
+       coalesce(source,
+                CASE WHEN regexp_like(function_name, '-env-(stripe-reconcile|trusted-event-to-github-issue)$')
+                     THEN 'scheduled' ELSE 'unknown' END) AS source,
        method,
        duration_ms,
        outcome,

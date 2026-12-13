@@ -126,10 +126,13 @@ export function resolveAlarmDetail(event) {
 }
 
 const DEPLOYMENT_SLUG_PATTERN = /^(ci|prod)-([^-]+)-app-/;
+const NAMED_DEPLOYMENT_PATTERN = /^(ci|prod)-[^-]+$/;
 
 /**
  * The env-prefixed deployment name this alarm belongs to (e.g. "prod-0f68ed8"),
- * read straight off the alarm name when it carries one, otherwise the
+ * read straight off the alarm name when it carries one, then from the alarm state's
+ * reasonData when the check that set the state named the deployment (an
+ * environment-scoped alarm about one deployment, such as a lost live image), otherwise the
  * environment's last-known-good deployment from SSM (an environment-scoped
  * alarm, e.g. a submission failure, still points at the deployment whose
  * Lambda wrote the logs). The SSM answer is cached per container: it
@@ -142,9 +145,12 @@ const DEPLOYMENT_SLUG_PATTERN = /^(ci|prod)-([^-]+)-app-/;
  * firing with nothing live: the evidence links widen to the environment
  * prefix instead of a deployment name that would match no log group.
  */
-export async function resolveDeploymentSlug({ alarmName, env }) {
+export async function resolveDeploymentSlug({ alarmName, env, reasonData }) {
   const match = (alarmName || "").match(DEPLOYMENT_SLUG_PATTERN);
   if (match) return `${match[1]}-${match[2]}`;
+
+  const named = reasonData?.deployment;
+  if (typeof named === "string" && NAMED_DEPLOYMENT_PATTERN.test(named)) return named;
 
   if (cachedDeploymentSlugs.has(env)) return cachedDeploymentSlugs.get(env);
 
@@ -412,7 +418,7 @@ async function handleInvocation(event, lambdaContext) {
   const githubToken = await resolveGitHubToken(githubRepo);
   const familyKey = alarmFamilyKey(alarm.alarmName);
 
-  const deployment = await resolveDeploymentSlug({ alarmName: alarm.alarmName, env });
+  const deployment = await resolveDeploymentSlug({ alarmName: alarm.alarmName, env, reasonData: alarm.reasonData });
   // Answers "is the deployment above still the one live in this environment", read straight
   // from the same SSM parameter the deploy pipeline updates, so the issue states it as a fact
   // instead of leaving a reader to infer it from the alarm's own age.

@@ -34,6 +34,7 @@ import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.services.apigatewayv2.HttpMethod;
 import software.amazon.awscdk.services.dynamodb.ITable;
 import software.amazon.awscdk.services.dynamodb.Table;
 import software.amazon.awscdk.services.iam.Effect;
@@ -88,6 +89,8 @@ public class DiyaGlStack extends Stack {
 
     /** The book link routes, which ApiStack carries: ApiRoutesStack has no room left under 500 resources. */
     public List<AbstractApiLambdaProps> bookLinkLambdaFunctionProps;
+
+    public Function diyaGlDocumentsLambda;
 
     @Value.Immutable
     public interface DiyaGlStackProps extends StackProps, SubmitStackProps {
@@ -368,6 +371,13 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject", "s3:DeleteObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // A deleted book's inbound address record goes with it.
+        this.diyaGlDeleteLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("DeleteBookInboxRecord")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:DeleteObject"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
         practiceClientsTable.grant(this.diyaGlDeleteLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlDeleteLambda, region, account, props.envName());
         // The response helper warms the operator list on every API call
@@ -527,6 +537,77 @@ public class DiyaGlStack extends Stack {
                 this.diyaGlBookLinkGetLambda.getNode().getId());
 
         // ============================================================================
+        // Book documents (books JWT auth): GET lists a book's documents, PUT stores one beside the
+        // book under documents/, and GET .../inbox answers the book's inbound email address, made on
+        // first ask. Its routes go to ApiStack with the book links.
+        // ============================================================================
+        var diyaGlDocumentsEnv = new PopulatedMap<String, String>(commonEnv)
+                .with("BOOK_INBOX_DOMAIN", props.sharedNames().email.bookInboxDomain);
+        var diyaGlDocumentsApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().diyaGl.diyaGlDocumentsIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().diyaGl.diyaGlDocumentsIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().diyaGl.diyaGlDocumentsIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().diyaGl.diyaGlDocumentsIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().diyaGl.diyaGlDocumentsIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(HttpMethod.GET)
+                        .urlPath(props.sharedNames().diyaGl.diyaGlDocumentsLambdaUrlPath)
+                        .jwtAuthorizer(false)
+                        .customAuthorizer(false)
+                        .booksJwtAuthorizer(true)
+                        .environment(diyaGlDocumentsEnv)
+                        .build());
+        this.diyaGlDocumentsLambda = diyaGlDocumentsApiLambda.ingestLambda;
+        this.bookLinkLambdaFunctionProps.add(diyaGlDocumentsApiLambda.apiProps);
+        this.bookLinkLambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(diyaGlDocumentsApiLambda.apiProps)
+                .httpMethod(HttpMethod.PUT)
+                .build());
+        this.bookLinkLambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(diyaGlDocumentsApiLambda.apiProps)
+                .urlPath(props.sharedNames().diyaGl.diyaGlInboxLambdaUrlPath)
+                .build());
+        this.bookLinkLambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(diyaGlDocumentsApiLambda.apiProps)
+                .urlPath(props.sharedNames().diyaGl.diyaGlInboxLambdaUrlPath)
+                .httpMethod(HttpMethod.POST)
+                .build());
+        this.diyaGlDocumentsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("BookDocumentsAndInbox")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(booksObjectsArnPattern, diyaGlBucketArn + "/inbox/*"))
+                .build());
+        // A replaced address's token record is deleted.
+        this.diyaGlDocumentsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReplaceBookInbox")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:DeleteObject"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
+        // ListBucket also lets a read of a missing inbox record answer NoSuchKey instead of AccessDenied.
+        this.diyaGlDocumentsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ListBookDocuments")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
+        practiceClientsTable.grant(this.diyaGlDocumentsLambda, "dynamodb:GetItem");
+        SubHashSaltHelper.grantSaltAccess(this.diyaGlDocumentsLambda, region, account, props.envName());
+        // The response helper warms the operator list on every API call
+        OperatorEmailsHelper.grantOperatorEmailsAccess(this.diyaGlDocumentsLambda, region, account, props.envName());
+        infof(
+                "Created DIYA-GL Documents Lambda %s",
+                this.diyaGlDocumentsLambda.getNode().getId());
+
+        // ============================================================================
         // Practice client book move POST Lambda (standard JWT auth, not the books authoriser -
         // the caller is always the signed-in practice, never a client)
         // ============================================================================
@@ -567,6 +648,13 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject", "s3:GetObjectTagging", "s3:PutObject", "s3:DeleteObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // A moved book's inbound address record is pointed at the book's new place.
+        this.practiceClientBookMovePostLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("RepointBookInboxRecord")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
         practiceClientsTable.grant(this.practiceClientBookMovePostLambda, "dynamodb:GetItem");
         bundlesTable.grant(this.practiceClientBookMovePostLambda, "dynamodb:Query");
         SubHashSaltHelper.grantSaltAccess(this.practiceClientBookMovePostLambda, region, account, props.envName());
@@ -586,6 +674,7 @@ public class DiyaGlStack extends Stack {
                 diyaGlDownloadGetApiLambda,
                 diyaGlLinkPostApiLambda,
                 diyaGlBookLinkGetApiLambda,
+                diyaGlDocumentsApiLambda,
                 practiceClientBookMovePostApiLambda));
 
         Lambda.appStackErrorsAlarm(this, props.envName(), props.resourceNamePrefix(), "diya-gl", healthCheckedLambdas);
@@ -597,6 +686,7 @@ public class DiyaGlStack extends Stack {
         cfnOutput(this, "DiyaGlDownloadGetLambdaArn", this.diyaGlDownloadGetLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlLinkPostLambdaArn", this.diyaGlLinkPostLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlBookLinkGetLambdaArn", this.diyaGlBookLinkGetLambda.getFunctionArn());
+        cfnOutput(this, "DiyaGlDocumentsLambdaArn", this.diyaGlDocumentsLambda.getFunctionArn());
         cfnOutput(this, "DiyaGlApiBaseUrl", props.sharedNames().publicBaseUrl + "api/v1/diya-gl");
 
         infof(

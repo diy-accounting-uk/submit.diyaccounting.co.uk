@@ -469,7 +469,7 @@ class EdgeStackTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void publicDeadlinesPathAnswersCorsForTheSpreadsheetsAndDiyaGlSitesWithTheApiSecurityHeaders() {
+    void publicDeadlinesAndRegisterPathsAnswerCorsForTheSpreadsheetsDiyaGlAndLedgerSitesWithTheApiSecurityHeaders() {
         Template template = Template.fromStack(synthEdgeStack());
         var policies = template.findResources("AWS::CloudFront::ResponseHeadersPolicy");
         assertEquals(7, policies.size(), "custom response headers policies of one deployment");
@@ -498,7 +498,9 @@ class EdgeStackTest {
                         "https://spreadsheets.diyaccounting.co.uk",
                         "https://ci-spreadsheets.diyaccounting.co.uk",
                         "https://diya-gl.co.uk",
-                        "https://ci.diya-gl.co.uk"),
+                        "https://ci.diya-gl.co.uk",
+                        "https://ledger.diyaccounting.co.uk",
+                        "https://ci-ledger.diyaccounting.co.uk"),
                 ((Map<String, Object>) cors.get("AccessControlAllowOrigins")).get("Items"));
         assertEquals(
                 List.of("GET", "HEAD"), ((Map<String, Object>) cors.get("AccessControlAllowMethods")).get("Items"));
@@ -523,6 +525,12 @@ class EdgeStackTest {
         assertEquals(
                 deadlinesPolicyId,
                 ((Map<String, Object>) deadlinesBehaviour.get("ResponseHeadersPolicyId")).get("Ref"));
+        var registerBehaviour = behaviours.stream()
+                .filter(b -> "/api/v1/public/company-register".equals(b.get("PathPattern")))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(
+                deadlinesPolicyId, ((Map<String, Object>) registerBehaviour.get("ResponseHeadersPolicyId")).get("Ref"));
         var generalApiBehaviour = behaviours.stream()
                 .filter(b -> "/api/v1/*".equals(b.get("PathPattern")))
                 .findFirst()

@@ -93,11 +93,11 @@ compares = "vat"
 name = "11 MTD Bridge"
 url = "https://11mtdbridge.co.uk/"
 files = "VAT returns from a spreadsheet"
-price_text = "Start Filing — £5.99 No subscription required Pay per filing"
-price_pence = 599
+price_text = "£9.99 one-off 4 VAT filings"
+price_pence = 250
 price_period = "filing"
 price_url = "https://11mtdbridge.co.uk/"
-price_read = "2026-11-13"
+price_read = "2026-12-13"
 lists = "HMRC bridging software"
 
 [[tool]]
@@ -133,7 +133,7 @@ price_text = "We don't charge for VAT returns"
 price_pence = 0
 price_period = "year"
 price_url = "https://www.mtdsorted.co.uk/pricing"
-price_read = "2026-11-13"
+price_read = "2026-12-13"
 lists = "HMRC bridging software"
 
 [[tool]]
@@ -162,11 +162,11 @@ compares = "accounts"
 name = "TinyTax"
 url = "https://tinytax.co.uk/annual-accounts"
 files = "Micro-entity and small company accounts, with the Company Tax Return"
-price_text = "Solo £69 per year"
-price_pence = 6900
+price_text = "Solo £79 per year"
+price_pence = 7900
 price_period = "year"
 price_url = "https://tinytax.co.uk/pricing"
-price_read = "2026-11-13"
+price_read = "2026-12-13"
 lists = "Companies House, unaudited micro-entity accounts"
 
 [[tool]]
@@ -186,11 +186,11 @@ compares = "accounts"
 name = "Simple CompanyTax"
 url = "https://www.simplecompanytax.co.uk/"
 files = "Micro-entity accounts, with the Company Tax Return"
-price_text = "£25 +VAT per year for eligible active micro-entity companies using FRS 105"
+price_text = "£25 +VAT per year for trading companies"
 price_pence = 2500
 price_period = "year"
 price_url = "https://www.simplecompanytax.co.uk/pricing"
-price_read = "2026-11-13"
+price_read = "2026-12-13"
 lists = "Companies House, unaudited micro-entity accounts"
 
 [[tool]]

@@ -71,6 +71,8 @@ class NightlyIngestionWorkflowTest {
                 .ga4DailyPullLambda(ga4DailyPullLambda)
                 .operatorEffortPullLambda(operatorEffortPullLambda)
                 .fxRatePullLambda(testLambda(stack, "FxRatePullLambda", "docs-env-fx-rate-pull"))
+                .spreadsheetsDownloadsPullLambda(
+                        testLambda(stack, "SpreadsheetsDownloadsPullLambda", "docs-env-spreadsheets-downloads-pull"))
                 .dataQualityRunLambda(dataQualityRunLambda)
                 .metricsPublishLambda(metricsPublishLambda)
                 .rawExportPublishLambda(rawExportPublishLambda)
@@ -184,6 +186,7 @@ class NightlyIngestionWorkflowTest {
         assertEquals(1, countOccurrences(parallelBranchSlice, "\"GA4 daily aggregate pull\":{"));
         assertEquals(1, countOccurrences(parallelBranchSlice, "\"operator effort pull\":{"));
         assertEquals(1, countOccurrences(parallelBranchSlice, "\"FX rate pull\":{"));
+        assertEquals(1, countOccurrences(parallelBranchSlice, "\"spreadsheets downloads pull\":{"));
 
         assertTrue(definitionText.contains("\"Type\":\"Parallel\""), "expected a Parallel state");
         assertTrue(definitionText.contains("\"Type\":\"Succeed\""), "expected a Succeed state");
@@ -196,11 +199,11 @@ class NightlyIngestionWorkflowTest {
 
         var definitionText = joinedDefinitionString(template);
 
-        // Thirteen tasks, one States.TaskFailed retry shape each (interval 60 is unique to this
+        // Fourteen tasks, one States.TaskFailed retry shape each (interval 60 is unique to this
         // retry: retryOnServiceExceptions adds its own separate retry, interval 2, for AWS
         // Lambda service errors, which every LambdaInvoke task carries in addition to this one).
         assertEquals(
-                13,
+                14,
                 countOccurrences(
                         definitionText,
                         "\"ErrorEquals\":[\"States.TaskFailed\"],\"IntervalSeconds\":60,\"MaxAttempts\":2,\"BackoffRate\":2"),
@@ -388,6 +391,7 @@ class NightlyIngestionWorkflowTest {
             "Ads cost pull",
             "Microsoft Ads cost pull",
             "FX rate pull",
+            "spreadsheets downloads pull",
             "company book pull failed, recorded",
             "PayPal donations pull failed, recorded",
             "Ads cost pull failed, recorded",

@@ -15,6 +15,7 @@
 
 import { v4 as uuidv4 } from "uuid";
 import { createLogger, context, sanitiseString, sanitiseData } from "./logger.js";
+import { requestSourceOf } from "./requestSource.js";
 import { putHmrcApiRequest } from "../data/dynamoDbHmrcApiRequestRepository.js";
 import { fetchWithTimeout } from "./httpFetch.js";
 import { hmrcCallTarget } from "./hmrcHosts.js";
@@ -331,6 +332,7 @@ export function extractRequest(event) {
   context.set("traceparent", traceparent);
   context.set("correlationId", correlationId);
   context.set("hmrcCorrelationId", undefined);
+  context.set("requestSource", requestSourceOf(event.headers, event.rawPath || event.path || event.requestContext?.http?.path));
   const loggedPath = loggedPathOf(event);
   context.set("loggedPath", loggedPath || undefined);
   if (event.headers) {

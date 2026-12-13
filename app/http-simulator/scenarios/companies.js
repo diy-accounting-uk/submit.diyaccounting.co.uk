@@ -52,6 +52,11 @@ function profileOf(company) {
         : {}),
     },
     confirmation_statement: {
+      // A statement made up to an anniversary of incorporation is on the register once the company
+      // has had that anniversary.
+      ...(company.confirmationStatementDates.lastMadeUpTo > company.incorporatedOn
+        ? { last_made_up_to: company.confirmationStatementDates.lastMadeUpTo }
+        : {}),
       next_due: company.confirmationStatementDates.due,
       next_made_up_to: company.confirmationStatementDates.madeUpTo,
       overdue: company.confirmationStatementDates.due < new Date().toISOString().slice(0, 10),

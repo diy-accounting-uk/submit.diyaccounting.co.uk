@@ -33,7 +33,7 @@ import software.amazon.awscdk.services.s3.Bucket;
  */
 class BusinessViewsTest {
 
-    private static final int VIEW_COUNT = 83;
+    private static final int VIEW_COUNT = 84;
 
     private Template synthBusinessViews() {
         var sharedNames = SubmitSharedNames.forDocs();
@@ -163,6 +163,7 @@ class BusinessViewsTest {
                 "v_company_runway",
                 "v_ads_performance_daily",
                 "v_spreadsheets_downloads_daily",
+                "v_spreadsheets_zip_downloads_daily",
                 "v_submit_referrals_daily",
                 "v_active_customers_7d_daily",
                 "v_ga4_landing_pages_daily",

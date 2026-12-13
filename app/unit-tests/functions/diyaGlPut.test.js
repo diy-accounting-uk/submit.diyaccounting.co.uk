@@ -261,6 +261,7 @@ describe("diyaGlPut", () => {
     "set_partners",
     "import_statement",
     "pull_source",
+    "add_bank_lines",
   ])("stores the change %s made on the version and in the book-saved detail", async (tool) => {
     const metaKey = metadataKeyFor("test-sub", BOOK_ID);
     const v1Key = versionKeyFor("test-sub", BOOK_ID, 1);

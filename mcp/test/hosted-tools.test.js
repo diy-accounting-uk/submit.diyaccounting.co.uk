@@ -16,6 +16,8 @@ import { HOSTED_WRITE_TOOL_NAMES } from "../lib/hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "../lib/hosted-register-book.js";
 import { HOSTED_ACCOUNTS_OVERRIDES } from "../lib/accounts-tools.js";
 import { HOSTED_SOURCE_TOOL_NAMES } from "../lib/hosted-source-tools.js";
+import { HOSTED_DOCUMENT_TOOL_NAMES } from "../lib/hosted-document-tools.js";
+import { HOSTED_BANK_LINES_TOOL_NAMES } from "../lib/hosted-bank-lines-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 
 const NOT_HOSTED = ["sign_in", "sign_out", "save_book", "write_finance_package"];
@@ -29,6 +31,8 @@ describe("the hosted tool set", () => {
         ...HOSTED_WRITE_TOOL_NAMES,
         ...Object.keys(HOSTED_REGISTER_BOOK_OVERRIDES),
         ...HOSTED_SOURCE_TOOL_NAMES,
+        ...HOSTED_DOCUMENT_TOOL_NAMES,
+        ...HOSTED_BANK_LINES_TOOL_NAMES,
         "open_book_link",
         "month_end_status",
         "pack",
@@ -50,6 +54,8 @@ describe("the hosted tool set", () => {
         ...Object.keys(HOSTED_REGISTER_BOOK_OVERRIDES),
         ...Object.keys(HOSTED_ACCOUNTS_OVERRIDES),
         ...HOSTED_SOURCE_TOOL_NAMES,
+        ...HOSTED_DOCUMENT_TOOL_NAMES,
+        ...HOSTED_BANK_LINES_TOOL_NAMES,
       ].sort(),
     );
     expect(Object.keys(HOSTED_OVERRIDES.derive_company_tax_return.inputSchema)).toEqual([]);
@@ -196,12 +202,15 @@ describe("the hosted tool set", () => {
   it("keeps prod's tool set to the tools prod serves: the DIYA-GL book tools, the derivations and links, the rules, help, deadlines and receipts", () => {
     expect([...hostedToolNames("prod")].sort()).toEqual([
       "add_bank_line",
+      "add_bank_lines",
       "add_journal_entry",
       "add_payroll_line",
       "add_purchase_line",
       "add_sale_line",
+      "attach_document",
       "book",
       "book_format",
+      "book_inbox_address",
       "change_line",
       "change_payroll_line",
       "chart",
@@ -294,6 +303,9 @@ describe("the hosted tool set", () => {
       "book_format",
       "connect_source",
       "pull_source",
+      "book_inbox_address",
+      "attach_document",
+      "add_bank_lines",
       "prepare_micro_entity_accounts",
       "prepare_small_company_accounts",
       "prepare_company_tax_return",

@@ -167,12 +167,14 @@ public class EdgeStack extends Stack {
     /** The path of the due list calendar feeds, one address per account. */
     static final String DUE_CALENDAR_PATH_PATTERN = "/api/v1/public/due-calendar/*";
 
-    /** The sites whose pages read the public company deadlines lookup from the browser. */
+    /** The sites whose pages read the public company deadlines and register lookups from the browser. */
     static final List<String> PUBLIC_DEADLINES_ALLOWED_ORIGINS = List.of(
             "https://spreadsheets.diyaccounting.co.uk",
             "https://ci-spreadsheets.diyaccounting.co.uk",
             "https://diya-gl.co.uk",
-            "https://ci.diya-gl.co.uk");
+            "https://ci.diya-gl.co.uk",
+            "https://ledger.diyaccounting.co.uk",
+            "https://ci-ledger.diyaccounting.co.uk");
 
     // private static final String CF_LOGS_SOURCE_NAME = "cf-src";
     // private static final String CF_LOGS_DEST_NAME = "cf-dest";
@@ -594,14 +596,14 @@ public class EdgeStack extends Stack {
                 .build();
 
         // The public company deadlines lookup is read across origins by the spreadsheets download
-        // page and DIYA-GL. CloudFront keeps its answer by path and query string with no header in
+        // page, DIYA-GL and Ledger. CloudFront keeps its answer by path and query string with no header in
         // the key, so an origin echoed by the Lambda would reach other origins from the cache.
         // CloudFront sets the CORS header itself for each request, cached or not.
         ResponseHeadersPolicy publicDeadlinesResponseHeadersPolicy = ResponseHeadersPolicy.Builder.create(
                         this, props.resourceNamePrefix() + "-PublicDeadlinesWHP")
                 .responseHeadersPolicyName(props.resourceNamePrefix() + "-public-deadlines-whp")
                 .comment(
-                        "CORS for the spreadsheets and DIYA-GL sites + security headers for the public company deadlines lookup")
+                        "CORS for the spreadsheets, DIYA-GL and Ledger sites + security headers for the public company lookups")
                 .corsBehavior(ResponseHeadersCorsBehavior.builder()
                         .accessControlAllowCredentials(false)
                         .accessControlAllowHeaders(List.of("*"))
@@ -1006,7 +1008,7 @@ public class EdgeStack extends Stack {
                         fraudPreventionHeadersPolicy,
                         apiOriginHeaders,
                         publicDeadlinesCachePolicy));
-        // The public company register read takes the deadlines lookup's CORS policy: the same four
+        // The public company register read takes the deadlines lookup's CORS policy: the same
         // origins read it from the browser.
         orderedBehaviors.put(
                 props.sharedNames().companiesHouse.companiesHousePublicRegisterGetLambdaUrlPath,

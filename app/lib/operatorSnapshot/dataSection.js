@@ -260,6 +260,10 @@ const add = (a, b) => a + b;
 // "bundles" from "prod-env-bundles"; the label of a bucket from its name.
 const tableLabel = (tableName, envName) => tableName.replace(new RegExp(`^${envName}-env-`), "");
 
+// Consumed capacity by table label, from capacity by table name.
+const capacityByLabel = (byName, envName) =>
+  byName ? Object.fromEntries(Object.entries(byName).map(([name, units]) => [tableLabel(name, envName), units])) : byName;
+
 function bucketLabel(bucketName, envName) {
   return bucketName.replace(new RegExp(`^${envName}-env-`), "").replace(/-\d{12}$/, "");
 }
@@ -465,6 +469,21 @@ function storedDataChart({ now, tableRows, buckets, artefactBuckets, histories, 
     },
   ];
 
+  const capacityOf = (grain, label, direction) => (point) => {
+    const table = capacity?.[grain]?.[label];
+    if (!table) return null;
+    return table[direction]?.[point] ?? 0;
+  };
+  const transactionalReadsAndWrites = (grain) =>
+    TRANSACTIONAL_TABLES.filter((label) => labels.includes(label)).flatMap((label) =>
+      ["read", "write"].map((direction) => ({
+        id: `${label}-${direction}`,
+        label: `${tableTitle(label)} ${direction} units`,
+        description: `${direction === "read" ? "Read" : "Write"} capacity units that the ${label} table consumed.`,
+        at: capacityOf(grain, label, direction),
+      })),
+    );
+
   const transactional = [
     ...TRANSACTIONAL_TABLES.filter((label) => labels.includes(label)).map((label) => ({
       id: label,
@@ -541,6 +560,7 @@ function storedDataChart({ now, tableRows, buckets, artefactBuckets, histories, 
   ];
 
   const hourlyReadsAndWrites = seriesOfSources(readsAndWrites("hourly"), hours);
+  const hourlyTransactionalReadsAndWrites = seriesOfSources(transactionalReadsAndWrites("hourly"), hours);
   const modes = [
     { id: "platform", label: "By platform", series: seriesOfSources(platform, days) },
     { id: "application", label: "By application", series: seriesOfSources(application, days) },
@@ -551,6 +571,12 @@ function storedDataChart({ now, tableRows, buckets, artefactBuckets, histories, 
       ...(hourlyReadsAndWrites.length > 0 ? { hourly: { series: hourlyReadsAndWrites } } : {}),
     },
     { id: "transactional", label: "Transactional", series: seriesOfSources(transactional, days) },
+    {
+      id: "transactional-reads-and-writes",
+      label: "Transactional reads and writes",
+      series: seriesOfSources(transactionalReadsAndWrites("daily"), days),
+      ...(hourlyTransactionalReadsAndWrites.length > 0 ? { hourly: { series: hourlyTransactionalReadsAndWrites } } : {}),
+    },
     { id: "observability", label: "Observability", unit: "bytes", series: seriesOfSources(observability, days) },
     { id: "cicd", label: "CI/CD", series: seriesOfSources(cicd, days) },
   ];
@@ -561,10 +587,11 @@ function storedDataChart({ now, tableRows, buckets, artefactBuckets, histories, 
     unit: "count",
     standalone: true,
     rangeSwitch: true,
+    defaultMode: "transactional",
     note:
       "One point a UTC day. DynamoDB figures come from the day's history file, so a day with no file leaves a gap. " +
       "S3 figures come from CloudWatch a day or two late, and the newest one stands for the days after it. " +
-      "Transactional starts with only its customer lines shown, and its class lines start on the first day with an actor split.",
+      "The graph opens on Transactional, with only its customer lines shown, and its class lines start on the first day with an actor split.",
     days,
     hours,
     modes: modes.filter((mode) => mode.series.length > 0),
@@ -660,7 +687,10 @@ export function shapeDataSection({
       artefactBuckets,
       histories,
       todayFrame,
-      capacity,
+      capacity: capacity && {
+        daily: capacityByLabel(capacity.daily, envName),
+        hourly: capacityByLabel(capacity.hourly, envName),
+      },
       diyaGlBucketName,
     }),
   };

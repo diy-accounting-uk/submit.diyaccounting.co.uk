@@ -60,6 +60,12 @@ import {
 } from "../../lib/bedrockModels.js";
 import { actorClassSql, buildDataSection } from "../../lib/operatorSnapshot/dataSection.js";
 import {
+  integrationApiGroupIds,
+  integrationApiGroupLabel,
+  integrationApiGroupOf,
+  integrationApiGroupSql,
+} from "../../lib/integrationApiGroups.js";
+import {
   LIVE_STACK_STATUSES,
   SELF_DESTRUCT_STACK,
   appStackParts,
@@ -1193,13 +1199,132 @@ const integrationRequestsMode = ({ id, label, org }) => {
       : "Live calls to every organisation added together.",
     classes: CALL_CLASSES,
     classPhrases: CALL_CLASS_PHRASES,
-    ...(org ? {} : { maxComponents: 8 }),
+    ...(org ? {} : { maxComponents: 8, neverFolded: ["hmrc 2xx", "companies-house 2xx"] }),
     orderOf: org ? (component) => component : orderOf,
     labelOf: (component) => (org ? component : `${orgName(component)} ${component.split(" ").slice(1).join(" ")}`),
     descriptionOf: (component) =>
       org
         ? `Live calls to ${INTEGRATION_ORG_LABELS[org]} that ended with ${component}.`
         : `Live calls to ${orgName(component)} that ended with ${component.split(" ").slice(1).join(" ")}.`,
+    sql: integrationLongFormSql({ hourly: false, ...query }),
+    hourlySql: integrationLongFormSql({ hourly: true, ...query }),
+  };
+};
+
+// The status class rides after the first space of a component, so a line keeps its group or
+// source and its status class apart.
+const splitComponent = (component) => {
+  const space = component.indexOf(" ");
+  return space < 0 ? [component, ""] : [component.slice(0, space), component.slice(space + 1)];
+};
+
+// One line per API group of an organisation and status class, by the class of the caller.
+const integrationGroupsMode = ({ org }) => {
+  const groups = [...integrationApiGroupIds(org), "other"];
+  const query = {
+    componentExpression: `${integrationApiGroupSql(org)} || ' ' || ${INTEGRATION_STATUS_CLASS} || ${CALL_CLASS_COMPONENT}`,
+    valueExpression: "sum(calls)",
+    where: `target = 'live' AND org = '${org}'`,
+  };
+  return {
+    id: `${org}-groups`,
+    label: `${INTEGRATION_ORG_LABELS[org]} by group`,
+    total: "All requests",
+    totalDescription: `Live calls to ${INTEGRATION_ORG_LABELS[org]} of every group and status added together.`,
+    classes: CALL_CLASSES,
+    classPhrases: CALL_CLASS_PHRASES,
+    orderOf: (component) => {
+      const [group, status] = splitComponent(component);
+      return `${groups.indexOf(group)} ${status}`;
+    },
+    labelOf: (component) => {
+      const [group, status] = splitComponent(component);
+      return `${integrationApiGroupLabel(group)} ${status}`;
+    },
+    descriptionOf: (component) => {
+      const [group, status] = splitComponent(component);
+      return `Live calls to ${INTEGRATION_ORG_LABELS[org]}'s ${integrationApiGroupLabel(group)} APIs that ended with ${status}.`;
+    },
+    sql: integrationLongFormSql({ hourly: false, ...query }),
+    hourlySql: integrationLongFormSql({ hourly: true, ...query }),
+  };
+};
+
+// One line per API of an organisation and status class, named with its group, by the class of the
+// caller. The status class comes first in the component, since an API holds spaces.
+const integrationApisMode = ({ org }) => {
+  const groups = [...integrationApiGroupIds(org), "other"];
+  const query = {
+    componentExpression: `${INTEGRATION_STATUS_CLASS} || ' ' || api || ${CALL_CLASS_COMPONENT}`,
+    valueExpression: "sum(calls)",
+    where: `target = 'live' AND org = '${org}'`,
+  };
+  const groupOf = (api) => integrationApiGroupOf({ org, api });
+  return {
+    id: `${org}-apis`,
+    label: `${INTEGRATION_ORG_LABELS[org]} by API`,
+    total: "All requests",
+    totalDescription: `Live calls to ${INTEGRATION_ORG_LABELS[org]} of every API and status added together.`,
+    classes: CALL_CLASSES,
+    classPhrases: CALL_CLASS_PHRASES,
+    maxComponents: 10,
+    orderOf: (component) => {
+      const [status, api] = splitComponent(component);
+      return `${groups.indexOf(groupOf(api))} ${api} ${status}`;
+    },
+    labelOf: (component) => {
+      const [status, api] = splitComponent(component);
+      return `${integrationApiGroupLabel(groupOf(api))}: ${api} ${status}`;
+    },
+    descriptionOf: (component) => {
+      const [status, api] = splitComponent(component);
+      return `Live calls to ${INTEGRATION_ORG_LABELS[org]}'s ${api} that ended with ${status}.`;
+    },
+    sql: integrationLongFormSql({ hourly: false, ...query }),
+    hourlySql: integrationLongFormSql({ hourly: true, ...query }),
+  };
+};
+
+// Where the request that made each call came from.
+const INTEGRATION_SOURCE_LABELS = {
+  "submit": "Submit",
+  "spreadsheets": "Spreadsheets",
+  "diya-gl": "diya-gl.co.uk",
+  "github": "GitHub pipelines",
+  "workstation": "Developer workstation",
+  "scheduled": "Scheduled jobs",
+  "other": "Other",
+  "unknown": "Unknown",
+};
+
+// One line per source and status class, for every organisation or for one.
+const integrationSourcesMode = ({ org }) => {
+  const sources = Object.keys(INTEGRATION_SOURCE_LABELS);
+  const orgName = org ? INTEGRATION_ORG_LABELS[org] : "every organisation";
+  const query = {
+    componentExpression: `source || ' ' || ${INTEGRATION_STATUS_CLASS}`,
+    valueExpression: "sum(calls)",
+    where: "target = 'live'" + (org ? ` AND org = '${org}'` : ""),
+  };
+  const sourceLabel = (source) => INTEGRATION_SOURCE_LABELS[source] ?? source;
+  return {
+    id: org ? `${org}-sources` : "all-sources",
+    label: org ? `${INTEGRATION_ORG_LABELS[org]} by source` : "All by source",
+    total: "All requests",
+    totalDescription: `Live calls to ${orgName} from every source added together.`,
+    orderOf: (component) => {
+      const [source, status] = splitComponent(component);
+      const position = sources.indexOf(source);
+      return `${position < 0 ? sources.length : position} ${status}`;
+    },
+    labelOf: (component) => {
+      const [source, status] = splitComponent(component);
+      return `${sourceLabel(source)} ${status}`;
+    },
+    descriptionOf: (component) => {
+      const [source, status] = splitComponent(component);
+      return `Live calls to ${orgName} made for a request from ${sourceLabel(source)}, that ended with ${status}.`;
+    },
     sql: integrationLongFormSql({ hourly: false, ...query }),
     hourlySql: integrationLongFormSql({ hourly: true, ...query }),
   };
@@ -1271,6 +1396,90 @@ const CONTRIBUTION_COLUMNS = {
   "ads-cost": "ads_cost_gbp",
   "contribution": "contribution_gbp",
 };
+
+// The bundles a person subscribes to, and the complimentary grants of them, in the order the
+// Members by bundle tab draws them.
+export const SUBSCRIPTION_BUNDLES = ["resident-vat", "resident-ltd", "resident-se", "resident-pro", "resident-tax-agent"];
+export const COMPLIMENTARY_BUNDLES = ["resident-vat-comp", "resident-ltd-comp", "resident-se-comp", "resident-pro-comp"];
+const BUNDLE_NAMES = {
+  "resident-vat": "Resident VAT",
+  "resident-ltd": "Resident Ltd",
+  "resident-se": "Resident SE",
+  "resident-pro": "Resident Pro",
+  "resident-tax-agent": "Resident Tax Agent",
+  "resident-vat-comp": "Resident VAT (Complimentary)",
+  "resident-ltd-comp": "Resident Ltd (Complimentary)",
+  "resident-se-comp": "Resident SE (Complimentary)",
+  "resident-pro-comp": "Resident Tax Agent (Complimentary)",
+};
+
+// The lines of the Value against cost tab in drawing order: revenue by source, then the costs and
+// the contribution. A line with no rows in the window is not drawn.
+const VALUE_AGAINST_COST_ORDER = [
+  ...SUBSCRIPTION_BUNDLES.map((bundle) => `subscription-${bundle}`),
+  "stripe-donations",
+  "paypal-donations",
+  "other-revenue",
+  "commission",
+  "aws-cost",
+  "ads-cost",
+  "contribution",
+];
+
+const quotedList = (ids) => ids.map((id) => `'${id}'`).join(", ");
+
+// The day's AWS bill in pounds, the monthly tax charge apart: v_cost_by_resource_daily's dollars at
+// that day's rate from v_usd_gbp_daily, as v_contribution_daily converts them. AWS bills the tax of
+// every service on the first of the month, so it would land on that one day's activities. A day
+// before the first rate has no row. A function, because COST_TAX_FILTER is declared below.
+function costGbpCte() {
+  return (
+    `cost AS (\n` +
+    `  SELECT c.day, sum(c.billed_cost_usd) * arbitrary(fx.gbp_per_usd) AS cost_gbp\n` +
+    `  FROM   v_cost_by_resource_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
+    `  WHERE  ${dailyWindowFilter("c.day")} AND NOT (${COST_TAX_FILTER})\n  GROUP  BY c.day)`
+  );
+}
+
+// The day's donations: Stripe donation charges and PayPal donation receipts, a count (charges counts
+// receipts only, never a refund row).
+const DONATIONS_CTE =
+  `donations AS (\n` +
+  `  SELECT day, sum(charges) AS donations\n` +
+  `  FROM   v_revenue_daily\n` +
+  `  WHERE  (${STRIPE_DONATION_PRODUCT_FILTER} OR ${PAYPAL_DONATION_PRODUCT_FILTER}) AND day > date_add('day', -${DAILY_CHART_DAYS + 7}, current_date)\n` +
+  `  GROUP  BY 1)`;
+
+// The day's package downloads by people: a crawler, a monitor or a script is left out.
+const BROWSER_DOWNLOADS_FILTER = "caller_class = 'browser'";
+
+// Long-form rows of the day's browser downloads by a component of v_spreadsheets_zip_downloads_daily,
+// with the donation count as the line "donations".
+function downloadsWithDonationsSql(componentExpression) {
+  return (
+    `WITH ${DONATIONS_CTE}\n` +
+    `SELECT cast(day AS varchar) AS day, ${componentExpression} AS component, cast(sum(downloads) AS double) AS value\n` +
+    `FROM   v_spreadsheets_zip_downloads_daily\nWHERE  ${dailyWindowFilter("day")} AND ${BROWSER_DOWNLOADS_FILTER}\nGROUP  BY 1, 2\n` +
+    `UNION ALL\n` +
+    `SELECT cast(day AS varchar), 'donations', cast(donations AS double)\n` +
+    `FROM   donations\nWHERE  ${dailyWindowFilter("day")}`
+  );
+}
+
+const DONATIONS_LINE = {
+  label: "Donations",
+  description: "Stripe donation charges and PayPal donation receipts in the day, a count.",
+};
+
+// The day's activities: each start and each completion counts once, from the two activity views.
+const ACTIVITIES_CTE =
+  `activities AS (\n` +
+  `  SELECT day, activity, sum(events) AS events\n` +
+  `  FROM   (SELECT day, activity, starts AS events FROM v_activity_started_daily WHERE ${dailyWindowFilter("day")}\n` +
+  `          UNION ALL\n` +
+  `          SELECT day, activity, completions FROM v_submissions_by_activity_daily WHERE ${dailyWindowFilter("day")})\n` +
+  `  GROUP  BY 1, 2),\n` +
+  `activity_totals AS (SELECT day, sum(events) AS events FROM activities GROUP BY 1)`;
 
 // A tax charge names no resource and lands on the first day of the month, so the Cost tab draws it
 // as one line apart from the services.
@@ -1513,7 +1722,7 @@ export function retentionCohortTable({ rows }) {
  * The charts the dashboard draws. A mode is one set of lines; a chart with two modes (activities:
  * started and completed) shows one at a time. `total` names the sum-of-components line, or is
  * null where the components are steps or measures that do not add up. `maxComponents` folds the
- * smallest components into "Other".
+ * smallest components into "Other", apart from the ids `neverFolded` lists.
  */
 export function buildDailyChartDefinitions() {
   const labels = activityLabels();
@@ -1682,10 +1891,13 @@ export function buildDailyChartDefinitions() {
       objectiveId: "integrations",
       title: "API requests by organisation and status",
       unit: "count",
-      note: "Live calls to HMRC, Companies House and Stripe, from the call records, by the class of the caller. The customer lines and the unknown lines (calls recorded before the caller was recorded) show at the start; the lines for test users, probes, and operators with scheduled jobs start hidden and stay in the legend. A call with no response reads failed. Days and hours are UTC.",
+      note: "Live calls to HMRC, Companies House and Stripe, from the call records, by the class of the caller. The customer lines and the unknown lines (calls recorded before the caller was recorded) show at the start; the lines for test users, probes, and operators with scheduled jobs start hidden and stay in the legend. A call with no response reads failed. The by-group and by-API modes split an organisation's calls by the APIs they reached, and the by-source modes by where the request that made them came from: Submit and its MCP server, the spreadsheets site, diya-gl.co.uk, GitHub pipelines, a developer workstation, scheduled jobs, or other. Days and hours are UTC.",
       modes: [
         integrationRequestsMode({ id: "all", label: "All" }),
         ...Object.entries(INTEGRATION_ORG_LABELS).map(([org, label]) => integrationRequestsMode({ id: org, label, org })),
+        ...Object.keys(INTEGRATION_ORG_LABELS).flatMap((org) => [integrationGroupsMode({ org }), integrationApisMode({ org })]),
+        integrationSourcesMode({}),
+        ...Object.keys(INTEGRATION_ORG_LABELS).map((org) => integrationSourcesMode({ org })),
       ],
     },
     {
@@ -2148,6 +2360,266 @@ export function buildDailyChartDefinitions() {
       ],
     },
     {
+      id: "cost-and-value",
+      objectiveId: "low-running-cost",
+      title: "Cost and value",
+      unit: "gbp",
+      note:
+        "Pounds per UTC day; Members by bundle is a count. The AWS bill is in dollars and is put into pounds at the day's " +
+        "European Central Bank rate. Cost by activity splits the day's AWS bill across the activities in proportion to how " +
+        "many times each was started or completed that day, because the bill carries no activity tag. Cost per activity " +
+        "by service divides each service's cost by all of the day's starts and completions. Both leave out the monthly " +
+        "tax charge, which AWS bills on the first of the month. Members by bundle counts " +
+        "customers holding each subscription, and each complimentary grant, at the end of the day. In Value against cost, " +
+        "Contribution does not take off commission. A day the cost export has not reached yet draws no cost.",
+      modes: [
+        {
+          id: "cost-by-activity",
+          label: "Cost by activity",
+          total: "All activities",
+          totalDescription: "The day's AWS bill in pounds, tax apart, on a day with activity.",
+          maxComponents: 12,
+          labelOf: (id) => activityLabels()[id] ?? id,
+          descriptionOf: (id) =>
+            `The share of the day's AWS bill, in pounds, of ${activityLabels()[id] ?? id}: its starts and completions over all of the day's.`,
+          sql:
+            `WITH ${costGbpCte()},\n${ACTIVITIES_CTE}\n` +
+            `SELECT cast(a.day AS varchar) AS day, a.activity AS component,\n` +
+            `       cast(c.cost_gbp * cast(a.events AS double) / cast(t.events AS double) AS double) AS value\n` +
+            `FROM   activities a\nJOIN   activity_totals t ON t.day = a.day\nJOIN   cost c ON c.day = a.day\n` +
+            `WHERE  t.events > 0`,
+        },
+        {
+          id: "cost-per-activity-by-service",
+          label: "Cost per activity by service",
+          total: "All services",
+          totalDescription: "The day's AWS bill in pounds, tax apart, over all of the day's starts and completions.",
+          maxComponents: 12,
+          labelOf: (id) => id,
+          descriptionOf: (id) => `Pounds billed for ${id} over all of the day's starts and completions.`,
+          sql:
+            `WITH service_cost AS (\n` +
+            `  SELECT c.day, c.service_name, sum(c.billed_cost_usd) * arbitrary(fx.gbp_per_usd) AS cost_gbp\n` +
+            `  FROM   v_cost_by_resource_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
+            `  WHERE  ${dailyWindowFilter("c.day")} AND NOT (${COST_TAX_FILTER})\n  GROUP  BY 1, 2),\n${ACTIVITIES_CTE}\n` +
+            `SELECT cast(s.day AS varchar) AS day, s.service_name AS component,\n` +
+            `       cast(s.cost_gbp / cast(t.events AS double) AS double) AS value\n` +
+            `FROM   service_cost s\nJOIN   activity_totals t ON t.day = s.day\n` +
+            `WHERE  t.events > 0`,
+        },
+        {
+          id: "members-by-bundle",
+          label: "Members by bundle",
+          unit: "count",
+          total: null,
+          componentOrder: [...SUBSCRIPTION_BUNDLES, ...COMPLIMENTARY_BUNDLES],
+          labelOf: (id) => BUNDLE_NAMES[id] ?? id,
+          descriptionOf: (id) =>
+            COMPLIMENTARY_BUNDLES.includes(id)
+              ? `Customers holding the complimentary ${BUNDLE_NAMES[id]} grant at the end of the day.`
+              : `Customers with an active ${BUNDLE_NAMES[id]} subscription at the end of the day.`,
+          sql:
+            `WITH calendar AS (\n` +
+            `  SELECT cast(d AS date) AS day\n` +
+            `  FROM   UNNEST(sequence(date_add('day', -${DAILY_CHART_DAYS}, current_date), current_date, interval '1' day)) AS t(d)),\n` +
+            `subscription_owner AS (\n` +
+            `  SELECT subscription_id, arbitrary(hashed_sub) AS hashed_sub\n` +
+            `  FROM   aliased_dynamo_subscriptions\n  WHERE  subscription_id IS NOT NULL AND hashed_sub IS NOT NULL\n` +
+            `  GROUP  BY subscription_id),\n` +
+            `subscription_days AS (\n` +
+            `  SELECT subscription_id, date(change_ts) AS day, max_by(bundle_id, change_ts) AS bundle_id,\n` +
+            `         max_by(change_type <> 'REMOVE' AND status IN ('active', 'trialing', 'past_due'), change_ts) AS active\n` +
+            `  FROM   aliased_dynamo_subscriptions\n  WHERE  subscription_id IS NOT NULL\n  GROUP  BY 1, 2),\n` +
+            `subscription_spans AS (\n` +
+            `  SELECT subscription_id, bundle_id, active, day AS from_day,\n` +
+            `         lead(day) OVER (PARTITION BY subscription_id ORDER BY day) AS to_day\n` +
+            `  FROM   subscription_days),\n` +
+            `grant_days AS (\n` +
+            `  SELECT hashed_sub, bundle_id, date(change_ts) AS day, max_by(change_type <> 'REMOVE', change_ts) AS present,\n` +
+            `         try(date(from_iso8601_timestamp(max_by(expires_at, change_ts)))) AS expires_on\n` +
+            `  FROM   aliased_dynamo_bundles\n` +
+            `  WHERE  hashed_sub IS NOT NULL AND bundle_id IN (${quotedList(COMPLIMENTARY_BUNDLES)})\n  GROUP  BY 1, 2, 3),\n` +
+            `grant_spans AS (\n` +
+            `  SELECT hashed_sub, bundle_id, present, expires_on, day AS from_day,\n` +
+            `         lead(day) OVER (PARTITION BY hashed_sub, bundle_id ORDER BY day) AS to_day\n` +
+            `  FROM   grant_days),\n` +
+            `members AS (\n` +
+            `  SELECT calendar.day, s.bundle_id, o.hashed_sub\n` +
+            `  FROM   calendar\n` +
+            `  JOIN   subscription_spans s ON s.active AND s.from_day <= calendar.day AND (s.to_day IS NULL OR s.to_day > calendar.day)\n` +
+            `  JOIN   subscription_owner o ON o.subscription_id = s.subscription_id\n` +
+            `  UNION ALL\n` +
+            `  SELECT calendar.day, g.bundle_id, g.hashed_sub\n` +
+            `  FROM   calendar\n` +
+            `  JOIN   grant_spans g ON g.present AND g.from_day <= calendar.day AND (g.to_day IS NULL OR g.to_day > calendar.day)\n` +
+            `   AND   (g.expires_on IS NULL OR g.expires_on >= calendar.day))\n` +
+            `SELECT cast(m.day AS varchar) AS day, m.bundle_id AS component, cast(count(DISTINCT m.hashed_sub) AS double) AS value\n` +
+            `FROM   members m\nJOIN   v_account_class c ON c.hashed_sub = m.hashed_sub\n` +
+            `WHERE  ${dailyWindowFilter("m.day")} AND c.actor_class = 'customer' AND m.bundle_id IN (${quotedList([...SUBSCRIPTION_BUNDLES, ...COMPLIMENTARY_BUNDLES])})\n` +
+            `GROUP  BY 1, 2`,
+        },
+        {
+          id: "value-against-cost",
+          label: "Value against cost",
+          total: null,
+          orderOf: (id) => String(VALUE_AGAINST_COST_ORDER.indexOf(id)).padStart(2, "0"),
+          labelOf: (id) =>
+            id.startsWith("subscription-")
+              ? `${BUNDLE_NAMES[id.slice("subscription-".length)] ?? id} subscriptions`
+              : ({
+                  "stripe-donations": "Stripe donations",
+                  "paypal-donations": "PayPal donations",
+                  "other-revenue": "Other revenue",
+                  "commission": "Commission to referrers",
+                  "aws-cost": "AWS cost",
+                  "ads-cost": "Ads cost",
+                  "contribution": "Contribution",
+                }[id] ?? id),
+          descriptionOf: (id) =>
+            id.startsWith("subscription-")
+              ? `Stripe charges for the ${BUNDLE_NAMES[id.slice("subscription-".length)] ?? id} subscription in the day, in pounds, refunds netted.`
+              : {
+                  "stripe-donations": "Stripe charges from the four donation Payment Links, in pounds.",
+                  "paypal-donations": "PayPal donation receipts, in pounds.",
+                  "other-revenue": "Every other Stripe charge and PayPal receipt of the day, in pounds.",
+                  "commission": "Commission that the day's referred payments earned referrers, in pounds, reversals netted; a cost.",
+                  "aws-cost": "The day's AWS bill across every account, in pounds at the day's rate.",
+                  "ads-cost": "The day's Ads cost on Google and Microsoft together, in pounds.",
+                  "contribution": "Revenue less AWS cost less Ads cost, from v_contribution_daily.",
+                }[id],
+          sql:
+            `SELECT cast(day AS varchar) AS day,\n` +
+            `       CASE WHEN product IN (${quotedList(SUBSCRIPTION_BUNDLES)}) THEN concat('subscription-', product)\n` +
+            `            WHEN ${STRIPE_DONATION_PRODUCT_FILTER} THEN 'stripe-donations'\n` +
+            `            WHEN ${PAYPAL_DONATION_PRODUCT_FILTER} THEN 'paypal-donations'\n` +
+            `            ELSE 'other-revenue' END AS component,\n` +
+            `       cast(sum(revenue_gbp) AS double) AS value\n` +
+            `FROM   v_revenue_daily\nWHERE  ${dailyWindowFilter("day")}\nGROUP  BY 1, 2\n` +
+            `UNION ALL\n` +
+            `SELECT cast(day AS varchar), 'commission', cast(sum(earned_pence) / 100.0 AS double)\n` +
+            `FROM   v_commission_earned_daily\nWHERE  ${dailyWindowFilter("day")}\nGROUP  BY 1\n` +
+            ["aws-cost", "ads-cost", "contribution"]
+              .map(
+                (component) =>
+                  `UNION ALL\n` +
+                  `SELECT cast(day AS varchar), '${component}', cast(${CONTRIBUTION_COLUMNS[component]} AS double)\n` +
+                  `FROM   v_contribution_daily\nWHERE  ${dailyWindowFilter("day")} AND contribution_gbp IS NOT NULL\n`,
+              )
+              .join(""),
+        },
+        {
+          id: "per-active-customer",
+          label: "Per active customer",
+          total: null,
+          componentOrder: ["revenue-per-customer", "cost-per-customer", "contribution-per-customer"],
+          labelOf: (id) =>
+            ({
+              "revenue-per-customer": "Revenue per active customer",
+              "cost-per-customer": "Cost per active customer",
+              "contribution-per-customer": "Contribution per active customer",
+            })[id] ?? id,
+          descriptionOf: (id) =>
+            ({
+              "revenue-per-customer": "The day's revenue over the customers active in the 90 days to the day, in pounds.",
+              "cost-per-customer": "The day's AWS and Ads cost over the customers active in the 90 days to the day, in pounds.",
+              "contribution-per-customer": "The day's contribution over the customers active in the 90 days to the day, in pounds.",
+            })[id],
+          sql:
+            `WITH customers AS (\n` +
+            `  SELECT day, sum(active_users_90d) AS customers\n` +
+            `  FROM   v_active_customers_7d_daily\n  WHERE  ${dailyWindowFilter("day")} AND app_client = 'all'\n  GROUP  BY 1)\n` +
+            [
+              ["revenue-per-customer", "v.revenue_gbp"],
+              ["cost-per-customer", "v.aws_cost_gbp + v.ads_cost_gbp"],
+              ["contribution-per-customer", "v.contribution_gbp"],
+            ]
+              .map(
+                ([component, figure], index) =>
+                  (index === 0 ? "" : "UNION ALL\n") +
+                  `SELECT cast(v.day AS varchar)${index === 0 ? " AS day" : ""}, '${component}'${index === 0 ? " AS component" : ""}, ` +
+                  `cast(${figure} AS double) / cast(c.customers AS double)${index === 0 ? " AS value" : ""}\n` +
+                  `FROM   v_contribution_daily v\nJOIN   customers c ON c.day = v.day\n` +
+                  `WHERE  ${dailyWindowFilter("v.day")} AND v.contribution_gbp IS NOT NULL AND c.customers > 0\n`,
+              )
+              .join(""),
+        },
+        {
+          id: "downloads-and-donations",
+          label: "Downloads and donations",
+          unit: "count",
+          total: null,
+          componentOrder: ["downloads", "donations"],
+          labelOf: (id) => (id === "donations" ? DONATIONS_LINE.label : "Downloads"),
+          descriptionOf: (id) =>
+            id === "donations"
+              ? DONATIONS_LINE.description
+              : "Spreadsheet packages downloaded by people in the day: zips from the spreadsheets site and generated Company packages.",
+          sql: downloadsWithDonationsSql("'downloads'"),
+        },
+        {
+          id: "downloads-by-package",
+          label: "Downloads by package",
+          unit: "count",
+          total: null,
+          orderOf: (id) => (id === "donations" ? "zzz" : id),
+          labelOf: (id) => (id === "donations" ? DONATIONS_LINE.label : id),
+          descriptionOf: (id) =>
+            id === "donations" ? DONATIONS_LINE.description : `${id} packages downloaded by people in the day, every year end.`,
+          sql: downloadsWithDonationsSql("package"),
+        },
+        {
+          id: "downloads-by-year-end",
+          label: "Downloads by year end",
+          unit: "count",
+          total: null,
+          maxComponents: 12,
+          neverFolded: ["donations"],
+          orderOf: (id) => (id === "donations" ? "zzz" : id),
+          labelOf: (id) => (id === "donations" ? DONATIONS_LINE.label : id),
+          descriptionOf: (id) =>
+            id === "donations"
+              ? DONATIONS_LINE.description
+              : `Packages for the year ending ${id} downloaded by people in the day, every package.`,
+          sql: downloadsWithDonationsSql("year_end"),
+        },
+        {
+          id: "donations-per-100-downloads",
+          label: "Donations per 100 downloads",
+          unit: "count",
+          total: null,
+          componentOrder: ["per-100", "per-100-7d"],
+          labelOf: (id) => ({ "per-100": "Per 100 downloads", "per-100-7d": "Per 100 downloads, 7 days" })[id] ?? id,
+          descriptionOf: (id) =>
+            ({
+              "per-100": "The day's donations for every 100 of the day's downloads by people.",
+              "per-100-7d": "The donations of the 7 days to the day for every 100 downloads by people in them.",
+            })[id],
+          sql:
+            `WITH calendar AS (\n` +
+            `  SELECT cast(d AS date) AS day\n` +
+            `  FROM   UNNEST(sequence(date_add('day', -${DAILY_CHART_DAYS + 7}, current_date), current_date, interval '1' day)) AS t(d)),\n` +
+            `${DONATIONS_CTE},\n` +
+            `downloads AS (\n` +
+            `  SELECT day, sum(downloads) AS downloads\n` +
+            `  FROM   v_spreadsheets_zip_downloads_daily\n` +
+            `  WHERE  ${BROWSER_DOWNLOADS_FILTER} AND referrer_class <> 'submit' AND day > date_add('day', -${DAILY_CHART_DAYS + 7}, current_date)\n` +
+            `  GROUP  BY 1),\n` +
+            `rolled AS (\n` +
+            `  SELECT c.day,\n` +
+            `         coalesce(dl.downloads, 0) AS downloads,\n` +
+            `         coalesce(dn.donations, 0) AS donations,\n` +
+            `         sum(coalesce(dl.downloads, 0)) OVER (ORDER BY c.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS downloads_7d,\n` +
+            `         sum(coalesce(dn.donations, 0)) OVER (ORDER BY c.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS donations_7d\n` +
+            `  FROM   calendar c\n  LEFT JOIN downloads dl ON dl.day = c.day\n  LEFT JOIN donations dn ON dn.day = c.day)\n` +
+            `SELECT cast(day AS varchar) AS day, 'per-100' AS component, cast(100.0 * donations / downloads AS double) AS value\n` +
+            `FROM   rolled\nWHERE  ${dailyWindowFilter("day")} AND downloads > 0\n` +
+            `UNION ALL\n` +
+            `SELECT cast(day AS varchar), 'per-100-7d', cast(100.0 * donations_7d / downloads_7d AS double)\n` +
+            `FROM   rolled\nWHERE  ${dailyWindowFilter("day")} AND downloads_7d > 0`,
+        },
+      ],
+    },
+    {
       id: "retention",
       objectiveId: "retention",
       title: "Retention",
@@ -2538,9 +3010,10 @@ function buildChartSeriesOfOneKind({ days, rows, mode }) {
   }
   const byFixedOrder = (a, b) => mode.orderOf(a.id).localeCompare(mode.orderOf(b.id), "en", { numeric: true });
   if (mode.maxComponents && components.length > mode.maxComponents) {
-    const kept = components.slice(0, mode.maxComponents);
+    const neverFolded = (component) => (mode.neverFolded || []).includes(component.id);
+    const kept = [...components.slice(0, mode.maxComponents), ...components.slice(mode.maxComponents).filter(neverFolded)];
     if (mode.orderOf) kept.sort(byFixedOrder);
-    const folded = components.slice(mode.maxComponents);
+    const folded = components.slice(mode.maxComponents).filter((component) => !neverFolded(component));
     kept.push({
       id: "other",
       label: "Other",
@@ -3258,6 +3731,39 @@ export async function buildPaidSubscribers({ workGroup, database }) {
   };
 }
 
+/**
+ * The spreadsheets downloads table: for the last 90 days, each package and year end with its
+ * downloads by people, the days it was downloaded on, and the donations made on those days; the rows
+ * most downloaded first.
+ *
+ * @returns {Promise<{rows: Array<{package: string, yearEnd: string, downloads: number, days: number, donations: number}>, totals: {downloads: number}}>}
+ */
+export async function buildSpreadsheetsDownloads({ workGroup, database }) {
+  const rows = await runAthenaQuery({
+    workGroup,
+    database,
+    sql:
+      `WITH ${DONATIONS_CTE},\n` +
+      `downloads AS (\n` +
+      `  SELECT day, package, year_end, sum(downloads) AS downloads\n` +
+      `  FROM   v_spreadsheets_zip_downloads_daily\n` +
+      `  WHERE  ${dailyWindowFilter("day")} AND ${BROWSER_DOWNLOADS_FILTER}\n` +
+      `  GROUP  BY 1, 2, 3)\n` +
+      `SELECT dl.package, dl.year_end, cast(sum(dl.downloads) AS double) AS downloads, cast(count(*) AS double) AS days,\n` +
+      `       cast(sum(coalesce(dn.donations, 0)) AS double) AS donations\n` +
+      `FROM   downloads dl\nLEFT JOIN donations dn ON dn.day = dl.day\n` +
+      `GROUP  BY 1, 2\nORDER  BY sum(dl.downloads) DESC, 1, 2`,
+  });
+  const entries = rows.map((row) => ({
+    package: row.package,
+    yearEnd: row.year_end,
+    downloads: Number(row.downloads),
+    days: Number(row.days),
+    donations: Number(row.donations),
+  }));
+  return { rows: entries, totals: { downloads: entries.reduce((sum, entry) => sum + entry.downloads, 0) } };
+}
+
 const FEE_AMOUNT = "cast(json_extract_scalar(detail_json, '$.amountPence') AS bigint)";
 const FEE_UNSEASONED = "json_extract_scalar(detail_json, '$.unseasoned') = 'true'";
 const PAYMENT_INTENT_ID = "json_extract_scalar(detail_json, '$.paymentIntentId')";
@@ -3566,6 +4072,14 @@ async function handleInvocation() {
     failedPaidSubscribers = 1;
     logger.warn({ message: "Paid subscribers query failed, publishing none", error: error.message });
   }
+  let spreadsheetsDownloads = null;
+  let failedSpreadsheetsDownloads = 0;
+  try {
+    spreadsheetsDownloads = await buildSpreadsheetsDownloads({ workGroup, database });
+  } catch (error) {
+    failedSpreadsheetsDownloads = 1;
+    logger.warn({ message: "Spreadsheets downloads query failed, publishing none", error: error.message });
+  }
   let pageVisitors = null;
   let failedPageVisitors = 0;
   try {
@@ -3642,6 +4156,7 @@ async function handleInvocation() {
     dailyCharts,
     ...(costDrivers ? { costDrivers } : {}),
     ...(paidSubscribers ? { paidSubscribers } : {}),
+    ...(spreadsheetsDownloads ? { spreadsheetsDownloads } : {}),
     ...(pageVisitors ? { pageVisitors } : {}),
     ...(integrations ? { integrations } : {}),
     ...(data ? { data } : {}),
@@ -3655,6 +4170,7 @@ async function handleInvocation() {
       failedChartIds.length +
       failedCostDrivers +
       failedPaidSubscribers +
+      failedSpreadsheetsDownloads +
       failedPageVisitors +
       failedIntegrations +
       failedData +

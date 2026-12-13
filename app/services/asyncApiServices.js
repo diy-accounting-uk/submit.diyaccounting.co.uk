@@ -3,7 +3,7 @@
 
 // app/services/asyncApiServices.js
 
-import { createLogger } from "../lib/logger.js";
+import { createLogger, context } from "../lib/logger.js";
 import { putAsyncRequest, getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
 import { http200OkResponse, http202AcceptedResponse } from "../lib/httpResponseHelper.js";
 
@@ -109,7 +109,7 @@ export async function initiateProcessing({
       await sqs.send(
         new SendMessageCommand({
           QueueUrl: queueUrl,
-          MessageBody: JSON.stringify({ userId, requestId, traceparent, correlationId, payload }),
+          MessageBody: JSON.stringify({ userId, requestId, traceparent, correlationId, source: context.get("requestSource"), payload }),
           MessageAttributes: {
             requestId: { DataType: "String", StringValue: requestId },
             userId: { DataType: "String", StringValue: userId },

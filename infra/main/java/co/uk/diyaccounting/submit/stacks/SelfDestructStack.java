@@ -263,6 +263,9 @@ public class SelfDestructStack extends Stack {
                 selfDestructLambdaEnv,
                 "LAST_KNOWN_GOOD_PROTECTION_HOURS",
                 String.valueOf(LAST_KNOWN_GOOD_PROTECTION_HOURS));
+        // The two repositories whose live- tag for this deployment the teardown removes.
+        putIfNotNull(selfDestructLambdaEnv, "ECR_REPOSITORY_NAME", props.sharedNames().ecr.ecrRepositoryName);
+        putIfNotNull(selfDestructLambdaEnv, "UE1_ECR_REPOSITORY_NAME", props.sharedNames().ecr.ue1EcrRepositoryName);
 
         infof(
                 "Creating SelfDestructStack for domain: %s (dashed: %s) in region: %s",

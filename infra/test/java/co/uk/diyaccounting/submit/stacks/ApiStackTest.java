@@ -415,6 +415,86 @@ class ApiStackTest {
         assertFalse(properties.containsKey("AuthorizerId"), "OPTIONS preflight must not require an authorizer");
     }
 
+    @Test
+    void theAuthorisersDependOnEachOtherInAChainSoTheyDeleteOneAtATime() {
+        ApiStack stack = synthApiStack();
+        Template template = Template.fromStack(stack);
+        var authorizerIds =
+                template.findResources("AWS::ApiGatewayV2::Authorizer").keySet();
+        assertEquals(4, authorizerIds.size());
+
+        Map<String, List<String>> authorizerDependencies = new java.util.HashMap<>();
+        for (String authorizerId : authorizerIds) {
+            authorizerDependencies.put(
+                    authorizerId,
+                    dependsOnOf(template, authorizerId).stream()
+                            .filter(authorizerIds::contains)
+                            .toList());
+        }
+        var first = authorizerDependencies.entrySet().stream()
+                .filter(entry -> entry.getValue().isEmpty())
+                .map(Map.Entry::getKey)
+                .toList();
+        assertEquals(1, first.size(), "exactly one authoriser depends on no other authoriser");
+        for (var entry : authorizerDependencies.entrySet()) {
+            if (entry.getKey().equals(first.get(0))) continue;
+            assertEquals(1, entry.getValue().size(), entry.getKey() + " depends on exactly one other authoriser");
+        }
+        assertEquals(
+                authorizerIds.size() - 1,
+                authorizerDependencies.values().stream()
+                        .flatMap(List::stream)
+                        .distinct()
+                        .count(),
+                "no two authorisers depend on the same one, so the chain does not branch");
+    }
+
+    @Test
+    void everyRouteIntegrationAndStageDependsOnTheLastAuthoriserSoTheyDeleteBeforeAnyAuthoriser() {
+        ApiStack stack = synthApiStack();
+        Template template = Template.fromStack(stack);
+        var authorizerIds =
+                template.findResources("AWS::ApiGatewayV2::Authorizer").keySet();
+        var dependedOnByAnAuthorizer = authorizerIds.stream()
+                .flatMap(authorizerId -> dependsOnOf(template, authorizerId).stream())
+                .collect(java.util.stream.Collectors.toSet());
+        var last = authorizerIds.stream()
+                .filter(authorizerId -> !dependedOnByAnAuthorizer.contains(authorizerId))
+                .toList();
+        assertEquals(1, last.size(), "exactly one authoriser ends the chain");
+
+        for (String type :
+                List.of("AWS::ApiGatewayV2::Route", "AWS::ApiGatewayV2::Integration", "AWS::ApiGatewayV2::Stage")) {
+            var resourceIds = template.findResources(type).keySet();
+            assertFalse(resourceIds.isEmpty(), "the stack holds a " + type);
+            for (String resourceId : resourceIds) {
+                assertTrue(
+                        dependsOnOf(template, resourceId).contains(last.get(0)),
+                        resourceId + " (" + type + ") depends on the last authoriser " + last.get(0));
+            }
+        }
+        assertTrue(
+                dependsOnOf(
+                                template,
+                                template.findResources("AWS::ApiGatewayV2::Api")
+                                        .keySet()
+                                        .iterator()
+                                        .next())
+                        .stream()
+                        .noneMatch(authorizerIds::contains),
+                "the HTTP API itself depends on no authoriser");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> dependsOnOf(Template template, String logicalId) {
+        var resources = (Map<String, Object>) template.toJSON().get("Resources");
+        var resource = (Map<String, Object>) resources.get(logicalId);
+        Object dependsOn = resource.get("DependsOn");
+        if (dependsOn == null) return List.of();
+        if (dependsOn instanceof String single) return List.of(single);
+        return (List<String>) dependsOn;
+    }
+
     @SuppressWarnings("unchecked")
     private static String authorizerLogicalIdForAudience(Template template, List<String> audience) {
         var authorizers = template.findResources(

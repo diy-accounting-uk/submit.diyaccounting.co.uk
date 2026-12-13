@@ -164,6 +164,12 @@ public class NightlyIngestionWorkflow {
         /** The ECB reference rate pull job's Lambda, built in every environment. */
         IFunction fxRatePullLambda();
 
+        /**
+         * The spreadsheets downloads pull job's Lambda, built in every environment; it records nothing
+         * where it is given no read role.
+         */
+        IFunction spreadsheetsDownloadsPullLambda();
+
         /** Imported by name from {@code AnalyticsStack}: {@code DataQuality.runLambda}. */
         IFunction dataQualityRunLambda();
 
@@ -262,6 +268,11 @@ public class NightlyIngestionWorkflow {
                         msAdsCostPullLambda)));
         ingestionParallel.branch(
                 buildTask(scope, prefix + "-Nightly-FxRatePull", "FX rate pull", props.fxRatePullLambda()));
+        ingestionParallel.branch(buildTask(
+                scope,
+                prefix + "-Nightly-SpreadsheetsDownloadsPull",
+                "spreadsheets downloads pull",
+                props.spreadsheetsDownloadsPullLambda()));
 
         var dataQualityTask =
                 buildTask(scope, prefix + "-Nightly-DataQuality", "data quality run", props.dataQualityRunLambda());

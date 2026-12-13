@@ -177,7 +177,7 @@ describe("resolveProjectNumber", () => {
 });
 
 describe("oauth.toml drive_browser entry", () => {
-  test("is a web client with no id yet, in the sign-in client's project, with the ci set origins", async () => {
+  test("is a web client with no id yet, in the sign-in client's project, with the ci set and DIYA Ledger origins", async () => {
     const fs = await import("node:fs");
     const { clients } = parseConfig(fs.readFileSync("infra/google/gcp/oauth.toml", "utf-8"));
     const drive = clients.find((client) => client.purpose === "drive_browser");
@@ -190,6 +190,8 @@ describe("oauth.toml drive_browser entry", () => {
         "https://ci-set1.submit.diyaccounting.co.uk",
         "https://ci-set2.submit.diyaccounting.co.uk",
         "https://ci.diya-gl.co.uk",
+        "https://ledger.diyaccounting.co.uk",
+        "https://ci-ledger.diyaccounting.co.uk",
       ]),
     );
   });

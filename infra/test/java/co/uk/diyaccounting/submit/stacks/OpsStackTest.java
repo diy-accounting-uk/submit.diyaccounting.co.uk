@@ -173,6 +173,33 @@ class OpsStackTest {
     }
 
     @Test
+    void lifecycleTomlTracksTheRuntimeTheCanariesRun() throws java.io.IOException {
+        OpsStack opsStack = synthOpsStack("prod", null, "https://submit.diyaccounting.co.uk/");
+        Template template = Template.fromStack(opsStack);
+
+        String trackedRuntime = lifecycleCurrent("Synthetics Puppeteer Runtime");
+        var canaries = template.findResources("AWS::Synthetics::Canary");
+        assertEquals(2, canaries.size());
+        for (var canary : canaries.values()) {
+            @SuppressWarnings("unchecked")
+            var properties = (Map<String, Object>) canary.get("Properties");
+            assertEquals(trackedRuntime, properties.get("RuntimeVersion"));
+        }
+    }
+
+    private static String lifecycleCurrent(String name) throws java.io.IOException {
+        String toml = java.nio.file.Files.readString(java.nio.file.Path.of("lifecycle.toml"));
+        var entries = java.util.Arrays.stream(toml.split("\\[\\[lifecycle]]"))
+                .filter(entry -> entry.contains("name = \"" + name + "\""))
+                .toList();
+        assertEquals(1, entries.size(), "lifecycle.toml holds one entry named " + name);
+        var current =
+                java.util.regex.Pattern.compile("(?m)^current = \"([^\"]*)\"").matcher(entries.get(0));
+        assertTrue(current.find(), "the " + name + " entry names its current version");
+        return current.group(1);
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void canariesWaitForTheRolePropagationWhichWaitsForTheRoleAndItsPolicy() {
         OpsStack opsStack = synthOpsStack("prod", null, "https://submit.diyaccounting.co.uk/");

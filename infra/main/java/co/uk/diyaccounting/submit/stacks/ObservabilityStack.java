@@ -30,6 +30,7 @@ import co.uk.diyaccounting.submit.utils.KindCdk;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.RetentionDaysConverter;
 import co.uk.diyaccounting.submit.utils.RumWebVitalsAlarm;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,7 +52,11 @@ import software.amazon.awscdk.services.cloudtrail.Trail;
 import software.amazon.awscdk.services.cloudwatch.Alarm;
 import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
 import software.amazon.awscdk.services.cloudwatch.Metric;
+import software.amazon.awscdk.services.cloudwatch.MetricOptions;
 import software.amazon.awscdk.services.cloudwatch.TreatMissingData;
+import software.amazon.awscdk.services.ecr.IRepository;
+import software.amazon.awscdk.services.ecr.Repository;
+import software.amazon.awscdk.services.ecr.RepositoryAttributes;
 import software.amazon.awscdk.services.events.EventPattern;
 import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.RuleTargetInput;
@@ -67,6 +72,10 @@ import software.amazon.awscdk.services.iam.PolicyDocumentProps;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.iam.Role;
 import software.amazon.awscdk.services.iam.ServicePrincipal;
+import software.amazon.awscdk.services.lambda.Architecture;
+import software.amazon.awscdk.services.lambda.DockerImageCode;
+import software.amazon.awscdk.services.lambda.DockerImageFunction;
+import software.amazon.awscdk.services.lambda.EcrImageCodeProps;
 import software.amazon.awscdk.services.logs.CfnResourcePolicy;
 import software.amazon.awscdk.services.logs.ILogGroup;
 import software.amazon.awscdk.services.logs.LogGroup;
@@ -1020,6 +1029,8 @@ public class ObservabilityStack extends Stack {
                 .treatMissingData(TreatMissingData.BREACHING)
                 .build();
 
+        createLiveImageCheck(props);
+
         // Row 6: Lambda errors and throttles on the live deployment. Narrowed from an
         // unscoped "{envName}-" prefix, which matched every retired deployment's functions
         // (about 4,700 series) against CloudWatch's 500-series SEARCH limit and never rendered.
@@ -1615,5 +1626,160 @@ public class ObservabilityStack extends Stack {
         if (equalTo != null) builder.equalTo(equalTo);
         if (notEquals != null) builder.notEquals(notEquals);
         return builder.build();
+    }
+
+    /**
+     * An hourly check that the deployment CloudFront serves still has the image its functions run,
+     * and the alarm that fires when one is gone. An ECR lifecycle expiry or a delete takes the image
+     * out from under a live deployment; Lambda keeps serving warm instances and fails once they go
+     * cold, hours later. The function runs the environment image, so it does not depend on the
+     * application image it checks.
+     */
+    private void createLiveImageCheck(ObservabilityStackProps props) {
+        var prefix = props.resourceNamePrefix();
+        var sharedNames = props.sharedNames();
+        var functionName = prefix + "-live-image-check";
+        var alarmName = prefix + "-live-image-missing";
+        // The apex serves the live deployment; on ci a set is served on its slot host first and
+        // reaches the apex only when promoted, so the slot hosts are checked too.
+        var liveHosts = new ArrayList<String>();
+        liveHosts.add(sharedNames.envDomainName);
+        liveHosts.addAll(sharedNames.ciSlotHostNames);
+
+        IRepository repository = Repository.fromRepositoryAttributes(
+                this,
+                prefix + "-LiveImageCheck-EcrRepo",
+                RepositoryAttributes.builder()
+                        .repositoryArn(sharedNames.ecr.ecrRepositoryArn)
+                        .repositoryName(sharedNames.ecr.ecrRepositoryName)
+                        .build());
+
+        var logGroup =
+                ensureLogGroupWithDependency(this, prefix + "-LiveImageCheckLogGroup", "/aws/lambda/" + functionName);
+
+        var liveImageCheckFunction = DockerImageFunction.Builder.create(this, prefix + "-LiveImageCheckFn")
+                .functionName(functionName)
+                .code(DockerImageCode.fromEcr(
+                        repository,
+                        EcrImageCodeProps.builder()
+                                .tagOrDigest(props.baseImageTag())
+                                .cmd(List.of("app/functions/infra/liveImageCheck.ingestHandler"))
+                                .build()))
+                .timeout(Duration.minutes(5))
+                .memorySize(256)
+                .architecture(Architecture.ARM_64)
+                .environment(new PopulatedMap<String, String>()
+                        .with("ENVIRONMENT_NAME", props.envName())
+                        .with("LIVE_HOSTS", String.join(",", liveHosts))
+                        .with("HOLDING_DOMAIN", sharedNames.holdingDomainName)
+                        .with("LIVE_IMAGE_ALARM_NAME", alarmName))
+                .logGroup(logGroup.logGroup())
+                .build();
+        liveImageCheckFunction.getNode().addDependency(logGroup.ensureResource());
+
+        // The two list calls take no resource scoping. The reads are narrowed to this account's
+        // distributions, this environment's deployment functions in either region, and this
+        // environment's two repositories.
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudfront:ListDistributions", "lambda:ListFunctions"))
+                .resources(List.of("*"))
+                .build());
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudfront:ListTagsForResource"))
+                .resources(List.of("arn:aws:cloudfront::%s:distribution/*".formatted(this.getAccount())))
+                .build());
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("lambda:GetFunction"))
+                .resources(List.of(
+                        "arn:aws:lambda:*:%s:function:%s-*-app-*".formatted(this.getAccount(), props.envName())))
+                .build());
+        // The check sets its own alarm with a reason naming the deployment and each function, which
+        // the alarm-to-issue Lambda reads; the metric carries only the environment.
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudwatch:SetAlarmState"))
+                .resources(List.of(
+                        "arn:aws:cloudwatch:%s:%s:alarm:%s".formatted(this.getRegion(), this.getAccount(), alarmName)))
+                .build());
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("ecr:DescribeImages"))
+                .resources(List.of(sharedNames.ecr.ecrRepositoryArn, sharedNames.ecr.ue1EcrRepositoryArn))
+                .build());
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudwatch:PutMetricData"))
+                .resources(List.of("*"))
+                .conditions(Map.of("StringEquals", Map.of("cloudwatch:namespace", "Submit/Ops")))
+                .build());
+
+        var scheduleRuleName = functionName + "-schedule";
+        Rule.Builder.create(this, prefix + "-LiveImageCheckSchedule")
+                .ruleName(scheduleRuleName)
+                .description("Check hourly that the live deployment's functions still have their image")
+                .schedule(Schedule.rate(Duration.hours(1)))
+                .targets(List.of(
+                        LambdaFunction.Builder.create(liveImageCheckFunction).build()))
+                .build();
+
+        // No SnsAction: the alarm-state-change rule in every deployment's OpsStack matches this
+        // environment's shared-alarm prefix and routes it to Telegram and the GitHub-issue Lambda.
+        // A new alarm has no data, so missing data reads as not breaching; a check that cannot run
+        // is the check-failed alarm's below.
+        Alarm.Builder.create(this, prefix + "-LiveImageMissingAlarm")
+                .alarmName(alarmName)
+                .alarmDescription("A function of the live deployment has lost its image: its digest is gone from"
+                        + " ECR, or Lambda reads it as ImageDeleted, and it fails once its warm instances go cold."
+                        + " The check's log names the deployment and each function. Copying the digest back does"
+                        + " not bring a function with ImageDeleted back. Recover from a worktree at the"
+                        + " deployment's commit: npm run deploy:app-" + props.envName()
+                        + " -- --deployment <name> --skip-web, which publishes new versions and moves the pc"
+                        + " aliases. A check that cannot run raises " + prefix + "-live-image-check-failed.")
+                .metric(Metric.Builder.create()
+                        .namespace("Submit/Ops")
+                        .metricName("LiveImageMissing")
+                        .dimensionsMap(Map.of("EnvironmentName", props.envName()))
+                        .statistic("Maximum")
+                        .period(Duration.hours(1))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+
+        // The schedule's invocation of a function whose own image is gone fails in EventBridge and
+        // adds no Errors point, so the check that stopped shows here.
+        Alarm.Builder.create(this, prefix + "-LiveImageCheckFailedAlarm")
+                .alarmName(prefix + "-live-image-check-failed")
+                .alarmDescription("The schedule could not invoke the live image check, so a missing live image would"
+                        + " go unseen. An invocation fails when the check's own image is gone or the function is"
+                        + " missing: redeploy the " + props.envName() + " environment stacks.")
+                .metric(Metric.Builder.create()
+                        .namespace("AWS/Events")
+                        .metricName("FailedInvocations")
+                        .dimensionsMap(Map.of("RuleName", scheduleRuleName))
+                        .statistic("Sum")
+                        .period(Duration.hours(1))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+
+        Alarm.Builder.create(this, prefix + "-LiveImageCheckErrorsAlarm")
+                .alarmName(functionName + "-errors")
+                .alarmDescription("The live image check errored, so a missing live image would go unseen")
+                .metric(liveImageCheckFunction.metricErrors(
+                        MetricOptions.builder().period(Duration.hours(1)).build()))
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
     }
 }

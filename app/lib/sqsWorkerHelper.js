@@ -48,6 +48,16 @@ export function isRetryableError(error) {
 class SqsRecordParseError extends Error {}
 
 /**
+ * The queue's maxReceiveCount, which a worker whose event source reports batch item failures is
+ * given as SQS_MAX_RECEIVE_COUNT; undefined for a worker whose event source does not.
+ * @returns {number|undefined}
+ */
+function maxReceiveCountReported() {
+  const value = Number.parseInt(process.env.SQS_MAX_RECEIVE_COUNT ?? "", 10);
+  return Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+/**
  * Run the per-record loop every SQS worker Lambda repeats: env validation, salt
  * initialisation, JSON body parsing, id extraction, AsyncLocalStorage context, and error
  * handling.
@@ -60,15 +70,20 @@ class SqsRecordParseError extends Error {}
  *   - "rethrow": always re-throw, so SQS retries or DLQs the message. For callers whose
  *     processor already persists its own outcome and leaves nothing that could get stuck in a
  *     half-finished state.
- *   - "classify": re-throw only when isRetryableError(error) is true; a terminal error goes to
- *     options.onTerminalError instead and the loop moves on. For callers polled for an async
- *     result, where a terminal error must be recorded rather than retried forever.
+ *   - "classify": a retryable error (isRetryableError) is handed back to SQS for another try; a
+ *     terminal error goes to options.onTerminalError instead and the loop moves on. For callers
+ *     polled for an async result, where a terminal error must be recorded rather than retried
+ *     forever. Where SQS_MAX_RECEIVE_COUNT is set, the record goes back as a batch item failure,
+ *     logged as a warning, until its last receive, which re-throws so the Lambda errors alarm
+ *     counts it; without it a retryable error re-throws on every receive.
  * @param {string} [options.userContextKey="userSub"] - AsyncLocalStorage key (and log field
  *   name) the extracted user id is stored under; some callers read it back as "userId"
  * @param {(payload: any, ids: {userId: string, requestId: string, traceparent: string, correlationId: string}) => Promise<void>} options.processRecord
  *   - the caller's business logic for one record, including any success/failure persistence
  * @param {(error: Error, ids: {userId: string, requestId: string, traceparent: string, correlationId: string, payload: any}) => Promise<void>} [options.onTerminalError]
  *   - called for a terminal error under the "classify" policy, after logging; required when errorPolicy is "classify"
+ * @returns {Promise<{batchItemFailures: Array<{itemIdentifier: string}>}|undefined>} the records SQS is to try
+ *   again, or nothing when every record is done (Lambda reads no answer as the whole batch done)
  */
 export async function processSqsRecords(
   event,
@@ -78,6 +93,9 @@ export async function processSqsRecords(
   validateEnv(requiredEnv);
 
   logger.info({ message: "SQS Worker entry", recordCount: event.Records?.length });
+
+  const maxReceiveCount = maxReceiveCountReported();
+  const batchItemFailures = [];
 
   for (const record of event.Records || []) {
     let userId;
@@ -115,6 +133,8 @@ export async function processSqsRecords(
       context.set("requestId", requestId);
       context.set("traceparent", traceparent);
       context.set("correlationId", correlationId);
+      // The request's source travels with the message; a message without one is from an older sender.
+      context.set("requestSource", body.source || "other");
       if (userId) context.set(userContextKey, userId);
       // The caller's email travels in the payload because a worker invocation has an empty context;
       // resolveActorClass() reads it to class the worker's recorded calls as customer, test or synthetic.
@@ -146,7 +166,41 @@ export async function processSqsRecords(
       }
 
       if (isRetryableError(error)) {
-        logger.warn({ message: "Transient error in worker, re-throwing for SQS retry", error: error.message, requestId });
+        const receiveCount = Number.parseInt(record.attributes?.ApproximateReceiveCount ?? "", 10);
+        if (maxReceiveCount && !Number.isInteger(receiveCount)) {
+          logger.error({
+            message: "Transient error on a record with no receive count, re-throwing",
+            error: error.message,
+            requestId,
+            messageId: record.messageId,
+            maxReceiveCount,
+          });
+          throw error;
+        }
+        if (maxReceiveCount && receiveCount < maxReceiveCount) {
+          logger.warn({
+            message: "Transient error in worker, handing the record back for SQS retry",
+            error: error.message,
+            requestId,
+            messageId: record.messageId,
+            receiveCount,
+            maxReceiveCount,
+          });
+          batchItemFailures.push({ itemIdentifier: record.messageId });
+          continue;
+        }
+        if (!maxReceiveCount) {
+          logger.warn({ message: "Transient error in worker, re-throwing for SQS retry", error: error.message, requestId });
+          throw error;
+        }
+        logger.error({
+          message: "Transient error on the record's last receive, re-throwing",
+          error: error.message,
+          requestId,
+          messageId: record.messageId,
+          receiveCount,
+          maxReceiveCount,
+        });
         throw error;
       }
 
@@ -162,4 +216,5 @@ export async function processSqsRecords(
       // Do not re-throw terminal errors to avoid infinite SQS retry loops
     }
   }
+  return batchItemFailures.length > 0 ? { batchItemFailures } : undefined;
 }

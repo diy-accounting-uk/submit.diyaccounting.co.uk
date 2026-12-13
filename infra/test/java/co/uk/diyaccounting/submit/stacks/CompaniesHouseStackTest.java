@@ -674,6 +674,16 @@ class CompaniesHouseStackTest {
     }
 
     @Test
+    void publicRegisterLambdaHasNoAuthorizer() {
+        CompaniesHouseStack stack = synthCompaniesHouseStack();
+
+        assertEquals(HttpMethod.GET, stack.companiesHousePublicRegisterGetLambdaProps.httpMethod());
+        assertEquals("/api/v1/public/company-register", stack.companiesHousePublicRegisterGetLambdaProps.urlPath());
+        assertFalse(stack.companiesHousePublicRegisterGetLambdaProps.jwtAuthorizer());
+        assertFalse(stack.companiesHousePublicRegisterGetLambdaProps.customAuthorizer());
+    }
+
+    @Test
     void publicDeadlinesLambdaNamesTheApiKeySecret() {
         CompaniesHouseStack stack = synthCompaniesHouseStack(API_KEY_ARN);
         Template template = Template.fromStack(stack);

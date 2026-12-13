@@ -53,6 +53,25 @@ vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
   };
 });
 
+const mockCloudFormationSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudformation", () => ({
+  CloudFormationClient: class {
+    send(...args) {
+      return mockCloudFormationSend(...args);
+    }
+  },
+  ListStackResourcesCommand: class ListStackResourcesCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  },
+  DescribeStackEventsCommand: class DescribeStackEventsCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  },
+}));
+
 import { readFileSync } from "node:fs";
 import {
   escapeTelegramMarkdown,
@@ -616,6 +635,164 @@ describe("activityTelegramForwarder", () => {
       expect(body.chat_id).toBe("@diy_ci_ops");
       expect(body.text).toContain("ci-app-ApiStack");
       expect(body.text).toContain("UPDATE\\_ROLLBACK\\_COMPLETE");
+    });
+
+    describe("an ApiStack in DELETE_FAILED", () => {
+      const STACK_NAME = "prod-42ca648-app-ApiStack";
+      const API_STACK_ID = `arn:aws:cloudformation:eu-west-2:972912397388:stack/${STACK_NAME}/uuid-456`;
+      const deleteFailed = (stackId) => ({
+        "source": "aws.cloudformation",
+        "detail-type": "CloudFormation Stack Status Change",
+        "detail": { "stack-id": stackId, "status-details": { status: "DELETE_FAILED" } },
+      });
+      const resource = (ResourceType, ResourceStatus) => ({ ResourceType, ResourceStatus });
+      const stackEvent = (ResourceStatus, LogicalResourceId = STACK_NAME) => ({ LogicalResourceId, ResourceStatus });
+      // Newest first, as CloudFormation answers: the stack's delete attempts, each started and failed,
+      // the authorizers' own failures among them, then the update before the delete began.
+      const eventsOfDeleteAttempts = (attempts) => {
+        const events = [];
+        for (let attempt = 0; attempt < attempts; attempt++) {
+          events.push(
+            stackEvent("DELETE_FAILED"),
+            stackEvent("DELETE_FAILED", "AllClientsCognitoAuthorizer"),
+            stackEvent("DELETE_IN_PROGRESS"),
+          );
+        }
+        events.push(stackEvent("UPDATE_COMPLETE"), stackEvent("DELETE_FAILED"));
+        return events;
+      };
+      const answer =
+        ({ resources, events }) =>
+        (command) => {
+          if (command.constructor.name === "ListStackResourcesCommand") return Promise.resolve(resources);
+          return Promise.resolve(events);
+        };
+      const authorizersOnly = {
+        StackResourceSummaries: [
+          resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED"),
+          resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED"),
+          resource("AWS::ApiGatewayV2::Api", "DELETE_COMPLETE"),
+          resource("AWS::ApiGatewayV2::Route", "DELETE_COMPLETE"),
+        ],
+      };
+
+      beforeEach(() => {
+        mockCloudFormationSend.mockReset();
+      });
+
+      test("sends nothing when every failed resource is an HTTP API authorizer and the destroy deletes it again", async () => {
+        mockCloudFormationSend.mockImplementation(
+          answer({ resources: authorizersOnly, events: { StackEvents: eventsOfDeleteAttempts(1) } }),
+        );
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        const commands = mockCloudFormationSend.mock.calls.map(([command]) => command);
+        expect(commands.map((command) => command.constructor.name)).toEqual(["ListStackResourcesCommand", "DescribeStackEventsCommand"]);
+        expect(commands[0].input).toEqual({ StackName: API_STACK_ID, NextToken: undefined });
+        expect(commands[1].input).toEqual({ StackName: API_STACK_ID, NextToken: undefined });
+        expect(global.fetch).not.toHaveBeenCalled();
+      });
+
+      test("sends nothing for the failure of the destroy's last plain delete", async () => {
+        mockCloudFormationSend.mockImplementation(
+          answer({ resources: authorizersOnly, events: { StackEvents: eventsOfDeleteAttempts(3) } }),
+        );
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).not.toHaveBeenCalled();
+      });
+
+      test("forwards an authorizer-only DELETE_FAILED once the destroy's retries are spent", async () => {
+        mockCloudFormationSend.mockImplementation(
+          answer({ resources: authorizersOnly, events: { StackEvents: eventsOfDeleteAttempts(4) } }),
+        );
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+        expect(body.chat_id).toBe("@diy_ci_ops");
+        expect(body.text).toContain(STACK_NAME);
+      });
+
+      test("counts the stack's DELETE_FAILED events across pages of its events", async () => {
+        const events = eventsOfDeleteAttempts(4);
+        mockCloudFormationSend.mockImplementation((command) => {
+          if (command.constructor.name === "ListStackResourcesCommand") return Promise.resolve(authorizersOnly);
+          if (command.input.NextToken === undefined) return Promise.resolve({ StackEvents: events.slice(0, 6), NextToken: "events-2" });
+          return Promise.resolve({ StackEvents: events.slice(6) });
+        });
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(mockCloudFormationSend).toHaveBeenCalledTimes(3);
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
+
+      test("forwards it to the ops chat when a resource other than an authorizer failed", async () => {
+        mockCloudFormationSend.mockImplementation(
+          answer({
+            resources: {
+              StackResourceSummaries: [
+                resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED"),
+                resource("AWS::ApiGatewayV2::Stage", "DELETE_FAILED"),
+              ],
+            },
+            events: { StackEvents: eventsOfDeleteAttempts(1) },
+          }),
+        );
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+        expect(body.chat_id).toBe("@diy_ci_ops");
+        expect(body.text).toContain(STACK_NAME);
+        expect(body.text).toContain("DELETE\\_FAILED");
+      });
+
+      test("forwards it when a later page of the resources holds a failure other than an authorizer", async () => {
+        mockCloudFormationSend
+          .mockResolvedValueOnce({
+            StackResourceSummaries: [resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED")],
+            NextToken: "page-2",
+          })
+          .mockResolvedValueOnce({ StackResourceSummaries: [resource("AWS::Lambda::Permission", "DELETE_FAILED")] });
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(mockCloudFormationSend).toHaveBeenCalledTimes(2);
+        expect(mockCloudFormationSend.mock.calls[1][0].input.NextToken).toBe("page-2");
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
+
+      test("forwards it when the stack's resources cannot be listed", async () => {
+        mockCloudFormationSend.mockRejectedValue(new Error("AccessDenied"));
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
+
+      test("forwards it when the stack's events cannot be read", async () => {
+        mockCloudFormationSend.mockImplementation((command) => {
+          if (command.constructor.name === "ListStackResourcesCommand") return Promise.resolve(authorizersOnly);
+          return Promise.reject(new Error("AccessDenied"));
+        });
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
+
+      test("forwards a DELETE_FAILED of another stack without listing its resources", async () => {
+        await handler(deleteFailed("arn:aws:cloudformation:eu-west-2:972912397388:stack/prod-42ca648-app-AuthStack/uuid-789"));
+
+        expect(mockCloudFormationSend).not.toHaveBeenCalled();
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
     });
 
     test("sends nothing for a successful CloudFormation stack change", async () => {

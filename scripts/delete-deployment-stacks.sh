@@ -4,7 +4,7 @@
 
 # @capability OPS-146 Delete a deployment's app stacks in parallel waves
 # - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends. Last, when every stack deleted cleanly, it removes the deployment's `live-<deployment>` tag from its image in both ECR repositories, so the lifecycle rules can expire that image again; after a forced delete it keeps the tag and prints why.
 # - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 # - **Entry:** `scripts/delete-deployment-stacks.sh`
 # - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -26,13 +26,19 @@ fi
 
 DEPLOYMENT="$1"
 PREFIX="${DEPLOYMENT}-app-"
+ENVIRONMENT="${DEPLOYMENT%%-*}"
+LIVE_IMAGE_TAG="live-${DEPLOYMENT}"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 POLL_SECONDS="${DELETE_POLL_SECONDS:-5}"
 MAX_POLLS=720
 AUTHORIZER_RETRY_SECONDS="${DELETE_AUTHORIZER_RETRY_SECONDS:-30}"
-AUTHORIZER_RETRIES=3
+AUTHORIZER_RETRIES="$(sed -n 's/^export const AUTHORIZER_DELETE_RETRIES = \([0-9][0-9]*\);$/\1/p' "$(dirname "$0")/../app/lib/stackDeleteRetries.js")"
+if [ -z "$AUTHORIZER_RETRIES" ]; then
+  echo "No AUTHORIZER_DELETE_RETRIES in app/lib/stackDeleteRetries.js" >&2
+  exit 2
+fi
 
 # Prints the stack's status once it is no longer DELETE_IN_PROGRESS, DOES_NOT_EXIST when it is gone.
 # Polls every POLL_SECONDS: the AWS CLI waiter polls every 30 seconds, which added up to 30 seconds
@@ -78,6 +84,14 @@ only_authorizers_failed_to_delete() {
   return 0
 }
 
+# A stack that did not delete cleanly may have left a function that runs the deployment's image,
+# so its reason is recorded and the live image tag stays. Waves run in background subshells, so
+# the record is a file, not a variable.
+KEPT_RESOURCES="$WORK_DIR/kept-resources"
+record_kept_resources() {
+  echo "$1" >>"$KEPT_RESOURCES"
+}
+
 delete_stack_in_region() {
   local STACK="$1" REGION="$2"
   local STATUS
@@ -104,6 +118,9 @@ delete_stack_in_region() {
     aws cloudformation delete-stack --stack-name "$STACK" --region "$REGION" \
       --deletion-mode FORCE_DELETE_STACK || true
     wait_for_stack_delete "$STACK" "$REGION" >/dev/null
+    record_kept_resources "$STACK in $REGION was force deleted, which keeps the resources that failed to delete"
+  elif [ "$STATUS" != "DOES_NOT_EXIST" ]; then
+    record_kept_resources "$STACK in $REGION ended $STATUS"
   fi
 }
 
@@ -238,6 +255,24 @@ delete_wave() {
   done
 }
 
+# Removes the deployment's live tag from its image. Deleting by tag removes only the tag when the
+# image carries others, and every application image also carries its app- tag, so the image stays
+# and the lifecycle rules count it among the application images again. A tag left behind keeps an
+# image nobody runs, which breaks nothing, so a failure is printed and the teardown goes on.
+remove_live_image_tag() {
+  local REPOSITORY="$1" REGION="$2" REMOVED
+  if REMOVED=$(aws ecr batch-delete-image --repository-name "$REPOSITORY" --region "$REGION" \
+    --image-ids imageTag="$LIVE_IMAGE_TAG" --query 'length(imageIds)' --output text 2>&1); then
+    if [ "$REMOVED" = "0" ]; then
+      echo "No image in $REPOSITORY carries $LIVE_IMAGE_TAG"
+    else
+      echo "Removed $LIVE_IMAGE_TAG from $REPOSITORY"
+    fi
+  else
+    echo "Could not remove $LIVE_IMAGE_TAG from $REPOSITORY: $REMOVED"
+  fi
+}
+
 echo "=== Phase 1: SelfDestruct + Ops + Publish (no dependents) ==="
 delete_wave "Phase 1" \
   "${PREFIX}SelfDestructStack:eu-west-2" \
@@ -273,3 +308,12 @@ wait "$EDGE_PID"
 cat "$WORK_DIR/edge.log"
 
 echo "=== Stack deletion complete ==="
+
+echo "=== Live image tag ==="
+if [ -s "$KEPT_RESOURCES" ]; then
+  echo "Keeping $LIVE_IMAGE_TAG, because a stack may have left functions that run its image:"
+  while read -r LINE; do echo "  $LINE"; done <"$KEPT_RESOURCES"
+else
+  remove_live_image_tag "${ENVIRONMENT}-env-ecr" eu-west-2
+  remove_live_image_tag "${ENVIRONMENT}-env-ecr-us-east-1" us-east-1
+fi

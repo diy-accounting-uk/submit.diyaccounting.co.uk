@@ -128,7 +128,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [CH-03](#ch-03-search-the-companies-house-register) Search the Companies House register: use when a user types a company name or number and needs matching results to pick from.
     - [CH-04](#ch-04-fetch-a-company-profile) Fetch a company profile: use when a filing journey has a company number and needs the company's registered details.
     - [CH-20](#ch-20-look-up-a-companys-filing-deadlines-with-no-sign-in) Look up a company's filing deadlines with no sign-in: use when a director with no account wants to know when a company's accounts and confirmation statement are next due.
-    - [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in: use when a page with no sign-in builds a company's book from what Companies House holds: its profile, its current officers and its last filed accounts.
+    - [CH-22](#ch-22-read-a-companys-register-for-a-prefilled-package-with-no-sign-in) Read a company's register for a prefilled package with no sign-in: use when a page with no sign-in builds a company's book from what Companies House holds (its profile, its current officers and its last filed accounts), or checks a book's business details against the register.
     - [CH-23](#ch-23-keep-a-watch-list-of-companies) Keep a watch list of companies: use when a signed-in user wants the companies they look after in one list, with each one's next accounts and confirmation statement dates.
     - [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record) Read plain reports on a company from its Companies House record: use when a reader wants a company's filing record, people, share capital, charges, history or accounts figures from the register.
   - [Registered office and email](#registered-office-and-email-ch)
@@ -265,6 +265,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [OPS-16](#ops-16-run-dynamodb-data-migrations) Run DynamoDB data migrations: use when a stored data shape must change across a deploy boundary, or a migration needs a manual re-run.
   - [Alarms, triage and probes](#alarms-triage-and-probes-ops)
     - [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing) Redact and gate unattended-agent output before publishing: use when an unattended agent's output must reach a public GitHub surface safely.
+    - [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone) Alarm when the image of the live deployment is gone: use when an environment's live deployment may have lost its container image (an ECR lifecycle expiry or a delete) before its functions go cold.
     - [OPS-18](#ops-18-run-alarm-triage) Run alarm triage: use when an [ALARM] issue needs an automated first-pass triage.
     - [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows) Kill-switch to stop unattended agent workflows: use when an unattended agent path must be stopped immediately across an environment.
     - [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths) Enforce daily run budgets for agent paths: use when an unattended agent workflow needs a daily cap on how many results it posts.
@@ -424,6 +425,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake: use when the previous day's Stripe balance transactions, charges or subscriptions must land in the lake.
     - [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake: use when DIY Accounting Limited's own P&L and balance sheet must land in the lake from its resident diya-gl book.
     - [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake: use when the previous day's settled PayPal receipts and refunds must land in the lake, or a range of past days must be backfilled.
+    - [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake) Pull the spreadsheets site's zip downloads into the lake: use when a question is about how many spreadsheet packages were downloaded, by package, year end or caller.
   - [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data)
     - [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views: use when a new or changed Athena view under infra/main/resources/analytics/views must deploy with the stack.
     - [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks: use when new lake partitions must be registered and a Glue Data Quality ruleset run must be started.
@@ -435,7 +437,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data: use when a new DORA, probe or agent-run view must read GitHub Actions data the dora-row action writes.
     - [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds: use when a new environment needs a monthly cost budget alarm or, in prod, anomaly detection.
     - [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format: use when the management account's billing export must be created or changed for downstream cost copy.
-    - [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once: use when an environment's analytics lake bucket has moved to the lake account and the objects of the old bucket in the primary account must reach the new one, once.
   - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data)
     - [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot: use when the eight one-stop objectives must be precomputed so the dashboard route never queries Athena directly.
     - [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API: use when the operator dashboard page needs its snapshot data over HTTP.
@@ -1811,8 +1812,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### CH-22 Read a company's register for a prefilled package with no sign-in
 
-- **Use when:** a page with no sign-in builds a company's book from what Companies House holds: its profile, its current officers and its last filed accounts.
-- **Does:** companiesHousePublicRegisterGet.js answers GET /api/v1/public/company-register?number= with no authorizer. It answers profile (company name and number, date of creation, registered office, next and last accounts periods, last accounts type), officers (each current officer's name, role and appointment date) and filedAccounts (the last filed set's iXBRL text, a pdf mark, or a none mark). The profile and officers fields carry the names buildBookFromRegister takes. It reads the profile, the officers and, through fetchLastFiledAccounts, the accounts filing history and the newest set's document. It answers JSON errors for an unknown company, a document over the response limit and a 429 from Companies House. It sets Cache-Control on a found answer so CloudFront keeps it for an hour.
+- **Use when:** a page with no sign-in builds a company's book from what Companies House holds (its profile, its current officers and its last filed accounts), or checks a book's business details against the register.
+- **Does:** companiesHousePublicRegisterGet.js answers GET /api/v1/public/company-register?number= with no authorizer. It answers profile (company name and number, date of creation, registered office, next and last accounts periods, last accounts type, accounting reference date, and the confirmation statement's last and next made-up dates and next due date), officers (each current officer's name, role and appointment date) and filedAccounts (the last filed set's iXBRL text, a pdf mark, or a none mark). The profile and officers fields carry the names buildBookFromRegister takes. It reads the profile, the officers and, through fetchLastFiledAccounts, the accounts filing history and the newest set's document. It answers JSON errors for an unknown company, a document over the response limit and a 429 from Companies House. It sets Cache-Control on a found answer so CloudFront keeps it for an hour.
 - **Run:** `curl 'https://submit.diyaccounting.co.uk/api/v1/public/company-register?number=00000001'`
 - **Entry:** `app/functions/companies-house/companiesHousePublicRegisterGet.js:ingestHandler`
 - **Files:** app/functions/companies-house/companiesHousePublicRegisterGet.js, app/unit-tests/functions/companiesHousePublicRegisterGet.test.js, app/services/companiesHouseFiledAccounts.js, app/system-tests/companiesHouseSimulator.system.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java
@@ -2790,7 +2791,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- generated:area OPS -->
 - [Deploy pipeline](#deploy-pipeline-ops): [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys) Cancel superseded push-triggered deploys · [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch) Derive environment and deployment names from a branch · [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention) Look up AWS resources by domain convention · [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain) Update Route53/CloudFront origins for a domain · [OPS-05](#ops-05-promote-a-ci-deployment-to-the-ci-apex) Promote a CI deployment to the CI apex · [OPS-06](#ops-06-run-the-full-deployment-pipeline) Run the full deployment pipeline · [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3) Lean-deploy app code to Lambda and S3 · [OPS-08](#ops-08-deploy-a-single-cdk-stack-on-demand) Deploy a single CDK stack on demand · [OPS-09](#ops-09-deploy-environment-stacks-and-populate-secrets) Deploy environment stacks and populate secrets · [OPS-156](#ops-156-build-an-environment-image-and-deploy-one-environment-stack) Build an environment image and deploy one environment stack · [OPS-157](#ops-157-write-an-environments-secrets-into-aws-secrets-manager) Write an environment's secrets into AWS Secrets Manager · [OPS-182](#ops-182-provision-the-customer-email-sender) Provision the customer email sender · [OPS-131](#ops-131-serve-the-404-page-and-extensionless-paths-at-the-edge) Serve the 404 page and extensionless paths at the edge · [OPS-132](#ops-132-enable-dynamodb-pitr-on-deploy) Enable DynamoDB PITR on deploy · [OPS-133](#ops-133-serve-the-root-domain-holding-page) Serve the root-domain holding page · [OPS-134](#ops-134-monitor-github-actions-ci-from-the-cli) Monitor GitHub Actions CI from the CLI · [OPS-135](#ops-135-look-up-the-cloudfront-distribution-serving-an-origin) Look up the CloudFront distribution serving an origin · [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs) Retrieve CloudFormation stack outputs · [OPS-137](#ops-137-export-cognito-users-for-reporting-or-backup) Export Cognito users for reporting or backup · [OPS-143](#ops-143-remove-unlisted-pages-from-the-published-sitemap) Remove unlisted pages from the published sitemap · [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment) Write the videos, the bundles and the home activity list into the deployed pages for the environment · [OPS-144](#ops-144-set-up-node-npm-dependencies-and-optionally-java-for-a-job) Set up Node, npm dependencies and optionally Java for a job · [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role) Assume an AWS role by OIDC, with an optional chained deploy role · [OPS-147](#ops-147-deploy-the-application-stacks-of-a-deployment) Deploy the application stacks of a deployment · [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id) Stop a stack deploy when one resource stalls with no physical id · [OPS-149](#ops-149-finish-a-deployment) Finish a deployment · [OPS-150](#ops-150-build-a-deployment) Build a deployment
 - [ci slot pool and sweep](#ci-slot-pool-and-sweep-ops): [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot) Claim, release and track a CI deployment slot · [OPS-11](#ops-11-queue-ci-branch-deploys-in-creation-order) Queue CI branch deploys in creation order · [OPS-12](#ops-12-clean-up-expired-test-users) Clean up expired test users · [OPS-13](#ops-13-auto-destroy-stale-ci-deployments) Auto-destroy stale CI deployments · [OPS-14](#ops-14-destroy-a-named-prod-deployment-on-demand) Destroy a named prod deployment on demand · [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks) Wait for a CI slot, then sweep stale stacks · [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves) Delete a deployment's app stacks in parallel waves · [OPS-15](#ops-15-serialize-lane-test-user-rotation-jobs) Serialize lane test-user rotation jobs · [OPS-16](#ops-16-run-dynamodb-data-migrations) Run DynamoDB data migrations
-- [Alarms, triage and probes](#alarms-triage-and-probes-ops): [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing) Redact and gate unattended-agent output before publishing · [OPS-18](#ops-18-run-alarm-triage) Run alarm triage · [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows) Kill-switch to stop unattended agent workflows · [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths) Enforce daily run budgets for agent paths · [OPS-21](#ops-21-auto-close-resolved-alarm-issues) Auto-close resolved alarm issues · [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope) Verify a triage draft-PR stays in scope · [OPS-23](#ops-23-raise-an-issue-from-a-probe-test-failure) Raise an issue from a probe-test failure · [OPS-24](#ops-24-gate-probes-on-the-main-apex-deploy) Gate probes on the main apex deploy · [OPS-25](#ops-25-record-dora-and-probe-metrics) Record DORA and probe metrics · [OPS-26](#ops-26-run-the-automated-test-suite-in-ci) Run the automated test suite in CI · [OPS-159](#ops-159-run-the-unit-system-and-browser-test-tiers-in-ci) Run the unit, system and browser test tiers in CI · [OPS-160](#ops-160-synth-the-cdk-app-for-the-ci-and-prod-environments-in-ci) Synth the CDK app for the ci and prod environments in CI · [OPS-161](#ops-161-run-the-simulator-proxy-and-exploratory-crawl-behaviour-tests-in-ci) Run the simulator, proxy and exploratory crawl behaviour tests in CI · [OPS-162](#ops-162-bundle-submitcss-at-publish-time) Bundle submit.css at publish time · [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily) Submit the declared sitemaps to Search Console daily · [OPS-197](#ops-197-check-the-runners-browser-install-in-one-job) Check the runner's browser install in one job · [OPS-27](#ops-27-run-probe-tests-against-deployed-environments) Run probe tests against deployed environments · [OPS-70](#ops-70-forward-operational-activity-events-to-telegram) Forward operational activity events to Telegram · [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms) Create GitHub issues from CloudWatch alarms · [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events) Open private GitHub issues from trusted AWS and Companies House events · [OPS-186](#ops-186-verify-a-trusted-event-issue-against-its-source-record) Verify a trusted-event issue against its source record · [OPS-187](#ops-187-check-a-trusted-event-issue-against-its-source-and-label-the-result) Check a trusted-event issue against its source and label the result · [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod) Prove the trusted event path on ci and prod · [OPS-191](#ops-191-render-the-operator-dashboard-without-a-browser-session) Render the operator dashboard without a browser session · [OPS-192](#ops-192-judge-the-operator-dashboard-each-night-and-write-the-report) Judge the operator dashboard each night and write the report · [OPS-193](#ops-193-review-the-operator-dashboard-each-night) Review the operator dashboard each night · [OPS-194](#ops-194-run-a-read-only-nova-agent) Run a read-only Nova agent · [OPS-195](#ops-195-replay-the-alarm-triage-prompt-over-invented-alarms) Replay the alarm triage prompt over invented alarms · [OPS-72](#ops-72-forward-bedrock-budget-alerts) Forward Bedrock budget alerts · [OPS-73](#ops-73-detect-404-scan-rate-attacks) Detect 404 scan-rate attacks · [OPS-74](#ops-74-detect-waf-blocked-scan-attacks) Detect WAF-blocked scan attacks · [OPS-75](#ops-75-run-nightly-security-lake-analysis) Run nightly Security Lake analysis · [OPS-76](#ops-76-gather-alarm-evidence-for-investigation) Gather alarm evidence for investigation · [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm) Look up the customer behind a submission-failure alarm · [OPS-77](#ops-77-silence-alarms-during-deployment-teardown) Silence alarms during deployment teardown · [OPS-78](#ops-78-verify-an-alarm-issues-claimed-transition) Verify an alarm issue's claimed transition · [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget) Track an alarm family's daily remedy budget · [OPS-80](#ops-80-build-aws-console-deep-links-for-operators) Build AWS console deep links for operators
+- [Alarms, triage and probes](#alarms-triage-and-probes-ops): [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing) Redact and gate unattended-agent output before publishing · [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone) Alarm when the image of the live deployment is gone · [OPS-18](#ops-18-run-alarm-triage) Run alarm triage · [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows) Kill-switch to stop unattended agent workflows · [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths) Enforce daily run budgets for agent paths · [OPS-21](#ops-21-auto-close-resolved-alarm-issues) Auto-close resolved alarm issues · [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope) Verify a triage draft-PR stays in scope · [OPS-23](#ops-23-raise-an-issue-from-a-probe-test-failure) Raise an issue from a probe-test failure · [OPS-24](#ops-24-gate-probes-on-the-main-apex-deploy) Gate probes on the main apex deploy · [OPS-25](#ops-25-record-dora-and-probe-metrics) Record DORA and probe metrics · [OPS-26](#ops-26-run-the-automated-test-suite-in-ci) Run the automated test suite in CI · [OPS-159](#ops-159-run-the-unit-system-and-browser-test-tiers-in-ci) Run the unit, system and browser test tiers in CI · [OPS-160](#ops-160-synth-the-cdk-app-for-the-ci-and-prod-environments-in-ci) Synth the CDK app for the ci and prod environments in CI · [OPS-161](#ops-161-run-the-simulator-proxy-and-exploratory-crawl-behaviour-tests-in-ci) Run the simulator, proxy and exploratory crawl behaviour tests in CI · [OPS-162](#ops-162-bundle-submitcss-at-publish-time) Bundle submit.css at publish time · [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily) Submit the declared sitemaps to Search Console daily · [OPS-197](#ops-197-check-the-runners-browser-install-in-one-job) Check the runner's browser install in one job · [OPS-27](#ops-27-run-probe-tests-against-deployed-environments) Run probe tests against deployed environments · [OPS-70](#ops-70-forward-operational-activity-events-to-telegram) Forward operational activity events to Telegram · [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms) Create GitHub issues from CloudWatch alarms · [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events) Open private GitHub issues from trusted AWS and Companies House events · [OPS-186](#ops-186-verify-a-trusted-event-issue-against-its-source-record) Verify a trusted-event issue against its source record · [OPS-187](#ops-187-check-a-trusted-event-issue-against-its-source-and-label-the-result) Check a trusted-event issue against its source and label the result · [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod) Prove the trusted event path on ci and prod · [OPS-191](#ops-191-render-the-operator-dashboard-without-a-browser-session) Render the operator dashboard without a browser session · [OPS-192](#ops-192-judge-the-operator-dashboard-each-night-and-write-the-report) Judge the operator dashboard each night and write the report · [OPS-193](#ops-193-review-the-operator-dashboard-each-night) Review the operator dashboard each night · [OPS-194](#ops-194-run-a-read-only-nova-agent) Run a read-only Nova agent · [OPS-195](#ops-195-replay-the-alarm-triage-prompt-over-invented-alarms) Replay the alarm triage prompt over invented alarms · [OPS-72](#ops-72-forward-bedrock-budget-alerts) Forward Bedrock budget alerts · [OPS-73](#ops-73-detect-404-scan-rate-attacks) Detect 404 scan-rate attacks · [OPS-74](#ops-74-detect-waf-blocked-scan-attacks) Detect WAF-blocked scan attacks · [OPS-75](#ops-75-run-nightly-security-lake-analysis) Run nightly Security Lake analysis · [OPS-76](#ops-76-gather-alarm-evidence-for-investigation) Gather alarm evidence for investigation · [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm) Look up the customer behind a submission-failure alarm · [OPS-77](#ops-77-silence-alarms-during-deployment-teardown) Silence alarms during deployment teardown · [OPS-78](#ops-78-verify-an-alarm-issues-claimed-transition) Verify an alarm issue's claimed transition · [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget) Track an alarm family's daily remedy budget · [OPS-80](#ops-80-build-aws-console-deep-links-for-operators) Build AWS console deep links for operators
 - [Security and compliance](#security-and-compliance-ops): [OPS-28](#ops-28-enforce-commit-identity-allowlist) Enforce commit identity allowlist · [OPS-29](#ops-29-verify-commit-signatures-on-pull-requests) Verify commit signatures on pull requests · [OPS-30](#ops-30-run-codeql-security-scanning) Run CodeQL security scanning · [OPS-32](#ops-32-detect-cloudformation-drift) Detect CloudFormation drift · [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants) Enforce workflow-to-workflow permission grants · [OPS-34](#ops-34-validate-github-actions-workflow-files) Validate GitHub Actions workflow files · [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state) Verify third-party console configuration against declared state · [OPS-36](#ops-36-configure-dependabot-dependency-updates) Configure Dependabot dependency updates · [OPS-37](#ops-37-check-https-certificate-expiry) Check HTTPS certificate expiry · [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc) Renew the local TLS certificate by GitHub OIDC · [OPS-38](#ops-38-run-the-weekly-compliance-test-check) Run the weekly compliance-test check · [OPS-39](#ops-39-generate-a-software-bill-of-materials) Generate a software bill of materials · [OPS-218](#ops-218-read-dmarc-aggregate-reports) Read DMARC aggregate reports · [OPS-219](#ops-219-check-the-weeks-dmarc-reports) Check the week's DMARC reports
 - [Data protection and privacy](#data-protection-and-privacy-ops): [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure) Delete a customer's data for GDPR erasure · [OPS-41](#ops-41-export-a-customers-gdpr-subject-access-data) Export a customer's GDPR subject-access data · [OPS-42](#ops-42-guide-icogdpr-compliance) Guide ICO/GDPR compliance · [OPS-43](#ops-43-rotate-stored-email-address-hashes) Rotate stored email-address hashes · [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data) Roll the MCP blob key without breaking sealed data · [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap) Replace a Google refresh token or OAuth client without a gap · [OPS-184](#ops-184-run-a-full-key-rotation-with-the-operator) Run a full key rotation with the operator · [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt) Hash and rotate the subject-ID salt · [OPS-165](#ops-165-check-every-secret-against-its-rotation-schedule) Check every secret against its rotation schedule · [OPS-215](#ops-215-list-every-github-secret-and-variable-in-the-readme) List every GitHub secret and variable in the README · [OPS-45](#ops-45-manage-aws-secrets-manager-entries-and-rotation-tags) Manage AWS Secrets Manager entries and rotation tags · [OPS-166](#ops-166-roll-one-secret-without-an-environment-deploy) Roll one secret without an environment deploy · [OPS-169](#ops-169-rotate-the-user-sub-hash-salt-and-re-key-every-store) Rotate the user sub hash salt and re-key every store · [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables) Clear test records out of the customer tables · [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds) Expire the test items a table already holds · [OPS-170](#ops-170-check-public-surfaces-for-keys-in-the-rotation-set) Check public surfaces for keys in the rotation set · [OPS-210](#ops-210-scan-every-repository-and-branch-for-secrets) Scan every repository and branch for secrets · [OPS-211](#ops-211-report-the-security-state-of-every-repository-in-one-ranked-report) Report the security state of every repository in one ranked report · [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records) Query and persist per-consumer security-state records · [OPS-47](#ops-47-check-fraud-prevention-header-record-freshness) Check fraud-prevention header record freshness · [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly) Check the listing register against the bundle catalogue monthly · [OPS-214](#ops-214-write-llmstxt-llms-fulltxt-and-a-markdown-copy-of-each-page-into-the-deployed-web-root) Write llms.txt, llms-full.txt and a Markdown copy of each page into the deployed web root · [OPS-48](#ops-48-verify-backup-health-daily) Verify backup health daily · [OPS-49](#ops-49-request-a-site-or-holding-page-certificate) Request a site or holding-page certificate · [OPS-50](#ops-50-drill-and-test-pitr-database-restoration) Drill and test PITR database restoration
 - [Video, publishing and accessibility](#video-publishing-and-accessibility-ops): [OPS-51](#ops-51-publish-build-artifacts-and-documentation) Publish build artifacts and documentation · [OPS-52](#ops-52-auto-record-demo-videos-on-prod-deploy) Auto-record demo videos on prod deploy · [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly) Verify YouTube channel consistency weekly · [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys) Orchestrate demo-video recording journeys · [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video) Overlay pointer and caption cues on video · [OPS-90](#ops-90-encode-captured-video-frames-and-captions) Encode captured video frames and captions · [OPS-91](#ops-91-validate-video-scene-scripts-and-timing) Validate video scene scripts and timing · [OPS-92](#ops-92-redact-secrets-from-video-artefacts) Redact secrets from video artefacts · [OPS-93](#ops-93-publish-demo-videos-to-youtube) Publish demo videos to YouTube · [OPS-94](#ops-94-play-demo-videos-on-the-public-site) Play demo videos on the public site · [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site) Check every public video is embedded on the site · [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video) Build the walkthrough panel under each video · [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online) Record a real spreadsheet workbook in Collabora Online · [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows) Generate WCAG accessibility compliance rows · [OPS-96](#ops-96-scan-pages-for-accessibility-violations) Scan pages for accessibility violations · [OPS-97](#ops-97-compile-the-compliance-audit-report) Compile the compliance audit report
@@ -2897,7 +2898,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-07 Lean-deploy app code to Lambda and S3
 
 - **Use when:** a fast iteration deploy of app or web code is needed, without a full CDK deploy.
-- **Does:** deploy-app.js builds the ARM64 Docker image and pushes it to ECR. It updates every Lambda function's code, publishes a version and moves the pc alias. It syncs web assets to S3 with RUM injection, updates and publishes the page router CloudFront Function from the same pages, and invalidates CloudFront, leaving CloudFormation drift the next full deploy reconciles.
+- **Does:** deploy-app.js builds the ARM64 Docker image and pushes it to ECR tagged `app-<commit>` and `latest`. It tags that image `live-<deployment>` in both regions, then updates every Lambda function's code, publishes a version and moves the pc alias. It syncs web assets to S3 with RUM injection, updates and publishes the page router CloudFront Function from the same pages, and invalidates CloudFront, leaving CloudFormation drift the next full deploy reconciles.
 - **Run:** `npm run deploy:app-ci`; `npm run deploy:app-prod`; `node scripts/deploy-app.js`
 - **Entry:** `scripts/deploy-app.js:resolveDeployment`; `scripts/deploy-app.js:dockerBuildAndPush`
 - **Files:** scripts/deploy-app.js
@@ -3095,7 +3096,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-150 Build a deployment
 
 - **Use when:** reading or changing how one deployment builds before its stacks deploy: the Maven package, the Docker image, the ECR pushes and the secret check.
-- **Does:** deploy-build.yml is called by deploy.yml. It packages the CDK jars, builds the base image, pushes it to ECR in eu-west-2 and us-east-1, validates the required secrets, and reports each result to the caller.
+- **Does:** deploy-build.yml is called by deploy.yml. It packages the CDK jars, builds the base image, pushes it to ECR in eu-west-2 and us-east-1 tagged `app-<commit>`, tags it `live-<deployment>` in both regions, validates the required secrets, and reports each result to the caller.
 - **Run:** no command; deploy.yml calls it (see OPS-06)
 - **Entry:** `.github/workflows/deploy-build.yml`
 - **Files:** .github/workflows/deploy-build.yml
@@ -3149,7 +3150,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-13 Auto-destroy stale CI deployments
 
 - **Use when:** a stale or finished ci deployment must be torn down, or a live one's self-destruct timer needs resetting.
-- **Does:** SelfDestructStack schedules an EventBridge rule that invokes selfDestruct.js's ingestHandler. The handler deletes a CI deployment's stacks in dependency order and removes leftover S3 buckets and resources. destroy-ci.yml runs the sweep on a schedule, skipping any slot a deploy still holds.
+- **Does:** SelfDestructStack schedules an EventBridge rule that invokes selfDestruct.js's ingestHandler. The handler deletes a CI deployment's stacks in dependency order and removes leftover S3 buckets and resources. Once the stacks are gone it removes the deployment's `live-<deployment>` image tag from both ECR repositories. destroy-ci.yml runs the sweep on a schedule, skipping any slot a deploy still holds.
 - **Run:** `gh workflow run destroy-ci.yml -f deployment-name=<name> -f sweep-for-stacks=<true|false>`
 - **Entry:** `app/functions/infra/selfDestruct.js:ingestHandler`
 - **Files:** .github/workflows/destroy-ci.yml, .github/workflows/keepalive.yml, infra/main/java/co/uk/diyaccounting/submit/stacks/SelfDestructStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SelfDestructStackTest.java, app/functions/infra/selfDestruct.js, app/system-tests/selfDestruct.system.test.js, app/unit-tests/functions/selfDestruct.test.js
@@ -3179,7 +3180,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-146 Delete a deployment's app stacks in parallel waves
 
 - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends. Last, when every stack deleted cleanly, it removes the deployment's `live-<deployment>` tag from its image in both ECR repositories, so the lifecycle rules can expire that image again; after a forced delete it keeps the tag and prints why.
 - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 - **Entry:** `scripts/delete-deployment-stacks.sh`
 - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -3210,6 +3211,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:group alarms-triage-and-probes-ops -->
 - [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing) Redact and gate unattended-agent output before publishing
+- [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone) Alarm when the image of the live deployment is gone
 - [OPS-18](#ops-18-run-alarm-triage) Run alarm triage
 - [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows) Kill-switch to stop unattended agent workflows
 - [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths) Enforce daily run budgets for agent paths
@@ -3258,6 +3260,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** .github/actions/publish-filter/action.yml, scripts/redact-triage-output.mjs, app/unit-tests/scripts/redactTriageOutput.test.js
 - **Keywords:** redact, publish filter, guardrail, bedrock, deny patterns, agent output, unattended agent
 - **Related:** OPS-18
+
+#### OPS-220 Alarm when the image of the live deployment is gone
+
+- **Use when:** an environment's live deployment may have lost its container image (an ECR lifecycle expiry or a delete) before its functions go cold.
+- **Does:** liveImageCheck.js runs hourly. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it lists the image functions in eu-west-2 and us-east-1 and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
+- **Run:** no command; the schedule invokes it
+- **Entry:** `app/functions/infra/liveImageCheck.js:ingestHandler`
+- **Files:** app/functions/infra/liveImageCheck.js, app/unit-tests/functions/liveImageCheck.test.js, app/unit-tests/functions/liveImageCheckHandler.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java
+- **Keywords:** live image missing, image deleted, ecr lifecycle, resolved image uri, cold start outage
+- **Related:** OPS-13
 
 #### OPS-18 Run alarm triage
 
@@ -4584,7 +4596,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-114 Provision ECR image repositories
 
 - **Use when:** the ECR repositories the Lambda Docker images push to need creating with lifecycle policies.
-- **Does:** EcrStack creates the ECR repositories and image lifecycle policies the Lambda Docker images are pushed to.
+- **Does:** EcrStack creates the ECR repositories and image lifecycle policies the Lambda Docker images are pushed to. A rule per kind of image selects it by tag prefix: `live-` (an image a deployment runs, never expired), untagged (one day), `env-` (newest 50) and `app-` (newest 10).
 - **Run:** `npm run cdk:synth-environment`
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java`
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java
@@ -4763,8 +4775,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 ## Analytics and finance (DATA)
 
 <!-- generated:area DATA -->
-- [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
-- [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format · [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once
+- [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake · [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake) Pull the spreadsheets site's zip downloads into the lake
+- [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
 - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data): [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot · [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API · [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard · [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators · [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator · [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing · [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch · [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow · [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch) Replay one analytics nightly by dispatch
 - [Site-side analytics and RUM](#site-side-analytics-and-rum-data): [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic) Classify visitor kind as human, bot or synthetic · [DATA-24](#data-24-load-ga4-analytics-on-site-pages) Load GA4 analytics on site pages · [DATA-25](#data-25-configure-and-gate-cloudwatch-rum) Configure and gate CloudWatch RUM · [DATA-26](#data-26-render-the-operator-objectives-dashboard) Render the operator objectives dashboard
 - [SQL views](#sql-views-data): [DATA-27](#data-27-sql-views-activity-and-traffic) SQL views: activity and traffic · [DATA-68](#data-68-sql-view-campaign-results-by-place) SQL view: campaign results by place · [DATA-28](#data-28-sql-views-revenue-and-subscription) SQL views: revenue and subscription · [DATA-29](#data-29-sql-views-submission-and-compliance) SQL views: submission and compliance · [DATA-30](#data-30-sql-views-cost) SQL views: cost · [DATA-31](#data-31-sql-views-dora-and-operations) SQL views: DORA and operations
@@ -4788,6 +4800,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake
 - [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake
 - [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
+- [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake) Pull the spreadsheets site's zip downloads into the lake
 <!-- /generated:group lake-ingestion-data -->
 
 #### DATA-01 Publish activity events to the bus
@@ -4899,6 +4912,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Keywords:** paypal donations pull, paypal receipts, paypal refunds, currency conversion, backfill, curated paypal, paypal_donations, revenue view
 - **Related:** DATA-09, DATA-48
 
+#### DATA-80 Pull the spreadsheets site's zip downloads into the lake
+
+- **Use when:** a question is about how many spreadsheet packages were downloaded, by package, year end or caller.
+- **Does:** spreadsheetsDownloadsPull.js assumes the spreadsheets account's log read role, runs one CloudWatch Logs Insights query over the spreadsheets distribution's access log for successful GET requests under /zips/, and writes one gzipped NDJSON object a UTC day under curated/spreadsheets/spreadsheets_zip_downloads/: downloads by file name, caller class (browser or automated) and referrer class (submit or other). The first run reads back to the history start; later runs re-read the last few days. SpreadsheetsDownloadsTables.java provisions the Glue table and v_spreadsheets_zip_downloads_daily splits the file name into package and year end.
+- **Run:** no command; see Does and Entry
+- **Entry:** `app/functions/analytics/spreadsheetsDownloadsPull.js:handler`
+- **Files:** app/functions/analytics/spreadsheetsDownloadsPull.js, app/unit-tests/analytics/spreadsheetsDownloadsPull.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/SpreadsheetsDownloadsTables.java, infra/main/resources/analytics/views/v_spreadsheets_zip_downloads_daily.sql
+- **Keywords:** spreadsheets downloads, zip downloads, package downloads, cloudfront access log, logs insights, year end, donations per download
+- **Related:** DATA-05, DATA-28
+
 ### Lake infrastructure, quality and cost (DATA)
 
 <!-- generated:group lake-infrastructure-quality-and-cost-data -->
@@ -4912,7 +4935,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data
 - [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds
 - [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
-- [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once) Copy the analytics lake into the lake account once
 <!-- /generated:group lake-infrastructure-quality-and-cost-data -->
 
 #### DATA-10 Create or replace Athena business views
@@ -5013,15 +5035,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/SubmitCostReporting.java, infra/test/java/co/uk/diyaccounting/submit/SubmitCostReportingTest.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CostExportStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CostExportStackTest.java
 - **Keywords:** focus format, bcmdataexports, management account, standalone cdk app, cost export bucket, cost-copy role
 - **Related:** DATA-08
-
-#### DATA-79 Copy the analytics lake into the lake account once
-
-- **Use when:** an environment's analytics lake bucket has moved to the lake account and the objects of the old bucket in the primary account must reach the new one, once.
-- **Does:** copy-lake.sh copies every object of the old lake bucket to the new one with `aws s3 sync`, compacted/ included, since no rule re-creates it. It counts the old bucket's objects before the copy and the new bucket's after it, and fails when the new count is lower. Then it writes `copy-lake/done` to the new bucket. A later run that finds that object, or finds no old bucket, copies nothing, so a second sync never puts an old snapshot or compaction state over a newer one.
-- **Run:** `scripts/copy-lake.sh <old-bucket> <new-bucket>`; called by the `copy lake` job of `deploy-environment.yml`
-- **Entry:** `scripts/copy-lake.sh`
-- **Files:** scripts/copy-lake.sh, app/unit-tests/scripts/copyLake.test.js, .github/workflows/deploy-environment.yml
-- **Keywords:** lake account, copy lake, s3 sync, one-time copy, analytics lake, done marker, object count
 
 ### Nightly publish and orchestration (DATA)
 
@@ -7601,7 +7614,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - amended accounts: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house)
 - amount owed: [HMRC-04](#hmrc-04-retrieve-vat-liabilities)
 - analytics event: [SITE-04](#site-04-track-visits-via-session-beacon)
-- analytics lake: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup), [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
+- analytics lake: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
 - analytics nightly missed: [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch)
 - analytics-pull: [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing)
 - analytics_storage: [SITE-15](#site-15-show-and-persist-cookie-consent)
@@ -7991,7 +8004,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cloudformation: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - cloudformation drift: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [OPS-32](#ops-32-detect-cloudformation-drift)
 - cloudfront: [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention), [OPS-115](#ops-115-provision-the-edgecloudfront-stack)
-- cloudfront access log: [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
+- cloudfront access log: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
 - cloudfront access logs: [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena)
 - cloudfront alias: [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain), [OPS-127](#ops-127-upsert-route53-alias-and-plain-records-via-custom-resource)
 - cloudfront bypass: [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront)
@@ -8035,6 +8048,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cognito user pool: [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention)
 - cognito-registered host: [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot)
 - cold start: [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts)
+- cold start outage: [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone)
 - collab branch: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - collab loop: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - collabora: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
@@ -8139,7 +8153,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - copilot instructions: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - copilot review: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - copilot workspace setup: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
-- copy lake: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - copyright header: [DEV-20](#dev-20-check-spdx-licence-headers)
 - corporation tax: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [CH-15](#ch-15-file-a-company-tax-return-with-hmrc), [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets), [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live), [SS-04](#ss-04-apply-book-edits-and-derivations)
 - corporation tax payment date: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
@@ -8415,7 +8428,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - donate template: [SS-22](#ss-22-take-stripe-and-paypal-donations)
 - donation: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donation_prompt: [SS-33](#ss-33-send-diya-gl-ga4-events)
-- done marker: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
+- donations per download: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - donor: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donors who submit: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - dora: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
@@ -8466,6 +8479,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - early delete: [BILL-18](#bill-18-delete-a-diya-gl-book)
 - earnings: [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals)
 - ecommerce events: [SS-32](#ss-32-send-ga4-ecommerce-and-download-events)
+- ecr lifecycle: [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone)
 - ecr push: [OPS-156](#ops-156-build-an-environment-image-and-deploy-one-environment-stack)
 - ecr repository: [OPS-114](#ops-114-provision-ecr-image-repositories)
 - edge stack: [OPS-115](#ops-115-provision-the-edgecloudfront-stack)
@@ -8918,6 +8932,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - identity-sandbox: [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration)
 - identity.toml: [DATA-37](#data-37-federate-lambda-credentials-to-google-cloud), [DATA-42](#data-42-sync-gcp-workload-identity-and-org-policy)
 - identityprovider google: [DATA-62](#data-62-read-and-forecast-the-microsoft-advertising-account)
+- image deleted: [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone)
 - image diff: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
 - image stack: [OPS-156](#ops-156-build-an-environment-image-and-deploy-one-environment-stack)
 - import chain: [OPS-162](#ops-162-bundle-submitcss-at-publish-time)
@@ -9034,7 +9049,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - knowledge base: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector), [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - kpi review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - kyc: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect)
-- lake account: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - lake bucket: [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
 - lake keys: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
 - lambda: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
@@ -9098,6 +9112,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - listing register: [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly)
 - listings check: [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly)
 - listings-check.yml: [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly)
+- live image missing: [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone)
 - live mode: [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status)
 - live transaction engine: [CH-27](#ch-27-send-a-companys-own-company-tax-return-to-hmrc-as-a-test-in-live)
 - llm as judge: [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them)
@@ -9133,6 +9148,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - logos: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - logout: [SITE-01](#site-01-sign-customers-in-via-cognito)
 - logout beacon: [SITE-04](#site-04-track-visits-via-session-beacon)
+- logs insights: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - look pass: [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them)
 - lookup resources: [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention)
 - loopback: [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
@@ -9338,7 +9354,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - oauth facade: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - oauth state: [SITE-17](#site-17-trace-and-secure-client-requests)
 - oauth.toml: [DATA-44](#data-44-assert-google-oauth-client-configuration)
-- object count: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - object expiration: [OPS-128](#ops-128-generate-s3-lifecycle-rules-for-storage-tiering)
 - objectives report: [DEV-55](#dev-55-review-the-operator-dashboard)
 - obligation formatting: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
@@ -9364,7 +9379,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - one pull request: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - one-stop dashboard: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - one-stop objectives: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot), [DATA-26](#data-26-render-the-operator-objectives-dashboard)
-- one-time copy: [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once)
 - open work: [DEV-27](#dev-27-render-the-open-work-board), [SS-46](#ss-46-render-the-spreadsheets-work-board)
 - open_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - openapi 3.0.3: [DEV-13](#dev-13-generate-the-openapi-spec-from-cdk-route-definitions)
@@ -9425,6 +9439,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - p&l: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - p60: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
 - pa11y: [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard), [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments), [SS-45](#ss-45-run-compliance-checks)
+- package downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - package manager: [OPS-36](#ops-36-configure-dependabot-dependency-updates)
 - package zip: [SS-16](#ss-16-write-workbooks-from-diya-gl-data)
 - package zips: [SS-09](#ss-09-build-package-zips-and-the-catalogue)
@@ -9811,6 +9826,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - resident-tax-agent: [BILL-04](#bill-04-enforce-bundle-entitlement-on-a-request), [BILL-22](#bill-22-check-diya-gl-retention-entitlement)
 - resident-tax-agent licence: [BILL-33](#bill-33-enforce-and-consume-activity-tokens)
 - resident-vat-comp: [BILL-59](#bill-59-create-a-custom-campaign-pass)
+- resolved image uri: [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone)
 - resource manager: [DATA-45](#data-45-apply-ga4-and-gcp-iam-role-bindings)
 - resource name: [OPS-82](#ops-82-provide-a-shared-dynamodb-client)
 - resource naming: [OPS-125](#ops-125-name-and-tag-cdk-resources-consistently)
@@ -9903,7 +9919,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - s3 listing: [BILL-19](#bill-19-list-a-users-diya-gl-books)
 - s3 repository: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
 - s3 retrieval: [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book)
-- s3 sync: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [DATA-79](#data-79-copy-the-analytics-lake-into-the-lake-account-once), [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing), [SS-09](#ss-09-build-package-zips-and-the-catalogue)
+- s3 sync: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing), [SS-09](#ss-09-build-package-zips-and-the-catalogue)
 - sa103: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
 - sa103 mapping: [SS-07](#ss-07-publish-the-diya-gl-format-specification-page)
 - safe logger: [OPS-86](#ops-86-provide-structured-pii-redacting-logging)
@@ -10121,6 +10137,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - spotless: [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally)
 - spreadsheet video: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
 - spreadsheets contract: [HMRC-08](#hmrc-08-parse-vat-returns-from-a-bulk-csv-file)
+- spreadsheets downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - spreadsheets homepage: [SS-21](#ss-21-serve-the-spreadsheets-product-catalogue-and-downloads)
 - spreadsheets mcp: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - spreadsheets product: [SITE-11](#site-11-promote-sibling-products-and-partners)
@@ -10637,6 +10654,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - xmldom: [CH-11](#ch-11-parse-xml-safely)
 - xxe: [CH-11](#ch-11-parse-xml-safely)
 - yaml syntax: [OPS-34](#ops-34-validate-github-actions-workflow-files)
+- year end: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - year-end: [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary)
 - year-end calculation: [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary)
 - year-end sequence: [SS-08](#ss-08-generate-spreadsheet-packages-from-product-modules)
@@ -10648,6 +10666,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - youtube upload: [OPS-93](#ops-93-publish-demo-videos-to-youtube), [DEV-41](#dev-41-publish-videos-to-the-youtube-channel)
 - youtube-check.yml: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - youtube-upload.js: [DATA-46](#data-46-configure-the-youtube-channel-as-code), [DEV-41](#dev-41-publish-videos-to-the-youtube-channel)
+- zip downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - zip package: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - zip upload: [SS-36](#ss-36-deploy-the-spreadsheets-and-diya-gl-sites)
 - zips: [SS-21](#ss-21-serve-the-spreadsheets-product-catalogue-and-downloads)

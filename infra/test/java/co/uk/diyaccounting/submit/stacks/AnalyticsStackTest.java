@@ -78,7 +78,7 @@ class AnalyticsStackTest {
                                 "DataFormatConversionConfiguration",
                                 Match.objectLike(Map.of("Enabled", true)))))));
 
-        analytics.resourceCountIs("AWS::Glue::Table", 44);
+        analytics.resourceCountIs("AWS::Glue::Table", 45);
         analytics.hasResourceProperties(
                 "AWS::Glue::Table",
                 Match.objectLike(Map.of(
@@ -146,7 +146,7 @@ class AnalyticsStackTest {
         // (the custom resource below is what actually creates the view). One more named query
         // per BusinessViews view, including v_activity_started_daily and its hourly
         // counterpart, v_activity_started_hourly.
-        analytics.resourceCountIs("AWS::Athena::NamedQuery", 84);
+        analytics.resourceCountIs("AWS::Athena::NamedQuery", 85);
 
         // The union view is created by the shared Athena view Provider, which polls the query to
         // a terminal state, so a failed CREATE OR REPLACE VIEW fails the stack update.
@@ -353,20 +353,14 @@ class AnalyticsStackTest {
     class WhenTheLakeIsInItsOwnAccount {
 
         @Test
-        void theOnlyLakeBucketHereIsTheRetiredOneAndTheFirehoseRolesCanSetTheObjectAcl() throws IOException {
+        void noLakeBucketIsHereAndTheFirehoseRolesCanSetTheObjectAcl() throws IOException {
             Template analytics = synthAnalyticsTemplate();
 
             var bucketNames = analytics.findResources("AWS::S3::Bucket").values().stream()
                     .map(resource -> String.valueOf(((Map<?, ?>) resource.get("Properties")).get("BucketName")))
                     .filter(name -> name.contains("-analytics-"))
                     .toList();
-            assertEquals(List.of("prod-env-analytics-lake-111111111111"), bucketNames);
-            var retiredLakeBucketId =
-                    analyticsBucketLogicalIdsByName(analytics).get("prod-env-analytics-lake-111111111111");
-            assertTrue(
-                    retiredLakeBucketId.matches("^prodenvAnalyticsLake[0-9A-F]{8}$"),
-                    "the retired lake bucket keeps the lake's construct id, or the deploy deletes it: "
-                            + retiredLakeBucketId);
+            assertEquals(List.of(), bucketNames);
             assertEquals(List.of("prod-env-diya-gl-111111111111"), dataBucketNames(analytics));
 
             var firehoseLakeStatements = firehoseRoleStatementsWithAction(analytics, "s3:PutObject");
@@ -380,11 +374,11 @@ class AnalyticsStackTest {
                         "Firehose role names the lake account's bucket: " + statement);
             }
 
-            analytics.resourceCountIs("AWS::S3::BucketPolicy", 1);
-            assertFalse(
-                    String.valueOf(analytics.findResources("AWS::S3::BucketPolicy"))
-                            .contains("delivery.logs.amazonaws.com"),
-                    "the CloudFront log delivery statements belong to the lake account's bucket policy");
+            var lakeBucketPolicies = analytics.findResources("AWS::S3::BucketPolicy").values().stream()
+                    .map(resource -> String.valueOf(((Map<?, ?>) resource.get("Properties")).get("Bucket")))
+                    .filter(bucket -> bucket.contains("-analytics-lake-"))
+                    .toList();
+            assertEquals(List.of(), lakeBucketPolicies);
         }
     }
 

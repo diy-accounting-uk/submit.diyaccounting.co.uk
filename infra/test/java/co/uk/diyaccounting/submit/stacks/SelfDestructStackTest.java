@@ -104,6 +104,14 @@ class SelfDestructStackTest {
                 "12",
                 variables.get("LAST_KNOWN_GOOD_PROTECTION_HOURS"),
                 "self-destruct must know how long the last-known-good pointer protects the set it names");
+        assertEquals(
+                "ci-env-ecr",
+                variables.get("ECR_REPOSITORY_NAME"),
+                "self-destruct removes the deployment's live image tag from the eu-west-2 repository");
+        assertEquals(
+                "ci-env-ecr-us-east-1",
+                variables.get("UE1_ECR_REPOSITORY_NAME"),
+                "self-destruct removes the deployment's live image tag from the us-east-1 repository");
     }
 
     @Test

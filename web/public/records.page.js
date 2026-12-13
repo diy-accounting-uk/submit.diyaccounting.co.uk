@@ -72,6 +72,8 @@ export function changeText(change) {
       return siteText("records.change-statement-import", "A bank statement read in by an assistant");
     case "pull_source":
       return siteText("records.change-source-pull", "Stripe or PayPal records read in by an assistant");
+    case "add_bank_lines":
+      return siteText("records.change-bank-lines", "Bank statement lines added by an assistant");
     case "undo_book_change":
       return siteText("records.change-undo", "Undo, back to version {version}", { version: change.restoredVersion });
     case "new_book":

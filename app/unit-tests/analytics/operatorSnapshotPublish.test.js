@@ -149,12 +149,15 @@ import {
   dailyChartDays,
   buildChartSeries,
   buildDailyChartDefinitions,
+  SUBSCRIPTION_BUNDLES,
+  COMPLIMENTARY_BUNDLES,
   withoutAllZeroComponents,
   buildDailyCharts,
   definitionHash,
   hourlyChartHours,
   buildCostDrivers,
   buildPaidSubscribers,
+  buildSpreadsheetsDownloads,
   buildPageVisitors,
   buildIntegrations,
   shortResourceName,
@@ -647,6 +650,251 @@ describe("operatorSnapshotPublish", () => {
       expect(series[0].values.at(-1)).toBe(34);
     });
 
+    test("buildChartSeries keeps a component its mode never folds, however small", () => {
+      const days = dailyChartDays(END_DAY);
+      const rows = ["a", "b", "c", "d"].map((component, index) => ({ day: END_DAY, component, value: String(10 - index) }));
+      const mode = { total: "All", maxComponents: 2, neverFolded: ["d"], labelOf: (id) => id };
+
+      const series = buildChartSeries({ days, rows, mode });
+
+      expect(series.map((line) => line.id)).toEqual(["total", "a", "b", "d", "other"]);
+      expect(series.find((line) => line.id === "other").values.at(-1)).toBe(8);
+    });
+
+    test("the API request graph's All mode keeps the 2xx calls of operators to HMRC and Companies House out of Other", () => {
+      const all = buildDailyChartDefinitions().find((definition) => definition.id === "integration-requests").modes[0];
+      const days = dailyChartDays(END_DAY);
+      const components = [
+        ["stripe 2xx", 900],
+        ["stripe 4xx", 800],
+        ["stripe 5xx", 700],
+        ["stripe failed", 600],
+        ["hmrc 4xx", 500],
+        ["hmrc 5xx", 400],
+        ["hmrc failed", 300],
+        ["companies-house 4xx", 200],
+        ["companies-house 5xx", 100],
+        ["companies-house failed", 50],
+        ["hmrc 2xx", 2],
+        ["companies-house 2xx", 1],
+      ];
+      const rows = components.map(([component, calls]) => ({ day: END_DAY, component: `${component}@other`, value: String(calls) }));
+
+      const ids = buildChartSeries({ days, rows, mode: all }).map((line) => line.id);
+
+      expect(ids).toContain("hmrc 2xx@other");
+      expect(ids).toContain("companies-house 2xx@other");
+      expect(ids).toContain("other@other");
+    });
+
+    test("the cost and value chart offers its cost, members, value, per-customer, downloads and donations tabs", () => {
+      const chart = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value");
+
+      expect(chart).toMatchObject({ objectiveId: "low-running-cost", unit: "gbp" });
+      expect(chart.modes.map((mode) => [mode.id, mode.label])).toEqual([
+        ["cost-by-activity", "Cost by activity"],
+        ["cost-per-activity-by-service", "Cost per activity by service"],
+        ["members-by-bundle", "Members by bundle"],
+        ["value-against-cost", "Value against cost"],
+        ["per-active-customer", "Per active customer"],
+        ["downloads-and-donations", "Downloads and donations"],
+        ["downloads-by-package", "Downloads by package"],
+        ["downloads-by-year-end", "Downloads by year end"],
+        ["donations-per-100-downloads", "Donations per 100 downloads"],
+      ]);
+      expect(chart.note).toMatch(/in proportion to how many times each was started or completed/);
+      expect(chart.note).toMatch(/carries no activity tag/);
+      expect(chart.note).toMatch(/leave out the monthly tax charge/);
+      expect(chart.note).toMatch(/Contribution does not take off commission/);
+    });
+
+    test("cost by activity and cost per activity by service leave out the monthly tax charge, which lands on the first of the month", () => {
+      const modes = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value").modes;
+
+      for (const id of ["cost-by-activity", "cost-per-activity-by-service"]) {
+        const sql = modes.find((each) => each.id === id).sql;
+        expect(sql, id).toContain("FROM   v_cost_by_resource_daily c");
+        expect(sql, id).toContain("AND NOT (charge_description LIKE 'Tax for product code%')");
+        expect(sql, id).not.toContain("v_cost_daily");
+      }
+    });
+
+    test("cost by activity splits the day's AWS bill in pounds by each activity's share of starts and completions", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "cost-by-activity");
+
+      for (const view of ["v_cost_by_resource_daily", "v_usd_gbp_daily", "v_activity_started_daily", "v_submissions_by_activity_daily"]) {
+        expect(mode.sql).toContain(view);
+      }
+      expect(mode.sql).toContain("billed_cost_usd) * arbitrary(fx.gbp_per_usd)");
+      expect(mode.sql).toContain("c.cost_gbp * cast(a.events AS double) / cast(t.events AS double)");
+      expect(mode.sql).toContain("WHERE  t.events > 0");
+
+      const series = buildChartSeries({
+        days: dailyChartDays(END_DAY),
+        rows: [
+          { day: END_DAY, component: "submit-vat", value: "3" },
+          { day: END_DAY, component: "vat-obligations", value: "1" },
+        ],
+        mode,
+      });
+      expect(series.map((line) => line.id)).toEqual(["total", "submit-vat", "vat-obligations"]);
+      expect(series[0].values.at(-1)).toBe(4);
+    });
+
+    test("cost per activity by service divides each service's pounds by the day's activities and folds to 12 services", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "cost-per-activity-by-service");
+
+      expect(mode.maxComponents).toBe(12);
+      expect(mode.sql).toContain("s.cost_gbp / cast(t.events AS double)");
+      expect(mode.sql).toContain("JOIN   activity_totals t ON t.day = s.day");
+    });
+
+    test("members by bundle draws every subscription bundle and complimentary grant, at zero where it has no members", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "members-by-bundle");
+
+      expect(mode.unit).toBe("count");
+      expect(mode.sql).toContain("aliased_dynamo_subscriptions");
+      expect(mode.sql).toContain("aliased_dynamo_bundles");
+      expect(mode.sql).toContain("c.actor_class = 'customer'");
+      expect(mode.sql).toContain("date_add('day', -90, current_date)");
+
+      const series = buildChartSeries({
+        days: dailyChartDays(END_DAY),
+        rows: [{ day: END_DAY, component: "resident-vat", value: "7" }],
+        mode,
+      });
+
+      expect(series.map((line) => line.id)).toEqual([...SUBSCRIPTION_BUNDLES, ...COMPLIMENTARY_BUNDLES]);
+      expect(series.map((line) => line.label)).toEqual([
+        "Resident VAT",
+        "Resident Ltd",
+        "Resident SE",
+        "Resident Pro",
+        "Resident Tax Agent",
+        "Resident VAT (Complimentary)",
+        "Resident Ltd (Complimentary)",
+        "Resident SE (Complimentary)",
+        "Resident Tax Agent (Complimentary)",
+      ]);
+      expect(series[0].values.at(-1)).toBe(7);
+      for (const line of series.slice(1)) expect(line.values.at(-1), line.id).toBe(0);
+    });
+
+    test("value against cost draws revenue by source, then commission, the costs and the contribution, a negative contribution kept", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "value-against-cost");
+
+      expect(mode.total).toBeNull();
+      for (const view of ["v_revenue_daily", "v_commission_earned_daily", "v_contribution_daily"]) expect(mode.sql).toContain(view);
+
+      const rows = [
+        ["contribution", "-3.5"],
+        ["aws-cost", "5"],
+        ["stripe-donations", "10"],
+        ["commission", "0.5"],
+        ["subscription-resident-vat", "1.99"],
+      ].map(([component, value]) => ({ day: END_DAY, component, value }));
+      const series = buildChartSeries({ days: dailyChartDays(END_DAY), rows, mode });
+
+      expect(series.map((line) => line.id)).toEqual([
+        "subscription-resident-vat",
+        "stripe-donations",
+        "commission",
+        "aws-cost",
+        "contribution",
+      ]);
+      expect(series[0].label).toBe("Resident VAT subscriptions");
+      expect(series.find((line) => line.id === "contribution").values.at(-1)).toBe(-3.5);
+    });
+
+    test("per active customer divides revenue, cost and contribution by the customers active in the 90 days to the day", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "per-active-customer");
+
+      expect(mode.sql).toContain("FROM   v_active_customers_7d_daily");
+      expect(mode.sql).toContain("app_client = 'all'");
+      expect(mode.sql).toContain("cast(v.aws_cost_gbp + v.ads_cost_gbp AS double) / cast(c.customers AS double)");
+      expect(mode.sql).toContain("c.customers > 0");
+      expect(mode.componentOrder).toEqual(["revenue-per-customer", "cost-per-customer", "contribution-per-customer"]);
+    });
+
+    test("downloads and donations draws people's downloads and the donation count, by day", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "downloads-and-donations");
+
+      expect(mode.unit).toBe("count");
+      expect(mode.sql).toContain("FROM   v_spreadsheets_zip_downloads_daily");
+      expect(mode.sql).toContain("caller_class = 'browser'");
+      expect(mode.sql).toContain("product IN ('donation-10', 'donation-20', 'donation-45', 'donation-custom')");
+      expect(mode.sql).toContain("product = 'donation-paypal'");
+      expect(mode.sql).toContain("sum(charges) AS donations");
+
+      const rows = [
+        { day: END_DAY, component: "downloads", value: "12" },
+        { day: END_DAY, component: "donations", value: "2" },
+      ];
+      const series = buildChartSeries({ days: dailyChartDays(END_DAY), rows, mode });
+      expect(series.map((line) => [line.id, line.label, line.values.at(-1)])).toEqual([
+        ["downloads", "Downloads", 12],
+        ["donations", "Donations", 2],
+      ]);
+    });
+
+    test("downloads by package and by year end draw a line each with the donation line last, never folded", () => {
+      const modes = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value").modes;
+      const byPackage = modes.find((each) => each.id === "downloads-by-package");
+      const byYearEnd = modes.find((each) => each.id === "downloads-by-year-end");
+
+      expect(byPackage.sql).toContain("package AS component");
+      expect(byYearEnd.sql).toContain("year_end AS component");
+      const packageRows = ["Taxi Driver", "Company", "donations"].map((component, index) => ({
+        day: END_DAY,
+        component,
+        value: String(index + 1),
+      }));
+      expect(buildChartSeries({ days: dailyChartDays(END_DAY), rows: packageRows, mode: byPackage }).map((line) => line.id)).toEqual([
+        "Company",
+        "Taxi Driver",
+        "donations",
+      ]);
+
+      const yearEndRows = [
+        ...Array.from({ length: 13 }, (_, index) => ({
+          day: END_DAY,
+          component: `2026-${String((index % 12) + 1).padStart(2, "0")}-${index < 12 ? "28" : "01"}`,
+          value: String(100 - index),
+        })),
+        { day: END_DAY, component: "donations", value: "1" },
+      ];
+      const ids = buildChartSeries({ days: dailyChartDays(END_DAY), rows: yearEndRows, mode: byYearEnd }).map((line) => line.id);
+      expect(byYearEnd.maxComponents).toBe(12);
+      expect(ids).toContain("donations");
+      expect(ids).toContain("other");
+      expect(ids.indexOf("donations")).toBe(ids.length - 2);
+    });
+
+    test("donations per 100 downloads leaves out downloads from a Submit page and adds a 7-day rolling line", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "donations-per-100-downloads");
+
+      expect(mode.componentOrder).toEqual(["per-100", "per-100-7d"]);
+      expect(mode.sql).toContain("referrer_class <> 'submit'");
+      expect(mode.sql).toContain("ROWS BETWEEN 6 PRECEDING AND CURRENT ROW");
+      expect(mode.sql).toContain("cast(100.0 * donations / downloads AS double)");
+      expect(mode.sql).toContain("cast(100.0 * donations_7d / downloads_7d AS double)");
+      expect(mode.sql).toContain("date_add('day', -90, current_date)");
+    });
+
     test("the AWS costs chart folds to 12 services and offers account and deployment modes with account names", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "low-running-cost");
 
@@ -734,7 +982,7 @@ describe("operatorSnapshotPublish", () => {
     test("the API request graph counts live calls by organisation and status class, with a mode for each organisation", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "integration-requests");
 
-      expect(chart.modes.map((mode) => mode.id)).toEqual(["all", "hmrc", "companies-house", "stripe"]);
+      expect(chart.modes.slice(0, 4).map((mode) => mode.id)).toEqual(["all", "hmrc", "companies-house", "stripe"]);
       const all = chart.modes[0];
       expect(all.sql).toContain("FROM   v_integration_calls_daily");
       expect(all.sql).toContain("target = 'live'");
@@ -745,6 +993,86 @@ describe("operatorSnapshotPublish", () => {
       expect(chart.modes[1].sql).toContain("status_label || '@' || CASE WHEN actor IS NULL");
       expect(chart.modes[1].sql).toContain("org = 'hmrc'");
       expect(chart.modes[1].maxComponents).toBeUndefined();
+    });
+
+    test("the API request graph has a by-group and a by-API mode for each organisation, then a by-source mode for all and for each", () => {
+      const chart = buildDailyChartDefinitions().find((definition) => definition.id === "integration-requests");
+
+      expect(chart.modes.slice(4).map((mode) => mode.id)).toEqual([
+        "hmrc-groups",
+        "hmrc-apis",
+        "companies-house-groups",
+        "companies-house-apis",
+        "stripe-groups",
+        "stripe-apis",
+        "all-sources",
+        "hmrc-sources",
+        "companies-house-sources",
+        "stripe-sources",
+      ]);
+      const modeOf = (id) => chart.modes.find((mode) => mode.id === id);
+      expect(modeOf("hmrc-groups").label).toBe("HMRC by group");
+      expect(modeOf("hmrc-groups").sql).toContain("CASE WHEN api LIKE '% /organisations/vat/%' THEN 'hmrc-vat'");
+      expect(modeOf("hmrc-groups").sql).toContain("org = 'hmrc'");
+      expect(modeOf("hmrc-groups").hourlySql).toContain("FROM   v_integration_calls_hourly");
+      expect(modeOf("hmrc-groups").labelOf("hmrc-vat 2xx")).toBe("VAT 2xx");
+      expect(modeOf("stripe-groups").sql).toContain("function_name LIKE '%-env-stripe-reconcile'");
+      expect(modeOf("hmrc-apis").labelOf("2xx POST /organisations/vat/{vrn}/returns")).toBe(
+        "VAT: POST /organisations/vat/{vrn}/returns 2xx",
+      );
+      expect(modeOf("all-sources").label).toBe("All by source");
+      expect(modeOf("all-sources").classes).toBeUndefined();
+      expect(modeOf("all-sources").sql).toContain("source || ' ' || CASE WHEN status IS NULL THEN 'failed'");
+      expect(modeOf("all-sources").sql).not.toContain("org = ");
+      expect(modeOf("companies-house-sources").sql).toContain("org = 'companies-house'");
+      expect(modeOf("all-sources").labelOf("spreadsheets 2xx")).toBe("Spreadsheets 2xx");
+    });
+
+    test("the group mode draws a line per group and status class, in the table's order, by caller", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "integration-requests")
+        .modes.find((each) => each.id === "hmrc-groups");
+      const days = dailyChartDays(END_DAY);
+      const rows = [
+        ["hmrc-sign-in 2xx@customer", 3],
+        ["hmrc-vat 4xx@customer", 1],
+        ["hmrc-vat 2xx@customer", 5],
+        ["other 2xx@customer", 1],
+      ].map(([component, value]) => ({ day: END_DAY, component, value: String(value) }));
+
+      const series = buildChartSeries({ days, rows, mode });
+
+      expect(series.map((line) => line.label)).toEqual([
+        "All requests, customer",
+        "VAT 2xx, customer",
+        "VAT 4xx, customer",
+        "Sign-in 2xx, customer",
+        "Other 2xx, customer",
+      ]);
+    });
+
+    test("the source mode draws a line per source and status class, in the sources' order", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "integration-requests")
+        .modes.find((each) => each.id === "all-sources");
+      const days = dailyChartDays(END_DAY);
+      const rows = [
+        ["scheduled 2xx", 2],
+        ["spreadsheets 2xx", 4],
+        ["submit 4xx", 1],
+        ["submit 2xx", 9],
+      ].map(([component, value]) => ({ day: END_DAY, component, value: String(value) }));
+
+      const series = buildChartSeries({ days, rows, mode });
+
+      expect(series.map((line) => line.label)).toEqual([
+        "All requests",
+        "Submit 2xx",
+        "Submit 4xx",
+        "Spreadsheets 2xx",
+        "Scheduled jobs 2xx",
+      ]);
+      expect(series[0].values.at(-1)).toBe(16);
     });
 
     test("the API duration graph averages weighted by calls and carries no total line", () => {
@@ -1177,6 +1505,37 @@ describe("operatorSnapshotPublish", () => {
         expect(row.where).toBe(`cost_group = '${group}'`);
         expect(betterDirection(row.id)).toBe("down");
       }
+    });
+
+    test("buildSpreadsheetsDownloads reads 90 days by package and year end with the donations on the same days", async () => {
+      mockAthenaSend.mockImplementation((command) => {
+        switch (command.constructor.name) {
+          case "StartQueryExecutionCommand":
+            return Promise.resolve({ QueryExecutionId: "q" });
+          case "GetQueryExecutionCommand":
+            return Promise.resolve({ QueryExecution: { Status: { State: "SUCCEEDED" } } });
+          default:
+            return Promise.resolve({
+              ResultSet: resultSetOfRows(
+                ["package", "year_end", "downloads", "days", "donations"],
+                [
+                  ["Company", "2026-03-31", "40", "20", "3"],
+                  ["Basic Sole Trader", "2027-04-05", "12", "9", "1"],
+                ],
+              ),
+            });
+        }
+      });
+
+      const result = await buildSpreadsheetsDownloads({ workGroup: "wg", database: "db" });
+
+      const sql = mockAthenaSend.mock.calls.find(([command]) => command.constructor.name === "StartQueryExecutionCommand")[0].input
+        .QueryString;
+      expect(sql).toContain("FROM   v_spreadsheets_zip_downloads_daily");
+      expect(sql).toContain("LEFT JOIN donations dn ON dn.day = dl.day");
+      expect(sql).toContain("date_add('day', -90, current_date)");
+      expect(result.rows[0]).toEqual({ package: "Company", yearEnd: "2026-03-31", downloads: 40, days: 20, donations: 3 });
+      expect(result.totals).toEqual({ downloads: 52 });
     });
 
     test("buildPaidSubscribers reads the latest month by channel and bundle and adds the totals", async () => {
@@ -1765,6 +2124,7 @@ describe("operatorSnapshotPublish", () => {
         "conversion-to-submission",
         "conversion-to-paid",
         "low-running-cost",
+        "cost-and-value",
         "retention",
         "visitors",
       ]);
@@ -1801,6 +2161,16 @@ describe("operatorSnapshotPublish", () => {
         "integration-requests/hmrc",
         "integration-requests/companies-house",
         "integration-requests/stripe",
+        "integration-requests/hmrc-groups",
+        "integration-requests/hmrc-apis",
+        "integration-requests/companies-house-groups",
+        "integration-requests/companies-house-apis",
+        "integration-requests/stripe-groups",
+        "integration-requests/stripe-apis",
+        "integration-requests/all-sources",
+        "integration-requests/hmrc-sources",
+        "integration-requests/companies-house-sources",
+        "integration-requests/stripe-sources",
         "integration-duration/organisation",
         "conversion-to-submission/active-customers",
         "visitors/sessions",
@@ -1855,6 +2225,16 @@ describe("operatorSnapshotPublish", () => {
         "integration-requests/hmrc",
         "integration-requests/companies-house",
         "integration-requests/stripe",
+        "integration-requests/hmrc-groups",
+        "integration-requests/hmrc-apis",
+        "integration-requests/companies-house-groups",
+        "integration-requests/companies-house-apis",
+        "integration-requests/stripe-groups",
+        "integration-requests/stripe-apis",
+        "integration-requests/all-sources",
+        "integration-requests/hmrc-sources",
+        "integration-requests/companies-house-sources",
+        "integration-requests/stripe-sources",
         "integration-duration/organisation",
         "conversion-to-submission/active-customers",
         "visitors/sessions",
@@ -2061,7 +2441,7 @@ describe("operatorSnapshotPublish", () => {
 
       expect(failedChartIds).toEqual(["visitors"]);
       expect(dailyCharts.charts.map((chart) => chart.id)).not.toContain("visitors");
-      expect(dailyCharts.charts).toHaveLength(8);
+      expect(dailyCharts.charts).toHaveLength(9);
     });
 
     test("runAthenaQuery follows result pages, reading the header from the first only", async () => {
@@ -3303,7 +3683,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 49);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 68);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {

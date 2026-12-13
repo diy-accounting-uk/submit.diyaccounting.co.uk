@@ -13,7 +13,6 @@
 # DIY Accounting Submit - Lifecycle & Deprecation Tracker
 #
 # Tracks runtime versions, dependencies, certificates, and other lifecycle items.
-# Current as of 2026-09-08.
 #
 # alarm_days (optional, default 60): the lifecycle alarm fires when an item is this many days from its end_date.
 
@@ -28,10 +27,10 @@ action = "Updated from Node.js 22 to 24 in Sept 2026"
 [[lifecycle]]
 name = "Synthetics Puppeteer Runtime"
 kind = "runtime"
-current = "syn-nodejs-puppeteer-12.0"
-end_date = ""  # AWS deprecation schedule TBD
-source = "https://docs.aws.amazon.com/AmazonCloudWatch/latest/synthetics/CloudWatch-Synthetics-runtimes.html"
-action = "Updated from 11.0 to 12.0 in Sept 2026. Version 11.0 is deprecated per AWS CloudWatch Synthetics documentation."
+current = "syn-nodejs-puppeteer-13.0"
+end_date = "2027-05-30"  # Lambda ends Node.js 22 support; every syn-nodejs-puppeteer runtime runs on Node.js 22
+source = "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Library_nodejs_puppeteer.html"
+action = "Both canaries run syn-nodejs-puppeteer-13.0 on Node.js 22. No Puppeteer runtime runs on a later Node.js yet (AWS's newest, 19.0, is Node.js 22.x; aws-cdk-lib 2.278.0's newest is 13.0): move the canaries when one does."
 
 [[lifecycle]]
 name = "ACM Certificate (*.submit.diyaccounting.co.uk, prod)"

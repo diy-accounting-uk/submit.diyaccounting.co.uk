@@ -47,6 +47,7 @@ import co.uk.diyaccounting.submit.stacks.analytics.PassFiguresPublish;
 import co.uk.diyaccounting.submit.stacks.analytics.PayPalDonationTables;
 import co.uk.diyaccounting.submit.stacks.analytics.RawExport;
 import co.uk.diyaccounting.submit.stacks.analytics.SearchConsoleTables;
+import co.uk.diyaccounting.submit.stacks.analytics.SpreadsheetsDownloadsTables;
 import co.uk.diyaccounting.submit.stacks.analytics.StripeReconciliationTables;
 import co.uk.diyaccounting.submit.stacks.analytics.TableChangeDelivery;
 import co.uk.diyaccounting.submit.stacks.analytics.WorkflowRunTables;
@@ -180,28 +181,22 @@ public class AnalyticsStack extends Stack {
         // receipts and bundles stay in DynamoDB with PITR, so nothing here is a system of
         // record and everything can be destroyed with the stack.
         //
-        // The lake bucket's name carries the lake account and the retired name carries this one, so
-        // they are equal when the lake is in this account. When the lake account differs, both
-        // buckets are in its LakeStack and are imported here by name; the bucket under the lake's
-        // construct id keeps that id and the retired name, with no writers, because a change to
-        // either deletes it.
-        var lakeIsInThisAccount =
-                sharedNames.analytics.analyticsLakeBucketName.equals(sharedNames.analytics.retiredLakeBucketName);
-        var lakeBucketHere = Bucket.Builder.create(this, prefix + "-AnalyticsLake")
-                .bucketName(
-                        lakeIsInThisAccount
-                                ? sharedNames.analytics.analyticsLakeBucketName
-                                : sharedNames.analytics.retiredLakeBucketName)
-                .encryption(BucketEncryption.S3_MANAGED)
-                .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
-                .enforceSsl(true)
-                .removalPolicy(RemovalPolicy.DESTROY)
-                .autoDeleteObjects(true)
-                .lifecycleRules(buildLakeLifecycleRules(isProd))
-                .build();
-
+        // The buckets are named for the lake account. When the lake account differs, both buckets
+        // are in its LakeStack and are imported here by name.
+        var lakeIsInThisAccount = sharedNames.analytics.lakeInPrimaryAccount;
+        Optional<Bucket> lakeBucketHere = Optional.empty();
         if (lakeIsInThisAccount) {
-            this.lakeBucket = lakeBucketHere;
+            var lakeBucketBuilt = Bucket.Builder.create(this, prefix + "-AnalyticsLake")
+                    .bucketName(sharedNames.analytics.analyticsLakeBucketName)
+                    .encryption(BucketEncryption.S3_MANAGED)
+                    .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
+                    .enforceSsl(true)
+                    .removalPolicy(RemovalPolicy.DESTROY)
+                    .autoDeleteObjects(true)
+                    .lifecycleRules(buildLakeLifecycleRules(isProd))
+                    .build();
+            lakeBucketHere = Optional.of(lakeBucketBuilt);
+            this.lakeBucket = lakeBucketBuilt;
             this.resultsBucket = Bucket.Builder.create(this, prefix + "-AnalyticsResults")
                     .bucketName(sharedNames.analytics.analyticsResultsBucketName)
                     .encryption(BucketEncryption.S3_MANAGED)
@@ -413,7 +408,7 @@ public class AnalyticsStack extends Stack {
                 CloudFrontAccessLogs.CloudFrontAccessLogsProps.builder()
                         .envResourceNamePrefix(prefix)
                         .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
-                        .lakeBucket(lakeIsInThisAccount ? Optional.of(lakeBucketHere) : Optional.empty())
+                        .lakeBucket(lakeBucketHere)
                         .glueDatabaseName(sharedNames.analytics.glueDatabaseName)
                         .glueDatabase(this.glueDatabase)
                         .build());
@@ -498,6 +493,15 @@ public class AnalyticsStack extends Stack {
                         .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
                         .build());
         fxRateTables.ratesTable.addResourceDependency(this.glueDatabase);
+
+        var spreadsheetsDownloadsTables = new SpreadsheetsDownloadsTables(
+                this,
+                SpreadsheetsDownloadsTables.SpreadsheetsDownloadsTablesProps.builder()
+                        .idPrefix(prefix)
+                        .databaseName(sharedNames.analytics.glueDatabaseName)
+                        .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
+                        .build());
+        spreadsheetsDownloadsTables.downloadsTable.addResourceDependency(this.glueDatabase);
 
         var aiVendorRangesTables = new AiVendorRangesTables(
                 this,

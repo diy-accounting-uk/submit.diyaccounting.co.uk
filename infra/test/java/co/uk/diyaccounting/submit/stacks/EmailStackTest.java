@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awscdk.App;
+import software.amazon.awscdk.CfnElement;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
@@ -55,7 +56,8 @@ class EmailStackTest {
 
     @Test
     void stackCreatesTheSesIdentityConfigurationSetAndEventPath() {
-        Template template = Template.fromStack(synthEmailStack("ci", "ops@example.com"));
+        EmailStack stack = synthEmailStack("ci", "ops@example.com");
+        Template template = Template.fromStack(stack);
 
         template.resourceCountIs("AWS::SES::EmailIdentity", 1);
         template.resourceCountIs("AWS::SES::ConfigurationSet", 1);
@@ -64,7 +66,9 @@ class EmailStackTest {
         template.resourceCountIs("AWS::SQS::Queue", 2);
         template.resourceCountIs("AWS::Events::Rule", 2);
         template.resourceCountIs("AWS::Lambda::EventSourceMapping", 1);
-        template.resourceCountIs("AWS::Lambda::Function", 5);
+        String bookInboxLambda = stack.getLogicalId(
+                (CfnElement) stack.bookInboxLambda.ingestLambda.getNode().getDefaultChild());
+        assertTrue(template.findResources("AWS::Lambda::Function").containsKey(bookInboxLambda));
     }
 
     @Test
@@ -275,14 +279,117 @@ class EmailStackTest {
     }
 
     @Test
-    void ciHasNoReceiptRuleSetActivationOrDmarcMx() {
+    void prodStoresBookInboxMailAndHandsItToTheInboxLambdaAfterTheDmarcRule() {
+        Template template = Template.fromStack(synthEmailStack("prod", ""));
+
+        template.resourceCountIs("AWS::SES::ReceiptRule", 2);
+        template.hasResourceProperties(
+                "AWS::SES::ReceiptRule",
+                Match.objectLike(Map.of(
+                        "RuleSetName",
+                        "prod-env-inbound",
+                        "After",
+                        "prod-env-dmarc-reports",
+                        "Rule",
+                        Match.objectLike(Map.of(
+                                "Name",
+                                "prod-env-book-inbox",
+                                "Recipients",
+                                List.of("inbox.example.com"),
+                                "ScanEnabled",
+                                true,
+                                "Actions",
+                                List.of(
+                                        Match.objectLike(Map.of(
+                                                "S3Action", Match.objectLike(Map.of("ObjectKeyPrefix", "mail/")))),
+                                        Match.objectLike(Map.of(
+                                                "LambdaAction",
+                                                Match.objectLike(Map.of("InvocationType", "Event"))))))))));
+        var statement = bucketPolicyStatementWithSid(template, "SesWritesBookInboxMail");
+        assertTrue(String.valueOf(statement.get("Resource")).contains("/mail/*"));
+        assertTrue(String.valueOf(statement.get("Condition"))
+                .contains("receipt-rule-set/prod-env-inbound:receipt-rule/prod-env-book-inbox"));
+        template.hasResourceProperties(
+                "AWS::Lambda::Permission",
+                Match.objectLike(
+                        Map.of(
+                                "Principal",
+                                "ses.amazonaws.com",
+                                "SourceArn",
+                                "arn:aws:ses:eu-west-2:111111111111:receipt-rule-set/prod-env-inbound:receipt-rule/prod-env-book-inbox")));
+        var customResources = template.findResources("Custom::AWS").values().toString();
+        assertTrue(customResources.contains("inbox.example.com"), "the inbox MX is in the record upsert");
+    }
+
+    @Test
+    void ciAndProdBothHaveTheBookInboxBucketAndLambda() {
+        for (String envName : List.of("ci", "prod")) {
+            Template template = Template.fromStack(synthEmailStack(envName, ""));
+
+            template.hasResourceProperties(
+                    "AWS::S3::Bucket",
+                    Match.objectLike(Map.of("BucketName", envName + "-env-book-inbox-mail-111111111111")));
+            template.hasResourceProperties(
+                    "AWS::Lambda::Function",
+                    Match.objectLike(Map.of(
+                            "FunctionName",
+                            envName + "-env-book-inbox-receive",
+                            "Environment",
+                            Match.objectLike(Map.of(
+                                    "Variables",
+                                    Match.objectLike(Map.of(
+                                            "BOOK_INBOX_MAIL_BUCKET_NAME",
+                                            envName + "-env-book-inbox-mail-111111111111",
+                                            "BOOK_INBOX_DOMAIN",
+                                            "prod".equals(envName)
+                                                    ? "inbox.example.com"
+                                                    : "ci-inbox.example.com")))))));
+            assertTrue(String.valueOf(
+                            policyStatementWithSid(template, "ReadInboundMail").get("Resource"))
+                    .contains("/mail/*"));
+            assertTrue(String.valueOf(policyStatementWithSid(template, "WriteBookDocuments")
+                            .get("Resource"))
+                    .contains("/users/*/books/*"));
+        }
+    }
+
+    @Test
+    void ciReceivesOnlyItsOwnBookInboxHostInItsOwnActiveRuleSet() {
         Template template = Template.fromStack(synthEmailStack("ci", ""));
 
-        template.resourceCountIs("AWS::SES::ReceiptRuleSet", 0);
-        template.resourceCountIs("AWS::SES::ReceiptRule", 0);
+        template.resourceCountIs("AWS::SES::ReceiptRuleSet", 1);
+        template.hasResourceProperties(
+                "AWS::SES::ReceiptRuleSet", Match.objectLike(Map.of("RuleSetName", "ci-env-inbound")));
+        template.resourceCountIs("AWS::SES::ReceiptRule", 1);
+        template.hasResourceProperties(
+                "AWS::SES::ReceiptRule",
+                Match.objectLike(Map.of(
+                        "RuleSetName",
+                        "ci-env-inbound",
+                        "After",
+                        Match.absent(),
+                        "Rule",
+                        Match.objectLike(Map.of(
+                                "Name",
+                                "ci-env-book-inbox",
+                                "Recipients",
+                                List.of("ci-inbox.example.com"),
+                                "Actions",
+                                List.of(
+                                        Match.objectLike(Map.of(
+                                                "S3Action", Match.objectLike(Map.of("ObjectKeyPrefix", "mail/")))),
+                                        Match.objectLike(Map.of(
+                                                "LambdaAction",
+                                                Match.objectLike(Map.of("InvocationType", "Event"))))))))));
+        assertTrue(String.valueOf(bucketPolicyStatementWithSid(template, "SesWritesBookInboxMail")
+                        .get("Condition"))
+                .contains("receipt-rule-set/ci-env-inbound:receipt-rule/ci-env-book-inbox"));
         var customResources = template.findResources("Custom::AWS").values().toString();
-        assertFalse(customResources.contains("setActiveReceiptRuleSet"));
-        assertFalse(customResources.contains("inbound-smtp"));
+        assertTrue(customResources.contains("setActiveReceiptRuleSet"), "ci activates its own rule set");
+        assertTrue(customResources.contains("ci-env-inbound"));
+        assertTrue(customResources.contains("ci-inbox.example.com"), "the ci inbox MX is in the record upsert");
+        assertTrue(customResources.contains("10 inbound-smtp.eu-west-2.amazonaws.com"));
+        assertFalse(customResources.contains("dmarc.example.com"), "ci has no dmarc MX");
     }
 
     @Test
@@ -366,9 +473,11 @@ class EmailStackTest {
                 if (action instanceof List<?> actions) actions.forEach(a -> actionsOnStar.add(String.valueOf(a)));
                 else actionsOnStar.add(String.valueOf(action));
             }
-            var expected =
-                    new ArrayList<>(List.of("ses:GetAccount", "xray:PutTelemetryRecords", "xray:PutTraceSegments"));
-            if ("prod".equals(envName)) expected.add("ses:SetActiveReceiptRuleSet");
+            var expected = List.of(
+                    "ses:GetAccount",
+                    "ses:SetActiveReceiptRuleSet",
+                    "xray:PutTelemetryRecords",
+                    "xray:PutTraceSegments");
             assertEquals(
                     expected.stream().sorted().toList(),
                     actionsOnStar.stream().distinct().sorted().toList(),

@@ -4,7 +4,7 @@
 
 // @capability OPS-07 Lean-deploy app code to Lambda and S3
 // - **Use when:** a fast iteration deploy of app or web code is needed, without a full CDK deploy.
-// - **Does:** deploy-app.js builds the ARM64 Docker image and pushes it to ECR. It updates every Lambda function's code, publishes a version and moves the pc alias. It syncs web assets to S3 with RUM injection, updates and publishes the page router CloudFront Function from the same pages, and invalidates CloudFront, leaving CloudFormation drift the next full deploy reconciles.
+// - **Does:** deploy-app.js builds the ARM64 Docker image and pushes it to ECR tagged `app-<commit>` and `latest`. It tags that image `live-<deployment>` in both regions, then updates every Lambda function's code, publishes a version and moves the pc alias. It syncs web assets to S3 with RUM injection, updates and publishes the page router CloudFront Function from the same pages, and invalidates CloudFront, leaving CloudFormation drift the next full deploy reconciles.
 // - **Run:** `npm run deploy:app-ci`; `npm run deploy:app-prod`; `node scripts/deploy-app.js`
 // - **Entry:** `scripts/deploy-app.js:resolveDeployment`; `scripts/deploy-app.js:dockerBuildAndPush`
 // - **Files:** scripts/deploy-app.js
@@ -39,6 +39,7 @@ import { publishContent } from "./publish-content.mjs";
 import { publishLlms } from "./publish-llms.mjs";
 import { publishCssBundle } from "./publish-css-bundle.mjs";
 import { pageRouterCodeFromDisk, PAGE_ROUTER_COMMENT } from "../app/functions/edge/pageRouterCode.js";
+import { applicationImageTag, tagLiveImage } from "../app/lib/ecrImageTags.js";
 
 const AWS_REGION = "eu-west-2";
 const AWS_REGION_UE1 = "us-east-1";
@@ -215,9 +216,10 @@ function dockerBuildAndPush(config) {
   run(
     `aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${config.accountId}.dkr.ecr.${AWS_REGION}.amazonaws.com`,
   );
-  run(`docker tag ${localTag} ${config.ecrUriEuw2}:${config.gitSha}`);
+  const imageTag = applicationImageTag(config.gitSha);
+  run(`docker tag ${localTag} ${config.ecrUriEuw2}:${imageTag}`);
   run(`docker tag ${localTag} ${config.ecrUriEuw2}:latest`);
-  run(`docker push ${config.ecrUriEuw2}:${config.gitSha}`);
+  run(`docker push ${config.ecrUriEuw2}:${imageTag}`);
   run(`docker push ${config.ecrUriEuw2}:latest`);
 
   // Push to us-east-1
@@ -225,9 +227,9 @@ function dockerBuildAndPush(config) {
   run(
     `aws ecr get-login-password --region ${AWS_REGION_UE1} | docker login --username AWS --password-stdin ${config.accountId}.dkr.ecr.${AWS_REGION_UE1}.amazonaws.com`,
   );
-  run(`docker tag ${localTag} ${config.ecrUriUe1}:${config.gitSha}`);
+  run(`docker tag ${localTag} ${config.ecrUriUe1}:${imageTag}`);
   run(`docker tag ${localTag} ${config.ecrUriUe1}:latest`);
-  run(`docker push ${config.ecrUriUe1}:${config.gitSha}`);
+  run(`docker push ${config.ecrUriUe1}:${imageTag}`);
   run(`docker push ${config.ecrUriUe1}:latest`);
 
   console.log("\nDocker build & push complete.\n");
@@ -238,7 +240,25 @@ function dockerBuildAndPush(config) {
 async function updateLambdas(config) {
   console.log("=== Step 3: Update Lambda Functions ===\n");
 
-  const imageUri = `${config.ecrUriEuw2}:${config.gitSha}`;
+  const imageTag = applicationImageTag(config.gitSha);
+  const imageUri = `${config.ecrUriEuw2}:${imageTag}`;
+
+  // The deployment's functions are about to run this image, so it carries the deployment's live
+  // tag in both regions before the first function moves to it; the tag leaves the image they ran
+  // before, which the lifecycle rules then count among the application images.
+  const { ECRClient } = await import("@aws-sdk/client-ecr");
+  for (const [region, repositoryName] of [
+    [AWS_REGION, config.ecrRepoEuw2],
+    [AWS_REGION_UE1, config.ecrRepoUe1],
+  ]) {
+    const tagged = await tagLiveImage({
+      ecrClient: new ECRClient({ region }),
+      repositoryName,
+      imageTag,
+      deploymentName: config.deploymentName,
+    });
+    console.log(`${repositoryName}:${imageTag} ${tagged.status} ${tagged.tag}`);
+  }
 
   // List the image Lambda functions with the deployment prefix; CDK helper functions are Zip packages
   const functionsJson = runCapture(

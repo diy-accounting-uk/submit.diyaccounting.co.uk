@@ -16,6 +16,8 @@ import {
   FIXTURE_SNAPSHOT_NO_ACTIVITIES,
   FIXTURE_SNAPSHOT_NO_COMPANY_BOOK,
   chartWithSeries,
+  costAndValueChart,
+  FIXTURE_SPREADSHEETS_DOWNLOADS,
   FIXTURE_DAILY_CHARTS,
   FIXTURE_REVIEWED_CHARTS,
   FIXTURE_COST_DRIVERS,
@@ -1363,15 +1365,24 @@ test.describe("Operator Dashboard", () => {
     const requests = page.locator('.chart-card[data-chart-id="integration-requests"]');
     await expect(requests.locator("h3")).toContainText("API requests by organisation and status");
     await expect(requests.getByRole("button", { name: "HMRC", exact: true })).toBeVisible();
+    await expect(requests.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["All"]);
     const duration = page.locator('.chart-card[data-chart-id="integration-duration"]');
     await expect(duration.locator("h3")).toContainText("Average API request duration");
     await expect(duration.locator(".chart-legend-item")).toHaveText([
       "HMRC, customer",
       "Stripe, customer",
       "Companies House, customer",
+      "HMRC, other",
       "Stripe, other",
+      "Companies House, other",
     ]);
-    await expect(duration.locator(".chart-legend-item[aria-pressed='true']")).toHaveCount(3);
+    await expect(duration.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "HMRC, customer",
+      "Stripe, customer",
+      "Companies House, customer",
+      "HMRC, other",
+      "Companies House, other",
+    ]);
     await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
       "All requests, customer",
       "HMRC 2xx, customer",
@@ -1380,13 +1391,56 @@ test.describe("Operator Dashboard", () => {
       "Stripe 2xx, customer",
       "Stripe 4xx, customer",
       "Companies House 2xx, customer",
+      "HMRC 2xx, other",
+      "Companies House 2xx, other",
     ]);
     await expect(requests.locator(".chart-legend-item[aria-pressed='false']")).toHaveText([
       "All requests, test",
       "HMRC 2xx, test",
       "All requests, other",
+      "HMRC 4xx, other",
       "Stripe 2xx, other",
     ]);
+    await requests.getByRole("button", { name: "HMRC", exact: true }).click();
+    await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "All requests, customer",
+      "200, customer",
+      "400, customer",
+      "200, other",
+      "201, other",
+    ]);
+    await requests.locator('.chart-mode[data-mode-id="hmrc-groups"]').click();
+    await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "All requests, customer",
+      "VAT 2xx, customer",
+      "Sign-in 2xx, customer",
+      "VAT 4xx, customer",
+      "Fraud prevention test 2xx, other",
+    ]);
+    await expect(requests.locator("polyline.chart-line")).not.toHaveCount(0);
+    await requests.screenshot({ path: "target/int3-screens/integration-requests-hmrc-groups-1280.png" });
+    await requests.locator('.chart-mode[data-mode-id="hmrc-apis"]').click();
+    await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "All requests, customer",
+      "VAT: POST /organisations/vat/{vrn}/returns 2xx, customer",
+      "VAT: GET /organisations/vat/{vrn}/obligations 2xx, customer",
+      "Sign-in: POST /oauth/token 2xx, customer",
+      "Fraud prevention test: GET /test/fraud-prevention-headers/validate 2xx, other",
+    ]);
+    await requests.screenshot({ path: "target/int3-screens/integration-requests-hmrc-apis-1280.png" });
+    await requests.locator('.chart-mode[data-mode-id="all-sources"]').click();
+    await expect(requests.locator(".chart-legend-item")).toHaveText([
+      "All requests",
+      "Submit 2xx",
+      "Spreadsheets 2xx",
+      "GitHub pipelines 2xx",
+      "Scheduled jobs 2xx",
+    ]);
+    await expect(requests.locator(".chart-legend-item[aria-pressed='false']")).toHaveCount(0);
+    await expect(requests.locator("polyline.chart-line")).toHaveCount(5);
+    await requests.screenshot({ path: "target/int3-screens/integration-requests-all-sources-1280.png" });
+    await requests.getByRole("button", { name: "All", exact: true }).click();
+    await expect(requests.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["All"]);
     await duration.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
     await expect(duration).toContainText(/\d(\.\d+)? (ms|s)/);
     await page.locator("#chartsPanel").screenshot({ path: "target/int3-screens/main-charts-1280.png" });
@@ -1549,6 +1603,100 @@ test.describe("Operator Dashboard", () => {
         "retention",
         "zzz-extra",
       ]);
+    });
+
+    test("draws the cost and value chart after AWS costs, in pounds, with its five tabs and every bundle in Members by bundle", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await setupRoutes(page, {
+        snapshotBody: {
+          ...FIXTURE_SNAPSHOT_WITH_CHARTS,
+          dailyCharts: { ...FIXTURE_DAILY_CHARTS, charts: [...FIXTURE_DAILY_CHARTS.charts, costAndValueChart()] },
+        },
+      });
+      await loadDashboard(page);
+
+      const ids = await page.locator(".chart-card").evaluateAll((cards) => cards.map((card) => card.dataset.chartId));
+      expect(ids.indexOf("cost-and-value")).toBe(ids.indexOf("low-running-cost") + 1);
+      const card = page.locator('.chart-card[data-chart-id="cost-and-value"]');
+      await expect(card.locator(".chart-mode[data-mode-id]")).toHaveText([
+        "Cost by activity",
+        "Cost per activity by service",
+        "Members by bundle",
+        "Value against cost",
+        "Per active customer",
+        "Downloads and donations",
+        "Downloads by package",
+        "Downloads by year end",
+        "Donations per 100 downloads",
+      ]);
+      await expect(card.locator(".chart-legend-item")).toHaveText(["All activities", "Submit VAT return", "VAT obligations"]);
+      await expect(card.locator(".chart-table-link")).toHaveAttribute("href", "#table-low-running-cost");
+      await card.locator('.chart-mode[data-mode-id="members-by-bundle"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText([
+        "Resident VAT",
+        "Resident Ltd",
+        "Resident SE",
+        "Resident Pro",
+        "Resident Tax Agent",
+        "Resident VAT (Complimentary)",
+        "Resident Ltd (Complimentary)",
+        "Resident SE (Complimentary)",
+        "Resident Tax Agent (Complimentary)",
+      ]);
+      await card.locator('.chart-mode[data-mode-id="value-against-cost"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText([
+        "Resident VAT subscriptions",
+        "Stripe donations",
+        "AWS cost",
+        "Contribution",
+      ]);
+      await card.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
+      await expect(card.locator(".chart-readout")).toContainText("£");
+      await card.scrollIntoViewIfNeeded();
+      await card.screenshot({ path: "target/screenshots/operator-dashboard-cost-and-value.png" });
+    });
+
+    test("draws the downloads tabs of the cost and value chart as counts, the donation line beside each package", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await setupRoutes(page, {
+        snapshotBody: {
+          ...FIXTURE_SNAPSHOT_WITH_CHARTS,
+          dailyCharts: { ...FIXTURE_DAILY_CHARTS, charts: [...FIXTURE_DAILY_CHARTS.charts, costAndValueChart()] },
+        },
+      });
+      await loadDashboard(page);
+
+      const card = page.locator('.chart-card[data-chart-id="cost-and-value"]');
+      await card.locator('.chart-mode[data-mode-id="downloads-by-package"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText(["Company", "Basic Sole Trader", "Donations"]);
+      await card.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
+      await expect(card.locator(".chart-readout")).not.toContainText("£");
+      await card.locator('.chart-mode[data-mode-id="donations-per-100-downloads"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText(["Per 100 downloads", "Per 100 downloads, 7 days"]);
+      await card.scrollIntoViewIfNeeded();
+      await card.screenshot({ path: "target/screenshots/operator-dashboard-cost-and-value-downloads.png" });
+    });
+
+    test("lists the last 90 days of spreadsheet downloads by package and year end under Conversion to paid", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, spreadsheetsDownloads: FIXTURE_SPREADSHEETS_DOWNLOADS } });
+      await loadDashboard(page);
+
+      const table = page.locator('.objective[data-objective-id="conversion-to-paid"] .spreadsheets-downloads-table');
+      await expect(table.locator("th")).toHaveText(["Package", "Year end", "Downloads", "Days", "Donations on those days"]);
+      await expect(table.locator("tbody tr").first().locator("td")).toHaveText(["Company", "2026-03-31", "40", "20", "3"]);
+      await expect(table.locator("tbody tr")).toHaveCount(2);
+    });
+
+    test("says no spreadsheet downloads are published when the snapshot holds none", async ({ page }) => {
+      await setupRoutes(page, { snapshotBody: FIXTURE_SNAPSHOT_WITH_CHARTS });
+      await loadDashboard(page);
+
+      await expect(page.locator('.objective[data-objective-id="conversion-to-paid"] .spreadsheets-downloads-empty')).toHaveText(
+        "No spreadsheet downloads published yet.",
+      );
     });
 
     test("links each chart to an existing table section and to its own id", async ({ page }) => {
@@ -1780,7 +1928,9 @@ test.describe("Operator Dashboard", () => {
       await page.screenshot({ path: "target/screenshots/operator-dashboard-range-switch.png", fullPage: false });
     });
 
-    test("draws the stored-data graph in six tabs, each with an All line, to scale and with the range switch", async ({ page }) => {
+    test("draws the stored-data graph in seven tabs, opening on Transactional, each with an All line, to scale and with the range switch", async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, data: FIXTURE_DATA } });
       await loadDashboard(page);
@@ -1794,9 +1944,17 @@ test.describe("Operator Dashboard", () => {
         "By application",
         "Reads and writes",
         "Transactional",
+        "Transactional reads and writes",
         "Observability",
         "CI/CD",
       ]);
+      await expect(stored.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["Transactional"]);
+      await expect(stored.locator('.chart-legend-item[data-series-id="bundles@customer"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(stored.locator('.chart-legend-item[data-series-id="bundles@synthetic"]')).toHaveAttribute("aria-pressed", "false");
+      await stored.scrollIntoViewIfNeeded();
+      await stored.screenshot({ path: "target/screenshots/operator-dashboard-stored-data-opening.png" });
+
+      await stored.locator('.chart-mode[data-mode-id="platform"]').click();
       await expect(stored.locator(".chart-legend-item")).toHaveText(["All", "DynamoDB items", "S3 objects", "diya-gl objects"]);
       await expect(stored.locator(".chart-readout")).toHaveText(
         "7 Nov: All 80,152, DynamoDB items 22,800, S3 objects 57,330, diya-gl objects 22",
@@ -1818,6 +1976,16 @@ test.describe("Operator Dashboard", () => {
       const hourlyPoints = await stored.locator("polyline.chart-line").first().getAttribute("points");
       expect(hourlyPoints.trim().split(" ")).toHaveLength(336);
       await stored.screenshot({ path: "target/screenshots/operator-dashboard-stored-data-reads-and-writes.png" });
+      await stored.locator('.chart-mode[data-mode-id="transactional-reads-and-writes"]').click();
+      await expect(shortRange).toHaveText("14 days, by hour");
+      await expect(stored.locator(".chart-legend-item")).toHaveText([
+        "All",
+        "Receipts read units",
+        "Receipts write units",
+        "Bundles read units",
+        "Bundles write units",
+      ]);
+      await stored.screenshot({ path: "target/screenshots/operator-dashboard-stored-data-transactional-reads-and-writes.png" });
       await stored.locator('.chart-range-option[data-range="daily"]').click();
 
       await stored.locator('.chart-mode[data-mode-id="transactional"]').click();
@@ -1840,6 +2008,26 @@ test.describe("Operator Dashboard", () => {
         await expect(stored.locator(".chart-legend-item").first()).toHaveText("All");
         await stored.screenshot({ path: `target/screenshots/operator-dashboard-stored-data-${mode}.png` });
       }
+    });
+
+    test("opens the stored-data graph on its first tab when the tab it names to open on has no lines", async ({ page }) => {
+      const chart = { ...FIXTURE_DATA.chart, modes: FIXTURE_DATA.chart.modes.filter((mode) => mode.id !== "transactional") };
+      expect(chart.defaultMode).toBe("transactional");
+      await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, data: { ...FIXTURE_DATA, chart } } });
+      await loadDashboard(page);
+
+      const stored = page.locator("#chart-data-totals");
+      await expect(stored.locator(".chart-mode[data-mode-id]")).toHaveText([
+        "By platform",
+        "By application",
+        "Reads and writes",
+        "Transactional reads and writes",
+        "Observability",
+        "CI/CD",
+      ]);
+      await expect(stored.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["By platform"]);
+      await expect(stored.locator(".chart-legend-item")).toHaveText(["All", "DynamoDB items", "S3 objects", "diya-gl objects"]);
+      await expect(stored.locator('.chart-legend-item[aria-pressed="false"]')).toHaveCount(0);
     });
 
     test("draws the Retention graph in five tabs of like-sized lines, other classes hidden, net change below zero and the cohort table", async ({

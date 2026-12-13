@@ -15,6 +15,7 @@
 
 import { randomBytes } from "node:crypto";
 import { createLogger, context } from "./logger.js";
+import { callSourceOf } from "./requestSource.js";
 import { emitMetric } from "./emfMetrics.js";
 import { callRecordRetention } from "./recordRetention.js";
 import { govTalkSummary, integrationPathTemplate, maskIntegrationRaw } from "./dataMasking.js";
@@ -99,6 +100,7 @@ function buildItem({ org, target, api, actor, url, method, startedAt, durationMs
     providerRequestId: providerRequestIdOf(exchange.responseHeaders),
     requestId: context.get("requestId"),
     traceparent: context.get("traceparent"),
+    source: callSourceOf(context.get("requestSource"), actor),
     function: process.env.AWS_LAMBDA_FUNCTION_NAME,
     deployment: process.env.DEPLOYMENT_NAME,
     fph,

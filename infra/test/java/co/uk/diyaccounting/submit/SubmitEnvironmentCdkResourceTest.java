@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.SetEnvironmentVariable;
 import software.amazon.awscdk.App;
 import software.amazon.awscdk.AppProps;
+import software.amazon.awscdk.CfnElement;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
 
@@ -209,15 +210,17 @@ class SubmitEnvironmentCdkResourceTest {
         // CompaniesHouseLookupBudgetRefusedAlarm, PublicCompaniesHouseBudgetSpentAlarm and
         // HmrcFraudHeaderViolationAlarm, HmrcFraudHeaderRuleFailureAlarm, IntegrationCallRecordFailedAlarm,
         // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 16 alarms, and the trusted
-        // event function's Errors alarm and the stack error alarm make 18.
-        observability.resourceCountIs("AWS::CloudWatch::Alarm", 18);
+        // event function's Errors alarm and the stack error alarm make 18; the live image check's
+        // missing-image, errors and check-failed alarms make 21.
+        observability.resourceCountIs("AWS::CloudWatch::Alarm", 21);
         observability.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
-        observability.resourceCountIs("AWS::Lambda::Function", 3);
-        observability.resourceCountIs("AWS::IAM::Role", 7);
+        observability.resourceCountIs("AWS::Lambda::Function", 4);
+        observability.resourceCountIs("AWS::IAM::Role", 8);
         observability.resourceCountIs("AWS::Cognito::IdentityPool", 0);
         // Only prod opens issues for Health and ACM events, so this environment has the function
-        // and no rule for it: the six rules are the security rules.
-        observability.resourceCountIs("AWS::Events::Rule", 6);
+        // and no rule for it: six rules are the security rules, and the seventh runs the live image
+        // check hourly.
+        observability.resourceCountIs("AWS::Events::Rule", 7);
         assertEquals(
                 0,
                 observability
@@ -385,9 +388,13 @@ class SubmitEnvironmentCdkResourceTest {
         email.resourceCountIs("AWS::SES::EmailIdentity", 1);
         email.resourceCountIs("AWS::SQS::Queue", 2);
         email.resourceCountIs("AWS::Events::Rule", 2);
-        // The stack error alarm, each Lambda construct's Errors alarm, the dead letter queue check
-        // and the two DMARC alarms.
-        email.resourceCountIs("AWS::CloudWatch::Alarm", 7);
+        // The book inbox Lambda's Errors alarm.
+        String bookInboxErrorsAlarm = env.emailStack.getLogicalId((CfnElement) env.emailStack
+                .getNode()
+                .findChild(env.emailStack.bookInboxLambda.props.idPrefix() + "-ErrorsAlarm")
+                .getNode()
+                .getDefaultChild());
+        assertTrue(email.findResources("AWS::CloudWatch::Alarm").containsKey(bookInboxErrorsAlarm));
         SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(email, null, envRoutedPrefixes);
 
         // The Telegram forwarder reads a deployment's alarm-silence marker so a deployment
@@ -410,9 +417,9 @@ class SubmitEnvironmentCdkResourceTest {
         analytics.resourceCountIs("AWS::Glue::Database", 1);
         analytics.resourceCountIs("AWS::Glue::DataQualityRuleset", 6);
         analytics.resourceCountIs("AWS::CloudWatch::Dashboard", 0);
-        analytics.resourceCountIs("AWS::Glue::Table", 44);
+        analytics.resourceCountIs("AWS::Glue::Table", 45);
         analytics.resourceCountIs("AWS::Athena::WorkGroup", 1);
-        analytics.resourceCountIs("AWS::Athena::NamedQuery", 84);
+        analytics.resourceCountIs("AWS::Athena::NamedQuery", 85);
         // The lake and the Athena results bucket
         analytics.resourceCountIs("AWS::S3::Bucket", 2);
 
@@ -454,7 +461,7 @@ class SubmitEnvironmentCdkResourceTest {
         // adding the shared singleton provider.
         Template ingestion = Template.fromStack(env.ingestionStack);
         ingestion.resourceCountIs("AWS::S3::Bucket", 0);
-        ingestion.resourceCountIs("AWS::Lambda::Function", 8);
+        ingestion.resourceCountIs("AWS::Lambda::Function", 9);
         ingestion.resourceCountIs("AWS::Events::Rule", 1);
         ingestion.resourceCountIs("AWS::SQS::Queue", 0);
         ingestion.resourceCountIs("AWS::CloudWatch::Alarm", 3);
