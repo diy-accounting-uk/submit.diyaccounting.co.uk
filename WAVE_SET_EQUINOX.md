@@ -21,6 +21,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > Add OLDG2 to WAVE_SET_EQUINOX.md and the ledger account is approved to be created when WAVE_SET_EQUINOX begins. The new repo should work like spreadsheets and submit do together with all teh skills copied to the new repo and the ccode commands set up to add ledger as standard.
 
+> Please board a task and add to equinox for an "On success" message for Operations: " Companies House accounts (companiesHouseAccountsPost)", "Confirmation statement", "The 14 Companies House forms that use companiesHouseFormFiling.js (see below)", "Company Tax Return (hmrcCtReturnPost)", "Income Tax self-employment and property updates: period create and amend, annual submission, foreign property details", " Income Tax losses and claims, file and delete", ""
+
 ## Status
 
 approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13).
@@ -36,7 +38,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 | Repository | Rows |
 |---|---|
 | spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2, DGS3, AA35, DGS13; the spreadsheets parts of SBX1 and DON6b; MAN7, MAN8, MAN9, MAN10, MAN11, MAN19, MAN26 |
-| submit | SBX1, DON1's submit part, DON6a, DON6b, CNX1, CNX2; the pin of dune's diya-gl release |
+| submit | SBX1, DON1's submit part, DON6a, DON6b, CNX1, CNX2, AL51; the pin of dune's diya-gl release |
 | ledger and AWS | OLDG2: the `ledger` account, the repository set up as submit and spreadsheets are, `ccode` loading it by default |
 
 
@@ -107,6 +109,7 @@ State: pending.
 |---|---|---|---|
 | pro-downloads | DON6b | Opus | `spreadsheets/download.html`, `EdgeStack.java`'s CSP, `server.js`, the catalogue's prod flip |
 | connector | CNX1, CNX2 | Sonnet | `mcp/lib/hosted-tools.js` (`open_book`, `open_book_link`, the server instructions), `mcp/lib/book-tools.js` (`summarise`), `mcp/lib/book-read-tools.js` (`checks`) |
+| alerts | AL51 | Sonnet | `app/functions/ops/activityTelegramForwarder.js` (`LIVE_CUSTOMER_EVENTS`), its unit test |
 
 The connector batch follows SBX1, which owns `mcp/lib/hosted-*.js` and `book-read-tools.js` in W1. CNX1 and CNX2 joined the set on 2026-12-13 (operator). State: pending.
 
