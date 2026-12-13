@@ -20,7 +20,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-approved 2026-12-13 (the operator's `/collab-loop dune`); building wave 1 and wave 2 on the cloud workers; integrating on pebble and pinnacle.
+approved 2026-12-13 (the operator's `/collab-loop dune`); both sets gated; spreadsheets pushed (PR #243); submit's proxy suites running before its push.
 
 ## The goal
 
@@ -60,7 +60,7 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 | deps | DEP8, GLP10 | Sonnet | `package.json`, `package-lock.json`, `scripts/build-diya-gl-bundle.mjs`'s engine step |
 | kb | AA20 | Sonnet | its article and ref-additions file |
 
-State (2026-12-13 04:45Z): integrating on pinnacle (`claude/pinnacle-int` in spreadsheets-cloud-pinnacle; each row is pushed there as `claude/dune-<row>`). Done and merged or queued: DGS18, GLP7, OAH1, DGS21, DEP8, AA20, GLP4, DGS1, DGS11, CPA2's read role, DGS20, GLP9, DGS15, DGS16, GLP10, and the review fixes of DGS18, OAH1, DGS21 and GLP7. Building: apex DGS9 then DGS8; fusion DGS10, DGS12, GLP5, DGS17 (one router run on DGS17); iota DGS5; nadir the AA20 fix. The router runs on pinnacle's newest head when its queue is empty; then the coordinator signs the merges onto `claude/dune-w01`.
+State: gated and pushed (2026-12-13 08:00Z). Every row and review fix is signed onto spreadsheets `claude/dune-w01` (bd61d98da, the integrator pinnacle's tree e25718db0): router tiers gates, unit, calc, infra pass; the browser tier passes across four workers after two test-race fixes. `claude/dune-set` is pushed and is spreadsheets PR #243.
 
 **W2**: checks2 (Sonnet): GLP5, DGS17 — `book-checks.js`, the v4 schema, `app/bin/extract-scenarios.js` and the examples; tb (Sonnet): DGS5 — `shell.js`'s trial balance; spec (Sonnet): DGS20 — `app/bin/build-diya-gl-spec.js`, `spec.html`. State: pending.
 
@@ -81,7 +81,7 @@ State (2026-12-13 04:45Z): integrating on pinnacle (`claude/pinnacle-int` in spr
 | mcp | SUB3, RG19 | Sonnet, Opus | `hosted-write-tools.js`, `hosted-tools.js`, RG19's SES and MX infra |
 | ecr | ECR1 | Opus | `EcrStack.java`, `EcrStackTest.java`, the image push steps of `deploy-build.yml`, `scripts/deploy-app.js`, `baseImageTag` in `SubmitEnvironment.java`, the live tag in `delete-deployment-stacks.sh` and `selfDestruct.js` |
 
-State (2026-12-13 04:45Z): integrating on pebble (`claude/pebble-int` in submit-cloud-pebble; each row is pushed there as `claude/dune-<row>`). Done and merged: all twelve W1 rows (AL48, RTM1, DSF4, DSH1, DSH2, SUB1, SUB2, COST7f, CPR1, SUB3, RG19, ECR1) and W2's ECR2 and CPA1, with every W1 review fix. Building: epoch CPA2; bugle the ECR2 review fix; maple reviews CPA1. The rolling gate runs on pebble's newest head when its queue is empty; then the coordinator signs the merges onto `claude/dune-w01` (one branch carries W1 and W2: the integrator merged W2 rows on top).
+State: gated (2026-12-13 08:00Z). Every W1 and W2 row and review fix is signed onto `claude/dune-w01` (f2f0a0ba7e, the integrator pebble's tree b7403bf0a); `claude/dune-set` points there. Gates: npm test 18,891, mcp 792, mvnw 758, lint, browser 3,396, all 47 simulator suites, docker build: pass. The proxy suites run on the laptop before the push.
 
 **W2**: dash2 (Sonnet): CPA1, CPA2 — the same dashboard files, the downloads pull Lambda and its view; ecr2 (Sonnet): ECR2 — the live image check and its alarm in `OpsStack.java` (after ops's W1 edits and ECR1's live tag). State: pending.
 
