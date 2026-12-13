@@ -12,6 +12,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const relayScript = join(dirname(fileURLToPath(import.meta.url)), "..", "new-cloud-session", "new-cloud-session.sh");
+// One acknowledgement at a time: acknowledgements sent together in one second were refused.
+let acks = Promise.resolve();
+const acknowledge = (id) =>
+  new Promise((resolve) => {
+    execFile(relayScript, ["relay-ack", id], (error) => {
+      if (error) console.log(`relay ack failed ${id}`);
+      resolve();
+    });
+  });
 const ws = new WebSocket(process.argv[2]);
 ws.onmessage = (event) => {
   let message;
@@ -22,9 +31,7 @@ ws.onmessage = (event) => {
   }
   if (message.type !== "message" || !/^\d{16}\.[a-z]+$/.test(message.id ?? "")) return;
   console.log(`relay ${message.from} ${message.id}`);
-  execFile(relayScript, ["relay-ack", message.id], (error) => {
-    if (error) console.log(`relay ack failed ${message.id}`);
-  });
+  acks = acks.then(() => acknowledge(message.id));
 };
 ws.onclose = (event) => {
   console.log(`relay closed ${event.code}`);
