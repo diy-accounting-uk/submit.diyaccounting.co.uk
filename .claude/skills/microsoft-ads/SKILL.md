@@ -1,6 +1,6 @@
 ---
 name: microsoft-ads
-description: Answer Microsoft Advertising (Bing) questions — how the account is doing, what its keywords and budget would buy, how to change it — from live data.
+description: Answer Microsoft Advertising (Bing) questions — how the account is doing, what its keywords and budget would buy, how to change it — from live data; the twin of ads-advisor. Invoke when the operator asks about the Microsoft Advertising account, its spend, a click forecast or a change.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

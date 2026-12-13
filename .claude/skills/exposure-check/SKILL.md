@@ -1,6 +1,6 @@
 ---
 name: exposure-check
-description: Check everything the business exposes publicly for keys in the rotation set, by key format and by an in-memory comparison with each live value, and write the findings to the private repository. Covers the full history of the public repositories, variables, GitHub records, Actions logs and artifacts, the deployed sites, the published npm packages, the public container images and the MCP as an unauthenticated client sees it. Invoke when the operator asks whether a key is exposed, after a key leak, after a rotation, or says "exposure check".
+description: Check everything the business exposes publicly for keys in the rotation set, by key format and by an in-memory comparison with each live value, and write the findings only to ../private.diyaccounting.co.uk/security/. Covers the full history of the public repositories, variables, GitHub records, Actions logs and artifacts, the deployed sites, the published npm packages, the public container images and the MCP as an unauthenticated client sees it. Invoke when the operator asks whether a key is exposed, after a key leak, after a rotation, or says "exposure check".
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

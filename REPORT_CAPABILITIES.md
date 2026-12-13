@@ -605,6 +605,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute: use when the operator says collab loop, offload to the cloud, keep the laptop light, or starts or resumes /iterate with cloud sessions running.
     - [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked: use when a skill or session is about to call AWS, or must decide whether the session profile needs a new `scripts/aws-session.sh` run or the operator needs asking for an SSO login.
     - [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials: use when a session needs ci AWS access and has no SSO token, or its session profile has expired.
+    - [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites) Run and watch the test tiers and the behaviour suites: use when a test tier or a behaviour suite must run locally, on the proxy, or against the deployed ci or prod site, or a run seems stuck or slow.
+    - [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment) Take a change through the deploy cycle to a proven ci deployment: use when a change needs a ci deployment to prove it, a deploy.yml run failed, or a CDK stack is about to change.
+    - [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call) Pick the AWS credentials and profile for a local AWS call: use when a task makes its first AWS CLI or SDK call, a wave of sub-agents will read AWS, or an AWS call fails on credentials.
 - **[Spreadsheets and diya-gl](#spreadsheets-and-diya-gl-ss)**
   - [diya-gl engine, CLI and MCP server](#diya-gl-engine-cli-and-mcp-server-ss)
     - [SS-01](#ss-01-run-the-diya-gl-calculation-engine) Run the diya-gl calculation engine: use when a diya-gl book's figures must be computed in JavaScript, independent of the Excel package.
@@ -5977,7 +5980,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Local dev environment & secrets](#local-dev-environment--secrets-dev): [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments) Start the proxy and simulator local dev environments · [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets) Fetch and publish proxy-variant secrets · [DEV-60](#dev-60-fetch-the-local-tls-certificate) Fetch the local TLS certificate · [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle
 - [Test fixtures, reports & DynamoDB export](#test-fixtures-reports--dynamodb-export-dev): [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports) Export and embed DynamoDB test state in reports · [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures) Provide shared unit/system-test fixtures · [DEV-19](#dev-19-provide-shared-behaviour-test-fixtures-and-steps) Provide shared behaviour-test fixtures and steps · [DEV-20](#dev-20-check-spdx-licence-headers) Check SPDX licence headers · [DEV-21](#dev-21-verify-module-wiring-and-repository-shape) Verify module wiring and repository shape
 - [Build hygiene, toolchain & docs](#build-hygiene-toolchain--docs-dev): [DEV-22](#dev-22-clean-and-update-local-build-state) Clean and update local build state · [DEV-23](#dev-23-configure-the-test-and-lint-toolchains) Configure the test and lint toolchains · [DEV-24](#dev-24-document-developer-setup-and-repository-conventions) Document developer setup and repository conventions · [DEV-25](#dev-25-maintain-the-specialist-agent-prompt-library) Maintain the specialist agent prompt library · [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks) Enforce Claude Code conventions via rules and hooks
-- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
+- [Claude Code delivery-cycle skills](#claude-code-delivery-cycle-skills-dev): [DEV-27](#dev-27-render-the-open-work-board) Render the open-work board · [DEV-28](#dev-28-work-nextmd-as-dispatched-sub-agents) Work NEXT.md as dispatched sub-agents · [DEV-29](#dev-29-refine-nextmd-before-a-wave) Refine NEXT.md before a wave · [DEV-30](#dev-30-run-the-delivery-cycle-unattended) Run the delivery cycle unattended · [DEV-31](#dev-31-watch-github-ci-to-green) Watch GitHub CI to green · [DEV-32](#dev-32-merge-every-pr-that-is-ready) Merge every PR that is ready · [DEV-33](#dev-33-preview-what-auto-merge-would-do) Preview what auto-merge would do · [DEV-34](#dev-34-clean-up-stale-deployments-and-branches) Clean up stale deployments and branches · [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts) Find unused and duplicated workflows, scripts and npm scripts · [DEV-35](#dev-35-cool-down-an-overloaded-batch) Cool down an overloaded batch · [DEV-36](#dev-36-resume-normal-work-from-cool-down) Resume normal work from cool-down · [DEV-37](#dev-37-write-the-session-report) Write the session report · [DEV-38](#dev-38-write-plain-human-prose) Write plain, human prose · [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue) Sync Stripe products and prices from the catalogue · [DEV-40](#dev-40-record-a-product-demo-video) Record a product demo video · [DEV-41](#dev-41-publish-videos-to-the-youtube-channel) Publish videos to the YouTube channel · [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer) Look up a VAT submission-failure alarm's customer · [DEV-43](#dev-43-find-existing-tooling-before-building-any) Find existing tooling before building any · [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally) Check a batch against every CI gate locally · [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions) Match donors to submit accounts and their submissions · [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them) Judge screenshots as a reader sees them · [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page) Capture a screenshot of every site page · [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server) Browse the deployed site with a headless browser MCP server · [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server) Mint the signed-in browser state for the MCP server · [DEV-50](#dev-50-explore-the-deployed-site-role-by-role) Explore the deployed site role by role · [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday) Crawl the deployed site blind every Sunday · [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page) Diff two weekly crawls page by page · [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation) Repair a paid Stripe charge that has no activation · [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report) Run a behaviour suite with synthetic account or report · [DEV-55](#dev-55-review-the-operator-dashboard) Review the operator dashboard · [DEV-56](#dev-56-audit-the-workspaces-technical-debt) Audit the workspace's technical debt · [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session) Run a time-boxed marketing campaign session · [DEV-58](#dev-58-search-community-threads-for-the-campaign-skill) Search community threads for the campaign skill · [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board · [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks · [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now · [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file · [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery · [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session · [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator · [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute · [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked · [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials · [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites) Run and watch the test tiers and the behaviour suites · [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment) Take a change through the deploy cycle to a proven ci deployment · [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call) Pick the AWS credentials and profile for a local AWS call
 <!-- /generated:area DEV -->
 
 ### Simulator server & OAuth mocks (DEV)
@@ -6329,6 +6332,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute) Run the delivery loop with the cloud workers doing the compute
 - [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked) Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked
 - [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials) Make the session's own one-hour ci AWS credentials
+- [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites) Run and watch the test tiers and the behaviour suites
+- [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment) Take a change through the deploy cycle to a proven ci deployment
+- [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call) Pick the AWS credentials and profile for a local AWS call
 <!-- /generated:group claude-code-delivery-cycle-skills-dev -->
 
 #### DEV-27 Render the open-work board
@@ -6757,6 +6763,36 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** scripts/aws-session.sh, .github/workflows/coordinator-credentials.yml
 - **Keywords:** aws session, session profile, coordinator credentials, temporary credentials, age, diya-submit-ci-session, no sso
 - **Related:** DEV-68
+
+#### DEV-71 Run and watch the test tiers and the behaviour suites
+
+- **Use when:** a test tier or a behaviour suite must run locally, on the proxy, or against the deployed ci or prod site, or a run seems stuck or slow.
+- **Does:** behaviour-tests holds the four test tiers, the environment files, active monitoring of a behaviour run, the Cognito native test user for runs against ci and prod, the permission rule for Bash commands, and the load probe.
+- **Run:** `/behaviour-tests`
+- **Entry:** `.claude/skills/behaviour-tests/SKILL.md`
+- **Files:** .claude/skills/behaviour-tests/SKILL.md
+- **Keywords:** behaviour tests, test tiers, testing pyramid, active test monitoring, cognito native, enableCognitoNative, stuck test, machine load, environments
+- **Related:** DEV-72, DEV-54
+
+#### DEV-72 Take a change through the deploy cycle to a proven ci deployment
+
+- **Use when:** a change needs a ci deployment to prove it, a deploy.yml run failed, or a CDK stack is about to change.
+- **Does:** deploy-cycle holds the local, push, monitor and ci-proof cycle, how to read a failed deploy, the explicit name for a redeploy of one branch, and the RemovalPolicy, teardown and idempotent-resource rules of the stacks.
+- **Run:** `/deploy-cycle`
+- **Entry:** `.claude/skills/deploy-cycle/SKILL.md`
+- **Files:** .claude/skills/deploy-cycle/SKILL.md
+- **Keywords:** deploy cycle, feature branch deploy, deploy.yml, redeploy, deployment name, removal policy, teardown, idempotent deployments, cdk
+- **Related:** DEV-71, OPS-06, OPS-07
+
+#### DEV-73 Pick the AWS credentials and profile for a local AWS call
+
+- **Use when:** a task makes its first AWS CLI or SDK call, a wave of sub-agents will read AWS, or an AWS call fails on credentials.
+- **Does:** aws-access holds the credential order, the session profile, the SSO profiles and their accounts, the Submit environment profile script, the export for scripts, and the stack naming patterns.
+- **Run:** `/aws-access`
+- **Entry:** `.claude/skills/aws-access/SKILL.md`
+- **Files:** .claude/skills/aws-access/SKILL.md
+- **Keywords:** aws cli, sso, aws sso login, session profile, aws-session, sso-check, profile, credentials, stack names
+- **Related:** DEV-68, DEV-69, DEV-71
 
 ## Spreadsheets and diya-gl (SS)
 
@@ -7479,6 +7515,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - actionlint gap: [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants)
 - actions logs: [OPS-170](#ops-170-check-public-surfaces-for-keys-in-the-rotation-set)
 - actions role: [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role)
+- active test monitoring: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - active users daily: [DATA-27](#data-27-sql-views-activity-and-traffic)
 - activities: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
 - activity: [BILL-35](#bill-35-load-and-query-the-productactivity-catalogue)
@@ -7637,6 +7674,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - autosave: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - availability sli: [DATA-31](#data-31-sql-views-dora-and-operations)
 - aws budgets: [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds)
+- aws cli: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - aws config recorder: [OPS-121](#ops-121-provision-the-security-baseline-stack)
 - aws credentials: [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role), [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - aws health: [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events)
@@ -7646,9 +7684,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - aws security credentials supplier: [DATA-37](#data-37-federate-lambda-credentials-to-google-cloud)
 - aws session: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - aws sso: [DATA-53](#data-53-reach-google-cloud-from-a-local-session-via-aws-sso)
-- aws sso login: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
+- aws sso login: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials), [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - aws-handoff: [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - aws-jwt-verify: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
+- aws-session: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - aws_read: [OPS-194](#ops-194-run-a-read-only-nova-agent)
 - awscustomresource: [OPS-127](#ops-127-upsert-route53-alias-and-plain-records-via-custom-resource)
 - axe: [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard), [SS-45](#ss-45-run-compliance-checks)
@@ -7689,7 +7728,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - behaviour test helpers: [HMRC-36](#hmrc-36-provide-itsa-behaviour-test-step-helpers), [DEV-19](#dev-19-provide-shared-behaviour-test-fixtures-and-steps)
 - behaviour test lane: [OPS-15](#ops-15-serialize-lane-test-user-rotation-jobs)
 - behaviour test master: [OPS-54](#ops-54-define-specialized-claude-code-sub-agent-personas)
-- behaviour tests: [OPS-26](#ops-26-run-the-automated-test-suite-in-ci), [OPS-161](#ops-161-run-the-simulator-proxy-and-exploratory-crawl-behaviour-tests-in-ci), [SS-44](#ss-44-run-spreadsheets-behaviour-tests)
+- behaviour tests: [OPS-26](#ops-26-run-the-automated-test-suite-in-ci), [OPS-161](#ops-161-run-the-simulator-proxy-and-exploratory-crawl-behaviour-tests-in-ci), [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites), [SS-44](#ss-44-run-spreadsheets-behaviour-tests)
 - best effort: [HMRC-42](#hmrc-42-queue-a-new-fraud-prevention-header-shape-for-hmrcs-validator)
 - betaanalyticsdataclient: [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export)
 - bidding optimisation: [DATA-36](#data-36-answer-google-ads-questions-from-live-data)
@@ -7844,7 +7883,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - catalogue environments: [OPS-143](#ops-143-remove-unlisted-pages-from-the-published-sitemap), [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment), [OPS-214](#ops-214-write-llmstxt-llms-fulltxt-and-a-markdown-copy-of-each-page-into-the-deployed-web-root)
 - catalogue sync: [BILL-30](#bill-30-sync-the-stripe-productprice-catalogue)
 - catalogue.toml: [SS-09](#ss-09-build-package-zips-and-the-catalogue), [SS-21](#ss-21-serve-the-spreadsheets-product-catalogue-and-downloads)
-- cdk: [CH-14](#ch-14-provision-the-companies-house-cdk-stack), [BILL-36](#bill-36-cdk-account-stack), [BILL-37](#bill-37-cdk-billing-app-stack), [BILL-38](#bill-38-cdk-billing-webhook-stack), [BILL-39](#bill-39-cdk-diya-gl-stack)
+- cdk: [CH-14](#ch-14-provision-the-companies-house-cdk-stack), [BILL-36](#bill-36-cdk-account-stack), [BILL-37](#bill-37-cdk-billing-app-stack), [BILL-38](#bill-38-cdk-billing-webhook-stack), [BILL-39](#bill-39-cdk-diya-gl-stack), [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - cdk application logging: [OPS-129](#ops-129-configure-lambdacdk-application-logging)
 - cdk config: [OPS-126](#ops-126-provide-config-composition-helpers-for-cdk-code)
 - cdk custom resource: [DATA-10](#data-10-create-or-replace-athena-business-views)
@@ -7989,6 +8028,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cognito client id: [DATA-44](#data-44-assert-google-oauth-client-configuration)
 - cognito export: [OPS-137](#ops-137-export-cognito-users-for-reporting-or-backup)
 - cognito list-users: [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure)
+- cognito native: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - cognito native sign-in: [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server)
 - cognito refresh: [OPS-166](#ops-166-roll-one-secret-without-an-environment-deploy)
 - cognito test user: [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow), [OPS-12](#ops-12-clean-up-expired-test-users), [OPS-15](#ops-15-serialize-lane-test-user-rotation-jobs), [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning)
@@ -8141,6 +8181,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - creation order: [OPS-11](#ops-11-queue-ci-branch-deploys-in-creation-order)
 - creationtime: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments)
 - credential leak: [OPS-92](#ops-92-redact-secrets-from-video-artefacts)
+- credentials: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - credentials.json: [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
 - credit: [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit)
 - credit note: [DATA-51](#data-51-turn-staged-stripe-activity-into-diya-gl-lines)
@@ -8260,6 +8301,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - dependency update: [DEV-22](#dev-22-clean-and-update-local-build-state), [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
 - dependency updates: [OPS-36](#ops-36-configure-dependabot-dependency-updates)
 - deploy build: [OPS-150](#ops-150-build-a-deployment)
+- deploy cycle: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - deploy destroy run: [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data)
 - deploy environment: [OPS-09](#ops-09-deploy-environment-stacks-and-populate-secrets)
 - deploy finish: [OPS-149](#ops-149-finish-a-deployment)
@@ -8275,11 +8317,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - deploy-holding: [SS-30](#ss-30-serve-the-holding-page-and-failover)
 - deploy-mcp: [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront)
 - deploy-time overwrite: [SS-34](#ss-34-configure-cloudwatch-rum)
-- deploy.yml: [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys)
+- deploy.yml: [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys), [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - deployed environment: [OPS-27](#ops-27-run-probe-tests-against-deployed-environments)
 - deployed site audit: [OPS-62](#ops-62-report-accessibility-penetration-testing)
 - deployment lookup: [OPS-135](#ops-135-look-up-the-cloudfront-distribution-serving-an-origin)
-- deployment name: [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch)
+- deployment name: [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch), [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - deployment name tag: [DATA-30](#data-30-sql-views-cost)
 - deployment role: [OPS-103](#ops-103-bootstrap-a-new-aws-account-for-cdk)
 - deployment safety conventions: [OPS-34](#ops-34-validate-github-actions-workflow-files)
@@ -8446,6 +8488,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - empty form: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
 - empty state: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
 - enable gcp apis: [DATA-40](#data-40-enable-required-google-cloud-apis)
+- enablecognitonative: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - encrypted job output: [OPS-193](#ops-193-review-the-operator-dashboard-each-night)
 - encrypted output: [OPS-192](#ops-192-judge-the-operator-dashboard-each-night-and-write-the-report)
 - encryption: [OPS-113](#ops-113-provision-the-dynamodb-and-s3-data-stack)
@@ -8470,6 +8513,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - environment variables: [OPS-84](#ops-84-validate-required-environment-variables-at-startup)
 - environment-level stack: [BILL-38](#bill-38-cdk-billing-webhook-stack)
 - environment-scoped stack: [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
+- environments: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - ephemeral port: [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments)
 - eq1: [SS-14](#ss-14-verify-export-and-report-roundtrip-and-stability)
 - eq2: [SS-14](#ss-14-verify-export-and-report-roundtrip-and-stability)
@@ -8542,6 +8586,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - faq: [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html)
 - faq search: [SITE-10](#site-10-serve-general-site-pages)
 - favicon: [DEV-22](#dev-22-clean-and-update-local-build-state)
+- feature branch deploy: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - feature branch hosts: [OPS-61](#ops-61-design-ci-branch-deploys-off-the-apex)
 - feature flags: [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries)
 - federated access: [DATA-42](#data-42-sync-gcp-workload-identity-and-org-policy)
@@ -8863,6 +8908,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ics: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
 - id token: [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures)
 - idempotence: [SS-14](#ss-14-verify-export-and-report-roundtrip-and-stability)
+- idempotent deployments: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - idempotent enable: [DATA-40](#data-40-enable-required-google-cloud-apis)
 - idempotent loop: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - identity: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
@@ -9097,6 +9143,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - lowest model: [SS-48](#ss-48-refine-nextmd-before-a-wave)
 - ltd derivations: [SS-04](#ss-04-apply-book-edits-and-derivations)
 - mac addresses: [MCP-22](#mcp-22-read-the-machine-for-hmrc-fraud-prevention-headers)
+- machine load: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - machine-ask: [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board)
 - mail from: [OPS-182](#ops-182-provision-the-customer-email-sender)
 - mail index search: [MCP-12](#mcp-12-read-invoices-from-the-local-mail-index)
@@ -9582,6 +9629,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - product modules: [SS-08](#ss-08-generate-spreadsheet-packages-from-product-modules)
 - product sync: [DEV-39](#dev-39-sync-stripe-products-and-prices-from-the-catalogue)
 - production approval: [HMRC-38](#hmrc-38-check-readiness-for-the-itsa-recognition-email)
+- profile: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - project.toml: [DATA-41](#data-41-assert-gcp-billing-budget-and-stray-project)
 - project.toml principals: [DATA-45](#data-45-apply-ga4-and-gcp-iam-role-bindings)
 - project.toml services: [DATA-40](#data-40-enable-required-google-cloud-apis)
@@ -9683,6 +9731,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - redaction: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - redeem pass: [BILL-10](#bill-10-redeem-a-pass), [BILL-58](#bill-58-pass-link-landing-page)
 - redeempass: [BILL-10](#bill-10-redeem-a-pass)
+- redeploy: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - redirect: [OPS-131](#ops-131-serve-the-404-page-and-extensionless-paths-at-the-edge), [OPS-133](#ops-133-serve-the-root-domain-holding-page)
 - redirect engine: [SS-24](#ss-24-compile-the-redirect-engine)
 - redirect uri: [HMRC-32](#hmrc-32-register-and-verify-hmrc-developer-hub-application-config), [CH-02](#ch-02-verify-the-companies-house-oauth-app-configuration)
@@ -9728,6 +9777,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - remedy row: [OPS-21](#ops-21-auto-close-resolved-alarm-issues), [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope)
 - reminder email: [SITE-41](#site-41-send-the-due-lists-reminder-emails)
 - remote worker: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
+- removal policy: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - remove bundle: [BILL-03](#bill-03-delete-a-bundle)
 - remove pass: [BILL-56](#bill-56-delete-generated-passes)
 - remove tooling: [DEV-63](#dev-63-find-unused-and-duplicated-workflows-scripts-and-npm-scripts)
@@ -9983,7 +10033,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - session beacon: [SITE-04](#site-04-track-visits-via-session-beacon)
 - session funnel: [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export)
 - session handover: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
-- session profile: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
+- session profile: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials), [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - session report: [DEV-24](#dev-24-document-developer-setup-and-repository-conventions), [DEV-37](#dev-37-write-the-session-report)
 - session start: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - session status: [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status)
@@ -10084,14 +10134,17 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ssh signature: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator)
 - sshsig: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator)
 - ssm parameter: [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows), [OPS-77](#ops-77-silence-alarms-during-deployment-teardown)
+- sso: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - sso check: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - sso login: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - sso profile: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
 - sso session: [DEV-68](#dev-68-check-that-the-sessions-aws-profile-is-live-for-the-cli-and-the-sdk-and-each-sso-profile-when-asked)
 - sso window: [DEV-30](#dev-30-run-the-delivery-cycle-unattended)
+- sso-check: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - stack: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
 - stack error alarm: [OPS-124](#ops-124-define-shared-lambda-cdk-constructs)
 - stack job: [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys)
+- stack names: [DEV-73](#dev-73-pick-the-aws-credentials-and-profile-for-a-local-aws-call)
 - stack order: [OPS-147](#ops-147-deploy-the-application-stacks-of-a-deployment)
 - stack output: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - stack wiring: [OPS-123](#ops-123-wire-cdk-application-entrypoints-per-account)
@@ -10163,6 +10216,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - stripe.toml secret: [DATA-49](#data-49-stage-stripe-transactions-for-reconciliation)
 - structured data: [DATA-76](#data-76-check-every-sites-live-pages-the-way-the-search-engines-site-audits-do)
 - structured logging: [OPS-83](#ops-83-emit-cloudwatch-emf-metrics), [OPS-86](#ops-86-provide-structured-pii-redacting-logging)
+- stuck test: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - style guide: [DEV-38](#dev-38-write-plain-human-prose)
 - sub: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
 - sub-agent persona: [OPS-54](#ops-54-define-specialized-claude-code-sub-agent-personas)
@@ -10240,7 +10294,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - tax-sources-check.yml: [SITE-33](#site-33-check-the-tax-sources-each-week)
 - taxonomy schema: [CH-13](#ch-13-map-the-frc-ixbrl-taxonomy-and-validate-accounts)
 - tear down deployment: [OPS-14](#ops-14-destroy-a-named-prod-deployment-on-demand)
-- teardown: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments), [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves), [OPS-77](#ops-77-silence-alarms-during-deployment-teardown)
+- teardown: [OPS-13](#ops-13-auto-destroy-stale-ci-deployments), [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves), [OPS-77](#ops-77-silence-alarms-during-deployment-teardown), [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - teardown prod deployment: [OPS-14](#ops-14-destroy-a-named-prod-deployment-on-demand)
 - tech debt: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
 - technical debt audit: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
@@ -10270,6 +10324,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - test submission: [CH-26](#ch-26-build-validate-and-file-the-companies-house-forms-test-submissions)
 - test suite: [OPS-26](#ops-26-run-the-automated-test-suite-in-ci), [OPS-160](#ops-160-synth-the-cdk-app-for-the-ci-and-prod-environments-in-ci)
 - test support api: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
+- test tiers: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - test user: [DEV-06](#dev-06-simulate-hmrc-test-user-provisioning-and-api-docs), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - test-api: [HMRC-43](#hmrc-43-check-a-header-shape-with-hmrcs-validator-using-synthetic-values)
 - test-data-link: [DEV-12](#dev-12-prove-the-client-status-stack-and-fetchauth)
@@ -10279,6 +10334,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - test_auth_password: [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning)
 - test_auth_username: [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning)
 - testcontext: [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports)
+- testing pyramid: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - text spacing: [OPS-96](#ops-96-scan-pages-for-accessibility-violations)
 - text-spacing: [SS-45](#ss-45-run-compliance-checks)
 - text/html;profile=mcp-app: [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant)

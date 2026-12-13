@@ -1,6 +1,6 @@
 ---
 name: tech-debt-audit
-description: Audit the technical debt of the workspace repositories (submit, spreadsheets, www, root, private documents, archive references) with six published methods (Fowler quadrant, SQALE cost, Tornhill hotspots, ISO/IEC 25010, DORA, dependency and supply-chain debt). Every figure comes from a command. The output is one ranked report in the private repository, with proposed TD board rows. Invoke when the operator asks for a tech-debt audit, a repository hygiene report, a debt report, or "how much tech debt do we have".
+description: Audit the technical debt of the workspace repositories (submit, spreadsheets, www, root, private documents, archive references) with six published methods (Fowler quadrant, SQALE cost, Tornhill hotspots, ISO/IEC 25010, DORA, dependency and supply-chain debt). Every figure comes from a command. The output is one ranked report under ../private.diyaccounting.co.uk/engineering/, with a trend against the last audit and proposed TD board rows. Invoke when the operator asks for a tech-debt audit, a repository hygiene report, a debt report, or "how much tech debt do we have".
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->

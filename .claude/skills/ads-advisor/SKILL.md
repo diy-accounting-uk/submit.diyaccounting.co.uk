@@ -1,6 +1,6 @@
 ---
 name: ads-advisor
-description: Answer Google Ads questions — how the account is doing, what a budget would buy, how to optimise spend — from live data.
+description: Answer Google Ads questions — how the account is doing, what a budget would buy, how to optimise spend — from live data. Invoke when the operator asks how Google Ads performs, what a daily budget would buy in clicks, or for a bidding strategy change.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

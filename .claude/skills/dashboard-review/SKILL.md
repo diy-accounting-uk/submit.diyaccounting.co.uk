@@ -1,6 +1,6 @@
 ---
 name: dashboard-review
-description: Read every tab of the prod operator dashboard (https://submit.diyaccounting.co.uk/operator/dashboard.html) from its snapshot and from the page the operator sees in Chrome, judge every panel and console image, write one report to the private repository with a section per tab, and summarise it in the chat. Invoke when the operator says "review the dashboard", "dashboard review", "what does the dashboard say", or asks how the business is doing by the dashboard's numbers.
+description: Read every tab of the prod operator dashboard (https://submit.diyaccounting.co.uk/operator/dashboard.html) from its snapshot and from the page the operator sees in Chrome, judge every panel and console image, write one report under ../private.diyaccounting.co.uk/operator/dashboard-reviews/ with a section per tab, and summarise it in the chat. Invoke when the operator says "review the dashboard", "dashboard review", "what does the dashboard say", or asks how the business is doing by the dashboard's numbers.
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->

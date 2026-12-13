@@ -64,7 +64,7 @@ deployment in each repository. The cycle is then:
   Status line as the set moves, in docs commits on `main`. Rows leave `NEXT.md` when the set is
   on `main`, not when a wave lands.
 - The local waves use the laptop while it is otherwise idle: keep the gates serial, run the
-  machine probe of `CLAUDE.md` before a timing is trusted, and carry on from one wave to the next
+  load probe of the `behaviour-tests` skill before a timing is trusted, and carry on from one wave to the next
   with no question to the operator.
 - When the set branch cannot be made to pass, push a prefix of the waves as the plan's last
   section says, and say which waves stay local.

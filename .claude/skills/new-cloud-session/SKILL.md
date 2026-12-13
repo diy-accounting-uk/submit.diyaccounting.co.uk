@@ -1,6 +1,6 @@
 ---
 name: new-cloud-session
-description: Lease a work repository (diy-accounting-uk/submit-cloud-<codename>, or spreadsheets-cloud-<codename> with --repo spreadsheets) from its pool, or create the next one when none is free, re-sync it from origin/main (and a base branch), and start or link a Claude Code cloud session on it that runs /collaborate <codename>. Prints the worker, the repository, the base, the session start, the Monitor command and the release command. Invoke as /new-cloud-session [codename] [--base <branch>] [--repo spreadsheets], or when the operator asks for a new cloud session, a cloud worker, or another web Claude to hand rows to.
+description: Lease a work repository (diy-accounting-uk/submit-cloud-<codename>, or spreadsheets-cloud-<codename> with --repo spreadsheets) from its pool, or create the next one (Actions off) when none is free, re-sync it from origin/main (and a base branch), and start or link a Claude Code cloud session on it that runs /collaborate <codename>. Prints the worker, the repository, the base, the session start, the Monitor command and the release command. Invoke as /new-cloud-session [codename] [--base <branch>] [--repo spreadsheets], or when the operator asks for a new cloud session, a cloud worker, or another web Claude to hand rows to.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

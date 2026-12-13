@@ -1,6 +1,6 @@
 ---
 name: wave-set
-description: Define a wave set — the largest set of board rows that one pull request per repository can carry, built and tested locally in waves of worktree batches before one push. Writes WAVE_SET_<NAME>.md, asks the questions that finalise it, labels the rows on NEXT.md, then runs /refine and /board. Invoke when the operator says "wave set", "plan the waves", "one PR for the board", or asks to batch the board for local delivery.
+description: Define a wave set — the largest set of board rows that one pull request per repository can carry, built and tested locally in waves of worktree batches before one push, so that the work costs one ci and one prod deployment. Writes WAVE_SET_<NAME>.md, asks the questions that finalise it, labels the rows on NEXT.md, then runs /refine and /board; /iterate delivers it. Invoke when the operator says "wave set", "plan the waves", "one PR for the board", or asks to batch the board for local delivery.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

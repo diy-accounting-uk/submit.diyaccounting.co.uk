@@ -1,6 +1,6 @@
 ---
 name: video-publish
-description: Publish the recorded product videos to the DIY Accounting Submit YouTube channel: fetch the recordings from their video-capture runs, check them, upload them unlisted with the stored credentials, and flip them public. Invoke when the operator asks to publish, re-publish or check the videos, or when a new recording needs to reach the channel.
+description: Publish the recorded product videos to the DIY Accounting Submit YouTube channel: fetch the recordings from their video-capture runs, check them, upload them unlisted with the stored credentials, and flip them public; carries the once-per-project console walk-through. Invoke when the operator asks to publish, re-publish or check the videos, or when a new recording needs to reach the channel.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

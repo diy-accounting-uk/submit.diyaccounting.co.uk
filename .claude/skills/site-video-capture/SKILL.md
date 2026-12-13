@@ -1,6 +1,6 @@
 ---
 name: site-video-capture
-description: Record a video of the real site for a human audience from a scene script. Invoke when asked to make, update or re-record a product demo or training video.
+description: Record a video of the real site for a human audience from a scene script (videos/*.json). Invoke when asked to make, update or re-record a product demo or training video.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

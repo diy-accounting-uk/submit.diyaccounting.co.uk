@@ -1,6 +1,6 @@
 ---
 name: fast-deploy
-description: Put a candidate fix live on a ci deployment in minutes, from the local tree, before pushing it through the full pipeline. Invoke when a test.yml or deploy.yml run on ci has failed and confidence that the fix will take is anything short of high; prod only on the operator's direct instruction.
+description: Put a candidate fix live on a ci deployment in minutes, from the local tree, before pushing it through the full pipeline — the lean app deploy (npm run deploy:app-ci, no CDK) or a single-stack deploy-cdk-stack.yml dispatch. Invoke when a test.yml or deploy.yml run on ci has failed and confidence that the fix will take is anything short of high; prod only on the operator's direct instruction.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
@@ -63,10 +63,33 @@ gh pr ready <n> --undo
 | One CDK stack (IAM, env vars, routes, a new Lambda, a table) | `gh workflow run deploy-cdk-stack.yml --ref <branch> -f stackName=<ci-setN>-app-<Stack> -f environment-name=ci -f deployment-name=<ci-setN>` | 5 to 15 min |
 | prod, on instruction | `AWS_PROFILE=diya-submit-prod npm run deploy:app-prod -- --deployment <prod-set>` | 3 to 5 min |
 
-`scripts/deploy-app.js` builds the ARM64 Lambda image and pushes it to ECR in eu-west-2 and
-us-east-1, updates every function and its `pc` alias, syncs `web/public` with the generated
-`submit.env`, and invalidates CloudFront. It resolves the ECR account from the active
-credentials.
+## The lean app deploy
+
+`npm run deploy:app-ci` (and `deploy:app-prod`) runs `scripts/deploy-app.js`, which updates the
+Lambda images and the S3 assets of a deployment directly, with no CDK: 3 to 5 minutes against 15
+to 25 for a full CDK deploy. Select the environment's profile first: the session profile
+(`scripts/aws-session.sh`) for ci, an SSO profile for prod.
+
+```bash
+. ./scripts/aws-use-submit-profile.sh ci                    # prod before npm run deploy:app-prod
+npm run deploy:app-ci                                       # the last-known-good ci deployment
+npm run deploy:app-ci -- --deployment ci-leanbuild          # a named deployment
+npm run deploy:app-ci -- --skip-docker --skip-lambdas       # web assets only
+npm run deploy:app-ci -- --skip-web                         # Lambda code only, no invalidation
+npm run deploy:app-prod                                     # prod, on instruction only
+```
+
+Its five steps:
+
+1. Resolve the deployment name (from `--deployment`, the `DEPLOYMENT_NAME` variable, or SSM).
+2. Build the ARM64 Lambda image and push it to ECR in eu-west-2 and us-east-1. It resolves the
+   ECR account from the active credentials.
+3. Update every Lambda function: update the code, publish a version, move the `pc` alias.
+4. Sync `web/public` to S3, with the RUM injection and the generated `submit.env`.
+5. Invalidate CloudFront (the same 49 paths as `PublishStack`).
+
+Verify with `npm run test:submitVatBehaviour-ci`. A lean deploy creates CloudFormation drift on
+purpose; the next full `deploy.yml` run reconciles it through CDK.
 
 `deploy-app.js` does not change infrastructure: IAM, Lambda environment variables, API Gateway
 routes, CloudFront behaviours, tables and anything under `infra/` need the single-stack

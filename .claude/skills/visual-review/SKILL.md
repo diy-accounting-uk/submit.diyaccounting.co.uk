@@ -1,6 +1,6 @@
 ---
 name: visual-review
-description: Judge screenshots as a reader sees them — the LLM look pass in the visual definition of done. Review test screenshots after a major visual change, then refresh and review the guide and site screenshots and the videos. Invoke after a major change to anything a person sees (a page, a shared stylesheet, a rendered document, a receipt, a video), when a guide or site screenshot set is refreshed, or when the operator asks for a visual, look or screenshot review.
+description: Judge screenshots as a reader sees them (realistic data, not a bug, clean edges, space used, readable, current, safe) — the LLM look pass in the visual definition of done. Review test screenshots after a major visual change, then refresh and review the guide and site screenshots and the videos. Invoke after a major change to anything a person sees (a page, a shared stylesheet, a rendered document, a receipt, a video), when a guide or site screenshot set is refreshed, or when the operator asks for a visual, look or screenshot review.
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->

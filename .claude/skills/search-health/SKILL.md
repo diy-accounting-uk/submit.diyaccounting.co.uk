@@ -1,6 +1,6 @@
 ---
 name: search-health
-description: Check the health of every site in Google Search Console, Bing Webmaster Tools and the local page checks, rank the fixes by the impressions of the pages they touch, write one report, and propose a board row for each fix. Invoke when a webmaster tool emails about a site, when the operator asks how the sites do in search, or monthly.
+description: Check the health of every site in Google Search Console, Bing Webmaster Tools (when BING_WEBMASTER_API_KEY is set) and the local page checks, rank the fixes by the impressions of the pages they touch, write ../private.diyaccounting.co.uk/strategy/marketing/SEARCH_HEALTH_<date>.md, and propose a board row for each fix. Invoke when a webmaster tool emails about a site, when the operator asks how the sites do in search, or monthly.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

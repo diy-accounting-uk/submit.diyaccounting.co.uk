@@ -1,6 +1,6 @@
 ---
 name: watch
-description: Arm a background Monitor over this repository's GitHub CI, then act on what it reports until the whole scope is green. Invoke when the operator says "watch the builds", "keep it green", or hands over a branch to get through CI.
+description: Arm a background Monitor over this repository's GitHub CI (main and every open PR's head branch), then fix what goes red until the whole scope is green. Invoke when the operator says "watch the builds", "keep it green", or hands over a branch to get through CI.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

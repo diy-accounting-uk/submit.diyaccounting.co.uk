@@ -1,6 +1,6 @@
 ---
 name: clear-ready
-description: Say whether the operator can run /clear now and whether a restart of Claude Code is safe now, and prepare for each with measures that destroy nothing (commit work, write NEXT.md back, write the handover file). Runs at the end of every /board render, before /compact-ready. Invoke when the operator asks "can I clear", "can I restart", "clear ready", or wants a clean break without a compaction.
+description: Say whether the operator can run /clear now and whether a restart of Claude Code is safe now, and prepare for each with measures that destroy nothing (commit work, write NEXT.md back, write the handover file ../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md). Runs at the end of every /board render, before /compact-ready. Invoke when the operator asks "can I clear", "can I restart", "clear ready", or wants a clean break without a compaction.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

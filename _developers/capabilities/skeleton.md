@@ -886,6 +886,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability DEV-67 -->
 <!-- capability DEV-68 -->
 <!-- capability DEV-69 -->
+<!-- capability DEV-71 -->
+<!-- capability DEV-72 -->
+<!-- capability DEV-73 -->
 ## Spreadsheets and diya-gl (SS)
 
 <!-- generated:area SS -->
