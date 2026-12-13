@@ -1914,6 +1914,26 @@ test.describe("Operator Dashboard", () => {
       }
     });
 
+    test("opens the stored-data graph on its first tab when the tab it names to open on has no lines", async ({ page }) => {
+      const chart = { ...FIXTURE_DATA.chart, modes: FIXTURE_DATA.chart.modes.filter((mode) => mode.id !== "transactional") };
+      expect(chart.defaultMode).toBe("transactional");
+      await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, data: { ...FIXTURE_DATA, chart } } });
+      await loadDashboard(page);
+
+      const stored = page.locator("#chart-data-totals");
+      await expect(stored.locator(".chart-mode[data-mode-id]")).toHaveText([
+        "By platform",
+        "By application",
+        "Reads and writes",
+        "Transactional reads and writes",
+        "Observability",
+        "CI/CD",
+      ]);
+      await expect(stored.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["By platform"]);
+      await expect(stored.locator(".chart-legend-item")).toHaveText(["All", "DynamoDB items", "S3 objects", "diya-gl objects"]);
+      await expect(stored.locator('.chart-legend-item[aria-pressed="false"]')).toHaveCount(0);
+    });
+
     test("draws the Retention graph in five tabs of like-sized lines, other classes hidden, net change below zero and the cohort table", async ({
       page,
     }) => {
