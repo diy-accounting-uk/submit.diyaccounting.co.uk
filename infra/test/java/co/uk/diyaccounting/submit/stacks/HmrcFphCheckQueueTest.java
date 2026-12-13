@@ -99,6 +99,34 @@ class HmrcFphCheckQueueTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void asyncWorkersReportBatchItemFailuresAndKnowTheirQueuesReceiveLimit() {
+        long reporting = TEMPLATE.findResources("AWS::Lambda::EventSourceMapping").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .filter(properties ->
+                        List.of("ReportBatchItemFailures").equals(properties.get("FunctionResponseTypes")))
+                .count();
+        long knowingTheLimit = TEMPLATE.findResources("AWS::Lambda::Function").values().stream()
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .map(properties -> (Map<String, Object>) properties.get("Environment"))
+                .filter(environment -> environment != null
+                        && "3"
+                                .equals(((Map<String, Object>) environment.get("Variables"))
+                                        .get("SQS_MAX_RECEIVE_COUNT")))
+                .count();
+        assertTrue(reporting > 0, "no async worker's event source reports batch item failures");
+        assertEquals(reporting, knowingTheLimit);
+        TEMPLATE.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        SHARED_NAMES.hmrc.hmrcVatObligationGetWorkerLambdaFunctionName,
+                        "Environment",
+                        Match.objectLike(
+                                Map.of("Variables", Match.objectLike(Map.of("SQS_MAX_RECEIVE_COUNT", "3")))))));
+    }
+
+    @Test
     void consumerReadsOneMessageAtATimeAndTwoAtMost() {
         TEMPLATE.hasResourceProperties(
                 "AWS::Lambda::EventSourceMapping",

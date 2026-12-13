@@ -87,3 +87,73 @@ describe("handlers that enqueue worker payloads", () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe("processSqsRecords on a retryable HMRC error", () => {
+  function hmrcRecord(receiveCount) {
+    return { ...record({}, "req-503"), attributes: { ApproximateReceiveCount: String(receiveCount) } };
+  }
+
+  async function runWith(receiveCount, logger) {
+    return processSqsRecords(
+      { Records: [hmrcRecord(receiveCount)] },
+      {
+        requiredEnv: [],
+        logger,
+        errorPolicy: "classify",
+        processRecord: async () => {
+          throw new Error("HMRC temporary error 503");
+        },
+        onTerminalError: async () => {
+          throw new Error("a retryable error is not terminal");
+        },
+      },
+    );
+  }
+
+  function recordingLogger() {
+    const calls = { info: [], warn: [], error: [], debug: [] };
+    return { calls, logger: Object.fromEntries(Object.keys(calls).map((level) => [level, (entry) => calls[level].push(entry)])) };
+  }
+
+  it("hands the record back as a batch item failure, logged as a warning, before its last receive", async () => {
+    vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
+    try {
+      const { calls, logger } = recordingLogger();
+      await expect(runWith(2, logger)).resolves.toEqual({ batchItemFailures: [{ itemIdentifier: "msg-req-503" }] });
+      expect(calls.error).toEqual([]);
+      expect(calls.warn).toEqual([expect.objectContaining({ error: "HMRC temporary error 503", receiveCount: 2, maxReceiveCount: 3 })]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("re-throws on the record's last receive, so the Lambda errors alarm counts it", async () => {
+    vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
+    try {
+      const { calls, logger } = recordingLogger();
+      await expect(runWith(3, logger)).rejects.toThrow("HMRC temporary error 503");
+      expect(calls.error).toEqual([expect.objectContaining({ error: "HMRC temporary error 503", receiveCount: 3, maxReceiveCount: 3 })]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("re-throws on every receive where the event source reports no batch item failures", async () => {
+    const { calls, logger } = recordingLogger();
+    await expect(runWith(1, logger)).rejects.toThrow("HMRC temporary error 503");
+    expect(calls.warn).toHaveLength(1);
+  });
+
+  it("answers nothing when every record succeeds, which Lambda reads as the whole batch done", async () => {
+    vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
+    try {
+      const result = await processSqsRecords(
+        { Records: [hmrcRecord(1)] },
+        { requiredEnv: [], logger: quietLogger, errorPolicy: "classify", processRecord: async () => {}, onTerminalError: async () => {} },
+      );
+      expect(result).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});

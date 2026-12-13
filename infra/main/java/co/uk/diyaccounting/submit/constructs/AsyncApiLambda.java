@@ -110,9 +110,13 @@ public class AsyncApiLambda extends ApiLambda {
                 this.workerLambdaVersion.getVersion(),
                 props.workerProvisionedConcurrencyAliasArn());
 
-        // 4. Set up SQS trigger
-        this.workerLambdaAlias.addEventSource(
-                SqsEventSource.Builder.create(this.queue).batchSize(1).build());
+        // 4. Set up SQS trigger. The worker hands a retryable record back as a batch item failure
+        // until its last receive, so it needs the queue's maxReceiveCount.
+        this.workerLambdaAlias.addEventSource(SqsEventSource.Builder.create(this.queue)
+                .batchSize(1)
+                .reportBatchItemFailures(true)
+                .build());
+        this.workerLambda.addEnvironment("SQS_MAX_RECEIVE_COUNT", String.valueOf(props.workerMaxReceiveCount()));
 
         // Grant API Lambda permission to send messages to the queue
         this.queue.grantSendMessages(this.ingestLambda);
