@@ -221,6 +221,7 @@ The `corpus-loom` MCP tools (`search`, `get_document`, `related_entities`) query
 - `diya-spreadsheets` 064390746177: `spreadsheets.diyaccounting.co.uk`.
 - `diya-submit-ci` 367191799875 and `diya-submit-prod` 972912397388: `submit.diyaccounting.co.uk`.
 - `diya-submit-lake` 240256170924: the analytics lake buckets.
+- `diya-ledger` 066689324381: `ledger.diyaccounting.co.uk`.
 - `diya-submit-backup` 914216784828: the cross-account backup vault, in the Backup OU; the other accounts are in the Workloads OU.
 
 Use AWS credentials in this order, and go to the next step only when the step before cannot answer:
