@@ -11,7 +11,7 @@ description: "Start or steer the /iterate delivery loop so that the cloud worker
 - **Does:** collab-loop primes or steers the /iterate loop under /loop. Each tick rebuilds the state from git (collab-loop.sh state), brings every worker's skill and setup up to date, lands done results onto the batch, sends the next rows and gates to idle workers, and keeps local work to coordination, landing and proofs that need AWS, Chrome or the operator. The state lives in git, so a compaction mid-loop loses nothing.
 - **Run:** `/collab-loop [<wave set>]`
 - **Entry:** `.claude/skills/collab-loop/SKILL.md`
-- **Files:** .claude/skills/collab-loop/SKILL.md, .claude/skills/collab-loop/collab-loop.sh
+- **Files:** .claude/skills/collab-loop/SKILL.md, .claude/skills/collab-loop/collab-loop.sh, .claude/skills/collab-loop/relay-listen.mjs, .claude/skills/collab-loop/watch-cloud.sh
 - **Keywords:** collab loop, cloud offload, cloud workers, submit-cloud, spreadsheets-cloud, spreadsheets rows, collaborate, iterate, wave set, idempotent loop, laptop load, setup currency, reload skills
 - **Related:** DEV-30, DEV-65, DEV-66
 @end-capability -->
@@ -73,8 +73,10 @@ on top of a loop already running, and it does only what the state still lacks.
 
 ## Prime (first run, or after a compaction)
 
-1. `/iterate`'s "Before the first cycle": Remote Control, SSO, inboxes. Read `NEXT.md` in full and
-   the wave set plan when one is named. With none, the cycle is `/iterate`'s own, over the board's
+1. `/iterate`'s "Before the first cycle": Remote Control, SSO, inboxes. Read the wave set plan when
+   one is named, and read only the board rows the loop dispatches: `grep -n '<row id>\|Wave set\*\*:
+   <set>' NEXT.md`, then each row by its line number. Never read `NEXT.md` whole in the loop (72 KB,
+   about 18k tokens); a `/board` render still reads it whole. With none, the cycle is `/iterate`'s own, over the board's
    machine-only rows; `/wave-set` defines a set.
 2. `ListAgents`. A restarted worker keeps its old session's name, so send to the `[ref]` of the
    newest live row of that name. A worker's session is named `submit <codename>` (`new-cloud-session.sh` starts it with
@@ -83,17 +85,19 @@ on top of a loop already running, and it does only what the state still lacks.
    epoch") until `/rename submit <codename>` is typed in each. A pool code name with no live peer has no session: print the
    `/new-cloud-session <codename> --base <batch>` command for the operator, who signs in to start
    it, and carry on with the workers there are.
-3. Run `collab-loop.sh state`. For each worker whose `setup` is `needed`, run "Bring a worker up to
-   date" before any task.
+3. Run `collab-loop.sh state`. A worker whose `setup` is `needed` gets the setup task as the first
+   task of its next queue, only when that queue also holds a real task ("Bring a worker up to
+   date"). Never post or wake a worker for a setup task alone: an idle worker stays idle.
 4. Connect the relay, so a worker's result wakes the loop at once (see "The relay" below):
    for each worker whose `collab` branch has no `.collab/relay`, run
    `new-cloud-session.sh relay-register <codename>` after its key is on `collab`.
 5. Arm the Monitors, once each (`TaskList` first; never two of one kind):
-   - the relay: a Monitor with a `ws` source on the URL that `new-cloud-session.sh relay-url`
-     prints (valid 5 minutes to connect; make a fresh one on every re-arm);
-   - the cloud watcher, the fallback when the relay is down: one line per new or moved `claude/*`
-     tip, polled every 90 s (`scratchpad/watch-cloud.sh`; write it again from "The cloud watcher"
-     below if the scratchpad was cleared);
+   - the relay: a Monitor with the command
+     `node .claude/skills/collab-loop/relay-listen.mjs "$(.claude/skills/new-cloud-session/new-cloud-session.sh relay-url | tail -1)"`
+     (the URL is valid 5 minutes to connect; make a fresh one on every re-arm). Never a Monitor
+     with a `ws` source: it puts each full frame into the context and acknowledges nothing;
+   - the cloud watcher, the fallback when the relay is down: `.claude/skills/collab-loop/watch-cloud.sh`
+     ("The cloud watcher", below);
    - `scripts/watch-ci.sh` over `main` and the open PRs, while anything is in flight.
 6. Start the loop: `/loop` with `/collab-loop [<wave set>]` as the prompt and no interval. Monitor
    events and agent completions wake it; `ScheduleWakeup` at 1200 to 1800 s is the fallback.
@@ -108,8 +112,8 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
 2 h 56 min and the five workers idled for 3 h 58 min.
 
 1. **State.** `collab-loop.sh state --base <batch>` and `collab-loop.sh load`.
-2. **Setup.** A worker with `setup needed` gets "Bring a worker up to date" now. It takes no task
-   until its setup branch exists.
+2. **Setup.** A worker with `setup needed` gets the setup task at the head of its next queue, in
+   front of a real task ("Bring a worker up to date"). A worker with no real task gets nothing.
 3. **Land.** For each worker whose status is `done` and `landed` is `no`: `collab-loop.sh fetch
    <codename> <row>` and read the diff and the report in the tip's body. Then hand the row to the
    integrator ("The integrator", below) and sign what it returns. With no integrator session, or
@@ -131,7 +135,8 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
    same tick, before any landing that can wait. Worker use was 12.1% when tasks waited on the
    coordinator (2026-11-18). For each idle worker (status `idle`, or its last task `done` and
    landed), take the next item in this order and send it as a task:
-   1. a gate of a batch that is about to be pushed (see "Gates in the cloud");
+   1. a gate of a batch that is about to be pushed, only when the operator asked for the split
+      gate (see "Gates in the cloud"); by default the integrator runs the gate;
    2. a red CI job's fix on the batch;
    3. the next machine-only row of the wave in board order whose files no running task touches;
    4. a review of a landed row by a worker that did not build it.
@@ -158,8 +163,10 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
 
 ## Gates in the cloud
 
-`scripts/batch-check.sh` runs every gate serially on one machine. Split it across workers
-instead, all on the same batch head, so the gates run in parallel and the laptop runs none:
+By default the integrator runs the whole gate on its newest head, serially ("The integrator",
+item 4), and no other worker runs a gate. Each extra worker costs a full Opus session's tokens.
+Split the gate across workers, all on the same batch head, only when the operator asks for speed
+in the current session; the split takes about 1 to 2 hours off each wave's gate:
 
 | Worker task | Gates |
 |---|---|
@@ -214,9 +221,8 @@ One worker holds the wave branch and nothing else. It builds no row.
 4. **The rolling gate.** When its queue is empty, the integrator runs the whole gate on its
    newest head: the merge checks and gates of `scripts/batch-check.sh` without the docker build, the
    Welsh proof, and the simulator suites that the wave touches. It fixes a break by the set as its
-   own commit. With idle workers, split the gate across them ("Gates in the cloud") on the
-   integrator's head, and split all 42 simulator suites across every free worker for the set's
-   final gate.
+   own commit. The split across idle workers ("Gates in the cloud") runs only when the operator
+   asks for it.
 5. **The laptop signs.** For each merge commit of the integrator's branch, in order, the
    coordinator reads the conflict notes, proves the row's content
    (`git diff <row ref> <merge commit> -- <the row's own files>` is empty, or each difference is a
@@ -278,27 +284,20 @@ report: the last commit body by the collaborate skill, with Collab-Status: done|
 
 The brief carries everything a local sub-agent's brief would: the evidence, the files, the
 licence-header rule, the comment and test-name rules, and that the worker never edits `NEXT.md`
-or a plan. A task that needs AWS says "load AWS credentials", after
+or a plan.
+
+A spreadsheets worker cannot read submit's board or plans. Put the row's own text and only the
+plan sections it cites in its brief, cut out with `sed -n '<start>,<end>p'`, or in one file per
+worker under `.collab/ref/` on its `collab` branch. Never send whole plans, reviews or `NEXT.md`:
+nine workers each sent 330 KB of them read the same files nine times. A task that needs AWS says "load AWS credentials", after
 `new-cloud-session.sh creds <codename>` has pushed them.
 
 ## The cloud watcher
 
-```bash
-#!/bin/bash
-# One line per new or moved claude/* tip in the work repositories.
-d=$(mktemp -d)
-snap() { for c in $(grep -v '^#' .claude/skills/new-cloud-session/pool.txt | awk 'NF{print $1}'); do
-  git ls-remote "https://github.com/diy-accounting-uk/submit-cloud-$c.git" 'refs/heads/claude/*' 2>/dev/null |
-    sed "s|refs/heads/||; s|^|$c |"; done | sort; }
-snap > "$d/old"
-while true; do
-  sleep 90; snap > "$d/new"; [ -s "$d/new" ] || continue
-  comm -13 "$d/old" "$d/new" | awk '{print $1, $3, substr($2,1,9)}'; mv "$d/new" "$d/old"
-done
-```
-
-Run it as a Monitor with the 30-minute maximum from the repository root, and arm it again on each
-expiry while any worker has a task. It is the fallback for the relay.
+`.claude/skills/collab-loop/watch-cloud.sh` prints one line per new or moved `claude/*` tip in
+both pools, and keeps a repository's last snapshot when its read fails, so a failed read reports
+nothing. Run it as a Monitor with the 30-minute maximum from the repository root, and arm it again
+on each expiry while any worker has a task. It is the fallback for the relay.
 
 ## The relay
 
@@ -309,11 +308,11 @@ arrived 9 s after its push.
 
 - Register a worker once per key: `new-cloud-session.sh relay-register <codename>`. A new session
   makes a new key, so register again after a restart.
-- Connect: a Monitor with `ws: {url: <relay-url>}`. On connect the relay sends every stored,
-  unacknowledged message, so a restart loses nothing.
-- A message event is a wake signal. Its frame may arrive truncated in the event, so do not decrypt
-  it there: run the tick, which reads the state from git. Then acknowledge the message id:
-  `new-cloud-session.sh relay-ack <id>...`, so the next connection does not resend it.
+- Connect: a Monitor running `relay-listen.mjs` on a fresh relay URL ("Prime", step 5). On
+  connect the relay sends every stored, unacknowledged message, so a restart loses nothing.
+- A message event is a wake signal: run the tick, which reads the state from git.
+  `relay-listen.mjs` acknowledges each message as it prints it, so the next connection resends
+  nothing. A `relay ack failed <id>` line needs `new-cloud-session.sh relay-ack <id>` by hand.
 - `ping` frames carry nothing.
 
 ## Spreadsheets rows
