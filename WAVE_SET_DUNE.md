@@ -20,7 +20,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-approved 2026-12-13 (the operator's `/collab-loop dune`); both sets gated; spreadsheets pushed (PR #243); submit's proxy suites running before its push.
+approved 2026-12-13 (the operator's `/collab-loop dune`); pushed: submit PR #944, spreadsheets PR #243, archive PR #46 (2026-12-13 08:30Z).
 
 ## The goal
 
@@ -81,7 +81,7 @@ State: gated and pushed (2026-12-13 08:00Z). Every row and review fix is signed 
 | mcp | SUB3, RG19 | Sonnet, Opus | `hosted-write-tools.js`, `hosted-tools.js`, RG19's SES and MX infra |
 | ecr | ECR1 | Opus | `EcrStack.java`, `EcrStackTest.java`, the image push steps of `deploy-build.yml`, `scripts/deploy-app.js`, `baseImageTag` in `SubmitEnvironment.java`, the live tag in `delete-deployment-stacks.sh` and `selfDestruct.js` |
 
-State: gated (2026-12-13 08:00Z). Every W1 and W2 row and review fix is signed onto `claude/dune-w01` (f2f0a0ba7e, the integrator pebble's tree b7403bf0a); `claude/dune-set` points there. Gates: npm test 18,891, mcp 792, mvnw 758, lint, browser 3,396, all 47 simulator suites, docker build: pass. The proxy suites run on the laptop before the push.
+State: gated (2026-12-13 08:00Z). Every W1 and W2 row and review fix is signed onto `claude/dune-w01` (f2f0a0ba7e, the integrator pebble's tree b7403bf0a); `claude/dune-set` points there. Gates: npm test 18,891, mcp 792, mvnw 758, lint, browser 3,396, all 47 simulator suites, docker build: pass. Proxy suites (`allBehaviour-proxy`) 25 passed. main merged in at be047dbf9b (ECR1's EcrStack over PR #943's stopgap; the rest Markdown). Pushed as `claude/dune-set`, submit PR #944.
 
 **W2**: dash2 (Sonnet): CPA1, CPA2 — the same dashboard files, the downloads pull Lambda and its view; ecr2 (Sonnet): ECR2 — the live image check and its alarm in `OpsStack.java` (after ops's W1 edits and ECR1's live tag). State: pending.
 
