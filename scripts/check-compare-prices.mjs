@@ -40,8 +40,8 @@ export function problemLines(results) {
       byHand
         ? `${tool.name} (${tool.compares}): the price was read by hand ${ageDays} days ago on ${tool.price_read}; open ${tool.price_url} in a browser and read it again`
         : status >= 200 && status < 300
-        ? `${tool.name} (${tool.compares}): "${tool.price_text}" is no longer on ${tool.price_url}`
-        : `${tool.name} (${tool.compares}): ${tool.price_url} did not load (HTTP ${status})`,
+          ? `${tool.name} (${tool.compares}): "${tool.price_text}" is no longer on ${tool.price_url}`
+          : `${tool.name} (${tool.compares}): ${tool.price_url} did not load (HTTP ${status})`,
     );
 }
 
@@ -63,7 +63,9 @@ async function main() {
   for (const url of new Set(tools.filter((tool) => !tool.read_by_hand).map((tool) => tool.price_url))) pages.set(url, await fetchPage(url));
   const results = comparePrices(tools, pages);
   for (const { tool, status, found, byHand } of results)
-    console.log(`${found ? "ok  " : "FAIL"} ${tool.name} (${tool.compares}, ${byHand ? "read by hand" : `HTTP ${status}`}) ${tool.price_url}`);
+    console.log(
+      `${found ? "ok  " : "FAIL"} ${tool.name} (${tool.compares}, ${byHand ? "read by hand" : `HTTP ${status}`}) ${tool.price_url}`,
+    );
   const problems = problemLines(results);
   if (problems.length > 0 && issueBodyFile) {
     writeFileSync(
