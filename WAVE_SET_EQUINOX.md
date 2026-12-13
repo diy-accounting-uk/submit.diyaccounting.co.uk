@@ -56,7 +56,7 @@ Wave set dune is archived (`../private.diyaccounting.co.uk/engineering/submit/ar
 | OWB1 | The six workbooks in Excel on diya-gl 1.2.114 |
 | CT37 | The release record on dune's release commit 0d201556e6 |
 | DEP9 | The archive's glob 7, when exceljs or pa11y-ci moves |
-| CHL2, RG22 | The operator's own steps |
+| CHL2 | The operator's own filing |
 
 ## Waves
 
