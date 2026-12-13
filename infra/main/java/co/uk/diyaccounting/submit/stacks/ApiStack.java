@@ -28,6 +28,7 @@ import org.immutables.value.Value;
 import software.amazon.awscdk.ArnComponents;
 import software.amazon.awscdk.ArnFormat;
 import software.amazon.awscdk.CfnOutput;
+import software.amazon.awscdk.CfnResource;
 import software.amazon.awscdk.CustomResource;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
@@ -339,6 +340,7 @@ public class ApiStack extends Stack {
                 customAuthorizerLambda);
         routes.addAll(props.lambdaFunctions());
         this.routeKeys = routes.routeKeys();
+        deleteAuthorizersOneAtATimeAfterTheRestOfTheApi();
 
         // Outputs
         cfnOutput(this, "HttpApiId", this.httpApi.getHttpApiId());
@@ -354,6 +356,37 @@ public class ApiStack extends Stack {
                 "ApiStack %s created successfully for %s with API Gateway URL: %s",
                 this.getNode().getId(), props.resourceNamePrefix(), this.httpApi.getUrl());
     }
+
+    /**
+     * CloudFormation deletes resources that do not depend on each other in parallel, and API Gateway
+     * throttles the DeleteAuthorizer calls that arrive together with each other and with the stack's
+     * other API Gateway deletes, which fails the stack delete. Each authorizer here depends on the one
+     * before it, so they delete one at a time, and every other API Gateway resource of the stack except
+     * the API itself depends on the last authorizer, so it deletes before any authorizer starts.
+     */
+    private void deleteAuthorizersOneAtATimeAfterTheRestOfTheApi() {
+        List<CfnResource> apiGatewayResources = this.getNode().findAll().stream()
+                .filter(CfnResource.class::isInstance)
+                .map(CfnResource.class::cast)
+                .filter(resource -> resource.getCfnResourceType().startsWith(API_GATEWAY_V2_TYPE_PREFIX))
+                .toList();
+        List<CfnResource> authorizers = apiGatewayResources.stream()
+                .filter(resource -> AUTHORIZER_TYPE.equals(resource.getCfnResourceType()))
+                .toList();
+        if (authorizers.isEmpty()) return;
+        for (int index = 1; index < authorizers.size(); index++) {
+            authorizers.get(index).addDependency(authorizers.get(index - 1));
+        }
+        CfnResource lastAuthorizer = authorizers.get(authorizers.size() - 1);
+        apiGatewayResources.stream()
+                .filter(resource -> !AUTHORIZER_TYPE.equals(resource.getCfnResourceType()))
+                .filter(resource -> !API_TYPE.equals(resource.getCfnResourceType()))
+                .forEach(resource -> resource.addDependency(lastAuthorizer));
+    }
+
+    private static final String API_GATEWAY_V2_TYPE_PREFIX = "AWS::ApiGatewayV2::";
+    private static final String AUTHORIZER_TYPE = "AWS::ApiGatewayV2::Authorizer";
+    private static final String API_TYPE = "AWS::ApiGatewayV2::Api";
 
     // Inline Node.js Lambda that cleans up external API Gateway custom domain mappings on Delete.
     // On Create/Update it is a no-op. All errors are caught and logged — best-effort only.

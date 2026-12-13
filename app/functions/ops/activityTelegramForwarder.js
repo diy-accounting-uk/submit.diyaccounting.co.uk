@@ -18,8 +18,11 @@
 //
 // Routing: resolveRoute holds the approved set. Every other event reaches the lake only.
 // The ops chat gets alarm state changes, cost alerts and failed or rolled-back stack changes.
+// A deployment's ApiStack in DELETE_FAILED on HTTP API authorizers alone is left out: the destroy
+// deletes it again.
 // The live chat gets a few customer events and any customer event that failed.
 
+import { CloudFormationClient, ListStackResourcesCommand } from "@aws-sdk/client-cloudformation";
 import { SSMClient } from "@aws-sdk/client-ssm";
 import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { alarmDeploymentSlug, resolveAlarmEnv } from "../../lib/alarmName.js";
@@ -30,6 +33,7 @@ import { breakdownForAlarmEvent, renderBreakdownForTelegram, settleDeadlineFor }
 const logger = createLogger({ source: "app/functions/ops/activityTelegramForwarder.js" });
 
 const ssmClient = new SSMClient({ region: process.env.AWS_REGION || "eu-west-2" });
+const cloudFormationClient = new CloudFormationClient({ region: process.env.AWS_REGION || "eu-west-2" });
 
 // Bounds one sendTelegramMessage call (including a possible 429 retry) well inside the
 // Lambda's 10s timeout: an unbounded fetch under load was itself the failure mode (see
@@ -205,6 +209,41 @@ export function synthesizeFromCloudFormation(event) {
   };
 }
 
+const API_STACK_NAME_SUFFIX = "-app-ApiStack";
+const AUTHORIZER_RESOURCE_TYPE = "AWS::ApiGatewayV2::Authorizer";
+
+/**
+ * Whether a CloudFormation Stack Status Change event is a deployment's ApiStack in DELETE_FAILED
+ * whose failed resources are all HTTP API authorizers. API Gateway throttles DeleteAuthorizer
+ * calls, and the destroy deletes such a stack again itself, so the event is not an alert. When the
+ * stack's resources cannot be listed, the event counts as an alert.
+ * @param {Object} event - the raw aws.cloudformation event
+ * @returns {Promise<boolean>}
+ */
+export async function isApiStackDeleteFailedOnAuthorizersOnly(event) {
+  const cfnDetail = event.detail || {};
+  if (cfnDetail["status-details"]?.status !== "DELETE_FAILED") return false;
+  const stackId = cfnDetail["stack-id"] || "";
+  const stackName = stackId.includes("/") ? stackId.split("/")[1] : stackId;
+  if (!stackName.endsWith(API_STACK_NAME_SUFFIX)) return false;
+
+  const failedTypes = new Set();
+  try {
+    let nextToken;
+    do {
+      const response = await cloudFormationClient.send(new ListStackResourcesCommand({ StackName: stackId, NextToken: nextToken }));
+      for (const resource of response.StackResourceSummaries || []) {
+        if (resource.ResourceStatus === "DELETE_FAILED") failedTypes.add(resource.ResourceType);
+      }
+      nextToken = response.NextToken;
+    } while (nextToken);
+  } catch (error) {
+    logger.warn({ message: "The resources of a DELETE_FAILED stack could not be listed", stackName, error: error.message });
+    return false;
+  }
+  return failedTypes.size > 0 && [...failedTypes].every((type) => type === AUTHORIZER_RESOURCE_TYPE);
+}
+
 /**
  * Synthesize an ActivityEvent detail from a CloudWatch Alarm State Change event.
  * Extracts alarm name and state transition from the raw AWS event.
@@ -279,6 +318,14 @@ async function handleInvocation(event, lambdaContext) {
       logger.info({ message: "Deployment is silenced, skipping Telegram forward", alarmName, deployment });
       return;
     }
+  }
+
+  if (event.source === "aws.cloudformation" && (await isApiStackDeleteFailedOnAuthorizersOnly(event))) {
+    logger.info({
+      message: "ApiStack DELETE_FAILED on HTTP API authorizers only, which the destroy deletes again; skipping Telegram forward",
+      stackId: event.detail?.["stack-id"],
+    });
+    return;
   }
 
   const detail = resolveEventDetail(event);

@@ -53,6 +53,20 @@ vi.mock("@aws-sdk/client-cloudwatch-logs", () => {
   };
 });
 
+const mockCloudFormationSend = vi.fn();
+vi.mock("@aws-sdk/client-cloudformation", () => ({
+  CloudFormationClient: class {
+    send(...args) {
+      return mockCloudFormationSend(...args);
+    }
+  },
+  ListStackResourcesCommand: class ListStackResourcesCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  },
+}));
+
 import { readFileSync } from "node:fs";
 import {
   escapeTelegramMarkdown,
@@ -616,6 +630,84 @@ describe("activityTelegramForwarder", () => {
       expect(body.chat_id).toBe("@diy_ci_ops");
       expect(body.text).toContain("ci-app-ApiStack");
       expect(body.text).toContain("UPDATE\\_ROLLBACK\\_COMPLETE");
+    });
+
+    describe("an ApiStack in DELETE_FAILED", () => {
+      const API_STACK_ID = "arn:aws:cloudformation:eu-west-2:972912397388:stack/prod-42ca648-app-ApiStack/uuid-456";
+      const deleteFailed = (stackId) => ({
+        "source": "aws.cloudformation",
+        "detail-type": "CloudFormation Stack Status Change",
+        "detail": { "stack-id": stackId, "status-details": { status: "DELETE_FAILED" } },
+      });
+      const resource = (ResourceType, ResourceStatus) => ({ ResourceType, ResourceStatus });
+
+      beforeEach(() => {
+        mockCloudFormationSend.mockReset();
+      });
+
+      test("sends nothing when every failed resource is an HTTP API authorizer, which the destroy deletes again", async () => {
+        mockCloudFormationSend.mockResolvedValue({
+          StackResourceSummaries: [
+            resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED"),
+            resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED"),
+            resource("AWS::ApiGatewayV2::Api", "DELETE_COMPLETE"),
+            resource("AWS::ApiGatewayV2::Route", "DELETE_COMPLETE"),
+          ],
+        });
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(mockCloudFormationSend).toHaveBeenCalledTimes(1);
+        expect(mockCloudFormationSend.mock.calls[0][0].input).toEqual({ StackName: API_STACK_ID, NextToken: undefined });
+        expect(global.fetch).not.toHaveBeenCalled();
+      });
+
+      test("forwards it to the ops chat when a resource other than an authorizer failed", async () => {
+        mockCloudFormationSend.mockResolvedValue({
+          StackResourceSummaries: [
+            resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED"),
+            resource("AWS::ApiGatewayV2::Stage", "DELETE_FAILED"),
+          ],
+        });
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+        expect(body.chat_id).toBe("@diy_ci_ops");
+        expect(body.text).toContain("prod-42ca648-app-ApiStack");
+        expect(body.text).toContain("DELETE\\_FAILED");
+      });
+
+      test("forwards it when a later page of the resources holds a failure other than an authorizer", async () => {
+        mockCloudFormationSend
+          .mockResolvedValueOnce({
+            StackResourceSummaries: [resource("AWS::ApiGatewayV2::Authorizer", "DELETE_FAILED")],
+            NextToken: "page-2",
+          })
+          .mockResolvedValueOnce({ StackResourceSummaries: [resource("AWS::Lambda::Permission", "DELETE_FAILED")] });
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(mockCloudFormationSend).toHaveBeenCalledTimes(2);
+        expect(mockCloudFormationSend.mock.calls[1][0].input.NextToken).toBe("page-2");
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
+
+      test("forwards it when the stack's resources cannot be listed", async () => {
+        mockCloudFormationSend.mockRejectedValue(new Error("AccessDenied"));
+
+        await handler(deleteFailed(API_STACK_ID));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
+
+      test("forwards a DELETE_FAILED of another stack without listing its resources", async () => {
+        await handler(deleteFailed("arn:aws:cloudformation:eu-west-2:972912397388:stack/prod-42ca648-app-AuthStack/uuid-789"));
+
+        expect(mockCloudFormationSend).not.toHaveBeenCalled();
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+      });
     });
 
     test("sends nothing for a successful CloudFormation stack change", async () => {
