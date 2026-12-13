@@ -114,11 +114,55 @@ async function bookChecksFor(book, lines) {
 }
 
 /**
+ * The engine's own compliance checks over a book: the check verdicts the report document carries
+ * (one `check/<name>` entry each, pass, warn or fail), the same document the DIYA-GL app reads its
+ * checks from. Answers the pass, warn and fail counts and each check that does not pass. A book the
+ * engine cannot work out (its tax data missing a rate) has no compliance checks, and the answer says
+ * why in `unavailable`.
+ * @param {Object} book
+ * @param {Object[]} lines
+ * @returns {{summary: {pass: number, warn: number, fail: number}|null, attention: Array<{name: string, verdict: string}>,
+ *   unavailable?: string}}
+ */
+export function complianceChecksFor(book, lines) {
+  let report;
+  try {
+    report = reportFor(book, lines);
+  } catch (error) {
+    return { summary: null, attention: [], unavailable: `The engine could not work out this book: ${error.message}` };
+  }
+  const verdicts = report.values.filter((entry) => entry.key.startsWith("check/"));
+  const summary = { pass: 0, warn: 0, fail: 0 };
+  for (const entry of verdicts) summary[entry.value] += 1;
+  const attention = verdicts
+    .filter((entry) => entry.value !== "pass")
+    .map((entry) => ({ name: entry.key.slice("check/".length), verdict: entry.value }));
+  return { summary, attention };
+}
+
+/**
+ * The book checks and the compliance checks together, as the DIYA-GL app totals them: every pass,
+ * and every warn or fail as needing attention.
+ * @param {{pass: number, warn: number, fail: number}} bookChecks
+ * @param {{pass: number, warn: number, fail: number}} complianceChecks
+ * @returns {{pass: number, attention: number}}
+ */
+export function checkTotals(bookChecks, complianceChecks) {
+  const compliance = complianceChecks ?? { pass: 0, warn: 0, fail: 0 };
+  return {
+    pass: bookChecks.pass + compliance.pass,
+    attention: bookChecks.warn + bookChecks.fail + compliance.warn + compliance.fail,
+  };
+}
+
+/**
  * The summary open_book answers: what the book is, whose it is, which period
- * it covers, how many lines it holds, and the check and warning counts.
+ * it covers, how many lines it holds, the book checks and the engine's
+ * compliance checks with their counts and their total.
  */
 function summarise(session, bookChecks) {
   const { book, lines, product } = session;
+  const compliance = complianceChecksFor(book, lines);
   const info = book.documentInfo ?? {};
   const entity = book.entityInformation ?? {};
   return {
@@ -128,6 +172,10 @@ function summarise(session, bookChecks) {
     lineCount: lines.length,
     bookChecks: bookChecks.summary,
     failedChecks: bookChecks.results.filter((r) => r.result === "fail").map((r) => ({ id: r.id, title: r.title })),
+    complianceChecks: compliance.summary,
+    complianceAttention: compliance.attention,
+    ...(compliance.unavailable ? { complianceUnavailable: compliance.unavailable } : {}),
+    checkTotals: checkTotals(bookChecks.summary, compliance.summary),
   };
 }
 

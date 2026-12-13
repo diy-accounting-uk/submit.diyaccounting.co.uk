@@ -340,3 +340,50 @@ describe("cloud books over the session's credentials", () => {
     expect(session.pollBudgetMs).toBeNull();
   });
 });
+
+describe("the check counts open_book and checks answer", () => {
+  // What the DIYA-GL app counts for a book: the book checks, and the verdicts of the engine's
+  // compliance checks in the report document the app reads.
+  async function appCounts(session) {
+    const { TOOLS: ENGINE_TOOLS } = await import("@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js");
+    const bookChecks = (await ENGINE_TOOLS.checks.handler({ book: session.book, lines: session.lines }, {})).summary;
+    const product = productOf(session.book);
+    const verdicts = buildFileReportDocument(session.book, session.lines, product, productModule(product)).values.filter((entry) =>
+      entry.key.startsWith("check/"),
+    );
+    const count = (verdict) => verdicts.filter((entry) => entry.value === verdict).length;
+    return {
+      pass: bookChecks.pass + count("pass"),
+      attention: bookChecks.warn + bookChecks.fail + count("warn") + count("fail"),
+    };
+  }
+
+  it("says why a book the engine cannot work out has no compliance checks, and totals its book checks alone", async () => {
+    const session = createSession();
+    const summary = await openBook(session, { path: join(FIXTURES, "landlord-uk-property") });
+
+    expect(summary.complianceChecks).toBeNull();
+    expect(summary.complianceAttention).toEqual([]);
+    expect(summary.complianceUnavailable).toMatch(/^The engine could not work out this book: /);
+    expect(summary.checkTotals).toEqual({
+      pass: summary.bookChecks.pass,
+      attention: summary.bookChecks.warn + summary.bookChecks.fail,
+    });
+  });
+
+  it.each(["precision-code-ltd-full", "brickwork-pro-ltd-vat", "brickwork-pro-se-vat"])(
+    "answers the totals the DIYA-GL app shows for %s, from both kinds of check",
+    async (dir) => {
+      const session = createSession();
+      const summary = await openBook(session, { path: join(FIXTURES, dir) });
+      const { BOOK_READ_TOOLS } = await import("../lib/book-read-tools.js");
+      const checks = await BOOK_READ_TOOLS.checks.handler(session, {});
+      const expected = await appCounts(session);
+
+      expect(summary.checkTotals).toEqual(expected);
+      expect(checks.checkTotals).toEqual(expected);
+      expect(summary.checkTotals.pass).toBe(summary.bookChecks.pass + summary.complianceChecks.pass);
+      expect(summary.complianceAttention).toHaveLength(summary.complianceChecks.warn + summary.complianceChecks.fail);
+    },
+  );
+});
