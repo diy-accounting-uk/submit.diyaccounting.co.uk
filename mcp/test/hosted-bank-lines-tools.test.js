@@ -62,7 +62,8 @@ describe("the hosted add_bank_lines tool", () => {
       expect(hostedToolNames("ci"), name).toContain(name);
       expect(hostedToolNames("prod"), name).toContain(name);
       expect(hostedToolNames("ci", [REVIEWER_GROUP]), name).toContain(name);
-      expect(HOSTED_OVERRIDES[name], name).toBe(HOSTED_BANK_LINES_OVERRIDES[name]);
+      expect(HOSTED_OVERRIDES[name].description, name).toBe(HOSTED_BANK_LINES_OVERRIDES[name].description);
+      expect(HOSTED_OVERRIDES[name].inputSchema, name).toBe(HOSTED_BANK_LINES_OVERRIDES[name].inputSchema);
     }
     expect(HOSTED_BANK_LINES_OVERRIDES.add_bank_lines.annotations).toEqual(HOSTED_WRITE_OVERRIDES.import_statement.annotations);
     const server = createServer(createSession(), { toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES });

@@ -18,6 +18,7 @@ import { HOSTED_ACCOUNTS_OVERRIDES } from "../lib/accounts-tools.js";
 import { HOSTED_SOURCE_TOOL_NAMES } from "../lib/hosted-source-tools.js";
 import { HOSTED_DOCUMENT_TOOL_NAMES } from "../lib/hosted-document-tools.js";
 import { HOSTED_BANK_LINES_TOOL_NAMES } from "../lib/hosted-bank-lines-tools.js";
+import { ATTACHED_RECORDS_TOOL_NAMES } from "../lib/hosted-storage-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 
 const NOT_HOSTED = ["sign_in", "sign_out", "save_book", "write_finance_package"];
@@ -40,7 +41,7 @@ describe("the hosted tool set", () => {
     expect(all.filter((name) => !HOSTED_TOOL_NAMES.includes(name)).sort()).toEqual([...NOT_HOSTED].sort());
   });
 
-  it("overrides open_book, run_for_clients, the two derivations that write a file locally only, and adds the write tools", () => {
+  it("overrides open_book, run_for_clients, the two derivations that write a file locally only and the four tools that take attached records, and adds the write tools", () => {
     expect(Object.keys(HOSTED_OVERRIDES).sort()).toEqual(
       [
         "derive_company_tax_return",
@@ -56,6 +57,7 @@ describe("the hosted tool set", () => {
         ...HOSTED_SOURCE_TOOL_NAMES,
         ...HOSTED_DOCUMENT_TOOL_NAMES,
         ...HOSTED_BANK_LINES_TOOL_NAMES,
+        ...ATTACHED_RECORDS_TOOL_NAMES,
       ].sort(),
     );
     expect(Object.keys(HOSTED_OVERRIDES.derive_company_tax_return.inputSchema)).toEqual([]);

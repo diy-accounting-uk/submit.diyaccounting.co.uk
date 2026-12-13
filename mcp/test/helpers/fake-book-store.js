@@ -4,8 +4,17 @@
 import { vi } from "vitest";
 
 // The storage routes' behaviour the tools rely on: versioned PUTs guarded by if-match, the list
-// with each book's kept versions, and the read of one version.
-export function fakeBookStore({ versionsKept = 30 } = {}) {
+// with each book's kept versions and the caller's storage entitlement, and the read of one version.
+// retention "resident" is a Resident Pro caller; any other refuses a save as the route does.
+export function fakeBookStore({ versionsKept = 30, retention = "resident" } = {}) {
+  const refusal =
+    retention === "resident"
+      ? null
+      : {
+          code: "records-need-resident-pro",
+          message: "Keeping a DIYA-GL book in your account comes with Resident Pro.",
+          subscribeUrl: "/bundles.html",
+        };
   const books = new Map();
   const calls = [];
   const fetch = vi.fn(async (url, init = {}) => {
@@ -14,7 +23,7 @@ export function fakeBookStore({ versionsKept = 30 } = {}) {
     calls.push({ method, pathname, headers: init.headers, body: init.body ? JSON.parse(init.body) : undefined });
     const answer = (status, body) => ({ ok: status < 400, status, json: async () => body });
     if (method === "GET" && pathname === "/api/v1/books") {
-      return answer(200, { books: [...books.values()].map((book) => book.metadata) });
+      return answer(200, { entitlement: { retention, refusal }, books: [...books.values()].map((book) => book.metadata) });
     }
     const versionMatch = /^\/api\/v1\/books\/([^/]+)\/versions\/([^/]+)$/.exec(pathname);
     if (method === "GET" && versionMatch) {
@@ -24,6 +33,7 @@ export function fakeBookStore({ versionsKept = 30 } = {}) {
     }
     const putMatch = /^\/api\/v1\/books\/([^/]+)$/.exec(pathname);
     if (method === "PUT" && putMatch) {
+      if (refusal) return answer(403, { message: refusal.message, ...refusal });
       const bookId = putMatch[1];
       const body = JSON.parse(init.body);
       const ifMatch = init.headers["if-match"];

@@ -77,7 +77,8 @@ describe("the hosted write tools", () => {
       expect(HOSTED_TOOL_NAMES, name).toContain(name);
       expect(hostedToolNames("prod"), name).toContain(name);
       expect(hostedToolNames("ci", [REVIEWER_GROUP]), name).toContain(name);
-      expect(HOSTED_OVERRIDES[name], name).toBe(HOSTED_WRITE_OVERRIDES[name]);
+      expect(HOSTED_OVERRIDES[name].description, name).toBe(HOSTED_WRITE_OVERRIDES[name].description);
+      expect(HOSTED_OVERRIDES[name].inputSchema, name).toBe(HOSTED_WRITE_OVERRIDES[name].inputSchema);
     }
     const server = createServer(createSession(), { toolNames: hostedToolNames("ci"), overrides: HOSTED_OVERRIDES });
     for (const name of HOSTED_WRITE_TOOL_NAMES) expect(Object.keys(server._registeredTools), name).toContain(name);

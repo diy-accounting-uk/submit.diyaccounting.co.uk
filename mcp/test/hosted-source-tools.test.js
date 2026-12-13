@@ -69,7 +69,8 @@ describe("the hosted source tools", () => {
       expect(hostedToolNames("ci"), name).toContain(name);
       expect(hostedToolNames("prod"), name).toContain(name);
       expect(hostedToolNames("ci", [REVIEWER_GROUP]), name).toContain(name);
-      expect(HOSTED_OVERRIDES[name], name).toBe(HOSTED_SOURCE_OVERRIDES[name]);
+      expect(HOSTED_OVERRIDES[name].description, name).toBe(HOSTED_SOURCE_OVERRIDES[name].description);
+      expect(HOSTED_OVERRIDES[name].inputSchema, name).toBe(HOSTED_SOURCE_OVERRIDES[name].inputSchema);
       const hostedKeys = Object.keys(HOSTED_SOURCE_OVERRIDES[name].inputSchema);
       const engineKeys = Object.keys(DIYA_GL_TOOLS[name].inputSchema.properties).filter((key) => key !== "book" && key !== "lines");
       expect(hostedKeys.sort(), name).toEqual(engineKeys.sort());

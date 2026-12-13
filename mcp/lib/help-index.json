@@ -300,9 +300,9 @@
       "source": "Submit guide",
       "title": "MTD VAT Return in ChatGPT, Claude or Gemini: What you need first",
       "section": "MTD VAT Return in ChatGPT, Claude or Gemini",
-      "summary": "The connector works out a VAT return from a DIYA-GL book saved in your account. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account.",
+      "summary": "The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account.",
       "url": "https://submit.diyaccounting.co.uk/mcp.html#what-you-need",
-      "text": "The connector works out a VAT return from a DIYA-GL book saved in your account. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account. A DIYA-GL book saved in that account. A DIYA-GL book is one business's sales, purchases and bank lines. Keep your bookkeeping in DIYA-GL , which runs in your browser, and sign in there with the same account: DIYA-GL saves the book to it. The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out."
+      "text": "The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account. Your records, one of two ways. Attach them to the chat to file: a DIYA-GL book, a package zip or a spreadsheet workbook. The connector works them out and saves nothing. Or keep them in your account with Resident Pro : a DIYA-GL book (one business's sales, purchases and bank lines) that DIYA-GL saves when you sign in there with the same account. The tools that keep or change a book need Resident Pro. The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out."
     },
     {
       "source": "Submit guide",

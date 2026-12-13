@@ -26,6 +26,7 @@ import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-sour
 import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
 import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
+import { guardKeepingABook, HOSTED_ATTACHED_RECORDS_OVERRIDES, KEEPS_A_BOOK_TOOL_NAMES } from "./hosted-storage-tools.js";
 
 // The book tools read and write the server's filesystem, which a hosted caller never reaches.
 const HOSTED_RUN_FOR_CLIENTS_TOOLS = RUN_FOR_CLIENTS_TOOLS.filter((tool) => tool !== "open_book" && tool !== "save_book");
@@ -201,6 +202,10 @@ const PROD_HOSTED_INSTRUCTIONS =
   "from it a VAT return, a company's micro-entity or small company accounts and a Company Tax Return; it prepares the " +
   "links that open the VAT return, accounts and Company Tax Return forms with the figures filled in; it looks up a " +
   "company's filing deadlines on the Companies House register; and it reads stored VAT receipts and accounts filings. " +
+  "Keeping a DIYA-GL book in the account comes with Resident Pro: without it, a tool that would save a book answers with " +
+  "the subscriptions page and saves nothing. To file without keeping a book, attach the records to derive_vat_return, " +
+  "prepare_vat_return, prepare_micro_entity_accounts or prepare_small_company_accounts (bookToml with linesJsonl, or a " +
+  "DIYA-GL book zip, a package zip or a workbook as base64): they are worked out in memory and nothing is saved. " +
   "No tool files a return or accounts, or pays HMRC or anyone else. When asked to pay, say that this connector cannot " +
   "do it. To file a VAT return, call prepare_vat_return, give the person its link and " +
   `tell them: "${VAT_FILING_SENTENCE}" After derive_vat_return, show the nine boxes and the largest lines behind ` +
@@ -287,7 +292,7 @@ export async function openBookLink(session, { bookId, version, clientId } = {}) 
   };
 }
 
-export const HOSTED_OVERRIDES = {
+const HOSTED_TOOL_DEFINITIONS = {
   month_end_status: {
     title: "Month-end status of a DIYA-GL book",
     annotations: READS,
@@ -416,4 +421,8 @@ export const HOSTED_OVERRIDES = {
   ...HOSTED_SOURCE_OVERRIDES,
   ...HOSTED_DOCUMENT_OVERRIDES,
   ...HOSTED_BANK_LINES_OVERRIDES,
+  ...HOSTED_ATTACHED_RECORDS_OVERRIDES,
 };
+
+// A tool that keeps a book refuses a caller without Resident Pro before it runs.
+export const HOSTED_OVERRIDES = guardKeepingABook(HOSTED_TOOL_DEFINITIONS, [...LINE_EDIT_TOOL_NAMES, ...KEEPS_A_BOOK_TOOL_NAMES]);

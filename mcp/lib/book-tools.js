@@ -46,7 +46,7 @@ export const SAVE_FORMATS = ["diya-gl-dir", "diya-gl-zip", "json", "xlsx", "zip"
 // (diyaGlListGet.js, diyaGlVersionGet.js, diyaGlPut.js), the same routes the spreadsheets site's
 // DIYA-GL pages use, over the session's credentials. Configuration comes from the
 // environment: DIYA_SUBMIT_BASE_URL, the same variable practice-tools.js and submit-tools.js read.
-function baseUrl() {
+export function baseUrl() {
   const value = process.env.DIYA_SUBMIT_BASE_URL;
   if (!value) throw new Error("DIYA_SUBMIT_BASE_URL is not set");
   return value.replace(/\/$/, "");

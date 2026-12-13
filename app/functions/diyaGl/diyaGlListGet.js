@@ -24,7 +24,7 @@ import {
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { respondWithDiyaGlCors } from "../../lib/diyaGlCors.js";
 import { initializeSalt } from "../../services/subHasher.js";
-import { entitlementFor } from "../../services/diyaGlEntitlement.js";
+import { entitlementFor, refusalUnlessResident } from "../../services/diyaGlEntitlement.js";
 import { resolveOwnerPrefix, listBooks, isBookVisible } from "../../data/s3DiyaGlRepository.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
 
@@ -84,7 +84,13 @@ export async function ingestHandler(event) {
         request,
         headers: corsHeaders,
         data: {
-          entitlement: { reason: entitlement.reason, expiry: entitlement.expiry, residentTier: entitlement.residentTier },
+          entitlement: {
+            reason: entitlement.reason,
+            expiry: entitlement.expiry,
+            residentTier: entitlement.residentTier,
+            retention: entitlement.retention,
+            refusal: refusalUnlessResident(entitlement, clientId),
+          },
           books,
         },
       });

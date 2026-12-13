@@ -88,7 +88,8 @@ describe("the hosted document tools", () => {
       expect(hostedToolNames("ci"), name).toContain(name);
       expect(hostedToolNames("prod"), name).toContain(name);
       expect(hostedToolNames("ci", [REVIEWER_GROUP]), name).toContain(name);
-      expect(HOSTED_OVERRIDES[name], name).toBe(HOSTED_DOCUMENT_OVERRIDES[name]);
+      expect(HOSTED_OVERRIDES[name].description, name).toBe(HOSTED_DOCUMENT_OVERRIDES[name].description);
+      expect(HOSTED_OVERRIDES[name].inputSchema, name).toBe(HOSTED_DOCUMENT_OVERRIDES[name].inputSchema);
       for (const key of Object.keys(HOSTED_DOCUMENT_OVERRIDES[name].inputSchema)) expect(key, name).toMatch(KEY_PATTERN);
     }
     const hostedKeys = Object.keys(HOSTED_DOCUMENT_OVERRIDES.attach_document.inputSchema).sort();

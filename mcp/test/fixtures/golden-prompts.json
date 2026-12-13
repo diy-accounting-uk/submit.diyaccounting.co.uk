@@ -710,6 +710,21 @@
       "kind": "indirect",
       "prompt": "Here's a photo of this month's bank statement, can you put the transactions in my records?",
       "expected": "add_bank_lines"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Here is my spreadsheet, attached. Work out the VAT return for the quarter ended 31 March 2026 from it",
+      "expected": "derive_vat_return"
+    },
+    {
+      "kind": "direct",
+      "prompt": "File my VAT return for the June quarter from the package zip I've attached",
+      "expected": "prepare_vat_return"
+    },
+    {
+      "kind": "direct",
+      "prompt": "I've attached my company's DIYA-GL book zip. Prepare the micro-entity accounts to file",
+      "expected": "prepare_micro_entity_accounts"
     }
   ]
 }

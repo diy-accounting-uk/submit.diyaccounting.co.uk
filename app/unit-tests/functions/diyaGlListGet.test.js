@@ -71,7 +71,13 @@ describe("diyaGlListGet", () => {
 
     expect(result.statusCode).toBe(200);
     expect(JSON.parse(result.body)).toEqual({
-      entitlement: { reason: "tier-disabled", expiry: null, residentTier: false },
+      entitlement: {
+        reason: "tier-disabled",
+        expiry: null,
+        residentTier: false,
+        retention: "sandbox",
+        refusal: expect.objectContaining({ code: "records-need-resident-pro", subscribeUrl: "/bundles.html" }),
+      },
       books: [],
     });
   });
@@ -134,7 +140,13 @@ describe("diyaGlListGet", () => {
 
     expect(result.statusCode).toBe(200);
     const responseBody = JSON.parse(result.body);
-    expect(responseBody.entitlement).toEqual({ reason: "expired", expiry: bundleExpiry, residentTier: true });
+    expect(responseBody.entitlement).toEqual({
+      reason: "expired",
+      expiry: bundleExpiry,
+      residentTier: true,
+      retention: "sandbox",
+      refusal: expect.objectContaining({ code: "records-need-resident-pro" }),
+    });
     expect(responseBody.books[0].expiresAt).toBeNull();
   });
 
