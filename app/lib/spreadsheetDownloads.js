@@ -42,7 +42,16 @@ function packageOf(body, errors) {
     errors.push("url must be the address of a package zip on the spreadsheets site");
     return null;
   }
-  if (url.protocol !== "https:" || !SPREADSHEETS_HOSTS.includes(url.hostname) || !url.pathname.endsWith(".zip") || url.search || url.hash) {
+  if (
+    url.protocol !== "https:" ||
+    !SPREADSHEETS_HOSTS.includes(url.hostname) ||
+    url.port ||
+    url.username ||
+    url.password ||
+    !url.pathname.endsWith(".zip") ||
+    url.search ||
+    url.hash
+  ) {
     errors.push("url must be the address of a package zip on the spreadsheets site");
     return null;
   }
