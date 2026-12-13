@@ -88,8 +88,8 @@ CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); 
 | --- | --- | --- | --- | --- | --- |
 | CT34 | machine-only | done | nothing | CT37 | submit, private |
 | CT35 | machine-only | done | nothing | CT37 | private, submit |
-| CT36 | machine-only Done: private 5572f48. | ready (CT38 on prod, prod-42ca648) | nothing | CT37 | submit, private |
-| CT37 | machine-only | blocked | CT36 | OCT7 | private |
+| CT36 | machine-only | done (private 5572f48; CT38 on prod, prod-42ca648) | nothing | CT37 | submit, private |
+| CT37 | machine-only | ready (release commit 0d201556e6, prod-0d20155) | nothing | OCT7 | private |
 | OCT7 | machine-ask (draft), operator sends | blocked | CT37 | CT25 (through SDST's pack) | private |
 | CT25 | machine-only | blocked | SDST's pack, which follows OCT7 | CT26 | submit, private |
 | CT26 | machine-ask (draft), operator sends | blocked | CT25 | SDST's recognition and listing (C71) | private |

@@ -780,7 +780,7 @@ Source of each task: the operator, 2026-11-12 and 2026-11-21. Owner is Claude Co
 | AA17 | machine-only | ready (video unlisted; the look wave left) | nothing | nothing | submit |
 | OAA3 | human-driven | done 2026-12-09 ("Go") | nothing | AA18 | none |
 | AA18 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | AA20, AA21 | submit |
-| AA20 | machine-only Done: wave set dune (spreadsheets PR #243). | ready | nothing | nothing | spreadsheets |
+| AA20 | machine-only | done 2026-12-13 (wave set dune, spreadsheets PR #243) | nothing | nothing | spreadsheets |
 | AA21 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
 | AA24 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
 | AA32 | machine-only | done 2026-12-10 (prod-42ca648) | nothing | nothing | submit |
