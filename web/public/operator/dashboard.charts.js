@@ -66,6 +66,8 @@ const CUSTOMER_AND_UNKNOWN_CALLS = ["@customer", "@unknown"];
 // a status class in the All mode, and each 2xx status code in an organisation's mode.
 const OPERATOR_SUCCESS_CALLS = ["hmrc 2xx@other", "companies-house 2xx@other"];
 const OPERATOR_SUCCESS_STATUSES = /^2\d\d@other$/;
+// In the by-group and by-API modes the status class sits after a group or before an API.
+const OPERATOR_SUCCESS_CLASS = /(^| )2xx(@| .*@)other$/;
 
 // Lines that start hidden, by chart id and mode id; the legend still shows them.
 const INITIALLY_HIDDEN_SERIES = {
@@ -83,6 +85,12 @@ const INITIALLY_HIDDEN_SERIES = {
     "hmrc": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_STATUSES },
     "companies-house": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_STATUSES },
     "stripe": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
+    "hmrc-groups": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "hmrc-apis": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "companies-house-groups": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "companies-house-apis": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShowMatching: OPERATOR_SUCCESS_CLASS },
+    "stripe-groups": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
+    "stripe-apis": { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS },
   },
   "integration-duration": {
     organisation: { showOnlySuffix: CUSTOMER_AND_UNKNOWN_CALLS, alsoShow: ["hmrc@other", "companies-house@other"] },

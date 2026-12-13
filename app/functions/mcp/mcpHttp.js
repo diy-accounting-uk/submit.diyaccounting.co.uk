@@ -18,7 +18,7 @@
 // streamable-HTTP transport in mcp/lib/http.js.
 
 import { JwtVerifier } from "aws-jwt-verify";
-import { createLogger } from "../../lib/logger.js";
+import { createLogger, context } from "../../lib/logger.js";
 import { getHeader } from "../../lib/httpResponseHelper.js";
 import { buildLambdaEventFromHttpRequest } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
@@ -222,6 +222,8 @@ async function mapResponse(response, extraHeaders) {
 }
 
 export async function ingestHandler(event) {
+  // Calls this invocation makes to HMRC, Companies House or Stripe count as made for Submit.
+  context.enterWith(new Map([["requestSource", "submit"]]));
   const httpMethod = method(event);
   const host = (getHeader(event.headers, "host") || "").toLowerCase();
   const publicHosts = listFromEnv("MCP_PUBLIC_HOSTS").map((h) => h.toLowerCase());

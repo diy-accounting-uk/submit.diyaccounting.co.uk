@@ -771,7 +771,7 @@ describe("operatorSnapshotPublish", () => {
     test("the API request graph counts live calls by organisation and status class, with a mode for each organisation", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "integration-requests");
 
-      expect(chart.modes.map((mode) => mode.id)).toEqual(["all", "hmrc", "companies-house", "stripe"]);
+      expect(chart.modes.slice(0, 4).map((mode) => mode.id)).toEqual(["all", "hmrc", "companies-house", "stripe"]);
       const all = chart.modes[0];
       expect(all.sql).toContain("FROM   v_integration_calls_daily");
       expect(all.sql).toContain("target = 'live'");
@@ -782,6 +782,86 @@ describe("operatorSnapshotPublish", () => {
       expect(chart.modes[1].sql).toContain("status_label || '@' || CASE WHEN actor IS NULL");
       expect(chart.modes[1].sql).toContain("org = 'hmrc'");
       expect(chart.modes[1].maxComponents).toBeUndefined();
+    });
+
+    test("the API request graph has a by-group and a by-API mode for each organisation, then a by-source mode for all and for each", () => {
+      const chart = buildDailyChartDefinitions().find((definition) => definition.id === "integration-requests");
+
+      expect(chart.modes.slice(4).map((mode) => mode.id)).toEqual([
+        "hmrc-groups",
+        "hmrc-apis",
+        "companies-house-groups",
+        "companies-house-apis",
+        "stripe-groups",
+        "stripe-apis",
+        "all-sources",
+        "hmrc-sources",
+        "companies-house-sources",
+        "stripe-sources",
+      ]);
+      const modeOf = (id) => chart.modes.find((mode) => mode.id === id);
+      expect(modeOf("hmrc-groups").label).toBe("HMRC by group");
+      expect(modeOf("hmrc-groups").sql).toContain("CASE WHEN api LIKE '% /organisations/vat/%' THEN 'hmrc-vat'");
+      expect(modeOf("hmrc-groups").sql).toContain("org = 'hmrc'");
+      expect(modeOf("hmrc-groups").hourlySql).toContain("FROM   v_integration_calls_hourly");
+      expect(modeOf("hmrc-groups").labelOf("hmrc-vat 2xx")).toBe("VAT 2xx");
+      expect(modeOf("stripe-groups").sql).toContain("function_name LIKE '%-env-stripe-reconcile'");
+      expect(modeOf("hmrc-apis").labelOf("2xx POST /organisations/vat/{vrn}/returns")).toBe(
+        "VAT: POST /organisations/vat/{vrn}/returns 2xx",
+      );
+      expect(modeOf("all-sources").label).toBe("All by source");
+      expect(modeOf("all-sources").classes).toBeUndefined();
+      expect(modeOf("all-sources").sql).toContain("source || ' ' || CASE WHEN status IS NULL THEN 'failed'");
+      expect(modeOf("all-sources").sql).not.toContain("org = ");
+      expect(modeOf("companies-house-sources").sql).toContain("org = 'companies-house'");
+      expect(modeOf("all-sources").labelOf("spreadsheets 2xx")).toBe("Spreadsheets 2xx");
+    });
+
+    test("the group mode draws a line per group and status class, in the table's order, by caller", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "integration-requests")
+        .modes.find((each) => each.id === "hmrc-groups");
+      const days = dailyChartDays(END_DAY);
+      const rows = [
+        ["hmrc-sign-in 2xx@customer", 3],
+        ["hmrc-vat 4xx@customer", 1],
+        ["hmrc-vat 2xx@customer", 5],
+        ["other 2xx@customer", 1],
+      ].map(([component, value]) => ({ day: END_DAY, component, value: String(value) }));
+
+      const series = buildChartSeries({ days, rows, mode });
+
+      expect(series.map((line) => line.label)).toEqual([
+        "All requests, customer",
+        "VAT 2xx, customer",
+        "VAT 4xx, customer",
+        "Sign-in 2xx, customer",
+        "Other 2xx, customer",
+      ]);
+    });
+
+    test("the source mode draws a line per source and status class, in the sources' order", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "integration-requests")
+        .modes.find((each) => each.id === "all-sources");
+      const days = dailyChartDays(END_DAY);
+      const rows = [
+        ["scheduled 2xx", 2],
+        ["spreadsheets 2xx", 4],
+        ["submit 4xx", 1],
+        ["submit 2xx", 9],
+      ].map(([component, value]) => ({ day: END_DAY, component, value: String(value) }));
+
+      const series = buildChartSeries({ days, rows, mode });
+
+      expect(series.map((line) => line.label)).toEqual([
+        "All requests",
+        "Submit 2xx",
+        "Submit 4xx",
+        "Spreadsheets 2xx",
+        "Scheduled jobs 2xx",
+      ]);
+      expect(series[0].values.at(-1)).toBe(16);
     });
 
     test("the API duration graph averages weighted by calls and carries no total line", () => {
@@ -1838,6 +1918,16 @@ describe("operatorSnapshotPublish", () => {
         "integration-requests/hmrc",
         "integration-requests/companies-house",
         "integration-requests/stripe",
+        "integration-requests/hmrc-groups",
+        "integration-requests/hmrc-apis",
+        "integration-requests/companies-house-groups",
+        "integration-requests/companies-house-apis",
+        "integration-requests/stripe-groups",
+        "integration-requests/stripe-apis",
+        "integration-requests/all-sources",
+        "integration-requests/hmrc-sources",
+        "integration-requests/companies-house-sources",
+        "integration-requests/stripe-sources",
         "integration-duration/organisation",
         "conversion-to-submission/active-customers",
         "visitors/sessions",
@@ -1892,6 +1982,16 @@ describe("operatorSnapshotPublish", () => {
         "integration-requests/hmrc",
         "integration-requests/companies-house",
         "integration-requests/stripe",
+        "integration-requests/hmrc-groups",
+        "integration-requests/hmrc-apis",
+        "integration-requests/companies-house-groups",
+        "integration-requests/companies-house-apis",
+        "integration-requests/stripe-groups",
+        "integration-requests/stripe-apis",
+        "integration-requests/all-sources",
+        "integration-requests/hmrc-sources",
+        "integration-requests/companies-house-sources",
+        "integration-requests/stripe-sources",
         "integration-duration/organisation",
         "conversion-to-submission/active-customers",
         "visitors/sessions",
@@ -3340,7 +3440,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 49);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 59);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {

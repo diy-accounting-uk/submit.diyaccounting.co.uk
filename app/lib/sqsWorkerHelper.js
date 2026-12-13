@@ -133,6 +133,8 @@ export async function processSqsRecords(
       context.set("requestId", requestId);
       context.set("traceparent", traceparent);
       context.set("correlationId", correlationId);
+      // The request's source travels with the message; a message without one is from an older sender.
+      context.set("requestSource", body.source || "other");
       if (userId) context.set(userContextKey, userId);
       // The caller's email travels in the payload because a worker invocation has an empty context;
       // resolveActorClass() reads it to class the worker's recorded calls as customer, test or synthetic.

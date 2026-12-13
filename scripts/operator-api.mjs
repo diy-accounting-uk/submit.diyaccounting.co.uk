@@ -63,6 +63,16 @@ async function answerOf(response, what) {
 }
 
 /**
+ * The source the Submit API records this script's calls under: a GitHub workflow's, or the
+ * operator's workstation.
+ * @param {Record<string, string|undefined>} [env]
+ * @returns {"github"|"workstation"}
+ */
+export function requestSourceOfScript(env = process.env) {
+  return env.GITHUB_ACTIONS === "true" ? "github" : "workstation";
+}
+
+/**
  * Gets an operator token and calls the path with it.
  * @param {{path: string, base: string, key: string, handle: string, now?: Date, run?: typeof execFileSync, fetchImpl?: typeof fetch}} args
  * @returns {Promise<object>} the path's JSON answer
@@ -70,13 +80,14 @@ async function answerOf(response, what) {
 export async function callOperatorApi({ path, base, key, handle, now = new Date(), run, fetchImpl = fetch }) {
   const timestamp = now.toISOString();
   const signature = signText({ key, text: tokenSigningText(handle, timestamp), run });
+  const sourceHeader = { "x-diya-source": requestSourceOfScript() };
   const tokenResponse = await fetchImpl(`${base}/api/v1/operator/token`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...sourceHeader },
     body: JSON.stringify({ handle, timestamp, signature }),
   });
   const { token } = await answerOf(tokenResponse, "POST /api/v1/operator/token");
-  const response = await fetchImpl(`${base}${path}`, { headers: { "X-Authorization": `Bearer ${token}` } });
+  const response = await fetchImpl(`${base}${path}`, { headers: { "X-Authorization": `Bearer ${token}`, ...sourceHeader } });
   return answerOf(response, `GET ${path}`);
 }
 

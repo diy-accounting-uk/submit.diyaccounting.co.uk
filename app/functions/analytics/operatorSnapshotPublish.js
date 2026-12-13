@@ -60,6 +60,12 @@ import {
 } from "../../lib/bedrockModels.js";
 import { actorClassSql, buildDataSection } from "../../lib/operatorSnapshot/dataSection.js";
 import {
+  integrationApiGroupIds,
+  integrationApiGroupLabel,
+  integrationApiGroupOf,
+  integrationApiGroupSql,
+} from "../../lib/integrationApiGroups.js";
+import {
   LIVE_STACK_STATUSES,
   SELF_DESTRUCT_STACK,
   appStackParts,
@@ -1205,6 +1211,125 @@ const integrationRequestsMode = ({ id, label, org }) => {
   };
 };
 
+// The status class rides after the first space of a component, so a line keeps its group or
+// source and its status class apart.
+const splitComponent = (component) => {
+  const space = component.indexOf(" ");
+  return space < 0 ? [component, ""] : [component.slice(0, space), component.slice(space + 1)];
+};
+
+// One line per API group of an organisation and status class, by the class of the caller.
+const integrationGroupsMode = ({ org }) => {
+  const groups = [...integrationApiGroupIds(org), "other"];
+  const query = {
+    componentExpression: `${integrationApiGroupSql(org)} || ' ' || ${INTEGRATION_STATUS_CLASS} || ${CALL_CLASS_COMPONENT}`,
+    valueExpression: "sum(calls)",
+    where: `target = 'live' AND org = '${org}'`,
+  };
+  return {
+    id: `${org}-groups`,
+    label: `${INTEGRATION_ORG_LABELS[org]} by group`,
+    total: "All requests",
+    totalDescription: `Live calls to ${INTEGRATION_ORG_LABELS[org]} of every group and status added together.`,
+    classes: CALL_CLASSES,
+    classPhrases: CALL_CLASS_PHRASES,
+    orderOf: (component) => {
+      const [group, status] = splitComponent(component);
+      return `${groups.indexOf(group)} ${status}`;
+    },
+    labelOf: (component) => {
+      const [group, status] = splitComponent(component);
+      return `${integrationApiGroupLabel(group)} ${status}`;
+    },
+    descriptionOf: (component) => {
+      const [group, status] = splitComponent(component);
+      return `Live calls to ${INTEGRATION_ORG_LABELS[org]}'s ${integrationApiGroupLabel(group)} APIs that ended with ${status}.`;
+    },
+    sql: integrationLongFormSql({ hourly: false, ...query }),
+    hourlySql: integrationLongFormSql({ hourly: true, ...query }),
+  };
+};
+
+// One line per API of an organisation and status class, named with its group, by the class of the
+// caller. The status class comes first in the component, since an API holds spaces.
+const integrationApisMode = ({ org }) => {
+  const groups = [...integrationApiGroupIds(org), "other"];
+  const query = {
+    componentExpression: `${INTEGRATION_STATUS_CLASS} || ' ' || api || ${CALL_CLASS_COMPONENT}`,
+    valueExpression: "sum(calls)",
+    where: `target = 'live' AND org = '${org}'`,
+  };
+  const groupOf = (api) => integrationApiGroupOf({ org, api });
+  return {
+    id: `${org}-apis`,
+    label: `${INTEGRATION_ORG_LABELS[org]} by API`,
+    total: "All requests",
+    totalDescription: `Live calls to ${INTEGRATION_ORG_LABELS[org]} of every API and status added together.`,
+    classes: CALL_CLASSES,
+    classPhrases: CALL_CLASS_PHRASES,
+    maxComponents: 10,
+    orderOf: (component) => {
+      const [status, api] = splitComponent(component);
+      return `${groups.indexOf(groupOf(api))} ${api} ${status}`;
+    },
+    labelOf: (component) => {
+      const [status, api] = splitComponent(component);
+      return `${integrationApiGroupLabel(groupOf(api))}: ${api} ${status}`;
+    },
+    descriptionOf: (component) => {
+      const [status, api] = splitComponent(component);
+      return `Live calls to ${INTEGRATION_ORG_LABELS[org]}'s ${api} that ended with ${status}.`;
+    },
+    sql: integrationLongFormSql({ hourly: false, ...query }),
+    hourlySql: integrationLongFormSql({ hourly: true, ...query }),
+  };
+};
+
+// Where the request that made each call came from.
+const INTEGRATION_SOURCE_LABELS = {
+  "submit": "Submit",
+  "spreadsheets": "Spreadsheets",
+  "diya-gl": "diya-gl.co.uk",
+  "github": "GitHub pipelines",
+  "workstation": "Developer workstation",
+  "scheduled": "Scheduled jobs",
+  "other": "Other",
+  "unknown": "Unknown",
+};
+
+// One line per source and status class, for every organisation or for one.
+const integrationSourcesMode = ({ org }) => {
+  const sources = Object.keys(INTEGRATION_SOURCE_LABELS);
+  const orgName = org ? INTEGRATION_ORG_LABELS[org] : "every organisation";
+  const query = {
+    componentExpression: `source || ' ' || ${INTEGRATION_STATUS_CLASS}`,
+    valueExpression: "sum(calls)",
+    where: "target = 'live'" + (org ? ` AND org = '${org}'` : ""),
+  };
+  const sourceLabel = (source) => INTEGRATION_SOURCE_LABELS[source] ?? source;
+  return {
+    id: org ? `${org}-sources` : "all-sources",
+    label: org ? `${INTEGRATION_ORG_LABELS[org]} by source` : "All by source",
+    total: "All requests",
+    totalDescription: `Live calls to ${orgName} from every source added together.`,
+    orderOf: (component) => {
+      const [source, status] = splitComponent(component);
+      const position = sources.indexOf(source);
+      return `${position < 0 ? sources.length : position} ${status}`;
+    },
+    labelOf: (component) => {
+      const [source, status] = splitComponent(component);
+      return `${sourceLabel(source)} ${status}`;
+    },
+    descriptionOf: (component) => {
+      const [source, status] = splitComponent(component);
+      return `Live calls to ${orgName} made for a request from ${sourceLabel(source)}, that ended with ${status}.`;
+    },
+    sql: integrationLongFormSql({ hourly: false, ...query }),
+    hourlySql: integrationLongFormSql({ hourly: true, ...query }),
+  };
+};
+
 const integrationDurationMode = ({ id, label }) => {
   const where = "target = 'live'";
   const valueExpression = "sum(total_ms) / nullif(sum(calls), 0)";
@@ -1682,10 +1807,13 @@ export function buildDailyChartDefinitions() {
       objectiveId: "integrations",
       title: "API requests by organisation and status",
       unit: "count",
-      note: "Live calls to HMRC, Companies House and Stripe, from the call records, by the class of the caller. The customer lines and the unknown lines (calls recorded before the caller was recorded) show at the start; the lines for test users, probes, and operators with scheduled jobs start hidden and stay in the legend. A call with no response reads failed. Days and hours are UTC.",
+      note: "Live calls to HMRC, Companies House and Stripe, from the call records, by the class of the caller. The customer lines and the unknown lines (calls recorded before the caller was recorded) show at the start; the lines for test users, probes, and operators with scheduled jobs start hidden and stay in the legend. A call with no response reads failed. The by-group and by-API modes split an organisation's calls by the APIs they reached, and the by-source modes by where the request that made them came from: Submit and its MCP server, the spreadsheets site, diya-gl.co.uk, GitHub pipelines, a developer workstation, scheduled jobs, or other. Days and hours are UTC.",
       modes: [
         integrationRequestsMode({ id: "all", label: "All" }),
         ...Object.entries(INTEGRATION_ORG_LABELS).map(([org, label]) => integrationRequestsMode({ id: org, label, org })),
+        ...Object.keys(INTEGRATION_ORG_LABELS).flatMap((org) => [integrationGroupsMode({ org }), integrationApisMode({ org })]),
+        integrationSourcesMode({}),
+        ...Object.keys(INTEGRATION_ORG_LABELS).map((org) => integrationSourcesMode({ org })),
       ],
     },
     {

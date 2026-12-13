@@ -1363,6 +1363,7 @@ test.describe("Operator Dashboard", () => {
     const requests = page.locator('.chart-card[data-chart-id="integration-requests"]');
     await expect(requests.locator("h3")).toContainText("API requests by organisation and status");
     await expect(requests.getByRole("button", { name: "HMRC", exact: true })).toBeVisible();
+    await expect(requests.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["All"]);
     const duration = page.locator('.chart-card[data-chart-id="integration-duration"]');
     await expect(duration.locator("h3")).toContainText("Average API request duration");
     await expect(duration.locator(".chart-legend-item")).toHaveText([
@@ -1406,7 +1407,38 @@ test.describe("Operator Dashboard", () => {
       "200, other",
       "201, other",
     ]);
+    await requests.locator('.chart-mode[data-mode-id="hmrc-groups"]').click();
+    await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "All requests, customer",
+      "VAT 2xx, customer",
+      "Sign-in 2xx, customer",
+      "VAT 4xx, customer",
+      "Fraud prevention test 2xx, other",
+    ]);
+    await expect(requests.locator("polyline.chart-line")).not.toHaveCount(0);
+    await requests.screenshot({ path: "target/int3-screens/integration-requests-hmrc-groups-1280.png" });
+    await requests.locator('.chart-mode[data-mode-id="hmrc-apis"]').click();
+    await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "All requests, customer",
+      "VAT: POST /organisations/vat/{vrn}/returns 2xx, customer",
+      "VAT: GET /organisations/vat/{vrn}/obligations 2xx, customer",
+      "Sign-in: POST /oauth/token 2xx, customer",
+      "Fraud prevention test: GET /test/fraud-prevention-headers/validate 2xx, other",
+    ]);
+    await requests.screenshot({ path: "target/int3-screens/integration-requests-hmrc-apis-1280.png" });
+    await requests.locator('.chart-mode[data-mode-id="all-sources"]').click();
+    await expect(requests.locator(".chart-legend-item")).toHaveText([
+      "All requests",
+      "Submit 2xx",
+      "Spreadsheets 2xx",
+      "GitHub pipelines 2xx",
+      "Scheduled jobs 2xx",
+    ]);
+    await expect(requests.locator(".chart-legend-item[aria-pressed='false']")).toHaveCount(0);
+    await expect(requests.locator("polyline.chart-line")).toHaveCount(5);
+    await requests.screenshot({ path: "target/int3-screens/integration-requests-all-sources-1280.png" });
     await requests.getByRole("button", { name: "All", exact: true }).click();
+    await expect(requests.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["All"]);
     await duration.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
     await expect(duration).toContainText(/\d(\.\d+)? (ms|s)/);
     await page.locator("#chartsPanel").screenshot({ path: "target/int3-screens/main-charts-1280.png" });

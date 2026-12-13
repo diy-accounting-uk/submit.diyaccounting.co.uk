@@ -723,6 +723,54 @@ export const FIXTURE_DAILY_CHARTS = {
             chartSeries("400@other", "400, other", 1),
           ],
         },
+        {
+          id: "hmrc-groups",
+          label: "HMRC by group",
+          series: [
+            chartSeries("total@customer", "All requests, customer", 24, { isTotal: true }),
+            chartSeries("hmrc-vat 2xx@customer", "VAT 2xx, customer", 16),
+            chartSeries("hmrc-sign-in 2xx@customer", "Sign-in 2xx, customer", 6),
+            chartSeries("hmrc-vat 4xx@customer", "VAT 4xx, customer", 2),
+            chartSeries("total@other", "All requests, other", 6, { isTotal: true }),
+            chartSeries("hmrc-fraud-prevention 2xx@other", "Fraud prevention test 2xx, other", 5),
+            chartSeries("hmrc-vat 4xx@other", "VAT 4xx, other", 1),
+          ],
+        },
+        {
+          id: "hmrc-apis",
+          label: "HMRC by API",
+          series: [
+            chartSeries("total@customer", "All requests, customer", 24, { isTotal: true }),
+            chartSeries(
+              "2xx POST /organisations/vat/{vrn}/returns@customer",
+              "VAT: POST /organisations/vat/{vrn}/returns 2xx, customer",
+              10,
+            ),
+            chartSeries(
+              "2xx GET /organisations/vat/{vrn}/obligations@customer",
+              "VAT: GET /organisations/vat/{vrn}/obligations 2xx, customer",
+              6,
+            ),
+            chartSeries("2xx POST /oauth/token@customer", "Sign-in: POST /oauth/token 2xx, customer", 6),
+            chartSeries("total@other", "All requests, other", 5, { isTotal: true }),
+            chartSeries(
+              "2xx GET /test/fraud-prevention-headers/validate@other",
+              "Fraud prevention test: GET /test/fraud-prevention-headers/validate 2xx, other",
+              5,
+            ),
+          ],
+        },
+        {
+          id: "all-sources",
+          label: "All by source",
+          series: [
+            chartSeries("total", "All requests", 64, { isTotal: true }),
+            chartSeries("submit 2xx", "Submit 2xx", 40),
+            chartSeries("spreadsheets 2xx", "Spreadsheets 2xx", 12),
+            chartSeries("github 2xx", "GitHub pipelines 2xx", 8),
+            chartSeries("scheduled 2xx", "Scheduled jobs 2xx", 4),
+          ],
+        },
       ],
     },
     {

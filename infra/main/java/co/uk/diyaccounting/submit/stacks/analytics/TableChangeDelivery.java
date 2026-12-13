@@ -419,6 +419,7 @@ public class TableChangeDelivery extends Construct {
                 columns.add(column("fph_rules_failed", "string"));
                 columns.add(column("fph_shape_hash", "string"));
                 columns.add(column("ttl", "bigint"));
+                columns.add(column("source", "string"));
             }
             case "hmrc_api_requests" -> {
                 columns.add(column("hashed_sub", "string"));

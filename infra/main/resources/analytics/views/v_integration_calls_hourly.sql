@@ -13,6 +13,10 @@ SELECT date_trunc('hour', started_at) AS hour,
                 CASE WHEN regexp_like(function_name, '-env-(stripe-reconcile|trusted-event-to-github-issue)$')
                      THEN 'system' ELSE 'unknown' END) AS actor,
        api,
+       coalesce(source,
+                CASE WHEN regexp_like(function_name, '-env-(stripe-reconcile|trusted-event-to-github-issue)$')
+                     THEN 'scheduled' ELSE 'unknown' END) AS source,
+       function_name,
        outcome,
        status,
        status_label,
@@ -21,4 +25,4 @@ SELECT date_trunc('hour', started_at) AS hour,
 FROM   dynamo_calls
 WHERE  change_type = 'INSERT' AND record_type = 'call' AND started_at IS NOT NULL
        AND dt >= current_date - interval '15' day
-GROUP  BY 1, 2, 3, 4, 5, 6, 7, 8
+GROUP  BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10

@@ -111,6 +111,8 @@ export async function callSubmitApi(session, path, { method = "GET", body, heade
     ...(idToken ? { "X-Id-Token": idToken } : {}),
     ...clientHeaders,
     "x-initial-request": "true",
+    // The Submit API records the calls this request makes as made for Submit's MCP server.
+    "x-diya-source": "submit",
     ...headers,
   };
   if (body !== undefined) finalHeaders["Content-Type"] = "application/json";

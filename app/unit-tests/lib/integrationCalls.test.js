@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { context } from "@app/lib/logger.js";
 import { HttpTimeoutError } from "@app/lib/httpFetch.js";
 import { putIntegrationCall } from "@app/data/dynamoDbIntegrationCallRepository.js";
+import { requestSourceOf } from "@app/lib/requestSource.js";
 import {
   recordedFetch,
   recordIntegrationCall,
@@ -93,6 +94,47 @@ describe("lib/integrationCalls", () => {
       expect(item.durationMs).toBeGreaterThanOrEqual(0);
       expect(item.raw.responseBody).toEqual({ processingDate: "string" });
       expect(item.raw.requestBody).toEqual({ vatDueSales: "number" });
+    });
+
+    it.each([
+      [
+        "a browser call from the Submit site",
+        { origin: "https://submit.diyaccounting.co.uk" },
+        "/api/v1/hmrc/vat/return",
+        "customer",
+        "submit",
+      ],
+      [
+        "a page on the spreadsheets site",
+        { Referer: "https://spreadsheets.diyaccounting.co.uk/" },
+        "/api/v1/public/deadlines",
+        "customer",
+        "spreadsheets",
+      ],
+      ["a page on diya-gl.co.uk", { Origin: "https://diya-gl.co.uk" }, "/api/v1/public/register", "customer", "diya-gl"],
+      ["a GitHub workflow", { "x-diya-source": "github" }, "/api/v1/operator/snapshot", "operator", "github"],
+      ["the operator's workstation", { "X-Diya-Source": "workstation" }, "/api/v1/operator/snapshot", "operator", "workstation"],
+      ["Submit's MCP server through the API", { "x-diya-source": "submit" }, "/api/v1/hmrc/vat/obligation", "customer", "submit"],
+      ["the hosted MCP endpoint", {}, "/mcp", "customer", "submit"],
+      ["a probe on the Submit site", { origin: "https://submit.diyaccounting.co.uk" }, "/api/v1/hmrc/vat/return", "probe", "github"],
+      ["a test user from a workstation", { "x-diya-source": "workstation" }, "/api/v1/hmrc/vat/return", "test-user", "workstation"],
+      ["a script with no header", { "user-agent": "curl/8" }, "/api/v1/public/deadlines", "customer", "other"],
+    ])("records the source of %s", async (unused, headers, path, actor, source) => {
+      await context.run(
+        new Map([
+          ["requestId", "req-1"],
+          ["requestSource", requestSourceOf(headers, path)],
+        ]),
+        () => recordedFetch(URL_WITH_VRN, INIT, { ...CALL, actor, fetchImplementation: async () => new Response("{}") }),
+      );
+
+      expect(recordedItem().source).toBe(source);
+    });
+
+    it("records a call made with no inbound request as scheduled", async () => {
+      await recordedFetch(URL_WITH_VRN, INIT, { ...CALL, actor: "system", fetchImplementation: async () => new Response("{}") });
+
+      expect(recordedItem().source).toBe("scheduled");
     });
 
     it("sets the record to expire 90 days after the call", async () => {

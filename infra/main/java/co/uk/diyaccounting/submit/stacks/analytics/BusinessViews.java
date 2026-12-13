@@ -405,17 +405,17 @@ public class BusinessViews extends Construct {
             new ViewDefinition(
                     "v_integration_calls",
                     "One row per outbound call to HMRC, Companies House or Stripe: UK day, organisation, live or"
-                            + " test target, api template, duration, outcome and HTTP status",
+                            + " test target, api template, source, duration, outcome and HTTP status",
                     List.of("dynamo_calls")),
             new ViewDefinition(
                     "v_integration_calls_daily",
-                    "Outbound calls and their total duration each UK day, by organisation, target, api, outcome and"
-                            + " HTTP status",
+                    "Outbound calls and their total duration each UK day, by organisation, target, api, source,"
+                            + " function, outcome and HTTP status",
                     List.of("v_integration_calls")),
             new ViewDefinition(
                     "v_integration_calls_hourly",
-                    "Outbound calls and their total duration each UTC hour, by organisation, target, api, outcome"
-                            + " and HTTP status, for the last 15 days",
+                    "Outbound calls and their total duration each UTC hour, by organisation, target, api, source,"
+                            + " function, outcome and HTTP status, for the last 15 days",
                     List.of("dynamo_calls")),
             new ViewDefinition(
                     "v_mcp_sessions_by_client",

@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, it, expect, vi } from "vitest";
-import { DEFAULTS, callOperatorApi, parseArgs, tokenSigningText } from "../../../scripts/operator-api.mjs";
+import { DEFAULTS, callOperatorApi, parseArgs, requestSourceOfScript, tokenSigningText } from "../../../scripts/operator-api.mjs";
 
 const ARMOURED = "-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----\n";
 
@@ -70,9 +70,15 @@ describe("operator-api.mjs", () => {
     expect(JSON.parse(tokenInit.body)).toEqual({ handle: "antony", timestamp: "2026-11-28T12:00:00.000Z", signature: ARMOURED });
     expect(fetchImpl.mock.calls[1]).toEqual([
       "https://b.test/api/v1/operator/snapshot",
-      { headers: { "X-Authorization": "Bearer operator-token" } },
+      { headers: { "X-Authorization": "Bearer operator-token", "x-diya-source": requestSourceOfScript() } },
     ]);
+    expect(tokenInit.headers["x-diya-source"]).toBe(requestSourceOfScript());
     expect(answer).toEqual({ generatedAt: "2026-11-28T12:00:00.000Z" });
+  });
+
+  it("names its calls a GitHub workflow's inside Actions and the workstation's elsewhere", () => {
+    expect(requestSourceOfScript({ GITHUB_ACTIONS: "true" })).toBe("github");
+    expect(requestSourceOfScript({})).toBe("workstation");
   });
 
   it("fails with the status line when the token is refused", async () => {

@@ -211,6 +211,7 @@ function projectCall(image, eventName) {
     provider_request_id: image.providerRequestId ?? null,
     request_id: image.requestId ?? null,
     traceparent: image.traceparent ?? null,
+    source: image.source ?? null,
     function_name: image.function ?? null,
     deployment: image.deployment ?? null,
     fph_rules: fph.rules ?? null,
