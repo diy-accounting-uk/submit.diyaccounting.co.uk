@@ -111,6 +111,7 @@ State: pending.
 |---|---|---|---|
 | pro-downloads | DON6b | Opus | `spreadsheets/download.html`, `EdgeStack.java`'s CSP, `server.js`, the catalogue's prod flip |
 | connector | CNX1, CNX2 | Sonnet | `mcp/lib/hosted-tools.js` (`open_book`, `open_book_link`, the server instructions), `mcp/lib/book-tools.js` (`summarise`), `mcp/lib/book-read-tools.js` (`checks`) |
+| links | LNK1's submit part (lnk1-submit) | Opus | `web/public/spreadsheets/download.page.js` (`SPREADSHEETS_SCRIPTS`, the note's addresses), `spreadsheetsDownload.browser.test.js` |
 | alerts | AL51 | Sonnet | `app/functions/ops/activityTelegramForwarder.js` (`LIVE_CUSTOMER_EVENTS`), its unit test |
 
 The connector batch follows SBX1, which owns `mcp/lib/hosted-*.js` and `book-read-tools.js` in W1. CNX1 and CNX2 joined the set on 2026-12-13 (operator). State: pending.
@@ -125,7 +126,7 @@ The connector batch follows SBX1, which owns `mcp/lib/hosted-*.js` and `book-rea
 ## The push
 
 1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2, DGS3, DGS13, AA35; MAN7 to MAN11, MAN19 and MAN26 by their rows' proofs), `/auto-merge --merge`, prod proofs.
-2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs.
+2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs. Submit's merge waits for spreadsheets on prod: Submit's download page loads LNK1's `lib/linked-package-note.js` from the spreadsheets site (lnk1-submit, anvil), so it fails while prod spreadsheets lacks the file. From the spreadsheets prod deploy to the Submit prod deploy, Submit's generate result on prod throws, because prod Submit does not yet load the note script.
 
 ## When the set branch fails
 
