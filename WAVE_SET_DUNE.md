@@ -20,7 +20,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-approved 2026-12-13 (the operator's `/collab-loop dune`); pushed: submit PR #944, spreadsheets PR #243, archive PR #46 (2026-12-13 08:30Z).
+merged 2026-12-13: submit PR #944 (0d201556e6, prod-0d20155), spreadsheets PR #243 (b2df72c4c) with its publish fix PR #244 (ac4d0ad3c), archive PR #46. The remaining proofs are on the rows of `NEXT.md`.
 
 ## The goal
 
