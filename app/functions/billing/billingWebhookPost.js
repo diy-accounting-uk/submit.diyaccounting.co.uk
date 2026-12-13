@@ -104,9 +104,9 @@ async function mapWithConcurrency(items, limit, fn) {
 }
 
 /**
- * Moves an owner's currently resident books onto the sandbox tier, with the same `expiresAt` a
- * newly-saved sandbox book gets, so the bucket's existing lifecycle rule expires them 37 days
- * later unless a resubscribe restores them first.
+ * Moves an owner's currently resident books onto the sandbox tier, the grace a lapsed subscriber's
+ * books get: visible for 35 days, and the bucket's lifecycle rule expires them 37 days later unless
+ * a resubscribe restores them first.
  *
  * @param {string} ownerPrefix - the owner's hashed sub, or a practice client's extended prefix
  */
@@ -153,8 +153,8 @@ async function lapsePracticeClientBooks(hashedSub) {
 /**
  * On a checkout that activates the personal Resident bundle, restores the owner's currently
  * visible sandbox books to the resident tier (clearing `expiresAt`) - inside the sandbox
- * lifecycle window this reclaims a book a lapse moved there; a book already sandboxed before any
- * subscription is reclaimed the same way, matching what its next save would set anyway.
+ * lifecycle window this reclaims a book a lapse moved there, and a book saved on the sandbox tier
+ * before storage needed Resident Pro is reclaimed the same way.
  *
  * @param {string} hashedSub
  */

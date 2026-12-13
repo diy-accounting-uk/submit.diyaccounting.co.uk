@@ -125,6 +125,11 @@ const { _setTestSalt, _clearSalt, hashSub } = await import("../../services/subHa
 
 const BOOK_ID = "11111111-2222-4333-8444-555555555555";
 
+const RESIDENT_BUNDLES = [
+  { bundleId: "resident-pro", subscriptionStatus: "active", expiry: new Date(Date.now() + 86_400_000).toISOString() },
+  { bundleId: "resident-tax-agent", subscriptionStatus: "active", expiry: new Date(Date.now() + 86_400_000).toISOString() },
+];
+
 function jsonBody(object) {
   return { transformToString: async () => JSON.stringify(object) };
 }
@@ -174,12 +179,12 @@ describe("diyaGlPut", () => {
     process.env.DIYA_GL_MAX_BYTES = "2097152";
     process.env.DIYA_GL_MAX_PER_USER = "20";
     process.env.DIYA_GL_VERSIONS_KEPT = "30";
-    delete process.env.DIYA_GL_RESIDENT_TIER;
-    getUserBundles.mockReset().mockResolvedValue([]);
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
+    getUserBundles.mockReset().mockResolvedValue(RESIDENT_BUNDLES);
     _setTestSalt("test-salt");
   });
 
-  test("creates version 1 for a new book with no If-Match, tagged and expiring as a sandbox save", async () => {
+  test("creates version 1 for a new book with no If-Match, tagged resident with no expiry", async () => {
     const metaKey = metadataKeyFor("test-sub", BOOK_ID);
     const v1Key = versionKeyFor("test-sub", BOOK_ID, 1);
     let v1PutInput;
@@ -211,11 +216,11 @@ describe("diyaGlPut", () => {
     const body = JSON.parse(result.body);
     expect(body.metadata.latestVersion).toBe(1);
     expect(body.metadata.createdAt).toBeTruthy();
-    expect(body.metadata.entitlementAtPut.reason).toBe("tier-disabled");
-    expect(body.metadata.retention).toBe("sandbox");
-    expect(Date.parse(body.metadata.expiresAt) - Date.parse(body.metadata.updatedAt)).toBe(35 * 24 * 60 * 60 * 1000);
-    expect(v1PutInput.Tagging).toBe("retention=sandbox");
-    expect(metaPutInput.Tagging).toBe("retention=sandbox");
+    expect(body.metadata.entitlementAtPut.reason).toBe("active-subscription");
+    expect(body.metadata.retention).toBe("resident");
+    expect(body.metadata.expiresAt).toBeNull();
+    expect(v1PutInput.Tagging).toBe("retention=resident");
+    expect(metaPutInput.Tagging).toBe("retention=resident");
   });
 
   test("publishes book-saved with the product, retention, version and resolved app client", async () => {
@@ -247,7 +252,7 @@ describe("diyaGlPut", () => {
       expect.objectContaining({
         event: "book-saved",
         appClient: "books",
-        detail: expect.objectContaining({ product: "ltd", retention: "sandbox", version: 1 }),
+        detail: expect.objectContaining({ product: "ltd", retention: "resident", version: 1 }),
       }),
     );
   });
@@ -777,6 +782,53 @@ describe("diyaGlPut", () => {
 
     expect(result.statusCode).toBe(200);
     expect(getClient).toHaveBeenCalledWith("test-sub", "client-1");
+  });
+
+  test.each([
+    ["holds no Resident Pro", () => getUserBundles.mockResolvedValue([])],
+    [
+      "holds a Resident Pro that has lapsed",
+      () =>
+        getUserBundles.mockResolvedValue([
+          { bundleId: "resident-pro", subscriptionStatus: "canceled", expiry: new Date(Date.now() - 60_000).toISOString() },
+        ]),
+    ],
+    ["is on an environment that offers no resident tier", () => delete process.env.DIYA_GL_RESIDENT_TIER],
+  ])("refuses a save from a caller who %s, with the upsell and nothing written", async (unused, arrange) => {
+    arrange();
+
+    const result = await ingestHandler(buildPutEvent({}));
+
+    expect(result.statusCode).toBe(403);
+    const body = JSON.parse(result.body);
+    expect(body.code).toBe("records-need-resident-pro");
+    expect(body.message).toMatch(/Keeping a DIYA-GL book in your account comes with Resident Pro/);
+    expect(body.subscribeUrl).toBe("/bundles.html");
+    expect(mockS3Send).not.toHaveBeenCalled();
+    expect(mockPublishActivityEvent).not.toHaveBeenCalled();
+  });
+
+  test("refuses a new version of a book already on the sandbox tier and leaves its expiry and tags as they were", async () => {
+    getUserBundles.mockResolvedValue([]);
+
+    const result = await ingestHandler(buildPutEvent({ ifMatch: "abc" }));
+
+    expect(result.statusCode).toBe(403);
+    expect(JSON.parse(result.body).code).toBe("records-need-resident-pro");
+    expect(mockS3Send).not.toHaveBeenCalled();
+  });
+
+  test("refuses a save of a practice client's book when the practice holds no Resident Tax Agent", async () => {
+    getClient.mockResolvedValue({ clientId: "client-1" });
+    getUserBundles.mockResolvedValue([RESIDENT_BUNDLES[0]]);
+
+    const result = await ingestHandler(buildPutEvent({ clientId: "client-1" }));
+
+    expect(result.statusCode).toBe(403);
+    const body = JSON.parse(result.body);
+    expect(body.code).toBe("records-need-resident-pro");
+    expect(body.message).toMatch(/comes with Resident Tax Agent/);
+    expect(mockS3Send).not.toHaveBeenCalled();
   });
 
   test("403s a clientId that does not belong to the caller's practice", async () => {

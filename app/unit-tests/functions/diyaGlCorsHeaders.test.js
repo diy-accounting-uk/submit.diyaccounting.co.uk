@@ -46,8 +46,13 @@ vi.mock("@aws-sdk/client-s3", () => {
   return { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand, DeleteObjectsCommand, ListObjectsV2Command };
 });
 
+// The caller holds Resident Pro, which a save needs.
 vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
-  getUserBundles: vi.fn().mockResolvedValue([]),
+  getUserBundles: vi
+    .fn()
+    .mockResolvedValue([
+      { bundleId: "resident-pro", subscriptionStatus: "active", expiry: new Date(Date.now() + 86_400_000).toISOString() },
+    ]),
 }));
 
 const { ingestHandler: diyaGlListGet } = await import("../../functions/diyaGl/diyaGlListGet.js");
@@ -166,7 +171,7 @@ describe("DIYA-GL storage error responses", () => {
     process.env.DIYA_GL_MAX_BYTES = "2097152";
     process.env.DIYA_GL_MAX_PER_USER = "20";
     process.env.DIYA_GL_VERSIONS_KEPT = "30";
-    delete process.env.DIYA_GL_RESIDENT_TIER;
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
     _setTestSalt("test-salt");
   });
 

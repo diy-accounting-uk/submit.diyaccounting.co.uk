@@ -1166,6 +1166,20 @@ describe("billingWebhookPost", () => {
     expect(mockListClientsByHashedSub).not.toHaveBeenCalled();
   });
 
+  test("customer.subscription.deleted gives a lapsed subscriber's books 35 days before the bucket deletes them", async () => {
+    mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-pro" });
+    const payload = buildSubscriptionDeletedPayload();
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+    const before = Date.now();
+
+    await ingestHandler(buildWebhookEvent(payload));
+
+    const { expiresAt } = mockSetOwnerBooksRetention.mock.calls[0][2];
+    const graceMs = Date.parse(expiresAt) - before;
+    expect(graceMs).toBeGreaterThanOrEqual(35 * 24 * 60 * 60 * 1000);
+    expect(graceMs).toBeLessThan(35 * 24 * 60 * 60 * 1000 + 60_000);
+  });
+
   test("customer.subscription.deleted for a practice's resident-tax-agent bundle moves the owner's and every client's books to sandbox", async () => {
     mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-tax-agent" });
     mockListClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }, { clientId: "client-2" }]);

@@ -70,6 +70,13 @@ class FakeBucket {
 
 const fakeBucket = new FakeBucket();
 
+// The caller holds Resident Pro: only that keeps a book in the account.
+vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
+  getUserBundles: vi.fn(async () => [
+    { bundleId: "resident-pro", subscriptionStatus: "active", expiry: new Date(Date.now() + 86_400_000).toISOString() },
+  ]),
+}));
+
 vi.mock("@aws-sdk/client-s3", () => {
   class S3Client {
     async send(command) {
@@ -186,7 +193,7 @@ describe("System: DIYA-GL storage end to end", () => {
     process.env.DIYA_GL_BUCKET_NAME = "system-test-books-bucket";
     process.env.DIYA_GL_ALLOWED_ORIGINS = "https://spreadsheets.diyaccounting.co.uk";
     process.env.USER_SUB_HASH_SALT = '{"current":"v1","versions":{"v1":"system-test-salt"}}';
-    delete process.env.DIYA_GL_RESIDENT_TIER;
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
   });
 
   test("create, read, put-with-etag, stale-etag-conflict, then delete", async () => {
@@ -197,8 +204,8 @@ describe("System: DIYA-GL storage end to end", () => {
     expect(createResult.statusCode).toBe(200);
     const created = JSON.parse(createResult.body);
     expect(created.metadata.latestVersion).toBe(1);
-    expect(created.metadata.retention).toBe("sandbox");
-    expect(Date.parse(created.metadata.expiresAt) - Date.parse(created.metadata.updatedAt)).toBe(35 * 24 * 60 * 60 * 1000);
+    expect(created.metadata.retention).toBe("resident");
+    expect(created.metadata.expiresAt).toBeNull();
     const firstETag = created.metadata.latestETag;
 
     // 2. List: the new book shows up.

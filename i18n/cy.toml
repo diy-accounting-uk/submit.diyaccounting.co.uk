@@ -29689,9 +29689,9 @@ cy = '''Mewngofnodwch i gyflwyno’ch Ffurflen TAW i CThEF. Mae eich llyfrau DIY
 hash = "dde40382d9aa"
 cy = '''<span id="revisionCopyFull">Copi llawn oedd y cyfrifon a ffeiliwyd. Gallwch ffeilio’r diwygiad fel copi llawn neu gopi wedi’i hidlo isod.</span> <span id="revisionCopyFilleted">Copi wedi’i hidlo oedd y cyfrifon a ffeiliwyd, ac nid oes cyfrif elw a cholled ynddo. Gallwch ffeilio’r diwygiad fel copi llawn neu gopi wedi’i hidlo isod: ar gyfer copi llawn, teipiwch linellau’r cyfrif elw a cholled ar gyfer y ddwy flynedd, neu gollyngwch lyfr DIYA-GL neu becyn taenlenni’r cwmni ar y cerdyn Llenwi o’ch cofnodion uchod.</span>'''
 
-[strings."privacy.retention-we-keep-no-copy-of-35260a"]
-hash = "35260a52911d"
-cy = '''<strong>Cadw</strong>: nid ydym yn cadw copi o ateb. Tra byddwch wedi cysylltu, rydym yn cadw cofnod o’r cysylltiad sy’n dal id y llyfr agored. Rydym yn dileu’r cofnod hwnnw 24 awr ar ôl ei ddefnyddio ddiwethaf. Rydym yn dileu llyfr a gadwyd 35 diwrnod ar ôl ei gadw ddiwethaf, oni bai bod eich cyfrif yn cadw llyfrau DIYA-GL heb derfyn amser. Rydym yn cadw derbynebau TAW a chyfrifon am 7 mlynedd. Cyflenwr y cleient AI sy’n penderfynu am ba hyd y mae’n cadw’r atebion, o dan osodiadau eich cyfrif gydag ef.'''
+[strings."privacy.retention-we-keep-no-copy-of-894546"]
+hash = "8945460c0ad1"
+cy = '''<strong>Cadw</strong>: nid ydym yn cadw copi o ateb. Tra byddwch wedi cysylltu, rydym yn cadw cofnod o’r cysylltiad sy’n dal id y llyfr agored. Rydym yn dileu’r cofnod hwnnw 24 awr ar ôl ei ddefnyddio ddiwethaf. Rydym yn cadw llyfr a gadwyd tra bo gan eich cyfrif Resident Pro, neu Resident Tax Agent ar gyfer cleientiaid practis, ac yn ei ddileu 35 diwrnod ar ôl i’r tanysgrifiad hwnnw ddod i ben. Rydym yn cadw derbynebau TAW a chyfrifon am 7 mlynedd. Cyflenwr y cleient AI sy’n penderfynu am ba hyd y mae’n cadw’r atebion, o dan osodiadau eich cyfrif gydag ef.'''
 # == Box 85 of the CT600, ids ch.ct600.box-85* ==
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide

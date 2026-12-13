@@ -190,7 +190,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [BILL-19](#bill-19-list-a-users-diya-gl-books) List a user's diya-gl books: use when a caller's own ledger books must be listed from S3.
     - [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book) Fetch a versioned diya-gl book: use when a specific stored version of a ledger book must be retrieved.
     - [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle) Expire lapsed diya-gl books by S3 lifecycle: use when a subscriber's resident bundle lapses or returns, and their diya-gl books must change retention tier.
-    - [BILL-22](#bill-22-check-diya-gl-retention-entitlement) Check diya-gl retention entitlement: use when code must decide whether a caller's books get resident or sandbox retention.
+    - [BILL-22](#bill-22-check-diya-gl-retention-entitlement) Check diya-gl retention entitlement: use when code must decide whether a caller's books get resident or sandbox retention, or whether a save is refused for want of Resident Pro.
     - [BILL-23](#bill-23-store-diya-gl-books-in-s3) Store diya-gl books in S3: use when a diya-gl endpoint needs book or version keys, metadata read/write, listing, tagging or cross-client moves.
   - [Stripe billing](#stripe-billing-bill)
     - [BILL-24](#bill-24-create-a-stripe-checkout-session) Create a Stripe checkout session: use when a caller must pay for a subscription bundle by Stripe Checkout.
@@ -2442,10 +2442,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### BILL-22 Check diya-gl retention entitlement
 
-- **Use when:** code must decide whether a caller's books get resident or sandbox retention.
-- **Does:** The diyaGlEntitlement.js entitlementFor function decides retention tier. An active unexpired resident-pro bundle, or a bundle that includes it, gives resident retention for the caller's own books. A practice's active resident-tax-agent subscription plus a matching client row gives resident retention for a client-scoped request.
+- **Use when:** code must decide whether a caller's books get resident or sandbox retention, or whether a save is refused for want of Resident Pro.
+- **Does:** The diyaGlEntitlement.js entitlementFor function decides retention tier. An active unexpired resident-pro bundle, or a bundle that includes it, gives resident retention for the caller's own books. A practice's active resident-tax-agent subscription plus a matching client row gives resident retention for a client-scoped request. refusalUnlessResident answers the 403 body (records-need-resident-pro, the upsell words, the subscriptions page) for a save under any other tier; the sandbox tier remains only as a lapsed subscriber's grace.
 - **Run:** `import { entitlementFor } from "app/services/diyaGlEntitlement.js"`
-- **Entry:** `app/services/diyaGlEntitlement.js:entitlementFor`
+- **Entry:** `app/services/diyaGlEntitlement.js:entitlementFor`; `app/services/diyaGlEntitlement.js:refusalUnlessResident`
 - **Files:** app/services/diyaGlEntitlement.js, app/unit-tests/services/diyaGlEntitlement.test.js, behaviour-tests/diyaGlStorage.behaviour.test.js, app/system-tests/diyaGlStorage.system.test.js
 - **Keywords:** diya-gl, retention, entitlement, resident tier, sandbox tier, resident-pro, resident-tax-agent, entitlementFor
 - **Related:** BILL-17, BILL-21

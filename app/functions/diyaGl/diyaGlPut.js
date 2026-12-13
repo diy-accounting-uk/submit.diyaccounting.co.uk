@@ -33,7 +33,7 @@ import { respondWithDiyaGlCors } from "../../lib/diyaGlCors.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { resolveAppClient } from "../../lib/appClientResolver.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
-import { entitlementFor, SANDBOX_RETENTION_MS } from "../../services/diyaGlEntitlement.js";
+import { entitlementFor, refusalUnlessResident } from "../../services/diyaGlEntitlement.js";
 import { listZipMemberNames, isDiyaGlPackage, NotAZipError } from "../../lib/zipMembers.js";
 import { storedVersionsOf } from "../../lib/bookHistory.js";
 import {
@@ -243,7 +243,7 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, decodedByte
     latestSize: decodedBytes.length,
     versions,
     retention,
-    expiresAt: retention === "resident" ? null : new Date(Date.parse(now) + SANDBOX_RETENTION_MS).toISOString(),
+    expiresAt: null,
     createdAt: existing ? existing.metadata.createdAt : now,
     updatedAt: now,
     periodCoveredStart: fields.periodCoveredStart,
@@ -328,6 +328,10 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
       return http403ForbiddenResponse({ request, headers: corsHeaders, message: "client-not-found", error: { code: "client-not-found" } });
     }
     const entitlement = await entitlementFor(user.sub, clientId);
+    const refusal = refusalUnlessResident(entitlement, clientId);
+    if (refusal) {
+      return http403ForbiddenResponse({ request, headers: corsHeaders, message: refusal.message, error: refusal });
+    }
     const ownerPrefix = await resolveOwnerPrefix(user.sub, bookId, clientId);
     if (await readMetadata(ownerPrefix, bookId)) {
       return http409ConflictResponse({ request, headers: corsHeaders, message: "book-exists", error: { code: "book-exists" } });
@@ -369,7 +373,7 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
       latestSize: versions.at(-1).size,
       versions,
       retention,
-      expiresAt: retention === "resident" ? null : new Date(Date.parse(now) + SANDBOX_RETENTION_MS).toISOString(),
+      expiresAt: null,
       createdAt: now,
       updatedAt: now,
       periodCoveredStart: latest.periodCoveredStart,
@@ -481,6 +485,12 @@ export async function ingestHandler(event) {
       }
 
       const entitlement = await entitlementFor(user.sub, clientId);
+      // Only Resident Pro keeps a book in the account. A book already on the sandbox tier keeps
+      // its expiry: the refusal writes nothing to it.
+      const refusal = refusalUnlessResident(entitlement, clientId);
+      if (refusal) {
+        return http403ForbiddenResponse({ request, headers: corsHeaders, message: refusal.message, error: refusal });
+      }
 
       const ownerPrefix = await resolveOwnerPrefix(user.sub, bookId, clientId);
       let existing = await readMetadata(ownerPrefix, bookId);

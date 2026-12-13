@@ -2,10 +2,10 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // @capability BILL-22 Check diya-gl retention entitlement
-// - **Use when:** code must decide whether a caller's books get resident or sandbox retention.
-// - **Does:** The diyaGlEntitlement.js entitlementFor function decides retention tier. An active unexpired resident-pro bundle, or a bundle that includes it, gives resident retention for the caller's own books. A practice's active resident-tax-agent subscription plus a matching client row gives resident retention for a client-scoped request.
+// - **Use when:** code must decide whether a caller's books get resident or sandbox retention, or whether a save is refused for want of Resident Pro.
+// - **Does:** The diyaGlEntitlement.js entitlementFor function decides retention tier. An active unexpired resident-pro bundle, or a bundle that includes it, gives resident retention for the caller's own books. A practice's active resident-tax-agent subscription plus a matching client row gives resident retention for a client-scoped request. refusalUnlessResident answers the 403 body (records-need-resident-pro, the upsell words, the subscriptions page) for a save under any other tier; the sandbox tier remains only as a lapsed subscriber's grace.
 // - **Run:** `import { entitlementFor } from "app/services/diyaGlEntitlement.js"`
-// - **Entry:** `app/services/diyaGlEntitlement.js:entitlementFor`
+// - **Entry:** `app/services/diyaGlEntitlement.js:entitlementFor`; `app/services/diyaGlEntitlement.js:refusalUnlessResident`
 // - **Files:** app/services/diyaGlEntitlement.js, app/unit-tests/services/diyaGlEntitlement.test.js, behaviour-tests/diyaGlStorage.behaviour.test.js, app/system-tests/diyaGlStorage.system.test.js
 // - **Keywords:** diya-gl, retention, entitlement, resident tier, sandbox tier, resident-pro, resident-tax-agent, entitlementFor
 // - **Related:** BILL-17, BILL-21
@@ -14,7 +14,9 @@
 // app/services/diyaGlEntitlement.js
 //
 // Decides a DIYA-GL book's retention tier: "resident" for an active subscriber to resident-pro or
-// to a bundle that includes it, "sandbox" for everyone else.
+// to a bundle that includes it, "sandbox" for everyone else. Only the resident tier keeps a book in
+// the account: a save under any other tier is refused (refusalUnlessResident). The sandbox tier
+// remains as the grace a lapsed subscriber's books get before the bucket deletes them.
 // DIYA_GL_RESIDENT_TIER gates whether the resident tier is offered at all on this environment;
 // off, every caller gets the sandbox tier without a bundle read.
 //
@@ -42,12 +44,33 @@ function personalBundleIds() {
   return bundleIdsIncluding(loadCatalogFromRoot(), "resident-pro");
 }
 
-// How long a sandbox book stays visible after its last save, or after the billing webhook moves
-// a lapsed Resident Pro (or resident-tax-agent client) book onto this tier: the window a resubscribe can
-// beat before the bucket's own `expire-sandbox` lifecycle rule (37 days) deletes the objects.
-// Shared between diyaGlPut.js (a new sandbox book) and billingWebhookPost.js (a lapsed one), so
-// the two can never drift apart.
+// How long a book stays visible after the billing webhook moves a lapsed Resident Pro (or
+// resident-tax-agent client) book onto the sandbox tier: the window a resubscribe can beat before
+// the bucket's own `expire-sandbox` lifecycle rule (37 days) deletes the objects.
 export const SANDBOX_RETENTION_MS = 35 * 24 * 60 * 60 * 1000;
+
+// Where a caller subscribes to keep books in the account.
+export const SUBSCRIBE_PATH = "/bundles.html";
+
+/**
+ * The refusal of a save under any tier but resident: the code, the words that say what keeps a
+ * book, and where to subscribe. Null when the entitlement is resident.
+ *
+ * @param {{retention: string}} entitlement - as returned by `entitlementFor`
+ * @param {string} [clientId] - a practice client's book set, kept under resident-tax-agent
+ * @returns {{code: "records-need-resident-pro", message: string, subscribeUrl: string}|null}
+ */
+export function refusalUnlessResident(entitlement, clientId) {
+  if (entitlement.retention === "resident") return null;
+  const message = clientId
+    ? "Keeping a client's DIYA-GL book in the practice's account comes with Resident Tax Agent. " +
+      "Subscribe on the subscriptions page to keep your clients' records here; until then, keep the book on your device " +
+      "and download it to keep it for good."
+    : "Keeping a DIYA-GL book in your account comes with Resident Pro. " +
+      "Subscribe on the subscriptions page to keep your records here, on any device; until then, keep the book on your " +
+      "device and download it to keep it for good.";
+  return { code: "records-need-resident-pro", message, subscribeUrl: SUBSCRIBE_PATH };
+}
 
 /**
  * Whether the given bundle list carries an active, unexpired resident-tax-agent subscription: the
