@@ -36,7 +36,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 | Repository | Rows |
 |---|---|
 | spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2, DGS3, AA35, DGS13; the spreadsheets parts of SBX1 and DON6b; MAN7, MAN8, MAN9, MAN10, MAN11, MAN19, MAN26 |
-| submit | SBX1, DON1's submit part, DON6a, DON6b; the pin of dune's diya-gl release |
+| submit | SBX1, DON1's submit part, DON6a, DON6b, CNX1, CNX2; the pin of dune's diya-gl release |
 | ledger and AWS | OLDG2: the `ledger` account, the repository set up as submit and spreadsheets are, `ccode` loading it by default |
 
 
@@ -101,7 +101,14 @@ State: pending.
 
 State: pending.
 
-**W2**: pro-downloads (Opus): DON6b — `spreadsheets/download.html`, `EdgeStack.java`'s CSP, `server.js`, the catalogue's prod flip. State: pending.
+**W2**
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| pro-downloads | DON6b | Opus | `spreadsheets/download.html`, `EdgeStack.java`'s CSP, `server.js`, the catalogue's prod flip |
+| connector | CNX1, CNX2 | Sonnet | `mcp/lib/hosted-tools.js` (`open_book`, `open_book_link`, the server instructions), `mcp/lib/book-tools.js` (`summarise`), `mcp/lib/book-read-tools.js` (`checks`) |
+
+The connector batch follows SBX1, which owns `mcp/lib/hosted-*.js` and `book-read-tools.js` in W1. CNX1 and CNX2 joined the set on 2026-12-13 (operator). State: pending.
 
 **Look wave**: the guide screenshots for SBX1 and DON6b; `npm run build:welsh`.
 
