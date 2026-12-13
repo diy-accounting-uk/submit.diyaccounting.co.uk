@@ -103,6 +103,8 @@ describe("server.json for the MCP registry", () => {
       "book_format",
       "connect_source",
       "pull_source",
+      "book_inbox_address",
+      "attach_document",
     ]);
     expect(serverJson.description).toMatch(/VAT/);
     expect(serverJson.description).toMatch(/Files no return/);

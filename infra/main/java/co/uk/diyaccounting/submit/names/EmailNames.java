@@ -13,6 +13,7 @@ public class EmailNames {
     public static final String MAIL_FROM_SUBDOMAIN = "bounce";
     public static final String DMARC_SUBDOMAIN = "dmarc";
     public static final String DMARC_RECIPIENT_LOCAL_PART = "rua";
+    public static final String BOOK_INBOX_SUBDOMAIN = "inbox";
 
     public String configurationSetName;
     public String eventsTopicName;
@@ -40,6 +41,14 @@ public class EmailNames {
     public String dmarcLambdaFunctionName;
     public String dmarcLambdaArn;
     public String dmarcProvisionedConcurrencyLambdaAliasArn;
+
+    public String bookInboxDomain;
+    public String bookInboxMailBucketName;
+    public String bookInboxReceiptRuleName;
+    public String bookInboxLambdaHandler;
+    public String bookInboxLambdaFunctionName;
+    public String bookInboxLambdaArn;
+    public String bookInboxProvisionedConcurrencyLambdaAliasArn;
 
     public EmailNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
         this.configurationSetName = "%s-customer-email".formatted(root.envResourceNamePrefix);
@@ -74,5 +83,19 @@ public class EmailNames {
                 .formatted(props.regionName, props.awsAccount, this.dmarcLambdaFunctionName);
         this.dmarcProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.dmarcLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Prod receives at inbox.<zone>; every other environment at <env>-inbox.<zone>, its own MX in
+        // the same zone, because each environment's account has its own receipt rule set.
+        this.bookInboxDomain = "prod".equals(props.envName)
+                ? "%s.%s".formatted(BOOK_INBOX_SUBDOMAIN, props.hostedZoneName)
+                : "%s-%s.%s".formatted(props.envName, BOOK_INBOX_SUBDOMAIN, props.hostedZoneName);
+        this.bookInboxMailBucketName = "%s-book-inbox-mail-%s".formatted(root.envResourceNamePrefix, props.awsAccount);
+        this.bookInboxReceiptRuleName = "%s-book-inbox".formatted(root.envResourceNamePrefix);
+        this.bookInboxLambdaFunctionName = "%s-book-inbox-receive".formatted(root.envResourceNamePrefix);
+        this.bookInboxLambdaHandler = "app/functions/email/bookInboxReceive.handler";
+        this.bookInboxLambdaArn = "arn:aws:lambda:%s:%s:function:%s"
+                .formatted(props.regionName, props.awsAccount, this.bookInboxLambdaFunctionName);
+        this.bookInboxProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.bookInboxLambdaArn, root.provisionedConcurrencyAliasName);
     }
 }

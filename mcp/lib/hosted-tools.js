@@ -23,6 +23,7 @@ import { ACCOUNTS_FILING_SENTENCE, COMPANY_TAX_RETURN_FILING_SENTENCE, VAT_FILIN
 import { HOSTED_WRITE_OVERRIDES, LINE_EDIT_TOOL_NAMES } from "./hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
+import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
 
 // The book tools read and write the server's filesystem, which a hosted caller never reaches.
@@ -98,13 +99,14 @@ export const HOSTED_TOOL_NAMES = [
   "find_help",
   "book_format",
   ...HOSTED_SOURCE_TOOL_NAMES,
+  ...HOSTED_DOCUMENT_TOOL_NAMES,
 ];
 
 // Prod offers the DIYA-GL book tools (reading a book, changing it with an undo, starting new ones), the
 // VAT, accounts and Company Tax Return derivations, the links that open the VAT, accounts and CT600 forms
 // with the figures filled in, the rules and rates with their sources, the site's help, a company's filing
 // deadlines from the public register, the stored receipts, and the Stripe and PayPal records the person connects on the
-// settings page. No hosted tool on prod files or reaches
+// settings page, and the documents a book receives at its inbound address. No hosted tool on prod files or reaches
 // HMRC, because an AI client cannot give the fraud prevention headers a call needs. The HMRC tools, the
 // sandbox filing tools and the practice tools register in every other environment.
 const PROD_HOSTED_TOOL_NAMES = [
@@ -148,6 +150,7 @@ const PROD_HOSTED_TOOL_NAMES = [
   "find_help",
   "book_format",
   ...HOSTED_SOURCE_TOOL_NAMES,
+  ...HOSTED_DOCUMENT_TOOL_NAMES,
 ];
 
 // The demo user that directory reviewers sign in as belongs to this Cognito group. Its token sees
@@ -234,7 +237,8 @@ const PROD_HOSTED_INSTRUCTIONS =
   "PayPal account the person connected on the Submit settings page, or gives the link where they connect it; never ask " +
   "for a key in the chat. pull_source reads its records for a period into the open DIYA-GL book. " +
   RECORDS_GUIDANCE +
-  "look_up_rule answers a tax " +
+  "book_inbox_address gives the open book's own email address, where forwarded bills and receipts land beside the " +
+  "book; attach_document attaches one of them, or a document given as base64, to a line. look_up_rule answers a tax " +
   "rule, rate or deadline with its gov.uk source; quote the source and send the person to HMRC or Companies House for " +
   "a ruling. find_help finds the Submit guide, the MCP page or the knowledge base article that answers a question; " +
   "give its link. book_format describes the DIYA-GL book's files and fields, or the CT600 box map. " +
@@ -406,4 +410,5 @@ export const HOSTED_OVERRIDES = {
   ...HOSTED_REGISTER_BOOK_OVERRIDES,
   ...HOSTED_ACCOUNTS_OVERRIDES,
   ...HOSTED_SOURCE_OVERRIDES,
+  ...HOSTED_DOCUMENT_OVERRIDES,
 };

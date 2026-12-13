@@ -53,6 +53,7 @@ import { apiEndpoint as practiceClientAuthorisationInviteDeleteApiEndpoint } fro
 import { apiEndpoint as practiceClientBookMovePostApiEndpoint } from "../functions/practice/practiceClientBookMovePost.js";
 import { apiEndpoint as diyaGlLinkPostApiEndpoint } from "../functions/diyaGl/diyaGlLinkPost.js";
 import { apiEndpoint as diyaGlBookLinkGetApiEndpoint } from "../functions/diyaGl/diyaGlBookLinkGet.js";
+import { apiEndpoint as diyaGlDocumentsApiEndpoint } from "../functions/diyaGl/diyaGlDocuments.js";
 import { apiEndpoint as hmrcTokenPostApiEndpoint } from "../functions/hmrc/hmrcTokenPost.js";
 import { apiEndpoint as hmrcVatReturnPostApiEndpoint } from "../functions/hmrc/hmrcVatReturnPost.js";
 import { apiEndpoint as hmrcVatObligationGetApiEndpoint } from "../functions/hmrc/hmrcVatObligationGet.js";
@@ -488,6 +489,7 @@ practiceClientAuthorisationInviteDeleteApiEndpoint(app);
 practiceClientBookMovePostApiEndpoint(app);
 diyaGlLinkPostApiEndpoint(app);
 diyaGlBookLinkGetApiEndpoint(app);
+diyaGlDocumentsApiEndpoint(app);
 hmrcTokenPostApiEndpoint(app);
 hmrcVatReturnPostApiEndpoint(app);
 hmrcVatObligationGetApiEndpoint(app);

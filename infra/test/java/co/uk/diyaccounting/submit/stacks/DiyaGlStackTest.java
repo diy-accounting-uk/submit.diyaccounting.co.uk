@@ -55,11 +55,11 @@ class DiyaGlStackTest {
     }
 
     @Test
-    void stackWiresEightApiLambdas() {
+    void stackWiresNineApiLambdas() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 8);
+        template.resourceCountIs("AWS::Lambda::Function", 9);
         for (String functionName : List.of(
                 stack.diyaGlListGetLambdaProps.ingestFunctionName(),
                 stack.diyaGlVersionGetLambdaProps.ingestFunctionName(),
@@ -375,7 +375,7 @@ class DiyaGlStackTest {
         DiyaGlStack stack = synthDiyaGlStack(false);
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 8);
+        template.resourceCountIs("AWS::Lambda::Function", 9);
     }
 
     @Test
@@ -383,7 +383,12 @@ class DiyaGlStackTest {
         DiyaGlStack stack = synthDiyaGlStack();
 
         assertEquals(
-                List.of("/api/v1/books/{bookId}/versions/{version}/link", "/api/v1/book-links/{token}"),
+                List.of(
+                        "/api/v1/books/{bookId}/versions/{version}/link",
+                        "/api/v1/book-links/{token}",
+                        "/api/v1/books/{bookId}/documents",
+                        "/api/v1/books/{bookId}/documents",
+                        "/api/v1/books/{bookId}/inbox"),
                 stack.bookLinkLambdaFunctionProps.stream()
                         .map(AbstractApiLambdaProps::urlPath)
                         .toList());

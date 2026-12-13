@@ -680,6 +680,26 @@
       "kind": "indirect",
       "prompt": "Bring last month's PayPal payments and fees into my records",
       "expected": "pull_source"
+    },
+    {
+      "kind": "direct",
+      "prompt": "What email address can I forward my bills to for my DIYA-GL book?",
+      "expected": "book_inbox_address"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "My suppliers email me invoices. Can they go straight into my records?",
+      "expected": "book_inbox_address"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Attach the receipt shell-receipt.pdf to line 42 of my DIYA-GL book",
+      "expected": "attach_document"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Keep the invoice I emailed in yesterday with the stationery purchase in my records",
+      "expected": "attach_document"
     }
   ]
 }

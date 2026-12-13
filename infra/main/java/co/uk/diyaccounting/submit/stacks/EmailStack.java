@@ -61,6 +61,7 @@ import software.amazon.awscdk.services.events.targets.SqsQueue;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.iam.ServicePrincipal;
+import software.amazon.awscdk.services.lambda.Permission;
 import software.amazon.awscdk.services.lambda.eventsources.SqsEventSource;
 import software.amazon.awscdk.services.route53.HostedZone;
 import software.amazon.awscdk.services.route53.HostedZoneAttributes;
@@ -104,6 +105,8 @@ public class EmailStack extends Stack {
     public final Lambda eventLambda;
     public final Bucket dmarcReportsBucket;
     public final Lambda dmarcLambda;
+    public final Bucket bookInboxMailBucket;
+    public final Lambda bookInboxLambda;
 
     @Value.Immutable
     public interface EmailStackProps extends StackProps, SubmitStackProps {
@@ -159,8 +162,10 @@ public class EmailStack extends Stack {
         String mailFromDomain = EmailNames.MAIL_FROM_SUBDOMAIN + "." + domain;
         String senderDisplay = "DIY Accounting <" + senderAddress + ">";
         String dmarcDomain = EmailNames.DMARC_SUBDOMAIN + "." + domain;
-        // One account and region may hold one active receipt rule set, and ci and prod verify the
-        // same domain in the same region, so only prod receives the reports.
+        String bookInboxDomain = names.bookInboxDomain;
+        // ci and prod verify the same domain and the rua address has one MX, so only prod receives
+        // the DMARC reports. Each account has its own active receipt rule set, so every environment
+        // receives mail for its own book inbox host.
         boolean receivesDmarcReports = "prod".equals(props.envName());
 
         // ============================================================================
@@ -218,6 +223,8 @@ public class EmailStack extends Stack {
             records.add(new DnsRecordSet(
                     dmarcDomain, "MX", 300L, List.of("10 inbound-smtp." + this.getRegion() + ".amazonaws.com")));
         }
+        records.add(new DnsRecordSet(
+                bookInboxDomain, "MX", 300L, List.of("10 inbound-smtp." + this.getRegion() + ".amazonaws.com")));
         Route53AliasUpsert.upsertRecords(this, "CustomerEmail", hostedZone, records);
 
         // ============================================================================
@@ -392,6 +399,10 @@ public class EmailStack extends Stack {
                                 .build()))
                 .build();
 
+        var inboundRuleSet = CfnReceiptRuleSet.Builder.create(this, prefix + "-InboundReceiptRuleSet")
+                .ruleSetName(names.inboundReceiptRuleSetName)
+                .build();
+        CfnReceiptRule dmarcRule = null;
         if (receivesDmarcReports) {
             String dmarcRecipient = EmailNames.DMARC_RECIPIENT_LOCAL_PART + "@" + dmarcDomain;
             String receiptRuleArn = "arn:aws:ses:%s:%s:receipt-rule-set/%s:receipt-rule/%s"
@@ -411,9 +422,6 @@ public class EmailStack extends Stack {
                             Map.of("aws:SourceAccount", this.getAccount(), "aws:SourceArn", receiptRuleArn)))
                     .build());
 
-            var ruleSet = CfnReceiptRuleSet.Builder.create(this, prefix + "-InboundReceiptRuleSet")
-                    .ruleSetName(names.inboundReceiptRuleSetName)
-                    .build();
             var rule = CfnReceiptRule.Builder.create(this, prefix + "-DmarcReceiptRule")
                     .ruleSetName(names.inboundReceiptRuleSetName)
                     .rule(CfnReceiptRule.RuleProperty.builder()
@@ -430,41 +438,10 @@ public class EmailStack extends Stack {
                                     .build()))
                             .build())
                     .build();
-            rule.addDependency(ruleSet);
+            rule.addDependency(inboundRuleSet);
             // SES checks at rule creation that it may write to the bucket.
             rule.getNode().addDependency(this.dmarcReportsBucket.getPolicy());
-
-            // ses:SetActiveReceiptRuleSet has no resource type, so it can only be granted on "*".
-            var activationGrant = KindCdk.grantToAwsCustomResourceProvider(
-                    this,
-                    List.of(PolicyStatement.Builder.create()
-                            .sid("ActivateInboundReceiptRuleSet")
-                            .effect(Effect.ALLOW)
-                            .actions(List.of("ses:SetActiveReceiptRuleSet"))
-                            .resources(List.of("*"))
-                            .build()));
-            var activate = AwsSdkCall.builder()
-                    .service("SES")
-                    .action("setActiveReceiptRuleSet")
-                    .parameters(Map.of("RuleSetName", names.inboundReceiptRuleSetName))
-                    .physicalResourceId(PhysicalResourceId.of(names.inboundReceiptRuleSetName + "-active"))
-                    .build();
-            // With no name the call deactivates the active set, so the stack delete can remove it.
-            var deactivate = AwsSdkCall.builder()
-                    .service("SES")
-                    .action("setActiveReceiptRuleSet")
-                    .parameters(Map.of())
-                    .physicalResourceId(PhysicalResourceId.of(names.inboundReceiptRuleSetName + "-active"))
-                    .build();
-            var activation = AwsCustomResource.Builder.create(this, prefix + "-ActivateInboundReceiptRuleSet")
-                    .onCreate(activate)
-                    .onUpdate(activate)
-                    .onDelete(deactivate)
-                    .logGroup(KindCdk.ensureAwsCustomResourceProviderLogGroup(this))
-                    .role(KindCdk.ensureAwsCustomResourceProviderRole(this))
-                    .build();
-            activation.getNode().addDependency(rule);
-            activation.getNode().addDependency(activationGrant);
+            dmarcRule = rule;
         }
 
         // The SES selectors are the first label of each Easy DKIM record name.
@@ -538,6 +515,165 @@ public class EmailStack extends Stack {
                         + names.dmarcReportsBucketName);
 
         // ============================================================================
+        // Book inbox: mail to <token>@inbox.<domain> is stored at mail/<messageId> by the receipt
+        // rule's S3 action, then its Lambda action stores each attached file in the book the token
+        // names, under the book's documents/ in the books bucket. Only prod receives, like DMARC.
+        // ============================================================================
+        this.bookInboxMailBucket = Bucket.Builder.create(this, prefix + "-BookInboxMailBucket")
+                .bucketName(names.bookInboxMailBucketName)
+                .encryption(BucketEncryption.S3_MANAGED)
+                .blockPublicAccess(BlockPublicAccess.BLOCK_ALL)
+                .enforceSsl(true)
+                .versioned(false)
+                .removalPolicy(RemovalPolicy.DESTROY)
+                .autoDeleteObjects(true)
+                .lifecycleRules(List.of(LifecycleRule.builder()
+                        .id("ExpireInboundMail")
+                        .prefix("mail/")
+                        .expiration(Duration.days(7))
+                        .build()))
+                .build();
+        String diyaGlBucketArn = "arn:aws:s3:::" + props.sharedNames().data.diyaGlBucketName;
+        var bookInboxEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("BOOK_INBOX_MAIL_BUCKET_NAME", names.bookInboxMailBucketName)
+                .with("BOOK_INBOX_DOMAIN", bookInboxDomain)
+                .with("DIYA_GL_BUCKET_NAME", props.sharedNames().data.diyaGlBucketName);
+        this.bookInboxLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(names.bookInboxLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(names.bookInboxLambdaFunctionName)
+                        .ingestHandler(names.bookInboxLambdaHandler)
+                        .ingestLambdaArn(names.bookInboxLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(names.bookInboxProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.seconds(60))
+                        .ingestMemorySize(1024)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(bookInboxEnv)
+                        .build());
+        this.bookInboxLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadInboundMail")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(this.bookInboxMailBucket.arnForObjects("mail/*")))
+                .build());
+        this.bookInboxLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("WriteBookDocuments")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(diyaGlBucketArn + "/users/*/books/*"))
+                .build());
+        this.bookInboxLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadInboxTokens")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
+        // ListBucket lets a read of a missing token or book answer NoSuchKey instead of AccessDenied.
+        this.bookInboxLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ListBooksBucket")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
+
+        String bookInboxRuleArn = "arn:aws:ses:%s:%s:receipt-rule-set/%s:receipt-rule/%s"
+                .formatted(
+                        this.getRegion(),
+                        this.getAccount(),
+                        names.inboundReceiptRuleSetName,
+                        names.bookInboxReceiptRuleName);
+        this.bookInboxMailBucket.addToResourcePolicy(PolicyStatement.Builder.create()
+                .sid("SesWritesBookInboxMail")
+                .effect(Effect.ALLOW)
+                .principals(List.of(new ServicePrincipal("ses.amazonaws.com")))
+                .actions(List.of("s3:PutObject"))
+                .resources(List.of(this.bookInboxMailBucket.arnForObjects("mail/*")))
+                .conditions(Map.of(
+                        "StringEquals",
+                        Map.of("aws:SourceAccount", this.getAccount(), "aws:SourceArn", bookInboxRuleArn)))
+                .build());
+        this.bookInboxLambda.ingestLambda.addPermission(
+                prefix + "-SesInvokesBookInbox",
+                Permission.builder()
+                        .principal(new ServicePrincipal("ses.amazonaws.com"))
+                        .action("lambda:InvokeFunction")
+                        .sourceAccount(this.getAccount())
+                        .sourceArn(bookInboxRuleArn)
+                        .build());
+        var bookInboxRule = CfnReceiptRule.Builder.create(this, prefix + "-BookInboxReceiptRule")
+                .ruleSetName(names.inboundReceiptRuleSetName)
+                .after(receivesDmarcReports ? names.dmarcReceiptRuleName : null)
+                .rule(CfnReceiptRule.RuleProperty.builder()
+                        .name(names.bookInboxReceiptRuleName)
+                        .enabled(true)
+                        .recipients(List.of(bookInboxDomain))
+                        .scanEnabled(true)
+                        .tlsPolicy("Optional")
+                        .actions(List.of(
+                                CfnReceiptRule.ActionProperty.builder()
+                                        .s3Action(CfnReceiptRule.S3ActionProperty.builder()
+                                                .bucketName(this.bookInboxMailBucket.getBucketName())
+                                                .objectKeyPrefix("mail/")
+                                                .build())
+                                        .build(),
+                                CfnReceiptRule.ActionProperty.builder()
+                                        .lambdaAction(CfnReceiptRule.LambdaActionProperty.builder()
+                                                .functionArn(this.bookInboxLambda.ingestLambda.getFunctionArn())
+                                                .invocationType("Event")
+                                                .build())
+                                        .build()))
+                        .build())
+                .build();
+        bookInboxRule.addDependency(inboundRuleSet);
+        if (dmarcRule != null) {
+            bookInboxRule.addDependency(dmarcRule);
+        }
+        // SES checks at rule creation that it may write to the bucket and invoke the Lambda.
+        bookInboxRule.getNode().addDependency(this.bookInboxMailBucket.getPolicy());
+        bookInboxRule.getNode().addDependency(this.bookInboxLambda.ingestLambda);
+
+        // ses:SetActiveReceiptRuleSet has no resource type, so it can only be granted on "*".
+        var activationGrant = KindCdk.grantToAwsCustomResourceProvider(
+                this,
+                List.of(PolicyStatement.Builder.create()
+                        .sid("ActivateInboundReceiptRuleSet")
+                        .effect(Effect.ALLOW)
+                        .actions(List.of("ses:SetActiveReceiptRuleSet"))
+                        .resources(List.of("*"))
+                        .build()));
+        var activate = AwsSdkCall.builder()
+                .service("SES")
+                .action("setActiveReceiptRuleSet")
+                .parameters(Map.of("RuleSetName", names.inboundReceiptRuleSetName))
+                .physicalResourceId(PhysicalResourceId.of(names.inboundReceiptRuleSetName + "-active"))
+                .build();
+        // With no name the call deactivates the active set, so the stack delete can remove it.
+        var deactivate = AwsSdkCall.builder()
+                .service("SES")
+                .action("setActiveReceiptRuleSet")
+                .parameters(Map.of())
+                .physicalResourceId(PhysicalResourceId.of(names.inboundReceiptRuleSetName + "-active"))
+                .build();
+        var activation = AwsCustomResource.Builder.create(this, prefix + "-ActivateInboundReceiptRuleSet")
+                .onCreate(activate)
+                .onUpdate(activate)
+                .onDelete(deactivate)
+                .logGroup(KindCdk.ensureAwsCustomResourceProviderLogGroup(this))
+                .role(KindCdk.ensureAwsCustomResourceProviderRole(this))
+                .build();
+        activation.getNode().addDependency(activationGrant);
+        activation.getNode().addDependency(bookInboxRule);
+        if (dmarcRule != null) {
+            activation.getNode().addDependency(dmarcRule);
+        }
+
+        // ============================================================================
         // Health: a message in the dead letter queue is a request that failed five times
         // ============================================================================
         Alarm.Builder.create(this, prefix + "-CustomerEmailDeadLetterAlarm")
@@ -553,7 +689,11 @@ public class EmailStack extends Stack {
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
                 .treatMissingData(TreatMissingData.NOT_BREACHING)
                 .build();
-        Lambda.stackAlarms(this, prefix, "email", List.of(this.sendLambda, this.eventLambda, this.dmarcLambda));
+        Lambda.stackAlarms(
+                this,
+                prefix,
+                "email",
+                List.of(this.sendLambda, this.eventLambda, this.dmarcLambda, this.bookInboxLambda));
 
         cfnOutput(this, "CustomerEmailQueueUrl", this.queue.getQueueUrl());
         cfnOutput(this, "CustomerEmailIdentityArn", this.identity.getEmailIdentityArn());

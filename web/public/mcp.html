@@ -169,7 +169,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the fifty-four tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the fifty-six tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -178,7 +178,7 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has fifty-four tools. It does not reach HMRC and it files nothing.</p>
+          <p>The connector has fifty-six tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -306,6 +306,11 @@
               Check the Stripe or PayPal account you connected on the <a href="settings.html#sources">Settings</a> page, and read its
               records for a period into the open DIYA-GL book as the statement of one of its bank accounts, saved as a new version of the
               book. You give the key or the app's secret on that page, never in the chat.
+            </dd>
+            <dt><code>book_inbox_address</code>, <code>attach_document</code></dt>
+            <dd>
+              The open DIYA-GL book's own email address: files attached to mail you send or forward to it are kept beside the book. Then
+              attach one of them, or a file you give in the chat, to the line it supports, saved as a new version of the book.
             </dd>
           </dl>
           <p>

@@ -387,7 +387,7 @@ class SubmitEnvironmentCdkResourceTest {
         email.resourceCountIs("AWS::Events::Rule", 2);
         // The stack error alarm, each Lambda construct's Errors alarm, the dead letter queue check
         // and the two DMARC alarms.
-        email.resourceCountIs("AWS::CloudWatch::Alarm", 7);
+        email.resourceCountIs("AWS::CloudWatch::Alarm", 8);
         SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(email, null, envRoutedPrefixes);
 
         // The Telegram forwarder reads a deployment's alarm-silence marker so a deployment

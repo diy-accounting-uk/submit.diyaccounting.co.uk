@@ -56,7 +56,7 @@ export function _resetS3Client() {
   __s3Client = null;
 }
 
-function bookPrefix(ownerPrefix, bookId) {
+export function bookPrefix(ownerPrefix, bookId) {
   return `users/${ownerPrefix}/books/${bookId}/`;
 }
 
