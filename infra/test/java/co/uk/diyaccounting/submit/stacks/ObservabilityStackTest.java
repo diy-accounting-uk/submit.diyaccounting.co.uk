@@ -270,11 +270,33 @@ class ObservabilityStackTest {
                         "AlarmName",
                         "docs-env-live-image-missing",
                         "EvaluationPeriods",
-                        2,
-                        "DatapointsToAlarm",
                         1,
                         "TreatMissingData",
-                        "breaching")));
+                        "notBreaching")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        "docs-env-live-image-check-failed",
+                        "Namespace",
+                        "AWS/Events",
+                        "MetricName",
+                        "FailedInvocations",
+                        "Dimensions",
+                        List.of(Map.of("Name", "RuleName", "Value", "docs-env-live-image-check-schedule")),
+                        "Statistic",
+                        "Sum",
+                        "Period",
+                        3600,
+                        "Threshold",
+                        1,
+                        "EvaluationPeriods",
+                        1,
+                        "TreatMissingData",
+                        "notBreaching")));
+        var missingImageAlarm = template.findResources(
+                "AWS::CloudWatch::Alarm", Map.of("Properties", Map.of("AlarmName", "docs-env-live-image-missing")));
+        assertFalse(missingImageAlarm.toString().contains("DatapointsToAlarm"), missingImageAlarm.toString());
     }
 
     @Test

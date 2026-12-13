@@ -1716,8 +1716,9 @@ public class ObservabilityStack extends Stack {
                 .conditions(Map.of("StringEquals", Map.of("cloudwatch:namespace", "Submit/Ops")))
                 .build());
 
+        var scheduleRuleName = functionName + "-schedule";
         Rule.Builder.create(this, prefix + "-LiveImageCheckSchedule")
-                .ruleName(functionName + "-schedule")
+                .ruleName(scheduleRuleName)
                 .description("Check hourly that the live deployment's functions still have their image")
                 .schedule(Schedule.rate(Duration.hours(1)))
                 .targets(List.of(
@@ -1726,9 +1727,8 @@ public class ObservabilityStack extends Stack {
 
         // No SnsAction: the alarm-state-change rule in every deployment's OpsStack matches this
         // environment's shared-alarm prefix and routes it to Telegram and the GitHub-issue Lambda.
-        // The check publishes a point every hour, 0 when clean, so a missing hour means the check
-        // stopped (an ImageDeleted check adds no Errors point) and reads as breaching. One point in
-        // two hours fires, so one missing image fires within the hour.
+        // A new alarm has no data, so missing data reads as not breaching; a check that cannot run
+        // is the check-failed alarm's below.
         Alarm.Builder.create(this, prefix + "-LiveImageMissingAlarm")
                 .alarmName(alarmName)
                 .alarmDescription("A function of the live deployment has lost its image: its digest is gone from"
@@ -1737,7 +1737,7 @@ public class ObservabilityStack extends Stack {
                         + " not bring a function with ImageDeleted back. Recover from a worktree at the"
                         + " deployment's commit: npm run deploy:app-" + props.envName()
                         + " -- --deployment <name> --skip-web, which publishes new versions and moves the pc"
-                        + " aliases.")
+                        + " aliases. A check that cannot run raises " + prefix + "-live-image-check-failed.")
                 .metric(Metric.Builder.create()
                         .namespace("Submit/Ops")
                         .metricName("LiveImageMissing")
@@ -1746,10 +1746,29 @@ public class ObservabilityStack extends Stack {
                         .period(Duration.hours(1))
                         .build())
                 .threshold(1)
-                .evaluationPeriods(2)
-                .datapointsToAlarm(1)
+                .evaluationPeriods(1)
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
-                .treatMissingData(TreatMissingData.BREACHING)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+
+        // The schedule's invocation of a function whose own image is gone fails in EventBridge and
+        // adds no Errors point, so the check that stopped shows here.
+        Alarm.Builder.create(this, prefix + "-LiveImageCheckFailedAlarm")
+                .alarmName(prefix + "-live-image-check-failed")
+                .alarmDescription("The schedule could not invoke the live image check, so a missing live image would"
+                        + " go unseen. An invocation fails when the check's own image is gone or the function is"
+                        + " missing: redeploy the " + props.envName() + " environment stacks.")
+                .metric(Metric.Builder.create()
+                        .namespace("AWS/Events")
+                        .metricName("FailedInvocations")
+                        .dimensionsMap(Map.of("RuleName", scheduleRuleName))
+                        .statistic("Sum")
+                        .period(Duration.hours(1))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(1)
+                .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
+                .treatMissingData(TreatMissingData.NOT_BREACHING)
                 .build();
 
         Alarm.Builder.create(this, prefix + "-LiveImageCheckErrorsAlarm")

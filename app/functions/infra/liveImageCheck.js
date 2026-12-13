@@ -249,8 +249,8 @@ export async function ingestHandler(event, context) {
   });
   for (const problem of result.problems) logger.error({ message: "A live image problem", ...problem });
   const cloudWatchClient = new CloudWatchClient({ region: process.env.AWS_REGION || "eu-west-2" });
-  // The schedule's own time puts each hour's datapoint in that hour's period, so the alarm, which
-  // reads a missing hour as a stopped check, sees one point an hour however long a run takes.
+  // The schedule's own time puts each hour's datapoint in that hour's period, so the alarm sees one
+  // point an hour however long a run takes.
   const timestamp = event?.time ? new Date(event.time) : undefined;
   await publishMissing({ cloudWatchClient, environmentName, count: result.problems.length, timestamp });
   if (result.problems.length > 0) await raiseAlarm({ cloudWatchClient, alarmName, problems: result.problems });
