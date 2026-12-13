@@ -23,6 +23,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > MAN27, the Basic Sole Trader car and later-van cells missing from the cell map: "Board it for fennel" (operator's choice, 2026-12-13).
 
+> Put this DSC11 in WAVE_SET_FENNEL.md
+
 ## Status
 
 defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12). MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 and are held here (operator, 2026-12-13).
@@ -38,7 +40,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 | Repository | Rows |
 |---|---|
 | spreadsheets | DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27 |
-| submit | VXL1 to VXL6, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part) |
+| submit | VXL1 to VXL6, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11 |
 
 
 ## Waves
@@ -57,7 +59,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 ### Submit
 
-**W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. State: pending.
+**W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: pending.
 
 **W2**: tutor (Sonnet): SUB6 (after GLP8 lands in diya-gl and SBX1 is on `main` with equinox), then MAN24, then MAN25. State: pending.
 
@@ -154,6 +156,8 @@ The manuals rows (MAN7 to MAN11, MAN19 and MAN26 here; MAN12 to MAN18 and MAN20 
 - **MAN25. The tutor skill in the plugins, and Submit's diya-gl pin.** `plugins/diya-submit/skills/tutor-bookkeeping/SKILL.md`, its copy in `plugins/diya-submit-chatgpt/skills/`, and a paragraph in `plugins/diya-submit-copilot/appPackage/declarativeAgent.json`, with the five rules of the plan's Design item 5; the ChatGPT copy calls only prod's hosted tools (`mcp/test/plugin.test.js`). `@diy-accounting-uk/diya-gl` moves from 1.2.114 in both `package.json` (line 438) and `mcp/package.json` (line 37) to the release that carries MAN22's lessons (decision 3), with the books bundle, the MCP help index and the rates page rebuilt in the same change. The capability note in `mcp/lib/vat-tools.js` (line 6) names the Company sheet only: it says the derivation serves a Company and a Self Employed book. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: the MCP chat harness on ci runs a lesson (the question, the cited section, `start_tutorial`, a wrong entry, the check that names the fix, a right entry, the check that passes); `prepare_vat_return` on the L3 book answers a link to the VAT return form with its boxes. **Blocked on**: MAN24, SUB6 (in this set). **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN25; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files and the rebuilt copies. **Repository**: submit.
 
 - **MAN27. The Basic Sole Trader car and later-van cells in the cell map.** The BST engine publishes a car's cost and allowance cells (Fixed Assets `E97`, `L97`, `M97`) and each van after the first (the rows after `E103`), but the saved workbook's cell map does not list them, so a DIYA-GL book with a car fails the S3 check that the workbook equals the engine. MAN7 added `E103` beside `E67` for the first van; do the same for the car rows and the later van rows, in the cell map and the page's declared cells. Proof: a BST book with a car and two vans passes S3; `npm run reconciliation -- --package bst`. **Source**: dynamo's MAN7 report (equinox, 2026-12-13); operator, 2026-12-13. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- **DSC11. Design: two connector tools that need no sign-in.** A directory visitor has no Submit account, and every tool of the hosted connector needs one. ChatGPT reads a `securitySchemes` entry per tool, where "`noauth`: The tool is callable anonymously", and Claude has the setting "Required when the server asks". Candidates: `company_filing_deadlines` (on prod since DSC6, `mcp/lib/hosted-tools.js`) and a new `mtd_start_date` (from an income figure and a business type, the date MTD for Income Tax applies, from `.claude/skills/tax-sources/sources`; the answer is a date and a link to `mtd-calendar.html`, and it claims no Income Tax filing). The second lets the listings hold "Making Tax Digital for Income Tax", "sole trader" and "landlord" as a date check before prod lists the filing; today's sweep (`target/plugin-positions/2026-12-13.csv`) finds 0 Claude connectors for each. The design answers: the rate limit and the web ACL rule for anonymous `/mcp` calls, the Companies House key's quota, what is logged and counted in the lake, how an anonymous call leads to a sign-in, and whether a date tool passes OpenAI's rule 1.1 a (function "not natively supported"). Write it as `PLAN_ANONYMOUS_MCP_TOOLS.md` (the hosted connector's plan, `PLAN_HOSTED_MCP.md`, is archived under `../private.diyaccounting.co.uk/engineering/submit/archive/`) and propose it to the operator before any build. **Source**: operator, 2026-11-26 and 2026-12-13; `../private.diyaccounting.co.uk/strategy/marketing/REPORT_PLUGIN_DISCOVERY_2026-11-26.md`. **Owner**: Claude Code. **Model**: Opus. **Size**: 1 file. **Repository**: submit.
 
 - **GLP8. Tutorial definitions and step checks (CA2).** Build what `PLAN_DIYA_LEDGER_PRODUCT.md` GLP8 (Tasks table) and CA2 say in the diya-gl package: tutorial definitions as data (steps, the entries each expects, the words) and checks as pure functions over a book. GLP7's sample books are in diya-gl 1.2.115. Unblocks MAN22 and SUB6. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP8; operator, 2026-12-13 (into fennel). **Model**: Opus. **Size**: ~5 files. **Repository**: spreadsheets (diya-gl package).
 
