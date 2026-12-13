@@ -52,9 +52,9 @@ on:
           - 'environment'
         default: 'application'
       base-image-tag:
-        description: 'Base image tag to use. e.g. github.sha'
+        description: 'Base image tag to use, e.g. app- and a commit; empty means app- and this run''s commit'
         required: false
-        default: '' # ${{ github.sha }}
+        default: ''
       self-destruct-start-datetime:
         description: 'Self-destruct start datetime'
         required: false
@@ -108,7 +108,7 @@ on:
       base-image-tag:
         type: string
         required: false
-        default: '' # ${{ github.sha }}
+        default: ''
       self-destruct-start-datetime:
         type: string
         required: false
@@ -191,7 +191,7 @@ jobs:
           echo 'deployment-name=${{ inputs.deployment-name }}' | tee -a "$GITHUB_OUTPUT"
           CDK_APP='${{ inputs.cdk-application }}'; [[ "$CDK_APP" == "(auto)" ]] && CDK_APP=""
           echo "cdk-application=${CDK_APP:-application}" | tee -a "$GITHUB_OUTPUT"
-          X='${{ inputs.base-image-tag }}' ; echo "base-image-tag=${X:-${{ github.sha }}}" | tee -a "$GITHUB_OUTPUT"
+          X='${{ inputs.base-image-tag }}' ; echo "base-image-tag=${X:-app-${{ github.sha }}}" | tee -a "$GITHUB_OUTPUT"
           echo "self-destruct-start-datetime=${{ inputs['self-destruct-start-datetime'] }}" | tee -a "$GITHUB_OUTPUT"
           echo "self-destruct-delay-hours=${{ inputs['self-destruct-delay-hours'] }}" | tee -a "$GITHUB_OUTPUT"
           X='${{ inputs.lookup-cognito }}' ; echo "lookup-cognito=${X:-false}" | tee -a "$GITHUB_OUTPUT"

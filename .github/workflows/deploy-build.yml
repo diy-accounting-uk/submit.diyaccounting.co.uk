@@ -3,7 +3,7 @@
 
 # @capability OPS-150 Build a deployment
 # - **Use when:** reading or changing how one deployment builds before its stacks deploy: the Maven package, the Docker image, the ECR pushes and the secret check.
-# - **Does:** deploy-build.yml is called by deploy.yml. It packages the CDK jars, builds the base image, pushes it to ECR in eu-west-2 and us-east-1, validates the required secrets, and reports each result to the caller.
+# - **Does:** deploy-build.yml is called by deploy.yml. It packages the CDK jars, builds the base image, pushes it to ECR in eu-west-2 and us-east-1 tagged `app-<commit>`, tags it `live-<deployment>` in both regions, validates the required secrets, and reports each result to the caller.
 # - **Run:** no command; deploy.yml calls it (see OPS-06)
 # - **Entry:** `.github/workflows/deploy-build.yml`
 # - **Files:** .github/workflows/deploy-build.yml
@@ -24,6 +24,10 @@ on:
         type: string
         required: true
       skip-deploy-check-result:
+        type: string
+        required: true
+      deployment-name:
+        description: 'The deployment whose functions run this image; its image is tagged live- and this name'
         type: string
         required: true
     outputs:
@@ -54,6 +58,10 @@ env:
   GITHUB_ACTOR: ${{ github.actor }}
   SELF_DESTRUCT_DELAY_HOURS: ${{ github.event.inputs.selfDestructDelayHours || '4' }}
   BASE_IMAGE_TAG: ${{ github.sha }}
+  # EcrStack's lifecycle rules select an application image by app- and keep a deployment's image
+  # while it carries live- and the deployment's name.
+  APPLICATION_IMAGE_TAG: app-${{ github.sha }}
+  LIVE_IMAGE_TAG: live-${{ inputs.deployment-name }}
   FORCE_ALL_STACK_DEPLOYMENT: ${{ github.event.inputs.forceAllStackDeployment || 'true' }}
   COMMIT_HASH: ${{ github.sha }}
   BUILD_NUMBER: ${{ github.run_number }}
@@ -311,8 +319,8 @@ jobs:
         run: |
           REPO_URI="${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}"
           REPO_NAME="${REPO_URI##*/}"
-          echo "Checking if image with tag ${{ github.sha }} exists in $REPO_NAME"
-          if aws ecr describe-images --repository-name "$REPO_NAME" --image-ids imageTag="${{ github.sha }}" >/dev/null 2>&1; then
+          echo "Checking if image with tag ${APPLICATION_IMAGE_TAG} exists in $REPO_NAME"
+          if aws ecr describe-images --repository-name "$REPO_NAME" --image-ids imageTag="${APPLICATION_IMAGE_TAG}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -344,15 +352,41 @@ jobs:
         if: ${{ steps.image-exists.outputs.exists != 'true' }}
         shell: bash
         run: |
-          docker tag "${{ env.BASE_IMAGE_TAG_PREFIX }}:${{ github.sha }}" "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${{ github.sha }}"
+          docker tag "${{ env.BASE_IMAGE_TAG_PREFIX }}:${{ github.sha }}" "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${APPLICATION_IMAGE_TAG}"
           docker tag "${{ env.BASE_IMAGE_TAG_PREFIX }}:${{ github.sha }}" "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:latest"
-          docker push "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${{ github.sha }}"
+          docker push "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${APPLICATION_IMAGE_TAG}"
           docker push "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:latest"
         env:
           ECR_REPOSITORY_BASE_URL: ${{ vars.SUBMIT_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
           ECR_REPOSITORY_NAME: ${{ inputs.environment-name }}-env-ecr
+
+      # Runs whether or not this run pushed the image, because a redeploy of an image already in
+      # the repository still makes it the image of this deployment. The tag moves to this image
+      # from any image it was on, and the teardown removes it.
+      - name: Tag the image live for this deployment
+        shell: bash
+        run: |
+          IMAGE_JSON=$(aws ecr batch-get-image --region "${{ env.AWS_REGION }}" --repository-name "${ECR_REPOSITORY_NAME?}" \
+            --image-ids imageTag="${APPLICATION_IMAGE_TAG?}" --output json)
+          MANIFEST=$(jq -r '.images[0].imageManifest // empty' <<<"$IMAGE_JSON")
+          MEDIA_TYPE=$(jq -r '.images[0].imageManifestMediaType // empty' <<<"$IMAGE_JSON")
+          if [ -z "$MANIFEST" ]; then
+            echo "::error::${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} was not found: $(jq -c '.failures' <<<"$IMAGE_JSON")"
+            exit 1
+          fi
+          if OUTPUT=$(aws ecr put-image --region "${{ env.AWS_REGION }}" --repository-name "${ECR_REPOSITORY_NAME}" \
+            --image-tag "${LIVE_IMAGE_TAG?}" --image-manifest "$MANIFEST" --image-manifest-media-type "$MEDIA_TYPE" 2>&1); then
+            echo "Tagged ${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} ${LIVE_IMAGE_TAG}"
+          elif grep -q ImageAlreadyExistsException <<<"$OUTPUT"; then
+            echo "${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} already carries ${LIVE_IMAGE_TAG}"
+          else
+            echo "::error::Tagging ${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} ${LIVE_IMAGE_TAG} failed: $OUTPUT"
+            exit 1
+          fi
+        env:
+          ECR_REPOSITORY_NAME: ${{ inputs.environment-name }}-env-ecr
     outputs:
-      base-image-tag: ${{ github.sha }}
+      base-image-tag: ${{ env.APPLICATION_IMAGE_TAG }}
 
   push-images-us-east-1:
     name: 'push images us-east-1'
@@ -397,8 +431,8 @@ jobs:
         run: |
           REPO_URI="${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}"
           REPO_NAME="${REPO_URI##*/}"
-          echo "Checking if image with tag ${{ github.sha }} exists in $REPO_NAME"
-          if aws ecr describe-images --region us-east-1 --repository-name "$REPO_NAME" --image-ids imageTag="${{ github.sha }}" >/dev/null 2>&1; then
+          echo "Checking if image with tag ${APPLICATION_IMAGE_TAG} exists in $REPO_NAME"
+          if aws ecr describe-images --region us-east-1 --repository-name "$REPO_NAME" --image-ids imageTag="${APPLICATION_IMAGE_TAG}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -430,15 +464,41 @@ jobs:
         if: ${{ steps.image-exists.outputs.exists != 'true' }}
         shell: bash
         run: |
-          docker tag "${{ env.BASE_IMAGE_TAG_PREFIX }}:${{ github.sha }}" "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${{ github.sha }}"
+          docker tag "${{ env.BASE_IMAGE_TAG_PREFIX }}:${{ github.sha }}" "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${APPLICATION_IMAGE_TAG}"
           docker tag "${{ env.BASE_IMAGE_TAG_PREFIX }}:${{ github.sha }}" "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:latest"
-          docker push "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${{ github.sha }}"
+          docker push "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:${APPLICATION_IMAGE_TAG}"
           docker push "${ECR_REPOSITORY_BASE_URL?}/${ECR_REPOSITORY_NAME?}:latest"
         env:
           ECR_REPOSITORY_BASE_URL: ${{ vars.SUBMIT_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
           ECR_REPOSITORY_NAME: ${{ inputs.environment-name }}-env-ecr-us-east-1
+
+      # Runs whether or not this run pushed the image, because a redeploy of an image already in
+      # the repository still makes it the image of this deployment. The tag moves to this image
+      # from any image it was on, and the teardown removes it.
+      - name: Tag the image live for this deployment
+        shell: bash
+        run: |
+          IMAGE_JSON=$(aws ecr batch-get-image --region "us-east-1" --repository-name "${ECR_REPOSITORY_NAME?}" \
+            --image-ids imageTag="${APPLICATION_IMAGE_TAG?}" --output json)
+          MANIFEST=$(jq -r '.images[0].imageManifest // empty' <<<"$IMAGE_JSON")
+          MEDIA_TYPE=$(jq -r '.images[0].imageManifestMediaType // empty' <<<"$IMAGE_JSON")
+          if [ -z "$MANIFEST" ]; then
+            echo "::error::${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} was not found: $(jq -c '.failures' <<<"$IMAGE_JSON")"
+            exit 1
+          fi
+          if OUTPUT=$(aws ecr put-image --region "us-east-1" --repository-name "${ECR_REPOSITORY_NAME}" \
+            --image-tag "${LIVE_IMAGE_TAG?}" --image-manifest "$MANIFEST" --image-manifest-media-type "$MEDIA_TYPE" 2>&1); then
+            echo "Tagged ${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} ${LIVE_IMAGE_TAG}"
+          elif grep -q ImageAlreadyExistsException <<<"$OUTPUT"; then
+            echo "${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} already carries ${LIVE_IMAGE_TAG}"
+          else
+            echo "::error::Tagging ${ECR_REPOSITORY_NAME}:${APPLICATION_IMAGE_TAG} ${LIVE_IMAGE_TAG} failed: $OUTPUT"
+            exit 1
+          fi
+        env:
+          ECR_REPOSITORY_NAME: ${{ inputs.environment-name }}-env-ecr-us-east-1
     outputs:
-      base-image-tag: ${{ github.sha }}
+      base-image-tag: ${{ env.APPLICATION_IMAGE_TAG }}
 
   results:
     name: 'report build results'

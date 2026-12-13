@@ -43,7 +43,9 @@ const PHASE_4 = [
 // authorizers, and fails when STUB_STACK_RESOURCES_FAIL is set; asked for the DELETE_FAILED
 // resources it logs list-failed and answers STUB_FAILED_TYPES, or fails when STUB_FAILED_TYPES_FAIL is set. A plain delete-stack starts the
 // stack's polls again; a STUB_FAILED stack ends DELETE_FAILED after each of its first
-// STUB_FAIL_TIMES plain deletes (every one when empty) and is gone after the next.
+// STUB_FAIL_TIMES plain deletes (every one when empty) and is gone after the next. An ecr
+// batch-delete-image logs ecr-untag with the repository and the image ids, answers STUB_ECR_REMOVED
+// (1 when empty) as the count removed, and fails when STUB_ECR_FAIL is set.
 const STUB = `#!/bin/bash
 args=("$@")
 flag() { local i; for ((i = 0; i < \${#args[@]}; i++)); do [ "\${args[$i]}" = "$1" ] && { echo "\${args[$((i + 1))]}"; return; }; done; }
@@ -61,6 +63,12 @@ fi
 if [ "$1" = apigatewayv2 ] && [ "$2" = delete-authorizer ]; then
   log delete-authorizer "$(flag --authorizer-id)" "$(flag --api-id)"
   case " $STUB_AUTHORIZER_FAILS " in *" $(flag --authorizer-id) "*) exit 254 ;; esac
+  exit 0
+fi
+if [ "$1" = ecr ] && [ "$2" = batch-delete-image ]; then
+  log ecr-untag "$(flag --repository-name)" "$(flag --image-ids)"
+  [ -n "$STUB_ECR_FAIL" ] && { echo "An error occurred (AccessDeniedException)" >&2; exit 254; }
+  echo "\${STUB_ECR_REMOVED:-1}"
   exit 0
 fi
 [ "$1" = cloudformation ] || exit 0
@@ -151,6 +159,8 @@ const runScript = (env = {}) => {
       STUB_FAILED_TYPES_FAIL: "",
       STUB_FAIL_TIMES: "",
       DELETE_AUTHORIZER_RETRY_SECONDS: "0.05",
+      STUB_ECR_FAIL: "",
+      STUB_ECR_REMOVED: "",
       ...env,
     },
     encoding: "utf8",
@@ -425,5 +435,29 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
   test("the script needs one deployment name", () => {
     const result = spawnSync("/bin/bash", [SCRIPT], { encoding: "utf8" });
     expect(result.status).toBe(2);
+  });
+  test("removes the deployment's live image tag from both repositories after every stack is gone", () => {
+    const { status, calls, stdout } = runScript();
+    expect(status).toBe(0);
+    const untags = calls.filter((call) => call.verb === "ecr-untag");
+    expect(untags.map((call) => [call.stack, call.extra])).toEqual([
+      ["prod-env-ecr", "imageTag=live-prod-abc1234"],
+      ["prod-env-ecr-us-east-1", "imageTag=live-prod-abc1234"],
+    ]);
+    const lastWait = Math.max(...calls.filter((call) => call.verb === "wait-return").map((call) => call.order));
+    expect(Math.min(...untags.map((call) => call.order))).toBeGreaterThan(lastWait);
+    expect(stdout).toContain("Removed live-prod-abc1234 from prod-env-ecr");
+  });
+
+  test("says when no image carries the live tag", () => {
+    const { status, stdout } = runScript({ STUB_ECR_REMOVED: "0" });
+    expect(status).toBe(0);
+    expect(stdout).toContain("No image in prod-env-ecr-us-east-1 carries live-prod-abc1234");
+  });
+
+  test("a live tag it cannot remove is printed and the teardown still ends cleanly", () => {
+    const { status, stdout } = runScript({ STUB_ECR_FAIL: "1" });
+    expect(status).toBe(0);
+    expect(stdout).toContain("Could not remove live-prod-abc1234 from prod-env-ecr: An error occurred (AccessDeniedException)");
   });
 });

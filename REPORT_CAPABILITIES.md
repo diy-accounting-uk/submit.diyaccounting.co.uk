@@ -2893,7 +2893,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-07 Lean-deploy app code to Lambda and S3
 
 - **Use when:** a fast iteration deploy of app or web code is needed, without a full CDK deploy.
-- **Does:** deploy-app.js builds the ARM64 Docker image and pushes it to ECR. It updates every Lambda function's code, publishes a version and moves the pc alias. It syncs web assets to S3 with RUM injection, updates and publishes the page router CloudFront Function from the same pages, and invalidates CloudFront, leaving CloudFormation drift the next full deploy reconciles.
+- **Does:** deploy-app.js builds the ARM64 Docker image and pushes it to ECR tagged `app-<commit>` and `latest`. It tags that image `live-<deployment>` in both regions, then updates every Lambda function's code, publishes a version and moves the pc alias. It syncs web assets to S3 with RUM injection, updates and publishes the page router CloudFront Function from the same pages, and invalidates CloudFront, leaving CloudFormation drift the next full deploy reconciles.
 - **Run:** `npm run deploy:app-ci`; `npm run deploy:app-prod`; `node scripts/deploy-app.js`
 - **Entry:** `scripts/deploy-app.js:resolveDeployment`; `scripts/deploy-app.js:dockerBuildAndPush`
 - **Files:** scripts/deploy-app.js
@@ -3091,7 +3091,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-150 Build a deployment
 
 - **Use when:** reading or changing how one deployment builds before its stacks deploy: the Maven package, the Docker image, the ECR pushes and the secret check.
-- **Does:** deploy-build.yml is called by deploy.yml. It packages the CDK jars, builds the base image, pushes it to ECR in eu-west-2 and us-east-1, validates the required secrets, and reports each result to the caller.
+- **Does:** deploy-build.yml is called by deploy.yml. It packages the CDK jars, builds the base image, pushes it to ECR in eu-west-2 and us-east-1 tagged `app-<commit>`, tags it `live-<deployment>` in both regions, validates the required secrets, and reports each result to the caller.
 - **Run:** no command; deploy.yml calls it (see OPS-06)
 - **Entry:** `.github/workflows/deploy-build.yml`
 - **Files:** .github/workflows/deploy-build.yml
@@ -3145,7 +3145,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-13 Auto-destroy stale CI deployments
 
 - **Use when:** a stale or finished ci deployment must be torn down, or a live one's self-destruct timer needs resetting.
-- **Does:** SelfDestructStack schedules an EventBridge rule that invokes selfDestruct.js's ingestHandler. The handler deletes a CI deployment's stacks in dependency order and removes leftover S3 buckets and resources. destroy-ci.yml runs the sweep on a schedule, skipping any slot a deploy still holds.
+- **Does:** SelfDestructStack schedules an EventBridge rule that invokes selfDestruct.js's ingestHandler. The handler deletes a CI deployment's stacks in dependency order and removes leftover S3 buckets and resources. Once the stacks are gone it removes the deployment's `live-<deployment>` image tag from both ECR repositories. destroy-ci.yml runs the sweep on a schedule, skipping any slot a deploy still holds.
 - **Run:** `gh workflow run destroy-ci.yml -f deployment-name=<name> -f sweep-for-stacks=<true|false>`
 - **Entry:** `app/functions/infra/selfDestruct.js:ingestHandler`
 - **Files:** .github/workflows/destroy-ci.yml, .github/workflows/keepalive.yml, infra/main/java/co/uk/diyaccounting/submit/stacks/SelfDestructStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SelfDestructStackTest.java, app/functions/infra/selfDestruct.js, app/system-tests/selfDestruct.system.test.js, app/unit-tests/functions/selfDestruct.test.js
@@ -3175,7 +3175,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-146 Delete a deployment's app stacks in parallel waves
 
 - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends.
+- **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends. Last it removes the deployment's `live-<deployment>` tag from its image in both ECR repositories, so the lifecycle rules can expire that image again.
 - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 - **Entry:** `scripts/delete-deployment-stacks.sh`
 - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -4580,7 +4580,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-114 Provision ECR image repositories
 
 - **Use when:** the ECR repositories the Lambda Docker images push to need creating with lifecycle policies.
-- **Does:** EcrStack creates the ECR repositories and image lifecycle policies the Lambda Docker images are pushed to.
+- **Does:** EcrStack creates the ECR repositories and image lifecycle policies the Lambda Docker images are pushed to. A rule per kind of image selects it by tag prefix: `live-` (an image a deployment runs, never expired), untagged (one day), `env-` (newest 50) and `app-` (newest 10).
 - **Run:** `npm run cdk:synth-environment`
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java`
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/EcrStack.java

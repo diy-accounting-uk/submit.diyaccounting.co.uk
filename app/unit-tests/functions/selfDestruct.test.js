@@ -276,6 +276,38 @@ vi.mock("@aws-sdk/client-cloudwatch", () => {
   return { CloudWatchClient: MockCloudWatchClient, DescribeAlarmsCommand, DisableAlarmActionsCommand };
 });
 
+// Mock ECR client. Each BatchDeleteImage records the region, the repository, the tag and how many
+// stack deletes had started before it, and answers ecrDeleteAnswer, or throws it when it is an Error.
+const ecrDeleteCalls = [];
+let ecrDeleteAnswer = null;
+class MockEcrClient {
+  constructor({ region }) {
+    this.region = region;
+  }
+  async send(cmd) {
+    if (cmd.constructor.name === "BatchDeleteImageCommand") {
+      ecrDeleteCalls.push({
+        region: this.region,
+        repositoryName: cmd.input.repositoryName,
+        imageIds: cmd.input.imageIds,
+        stackDeletesBefore: deleteStackCalls.length,
+      });
+      if (ecrDeleteAnswer instanceof Error) throw ecrDeleteAnswer;
+      return ecrDeleteAnswer ?? { imageIds: cmd.input.imageIds, failures: [] };
+    }
+    return {};
+  }
+}
+
+vi.mock("@aws-sdk/client-ecr", () => {
+  const BatchDeleteImageCommand = class BatchDeleteImageCommand {
+    constructor(input) {
+      this.input = input;
+    }
+  };
+  return { ECRClient: MockEcrClient, BatchDeleteImageCommand };
+});
+
 function makeEvent() {
   return {
     requestContext: { http: { method: "POST", path: "/ops/self-destruct" } },
@@ -336,6 +368,8 @@ describe("functions/infra/selfDestruct", () => {
     failingAuthorizerIds = [];
     listObjectsV2Error = makeNoSuchBucketError();
     slotParameterValue = null;
+    ecrDeleteCalls.length = 0;
+    ecrDeleteAnswer = null;
     vi.useRealTimers();
     mockSsmSend.mockImplementation(defaultSsmHandler);
     mockCloudWatchSend.mockResolvedValue({ MetricAlarms: [], CompositeAlarms: [] });
@@ -358,8 +392,42 @@ describe("functions/infra/selfDestruct", () => {
       ACCOUNT_STACK_NAME: "account",
       SELF_DESTRUCT_STACK_NAME: "self-destruct",
       SLOT_PARAMETER_NAME: "/submit/ci/slots/ci-set1",
+      ECR_REPOSITORY_NAME: "ci-env-ecr",
+      UE1_ECR_REPOSITORY_NAME: "ci-env-ecr-us-east-1",
       AWS_REGION: "eu-west-2",
     });
+  });
+
+  it("removes the deployment's live image tag in both regions once its stacks are gone, before its own stack", async () => {
+    stackStatusScript = { "self-destruct": ["CREATE_COMPLETE"] };
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+
+    expect(res.statusCode).toBe(200);
+    expect(ecrDeleteCalls.map(({ stackDeletesBefore, ...call }) => call)).toEqual([
+      { region: "eu-west-2", repositoryName: "ci-env-ecr", imageIds: [{ imageTag: "live-ci-branch" }] },
+      { region: "us-east-1", repositoryName: "ci-env-ecr-us-east-1", imageIds: [{ imageTag: "live-ci-branch" }] },
+    ]);
+    const selfDestructDelete = deleteStackCalls.findIndex((c) => c.StackName === "self-destruct");
+    expect(selfDestructDelete).toBeGreaterThanOrEqual(0);
+    expect(ecrDeleteCalls.every((call) => call.stackDeletesBefore <= selfDestructDelete)).toBe(true);
+    const body = JSON.parse(res.body);
+    expect(body.results.filter((r) => r.liveImageTag)).toEqual([
+      { liveImageTag: "live-ci-branch", repositoryName: "ci-env-ecr", status: "removed", error: null },
+      { liveImageTag: "live-ci-branch", repositoryName: "ci-env-ecr-us-east-1", status: "removed", error: null },
+    ]);
+  });
+
+  it("reports a live image tag it could not remove and still deletes its own stack", async () => {
+    stackStatusScript = { "self-destruct": ["CREATE_COMPLETE"] };
+    ecrDeleteAnswer = Object.assign(new Error("not authorized to perform: ecr:BatchDeleteImage"), { name: "AccessDeniedException" });
+    const { ingestHandler } = await import("@app/functions/infra/selfDestruct.js");
+    const res = await ingestHandler(makeEvent(), { getRemainingTimeInMillis: () => 900000 });
+
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.results.filter((r) => r.status === "left").map((r) => r.repositoryName)).toEqual(["ci-env-ecr", "ci-env-ecr-us-east-1"]);
+    expect(deleteStackCalls.some((c) => c.StackName === "self-destruct")).toBe(true);
   });
 
   it("takes the Income Tax account stack down with the other app stacks", async () => {
@@ -536,6 +604,7 @@ describe("functions/infra/selfDestruct", () => {
     });
     expect(deleteStackCalls.some((c) => c.StackName === "self-destruct")).toBe(false);
     expect(body.results.find((r) => r.stackName === "self-destruct")).toBeUndefined();
+    expect(ecrDeleteCalls).toEqual([]);
   });
 
   it("holds the ci slot before tearing anything down, then releases it once every stack deletes cleanly", async () => {

@@ -882,6 +882,7 @@ jobs:
       github-environment: ${{ needs.params.outputs.github-environment }}
       environment-name: ${{ needs.names.outputs.environment-name }}
       skip-deploy-check-result: ${{ needs.skip-deploy-check.result }}
+      deployment-name: ${{ needs.names.outputs.deployment-name }}
 
   stacks:
     name: 'deploy stacks'

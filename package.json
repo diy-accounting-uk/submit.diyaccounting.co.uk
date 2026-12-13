@@ -416,6 +416,7 @@
     "@aws-sdk/client-cloudwatch-logs": "^3.1184.0",
     "@aws-sdk/client-cognito-identity-provider": "^3.1184.0",
     "@aws-sdk/client-cost-explorer": "^3.1184.0",
+    "@aws-sdk/client-ecr": "^3.1184.0",
     "@aws-sdk/client-eventbridge": "^3.1184.0",
     "@aws-sdk/client-firehose": "^3.1184.0",
     "@aws-sdk/client-glue": "^3.1184.0",

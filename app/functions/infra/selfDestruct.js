@@ -3,7 +3,7 @@
 
 // @capability OPS-13 Auto-destroy stale CI deployments
 // - **Use when:** a stale or finished ci deployment must be torn down, or a live one's self-destruct timer needs resetting.
-// - **Does:** SelfDestructStack schedules an EventBridge rule that invokes selfDestruct.js's ingestHandler. The handler deletes a CI deployment's stacks in dependency order and removes leftover S3 buckets and resources. destroy-ci.yml runs the sweep on a schedule, skipping any slot a deploy still holds.
+// - **Does:** SelfDestructStack schedules an EventBridge rule that invokes selfDestruct.js's ingestHandler. The handler deletes a CI deployment's stacks in dependency order and removes leftover S3 buckets and resources. Once the stacks are gone it removes the deployment's `live-<deployment>` image tag from both ECR repositories. destroy-ci.yml runs the sweep on a schedule, skipping any slot a deploy still holds.
 // - **Run:** `gh workflow run destroy-ci.yml -f deployment-name=<name> -f sweep-for-stacks=<true|false>`
 // - **Entry:** `app/functions/infra/selfDestruct.js:ingestHandler`
 // - **Files:** .github/workflows/destroy-ci.yml, .github/workflows/keepalive.yml, infra/main/java/co/uk/diyaccounting/submit/stacks/SelfDestructStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/SelfDestructStackTest.java, app/functions/infra/selfDestruct.js, app/system-tests/selfDestruct.system.test.js, app/unit-tests/functions/selfDestruct.test.js
@@ -16,6 +16,7 @@
 import { extractRequest, http200OkResponse, http500ServerErrorResponse } from "../../lib/httpResponseHelper.js";
 import { resolveAlarmEnv } from "../../lib/alarmName.js";
 import { silenceDeployment } from "../../lib/alarmSilence.js";
+import { removeLiveImageTag } from "../../lib/ecrImageTags.js";
 import { createLogger } from "../../lib/logger.js";
 
 const logger = createLogger({ source: "app/functions/infra/selfDestruct.js" });
@@ -472,6 +473,12 @@ export async function ingestHandler(event, context) {
       }
     }
 
+    // With its functions gone, the deployment no longer runs its image: the live tag comes off so
+    // the lifecycle rules treat it as an ordinary application image again.
+    if (process.env.DEPLOYMENT_NAME && results.every((r) => r.status !== "error")) {
+      results.push(...(await removeLiveImageTags(process.env.DEPLOYMENT_NAME)));
+    }
+
     if (process.env.SLOT_PARAMETER_NAME && results.every((r) => r.status !== "error")) {
       await releaseSlot(process.env.SLOT_PARAMETER_NAME, holderId);
     }
@@ -520,6 +527,28 @@ export async function ingestHandler(event, context) {
       error: { error: error.message },
     });
   }
+}
+
+// A tag left behind keeps an image nobody runs, which costs storage and breaks nothing, so a
+// failure here is reported and does not hold the self-destruct stack back.
+async function removeLiveImageTags(deploymentName) {
+  const { ECRClient } = await import("@aws-sdk/client-ecr");
+  const repositories = [
+    { region: "eu-west-2", repositoryName: process.env.ECR_REPOSITORY_NAME },
+    { region: "us-east-1", repositoryName: process.env.UE1_ECR_REPOSITORY_NAME },
+  ].filter(({ repositoryName }) => repositoryName);
+  const outcomes = [];
+  for (const { region, repositoryName } of repositories) {
+    try {
+      const outcome = await removeLiveImageTag({ ecrClient: new ECRClient({ region }), repositoryName, deploymentName });
+      console.log(`Live image tag ${outcome.tag} in ${repositoryName}: ${outcome.status}`);
+      outcomes.push({ liveImageTag: outcome.tag, repositoryName, status: outcome.status, error: null });
+    } catch (error) {
+      console.log(`The live image tag of ${deploymentName} in ${repositoryName} was not removed: ${error.message}`);
+      outcomes.push({ repositoryName, status: "left", error: error.message });
+    }
+  }
+  return outcomes;
 }
 
 async function deleteLeftoverLogGroups(deploymentName) {
