@@ -2,8 +2,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // @capability CH-22 Read a company's register for a prefilled package with no sign-in
-// - **Use when:** a page with no sign-in builds a company's book from what Companies House holds: its profile, its current officers and its last filed accounts.
-// - **Does:** companiesHousePublicRegisterGet.js answers GET /api/v1/public/company-register?number= with no authorizer. It answers profile (company name and number, date of creation, registered office, next and last accounts periods, last accounts type), officers (each current officer's name, role and appointment date) and filedAccounts (the last filed set's iXBRL text, a pdf mark, or a none mark). The profile and officers fields carry the names buildBookFromRegister takes. It reads the profile, the officers and, through fetchLastFiledAccounts, the accounts filing history and the newest set's document. It answers JSON errors for an unknown company, a document over the response limit and a 429 from Companies House. It sets Cache-Control on a found answer so CloudFront keeps it for an hour.
+// - **Use when:** a page with no sign-in builds a company's book from what Companies House holds (its profile, its current officers and its last filed accounts), or checks a book's business details against the register.
+// - **Does:** companiesHousePublicRegisterGet.js answers GET /api/v1/public/company-register?number= with no authorizer. It answers profile (company name and number, date of creation, registered office, next and last accounts periods, last accounts type, accounting reference date, and the confirmation statement's last and next made-up dates and next due date), officers (each current officer's name, role and appointment date) and filedAccounts (the last filed set's iXBRL text, a pdf mark, or a none mark). The profile and officers fields carry the names buildBookFromRegister takes. It reads the profile, the officers and, through fetchLastFiledAccounts, the accounts filing history and the newest set's document. It answers JSON errors for an unknown company, a document over the response limit and a 429 from Companies House. It sets Cache-Control on a found answer so CloudFront keeps it for an hour.
 // - **Run:** `curl 'https://submit.diyaccounting.co.uk/api/v1/public/company-register?number=00000001'`
 // - **Entry:** `app/functions/companies-house/companiesHousePublicRegisterGet.js:ingestHandler`
 // - **Files:** app/functions/companies-house/companiesHousePublicRegisterGet.js, app/unit-tests/functions/companiesHousePublicRegisterGet.test.js, app/services/companiesHouseFiledAccounts.js, app/system-tests/companiesHouseSimulator.system.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java
@@ -83,6 +83,10 @@ export function registerProfile(data) {
     accountsLastPeriodStart: data.accounts?.last_accounts?.period_start_on,
     accountsLastPeriodEnd: data.accounts?.last_accounts?.period_end_on,
     accountsLastType: data.accounts?.last_accounts?.type,
+    accountingReferenceDate: data.accounts?.accounting_reference_date,
+    confirmationStatementLastMadeUpTo: data.confirmation_statement?.last_made_up_to,
+    confirmationStatementNextMadeUpTo: data.confirmation_statement?.next_made_up_to,
+    confirmationStatementNextDue: data.confirmation_statement?.next_due,
   };
 }
 

@@ -53,7 +53,9 @@ const PROFILE = {
   accounts: {
     next_accounts: { due_on: "2027-03-31", period_end_on: "2026-06-30", period_start_on: "2025-07-01" },
     last_accounts: { type: "micro-entity", period_start_on: "2024-07-01", period_end_on: "2025-06-30" },
+    accounting_reference_date: { day: "30", month: "06" },
   },
+  confirmation_statement: { last_made_up_to: "2026-04-16", next_made_up_to: "2027-04-16", next_due: "2027-04-30", overdue: false },
 };
 
 // Every personal field the public register answers for an officer; only three may reach the caller.
@@ -166,10 +168,28 @@ describe("companiesHousePublicRegisterGet ingestHandler", () => {
         accountsLastPeriodStart: "2024-07-01",
         accountsLastPeriodEnd: "2025-06-30",
         accountsLastType: "micro-entity",
+        accountingReferenceDate: { day: "30", month: "06" },
+        confirmationStatementLastMadeUpTo: "2026-04-16",
+        confirmationStatementNextMadeUpTo: "2027-04-16",
+        confirmationStatementNextDue: "2027-04-30",
       },
       officers: [{ name: "EXAMPLE, Alex", officerRole: "director", appointedOn: "2009-04-16" }],
       filedAccounts: { status: "ixbrl", madeUpDate: "2025-06-30", accountsType: "micro-entity", filedOn: "2025-11-02", ixbrl: IXBRL },
     });
+  });
+
+  test("answers each field a check of the book's business details reads: name, number, registered office, accounting reference date and confirmation dates", async () => {
+    withHistory([accountsItem({ transactionId: "TXIXBRL", documentId: "DOCIXBRL" })]);
+
+    const { profile } = parseResponseBody(await get("8"));
+
+    expect(profile.companyName).toBe("EXAMPLE LIMITED");
+    expect(profile.companyNumber).toBe("00000008");
+    expect(profile.registeredOffice).toEqual({ addressLine1: "1 Example Street", cityOrTown: "Exampletown", postalCode: "AB1 2CD" });
+    expect(profile.accountingReferenceDate).toEqual({ day: "30", month: "06" });
+    expect(profile.confirmationStatementLastMadeUpTo).toBe("2026-04-16");
+    expect(profile.confirmationStatementNextMadeUpTo).toBe("2027-04-16");
+    expect(profile.confirmationStatementNextDue).toBe("2027-04-30");
   });
 
   test("answers a JSON 502, not cached, and fetches nothing when the Document API redirects off Amazon S3", async () => {
