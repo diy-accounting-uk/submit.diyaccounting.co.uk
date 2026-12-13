@@ -1,6 +1,6 @@
 ---
 name: collab-loop
-description: Start or steer the /iterate delivery loop so that the cloud workers (the submit-cloud-<codename> and spreadsheets-cloud-<codename> sessions running /collaborate) do the compute, and the laptop only coordinates, lands and proves. Idempotent: every tick rebuilds its state from git, so it is safe to run again after a compaction, a restart or mid-loop. Checks that each worker runs the current collaborate skill and VM setup and brings it up to date first. Invoke as /collab-loop [<wave set name>], or when the operator says "collab loop", "offload to the cloud sessions" or "keep the laptop light".
+description: "Start or steer the /iterate delivery loop so that the cloud workers (the submit-cloud-<codename> and spreadsheets-cloud-<codename> sessions running /collaborate) do the compute, and the laptop only coordinates, lands and proves. Idempotent: every tick rebuilds its state from git, so it is safe to run again after a compaction, a restart or mid-loop. Checks that each worker runs the current collaborate skill and VM setup and brings it up to date first. Invoke as /collab-loop [<wave set name>], or when the operator says \"collab loop\", \"offload to the cloud sessions\" or \"keep the laptop light\"."
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->

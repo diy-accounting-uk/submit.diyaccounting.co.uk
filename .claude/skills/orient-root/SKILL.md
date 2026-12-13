@@ -1,6 +1,6 @@
 ---
 name: orient-root
-description: Read before any change, test, workflow or plan in ../root.diyaccounting.co.uk (Route53 DNS for diyaccounting.co.uk, diya-gl.co.uk and diya-gl.com, RootDnsStack, the apex holding page, deploy-holding.yml failover, the cross-account delegation role, the management AWS account): which of that repository's docs and skills to follow in place of this repository's CLAUDE.md.
+description: "Read before any change, test, workflow or plan in ../root.diyaccounting.co.uk (Route53 DNS for diyaccounting.co.uk, diya-gl.co.uk and diya-gl.com, RootDnsStack, the apex holding page, deploy-holding.yml failover, the cross-account delegation role, the management AWS account): which of that repository's docs and skills to follow in place of this repository's CLAUDE.md."
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->

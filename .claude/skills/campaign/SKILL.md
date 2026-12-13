@@ -1,6 +1,6 @@
 ---
 name: campaign
-description: Spend a bounded block of time (default one hour) campaigning for one stated goal for DIY Accounting Submit: read the figures against the goal and its stop rule, scan the week's newsletters and threads, shortlist five questions worth answering, draft an answer to each in the referrer's voice with its link and the place's rules, put them in a review queue for a person to post, make one improvement to our own pages as a PR, and report in three lines. Posts nothing to any third-party site and spends nothing. Invoke when the operator says "campaign", "spend an hour campaigning for <goal>", or names a campaign goal.
+description: "Spend a bounded block of time (default one hour) campaigning for one stated goal for DIY Accounting Submit: read the figures against the goal and its stop rule, scan the week's newsletters and threads, shortlist five questions worth answering, draft an answer to each in the referrer's voice with its link and the place's rules, put them in a review queue for a person to post, make one improvement to our own pages as a PR, and report in three lines. Posts nothing to any third-party site and spends nothing. Invoke when the operator says \"campaign\", \"spend an hour campaigning for <goal>\", or names a campaign goal."
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
