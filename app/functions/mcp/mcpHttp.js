@@ -19,7 +19,7 @@
 
 import { JwtVerifier } from "aws-jwt-verify";
 import { createLogger, context } from "../../lib/logger.js";
-import { getHeader } from "../../lib/httpResponseHelper.js";
+import { extractRequest, getHeader, setActorContextFromClaims } from "../../lib/httpResponseHelper.js";
 import { buildLambdaEventFromHttpRequest } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
   HOSTED_CLIENT_ADDRESS_HEADER,
@@ -222,8 +222,11 @@ async function mapResponse(response, extraHeaders) {
 }
 
 export async function ingestHandler(event) {
-  // Calls this invocation makes to HMRC, Companies House or Stripe count as made for Submit.
-  context.enterWith(new Map([["requestSource", "submit"]]));
+  // Each invocation starts a fresh request context, as the other routes' requests have, so the
+  // calls it makes to HMRC, Companies House or Stripe record its request id, source and actor, and
+  // none of a warm container's previous caller carries over.
+  context.enterWith(new Map());
+  extractRequest(event);
   const httpMethod = method(event);
   const host = (getHeader(event.headers, "host") || "").toLowerCase();
   const publicHosts = listFromEnv("MCP_PUBLIC_HOSTS").map((h) => h.toLowerCase());
@@ -254,6 +257,7 @@ export async function ingestHandler(event) {
     const payload = await getTokenVerifier().verify(token);
     sub = payload.sub;
     groups = Array.isArray(payload["cognito:groups"]) ? payload["cognito:groups"] : [];
+    setActorContextFromClaims(payload);
   } catch (error) {
     logger.warn({ message: "MCP bearer rejected", reason: error.message });
     return unauthorized(host, true);

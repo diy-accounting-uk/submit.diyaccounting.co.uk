@@ -332,7 +332,7 @@ export function extractRequest(event) {
   context.set("traceparent", traceparent);
   context.set("correlationId", correlationId);
   context.set("hmrcCorrelationId", undefined);
-  context.set("requestSource", requestSourceOf(event.headers, event.rawPath ?? event.path));
+  context.set("requestSource", requestSourceOf(event.headers, event.rawPath || event.path || event.requestContext?.http?.path));
   const loggedPath = loggedPathOf(event);
   context.set("loggedPath", loggedPath || undefined);
   if (event.headers) {

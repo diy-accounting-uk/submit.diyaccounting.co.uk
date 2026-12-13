@@ -47,6 +47,9 @@ vi.mock("../../../mcp/lib/book-tools.js", async (importOriginal) => {
 });
 
 const { ingestHandler } = await import("@app/functions/mcp/mcpHttp.js");
+const { context } = await import("@app/lib/logger.js");
+const { callActorClass } = await import("@app/lib/integrationCalls.js");
+const { callSourceOf } = await import("@app/lib/requestSource.js");
 const { hostedToolNames } = await import("../../../mcp/lib/hosted-tools.js");
 const { _setTestSalt, hashSub } = await import("@app/services/subHasher.js");
 const { HOSTED_CLIENT_ADDRESS_HEADER, readHostedClientAddress } = await import("@app/lib/hostedClientAddress.js");
@@ -107,6 +110,57 @@ beforeEach(() => {
 });
 
 describe("mcpHttp ingestHandler", () => {
+  // What a call to HMRC, Companies House or Stripe made while the request is handled would record.
+  async function recordedCallerOf(event) {
+    mockGetMcpSession.mockResolvedValue({ sessionId: "s-9", hashedSub: OWN_HASH(), client: "claude", cloud: null });
+    event.headers["mcp-session-id"] = "s-9";
+    let caller;
+    mockHandleMcpRequest.mockImplementationOnce(async () => {
+      const actor = callActorClass();
+      caller = { requestId: context.get("requestId"), actor, source: callSourceOf(context.get("requestSource"), actor) };
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 2, result: {} }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+    await ingestHandler(event);
+    return caller;
+  }
+
+  it("handles a signed-in customer's request with a request id, so its calls record the customer and source submit", async () => {
+    mockVerify.mockResolvedValue({ sub: USER_SUB, token_use: "access", client_id: "mcp-client", username: "someone@example.com" });
+    const caller = await recordedCallerOf(
+      mcpEvent({ headers: { "x-request-id": "req-mcp-1", "origin": "https://claude.ai" }, body: TOOLS_CALL }),
+    );
+    expect(caller).toEqual({ requestId: "req-mcp-1", actor: "customer", source: "submit" });
+  });
+
+  it("records a test user's calls as a test user's, from a pipeline", async () => {
+    mockVerify.mockResolvedValue({
+      sub: USER_SUB,
+      token_use: "access",
+      client_id: "mcp-client",
+      username: "synthetic-ci@test.diyaccounting.co.uk",
+    });
+    const caller = await recordedCallerOf(mcpEvent({ body: TOOLS_CALL }));
+    expect(caller.requestId).toBeTruthy();
+    expect(caller.actor).toBe("test-user");
+    expect(caller.source).toBe("github");
+  });
+
+  it("carries no caller of an earlier request into the next one", async () => {
+    mockVerify.mockResolvedValueOnce({
+      sub: USER_SUB,
+      token_use: "access",
+      client_id: "mcp-client",
+      username: "synthetic-ci@test.diyaccounting.co.uk",
+    });
+    await recordedCallerOf(mcpEvent({ body: TOOLS_CALL }));
+    mockVerify.mockResolvedValueOnce({ sub: USER_SUB, token_use: "access", client_id: "mcp-client" });
+    const caller = await recordedCallerOf(mcpEvent({ headers: { "x-request-id": "req-mcp-2" }, body: TOOLS_CALL }));
+    expect(caller).toEqual({ requestId: "req-mcp-2", actor: "customer", source: "submit" });
+  });
+
   it("answers 401 with the resource metadata challenge to a tools/call with no token", async () => {
     const result = await ingestHandler(mcpEvent({ headers: NO_TOKEN, body: TOOLS_CALL }));
     expect(result.statusCode).toBe(401);
