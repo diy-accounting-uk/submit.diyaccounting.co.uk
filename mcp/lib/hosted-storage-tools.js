@@ -36,15 +36,16 @@ export const KEEPS_A_BOOK_TOOL_NAMES = [
 export const ATTACHED_RECORDS_MAX_CHARACTERS = 6 * 1024 * 1024;
 
 /**
- * The caller's storage entitlement from the storage route that lists the books (GET /api/v1/books):
- * the retention a save would get and, when that is not resident, the route's own refusal.
+ * The caller's storage entitlement from the storage route (GET /api/v1/books?only=entitlement), which
+ * answers it without listing the books: the retention a save would get and, when that is not
+ * resident, the route's own refusal.
  * @param {Object} session
  * @param {{clientId?: string}} params
  * @returns {Promise<{retention: string, refusal: {code: string, message: string, subscribeUrl: string}|null}>}
  */
 export async function storageEntitlement(session, { clientId } = {}) {
-  const query = clientId ? `?clientId=${encodeURIComponent(clientId)}` : "";
-  const response = await fetch(`${baseUrl()}/api/v1/books${query}`, {
+  const query = new URLSearchParams({ only: "entitlement", ...(clientId ? { clientId } : {}) });
+  const response = await fetch(`${baseUrl()}/api/v1/books?${query}`, {
     headers: { Authorization: `Bearer ${await session.credentials.accessToken()}` },
   });
   const body = await response.json().catch(() => ({}));
@@ -53,7 +54,7 @@ export async function storageEntitlement(session, { clientId } = {}) {
 }
 
 /**
- * Throws the upsell when the caller cannot keep a book: the route's own words, the subscriptions page
+ * Throws the upsell when the caller cannot keep a book: the route's refusal, its subscriptions page
  * in full, and the path that keeps nothing.
  * @param {Object} session
  * @param {{clientId?: string}} params
@@ -61,13 +62,13 @@ export async function storageEntitlement(session, { clientId } = {}) {
 export async function requireResidentPro(session, { clientId } = {}) {
   const { retention, refusal } = await storageEntitlement(session, { clientId });
   if (retention === "resident") return;
-  const message = refusal?.message ?? "Keeping a DIYA-GL book in your account comes with Resident Pro.";
+  if (!refusal) throw new Error(`The storage route answered retention ${retention} with no refusal`);
   const error = new Error(
-    `${message} Subscribe at ${publicBaseUrl()}${refusal?.subscribeUrl ?? "/bundles.html"}. Nothing was saved. ` +
+    `${refusal.message} Subscribe at ${publicBaseUrl()}${refusal.subscribeUrl}. Nothing was saved. ` +
       "To file without keeping a book, attach the records to derive_vat_return, prepare_vat_return, " +
       "prepare_micro_entity_accounts or prepare_small_company_accounts.",
   );
-  error.code = "records-need-resident-pro";
+  error.code = refusal.code;
   throw error;
 }
 
@@ -119,6 +120,10 @@ function refuseOverTheLimit(params) {
   );
 }
 
+// The fields that hold the records given in the call; every other field a handler sets (an HMRC
+// grant) belongs to the conversation.
+const IN_MEMORY_BOOK_FIELDS = ["book", "lines", "product", "cloud", "sourcePath"];
+
 /**
  * The book and lines of records given in the call, read in memory.
  * @param {{bookToml?: string, linesJsonl?: string, base64?: string, fileName?: string}} params
@@ -148,7 +153,13 @@ export function withAttachedRecords(handler) {
     if (!attachedRecordsGiven(params)) return handler(session, rest);
     const { book, lines } = await readAttachedRecords({ bookToml, linesJsonl, base64, fileName });
     const inMemory = { ...session, book, lines, cloud: null, sourcePath: fileName || undefined };
-    return handler(inMemory, rest);
+    try {
+      return await handler(inMemory, rest);
+    } finally {
+      for (const [field, value] of Object.entries(inMemory)) {
+        if (!IN_MEMORY_BOOK_FIELDS.includes(field)) session[field] = value;
+      }
+    }
   };
 }
 

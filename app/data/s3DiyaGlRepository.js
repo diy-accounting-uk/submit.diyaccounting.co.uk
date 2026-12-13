@@ -390,6 +390,15 @@ export class DestinationBookExistsError extends Error {
   }
 }
 
+// A copy gives every object a new creation date, and the bucket's expire-sandbox rule counts an
+// object's age from it, so moving a book on the sandbox tier would restart its deletion clock.
+export class BookOnSandboxTierError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "BookOnSandboxTierError";
+  }
+}
+
 /**
  * Moves a book from the practice's own book set to a client's. Copies every object under the
  * source prefix (metadata.json and every kept version) to the destination prefix, verifying each
@@ -413,6 +422,9 @@ export async function moveBookToClient(practiceSub, clientId, bookId) {
 
   if (await metadataExists(destinationOwnerPrefix, bookId)) {
     throw new DestinationBookExistsError(`Client ${clientId} already has a book ${bookId}`);
+  }
+  if ((await readMetadata(sourceOwnerPrefix, bookId))?.metadata?.retention === "sandbox") {
+    throw new BookOnSandboxTierError(`Book ${bookId} is on the sandbox tier and keeps its deletion date where it is`);
   }
 
   const sourcePrefix = bookPrefix(sourceOwnerPrefix, bookId);

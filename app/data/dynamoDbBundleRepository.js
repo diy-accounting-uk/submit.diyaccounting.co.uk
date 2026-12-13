@@ -588,6 +588,39 @@ export async function countActiveAllocations(bundleId, nowIso) {
   }
 }
 
+/**
+ * The holders whose allocation of a bundle reached its expiry in the window (from, to], from the
+ * bundleId-expiry-index. The index holds keys only, so each row is a hashed sub with the bundle id
+ * and expiry; the caller reads the holder's bundles for anything else.
+ *
+ * @param {string} bundleId
+ * @param {string} fromIso - exclusive
+ * @param {string} toIso - inclusive
+ * @returns {Promise<Array<{hashedSub: string, bundleId: string, expiry: string}>>}
+ */
+export async function listHoldersExpiredBetween(bundleId, fromIso, toIso) {
+  const tableName = getResourceName("BUNDLE_DYNAMODB_TABLE_NAME");
+  const holders = [];
+  let lastEvaluatedKey;
+  do {
+    const response = await executeDynamoDbCommand(
+      (module) =>
+        new module.QueryCommand({
+          TableName: tableName,
+          IndexName: "bundleId-expiry-index",
+          KeyConditionExpression: "bundleId = :bundleId AND expiry BETWEEN :from AND :to",
+          ExpressionAttributeValues: { ":bundleId": bundleId, ":from": fromIso, ":to": toIso },
+          ExclusiveStartKey: lastEvaluatedKey,
+        }),
+    );
+    for (const item of response.Items ?? []) {
+      if (item.expiry > fromIso) holders.push({ hashedSub: item.hashedSub, bundleId: item.bundleId, expiry: item.expiry });
+    }
+    lastEvaluatedKey = response.LastEvaluatedKey;
+  } while (lastEvaluatedKey);
+  return holders;
+}
+
 export async function getUserBundles(userId) {
   logger.info({ message: `getUserBundles [table: ${process.env.BUNDLE_DYNAMODB_TABLE_NAME}]`, userId });
 

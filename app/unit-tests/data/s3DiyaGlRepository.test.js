@@ -51,6 +51,7 @@ const {
   moveBookToClient,
   BookNotFoundError,
   DestinationBookExistsError,
+  BookOnSandboxTierError,
   isBookVisible,
   retagBookObjects,
   setOwnerBooksRetention,
@@ -172,6 +173,22 @@ describe("data/s3DiyaGlRepository moveBookToClient", () => {
     });
 
     await expect(moveBookToClient(PRACTICE_SUB, CLIENT_ID, BOOK_ID)).rejects.toThrow(DestinationBookExistsError);
+  });
+
+  test("refuses a book on the sandbox tier before any copy, so its deletion clock does not restart", async () => {
+    mockS3Send.mockImplementation((command) => {
+      if (command.kind === "get" && command.input.Key === `${destinationPrefix}metadata.json`) {
+        return Promise.reject(notFoundError());
+      }
+      if (command.kind === "get" && command.input.Key === `${sourcePrefix}metadata.json`) {
+        const metadata = { retention: "sandbox", expiresAt: "2027-01-10T00:00:00.000Z" };
+        return Promise.resolve({ Body: { transformToString: async () => JSON.stringify(metadata) }, ETag: '"meta-etag"' });
+      }
+      throw new Error(`Unexpected command in test: ${command.kind}`);
+    });
+
+    await expect(moveBookToClient(PRACTICE_SUB, CLIENT_ID, BOOK_ID)).rejects.toThrow(BookOnSandboxTierError);
+    expect(mockS3Send.mock.calls.some(([command]) => command.kind === "copy" || command.kind === "deleteMany")).toBe(false);
   });
 
   test("refuses when the practice has no such book of its own", async () => {

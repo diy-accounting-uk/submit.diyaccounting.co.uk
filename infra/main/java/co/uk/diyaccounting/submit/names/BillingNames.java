@@ -19,6 +19,10 @@ public class BillingNames {
     public String envBillingWebhookLambdaHandler;
     public String envBillingWebhookLambdaArn;
     public String envBillingWebhookProvisionedConcurrencyAliasArn;
+    public String envDiyaGlBundleLapseLambdaFunctionName;
+    public String envDiyaGlBundleLapseLambdaHandler;
+    public String envDiyaGlBundleLapseLambdaArn;
+    public String envDiyaGlBundleLapseProvisionedConcurrencyAliasArn;
 
     // Billing Lambda names
     public String billingCheckoutPostIngestLambdaHandler;
@@ -84,6 +88,12 @@ public class BillingNames {
                 .formatted(props.regionName, props.awsAccount, this.envBillingWebhookLambdaFunctionName);
         this.envBillingWebhookProvisionedConcurrencyAliasArn =
                 "%s:%s".formatted(this.envBillingWebhookLambdaArn, root.provisionedConcurrencyAliasName);
+        this.envDiyaGlBundleLapseLambdaFunctionName = "%s-diya-gl-bundle-lapse".formatted(root.envResourceNamePrefix);
+        this.envDiyaGlBundleLapseLambdaHandler = "app/functions/diyaGl/diyaGlBundleLapse.ingestHandler";
+        this.envDiyaGlBundleLapseLambdaArn = "arn:aws:lambda:%s:%s:function:%s"
+                .formatted(props.regionName, props.awsAccount, this.envDiyaGlBundleLapseLambdaFunctionName);
+        this.envDiyaGlBundleLapseProvisionedConcurrencyAliasArn =
+                "%s:%s".formatted(this.envDiyaGlBundleLapseLambdaArn, root.provisionedConcurrencyAliasName);
 
         // Billing Checkout POST Lambda (billing JWT auth: main and books client audiences)
         this.billingCheckoutPostLambdaHttpMethod = HttpMethod.POST;

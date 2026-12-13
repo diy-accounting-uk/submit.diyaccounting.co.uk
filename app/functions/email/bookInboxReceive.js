@@ -99,6 +99,12 @@ export async function receiveMessage({ messageId, recipients, receipt }) {
   for (const { ownerPrefix, bookId } of books) {
     const metadataResult = await readMetadata(ownerPrefix, bookId);
     if (!metadataResult) continue;
+    // Only a book kept under Resident Pro or Resident Tax Agent takes new documents; a book on the
+    // grace tier after its subscription ended takes none, as the documents route refuses one.
+    if (metadataResult.metadata.retention !== "resident") {
+      logger.info({ message: "Inbound book mail not kept: the book's subscription has ended", messageId, bookId });
+      continue;
+    }
     for (const attachment of attachments) {
       const document = documentFromBytes(attachment.bytes, { name: attachment.name, mediaType: attachment.mediaType });
       await putDocument({

@@ -168,9 +168,10 @@ public class DiyaGlStack extends Stack {
                 .with("DIYA_GL_ALLOWED_ORIGINS", props.booksAllowedOrigins())
                 .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName());
 
-        // List GET reports the caller's live entitlement alongside the book list, and the documents
-        // route refuses an inbound address or a stored document without it; DELETE and Version GET
-        // don't carry it. Version GET's
+        // List GET reports the caller's live entitlement alongside the book list, the documents
+        // route refuses an inbound address or a stored document without it, and the book move
+        // refuses a client set the practice does not keep under Resident Tax Agent; DELETE and
+        // Version GET don't carry it. Version GET's
         // book-expired check reads the book's own retention and expiresAt, which the billing
         // webhook keeps current on a lapse or a resubscribe, rather than checking the bundle live.
         var entitlementReadEnv = new PopulatedMap<String, String>(commonEnv)
@@ -634,8 +635,7 @@ public class DiyaGlStack extends Stack {
                         .urlPath(props.sharedNames().diyaGl.practiceClientBookMovePostLambdaUrlPath)
                         .jwtAuthorizer(props.sharedNames().diyaGl.practiceClientBookMovePostLambdaJwtAuthorizer)
                         .customAuthorizer(props.sharedNames().diyaGl.practiceClientBookMovePostLambdaCustomAuthorizer)
-                        .environment(new PopulatedMap<String, String>(commonEnv)
-                                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName()))
+                        .environment(entitlementReadEnv)
                         .build());
         this.practiceClientBookMovePostLambdaProps = practiceClientBookMovePostApiLambda.apiProps;
         this.practiceClientBookMovePostLambda = practiceClientBookMovePostApiLambda.ingestLambda;

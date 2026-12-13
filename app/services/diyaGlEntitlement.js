@@ -36,11 +36,11 @@ import { bundleIdsIncluding } from "../../web/public/lib/services/catalogue-aggr
 const logger = createLogger({ source: "app/services/diyaGlEntitlement.js" });
 
 // The one bundle that grants a practice the resident tier for its clients' books.
-const PRACTICE_BUNDLE_ID = "resident-tax-agent";
+export const PRACTICE_BUNDLE_ID = "resident-tax-agent";
 
 // The bundles that grant the resident tier for a caller's own books: resident-pro and every
 // bundle that includes it.
-function personalBundleIds() {
+export function personalBundleIds() {
   return bundleIdsIncluding(loadCatalogFromRoot(), "resident-pro");
 }
 
@@ -84,7 +84,30 @@ export function hasActivePracticeSubscription(bundles) {
   return Boolean(practiceBundle && isActiveAndUnexpired(practiceBundle));
 }
 
-function isActiveAndUnexpired(bundle) {
+/**
+ * Whether the given bundle list carries an active, unexpired resident-pro bundle, or one that
+ * includes it: the rule that decides the caller's own books.
+ *
+ * @param {object[]} bundles - as returned by `getUserBundles` or `getBundlesByHashedSub`
+ * @returns {boolean}
+ */
+export function hasActivePersonalSubscription(bundles) {
+  const bundleIds = personalBundleIds();
+  return bundles.some((bundle) => bundleIds.includes(bundle.bundleId) && isActiveAndUnexpired(bundle));
+}
+
+/**
+ * Whether a bundle id grants the resident tier: for the holder's own books, or for a practice's
+ * clients' books.
+ *
+ * @param {string} bundleId
+ * @returns {boolean}
+ */
+export function grantsResidentTier(bundleId) {
+  return bundleId === PRACTICE_BUNDLE_ID || personalBundleIds().includes(bundleId);
+}
+
+export function isActiveAndUnexpired(bundle) {
   const isUnexpired = bundle.expiry ? Date.parse(bundle.expiry) > Date.now() : true;
   return bundle.subscriptionStatus === "active" && isUnexpired;
 }

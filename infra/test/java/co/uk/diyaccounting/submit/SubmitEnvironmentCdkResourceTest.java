@@ -473,7 +473,7 @@ class SubmitEnvironmentCdkResourceTest {
         // certificate is configured; this test's config doesn't set one.
         if (env.billingWebhookStack != null) {
             Template billingWebhook = Template.fromStack(env.billingWebhookStack);
-            SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(billingWebhook, 1, envRoutedPrefixes);
+            SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(billingWebhook, 2, envRoutedPrefixes);
         }
 
         // Every Lambda function across the environment stacks must route its logs to an explicit,

@@ -14,7 +14,12 @@ import JSZip from "jszip";
 import { createSession } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES } from "../lib/hosted-tools.js";
 import { LINE_EDIT_TOOL_NAMES } from "../lib/hosted-write-tools.js";
-import { ATTACHED_RECORDS_MAX_CHARACTERS, ATTACHED_RECORDS_TOOL_NAMES, KEEPS_A_BOOK_TOOL_NAMES } from "../lib/hosted-storage-tools.js";
+import {
+  ATTACHED_RECORDS_MAX_CHARACTERS,
+  ATTACHED_RECORDS_TOOL_NAMES,
+  KEEPS_A_BOOK_TOOL_NAMES,
+  withAttachedRecords,
+} from "../lib/hosted-storage-tools.js";
 import { fakeBookStore } from "./helpers/fake-book-store.js";
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -75,13 +80,42 @@ describe("the hosted tools that keep a DIYA-GL book", () => {
     session.cloud = { bookId: "book-1", clientId: "client-1", etag: '"e1"' };
 
     await HOSTED_OVERRIDES.add_sale_line.handler(session, {}).catch((error) => error);
-    expect(entitlementQueries()).toEqual(["?clientId=client-1"]);
+    expect(entitlementQueries()).toEqual(["?only=entitlement&clientId=client-1"]);
 
     await HOSTED_OVERRIDES.new_book.handler(session, {}).catch((error) => error);
-    expect(entitlementQueries()).toEqual(["?clientId=client-1", ""]);
+    expect(entitlementQueries()).toEqual(["?only=entitlement&clientId=client-1", "?only=entitlement"]);
 
     await HOSTED_OVERRIDES.new_book.handler(session, { clientId: "client-2" }).catch((error) => error);
-    expect(entitlementQueries()).toEqual(["?clientId=client-1", "", "?clientId=client-2"]);
+    expect(entitlementQueries()).toEqual([
+      "?only=entitlement&clientId=client-1",
+      "?only=entitlement",
+      "?only=entitlement&clientId=client-2",
+    ]);
+  });
+
+  it("answers the route's own refusal words and subscriptions page", async () => {
+    const refusal = { code: "records-need-resident-pro", message: "The route's words.", subscribeUrl: "/route-page.html" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ entitlement: { retention: "sandbox", refusal } }) })),
+    );
+
+    const refused = await HOSTED_OVERRIDES.new_book.handler(newSession(), {}).catch((error) => error);
+
+    expect(refused.code).toBe("records-need-resident-pro");
+    expect(refused.message).toMatch(new RegExp(`^The route's words\\. Subscribe at ${BASE}/route-page\\.html\\. Nothing was saved\\.`));
+  });
+
+  it("fails when the route answers a tier that keeps nothing without its refusal", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ entitlement: { retention: "sandbox", refusal: null } }) })),
+    );
+
+    const failed = await HOSTED_OVERRIDES.new_book.handler(newSession(), {}).catch((error) => error);
+
+    expect(failed.message).toBe("The storage route answered retention sandbox with no refusal");
+    expect(failed.code).toBeUndefined();
   });
 
   it("lets a Resident Pro caller start a DIYA-GL book", async () => {
@@ -147,6 +181,22 @@ describe("records attached to the VAT return and accounts tools", () => {
     expect(new URL(answer.link).pathname).toBe("/hmrc/vat/submitVat.html");
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(session.book).toBeFalsy();
+  });
+
+  it("keeps an HMRC grant a handler sets while it works on the attached records", async () => {
+    const session = newSession();
+    const grant = { grantId: "grant-1", hmrcAccount: "live" };
+    const handler = withAttachedRecords(async (working) => {
+      working.hmrcGrant = grant;
+      working.product = "ltd";
+      return working.book.documentInfo ? "read" : "no book";
+    });
+
+    expect(await handler(session, { bookToml: BOOK_TOML, linesJsonl: LINES_JSONL })).toBe("read");
+
+    expect(session.hmrcGrant).toEqual(grant);
+    expect(session.book).toBeFalsy();
+    expect(session.product).toBeFalsy();
   });
 
   it("takes the records in each of the four tools' inputs", () => {

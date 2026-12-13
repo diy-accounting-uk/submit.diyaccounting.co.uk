@@ -175,6 +175,25 @@ class DiyaGlStackTest {
     }
 
     @Test
+    void theBookMoveFunctionGetsTheResidentTierFlagForItsResidentTaxAgentCheck() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+        String functionName = stack.practiceClientBookMovePostLambdaProps.ingestFunctionName();
+
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        functionName,
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "DIYA_GL_RESIDENT_TIER", "true",
+                                        "BUNDLE_DYNAMODB_TABLE_NAME", "docs-env-bundles")))))));
+    }
+
+    @Test
     void theVersionFunctionGetsNoBundleAccessSinceTheBookMetadataCarriesItsOwnTier() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
