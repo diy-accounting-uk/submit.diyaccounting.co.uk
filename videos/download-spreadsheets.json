@@ -1,0 +1,221 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "download-spreadsheets",
+  "title": "Download spreadsheets with Resident Pro",
+  "description": "A signed-in walk through Download spreadsheets: add Resident Pro, choose a product and a year end, download the package, and find it in your list.",
+  "auth": "user",
+  "pages": ["web/public/index.html", "web/public/auth/login.html", "web/public/bundles.html", "web/public/spreadsheets/download.html"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Download the spreadsheets with Resident Pro, with no donation step.",
+          "headline": "Download spreadsheets",
+          "keyWord": "spreadsheets"
+        },
+        {
+          "action": "caption",
+          "text": "See the full sign-in walkthrough in our sign-in video.",
+          "holdMs": 1200,
+          "headline": "Sign in, faster",
+          "keyWord": "faster"
+        },
+        {
+          "action": "hold",
+          "ms": 300
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account keeps the list of what you download.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "await",
+          "until": "a:has-text('Bundles')",
+          "label": "Waiting for the menu"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "subscription",
+      "chapter": "Resident Pro",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Bundles decide which activities you can run.",
+          "headline": "Open your bundles",
+          "keyWord": "bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Pro",
+          "testPass": true,
+          "caption": "Resident Pro opens Download spreadsheets.",
+          "headline": "Unlock the downloads",
+          "keyWord": "downloads"
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          },
+          "caption": "Every activity starts from the home page.",
+          "headline": "Go to activities",
+          "keyWord": "activities"
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('Download spreadsheets')",
+          "label": "Waiting for the subscription to unlock the activity"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "download",
+      "chapter": "Download a package",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Download spreadsheets"
+          },
+          "caption": "Open Download spreadsheets.",
+          "headline": "Open the downloads",
+          "keyWord": "downloads"
+        },
+        {
+          "action": "await",
+          "until": "#product-select option",
+          "label": "Loading the spreadsheets",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "point",
+          "target": "#product-select",
+          "caption": "Choose a product and a year end.",
+          "headline": "Choose a spreadsheet",
+          "keyWord": "Choose",
+          "dwellMs": 600,
+          "instruction": "Choose a Product and an Accounting period, then choose Download."
+        },
+        {
+          "action": "click",
+          "target": "#downloadPackageBtn",
+          "caption": "The package downloads at once. There is no donation step.",
+          "headline": "No donation step",
+          "keyWord": "donation"
+        },
+        {
+          "action": "await",
+          "until": "#downloadsList li",
+          "label": "Adding the package to your list",
+          "timeoutMs": 30000
+        },
+        {
+          "action": "scroll",
+          "target": "#downloadsListView"
+        },
+        {
+          "action": "point",
+          "target": "#downloadsList",
+          "caption": "Your list keeps each download, to download again or delete.",
+          "headline": "Your downloads",
+          "keyWord": "downloads",
+          "dwellMs": 600,
+          "instruction": "Find the package in Your downloads, where you can download it again or delete it."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "download-spreadsheets"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<!-- Built by scripts/build-welsh-pages.mjs from spreadsheets/download.html and i18n/cy.toml: edit those and run npm run build:welsh. -->
+<html lang="cy">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lawrlwytho taenlenni - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/cy/spreadsheets/download.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/spreadsheets/download.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/spreadsheets/download.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/spreadsheets/download.html" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/submit.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="/lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link" data-i18n="common.skip-link">Neidio i’r prif gynnwys</a>
+    <header>
+      <p class="chrome-fallback"><a href="../index.html">DIY Accounting Submit</a></p>
+      <h1 data-i18n="spreadsheets-download.download-spreadsheets-c3bf5b">Lawrlwytho taenlenni</h1>
+      <p data-i18n="spreadsheets-download.the-diy-accounting-spreadsheets-with-no-69c846" class="subtitle">
+        Taenlenni DIY Accounting, heb gam rhoi rhodd, a rhestr o’r hyn a lawrlwythwyd gennych
+      </p>
+    </header>
+
+    <main id="mainContent">
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div
+        id="downloadView"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Mewngofnodwch i lawrlwytho taenlenni"
+        data-sign-in-text="Mewngofnodwch gyda chyfrif sydd â Resident Pro i lawrlwytho’r taenlenni heb gam rhoi rhodd."
+        data-i18n-data-sign-in-title="spreadsheets-download.sign-in-to-download-spreadsheets-90011d"
+        data-i18n-data-sign-in-text="spreadsheets-download.sign-in-with-an-account-that-8ad396"
+      >
+        <h2 data-i18n="spreadsheets-download.choose-a-spreadsheet-30e967">Dewis taenlen</h2>
+        <p
+          data-i18n="spreadsheets-download.loading-the-spreadsheets-4e853d"
+          id="downloadCatalogueStatus"
+          class="hint"
+          role="status"
+          aria-live="polite"
+        >
+          Wrthi’n llwytho’r taenlenni...
+        </p>
+        <div id="downloadForm" hidden>
+          <div class="form-group">
+            <label data-i18n="spreadsheets-download.product-fb9ef8" for="product-select">Cynnyrch</label>
+            <select id="product-select"></select>
+          </div>
+          <div class="form-group">
+            <label data-i18n="spreadsheets-download.accounting-period-year-end-944343" for="period-select"
+              >Cyfnod cyfrifyddu (diwedd y flwyddyn)</label
+            >
+            <select id="period-select"></select>
+          </div>
+          <p data-i18n="spreadsheets-download.download-659452"><a id="downloadPackageBtn" class="btn" href="#">Lawrlwytho</a></p>
+
+          <div class="form-group" id="company-lookup" role="search" hidden>
+            <label data-i18n="spreadsheets-download.find-your-company-to-see-its-9b3c2a" for="company-query"
+              >Dod o hyd i’ch cwmni i weld diwedd ei flynyddoedd</label
+            >
+            <p data-i18n="spreadsheets-download.type-the-company-name-or-number-eb6926" class="hint">
+              Teipiwch enw neu rif y cwmni. Daw’r dyddiadau o Dŷ’r Cwmnïau.
+            </p>
+            <input type="search" id="company-query" autocomplete="off" aria-describedby="company-status" />
+            <button data-i18n="spreadsheets-download.find-company-d28340" type="button" id="company-search-btn" class="btn btn-secondary">
+              Dod o hyd i gwmni
+            </button>
+            <div id="company-matches"></div>
+            <div id="company-periods"></div>
+            <p id="company-status" role="status" aria-live="polite"></p>
+            <div class="hidden" id="company-generate">
+              <p id="company-generate-prompt"></p>
+              <button data-i18n="spreadsheets-download.generate-49e49b" type="button" id="company-generate-btn" class="btn btn-secondary">
+                Cynhyrchu
+              </button>
+              <p id="company-generate-status" role="status" aria-live="polite"></p>
+              <div id="company-generate-result"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="downloadsListView" class="results-container" data-requires-sign-in>
+        <h2 data-i18n="spreadsheets-download.your-downloads-670d8a">Eich lawrlwythiadau</h2>
+        <p data-i18n="spreadsheets-download.you-have-downloaded-no-spreadsheets-here-1054ef" id="downloadsListEmpty" class="hint" hidden>
+          Nid ydych wedi lawrlwytho unrhyw daenlen yma eto.
+        </p>
+        <ul id="downloadsList" class="downloads-list"></ul>
+      </div>
+      <aside class="welsh-services" aria-labelledby="welshServicesHeading" data-welsh-services>
+        <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
+        <p>
+          Mae sgriniau a negeseuon ar-lein CThEF ar gael yn Gymraeg. Pan fydd Submit yn eich anfon i CThEF i fewngofnodi, dewiswch ‘Cymraeg’
+          ar dudalen CThEF.
+        </p>
+        <p>
+          Llinell gymorth Gymraeg CThEF ar gyfer Treth Incwm, Hunanasesiad, Yswiriant Gwladol a TWE:
+          <a href="tel:+443002001900">0300 200 1900</a>. Ar gyfer TAW, tollau ac ecséis: <a href="tel:+443002003705">0300 200 3705</a>.
+          Mae’r ddwy linell ar agor o ddydd Llun i ddydd Gwener, 8:30am i 5pm, ac ar gau ar wyliau banc.
+        </p>
+        <p>
+          <a href="https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines"
+            >Llinellau cymorth Cymraeg CThEF ar GOV.UK</a
+          >
+        </p>
+        <p class="welsh-services-note">
+          Cyfieithiad o’n tudalen Saesneg yw’r dudalen hon. Mae rhannau o Submit, a’r testun y mae CThEF yn ei anfon yn ôl, yn Saesneg.
+        </p>
+      </aside>
+    </main>
+
+    <footer></footer>
+
+    <script src="/lib/welsh-text.js"></script>
+    <script src="/widgets/page-chrome.js"></script>
+    <script src="/lib/env-loader.js"></script>
+    <script type="module" src="/submit.js"></script>
+    <script src="/developer-mode.js"></script>
+    <script src="/lib/request-cache.js"></script>
+    <script src="/lib/toml-parser.js"></script>
+    <script src="/widgets/entitlement-status.js"></script>
+    <script src="/widgets/auth-status.js"></script>
+    <script src="/widgets/status-messages.js"></script>
+    <script src="/widgets/signed-out-panel.js"></script>
+    <script src="/widgets/pass-redeemer.js"></script>
+    <script src="/spreadsheets/download.page.js"></script>
+  </body>
+</html>

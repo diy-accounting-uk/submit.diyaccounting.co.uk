@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Download spreadsheets - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/spreadsheets/download.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/spreadsheets/download.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/spreadsheets/download.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/spreadsheets/download.html" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="/submit.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="/lib/analytics.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="../">DIY Accounting Submit</a></p>
+      <h1>Download spreadsheets</h1>
+      <p class="subtitle">The DIY Accounting spreadsheets, with no donation step, and a list of what you downloaded</p>
+    </header>
+
+    <main id="mainContent">
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div
+        id="downloadView"
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to download spreadsheets"
+        data-sign-in-text="Sign in with an account that holds Resident Pro to download the spreadsheets with no donation step."
+      >
+        <h2>Choose a spreadsheet</h2>
+        <p id="downloadCatalogueStatus" class="hint" role="status" aria-live="polite">Loading the spreadsheets...</p>
+        <div id="downloadForm" hidden>
+          <div class="form-group">
+            <label for="product-select">Product</label>
+            <select id="product-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="period-select">Accounting period (year end)</label>
+            <select id="period-select"></select>
+          </div>
+          <p>
+            <a id="downloadPackageBtn" class="btn" href="#">Download</a>
+          </p>
+
+          <div class="form-group" id="company-lookup" role="search" hidden>
+            <label for="company-query">Find your company to see its year ends</label>
+            <p class="hint">Type the company name or number. The dates come from Companies House.</p>
+            <input type="search" id="company-query" autocomplete="off" aria-describedby="company-status" />
+            <button type="button" id="company-search-btn" class="btn btn-secondary">Find company</button>
+            <div id="company-matches"></div>
+            <div id="company-periods"></div>
+            <p id="company-status" role="status" aria-live="polite"></p>
+            <div class="hidden" id="company-generate">
+              <p id="company-generate-prompt"></p>
+              <button type="button" id="company-generate-btn" class="btn btn-secondary">Generate</button>
+              <p id="company-generate-status" role="status" aria-live="polite"></p>
+              <div id="company-generate-result"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="downloadsListView" class="results-container" data-requires-sign-in>
+        <h2>Your downloads</h2>
+        <p id="downloadsListEmpty" class="hint" hidden>You have downloaded no spreadsheets here yet.</p>
+        <ul id="downloadsList" class="downloads-list"></ul>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="/widgets/page-chrome.js"></script>
+    <script src="/lib/env-loader.js"></script>
+    <script type="module" src="/submit.js"></script>
+    <script src="/developer-mode.js"></script>
+    <script src="/lib/request-cache.js"></script>
+    <script src="/lib/toml-parser.js"></script>
+    <script src="/widgets/entitlement-status.js"></script>
+    <script src="/widgets/auth-status.js"></script>
+    <script src="/widgets/status-messages.js"></script>
+    <script src="/widgets/signed-out-panel.js"></script>
+    <script src="/widgets/pass-redeemer.js"></script>
+    <script src="/spreadsheets/download.page.js"></script>
+  </body>
+</html>
