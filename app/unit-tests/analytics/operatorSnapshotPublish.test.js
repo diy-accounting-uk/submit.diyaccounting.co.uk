@@ -704,6 +704,19 @@ describe("operatorSnapshotPublish", () => {
       ]);
       expect(chart.note).toMatch(/in proportion to how many times each was started or completed/);
       expect(chart.note).toMatch(/carries no activity tag/);
+      expect(chart.note).toMatch(/leave out the monthly tax charge/);
+      expect(chart.note).toMatch(/Contribution does not take off commission/);
+    });
+
+    test("cost by activity and cost per activity by service leave out the monthly tax charge, which lands on the first of the month", () => {
+      const modes = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value").modes;
+
+      for (const id of ["cost-by-activity", "cost-per-activity-by-service"]) {
+        const sql = modes.find((each) => each.id === id).sql;
+        expect(sql, id).toContain("FROM   v_cost_by_resource_daily c");
+        expect(sql, id).toContain("AND NOT (charge_description LIKE 'Tax for product code%')");
+        expect(sql, id).not.toContain("v_cost_daily");
+      }
     });
 
     test("cost by activity splits the day's AWS bill in pounds by each activity's share of starts and completions", () => {
@@ -711,7 +724,7 @@ describe("operatorSnapshotPublish", () => {
         .find((definition) => definition.id === "cost-and-value")
         .modes.find((each) => each.id === "cost-by-activity");
 
-      for (const view of ["v_cost_daily", "v_usd_gbp_daily", "v_activity_started_daily", "v_submissions_by_activity_daily"]) {
+      for (const view of ["v_cost_by_resource_daily", "v_usd_gbp_daily", "v_activity_started_daily", "v_submissions_by_activity_daily"]) {
         expect(mode.sql).toContain(view);
       }
       expect(mode.sql).toContain("billed_cost_usd) * arbitrary(fx.gbp_per_usd)");

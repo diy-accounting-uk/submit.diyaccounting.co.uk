@@ -1428,13 +1428,18 @@ const VALUE_AGAINST_COST_ORDER = [
 
 const quotedList = (ids) => ids.map((id) => `'${id}'`).join(", ");
 
-// The day's AWS bill in pounds: v_cost_daily's dollars at that day's rate from v_usd_gbp_daily,
-// as v_contribution_daily converts them. A day before the first rate has no row.
-const COST_GBP_CTE =
-  `cost AS (\n` +
-  `  SELECT c.day, sum(c.billed_cost_usd) * arbitrary(fx.gbp_per_usd) AS cost_gbp\n` +
-  `  FROM   v_cost_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
-  `  WHERE  ${dailyWindowFilter("c.day")}\n  GROUP  BY c.day)`;
+// The day's AWS bill in pounds, the monthly tax charge apart: v_cost_by_resource_daily's dollars at
+// that day's rate from v_usd_gbp_daily, as v_contribution_daily converts them. AWS bills the tax of
+// every service on the first of the month, so it would land on that one day's activities. A day
+// before the first rate has no row. A function, because COST_TAX_FILTER is declared below.
+function costGbpCte() {
+  return (
+    `cost AS (\n` +
+    `  SELECT c.day, sum(c.billed_cost_usd) * arbitrary(fx.gbp_per_usd) AS cost_gbp\n` +
+    `  FROM   v_cost_by_resource_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
+    `  WHERE  ${dailyWindowFilter("c.day")} AND NOT (${COST_TAX_FILTER})\n  GROUP  BY c.day)`
+  );
+}
 
 // The day's donations: Stripe donation charges and PayPal donation receipts, a count (charges counts
 // receipts only, never a refund row).
@@ -2363,21 +2368,22 @@ export function buildDailyChartDefinitions() {
         "Pounds per UTC day; Members by bundle is a count. The AWS bill is in dollars and is put into pounds at the day's " +
         "European Central Bank rate. Cost by activity splits the day's AWS bill across the activities in proportion to how " +
         "many times each was started or completed that day, because the bill carries no activity tag. Cost per activity " +
-        "by service divides each service's cost by all of the day's starts and completions. Members by bundle counts " +
-        "customers holding each subscription, and each complimentary grant, at the end of the day. A day the cost export " +
-        "has not reached yet draws no cost.",
+        "by service divides each service's cost by all of the day's starts and completions. Both leave out the monthly " +
+        "tax charge, which AWS bills on the first of the month. Members by bundle counts " +
+        "customers holding each subscription, and each complimentary grant, at the end of the day. In Value against cost, " +
+        "Contribution does not take off commission. A day the cost export has not reached yet draws no cost.",
       modes: [
         {
           id: "cost-by-activity",
           label: "Cost by activity",
           total: "All activities",
-          totalDescription: "The day's AWS bill in pounds, on a day with activity.",
+          totalDescription: "The day's AWS bill in pounds, tax apart, on a day with activity.",
           maxComponents: 12,
           labelOf: (id) => activityLabels()[id] ?? id,
           descriptionOf: (id) =>
             `The share of the day's AWS bill, in pounds, of ${activityLabels()[id] ?? id}: its starts and completions over all of the day's.`,
           sql:
-            `WITH ${COST_GBP_CTE},\n${ACTIVITIES_CTE}\n` +
+            `WITH ${costGbpCte()},\n${ACTIVITIES_CTE}\n` +
             `SELECT cast(a.day AS varchar) AS day, a.activity AS component,\n` +
             `       cast(c.cost_gbp * cast(a.events AS double) / cast(t.events AS double) AS double) AS value\n` +
             `FROM   activities a\nJOIN   activity_totals t ON t.day = a.day\nJOIN   cost c ON c.day = a.day\n` +
@@ -2387,15 +2393,15 @@ export function buildDailyChartDefinitions() {
           id: "cost-per-activity-by-service",
           label: "Cost per activity by service",
           total: "All services",
-          totalDescription: "The day's AWS bill in pounds over all of the day's starts and completions.",
+          totalDescription: "The day's AWS bill in pounds, tax apart, over all of the day's starts and completions.",
           maxComponents: 12,
           labelOf: (id) => id,
           descriptionOf: (id) => `Pounds billed for ${id} over all of the day's starts and completions.`,
           sql:
             `WITH service_cost AS (\n` +
             `  SELECT c.day, c.service_name, sum(c.billed_cost_usd) * arbitrary(fx.gbp_per_usd) AS cost_gbp\n` +
-            `  FROM   v_cost_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
-            `  WHERE  ${dailyWindowFilter("c.day")}\n  GROUP  BY 1, 2),\n${ACTIVITIES_CTE}\n` +
+            `  FROM   v_cost_by_resource_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
+            `  WHERE  ${dailyWindowFilter("c.day")} AND NOT (${COST_TAX_FILTER})\n  GROUP  BY 1, 2),\n${ACTIVITIES_CTE}\n` +
             `SELECT cast(s.day AS varchar) AS day, s.service_name AS component,\n` +
             `       cast(s.cost_gbp / cast(t.events AS double) AS double) AS value\n` +
             `FROM   service_cost s\nJOIN   activity_totals t ON t.day = s.day\n` +
