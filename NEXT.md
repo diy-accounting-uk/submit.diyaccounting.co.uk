@@ -56,21 +56,17 @@ The diya-gl.co.uk simplification rows (DGS1 to DGS22) share these facts; their p
 
 
 
-- [ ] **GLP4. The dated deadline list for a book and its year before and after.** Engine item 5 and CA3: a function that gives, from the book's period, the VAT stagger and the Companies House register, every deadline of the business (VAT returns and payments, the accounts, the CT600 and its payment, the confirmation statement, Self Assessment and the payments on account for a sole trader), each with its official dates and a status from one set (Overdue, Due soon, Not due yet, Filed, Filed late, Paid, Waiting for you), with filed, filed late and paid kept apart (LD1, LD2: the plan's Priya Shah Photography and October to December 2025 VAT examples become the tests). The VAT due date exists only as a workbook serial today (`app/lib/generator.js` `vatDueDateSerial`); the filed state comes from `diya-gl:filings`; Submit's `company_filing_deadlines` tool gives the Companies House dates, so the function takes them as input and makes no network call. It also adds the paid record: schema v4's `diya-gl:filings` holds filed dates only, so add a stored record of a payment (the filing, the amount and the date paid) that LDG7's "I have paid it" writes and the list reads as Paid (operator, 2026-12-12). Unblocks LDG2 (Ledger's shell), SUB5 and SUB7 in the plan. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP4; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Opus. **Size**: ~5 files. **Repository**: spreadsheets. **Wave set**: dune W1 eng-deadlines. In flight: the diya-gl npm publish, which the prod deploy after spreadsheets PR #244 (the brew-formula job installs the root dependencies) runs; proof: npm lists the new diya-gl version.
-
-- [ ] **GLP7. The sample-book generator and the `diya-gl:sample` marker.** CA1 and CA6: `sampleBook(scenario, asOf)` makes a DIYA-GL book for the plan's sample businesses (Marlow Joinery Ltd and Priya Shah Photography) as it stands on any date of their year, and marks it in book.toml with `diya-gl:sample` (the scenario and the date), added to the book schema and the specification. The same function serves tutorials, tests and demos; MAN22 adds the worked example ladder (the cheese shop through to the delivery driver) to it as scenarios. Unblocks GLP8 (tutorial step checks), then SUB6 and LDG15. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP7; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets. **Wave set**: dune W1 eng-new. In flight: the diya-gl npm publish, which the prod deploy after spreadsheets PR #244 (the brew-formula job installs the root dependencies) runs; proof: npm lists the new diya-gl version.
-
-
-
-
-- [ ] **GLP5. Year-end checks with an answered state.** The year-end checks (from `runBookChecks`) gain an answered state the owner sets ("I have checked this", with the date and an optional note), stored in the book, so a check the owner has answered stops asking; an answer clears when the lines behind the check change. Schema field and specification section as the shared facts say. Unblocks LDG6 (Ledger's year end) in the plan. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP5; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets. **Wave set**: dune W2 checks2. In flight: the diya-gl npm publish, which the prod deploy after spreadsheets PR #244 (the brew-formula job installs the root dependencies) runs; proof: npm lists the new diya-gl version.
 
 
 
 
 
 
-- [ ] **GLP9. The payroll journal import with provider presets and the net pay check.** CA5 and PY2: read a payroll provider's journal or summary CSV (BrightPay, Moneysoft, Sage, Xero, QuickBooks, and Basic PAYE Tools' figures saved as CSV) by a preset per provider kept as a data file anyone can add to, map it to the book's payroll lines (`sourceJournalID` `payroll`, the employee from `employees[]`), leave them unconfirmed until the owner confirms, and check that gross less deductions equals net for each employee and period. The payroll journal's source reference goes on each line (CA6). No tax or National Insurance is worked out and nothing is filed. Unblocks LDG14 and part of SUB7 in the plan. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP9; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files and the presets file. **Repository**: spreadsheets. **Wave set**: dune W1 eng-new. In flight: the diya-gl npm publish, which the prod deploy after spreadsheets PR #244 (the brew-formula job installs the root dependencies) runs; proof: npm lists the new diya-gl version.
+
+
+
+
+
 
 
 
@@ -83,7 +79,6 @@ The diya-gl.co.uk simplification rows (DGS1 to DGS22) share these facts; their p
 
 
 
-- [ ] **GLP10. The browser engine in the npm package: `prepack` runs `scripts/build-diya-gl-bundle.mjs`'s engine step into `dist/browser/` (the ES module and the assets it reads, with the standalone schema validators), and the package smoke test imports it, so Ledger's build copies the engine from a pinned diya-gl version and does not repeat the bundle build.** **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP10 (Tasks table; the sections it names hold the design); boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3. **Repository**: spreadsheets. **Wave set**: dune W1 deps. In flight: the diya-gl npm publish, which the prod deploy after spreadsheets PR #244 (the brew-formula job installs the root dependencies) runs; proof: npm lists the new diya-gl version.
 
 
 
