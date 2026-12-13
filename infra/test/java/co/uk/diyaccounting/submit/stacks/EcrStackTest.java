@@ -171,8 +171,8 @@ class EcrStackTest {
         }
     }
 
-    // The rules COST5b deployed: an any-tag rule ranked the application images among every other
-    // image in the repository.
+    // The rules before each kind of image had its own: an any-tag rule ranked the application
+    // images among every other image in the repository.
     private static final String ANY_TAG_RULES =
             """
             {"rules": [

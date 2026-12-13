@@ -455,6 +455,21 @@ describe("delete-deployment-stacks.sh", { timeout: 30000 }, () => {
     expect(stdout).toContain("No image in prod-env-ecr-us-east-1 carries live-prod-abc1234");
   });
 
+  test("keeps the live image tag, and says why, when a stack is force deleted", () => {
+    const { status, calls, stdout } = runScript({ STUB_FAILED: "AuthStack" });
+    expect(status).toBe(0);
+    expect(indexesOf(calls, "force-delete", ["AuthStack"]).length).toBe(1);
+    expect(calls.filter((call) => call.verb === "ecr-untag")).toEqual([]);
+    expect(stdout).toContain("Keeping live-prod-abc1234, because a stack may have left functions that run its image:");
+    expect(stdout).toContain(`${PREFIX}AuthStack in eu-west-2 was force deleted, which keeps the resources that failed to delete`);
+  });
+
+  test("keeps the live image tag when the force deleted stack is the background EdgeStack", () => {
+    const { calls, stdout } = runScript({ STUB_FAILED: "EdgeStack" });
+    expect(calls.filter((call) => call.verb === "ecr-untag")).toEqual([]);
+    expect(stdout).toContain(`${PREFIX}EdgeStack in us-east-1 was force deleted`);
+  });
+
   test("a live tag it cannot remove is printed and the teardown still ends cleanly", () => {
     const { status, stdout } = runScript({ STUB_ECR_FAIL: "1" });
     expect(status).toBe(0);

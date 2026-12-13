@@ -4,7 +4,7 @@
 
 # @capability OPS-146 Delete a deployment's app stacks in parallel waves
 # - **Use when:** a ci or prod deployment's `{deployment}-app-*` CloudFormation stacks must be deleted in dependency order, as fast as the order allows.
-# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends. Last it removes the deployment's `live-<deployment>` tag from its image in both ECR repositories, so the lifecycle rules can expire that image again.
+# - **Does:** delete-deployment-stacks.sh deletes the stacks in four phases. SelfDestruct, Ops and Publish go together in phase 1 and finish before anything else starts. Edge starts after phase 1 and runs in the background while phases 3 and 4 run, because a CloudFront distribution delete takes 3 to 17 minutes and nothing in phases 3 and 4 depends on it. ApiRoutes then Api is phase 3, with the routes and then ApiRoutes' authorizers of Api's HTTP API deleted one at a time first, leaving the API and Api's own authorizers to the stack delete, and the eleven Lambda stacks go together in phase 4. The script polls each stack every 5 seconds. Before a parallel wave it reads the CloudFormation exports and imports, and deletes the wave one stack at a time when a stack in it imports an export of another stack in it. A stack in DELETE_FAILED whose only failed resources are HTTP API authorizers (API Gateway throttles their parallel deletes) is deleted again plainly after 30 seconds, up to three times; a stack still DELETE_FAILED after that, or failed on any other resource, is deleted again with FORCE_DELETE_STACK. Each stack writes its own log, printed when its wave ends. Last, when every stack deleted cleanly, it removes the deployment's `live-<deployment>` tag from its image in both ECR repositories, so the lifecycle rules can expire that image again; after a forced delete it keeps the tag and prints why.
 # - **Run:** `scripts/delete-deployment-stacks.sh <deployment-name>`; called by `destroy-ci.yml` and `destroy-prod.yml`
 # - **Entry:** `scripts/delete-deployment-stacks.sh`
 # - **Files:** scripts/delete-deployment-stacks.sh, app/unit-tests/scripts/deleteDeploymentStacks.test.js, .github/workflows/destroy-ci.yml, .github/workflows/destroy-prod.yml
@@ -80,6 +80,14 @@ only_authorizers_failed_to_delete() {
   return 0
 }
 
+# A stack that did not delete cleanly may have left a function that runs the deployment's image,
+# so its reason is recorded and the live image tag stays. Waves run in background subshells, so
+# the record is a file, not a variable.
+KEPT_RESOURCES="$WORK_DIR/kept-resources"
+record_kept_resources() {
+  echo "$1" >>"$KEPT_RESOURCES"
+}
+
 delete_stack_in_region() {
   local STACK="$1" REGION="$2"
   local STATUS
@@ -106,6 +114,9 @@ delete_stack_in_region() {
     aws cloudformation delete-stack --stack-name "$STACK" --region "$REGION" \
       --deletion-mode FORCE_DELETE_STACK || true
     wait_for_stack_delete "$STACK" "$REGION" >/dev/null
+    record_kept_resources "$STACK in $REGION was force deleted, which keeps the resources that failed to delete"
+  elif [ "$STATUS" != "DOES_NOT_EXIST" ]; then
+    record_kept_resources "$STACK in $REGION ended $STATUS"
   fi
 }
 
@@ -295,5 +306,10 @@ cat "$WORK_DIR/edge.log"
 echo "=== Stack deletion complete ==="
 
 echo "=== Live image tag ==="
-remove_live_image_tag "${ENVIRONMENT}-env-ecr" eu-west-2
-remove_live_image_tag "${ENVIRONMENT}-env-ecr-us-east-1" us-east-1
+if [ -s "$KEPT_RESOURCES" ]; then
+  echo "Keeping $LIVE_IMAGE_TAG, because a stack may have left functions that run its image:"
+  while read -r LINE; do echo "  $LINE"; done <"$KEPT_RESOURCES"
+else
+  remove_live_image_tag "${ENVIRONMENT}-env-ecr" eu-west-2
+  remove_live_image_tag "${ENVIRONMENT}-env-ecr-us-east-1" us-east-1
+fi
