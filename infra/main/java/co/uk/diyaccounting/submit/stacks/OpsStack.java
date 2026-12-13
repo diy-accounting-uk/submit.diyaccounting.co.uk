@@ -22,6 +22,7 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.names.OpsNames;
 import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import java.util.ArrayList;
@@ -142,7 +143,7 @@ public class OpsStack extends Stack {
 
         @Value.Default
         default String opsGithubRepo() {
-            return "diy-accounting-uk/submit.diyaccounting.co.uk";
+            return OpsNames.ALARM_ISSUE_REPOSITORY;
         }
 
         // Both canaries run on the hour at this minute. A fixed minute rather than a rate, so

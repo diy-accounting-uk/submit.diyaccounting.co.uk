@@ -25,6 +25,7 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.ensureLogGroupWithDepende
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.names.OpsNames;
 import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import co.uk.diyaccounting.submit.utils.KindCdk;
@@ -104,7 +105,6 @@ import software.constructs.Construct;
 public class ObservabilityStack extends Stack {
 
     private static final String TRUSTED_EVENT_REPOSITORY = "diy-accounting-uk/private.diyaccounting.co.uk";
-    private static final String ALARM_ISSUE_REPOSITORY = "diy-accounting-uk/submit.diyaccounting.co.uk";
 
     // public Bucket trailBucket;
     public Trail trail;
@@ -1571,7 +1571,7 @@ public class ObservabilityStack extends Stack {
                 .with("GITHUB_APP_ID", props.githubAppId())
                 .with("GITHUB_APP_INSTALLATION_ID", props.githubAppInstallationId())
                 .with("GITHUB_APP_PRIVATE_KEY_SECRET_ID", privateKeySecretId)
-                .with("GITHUB_REPO", ALARM_ISSUE_REPOSITORY)
+                .with("GITHUB_REPO", OpsNames.ALARM_ISSUE_REPOSITORY)
                 .with("ALARM_ISSUE_LOCK_DYNAMODB_TABLE_NAME", props.sharedNames().data.alarmIssueLockTableName);
         var construct = new Lambda(
                 this,
