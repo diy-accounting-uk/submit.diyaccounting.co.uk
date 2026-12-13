@@ -30651,6 +30651,10 @@ cy = '''Wedi cadw {title} fel llyfr DIYA-GL newydd gyda {count} o linellau.'''
 hash = "18a1e1f9bfbf"
 cy = '''Ni chafodd y ffeil ei chadw: {reason}'''
 
+[strings."records.upload-subscribe"]
+hash = "b0b48453ad0f"
+cy = '''Ewch i’r dudalen tanysgrifiadau'''
+
 [strings."records.download-xlsx"]
 hash = "26b91175df9d"
 cy = '''Gweithlyfr'''

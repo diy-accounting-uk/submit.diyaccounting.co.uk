@@ -4467,6 +4467,7 @@ window.WELSH_TEXT = {
   "records.upload-no-product": "Nid oes llyfr DIYA-GL yn y ffeil hon y mae’r wefan hon yn ei ddarllen.",
   "records.upload-reading": "Yn darllen {name}...",
   "records.upload-saved": "Wedi cadw {title} fel llyfr DIYA-GL newydd gyda {count} o linellau.",
+  "records.upload-subscribe": "Ewch i’r dudalen tanysgrifiadau",
   "sa-pay.bank-intro":
     "Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich Cyfeirnod Unigryw y Trethdalwr a’r llythyren K ar ei ôl fel y cyfeirnod.",
   "sa-pay.budget-link": "Talu bob wythnos neu bob mis",
