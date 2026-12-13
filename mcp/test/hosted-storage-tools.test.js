@@ -63,6 +63,27 @@ describe("the hosted tools that keep a DIYA-GL book", () => {
     expect(session.book).toBeFalsy();
   });
 
+  it("checks the entitlement of the set the open book is in, a practice client's included", async () => {
+    store = fakeBookStore({ retention: "sandbox" });
+    vi.stubGlobal("fetch", store.fetch);
+    const entitlementQueries = () =>
+      store.fetch.mock.calls
+        .map(([url]) => new URL(url))
+        .filter((url) => url.pathname === "/api/v1/books")
+        .map((url) => url.search);
+    const session = newSession();
+    session.cloud = { bookId: "book-1", clientId: "client-1", etag: '"e1"' };
+
+    await HOSTED_OVERRIDES.add_sale_line.handler(session, {}).catch((error) => error);
+    expect(entitlementQueries()).toEqual(["?clientId=client-1"]);
+
+    await HOSTED_OVERRIDES.new_book.handler(session, {}).catch((error) => error);
+    expect(entitlementQueries()).toEqual(["?clientId=client-1", ""]);
+
+    await HOSTED_OVERRIDES.new_book.handler(session, { clientId: "client-2" }).catch((error) => error);
+    expect(entitlementQueries()).toEqual(["?clientId=client-1", "", "?clientId=client-2"]);
+  });
+
   it("lets a Resident Pro caller start a DIYA-GL book", async () => {
     store = fakeBookStore();
     vi.stubGlobal("fetch", store.fetch);

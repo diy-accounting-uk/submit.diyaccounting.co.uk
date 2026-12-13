@@ -73,7 +73,8 @@ export async function requireResidentPro(session, { clientId } = {}) {
 
 /**
  * The overrides of the tools that keep a book, each refusing a caller without Resident Pro before
- * its own handler runs.
+ * its own handler runs. A tool that takes clientId keeps the book in the set it names; any other
+ * keeps it in the set of the book open in the conversation, a practice client's book included.
  * @param {Object} overrides - the hosted overrides, keyed by tool name
  * @param {string[]} names - the tools among them that keep a book
  * @returns {Object} the same overrides with those handlers guarded
@@ -87,7 +88,8 @@ export function guardKeepingABook(overrides, names) {
         {
           ...tool,
           handler: async (session, params = {}) => {
-            await requireResidentPro(session, { clientId: params.clientId });
+            const clientId = "clientId" in (tool.inputSchema ?? {}) ? params.clientId : (session.cloud?.clientId ?? undefined);
+            await requireResidentPro(session, { clientId });
             return tool.handler(session, params);
           },
         },

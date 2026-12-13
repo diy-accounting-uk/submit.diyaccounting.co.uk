@@ -168,8 +168,9 @@ public class DiyaGlStack extends Stack {
                 .with("DIYA_GL_ALLOWED_ORIGINS", props.booksAllowedOrigins())
                 .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName());
 
-        // List GET reports the caller's live entitlement alongside the book list, so it alone
-        // needs this bundle lookup; DELETE and Version GET don't carry it. Version GET's
+        // List GET reports the caller's live entitlement alongside the book list, and the documents
+        // route refuses an inbound address or a stored document without it; DELETE and Version GET
+        // don't carry it. Version GET's
         // book-expired check reads the book's own retention and expiresAt, which the billing
         // webhook keeps current on a lapse or a resubscribe, rather than checking the bundle live.
         var entitlementReadEnv = new PopulatedMap<String, String>(commonEnv)
@@ -541,7 +542,7 @@ public class DiyaGlStack extends Stack {
         // book under documents/, and GET .../inbox answers the book's inbound email address, made on
         // first ask. Its routes go to ApiStack with the book links.
         // ============================================================================
-        var diyaGlDocumentsEnv = new PopulatedMap<String, String>(commonEnv)
+        var diyaGlDocumentsEnv = new PopulatedMap<String, String>(entitlementReadEnv)
                 .with("BOOK_INBOX_DOMAIN", props.sharedNames().email.bookInboxDomain);
         var diyaGlDocumentsApiLambda = new ApiLambda(
                 this,
@@ -600,6 +601,8 @@ public class DiyaGlStack extends Stack {
                 .resources(List.of(diyaGlBucketArn))
                 .build());
         practiceClientsTable.grant(this.diyaGlDocumentsLambda, "dynamodb:GetItem");
+        // An inbound address or a stored document needs the caller's Resident Pro entitlement.
+        bundlesTable.grant(this.diyaGlDocumentsLambda, "dynamodb:Query");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlDocumentsLambda, region, account, props.envName());
         // The response helper warms the operator list on every API call
         OperatorEmailsHelper.grantOperatorEmailsAccess(this.diyaGlDocumentsLambda, region, account, props.envName());

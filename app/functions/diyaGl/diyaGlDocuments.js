@@ -25,6 +25,7 @@ import {
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { respondWithDiyaGlCors } from "../../lib/diyaGlCors.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { entitlementFor, refusalUnlessResident } from "../../services/diyaGlEntitlement.js";
 import { isValidBookId, resolveOwnerPrefix, readMetadata } from "../../data/s3DiyaGlRepository.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
 import { ensureInboxToken, listDocuments, putDocument, replaceInboxToken } from "../../data/s3BookDocumentsRepository.js";
@@ -121,6 +122,15 @@ export async function ingestHandler(event) {
       }
       const retention = metadataResult.metadata.retention;
       const method = methodOf(event);
+
+      // An inbound address and a stored document are kept beside the book, so they need the
+      // entitlement a save needs; listing the documents is a read.
+      if (method !== "GET" || isInboxRoute(event)) {
+        const refusal = refusalUnlessResident(await entitlementFor(user.sub, clientId), clientId);
+        if (refusal) {
+          return http403ForbiddenResponse({ request, headers: corsHeaders, message: refusal.message, error: refusal });
+        }
+      }
 
       if (method === "GET" && isInboxRoute(event)) {
         const token = await ensureInboxToken({ ownerPrefix, bookId, retention });

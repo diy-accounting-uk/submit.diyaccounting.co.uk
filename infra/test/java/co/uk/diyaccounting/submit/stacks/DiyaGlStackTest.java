@@ -147,6 +147,34 @@ class DiyaGlStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void theDocumentsFunctionGetsBundleAccessToRefuseACallerWithoutResidentPro() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+        String functionName = (String) ((Map<String, Object>) template.findResources("AWS::Lambda::Function")
+                        .get(stack.getLogicalId((CfnElement)
+                                stack.diyaGlDocumentsLambda.getNode().getDefaultChild()))
+                        .get("Properties"))
+                .get("FunctionName");
+
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        functionName,
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "DIYA_GL_RESIDENT_TIER", "true",
+                                        "BUNDLE_DYNAMODB_TABLE_NAME", "docs-env-bundles")))))));
+        assertTrue(
+                iamStatementsForFunction(template, functionName).stream()
+                        .anyMatch(statement -> actionsOf(statement).contains("dynamodb:Query")),
+                "expected " + functionName + " to have dynamodb:Query on the bundles table");
+    }
+
+    @Test
     void theVersionFunctionGetsNoBundleAccessSinceTheBookMetadataCarriesItsOwnTier() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
