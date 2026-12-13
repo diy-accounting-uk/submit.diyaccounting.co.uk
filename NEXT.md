@@ -18,7 +18,7 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-0d20155** (`deploy.yml` run 49107657449 of `main` at 0d201556e6, 2026-12-13; it carries wave set dune, submit PR #944). prod-00dc0dc is the outgoing set: `destroy-prod.yml` run 49112777379 removes it when `deploy.yml` run 49113591346 ends. prod-edef665 stands in part (4 stacks complete, 8 `ROLLBACK_COMPLETE`) after that run failed on the IAM role quota (AL49). The analytics buckets are in submit-lake (240256170924).
+**Prod runs deployment prod-0d20155** (`deploy.yml` run 49107657449 of `main` at 0d201556e6, 2026-12-13; it carries wave set dune, submit PR #944). prod-00dc0dc is gone (`destroy-prod.yml` run 49112777379). prod-edef665 stands in part (4 stacks complete, 8 `ROLLBACK_COMPLETE`) after `deploy.yml` run 49113591346 failed on the IAM role quota; it is spare (OAL49). The analytics buckets are in submit-lake (240256170924).
 **ci**: ci-set1 stands at 7aafa7916e (wave set dune's set branch) and is `/submit/ci/last-known-good-deployment`.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
