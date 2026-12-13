@@ -19243,6 +19243,10 @@ cy = '''<strong>Tocynnau dilysu</strong>: Tocynnau mynediad, hunaniaeth ac adnew
 hash = "8930ec0f6f81"
 cy = '''<strong>Tocynnau OAuth CThEF</strong>: Tocynnau mynediad dros dro a geir pan fyddwch yn awdurdodi mynediad at CThEF (nid ydynt yn cael eu storio yn y tymor hir)'''
 
+[strings."privacy.spreadsheet-downloads-list-with-resident-pro-c62c4d"]
+hash = "c62c4da71b33"
+cy = '''<strong>Rhestr lawrlwythiadau taenlenni</strong>: gyda Resident Pro, pob pecyn taenlen a lawrlwythwch yn Submit a’r diwrnod y gwnaethoch ei lawrlwytho: enw a chyfeiriad y pecyn, neu ar gyfer pecyn a gynhyrchwyd ar gyfer cwmni, rhif y cwmni a diwedd y flwyddyn. Rydych yn dileu eitem o’r rhestr, ac rydym yn dileu’r rhestr pan fyddwn yn dileu eich cyfrif.'''
+
 [strings."privacy.vat-submission-data-219169"]
 hash = "2191696fbf6d"
 cy = '''Data cyflwyniad TAW'''

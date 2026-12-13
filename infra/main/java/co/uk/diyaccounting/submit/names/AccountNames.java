@@ -417,6 +417,15 @@ public class AccountNames {
     public String accountSettingsPutLambdaUrlPath;
     public boolean accountSettingsPutLambdaJwtAuthorizer;
     public boolean accountSettingsPutLambdaCustomAuthorizer;
+    public String spreadsheetDownloadsIngestLambdaHandler;
+    public String spreadsheetDownloadsIngestLambdaFunctionName;
+    public String spreadsheetDownloadsIngestLambdaArn;
+    public String spreadsheetDownloadsIngestProvisionedConcurrencyLambdaAliasArn;
+    public HttpMethod spreadsheetDownloadsLambdaHttpMethod;
+    public String spreadsheetDownloadsLambdaUrlPath;
+    public boolean spreadsheetDownloadsLambdaJwtAuthorizer;
+    public boolean spreadsheetDownloadsLambdaCustomAuthorizer;
+    public String spreadsheetDownloadsDeleteUrlPath;
 
     public AccountNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
@@ -1588,5 +1597,43 @@ public class AccountNames {
                 "%s-%s".formatted(root.appLambdaArnPrefix, dueListCalendarGetLambdaHandlerDashed);
         this.dueListCalendarGetIngestProvisionedConcurrencyLambdaAliasArn =
                 "%s:%s".formatted(this.dueListCalendarGetIngestLambdaArn, root.provisionedConcurrencyAliasName);
+
+        // Spreadsheet downloads Lambda (standard JWT auth): GET answers the list, POST adds a download,
+        // and DELETE on a download's own path deletes it.
+        this.spreadsheetDownloadsLambdaHttpMethod = HttpMethod.GET;
+        this.spreadsheetDownloadsLambdaUrlPath = "/api/v1/spreadsheets/downloads";
+        this.spreadsheetDownloadsLambdaJwtAuthorizer = true;
+        this.spreadsheetDownloadsLambdaCustomAuthorizer = false;
+        this.spreadsheetDownloadsDeleteUrlPath = "/api/v1/spreadsheets/downloads/{downloadId}";
+        var spreadsheetDownloadsLambdaHandlerName = "spreadsheetDownloads.ingestHandler";
+        var spreadsheetDownloadsLambdaHandlerDashed =
+                ResourceNameUtils.convertCamelCaseToDashSeparated(spreadsheetDownloadsLambdaHandlerName);
+        this.spreadsheetDownloadsIngestLambdaFunctionName =
+                "%s-%s".formatted(root.appResourceNamePrefix, spreadsheetDownloadsLambdaHandlerDashed);
+        this.spreadsheetDownloadsIngestLambdaHandler =
+                "%s/account/%s".formatted(root.appLambdaHandlerPrefix, spreadsheetDownloadsLambdaHandlerName);
+        this.spreadsheetDownloadsIngestLambdaArn =
+                "%s-%s".formatted(root.appLambdaArnPrefix, spreadsheetDownloadsLambdaHandlerDashed);
+        this.spreadsheetDownloadsIngestProvisionedConcurrencyLambdaAliasArn =
+                "%s:%s".formatted(this.spreadsheetDownloadsIngestLambdaArn, root.provisionedConcurrencyAliasName);
+        root.publishedApiLambdas.add(new PublishedLambda(
+                HttpMethod.GET,
+                this.spreadsheetDownloadsLambdaUrlPath,
+                "List spreadsheet downloads",
+                "Answers the spreadsheet packages the authenticated user downloaded with Resident Pro, newest first",
+                "listSpreadsheetDownloads"));
+        root.publishedApiLambdas.add(new PublishedLambda(
+                HttpMethod.POST,
+                this.spreadsheetDownloadsLambdaUrlPath,
+                "Record a spreadsheet download",
+                "Adds a package from the spreadsheets site, or a generated package's company number and year end, to the list",
+                "addSpreadsheetDownload"));
+        root.publishedApiLambdas.add(new PublishedLambda(
+                HttpMethod.DELETE,
+                this.spreadsheetDownloadsDeleteUrlPath,
+                "Delete a spreadsheet download",
+                "Deletes one package from the authenticated user's spreadsheet downloads list",
+                "deleteSpreadsheetDownload",
+                List.of(new ApiParameter("downloadId", "path", true, "The download's id"))));
     }
 }

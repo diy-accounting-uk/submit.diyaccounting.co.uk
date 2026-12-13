@@ -528,6 +528,38 @@ describe("bundleEnforcement.js", () => {
       });
     });
 
+    describe("an activity reached through a bundle's includes", () => {
+      const expiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      function downloadsEvent() {
+        process.env.ENVIRONMENT_NAME = "ci";
+        const authorizerContext = {
+          "sub": "downloads-user",
+          "cognito:username": "test",
+          "email": "downloads@test.diyaccounting.co.uk",
+          "scope": "read write",
+        };
+        return buildEvent(makeJWT("downloads-user"), authorizerContext, "/api/v1/spreadsheets/downloads");
+      }
+
+      test.each(["resident-tax-agent", "resident-pro-comp"])(
+        "lets a caller holding %s, which includes resident-pro, reach an activity that names resident-pro",
+        async (bundleId) => {
+          getUserBundles.mockResolvedValue([{ bundleId, expiry: expiry() }]);
+
+          await expect(enforceBundles(downloadsEvent())).resolves.not.toThrow();
+        },
+      );
+
+      test("refuses a caller holding a bundle that includes nothing and is not named by the activity", async () => {
+        getUserBundles.mockResolvedValue([{ bundleId: "resident-vat", expiry: expiry() }]);
+
+        await expect(enforceBundles(downloadsEvent())).rejects.toMatchObject({
+          name: "BundleEntitlementError",
+          details: { code: "BUNDLE_FORBIDDEN", requiredBundleIds: expect.arrayContaining(["resident-pro"]) },
+        });
+      });
+    });
+
     describe("Companies House routes for a caller holding only the automatic default bundle", () => {
       const filingRoutes = [
         "/api/v1/companies-house/accounts",

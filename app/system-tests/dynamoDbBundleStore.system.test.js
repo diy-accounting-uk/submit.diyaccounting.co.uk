@@ -202,3 +202,55 @@ describe("System: the time the record of first sources began with local dynalite
     expect(await store.getFirstAccountSource("first-source-user")).not.toHaveProperty("firstSourceRecordBeganAt");
   });
 });
+
+describe("System: the spreadsheet downloads list with local dynalite", () => {
+  const generated = (index) => {
+    const entry = { kind: "generated", companyNumber: `SC${String(index).padStart(6, "0")}`, yearEnd: "2026-03-31" };
+    return { id: `${String(index).padStart(16, "0")}`, ...entry, downloadedAt: `2026-12-01T09:${String(index).padStart(2, "0")}:00.000Z` };
+  };
+
+  it("adds many downloads at once and keeps every one, up to the cap, with the other settings as they were", async () => {
+    const userId = "downloads-concurrent-user";
+    await store.updateAccountSettings(userId, { passGeneration: false });
+
+    const outcomes = await Promise.all(
+      Array.from({ length: 12 }, (_, index) => store.addSpreadsheetDownload(userId, generated(index), 10)),
+    );
+
+    expect((await store.getAccountSettings(userId)).passGeneration).toBe(false);
+    const stored = await store.getSpreadsheetDownloads(userId);
+    expect(stored).toHaveLength(10);
+    expect(outcomes.filter((outcome) => outcome.status === "added")).toHaveLength(10);
+    expect(outcomes.filter((outcome) => outcome.status === "full")).toHaveLength(2);
+  });
+
+  it("adds a download already on the list once, answers the list oldest first, and removes one download", async () => {
+    const userId = "downloads-duplicate-user";
+    const [first, second] = await Promise.all([
+      store.addSpreadsheetDownload(userId, generated(2), 50),
+      store.addSpreadsheetDownload(userId, generated(2), 50),
+    ]);
+    expect([first.status, second.status].sort()).toEqual(["added", "unchanged"]);
+    await store.addSpreadsheetDownload(userId, generated(1), 50);
+    expect((await store.getSpreadsheetDownloads(userId)).map((entry) => entry.id)).toEqual([generated(1).id, generated(2).id]);
+
+    expect((await store.removeSpreadsheetDownload(userId, generated(9).id)).status).toBe("unchanged");
+    const removed = await store.removeSpreadsheetDownload(userId, generated(2).id);
+    expect(removed.status).toBe("removed");
+    expect(removed.downloads.map((entry) => entry.id)).toEqual([generated(1).id]);
+  });
+
+  it("loses neither a downloads change nor a watch list change made at the same moment", async () => {
+    const userId = "downloads-and-watch-list-user";
+    await store.addSpreadsheetDownload(userId, generated(1), 50);
+
+    await Promise.all([
+      store.addToWatchedCompanies(userId, "00000001", 50),
+      store.addSpreadsheetDownload(userId, generated(2), 50),
+      store.removeSpreadsheetDownload(userId, generated(1).id),
+    ]);
+
+    expect((await store.getAccountSettings(userId)).watchedCompanies).toEqual(["00000001"]);
+    expect((await store.getSpreadsheetDownloads(userId)).map((entry) => entry.id)).toEqual([generated(2).id]);
+  });
+});

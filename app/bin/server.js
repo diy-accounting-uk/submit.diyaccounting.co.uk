@@ -37,6 +37,7 @@ import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundle
 import { apiEndpoint as bundlePostApiEndpoint } from "../functions/account/bundlePost.js";
 import { apiEndpoint as bundleDeleteApiEndpoint } from "../functions/account/bundleDelete.js";
 import { apiEndpoint as accountSettingsPutApiEndpoint } from "../functions/account/accountSettingsPut.js";
+import { apiEndpoint as spreadsheetDownloadsApiEndpoint } from "../functions/account/spreadsheetDownloads.js";
 import { apiEndpoint as dueListGetApiEndpoint } from "../functions/account/dueListGet.js";
 import { apiEndpoint as dueListBusinessPutApiEndpoint } from "../functions/account/dueListBusinessPut.js";
 import { apiEndpoint as dueListRowsPostApiEndpoint } from "../functions/account/dueListRowsPost.js";
@@ -473,6 +474,7 @@ bundleGetApiEndpoint(app);
 bundlePostApiEndpoint(app);
 bundleDeleteApiEndpoint(app);
 accountSettingsPutApiEndpoint(app);
+spreadsheetDownloadsApiEndpoint(app);
 dueListGetApiEndpoint(app);
 dueListBusinessPutApiEndpoint(app);
 dueListRowsPostApiEndpoint(app);

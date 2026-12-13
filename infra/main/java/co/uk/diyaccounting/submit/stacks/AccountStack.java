@@ -229,6 +229,9 @@ public class AccountStack extends Stack {
     public AbstractApiLambdaProps accountSettingsPutLambdaProps;
     public Function accountSettingsPutLambda;
     public ILogGroup accountSettingsPutLambdaLogGroup;
+    public AbstractApiLambdaProps spreadsheetDownloadsLambdaProps;
+    public Function spreadsheetDownloadsLambda;
+    public ILogGroup spreadsheetDownloadsLambdaLogGroup;
 
     public List<AbstractApiLambdaProps> lambdaFunctionProps;
 
@@ -2536,6 +2539,61 @@ public class AccountStack extends Stack {
         infof(
                 "Created Account Settings PUT Lambda %s",
                 this.accountSettingsPutLambda.getNode().getId());
+
+        // ============================================================================
+        // Spreadsheet downloads Lambda (standard JWT auth): the list on the account's settings item
+        // ============================================================================
+        var spreadsheetDownloadsLambdaEnv = new PopulatedMap<String, String>()
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("ENVIRONMENT_NAME", props.envName());
+        var spreadsheetDownloadsApiLambda = new ApiLambda(
+                this,
+                ApiLambdaProps.builder()
+                        .idPrefix(props.sharedNames().account.spreadsheetDownloadsIngestLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().account.spreadsheetDownloadsIngestLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().account.spreadsheetDownloadsIngestLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().account.spreadsheetDownloadsIngestLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
+                                .account
+                                .spreadsheetDownloadsIngestProvisionedConcurrencyLambdaAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .httpMethod(props.sharedNames().account.spreadsheetDownloadsLambdaHttpMethod)
+                        .urlPath(props.sharedNames().account.spreadsheetDownloadsLambdaUrlPath)
+                        .jwtAuthorizer(props.sharedNames().account.spreadsheetDownloadsLambdaJwtAuthorizer)
+                        .customAuthorizer(props.sharedNames().account.spreadsheetDownloadsLambdaCustomAuthorizer)
+                        .environment(spreadsheetDownloadsLambdaEnv)
+                        .build());
+        healthCheckedFunctions.add(spreadsheetDownloadsApiLambda);
+        this.spreadsheetDownloadsLambdaProps = spreadsheetDownloadsApiLambda.apiProps;
+        this.spreadsheetDownloadsLambda = spreadsheetDownloadsApiLambda.ingestLambda;
+        this.spreadsheetDownloadsLambdaLogGroup = spreadsheetDownloadsApiLambda.logGroup;
+        this.lambdaFunctionProps.add(this.spreadsheetDownloadsLambdaProps);
+        // Adding and deleting a download are further routes on the same Lambda.
+        this.lambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(this.spreadsheetDownloadsLambdaProps)
+                .httpMethod(HttpMethod.POST)
+                .urlPath(props.sharedNames().account.spreadsheetDownloadsLambdaUrlPath)
+                .build());
+        this.lambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(this.spreadsheetDownloadsLambdaProps)
+                .httpMethod(HttpMethod.DELETE)
+                .urlPath(props.sharedNames().account.spreadsheetDownloadsDeleteUrlPath)
+                .build());
+        // The handler creates the settings item once, sets and removes one download on it, and reads the
+        // account's bundles and the operator list to check the download-spreadsheets activity.
+        bundlesTable.grant(
+                this.spreadsheetDownloadsLambda,
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:Query");
+        SubHashSaltHelper.grantSaltAccess(this.spreadsheetDownloadsLambda, region, account, props.envName());
+        OperatorEmailsHelper.grantOperatorEmailsAccess(
+                this.spreadsheetDownloadsLambda, region, account, props.envName());
 
         // ============================================================================
         // Due list Lambdas (standard JWT auth): the account's businesses and the rows due for them
