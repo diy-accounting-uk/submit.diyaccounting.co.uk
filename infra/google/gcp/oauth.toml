@@ -56,6 +56,8 @@ javascript_origins = [
   "https://ci-set2.submit.diyaccounting.co.uk",
   "https://diya-gl.co.uk",
   "https://ci.diya-gl.co.uk",
+  "https://ledger.diyaccounting.co.uk",
+  "https://ci-ledger.diyaccounting.co.uk",
 ]
 
   # The brand is the sign-in client's: same project, same consent screen.

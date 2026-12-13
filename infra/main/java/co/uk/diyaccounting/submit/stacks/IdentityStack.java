@@ -1082,6 +1082,14 @@ public class IdentityStack extends Stack {
     // ci.diya-gl.co.uk (every environment). Cognito requires an exact match per callback/logout URL.
     private static final List<String> ROOT_PATH_PREFIXES = List.of("/");
 
+    // DIYA Ledger signs in from its shell at the root of ledger.diyaccounting.co.uk (prod only)
+    // and ci-ledger.diyaccounting.co.uk (every environment).
+    private static List<String> ledgerHosts(String envName) {
+        return "prod".equals(envName)
+                ? List.of("https://ledger.diyaccounting.co.uk", "https://ci-ledger.diyaccounting.co.uk")
+                : List.of("https://ci-ledger.diyaccounting.co.uk");
+    }
+
     private static List<String> buildBooksUrls(String envName) {
         var diyaGlHosts = "prod".equals(envName)
                 ? List.of("https://diya-gl.co.uk", "https://ci.diya-gl.co.uk")
@@ -1095,6 +1103,10 @@ public class IdentityStack extends Stack {
                     urls.add(host + prefix + page);
                 }
             }
+        }
+        for (var host : ledgerHosts(envName)) {
+            urls.add(host + "/");
+            urls.add(host + "/index.html");
         }
         return urls;
     }

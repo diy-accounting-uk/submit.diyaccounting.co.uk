@@ -56,7 +56,7 @@ describe("google-api-keys parseConfig", () => {
     expect(() => parseConfig(TOML.replace(/allowed_referrers = .*/, "allowed_referrers = []"))).toThrow(/unrestricted/);
     expect(() => parseConfig(TOML.replace(/api_services = .*/, "api_services = []"))).toThrow(/unrestricted/);
   });
-  it("declares Drive and Picker with the site, ci, diya-gl and docs referrers", () => {
+  it("declares Drive and Picker with the site, ci, diya-gl, DIYA Ledger and docs referrers", () => {
     const declared = parseConfig(fs.readFileSync("infra/google/gcp/api-keys.toml", "utf-8")).keys[0];
     expect(declared.apiServices).toEqual(["drive.googleapis.com", "picker.googleapis.com"]);
     expect(declared.allowedReferrers).toEqual(
@@ -66,6 +66,8 @@ describe("google-api-keys parseConfig", () => {
         "https://ci-set2.submit.diyaccounting.co.uk/*",
         "https://diya-gl.co.uk/*",
         "https://ci.diya-gl.co.uk/*",
+        "https://ledger.diyaccounting.co.uk/*",
+        "https://ci-ledger.diyaccounting.co.uk/*",
         "https://docs.google.com/*",
       ]),
     );

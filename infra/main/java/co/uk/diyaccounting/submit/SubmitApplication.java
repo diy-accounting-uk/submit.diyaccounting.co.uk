@@ -228,11 +228,7 @@ public class SubmitApplication {
                 "COGNITO_MCP_CLIENT_ID",
                 appProps.mcpUserPoolClientId != null ? appProps.mcpUserPoolClientId : "",
                 "(from mcpUserPoolClientId in cdk.json)");
-        // The books page runs on the DIYA-GL site's own origins: diya-gl.co.uk on prod,
-        // ci.diya-gl.co.uk on every environment, and http://localhost:3001 for local dev.
-        var booksAllowedOrigins = "prod".equals(envName)
-                ? "https://diya-gl.co.uk,https://ci.diya-gl.co.uk"
-                : "https://ci.diya-gl.co.uk,http://localhost:3001";
+        var booksAllowedOrigins = booksAllowedOrigins(envName);
         // A checkout or portal returnTo is allowed from the DIYA-GL pages' origins (the same
         // list the books routes use) plus this deployment's own origin, since bundles.html lives
         // there too.
@@ -1064,6 +1060,18 @@ public class SubmitApplication {
         }
 
         CostAllocationTags.applyTo(app, envName, deploymentName);
+    }
+
+    /**
+     * The origins whose pages call the books routes, the book link route and the checkout
+     * return: the DIYA-GL site and DIYA Ledger. Prod takes both sites' prod and ci hosts; every
+     * other environment takes the ci hosts and http://localhost:3001 for local dev.
+     */
+    static String booksAllowedOrigins(String envName) {
+        return "prod".equals(envName)
+                ? "https://diya-gl.co.uk,https://ci.diya-gl.co.uk,"
+                        + "https://ledger.diyaccounting.co.uk,https://ci-ledger.diyaccounting.co.uk"
+                : "https://ci.diya-gl.co.uk,https://ci-ledger.diyaccounting.co.uk,http://localhost:3001";
     }
 
     // populate from cdk.json context using exact camelCase keys

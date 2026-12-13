@@ -25,5 +25,7 @@ allowed_referrers = [
   "https://ci-set2.submit.diyaccounting.co.uk/*",
   "https://diya-gl.co.uk/*",
   "https://ci.diya-gl.co.uk/*",
+  "https://ledger.diyaccounting.co.uk/*",
+  "https://ci-ledger.diyaccounting.co.uk/*",
   "https://docs.google.com/*",
 ]

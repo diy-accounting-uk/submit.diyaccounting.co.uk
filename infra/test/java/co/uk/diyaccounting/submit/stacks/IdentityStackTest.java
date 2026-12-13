@@ -170,7 +170,7 @@ class IdentityStackTest {
     }
 
     @Test
-    void ciBooksClientCallbackAndLogoutUrlsCoverTheCiHostAndLocalhost() {
+    void ciBooksClientCallbackAndLogoutUrlsCoverTheCiHostsAndLocalhost() {
         IdentityStack stack = synthIdentityStack("ci");
         Template template = Template.fromStack(stack);
 
@@ -186,7 +186,9 @@ class IdentityStackTest {
                 "http://localhost:3001/bst.html",
                 "http://localhost:3001/se.html",
                 "http://localhost:3001/taxi.html",
-                "http://localhost:3001/ltd.html");
+                "http://localhost:3001/ltd.html",
+                "https://ci-ledger.diyaccounting.co.uk/",
+                "https://ci-ledger.diyaccounting.co.uk/index.html");
 
         template.hasResourceProperties(
                 "AWS::Cognito::UserPoolClient",
@@ -200,7 +202,7 @@ class IdentityStackTest {
     }
 
     @Test
-    void prodBooksClientCallbackAndLogoutUrlsCoverTheDiyaGlProdAndCiHosts() {
+    void prodBooksClientCallbackAndLogoutUrlsCoverTheDiyaGlAndLedgerProdAndCiHosts() {
         IdentityStack stack = synthIdentityStack("prod");
         Template template = Template.fromStack(stack);
 
@@ -216,7 +218,11 @@ class IdentityStackTest {
                 "https://ci.diya-gl.co.uk/bst.html",
                 "https://ci.diya-gl.co.uk/se.html",
                 "https://ci.diya-gl.co.uk/taxi.html",
-                "https://ci.diya-gl.co.uk/ltd.html");
+                "https://ci.diya-gl.co.uk/ltd.html",
+                "https://ledger.diyaccounting.co.uk/",
+                "https://ledger.diyaccounting.co.uk/index.html",
+                "https://ci-ledger.diyaccounting.co.uk/",
+                "https://ci-ledger.diyaccounting.co.uk/index.html");
 
         template.hasResourceProperties(
                 "AWS::Cognito::UserPoolClient",
