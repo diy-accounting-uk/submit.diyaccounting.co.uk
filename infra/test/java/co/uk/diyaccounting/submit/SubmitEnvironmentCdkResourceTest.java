@@ -210,15 +210,17 @@ class SubmitEnvironmentCdkResourceTest {
         // CompaniesHouseLookupBudgetRefusedAlarm, PublicCompaniesHouseBudgetSpentAlarm and
         // HmrcFraudHeaderViolationAlarm, HmrcFraudHeaderRuleFailureAlarm, IntegrationCallRecordFailedAlarm,
         // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 16 alarms, and the trusted
-        // event function's Errors alarm and the stack error alarm make 18.
-        observability.resourceCountIs("AWS::CloudWatch::Alarm", 18);
+        // event function's Errors alarm and the stack error alarm make 18; the live image check's
+        // missing-image and errors alarms make 20.
+        observability.resourceCountIs("AWS::CloudWatch::Alarm", 20);
         observability.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
-        observability.resourceCountIs("AWS::Lambda::Function", 3);
-        observability.resourceCountIs("AWS::IAM::Role", 7);
+        observability.resourceCountIs("AWS::Lambda::Function", 4);
+        observability.resourceCountIs("AWS::IAM::Role", 8);
         observability.resourceCountIs("AWS::Cognito::IdentityPool", 0);
         // Only prod opens issues for Health and ACM events, so this environment has the function
-        // and no rule for it: the six rules are the security rules.
-        observability.resourceCountIs("AWS::Events::Rule", 6);
+        // and no rule for it: six rules are the security rules, and the seventh runs the live image
+        // check hourly.
+        observability.resourceCountIs("AWS::Events::Rule", 7);
         assertEquals(
                 0,
                 observability

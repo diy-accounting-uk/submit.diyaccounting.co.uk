@@ -213,6 +213,58 @@ class ObservabilityStackTest {
     }
 
     @Test
+    void checksTheLiveDeploymentsImageHourlyAndAlarmsOnOneMissing() {
+        Template template = Template.fromStack(synthObservabilityStack());
+
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        "docs-env-live-image-check",
+                        "PackageType",
+                        "Image",
+                        "ImageConfig",
+                        Map.of("Command", List.of("app/functions/infra/liveImageCheck.ingestHandler")),
+                        "Environment",
+                        Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "ENVIRONMENT_NAME",
+                                        "docs",
+                                        "APEX_DOMAIN",
+                                        Match.stringLikeRegexp("^docs-.+"),
+                                        "HOLDING_DOMAIN",
+                                        Match.stringLikeRegexp(".*holding.*")))))));
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(
+                        Map.of("Name", "docs-env-live-image-check-schedule", "ScheduleExpression", "rate(1 hour)")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        "docs-env-live-image-missing",
+                        "Namespace",
+                        "Submit/Ops",
+                        "MetricName",
+                        "LiveImageMissing",
+                        "Dimensions",
+                        List.of(Map.of("Name", "EnvironmentName", "Value", "docs")),
+                        "Statistic",
+                        "Maximum",
+                        "Period",
+                        3600,
+                        "Threshold",
+                        1,
+                        "ComparisonOperator",
+                        "GreaterThanOrEqualToThreshold",
+                        "AlarmDescription",
+                        Match.stringLikeRegexp(".*npm run deploy:app-docs -- --deployment <name> --skip-web.*"))));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm", Match.objectLike(Map.of("AlarmName", "docs-env-live-image-check-errors")));
+    }
+
+    @Test
     void createsNoCloudWatchDashboard() {
         Template template = Template.fromStack(synthObservabilityStack());
 

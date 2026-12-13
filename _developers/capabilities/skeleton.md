@@ -411,6 +411,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- /generated:group alarms-triage-and-probes-ops -->
 
 <!-- capability OPS-17 -->
+<!-- capability OPS-220 -->
 <!-- capability OPS-18 -->
 <!-- capability OPS-19 -->
 <!-- capability OPS-20 -->
