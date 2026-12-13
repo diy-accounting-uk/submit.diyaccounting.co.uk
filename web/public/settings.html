@@ -132,9 +132,9 @@
               <form id="stripeSourceForm">
                 <label for="stripeApiKey">Restricted key with read access to balance and balance transactions</label>
                 <input type="password" id="stripeApiKey" name="apiKey" autocomplete="off" spellcheck="false" required />
-                <button type="submit">Connect Stripe</button>
+                <button type="submit" class="btn">Connect Stripe</button>
               </form>
-              <button type="button" id="stripeSourceRemove" hidden>Remove Stripe</button>
+              <button type="button" id="stripeSourceRemove" class="btn btn-secondary" hidden>Remove Stripe</button>
             </div>
 
             <div class="setting-row" id="paypalSourceRow">
@@ -150,9 +150,9 @@
                   <option value="live">Live</option>
                   <option value="sandbox">Sandbox</option>
                 </select>
-                <button type="submit">Connect PayPal</button>
+                <button type="submit" class="btn">Connect PayPal</button>
               </form>
-              <button type="button" id="paypalSourceRemove" hidden>Remove PayPal</button>
+              <button type="button" id="paypalSourceRemove" class="btn btn-secondary" hidden>Remove PayPal</button>
             </div>
           </section>
         </div>

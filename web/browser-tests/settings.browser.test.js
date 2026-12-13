@@ -112,6 +112,20 @@ test.describe("Settings page", () => {
     await shoot(page, "settings");
   });
 
+  test("the Connected sources buttons carry the site's button classes", async ({ page }) => {
+    await serveSite(page);
+    await page.goto("http://localhost:3000/settings.html", { waitUntil: "networkidle" });
+    const connectStripe = page.locator("#stripeSourceForm button[type='submit']");
+    await expect(connectStripe).toBeVisible();
+    await expect(connectStripe).toHaveClass("btn");
+    await expect(connectStripe).toHaveCSS("display", "inline-flex");
+    await expect(page.locator("#paypalSourceForm button[type='submit']")).toHaveClass("btn");
+    await expect(page.locator("#stripeSourceRemove")).toHaveClass("btn btn-secondary");
+    await expect(page.locator("#stripeSourceRemove")).toBeHidden();
+    await expect(page.locator("#paypalSourceRemove")).toHaveClass("btn btn-secondary");
+    await expect(page.locator("#paypalSourceRemove")).toBeHidden();
+  });
+
   test.describe("Preview features", () => {
     test("is off by default and prod hides the Practice nav link, the practice page and the Income Tax guide journey", async ({ page }) => {
       await serveSite(page);
