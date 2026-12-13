@@ -265,6 +265,16 @@ describe("System: Companies House Simulator", () => {
     expect(response.body).not.toContain("British");
   });
 
+  it("public register answers the last confirmation statement's made-up date, a year before the next", async () => {
+    const company = registerCompany("00000001");
+    const body = parseResponseBody(await companiesHousePublicRegisterGetHandler(registerEvent("00000001")));
+    const { lastMadeUpTo, madeUpTo } = company.confirmationStatementDates;
+    expect(body.profile.confirmationStatementNextMadeUpTo).toBe(madeUpTo);
+    expect(body.profile.confirmationStatementLastMadeUpTo).toBe(lastMadeUpTo);
+    expect(lastMadeUpTo > company.incorporatedOn).toBe(true);
+    expect(`${Number(madeUpTo.slice(0, 4)) - 1}${madeUpTo.slice(4)}`).toBe(lastMadeUpTo);
+  });
+
   it("public register marks a last set filed as a PDF only", async () => {
     const body = parseResponseBody(await companiesHousePublicRegisterGetHandler(registerEvent("00000003")));
     expect(body.filedAccounts).toEqual({
