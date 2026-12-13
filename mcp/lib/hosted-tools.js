@@ -241,8 +241,9 @@ const PROD_HOSTED_INSTRUCTIONS =
   "the figures of one set. new_book_from_companies_house starts a company's next DIYA-GL book from the figures of its " +
   "last accounts filed at Companies House and gives the link that opens it. upload_book_link gives the link where " +
   "the person uploads a spreadsheet or package zip as a DIYA-GL book. " +
-  "download_book_link gives the link that downloads the open book as a spreadsheet or a file. open_book_link gives a " +
-  "link that opens a saved DIYA-GL book in the DIYA-GL app for fifteen minutes. connect_source checks the Stripe or " +
+  "download_book_link gives the link that downloads the open book as a spreadsheet or a file. When the person asks " +
+  "to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl, which opens the book in the " +
+  "DIYA-GL app for fifteen minutes; open_book only loads a book for this conversation's tools. connect_source checks the Stripe or " +
   "PayPal account the person connected on the Submit settings page, or gives the link where they connect it; never ask " +
   "for a key in the chat. pull_source reads its records for a period into the open DIYA-GL book. " +
   RECORDS_GUIDANCE +
@@ -342,8 +343,8 @@ const HOSTED_TOOL_DEFINITIONS = {
       "Returns a link that opens a DIYA-GL book saved in the person's DIY Accounting Submit account in the DIYA-GL app " +
       "(openUrl), and the short-lived link on DIY Accounting Submit the app reads it from (url), with the time both stop " +
       "working (expiresAt, fifteen minutes on). With no bookId it links the DIYA-GL book open in this conversation; with " +
-      "no version, the latest version. Use this when the person wants to see or work on their records in the DIYA-GL " +
-      "app. It does not change the book or file anything.",
+      "no version, the latest version. Use this when the person asks to open, see or show a DIYA-GL book, every time, or to work " +
+      "on their records in the DIYA-GL app, and give them openUrl. It does not change the book or file anything.",
     inputSchema: {
       bookId: z.string().optional().describe("The saved book's id, which list_books gives; the open book when left out"),
       version: z.number().int().positive().optional().describe("The version to open; the latest when left out"),
@@ -358,8 +359,8 @@ const HOSTED_TOOL_DEFINITIONS = {
       "Opens a DIYA-GL book saved in the person's DIY Accounting Submit account by its bookId, which list_books gives " +
       "(a practice client's own DIYA-GL book with clientId). Answers the product, the business, the period covered, the " +
       "line count and the book's checks, and replaces any DIYA-GL book already open in this conversation. Use this when " +
-      "the person picks a saved DIYA-GL book, or before working out or preparing a VAT return from their records. It " +
-      "does not change the book, file anything or contact HMRC.",
+      "this conversation's tools need the book, before working out figures or preparing a return; it is not how the " +
+      "person sees the book, which open_book_link gives. It does not change the book, file anything or contact HMRC.",
     inputSchema: {
       bookId: z.string().describe("The cloud book's id"),
       clientId: z.string().optional().describe("A practice client's id, to open that client's book instead of the practice's own"),

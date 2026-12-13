@@ -346,6 +346,13 @@ describe("the hosted tool set", () => {
     }
   });
 
+  it("sends a person who asks to open or see a DIYA-GL book to open_book_link's openUrl, not to open_book", () => {
+    expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/when the person asks to open, see or show a DIYA-GL book/);
+    expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/give them openUrl/);
+    expect(HOSTED_OVERRIDES.open_book.description).toMatch(/it is not how the person sees the book, which open_book_link gives/);
+    expect(hostedInstructions("prod")).toMatch(/to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl/);
+  });
+
   describe("server instructions", () => {
     const initialize = (instructions) =>
       handleMcpRequest(
