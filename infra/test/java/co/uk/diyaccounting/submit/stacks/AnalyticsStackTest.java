@@ -353,20 +353,14 @@ class AnalyticsStackTest {
     class WhenTheLakeIsInItsOwnAccount {
 
         @Test
-        void theOnlyLakeBucketHereIsTheRetiredOneAndTheFirehoseRolesCanSetTheObjectAcl() throws IOException {
+        void noLakeBucketIsHereAndTheFirehoseRolesCanSetTheObjectAcl() throws IOException {
             Template analytics = synthAnalyticsTemplate();
 
             var bucketNames = analytics.findResources("AWS::S3::Bucket").values().stream()
                     .map(resource -> String.valueOf(((Map<?, ?>) resource.get("Properties")).get("BucketName")))
                     .filter(name -> name.contains("-analytics-"))
                     .toList();
-            assertEquals(List.of("prod-env-analytics-lake-111111111111"), bucketNames);
-            var retiredLakeBucketId =
-                    analyticsBucketLogicalIdsByName(analytics).get("prod-env-analytics-lake-111111111111");
-            assertTrue(
-                    retiredLakeBucketId.matches("^prodenvAnalyticsLake[0-9A-F]{8}$"),
-                    "the retired lake bucket keeps the lake's construct id, or the deploy deletes it: "
-                            + retiredLakeBucketId);
+            assertEquals(List.of(), bucketNames);
             assertEquals(List.of("prod-env-diya-gl-111111111111"), dataBucketNames(analytics));
 
             var firehoseLakeStatements = firehoseRoleStatementsWithAction(analytics, "s3:PutObject");
@@ -380,11 +374,7 @@ class AnalyticsStackTest {
                         "Firehose role names the lake account's bucket: " + statement);
             }
 
-            analytics.resourceCountIs("AWS::S3::BucketPolicy", 1);
-            assertFalse(
-                    String.valueOf(analytics.findResources("AWS::S3::BucketPolicy"))
-                            .contains("delivery.logs.amazonaws.com"),
-                    "the CloudFront log delivery statements belong to the lake account's bucket policy");
+            analytics.resourceCountIs("AWS::S3::BucketPolicy", 0);
         }
     }
 
