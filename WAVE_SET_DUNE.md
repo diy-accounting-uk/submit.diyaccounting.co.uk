@@ -20,7 +20,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-defined 2026-12-12 (set 1 of 3); no row carries a `Wave set` label yet.
+approved 2026-12-13 (the operator's `/collab-loop dune`); building wave 1 on the cloud workers.
 
 ## The goal
 
@@ -32,11 +32,11 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | 21: GLP4, GLP5, GLP7, GLP9, DGS1, DGS5, DGS8, DGS9, DGS10, DGS11, DGS12, DGS15, DGS16, DGS17, DGS18, DGS20, DGS21, OAH1, DEP8, AA20; CPA2's read role |
-| submit | 14: AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19, ECR1, ECR2 |
+| spreadsheets | 22: GLP4, GLP5, GLP7, GLP9, GLP10, DGS1, DGS5, DGS8, DGS9, DGS10, DGS11, DGS12, DGS15, DGS16, DGS17, DGS18, DGS20, DGS21, OAH1, DEP8, AA20; CPA2's read role |
+| submit | 15: AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB2, SUB3, RG19, ECR1, ECR2 |
 | diy-accounting-archive | 1: DEP9 |
 
-- **Beside** (no pull request): CT36; MAN1 to MAN5, then MAN6 (a docs commit); OWB1; ERA1 (approved 2026-12-09). The operator's own: CHL2, RG22.
+- **Beside** (no pull request): CT36; MAN1 to MAN5 (MAN1 and MAN2 on the laptop, for the Drive mirror), then MAN6 (a docs commit); OWB1; ERA1 (approved 2026-12-09). The operator's own: CHL2, RG22.
 - **After the deploy**: CT37 on this set's release commit.
 - **Out**: OCT7, CT25, CT26 (they wait on SDST); the rest of `PLAN_DIYA_LEDGER_PRODUCT.md` by the operator's word.
 
@@ -57,10 +57,10 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 | theme | DGS1 | Sonnet | `theme.js`, the five page heads, `shell.js` |
 | site-small | DGS15, DGS16, DGS18 | Haiku, Sonnet, Sonnet | `products/ltd-ledger.js`, `ltd-forms.js`, `se-forms.js`, `taxi-takings.js`, `app/lib/book-checks/taxi.js` |
 | cdk | DGS21, CPA2's read role | Sonnet | `cdk-spreadsheets` stacks |
-| deps | DEP8 | Sonnet | `package.json`, `package-lock.json` |
+| deps | DEP8, GLP10 | Sonnet | `package.json`, `package-lock.json`, `scripts/build-diya-gl-bundle.mjs`'s engine step |
 | kb | AA20 | Sonnet | its article and ref-additions file |
 
-State: pending.
+State: building on the spreadsheets workers, each from `claude/dune-w01` (spreadsheets `origin/main`): apex DGS9 then DGS8; blizzard DGS11; cedar GLP4; dynamo GLP7; everest GLP9; fusion DGS10, DGS12, then W2's GLP5 and DGS17; granite OAH1; husky DGS1, then W2's DGS20; iota DGS15, then W2's DGS5; jetty DGS16; kelp DGS18; linden DGS21 and CPA2's read role; mistral DEP8 then GLP10; nadir AA20; osprey MAN3, MAN4, MAN5 (beside); pinnacle integrates.
 
 **W2**: checks2 (Sonnet): GLP5, DGS17 — `book-checks.js`, the v4 schema, `app/bin/extract-scenarios.js` and the examples; tb (Sonnet): DGS5 — `shell.js`'s trial balance; spec (Sonnet): DGS20 — `app/bin/build-diya-gl-spec.js`, `spec.html`. State: pending.
 
@@ -75,12 +75,13 @@ State: pending.
 | ops | AL48, RTM1, DSF4 | Sonnet | the async HMRC workers, `OpsStack.java`, `lifecycle.toml`, `ApiStack.java`, `activityTelegramForwarder.js` |
 | dash | DSH1, DSH2 | Sonnet | `operatorSnapshotPublish.js`, `dataSection.js`, `dashboard.charts.js`, `integrationCalls.js`, the lake column |
 | api | SUB1 | Sonnet | the public Companies House routes and their CORS |
+| hosts | SUB2 | Sonnet | `booksAllowedOrigins` in `SubmitApplication.java`, `buildBooksUrls` in `IdentityStack.java`, `infra/google/gcp/oauth.toml`, `api-keys.toml` |
 | lake | COST7f | Sonnet | from `claude/crystal-cost7f` |
 | static | CPR1 | Sonnet | `compare/vendors.toml`, the compared pages |
 | mcp | SUB3, RG19 | Sonnet, Opus | `hosted-write-tools.js`, `hosted-tools.js`, RG19's SES and MX infra |
 | ecr | ECR1 | Opus | `EcrStack.java`, `EcrStackTest.java`, the image push steps of `deploy-build.yml`, `scripts/deploy-app.js`, `baseImageTag` in `SubmitEnvironment.java`, the live tag in `delete-deployment-stacks.sh` and `selfDestruct.js` |
 
-State: pending.
+State: building on the submit workers, each from `claude/dune-w01` (`origin/main`): anvil AL48; bugle RTM1; cyclone DSF4; dusk DSH1 then DSH2; flint SUB1; garnet COST7f (from `claude/crystal-cost7f`); harbour RG19 (from its own `claude/harbour-u3-rg19`) then SUB3; jasper CPR1; kestrel ECR1; lantern SUB2; pebble integrates. W2 starts on the integrated wave: epoch CPA1 then CPA2 after DSH2; ECR2 after RTM1 and ECR1.
 
 **W2**: dash2 (Sonnet): CPA1, CPA2 — the same dashboard files, the downloads pull Lambda and its view; ecr2 (Sonnet): ECR2 — the live image check and its alarm in `OpsStack.java` (after ops's W1 edits and ECR1's live tag). State: pending.
 
