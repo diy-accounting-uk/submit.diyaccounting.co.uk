@@ -530,8 +530,7 @@ class EdgeStackTest {
                 .findFirst()
                 .orElseThrow();
         assertEquals(
-                deadlinesPolicyId,
-                ((Map<String, Object>) registerBehaviour.get("ResponseHeadersPolicyId")).get("Ref"));
+                deadlinesPolicyId, ((Map<String, Object>) registerBehaviour.get("ResponseHeadersPolicyId")).get("Ref"));
         var generalApiBehaviour = behaviours.stream()
                 .filter(b -> "/api/v1/*".equals(b.get("PathPattern")))
                 .findFirst()

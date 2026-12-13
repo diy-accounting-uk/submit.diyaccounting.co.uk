@@ -69,8 +69,8 @@ class AsyncApiLambdaTest {
         assertFalse(reportingMappings.isEmpty(), "no async worker's event source reports batch item failures");
 
         for (var mapping : reportingMappings) {
-            var queueId = (String) ((List<Object>) ((Map<String, Object>) mapping.get("EventSourceArn")).get("Fn::GetAtt"))
-                    .get(0);
+            var queueId = (String)
+                    ((List<Object>) ((Map<String, Object>) mapping.get("EventSourceArn")).get("Fn::GetAtt")).get(0);
             var queue = (Map<String, Object>) resources.get(queueId).get("Properties");
             var redrive = (Map<String, Object>) queue.get("RedrivePolicy");
             var queueLimit = String.valueOf(redrive.get("maxReceiveCount"));
