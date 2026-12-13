@@ -834,7 +834,9 @@ describe("operatorSnapshotPublish", () => {
       expect(mode.unit).toBe("count");
       expect(mode.sql).toContain("FROM   v_spreadsheets_zip_downloads_daily");
       expect(mode.sql).toContain("caller_class = 'browser'");
-      expect(mode.sql).toContain("product IN ('donation-10', 'donation-20', 'donation-45', 'donation-custom')");
+      expect(mode.sql).toContain(
+        "product IN ('donation-10', 'donation-12', 'donation-20', 'donation-24', 'donation-45', 'donation-custom')",
+      );
       expect(mode.sql).toContain("product = 'donation-paypal'");
       expect(mode.sql).toContain("sum(charges) AS donations");
 
