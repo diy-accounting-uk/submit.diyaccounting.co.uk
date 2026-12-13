@@ -149,6 +149,8 @@ import {
   dailyChartDays,
   buildChartSeries,
   buildDailyChartDefinitions,
+  SUBSCRIPTION_BUNDLES,
+  COMPLIMENTARY_BUNDLES,
   withoutAllZeroComponents,
   buildDailyCharts,
   definitionHash,
@@ -682,6 +684,128 @@ describe("operatorSnapshotPublish", () => {
       expect(ids).toContain("hmrc 2xx@other");
       expect(ids).toContain("companies-house 2xx@other");
       expect(ids).toContain("other@other");
+    });
+
+    test("the cost and value chart offers cost by activity, cost per activity by service, members by bundle, value against cost and per active customer", () => {
+      const chart = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value");
+
+      expect(chart).toMatchObject({ objectiveId: "low-running-cost", unit: "gbp" });
+      expect(chart.modes.map((mode) => [mode.id, mode.label])).toEqual([
+        ["cost-by-activity", "Cost by activity"],
+        ["cost-per-activity-by-service", "Cost per activity by service"],
+        ["members-by-bundle", "Members by bundle"],
+        ["value-against-cost", "Value against cost"],
+        ["per-active-customer", "Per active customer"],
+      ]);
+      expect(chart.note).toMatch(/in proportion to how many times each was started or completed/);
+      expect(chart.note).toMatch(/carries no activity tag/);
+    });
+
+    test("cost by activity splits the day's AWS bill in pounds by each activity's share of starts and completions", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "cost-by-activity");
+
+      for (const view of ["v_cost_daily", "v_usd_gbp_daily", "v_activity_started_daily", "v_submissions_by_activity_daily"]) {
+        expect(mode.sql).toContain(view);
+      }
+      expect(mode.sql).toContain("billed_cost_usd) * arbitrary(fx.gbp_per_usd)");
+      expect(mode.sql).toContain("c.cost_gbp * cast(a.events AS double) / cast(t.events AS double)");
+      expect(mode.sql).toContain("WHERE  t.events > 0");
+
+      const series = buildChartSeries({
+        days: dailyChartDays(END_DAY),
+        rows: [
+          { day: END_DAY, component: "submit-vat", value: "3" },
+          { day: END_DAY, component: "vat-obligations", value: "1" },
+        ],
+        mode,
+      });
+      expect(series.map((line) => line.id)).toEqual(["total", "submit-vat", "vat-obligations"]);
+      expect(series[0].values.at(-1)).toBe(4);
+    });
+
+    test("cost per activity by service divides each service's pounds by the day's activities and folds to 12 services", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "cost-per-activity-by-service");
+
+      expect(mode.maxComponents).toBe(12);
+      expect(mode.sql).toContain("s.cost_gbp / cast(t.events AS double)");
+      expect(mode.sql).toContain("JOIN   activity_totals t ON t.day = s.day");
+    });
+
+    test("members by bundle draws every subscription bundle and complimentary grant, at zero where it has no members", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "members-by-bundle");
+
+      expect(mode.unit).toBe("count");
+      expect(mode.sql).toContain("aliased_dynamo_subscriptions");
+      expect(mode.sql).toContain("aliased_dynamo_bundles");
+      expect(mode.sql).toContain("c.actor_class = 'customer'");
+      expect(mode.sql).toContain("date_add('day', -90, current_date)");
+
+      const series = buildChartSeries({
+        days: dailyChartDays(END_DAY),
+        rows: [{ day: END_DAY, component: "resident-vat", value: "7" }],
+        mode,
+      });
+
+      expect(series.map((line) => line.id)).toEqual([...SUBSCRIPTION_BUNDLES, ...COMPLIMENTARY_BUNDLES]);
+      expect(series.map((line) => line.label)).toEqual([
+        "Resident VAT",
+        "Resident Ltd",
+        "Resident SE",
+        "Resident Pro",
+        "Resident Tax Agent",
+        "Resident VAT (Complimentary)",
+        "Resident Ltd (Complimentary)",
+        "Resident SE (Complimentary)",
+        "Resident Tax Agent (Complimentary)",
+      ]);
+      expect(series[0].values.at(-1)).toBe(7);
+      for (const line of series.slice(1)) expect(line.values.at(-1), line.id).toBe(0);
+    });
+
+    test("value against cost draws revenue by source, then commission, the costs and the contribution, a negative contribution kept", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "value-against-cost");
+
+      expect(mode.total).toBeNull();
+      for (const view of ["v_revenue_daily", "v_commission_earned_daily", "v_contribution_daily"]) expect(mode.sql).toContain(view);
+
+      const rows = [
+        ["contribution", "-3.5"],
+        ["aws-cost", "5"],
+        ["stripe-donations", "10"],
+        ["commission", "0.5"],
+        ["subscription-resident-vat", "1.99"],
+      ].map(([component, value]) => ({ day: END_DAY, component, value }));
+      const series = buildChartSeries({ days: dailyChartDays(END_DAY), rows, mode });
+
+      expect(series.map((line) => line.id)).toEqual([
+        "subscription-resident-vat",
+        "stripe-donations",
+        "commission",
+        "aws-cost",
+        "contribution",
+      ]);
+      expect(series[0].label).toBe("Resident VAT subscriptions");
+      expect(series.find((line) => line.id === "contribution").values.at(-1)).toBe(-3.5);
+    });
+
+    test("per active customer divides revenue, cost and contribution by the customers active in the 90 days to the day", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "per-active-customer");
+
+      expect(mode.sql).toContain("FROM   v_active_customers_7d_daily");
+      expect(mode.sql).toContain("app_client = 'all'");
+      expect(mode.sql).toContain("cast(v.aws_cost_gbp + v.ads_cost_gbp AS double) / cast(c.customers AS double)");
+      expect(mode.sql).toContain("c.customers > 0");
+      expect(mode.componentOrder).toEqual(["revenue-per-customer", "cost-per-customer", "contribution-per-customer"]);
     });
 
     test("the AWS costs chart folds to 12 services and offers account and deployment modes with account names", () => {
@@ -1882,6 +2006,7 @@ describe("operatorSnapshotPublish", () => {
         "conversion-to-submission",
         "conversion-to-paid",
         "low-running-cost",
+        "cost-and-value",
         "retention",
         "visitors",
       ]);
@@ -2198,7 +2323,7 @@ describe("operatorSnapshotPublish", () => {
 
       expect(failedChartIds).toEqual(["visitors"]);
       expect(dailyCharts.charts.map((chart) => chart.id)).not.toContain("visitors");
-      expect(dailyCharts.charts).toHaveLength(8);
+      expect(dailyCharts.charts).toHaveLength(9);
     });
 
     test("runAthenaQuery follows result pages, reading the header from the first only", async () => {
@@ -3440,7 +3565,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 59);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 64);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {

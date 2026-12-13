@@ -553,6 +553,7 @@ const CHART_ORDER = [
   "integration-requests",
   "integration-duration",
   "low-running-cost",
+  "cost-and-value",
   "retention",
 ];
 

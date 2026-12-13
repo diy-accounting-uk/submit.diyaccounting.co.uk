@@ -16,6 +16,7 @@ import {
   FIXTURE_SNAPSHOT_NO_ACTIVITIES,
   FIXTURE_SNAPSHOT_NO_COMPANY_BOOK,
   chartWithSeries,
+  costAndValueChart,
   FIXTURE_DAILY_CHARTS,
   FIXTURE_REVIEWED_CHARTS,
   FIXTURE_COST_DRIVERS,
@@ -1601,6 +1602,55 @@ test.describe("Operator Dashboard", () => {
         "retention",
         "zzz-extra",
       ]);
+    });
+
+    test("draws the cost and value chart after AWS costs, in pounds, with its five tabs and every bundle in Members by bundle", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await setupRoutes(page, {
+        snapshotBody: {
+          ...FIXTURE_SNAPSHOT_WITH_CHARTS,
+          dailyCharts: { ...FIXTURE_DAILY_CHARTS, charts: [...FIXTURE_DAILY_CHARTS.charts, costAndValueChart()] },
+        },
+      });
+      await loadDashboard(page);
+
+      const ids = await page.locator(".chart-card").evaluateAll((cards) => cards.map((card) => card.dataset.chartId));
+      expect(ids.indexOf("cost-and-value")).toBe(ids.indexOf("low-running-cost") + 1);
+      const card = page.locator('.chart-card[data-chart-id="cost-and-value"]');
+      await expect(card.locator(".chart-mode[data-mode-id]")).toHaveText([
+        "Cost by activity",
+        "Cost per activity by service",
+        "Members by bundle",
+        "Value against cost",
+        "Per active customer",
+      ]);
+      await expect(card.locator(".chart-legend-item")).toHaveText(["All activities", "Submit VAT return", "VAT obligations"]);
+      await expect(card.locator(".chart-table-link")).toHaveAttribute("href", "#table-low-running-cost");
+      await card.locator('.chart-mode[data-mode-id="members-by-bundle"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText([
+        "Resident VAT",
+        "Resident Ltd",
+        "Resident SE",
+        "Resident Pro",
+        "Resident Tax Agent",
+        "Resident VAT (Complimentary)",
+        "Resident Ltd (Complimentary)",
+        "Resident SE (Complimentary)",
+        "Resident Tax Agent (Complimentary)",
+      ]);
+      await card.locator('.chart-mode[data-mode-id="value-against-cost"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText([
+        "Resident VAT subscriptions",
+        "Stripe donations",
+        "AWS cost",
+        "Contribution",
+      ]);
+      await card.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
+      await expect(card.locator(".chart-readout")).toContainText("£");
+      await card.scrollIntoViewIfNeeded();
+      await card.screenshot({ path: "target/screenshots/operator-dashboard-cost-and-value.png" });
     });
 
     test("links each chart to an existing table section and to its own id", async ({ page }) => {

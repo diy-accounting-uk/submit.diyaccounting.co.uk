@@ -613,6 +613,54 @@ export function retentionChart() {
   };
 }
 
+// The cost and value chart: the day's bill split by activity, cost per activity by service, members by
+// bundle (one subscription with members, the rest at zero), value against cost and per active customer.
+export function costAndValueChart() {
+  const zero = (id, label) => ({ id, label, values: CHART_DAYS.map(() => 0) });
+  const byActivity = [chartSeries("submit-vat", "Submit VAT return", 0.4), chartSeries("vat-obligations", "VAT obligations", 0.2)];
+  const byService = [chartSeries("AWS Lambda", "AWS Lambda", 0.03), chartSeries("Amazon CloudFront", "Amazon CloudFront", 0.01)];
+  const members = [
+    chartSeries("resident-vat", "Resident VAT", 4),
+    zero("resident-ltd", "Resident Ltd"),
+    zero("resident-se", "Resident SE"),
+    zero("resident-pro", "Resident Pro"),
+    zero("resident-tax-agent", "Resident Tax Agent"),
+    zero("resident-vat-comp", "Resident VAT (Complimentary)"),
+    zero("resident-ltd-comp", "Resident Ltd (Complimentary)"),
+    zero("resident-se-comp", "Resident SE (Complimentary)"),
+    zero("resident-pro-comp", "Resident Tax Agent (Complimentary)"),
+  ];
+  const value = [
+    chartSeries("subscription-resident-vat", "Resident VAT subscriptions", 2),
+    chartSeries("stripe-donations", "Stripe donations", 5),
+    chartSeries("aws-cost", "AWS cost", 3),
+    chartSeries("contribution", "Contribution", 1),
+  ];
+  const perCustomer = [
+    chartSeries("revenue-per-customer", "Revenue per active customer", 0.5),
+    chartSeries("cost-per-customer", "Cost per active customer", 0.4),
+    chartSeries("contribution-per-customer", "Contribution per active customer", 0.1),
+  ];
+  return {
+    id: "cost-and-value",
+    objectiveId: "low-running-cost",
+    title: "Cost and value",
+    unit: "gbp",
+    note: "Pounds per UTC day; Members by bundle is a count.",
+    modes: [
+      { id: "cost-by-activity", label: "Cost by activity", series: [sumOfSeries("total", "All activities", byActivity), ...byActivity] },
+      {
+        id: "cost-per-activity-by-service",
+        label: "Cost per activity by service",
+        series: [sumOfSeries("total", "All services", byService), ...byService],
+      },
+      { id: "members-by-bundle", label: "Members by bundle", unit: "count", series: members },
+      { id: "value-against-cost", label: "Value against cost", series: value },
+      { id: "per-active-customer", label: "Per active customer", series: perCustomer },
+    ],
+  };
+}
+
 export const FIXTURE_DAILY_CHARTS = {
   days: CHART_DAYS,
   hours: CHART_HOURS,
