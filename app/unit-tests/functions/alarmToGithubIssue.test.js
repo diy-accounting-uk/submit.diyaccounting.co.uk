@@ -412,6 +412,26 @@ describe("alarmToGithubIssue", () => {
       expect(mockSsmSend).not.toHaveBeenCalled();
     });
 
+    test("takes the deployment an environment-scoped alarm's state names in its reasonData, with no SSM call", async () => {
+      const slug = await resolveDeploymentSlug({
+        alarmName: "ci-env-live-image-missing",
+        env: "ci",
+        reasonData: { deployment: "ci-set2", deployments: ["ci-set2"], problems: [] },
+      });
+      expect(slug).toBe("ci-set2");
+      expect(mockSsmSend).not.toHaveBeenCalled();
+    });
+
+    test("ignores a reasonData deployment that is not an environment's deployment name", async () => {
+      mockSsmSend.mockResolvedValue({ Parameter: { Value: "prod-from-ssm" } });
+      const slug = await resolveDeploymentSlug({
+        alarmName: "prod-env-live-image-missing",
+        env: "prod-test-reasondata",
+        reasonData: { deployment: "../../etc" },
+      });
+      expect(slug).toBe("prod-from-ssm");
+    });
+
     test("calls SSM once for an environment-scoped alarm and caches the answer across two invocations", async () => {
       mockSsmSend.mockResolvedValue({ Parameter: { Value: "prod-cached-slug" } });
 

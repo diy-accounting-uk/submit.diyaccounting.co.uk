@@ -231,10 +231,12 @@ class ObservabilityStackTest {
                                 Match.objectLike(Map.of(
                                         "ENVIRONMENT_NAME",
                                         "docs",
-                                        "APEX_DOMAIN",
-                                        Match.stringLikeRegexp("^docs-.+"),
+                                        "LIVE_HOSTS",
+                                        Match.stringLikeRegexp("^docs-[^,]+(,ci-set1\\.[^,]+,ci-set2\\.[^,]+)?$"),
                                         "HOLDING_DOMAIN",
-                                        Match.stringLikeRegexp(".*holding.*")))))));
+                                        Match.stringLikeRegexp(".*holding.*"),
+                                        "LIVE_IMAGE_ALARM_NAME",
+                                        "docs-env-live-image-missing"))))));
         template.hasResourceProperties(
                 "AWS::Events::Rule",
                 Match.objectLike(
@@ -262,6 +264,43 @@ class ObservabilityStackTest {
                         Match.stringLikeRegexp(".*npm run deploy:app-docs -- --deployment <name> --skip-web.*"))));
         template.hasResourceProperties(
                 "AWS::CloudWatch::Alarm", Match.objectLike(Map.of("AlarmName", "docs-env-live-image-check-errors")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.of(
+                        "AlarmName",
+                        "docs-env-live-image-missing",
+                        "EvaluationPeriods",
+                        2,
+                        "DatapointsToAlarm",
+                        1,
+                        "TreatMissingData",
+                        "breaching")));
+    }
+
+    @Test
+    void liveImageCheckReadsOnlyThisEnvironmentsFunctionsAndSetsOnlyItsOwnAlarm() {
+        Template template = Template.fromStack(synthObservabilityStack());
+        var statements = template.findResources("AWS::IAM::Policy").values().stream()
+                .flatMap(policy -> ((List<?>)
+                                ((Map<?, ?>) ((Map<?, ?>) ((Map<?, ?>) policy).get("Properties")).get("PolicyDocument"))
+                                        .get("Statement"))
+                        .stream())
+                .map(statement -> (Map<?, ?>) statement)
+                .toList();
+        var reads = statements.stream()
+                .filter(statement -> List.of(
+                                "lambda:GetFunction", "cloudfront:ListTagsForResource", "cloudwatch:SetAlarmState")
+                        .contains(statement.get("Action")))
+                .toList();
+
+        assertEquals(3, reads.size(), reads.toString());
+        for (var statement : reads) {
+            assertFalse("*".equals(statement.get("Resource")), statement.toString());
+        }
+        var resources = reads.toString();
+        assertTrue(resources.contains(":function:docs-*-app-*"), resources);
+        assertTrue(resources.contains(":distribution/*"), resources);
+        assertTrue(resources.contains(":alarm:docs-env-live-image-missing"), resources);
     }
 
     @Test

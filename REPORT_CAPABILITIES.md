@@ -3260,10 +3260,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-220 Alarm when the image of the live deployment is gone
 
 - **Use when:** an environment's live deployment may have lost its container image (an ECR lifecycle expiry or a delete) before its functions go cold.
-- **Does:** liveImageCheck.js runs hourly. It finds the deployment CloudFront serves on the environment's apex domain (the distribution holding the alias, by its OriginFor tag, as set-origins reads it), lists that deployment's image functions in eu-west-2 and us-east-1, and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches.
+- **Does:** liveImageCheck.js runs hourly. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it lists the image functions in eu-west-2 and us-east-1 and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
 - **Run:** no command; the schedule invokes it
 - **Entry:** `app/functions/infra/liveImageCheck.js:ingestHandler`
-- **Files:** app/functions/infra/liveImageCheck.js, app/unit-tests/functions/liveImageCheck.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java
+- **Files:** app/functions/infra/liveImageCheck.js, app/unit-tests/functions/liveImageCheck.test.js, app/unit-tests/functions/liveImageCheckHandler.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java
 - **Keywords:** live image missing, image deleted, ecr lifecycle, resolved image uri, cold start outage
 - **Related:** OPS-13
 

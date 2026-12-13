@@ -30,6 +30,7 @@ import co.uk.diyaccounting.submit.utils.KindCdk;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.RetentionDaysConverter;
 import co.uk.diyaccounting.submit.utils.RumWebVitalsAlarm;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -1638,6 +1639,12 @@ public class ObservabilityStack extends Stack {
         var prefix = props.resourceNamePrefix();
         var sharedNames = props.sharedNames();
         var functionName = prefix + "-live-image-check";
+        var alarmName = prefix + "-live-image-missing";
+        // The apex serves the live deployment; on ci a set is served on its slot host first and
+        // reaches the apex only when promoted, so the slot hosts are checked too.
+        var liveHosts = new ArrayList<String>();
+        liveHosts.add(sharedNames.envDomainName);
+        liveHosts.addAll(sharedNames.ciSlotHostNames);
 
         IRepository repository = Repository.fromRepositoryAttributes(
                 this,
@@ -1663,22 +1670,39 @@ public class ObservabilityStack extends Stack {
                 .architecture(Architecture.ARM_64)
                 .environment(new PopulatedMap<String, String>()
                         .with("ENVIRONMENT_NAME", props.envName())
-                        .with("APEX_DOMAIN", sharedNames.envDomainName)
-                        .with("HOLDING_DOMAIN", sharedNames.holdingDomainName))
+                        .with("LIVE_HOSTS", String.join(",", liveHosts))
+                        .with("HOLDING_DOMAIN", sharedNames.holdingDomainName)
+                        .with("LIVE_IMAGE_ALARM_NAME", alarmName))
                 .logGroup(logGroup.logGroup())
                 .build();
         liveImageCheckFunction.getNode().addDependency(logGroup.ensureResource());
 
-        // CloudFront and the Lambda and ECR list and describe calls take no resource scoping; the
-        // ECR read is narrowed to this environment's two repositories.
+        // The two list calls take no resource scoping. The reads are narrowed to this account's
+        // distributions, this environment's deployment functions in either region, and this
+        // environment's two repositories.
         liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
-                .actions(List.of(
-                        "cloudfront:ListDistributions",
-                        "cloudfront:ListTagsForResource",
-                        "lambda:ListFunctions",
-                        "lambda:GetFunction"))
+                .actions(List.of("cloudfront:ListDistributions", "lambda:ListFunctions"))
                 .resources(List.of("*"))
+                .build());
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudfront:ListTagsForResource"))
+                .resources(List.of("arn:aws:cloudfront::%s:distribution/*".formatted(this.getAccount())))
+                .build());
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("lambda:GetFunction"))
+                .resources(List.of(
+                        "arn:aws:lambda:*:%s:function:%s-*-app-*".formatted(this.getAccount(), props.envName())))
+                .build());
+        // The check sets its own alarm with a reason naming the deployment and each function, which
+        // the alarm-to-issue Lambda reads; the metric carries only the environment.
+        liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("cloudwatch:SetAlarmState"))
+                .resources(List.of(
+                        "arn:aws:cloudwatch:%s:%s:alarm:%s".formatted(this.getRegion(), this.getAccount(), alarmName)))
                 .build());
         liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
@@ -1702,8 +1726,11 @@ public class ObservabilityStack extends Stack {
 
         // No SnsAction: the alarm-state-change rule in every deployment's OpsStack matches this
         // environment's shared-alarm prefix and routes it to Telegram and the GitHub-issue Lambda.
+        // The check publishes a point every hour, 0 when clean, so a missing hour means the check
+        // stopped (an ImageDeleted check adds no Errors point) and reads as breaching. One point in
+        // two hours fires, so one missing image fires within the hour.
         Alarm.Builder.create(this, prefix + "-LiveImageMissingAlarm")
-                .alarmName(prefix + "-live-image-missing")
+                .alarmName(alarmName)
                 .alarmDescription("A function of the live deployment has lost its image: its digest is gone from"
                         + " ECR, or Lambda reads it as ImageDeleted, and it fails once its warm instances go cold."
                         + " The check's log names the deployment and each function. Copying the digest back does"
@@ -1719,9 +1746,10 @@ public class ObservabilityStack extends Stack {
                         .period(Duration.hours(1))
                         .build())
                 .threshold(1)
-                .evaluationPeriods(1)
+                .evaluationPeriods(2)
+                .datapointsToAlarm(1)
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
-                .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .treatMissingData(TreatMissingData.BREACHING)
                 .build();
 
         Alarm.Builder.create(this, prefix + "-LiveImageCheckErrorsAlarm")
