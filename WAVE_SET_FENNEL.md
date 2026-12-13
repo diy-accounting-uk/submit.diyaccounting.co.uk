@@ -17,10 +17,13 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 > This split is obviously total shit because submit stands idle in the first step and spreadsheets is idle in the second. propose time efficient splits of dune
 
 > Now show this as a reduced WAVE_SET_DUNE.md plus 2 new wave sets
+> Add  MAN7, MAN8, MAN9, MAN10, MAN11, MAN19 and MAN26 to WAVE_SET_EQUINOX.md and leave them on the board. Add these to WAVE_SET_FENNEL.md and take them off the board  MAN12 to MAN18 and MAN20 to MAN25.
+
+> In WAVE_SET_FENNEL, MAN22 waits on GLP8 and MAN25 waits on SUB6, held off the board and in no set: "Add GLP8 and SUB6" (operator's choice, 2026-12-13).
 
 ## Status
 
-defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12).
+defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12). MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 and are held here (operator, 2026-12-13).
 
 ## The goal
 
@@ -32,8 +35,8 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7 |
-| submit | VXL1 to VXL6, AA17, AA33, LOOK2 |
+| spreadsheets | DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20 |
+| submit | VXL1 to VXL6, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part) |
 
 
 ## Waves
@@ -44,13 +47,19 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
+**W3**: ladder and tutorials. ladder (Opus): MAN12, then MAN13 (the sample books). tutorials (Opus): GLP8 (diya-gl's tutorial definitions and step checks). State: pending.
+
+**W4**: manuals (Sonnet, one batch each): MAN14, MAN15, MAN16, MAN17, MAN18; then course (Opus): MAN22, then MAN23. State: pending.
+
 **Look wave**: DGS7 over every view at 1440, 390 and 320, light and dark.
 
 ### Submit
 
 **W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. State: pending.
 
-**Look wave**: the recordings VXL1 to VXL6 on the local lane; AA17, AA33 and LOOK2's frames with one builder; `visual-review`; uploads unlisted by the `video-publish` skill.
+**W2**: tutor (Sonnet): SUB6 (after GLP8 lands in diya-gl and SBX1 is on `main` with equinox), then MAN24, then MAN25. State: pending.
+
+**Look wave**: the recordings VXL1 to VXL6, and MAN21's manual videos after MAN14 to MAN18; then MAN20, the self-help page on the local lane; AA17, AA33 and LOOK2's frames with one builder; `visual-review`; uploads unlisted by the `video-publish` skill.
 
 ## Gates
 
@@ -59,8 +68,8 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 
 ## The push
 
-1. Spreadsheets: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`), `/auto-merge --merge`, prod proofs.
-2. Submit: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`), `/auto-merge --merge`, prod proofs; then the videos' public flips.
+1. Spreadsheets: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 and MAN12 to MAN23 by their proofs), `/auto-merge --merge`, prod proofs.
+2. Submit: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`; SUB6, MAN24 and MAN25 by their proofs), `/auto-merge --merge`, prod proofs; then the videos' public flips.
 
 ## When the set branch fails
 
@@ -73,9 +82,10 @@ Push the tip of the last gated wave whose rows need nothing after it; the later 
 | W1 | 3.5 | 1.5 |
 | W1 gate | 1.5 | — |
 | W2, look wave | 3.5 + 2 | 8 |
+| W3, W4 and their gates (spreadsheets); tutor (submit) | 4 + 6 + 3 | 4 |
 | Set gate | 2 | 4.5 |
 | ci, then prod | 2.5 + 2 | 2.5 + 2 |
-| Hours | 17 | 18.5 |
+| Hours | 30 | 22.5 |
 
 ## The rows, held off the board
 
@@ -112,3 +122,35 @@ The spreadsheet-to-filing video rows (VXL1 to VXL6) share these facts. Each is a
 - **AA33. The start-company-books video's walkthrough frames, then its public flip.** Recorded and uploaded unlisted on crystal W1 (3c844ba8e): https://youtu.be/BcZKlbAD-tI; you said go on 2026-12-09 (OAA5). The FAQ entry `start-company-books`, the scene script `videos/start-company-books.json` and the guide entry are in the brief. Left: check those three are on `main` (add any that is not), `npm run video:walkthrough -- --id start-company-books`, the `visual-review` skill on its frames and the `ui-ux-pro-max` skill on the guide screenshots of the journey, `npm run build:static-content`, `AWS_PROFILE=diya-submit-prod npm run video:embed-check`, then the public flip by the `video-publish` skill. Same session as AA17 and LOOK2. Tests: `npx vitest run app/unit-tests/video/scriptSchema.test.js web/unit-tests`; `npm run video:embed-check`. **Source**: `PLAN_AMENDED_ACCOUNTS.md` AA33 (section 5.2 brief, section 5.3 state); boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: the rebuilt frames and `publish.json`, ~6 files at most. **Repository**: submit.
 
 - **LOOK2. Build the walkthrough frames again with the corrected builder, and review them.** The builder fix is on prod (3367b32dc and its review fixes, prod-42ca648). Left: `npm run video:walkthrough` for every published video, then the `visual-review` skill on the frames LOOK2 found wrong (`view-liabilities/liabilities-form-1.webp`, `file-micro-entity-accounts/company-lookup-3.webp`, `submit-return/submit-form-0.webp` to `-8`, `record-8.webp`, `authorise-submit.webp`, the short accounts frames) and on the VAT return record that LOOK1 changed (`submit-return/record-12.webp`). All paths are under `web/public/videos/`. **Source**: `visual-review` of the re-published walkthroughs, 2026-12-08. **Owner**: Claude Code. **Model**: Sonnet. **Size**: the rebuilt images. **Repository**: submit.
+
+The manuals rows (MAN7 to MAN11, MAN19 and MAN26 here; MAN12 to MAN18 and MAN20 to MAN25 in `WAVE_SET_FENNEL.md`) share these facts; their plan is `PLAN_MANUALS_AND_TUTOR.md` (the operator's decisions of 2026-12-13, Design items 1 to 7, the Tasks table). Paths are in `../spreadsheets.diyaccounting.co.uk` unless a row says submit (orient with `orient-spreadsheets`). A finding id names its review in `../private.diyaccounting.co.uk/engineering/spreadsheets/manuals/`: BST-E5 is finding E5 of `REVIEW_BASIC_SOLE_TRADER.md`, SE- ids are `REVIEW_SELF_EMPLOYED.md`'s, and C, T and P ids are the Company, Taxi Driver and Payslip reviews'. Every spreadsheets row runs the blast radius of `npm test` and, for a workbook change, `npm run reconciliation` for its product. A workbook change that alters a figure also changes the product's engine (`app/lib/calculators/<product>.js`) and its writer in the same row, or reconciliation fails. A row that changes the diya-gl package (`app/lib/`, the schemas) ships in a diya-gl release (`publish-diya-gl.yml`); Submit takes it at its next pin move, MAN25 at the latest. Every page a person sees meets the visual definition of done (`visual-review`).
+
+- **MAN12. Ladder steps L1 to L4: the cheese shop as a sole trader.** For each step, `examples/cheese-shop/<step>/` (`book.toml`, `lines.jsonl`, `README.md` with the expected figures) and the workbooks `app/bin/write-workbook.js` writes from it, per the plan's Design item 3 table: L1 Basic Sole Trader, L2 Self Employed, L3 Self Employed with VAT, L4 Self Employed with employees. Each covers the tax year of the newest package; L2 to L4 open on the previous step's closing figures. L3 holds zero-rated cheese and standard-rated wine and kitchenware (MAN26), and its quarters answer through `derive_vat_return` (decision 2). Sources, read only: `../drive/DIY Accounting Limited/support/old guides/Basic Sole Trader/BasicSoleTrader-Excel2010 with exercises.docx`, `Working Examples.docx`, `support/guides/BST 2011 walk through/`, `old guides/Self Employed/Self Employed Tutorial-Excel2010.docx`. The names are fictional and checked against the Companies House register. Proof: each book validates against the schema, opens in the MCP, and its written workbook passes `app/bin/reconcile.js --book`; each README gives the expected figures; L1 meets the BST review's five needs; `derive_vat_return` answers each of L3's quarters. **Blocked on**: MAN7, MAN10, MAN26. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN12; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Opus. **Size**: ~4 books. **Repository**: spreadsheets.
+
+- **MAN13. Ladder steps L5 to L8: the company and the delivery driver.** L5 Company, L6 Company with VAT (filed through Submit's spreadsheet drop), L7 Company with VAT, employees, directors, plant, machinery and vehicles, per the plan's Design item 3 table: the newest Company package with a 31 March year end, L5 opening on L4's closing figures. L8 is the delivery driver's own year in the Taxi Driver package as it ships, with his own opening figures; he owns the van that carries the shop's orders (decision 4). Proof: as MAN12; a test proves the driver's weekly fees in L8 equal L7's delivery lines, line for line, on the dates both books cover. **Blocked on**: MAN12, MAN8, MAN9. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN13; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Opus. **Size**: ~4 books. **Repository**: spreadsheets.
+
+- **MAN14. Basic Sole Trader manual and the Getting Started walk-through on L1.** `app/templates/bst/bst-guide.md` and the new `app/templates/bst/bst-getting-started.md` on MAN11's build and the ladder's L1 (Design items 1 and 2): E1 to E8, S1 to S6, U1 to U8, W1 to W7 (W4 and W5 through the ladder), and the text of MAN7's BST fixes. Proof: every BST finding of item 7 is closed or gone; the build's tests pass; the hand-made BST files in `public/docs/` are deleted, "Basic Sole Trader - Getting Started (Excel 2010)" among them. **Blocked on**: MAN7, MAN11, MAN12. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN14; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets.
+
+- **MAN15. Self Employed manual on L2 to L4.** `app/templates/se/se-guide.md` on MAN11's build and the ladder's L2 to L4: the SE findings of the plan's Design item 7 (E1 to E8, S1 to S3, U1 to U6, W1, W2, W4 to W9; S5 and W9 through the ladder), the topics the web copy held (SE-W1), and the text of MAN7's SE fixes. Its VAT section teaches `derive_vat_return` and `prepare_vat_return` on L3 (decision 2). Proof: every SE finding of item 7 is closed or gone; the build's tests pass; the hand-made SE files in `public/docs/` are deleted. **Blocked on**: MAN7, MAN11, MAN12. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN15; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: spreadsheets.
+
+- **MAN16. Company manual on L5 to L7.** `app/templates/ltd/ltd-guide.md` on MAN11's build and the ladder's L5 to L7: C1, C2, C4 to C32, C40 and the text of MAN9's fixes; the dates section with the generated table of year end against first month tab and `Month nn` (C11); the filing chapter (VAT by spreadsheet drop, accounts and the Company Tax Return through Submit); the CT600 chapter; `CONTEXT_LIMITED_COMPANY.md` (C40). The "CT600 User Guide" and "Double Entry Accounts Guide" downloads are deleted. Proof: every Company finding of item 7 is closed or gone; the build's tests pass. **Blocked on**: MAN9, MAN11, MAN13. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN16; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- **MAN17. Taxi Driver manual, with a delivery and courier driver section.** `app/templates/taxi/taxi-guide.md` on MAN11's build and the ladder's L8: T2 to T9, T11, T12, T14, T16, T20 to T26, T28 to T30, T32 to T34, T36 to T43, and the text of MAN8's fixes. A section for delivery and courier drivers (Taxi review proposal 4, the guide table); the workbook labels stay (decision 4). Proof: every Taxi finding of item 7 is closed or gone; the build's tests pass; the hand-made Taxi files in `public/docs/` are deleted. **Blocked on**: MAN8, MAN11, MAN13. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN17; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~2 files. **Repository**: spreadsheets.
+
+- **MAN18. Payslip manual as one source.** `app/templates/payslip/payslip-guide.md` replaces the two identical copies, `app/templates/ltd/payslip-guide.md` and `app/templates/se/payslip-guide.md`; both `meta.toml` files point at it. On MAN11's build and the ladder's L4 and L7: P3 to P8, P14 to P18, P23 to P26 and the text of MAN10's fixes. Proof: every Payslip finding of item 7 is closed or gone; the build's tests pass; a test fails when a second payslip guide exists. **Blocked on**: MAN10, MAN11, MAN13. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN18; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- **MAN20. The self-help page.** `public/guides/index.html` (Design item 4) lists each product's manual, its Getting Started walk-through, its videos, the ladder steps (each as a workbook download and a DIYA-GL book that opens on diya-gl.co.uk) and the knowledge base search. Each product page and each package's README link to it. Proof: every manual section, ladder step and video is one click from the page; visual review passes. **Blocked on**: MAN21. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN20; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
+
+- **MAN21. Manual videos.** A scene script per product, `videos/manual-<product>.json` in submit, from each review's proposal 2: recorded with `scripts/collabora-sheet-host.js` on the ladder workbook (`site-video-capture`), published with `video-publish`, framed with `npm run video:walkthrough`. Each video id and YouTube URL goes into its manual's front matter in spreadsheets. Proof: five videos public on the channel; each manual page links each of its videos. **Blocked on**: MAN14 to MAN18. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN21; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 scripts, 5 files. **Repository**: submit, spreadsheets.
+
+- **MAN22. The course as tutorial definitions, the ladder as sample books, and a `path` for `save_workbook`.** 23 lessons, one per AAT learning outcome (the plan's Design item 6 table), in GLP8's tutorial format in the diya-gl package, each citing its AAT unit and outcome and its manual anchors. The ladder steps and a two-partner copy of L2 (`diya-gl:businessStructure` "partnership", profit shares set with `set_partners`) become `sampleBook` scenarios (GLP7). `save_workbook` in the diya-gl MCP (`app/lib/mcp/diya-gl-tools.js`) gains an optional `path`: it writes the workbook there (for a product of several workbooks, the package zip) and refuses a path that exists. Proof: 23 lessons; `checkStep` fails on each lesson's start state and passes on its end state; a unit test writes a workbook with `save_workbook` to a new path, reads it back with `extract_book`, finds the edit, and sees an existing path refused. **Blocked on**: GLP8 (in this set), MAN14 to MAN18. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN22; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Opus. **Size**: ~5 files. **Repository**: spreadsheets (diya-gl package).
+
+- **MAN23. The course pages and their sidecar.** One page per AAT unit, `public/courses/<unit>.html`, and one sidecar for the four units, `public/courses/bookkeeping.index.json`, read from MAN22's lesson definitions in the diya-gl package. Proof: one page per unit; visual review passes. **Blocked on**: MAN22. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN23; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: spreadsheets.
+
+- **MAN24. Submit's help index reads the manual and course sidecars.** `scripts/build-mcp-help-index.mjs` reads `https://spreadsheets.diyaccounting.co.uk/guides/<product>.index.json` and `/courses/bookkeeping.index.json` with `--fetch`, as it reads the knowledge base today, into `mcp/lib/help-index.json`. `find_help` answers a manual or course entry with its anchor URL, sheets and cells, rule sources and video URL. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: a unit test; on ci, `find_help` for "where do I enter closing stock" answers the BST manual's anchor. **Blocked on**: MAN11, MAN23. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN24; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: submit.
+
+- **MAN25. The tutor skill in the plugins, and Submit's diya-gl pin.** `plugins/diya-submit/skills/tutor-bookkeeping/SKILL.md`, its copy in `plugins/diya-submit-chatgpt/skills/`, and a paragraph in `plugins/diya-submit-copilot/appPackage/declarativeAgent.json`, with the five rules of the plan's Design item 5; the ChatGPT copy calls only prod's hosted tools (`mcp/test/plugin.test.js`). `@diy-accounting-uk/diya-gl` moves from 1.2.114 in both `package.json` (line 438) and `mcp/package.json` (line 37) to the release that carries MAN22's lessons (decision 3), with the books bundle, the MCP help index and the rates page rebuilt in the same change. The capability note in `mcp/lib/vat-tools.js` (line 6) names the Company sheet only: it says the derivation serves a Company and a Self Employed book. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: the MCP chat harness on ci runs a lesson (the question, the cited section, `start_tutorial`, a wrong entry, the check that names the fix, a right entry, the check that passes); `prepare_vat_return` on the L3 book answers a link to the VAT return form with its boxes. **Blocked on**: MAN24, SUB6 (in this set). **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN25; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files and the rebuilt copies. **Repository**: submit.
+
+- **GLP8. Tutorial definitions and step checks (CA2).** Build what `PLAN_DIYA_LEDGER_PRODUCT.md` GLP8 (Tasks table) and CA2 say in the diya-gl package: tutorial definitions as data (steps, the entries each expects, the words) and checks as pure functions over a book. GLP7's sample books are in diya-gl 1.2.115. Unblocks MAN22 and SUB6. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP8; operator, 2026-12-13 (into fennel). **Model**: Opus. **Size**: ~5 files. **Repository**: spreadsheets (diya-gl package).
+
+- **SUB6. Tutorial tools on the MCP, and the refusal of a live filing from a sample book.** Build what `PLAN_DIYA_LEDGER_PRODUCT.md` SUB6 (Tasks table) and CA7 say: `start_tutorial(tutorial, scenario, asOf)` on the MCP, and a filing page that reads a `#books=` hand-off (`web/public/widgets/books-import.js`) refuses a `diya-gl:sample` book except in synthetic mode, as the MCP does. Waits on GLP8 and SBX1 (equinox). **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` SUB6; operator, 2026-12-13 (into fennel). **Model**: Sonnet. **Size**: ~8 files. **Repository**: submit.

@@ -17,10 +17,13 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 > This split is obviously total shit because submit stands idle in the first step and spreadsheets is idle in the second. propose time efficient splits of dune
 
 > Now show this as a reduced WAVE_SET_DUNE.md plus 2 new wave sets
+> Add  MAN7, MAN8, MAN9, MAN10, MAN11, MAN19 and MAN26 to WAVE_SET_EQUINOX.md and leave them on the board. Add these to WAVE_SET_FENNEL.md and take them off the board  MAN12 to MAN18 and MAN20 to MAN25.
+
+> Add OLDG2 to WAVE_SET_EQUINOX.md and the ledger account is approved to be created when WAVE_SET_EQUINOX begins. The new repo should work like spreadsheets and submit do together with all teh skills copied to the new repo and the ccode commands set up to add ledger as standard.
 
 ## Status
 
-defined 2026-12-12 (set 2 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12).
+defined 2026-12-12 (set 2 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12). MAN7 to MAN11, MAN19 and MAN26 joined on 2026-12-13 and stay on `NEXT.md`; OLDG2 joined the same day, on `NEXT.md`, with the `ledger` account approved for the set's start (operator, 2026-12-13).
 
 ## The goal
 
@@ -32,8 +35,9 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2, DGS3, AA35, DGS13; the spreadsheets parts of SBX1 and DON6b |
+| spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2, DGS3, AA35, DGS13; the spreadsheets parts of SBX1 and DON6b; MAN7, MAN8, MAN9, MAN10, MAN11, MAN19, MAN26 |
 | submit | SBX1, DON1's submit part, DON6a, DON6b; the pin of dune's diya-gl release |
+| ledger and AWS | OLDG2: the `ledger` account, the repository set up as submit and spreadsheets are, `ccode` loading it by default |
 
 
 ## Waves
@@ -52,11 +56,23 @@ State: pending.
 
 **W2**: start (Sonnet): DGS3, AA35, DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`. State: pending.
 
+**W3**: manuals. The rows are on `NEXT.md`; each row names its files.
+
+| Batch | Rows in order | Model | Files it owns |
+|---|---|---|---|
+| workbooks | MAN7, MAN9, MAN26 | Sonnet, Sonnet, Opus | the BST, SE and Company workbooks and their generators; the diya-gl van field and `derive_vat_return` (MAN26) |
+| taxi | MAN8 | Sonnet | the Taxi Driver workbook and its generator |
+| payslip | MAN10 | Sonnet | the Payslip workbook and its payroll data files |
+| manual-build | MAN11 | Sonnet | the manual build and `docs-download.js` |
+| text | MAN19 | Sonnet | the knowledge base, the product text and the diya-gl schemas' Payslip values |
+
+State: pending.
+
 **Look wave**: `visual-review` of the donate page, the download page, the generate box, the new tabs and the start page.
 
 ### Submit
 
-**Start**: the pin of dune's diya-gl release; `npm run bundle:books`, `npm run build:mcp-help-index`, `npm run build:rates-page`.
+**Start**: OLDG2 (the `ledger` account, the repository setup, `ccode`), beside the pin of dune's diya-gl release (1.2.115); `npm run bundle:books`, `npm run build:mcp-help-index`, `npm run build:rates-page`.
 
 **W1**
 
@@ -78,7 +94,7 @@ State: pending.
 
 ## The push
 
-1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2, DGS3, DGS13, AA35), `/auto-merge --merge`, prod proofs.
+1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2, DGS3, DGS13, AA35; MAN7 to MAN11, MAN19 and MAN26 by their rows' proofs), `/auto-merge --merge`, prod proofs.
 2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs.
 
 ## When the set branch fails
@@ -93,9 +109,10 @@ Push the tip of the last gated wave whose rows need nothing after it; the later 
 | W1 | 4 | 5 |
 | W1 gate | 1.5 | 2.5 |
 | W2 | 3.5 | 3 |
+| W3, its gate | 5 + 1.5 | — |
 | Look wave, set gate | 1.5 + 2 | 1.5 + 4.5 |
 | ci, then prod | 2.5 + 2 | 2.5 + 2 |
-| Hours | 18.5 | 22 |
+| Hours | 25 | 22 |
 
 ## The rows, held off the board
 
