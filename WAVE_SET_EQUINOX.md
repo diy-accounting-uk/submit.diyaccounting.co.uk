@@ -23,7 +23,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-defined 2026-12-12 (set 2 of 3). Every row of the set is on `NEXT.md`, and dune's remainder joined it (operator, 2026-12-13). Not started: no wave branch exists. OLDG2 starts the set; the `ledger` account is approved for the set's start (operator, 2026-12-13).
+approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 starts the set; the `ledger` account is approved for the set's start (operator, 2026-12-13).
 
 ## The goal
 
@@ -70,7 +70,7 @@ Wave set dune is archived (`../private.diyaccounting.co.uk/engineering/submit/ar
 | tabs | DGS2 | Opus | `shell.js` and the views (~20 files) |
 | download | DON3, LNK1, SBX1's text, DON6b's spreadsheets part | Sonnet | `download-page.js`, `download.html`, `donate-page.js`, `generate-package.js`, the two articles |
 
-State: pending.
+State: building.
 
 **W2**: start (Sonnet): DGS3, AA35, DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`. State: pending.
 
