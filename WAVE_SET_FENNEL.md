@@ -21,6 +21,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > In WAVE_SET_FENNEL, MAN22 waits on GLP8 and MAN25 waits on SUB6, held off the board and in no set: "Add GLP8 and SUB6" (operator's choice, 2026-12-13).
 
+> MAN27, the Basic Sole Trader car and later-van cells missing from the cell map: "Board it for fennel" (operator's choice, 2026-12-13).
+
 ## Status
 
 defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12). MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 and are held here (operator, 2026-12-13).
@@ -35,7 +37,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20 |
+| spreadsheets | DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27 |
 | submit | VXL1 to VXL6, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part) |
 
 
@@ -43,7 +45,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 ### Spreadsheets
 
-**W1**: site (Sonnet): DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. State: pending.
+**W1**: site (Sonnet): DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending.
 
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
@@ -150,6 +152,8 @@ The manuals rows (MAN7 to MAN11, MAN19 and MAN26 here; MAN12 to MAN18 and MAN20 
 - **MAN24. Submit's help index reads the manual and course sidecars.** `scripts/build-mcp-help-index.mjs` reads `https://spreadsheets.diyaccounting.co.uk/guides/<product>.index.json` and `/courses/bookkeeping.index.json` with `--fetch`, as it reads the knowledge base today, into `mcp/lib/help-index.json`. `find_help` answers a manual or course entry with its anchor URL, sheets and cells, rule sources and video URL. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: a unit test; on ci, `find_help` for "where do I enter closing stock" answers the BST manual's anchor. **Blocked on**: MAN11, MAN23. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN24; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: submit.
 
 - **MAN25. The tutor skill in the plugins, and Submit's diya-gl pin.** `plugins/diya-submit/skills/tutor-bookkeeping/SKILL.md`, its copy in `plugins/diya-submit-chatgpt/skills/`, and a paragraph in `plugins/diya-submit-copilot/appPackage/declarativeAgent.json`, with the five rules of the plan's Design item 5; the ChatGPT copy calls only prod's hosted tools (`mcp/test/plugin.test.js`). `@diy-accounting-uk/diya-gl` moves from 1.2.114 in both `package.json` (line 438) and `mcp/package.json` (line 37) to the release that carries MAN22's lessons (decision 3), with the books bundle, the MCP help index and the rates page rebuilt in the same change. The capability note in `mcp/lib/vat-tools.js` (line 6) names the Company sheet only: it says the derivation serves a Company and a Self Employed book. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: the MCP chat harness on ci runs a lesson (the question, the cited section, `start_tutorial`, a wrong entry, the check that names the fix, a right entry, the check that passes); `prepare_vat_return` on the L3 book answers a link to the VAT return form with its boxes. **Blocked on**: MAN24, SUB6 (in this set). **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN25; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files and the rebuilt copies. **Repository**: submit.
+
+- **MAN27. The Basic Sole Trader car and later-van cells in the cell map.** The BST engine publishes a car's cost and allowance cells (Fixed Assets `E97`, `L97`, `M97`) and each van after the first (the rows after `E103`), but the saved workbook's cell map does not list them, so a DIYA-GL book with a car fails the S3 check that the workbook equals the engine. MAN7 added `E103` beside `E67` for the first van; do the same for the car rows and the later van rows, in the cell map and the page's declared cells. Proof: a BST book with a car and two vans passes S3; `npm run reconciliation -- --package bst`. **Source**: dynamo's MAN7 report (equinox, 2026-12-13); operator, 2026-12-13. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
 
 - **GLP8. Tutorial definitions and step checks (CA2).** Build what `PLAN_DIYA_LEDGER_PRODUCT.md` GLP8 (Tasks table) and CA2 say in the diya-gl package: tutorial definitions as data (steps, the entries each expects, the words) and checks as pure functions over a book. GLP7's sample books are in diya-gl 1.2.115. Unblocks MAN22 and SUB6. **Source**: `PLAN_DIYA_LEDGER_PRODUCT.md` GLP8; operator, 2026-12-13 (into fennel). **Model**: Opus. **Size**: ~5 files. **Repository**: spreadsheets (diya-gl package).
 
