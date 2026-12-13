@@ -27,7 +27,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13).
+approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13). Submit (2026-12-13 20:40Z): every task is built and signed on `claude/equinox-w01` (00d64ef570); gate-w01-b passed on 005af2d08c's tree (npm test 19,062, mvnw 770, browser 3,403, four simulator suites); the look wave fixed DON6b's page for an account without Resident Pro and the Connected sources buttons (cyclone, with pebble for the merge); the set gate's docker build and the bundle and payment proxy suites passed on the laptop, and pebble runs the simulator suites. Spreadsheets: `claude/equinox-w01` at 1531bf3fc holds DON1 to DON4, CT37's fix, MAN7, MAN8, MAN10, MAN11, MAN19, DGS2, DON3, LNK1 and iota's review fixes; MAN9 is with pinnacle; DGS3, AA35, DGS13, SBX1's text, DON6b's spreadsheets part, MAN26 and the LNK1 host fix are building.
 
 ## The goal
 
