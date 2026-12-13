@@ -9,10 +9,10 @@
 
 import { z } from "zod";
 
-import { LINE_GROUPINGS } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-queries.js";
+import { checksWithEntries, LINE_GROUPINGS } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-queries.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { checkTotals, complianceChecksFor } from "./book-tools.js";
+import { bookAnalysis, complianceFields } from "./book-tools.js";
 import { READS } from "./tool-annotations.js";
 
 // The open book alone, never a book or lines passed in a call: diya-gl's handlers take either.
@@ -99,22 +99,16 @@ export const BOOK_READ_TOOLS = {
     description:
       "Answers every book check and warning over the open DIYA-GL book, each with its verdict (pass, warn or fail), what it " +
       "means and the entryNumbers of the lines that fail it, with the pass, warn and fail counts; the engine's compliance " +
-      "checks with their counts and the ones that do not pass; and the total of both, as the DIYA-GL app counts them. Use this when the " +
+      "checks with their counts and the ones that do not pass; and the total of both, as the DIYA-GL app counts them. For a " +
+      "book the engine cannot work out, complianceUnavailable says why, and there is no total. Use this when the " +
       "person asks whether anything is wrong with their records, which entries fall outside the year, which sales " +
       "have no invoice number, whether there are duplicates, or how near they are to the VAT threshold. It does not " +
       "change the book or contact HMRC.",
     inputSchema: {},
-    handler: async (session, params = {}) => {
+    handler: async (session) => {
       const { book, lines } = openBookOnly(session);
-      const answer = await DIYA_GL_TOOLS.checks.handler({ book, lines }, params);
-      const compliance = complianceChecksFor(book, lines);
-      return {
-        ...answer,
-        complianceChecks: compliance.summary,
-        complianceAttention: compliance.attention,
-        ...(compliance.unavailable ? { complianceUnavailable: compliance.unavailable } : {}),
-        checkTotals: checkTotals(answer.summary, compliance.summary),
-      };
+      const analysis = await bookAnalysis(book, lines);
+      return { ...checksWithEntries(analysis.bookChecks), ...complianceFields(analysis) };
     },
   },
   lines: {

@@ -28,12 +28,14 @@ import { basename, extname, resolve as resolvePath } from "node:path";
 import { buildFileReportDocument, calculatedResultsFor, extractBookFromFile } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { runBookChecks, bookChecksJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/book-checks.js";
 import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
+import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
 import { readBookSource, writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
-import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { diyaGlToScenario, loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { validateBook, validateLines } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
 import { loadTaxDataForBook, productOf, savePackageZip, saveWorkbook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
+import { calculateExpectedTax } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/income-tax.js";
 import { PROVENANCE_DATA } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance-data.js";
 
 import { storedCredentials } from "./auth.js";
@@ -113,45 +115,71 @@ async function bookChecksFor(book, lines) {
   return runBookChecks({ book, lines, taxData, results });
 }
 
-/**
- * The engine's own compliance checks over a book: the check verdicts the report document carries
- * (one `check/<name>` entry each, pass, warn or fail), the same document the DIYA-GL app reads its
- * checks from. Answers the pass, warn and fail counts and each check that does not pass. A book the
- * engine cannot work out (its tax data missing a rate) has no compliance checks, and the answer says
- * why in `unavailable`.
- * @param {Object} book
- * @param {Object[]} lines
- * @returns {{summary: {pass: number, warn: number, fail: number}|null, attention: Array<{name: string, verdict: string}>,
- *   unavailable?: string}}
- */
-export function complianceChecksFor(book, lines) {
-  let report;
-  try {
-    report = reportFor(book, lines);
-  } catch (error) {
-    return { summary: null, attention: [], unavailable: `The engine could not work out this book: ${error.message}` };
-  }
-  const verdicts = report.values.filter((entry) => entry.key.startsWith("check/"));
-  const summary = { pass: 0, warn: 0, fail: 0 };
-  for (const entry of verdicts) summary[entry.value] += 1;
-  const attention = verdicts
-    .filter((entry) => entry.value !== "pass")
-    .map((entry) => ({ name: entry.key.slice("check/".length), verdict: entry.value }));
-  return { summary, attention };
+// A compliance check's verdict as the DIYA-GL app shows it: a check that does not pass warns when
+// the product marks it a warning, and fails otherwise.
+function complianceVerdict(check) {
+  if (check.pass) return "pass";
+  return check.severity === "warning" ? "warn" : "fail";
 }
 
 /**
- * The book checks and the compliance checks together, as the DIYA-GL app totals them: every pass,
- * and every warn or fail as needing attention.
- * @param {{pass: number, warn: number, fail: number}} bookChecks
- * @param {{pass: number, warn: number, fail: number}} complianceChecks
- * @returns {{pass: number, attention: number}}
+ * The book checks and the engine's compliance checks over a book, from one run of the engine, made
+ * the way the DIYA-GL app makes it: the tax data of the year the book's period ends in, one
+ * calculation over the book's scenario merged with its expected table, the product's
+ * checkCompliance over that calculation, and the book checks over the same calculation. A book the
+ * engine cannot work out (no tax data for its year, or a calculation that stops) has no compliance
+ * checks: `unavailable` says why, and the book checks run without what could not be worked out.
+ * @param {Object} book
+ * @param {Object[]} lines
+ * @returns {Promise<{bookChecks: {results: Object[], summary: {pass: number, warn: number, fail: number}},
+ *   complianceChecks: Array<{name: string, verdict: string}>|null, unavailable?: string}>}
  */
-export function checkTotals(bookChecks, complianceChecks) {
-  const compliance = complianceChecks ?? { pass: 0, warn: 0, fail: 0 };
+export async function bookAnalysis(book, lines) {
+  const product = productOf(book);
+  let taxData = null;
+  let results;
+  let complianceChecks = null;
+  let unavailable;
+  try {
+    taxData = await loadTaxDataForBook(book).catch(() => {
+      throw new Error(`it holds no tax rates for a year ending ${isoDate(book.documentInfo?.periodCoveredEnd)}`);
+    });
+    const scenario = diyaGlToScenario(book, lines, product);
+    const expected = { ...scenario, ...scenario.expected };
+    results = calculateFromDiyaGl(book, lines, product, taxData, expected);
+    complianceChecks = productModule(product)
+      .checkCompliance({ ...results }, expected, taxData, calculateExpectedTax, isoDate(book.documentInfo?.periodCoveredEnd), {
+        book,
+        lines,
+      })
+      .map((check) => ({ name: check.name, verdict: complianceVerdict(check) }));
+  } catch (error) {
+    results = undefined;
+    unavailable = `The engine could not work out this book: ${error.message}`;
+  }
+  const bookChecks = runBookChecks({ book, lines, taxData, results });
+  return { bookChecks, complianceChecks, ...(unavailable ? { unavailable } : {}) };
+}
+
+/**
+ * The fields open_book and the checks tool answer for the compliance checks and the total: the
+ * pass, warn and fail counts, each compliance check that does not pass, and the total as the
+ * DIYA-GL app shows it (every pass, and every warn or fail as needing attention, of both kinds of
+ * check). A book whose compliance checks are unavailable has no total, since the app's total
+ * holds them.
+ * @param {Awaited<ReturnType<typeof bookAnalysis>>} analysis
+ */
+export function complianceFields(analysis) {
+  if (!analysis.complianceChecks) {
+    return { complianceChecks: null, complianceAttention: [], complianceUnavailable: analysis.unavailable, checkTotals: null };
+  }
+  const summary = { pass: 0, warn: 0, fail: 0 };
+  for (const check of analysis.complianceChecks) summary[check.verdict] += 1;
+  const books = analysis.bookChecks.summary;
   return {
-    pass: bookChecks.pass + compliance.pass,
-    attention: bookChecks.warn + bookChecks.fail + compliance.warn + compliance.fail,
+    complianceChecks: summary,
+    complianceAttention: analysis.complianceChecks.filter((check) => check.verdict !== "pass"),
+    checkTotals: { pass: books.pass + summary.pass, attention: books.warn + books.fail + summary.warn + summary.fail },
   };
 }
 
@@ -160,9 +188,9 @@ export function checkTotals(bookChecks, complianceChecks) {
  * it covers, how many lines it holds, the book checks and the engine's
  * compliance checks with their counts and their total.
  */
-function summarise(session, bookChecks) {
+async function summarise(session) {
   const { book, lines, product } = session;
-  const compliance = complianceChecksFor(book, lines);
+  const analysis = await bookAnalysis(book, lines);
   const info = book.documentInfo ?? {};
   const entity = book.entityInformation ?? {};
   return {
@@ -170,12 +198,9 @@ function summarise(session, bookChecks) {
     entity: entity.organizationIdentifier ?? null,
     period: { start: isoDate(info.periodCoveredStart), end: isoDate(info.periodCoveredEnd) },
     lineCount: lines.length,
-    bookChecks: bookChecks.summary,
-    failedChecks: bookChecks.results.filter((r) => r.result === "fail").map((r) => ({ id: r.id, title: r.title })),
-    complianceChecks: compliance.summary,
-    complianceAttention: compliance.attention,
-    ...(compliance.unavailable ? { complianceUnavailable: compliance.unavailable } : {}),
-    checkTotals: checkTotals(bookChecks.summary, compliance.summary),
+    bookChecks: analysis.bookChecks.summary,
+    failedChecks: analysis.bookChecks.results.filter((r) => r.result === "fail").map((r) => ({ id: r.id, title: r.title })),
+    ...complianceFields(analysis),
   };
 }
 
@@ -185,7 +210,7 @@ function summarise(session, bookChecks) {
  */
 export async function loadedBookSummary(session) {
   requireLoaded(session);
-  return summarise(session, await bookChecksFor(session.book, session.lines));
+  return summarise(session);
 }
 
 /**
@@ -257,7 +282,7 @@ async function openCloudBook(session, { bookId, clientId } = {}) {
   session.sourcePath = null;
   session.cloud = { bookId, clientId: clientId ?? null, etag: body.metadata.latestETag };
 
-  return summarise(session, await bookChecksFor(book, lines));
+  return summarise(session);
 }
 
 /**
@@ -308,7 +333,7 @@ export async function openBook(session, { path, cloud, bookId, clientId } = {}) 
   session.product = product;
   session.sourcePath = resolved;
 
-  return { kind, sourcePath: resolved, ...summarise(session, await bookChecksFor(book, lines)) };
+  return { kind, sourcePath: resolved, ...(await summarise(session)) };
 }
 
 function refuseUnlessValid(book, lines) {
