@@ -2,16 +2,28 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 # Copyright (C) 2006-2026 DIY Accounting Limited
 #
-# ccode: update Claude Code, then start it in this repository with every sibling
-# repository of the workspace added. --add-dir gives file access and loads each
-# sibling's skills; their CLAUDE.md files stay unloaded, so a session pays for a
-# sibling's rules only when it invokes that sibling's orient-* skill.
-# Arguments after ccode pass through to claude: ./ccode --model opus "fix the board"
+# ccode: update Claude Code, then start it in this repository with the submit,
+# spreadsheets and private repositories added. --all adds www, root and the
+# archive too. --add-dir gives file access and loads each added repository's
+# skills, which every session pays for in its starting context; their CLAUDE.md
+# files stay unloaded, so a session pays for a sibling's rules only when it
+# invokes that sibling's orient-* skill.
+# Other arguments pass through to claude: ./ccode --all --model opus "fix the board"
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 workspace="$(dirname "$here")"
-repos="submit.diyaccounting.co.uk spreadsheets.diyaccounting.co.uk www.diyaccounting.co.uk root.diyaccounting.co.uk diy-accounting-archive private.diyaccounting.co.uk"
+repos="submit.diyaccounting.co.uk spreadsheets.diyaccounting.co.uk private.diyaccounting.co.uk"
+extra_repos="www.diyaccounting.co.uk root.diyaccounting.co.uk diy-accounting-archive"
+
+claude_args=()
+for arg in "$@"; do
+  if [ "$arg" = "--all" ]; then
+    repos="$repos $extra_repos"
+  else
+    claude_args+=("$arg")
+  fi
+done
 
 add_dirs=()
 for repo in $repos; do
@@ -24,4 +36,4 @@ done
 unset CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD
 claude update
 cd "$here"
-exec claude ${add_dirs[@]+"${add_dirs[@]}"} "$@"
+exec claude ${add_dirs[@]+"${add_dirs[@]}"} ${claude_args[@]+"${claude_args[@]}"}
