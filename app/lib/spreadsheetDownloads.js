@@ -10,8 +10,19 @@ import { createHash } from "node:crypto";
 // The most downloads one list holds.
 export const SPREADSHEET_DOWNLOADS_CAP = 50;
 
-// The hosts that serve the spreadsheets site's package zips.
-export const SPREADSHEETS_HOSTS = ["spreadsheets.diyaccounting.co.uk", "ci-spreadsheets.diyaccounting.co.uk"];
+// The host that serves the spreadsheets site's package zips to an environment's download page: the
+// prod site to prod, the ci site to every other environment, as the page itself chooses.
+const PROD_SPREADSHEETS_HOST = "spreadsheets.diyaccounting.co.uk";
+const CI_SPREADSHEETS_HOST = "ci-spreadsheets.diyaccounting.co.uk";
+
+/**
+ * The spreadsheets host whose zips an environment's downloads list holds.
+ * @param {string|undefined} environmentName - ENVIRONMENT_NAME
+ * @returns {string}
+ */
+export function spreadsheetsHostFor(environmentName) {
+  return environmentName === "prod" ? PROD_SPREADSHEETS_HOST : CI_SPREADSHEETS_HOST;
+}
 
 const COMPANY_NUMBER = /^[A-Z0-9]{8}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -34,7 +45,7 @@ export function downloadIdOf(download) {
   return createHash("sha256").update(key).digest("hex").slice(0, 16);
 }
 
-function packageOf(body, errors) {
+function packageOf(body, environmentName, errors) {
   let url;
   try {
     url = new URL(body.url);
@@ -44,7 +55,7 @@ function packageOf(body, errors) {
   }
   if (
     url.protocol !== "https:" ||
-    !SPREADSHEETS_HOSTS.includes(url.hostname) ||
+    url.hostname !== spreadsheetsHostFor(environmentName) ||
     url.port ||
     url.username ||
     url.password ||
@@ -79,16 +90,18 @@ function generatedOf(body, errors) {
  * { kind: "generated", companyNumber, yearEnd }.
  * @param {object|null} body - The parsed request body
  * @param {Date} now - The time the download is recorded
+ * @param {string|undefined} environmentName - ENVIRONMENT_NAME, which names the spreadsheets host a
+ *   package's zip is on
  * @returns {{download: object|null, errors: string[]}} The download to store, with its id and the
  *   day it was recorded, and the reasons the body is not valid
  */
-export function validateSpreadsheetDownload(body, now) {
+export function validateSpreadsheetDownload(body, now, environmentName) {
   const errors = [];
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { download: null, errors: ["Request body must be a JSON object"] };
   }
   let fields = null;
-  if (body.kind === "package") fields = packageOf(body, errors);
+  if (body.kind === "package") fields = packageOf(body, environmentName, errors);
   else if (body.kind === "generated") fields = generatedOf(body, errors);
   else errors.push('kind must be "package" or "generated"');
   if (!fields) return { download: null, errors };

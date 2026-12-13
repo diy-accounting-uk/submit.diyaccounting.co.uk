@@ -28,7 +28,7 @@ import { initializeSalt } from "@app/services/subHasher.js";
 
 const PACKAGE = {
   kind: "package",
-  url: "https://spreadsheets.diyaccounting.co.uk/zips/company-accounts-2025-2026.zip",
+  url: "https://ci-spreadsheets.diyaccounting.co.uk/zips/company-accounts-2025-2026.zip",
   name: "Company Accounts 2025-26",
 };
 const GENERATED = { kind: "generated", companyNumber: "SC123456", yearEnd: "2026-03-31" };
@@ -155,12 +155,12 @@ describe("spreadsheet downloads routes", () => {
 
   test.each([
     ["a zip on another host", { ...PACKAGE, url: "https://example.com/zips/company-accounts.zip" }],
-    ["an address that is not a zip", { ...PACKAGE, url: "https://spreadsheets.diyaccounting.co.uk/index.html" }],
+    ["an address that is not a zip", { ...PACKAGE, url: "https://ci-spreadsheets.diyaccounting.co.uk/index.html" }],
     [
       "a zip address with a user name and password",
-      { ...PACKAGE, url: "https://user:secret@spreadsheets.diyaccounting.co.uk/zips/company-accounts.zip" },
+      { ...PACKAGE, url: "https://user:secret@ci-spreadsheets.diyaccounting.co.uk/zips/company-accounts.zip" },
     ],
-    ["a zip address on another port", { ...PACKAGE, url: "https://spreadsheets.diyaccounting.co.uk:8443/zips/company-accounts.zip" }],
+    ["a zip address on another port", { ...PACKAGE, url: "https://ci-spreadsheets.diyaccounting.co.uk:8443/zips/company-accounts.zip" }],
     ["a package with no name", { kind: "package", url: PACKAGE.url }],
     ["a company number of 6 characters", { ...GENERATED, companyNumber: "123456" }],
     ["a year end that is not a day", { ...GENERATED, yearEnd: "2026-02-30" }],

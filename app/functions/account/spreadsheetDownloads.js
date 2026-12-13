@@ -41,7 +41,7 @@ async function listDownloads({ request, headers, userSub }) {
 }
 
 async function addDownload(event, { request, headers, userSub }) {
-  const { download, errors } = validateSpreadsheetDownload(parseRequestBody(event), new Date());
+  const { download, errors } = validateSpreadsheetDownload(parseRequestBody(event), new Date(), process.env.ENVIRONMENT_NAME);
   if (errors.length > 0) return buildValidationError(request, errors, headers);
   const outcome = await addSpreadsheetDownload(userSub, download, SPREADSHEET_DOWNLOADS_CAP);
   const downloads = newestFirst(outcome.downloads);
