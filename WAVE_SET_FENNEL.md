@@ -25,9 +25,11 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > Put this DSC11 in WAVE_SET_FENNEL.md
 
+> DGS3, AA35 and DGS13 move from equinox to fennel: "only the three blizzard tasks" (operator, 2026-12-13).
+
 ## Status
 
-defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12). MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 and are held here (operator, 2026-12-13).
+defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator, 2026-12-12). MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 and are held here (operator, 2026-12-13). DGS3, AA35 and DGS13 moved here from equinox on 2026-12-13 (operator).
 
 ## The goal
 
@@ -39,7 +41,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27 |
+| spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27 |
 | submit | VXL1 to VXL6, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11 |
 
 
@@ -47,7 +49,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 ### Spreadsheets
 
-**W1**: site (Sonnet): DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending.
+**W1**: start (Sonnet): DGS3, then AA35 and DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`; each starts from its blizzard branch. site (Sonnet), after DGS3: DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending.
 
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
@@ -154,6 +156,12 @@ The manuals rows (MAN7 to MAN11, MAN19 and MAN26 here; MAN12 to MAN18 and MAN20 
 - **MAN24. Submit's help index reads the manual and course sidecars.** `scripts/build-mcp-help-index.mjs` reads `https://spreadsheets.diyaccounting.co.uk/guides/<product>.index.json` and `/courses/bookkeeping.index.json` with `--fetch`, as it reads the knowledge base today, into `mcp/lib/help-index.json`. `find_help` answers a manual or course entry with its anchor URL, sheets and cells, rule sources and video URL. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: a unit test; on ci, `find_help` for "where do I enter closing stock" answers the BST manual's anchor. **Blocked on**: MAN11, MAN23. **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN24; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. **Repository**: submit.
 
 - **MAN25. The tutor skill in the plugins, and Submit's diya-gl pin.** `plugins/diya-submit/skills/tutor-bookkeeping/SKILL.md`, its copy in `plugins/diya-submit-chatgpt/skills/`, and a paragraph in `plugins/diya-submit-copilot/appPackage/declarativeAgent.json`, with the five rules of the plan's Design item 5; the ChatGPT copy calls only prod's hosted tools (`mcp/test/plugin.test.js`). `@diy-accounting-uk/diya-gl` moves from 1.2.114 in both `package.json` (line 438) and `mcp/package.json` (line 37) to the release that carries MAN22's lessons (decision 3), with the books bundle, the MCP help index and the rates page rebuilt in the same change. The capability note in `mcp/lib/vat-tools.js` (line 6) names the Company sheet only: it says the derivation serves a Company and a Self Employed book. Gates: `npm test`; `npm ci` and `npm test` in `mcp/`. Proof: the MCP chat harness on ci runs a lesson (the question, the cited section, `start_tutorial`, a wrong entry, the check that names the fix, a right entry, the check that passes); `prepare_vat_return` on the L3 book answers a link to the VAT return form with its boxes. **Blocked on**: MAN24, SUB6 (in this set). **Source**: `PLAN_MANUALS_AND_TUTOR.md` MAN25; operator, 2026-12-11 (decisions 2026-12-13). **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files and the rebuilt copies. **Repository**: submit.
+
+- **DGS3. One header and the start page.** Do what "The start page" and the header part of "A loaded book" say. `index.html`: remove the home strip (`<section class="home-strip">` from line 98) and the default-example attributes on `body`; one header with SVG icons. `shell.js`: `renderEmptyState` becomes the two-column start page with the product switch, the kept section and the offline disclosure; the runner manifest fetch moves into it. An example of another product is a link to that product's page with `?example=<key>`. The product pages get the same header. Brief, tests and proof: `PLAN_DIYA_GL_SIMPLIFY.md` "DGS3". Proof: on ci at 390, the first screen shows "Open a book" and Choose a file with no scrolling. **Source**: `PLAN_DIYA_GL_SIMPLIFY.md` DGS3; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~12 files. **Repository**: spreadsheets. Start from `claude/blizzard-dgs3` (9a81bcc81), done and router GREEN on 2026-12-13; it is built on DGS2 and DON1's DIYA-GL button, so merge it onto fennel's W1 branch.
+
+- **AA35. The spreadsheets site and the DIYA-GL app say company books can start from Companies House.** AA34 is on prod (prod-42ca648). Add: under the Company new book form (`../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/shell.js` `renderNewBookForm`, `products/ltd.js` `newBook`) one line "Start from what Companies House holds" linking to Submit's page through `submitOrigin` (`cloud-config.js`); one line on `web/diya-gl.co.uk/public/index.html`; one line on the Company product page; one knowledge-base article, "Start your company books from the accounts on file at Companies House", by AA20's method. Tests: a browser test of the link on the Ltd new book form; `npx vitest run web/unit-tests/seo-validation.test.js`; `npm run build:sitemaps`. Full brief: the plan's AA35. **Source**: `PLAN_AMENDED_ACCOUNTS.md` AA35 (section 5.2 brief, section 5.3 state); boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~7 files. **Repository**: spreadsheets. Start from `claude/blizzard-aa35`: blizzard merged DGS3 into it and stopped it as wip on 2026-12-13.
+
+- **DGS13. Add rows: VAT code, purchase reference, named bank codes.** Do the add-row part of "The entries grid". `edits.js:353-372` (`addEntry`) writes `taxCode` and `taxRate` from the new VAT select in a VAT-registered book. `shell.js:2560-2600` (the add form) gains the select, and the reference field for purchases (`:2583-2589` shows it for sales only). The bank code select (`products/ltd.js:879`) shows "code — name"; add the names beside `bankCodesFor` (`products/ltd.js:158-171`) and in the SE bank journal. Brief, tests and proof: `PLAN_DIYA_GL_SIMPLIFY.md` "DGS13". Proof: on ci, add a £1,200 sale to `ltd-brickwork-pro-vat`: the check "Every sale and purchase of a VAT-registered company is standard rated at 20%" still passes. **Source**: `PLAN_DIYA_GL_SIMPLIFY.md` DGS13; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Repository**: spreadsheets. Start from `claude/blizzard-dgs13`: blizzard stopped it as wip on 2026-12-13, with the VAT select, the purchase reference and the named bank codes built.
 
 - **MAN27. The Basic Sole Trader car and later-van cells in the cell map.** The BST engine publishes a car's cost and allowance cells (Fixed Assets `E97`, `L97`, `M97`) and each van after the first (the rows after `E103`), but the saved workbook's cell map does not list them, so a DIYA-GL book with a car fails the S3 check that the workbook equals the engine. MAN7 added `E103` beside `E67` for the first van; do the same for the car rows and the later van rows, in the cell map and the page's declared cells. Proof: a BST book with a car and two vans passes S3; `npm run reconciliation -- --package bst`. **Source**: dynamo's MAN7 report (equinox, 2026-12-13); operator, 2026-12-13. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
 

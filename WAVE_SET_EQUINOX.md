@@ -25,9 +25,11 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > "3. Your list ended with an empty item ("")." - add these 2 the Income Tax final declaration, Income Tax tax liability adjustments
 
+> DGS3, AA35 and DGS13 move from equinox to fennel: "only the three blizzard tasks" (operator, 2026-12-13).
+
 ## Status
 
-approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13). Submit (2026-12-13 20:40Z): every task is built and signed on `claude/equinox-w01` (00d64ef570); gate-w01-b passed on 005af2d08c's tree (npm test 19,062, mvnw 770, browser 3,403, four simulator suites); the look wave fixed DON6b's page for an account without Resident Pro and the Connected sources buttons (cyclone, with pebble for the merge); the set gate's docker build and the bundle and payment proxy suites passed on the laptop, and pebble runs the simulator suites. Spreadsheets: `claude/equinox-w01` at 1531bf3fc holds DON1 to DON4, CT37's fix, MAN7, MAN8, MAN10, MAN11, MAN19, DGS2, DON3, LNK1 and iota's review fixes; MAN9 is with pinnacle; DGS3, AA35, DGS13, SBX1's text, DON6b's spreadsheets part, MAN26 and the LNK1 host fix are building.
+approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13). Submit (2026-12-13 20:40Z): every task is built and signed on `claude/equinox-w01` (00d64ef570); gate-w01-b passed on 005af2d08c's tree (npm test 19,062, mvnw 770, browser 3,403, four simulator suites); the look wave fixed DON6b's page for an account without Resident Pro and the Connected sources buttons (cyclone, with pebble for the merge); the set gate's docker build and the bundle and payment proxy suites passed on the laptop, and pebble runs the simulator suites. Spreadsheets: `claude/equinox-w01` at 1531bf3fc holds DON1 to DON4, CT37's fix, MAN7, MAN8, MAN10, MAN11, MAN19, DGS2, DON3, LNK1 and iota's review fixes; MAN9 is with pinnacle; SBX1's text, DON6b's spreadsheets part, MAN26 and the LNK1 host fix are building. DGS3, AA35 and DGS13 moved to fennel (operator, 2026-12-13).
 
 ## The goal
 
@@ -39,7 +41,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2, DGS3, AA35, DGS13; the spreadsheets parts of SBX1 and DON6b; MAN7, MAN8, MAN9, MAN10, MAN11, MAN19, MAN26 |
+| spreadsheets | DON1, DON2, DON3, DON4, LNK1, DGS2; the spreadsheets parts of SBX1 and DON6b; MAN7, MAN8, MAN9, MAN10, MAN11, MAN19, MAN26 |
 | submit | SBX1, DON1's submit part, DON6a, DON6b, CNX1, CNX2, AL51; the pin of dune's diya-gl release |
 | ledger and AWS | OLDG2: the `ledger` account, the repository set up as submit and spreadsheets are, `ccode` loading it by default |
 
@@ -75,8 +77,6 @@ Wave set dune is archived (`../private.diyaccounting.co.uk/engineering/submit/ar
 | download | DON3, LNK1, SBX1's text, DON6b's spreadsheets part | Sonnet | `download-page.js`, `download.html`, `donate-page.js`, `generate-package.js`, the two articles |
 
 State: building.
-
-**W2**: start (Sonnet): DGS3, AA35, DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`. State: pending.
 
 **W3**: manuals. The rows are on `NEXT.md`; each row names its files.
 
@@ -125,7 +125,7 @@ The connector batch follows SBX1, which owns `mcp/lib/hosted-*.js` and `book-rea
 
 ## The push
 
-1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2, DGS3, DGS13, AA35; MAN7 to MAN11, MAN19 and MAN26 by their rows' proofs), `/auto-merge --merge`, prod proofs.
+1. Spreadsheets: gate, DON1's live Stripe run, push, one pull request, `/watch`, ci proofs (DON1 to DON4, LNK1, DGS2; MAN7 to MAN11, MAN19 and MAN26 by their rows' proofs), `/auto-merge --merge`, prod proofs.
 2. Submit: gate, push, one pull request, `/watch`, ci proofs (SBX1, DON6a, DON6b, and the pinned engine's GAP17 form fill), `/auto-merge --merge`, prod proofs. Submit's download page loads LNK1's `lib/linked-package-note.js` from the spreadsheets site of its environment (lnk1-submit, anvil), and the page stops at "The company lookup could not be loaded" while that site lacks the file. So Submit's push and its `test:spreadsheetsDownloadBehaviour-simulator` run wait for the spreadsheets set on ci, and Submit's merge waits for spreadsheets on prod. From the spreadsheets prod deploy to the Submit prod deploy, Submit's generate result on prod throws, because prod Submit does not yet load the note script.
 
 ## When the set branch fails
