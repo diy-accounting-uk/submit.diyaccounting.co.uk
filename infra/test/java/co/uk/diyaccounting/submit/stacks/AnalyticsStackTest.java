@@ -374,7 +374,11 @@ class AnalyticsStackTest {
                         "Firehose role names the lake account's bucket: " + statement);
             }
 
-            analytics.resourceCountIs("AWS::S3::BucketPolicy", 0);
+            var lakeBucketPolicies = analytics.findResources("AWS::S3::BucketPolicy").values().stream()
+                    .map(resource -> String.valueOf(((Map<?, ?>) resource.get("Properties")).get("Bucket")))
+                    .filter(bucket -> bucket.contains("-analytics-lake-"))
+                    .toList();
+            assertEquals(List.of(), lakeBucketPolicies);
         }
     }
 

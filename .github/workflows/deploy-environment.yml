@@ -371,7 +371,7 @@ jobs:
 
   # The analytics lake and results buckets live in the lake account when SUBMIT_LAKE_ACCOUNT_ID
   # differs from SUBMIT_ACCOUNT_ID (prod), so S3 data events on them are not billed to the primary
-  # account's GuardDuty. ci keeps the lake in its own account: the job runs there and every step
+  # account's GuardDuty. ci keeps the lake in the primary account: the job runs there and every step
   # skips, because a job-level `if` would skip every job that needs it.
   deploy-lake:
     name: 'deploy lake'
