@@ -23,7 +23,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 starts the set; the `ledger` account is approved for the set's start (operator, 2026-12-13).
+approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13).
 
 ## The goal
 
