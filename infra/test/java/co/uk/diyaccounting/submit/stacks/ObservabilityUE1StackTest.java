@@ -98,13 +98,35 @@ class ObservabilityUE1StackTest {
     }
 
     @Test
+    void environmentAlarmsAreForwardedOnceToTheEuWest2DefaultBus() {
+        Template template = Template.fromStack(synthObservabilityUE1Stack());
+        template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "Name",
+                        "docs-env-alarm-forward",
+                        "EventPattern",
+                        Map.of(
+                                "source",
+                                List.of("aws.cloudwatch"),
+                                "detail-type",
+                                List.of("CloudWatch Alarm State Change"),
+                                "detail",
+                                Map.of("alarmName", List.of(Map.of("prefix", "docs-env-")))),
+                        "Targets",
+                        Match.arrayWith(List.of(Match.objectLike(
+                                Map.of("Arn", "arn:aws:events:eu-west-2:111111111111:event-bus/default")))))));
+    }
+
+    @Test
     void healthAndAcmForwardRuleExistsOnlyWhereItIsEnabled() {
-        // The fourteen CIS detection forward rules are present either way.
+        // The fourteen CIS detection forward rules and the environment alarm forward rule are
+        // present either way.
         Template defaultProps = Template.fromStack(synthObservabilityUE1Stack());
-        defaultProps.resourceCountIs("AWS::Events::Rule", 14);
+        defaultProps.resourceCountIs("AWS::Events::Rule", 15);
 
         Template enabled = Template.fromStack(synthObservabilityUE1Stack(true));
-        enabled.resourceCountIs("AWS::Events::Rule", 15);
+        enabled.resourceCountIs("AWS::Events::Rule", 16);
         enabled.hasResourceProperties(
                 "AWS::Events::Rule",
                 Match.objectLike(Map.of(

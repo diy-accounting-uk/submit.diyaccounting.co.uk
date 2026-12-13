@@ -322,6 +322,8 @@ public class EdgeStack extends Stack {
         // (us-east-1, required for CloudFront) never reach OpsStack's AlarmStateChangeRule
         // (eu-west-2 default bus). This rule forwards them across the account's default
         // event bus in eu-west-2, where that existing rule forwards to the Telegram Lambda.
+        // It forwards only this deployment's own alarms: ObservabilityUE1Stack forwards the
+        // environment's, so a change is forwarded once however many deployments stand.
         // The targets.EventBus construct creates the IAM role EventBridge needs to put
         // events onto the cross-region bus.
         IEventBus opsDefaultBus = EventBus.fromEventBusArn(
@@ -336,6 +338,7 @@ public class EdgeStack extends Stack {
                 .eventPattern(EventPattern.builder()
                         .source(List.of("aws.cloudwatch"))
                         .detailType(List.of("CloudWatch Alarm State Change"))
+                        .detail(Map.of("alarmName", List.of(Map.of("prefix", props.resourceNamePrefix() + "-"))))
                         .build())
                 .targets(List.of(new software.amazon.awscdk.services.events.targets.EventBus(opsDefaultBus)))
                 .build();

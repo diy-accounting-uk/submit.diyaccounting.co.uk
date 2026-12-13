@@ -6,7 +6,7 @@
 // spotless:off
 // @capability OPS-117 Provision the Observability stack
 // - **Use when:** an account's CloudTrail, GuardDuty, Security Hub, security SNS topic or shared dashboards need synthesizing.
-// - **Does:** ObservabilityStack creates the account's CloudTrail with DynamoDB data events, the account-singleton GuardDuty detector and Security Hub, the SNS topic security findings route through, and the CloudWatch dashboards, alarms and log groups other stacks attach to. It also builds the trusted event function (`trustedEventToGithubIssue.js`) with its role and health alarm, and in prod the rule that sends AWS Health and ACM notices to it.
+// - **Does:** ObservabilityStack creates the account's CloudTrail with DynamoDB data events, the account-singleton GuardDuty detector and Security Hub, the SNS topic security findings route through, and the CloudWatch dashboards, alarms and log groups other stacks attach to. It also builds the trusted event function (`trustedEventToGithubIssue.js`) with its role and health alarm, and in prod the rule that sends AWS Health and ACM notices to it. It builds the one rule that sends each change of an environment alarm (`<env>-env-*`) to the Telegram forwarder and, in prod, to the environment's own alarm-to-GitHub-issue function (`alarmToGithubIssue.js`), so a change reaches them once however many deployments stand.
 // - **Run:** `npm run cdk:synth-environment`
 // - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java`
 // - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/ObservabilityStackTest.java, infra/test/java/co/uk/diyaccounting/submit/MetricFilterLogGroupCdkResourceTest.java
@@ -25,6 +25,7 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.ensureLogGroupWithDepende
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
 import co.uk.diyaccounting.submit.utils.KindCdk;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
@@ -76,6 +77,9 @@ import software.amazon.awscdk.services.lambda.Architecture;
 import software.amazon.awscdk.services.lambda.DockerImageCode;
 import software.amazon.awscdk.services.lambda.DockerImageFunction;
 import software.amazon.awscdk.services.lambda.EcrImageCodeProps;
+import software.amazon.awscdk.services.lambda.Function;
+import software.amazon.awscdk.services.lambda.FunctionAttributes;
+import software.amazon.awscdk.services.lambda.IFunction;
 import software.amazon.awscdk.services.logs.CfnResourcePolicy;
 import software.amazon.awscdk.services.logs.ILogGroup;
 import software.amazon.awscdk.services.logs.LogGroup;
@@ -100,6 +104,7 @@ import software.constructs.Construct;
 public class ObservabilityStack extends Stack {
 
     private static final String TRUSTED_EVENT_REPOSITORY = "diy-accounting-uk/private.diyaccounting.co.uk";
+    private static final String ALARM_ISSUE_REPOSITORY = "diy-accounting-uk/submit.diyaccounting.co.uk";
 
     // public Bucket trailBucket;
     public Trail trail;
@@ -1456,9 +1461,12 @@ public class ObservabilityStack extends Stack {
                     .build());
         }
 
-        // A failure reaches Telegram, and in prod an [ALARM] issue, through OpsStack's rule on
-        // the alarms' names.
-        Lambda.stackAlarms(this, props.resourceNamePrefix(), "obs", List.of(trustedEventLambdaConstruct));
+        var observabilityFunctions = new ArrayList<Lambda>(List.of(trustedEventLambdaConstruct));
+        createEnvAlarmStateChangeRule(props).ifPresent(observabilityFunctions::add);
+
+        // A failure reaches Telegram, and in prod an [ALARM] issue, through the environment's
+        // alarm state change rule below.
+        Lambda.stackAlarms(this, props.resourceNamePrefix(), "obs", observabilityFunctions);
 
         if (props.trustedEventRulesEnabled()) {
             // The us-east-1 rule in ObservabilityUE1Stack forwards global events onto this bus.
@@ -1504,6 +1512,126 @@ public class ObservabilityStack extends Stack {
 
         cfnOutput(this, "TrustedEventFunctionArn", trustedEventLambda.getFunctionArn());
         cfnOutput(this, "TrustedEventRoleArn", trustedEventRole.getRoleArn());
+    }
+
+    /**
+     * The one rule that sends a change of an environment alarm ({@code <env>-env-*}) to the
+     * environment's Telegram forwarder and, in prod, to the alarm-to-GitHub-issue function built
+     * here. Each app deployment's own rule in OpsStack matches only that deployment's alarms, so
+     * a change reaches Telegram once however many deployments stand. ObservabilityUE1Stack
+     * forwards the us-east-1 environment alarms to this region's default bus.
+     *
+     * @return the alarm-to-GitHub-issue function, when this environment builds one
+     */
+    private Optional<Lambda> createEnvAlarmStateChangeRule(ObservabilityStackProps props) {
+        IFunction telegramForwarderLambda = Function.fromFunctionAttributes(
+                this,
+                props.resourceNamePrefix() + "-ImportedTelegramForwarderLambda",
+                FunctionAttributes.builder()
+                        .functionArn(props.sharedNames().activity.activityTelegramForwarderLambdaArn)
+                        .sameEnvironment(true)
+                        .build());
+        var targets = new ArrayList<LambdaFunction>();
+        targets.add(LambdaFunction.Builder.create(telegramForwarderLambda).build());
+
+        Optional<Lambda> alarmToGithubIssue = Optional.empty();
+        if ("prod".equals(props.envName())
+                && !props.githubAppId().isBlank()
+                && !props.githubAppInstallationId().isBlank()) {
+            var issueLambda = createEnvAlarmToGithubIssueLambda(props);
+            targets.add(LambdaFunction.Builder.create(issueLambda.ingestLambda).build());
+            alarmToGithubIssue = Optional.of(issueLambda);
+        }
+
+        Rule.Builder.create(this, props.resourceNamePrefix() + "-AlarmStateChangeRule")
+                .ruleName(props.sharedNames().observability.envAlarmStateChangeRuleName)
+                .description("Environment alarm state changes to Telegram and, in prod, to a GitHub issue")
+                .eventPattern(EventPattern.builder()
+                        .source(List.of("aws.cloudwatch"))
+                        .detailType(List.of("CloudWatch Alarm State Change"))
+                        .detail(Map.of(
+                                "alarmName",
+                                List.of(Map.of("prefix", props.sharedNames().envResourceNamePrefix + "-"))))
+                        .build())
+                .targets(targets)
+                .build();
+        return alarmToGithubIssue;
+    }
+
+    /**
+     * The environment's alarm-to-GitHub-issue function, the handler that each app deployment's
+     * OpsStack also builds for its own alarms. It lives here because a deployment's copy goes
+     * when its set is destroyed.
+     */
+    private Lambda createEnvAlarmToGithubIssueLambda(ObservabilityStackProps props) {
+        String functionName = props.sharedNames().observability.envAlarmToGithubIssueFunctionName;
+        String privateKeySecretId = "%s/submit/github/ops_app_private_key".formatted(props.envName());
+        var environment = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("GITHUB_APP_ID", props.githubAppId())
+                .with("GITHUB_APP_INSTALLATION_ID", props.githubAppInstallationId())
+                .with("GITHUB_APP_PRIVATE_KEY_SECRET_ID", privateKeySecretId)
+                .with("GITHUB_REPO", ALARM_ISSUE_REPOSITORY)
+                .with("ALARM_ISSUE_LOCK_DYNAMODB_TABLE_NAME", props.sharedNames().data.alarmIssueLockTableName);
+        var construct = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(functionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(functionName)
+                        .callsExternalApi(true)
+                        .ingestHandler(props.sharedNames().ops.alarmToGithubIssueLambdaHandler)
+                        .ingestLambdaArn("arn:aws:lambda:%s:%s:function:%s"
+                                .formatted(this.getRegion(), this.getAccount(), functionName))
+                        .ingestProvisionedConcurrencyAliasArn("arn:aws:lambda:%s:%s:function:%s:%s"
+                                .formatted(
+                                        this.getRegion(),
+                                        this.getAccount(),
+                                        functionName,
+                                        props.sharedNames().provisionedConcurrencyAliasName))
+                        .ingestProvisionedConcurrency(0)
+                        .ingestLambdaTimeout(Duration.seconds(45))
+                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
+                        .environment(environment)
+                        // One invocation at a time, so one alarm's create finishes before the
+                        // next change of it is read; the lock table covers the deployments' copies.
+                        .ingestReservedConcurrentExecutions(Optional.of(1))
+                        .build());
+        var function = construct.ingestLambda;
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ClaimAlarmIssueLock")
+                .effect(Effect.ALLOW)
+                .actions(List.of("dynamodb:PutItem"))
+                .resources(List.of("arn:aws:dynamodb:%s:%s:table/%s"
+                        .formatted(
+                                this.getRegion(), this.getAccount(), props.sharedNames().data.alarmIssueLockTableName)))
+                .build());
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadOpsAppKey")
+                .effect(Effect.ALLOW)
+                .actions(List.of("secretsmanager:GetSecretValue"))
+                .resources(List.of("arn:aws:secretsmanager:%s:%s:secret:%s-*"
+                        .formatted(this.getRegion(), this.getAccount(), privateKeySecretId)))
+                .build());
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadLastKnownGoodDeployment")
+                .effect(Effect.ALLOW)
+                .actions(List.of("ssm:GetParameter"))
+                .resources(List.of("arn:aws:ssm:%s:%s:parameter/submit/%s/last-known-good-deployment"
+                        .formatted(this.getRegion(), this.getAccount(), props.envName())))
+                .build());
+        function.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReadAlarmSilence")
+                .effect(Effect.ALLOW)
+                .actions(List.of("ssm:GetParameter"))
+                .resources(List.of("arn:aws:ssm:%s:%s:parameter/submit/%s/alarm-silence/*"
+                        .formatted(this.getRegion(), this.getAccount(), props.envName())))
+                .build());
+        AlarmBreakdownAccess.grant(function, this.getRegion(), this.getAccount(), props.envName());
+        cfnOutput(this, "EnvAlarmToGithubIssueFunctionArn", function.getFunctionArn());
+        return construct;
     }
 
     /**

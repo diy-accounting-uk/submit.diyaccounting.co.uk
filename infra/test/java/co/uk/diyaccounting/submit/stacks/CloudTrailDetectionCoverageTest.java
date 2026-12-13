@@ -116,8 +116,9 @@ class CloudTrailDetectionCoverageTest {
     @TestFactory
     Stream<DynamicTest> everyCisRuleIsForwardedFromUsEast1() {
         assertEquals(
-                SecurityDetectionStack.CIS_CONTROLS.size(),
-                OBSERVABILITY_UE1.findResources("AWS::Events::Rule").size());
+                SecurityDetectionStack.CIS_CONTROLS.size() + 1,
+                OBSERVABILITY_UE1.findResources("AWS::Events::Rule").size(),
+                "one forward rule per CIS control, and the environment alarm forward rule");
         return SecurityDetectionStack.CIS_CONTROLS.stream()
                 .map(control -> DynamicTest.dynamicTest("cis-" + control.slug(), () -> {
                     String ruleName = SecurityDetectionStack.detectionRuleName(PREFIX, "cis-" + control.slug());

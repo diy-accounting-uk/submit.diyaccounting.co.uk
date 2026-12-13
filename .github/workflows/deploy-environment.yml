@@ -254,6 +254,9 @@ jobs:
       - names
       - create-secrets
       - deploy-ecr
+      # The environment alarm rule in this stack targets ActivityStack's Telegram forwarder, so
+      # the forwarder exists before the rule's invoke permission names it.
+      - deploy-activity
     permissions:
       id-token: write
       contents: read

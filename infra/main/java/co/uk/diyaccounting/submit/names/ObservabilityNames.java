@@ -36,6 +36,9 @@ public class ObservabilityNames {
     public String trustedEventRuleName;
     public String trustedEventForwardRuleName;
     public String trustedDeadlineReadRuleName;
+    public String envAlarmStateChangeRuleName;
+    public String envAlarmToGithubIssueFunctionName;
+    public String envAlarmForwardRuleName;
 
     public ObservabilityNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
         this.distributionAccessLogGroupName = "distribution-%s-logs".formatted(root.envResourceNamePrefix);
@@ -73,5 +76,8 @@ public class ObservabilityNames {
         this.trustedEventRuleName = "%s-trusted-events".formatted(root.envResourceNamePrefix);
         this.trustedEventForwardRuleName = "%s-trusted-events-forward".formatted(root.envResourceNamePrefix);
         this.trustedDeadlineReadRuleName = "%s-trusted-deadline-read".formatted(root.envResourceNamePrefix);
+        this.envAlarmStateChangeRuleName = "%s-alarm-state-change".formatted(root.envResourceNamePrefix);
+        this.envAlarmToGithubIssueFunctionName = "%s-alarm-to-github-issue".formatted(root.envResourceNamePrefix);
+        this.envAlarmForwardRuleName = "%s-alarm-forward".formatted(root.envResourceNamePrefix);
     }
 }

@@ -338,6 +338,30 @@ public class ObservabilityUE1Stack extends Stack {
                 budgetAlertForwardLambda.ingestLambda.getNode().getId(), bedrockBudgetAlertsTopic.getTopicName());
 
         // ============================================================================
+        // Environment alarms: forwarded once to eu-west-2
+        // ============================================================================
+        // CloudWatch alarm state changes are regional. This rule sends this Region's environment
+        // alarms ({env}-env-*) to the account's default bus in eu-west-2, where
+        // ObservabilityStack's alarm state change rule sends them to Telegram and, in prod, to a
+        // GitHub issue. Each deployment's EdgeStack forwards only that deployment's own alarms.
+        IEventBus alarmForwardDefaultBus = EventBus.fromEventBusArn(
+                this,
+                props.resourceNamePrefix() + "-AlarmForwardDefaultBus",
+                "arn:aws:events:eu-west-2:" + this.getAccount() + ":event-bus/default");
+        Rule.Builder.create(this, props.resourceNamePrefix() + "-AlarmForwardRule")
+                .ruleName(props.sharedNames().observability.envAlarmForwardRuleName)
+                .description("Forward environment alarm state changes to the eu-west-2 default event bus")
+                .eventPattern(EventPattern.builder()
+                        .source(List.of("aws.cloudwatch"))
+                        .detailType(List.of("CloudWatch Alarm State Change"))
+                        .detail(Map.of(
+                                "alarmName",
+                                List.of(Map.of("prefix", props.sharedNames().envResourceNamePrefix + "-"))))
+                        .build())
+                .targets(List.of(new software.amazon.awscdk.services.events.targets.EventBus(alarmForwardDefaultBus)))
+                .build();
+
+        // ============================================================================
         // Trusted events: global AWS Health and ACM notices
         // ============================================================================
         // Health publishes global events (IAM, billing, account) in us-east-1 only, and
