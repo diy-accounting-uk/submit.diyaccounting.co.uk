@@ -46,7 +46,7 @@ Wave set dune is archived (`../private.diyaccounting.co.uk/engineering/submit/ar
 
 | Task | What is left |
 |---|---|
-| ECR2 | The us-east-1 ARN fix on submit PR #948, its prod deploy, then the ci image-delete test |
+| ECR2, OECR2 | The us-east-1 ARN fix on submit PR #948 and its prod deploy (ECR2); the ci image-delete test (OECR2) |
 | AL48 | The proof on the next HMRC 5xx that a retry clears |
 | RTM1 | Both canaries off Node.js 22, when AWS publishes a later runtime |
 | DSF4 | The proof on the next three prod teardowns |
