@@ -23,6 +23,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > Please board a task and add to equinox for an "On success" message for Operations: " Companies House accounts (companiesHouseAccountsPost)", "Confirmation statement", "The 14 Companies House forms that use companiesHouseFormFiling.js (see below)", "Company Tax Return (hmrcCtReturnPost)", "Income Tax self-employment and property updates: period create and amend, annual submission, foreign property details", " Income Tax losses and claims, file and delete", ""
 
+> "3. Your list ended with an empty item ("")." - add these 2 the Income Tax final declaration, Income Tax tax liability adjustments
+
 ## Status
 
 approved 2026-12-13 (operator: `/collab-loop equinox`). Building on the cloud workers: the wave branches are `claude/equinox-w01` in submit and in spreadsheets, each held by an integrator worker (submit pebble, spreadsheets pinnacle). OLDG2 is done: the `ledger` account 066689324381, its repository and `ccode` (2026-12-13).
