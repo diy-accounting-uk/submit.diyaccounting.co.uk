@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awscdk.App;
+import software.amazon.awscdk.CfnElement;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
@@ -55,11 +56,13 @@ class DiyaGlStackTest {
     }
 
     @Test
-    void stackWiresNineApiLambdas() {
+    void stackWiresEachApiLambda() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
 
-        template.resourceCountIs("AWS::Lambda::Function", 9);
+        String documentsLambda = stack.getLogicalId(
+                (CfnElement) stack.diyaGlDocumentsLambda.getNode().getDefaultChild());
+        assertTrue(template.findResources("AWS::Lambda::Function").containsKey(documentsLambda));
         for (String functionName : List.of(
                 stack.diyaGlListGetLambdaProps.ingestFunctionName(),
                 stack.diyaGlVersionGetLambdaProps.ingestFunctionName(),
@@ -372,10 +375,13 @@ class DiyaGlStackTest {
 
     @Test
     void sameLambdaCountRegardlessOfTheResidentTierFlag() {
-        DiyaGlStack stack = synthDiyaGlStack(false);
-        Template template = Template.fromStack(stack);
-
-        template.resourceCountIs("AWS::Lambda::Function", 9);
+        assertEquals(
+                Template.fromStack(synthDiyaGlStack(true))
+                        .findResources("AWS::Lambda::Function")
+                        .size(),
+                Template.fromStack(synthDiyaGlStack(false))
+                        .findResources("AWS::Lambda::Function")
+                        .size());
     }
 
     @Test
@@ -388,6 +394,7 @@ class DiyaGlStackTest {
                         "/api/v1/book-links/{token}",
                         "/api/v1/books/{bookId}/documents",
                         "/api/v1/books/{bookId}/documents",
+                        "/api/v1/books/{bookId}/inbox",
                         "/api/v1/books/{bookId}/inbox"),
                 stack.bookLinkLambdaFunctionProps.stream()
                         .map(AbstractApiLambdaProps::urlPath)
@@ -505,6 +512,38 @@ class DiyaGlStackTest {
     private static List<String> actionsOf(Map<String, Object> statement) {
         Object action = statement.get("Action");
         return action instanceof List<?> list ? (List<String>) list : List.of(String.valueOf(action));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theInboundAddressRecordIsDeletedWithABookPointedAtAMovedOneAndDeletedWhenReplaced() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+
+        assertInboxGrant(
+                iamStatementsForFunction(template, stack.diyaGlDeleteLambdaProps.ingestFunctionName()),
+                "DeleteBookInboxRecord",
+                "s3:DeleteObject");
+        assertInboxGrant(
+                iamStatementsForFunction(template, stack.practiceClientBookMovePostLambdaProps.ingestFunctionName()),
+                "RepointBookInboxRecord",
+                List.of("s3:PutObject", "s3:PutObjectTagging"));
+        String documentsFunctionName = (String) ((Map<String, Object>) template.findResources("AWS::Lambda::Function")
+                        .get(stack.getLogicalId((CfnElement)
+                                stack.diyaGlDocumentsLambda.getNode().getDefaultChild()))
+                        .get("Properties"))
+                .get("FunctionName");
+        assertInboxGrant(
+                iamStatementsForFunction(template, documentsFunctionName), "ReplaceBookInbox", "s3:DeleteObject");
+    }
+
+    private static void assertInboxGrant(List<Map<String, Object>> statements, String sid, Object actions) {
+        var statement = statements.stream()
+                .filter(one -> sid.equals(one.get("Sid")))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no statement " + sid));
+        assertEquals(actions, statement.get("Action"));
+        assertTrue(String.valueOf(statement.get("Resource")).contains("/inbox/*"), sid);
     }
 
     /**

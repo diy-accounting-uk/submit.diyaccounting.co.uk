@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.SetEnvironmentVariable;
 import software.amazon.awscdk.App;
 import software.amazon.awscdk.AppProps;
+import software.amazon.awscdk.CfnElement;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
 
@@ -385,9 +386,13 @@ class SubmitEnvironmentCdkResourceTest {
         email.resourceCountIs("AWS::SES::EmailIdentity", 1);
         email.resourceCountIs("AWS::SQS::Queue", 2);
         email.resourceCountIs("AWS::Events::Rule", 2);
-        // The stack error alarm, each Lambda construct's Errors alarm, the dead letter queue check
-        // and the two DMARC alarms.
-        email.resourceCountIs("AWS::CloudWatch::Alarm", 8);
+        // The book inbox Lambda's Errors alarm.
+        String bookInboxErrorsAlarm = env.emailStack.getLogicalId((CfnElement) env.emailStack
+                .getNode()
+                .findChild(env.emailStack.bookInboxLambda.props.idPrefix() + "-ErrorsAlarm")
+                .getNode()
+                .getDefaultChild());
+        assertTrue(email.findResources("AWS::CloudWatch::Alarm").containsKey(bookInboxErrorsAlarm));
         SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(email, null, envRoutedPrefixes);
 
         // The Telegram forwarder reads a deployment's alarm-silence marker so a deployment

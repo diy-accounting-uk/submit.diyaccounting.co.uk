@@ -7,11 +7,13 @@
 // SHA-256>-<its name>, the path the engine's documentFile gives, so it moves and is deleted with
 // the book and sits outside the book's 2 MB zip. The inbound address is a random token: the book
 // keeps inbox.json naming its token, and inbox/<token>.json names the book the token delivers to.
+// The token's record carries the book's retention tag, is written again when the book moves or is
+// retagged, and is deleted with the book or when the address is replaced.
 
 import { randomBytes } from "node:crypto";
 import { createLogger } from "../lib/logger.js";
 import { getResourceName } from "../lib/dynamoDbClient.js";
-import { bookPrefix } from "./s3DiyaGlRepository.js";
+import { bookPrefix } from "./bookObjectKeys.js";
 
 const logger = createLogger({ source: "app/data/s3BookDocumentsRepository.js" });
 
@@ -73,6 +75,8 @@ function tokenKey(token) {
   return `inbox/${token}.json`;
 }
 
+export const INBOX_FILE = "inbox.json";
+
 async function readJson(key) {
   const client = await getS3Client();
   const { GetObjectCommand } = await import("@aws-sdk/client-s3");
@@ -99,24 +103,99 @@ async function writeJson(key, value, retention) {
   );
 }
 
+async function writeTokenRecord(token, { ownerPrefix, bookId, retention }) {
+  await writeJson(tokenKey(token), { ownerPrefix, bookId, createdAt: new Date().toISOString() }, retention);
+}
+
+async function deleteTokenRecord(token) {
+  const client = await getS3Client();
+  const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
+  await client.send(new DeleteObjectCommand({ Bucket: bucket(), Key: tokenKey(token) }));
+}
+
+/**
+ * The token the book's inbox.json names, or null when the book has no inbound address.
+ * @returns {Promise<string|null>}
+ */
+export async function inboxTokenOf(ownerPrefix, bookId) {
+  const held = await readJson(inboxKey(ownerPrefix, bookId));
+  return held && isInboxToken(held.token) ? held.token : null;
+}
+
 /**
  * The book's inbound token, made on first ask. The token's own record is written again when it
  * names another place, so a book moved to a client's set keeps receiving at the same address.
  * @returns {Promise<string>}
  */
 export async function ensureInboxToken({ ownerPrefix, bookId, retention }) {
-  const held = await readJson(inboxKey(ownerPrefix, bookId));
-  if (held && isInboxToken(held.token)) {
-    const target = await readJson(tokenKey(held.token));
+  const heldToken = await inboxTokenOf(ownerPrefix, bookId);
+  if (heldToken) {
+    const target = await readJson(tokenKey(heldToken));
     if (!target || target.ownerPrefix !== ownerPrefix || target.bookId !== bookId) {
-      await writeJson(tokenKey(held.token), { ownerPrefix, bookId, createdAt: new Date().toISOString() });
+      await writeTokenRecord(heldToken, { ownerPrefix, bookId, retention });
     }
-    return held.token;
+    return heldToken;
   }
   const token = newInboxToken();
-  await writeJson(tokenKey(token), { ownerPrefix, bookId, createdAt: new Date().toISOString() });
+  await writeTokenRecord(token, { ownerPrefix, bookId, retention });
   await writeJson(inboxKey(ownerPrefix, bookId), { token }, retention);
   return token;
+}
+
+/**
+ * A new inbound token for the book in place of the one it holds. Mail to the old address is no
+ * longer delivered: its record is deleted once the book names the new token.
+ * @returns {Promise<string>}
+ */
+export async function replaceInboxToken({ ownerPrefix, bookId, retention }) {
+  const oldToken = await inboxTokenOf(ownerPrefix, bookId);
+  const token = newInboxToken();
+  await writeTokenRecord(token, { ownerPrefix, bookId, retention });
+  await writeJson(inboxKey(ownerPrefix, bookId), { token }, retention);
+  if (oldToken) await deleteTokenRecord(oldToken);
+  logger.info({ message: "Replaced a book's inbound address", bookId, replaced: Boolean(oldToken) });
+  return token;
+}
+
+/**
+ * Points the book's token record at the book where it now is, after a move to another owner prefix.
+ * @returns {Promise<boolean>} whether the book holds an inbound address
+ */
+export async function repointInboxToken({ ownerPrefix, bookId, retention }) {
+  const token = await inboxTokenOf(ownerPrefix, bookId);
+  if (!token) return false;
+  await writeTokenRecord(token, { ownerPrefix, bookId, retention });
+  return true;
+}
+
+/**
+ * Gives the book's token record the retention the book's own objects now carry.
+ * @returns {Promise<boolean>} whether the book holds an inbound address
+ */
+export async function retagInboxToken({ ownerPrefix, bookId, retention }) {
+  const token = await inboxTokenOf(ownerPrefix, bookId);
+  if (!token) return false;
+  const client = await getS3Client();
+  const { CopyObjectCommand } = await import("@aws-sdk/client-s3");
+  await client.send(
+    new CopyObjectCommand({
+      Bucket: bucket(),
+      CopySource: `${bucket()}/${tokenKey(token)}`,
+      Key: tokenKey(token),
+      MetadataDirective: "COPY",
+      TaggingDirective: "REPLACE",
+      Tagging: "retention=" + retention,
+    }),
+  );
+  return true;
+}
+
+/**
+ * Deletes the record of the token a deleted book held, so nothing outside the book's prefix
+ * names it after it goes.
+ */
+export async function removeInboxToken(token) {
+  if (isInboxToken(token)) await deleteTokenRecord(token);
 }
 
 /**
@@ -189,7 +268,7 @@ export async function headDocument(ownerPrefix, bookId, file) {
 }
 
 /**
- * The documents a book holds, newest first by key order of the listing, at most MAX_LISTED_DOCUMENTS.
+ * The documents a book holds, newest received first, at most MAX_LISTED_DOCUMENTS.
  */
 export async function listDocuments(ownerPrefix, bookId) {
   const client = await getS3Client();
@@ -203,5 +282,5 @@ export async function listDocuments(ownerPrefix, bookId) {
     if (reference) references.push(reference);
   }
   if (response.IsTruncated) logger.warn({ message: "Book holds more documents than one listing answers", bookId });
-  return references;
+  return references.sort((a, b) => String(b.receivedDate ?? "").localeCompare(String(a.receivedDate ?? "")));
 }

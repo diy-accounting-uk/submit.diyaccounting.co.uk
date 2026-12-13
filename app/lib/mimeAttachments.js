@@ -175,9 +175,13 @@ function walk(text, depth, found) {
     return;
   }
   const rawName = disposition.params.filename ?? contentType.params.name ?? null;
-  if (contentType.value === "message/rfc822" && !rawName) {
+  // A forwarded message is read for its own files, whether or not the mail client named it
+  // (forward as attachment names it "<subject>.eml"). A named one with no files of its own is
+  // kept whole, since the bill may be its text.
+  if (contentType.value === "message/rfc822") {
+    const before = found.length;
     walk(decodeTransfer(body, headers["content-transfer-encoding"]).toString("latin1"), depth + 1, found);
-    return;
+    if (found.length > before || !rawName) return;
   }
   if (!rawName) return;
   const name = decodeEncodedWords(rawName).trim();

@@ -76,6 +76,62 @@ describe("attachmentsOf", () => {
     expect(found[0].bytes.toString()).toBe("jpeg");
   });
 
+  test("reads a forwarded message the mail client named for its own files", () => {
+    const raw = mail([
+      'Content-Type: multipart/mixed; boundary="a"',
+      "",
+      "--a",
+      "Content-Type: text/plain",
+      "",
+      "Forwarding the bill",
+      "--a",
+      'Content-Type: message/rfc822; name="Fwd Invoice.eml"',
+      'Content-Disposition: attachment; filename="Fwd Invoice.eml"',
+      "",
+      "From: supplier@example.com",
+      'Content-Type: multipart/mixed; boundary="inner"',
+      "",
+      "--inner",
+      "Content-Type: text/plain",
+      "",
+      "Your bill",
+      "--inner",
+      "Content-Type: application/pdf",
+      "Content-Transfer-Encoding: base64",
+      'Content-Disposition: attachment; filename="bill.pdf"',
+      "",
+      Buffer.from("%PDF bill").toString("base64"),
+      "--inner--",
+      "--a--",
+    ]);
+    const found = attachmentsOf(raw);
+    expect(found.map((file) => file.name)).toEqual(["bill.pdf"]);
+    expect(found[0].bytes.toString()).toBe("%PDF bill");
+  });
+
+  test("keeps a named forwarded message whole when it carries no file of its own", () => {
+    const raw = mail([
+      'Content-Type: multipart/mixed; boundary="a"',
+      "",
+      "--a",
+      "Content-Type: text/plain",
+      "",
+      "Forwarding the bill",
+      "--a",
+      'Content-Type: message/rfc822; name="Fwd Invoice.eml"',
+      'Content-Disposition: attachment; filename="Fwd Invoice.eml"',
+      "",
+      "From: supplier@example.com",
+      "Content-Type: text/plain",
+      "",
+      "Amount due: 120.00",
+      "--a--",
+    ]);
+    const found = attachmentsOf(raw);
+    expect(found.map((file) => [file.name, file.mediaType])).toEqual([["Fwd Invoice.eml", "message/rfc822"]]);
+    expect(found[0].bytes.toString()).toContain("Amount due: 120.00");
+  });
+
   test("decodes quoted-printable parts and RFC 2231 and RFC 2047 names", () => {
     const raw = mail([
       'Content-Type: multipart/mixed; boundary="x"',

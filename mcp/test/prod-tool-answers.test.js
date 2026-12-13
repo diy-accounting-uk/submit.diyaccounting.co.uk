@@ -391,7 +391,7 @@ const ANNOTATIONS = {
   new_book_from_register: ADDS_OUTSIDE,
   connect_source: READS_OUTSIDE,
   pull_source: CHANGES_OUTSIDE_UNDOABLE,
-  book_inbox_address: READS_OUTSIDE,
+  book_inbox_address: CHANGES_OUTSIDE,
   attach_document: ADDS_OUTSIDE,
   add_bank_lines: CHANGES_OUTSIDE_UNDOABLE,
 };

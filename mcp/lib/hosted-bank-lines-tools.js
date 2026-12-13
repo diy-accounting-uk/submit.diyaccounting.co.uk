@@ -37,7 +37,15 @@ function csvCell(value) {
 
 const money = (value) => (value === undefined ? "" : Number(value).toFixed(2));
 
-// Each line checked before the engine sees it: a real day, and money either in or out.
+// True when a figure in pounds has at most two decimals.
+function isPoundsAndPence(value) {
+  return value === undefined || Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+}
+
+const pounds = (pence) => `£${(pence / 100).toFixed(2)}`;
+
+// Each line checked before the engine sees it: a real day, money either in or out, and amounts in
+// pounds and pence.
 function checkedLine(line, index) {
   const at = `Line ${index + 1}`;
   const day = String(line.date ?? "");
@@ -49,6 +57,9 @@ function checkedLine(line, index) {
   const paidOut = line.paidOut ?? 0;
   const directions = [paidIn > 0, paidOut > 0].filter(Boolean).length;
   if (directions !== 1) throw new Error(`${at}: give the amount as paidIn or as paidOut, one of the two`);
+  if (![line.paidIn, line.paidOut, line.balance].every(isPoundsAndPence)) {
+    throw new Error(`${at}: amounts are in pounds and pence, at most two decimals`);
+  }
   return line;
 }
 
@@ -62,16 +73,25 @@ export function bankLinesCsv(lines) {
   return [COLUMNS.join(","), ...rows].join("\n") + "\n";
 }
 
+// What to do about lines the book already holds: leave them out and move the opening balance by
+// their total, so the lines that remain come to the closing balance. When they lead the statement
+// that is the balance after the last of them; when one sits later, the running balances shown
+// before it no longer follow from the opening balance.
 function overlapRefusal(imported) {
-  const held = imported.overlap.alreadyInBook.map(({ row, entryNumber }) => {
-    const line = imported.statement.rows[row];
-    return `${line.date} ${line.description} (the book's ${entryNumber})`;
-  });
-  const count = held.length === 1 ? "One line is" : `${held.length} lines are`;
-  return (
-    `No lines were added. ${count} already in the DIYA-GL book: ` +
-    `${held.join("; ")}. Leave them out, and give as openingBalance the balance after the last of them.`
+  const { rows } = imported.statement;
+  const heldRows = imported.overlap.alreadyInBook.map(({ row }) => row).sort((a, b) => a - b);
+  const held = imported.overlap.alreadyInBook.map(
+    ({ row, entryNumber }) => `${rows[row].date} ${rows[row].description} (the book's ${entryNumber})`,
   );
+  const count = held.length === 1 ? "One line is" : `${held.length} lines are`;
+  const heldPence = heldRows.reduce((sum, row) => sum + Math.round(rows[row].amount * 100), 0);
+  const opening = pounds(Math.round(imported.balanceCheck.openingBalance * 100) + heldPence);
+  const leading = heldRows.every((row, index) => row === index);
+  const advice = leading
+    ? `Leave them out, and give as openingBalance ${opening}, the balance after the last of them.`
+    : `Leave them out, and give as openingBalance ${opening}, so the lines that remain come to the closing balance; ` +
+      "leave out the running balance of each remaining line before the last of them.";
+  return `No lines were added. ${count} already in the DIYA-GL book: ${held.join("; ")}. ${advice}`;
 }
 
 async function addBankLines(session, params = {}) {
@@ -80,6 +100,9 @@ async function addBankLines(session, params = {}) {
   const lines = params.lines ?? [];
   if (lines.length === 0) throw new Error("add_bank_lines needs at least one line");
   if (lines.length > MAX_BANK_LINES) throw new Error(`add_bank_lines takes at most ${MAX_BANK_LINES} lines in one call`);
+  if (![openingBalance, closingBalance].every(isPoundsAndPence)) {
+    throw new Error("openingBalance and closingBalance are in pounds and pence, at most two decimals");
+  }
   lines.forEach(checkedLine);
 
   const imported = importStatement(

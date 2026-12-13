@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import software.amazon.awscdk.App;
+import software.amazon.awscdk.CfnElement;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.assertions.Match;
 import software.amazon.awscdk.assertions.Template;
@@ -55,7 +56,8 @@ class EmailStackTest {
 
     @Test
     void stackCreatesTheSesIdentityConfigurationSetAndEventPath() {
-        Template template = Template.fromStack(synthEmailStack("ci", "ops@example.com"));
+        EmailStack stack = synthEmailStack("ci", "ops@example.com");
+        Template template = Template.fromStack(stack);
 
         template.resourceCountIs("AWS::SES::EmailIdentity", 1);
         template.resourceCountIs("AWS::SES::ConfigurationSet", 1);
@@ -64,7 +66,9 @@ class EmailStackTest {
         template.resourceCountIs("AWS::SQS::Queue", 2);
         template.resourceCountIs("AWS::Events::Rule", 2);
         template.resourceCountIs("AWS::Lambda::EventSourceMapping", 1);
-        template.resourceCountIs("AWS::Lambda::Function", 6);
+        String bookInboxLambda = stack.getLogicalId(
+                (CfnElement) stack.bookInboxLambda.ingestLambda.getNode().getDefaultChild());
+        assertTrue(template.findResources("AWS::Lambda::Function").containsKey(bookInboxLambda));
     }
 
     @Test

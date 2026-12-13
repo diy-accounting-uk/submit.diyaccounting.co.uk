@@ -10,9 +10,10 @@
 
 import { z } from "zod";
 import { DOCUMENT_KINDS, documentsByEntry } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-documents.js";
+import { documentFromBytes } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-documents-files.js";
 import { runEdit } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { adopt, candidateSession, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
-import { ADDS_OUTSIDE, READS_OUTSIDE } from "./tool-annotations.js";
+import { ADDS_OUTSIDE, CHANGES_OUTSIDE } from "./tool-annotations.js";
 
 const HOSTED_AUTHOR = "DIY Accounting Submit hosted connector";
 const HOSTED_VIA = "mcp";
@@ -40,12 +41,13 @@ async function bookRoute(session, { bookId, clientId }, path, init = {}) {
   return body;
 }
 
-async function bookInboxAddress(session) {
+async function bookInboxAddress(session, { replace = false } = {}) {
   const cloud = requireCloudBook(session);
-  const { address } = await bookRoute(session, cloud, "inbox");
+  const { address } = await bookRoute(session, cloud, "inbox", replace ? { method: "POST" } : {});
   return {
     bookId: cloud.bookId,
     address,
+    ...(replace && { replaced: true }),
     instruction:
       "Email or forward bills and receipts to this address. Each attached file is kept beside this DIYA-GL book, " +
       "under documents/, until attach_document attaches it to a line. Anyone who has the address can send to it, so " +
@@ -81,8 +83,15 @@ async function attachDocumentHosted(session, params = {}) {
   if (typeof wanted !== "string" || wanted.trim() === "") {
     throw new Error("attach_document requires a file the book holds under documents/, or the document's name");
   }
+  const attach = (document) =>
+    runEdit("attachDocument", session.book, session.lines, { entryNumber, document }, { by: author, via, tool: "attach_document", reason });
   let reference;
   if (!heldFile && typeof content === "string" && content !== "") {
+    // The engine checks the line before the bytes are stored, so a refused line leaves no document behind.
+    attach({
+      ...documentFromBytes(Buffer.from(content, "base64"), { name, mediaType, kind }),
+      attachedDate: new Date().toISOString().slice(0, 10),
+    });
     const stored = await bookRoute(session, cloud, "documents", {
       method: "PUT",
       body: JSON.stringify({ name, contentBase64: content, ...(mediaType ? { mediaType } : {}), ...(kind ? { kind } : {}) }),
@@ -100,13 +109,7 @@ async function attachDocumentHosted(session, params = {}) {
     ...(kind !== undefined && { kind }),
     attachedDate: new Date().toISOString().slice(0, 10),
   };
-  const { book, lines } = runEdit(
-    "attachDocument",
-    session.book,
-    session.lines,
-    { entryNumber, document },
-    { by: author, via, tool: "attach_document", reason },
-  );
+  const { book, lines } = attach(document);
   const candidate = candidateSession(session, book, lines);
   const saved = await saveCandidate(candidate, { bookId: cloud.bookId, clientId: cloud.clientId, change: { tool: "attach_document" } });
   adopt(session, candidate);
@@ -121,14 +124,21 @@ async function attachDocumentHosted(session, params = {}) {
 export const HOSTED_DOCUMENT_OVERRIDES = {
   book_inbox_address: {
     title: "The email address of a DIYA-GL book",
-    annotations: READS_OUTSIDE,
+    annotations: CHANGES_OUTSIDE,
     description:
-      "Answers the open DIYA-GL book's own inbound email address in the person's DIY Accounting Submit account. Files " +
-      "attached to mail sent or forwarded to it are kept beside the book under documents/, unattached, until " +
-      "attach_document attaches one to a line. The address stays the same for the book. Use this when the person wants " +
-      "to send bills, receipts or statements to their records by email. It does not change the book or read any mailbox.",
-    inputSchema: {},
-    handler: (session) => bookInboxAddress(session),
+      "Answers the open DIYA-GL book's own inbound email address in the person's DIY Accounting Submit account, and " +
+      "makes it on the first ask. Files attached to mail sent or forwarded to it are kept beside the book under " +
+      "documents/, unattached, until attach_document attaches one to a line. The address stays the same for the book " +
+      "until replace gives it a new one; mail to the old address is then no longer kept. Use this when the person " +
+      "wants to send bills, receipts or statements to their records by email, or to stop an address others have. It " +
+      "does not change the book's lines or read any mailbox.",
+    inputSchema: {
+      replace: z
+        .boolean()
+        .optional()
+        .describe("Optional: true to give the book a new address in place of the one it has; mail to the old one is no longer kept"),
+    },
+    handler: (session, params) => bookInboxAddress(session, params),
   },
   attach_document: {
     title: "Attach a document to a line of a DIYA-GL book",

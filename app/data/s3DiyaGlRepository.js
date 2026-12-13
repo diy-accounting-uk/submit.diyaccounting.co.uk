@@ -17,6 +17,8 @@
 // sequence of never-overwritten v{n}.zip objects per book, keyed under the caller's hashed sub.
 
 import { createLogger } from "../lib/logger.js";
+import { bookPrefix } from "./bookObjectKeys.js";
+import { inboxTokenOf, removeInboxToken, repointInboxToken, retagInboxToken } from "./s3BookDocumentsRepository.js";
 import { hashSub, hashSubWithVersion, getPreviousVersions } from "../services/subHasher.js";
 import { getResourceName } from "../lib/dynamoDbClient.js";
 
@@ -54,10 +56,6 @@ async function getS3Client() {
  */
 export function _resetS3Client() {
   __s3Client = null;
-}
-
-export function bookPrefix(ownerPrefix, bookId) {
-  return `users/${ownerPrefix}/books/${bookId}/`;
 }
 
 export function metadataKey(ownerPrefix, bookId) {
@@ -328,12 +326,16 @@ export async function deleteBook(ownerPrefix, bookId) {
   const bucket = getResourceName("DIYA_GL_BUCKET_NAME", true);
 
   let deletedCount = 0;
+  let inboxToken = null;
   let continuationToken;
   do {
     const listResponse = await client.send(
       new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: continuationToken }),
     );
     const objects = listResponse.Contents || [];
+    if (objects.some((object) => object.Key === prefix + "inbox.json")) {
+      inboxToken = await inboxTokenOf(ownerPrefix, bookId);
+    }
     if (objects.length > 0) {
       await client.send(
         new DeleteObjectsCommand({
@@ -346,6 +348,7 @@ export async function deleteBook(ownerPrefix, bookId) {
     continuationToken = listResponse.NextContinuationToken;
   } while (continuationToken);
 
+  if (inboxToken) await removeInboxToken(inboxToken);
   return deletedCount;
 }
 
@@ -448,6 +451,11 @@ export async function moveBookToClient(practiceSub, clientId, bookId) {
 
   await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: movedKeys.map((Key) => ({ Key })) } }));
 
+  if (movedKeys.includes(sourcePrefix + "inbox.json")) {
+    const retention = (await readMetadata(destinationOwnerPrefix, bookId))?.metadata?.retention;
+    await repointInboxToken({ ownerPrefix: destinationOwnerPrefix, bookId, retention });
+  }
+
   logger.info({ message: "Moved book to client", clientId, bookId, movedObjectCount: movedKeys.length });
   return { bookId, clientId, movedObjectCount: movedKeys.length };
 }
@@ -472,6 +480,7 @@ export async function retagBookObjects(ownerPrefix, bookId, retention) {
   const prefix = bookPrefix(ownerPrefix, bookId);
 
   let retaggedCount = 0;
+  let holdsInbox = false;
   let continuationToken;
   do {
     const listResponse = await client.send(
@@ -493,9 +502,11 @@ export async function retagBookObjects(ownerPrefix, bookId, retention) {
       ),
     );
     retaggedCount += objects.length;
+    if (objects.some((object) => object.Key === prefix + "inbox.json")) holdsInbox = true;
     continuationToken = listResponse.NextContinuationToken;
   } while (continuationToken);
 
+  if (holdsInbox) await retagInboxToken({ ownerPrefix, bookId, retention });
   return retaggedCount;
 }
 

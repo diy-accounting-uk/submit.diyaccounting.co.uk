@@ -371,6 +371,13 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject", "s3:DeleteObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // A deleted book's inbound address record goes with it.
+        this.diyaGlDeleteLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("DeleteBookInboxRecord")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:DeleteObject"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
         practiceClientsTable.grant(this.diyaGlDeleteLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlDeleteLambda, region, account, props.envName());
         // The response helper warms the operator list on every API call
@@ -567,11 +574,23 @@ public class DiyaGlStack extends Stack {
                 .from(diyaGlDocumentsApiLambda.apiProps)
                 .urlPath(props.sharedNames().diyaGl.diyaGlInboxLambdaUrlPath)
                 .build());
+        this.bookLinkLambdaFunctionProps.add(ApiLambdaProps.builder()
+                .from(diyaGlDocumentsApiLambda.apiProps)
+                .urlPath(props.sharedNames().diyaGl.diyaGlInboxLambdaUrlPath)
+                .httpMethod(HttpMethod.POST)
+                .build());
         this.diyaGlDocumentsLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("BookDocumentsAndInbox")
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
                 .resources(List.of(booksObjectsArnPattern, diyaGlBucketArn + "/inbox/*"))
+                .build());
+        // A replaced address's token record is deleted.
+        this.diyaGlDocumentsLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("ReplaceBookInbox")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:DeleteObject"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
                 .build());
         // ListBucket also lets a read of a missing inbox record answer NoSuchKey instead of AccessDenied.
         this.diyaGlDocumentsLambda.addToRolePolicy(PolicyStatement.Builder.create()
@@ -628,6 +647,13 @@ public class DiyaGlStack extends Stack {
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:GetObject", "s3:GetObjectTagging", "s3:PutObject", "s3:DeleteObject"))
                 .resources(List.of(booksObjectsArnPattern))
+                .build());
+        // A moved book's inbound address record is pointed at the book's new place.
+        this.practiceClientBookMovePostLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("RepointBookInboxRecord")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
                 .build());
         practiceClientsTable.grant(this.practiceClientBookMovePostLambda, "dynamodb:GetItem");
         bundlesTable.grant(this.practiceClientBookMovePostLambda, "dynamodb:Query");

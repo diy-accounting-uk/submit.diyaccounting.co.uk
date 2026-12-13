@@ -70,7 +70,7 @@ function refused(receipt) {
 export async function receiveMessage({ messageId, recipients, receipt }) {
   if (refused(receipt)) {
     logger.warn({ message: "Inbound book mail refused by its scan", messageId });
-    return { stored: 0, books: 0, skipped: "scan-failed" };
+    return { stored: 0, books: 0, dropped: 0, skipped: "scan-failed" };
   }
   const books = [];
   for (const token of tokensOf(recipients, process.env.BOOK_INBOX_DOMAIN)) {
@@ -79,11 +79,22 @@ export async function receiveMessage({ messageId, recipients, receipt }) {
   }
   if (books.length === 0) {
     logger.info({ message: "Inbound book mail names no book", messageId });
-    return { stored: 0, books: 0, skipped: "no-book" };
+    return { stored: 0, books: 0, dropped: 0, skipped: "no-book" };
   }
-  const attachments = attachmentsOf(await readRawMessage(messageId))
-    .filter((attachment) => attachment.bytes.length > 0 && attachment.bytes.length <= MAX_ATTACHMENT_BYTES)
-    .slice(0, MAX_ATTACHMENTS);
+  const found = attachmentsOf(await readRawMessage(messageId));
+  const sized = found.filter((attachment) => attachment.bytes.length > 0 && attachment.bytes.length <= MAX_ATTACHMENT_BYTES);
+  const attachments = sized.slice(0, MAX_ATTACHMENTS);
+  const dropped = found.length - attachments.length;
+  if (dropped > 0) {
+    logger.warn({
+      message: "Inbound book mail carried files that are not kept",
+      messageId,
+      emptyOrTooLarge: found.length - sized.length,
+      overCount: sized.length - attachments.length,
+      limitBytes: MAX_ATTACHMENT_BYTES,
+      limitCount: MAX_ATTACHMENTS,
+    });
+  }
   let stored = 0;
   for (const { ownerPrefix, bookId } of books) {
     const metadataResult = await readMetadata(ownerPrefix, bookId);
@@ -101,8 +112,8 @@ export async function receiveMessage({ messageId, recipients, receipt }) {
       stored += 1;
     }
   }
-  logger.info({ message: "Inbound book mail stored", messageId, books: books.length, stored });
-  return { stored, books: books.length, skipped: null };
+  logger.info({ message: "Inbound book mail stored", messageId, books: books.length, stored, dropped });
+  return { stored, books: books.length, dropped, skipped: null };
 }
 
 async function handleInvocation(event) {
@@ -113,6 +124,7 @@ async function handleInvocation(event) {
     if (!mail?.messageId) continue;
     const result = await receiveMessage({ messageId: mail.messageId, recipients: receipt?.recipients ?? mail.destination, receipt });
     emitMetric({ namespace: "Submit/Business", metricName: "BookInboxDocuments", value: result.stored });
+    if (result.dropped > 0) emitMetric({ namespace: "Submit/Business", metricName: "BookInboxDocumentsDropped", value: result.dropped });
     results.push(result);
   }
   return { results };

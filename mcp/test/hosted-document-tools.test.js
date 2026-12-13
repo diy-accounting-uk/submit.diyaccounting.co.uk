@@ -93,7 +93,7 @@ describe("the hosted document tools", () => {
     }
     const hostedKeys = Object.keys(HOSTED_DOCUMENT_OVERRIDES.attach_document.inputSchema).sort();
     expect(hostedKeys).toEqual(Object.keys(DIYA_GL_TOOLS.attach_document.inputSchema.properties).sort());
-    expect(Object.keys(HOSTED_DOCUMENT_OVERRIDES.book_inbox_address.inputSchema)).toEqual([]);
+    expect(Object.keys(HOSTED_DOCUMENT_OVERRIDES.book_inbox_address.inputSchema)).toEqual(["replace"]);
     const server = createServer(createSession(), { toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES });
     for (const name of HOSTED_DOCUMENT_TOOL_NAMES) expect(Object.keys(server._registeredTools), name).toContain(name);
   });
@@ -103,6 +103,23 @@ describe("the hosted document tools", () => {
     const answer = await HOSTED_DOCUMENT_OVERRIDES.book_inbox_address.handler(session, {});
     expect(answer).toMatchObject({ bookId: BOOK_ID, address: ADDRESS });
     expect(answer.instruction).toMatch(/documents\//);
+    expect(store.calls).toHaveLength(0);
+  });
+
+  it("book_inbox_address is marked as one that can change what it reaches, since its first ask makes the address", () => {
+    expect(HOSTED_DOCUMENT_OVERRIDES.book_inbox_address.annotations).toEqual({
+      readOnlyHint: false,
+      destructiveHint: true,
+      openWorldHint: true,
+    });
+    expect(HOSTED_DOCUMENT_OVERRIDES.book_inbox_address.description).toMatch(/makes it on the first ask/);
+  });
+
+  it("book_inbox_address with replace asks for a new address, and saves nothing to the book", async () => {
+    const session = await openSavedBook(store);
+    const answer = await HOSTED_DOCUMENT_OVERRIDES.book_inbox_address.handler(session, { replace: true });
+    expect(answer).toMatchObject({ bookId: BOOK_ID, address: ADDRESS, replaced: true });
+    expect(documentCalls).toEqual([{ method: "POST", pathname: `/api/v1/books/${BOOK_ID}/inbox` }]);
     expect(store.calls).toHaveLength(0);
   });
 
@@ -171,6 +188,16 @@ describe("the hosted document tools", () => {
     await expect(
       HOSTED_DOCUMENT_OVERRIDES.attach_document.handler(session, { entryNumber: "TXN-0001", name: "big.pdf", content }),
     ).rejects.toThrow(/inbound address/);
+  });
+
+  it("attach_document refuses a line the book does not hold before it stores given content", async () => {
+    const session = await openSavedBook(store);
+    const content = Buffer.from("jpeg bytes").toString("base64");
+    await expect(
+      HOSTED_DOCUMENT_OVERRIDES.attach_document.handler(session, { entryNumber: "NOPE-1", name: "till.jpg", content }),
+    ).rejects.toThrow(/NOPE-1/);
+    expect(documentCalls.filter((call) => call.method === "PUT")).toHaveLength(0);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
   });
 
   it("attach_document refuses a line the book does not hold, and saves nothing", async () => {

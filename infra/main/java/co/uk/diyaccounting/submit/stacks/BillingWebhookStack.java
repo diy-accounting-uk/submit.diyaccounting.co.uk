@@ -278,6 +278,13 @@ public class BillingWebhookStack extends Stack {
                 .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // A book's inbound address record takes the book's new retention tag with it.
+        webhookFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("RetagBookInboxRecord")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
 
         // Grant sub hash salt access
         SubHashSaltHelper.grantSaltAccess(webhookFunction, region, account, props.envName());

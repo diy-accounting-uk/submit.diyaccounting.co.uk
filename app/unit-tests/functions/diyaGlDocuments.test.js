@@ -24,7 +24,23 @@ const mockS3Send = vi.fn(async (command) => {
     return { ETag: '"e2"' };
   }
   if (command.kind === "list") {
-    return { Contents: [...objects.keys()].filter((key) => key.startsWith(Prefix)).map((key) => ({ Key: key })), IsTruncated: false };
+    const keys = [...objects.keys()].filter((key) => key.startsWith(Prefix));
+    return { Contents: keys.map((key) => ({ Key: key, ETag: '"same"' })), IsTruncated: false };
+  }
+  if (command.kind === "copy") {
+    const source = command.input.CopySource.slice(command.input.Bucket.length + 1);
+    if (!objects.has(source)) throw Object.assign(new Error("missing"), { name: "NoSuchKey" });
+    const tagging = command.input.TaggingDirective === "REPLACE" ? { Tagging: command.input.Tagging } : {};
+    objects.set(Key, { ...objects.get(source), ...tagging });
+    return { CopyObjectResult: { ETag: '"same"' } };
+  }
+  if (command.kind === "delete") {
+    objects.delete(Key);
+    return {};
+  }
+  if (command.kind === "deleteMany") {
+    for (const { Key: key } of command.input.Delete.Objects) objects.delete(key);
+    return {};
   }
   throw new Error(`Unexpected ${command.kind}`);
 });
@@ -48,6 +64,9 @@ vi.mock("@aws-sdk/client-s3", () => {
     HeadObjectCommand: command("head"),
     PutObjectCommand: command("put"),
     ListObjectsV2Command: command("list"),
+    CopyObjectCommand: command("copy"),
+    DeleteObjectCommand: command("delete"),
+    DeleteObjectsCommand: command("deleteMany"),
   };
 });
 
@@ -55,6 +74,7 @@ vi.mock("@app/data/dynamoDbPracticeClientRepository.js", () => ({ getClient: vi.
 
 const { ingestHandler, MAX_DOCUMENT_BYTES } = await import("@app/functions/diyaGl/diyaGlDocuments.js");
 const { resolveInboxToken } = await import("@app/data/s3BookDocumentsRepository.js");
+const { deleteBook, moveBookToClient, retagBookObjects } = await import("@app/data/s3DiyaGlRepository.js");
 const { _setTestSalt, hashSub } = await import("@app/services/subHasher.js");
 const { getClient } = await import("@app/data/dynamoDbPracticeClientRepository.js");
 
@@ -102,6 +122,52 @@ describe("diyaGlDocuments", () => {
     expect(second.address).toBe(address);
     expect(await resolveInboxToken(address.split("@")[0])).toEqual({ ownerPrefix: hashSub("test-sub"), bookId: BOOK_ID });
     expect(objects.get(`${prefix}inbox.json`).Tagging).toBe("retention=resident");
+    expect(objects.get(`inbox/${address.split("@")[0]}.json`).Tagging).toBe("retention=resident");
+  });
+
+  test("POST on the inbox replaces the address: the old token stops resolving and its record goes", async () => {
+    seedBook();
+    const oldToken = JSON.parse((await ingestHandler(event({ route: "inbox" }))).body).address.split("@")[0];
+    const replaced = await ingestHandler(event({ method: "POST", route: "inbox" }));
+    expect(replaced.statusCode).toBe(200);
+    const { address, replaced: wasReplaced } = JSON.parse(replaced.body);
+    const newToken = address.split("@")[0];
+    expect(wasReplaced).toBe(true);
+    expect(newToken).not.toBe(oldToken);
+    expect(await resolveInboxToken(oldToken)).toBeNull();
+    expect(objects.has(`inbox/${oldToken}.json`)).toBe(false);
+    expect(await resolveInboxToken(newToken)).toEqual({ ownerPrefix: hashSub("test-sub"), bookId: BOOK_ID });
+    expect(JSON.parse((await ingestHandler(event({ route: "inbox" }))).body).address).toBe(address);
+  });
+
+  test("refuses a method the inbox does not take", async () => {
+    seedBook();
+    expect((await ingestHandler(event({ method: "PUT", route: "inbox", body: {} }))).statusCode).toBe(400);
+  });
+
+  test("deleting the book deletes its token's record, so nothing outside the book names it", async () => {
+    seedBook();
+    const token = JSON.parse((await ingestHandler(event({ route: "inbox" }))).body).address.split("@")[0];
+    await deleteBook(hashSub("test-sub"), BOOK_ID);
+    expect(objects.has(`inbox/${token}.json`)).toBe(false);
+    expect([...objects.keys()]).toEqual([]);
+  });
+
+  test("a book moved to a client keeps receiving at the same address", async () => {
+    seedBook();
+    const token = JSON.parse((await ingestHandler(event({ route: "inbox" }))).body).address.split("@")[0];
+    await moveBookToClient("test-sub", "client-1", BOOK_ID);
+    const clientPrefix = `${hashSub("test-sub")}/clients/client-1`;
+    expect(await resolveInboxToken(token)).toEqual({ ownerPrefix: clientPrefix, bookId: BOOK_ID });
+    expect(objects.get(`inbox/${token}.json`).Tagging).toBe("retention=resident");
+  });
+
+  test("retagging the book retags its token's record with it", async () => {
+    seedBook("resident");
+    const token = JSON.parse((await ingestHandler(event({ route: "inbox" }))).body).address.split("@")[0];
+    await retagBookObjects(hashSub("test-sub"), BOOK_ID, "sandbox");
+    expect(objects.get(`inbox/${token}.json`).Tagging).toBe("retention=sandbox");
+    expect(await resolveInboxToken(token)).toEqual({ ownerPrefix: hashSub("test-sub"), bookId: BOOK_ID });
   });
 
   test("stores a document beside the book at the engine's path, and lists it with its reference", async () => {
@@ -135,6 +201,31 @@ describe("diyaGlDocuments", () => {
         source: "upload",
       }),
     ]);
+  });
+
+  test("lists documents newest received first", async () => {
+    const prefix = seedBook();
+    const put = (file, receivedDate) =>
+      objects.set(`${prefix}${file}`, {
+        Body: "x",
+        ContentType: "application/pdf",
+        Metadata: { "sha256": "0".repeat(64), "name": file.slice(23), "received-date": receivedDate },
+      });
+    put("documents/000000000000-old.pdf", "2026-01-02");
+    put("documents/ffffffffffff-new.pdf", "2026-03-04");
+    put("documents/888888888888-mid.pdf", "2026-02-03");
+    const listed = JSON.parse((await ingestHandler(event())).body);
+    expect(listed.documents.map((document) => document.receivedDate)).toEqual(["2026-03-04", "2026-02-03", "2026-01-02"]);
+  });
+
+  test("refuses content that is not base64, and stores nothing", async () => {
+    seedBook();
+    for (const contentBase64 of ["not base64 at all!", "====", "a", "%PDF-1.4"]) {
+      const refused = await ingestHandler(event({ method: "PUT", body: { name: "bill.pdf", contentBase64 } }));
+      expect(refused.statusCode, contentBase64).toBe(400);
+      expect(JSON.parse(refused.body).message).toMatch(/contentBase64 must be the document's bytes, base64/);
+    }
+    expect([...objects.keys()].some((key) => key.includes("/documents/"))).toBe(false);
   });
 
   test("refuses a document without a name or content, and one over the limit", async () => {

@@ -42,7 +42,8 @@ vi.mock("@aws-sdk/client-s3", () => {
   return { S3Client, GetObjectCommand: command("get"), PutObjectCommand: command("put") };
 });
 
-const { handler, receiveMessage, tokensOf } = await import("@app/functions/email/bookInboxReceive.js");
+const { handler, receiveMessage, tokensOf, MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES } =
+  await import("@app/functions/email/bookInboxReceive.js");
 
 const BOOKS = "test-books-bucket";
 const MAIL = "test-inbox-mail";
@@ -104,7 +105,7 @@ describe("bookInboxReceive", () => {
     seedInbox();
     seedMessage("msg-1");
     const result = await handler(sesEvent("msg-1", [`${TOKEN}@inbox.diyaccounting.co.uk`]));
-    expect(result.results).toEqual([{ stored: 1, books: 1, skipped: null }]);
+    expect(result.results).toEqual([{ stored: 1, books: 1, dropped: 0, skipped: null }]);
     const sha256 = createHash("sha256").update(PDF).digest("hex");
     const key = `${BOOKS}/users/${OWNER}/books/${BOOK_ID}/documents/${sha256.slice(0, 12)}-INV-204.pdf`;
     expect(objects.has(key)).toBe(true);
@@ -121,6 +122,7 @@ describe("bookInboxReceive", () => {
     expect(await receiveMessage({ messageId: "msg-2", recipients: [`${TOKEN}@inbox.diyaccounting.co.uk`] })).toEqual({
       stored: 0,
       books: 0,
+      dropped: 0,
       skipped: "no-book",
     });
     seedInbox();
@@ -132,8 +134,36 @@ describe("bookInboxReceive", () => {
     seedInbox();
     seedMessage("msg-3");
     const result = await handler(sesEvent("msg-3", [`${TOKEN}@inbox.diyaccounting.co.uk`], { virus: "FAIL" }));
-    expect(result.results[0]).toEqual({ stored: 0, books: 0, skipped: "scan-failed" });
+    expect(result.results[0]).toEqual({ stored: 0, books: 0, dropped: 0, skipped: "scan-failed" });
     expect(mockS3Send).not.toHaveBeenCalled();
+  });
+
+  test("keeps at most the attachment count, leaves out empty and oversized files, and counts what it left out", async () => {
+    seedInbox();
+    const part = (name, bytes) => [
+      "--m",
+      "Content-Type: application/pdf",
+      "Content-Transfer-Encoding: base64",
+      `Content-Disposition: attachment; filename="${name}"`,
+      "",
+      bytes.toString("base64"),
+    ];
+    const small = Array.from({ length: MAX_ATTACHMENTS + 2 }, (_, index) => part(`bill-${index}.pdf`, Buffer.from(`%PDF ${index}`)));
+    const raw = [
+      'Content-Type: multipart/mixed; boundary="m"',
+      "",
+      ...part("empty.pdf", Buffer.alloc(0)),
+      ...part("huge.pdf", Buffer.alloc(MAX_ATTACHMENT_BYTES + 1, 1)),
+      ...small.flat(),
+      "--m--",
+    ].join("\r\n");
+    objects.set(`${MAIL}/mail/msg-4`, { Body: raw });
+    const result = await receiveMessage({ messageId: "msg-4", recipients: [`${TOKEN}@inbox.diyaccounting.co.uk`] });
+    expect(result).toEqual({ stored: MAX_ATTACHMENTS, books: 1, dropped: 4, skipped: null });
+    const kept = [...objects.keys()].filter((key) => key.includes("/documents/"));
+    expect(kept).toHaveLength(MAX_ATTACHMENTS);
+    expect(kept.some((key) => /-(empty|huge)\.pdf$/.test(key))).toBe(false);
+    expect(kept.some((key) => key.endsWith(`-bill-${MAX_ATTACHMENTS}.pdf`))).toBe(false);
   });
 
   test("tokensOf keeps the local parts at the inbox domain, without a plus tag, once each", () => {

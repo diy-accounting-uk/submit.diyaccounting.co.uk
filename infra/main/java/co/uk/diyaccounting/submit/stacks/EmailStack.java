@@ -517,7 +517,7 @@ public class EmailStack extends Stack {
         // ============================================================================
         // Book inbox: mail to <token>@inbox.<domain> is stored at mail/<messageId> by the receipt
         // rule's S3 action, then its Lambda action stores each attached file in the book the token
-        // names, under the book's documents/ in the books bucket. Only prod receives, like DMARC.
+        // names, under the book's documents/ in the books bucket.
         // ============================================================================
         this.bookInboxMailBucket = Bucket.Builder.create(this, prefix + "-BookInboxMailBucket")
                 .bucketName(names.bookInboxMailBucketName)

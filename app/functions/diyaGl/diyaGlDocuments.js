@@ -4,7 +4,8 @@
 // app/functions/diyaGl/diyaGlDocuments.js
 // A cloud book's documents and its inbound address, for the hosted connector's
 // book_inbox_address and attach_document. GET .../inbox answers the address mail with
-// attachments goes to (made on first ask); GET .../documents lists the documents the book holds;
+// attachments goes to (made on first ask); POST .../inbox replaces it with a new address, and mail
+// to the old one is no longer delivered; GET .../documents lists the documents the book holds;
 // PUT .../documents stores one document's bytes beside the book, named as the engine names it.
 
 import { documentFromBytes } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-documents-files.js";
@@ -26,7 +27,7 @@ import { respondWithDiyaGlCors } from "../../lib/diyaGlCors.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { isValidBookId, resolveOwnerPrefix, readMetadata } from "../../data/s3DiyaGlRepository.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
-import { ensureInboxToken, listDocuments, putDocument } from "../../data/s3BookDocumentsRepository.js";
+import { ensureInboxToken, listDocuments, putDocument, replaceInboxToken } from "../../data/s3BookDocumentsRepository.js";
 
 const logger = createLogger({ source: "app/functions/diyaGl/diyaGlDocuments.js" });
 
@@ -37,6 +38,7 @@ const MAX_NAME_LENGTH = 200;
 /* v8 ignore start */
 export function apiEndpoint(app) {
   registerLambdaRoute(app, "get", "/api/v1/books/:bookId/inbox", ingestHandler);
+  registerLambdaRoute(app, "post", "/api/v1/books/:bookId/inbox", ingestHandler);
   registerLambdaRoute(app, "get", "/api/v1/books/:bookId/documents", ingestHandler);
   registerLambdaRoute(app, "put", "/api/v1/books/:bookId/documents", ingestHandler);
 }
@@ -61,6 +63,19 @@ function isInboxRoute(event) {
   return /\/inbox$/.test(path);
 }
 
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+// The bytes base64 text stands for, or null when the text is not base64: Buffer.from skips
+// characters it does not read, so text that is not base64 would otherwise give short bytes.
+export function bytesOfBase64(text) {
+  const compact = String(text).replace(/\s+/g, "");
+  if (compact === "" || !BASE64.test(compact)) return null;
+  const bytes = Buffer.from(compact, "base64");
+  const padded = compact.includes("=") ? compact : compact + "=".repeat((4 - (compact.length % 4)) % 4);
+  if (bytes.length === 0 || bytes.toString("base64") !== padded) return null;
+  return bytes;
+}
+
 function documentFromBody(body) {
   const errors = [];
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -72,7 +87,8 @@ function documentFromBody(body) {
     errors.push("mediaType must be a media type such as application/pdf");
   }
   if (errors.length > 0) return { errors };
-  const bytes = Buffer.from(body.contentBase64, "base64");
+  const bytes = bytesOfBase64(body.contentBase64);
+  if (!bytes) return { errors: ["contentBase64 must be the document's bytes, base64"] };
   return { errors, bytes, name, mediaType: body.mediaType, kind: body.kind };
 }
 
@@ -109,6 +125,18 @@ export async function ingestHandler(event) {
       if (method === "GET" && isInboxRoute(event)) {
         const token = await ensureInboxToken({ ownerPrefix, bookId, retention });
         return http200OkResponse({ request, headers: corsHeaders, data: { bookId, address: inboxAddress(token) } });
+      }
+      if (method === "POST" && isInboxRoute(event)) {
+        const token = await replaceInboxToken({ ownerPrefix, bookId, retention });
+        return http200OkResponse({ request, headers: corsHeaders, data: { bookId, address: inboxAddress(token), replaced: true } });
+      }
+      if (isInboxRoute(event)) {
+        return http400BadRequestResponse({
+          request,
+          headers: corsHeaders,
+          message: "method-not-allowed",
+          error: { code: "method-not-allowed" },
+        });
       }
       if (method === "GET") {
         return http200OkResponse({ request, headers: corsHeaders, data: { bookId, documents: await listDocuments(ownerPrefix, bookId) } });

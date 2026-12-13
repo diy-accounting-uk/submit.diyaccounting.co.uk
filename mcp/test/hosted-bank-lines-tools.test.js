@@ -157,9 +157,55 @@ describe("the hosted add_bank_lines tool", () => {
     expect(answer).toMatchObject({ accepted: false, added: 0 });
     expect(answer.overlap.alreadyInBook).toHaveLength(1);
     expect(answer.refusal).toMatch(/One line is already in the DIYA-GL book: 2026-03-12 Fuel \(the book's TXN-\d+\)/);
-    expect(answer.refusal).toMatch(/openingBalance the balance after the last of them/);
+    expect(answer.refusal).toMatch(/give as openingBalance £1420\.00, the balance after the last of them\.$/);
     expect(session.lines).toHaveLength(after);
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+  });
+
+  it("when a line the book holds sits after a new one, gives the opening balance that the remaining lines need", async () => {
+    const session = await openSavedBook(store);
+    await addBankLines(session, STATEMENT);
+    store.calls.length = 0;
+
+    const answer = await addBankLines(session, {
+      bankAccountID: "1200",
+      openingBalance: 1490,
+      closingBalance: 1450,
+      lines: [
+        { date: "2026-03-11", description: "Bank charge", paidOut: 30 },
+        { date: "2026-03-12", description: "Fuel", paidOut: 40 },
+        { date: "2026-03-14", description: "Refund", paidIn: 30 },
+      ],
+    });
+
+    expect(answer).toMatchObject({ accepted: false, added: 0 });
+    expect(answer.refusal).toMatch(/give as openingBalance £1450\.00, so the lines that remain come to the closing balance/);
+    expect(answer.refusal).toMatch(/leave out the running balance of each remaining line before the last of them/);
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+  });
+
+  it("refuses an amount or a balance with more than two decimals, before reading anything", async () => {
+    const session = await openSavedBook(store);
+    await expect(addBankLines(session, { ...STATEMENT, lines: [LINES[0], { ...LINES[1], paidOut: 40.005 }] })).rejects.toThrow(
+      /Line 2: amounts are in pounds and pence, at most two decimals/,
+    );
+    await expect(addBankLines(session, { ...STATEMENT, lines: [{ ...LINES[0], balance: 1500.125 }, LINES[1]] })).rejects.toThrow(
+      /Line 1: amounts are in pounds and pence/,
+    );
+    await expect(addBankLines(session, { ...STATEMENT, openingBalance: 1000.001 })).rejects.toThrow(
+      /openingBalance and closingBalance are in pounds and pence/,
+    );
+    expect(
+      await addBankLines(session, {
+        ...STATEMENT,
+        lines: [
+          { ...LINES[0], paidIn: 500.1, balance: 1500.1 },
+          { ...LINES[1], balance: 1460.1 },
+        ],
+        closingBalance: 1460.1,
+      }),
+    ).toMatchObject({ accepted: true });
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(1);
   });
 
   it("refuses a line with no money or money both ways, or a date that is not a day, before reading anything", async () => {
