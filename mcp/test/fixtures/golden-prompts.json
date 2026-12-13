@@ -700,6 +700,16 @@
       "kind": "indirect",
       "prompt": "Keep the invoice I emailed in yesterday with the stationery purchase in my records",
       "expected": "attach_document"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Add these five lines from my bank statement screenshot to account 1200: opening balance £1,000.00, closing £1,460.00",
+      "expected": "add_bank_lines"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Here's a photo of this month's bank statement, can you put the transactions in my records?",
+      "expected": "add_bank_lines"
     }
   ]
 }

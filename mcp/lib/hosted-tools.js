@@ -24,6 +24,7 @@ import { HOSTED_WRITE_OVERRIDES, LINE_EDIT_TOOL_NAMES } from "./hosted-write-too
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
 import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
+import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
 
 // The book tools read and write the server's filesystem, which a hosted caller never reaches.
@@ -100,6 +101,7 @@ export const HOSTED_TOOL_NAMES = [
   "book_format",
   ...HOSTED_SOURCE_TOOL_NAMES,
   ...HOSTED_DOCUMENT_TOOL_NAMES,
+  ...HOSTED_BANK_LINES_TOOL_NAMES,
 ];
 
 // Prod offers the DIYA-GL book tools (reading a book, changing it with an undo, starting new ones), the
@@ -151,6 +153,7 @@ const PROD_HOSTED_TOOL_NAMES = [
   "book_format",
   ...HOSTED_SOURCE_TOOL_NAMES,
   ...HOSTED_DOCUMENT_TOOL_NAMES,
+  ...HOSTED_BANK_LINES_TOOL_NAMES,
 ];
 
 // The demo user that directory reviewers sign in as belongs to this Cognito group. Its token sees
@@ -223,7 +226,8 @@ const PROD_HOSTED_INSTRUCTIONS =
   "change_line and change_payroll_line correct one; remove_line removes one with a reason; reverse_entry reverses one with a reason " +
   "and keeps it; set_statement_balance records a bank statement's balance; import_statement reads a bank statement " +
   "file (CSV, OFX, QIF, MT940, camt.053 or Excel) into the book as proposed lines when its balances agree, logging " +
-  "each import; set_dividend, set_members and set_charges set a company's " +
+  "each import; add_bank_lines adds the lines of a statement read from a screenshot or a page, as plain fields with " +
+  "its opening and closing balances, only when the balances agree and no line is already in the book; set_dividend, set_members and set_charges set a company's " +
   "dividend and registers; set_partners sets a partnership's or LLP's partners and profit shares. Each saves the book as its next version; say what changed, and use undo_book_change when " +
   "the person says a change was wrong. new_book starts an empty " +
   "DIYA-GL book for a new business. roll_forward starts next year's DIYA-GL book from the open one. " +
@@ -411,4 +415,5 @@ export const HOSTED_OVERRIDES = {
   ...HOSTED_ACCOUNTS_OVERRIDES,
   ...HOSTED_SOURCE_OVERRIDES,
   ...HOSTED_DOCUMENT_OVERRIDES,
+  ...HOSTED_BANK_LINES_OVERRIDES,
 };

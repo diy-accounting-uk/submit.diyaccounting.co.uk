@@ -81,6 +81,7 @@ const CHANGE_TOOLS = [
   "import",
   "import_statement",
   "pull_source",
+  "add_bank_lines",
 ];
 const MAX_EDITS_PER_CHANGE = 50;
 

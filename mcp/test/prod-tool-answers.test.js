@@ -363,6 +363,7 @@ const BOOK_TOOLS = [
   "pull_source",
   "book_inbox_address",
   "attach_document",
+  "add_bank_lines",
 ];
 
 const ANNOTATIONS = {
@@ -392,6 +393,7 @@ const ANNOTATIONS = {
   pull_source: CHANGES_OUTSIDE_UNDOABLE,
   book_inbox_address: READS_OUTSIDE,
   attach_document: ADDS_OUTSIDE,
+  add_bank_lines: CHANGES_OUTSIDE_UNDOABLE,
 };
 
 // The fields the link of prepare_vat_return carries in its fragment, which the VAT form reads.
@@ -711,7 +713,7 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
     categories.push(
-      "fifty-six tools",
+      "fifty-seven tools",
       "Packs",
       "trial balance",
       "ledger reports",

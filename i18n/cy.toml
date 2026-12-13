@@ -36489,6 +36489,10 @@ cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL a’i ddogfennau</strong>: cyfeir
 hash = "13a8a0d41aca"
 cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL</strong>: pan fydd y cleient AI yn gofyn amdano, rydym yn gwneud cyfeiriad e-bost ar gyfer y llyfr DIYA-GL sydd ar agor. Pan fydd post yn cyrraedd y cyfeiriad hwnnw, rydym yn cadw’r neges am saith diwrnod ac yn cadw pob ffeil sydd ynghlwm gyda’r llyfr, cyhyd ag y byddwn yn cadw’r llyfr. Gall unrhyw un sydd â’r cyfeiriad anfon ato.'''
 
-[strings."privacy.you-can-connect-an-ai-client-9f297c"]
-hash = "9f297c835838"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw hanner cant a chwech o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+[strings."records.change-bank-lines"]
+hash = "3b96fcd87e43"
+cy = '''Llinellau cyfriflen banc wedi’u hychwanegu gan gynorthwyydd'''
+
+[strings."privacy.you-can-connect-an-ai-client-eb0a2d"]
+hash = "eb0a2d655db2"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw hanner cant a saith o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''

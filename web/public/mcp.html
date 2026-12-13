@@ -169,7 +169,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the fifty-six tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the fifty-seven tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -178,7 +178,7 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has fifty-six tools. It does not reach HMRC and it files nothing.</p>
+          <p>The connector has fifty-seven tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -262,6 +262,12 @@
               Read a bank statement file (CSV, OFX, QIF, MT940, camt.053 or Excel) into the open DIYA-GL book. Rows the book already holds
               are left out, the balances are checked, and the new lines come in proposed, only when the balances agree. Each import is
               logged in the book, and the book is saved as a new version.
+            </dd>
+            <dt><code>add_bank_lines</code></dt>
+            <dd>
+              Add the lines of a bank statement your assistant has read from a screenshot, a PDF or a pasted page, with the statement's
+              opening and closing balances. Nothing is added when the balances do not agree or a line is already in the DIYA-GL book;
+              otherwise the lines come in proposed, the import is logged, and the book is saved as a new version.
             </dd>
             <dt><code>set_statement_balance</code></dt>
             <dd>
