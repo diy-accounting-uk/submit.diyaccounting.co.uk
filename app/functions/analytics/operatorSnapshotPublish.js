@@ -1193,7 +1193,7 @@ const integrationRequestsMode = ({ id, label, org }) => {
       : "Live calls to every organisation added together.",
     classes: CALL_CLASSES,
     classPhrases: CALL_CLASS_PHRASES,
-    ...(org ? {} : { maxComponents: 8 }),
+    ...(org ? {} : { maxComponents: 8, neverFolded: ["hmrc 2xx", "companies-house 2xx"] }),
     orderOf: org ? (component) => component : orderOf,
     labelOf: (component) => (org ? component : `${orgName(component)} ${component.split(" ").slice(1).join(" ")}`),
     descriptionOf: (component) =>
@@ -1513,7 +1513,7 @@ export function retentionCohortTable({ rows }) {
  * The charts the dashboard draws. A mode is one set of lines; a chart with two modes (activities:
  * started and completed) shows one at a time. `total` names the sum-of-components line, or is
  * null where the components are steps or measures that do not add up. `maxComponents` folds the
- * smallest components into "Other".
+ * smallest components into "Other", apart from the ids `neverFolded` lists.
  */
 export function buildDailyChartDefinitions() {
   const labels = activityLabels();
@@ -2538,9 +2538,10 @@ function buildChartSeriesOfOneKind({ days, rows, mode }) {
   }
   const byFixedOrder = (a, b) => mode.orderOf(a.id).localeCompare(mode.orderOf(b.id), "en", { numeric: true });
   if (mode.maxComponents && components.length > mode.maxComponents) {
-    const kept = components.slice(0, mode.maxComponents);
+    const neverFolded = (component) => (mode.neverFolded || []).includes(component.id);
+    const kept = [...components.slice(0, mode.maxComponents), ...components.slice(mode.maxComponents).filter(neverFolded)];
     if (mode.orderOf) kept.sort(byFixedOrder);
-    const folded = components.slice(mode.maxComponents);
+    const folded = components.slice(mode.maxComponents).filter((component) => !neverFolded(component));
     kept.push({
       id: "other",
       label: "Other",

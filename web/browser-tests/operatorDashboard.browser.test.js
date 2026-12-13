@@ -1369,9 +1369,17 @@ test.describe("Operator Dashboard", () => {
       "HMRC, customer",
       "Stripe, customer",
       "Companies House, customer",
+      "HMRC, other",
       "Stripe, other",
+      "Companies House, other",
     ]);
-    await expect(duration.locator(".chart-legend-item[aria-pressed='true']")).toHaveCount(3);
+    await expect(duration.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "HMRC, customer",
+      "Stripe, customer",
+      "Companies House, customer",
+      "HMRC, other",
+      "Companies House, other",
+    ]);
     await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
       "All requests, customer",
       "HMRC 2xx, customer",
@@ -1380,13 +1388,25 @@ test.describe("Operator Dashboard", () => {
       "Stripe 2xx, customer",
       "Stripe 4xx, customer",
       "Companies House 2xx, customer",
+      "HMRC 2xx, other",
+      "Companies House 2xx, other",
     ]);
     await expect(requests.locator(".chart-legend-item[aria-pressed='false']")).toHaveText([
       "All requests, test",
       "HMRC 2xx, test",
       "All requests, other",
+      "HMRC 4xx, other",
       "Stripe 2xx, other",
     ]);
+    await requests.getByRole("button", { name: "HMRC", exact: true }).click();
+    await expect(requests.locator(".chart-legend-item[aria-pressed='true']")).toHaveText([
+      "All requests, customer",
+      "200, customer",
+      "400, customer",
+      "200, other",
+      "201, other",
+    ]);
+    await requests.getByRole("button", { name: "All", exact: true }).click();
     await duration.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
     await expect(duration).toContainText(/\d(\.\d+)? (ms|s)/);
     await page.locator("#chartsPanel").screenshot({ path: "target/int3-screens/main-charts-1280.png" });
@@ -1780,7 +1800,9 @@ test.describe("Operator Dashboard", () => {
       await page.screenshot({ path: "target/screenshots/operator-dashboard-range-switch.png", fullPage: false });
     });
 
-    test("draws the stored-data graph in six tabs, each with an All line, to scale and with the range switch", async ({ page }) => {
+    test("draws the stored-data graph in seven tabs, opening on Transactional, each with an All line, to scale and with the range switch", async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, data: FIXTURE_DATA } });
       await loadDashboard(page);
@@ -1794,9 +1816,17 @@ test.describe("Operator Dashboard", () => {
         "By application",
         "Reads and writes",
         "Transactional",
+        "Transactional reads and writes",
         "Observability",
         "CI/CD",
       ]);
+      await expect(stored.locator('.chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText(["Transactional"]);
+      await expect(stored.locator('.chart-legend-item[data-series-id="bundles@customer"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(stored.locator('.chart-legend-item[data-series-id="bundles@synthetic"]')).toHaveAttribute("aria-pressed", "false");
+      await stored.scrollIntoViewIfNeeded();
+      await stored.screenshot({ path: "target/screenshots/operator-dashboard-stored-data-opening.png" });
+
+      await stored.locator('.chart-mode[data-mode-id="platform"]').click();
       await expect(stored.locator(".chart-legend-item")).toHaveText(["All", "DynamoDB items", "S3 objects", "diya-gl objects"]);
       await expect(stored.locator(".chart-readout")).toHaveText(
         "7 Nov: All 80,152, DynamoDB items 22,800, S3 objects 57,330, diya-gl objects 22",
@@ -1818,6 +1848,16 @@ test.describe("Operator Dashboard", () => {
       const hourlyPoints = await stored.locator("polyline.chart-line").first().getAttribute("points");
       expect(hourlyPoints.trim().split(" ")).toHaveLength(336);
       await stored.screenshot({ path: "target/screenshots/operator-dashboard-stored-data-reads-and-writes.png" });
+      await stored.locator('.chart-mode[data-mode-id="transactional-reads-and-writes"]').click();
+      await expect(shortRange).toHaveText("14 days, by hour");
+      await expect(stored.locator(".chart-legend-item")).toHaveText([
+        "All",
+        "Receipts read units",
+        "Receipts write units",
+        "Bundles read units",
+        "Bundles write units",
+      ]);
+      await stored.screenshot({ path: "target/screenshots/operator-dashboard-stored-data-transactional-reads-and-writes.png" });
       await stored.locator('.chart-range-option[data-range="daily"]').click();
 
       await stored.locator('.chart-mode[data-mode-id="transactional"]').click();

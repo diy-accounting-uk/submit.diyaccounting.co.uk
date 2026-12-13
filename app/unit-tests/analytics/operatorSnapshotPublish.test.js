@@ -647,6 +647,43 @@ describe("operatorSnapshotPublish", () => {
       expect(series[0].values.at(-1)).toBe(34);
     });
 
+    test("buildChartSeries keeps a component its mode never folds, however small", () => {
+      const days = dailyChartDays(END_DAY);
+      const rows = ["a", "b", "c", "d"].map((component, index) => ({ day: END_DAY, component, value: String(10 - index) }));
+      const mode = { total: "All", maxComponents: 2, neverFolded: ["d"], labelOf: (id) => id };
+
+      const series = buildChartSeries({ days, rows, mode });
+
+      expect(series.map((line) => line.id)).toEqual(["total", "a", "b", "d", "other"]);
+      expect(series.find((line) => line.id === "other").values.at(-1)).toBe(8);
+    });
+
+    test("the API request graph's All mode keeps the 2xx calls of operators to HMRC and Companies House out of Other", () => {
+      const all = buildDailyChartDefinitions().find((definition) => definition.id === "integration-requests").modes[0];
+      const days = dailyChartDays(END_DAY);
+      const components = [
+        ["stripe 2xx", 900],
+        ["stripe 4xx", 800],
+        ["stripe 5xx", 700],
+        ["stripe failed", 600],
+        ["hmrc 4xx", 500],
+        ["hmrc 5xx", 400],
+        ["hmrc failed", 300],
+        ["companies-house 4xx", 200],
+        ["companies-house 5xx", 100],
+        ["companies-house failed", 50],
+        ["hmrc 2xx", 2],
+        ["companies-house 2xx", 1],
+      ];
+      const rows = components.map(([component, calls]) => ({ day: END_DAY, component: `${component}@other`, value: String(calls) }));
+
+      const ids = buildChartSeries({ days, rows, mode: all }).map((line) => line.id);
+
+      expect(ids).toContain("hmrc 2xx@other");
+      expect(ids).toContain("companies-house 2xx@other");
+      expect(ids).toContain("other@other");
+    });
+
     test("the AWS costs chart folds to 12 services and offers account and deployment modes with account names", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "low-running-cost");
 

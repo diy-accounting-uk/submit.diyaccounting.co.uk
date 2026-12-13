@@ -402,6 +402,8 @@ test.describe("Layout shift while data loads on a phone", () => {
     await page.locator("#dataAnalyticsPanel").screenshot({ path: "target/screenshots/operator-dashboard-data-analytics.png" });
     await expect(page.locator("#chart-data-totals")).toBeHidden();
     await page.locator('.dashboard-tab[data-tab-id="main"]').click();
+    await expect(page.locator('#chart-data-totals .chart-mode[data-mode-id][aria-pressed="true"]')).toHaveText("Transactional");
+    await page.locator('#chart-data-totals .chart-mode[data-mode-id="platform"]').click();
     await expect(page.locator("#chart-data-totals .chart-legend-item")).toHaveText([
       "All",
       "DynamoDB items",

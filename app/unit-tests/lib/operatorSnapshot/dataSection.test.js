@@ -313,9 +313,11 @@ describe("dataSection", () => {
       "application",
       "reads-and-writes",
       "transactional",
+      "transactional-reads-and-writes",
       "observability",
       "cicd",
     ]);
+    expect(section.chart.defaultMode).toBe("transactional");
     section.chart.modes.forEach((mode) => {
       const [all, ...lines] = mode.series;
       expect(all.id).toBe("all");
@@ -335,6 +337,31 @@ describe("dataSection", () => {
     const observability = section.chart.modes.find((mode) => mode.id === "observability");
     expect(observability.unit).toBe("bytes");
     expect(observability.series.find((line) => line.id === "log-groups").values.at(-1)).toBe(2e9);
+  });
+
+  test("transactional reads and writes draws a read and a write line for each transactional table, daily and hourly", async () => {
+    const io = makeIo({
+      consumedCapacity: vi.fn(async (names, grain) =>
+        grain === "daily"
+          ? {
+              "prod-env-bundles": { read: { "2026-11-07": 50 }, write: { "2026-11-07": 5 } },
+              "prod-env-receipts": { read: { "2026-11-07": 7 }, write: { "2026-11-07": 2 } },
+            }
+          : { "prod-env-bundles": { read: { "2026-11-07T10:00:00Z": 3 }, write: { "2026-11-07T10:00:00Z": 1 } } },
+      ),
+    });
+    const section = await run(io);
+    const mode = section.chart.modes.find((each) => each.id === "transactional-reads-and-writes");
+    expect(mode.label).toBe("Transactional reads and writes");
+    const value = (series, id) => series.find((line) => line.id === id)?.values.at(-1);
+    expect(value(mode.series, "bundles-read")).toBe(50);
+    expect(value(mode.series, "bundles-write")).toBe(5);
+    expect(value(mode.series, "receipts-read")).toBe(7);
+    expect(value(mode.series, "receipts-write")).toBe(2);
+    expect(value(mode.series, "all")).toBe(64);
+    expect(mode.series.find((line) => line.id === "bundles-read").label).toBe("Bundles read units");
+    expect(value(mode.hourly.series, "bundles-read")).toBe(3);
+    expect(value(mode.hourly.series, "bundles-write")).toBe(1);
   });
 
   test("a transactional table with a split draws customer, test and synthetic, and the rest, which add up to its count", async () => {
