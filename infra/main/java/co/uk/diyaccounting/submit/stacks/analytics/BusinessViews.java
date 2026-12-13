@@ -381,6 +381,11 @@ public class BusinessViews extends Construct {
                     "Spreadsheet downloads each day, by product, from the GA4 download events",
                     List.of("downloads_by_product_daily")),
             new ViewDefinition(
+                    "v_spreadsheets_zip_downloads_daily",
+                    "Spreadsheet package downloads each day by file name, package, year end, caller class and"
+                            + " referrer class, from the spreadsheets site's access log and generated Company packages",
+                    List.of("spreadsheets_zip_downloads", "cloudfront_requests")),
+            new ViewDefinition(
                     "v_submit_referrals_daily",
                     "Submit sessions each day that came from the spreadsheets site and from the gateway site",
                     List.of("sessions_by_host_source_daily")),

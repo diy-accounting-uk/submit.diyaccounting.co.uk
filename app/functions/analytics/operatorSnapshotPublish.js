@@ -1436,6 +1436,36 @@ const COST_GBP_CTE =
   `  FROM   v_cost_daily c\n  JOIN   v_usd_gbp_daily fx ON fx.day = c.day\n` +
   `  WHERE  ${dailyWindowFilter("c.day")}\n  GROUP  BY c.day)`;
 
+// The day's donations: Stripe donation charges and PayPal donation receipts, a count (charges counts
+// receipts only, never a refund row).
+const DONATIONS_CTE =
+  `donations AS (\n` +
+  `  SELECT day, sum(charges) AS donations\n` +
+  `  FROM   v_revenue_daily\n` +
+  `  WHERE  (${STRIPE_DONATION_PRODUCT_FILTER} OR ${PAYPAL_DONATION_PRODUCT_FILTER}) AND day > date_add('day', -${DAILY_CHART_DAYS + 7}, current_date)\n` +
+  `  GROUP  BY 1)`;
+
+// The day's package downloads by people: a crawler, a monitor or a script is left out.
+const BROWSER_DOWNLOADS_FILTER = "caller_class = 'browser'";
+
+// Long-form rows of the day's browser downloads by a component of v_spreadsheets_zip_downloads_daily,
+// with the donation count as the line "donations".
+function downloadsWithDonationsSql(componentExpression) {
+  return (
+    `WITH ${DONATIONS_CTE}\n` +
+    `SELECT cast(day AS varchar) AS day, ${componentExpression} AS component, cast(sum(downloads) AS double) AS value\n` +
+    `FROM   v_spreadsheets_zip_downloads_daily\nWHERE  ${dailyWindowFilter("day")} AND ${BROWSER_DOWNLOADS_FILTER}\nGROUP  BY 1, 2\n` +
+    `UNION ALL\n` +
+    `SELECT cast(day AS varchar), 'donations', cast(donations AS double)\n` +
+    `FROM   donations\nWHERE  ${dailyWindowFilter("day")}`
+  );
+}
+
+const DONATIONS_LINE = {
+  label: "Donations",
+  description: "Stripe donation charges and PayPal donation receipts in the day, a count.",
+};
+
 // The day's activities: each start and each completion counts once, from the two activity views.
 const ACTIVITIES_CTE =
   `activities AS (\n` +
@@ -2506,6 +2536,80 @@ export function buildDailyChartDefinitions() {
                   `WHERE  ${dailyWindowFilter("v.day")} AND v.contribution_gbp IS NOT NULL AND c.customers > 0\n`,
               )
               .join(""),
+        },
+        {
+          id: "downloads-and-donations",
+          label: "Downloads and donations",
+          unit: "count",
+          total: null,
+          componentOrder: ["downloads", "donations"],
+          labelOf: (id) => (id === "donations" ? DONATIONS_LINE.label : "Downloads"),
+          descriptionOf: (id) =>
+            id === "donations"
+              ? DONATIONS_LINE.description
+              : "Spreadsheet packages downloaded by people in the day: zips from the spreadsheets site and generated Company packages.",
+          sql: downloadsWithDonationsSql("'downloads'"),
+        },
+        {
+          id: "downloads-by-package",
+          label: "Downloads by package",
+          unit: "count",
+          total: null,
+          orderOf: (id) => (id === "donations" ? "zzz" : id),
+          labelOf: (id) => (id === "donations" ? DONATIONS_LINE.label : id),
+          descriptionOf: (id) =>
+            id === "donations" ? DONATIONS_LINE.description : `${id} packages downloaded by people in the day, every year end.`,
+          sql: downloadsWithDonationsSql("package"),
+        },
+        {
+          id: "downloads-by-year-end",
+          label: "Downloads by year end",
+          unit: "count",
+          total: null,
+          maxComponents: 12,
+          neverFolded: ["donations"],
+          orderOf: (id) => (id === "donations" ? "zzz" : id),
+          labelOf: (id) => (id === "donations" ? DONATIONS_LINE.label : id),
+          descriptionOf: (id) =>
+            id === "donations"
+              ? DONATIONS_LINE.description
+              : `Packages for the year ending ${id} downloaded by people in the day, every package.`,
+          sql: downloadsWithDonationsSql("year_end"),
+        },
+        {
+          id: "donations-per-100-downloads",
+          label: "Donations per 100 downloads",
+          unit: "count",
+          total: null,
+          componentOrder: ["per-100", "per-100-7d"],
+          labelOf: (id) => ({ "per-100": "Per 100 downloads", "per-100-7d": "Per 100 downloads, 7 days" })[id] ?? id,
+          descriptionOf: (id) =>
+            ({
+              "per-100": "The day's donations for every 100 of the day's downloads by people.",
+              "per-100-7d": "The donations of the 7 days to the day for every 100 downloads by people in them.",
+            })[id],
+          sql:
+            `WITH calendar AS (\n` +
+            `  SELECT cast(d AS date) AS day\n` +
+            `  FROM   UNNEST(sequence(date_add('day', -${DAILY_CHART_DAYS + 7}, current_date), current_date, interval '1' day)) AS t(d)),\n` +
+            `${DONATIONS_CTE},\n` +
+            `downloads AS (\n` +
+            `  SELECT day, sum(downloads) AS downloads\n` +
+            `  FROM   v_spreadsheets_zip_downloads_daily\n` +
+            `  WHERE  ${BROWSER_DOWNLOADS_FILTER} AND referrer_class <> 'submit' AND day > date_add('day', -${DAILY_CHART_DAYS + 7}, current_date)\n` +
+            `  GROUP  BY 1),\n` +
+            `rolled AS (\n` +
+            `  SELECT c.day,\n` +
+            `         coalesce(dl.downloads, 0) AS downloads,\n` +
+            `         coalesce(dn.donations, 0) AS donations,\n` +
+            `         sum(coalesce(dl.downloads, 0)) OVER (ORDER BY c.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS downloads_7d,\n` +
+            `         sum(coalesce(dn.donations, 0)) OVER (ORDER BY c.day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS donations_7d\n` +
+            `  FROM   calendar c\n  LEFT JOIN downloads dl ON dl.day = c.day\n  LEFT JOIN donations dn ON dn.day = c.day)\n` +
+            `SELECT cast(day AS varchar) AS day, 'per-100' AS component, cast(100.0 * donations / downloads AS double) AS value\n` +
+            `FROM   rolled\nWHERE  ${dailyWindowFilter("day")} AND downloads > 0\n` +
+            `UNION ALL\n` +
+            `SELECT cast(day AS varchar), 'per-100-7d', cast(100.0 * donations_7d / downloads_7d AS double)\n` +
+            `FROM   rolled\nWHERE  ${dailyWindowFilter("day")} AND downloads_7d > 0`,
         },
       ],
     },
@@ -3621,6 +3725,39 @@ export async function buildPaidSubscribers({ workGroup, database }) {
   };
 }
 
+/**
+ * The spreadsheets downloads table: for the last 90 days, each package and year end with its
+ * downloads by people, the days it was downloaded on, and the donations made on those days; the rows
+ * most downloaded first.
+ *
+ * @returns {Promise<{rows: Array<{package: string, yearEnd: string, downloads: number, days: number, donations: number}>, totals: {downloads: number}}>}
+ */
+export async function buildSpreadsheetsDownloads({ workGroup, database }) {
+  const rows = await runAthenaQuery({
+    workGroup,
+    database,
+    sql:
+      `WITH ${DONATIONS_CTE},\n` +
+      `downloads AS (\n` +
+      `  SELECT day, package, year_end, sum(downloads) AS downloads\n` +
+      `  FROM   v_spreadsheets_zip_downloads_daily\n` +
+      `  WHERE  ${dailyWindowFilter("day")} AND ${BROWSER_DOWNLOADS_FILTER}\n` +
+      `  GROUP  BY 1, 2, 3)\n` +
+      `SELECT dl.package, dl.year_end, cast(sum(dl.downloads) AS double) AS downloads, cast(count(*) AS double) AS days,\n` +
+      `       cast(sum(coalesce(dn.donations, 0)) AS double) AS donations\n` +
+      `FROM   downloads dl\nLEFT JOIN donations dn ON dn.day = dl.day\n` +
+      `GROUP  BY 1, 2\nORDER  BY sum(dl.downloads) DESC, 1, 2`,
+  });
+  const entries = rows.map((row) => ({
+    package: row.package,
+    yearEnd: row.year_end,
+    downloads: Number(row.downloads),
+    days: Number(row.days),
+    donations: Number(row.donations),
+  }));
+  return { rows: entries, totals: { downloads: entries.reduce((sum, entry) => sum + entry.downloads, 0) } };
+}
+
 const FEE_AMOUNT = "cast(json_extract_scalar(detail_json, '$.amountPence') AS bigint)";
 const FEE_UNSEASONED = "json_extract_scalar(detail_json, '$.unseasoned') = 'true'";
 const PAYMENT_INTENT_ID = "json_extract_scalar(detail_json, '$.paymentIntentId')";
@@ -3929,6 +4066,14 @@ async function handleInvocation() {
     failedPaidSubscribers = 1;
     logger.warn({ message: "Paid subscribers query failed, publishing none", error: error.message });
   }
+  let spreadsheetsDownloads = null;
+  let failedSpreadsheetsDownloads = 0;
+  try {
+    spreadsheetsDownloads = await buildSpreadsheetsDownloads({ workGroup, database });
+  } catch (error) {
+    failedSpreadsheetsDownloads = 1;
+    logger.warn({ message: "Spreadsheets downloads query failed, publishing none", error: error.message });
+  }
   let pageVisitors = null;
   let failedPageVisitors = 0;
   try {
@@ -4005,6 +4150,7 @@ async function handleInvocation() {
     dailyCharts,
     ...(costDrivers ? { costDrivers } : {}),
     ...(paidSubscribers ? { paidSubscribers } : {}),
+    ...(spreadsheetsDownloads ? { spreadsheetsDownloads } : {}),
     ...(pageVisitors ? { pageVisitors } : {}),
     ...(integrations ? { integrations } : {}),
     ...(data ? { data } : {}),
@@ -4018,6 +4164,7 @@ async function handleInvocation() {
       failedChartIds.length +
       failedCostDrivers +
       failedPaidSubscribers +
+      failedSpreadsheetsDownloads +
       failedPageVisitors +
       failedIntegrations +
       failedData +

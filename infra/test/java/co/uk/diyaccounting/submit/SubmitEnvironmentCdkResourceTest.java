@@ -417,9 +417,9 @@ class SubmitEnvironmentCdkResourceTest {
         analytics.resourceCountIs("AWS::Glue::Database", 1);
         analytics.resourceCountIs("AWS::Glue::DataQualityRuleset", 6);
         analytics.resourceCountIs("AWS::CloudWatch::Dashboard", 0);
-        analytics.resourceCountIs("AWS::Glue::Table", 44);
+        analytics.resourceCountIs("AWS::Glue::Table", 45);
         analytics.resourceCountIs("AWS::Athena::WorkGroup", 1);
-        analytics.resourceCountIs("AWS::Athena::NamedQuery", 84);
+        analytics.resourceCountIs("AWS::Athena::NamedQuery", 85);
         // The lake and the Athena results bucket
         analytics.resourceCountIs("AWS::S3::Bucket", 2);
 
@@ -461,7 +461,7 @@ class SubmitEnvironmentCdkResourceTest {
         // adding the shared singleton provider.
         Template ingestion = Template.fromStack(env.ingestionStack);
         ingestion.resourceCountIs("AWS::S3::Bucket", 0);
-        ingestion.resourceCountIs("AWS::Lambda::Function", 8);
+        ingestion.resourceCountIs("AWS::Lambda::Function", 9);
         ingestion.resourceCountIs("AWS::Events::Rule", 1);
         ingestion.resourceCountIs("AWS::SQS::Queue", 0);
         ingestion.resourceCountIs("AWS::CloudWatch::Alarm", 3);

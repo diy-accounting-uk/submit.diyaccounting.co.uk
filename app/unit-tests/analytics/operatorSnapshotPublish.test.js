@@ -157,6 +157,7 @@ import {
   hourlyChartHours,
   buildCostDrivers,
   buildPaidSubscribers,
+  buildSpreadsheetsDownloads,
   buildPageVisitors,
   buildIntegrations,
   shortResourceName,
@@ -686,7 +687,7 @@ describe("operatorSnapshotPublish", () => {
       expect(ids).toContain("other@other");
     });
 
-    test("the cost and value chart offers cost by activity, cost per activity by service, members by bundle, value against cost and per active customer", () => {
+    test("the cost and value chart offers its cost, members, value, per-customer, downloads and donations tabs", () => {
       const chart = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value");
 
       expect(chart).toMatchObject({ objectiveId: "low-running-cost", unit: "gbp" });
@@ -696,6 +697,10 @@ describe("operatorSnapshotPublish", () => {
         ["members-by-bundle", "Members by bundle"],
         ["value-against-cost", "Value against cost"],
         ["per-active-customer", "Per active customer"],
+        ["downloads-and-donations", "Downloads and donations"],
+        ["downloads-by-package", "Downloads by package"],
+        ["downloads-by-year-end", "Downloads by year end"],
+        ["donations-per-100-downloads", "Donations per 100 downloads"],
       ]);
       expect(chart.note).toMatch(/in proportion to how many times each was started or completed/);
       expect(chart.note).toMatch(/carries no activity tag/);
@@ -806,6 +811,75 @@ describe("operatorSnapshotPublish", () => {
       expect(mode.sql).toContain("cast(v.aws_cost_gbp + v.ads_cost_gbp AS double) / cast(c.customers AS double)");
       expect(mode.sql).toContain("c.customers > 0");
       expect(mode.componentOrder).toEqual(["revenue-per-customer", "cost-per-customer", "contribution-per-customer"]);
+    });
+
+    test("downloads and donations draws people's downloads and the donation count, by day", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "downloads-and-donations");
+
+      expect(mode.unit).toBe("count");
+      expect(mode.sql).toContain("FROM   v_spreadsheets_zip_downloads_daily");
+      expect(mode.sql).toContain("caller_class = 'browser'");
+      expect(mode.sql).toContain("product IN ('donation-10', 'donation-20', 'donation-45', 'donation-custom')");
+      expect(mode.sql).toContain("product = 'donation-paypal'");
+      expect(mode.sql).toContain("sum(charges) AS donations");
+
+      const rows = [
+        { day: END_DAY, component: "downloads", value: "12" },
+        { day: END_DAY, component: "donations", value: "2" },
+      ];
+      const series = buildChartSeries({ days: dailyChartDays(END_DAY), rows, mode });
+      expect(series.map((line) => [line.id, line.label, line.values.at(-1)])).toEqual([
+        ["downloads", "Downloads", 12],
+        ["donations", "Donations", 2],
+      ]);
+    });
+
+    test("downloads by package and by year end draw a line each with the donation line last, never folded", () => {
+      const modes = buildDailyChartDefinitions().find((definition) => definition.id === "cost-and-value").modes;
+      const byPackage = modes.find((each) => each.id === "downloads-by-package");
+      const byYearEnd = modes.find((each) => each.id === "downloads-by-year-end");
+
+      expect(byPackage.sql).toContain("package AS component");
+      expect(byYearEnd.sql).toContain("year_end AS component");
+      const packageRows = ["Taxi Driver", "Company", "donations"].map((component, index) => ({
+        day: END_DAY,
+        component,
+        value: String(index + 1),
+      }));
+      expect(buildChartSeries({ days: dailyChartDays(END_DAY), rows: packageRows, mode: byPackage }).map((line) => line.id)).toEqual([
+        "Company",
+        "Taxi Driver",
+        "donations",
+      ]);
+
+      const yearEndRows = [
+        ...Array.from({ length: 13 }, (_, index) => ({
+          day: END_DAY,
+          component: `2026-${String((index % 12) + 1).padStart(2, "0")}-${index < 12 ? "28" : "01"}`,
+          value: String(100 - index),
+        })),
+        { day: END_DAY, component: "donations", value: "1" },
+      ];
+      const ids = buildChartSeries({ days: dailyChartDays(END_DAY), rows: yearEndRows, mode: byYearEnd }).map((line) => line.id);
+      expect(byYearEnd.maxComponents).toBe(12);
+      expect(ids).toContain("donations");
+      expect(ids).toContain("other");
+      expect(ids.indexOf("donations")).toBe(ids.length - 2);
+    });
+
+    test("donations per 100 downloads leaves out downloads from a Submit page and adds a 7-day rolling line", () => {
+      const mode = buildDailyChartDefinitions()
+        .find((definition) => definition.id === "cost-and-value")
+        .modes.find((each) => each.id === "donations-per-100-downloads");
+
+      expect(mode.componentOrder).toEqual(["per-100", "per-100-7d"]);
+      expect(mode.sql).toContain("referrer_class <> 'submit'");
+      expect(mode.sql).toContain("ROWS BETWEEN 6 PRECEDING AND CURRENT ROW");
+      expect(mode.sql).toContain("cast(100.0 * donations / downloads AS double)");
+      expect(mode.sql).toContain("cast(100.0 * donations_7d / downloads_7d AS double)");
+      expect(mode.sql).toContain("date_add('day', -90, current_date)");
     });
 
     test("the AWS costs chart folds to 12 services and offers account and deployment modes with account names", () => {
@@ -1418,6 +1492,37 @@ describe("operatorSnapshotPublish", () => {
         expect(row.where).toBe(`cost_group = '${group}'`);
         expect(betterDirection(row.id)).toBe("down");
       }
+    });
+
+    test("buildSpreadsheetsDownloads reads 90 days by package and year end with the donations on the same days", async () => {
+      mockAthenaSend.mockImplementation((command) => {
+        switch (command.constructor.name) {
+          case "StartQueryExecutionCommand":
+            return Promise.resolve({ QueryExecutionId: "q" });
+          case "GetQueryExecutionCommand":
+            return Promise.resolve({ QueryExecution: { Status: { State: "SUCCEEDED" } } });
+          default:
+            return Promise.resolve({
+              ResultSet: resultSetOfRows(
+                ["package", "year_end", "downloads", "days", "donations"],
+                [
+                  ["Company", "2026-03-31", "40", "20", "3"],
+                  ["Basic Sole Trader", "2027-04-05", "12", "9", "1"],
+                ],
+              ),
+            });
+        }
+      });
+
+      const result = await buildSpreadsheetsDownloads({ workGroup: "wg", database: "db" });
+
+      const sql = mockAthenaSend.mock.calls.find(([command]) => command.constructor.name === "StartQueryExecutionCommand")[0].input
+        .QueryString;
+      expect(sql).toContain("FROM   v_spreadsheets_zip_downloads_daily");
+      expect(sql).toContain("LEFT JOIN donations dn ON dn.day = dl.day");
+      expect(sql).toContain("date_add('day', -90, current_date)");
+      expect(result.rows[0]).toEqual({ package: "Company", yearEnd: "2026-03-31", downloads: 40, days: 20, donations: 3 });
+      expect(result.totals).toEqual({ downloads: 52 });
     });
 
     test("buildPaidSubscribers reads the latest month by channel and bundle and adds the totals", async () => {
@@ -3565,7 +3670,7 @@ describe("operatorSnapshotPublish", () => {
       await handler();
 
       expect(mockS3Send.mock.calls.at(-3)[0].input).toEqual({ Bucket: "test-env-analytics-lake", Key: "snapshots/test/latest.json" });
-      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 64);
+      expect(startCount() - firstRunQueries).toBe(firstRunQueries - 68);
     });
 
     test("a failing cost drivers query publishes the snapshot without them and counts as one failure", async () => {

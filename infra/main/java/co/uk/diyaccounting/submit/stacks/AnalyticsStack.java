@@ -47,6 +47,7 @@ import co.uk.diyaccounting.submit.stacks.analytics.PassFiguresPublish;
 import co.uk.diyaccounting.submit.stacks.analytics.PayPalDonationTables;
 import co.uk.diyaccounting.submit.stacks.analytics.RawExport;
 import co.uk.diyaccounting.submit.stacks.analytics.SearchConsoleTables;
+import co.uk.diyaccounting.submit.stacks.analytics.SpreadsheetsDownloadsTables;
 import co.uk.diyaccounting.submit.stacks.analytics.StripeReconciliationTables;
 import co.uk.diyaccounting.submit.stacks.analytics.TableChangeDelivery;
 import co.uk.diyaccounting.submit.stacks.analytics.WorkflowRunTables;
@@ -492,6 +493,15 @@ public class AnalyticsStack extends Stack {
                         .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
                         .build());
         fxRateTables.ratesTable.addResourceDependency(this.glueDatabase);
+
+        var spreadsheetsDownloadsTables = new SpreadsheetsDownloadsTables(
+                this,
+                SpreadsheetsDownloadsTables.SpreadsheetsDownloadsTablesProps.builder()
+                        .idPrefix(prefix)
+                        .databaseName(sharedNames.analytics.glueDatabaseName)
+                        .lakeBucketName(sharedNames.analytics.analyticsLakeBucketName)
+                        .build());
+        spreadsheetsDownloadsTables.downloadsTable.addResourceDependency(this.glueDatabase);
 
         var aiVendorRangesTables = new AiVendorRangesTables(
                 this,

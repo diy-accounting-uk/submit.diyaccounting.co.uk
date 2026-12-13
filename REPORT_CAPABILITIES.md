@@ -425,6 +425,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake: use when the previous day's Stripe balance transactions, charges or subscriptions must land in the lake.
     - [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake: use when DIY Accounting Limited's own P&L and balance sheet must land in the lake from its resident diya-gl book.
     - [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake: use when the previous day's settled PayPal receipts and refunds must land in the lake, or a range of past days must be backfilled.
+    - [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake) Pull the spreadsheets site's zip downloads into the lake: use when a question is about how many spreadsheet packages were downloaded, by package, year end or caller.
   - [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data)
     - [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views: use when a new or changed Athena view under infra/main/resources/analytics/views must deploy with the stack.
     - [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks: use when new lake partitions must be registered and a Glue Data Quality ruleset run must be started.
@@ -4771,7 +4772,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 ## Analytics and finance (DATA)
 
 <!-- generated:area DATA -->
-- [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
+- [Lake ingestion](#lake-ingestion-data): [DATA-01](#data-01-publish-activity-events-to-the-bus) Publish activity events to the bus · [DATA-02](#data-02-transform-activity-events-into-lake-rows) Transform activity events into lake rows · [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows) Transform alarm state changes into lake rows · [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake) Stream DynamoDB table changes into the lake · [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables) Pull GA4 daily BigQuery aggregate tables · [DATA-06](#data-06-pull-ga4-reports-and-bigquery-event-export) Pull GA4 reports and BigQuery event export · [DATA-07](#data-07-pull-github-operator-effort-data) Pull GitHub operator-effort data · [DATA-08](#data-08-copy-the-aws-focus-cost-export) Copy the AWS FOCUS cost export · [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake · [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake · [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake · [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake) Pull the spreadsheets site's zip downloads into the lake
 - [Lake infrastructure, quality and cost](#lake-infrastructure-quality-and-cost-data): [DATA-10](#data-10-create-or-replace-athena-business-views) Create or replace Athena business views · [DATA-11](#data-11-run-glue-data-quality-checks) Run Glue Data Quality checks · [DATA-70](#data-70-compact-closed-days-of-activity-events) Compact closed days of activity events · [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day) Refresh the AI vendors' published address ranges in the lake each day · [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup) Provision the analytics lake and Athena workgroup · [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena) Catalogue CloudFront access logs for Athena · [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard) Catalogue compliance findings for the dashboard · [DATA-15](#data-15-catalogue-workflow-probe-and-agent-run-data) Catalogue workflow, probe and agent run data · [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds) Alert on cost budget and anomaly thresholds · [DATA-17](#data-17-export-aws-billing-data-in-focus-format) Export AWS billing data in FOCUS format
 - [Nightly publish and orchestration](#nightly-publish-and-orchestration-data): [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot) Publish the nightly operator dashboard snapshot · [DATA-19](#data-19-serve-the-operator-dashboard-snapshot-via-the-api) Serve the operator dashboard snapshot via the API · [DATA-65](#data-65-capture-aws-console-figures-as-images-for-the-operator-dashboard) Capture AWS console figures as images for the operator dashboard · [DATA-66](#data-66-serve-a-captured-aws-console-image-to-operators) Serve a captured AWS console image to operators · [DATA-78](#data-78-read-one-receipt-or-bundle-record-by-key-for-the-operator) Read one receipt or bundle record by key for the operator · [DATA-20](#data-20-publish-the-nightly-raw-export-for-indexing) Publish the nightly raw export for indexing · [DATA-21](#data-21-publish-nightly-business-metrics-to-cloudwatch) Publish nightly business metrics to CloudWatch · [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow) Orchestrate the nightly ingestion workflow · [DATA-60](#data-60-replay-one-analytics-nightly-by-dispatch) Replay one analytics nightly by dispatch
 - [Site-side analytics and RUM](#site-side-analytics-and-rum-data): [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic) Classify visitor kind as human, bot or synthetic · [DATA-24](#data-24-load-ga4-analytics-on-site-pages) Load GA4 analytics on site pages · [DATA-25](#data-25-configure-and-gate-cloudwatch-rum) Configure and gate CloudWatch RUM · [DATA-26](#data-26-render-the-operator-objectives-dashboard) Render the operator objectives dashboard
@@ -4796,6 +4797,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [DATA-09](#data-09-reconcile-stripe-payments-into-the-lake) Reconcile Stripe payments into the lake
 - [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake) Pull the company's own diya-gl book into the lake
 - [DATA-55](#data-55-pull-paypal-receipts-into-the-lake) Pull PayPal receipts into the lake
+- [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake) Pull the spreadsheets site's zip downloads into the lake
 <!-- /generated:group lake-ingestion-data -->
 
 #### DATA-01 Publish activity events to the bus
@@ -4906,6 +4908,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** app/functions/analytics/paypalDonationsPull.js, app/unit-tests/analytics/paypalDonationsPull.test.js, app/services/paypalTransactions.js, app/services/paypalTransactionSearch.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/PayPalDonationTables.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/PayPalDonationTablesTest.java, infra/main/resources/analytics/views/v_revenue_daily.sql, infra/main/java/co/uk/diyaccounting/submit/stacks/IngestionStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/IngestionStackTest.java
 - **Keywords:** paypal donations pull, paypal receipts, paypal refunds, currency conversion, backfill, curated paypal, paypal_donations, revenue view
 - **Related:** DATA-09, DATA-48
+
+#### DATA-80 Pull the spreadsheets site's zip downloads into the lake
+
+- **Use when:** a question is about how many spreadsheet packages were downloaded, by package, year end or caller.
+- **Does:** spreadsheetsDownloadsPull.js assumes the spreadsheets account's log read role, runs one CloudWatch Logs Insights query over the spreadsheets distribution's access log for successful GET requests under /zips/, and writes one gzipped NDJSON object a UTC day under curated/spreadsheets/spreadsheets_zip_downloads/: downloads by file name, caller class (browser or automated) and referrer class (submit or other). The first run reads back to the history start; later runs re-read the last few days. SpreadsheetsDownloadsTables.java provisions the Glue table and v_spreadsheets_zip_downloads_daily splits the file name into package and year end.
+- **Run:** no command; see Does and Entry
+- **Entry:** `app/functions/analytics/spreadsheetsDownloadsPull.js:handler`
+- **Files:** app/functions/analytics/spreadsheetsDownloadsPull.js, app/unit-tests/analytics/spreadsheetsDownloadsPull.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/SpreadsheetsDownloadsTables.java, infra/main/resources/analytics/views/v_spreadsheets_zip_downloads_daily.sql
+- **Keywords:** spreadsheets downloads, zip downloads, package downloads, cloudfront access log, logs insights, year end, donations per download
+- **Related:** DATA-05, DATA-28
 
 ### Lake infrastructure, quality and cost (DATA)
 
@@ -7953,7 +7965,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cloudformation: [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs)
 - cloudformation drift: [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3), [OPS-32](#ops-32-detect-cloudformation-drift)
 - cloudfront: [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention), [OPS-115](#ops-115-provision-the-edgecloudfront-stack)
-- cloudfront access log: [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
+- cloudfront access log: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
 - cloudfront access logs: [DATA-13](#data-13-catalogue-cloudfront-access-logs-for-athena)
 - cloudfront alias: [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain), [OPS-127](#ops-127-upsert-route53-alias-and-plain-records-via-custom-resource)
 - cloudfront bypass: [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront)
@@ -8374,6 +8386,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - donate template: [SS-22](#ss-22-take-stripe-and-paypal-donations)
 - donation: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donation_prompt: [SS-33](#ss-33-send-diya-gl-ga4-events)
+- donations per download: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - donor: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - donors who submit: [DEV-45](#dev-45-match-donors-to-submit-accounts-and-their-submissions)
 - dora: [DEV-56](#dev-56-audit-the-workspaces-technical-debt)
@@ -9089,6 +9102,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - logos: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - logout: [SITE-01](#site-01-sign-customers-in-via-cognito)
 - logout beacon: [SITE-04](#site-04-track-visits-via-session-beacon)
+- logs insights: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - look pass: [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them)
 - lookup resources: [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention)
 - loopback: [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
@@ -9378,6 +9392,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - p&l: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - p60: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
 - pa11y: [DATA-14](#data-14-catalogue-compliance-findings-for-the-dashboard), [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments), [SS-45](#ss-45-run-compliance-checks)
+- package downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - package manager: [OPS-36](#ops-36-configure-dependabot-dependency-updates)
 - package zip: [SS-16](#ss-16-write-workbooks-from-diya-gl-data)
 - package zips: [SS-09](#ss-09-build-package-zips-and-the-catalogue)
@@ -10072,6 +10087,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - spotless: [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally)
 - spreadsheet video: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
 - spreadsheets contract: [HMRC-08](#hmrc-08-parse-vat-returns-from-a-bulk-csv-file)
+- spreadsheets downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - spreadsheets homepage: [SS-21](#ss-21-serve-the-spreadsheets-product-catalogue-and-downloads)
 - spreadsheets mcp: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - spreadsheets product: [SITE-11](#site-11-promote-sibling-products-and-partners)
@@ -10582,6 +10598,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - xmldom: [CH-11](#ch-11-parse-xml-safely)
 - xxe: [CH-11](#ch-11-parse-xml-safely)
 - yaml syntax: [OPS-34](#ops-34-validate-github-actions-workflow-files)
+- year end: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - year-end: [HMRC-13](#hmrc-13-submit-and-manage-the-self-employment-annual-summary)
 - year-end calculation: [HMRC-16](#hmrc-16-trigger-and-adjust-the-business-source-adjustable-summary)
 - year-end sequence: [SS-08](#ss-08-generate-spreadsheet-packages-from-product-modules)
@@ -10593,6 +10610,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - youtube upload: [OPS-93](#ops-93-publish-demo-videos-to-youtube), [DEV-41](#dev-41-publish-videos-to-the-youtube-channel)
 - youtube-check.yml: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - youtube-upload.js: [DATA-46](#data-46-configure-the-youtube-channel-as-code), [DEV-41](#dev-41-publish-videos-to-the-youtube-channel)
+- zip downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - zip package: [BILL-17](#bill-17-upload-a-diya-gl-book)
 - zip upload: [SS-36](#ss-36-deploy-the-spreadsheets-and-diya-gl-sites)
 - zips: [SS-21](#ss-21-serve-the-spreadsheets-product-catalogue-and-downloads)

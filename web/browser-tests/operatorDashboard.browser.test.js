@@ -17,6 +17,7 @@ import {
   FIXTURE_SNAPSHOT_NO_COMPANY_BOOK,
   chartWithSeries,
   costAndValueChart,
+  FIXTURE_SPREADSHEETS_DOWNLOADS,
   FIXTURE_DAILY_CHARTS,
   FIXTURE_REVIEWED_CHARTS,
   FIXTURE_COST_DRIVERS,
@@ -1625,6 +1626,10 @@ test.describe("Operator Dashboard", () => {
         "Members by bundle",
         "Value against cost",
         "Per active customer",
+        "Downloads and donations",
+        "Downloads by package",
+        "Downloads by year end",
+        "Donations per 100 downloads",
       ]);
       await expect(card.locator(".chart-legend-item")).toHaveText(["All activities", "Submit VAT return", "VAT obligations"]);
       await expect(card.locator(".chart-table-link")).toHaveAttribute("href", "#table-low-running-cost");
@@ -1651,6 +1656,47 @@ test.describe("Operator Dashboard", () => {
       await expect(card.locator(".chart-readout")).toContainText("£");
       await card.scrollIntoViewIfNeeded();
       await card.screenshot({ path: "target/screenshots/operator-dashboard-cost-and-value.png" });
+    });
+
+    test("draws the downloads tabs of the cost and value chart as counts, the donation line beside each package", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await setupRoutes(page, {
+        snapshotBody: {
+          ...FIXTURE_SNAPSHOT_WITH_CHARTS,
+          dailyCharts: { ...FIXTURE_DAILY_CHARTS, charts: [...FIXTURE_DAILY_CHARTS.charts, costAndValueChart()] },
+        },
+      });
+      await loadDashboard(page);
+
+      const card = page.locator('.chart-card[data-chart-id="cost-and-value"]');
+      await card.locator('.chart-mode[data-mode-id="downloads-by-package"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText(["Company", "Basic Sole Trader", "Donations"]);
+      await card.locator("svg.chart-svg").hover({ position: { x: 300, y: 80 } });
+      await expect(card.locator(".chart-readout")).not.toContainText("£");
+      await card.locator('.chart-mode[data-mode-id="donations-per-100-downloads"]').click();
+      await expect(card.locator(".chart-legend-item")).toHaveText(["Per 100 downloads", "Per 100 downloads, 7 days"]);
+      await card.scrollIntoViewIfNeeded();
+      await card.screenshot({ path: "target/screenshots/operator-dashboard-cost-and-value-downloads.png" });
+    });
+
+    test("lists the last 90 days of spreadsheet downloads by package and year end under Conversion to paid", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, spreadsheetsDownloads: FIXTURE_SPREADSHEETS_DOWNLOADS } });
+      await loadDashboard(page);
+
+      const table = page.locator('.objective[data-objective-id="conversion-to-paid"] .spreadsheets-downloads-table');
+      await expect(table.locator("th")).toHaveText(["Package", "Year end", "Downloads", "Days", "Donations on those days"]);
+      await expect(table.locator("tbody tr").first().locator("td")).toHaveText(["Company", "2026-03-31", "40", "20", "3"]);
+      await expect(table.locator("tbody tr")).toHaveCount(2);
+    });
+
+    test("says no spreadsheet downloads are published when the snapshot holds none", async ({ page }) => {
+      await setupRoutes(page, { snapshotBody: FIXTURE_SNAPSHOT_WITH_CHARTS });
+      await loadDashboard(page);
+
+      await expect(page.locator('.objective[data-objective-id="conversion-to-paid"] .spreadsheets-downloads-empty')).toHaveText(
+        "No spreadsheet downloads published yet.",
+      );
     });
 
     test("links each chart to an existing table section and to its own id", async ({ page }) => {

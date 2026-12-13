@@ -1318,7 +1318,10 @@ function renderSnapshot(snapshot) {
     const objective = objectivesById[objectiveId] || { id: objectiveId, name: objectiveId, observations: [] };
     const section = renderObjective(objective, snapshot.generatedAt);
     if (objectiveId === "low-running-cost") section.appendChild(renderCostDrivers(snapshot.costDrivers));
-    if (objectiveId === "conversion-to-paid") section.appendChild(renderPaidSubscribers(snapshot.paidSubscribers));
+    if (objectiveId === "conversion-to-paid") {
+      section.appendChild(renderPaidSubscribers(snapshot.paidSubscribers));
+      section.appendChild(renderSpreadsheetsDownloads(snapshot.spreadsheetsDownloads));
+    }
     slot.replaceChildren(section);
   });
 }
@@ -1414,6 +1417,49 @@ function renderPaidSubscribers(paidSubscribers) {
     formatValue("gbp", paidSubscribers.totals.mrrGbp),
     formatValue("gbp", paidSubscribers.totals.arrGbp),
   ]);
+  table.appendChild(tbody);
+  wrapper.appendChild(table);
+  return wrapper;
+}
+
+// The last 90 days of spreadsheet downloads by package and year end, with the donations made on the
+// days each was downloaded.
+function renderSpreadsheetsDownloads(spreadsheetsDownloads) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "spreadsheets-downloads";
+  const heading = document.createElement("h3");
+  heading.textContent = "Spreadsheet downloads and donations, last 90 days";
+  heading.title =
+    "Packages downloaded by people from the spreadsheets site, and generated Company packages, by package and year end. Donations are the Stripe and PayPal donations made on the days that package and year end was downloaded, so a day with downloads of two packages counts its donations in both rows.";
+  wrapper.appendChild(heading);
+  if (!spreadsheetsDownloads || spreadsheetsDownloads.rows.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "spreadsheets-downloads-empty";
+    empty.textContent = "No spreadsheet downloads published yet.";
+    wrapper.appendChild(empty);
+    return wrapper;
+  }
+  const table = document.createElement("table");
+  table.className = "observations data-table spreadsheets-downloads-table";
+  table.innerHTML =
+    '<thead><tr><th>Package</th><th>Year end</th><th title="Downloads by people in the 90 days">Downloads</th><th title="Days with at least one download">Days</th><th title="Donations made on those days">Donations on those days</th></tr></thead>';
+  const tbody = document.createElement("tbody");
+  spreadsheetsDownloads.rows.forEach((entry) => {
+    const row = document.createElement("tr");
+    row.className = "spreadsheets-downloads-row";
+    [
+      entry.package,
+      entry.yearEnd,
+      formatValue("count", entry.downloads),
+      formatValue("count", entry.days),
+      formatValue("count", entry.donations),
+    ].forEach((text) => {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      row.appendChild(cell);
+    });
+    tbody.appendChild(row);
+  });
   table.appendChild(tbody);
   wrapper.appendChild(table);
   return wrapper;

@@ -150,6 +150,45 @@ class IngestionStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void spreadsheetsDownloadsPullRunsUnderTheRoleNameTheReadRoleTrustsAndOnlyProdIsGivenTheReadRole() {
+        for (String envName : List.of("ci", "prod")) {
+            Template template = Template.fromStack(synthIngestionStack(envName, null, null));
+            template.hasResourceProperties(
+                    "AWS::IAM::Role",
+                    Match.objectLike(Map.of("RoleName", envName + "-env-spreadsheets-downloads-pull")));
+            template.hasResourceProperties(
+                    "AWS::IAM::Policy",
+                    Match.objectLike(Map.of(
+                            "PolicyDocument",
+                            Match.objectLike(Map.of(
+                                    "Statement",
+                                    Match.arrayWith(List.of(Match.objectLike(Map.of(
+                                            "Action",
+                                            "sts:AssumeRole",
+                                            "Resource",
+                                            "arn:aws:iam::064390746177:role/spreadsheets-downloads-log-read")))))))));
+            var function = template.findResources(
+                            "AWS::Lambda::Function",
+                            Match.objectLike(Map.of(
+                                    "Properties",
+                                    Match.objectLike(Map.of("FunctionName", "docs-env-spreadsheets-downloads-pull")))))
+                    .values()
+                    .iterator()
+                    .next();
+            var variables = (Map<String, Object>)
+                    ((Map<String, Object>) ((Map<String, Object>) function.get("Properties")).get("Environment"))
+                            .get("Variables");
+            assertEquals("distribution-prod-spreadsheets-logs", variables.get("SPREADSHEETS_DOWNLOADS_LOG_GROUP"));
+            assertEquals("us-east-1", variables.get("SPREADSHEETS_DOWNLOADS_LOG_REGION"));
+            assertEquals(
+                    "prod".equals(envName),
+                    variables.containsKey("SPREADSHEETS_DOWNLOADS_READ_ROLE_ARN"),
+                    envName + " is given the read role only on prod");
+        }
+    }
+
+    @Test
     void stackWiresTheStripeAndBothGa4JobsByDefault() {
         IngestionStack ingestionStack = synthIngestionStack();
         Template template = Template.fromStack(ingestionStack);
@@ -160,9 +199,10 @@ class IngestionStackTest {
         // self-registers yet. Every job's function name is stable across every redeploy of this
         // env-scoped stack, so their log groups go through the idempotent AwsCustomResource path,
         // adding one more Lambda function: the shared create-if-missing/retention singleton
-        // provider. The AI vendor ranges pull runs on its own rule and adds one more.
+        // provider. The AI vendor ranges pull runs on its own rule and adds one more, and the
+        // spreadsheets downloads pull one more.
         template.resourceCountIs("AWS::S3::Bucket", 0);
-        template.resourceCountIs("AWS::Lambda::Function", 8);
+        template.resourceCountIs("AWS::Lambda::Function", 9);
 
         // No per-job schedule, DLQ or DLQ-depth alarm any more: NightlyIngestionWorkflow's one
         // state machine and one scheduler schedule replace them. The GA4 daily pull Errors alarm
@@ -385,7 +425,7 @@ class IngestionStackTest {
         // Same blank property id, non-prod envName: synth succeeds, matching the ci-deploys-fine-
         // before-the-operator-creates-the-service-account guarantee the design calls for.
         Template template = Template.fromStack(synthIngestionStack("docs", null, null, null));
-        template.resourceCountIs("AWS::Lambda::Function", 8);
+        template.resourceCountIs("AWS::Lambda::Function", 9);
     }
 
     @Test
@@ -398,7 +438,7 @@ class IngestionStackTest {
         // Same blank project id, non-prod envName: synth succeeds, matching the ci-deploys-fine-
         // before-the-operator-grants-BigQuery-access guarantee the design calls for.
         Template template = Template.fromStack(synthIngestionStack("docs", null, null, "999000111", null, null, null));
-        template.resourceCountIs("AWS::Lambda::Function", 8);
+        template.resourceCountIs("AWS::Lambda::Function", 9);
     }
 
     @Test
@@ -665,7 +705,7 @@ class IngestionStackTest {
     void adsCostPullJobExistsOnlyWhenAdsCostPullIsEnabled() {
         Template disabled = Template.fromStack(synthIngestionStackWithAds("disabled", false));
 
-        disabled.resourceCountIs("AWS::Lambda::Function", 8);
+        disabled.resourceCountIs("AWS::Lambda::Function", 9);
         assertEquals(
                 0,
                 disabled.findResources(
@@ -687,7 +727,7 @@ class IngestionStackTest {
 
         Template enabled = Template.fromStack(synthIngestionStackWithAds("enabled", true));
 
-        enabled.resourceCountIs("AWS::Lambda::Function", 10);
+        enabled.resourceCountIs("AWS::Lambda::Function", 11);
         assertEquals(
                 1,
                 enabled.findResources(
@@ -814,7 +854,7 @@ class IngestionStackTest {
     void paypalDonationsPullJobExistsOnlyWhenPaypalPullIsEnabled() {
         Template disabled = Template.fromStack(synthIngestionStackWithPaypal("disabled", false));
 
-        disabled.resourceCountIs("AWS::Lambda::Function", 8);
+        disabled.resourceCountIs("AWS::Lambda::Function", 9);
         assertEquals(
                 0,
                 disabled.findResources(
@@ -827,7 +867,7 @@ class IngestionStackTest {
 
         Template enabled = Template.fromStack(synthIngestionStackWithPaypal("enabled", true));
 
-        enabled.resourceCountIs("AWS::Lambda::Function", 9);
+        enabled.resourceCountIs("AWS::Lambda::Function", 10);
         assertEquals(
                 1,
                 enabled.findResources(
@@ -868,7 +908,7 @@ class IngestionStackTest {
     void companyBookPullJobAndDiyaGlGrantExistOnlyWhenBothValuesAreConfigured() {
         Template unconfigured = Template.fromStack(synthIngestionStackWithCompanyBook("unconfigured", null, null));
 
-        unconfigured.resourceCountIs("AWS::Lambda::Function", 8);
+        unconfigured.resourceCountIs("AWS::Lambda::Function", 9);
         assertEquals(
                 0,
                 unconfigured
@@ -886,7 +926,7 @@ class IngestionStackTest {
         Template configured = Template.fromStack(
                 synthIngestionStackWithCompanyBook("configured", COMPANY_BOOK_ID, COMPANY_BOOK_OWNER_PREFIX));
 
-        configured.resourceCountIs("AWS::Lambda::Function", 9);
+        configured.resourceCountIs("AWS::Lambda::Function", 10);
         assertEquals(
                 1,
                 configured

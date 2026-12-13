@@ -617,6 +617,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 <!-- capability DATA-09 -->
 <!-- capability DATA-52 -->
 <!-- capability DATA-55 -->
+<!-- capability DATA-80 -->
 ### Lake infrastructure, quality and cost (DATA)
 
 <!-- generated:group lake-infrastructure-quality-and-cost-data -->

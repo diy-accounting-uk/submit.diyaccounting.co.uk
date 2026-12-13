@@ -37,7 +37,10 @@ import software.amazon.awscdk.services.events.RuleTargetInput;
 import software.amazon.awscdk.services.events.Schedule;
 import software.amazon.awscdk.services.events.targets.LambdaFunction;
 import software.amazon.awscdk.services.iam.Effect;
+import software.amazon.awscdk.services.iam.ManagedPolicy;
 import software.amazon.awscdk.services.iam.PolicyStatement;
+import software.amazon.awscdk.services.iam.Role;
+import software.amazon.awscdk.services.iam.ServicePrincipal;
 import software.amazon.awscdk.services.lambda.Architecture;
 import software.amazon.awscdk.services.lambda.DockerImageCode;
 import software.amazon.awscdk.services.lambda.DockerImageFunction;
@@ -71,6 +74,17 @@ public class IngestionStack extends Stack {
     private static final Pattern BOOK_ID_PATTERN =
             Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
     private static final Pattern OWNER_PREFIX_PATTERN = Pattern.compile("^[0-9a-f]{64}$");
+
+    // The spreadsheets account's read role over its distribution's access log, and that log group.
+    static final String SPREADSHEETS_DOWNLOADS_READ_ROLE_ARN =
+            "arn:aws:iam::064390746177:role/spreadsheets-downloads-log-read";
+    static final String SPREADSHEETS_DOWNLOADS_LOG_GROUP = "distribution-prod-spreadsheets-logs";
+    static final String SPREADSHEETS_DOWNLOADS_LOG_REGION = "us-east-1";
+
+    /** The name the spreadsheets account's read role trusts for an environment's pull job. */
+    public static String spreadsheetsDownloadsPullRoleName(String envName) {
+        return envName + "-env-spreadsheets-downloads-pull";
+    }
 
     @Value.Immutable
     public interface IngestionStackProps extends StackProps, SubmitStackProps {
@@ -977,6 +991,82 @@ public class IngestionStack extends Stack {
                 .build());
 
         // ============================================================================
+        // Spreadsheets downloads pull job: the spreadsheets site's /zips/ downloads, counted by a
+        // Logs Insights query over that site's CloudFront log in the spreadsheets account, into the
+        // lake. The spreadsheets account's read role trusts this job's role by name
+        // (<env>-env-spreadsheets-downloads-pull), so the role carries exactly that name in every
+        // environment. Only prod is given the read role to assume: the one spreadsheets distribution
+        // is prod's, and ci's job runs and records nothing.
+        // ============================================================================
+        var spreadsheetsDownloadsPullFunctionName = prefix + "-spreadsheets-downloads-pull";
+        var spreadsheetsDownloadsPullEnv = new PopulatedMap<String, String>()
+                .with("ENVIRONMENT_NAME", props.envName())
+                .with("ANALYTICS_LAKE_BUCKET_NAME", sharedNames.analytics.analyticsLakeBucketName)
+                .with("SPREADSHEETS_DOWNLOADS_LOG_GROUP", SPREADSHEETS_DOWNLOADS_LOG_GROUP)
+                .with("SPREADSHEETS_DOWNLOADS_LOG_REGION", SPREADSHEETS_DOWNLOADS_LOG_REGION);
+        if (isProd) {
+            spreadsheetsDownloadsPullEnv.with(
+                    "SPREADSHEETS_DOWNLOADS_READ_ROLE_ARN", SPREADSHEETS_DOWNLOADS_READ_ROLE_ARN);
+        }
+
+        var spreadsheetsDownloadsPullRole = Role.Builder.create(this, prefix + "-SpreadsheetsDownloadsPull-Role")
+                .roleName(spreadsheetsDownloadsPullRoleName(props.envName()))
+                .assumedBy(new ServicePrincipal("lambda.amazonaws.com"))
+                .managedPolicies(
+                        List.of(ManagedPolicy.fromAwsManagedPolicyName("service-role/AWSLambdaBasicExecutionRole")))
+                .build();
+        spreadsheetsDownloadsPullRole.addToPolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("sts:AssumeRole"))
+                .resources(List.of(SPREADSHEETS_DOWNLOADS_READ_ROLE_ARN))
+                .build());
+        // Own prefix only: the counts carry no address, agent or referer.
+        spreadsheetsDownloadsPullRole.addToPolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:PutObject", "s3:GetObject"))
+                .resources(List.of(this.lakeBucket.getBucketArn() + "/curated/spreadsheets/*"))
+                .build());
+        // ListBucket on that prefix lets the first run read "no such key" for the history marker it has
+        // not written yet, where S3 would otherwise answer access denied.
+        spreadsheetsDownloadsPullRole.addToPolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(this.lakeBucket.getBucketArn()))
+                .conditions(Map.of("StringLike", Map.of("s3:prefix", List.of("curated/spreadsheets/*"))))
+                .build());
+
+        IRepository spreadsheetsDownloadsPullRepository = Repository.fromRepositoryAttributes(
+                this,
+                prefix + "-SpreadsheetsDownloadsPull-EcrRepo",
+                RepositoryAttributes.builder()
+                        .repositoryArn(sharedNames.ecr.ecrRepositoryArn)
+                        .repositoryName(sharedNames.ecr.ecrRepositoryName)
+                        .build());
+
+        var spreadsheetsDownloadsPullLogGroup = ensureLogGroupWithDependency(
+                this,
+                prefix + "-SpreadsheetsDownloadsPullLogGroup",
+                "/aws/lambda/" + spreadsheetsDownloadsPullFunctionName);
+
+        Function spreadsheetsDownloadsPullLambda = DockerImageFunction.Builder.create(
+                        this, prefix + "-SpreadsheetsDownloadsPullFn")
+                .functionName(spreadsheetsDownloadsPullFunctionName)
+                .code(DockerImageCode.fromEcr(
+                        spreadsheetsDownloadsPullRepository,
+                        EcrImageCodeProps.builder()
+                                .tagOrDigest(props.baseImageTag())
+                                .cmd(List.of("app/functions/analytics/spreadsheetsDownloadsPull.handler"))
+                                .build()))
+                .timeout(Duration.minutes(10))
+                .memorySize(256)
+                .architecture(Architecture.ARM_64)
+                .environment(spreadsheetsDownloadsPullEnv)
+                .role(spreadsheetsDownloadsPullRole)
+                .logGroup(spreadsheetsDownloadsPullLogGroup.logGroup())
+                .build();
+        spreadsheetsDownloadsPullLambda.getNode().addDependency(spreadsheetsDownloadsPullLogGroup.ensureResource());
+
+        // ============================================================================
         // AI vendor ranges pull job: the address ranges OpenAI, Perplexity and Anthropic publish
         // for their agents, as one reference object that v_ai_fetches_daily joins. The lists are
         // public, so the job exists in every environment. LakeSchedules.AI_VENDOR_RANGES_PULL holds
@@ -1087,6 +1177,7 @@ public class IngestionStack extends Stack {
                         .adsCostPullLambda(Optional.ofNullable(adsCostPullLambda))
                         .msAdsCostPullLambda(Optional.ofNullable(msAdsCostPullLambda))
                         .fxRatePullLambda(fxRatePullLambda)
+                        .spreadsheetsDownloadsPullLambda(spreadsheetsDownloadsPullLambda)
                         .dataQualityRunLambda(dataQualityRunLambda)
                         .metricsPublishLambda(metricsPublishLambda)
                         .rawExportPublishLambda(rawExportPublishLambda)

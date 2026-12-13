@@ -657,9 +657,49 @@ export function costAndValueChart() {
       { id: "members-by-bundle", label: "Members by bundle", unit: "count", series: members },
       { id: "value-against-cost", label: "Value against cost", series: value },
       { id: "per-active-customer", label: "Per active customer", series: perCustomer },
+      {
+        id: "downloads-and-donations",
+        label: "Downloads and donations",
+        unit: "count",
+        series: [chartSeries("downloads", "Downloads", 12), chartSeries("donations", "Donations", 1)],
+      },
+      {
+        id: "downloads-by-package",
+        label: "Downloads by package",
+        unit: "count",
+        series: [
+          chartSeries("Company", "Company", 6),
+          chartSeries("Basic Sole Trader", "Basic Sole Trader", 4),
+          chartSeries("donations", "Donations", 1),
+        ],
+      },
+      {
+        id: "downloads-by-year-end",
+        label: "Downloads by year end",
+        unit: "count",
+        series: [
+          chartSeries("2026-03-31", "2026-03-31", 5),
+          chartSeries("2027-04-05", "2027-04-05", 3),
+          chartSeries("donations", "Donations", 1),
+        ],
+      },
+      {
+        id: "donations-per-100-downloads",
+        label: "Donations per 100 downloads",
+        unit: "count",
+        series: [chartSeries("per-100", "Per 100 downloads", 8), chartSeries("per-100-7d", "Per 100 downloads, 7 days", 7)],
+      },
     ],
   };
 }
+
+export const FIXTURE_SPREADSHEETS_DOWNLOADS = {
+  rows: [
+    { package: "Company", yearEnd: "2026-03-31", downloads: 40, days: 20, donations: 3 },
+    { package: "Basic Sole Trader", yearEnd: "2027-04-05", downloads: 12, days: 9, donations: 1 },
+  ],
+  totals: { downloads: 52 },
+};
 
 export const FIXTURE_DAILY_CHARTS = {
   days: CHART_DAYS,
