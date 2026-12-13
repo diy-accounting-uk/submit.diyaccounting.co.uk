@@ -144,6 +144,61 @@ describe("processSqsRecords on a retryable HMRC error", () => {
     expect(calls.warn).toHaveLength(1);
   });
 
+  it("re-throws with its own message when the record carries no receive count", async () => {
+    vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
+    try {
+      const { calls, logger } = recordingLogger();
+      const uncounted = record({}, "req-503");
+      await expect(
+        processSqsRecords(
+          { Records: [uncounted] },
+          {
+            requiredEnv: [],
+            logger,
+            errorPolicy: "classify",
+            processRecord: async () => {
+              throw new Error("HMRC temporary error 503");
+            },
+            onTerminalError: async () => {},
+          },
+        ),
+      ).rejects.toThrow("HMRC temporary error 503");
+      expect(calls.warn).toEqual([]);
+      expect(calls.error).toEqual([
+        expect.objectContaining({ message: "Transient error on a record with no receive count, re-throwing", maxReceiveCount: 3 }),
+      ]);
+      expect(calls.error[0]).not.toHaveProperty("receiveCount");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("names only the handed-back record in a batch of two where the other succeeds", async () => {
+    vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
+    try {
+      const handedBack = { ...record({ fail: true }, "req-503"), attributes: { ApproximateReceiveCount: "1" } };
+      const succeeds = { ...record({}, "req-200"), attributes: { ApproximateReceiveCount: "1" } };
+      const processed = [];
+      const result = await processSqsRecords(
+        { Records: [handedBack, succeeds] },
+        {
+          requiredEnv: [],
+          logger: quietLogger,
+          errorPolicy: "classify",
+          processRecord: async (payload, { requestId }) => {
+            if (payload.fail) throw new Error("HMRC temporary error 503");
+            processed.push(requestId);
+          },
+          onTerminalError: async () => {},
+        },
+      );
+      expect(result).toEqual({ batchItemFailures: [{ itemIdentifier: "msg-req-503" }] });
+      expect(processed).toEqual(["req-200"]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("answers nothing when every record succeeds, which Lambda reads as the whole batch done", async () => {
     vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
     try {

@@ -167,7 +167,17 @@ export async function processSqsRecords(
 
       if (isRetryableError(error)) {
         const receiveCount = Number.parseInt(record.attributes?.ApproximateReceiveCount ?? "", 10);
-        if (maxReceiveCount && Number.isInteger(receiveCount) && receiveCount < maxReceiveCount) {
+        if (maxReceiveCount && !Number.isInteger(receiveCount)) {
+          logger.error({
+            message: "Transient error on a record with no receive count, re-throwing",
+            error: error.message,
+            requestId,
+            messageId: record.messageId,
+            maxReceiveCount,
+          });
+          throw error;
+        }
+        if (maxReceiveCount && receiveCount < maxReceiveCount) {
           logger.warn({
             message: "Transient error in worker, handing the record back for SQS retry",
             error: error.message,
