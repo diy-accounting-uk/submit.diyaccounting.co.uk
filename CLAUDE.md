@@ -136,7 +136,7 @@ Also verify the OAuth state parameter validation, and check the JWT validation i
 
 ## Shared conventions (the diy-accounting-limited estate)
 
-This section is byte-identical in the `CLAUDE.md` of `submit.diyaccounting.co.uk`, `spreadsheets.diyaccounting.co.uk`, `www.diyaccounting.co.uk`, `root.diyaccounting.co.uk` and `diy-accounting-archive`, so that each repository stands alone. Change it in all five in the same session, and keep it the last section of the file. Cloud workers read the user-level rules only from here.
+This section is byte-identical in the `CLAUDE.md` of `submit.diyaccounting.co.uk`, `spreadsheets.diyaccounting.co.uk`, `www.diyaccounting.co.uk`, `root.diyaccounting.co.uk`, `diy-accounting-archive` and `ledger.diyaccounting.co.uk`, so that each repository stands alone. Change it in all six in the same session, and keep it the last section of the file. Cloud workers read the user-level rules only from here.
 
 ### An approved plan is the authorisation
 
@@ -202,6 +202,7 @@ Each subdirectory is its own git repository in the `diy-accounting-uk` GitHub or
 - `submit.diyaccounting.co.uk/`: the VAT, Income Tax and Companies House submission app (Lambda, DynamoDB, Cognito, HMRC MTD API); the primary focus.
 - `spreadsheets.diyaccounting.co.uk/`: the spreadsheets site and the package pipeline (S3, CloudFront); nightly automated package commits.
 - `www.diyaccounting.co.uk/`: the gateway static site (S3, CloudFront).
+- `ledger.diyaccounting.co.uk/`: the DIYA Ledger product site (S3, CloudFront), in its own AWS account `ledger`.
 - `root.diyaccounting.co.uk/`: the root AWS account: Route53 DNS and the holding page.
 - `diy-accounting-archive/`: the pre-migration spreadsheets repository, kept as history; do not develop there.
 - `private.diyaccounting.co.uk/`: private documents (correspondence, evidence, strategy, finance, engineering notes); no build or workflows. A document that gives too much away (correspondence, identifiers, strategy, finance, security findings) goes here, never into a public repository or loose at the workspace root.
@@ -211,7 +212,7 @@ Read a repository's `CLAUDE.md` before you work in it. Never search or read `nod
 
 ### Corpus search
 
-The `corpus-loom` MCP tools (`search`, `get_document`, `related_entities`) query one hybrid BM25 and semantic index of the business: the five repositories (tracked files at main and the full commit logs; the archive by its commits only), the Google Drive mirror, and the Gmail backups of antony@ and support@ since 2012. `related_entities` links a person or an organisation across mail, documents and commits. The source names for filters are `drive`, `mail-antony`, `mail-support`, `submit`, `spreadsheets`, `www`, `root` and `archive`. Drive `finance/` and `personnel/` are lexical only, so use exact tokens there. Search the corpus before you search a sibling or ask the operator for history.
+The `corpus-loom` MCP tools (`search`, `get_document`, `related_entities`) query one hybrid BM25 and semantic index of the business: the six repositories (tracked files at main and the full commit logs; the archive by its commits only), the Google Drive mirror, and the Gmail backups of antony@ and support@ since 2012. `related_entities` links a person or an organisation across mail, documents and commits. The source names for filters are `drive`, `mail-antony`, `mail-support`, `submit`, `spreadsheets`, `www`, `root` and `archive`. Drive `finance/` and `personnel/` are lexical only, so use exact tokens there. Search the corpus before you search a sibling or ask the operator for history.
 
 ### AWS accounts and access
 
@@ -220,6 +221,7 @@ The `corpus-loom` MCP tools (`search`, `get_document`, `related_entities`) query
 - `diya-spreadsheets` 064390746177: `spreadsheets.diyaccounting.co.uk`.
 - `diya-submit-ci` 367191799875 and `diya-submit-prod` 972912397388: `submit.diyaccounting.co.uk`.
 - `diya-submit-lake` 240256170924: the analytics lake buckets.
+- `diya-ledger` 066689324381: `ledger.diyaccounting.co.uk`.
 - `diya-submit-backup` 914216784828: the cross-account backup vault, in the Backup OU; the other accounts are in the Workloads OU.
 
 Use AWS credentials in this order, and go to the next step only when the step before cannot answer:
