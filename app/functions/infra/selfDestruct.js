@@ -17,6 +17,7 @@ import { extractRequest, http200OkResponse, http500ServerErrorResponse } from ".
 import { resolveAlarmEnv } from "../../lib/alarmName.js";
 import { silenceDeployment } from "../../lib/alarmSilence.js";
 import { removeLiveImageTag } from "../../lib/ecrImageTags.js";
+import { AUTHORIZER_DELETE_RETRIES } from "../../lib/stackDeleteRetries.js";
 import { createLogger } from "../../lib/logger.js";
 
 const logger = createLogger({ source: "app/functions/infra/selfDestruct.js" });
@@ -615,7 +616,6 @@ function addStackNameIfPresent(stackList, stackName) {
 }
 
 const AUTHORIZER_RESOURCE_TYPE = "AWS::ApiGatewayV2::Authorizer";
-const AUTHORIZER_PLAIN_RETRIES = 3;
 const AUTHORIZER_PLAIN_RETRY_SECONDS = 30;
 
 async function waitForStackDeletion(client, context, stackName, maxWaitSeconds) {
@@ -654,12 +654,12 @@ async function waitForStackDeletion(client, context, stackName, maxWaitSeconds) 
         // plain deletes could not remove.
         if (
           authorizerFailureSeenAt === null &&
-          plainRetries < AUTHORIZER_PLAIN_RETRIES &&
+          plainRetries < AUTHORIZER_DELETE_RETRIES &&
           (await onlyAuthorizersFailedToDelete(client, stackName))
         ) {
           authorizerFailureSeenAt = waited;
           logger.info({
-            message: `Stack ${stackName} is DELETE_FAILED on HTTP API authorizers only, deleting it again in ${AUTHORIZER_PLAIN_RETRY_SECONDS} seconds (retry ${plainRetries + 1} of ${AUTHORIZER_PLAIN_RETRIES})`,
+            message: `Stack ${stackName} is DELETE_FAILED on HTTP API authorizers only, deleting it again in ${AUTHORIZER_PLAIN_RETRY_SECONDS} seconds (retry ${plainRetries + 1} of ${AUTHORIZER_DELETE_RETRIES})`,
           });
         }
         if (authorizerFailureSeenAt === null) {

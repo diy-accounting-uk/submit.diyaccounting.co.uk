@@ -273,12 +273,13 @@ public class ActivityStack extends Stack {
                         .formatted(this.getRegion(), this.getAccount(), props.envName())))
                 .build());
 
-        // Lists the resources of a deployment's ApiStack in DELETE_FAILED, so a delete that failed on
-        // HTTP API authorizers alone, which the destroy deletes again, is not forwarded to Telegram.
+        // Lists the resources and reads the events of a deployment's ApiStack in DELETE_FAILED, so a
+        // delete that failed on HTTP API authorizers alone, which the destroy deletes again, is not
+        // forwarded to Telegram until the destroy's plain deletes are spent.
         this.telegramForwarderLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("ListApiStackResources")
                 .effect(Effect.ALLOW)
-                .actions(List.of("cloudformation:ListStackResources"))
+                .actions(List.of("cloudformation:ListStackResources", "cloudformation:DescribeStackEvents"))
                 .resources(List.of("arn:aws:cloudformation:%s:%s:stack/%s-*-app-ApiStack/*"
                         .formatted(this.getRegion(), this.getAccount(), props.envName())))
                 .build());

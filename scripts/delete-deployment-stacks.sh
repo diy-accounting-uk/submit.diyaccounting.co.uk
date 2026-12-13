@@ -34,7 +34,11 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 POLL_SECONDS="${DELETE_POLL_SECONDS:-5}"
 MAX_POLLS=720
 AUTHORIZER_RETRY_SECONDS="${DELETE_AUTHORIZER_RETRY_SECONDS:-30}"
-AUTHORIZER_RETRIES=3
+AUTHORIZER_RETRIES="$(sed -n 's/^export const AUTHORIZER_DELETE_RETRIES = \([0-9][0-9]*\);$/\1/p' "$(dirname "$0")/../app/lib/stackDeleteRetries.js")"
+if [ -z "$AUTHORIZER_RETRIES" ]; then
+  echo "No AUTHORIZER_DELETE_RETRIES in app/lib/stackDeleteRetries.js" >&2
+  exit 2
+fi
 
 # Prints the stack's status once it is no longer DELETE_IN_PROGRESS, DOES_NOT_EXIST when it is gone.
 # Polls every POLL_SECONDS: the AWS CLI waiter polls every 30 seconds, which added up to 30 seconds

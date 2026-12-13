@@ -222,14 +222,14 @@ class ActivityStackTest {
     }
 
     @Test
-    void telegramForwarderListsTheResourcesOfTheEnvironmentsApiStacksOnly() {
+    void telegramForwarderListsTheResourcesAndReadsTheEventsOfTheEnvironmentsApiStacksOnly() {
         Template template = Template.fromStack(synthActivityStack());
 
         Set<String> grantedActions = actionsGrantedOnResourceContaining(
                 template,
                 "ci-env-activity-telegram-forwarder",
                 "arn:aws:cloudformation:eu-west-2:111111111111:stack/ci-*-app-ApiStack/*");
-        assertEquals(Set.of("cloudformation:ListStackResources"), grantedActions);
+        assertEquals(Set.of("cloudformation:ListStackResources", "cloudformation:DescribeStackEvents"), grantedActions);
     }
 
     @Test
