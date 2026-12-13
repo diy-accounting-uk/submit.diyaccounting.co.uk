@@ -33,10 +33,10 @@ The three sets: dune (`WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`),
 | Repository | Rows |
 |---|---|
 | spreadsheets | 21: GLP4, GLP5, GLP7, GLP9, DGS1, DGS5, DGS8, DGS9, DGS10, DGS11, DGS12, DGS15, DGS16, DGS17, DGS18, DGS20, DGS21, OAH1, DEP8, AA20; CPA2's read role |
-| submit | 12: AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19 |
+| submit | 14: AL48, RTM1, DSF4, COST7f, CPR1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19, ECR1, ECR2 |
 | diy-accounting-archive | 1: DEP9 |
 
-- **Beside** (no pull request): CT36; MAN1 to MAN5, then MAN6 (a docs commit); OWB1; COST5b; ERA1 (approved 2026-12-09). The operator's own: CHL2, RG22.
+- **Beside** (no pull request): CT36; MAN1 to MAN5, then MAN6 (a docs commit); OWB1; ERA1 (approved 2026-12-09). The operator's own: CHL2, RG22.
 - **After the deploy**: CT37 on this set's release commit.
 - **Out**: OCT7, CT25, CT26 (they wait on SDST); the rest of `PLAN_DIYA_LEDGER_PRODUCT.md` by the operator's word.
 
@@ -78,10 +78,11 @@ State: pending.
 | lake | COST7f | Sonnet | from `claude/crystal-cost7f` |
 | static | CPR1 | Sonnet | `compare/vendors.toml`, the compared pages |
 | mcp | SUB3, RG19 | Sonnet, Opus | `hosted-write-tools.js`, `hosted-tools.js`, RG19's SES and MX infra |
+| ecr | ECR1 | Opus | `EcrStack.java`, `EcrStackTest.java`, the image push steps of `deploy-build.yml`, `scripts/deploy-app.js`, `baseImageTag` in `SubmitEnvironment.java`, the live tag in `delete-deployment-stacks.sh` and `selfDestruct.js` |
 
 State: pending.
 
-**W2**: dash2 (Sonnet): CPA1, CPA2 — the same dashboard files, the downloads pull Lambda and its view. State: pending.
+**W2**: dash2 (Sonnet): CPA1, CPA2 — the same dashboard files, the downloads pull Lambda and its view; ecr2 (Sonnet): ECR2 — the live image check and its alarm in `OpsStack.java` (after ops's W1 edits and ECR1's live tag). State: pending.
 
 ### Archive
 
@@ -95,7 +96,7 @@ DEP9, its own pull request, beside the submit push.
 ## The push
 
 1. Spreadsheets: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (the DGS rows on `ci.diya-gl.co.uk`, OAH1, the GLP unit proofs), `/auto-merge --merge`, prod proofs, then the diya-gl publish.
-2. Submit: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (AL48, DSF4, RTM1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19), `/auto-merge --merge`, prod proofs.
+2. Submit: gate `claude/dune-set`, push, one pull request, `/watch`, ci proofs (AL48, DSF4, RTM1, DSH1, DSH2, CPA1, CPA2, SUB1, SUB3, RG19, ECR1's rules on the ci repositories, ECR2's deleted-digest alarm), `/auto-merge --merge`, prod proofs (ECR1's rules and live tag on the prod repositories).
 3. Archive: DEP9's pull request.
 
 ## After the deploy
