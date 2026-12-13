@@ -56,10 +56,9 @@ public class EcrStack extends Stack {
 
     /**
      * An application deploy pushes one image to each repository, tagged with its commit and with
-     * latest. The any-tag rule counts only the images the environment rule did not select, so ten
-     * keeps the last ten application deploys and a repository holds at most sixty images.
+     * latest; sixty keeps the fifty environment images above and the last ten application deploys.
      */
-    public static final int APPLICATION_IMAGES_KEPT = 10;
+    public static final int IMAGES_KEPT = 60;
 
     // The statement id Lambda gives the pull permission it adds to a repository.
     public static final String LAMBDA_IMAGE_PULL_SID = "LambdaECRImageRetrievalPolicy";
@@ -149,9 +148,9 @@ public class EcrStack extends Stack {
                                 .build(),
                         LifecycleRule.builder()
                                 .rulePriority(3)
-                                .description("Keep the newest " + APPLICATION_IMAGES_KEPT + " application images")
+                                .description("Keep the newest " + IMAGES_KEPT + " images")
                                 .tagStatus(TagStatus.ANY)
-                                .maxImageCount(APPLICATION_IMAGES_KEPT)
+                                .maxImageCount(IMAGES_KEPT)
                                 .build()))
                 .emptyOnDelete(true)
                 .removalPolicy(RemovalPolicy.DESTROY)
