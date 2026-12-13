@@ -3446,7 +3446,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-70 Forward operational activity events to Telegram
 
 - **Use when:** an EventBridge activity event needs routing to the ops or live Telegram group as formatted text, or the approved set changes.
-- **Does:** activityTelegramForwarder.js is the EventBridge target Lambda for operational activity events. It sends only the approved set: alarm state changes, cost alerts and failed or rolled-back stack changes to the ops chat; subscription, pass redemption, support ticket, VAT submission and any failure from real customers to the live chat. Everything else reaches the lake only. handler(event) posts it to the Telegram Bot API. It runs on the activity EventBridge trigger, not on demand.
+- **Does:** activityTelegramForwarder.js is the EventBridge target Lambda for operational activity events. It sends only the approved set: alarm state changes, cost alerts and failed or rolled-back stack changes to the ops chat; subscription, pass redemption, support ticket, a VAT, Company Tax Return, Companies House or Income Tax filing, and any failure from real customers to the live chat. Everything else reaches the lake only. handler(event) posts it to the Telegram Bot API. It runs on the activity EventBridge trigger, not on demand.
 - **Run:** no command; see Does and Entry
 - **Entry:** `app/functions/ops/activityTelegramForwarder.js:handler`
 - **Files:** app/functions/ops/activityTelegramForwarder.js, app/unit-tests/functions/activityTelegramForwarder.test.js

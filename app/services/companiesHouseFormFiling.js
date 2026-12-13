@@ -53,7 +53,7 @@ import { echoedValuesOf } from "./companiesHouseEchoedValues.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { initializeSalt } from "./subHasher.js";
 import { readOwnPresenterFromBody } from "./companiesHouseOwnPresenter.js";
-import { COMPANIES_HOUSE_FORMS } from "../../web/public/lib/companies-house-forms.js";
+import { COMPANIES_HOUSE_FORMS, companiesHouseSubmittedEvent } from "../../web/public/lib/companies-house-forms.js";
 import { gatewayFieldProblems } from "../../web/public/lib/companies-house-gateway-text.js";
 import { withoutRequestValues } from "./companiesHouseErrorText.js";
 import { GATEWAY_FORM_BUILDERS } from "./companiesHouseForms.js";
@@ -333,7 +333,7 @@ async function fileForm(event, kind, lock) {
     if (feeCharge) await markChargeUsed(userSub, feeCharge.activityId, feeCharge.subjectKey);
 
     await publishActivityEvent({
-      event: `companies-house-${kind}-submitted`,
+      event: companiesHouseSubmittedEvent(kind),
       summary: `Companies House ${label} submitted`,
       userSub,
     });
