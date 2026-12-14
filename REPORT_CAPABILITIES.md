@@ -6753,7 +6753,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** collab-loop primes or steers the /iterate loop under /loop. Each tick rebuilds the state from git (collab-loop.sh state), brings every worker's skill and setup up to date, lands done results onto the batch, sends the next rows and gates to idle workers, and keeps local work to coordination, landing and proofs that need AWS, Chrome or the operator. The state lives in git, so a compaction mid-loop loses nothing.
 - **Run:** `/collab-loop [<wave set>]`
 - **Entry:** `.claude/skills/collab-loop/SKILL.md`
-- **Files:** .claude/skills/collab-loop/SKILL.md, .claude/skills/collab-loop/collab-loop.sh
+- **Files:** .claude/skills/collab-loop/SKILL.md, .claude/skills/collab-loop/collab-loop.sh, .claude/skills/collab-loop/relay-listen.mjs, .claude/skills/collab-loop/watch-cloud.sh
 - **Keywords:** collab loop, cloud offload, cloud workers, submit-cloud, spreadsheets-cloud, spreadsheets rows, collaborate, iterate, wave set, idempotent loop, laptop load, setup currency, reload skills
 - **Related:** DEV-30, DEV-65, DEV-66
 
