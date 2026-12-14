@@ -37,6 +37,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > "Move these to fennel: AL50 and AL51" (operator, 2026-12-14): both are on prod since prod-8f30cf0 and wait only on their proof events.
 
+> yes- "Option: I can start SUB6 now against GLP8's branch code and move only the pin after A's release. That takes about 3 hours off and brings the merge to about 15:00." (operator, 2026-12-14)
+
 > could we do the manuals after other spreadsheets changes so that there are 2 spreadsheets prs: 1 for things that submit depends upon, and 1 for changes that submit does not depend upon. we will then run the 2nd spreadsheets work concurrently with the submit changes.
 
 > "Second Submit PR in fennel" (operator, 2026-12-14), to "Where do MAN24, MAN25, MAN21 and MAN20 go?"
