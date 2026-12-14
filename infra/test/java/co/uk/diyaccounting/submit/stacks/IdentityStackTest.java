@@ -1109,6 +1109,7 @@ class IdentityStackTest {
                 "dynamodb:Query",
                 "dynamodb:DeleteItem",
                 "dynamodb:UpdateItem",
+                "dynamodb:PutItem",
                 "secretsmanager:CreateSecret",
                 "secretsmanager:PutSecretValue",
                 "secretsmanager:GetSecretValue",
@@ -1125,7 +1126,7 @@ class IdentityStackTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void spreadsheetsBehaviourRoleDynamoDbGrantsCoverExactlyTheEightPurgedTables() {
+    void spreadsheetsBehaviourRoleDynamoDbGrantsCoverExactlyTheEightPurgedTablesAndThePassesTable() {
         Template template = Template.fromStack(synthIdentityStack("ci"));
 
         Set<String> expectedTableArns = Set.of(
@@ -1136,7 +1137,8 @@ class IdentityStackTest {
                 "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-bundle-delete-async-requests",
                 "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-hmrc-vat-return-post-async-requests",
                 "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-hmrc-vat-return-get-async-requests",
-                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-hmrc-vat-obligation-get-async-requests");
+                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-hmrc-vat-obligation-get-async-requests",
+                "arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-passes");
 
         Set<String> grantedResources = new HashSet<>();
         for (Map<String, Object> statement : policyStatementsForRole(template, "ci-env-spreadsheets-behaviour-role")) {
@@ -1155,6 +1157,30 @@ class IdentityStackTest {
         }
 
         assertEquals(expectedTableArns, grantedResources);
+    }
+
+    @Test
+    void spreadsheetsBehaviourRoleMayPutItemsOnlyOnThePassesTable() {
+        Template template = Template.fromStack(synthIdentityStack("ci"));
+
+        Set<String> putItemResources = new HashSet<>();
+        for (Map<String, Object> statement : policyStatementsForRole(template, "ci-env-spreadsheets-behaviour-role")) {
+            var action = statement.get("Action");
+            boolean grantsPutItem = action instanceof List<?> actions
+                    ? actions.contains("dynamodb:PutItem")
+                    : "dynamodb:PutItem".equals(action);
+            if (!grantsPutItem) continue;
+            assertEquals("dynamodb:PutItem", action, "PutItem shares its statement with another action");
+
+            var resource = statement.get("Resource");
+            if (resource instanceof List<?> resources) {
+                resources.forEach(r -> putItemResources.add(String.valueOf(r)));
+            } else {
+                putItemResources.add(String.valueOf(resource));
+            }
+        }
+
+        assertEquals(Set.of("arn:aws:dynamodb:eu-west-2:111111111111:table/ci-env-passes"), putItemResources);
     }
 
     @SuppressWarnings("unchecked")
