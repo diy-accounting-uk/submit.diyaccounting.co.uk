@@ -101,7 +101,7 @@ Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit
 
 W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: blizzard DGS3, AA35, DGS13 (branches `claude/blizzard-fennel-*`); cedar MAN27. Landed: ci-scope (TSC1 a800bb0a2, PFT1 1f285681d, from dynamo); DGS3 3785b2bf0 (blizzard); MAN27 ba892383f (cedar); AA35 46fcd4ddf (blizzard); DGS14 379848703, DGS22 ca9dcbda1 (dynamo); DGS13 884b86b56 (blizzard). MAN12 and MAN13 (`claude/apex-man13`) and GLP8 (`claude/everest-glp8`) are done; MAN12 and MAN13 go to spreadsheets B, GLP8 to A. Site (DGS14, DGS22, DGS6) on dynamo from `claude/fennel-w01-3785b2b`. W3's apex (MAN12, MAN13) and everest (GLP8) build from W1's base now and land on W3's base. Beside: husky DGH1.
 
-**W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
+**W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: DGS4 then DGS19 building on blizzard on `claude/fennel-w01-884b86b` (W1 less DGS6, which builds beside it in other `shell.js` functions); DON6c pending.
 
 **W3**: ladder and tutorials. ladder (Opus): MAN12, then MAN13 (the sample books). tutorials (Opus): GLP8 (diya-gl's tutorial definitions and step checks). State: pending.
 
