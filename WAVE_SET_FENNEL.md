@@ -37,6 +37,10 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > "Move these to fennel: AL50 and AL51" (operator, 2026-12-14): both are on prod since prod-8f30cf0 and wait only on their proof events.
 
+> could we do the manuals after other spreadsheets changes so that there are 2 spreadsheets prs: 1 for things that submit depends upon, and 1 for changes that submit does not depend upon. we will then run the 2nd spreadsheets work concurrently with the submit changes.
+
+> "Second Submit PR in fennel" (operator, 2026-12-14), to "Where do MAN24, MAN25, MAN21 and MAN20 go?"
+
 > "Ship RPP1 now" (operator, 2026-12-14 15:50Z), to "Ship RPP1 now as its own submit PR, or keep it in fennel?": since prod-8f30cf0 (SBX1) refuses a book save without Resident Pro, every spreadsheets deploy's smoke test fails on its shared test user. RPP1 ships as its own submit PR, and the spreadsheets smoke test user redeems a resident-pro-test-pass.
 
 > "Also put any new minor issues in fennel if it doesn't need to block equinox" (operator, 2026-12-14): CHP1, RCP1, ACT1, TEV1 and PFT1 come from findings of 2026-12-13 and 2026-12-14.
@@ -120,8 +124,19 @@ W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL
 
 ## The push
 
-1. Spreadsheets: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 and MAN12 to MAN23 by their proofs), `/auto-merge --merge`, prod proofs.
-2. Submit: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`; SUB6, MAN24 and MAN25 by their proofs), `/auto-merge --merge`, prod proofs; then the videos' public flips. MAN24's `scripts/build-mcp-help-index.mjs` fetches `guides/<product>.index.json` and `courses/bookkeeping.index.json` from the spreadsheets site, so Submit's ci proofs wait for the spreadsheets set on ci, and Submit's merge waits for spreadsheets on prod (equinox had the same order for LNK1's script).
+Four pull requests, in this order (operator, 2026-12-14):
+
+| PR | Rows | Starts | Merges |
+|---|---|---|---|
+| Spreadsheets A | W1, W2 book, GLP8 (W3 tutorials), DGS7 | when its waves are gated | first |
+| Submit 1 | Submit W1, W2 tutor (SUB6), the look wave without MAN21 and MAN20 | when its waves are gated | after spreadsheets A is on prod |
+| Spreadsheets B | MAN12, MAN13, MAN14 to MAN18, MAN22, MAN23 | built beside submit 1 | after spreadsheets A, beside submit 1 |
+| Submit 2 | MAN24, MAN25, MAN21, MAN20 | after spreadsheets B is on prod | last; fennel closes with it |
+
+1. Spreadsheets A: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 by its proof), `/auto-merge --merge`, prod proofs. Its release of diya-gl carries GLP8 for SUB6's pin.
+2. Submit 1: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`; SUB6 by its proof), `/auto-merge --merge` after spreadsheets A is on prod, prod proofs; then the videos' public flips.
+3. Spreadsheets B: gate, push, one pull request, `/watch`, ci proofs (MAN12 to MAN23 by their proofs), `/auto-merge --merge`, prod proofs.
+4. Submit 2: MAN24's `scripts/build-mcp-help-index.mjs` fetches `guides/<product>.index.json` and `courses/bookkeeping.index.json` from the spreadsheets site, so it builds after spreadsheets B is on prod; then MAN25, MAN21 and MAN20, one pull request, the usual proofs.
 
 ## When the set branch fails
 
