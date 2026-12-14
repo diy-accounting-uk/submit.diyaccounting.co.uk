@@ -47,7 +47,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-defined 2026-12-12 (set 3 of 3); its rows are on `NEXT.md` since 2026-12-14 (operator); not started. MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 (operator). DGS3, AA35 and DGS13 moved here from equinox on 2026-12-13 (operator).
+defined 2026-12-12 (set 3 of 3); its rows are on `NEXT.md` since 2026-12-14 (operator); approved 2026-12-14 (`/collab-loop fennel`); started 2026-12-14 14:20Z on the cloud workers. MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 (operator). DGS3, AA35 and DGS13 moved here from equinox on 2026-12-13 (operator).
 
 ## The goal
 
@@ -91,6 +91,8 @@ Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit
 
 **W1**: start (Sonnet): DGS3, then AA35 and DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`; each starts from its blizzard branch. site (Sonnet), after DGS3: DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending. ci-scope (Sonnet): TSC1, then PFT1 — `.github/workflows/test.yml`, `scripts/test-scope.mjs`; no shared file with the other W1 batches.
 
+W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: blizzard DGS3, AA35, DGS13 (branches `claude/blizzard-fennel-*`); cedar MAN27; dynamo TSC1, PFT1. Site (DGS14, DGS22, DGS6) goes out when DGS3 is done. W3's apex (MAN12, MAN13) and everest (GLP8) build from W1's base now and land on W3's base. Beside: husky DGH1.
+
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
 **W3**: ladder and tutorials. ladder (Opus): MAN12, then MAN13 (the sample books). tutorials (Opus): GLP8 (diya-gl's tutorial definitions and step checks). State: pending.
@@ -102,6 +104,8 @@ Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit
 ### Submit
 
 **W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: pending. minor (Sonnet): CHP1, RCP1, ACT1, TEV1, RPP1, CNX1; and the proofs of AL50 and AL51 on their next events — each in its own files; no shared file with the other W1 batches.
+
+W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL1; cyclone DSC11; dusk CHP1, RCP1; flint ACT1, TEV1; garnet RPP1, CNX1; harbour WLH1, DEP6 (beside rows that change code ride this set's pull request).
 
 **W2**: tutor (Sonnet): SUB6 (after GLP8 lands in diya-gl and SBX1 is on `main` with equinox), then MAN24, then MAN25. State: pending.
 
