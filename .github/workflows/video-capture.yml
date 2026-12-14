@@ -62,6 +62,7 @@ on:
           - 'accounts-and-tax-from-excel-company'
           - 'itsa-quarterly-from-excel-taxi'
           - 'itsa-year-from-excel-self-employed'
+          - 'itsa-quarterly-from-excel-sole-trader'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'

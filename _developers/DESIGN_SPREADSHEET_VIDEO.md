@@ -330,3 +330,22 @@ import as 8 fields, all zero ("Imported 8 figures"), so the annual body carries 
 National Insurance exemption reason the scene chooses. An annual body with nothing in it answers
 `RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED`. The workbooks work out VAT at the rate in `Apr!H2`
 (20), so the £1,500 sale counts as £1,250 net.
+### Basic Sole Trader: the quarterly update video
+
+The Apr27 Basic Sole Trader package holds one workbook, `Financialaccountsto050427.xlsx`, with a
+sales and a purchases sheet a month (`SalesApr` is tab 8, `PurchasesApr` tab 9, `SalesMay` tab 10,
+`PurchasesMay` tab 11). In the empty package, sales rows start at row 4 and purchases rows at
+row 5, because row 4 of a purchases sheet holds the mileage claim.
+
+| Sheet | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D how paid (`Bank`), E mileage, F gross sales, G other income |
+| Purchases | A date, B supplier, C invoice, D payment method, E expense letter (`s` stock, `a` advertising), F mileage, G total |
+
+`videos/itsa-quarterly-from-excel-sole-trader.json` hides purchases columns C, D and F, enters a
+£1,500 sale and a £240 stock purchase in April, a £900 sale and £60 of leaflets in May, saves, and
+drops the saved package on `web/public/hmrc/itsa/selfEmploymentPeriod.html` for the quarter ending
+5 July 2026. The figures the script expects are turnover £2,400, cost of goods £240 and advertising
+£60. With diya-gl 1.2.115 the page refuses the drop: "The book is a "bst" book; the ITSA
+derivations read a self-employed (se) book." The script records past the drop once Submit pins a
+diya-gl whose `deriveItsaQuarterlyUpdate` answers a Basic Sole Trader book.

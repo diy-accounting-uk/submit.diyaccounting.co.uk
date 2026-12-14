@@ -82,6 +82,7 @@
     "video:accounts-and-tax-from-excel-company": "bash -c 'set -o pipefail; npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js --script videos/accounts-and-tax-from-excel-company.json \"$@\" 2>&1 | tee videoCapture-accounts-and-tax-from-excel-company.log' _",
     "video:itsa-quarterly-from-excel-taxi": "bash -c 'set -o pipefail; npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js --script videos/itsa-quarterly-from-excel-taxi.json \"$@\" 2>&1 | tee videoCapture-itsa-quarterly-from-excel-taxi.log' _",
     "video:itsa-year-from-excel-self-employed": "bash -c 'set -o pipefail; npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js --script videos/itsa-year-from-excel-self-employed.json \"$@\" 2>&1 | tee videoCapture-itsa-year-from-excel-self-employed.log' _",
+    "video:itsa-quarterly-from-excel-sole-trader": "bash -c 'set -o pipefail; npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js --script videos/itsa-quarterly-from-excel-sole-trader.json \"$@\" 2>&1 | tee videoCapture-itsa-quarterly-from-excel-sole-trader.log' _",
     "video:publish": "node scripts/youtube-upload.js",
     "google:reconsent": "node scripts/google-reconsent.js",
     "video:embed-check": "node scripts/video-embed-check.js",
