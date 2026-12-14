@@ -27,6 +27,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > TSC1, spreadsheets CI runs only the tiers a change reaches: "yes for fennel" (operator, 2026-12-14, after a one-button template change cost a full 45-minute app-test with workbook recalculation).
 
+> "yes and also add any boarded tasks and their chains of unblocked tasks to fennel" (operator, 2026-12-14), to "Should I add the two lessons to fennel, archive `WAVE_SET_EQUINOX.md` the way dune was archived, and repoint those five files to the archive path?"
+
 > "yes" (operator, 2026-12-14), to "Should I move CNX1 to fennel with the `open_book` link fix, so equinox closes now?": CNX1.
 
 > "yes in fennel" (operator, 2026-12-14), to "Should a Resident Pro from a pass (including resident-pro-comp) keep DIYA-GL books like a paid subscription, with the fix made now in its own PR, or boarded for fennel?": RPP1.
@@ -49,15 +51,37 @@ defined 2026-12-12 (set 3 of 3); its rows are held here, off `NEXT.md` (operator
 
 Do the work locally on the paid-for laptop and subscriptions, in as many waves as it needs, then pay for one ci deployment and one prod deployment per repository. Both repositories build in every set, so neither stands idle; the gates take turns on the laptop.
 
-The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_DUNE.md`), then equinox (`WAVE_SET_EQUINOX.md`), then fennel (`WAVE_SET_FENNEL.md`). About 60 hours in all, against 52 as one set: each set adds a ci and a prod deploy per repository.
+The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_DUNE.md`), then equinox (archived: `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_EQUINOX.md`), then fennel (`WAVE_SET_FENNEL.md`). About 60 hours in all, against 52 as one set: each set adds a ci and a prod deploy per repository.
 
 ## The set
 
 | Repository | Rows |
 |---|---|
 | spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27, TSC1, PFT1 |
+| beside | DGH1, OCT7, CT25, CT26, BA2, AL48, ECR1, DSF4, ERA1, OWB1, DSH1, DSH2, CPA1, CPA2, DEP6, WLH1, DMARC2, OECR2, ODON2, DON7, CHL2, BA1, BA6 (on `NEXT.md`) |
 | submit | VXL1 to VXL6, LKD1, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11, CHP1, RCP1, ACT1, TEV1, AL50, AL51, RPP1, CNX1 |
 
+
+## Carried from equinox
+
+Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_EQUINOX.md`): spreadsheets PR #245 (615cf178f) and submit PR #950 (8f30cf0d87, prod-8f30cf0) are merged. The tasks on the board join this set beside its waves, with the chains they unblock (operator, 2026-12-14). They stay on `NEXT.md`.
+
+| Task | What is left |
+|---|---|
+| DGH1 | husky's diya-gl help and try fixes as one spreadsheets PR and a diya-gl release; unblocks BA2 |
+| OCT7, then CT25 and CT26 | Confirm to SDST from CT37's release record; CT25 and CT26 follow SDST's pack |
+| BA2 | The Show HN post, after DGH1 |
+| AL48 | The proof on the next HMRC 5xx that a retry clears |
+| ECR1 | The image counts after 2026-12-14 13:00Z |
+| DSF4 | The proof on the next three prod teardowns |
+| ERA1 | The restore drill after an erasure on prod |
+| OWB1 | The six workbooks in Excel |
+| DSH1, DSH2, CPA1, CPA2 | The proofs on a prod snapshot |
+| DEP6 | The minimatch alert, after aws-cdk-lib 2.279.0 |
+| WLH1 | The Welsh pages' link to HMRC's Welsh helplines |
+| DMARC2 | The weekly DMARC check |
+| OECR2 | The ci image-delete test |
+| ODON2, DON7, CHL2, BA1, BA6 | The operator's own steps |
 
 ## Waves
 
@@ -89,7 +113,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 ## The push
 
 1. Spreadsheets: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 and MAN12 to MAN23 by their proofs), `/auto-merge --merge`, prod proofs.
-2. Submit: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`; SUB6, MAN24 and MAN25 by their proofs), `/auto-merge --merge`, prod proofs; then the videos' public flips.
+2. Submit: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`; SUB6, MAN24 and MAN25 by their proofs), `/auto-merge --merge`, prod proofs; then the videos' public flips. MAN24's `scripts/build-mcp-help-index.mjs` fetches `guides/<product>.index.json` and `courses/bookkeeping.index.json` from the spreadsheets site, so Submit's ci proofs wait for the spreadsheets set on ci, and Submit's merge waits for spreadsheets on prod (equinox had the same order for LNK1's script).
 
 ## When the set branch fails
 
@@ -106,6 +130,8 @@ Push the tip of the last gated wave whose rows need nothing after it; the later 
 | Set gate | 2 | 4.5 |
 | ci, then prod | 2.5 + 2 | 2.5 + 2 |
 | Hours | 30 | 22.5 |
+
+Equinox for comparison: estimated 25 h (spreadsheets) and 22 h (submit); from its start at 2026-12-13 13:47Z it reached prod at 2026-12-14 12:07Z (22.3 h) and 13:25Z (23.6 h).
 
 ## The rows, held off the board
 
