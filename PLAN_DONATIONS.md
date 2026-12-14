@@ -46,6 +46,7 @@ Google Pay was turned on in the live Stripe account on 2026-12-12; Apple Pay was
 | DON6a | Resident Pro's spreadsheet downloads list: the store and the API | submit | none | Opus | ~8 files |
 | DON6b | Resident Pro's "Download spreadsheets" page and its list | submit, spreadsheets | DON6a | Opus | ~12 files |
 | DON6c | The Resident Pro upsell line on the donate page and in GEN1's choice | spreadsheets, submit | DON6b | Sonnet | ~3 files |
+| DON7 | The PayPal Donate button's suggested amounts match Stripe's | PayPal account (operator) | DON1 | operator | 0 files |
 
 ### DON1. The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal
 
@@ -87,6 +88,12 @@ Proof: the browser tests open `download.html?stripe=success` and `download.html?
 Replace the general text ("we rely on voluntary donations to fund ongoing development…", `donate.template.html` lines 60 to 67) with facts the build reads, so the line is never stale: the number of days since 6 April of the current tax year on which the packages changed, the date of the latest, and the tax year whose rates they carry (for example "Updated on 36 days since 6 April 2026, the latest on 10 December, with the 2026-27 rates"). Read the days from `git log` of `packages/`; the deploy checks out the full history (`.github/workflows/deploy.yml` line 254, `fetch-depth: 0`).
 
 Write the line into `donate.template.html` through `scripts/build-donate-page.mjs`, and into GEN1's choice from the same output (`public/lib/donate-links.js`). Proof: the deployed page shows the figures, and a test fails when the source is missing.
+
+### DON7. The PayPal Donate button's suggested amounts match Stripe's
+
+The operator's words (2026-12-14): "track this as a board task: Your step, when convenient: change the hosted button's suggested amounts in your PayPal account from £10/£20/£45 to £12/£24/£45. No API can do this for a classic hosted button."
+
+The hosted button `XTEQ73HM52QQW` shows its own suggested amounts on PayPal's page and ignores a posted `amount`, so the donate page has one "Donate with PayPal" button (DON1). The operator edits the button's suggested amounts in their PayPal account to £12, £24 and £45. Proof: the session opens the PayPal button from the donate page in Claude in Chrome on the operator's go, reads £12, £24, £45 and Other, and records the amounts in `infra/paypal/paypal.toml`.
 
 ### DON6. Resident Pro's "Download spreadsheets" activity, its list, and the upsell
 
