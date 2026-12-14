@@ -60,6 +60,7 @@ on:
           - 'vat-from-excel-self-employed'
           - 'vat-from-excel-company'
           - 'accounts-and-tax-from-excel-company'
+          - 'itsa-quarterly-from-excel-taxi'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'

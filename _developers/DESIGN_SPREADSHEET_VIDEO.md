@@ -297,3 +297,21 @@ enters sales of £7,200 and £3,600 and a £480 purchase on the March sheets, a 
 then drops the saved package on `web/public/companies-house/fileCompanyTaxReturn.html` and files
 the accounts and the Company Tax Return together, as `videos/file-company-tax-return-with-accounts.json`
 does from a DIYA-GL book.
+
+### Taxi Driver: the cells the video fills
+
+The Taxi Driver package holds one workbook, `Financialaccountsyearto050427.xlsx`, so the host's
+`/` opens it. Each month has a `Sales<Mon>` sheet and a `Purchases<Mon>` sheet.
+
+| Sheet | Columns |
+| --- | --- |
+| `SalesApr` | one row a day from row 5 (6 April); A date and B day are filled in; C customer, D sales mileage, E gross takings including tips, F other income; `E1` is the month's total |
+| `PurchasesApr` | rows from row 5: A date, B supplier, C reference, D expense letter (`d` fuel and oil, `r` repairs and servicing, `t` road tax and insurance), E mileage, F amount with VAT; G to S sort F by the letter, with totals in row 1 |
+
+`videos/itsa-quarterly-from-excel-taxi.json` types takings of £180, £210 and £165 on 6 to 8
+April, a £45 fuel receipt and a £120 service, saves the workbook, and drops the saved package on
+the quarterly update form for the quarter ending 5 July 2026 on the simulator. The figures the
+script expects are turnover £555 and car, van and travel expenses £165. diya-gl 1.2.115 reads a
+Taxi Driver workbook as the Basic Sole Trader template and refuses it ("This file does not match
+the current Basic Sole Trader template"). The script records past the drop once Submit pins a
+diya-gl that reads the Taxi Driver workbook.

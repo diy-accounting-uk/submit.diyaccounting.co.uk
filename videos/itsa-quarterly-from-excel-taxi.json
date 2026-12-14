@@ -1,0 +1,542 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "itsa-quarterly-from-excel-taxi",
+  "title": "Send your Making Tax Digital quarterly update from your Excel spreadsheet (taxi drivers)",
+  "description": "A taxi driver enters three days' takings, a fuel receipt and a service bill in the Taxi Driver Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
+  "auth": "user",
+  "hmrcServices": ["mtd-vat", "mtd-income-tax"],
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/hmrc/itsa/selfEmploymentPeriod.html"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Taxi Driver 2027-04-05 (Apr27) Excel 2007' --saved-package target/collabora/itsa-quarterly-from-excel-taxi.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000,
+    "besideSite": true
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "workbook-setup",
+      "chapter": "Takings",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/",
+          "note": "The host's start page opens a fresh copy of the package's one workbook in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "takings",
+      "chapter": "Takings",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!E5",
+          "caption": "This is the Taxi Driver workbook. Each month has a takings sheet, one row a day.",
+          "headline": "Your takings sheet",
+          "keyWord": "takings",
+          "instruction": "Download the Taxi Driver package from the spreadsheets site, open the workbook and choose the month's Sales sheet.",
+          "crop": {
+            "cells": "SalesApr!A1:F9"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "180",
+          "then": "Enter",
+          "caption": "Type the day's takings, tips included: £180 on 6 April.",
+          "headline": "Takings: £180",
+          "keyWord": "180",
+          "instruction": "Enter the day's gross takings, including tips, in the row for that day.",
+          "crop": {
+            "cells": "SalesApr!A1:F9"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "210",
+          "then": "Enter",
+          "caption": "£210 the next day.",
+          "headline": "Takings: £210",
+          "keyWord": "210",
+          "crop": {
+            "cells": "SalesApr!A1:F9"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "165",
+          "then": "Enter",
+          "caption": "And £165 on 8 April.",
+          "headline": "Takings: £165",
+          "keyWord": "165",
+          "crop": {
+            "cells": "SalesApr!A1:F9"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "SalesApr!E1",
+          "caption": "The month's total adds up as you type.",
+          "headline": "The month's total",
+          "keyWord": "total",
+          "instruction": "Read the month's total at the top of the sheet.",
+          "crop": {
+            "cells": "SalesApr!A1:F9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "costs",
+      "chapter": "Fuel and running costs",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A5",
+          "caption": "Now the costs sheet for April: fuel and running costs.",
+          "headline": "Your costs sheet",
+          "keyWord": "costs",
+          "instruction": "Choose the month's Purchases sheet.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "07/04/2026",
+          "then": "Tab",
+          "caption": "Type the date of the receipt.",
+          "headline": "Date of the receipt",
+          "keyWord": "date",
+          "instruction": "Enter the date of the cost in the first empty row.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Fuel station",
+          "then": "Tab",
+          "caption": "Then who you paid.",
+          "headline": "The supplier",
+          "keyWord": "supplier",
+          "instruction": "Enter the supplier.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "d",
+          "then": "Tab",
+          "caption": "The letter sorts the cost. D is fuel and oil.",
+          "headline": "Letter D: fuel",
+          "keyWord": "D",
+          "instruction": "Enter the expense code letter, such as d for fuel and oil.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "45",
+          "then": "Enter",
+          "caption": "And the amount with VAT: £45.",
+          "headline": "Fuel: £45",
+          "keyWord": "45",
+          "instruction": "Enter the amount of the cost, including VAT.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A6",
+          "caption": "A service at the garage: letter R, repairs and servicing.",
+          "headline": "A service: £120",
+          "keyWord": "R",
+          "instruction": "Enter each cost on its own row.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/04/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Garage service",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "r",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "120",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!G1",
+          "caption": "The workbook puts each cost in its column: fuel here.",
+          "headline": "Costs sorted",
+          "keyWord": "fuel",
+          "instruction": "Read the column totals at the top of the sheet.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J8"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "headline": "Now the quarterly update",
+          "keyWord": "test"
+        },
+        {
+          "action": "point",
+          "target": "#dynamicActivities",
+          "dwellMs": 300
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account keeps your submissions in one place.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "subscription",
+      "chapter": "Resident Pro",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Bundles decide which activities you can run.",
+          "headline": "Open your bundles",
+          "keyWord": "bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Pro",
+          "testPass": true,
+          "caption": "Resident Pro opens the Self Assessment activities.",
+          "headline": "Unlock Self Assessment",
+          "keyWord": "Self"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "quarter-form",
+      "chapter": "Choose the quarter",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/selfEmploymentPeriod.html",
+          "waitFor": "#itsaSelfEmploymentPeriodForm",
+          "caption": "This is the form a quarterly update is filed on.",
+          "headline": "The quarterly form",
+          "keyWord": "quarterly",
+          "instruction": "Choose Go to file a quarterly update on the Self Assessment dashboard."
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the National Insurance number.",
+          "headline": "Enter your NI number",
+          "keyWord": "National",
+          "instruction": "Enter your National Insurance number."
+        },
+        {
+          "action": "fill",
+          "target": "#businessId",
+          "value": "XBIS00000000001",
+          "caption": "Then the business the update is for.",
+          "headline": "Choose the business",
+          "keyWord": "business",
+          "instruction": "Enter the Business ID of the business the update is for."
+        },
+        {
+          "action": "fill",
+          "target": "#periodEndDate",
+          "value": "2026-07-05",
+          "caption": "Choose the quarter: 6 April to 5 July.",
+          "headline": "Choose the quarter end",
+          "keyWord": "ends",
+          "instruction": "Enter the Period end date of the quarter."
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "import-package",
+      "chapter": "Fill from your spreadsheet",
+      "still": true,
+      "steps": [
+        {
+          "scrollTo": "h1",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "target/collabora/itsa-quarterly-from-excel-taxi.zip",
+          "name": "GB Accounts Taxi Driver 2027-04-05 (Apr27) Excel 2007.zip",
+          "caption": "Drop your saved package zip on the form.",
+          "headline": "Drop your spreadsheet",
+          "keyWord": "Drop",
+          "instruction": "Zip your saved package and drop the zip on the box that says Drop a file here.",
+          "note": "The sheet host writes the saved package to this path after each sheetSave."
+        },
+        {
+          "scrollTo": "h1",
+          "action": "await",
+          "until": "#booksImportStatus:has-text('from GB Accounts Taxi Driver 2027-04-05 (Apr27) Excel 2007.zip')",
+          "label": "Reading the workbook",
+          "timeoutMs": 60000,
+          "caption": "The quarter's figures fill from your workbook.",
+          "headline": "The figures fill",
+          "keyWord": "fill",
+          "instruction": "Read the status line that says the figures are filled from your workbook."
+        },
+        {
+          "action": "scroll",
+          "target": "#turnover"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "point",
+          "target": "#turnover",
+          "dwellMs": 500,
+          "caption": "Turnover: the quarter's takings, £555.",
+          "headline": "Turnover: £555",
+          "keyWord": "555",
+          "instruction": "Check that Turnover is the quarter's takings in your workbook."
+        },
+        {
+          "action": "point",
+          "target": "#carVanTravelExpenses",
+          "dwellMs": 500,
+          "caption": "Car and travel costs: fuel and the service, £165.",
+          "headline": "Car costs: £165",
+          "keyWord": "165",
+          "instruction": "Check the car, van and travel expenses against your fuel and running costs."
+        },
+        {
+          "action": "point",
+          "target": "#submitBtn",
+          "dwellMs": 400,
+          "caption": "Check every figure before you submit.",
+          "headline": "Check the figures",
+          "keyWord": "Check",
+          "instruction": "Check every figure on the form against your records before you submit."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "itsa-quarterly-from-excel-taxi-filled"
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "Submit to HMRC",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#submitBtn",
+          "caption": "Submitting sends you to HMRC to grant access.",
+          "headline": "Submit the update",
+          "keyWord": "Submit",
+          "instruction": "Choose File quarterly update; the first filing sends you to HMRC to give permission."
+        },
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000,
+          "caption": "Sign in to HMRC and say yes.",
+          "headline": "Grant HMRC access",
+          "keyWord": "HMRC",
+          "instruction": "Sign in to HMRC and give permission."
+        },
+        {
+          "action": "await",
+          "until": "#selfEmploymentPeriodResults",
+          "label": "Filing the quarter",
+          "timeoutMs": 60000,
+          "caption": "HMRC accepts the quarterly update.",
+          "headline": "HMRC accepts it",
+          "keyWord": "accepts",
+          "instruction": "Read the result to check that HMRC accepted the quarterly update."
+        },
+        {
+          "action": "scroll",
+          "target": "#selfEmploymentPeriodResults"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "point",
+          "target": "#selfEmploymentPeriodResults h3",
+          "dwellMs": 600,
+          "caption": "The result is your record that it went through.",
+          "headline": "Keep the result",
+          "keyWord": "result",
+          "instruction": "Read the result and keep it as your record."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "itsa-quarterly-from-excel-taxi-result"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    }
+  ]
+}
