@@ -57,6 +57,7 @@ on:
           - 'assistant-vat-handoff'
           - 'accounting-diya-gl-profit'
           - 'accounting-spreadsheet-profit'
+          - 'vat-from-excel-self-employed'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'
@@ -143,6 +144,7 @@ jobs:
 
   script-meta:
     # A scene script with "localApp" records a local tool, so the names job's deployment lookup is skipped.
+    # A localApp beside the site ("besideSite") still records the site, so it counts as no local app here.
     needs: params
     runs-on: ubuntu-24.04
     steps:
@@ -151,7 +153,7 @@ jobs:
       - name: Read scene script localApp
         id: meta
         run: |
-          HAS_LOCAL_APP=$(node -p "!!(require('./videos/${{ needs.params.outputs.script }}.json').localApp)")
+          HAS_LOCAL_APP=$(node -p "((app) => !!app && !app.besideSite)(require('./videos/${{ needs.params.outputs.script }}.json').localApp)")
           echo "has-local-app=${HAS_LOCAL_APP}" | tee -a "$GITHUB_OUTPUT"
           # A script whose local app is the spreadsheet host records a workbook in Collabora Online.
           USES_COLLABORA=$(node -p "String(require('./videos/${{ needs.params.outputs.script }}.json').localApp?.command || '').includes('scripts/collabora-sheet-host.js')")
@@ -237,13 +239,13 @@ jobs:
     environment: ${{ needs.params.outputs.github-environment }}
     # Collabora Online (the workbook videos' spreadsheet editor) starts only for a script whose local
     # app is the spreadsheet host; an empty image string starts no service. SYS_ADMIN lets it
-    # bind-mount each document's jail. net.proto=IPv4 matches scripts/collabora-sheet-host.js.
+    # bind-mount each document's jail. net.proto=IPv4 and the idle save and autosave settings match scripts/collabora-sheet-host.js.
     services:
       collabora:
         image: ${{ needs.script-meta.outputs.uses-collabora == 'true' && 'collabora/code@sha256:4e983196eb9878f339cc506c38c21f1cc3473bca3d6de883c5de08f9c0cc3a6c' || '' }}
         env:
           aliasgroup1: http://.*:8099
-          extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic --o:net.proto=IPv4
+          extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic --o:net.proto=IPv4 --o:per_document.idlesave_duration_secs=0 --o:per_document.autosave_duration_secs=0
         options: --cap-add MKNOD --cap-add SYS_ADMIN
     env:
       CAPTURE_ENVIRONMENT_NAME: ${{ needs.names.outputs.environment-name || needs.params.outputs.environment-name }}

@@ -44,6 +44,7 @@ const STEP_GROUP = {
   sheetCell: 2,
   sheetType: 2,
   sheetPoint: 2,
+  sheetSave: 2,
   await: 2,
   login: 2,
   hostedUiLogin: 2,

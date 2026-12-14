@@ -164,6 +164,21 @@ export async function pressKey(page, name) {
   }, code);
 }
 
+// Presses Tab or Enter and waits until the address box names another cell, so the next command
+// starts from the cell the key moved to.
+export async function pressKeyToNextCell(page, name, { timeoutMs = 10000 } = {}) {
+  const before = await page.evaluate(() => document.querySelector("#pos_window-input-address")?.value);
+  await pressKey(page, name);
+  await page.waitForFunction(
+    (was) => {
+      const address = document.querySelector("#pos_window-input-address")?.value;
+      return Boolean(address) && address !== was;
+    },
+    before,
+    { timeout: timeoutMs },
+  );
+}
+
 // One row of a journal: the cells left to right from the cell the cursor is on, Tab between them
 // and Enter after the last. An empty string skips a cell.
 export async function enterRow(page, values, { perCharMs = 90, betweenCellsMs = 400 } = {}) {
@@ -183,4 +198,31 @@ export async function readNumber(page, ref) {
   const status = await page.locator("#StateTableCell").textContent();
   const match = status.match(/Sum:\s*(-?[\d,.]+)/);
   return match ? Number(match[1].replace(/,/g, "")) : null;
+}
+
+// Saves the workbook back to the host the way File > Save does (map.save, which Collabora sends as
+// its own save message, not a .uno command), and waits until Collabora reports the save done. It
+// saves a document with no change too, so a result always comes back. The host has written the
+// saved package before it answers Collabora's save, so a later step can hand that file to a page.
+export async function saveWorkbook(page, { timeoutMs = 60000 } = {}) {
+  await page.evaluate(
+    (ms) =>
+      new Promise((resolve, reject) => {
+        const map = window.app.map;
+        const timer = setTimeout(() => {
+          map.off("commandresult", onResult);
+          reject(new Error(`Collabora did not report the save within ${ms}ms`));
+        }, ms);
+        function onResult(event) {
+          if (event.commandName !== ".uno:Save") return;
+          clearTimeout(timer);
+          map.off("commandresult", onResult);
+          if (event.success) resolve();
+          else reject(new Error(`Collabora refused the save: ${JSON.stringify(event.result ?? null)}`));
+        }
+        map.on("commandresult", onResult);
+        map.save(true, false);
+      }),
+    timeoutMs,
+  );
 }

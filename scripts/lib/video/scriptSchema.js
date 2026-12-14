@@ -61,6 +61,7 @@ const STEP_REQUIRED_FIELDS = {
   sheetCell: ["cell"],
   sheetType: ["text"],
   sheetPoint: ["cell"],
+  sheetSave: [],
   caption: ["text"],
   hold: ["ms"],
   await: ["until"],
@@ -242,6 +243,9 @@ export function validateScript(script) {
     }
     if ("readyTimeoutMs" in script.localApp && typeof script.localApp.readyTimeoutMs !== "number") {
       fail(`${localAppPath}.readyTimeoutMs`, "must be a number");
+    }
+    if ("besideSite" in script.localApp && typeof script.localApp.besideSite !== "boolean") {
+      fail(`${localAppPath}.besideSite`, "must be true or false");
     }
   }
 

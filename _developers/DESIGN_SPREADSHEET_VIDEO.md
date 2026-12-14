@@ -167,7 +167,7 @@ a service container on the job's network instead, started only for this script:
         image: ${{ needs.params.outputs.script == 'accounting-spreadsheet-profit' && 'collabora/code@sha256:4e983196eb9878f339cc506c38c21f1cc3473bca3d6de883c5de08f9c0cc3a6c' || '' }}
         env:
           aliasgroup1: http://.*:8099
-          extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic
+          extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic --o:net.proto=IPv4 --o:per_document.idlesave_duration_secs=0 --o:per_document.autosave_duration_secs=0
         options: --cap-add MKNOD --cap-add SYS_ADMIN
 ```
 
@@ -214,3 +214,48 @@ The capture step sets `COLLABORA_URL: http://collabora:9980` for this script. Lo
    service reaches the host at `hostname -i`.
 6. Add the entry to `videos/publish.json` and the video to `web/public/videos-accounting.html`,
    as for `accounting-diya-gl-profit`.
+
+## A package of several workbooks, handed to a Submit page
+
+The Self Employed package holds nine workbooks (`Cash.xlsx`, `Sales.xlsx`, `Purchases.xlsx`,
+`Financialaccounts.xlsx`, `Bank.xlsx`, `Salesinvoice.xlsx`, `Payslips.xlsx`, `Vat.xlsx`,
+`Fixedassets.xlsx`). The filing videos fill some of them, save, and drop the saved package on a
+Submit page. The host serves this shape:
+
+- `--package <name>` or `--file <zip>` reads every entry of the package. `/` opens the first
+  workbook and `/?workbook=Sales.xlsx` opens that one, each a fresh copy of the download per load.
+- `sheetSave` calls Collabora's own `map.save` (File > Save sends a `save` socket message; `.uno:Save`
+  through `sendUnoCommand` does not save) and waits for Collabora's save result. The host keeps the saved
+  workbook and writes the package, with every saved workbook in place, to `--saved-package <path>`
+  before it answers the save. A later `dropFile` step names that path.
+- Collabora's idle save (30 seconds) and autosave (5 minutes) are off, so a workbook reaches the
+  saved package only by the scene's own save.
+- `sheetType` ends once the address box names the cell its Tab or Enter moved to. A step's crop
+  moves the cursor to the range corners and back to the address the box shows, so a key still in
+  flight sent the next entry to the cell before it.
+- `localApp.besideSite: true` keeps the Submit site as the run's base url and its consent answer.
+  The workbook scenes `goto` the host by its absolute url. `video-capture.yml` treats such a script
+  as a site recording: the names job runs and `DIY_SUBMIT_BASE_URL` is set.
+
+A run against the Apr27 Self Employed package (Collabora at the pinned digest) typed two sales,
+one purchase and two bank lines and saved each workbook. Each save took under a second. The
+reader in `web/public/lib/books-bundle.js` read the saved package as five lines: sales of 1,200
+and 600 at a 20% rate, a purchase of 480, and the two bank lines.
+
+### Self Employed: the cells the video fills
+
+Each workbook has one sheet a month (`Apr` to `Mar`). Sales and Purchases rows start at row 5,
+Bank rows at row 6.
+
+| Workbook | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D mileage, E description, F income letter (`a` main sales), G amount with VAT; H works out the VAT at the rate in `Apr!H2` (20) |
+| Purchases | A date, B supplier, C invoice, D mileage, E description, F expense letter (`s` materials), G amount with VAT |
+| Bank receipts | A date, B source, C invoice, D comment, E code (`DR` a customer paid), F amount |
+| Bank payments | O date, P supplier, Q invoice, R comment, S code (`CR` a supplier paid), T amount |
+
+`videos/vat-from-excel-self-employed.json` enters a £1,200 sale in April, a £600 sale in May, a
+£480 purchase in April and the two bank lines, then files the quarter ending 30 June 2026 on the
+simulator. The boxes the script expects are box 1 £300, box 4 £80 and box 5 £220. The VAT return
+page fills them through `deriveVatReturn`, which in diya-gl 1.2.115 answers a Company book only.
+The script records past the drop once Submit pins a diya-gl that answers a Self Employed book.

@@ -131,7 +131,7 @@ Your HMRC Government Gateway credentials are never stored by this application. A
 ## npm scripts
 
 <!-- scripts-table:start -->
-397 scripts in package.json. A group is the text before the first colon; a name below follows it.
+398 scripts in package.json. A group is the text before the first colon; a name below follows it.
 
 | Group | Scripts | Names |
 |-------|---------|-------|
@@ -139,7 +139,7 @@ Your HMRC Government Gateway credentials are never stored by this application. A
 | `npm run accessibility:` | 33 | `proxy-report` `ci-report` `prod-report` `pa11y-proxy` `pa11y-ci` `pa11y-prod` `pa11y-proxy-report` `pa11y-ci-report` `pa11y-prod-report` `axe-proxy` `axe-ci` `axe-prod` `axe-proxy-report` `axe-ci-report` `axe-prod-report` `axe-wcag22-proxy` `axe-wcag22-ci` `axe-wcag22-prod` `axe-wcag22-proxy-report` `axe-wcag22-ci-report` `axe-wcag22-prod-report` `lighthouse-proxy-report` `lighthouse-ci-report` `lighthouse-prod-report` `lighthouse-multi-proxy` `lighthouse-multi-ci` `lighthouse-multi-prod` `text-spacing-proxy` `text-spacing-ci` `text-spacing-prod` `text-spacing-proxy-report` `text-spacing-ci-report` `text-spacing-prod-report` |
 | `npm run penetration:` | 18 | `proxy-report` `ci-report` `prod-report` `eslint` `eslint-report` `audit` `audit-report` `audit-dev` `audit-dev-report` `retire` `retire-report` `zap-proxy` `zap-ci` `zap-prod` `zap-urls-check` `zap-proxy-report` `zap-ci-report` `zap-prod-report` |
 | `npm run build:` | 10 | `build` `static-content` `mtd-calendar` `chatgpt-plugin` `copilot-plugin` `review-links` `rates-page` `mcp-help-index` `filing-pages` `welsh` |
-| `npm run video:` | 8 | `mcp-diya-gl` `accounting-diya-gl-profit` `accounting-spreadsheet-profit` `publish` `embed-check` `walkthrough` `stale` `record` |
+| `npm run video:` | 9 | `mcp-diya-gl` `accounting-diya-gl-profit` `accounting-spreadsheet-profit` `vat-from-excel-self-employed` `publish` `embed-check` `walkthrough` `stale` `record` |
 | `npm run compliance:` | 6 | `proxy-report` `ci-report` `prod-report` `proxy-report-md` `ci-report-md` `prod-report-md` |
 | `npm run ads:` | 5 | `inventory` `sync` `report` `conversions-upload` `forecast` |
 | `npm run formatting:` | 5 | `formatting` `js` `js-fix` `java` `java-fix` |

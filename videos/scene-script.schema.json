@@ -101,7 +101,11 @@
         "command": { "type": "string", "minLength": 1 },
         "url": { "type": "string", "minLength": 1 },
         "readyPattern": { "type": "string", "minLength": 1 },
-        "readyTimeoutMs": { "type": "number", "exclusiveMinimum": 0 }
+        "readyTimeoutMs": { "type": "number", "exclusiveMinimum": 0 },
+        "besideSite": {
+          "type": "boolean",
+          "description": "True runs the app beside the submit site: the site stays the base url, the site's consent answer applies, and steps reach the app at its own absolute url. Absent: the app replaces the site."
+        }
       }
     },
     "suppress": { "type": "array", "items": { "type": "string", "minLength": 1 } },
@@ -665,6 +669,29 @@
                 "$ref": "#/definitions/target",
                 "description": "Before the step acts, scroll so this element's top edge sits a small margin below the top of the viewport, so the frame starts at it."
               },
+              "pauseMs": { "type": "number", "minimum": 0 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "sheetSave" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action"],
+            "description": "Saves the workbook to the sheet host, which writes the saved package for a later dropFile step. The save is the step's wait.",
+            "properties": {
+              "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
+              "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
+              "caption": { "type": "string" },
+              "instruction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The step as an instruction for a reader of the guide and the how-to pages. The recording does not read it."
+              },
+              "headline": { "type": "string", "minLength": 1 },
+              "keyWord": { "type": "string", "minLength": 1 },
               "pauseMs": { "type": "number", "minimum": 0 },
               "note": { "type": "string" }
             }

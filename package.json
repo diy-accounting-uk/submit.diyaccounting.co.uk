@@ -77,6 +77,7 @@
     "video:mcp-diya-gl": "bash -c 'set -o pipefail; node scripts/site-video-capture.js --script videos/mcp-diya-gl.json \"$@\" 2>&1 | tee videoCapture-mcp-diya-gl.log' _",
     "video:accounting-diya-gl-profit": "bash -c 'set -o pipefail; node scripts/site-video-capture.js --script videos/accounting-diya-gl-profit.json \"$@\" 2>&1 | tee videoCapture-accounting-diya-gl-profit.log' _",
     "video:accounting-spreadsheet-profit": "bash -c 'set -o pipefail; node scripts/site-video-capture.js --script videos/accounting-spreadsheet-profit.json \"$@\" 2>&1 | tee videoCapture-accounting-spreadsheet-profit.log' _",
+    "video:vat-from-excel-self-employed": "bash -c 'set -o pipefail; npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js --script videos/vat-from-excel-self-employed.json \"$@\" 2>&1 | tee videoCapture-vat-from-excel-self-employed.log' _",
     "video:publish": "node scripts/youtube-upload.js",
     "google:reconsent": "node scripts/google-reconsent.js",
     "video:embed-check": "node scripts/video-embed-check.js",
