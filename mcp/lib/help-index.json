@@ -2,7 +2,7 @@
   "entries": [
     {
       "source": "Submit guide",
-      "title": "How to give VAT software access to HMRC",
+      "title": "Connect VAT software to HMRC, Making Tax Digital authorisation",
       "section": "VAT",
       "summary": "Choose Retrieve obligations, then sign in to HMRC and give permission once; later requests reuse that permission. Read the obligations table that HMRC returns straight away, with no second sign-in.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#hmrc-authorise",
@@ -10,7 +10,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to view your VAT obligations under MTD",
+      "title": "View your VAT obligations online, Making Tax Digital for VAT",
       "section": "VAT",
       "summary": "Read what this page does: it lists the VAT periods HMRC expects a return for. Check that the header shows you signed in; if it does not, choose Sign in first. Choose VAT Obligations (HMRC) on the Activities page.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#view-obligations",
@@ -18,7 +18,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to submit a VAT return under MTD",
+      "title": "Submit a VAT return online, Making Tax Digital, HMRC",
       "section": "VAT",
       "summary": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations. Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#submit-return",
@@ -26,7 +26,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to fill in a VAT return from a DIYA-GL book (sandbox)",
+      "title": "Fill in a VAT return from your records, a DIYA-GL book, Making Tax Digital (sandbox)",
       "section": "VAT",
       "summary": "Enter your VAT registration number, then enter the Period end date of the return. Drop your diya-gl book on the box that says Drop a file here. Read the status line that says the nine boxes are filled from the book.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#vat-from-books",
@@ -34,7 +34,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to view a submitted VAT return",
+      "title": "View a submitted VAT return, Making Tax Digital, HMRC",
       "section": "VAT",
       "summary": "Choose VAT Obligations (HMRC), enter your VAT registration number and a From date, then ask HMRC which periods it holds. Read the obligations table and find the period you need. Choose Activities to go back to the list of what you can do.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#view-return",
@@ -42,7 +42,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to see what VAT you owe HMRC",
+      "title": "Check how much VAT you owe HMRC, VAT liabilities",
       "section": "VAT",
       "summary": "Read what this page does: it shows the VAT HMRC says you owe. Check that the header shows you signed in; if it does not, choose Sign in first. Choose VAT Liabilities (HMRC) on the Activities page. Enter your VAT registration number.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#view-liabilities",
@@ -50,7 +50,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to see VAT payments HMRC has recorded",
+      "title": "Check the VAT payments HMRC has received",
       "section": "VAT",
       "summary": "Read what this page does: it shows the VAT payments HMRC has received. Check that the header shows you signed in; if it does not, choose Sign in first. Choose VAT Payments (HMRC) on the Activities page. Enter your VAT registration number.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#view-payments",
@@ -58,7 +58,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to check VAT penalty points with HMRC",
+      "title": "Check VAT penalty points, HMRC late submission penalties",
       "section": "VAT",
       "summary": "Read what this page does: it shows late-submission and late-payment penalties. Check that the header shows you signed in; if it does not, choose Sign in first. Choose VAT Penalties (HMRC) on the Activities page.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#view-penalties",
@@ -66,7 +66,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to look up a company at Companies House",
+      "title": "Look up a company at Companies House, by name or number",
       "section": "Companies House",
       "summary": "Enter a company name or number in Company name or number, then choose Search. Choose the company in the results, then read its status, address and officers.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#company-lookup",
@@ -74,7 +74,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to start a company's DIYA-GL book from Companies House",
+      "title": "Start a limited company's DIYA-GL book from Companies House",
       "section": "Companies House",
       "summary": "Choose the company in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#start-company-books",
@@ -82,7 +82,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to change a registered office address",
+      "title": "Change a registered office address, Companies House AD01",
       "section": "Companies House",
       "summary": "Choose Change Registered Office Address (Companies House) on the activities page. Enter your company number. Choose Look up current address. Check the current registered office address on file.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#change-registered-office",
@@ -90,7 +90,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to change a registered email address",
+      "title": "Change a registered email address, Companies House",
       "section": "Companies House",
       "summary": "Choose Change Registered Email Address (Companies House) on the activities page. Enter your company number. Choose Check eligibility. Sign in to Companies House and give permission once.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#change-registered-email",
@@ -98,7 +98,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to file a confirmation statement (CS01)",
+      "title": "File a confirmation statement online, Companies House, 2026-27",
       "section": "Companies House",
       "summary": "Enter your company number and choose Look up company. Companies House confirms when the next statement is due. Check the current directors and the persons with significant control against what you know of the company.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-confirmation-statement",
@@ -106,7 +106,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to file micro-entity accounts",
+      "title": "File micro-entity accounts online, Companies House, 2026-27",
       "section": "Companies House",
       "summary": "Choose File Micro-entity Accounts (Companies House) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is yours.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-micro-entity-accounts",
@@ -114,7 +114,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to file small company accounts",
+      "title": "File small company accounts online, Companies House, 2026-27",
       "section": "Companies House",
       "summary": "Choose File Small Company Accounts (Companies House) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is yours.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-small-company-accounts",
@@ -122,7 +122,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to revise accounts already filed with Companies House",
+      "title": "Amend accounts already filed with Companies House, revised accounts",
       "section": "Companies House",
       "summary": "Choose the receipt of the accounts filing you want to revise. Check the banner: you are revising the accounts filed at Companies House, and the form holds the figures you filed. Change the figure that was wrong in the original accounts.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#amend-company-accounts",
@@ -138,7 +138,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to file a Company Tax Return from a DIYA-GL book",
+      "title": "File a Company Tax Return (CT600) from your records, a DIYA-GL book, 2026-27",
       "section": "Company Tax Return (CT600)",
       "summary": "Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-company-tax-return-book",
@@ -146,7 +146,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to type a Company Tax Return",
+      "title": "File a Company Tax Return (CT600) online, typed in, 2026-27",
       "section": "Company Tax Return (CT600)",
       "summary": "Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-company-tax-return-typed",
@@ -154,7 +154,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to file the accounts and the Company Tax Return together",
+      "title": "File company accounts and the Company Tax Return together, 2026-27",
       "section": "Company Tax Return (CT600)",
       "summary": "Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-company-tax-return-with-accounts",
@@ -162,7 +162,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "How to file a Company Tax Return for a period over 12 months",
+      "title": "File a Company Tax Return for a period over 12 months, CT600, 2026-27",
       "section": "Company Tax Return (CT600)",
       "summary": "Choose File Company Tax Return (HMRC) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is the company you mean. Enter the Tax reference.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-company-tax-return-long-period",
@@ -178,7 +178,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Find a submission receipt again",
+      "title": "Find an HMRC or Companies House submission receipt again",
       "section": "Receipts",
       "summary": "Open Receipts to see every past submission, newest first. Choose the receipt you want to open. Read HMRC's own confirmation in the receipt. Read the submission number, status and date at the end of the record.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#my-receipts",
@@ -186,7 +186,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Generate a digital pass to give away",
+      "title": "Give away a digital pass",
       "section": "Passes",
       "summary": "Choose Generate Digital Pass on the activities page. Enter a note for your own records in Notes (optional). Choose Generate pass. Read the pass code and share it with the person who will use it.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#generate-pass-digital",
@@ -194,7 +194,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Generate a physical pass to print",
+      "title": "Print a physical pass to give away",
       "section": "Passes",
       "summary": "Choose Generate Physical Pass, then Generate pass, then read the pass code to print or engrave.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#generate-pass-physical",
@@ -210,7 +210,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "What an activity costs and what's left",
+      "title": "What a filing costs and what you have left",
       "section": "Bundles and your account",
       "summary": "Read your token balance in the header; each filing uses one token. Choose the token balance in the header to open the token usage page. Read the table of bundles that granted you tokens. Read the list of activities that spent tokens.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#tokens",
@@ -218,7 +218,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Subscribe, see it, cancel",
+      "title": "Subscribe, view and cancel a subscription",
       "section": "Bundles and your account",
       "summary": "Choose Bundles, find a subscription bundle and choose Subscribe to go to Stripe's checkout. Read your current bundles to check that the subscription is active.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#subscription-management",
@@ -226,7 +226,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "View and edit your bundles",
+      "title": "View and change your bundles",
       "section": "Bundles and your account",
       "summary": "Choose Bundles, then read the list of bundles you can add. Enter the four words of your pass in the Pass box. Choose Redeem pass to open the page that shows what the pass gives you. Read the bundle, what it allows and when it ends.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#bundles",
@@ -242,7 +242,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Record sales and purchases, see your profit",
+      "title": "Record sales and purchases and see your profit, DIYA-GL bookkeeping | DIY Accounting",
       "section": "Your records (diya-gl)",
       "summary": "Find the add row for sales and the one for purchases in the open month. Enter the date the customer paid you in the new sales entry. Enter what the sale was in Detail. Enter the amount the customer paid. Choose Add to save the sale.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#accounting-diya-gl-profit",
@@ -250,7 +250,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Sales, purchases and profit in the Excel workbook",
+      "title": "Sales, purchases and profit | DIY Accounting",
       "section": "Your records (diya-gl)",
       "summary": "Download the Basic Sole Trader workbook from the spreadsheets site and open it; each month has a sheet for sales and one for purchases. Choose the sheet for April's sales. Enter the date the customer paid you in the first empty row.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#accounting-spreadsheet-profit",
@@ -266,7 +266,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "diya-gl's MCP server, inspected",
+      "title": "The DIYA-GL MCP server, inspected",
       "section": "MCP servers",
       "summary": "Switch on the connection to start diya-gl and wait for its tools. Choose Tools, then choose extract_book to read what it does. Enter the path of a spreadsheet in path, then choose Execute Tool.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#mcp-diya-gl",

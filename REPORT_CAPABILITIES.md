@@ -4192,11 +4192,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-93 Publish demo videos to YouTube
 
 - **Use when:** a recorded demo video is ready to upload to YouTube, unlisted or public, or its manifest needs syncing.
-- **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
-- **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
-- **Entry:** `scripts/youtube-upload.js`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
-- **Files:** scripts/youtube-upload.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
-- **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record
+- **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags, landing page, chapters, translations and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. Each description link to our sites carries utm_campaign=<the video's id>. --sync-metadata plans and writes the snippet and translations; --sync-channel plans and writes the channel description and the family playlists of infra/google/gcp/youtube.toml. youtube-chapters.mjs stores each video's chapters from its caption file. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
+- **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `node scripts/youtube-upload.js --sync-metadata`; `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-chapters.mjs --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
+- **Entry:** `scripts/youtube-upload.js`; `scripts/youtube-chapters.mjs`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
+- **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
+- **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record, utm_campaign, youtube chapters, playlists, channel description, localizations
 - **Related:** OPS-88, OPS-94
 
 #### OPS-94 Play demo videos on the public site
@@ -5525,8 +5525,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DATA-46 Configure the YouTube channel as code
 
 - **Use when:** the channel scripts/youtube-upload.js targets needs declaring or checking without a recorded channel id.
-- **Does:** youtube.toml declares the YouTube channel scripts/youtube-upload.js uploads to. The channel is resolved by handle through the YouTube Data API rather than a recorded channel id.
-- **Run:** no command; see Does and Entry
+- **Does:** youtube.toml declares the YouTube channel scripts/youtube-upload.js uploads to, its description and one playlist per family of videos. The channel is resolved by handle through the YouTube Data API rather than a recorded channel id. `--sync-channel` plans the description and playlists against the live channel and writes them with `--apply`.
+- **Run:** `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-upload.js --sync-channel --apply`
 - **Entry:** `infra/google/gcp/youtube.toml:`
 - **Files:** infra/google/gcp/youtube.toml
 - **Keywords:** youtube channel config, youtube data api, channel handle, youtube-upload.js, channel as code
@@ -7938,6 +7938,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - changelineamount: [SS-04](#ss-04-apply-book-edits-and-derivations)
 - channel: [DATA-68](#data-68-sql-view-campaign-results-by-place), [DEV-41](#dev-41-publish-videos-to-the-youtube-channel)
 - channel as code: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
+- channel description: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - channel handle: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
 - channel state: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - channel uploads: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
@@ -9149,6 +9150,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - local session: [DATA-53](#data-53-reach-google-cloud-from-a-local-session-via-aws-sso)
 - local tls: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc), [DEV-60](#dev-60-fetch-the-local-tls-certificate)
 - local.submit: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc), [DEV-60](#dev-60-fetch-the-local-tls-certificate)
+- localizations: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - localstorage wrapper: [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries)
 - lock: [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms)
 - log appenders: [OPS-129](#ops-129-configure-lambdacdk-application-logging)
@@ -9557,6 +9559,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - plan submission mcp: [MCP-14](#mcp-14-document-the-submission-mcps-plan-and-tool-reference)
 - plan-do-check-act: [SS-49](#ss-49-run-the-delivery-cycle-unattended)
 - playback controls: [OPS-94](#ops-94-play-demo-videos-on-the-public-site)
+- playlists: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - playwright: [HMRC-33](#hmrc-33-drive-hmrcs-sandbox-authorisation-flow-for-test-scripts), [OPS-191](#ops-191-render-the-operator-dashboard-without-a-browser-session), [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys), [OPS-96](#ops-96-scan-pages-for-accessibility-violations), [SS-44](#ss-44-run-spreadsheets-behaviour-tests)
 - playwright component test: [DEV-12](#dev-12-prove-the-client-status-stack-and-fetchauth)
 - playwright config: [DEV-23](#dev-23-configure-the-test-and-lint-toolchains)
@@ -10493,7 +10496,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - user-restricted api: [HMRC-33](#hmrc-33-drive-hmrcs-sandbox-authorisation-flow-for-test-scripts)
 - usesperaccount: [BILL-59](#bill-59-create-a-custom-campaign-pass)
 - utm: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)
-- utm_campaign: [DATA-68](#data-68-sql-view-campaign-results-by-place), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
+- utm_campaign: [OPS-93](#ops-93-publish-demo-videos-to-youtube), [DATA-68](#data-68-sql-view-campaign-results-by-place), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
 - utm_source: [DATA-68](#data-68-sql-view-campaign-results-by-place), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
 - utr: [HMRC-27](#hmrc-27-validate-hmrc-identifiers-dates-and-amounts), [CH-15](#ch-15-file-a-company-tax-return-with-hmrc)
 - ux review: [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them)
@@ -10680,6 +10683,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - year-end sequence: [SS-08](#ss-08-generate-spreadsheet-packages-from-product-modules)
 - year-end summary: [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary), [HMRC-40](#hmrc-40-submit-and-manage-the-foreign-property-annual-summary-and-its-adjustments)
 - youtube channel config: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
+- youtube chapters: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - youtube check: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - youtube client secret: [DATA-44](#data-44-assert-google-oauth-client-configuration)
 - youtube data api: [DATA-46](#data-46-configure-the-youtube-channel-as-code)

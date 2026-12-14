@@ -18,7 +18,7 @@ describe("find_help", () => {
     const { matches } = findHelp(createSession(), { query: "How do I submit a VAT return?" });
     expect(matches[0]).toEqual({
       source: "Submit guide",
-      title: "How to submit a VAT return under MTD",
+      title: "Submit a VAT return online, Making Tax Digital, HMRC",
       summary: expect.stringMatching(/\S/),
       url: "https://submit.diyaccounting.co.uk/guide.html#submit-return",
     });
