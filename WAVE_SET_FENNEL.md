@@ -93,7 +93,7 @@ Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit
 
 **W1**: start (Sonnet): DGS3, then AA35 and DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`; each starts from its blizzard branch. site (Sonnet), after DGS3: DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending. ci-scope (Sonnet): TSC1, then PFT1 — `.github/workflows/test.yml`, `scripts/test-scope.mjs`; no shared file with the other W1 batches.
 
-W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: blizzard DGS3, AA35, DGS13 (branches `claude/blizzard-fennel-*`); cedar MAN27. Landed: ci-scope (TSC1 a800bb0a2, PFT1 1f285681d, from dynamo); DGS3 3785b2bf0 (blizzard). Site (DGS14, DGS22, DGS6) on dynamo from `claude/fennel-w01-3785b2b`. W3's apex (MAN12, MAN13) and everest (GLP8) build from W1's base now and land on W3's base. Beside: husky DGH1.
+W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: blizzard DGS3, AA35, DGS13 (branches `claude/blizzard-fennel-*`); cedar MAN27. Landed: ci-scope (TSC1 a800bb0a2, PFT1 1f285681d, from dynamo); DGS3 3785b2bf0 (blizzard); MAN27 ba892383f (cedar). MAN12 is done on `claude/apex-man12` (npm test GREEN) and waits for W3's base. Site (DGS14, DGS22, DGS6) on dynamo from `claude/fennel-w01-3785b2b`. W3's apex (MAN12, MAN13) and everest (GLP8) build from W1's base now and land on W3's base. Beside: husky DGH1.
 
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
@@ -105,7 +105,7 @@ W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: bli
 
 ### Submit
 
-**W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: pending. minor (Sonnet): CHP1, RCP1, ACT1, TEV1, RPP1, CNX1; and the proofs of AL50 and AL51 on their next events — each in its own files; no shared file with the other W1 batches.
+**W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: on main (eb5cd44d2a); the operator's three choices are the DSC11 task. minor (Sonnet): CHP1, RCP1, ACT1, TEV1, RPP1, CNX1; and the proofs of AL50 and AL51 on their next events — each in its own files; no shared file with the other W1 batches.
 
 W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL1; cyclone DSC11; dusk CHP1, RCP1; flint ACT1, TEV1; garnet RPP1, CNX1; harbour WLH1, DEP6 (beside rows that change code ride this set's pull request). Landed: WLH1 a9d437c765, DEP6 ab21ce5e9f (harbour); RPP1 0234f8ac7e (garnet); ACT1 029ceddcbc, TEV1 b4fa04abd3 (flint).
 
