@@ -21,9 +21,11 @@ import {
   http404NotFoundResponse,
   http429TooManyRequestsResponse,
   http502BadGatewayResponse,
+  http504GatewayTimeoutResponse,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { HttpTimeoutError } from "../../lib/httpFetch.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { companiesHouseHttpGet, isValidCompanyNumber } from "../../services/companiesHouseApi.js";
 import {
@@ -132,6 +134,24 @@ async function budgetRefusal(request, kind) {
   return lookupLimitResponse(request, jsonHeaders(NO_STORE), refusal);
 }
 
+// A read that runs past its timeout answers a JSON 504 here, so API Gateway never answers its own 500.
+async function readCompaniesHouse(request, kind, endpoint, queryParams) {
+  try {
+    return { chResponse: await companiesHouseHttpGet(endpoint, queryParams) };
+  } catch (error) {
+    if (!(error instanceof HttpTimeoutError)) throw error;
+    countOriginRequest(kind, "timeout");
+    logger.warn({ message: "A Companies House read timed out", kind, url: error.url, timeoutMs: error.timeoutMs });
+    return {
+      answer: http504GatewayTimeoutResponse({
+        request,
+        headers: jsonHeaders(NO_STORE),
+        message: "Companies House is slow to answer. Try again in a few minutes.",
+      }),
+    };
+  }
+}
+
 function badRequest(request, kind, message) {
   countOriginRequest(kind, "invalid");
   return http400BadRequestResponse({ request, headers: jsonHeaders(NO_STORE), message });
@@ -153,7 +173,8 @@ export async function ingestHandler(event) {
     if (!valid) return badRequest(request, "lookup", "Invalid company number - must be 8 characters");
     const refusal = await budgetRefusal(request, "lookup");
     if (refusal) return refusal;
-    const chResponse = await companiesHouseHttpGet(`/company/${normalised}`);
+    const { chResponse, answer } = await readCompaniesHouse(request, "lookup", `/company/${normalised}`);
+    if (answer) return answer;
     if (!chResponse.ok) return failureResponse(request, "lookup", chResponse);
     countOriginRequest("lookup", "found");
     return http200OkResponse({
@@ -169,7 +190,11 @@ export async function ingestHandler(event) {
   }
   const refusal = await budgetRefusal(request, "search");
   if (refusal) return refusal;
-  const chResponse = await companiesHouseHttpGet("/search/companies", { q: query, items_per_page: MAX_MATCHES });
+  const { chResponse, answer } = await readCompaniesHouse(request, "search", "/search/companies", {
+    q: query,
+    items_per_page: MAX_MATCHES,
+  });
+  if (answer) return answer;
   if (!chResponse.ok) return failureResponse(request, "search", chResponse);
   countOriginRequest("search", "found");
   return http200OkResponse({

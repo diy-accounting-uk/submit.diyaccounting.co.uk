@@ -190,6 +190,21 @@ describe("companiesHousePublicDeadlinesGet ingestHandler", () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  test.each([
+    ["lookup", { number: "00000008" }],
+    ["search", { q: "example" }],
+  ])("answers a JSON 504, not cached, and counts it when the %s read times out", async (kind, query) => {
+    mockFetch.mockRejectedValueOnce(Object.assign(new Error("The operation was aborted."), { name: "AbortError" }));
+
+    const response = await ingestHandler(get(query));
+
+    expect(response.statusCode).toBe(504);
+    expect(response.headers["Content-Type"]).toBe("application/json");
+    expect(response.headers["Cache-Control"]).toBe("no-store");
+    expect(parseResponseBody(response).message).toBe("Companies House is slow to answer. Try again in a few minutes.");
+    expect(originRequestMetrics().map((metric) => metric.dimensions)).toContainEqual({ Kind: kind, Outcome: "timeout" });
+  });
+
   test("answers 404 as JSON when Companies House has no such company", async () => {
     upstream(404, { errors: [{ error: "company-profile-not-found" }] });
     const response = await ingestHandler(get({ number: "00000008" }));
