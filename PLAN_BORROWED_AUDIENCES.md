@@ -23,7 +23,7 @@ Opened 2026-12-13. LKD1 is held in `WAVE_SET_FENNEL.md` and waits on VXL1. BA2 (
 
 ## The form
 
-Post a capability we built and gave away to a large community that is proud to share it. The community is mostly not our market; it carries the post to UK filers inside and around it. The capability is the headline and the product is the proof at the end. Every claim is checkable, no post carries a price or "sign up", links go in the first comment with `utm_source=<site>&utm_medium=social&utm_campaign=<community>`, and the operator posts from his own account after he reads the community's rules on self-promotion. The session drafts; it never posts.
+Post a capability we built and gave away to a large community that is proud to share it. The community is mostly not our market; it carries the post to UK filers inside and around it. The capability is the headline and the product is the proof at the end. Every claim is checkable, no post carries a price or "sign up", links go in the first comment with `utm_source=<site>&utm_medium=social&utm_campaign=<community>`, and the operator posts from his own account after he reads the community's rules on self-promotion. The session drafts; it never posts. The operator writes the words that go out: a draft is a fact sheet and a suggestion, because Hacker News forbids generated or AI-edited posts and comments and r/mcp removes promotion that reads as AI-written.
 
 ## Tasks
 
