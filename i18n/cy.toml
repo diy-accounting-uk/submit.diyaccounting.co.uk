@@ -777,8 +777,8 @@ hash = "06969571d87b"
 cy = '''Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-pro"]
-hash = "7329b7256561"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.'''
+hash = "5fc0464d9b22"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-tax-agent"]
 hash = "bc839cd690dc"

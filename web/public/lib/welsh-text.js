@@ -142,7 +142,7 @@ window.WELSH_TEXT = {
   "bundles.description-resident-ltd":
     "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-pro":
-    "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.",
+    "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-se":
     "Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-tax-agent":

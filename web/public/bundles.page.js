@@ -29,11 +29,12 @@ const BUNDLE_DESCRIPTIONS = {
       "bundles.description-resident-se",
       "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.",
     ),
-  "Submit VAT returns to HMRC and Accounts to Companies House. £39.99/yr / £3.99/mo, cancel anytime.": () =>
-    siteText(
-      "bundles.description-resident-pro",
-      "Submit VAT returns to HMRC and Accounts to Companies House. £39.99/yr / £3.99/mo, cancel anytime.",
-    ),
+  "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.":
+    () =>
+      siteText(
+        "bundles.description-resident-pro",
+        "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.",
+      ),
   "Manage a practice's clients and file for them, with everything in Resident Pro and no token limit. £199.99/yr / £19.99/mo, cancel anytime.":
     () =>
       siteText(
