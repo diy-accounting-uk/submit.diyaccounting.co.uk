@@ -35,6 +35,11 @@ GEN1 (the generated package's in-page donation choice) is on spreadsheets main (
 
 Google Pay was turned on in the live Stripe account on 2026-12-12; Apple Pay was already on.
 
+> Add a task for these buttons, the names are confusing: [Image #9] "Package ready to download" is not obvious that it leads to generation something like "Populate with Companies House data", and similarly "Generate" is "Generate <Your company> <year end> spreadsheets" and new download button "Download with optional donation" to be "Download <Your company> <year end> with
+>   optional donation" and the lower "Download with optional donation" is Download for March 2027 with optional donation" also see the confusing upper and lower buttons and repeated graphic [Image #10]. (board it but don't add to fenel unless it will go in without disrupting current work, perhaps in spreadsheets PR B.)
+
+(operator, 2026-12-14; the images are the download page's company lookup for DIY ACCOUNTING LIMITED, year ended 31 March 2027)
+
 ## Tasks
 
 | Id | Task | Repository | Waits on | Model | Size |
@@ -46,6 +51,7 @@ Google Pay was turned on in the live Stripe account on 2026-12-12; Apple Pay was
 | DON6a | Resident Pro's spreadsheet downloads list: the store and the API | submit | none | Opus | ~8 files |
 | DON6b | Resident Pro's "Download spreadsheets" page and its list | submit, spreadsheets | DON6a | Opus | ~12 files |
 | DON6c | The Resident Pro upsell line on the donate page and in GEN1's choice | spreadsheets, submit | DON6b | Sonnet | ~3 files |
+| DLB1 | The download page names each button for what it does, and the Workbook Links note shows once | spreadsheets | none | Sonnet | ~5 files |
 | DON7 | The PayPal Donate button's suggested amounts match Stripe's | PayPal account (operator) | DON1 | operator | 0 files |
 
 ### DON1. The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal
@@ -88,6 +94,19 @@ Proof: the browser tests open `download.html?stripe=success` and `download.html?
 Replace the general text ("we rely on voluntary donations to fund ongoing development…", `donate.template.html` lines 60 to 67) with facts the build reads, so the line is never stale: the number of days since 6 April of the current tax year on which the packages changed, the date of the latest, and the tax year whose rates they carry (for example "Updated on 36 days since 6 April 2026, the latest on 10 December, with the 2026-27 rates"). Read the days from `git log` of `packages/`; the deploy checks out the full history (`.github/workflows/deploy.yml` line 254, `fetch-depth: 0`).
 
 Write the line into `donate.template.html` through `scripts/build-donate-page.mjs`, and into GEN1's choice from the same output (`public/lib/donate-links.js`). Proof: the deployed page shows the figures, and a test fails when the source is missing.
+
+### DLB1. Button names on the download page, and one Workbook Links note
+
+On `download.html` with a company found (`public/lib/company-lookup.js`, `public/lib/generate-package.js`, `public/lib/linked-package-note.js`, `download.html` lines 97 to 118):
+
+1. The year-end choice's mark "Package ready to download" (`company-lookup.js` line 72) reads as the download. It starts the generation: name it for that, for example "Populate with Companies House data". "No package built yet" changes to match.
+2. The "Generate" button (`download.html` line 109) names the company and the year end: "Generate DIY ACCOUNTING LIMITED 31 March 2027 spreadsheets".
+3. The generated package's button (`generate-package.js` line 306) names the company and the year end: "Download DIY ACCOUNTING LIMITED 31 March 2027 with optional donation".
+4. The site package's button (`download.html` line 117, `#download-donate-btn`) names its period: "Download for March 2027 with optional donation", from the year end the page has chosen.
+5. The page shows the linked-package note (the text and the Workbook Links picture) twice when a generated package and the site package are both on the page (`generate-package.js` lines 316 and 330, `#download-linked-note`). Show it once, above both buttons, or once per package only when the two packages differ.
+6. With two download buttons on the page, each one sits with the package it downloads, so a reader can tell the generated package's button from the site package's.
+
+Tests: a browser test on the company lookup that reads each button's text with the company and the year end, and counts one Workbook Links picture. Screenshots at 1440 and 390; the `visual-review` skill judges them. `generate-package.js` also changes in DON6c (the upsell line in the generated choice): build DLB1 on spreadsheets B and keep both changes when B takes `main` after spreadsheets A merges.
 
 ### DON7. The PayPal Donate button's suggested amounts match Stripe's
 

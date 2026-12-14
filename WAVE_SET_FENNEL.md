@@ -67,7 +67,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27, TSC1, PFT1 |
+| spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27, TSC1, PFT1, DLB1 |
 | beside | DGH1, OCT7, CT25, CT26, BA2, AL48, ECR1, DSF4, ERA1, OWB1, DSH1, DSH2, CPA1, CPA2, DEP6, WLH1, DMARC2, OECR2, ODON2, DON7, CHL2, BA1, BA6 (on `NEXT.md`) |
 | submit | VXL1 to VXL6, LKD1, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11, CHP1, RCP1, ACT1, TEV1, AL50, AL51, RPP1, CNX1 |
 
@@ -105,7 +105,7 @@ W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: bli
 
 **W3**: ladder and tutorials. ladder (Opus): MAN12, then MAN13 (the sample books). tutorials (Opus): GLP8 (diya-gl's tutorial definitions and step checks). State: pending.
 
-**W4**: manuals (Sonnet, one batch each): MAN14, MAN15, MAN16, MAN17, MAN18; then course (Opus): MAN22, then MAN23. State: MAN14 to MAN18 building on `claude/fennel-b-base` (2473b1ce6: MAN12 and MAN13 plus a reference commit that never lands): cedar MAN14, everest MAN15, apex MAN16, husky MAN17, fusion MAN18. Spreadsheets B lands on `claude/fennel-b` (from f944a6c): MAN12 5865e7895, MAN13 4f024efb9, MAN14 607092380, MAN15 e2b6d5088 (cedar integrates each manual after the first).
+**W4**: manuals (Sonnet, one batch each): MAN14, MAN15, MAN16, MAN17, MAN18; then course (Opus): MAN22, then MAN23. State: MAN14 to MAN18 building on `claude/fennel-b-base` (2473b1ce6: MAN12 and MAN13 plus a reference commit that never lands): cedar MAN14, everest MAN15, apex MAN16, husky MAN17, fusion MAN18. Spreadsheets B lands on `claude/fennel-b` (from f944a6c): MAN12 5865e7895, MAN13 4f024efb9, MAN14 607092380, MAN15 e2b6d5088 (cedar integrates each manual after the first). DLB1 (the download page's button names and one Workbook Links note; operator, 2026-12-14) builds on husky on `claude/fennel-b-e2b6d50`: it changes no file of B's other tasks, and its `generate-package.js` change meets DON6c's when B takes `main` after spreadsheets A.
 
 **Look wave**: DGS7 over every view at 1440, 390 and 320, light and dark.
 
@@ -132,7 +132,7 @@ Four pull requests, in this order (operator, 2026-12-14):
 |---|---|---|---|
 | Spreadsheets A | W1, W2 book, GLP8 (W3 tutorials), DGS7 | when its waves are gated | first |
 | Submit 1 | Submit W1, W2 tutor (SUB6), the look wave without MAN21 and MAN20 | when its waves are gated | after spreadsheets A is on prod |
-| Spreadsheets B | MAN12, MAN13, MAN14 to MAN18, MAN22, MAN23 | built beside submit 1 | after spreadsheets A, beside submit 1 |
+| Spreadsheets B | MAN12, MAN13, MAN14 to MAN18, MAN22, MAN23, DLB1 | built beside submit 1 | after spreadsheets A, beside submit 1 |
 | Submit 2 | MAN24, MAN25, MAN21, MAN20 | after spreadsheets B is on prod | last; fennel closes with it |
 
 1. Spreadsheets A: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 by its proof), `/auto-merge --merge`, prod proofs. Its release of diya-gl carries GLP8 for SUB6's pin.
