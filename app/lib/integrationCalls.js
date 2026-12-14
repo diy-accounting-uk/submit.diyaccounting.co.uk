@@ -110,13 +110,26 @@ function buildItem({ org, target, api, actor, url, method, startedAt, durationMs
 }
 
 /**
- * The actor class of the caller of an outbound call. A request, which carries a request id, has
- * the class of the signed-in user. A scheduled job has no request id and is `system`.
+ * The actor class of the caller of an outbound call. A class set with setCallActor wins. A
+ * request, which carries a request id, otherwise has the class of the signed-in user. A scheduled
+ * job has no request id and is `system`.
  *
  * @returns {"customer"|"operator"|"test-user"|"probe"|"system"}
  */
 export function callActorClass() {
+  const callActor = context.get("callActor");
+  if (callActor) return callActor;
   return context.get("requestId") ? resolveActorClass() : "system";
+}
+
+/**
+ * Set the actor class that the invocation's later outbound calls record. A request with no
+ * signed-in user, such as a Stripe webhook, knows the account from the event it handles.
+ *
+ * @param {"customer"|"operator"|"test-user"|"probe"|"system"} actor - The class of the event's account
+ */
+export function setCallActor(actor) {
+  context.set("callActor", actor);
 }
 
 /**

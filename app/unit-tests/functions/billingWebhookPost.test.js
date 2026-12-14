@@ -195,6 +195,7 @@ vi.mock("@app/lib/customerEmailRequest.js", () => ({
 }));
 
 import { ingestHandler } from "@app/functions/billing/billingWebhookPost.js";
+import { callActorClass } from "@app/lib/integrationCalls.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -2222,6 +2223,57 @@ describe("billingWebhookPost", () => {
     expect(subscriptionRecord.actor).toBe("test-user");
     const [, bundleRecord] = mockPutBundleByHashedSub.mock.calls[0];
     expect(bundleRecord.actor).toBe("test-user");
+  });
+
+  describe("the actor that the webhook's Stripe calls record", () => {
+    const actorsAtSubscriptionRetrieve = () => {
+      const actors = [];
+      mockSubscriptionsRetrieve.mockImplementation(async (id) => {
+        actors.push(callActorClass());
+        return { id, status: "active", current_period_end: Math.floor(Date.now() / 1000) + 30 * 86400 };
+      });
+      return actors;
+    };
+
+    test.each([
+      ["synthetic-local@test.diyaccounting.co.uk", "test-user"],
+      ["real.customer@example.com", "customer"],
+    ])("checkout.session.completed for %s records its Stripe call as %s", async (email, actor) => {
+      const actors = actorsAtSubscriptionRetrieve();
+      const payload = buildCheckoutSessionPayload({ customer_email: email });
+      mockWebhooksConstructEvent.mockReturnValue(payload);
+
+      await ingestHandler(buildWebhookEvent(payload));
+
+      expect(actors).toEqual([actor]);
+    });
+
+    test.each([
+      ["test-user", true, "test-user"],
+      ["customer", false, "customer"],
+    ])(
+      "invoice.paid for a subscription whose record holds %s records its Stripe call by the record",
+      async (recordActor, livemode, actor) => {
+        const actors = actorsAtSubscriptionRetrieve();
+        mockGetSubscription.mockResolvedValue({
+          pk: "stripe#sub_test_456",
+          hashedSub: "hashed_sub_value",
+          bundleId: "resident-pro",
+          actor: recordActor,
+        });
+        const payload = {
+          id: "evt_test_invoice_call_actor",
+          type: "invoice.paid",
+          livemode,
+          data: { object: { id: "in_test_call_actor", parent: { subscription_details: { subscription: "sub_test_456" } } } },
+        };
+        mockWebhooksConstructEvent.mockReturnValue(payload);
+
+        await ingestHandler(buildWebhookEvent(payload));
+
+        expect(actors).toEqual([actor]);
+      },
+    );
   });
 
   test("invoice.paid publishes subscription-renewed with hashedSub in detail", async () => {

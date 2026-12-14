@@ -12,6 +12,7 @@ import {
   recordedFetch,
   recordIntegrationCall,
   callActorClass,
+  setCallActor,
   integrationApi,
   integrationApiForGovTalk,
   INTEGRATION_CALL_RECORD_FAILED_METRIC,
@@ -260,6 +261,13 @@ describe("lib/integrationCalls", () => {
       expect(context.run(request, () => callActorClass())).toBe("test-user");
       expect(context.run(new Map([["requestId", "test_req-2"]]), () => callActorClass())).toBe("test-user");
       expect(context.run(new Map([["requestId", "req-3"]]), () => callActorClass())).toBe("customer");
+    });
+
+    it("reads the class that the invocation set for a request with no signed-in user", () => {
+      const webhookRequest = new Map([["requestId", "req-4"]]);
+      context.run(webhookRequest, () => setCallActor("test-user"));
+      expect(context.run(webhookRequest, () => callActorClass())).toBe("test-user");
+      expect(context.run(new Map([["requestId", "req-5"]]), () => callActorClass())).toBe("customer");
     });
   });
 
