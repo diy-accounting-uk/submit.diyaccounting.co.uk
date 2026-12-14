@@ -550,6 +550,7 @@ describe("listing register", () => {
     expect(register.listings.length).toBeGreaterThanOrEqual(25);
     for (const listing of register.listings) expect(LISTING_STATES, listing.id).toContain(listing.state);
     expect(register.listings.filter((l) => l.state === "live").map((l) => l.id)).toEqual([
+      "capterra",
       "trustpilot",
       "saashub",
       "saashub-diy-accounting",
@@ -612,6 +613,7 @@ describe("listing register", () => {
     const withoutUrl = structuredClone(register);
     withoutUrl.listings.find((l) => l.id === "featuredcustomers").url = "";
     expect(liveListings(register).map((l) => l.id)).toEqual([
+      "capterra",
       "trustpilot",
       "saashub",
       "saashub-diy-accounting",
@@ -624,6 +626,7 @@ describe("listing register", () => {
       "freeindex",
     ]);
     expect(liveListings(withoutUrl).map((l) => l.id)).toEqual([
+      "capterra",
       "trustpilot",
       "saashub",
       "saashub-diy-accounting",
