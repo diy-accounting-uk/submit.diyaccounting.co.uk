@@ -103,7 +103,7 @@ W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: bli
 
 W1 gate (spreadsheets): gated aefc2d3 with `main` merged, on dynamo, 2026-12-14: `npm test --all` VERDICT GREEN (unit 293, calc 4 products, browser 62, infra) before and after its visual-review fixes; landed as 47f4bcdc1 (merge of `main` 7488ea263) and 59f937135 (toast, phone header, reversal mark). For DGS7: at 320 the start page's h1 cuts to "Open a DIYA-GL bo" with no ellipsis; at 320 and 390 the footer links overlap "Where your book is kept"; on `main` already, the entries grid's headers overlap at 390 and the donation prompt covers the Year table's last column at 1440.
 
-**W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: DGS4 then DGS19 building on blizzard on `claude/fennel-w01-884b86b` (W1 less DGS6, which builds beside it in other `shell.js` functions); DON6c building on fusion (spreadsheets) and dusk (submit). GLI1 landed on `claude/fennel-w01` (388cc3ff1).
+**W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: DGS4 then DGS19 building on blizzard on `claude/fennel-w01-884b86b` (W1 less DGS6, which builds beside it in other `shell.js` functions); DON6c landed (spreadsheets 116478faf, submit 5bbdac9756). GLI1 landed on `claude/fennel-w01` (388cc3ff1).
 
 **W3**: ladder and tutorials. ladder (Opus): MAN12, then MAN13 (the sample books). tutorials (Opus): GLP8 (diya-gl's tutorial definitions and step checks). State: pending.
 
