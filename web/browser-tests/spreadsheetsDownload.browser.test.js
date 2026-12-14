@@ -84,6 +84,7 @@ async function serveSite(page, account) {
     const url = new URL(request.url());
     if (url.origin === SPREADSHEETS_ORIGIN) {
       if (url.pathname === "/catalogue.toml") return route.fulfill({ status: 200, contentType: "text/plain", body: CATALOGUE });
+      if (url.pathname === account.missingScript) return route.fulfill({ status: 404, body: "" });
       if (url.pathname in SPREADSHEETS_SCRIPTS) {
         return route.fulfill({
           status: 200,
@@ -203,6 +204,20 @@ test.describe("Download spreadsheets", () => {
     expect(loaded.article).toBe(`${SPREADSHEETS_ORIGIN}/articles/linked-workbooks-show-blank-or-wrong-figures.html`);
     expect(loaded.image).toBe(`${SPREADSHEETS_ORIGIN}/images/workbook-links-panel.png`);
     expect(loaded.note).toBe("function");
+    await expect(page.locator("#company-search-btn")).toBeEnabled();
+  });
+
+  test("Find company stays disabled when the company lookup cannot be loaded", async ({ page }) => {
+    const account = { downloads: [], missingScript: "/lib/company-lookup.js" };
+    await serveSite(page, account);
+    await page.goto(`${BASE}/spreadsheets/download.html`, { waitUntil: "networkidle" });
+    await page.locator("#product-select").selectOption("Company");
+
+    await expect(page.locator("#company-status")).toHaveText(
+      "The company lookup could not be loaded. You can still choose a year end from the list.",
+      { timeout: 15000 },
+    );
+    await expect(page.locator("#company-search-btn")).toBeDisabled();
   });
 
   test("Delete takes a download off the list", async ({ page }) => {

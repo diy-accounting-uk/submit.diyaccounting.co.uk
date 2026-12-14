@@ -291,6 +291,8 @@ window.siteText =
       },
       generatePackage.choose,
     );
+    // Find company does nothing until the lookup has wired it, so it waits disabled until here.
+    document.getElementById("company-search-btn").disabled = false;
   }
 
   function generateAgain(download) {
