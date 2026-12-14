@@ -59,6 +59,7 @@ on:
           - 'accounting-spreadsheet-profit'
           - 'vat-from-excel-self-employed'
           - 'vat-from-excel-company'
+          - 'accounts-and-tax-from-excel-company'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'

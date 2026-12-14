@@ -1,0 +1,1103 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "accounts-and-tax-from-excel-company",
+  "title": "File your company accounts and Company Tax Return from your Excel spreadsheet",
+  "description": "A limited company enters its last sales, a purchase and two bank lines of the year in the Company Excel package, saves it, drops the saved package on Submit's Company Tax Return form, sends the accounts to Companies House and the return to HMRC as one filing on the test services, and sees both accepted. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "auth": "user",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/companies-house/fileCompanyTaxReturn.html",
+    "web/public/companies-house/filings.html"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Company 2026-03-31 (Mar26) Excel 2007' --saved-package target/collabora/accounts-and-tax-from-excel-company.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000,
+    "besideSite": true
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "sales-setup",
+      "chapter": "Sales",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Sales.xlsx",
+          "note": "The host's start page opens a fresh copy of Sales.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "chapter": "Sales",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A5",
+          "caption": "This is the Sales workbook of the Company package, one sheet a month.",
+          "headline": "Your Sales workbook",
+          "keyWord": "Sales",
+          "instruction": "Download the Company package for your year end from the spreadsheets site and open Sales.xlsx.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "02/03/2026",
+          "then": "Tab",
+          "caption": "The last sales of the year go on the March sheet.",
+          "headline": "Date of the sale",
+          "keyWord": "March",
+          "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Northgate Logistics Ltd",
+          "then": "Tab",
+          "caption": "Then the customer.",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "instruction": "Enter the customer's name.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "INV-0412",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Software development, February",
+          "then": "Tab",
+          "caption": "The invoice and what it was for.",
+          "headline": "Invoice and work",
+          "keyWord": "invoice",
+          "instruction": "Enter the invoice number and a description.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab",
+          "caption": "The letter sorts the sale. A is your main product.",
+          "headline": "Letter A: sales",
+          "keyWord": "A",
+          "instruction": "Enter the sales code letter, such as a for your main product.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "7200",
+          "then": "Enter",
+          "caption": "And the amount with VAT: £7,200.",
+          "headline": "Amount: £7,200",
+          "keyWord": "7,200",
+          "instruction": "Enter the amount of the sale, including VAT.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6",
+          "caption": "A second sale: £3,600 for support.",
+          "headline": "A second sale",
+          "keyWord": "second",
+          "instruction": "Enter each sale on its own row.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "16/03/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Harbour Lane Joinery Ltd",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "INV-0413",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Support contract, March",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "3600",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "purchases-setup",
+      "chapter": "Purchases",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Purchases.xlsx",
+          "note": "The host's start page opens a fresh copy of Purchases.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "chapter": "Purchases",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A5",
+          "caption": "Now the Purchases workbook: an advert for the company.",
+          "headline": "A purchase",
+          "keyWord": "Purchases",
+          "instruction": "Open Purchases.xlsx and choose the month's sheet.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "10/03/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Trade Press Media",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "TPM-2291",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Advert, spring issue",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab",
+          "caption": "A is for advertising and promotion.",
+          "headline": "Letter A: advertising",
+          "keyWord": "A",
+          "instruction": "Enter the expense code letter, such as a for advertising.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "480",
+          "then": "Enter",
+          "caption": "It cost £480 with VAT.",
+          "headline": "Amount: £480",
+          "keyWord": "480",
+          "instruction": "Enter the amount of the purchase, including VAT.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save"
+        }
+      ]
+    },
+    {
+      "id": "bank-setup",
+      "chapter": "Bank",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Currentaccount.xlsx",
+          "note": "The host's start page opens a fresh copy of Currentaccount.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "chapter": "Bank",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6",
+          "caption": "The Current account workbook matches your bank statement.",
+          "headline": "Your bank lines",
+          "keyWord": "bank",
+          "instruction": "Open Currentaccount.xlsx and enter each receipt and payment from your bank statement.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/03/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Northgate Logistics Ltd",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "INV-0412",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "DR",
+          "then": "Tab",
+          "caption": "The customer paid: DR is money from a customer.",
+          "headline": "DR: a customer paid",
+          "keyWord": "DR",
+          "instruction": "Enter DR for money a customer paid the company.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "7200",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!S6",
+          "caption": "And the payment for the advert.",
+          "headline": "A payment",
+          "keyWord": "payment",
+          "instruction": "Enter each payment in the payments columns.",
+          "crop": {
+            "cells": "Mar!S1:X8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "24/03/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Trade Press Media",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "TPM-2291",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "CR",
+          "then": "Tab",
+          "caption": "CR is a supplier paid.",
+          "headline": "CR: a supplier paid",
+          "keyWord": "CR",
+          "instruction": "Enter CR for a payment to a supplier.",
+          "crop": {
+            "cells": "Mar!S1:X8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "480",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Now Submit, against the Companies House and HMRC test services.",
+          "headline": "Now the filing",
+          "keyWord": "test"
+        },
+        {
+          "action": "point",
+          "target": "#dynamicActivities",
+          "dwellMs": 300
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account keeps your filings in one place.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "subscription",
+      "chapter": "Resident Ltd",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Bundles decide which activities you can run.",
+          "headline": "Open your bundles",
+          "keyWord": "bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Ltd",
+          "testPass": true,
+          "caption": "Resident Ltd opens the Company Tax Return filing.",
+          "headline": "Unlock the tax return",
+          "keyWord": "tax"
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          },
+          "caption": "Every activity starts from the home page.",
+          "headline": "Go to activities",
+          "keyWord": "activities"
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('File Company Tax Return (HMRC)')",
+          "label": "Waiting for the subscription to unlock the activity"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "company-lookup",
+      "chapter": "Which company?",
+      "still": true,
+      "steps": [
+        {
+          "action": "point",
+          "target": {
+            "role": "button",
+            "name": "File Company Tax Return (HMRC)"
+          },
+          "caption": "Open File Company Tax Return to find the company.",
+          "headline": "Find the company",
+          "keyWord": "company",
+          "instruction": "Choose File Company Tax Return (HMRC) on the activities page.",
+          "dwellMs": 500
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "File Company Tax Return (HMRC)"
+          },
+          "expectsNavigation": true
+        },
+        {
+          "action": "await",
+          "until": "#companyForm",
+          "label": "Opening the company lookup form"
+        },
+        {
+          "action": "type",
+          "target": "#companyNumber",
+          "text": "00000007",
+          "clear": true,
+          "caption": "Type the company number.",
+          "headline": "Enter the company number",
+          "keyWord": "number",
+          "instruction": "Enter your company number."
+        },
+        {
+          "action": "click",
+          "target": "#companyLookupBtn",
+          "caption": "Look up the company with Companies House.",
+          "headline": "Look up the company",
+          "keyWord": "company",
+          "instruction": "Choose Look up company."
+        },
+        {
+          "action": "await",
+          "until": "#formView",
+          "label": "Looking up the company"
+        },
+        {
+          "action": "point",
+          "target": "#formCompanyName",
+          "caption": "Companies House confirms the company name.",
+          "headline": "Confirm the company name",
+          "keyWord": "name",
+          "dwellMs": 400,
+          "instruction": "Check that the company name Companies House shows is the company you mean."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "import-package",
+      "chapter": "Fill from your spreadsheet",
+      "still": true,
+      "steps": [
+        {
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "target/collabora/accounts-and-tax-from-excel-company.zip",
+          "caption": "Drop your saved package zip on the form.",
+          "headline": "Drop your spreadsheet",
+          "keyWord": "Drop",
+          "instruction": "Zip your saved package and drop the zip on the box that says Drop a file here.",
+          "name": "GB Accounts Company 2026-03-31 (Mar26) Excel 2007.zip",
+          "note": "The sheet host writes the saved package to this path after each sheetSave."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('Filled')",
+          "label": "Reading the workbooks",
+          "scrollTo": "#accountsRegime",
+          "timeoutMs": 60000,
+          "caption": "The accounts and the tax figures fill from your spreadsheet.",
+          "headline": "The form fills itself",
+          "keyWord": "fills",
+          "instruction": "Read the status line that says the accounts and tax figures are filled from the package."
+        },
+        {
+          "action": "scroll",
+          "target": "#microCurrentTurnover"
+        },
+        {
+          "action": "point",
+          "target": "tr:has(#microCurrentTurnover) > :first-child",
+          "dwellMs": 500,
+          "caption": "Turnover comes from your Sales workbook.",
+          "headline": "Turnover from your sales",
+          "keyWord": "Turnover",
+          "instruction": "Check Turnover against the Sales workbook's totals."
+        },
+        {
+          "action": "fill",
+          "target": "#directorDateApproved",
+          "value": "{{daysAgo:7}}",
+          "note": "The package holds no approval date."
+        },
+        {
+          "action": "type",
+          "target": "#tradeName",
+          "text": "Software development",
+          "clear": true,
+          "scrollTo": "#tradeName",
+          "caption": "Name the trade. The spreadsheet's principal activity starts it.",
+          "headline": "The trade name",
+          "keyWord": "trade",
+          "instruction": "Check the trade name, and change it when the trade has another name."
+        },
+        {
+          "action": "type",
+          "target": "#directorName",
+          "text": "Sam Patel",
+          "clear": true,
+          "scrollTo": "#directorName",
+          "caption": "Name the director who approves the accounts.",
+          "headline": "The approving director",
+          "keyWord": "director",
+          "instruction": "Enter the name of the director who approves the accounts."
+        },
+        {
+          "action": "scroll",
+          "target": "#workedTax"
+        },
+        {
+          "action": "point",
+          "target": "#workedTax",
+          "scrollTo": "#workedTax",
+          "dwellMs": 700,
+          "caption": "The tax is worked out beside your answers.",
+          "headline": "The tax is worked out",
+          "keyWord": "tax",
+          "instruction": "Read the tax that is worked out beside your answers."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "accounts-and-tax-from-excel-company-filled"
+        }
+      ]
+    },
+    {
+      "id": "send-to-both",
+      "chapter": "Send to both",
+      "still": true,
+      "steps": [
+        {
+          "action": "scroll",
+          "target": "#sendToBoth"
+        },
+        {
+          "action": "point",
+          "target": "#sendToBoth",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Where the accounts go"
+          },
+          "dwellMs": 500,
+          "caption": "The accounts can go to HMRC alone, or to Companies House and HMRC together.",
+          "headline": "Choose where they go",
+          "keyWord": "where",
+          "instruction": "Read the Send to choice: HMRC alone, or Companies House and HMRC together."
+        },
+        {
+          "action": "click",
+          "target": "#sendToBoth",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Where the accounts go"
+          },
+          "caption": "Choose to send to Companies House and to HMRC.",
+          "headline": "Send to both",
+          "keyWord": "both",
+          "instruction": "Choose Send to Companies House and to HMRC."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "point",
+          "target": "#sendTo-hint",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Where the accounts go"
+          },
+          "dwellMs": 600,
+          "caption": "Companies House gets the accounts first. HMRC follows when it accepts them.",
+          "headline": "Companies House first",
+          "keyWord": "first",
+          "instruction": "Read the hint under the send choice: Companies House gets the accounts first."
+        },
+        {
+          "action": "point",
+          "target": "#companiesHouseMicroNote",
+          "scrollTo": "#accountsRegime",
+          "dwellMs": 600,
+          "caption": "Companies House gets the balance sheet and notes. HMRC also gets the profit and loss.",
+          "headline": "What Companies House gets",
+          "keyWord": "Companies",
+          "instruction": "Read the note that lists what each recipient receives."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "finish-form",
+      "chapter": "Complete the answers",
+      "still": true,
+      "steps": [
+        {
+          "action": "scroll",
+          "target": "#utr"
+        },
+        {
+          "action": "type",
+          "target": "#declarantName",
+          "text": "Sam Patel",
+          "clear": true,
+          "scrollTo": {
+            "role": "heading",
+            "name": "Declaration"
+          },
+          "caption": "Type the name of the director who signs the return.",
+          "headline": "Who signs",
+          "keyWord": "signs",
+          "instruction": "Enter the name of the person signing the declaration."
+        },
+        {
+          "action": "type",
+          "target": "#utr",
+          "text": "8596148860",
+          "clear": true,
+          "caption": "Type the company's Unique Taxpayer Reference.",
+          "headline": "Enter the UTR",
+          "keyWord": "UTR",
+          "scrollTo": {
+            "text": "Tax reference (box 3)"
+          },
+          "instruction": "Enter the Tax reference."
+        },
+        {
+          "action": "click",
+          "target": "#statementSection477Exemption"
+        },
+        {
+          "action": "click",
+          "target": "#statementMembersNotRequiredAudit"
+        },
+        {
+          "action": "click",
+          "target": "#statementDirectorsResponsibilities"
+        },
+        {
+          "action": "click",
+          "target": "#statementMicroEntityProvisions",
+          "caption": "Accept the four statutory statements.",
+          "headline": "Accept the statements",
+          "keyWord": "statements",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Statements"
+          },
+          "instruction": "Tick each of the four statements under Statements to accept."
+        },
+        {
+          "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
+          "action": "click",
+          "target": "#declarationAccepted",
+          "caption": "Tick the declaration to confirm the return is accurate.",
+          "headline": "Confirm the declaration",
+          "keyWord": "declaration",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Statements"
+          },
+          "instruction": "Tick the declaration that the return is correct and complete."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "chapter": "Review the return",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#previewBtn"
+        },
+        {
+          "action": "await",
+          "until": "#ct600Table tbody tr",
+          "label": "Working out the CT600",
+          "scrollTo": "#previewView"
+        },
+        {
+          "action": "rest"
+        },
+        {
+          "action": "point",
+          "target": "#previewView h2",
+          "scrollTo": "#previewView",
+          "dwellMs": 500,
+          "caption": "Preview the return before anything is sent.",
+          "headline": "Preview the return",
+          "keyWord": "Preview",
+          "instruction": "Choose Preview the return, then read it before anything is sent."
+        },
+        {
+          "action": "scroll",
+          "target": "#ct600Table"
+        },
+        {
+          "action": "scroll",
+          "target": "#reviewSendTo"
+        },
+        {
+          "action": "point",
+          "target": "#review-row-sendTo",
+          "scrollTo": "#reviewSendTo",
+          "dwellMs": 700,
+          "caption": "The review says Companies House gets the accounts first, then HMRC.",
+          "headline": "Companies House first",
+          "keyWord": "first",
+          "instruction": "Read the review row that says Companies House gets the accounts first."
+        },
+        {
+          "action": "point",
+          "target": "#review-row-hmrcAccounts",
+          "dwellMs": 700,
+          "caption": "HMRC receives the full accounts with the return.",
+          "headline": "What HMRC receives",
+          "keyWord": "HMRC",
+          "instruction": "Read the review row that lists the accounts HMRC receives."
+        },
+        {
+          "action": "point",
+          "target": "#ct600Table",
+          "caption": "These are the CT600 boxes as HMRC will receive them.",
+          "headline": "The CT600 boxes",
+          "keyWord": "CT600",
+          "dwellMs": 600,
+          "scrollTo": "#ct600Table",
+          "instruction": "Check the CT600 boxes as HMRC will receive them."
+        },
+        {
+          "action": "scroll",
+          "target": "#computationsTable"
+        },
+        {
+          "action": "point",
+          "target": "#computationsTable",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Computations"
+          },
+          "caption": "The tax computation sits beside the return.",
+          "headline": "The tax computation",
+          "keyWord": "computation",
+          "dwellMs": 600,
+          "instruction": "Read the tax computation under the CT600 boxes."
+        },
+        {
+          "action": "hold",
+          "ms": 1000
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "File it",
+      "still": true,
+      "steps": [
+        {
+          "action": "scroll",
+          "target": "#companyAuthCode"
+        },
+        {
+          "action": "type",
+          "target": "#companyAuthCode",
+          "text": "SIMCS01",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the company's Companies House authentication code.",
+          "headline": "Enter the auth code",
+          "keyWord": "code",
+          "instruction": "Enter the Company authentication code that Companies House issued."
+        },
+        {
+          "action": "type",
+          "target": "#gatewayUserId",
+          "text": "584203917461",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the company's Government Gateway user ID.",
+          "headline": "Enter the Gateway user ID",
+          "keyWord": "Gateway",
+          "instruction": "Enter the Government Gateway user ID."
+        },
+        {
+          "action": "type",
+          "target": "#gatewayPassword",
+          "text": "dummy-gateway-password",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the Government Gateway password.",
+          "headline": "Enter the password",
+          "keyWord": "password",
+          "instruction": "Enter the Government Gateway password."
+        },
+        {
+          "action": "point",
+          "target": "#submitReturnBtn",
+          "dwellMs": 500,
+          "caption": "Send the accounts to Companies House, then the return to HMRC.",
+          "headline": "Send to both",
+          "keyWord": "both",
+          "instruction": "Choose Submit to HMRC to send the accounts and then the return."
+        },
+        {
+          "action": "click",
+          "target": "#submitReturnBtn"
+        },
+        {
+          "action": "hold",
+          "ms": 300
+        },
+        {
+          "action": "await",
+          "until": "#resultView",
+          "label": "Submitting the return"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "chapter": "The outcome",
+      "still": true,
+      "steps": [
+        {
+          "action": "await",
+          "until": "#companiesHouseOutcome:has-text('Companies House accepted the accounts')",
+          "label": "Waiting for Companies House",
+          "timeoutMs": 120000,
+          "scrollTo": "#companiesHouseHeading",
+          "caption": "Companies House accepts the accounts first.",
+          "headline": "Companies House accepts",
+          "keyWord": "accepts",
+          "instruction": "Read the Companies House outcome to check it accepted the accounts."
+        },
+        {
+          "action": "await",
+          "until": "#returnResult:has-text('ACCEPTED')",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 120000,
+          "caption": "Then HMRC accepts the Company Tax Return.",
+          "headline": "HMRC accepts the return",
+          "keyWord": "HMRC",
+          "instruction": "Read the result to check that HMRC accepted the Company Tax Return."
+        },
+        {
+          "action": "point",
+          "target": "#returnIrmark",
+          "caption": "The IRmark proves the return arrived unchanged.",
+          "headline": "The IRmark",
+          "keyWord": "IRmark",
+          "dwellMs": 600,
+          "instruction": "Read the IRmark in the result and keep it with your record."
+        },
+        {
+          "action": "point",
+          "target": "#jointAccepted",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Return result"
+          },
+          "dwellMs": 800,
+          "caption": "Both filings are accepted under one entry.",
+          "headline": "Both filings accepted",
+          "keyWord": "Both",
+          "instruction": "Read the result that shows both filings as accepted under one entry."
+        },
+        {
+          "action": "hold",
+          "ms": 2000
+        },
+        {
+          "action": "goto",
+          "url": "/hmrc/receipt/receipts.html",
+          "waitFor": "#receiptsTable .receipt-label",
+          "scrollTo": "#receiptsTable"
+        },
+        {
+          "action": "point",
+          "target": ".receipt-label",
+          "caption": "Your receipts page lists the accounts and the return as one filing.",
+          "headline": "One filing, two receipts",
+          "keyWord": "two",
+          "instruction": "Choose Receipts to find the accounts and the return listed as one filing.",
+          "dwellMs": 500
+        },
+        {
+          "action": "hold",
+          "ms": 2000
+        },
+        {
+          "action": "click",
+          "target": ".receipt-label >> nth=0",
+          "expectsNavigation": true,
+          "caption": "Open your copy of the Company Tax Return.",
+          "headline": "Open your copy",
+          "keyWord": "copy",
+          "instruction": "Choose the first receipt to open your copy of the Company Tax Return."
+        },
+        {
+          "action": "await",
+          "until": "#filingContent iframe.filed-document",
+          "label": "Loading your copy"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "scroll",
+          "to": "bottom",
+          "caption": "It ends with the status and the date filed.",
+          "headline": "Status and date filed",
+          "keyWord": "filed",
+          "instruction": "Scroll to the end of the filing to read the status and the date filed."
+        },
+        {
+          "action": "hold",
+          "ms": 4000
+        },
+        {
+          "action": "still",
+          "name": "accounts-and-tax-from-excel-company-result"
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        }
+      ]
+    }
+  ]
+}

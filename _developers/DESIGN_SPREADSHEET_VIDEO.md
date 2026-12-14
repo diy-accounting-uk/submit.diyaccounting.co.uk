@@ -280,3 +280,20 @@ has one sheet a month; Sales and Purchases rows start at row 5, Current account 
 The script enters a £2,400 sale in July 2025, a £1,200 sale in August, a £720 purchase in July
 and the two bank lines, then files the quarter ending 30 September 2025 on the simulator. diya-gl 1.2.115
 derives box 1 £600, box 4 £120, box 5 £480, box 6 £3,000 and box 7 £600 from that package.
+
+The Company package holds thirteen workbooks; the video fills three. Each has one sheet a month
+(`Apr` to `Mar`). Sales and Purchases rows start at row 5, Currentaccount rows at row 6.
+
+| Workbook | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D description, E sales letter (`a` product A), F amount with VAT |
+| Purchases | A date, B supplier, C invoice, D description, E expense letter (`a` advertising), F amount with VAT |
+| Currentaccount receipts | A date, B source, C invoice, D reference, E code (`DR` a customer paid), F amount |
+| Currentaccount payments | S date, T supplier, U invoice, V cheque or direct debit, W code (`CR` a supplier paid), X amount |
+
+`videos/accounts-and-tax-from-excel-company.json` uses the Mar26 package (year ended 31 March
+2026), the period the simulator's Companies House answers for PRECISION CODE LTD (00000007). It
+enters sales of £7,200 and £3,600 and a £480 purchase on the March sheets, a receipt and a payment,
+then drops the saved package on `web/public/companies-house/fileCompanyTaxReturn.html` and files
+the accounts and the Company Tax Return together, as `videos/file-company-tax-return-with-accounts.json`
+does from a DIYA-GL book.
