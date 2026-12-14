@@ -264,6 +264,12 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // ListBucket lets a read of a book that is not there answer NoSuchKey, a 404, instead of AccessDenied.
+        this.diyaGlVersionGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
         practiceClientsTable.grant(this.diyaGlVersionGetLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlVersionGetLambda, region, account, props.envName());
         // The response helper warms the operator list on every API call
@@ -427,6 +433,12 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // ListBucket lets a read of a book that is not there answer NoSuchKey, a 404, instead of AccessDenied.
+        this.diyaGlDownloadGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
         this.diyaGlDownloadGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:GetObject", "s3:PutObject"))
@@ -492,6 +504,12 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksMetadataArnPattern))
                 .build());
+        // ListBucket lets a read of a book that is not there answer NoSuchKey, a 404, instead of AccessDenied.
+        this.diyaGlLinkPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
         bookLinkSealKeySecret.grantRead(this.diyaGlLinkPostLambda);
         practiceClientsTable.grant(this.diyaGlLinkPostLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlLinkPostLambda, region, account, props.envName());
@@ -530,6 +548,12 @@ public class DiyaGlStack extends Stack {
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksObjectsArnPattern))
+                .build());
+        // ListBucket lets a link to a book deleted since it was made answer NoSuchKey instead of AccessDenied.
+        this.diyaGlBookLinkGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
                 .build());
         bookLinkSealKeySecret.grantRead(this.diyaGlBookLinkGetLambda);
         // The response helper warms the operator list on every API call

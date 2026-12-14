@@ -562,6 +562,29 @@ class DiyaGlStackTest {
     }
 
     @Test
+    void everyFunctionThatReadsABookThatMayBeGoneCanListTheBucketSoAMissingKeyIsNotAccessDenied() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+        String bucketArn = "arn:aws:s3:::" + DIYA_GL_BUCKET_NAME;
+
+        for (String functionName : List.of(
+                stack.diyaGlListGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlVersionGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlPutLambdaProps.ingestFunctionName(),
+                stack.diyaGlDeleteLambdaProps.ingestFunctionName(),
+                stack.diyaGlDownloadGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlLinkPostLambdaProps.ingestFunctionName(),
+                stack.diyaGlBookLinkGetLambdaProps.ingestFunctionName(),
+                stack.practiceClientBookMovePostLambdaProps.ingestFunctionName())) {
+            assertTrue(
+                    iamStatementsForFunction(template, functionName).stream()
+                            .anyMatch(statement -> actionsOf(statement).contains("s3:ListBucket")
+                                    && bucketArn.equals(statement.get("Resource"))),
+                    "expected " + functionName + " to have s3:ListBucket on " + bucketArn);
+        }
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void theInboundAddressRecordIsDeletedWithABookPointedAtAMovedOneAndDeletedWhenReplaced() {
         DiyaGlStack stack = synthDiyaGlStack();
