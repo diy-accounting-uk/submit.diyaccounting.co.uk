@@ -1198,19 +1198,18 @@ test.describe("File Confirmation Statement page", () => {
     await page.click("#submitFilingBtn");
   }
 
-  test("polls at the gateway's PollInterval, at most eight times, then says the filing is still being checked", async ({ page }) => {
+  test("polls once, after the gateway's PollInterval, then says Companies House is checking the filing", async ({ page }) => {
     test.setTimeout(60_000);
     setupPage(page);
     await setupRoutes(page);
     await submitWithGateway(page, { pollInterval: 1, statuses: ["PENDING"] });
 
     await expect(page.locator("#checkAgainBtn")).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator("#filingResult")).toContainText("has not finished checking submission ABC123");
+    await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission ABC123.");
+    await expect(page.locator("#filingResult")).toContainText("We email you a copy of the receipt when it accepts the filing");
     await expect(page.locator("#filingResult")).not.toContainText("was waiting to be checked");
     await expect(page.locator("#filingRecord")).toBeEmpty();
-    const calls = await page.evaluate(() => window.__pollCalls);
-    expect(calls).toHaveLength(8);
-    for (let index = 1; index < calls.length; index++) expect(calls[index] - calls[index - 1]).toBeGreaterThanOrEqual(950);
+    expect(await page.evaluate(() => window.__pollCalls)).toHaveLength(1);
 
     await page.evaluate(() => {
       window.__pollStatuses = ["ACCEPT"];
@@ -1221,15 +1220,14 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#pscFollowUp")).toBeVisible();
   });
 
-  test("a status code with no word shows as its own sentence with the code while the page checks again", async ({ page }) => {
+  test("a status code with no word leaves the filing with Companies House, and Check again shows the outcome", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page);
     await submitWithGateway(page, { pollInterval: 1, statuses: ["INTERNAL_FAILURE", "ACCEPT"] });
 
-    await expect(page.locator("#filingResult")).toContainText("Companies House answered INTERNAL_FAILURE for submission ABC123.", {
-      timeout: 10_000,
-    });
-    await expect(page.locator("#filingResult")).not.toContainText("waiting to be checked");
+    await expect(page.locator("#checkAgainBtn")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission ABC123.");
+    await page.click("#checkAgainBtn");
     await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 10_000 });
   });
 
@@ -1238,7 +1236,7 @@ test.describe("File Confirmation Statement page", () => {
     await setupRoutes(page);
     await submitWithGateway(page, { pollInterval: 0, statuses: ["PENDING"] });
 
-    await expect(page.locator("#filingResult")).toContainText("has not finished checking submission ABC123", { timeout: 5_000 });
+    await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission ABC123.", { timeout: 5_000 });
     await expect(page.locator("#filingResult")).not.toContainText("Check again");
     await expect(page.locator("#checkAgainBtn")).toBeHidden();
     expect(await page.evaluate(() => window.__pollCalls)).toHaveLength(0);

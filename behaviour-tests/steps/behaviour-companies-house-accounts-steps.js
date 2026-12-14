@@ -15,6 +15,7 @@ import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/
 import { expect, test } from "@playwright/test";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import { loggedClick, loggedFill, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
+import { askCompaniesHouseAgainWhilePending } from "../helpers/companiesHouseAskAgain.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-companies-house-accounts-steps";
 
@@ -134,6 +135,8 @@ const REAL_GATEWAY_OUTCOME_TIMEOUT_MS = 300_000;
 export async function verifyFilingAccepted(page, screenshotPath = defaultScreenshotPath) {
   if (!filesThroughRealCompaniesHouseGateway()) {
     await test.step("The user sees the filing accepted", async () => {
+      const accepted = page.locator("#filingResult", { hasText: /\b(?:Status:|was) accepted\b/ });
+      await askCompaniesHouseAgainWhilePending(page, accepted, "#checkAgainBtn", 30000);
       await expect(page.locator("#filingResult")).toContainText(/\b(?:Status:|was) accepted\b/, { timeout: 30000 });
       await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-accepted.png`, readerView: true });
     });
@@ -514,6 +517,8 @@ export async function verifyRevisionAccepted(page, screenshotPath = defaultScree
     return;
   }
   await test.step("The user sees the revised accounts accepted", async () => {
+    const accepted = page.locator("#filingResult", { hasText: "Companies House accepted the revised accounts." });
+    await askCompaniesHouseAgainWhilePending(page, accepted, "#checkAgainBtn", 30000);
     await expect(page.locator("#filingResult")).toContainText("Companies House accepted the revised accounts.", { timeout: 30000 });
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-revision-accepted.png`, readerView: true });
   });
