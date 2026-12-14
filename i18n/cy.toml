@@ -81,7 +81,8 @@
 # Sources: https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-vat.cy
 #          https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax.cy
 #          https://www.gov.uk/government/news/sole-traders-and-landlords-earning-more-than-30000-urged-to-act-now.cy
-#          https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines (updated 19 Rhagfyr 2025)
+#          https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy (the Income Tax line)
+#          https://www.gov.uk/find-hmrc-contacts/ymholiadau-taw-tollau-ac-ecseis (the VAT line)
 #          https://www.gov.uk/government/organisations/hm-revenue-customs/contact/vat-customs-and-excise-and-duties-enquiries-for-welsh-speaking-customers (updated 19 Rhagfyr 2025)
 #          https://assets.publishing.service.gov.uk/media/69c54374cdfd19de13d0f708/ct600_welsh.pdf (CT600(2026) Fersiwn 3: rhyddhad ffiniol, gwariant llawn, cyfradd elw bychan)
 #          https://www.gov.uk/cyflwyno-ffurflen-taw (gwerthiannau a phryniannau, trosiant, dyddiad cau)
@@ -168,7 +169,8 @@ cy = '''
 <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
 <p>Mae sgriniau a negeseuon ar-lein CThEF ar gael yn Gymraeg. Pan fydd Submit yn eich anfon i CThEF i fewngofnodi, dewiswch ‘Cymraeg’ ar dudalen CThEF.</p>
 <p>Llinell gymorth Gymraeg CThEF ar gyfer Treth Incwm, Hunanasesiad, Yswiriant Gwladol a TWE: <a href="tel:+443002001900">0300 200 1900</a>. Ar gyfer TAW, tollau ac ecséis: <a href="tel:+443002003705">0300 200 3705</a>. Mae’r ddwy linell ar agor o ddydd Llun i ddydd Gwener, 8:30am i 5pm, ac ar gau ar wyliau banc.</p>
-<p><a href="https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines">Llinellau cymorth Cymraeg CThEF ar GOV.UK</a></p>
+<p><a href="https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy">Llinell gymorth Gymraeg Treth Incwm, Hunanasesiad a mwy ar GOV.UK</a></p>
+<p><a href="https://www.gov.uk/find-hmrc-contacts/ymholiadau-taw-tollau-ac-ecseis">Llinell gymorth Gymraeg TAW, tollau ac ecséis ar GOV.UK</a></p>
 <p class="welsh-services-note">Cyfieithiad o’n tudalen Saesneg yw’r dudalen hon. Mae rhannau o Submit, a’r testun y mae CThEF yn ei anfon yn ôl, yn Saesneg.</p>
 '''
 
