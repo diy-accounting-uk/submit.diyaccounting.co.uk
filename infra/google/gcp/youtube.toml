@@ -3,8 +3,8 @@
 
 # @capability DATA-46 Configure the YouTube channel as code
 # - **Use when:** the channel scripts/youtube-upload.js targets needs declaring or checking without a recorded channel id.
-# - **Does:** youtube.toml declares the YouTube channel scripts/youtube-upload.js uploads to. The channel is resolved by handle through the YouTube Data API rather than a recorded channel id.
-# - **Run:** no command; see Does and Entry
+# - **Does:** youtube.toml declares the YouTube channel scripts/youtube-upload.js uploads to, its description and one playlist per family of videos. The channel is resolved by handle through the YouTube Data API rather than a recorded channel id. `--sync-channel` plans the description and playlists against the live channel and writes them with `--apply`.
+# - **Run:** `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-upload.js --sync-channel --apply`
 # - **Entry:** `infra/google/gcp/youtube.toml:`
 # - **Files:** infra/google/gcp/youtube.toml
 # - **Keywords:** youtube channel config, youtube data api, channel handle, youtube-upload.js, channel as code
@@ -22,6 +22,16 @@
 [channel]
 handle = "@DIYAccountingSubmit"
 
+# The channel's About text. scripts/youtube-upload.js --sync-channel tags each link to our sites
+# with utm_source=youtube, utm_medium=video and utm_campaign=channel before it writes the text.
+description = """
+DIY Accounting Submit files with HMRC and Companies House from your browser: VAT returns under Making Tax Digital, confirmation statements, micro-entity and small company accounts, and Company Tax Returns. Each video is a real recording of one filing from start to finish.
+
+File with DIY Accounting Submit: https://submit.diyaccounting.co.uk/
+Bookkeeping spreadsheets for Excel: https://spreadsheets.diyaccounting.co.uk/
+DIYA-GL, bookkeeping in your browser: https://diya-gl.co.uk/
+"""
+
 # The YouTube Data API bills quota to this Google Cloud project (every request carries an
 # x-goog-user-project header naming it), overridable locally with GOOGLE_CLOUD_QUOTA_PROJECT.
 quota_project = "diyaccounting-ga4"
@@ -31,3 +41,37 @@ quota_project = "diyaccounting-ga4"
 [secrets]
 oauth_client = "prod/submit/youtube/oauth_client"
 refresh_token = "prod/submit/youtube/refresh_token"
+
+# One playlist per family. A playlist's videos are the published entries of videos/publish.json
+# whose group is in groups, or whose id is in ids, in publish.json order. --sync-channel matches a
+# live playlist by its title.
+
+[[playlists]]
+key = "companies-house"
+title = "Companies House filings, step by step"
+description = "Confirmation statements, accounts, registered office and email changes and Company Tax Returns, each filed from start to finish: https://submit.diyaccounting.co.uk/"
+groups = ["companies-house"]
+
+[[playlists]]
+key = "vat"
+title = "VAT returns under Making Tax Digital"
+description = "Connect to HMRC, submit a VAT return, and check what you owe, what you have paid and your penalty points: https://submit.diyaccounting.co.uk/hmrc/vat/submitVat.html"
+groups = ["vat"]
+
+[[playlists]]
+key = "accounting"
+title = "Bookkeeping spreadsheets and DIYA-GL"
+description = "Record sales and purchases and see your profit, in the Excel spreadsheets (https://spreadsheets.diyaccounting.co.uk/) or in a DIYA-GL book in your browser (https://diya-gl.co.uk/)."
+groups = ["accounting"]
+
+[[playlists]]
+key = "itsa"
+title = "Making Tax Digital for Income Tax"
+description = "Quarterly updates, the annual submission, losses and property income on HMRC's test service: https://submit.diyaccounting.co.uk/making-tax-digital-income-tax-over-30000.html"
+groups = ["itsa"]
+
+[[playlists]]
+key = "mcp"
+title = "UK filing from an AI assistant (MCP)"
+description = "The MCP servers that let an AI assistant read your records and prepare a filing: https://submit.diyaccounting.co.uk/mcp.html"
+ids = ["mcp-diya-gl", "mcp-hosted", "mcp-docker", "mcp-harness", "mcp-cli", "assistant-vat-handoff"]

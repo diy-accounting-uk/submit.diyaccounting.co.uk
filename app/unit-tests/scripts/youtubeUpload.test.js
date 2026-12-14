@@ -45,7 +45,16 @@ import {
   runStatusSync,
   planMetadataSync,
   buildSnippetUpdate,
+  setVideoSnippet,
   runMetadataSync,
+  OAUTH_SCOPES,
+  PLAYLISTS,
+  CHANNEL_DESCRIPTION,
+  playlistMembers,
+  planChannelSync,
+  applyChannelSync,
+  runChannelSync,
+  youtubeApi,
   flipUploadedVideosPublic,
   uploadOrMakePublic,
 } from "../../../scripts/youtube-upload.js";
@@ -69,6 +78,7 @@ describe("parseArgs", () => {
       check: false,
       syncStatus: false,
       syncMetadata: false,
+      syncChannel: false,
       apply: false,
       clientFile: undefined,
       storeClient: undefined,
@@ -506,6 +516,8 @@ describe("parseConfig", () => {
       quotaProject: "diyaccounting-ga4",
       clientSecretName: "prod/submit/youtube/oauth_client",
       refreshTokenSecretName: "prod/submit/youtube/refresh_token",
+      channelDescription: null,
+      playlists: [],
     });
   });
 
@@ -1264,8 +1276,8 @@ describe("metadata sync", () => {
     ],
   };
   const liveSnippetsById = {
-    "yt-1": { title: "Old title", description: "Same description", categoryId: "27", tags: ["a", "b"], defaultLanguage: "en" },
-    "yt-2": { title: "Title", description: "Description", categoryId: "27" },
+    "yt-1": { title: "Old title", description: "Same description", categoryId: "27", tags: ["a"], defaultLanguage: "en-GB" },
+    "yt-2": { title: "Title", description: "Description", categoryId: "27", defaultLanguage: "en-GB" },
   };
 
   test("plans a difference per changed field and skips in-sync and unuploaded entries", () => {
@@ -1275,21 +1287,63 @@ describe("metadata sync", () => {
   });
 
   test("plans nothing when the live snippets match", () => {
-    const matching = { "yt-1": { title: "New title", description: "Same description" }, "yt-2": liveSnippetsById["yt-2"] };
+    const matching = { "yt-1": { ...liveSnippetsById["yt-1"], title: "New title" }, "yt-2": liveSnippetsById["yt-2"] };
     expect(planMetadataSync({ list, liveSnippetsById: matching })).toEqual([]);
   });
 
   test("plans nothing when the declared description differs only by trailing whitespace", () => {
     const trailing = { videos: [{ ...list.videos[0], title: "New title", description: "Same description\n\n" }] };
-    const live = { [list.videos[0].videoId]: { title: "New title", description: "Same description" } };
+    const live = { [list.videos[0].videoId]: { ...liveSnippetsById["yt-1"], title: "New title" } };
     expect(planMetadataSync({ list: trailing, liveSnippetsById: live })).toEqual([]);
   });
 
-  test("a snippet update carries the declared text with the live categoryId, tags and language", () => {
-    expect(buildSnippetUpdate({ entry: list.videos[0], liveSnippet: liveSnippetsById["yt-1"] })).toEqual({
-      id: "yt-1",
-      snippet: { title: "New title", description: "Same description", categoryId: "27", tags: ["a", "b"], defaultLanguage: "en" },
+  test("plans the declared tags, the en-GB default language and the translations", () => {
+    const entry = {
+      id: "translated",
+      videoId: "yt-3",
+      title: "T",
+      description: "D",
+      tags: ["VAT return"],
+      localizations: { fr: { title: "T fr", description: "D fr https://submit.diyaccounting.co.uk/" } },
+    };
+    const plan = planMetadataSync({
+      list: { videos: [entry] },
+      liveSnippetsById: { "yt-3": { title: "T", description: "D", tags: ["old"] } },
     });
+    expect(plan.map((change) => change.field)).toEqual(["tags", "defaultLanguage", "localizations"]);
+    expect(plan[2].declared.fr.description).toBe(
+      "D fr https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video&utm_campaign=translated",
+    );
+  });
+
+  test("a snippet update carries the declared text and tags, the live categoryId and the en-GB language", () => {
+    expect(buildSnippetUpdate({ entry: list.videos[0], liveSnippet: { ...liveSnippetsById["yt-1"], tags: ["live"] } })).toEqual({
+      parts: "snippet",
+      resource: {
+        id: "yt-1",
+        snippet: { title: "New title", description: "Same description", categoryId: "27", tags: ["a"], defaultLanguage: "en-GB" },
+      },
+    });
+  });
+
+  test("a snippet update keeps the live tags for an entry that declares none", () => {
+    const { resource } = buildSnippetUpdate({ entry: list.videos[1], liveSnippet: { categoryId: "27", tags: ["live"] } });
+    expect(resource.snippet.tags).toEqual(["live"]);
+  });
+
+  test("a snippet update with translations sends the localizations part", () => {
+    const entry = { ...list.videos[0], localizations: { de: { title: "Titel", description: "Beschreibung" } } };
+    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById["yt-1"] });
+    expect(parts).toBe("snippet,localizations");
+    expect(resource.localizations).toEqual({ de: { title: "Titel", description: "Beschreibung" } });
+    expect(resource.snippet.defaultLanguage).toBe("en-GB");
+  });
+
+  test("setVideoSnippet puts the parts it is given", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ snippet: {} }) });
+    await setVideoSnippet({ parts: "snippet,localizations", resource: { id: "yt-1" }, accessToken: "t", quotaProject: "p", fetchImpl });
+    expect(fetchImpl.mock.calls[0][0]).toBe("https://www.googleapis.com/youtube/v3/videos?part=snippet,localizations");
+    expect(fetchImpl.mock.calls[0][1].method).toBe("PUT");
   });
 
   test("writes nothing without --apply", async () => {
@@ -1322,6 +1376,7 @@ describe("metadata sync", () => {
     });
     expect(setVideoSnippetImpl).toHaveBeenCalledTimes(1);
     expect(setVideoSnippetImpl.mock.calls[0][0].resource.id).toBe("yt-1");
+    expect(setVideoSnippetImpl.mock.calls[0][0].parts).toBe("snippet");
   });
 });
 
@@ -1365,8 +1420,8 @@ describe("video links in a description", () => {
   test("the sync plan compares the live description with the filled link", () => {
     const uploaded = { videos: [list.videos[0], { ...linking, videoId: "CCCCCCCCCCC", title: "T" }] };
     const live = {
-      AAAAAAAAAAA: { title: undefined, description: "The full walkthrough." },
-      CCCCCCCCCCC: { title: "T", description: "Payments. See https://youtu.be/AAAAAAAAAAA for access." },
+      AAAAAAAAAAA: { title: undefined, description: "The full walkthrough.", defaultLanguage: "en-GB" },
+      CCCCCCCCCCC: { title: "T", description: "Payments. See https://youtu.be/AAAAAAAAAAA for access.", defaultLanguage: "en-GB" },
     };
     expect(planMetadataSync({ list: uploaded, liveSnippetsById: live }).filter((change) => change.id === "view-payments")).toEqual([]);
   });
@@ -1425,5 +1480,270 @@ describe("runCaptionOnly", () => {
     await expect(runCaptionOnly({ list: { videos: [] }, ids: ["nope"], accessToken: "t", quotaProject: "p" })).rejects.toThrow(
       /No entry nope/,
     );
+  });
+});
+
+describe("the YouTube token's scopes", () => {
+  test("hold the Analytics read scope beside the upload and force-ssl scopes", () => {
+    expect(OAUTH_SCOPES).toEqual([
+      "https://www.googleapis.com/auth/youtube.upload",
+      "https://www.googleapis.com/auth/youtube.force-ssl",
+      "https://www.googleapis.com/auth/yt-analytics.readonly",
+    ]);
+  });
+});
+
+describe("the description YouTube gets", () => {
+  const real = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos", "publish.json"), "utf8"));
+  const withIds = { videos: real.videos.map((video) => ({ ...video, videoId: video.videoId ?? "ZZZZZZZZZZZ" })) };
+  const ownSiteLinks = (text) =>
+    text.match(/https?:\/\/(?:submit\.diyaccounting\.co\.uk|spreadsheets\.diyaccounting\.co\.uk|diya-gl\.co\.uk)[^\s)]*/g) ?? [];
+
+  test("tags every link to our sites with the entry's id as the campaign, and leaves a description with none alone", () => {
+    for (const video of real.videos) {
+      const links = ownSiteLinks(resolveDescription(video, withIds)).map((link) => new URL(link.replace(/[.,;:!?]+$/, "")));
+      if (video.id === "chatgpt-plugin-review-test-cases") {
+        expect(links).toEqual([]);
+        continue;
+      }
+      expect(links.length, video.id).toBeGreaterThan(0);
+      for (const link of links) {
+        expect(link.searchParams.get("utm_source"), video.id).toBe("youtube");
+        expect(link.searchParams.get("utm_medium"), video.id).toBe("video");
+        expect(link.searchParams.getAll("utm_campaign"), video.id).toEqual([video.id]);
+      }
+    }
+  });
+
+  test("sends the first Submit link to the entry's landing page and keeps the sentence's full stop", () => {
+    const entry = {
+      id: "file-confirmation-statement",
+      landingPath: "/confirmation-statement.html",
+      description: "Try it at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
+    };
+    expect(resolveDescription(entry, { videos: [entry] })).toBe(
+      "Try it at https://submit.diyaccounting.co.uk/confirmation-statement.html?utm_source=youtube&utm_medium=video&utm_campaign=file-confirmation-statement.",
+    );
+  });
+
+  test("rebuilds the chapter lines from stored chapters in place of the typed ones", () => {
+    const entry = {
+      id: "chaptered",
+      description: "A filing.\n\n00:00 Home\n00:01 Sign in",
+      chapters: [
+        { startSeconds: 0, label: "Sign in" },
+        { startSeconds: 17, label: "Which company?" },
+        { startSeconds: 41, label: "The register" },
+      ],
+    };
+    expect(resolveDescription(entry, { videos: [entry] })).toBe("A filing.\n\n00:00 Sign in\n00:17 Which company?\n00:41 The register");
+  });
+
+  test("each Companies House and VAT video lands on a page under web/public", () => {
+    const familyVideos = real.videos.filter(
+      (video) => ["companies-house", "vat"].includes(video.group) && video.id !== "chatgpt-plugin-review-test-cases",
+    );
+    expect(familyVideos.length).toBeGreaterThan(20);
+    for (const video of familyVideos) {
+      expect(video.landingPath, video.id).toMatch(/^\/[a-z0-9/._-]+\.html$/i);
+      expect(fs.existsSync(path.join(process.cwd(), "web", "public", video.landingPath)), `${video.id} ${video.landingPath}`).toBe(true);
+    }
+  });
+
+  test("every landing path names a page under web/public", () => {
+    for (const video of real.videos.filter((candidate) => candidate.landingPath)) {
+      expect(fs.existsSync(path.join(process.cwd(), "web", "public", video.landingPath)), `${video.id} ${video.landingPath}`).toBe(true);
+    }
+  });
+
+  test("every title fits YouTube's 100 characters and every entry declares tags", () => {
+    for (const video of real.videos) {
+      expect(video.title.length, video.id).toBeLessThanOrEqual(100);
+      expect(video.tags.length, video.id).toBeGreaterThan(1);
+    }
+  });
+
+  test("no title or description calls a person's records their books", () => {
+    for (const video of real.videos) {
+      expect(`${video.title} ${resolveDescription(video, withIds)}`, video.id).not.toMatch(/\byour books\b/i);
+    }
+  });
+});
+
+describe("channel sync", () => {
+  const list = {
+    videos: [
+      { id: "cs", group: "companies-house", publish: true, videoId: "CS" },
+      { id: "acc", group: "companies-house", publish: true, videoId: "ACC" },
+      { id: "draft", group: "companies-house", publish: true, videoId: null },
+      { id: "vat", group: "vat", publish: true, videoId: "VAT" },
+      { id: "mcp-hosted", group: "account", publish: true, videoId: "MCP" },
+    ],
+  };
+  const playlists = [
+    {
+      key: "companies-house",
+      title: "Companies House",
+      description: "Filings: https://submit.diyaccounting.co.uk/",
+      groups: ["companies-house"],
+      ids: [],
+    },
+    { key: "mcp", title: "MCP", description: "", groups: [], ids: ["mcp-hosted", "vat"] },
+  ];
+  const taggedChannelLink = "https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video&utm_campaign=channel";
+  const liveChannel = { id: "UC1", brandingSettings: { channel: { title: "DIY Accounting Submit", description: "" }, image: {} } };
+
+  test("a playlist holds the published videos of its groups and the ids it names, in publish.json order", () => {
+    expect(playlistMembers({ list, playlists })).toEqual({ "companies-house": ["CS", "ACC"], "mcp": ["VAT", "MCP"] });
+  });
+
+  test("plans the tagged channel description, new playlists and their items", () => {
+    const plan = planChannelSync({
+      list,
+      channelDescription: "Files with HMRC: https://submit.diyaccounting.co.uk/\n",
+      playlists,
+      liveChannel,
+      livePlaylists: [],
+      liveItemsByPlaylistId: {},
+    });
+    expect(plan).toEqual([
+      { kind: "channel-description", live: "", declared: `Files with HMRC: ${taggedChannelLink}` },
+      { kind: "insert-playlist", key: "companies-house", title: "Companies House", description: `Filings: ${taggedChannelLink}` },
+      { kind: "insert-item", key: "companies-house", videoId: "CS" },
+      { kind: "insert-item", key: "companies-house", videoId: "ACC" },
+      { kind: "insert-playlist", key: "mcp", title: "MCP", description: "" },
+      { kind: "insert-item", key: "mcp", videoId: "VAT" },
+      { kind: "insert-item", key: "mcp", videoId: "MCP" },
+    ]);
+  });
+
+  test("plans only the differences against live playlists: a description, a missing item and an extra item", () => {
+    const plan = planChannelSync({
+      list,
+      channelDescription: null,
+      playlists,
+      liveChannel,
+      livePlaylists: [
+        { id: "PL1", snippet: { title: "Companies House", description: "old" } },
+        { id: "PL2", snippet: { title: "MCP", description: "" } },
+      ],
+      liveItemsByPlaylistId: {
+        PL1: [
+          { id: "I1", snippet: { resourceId: { videoId: "CS" } } },
+          { id: "I2", snippet: { resourceId: { videoId: "GONE" } } },
+        ],
+        PL2: [
+          { id: "I3", snippet: { resourceId: { videoId: "VAT" } } },
+          { id: "I4", snippet: { resourceId: { videoId: "MCP" } } },
+        ],
+      },
+    });
+    expect(plan).toEqual([
+      {
+        kind: "update-playlist",
+        key: "companies-house",
+        playlistId: "PL1",
+        title: "Companies House",
+        description: `Filings: ${taggedChannelLink}`,
+      },
+      { kind: "insert-item", key: "companies-house", playlistId: "PL1", videoId: "ACC" },
+      { kind: "delete-item", key: "companies-house", playlistItemId: "I2", videoId: "GONE" },
+    ]);
+  });
+
+  function fakeApi(livePlaylists = []) {
+    return {
+      fetchChannel: vi.fn().mockResolvedValue(liveChannel),
+      updateChannel: vi.fn().mockResolvedValue({}),
+      listPlaylists: vi.fn().mockResolvedValue(livePlaylists),
+      insertPlaylist: vi.fn().mockResolvedValue({ id: "NEWPL" }),
+      updatePlaylist: vi.fn().mockResolvedValue({}),
+      listPlaylistItems: vi.fn().mockResolvedValue([]),
+      insertPlaylistItem: vi.fn().mockResolvedValue({}),
+      deletePlaylistItem: vi.fn().mockResolvedValue(null),
+    };
+  }
+  const quiet = { log: () => {}, printPlan: () => {} };
+
+  test("writes nothing without --apply", async () => {
+    const api = fakeApi();
+    const plan = await runChannelSync({ list, channelDescription: "Hello", playlists, api, apply: false, ...quiet });
+    expect(plan.length).toBeGreaterThan(0);
+    for (const write of ["updateChannel", "insertPlaylist", "updatePlaylist", "insertPlaylistItem", "deletePlaylistItem"]) {
+      expect(api[write]).not.toHaveBeenCalled();
+    }
+  });
+
+  test("with --apply keeps the live branding settings, creates each playlist and adds its items to the new id", async () => {
+    const api = fakeApi();
+    await runChannelSync({ list, channelDescription: "Hello", playlists: [playlists[0]], api, apply: true, ...quiet });
+    expect(api.updateChannel).toHaveBeenCalledWith({
+      id: "UC1",
+      brandingSettings: { channel: { title: "DIY Accounting Submit", description: "Hello" }, image: {} },
+    });
+    expect(api.insertPlaylist).toHaveBeenCalledWith({
+      snippet: { title: "Companies House", description: `Filings: ${taggedChannelLink}`, defaultLanguage: "en-GB" },
+      status: { privacyStatus: "public" },
+    });
+    expect(api.insertPlaylistItem.mock.calls.map(([item]) => item.snippet)).toEqual([
+      { playlistId: "NEWPL", resourceId: { kind: "youtube#video", videoId: "CS" } },
+      { playlistId: "NEWPL", resourceId: { kind: "youtube#video", videoId: "ACC" } },
+    ]);
+  });
+
+  test("reads the items of declared playlists only", async () => {
+    const api = fakeApi([
+      { id: "PL1", snippet: { title: "Companies House", description: "" } },
+      { id: "OTHER", snippet: { title: "Someone else's list", description: "" } },
+    ]);
+    await runChannelSync({ list, channelDescription: null, playlists, api, apply: false, ...quiet });
+    expect(api.listPlaylistItems.mock.calls).toEqual([["PL1"]]);
+  });
+
+  test("applies a delete and an update with the playlist ids the plan names", async () => {
+    const api = fakeApi();
+    await applyChannelSync({
+      plan: [
+        { kind: "update-playlist", key: "k", playlistId: "PL1", title: "T", description: "D" },
+        { kind: "delete-item", key: "k", playlistItemId: "I2", videoId: "GONE" },
+      ],
+      liveChannel,
+      api,
+      log: () => {},
+    });
+    expect(api.updatePlaylist).toHaveBeenCalledWith({ id: "PL1", snippet: { title: "T", description: "D", defaultLanguage: "en-GB" } });
+    expect(api.deletePlaylistItem).toHaveBeenCalledWith("I2");
+  });
+
+  test("the API client pages through a list and sends each write to its endpoint", async () => {
+    const calls = [];
+    const fetchImpl = vi.fn(async (url, init) => {
+      calls.push(`${init.method} ${url}`);
+      if (url.includes("playlists?") && !url.includes("pageToken")) {
+        return { ok: true, status: 200, json: async () => ({ items: [{ id: "A" }], nextPageToken: "N" }) };
+      }
+      if (url.includes("pageToken=N")) return { ok: true, status: 200, json: async () => ({ items: [{ id: "B" }] }) };
+      if (init.method === "DELETE") return { ok: true, status: 204 };
+      return { ok: true, status: 200, json: async () => ({ id: "X" }) };
+    });
+    const api = youtubeApi({ accessToken: "t", quotaProject: "p", fetchImpl });
+    expect((await api.listPlaylists()).map((item) => item.id)).toEqual(["A", "B"]);
+    await api.insertPlaylistItem({ snippet: {} });
+    await api.deletePlaylistItem("I9");
+    expect(calls).toEqual([
+      "GET https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50",
+      "GET https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50&pageToken=N",
+      "POST https://www.googleapis.com/youtube/v3/playlistItems?part=snippet",
+      "DELETE https://www.googleapis.com/youtube/v3/playlistItems?id=I9",
+    ]);
+    expect(fetchImpl.mock.calls[2][1].headers["x-goog-user-project"]).toBe("p");
+  });
+
+  test("youtube.toml declares the channel description and one playlist per family, each with videos", () => {
+    const real = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos", "publish.json"), "utf8"));
+    expect(CHANNEL_DESCRIPTION).toContain("https://submit.diyaccounting.co.uk/");
+    expect(PLAYLISTS.map((playlist) => playlist.key)).toEqual(["companies-house", "vat", "accounting", "itsa", "mcp"]);
+    const members = playlistMembers({ list: real, playlists: PLAYLISTS });
+    for (const playlist of PLAYLISTS) expect(members[playlist.key].length, playlist.key).toBeGreaterThan(0);
   });
 });

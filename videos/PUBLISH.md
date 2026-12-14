@@ -13,6 +13,20 @@ which the upload and `--sync-metadata` fill with `https://youtu.be/<its videoId>
 that link uploads after `hmrc-authorise`, and both commands stop with a named error while it has
 no `videoId`.
 
+## What the upload and the syncs add to an entry
+
+| Field | What `scripts/youtube-upload.js` does with it |
+| --- | --- |
+| `description` | Each link to submit.diyaccounting.co.uk, spreadsheets.diyaccounting.co.uk and diya-gl.co.uk gets `utm_source=youtube&utm_medium=video&utm_campaign=<the entry's id>`, in place of any utm parameter it has. |
+| `landingPath` | The first Submit link in the description goes to this page under `web/public`, such as `/confirmation-statement.html`. Without it the link stays as written. |
+| `chapters` | `[{ "startSeconds", "label" }]`, written by `node scripts/youtube-chapters.mjs` from the caption file and the scene script's `chapter` labels where the caption file is present. They replace the description's typed chapter lines. |
+| `tags` | Sent as the video's tags. An entry without tags keeps the live ones. |
+| `localizations` | Optional, `{ "<language>": { "title", "description" } }`, sent as the video's translations; the default language is en-GB. |
+
+`--sync-channel` plans the channel description and the playlists that
+`infra/google/gcp/youtube.toml` declares, one per family, their videos taken from each entry's
+`group`. Its links carry `utm_campaign=channel`. `--apply` writes them.
+
 ## Steps
 
 1. **Download the recordings** named in `publish.json` (the mp4s live under gitignored
