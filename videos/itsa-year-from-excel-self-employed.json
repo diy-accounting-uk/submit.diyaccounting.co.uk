@@ -1,0 +1,913 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "itsa-year-from-excel-self-employed",
+  "title": "Finish your Making Tax Digital year from your Excel spreadsheet (self-employed)",
+  "description": "A self-employed builder enters the year's last sale, purchase and bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's annual submission page, saves the year's figures with HMRC's test service, has HMRC calculate the year and makes the final declaration. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "auth": "user",
+  "hmrcServices": ["mtd-vat", "mtd-income-tax"],
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/hmrc/itsa/annualSubmission.html",
+    "web/public/hmrc/itsa/taxCalculation.html",
+    "web/public/hmrc/itsa/finalDeclaration.html"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007' --saved-package target/collabora/itsa-year-from-excel-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000,
+    "besideSite": true
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "sales-setup",
+      "chapter": "Sales",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Sales.xlsx",
+          "note": "The host's start page opens a fresh copy of Sales.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "chapter": "Sales",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A5",
+          "caption": "The Sales workbook has one sheet a month. March is the year's last.",
+          "headline": "The year's last month",
+          "keyWord": "March",
+          "instruction": "Open Sales.xlsx from the Self Employed package and choose the Mar sheet.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "15/03/2027",
+          "then": "Tab",
+          "caption": "Enter the year's last sale: the date,",
+          "headline": "Date of the sale",
+          "keyWord": "date",
+          "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Garden wall, 7 Elm Close",
+          "then": "Tab",
+          "caption": "the customer and the job,",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "instruction": "Enter the customer and the job.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab",
+          "caption": "the income letter, A for your main sales,",
+          "headline": "Letter A: sales",
+          "keyWord": "A",
+          "instruction": "Enter the income code letter, such as a for your main sales.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "1500",
+          "then": "Enter",
+          "caption": "and the amount: £1,500.",
+          "headline": "Amount: £1,500",
+          "keyWord": "1,500",
+          "instruction": "Enter the amount of the sale.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "purchases-setup",
+      "chapter": "Purchases",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Purchases.xlsx",
+          "note": "The host's start page opens a fresh copy of Purchases.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "chapter": "Purchases",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A5",
+          "caption": "Now the Purchases workbook: the bricks for that job.",
+          "headline": "A purchase",
+          "keyWord": "Purchases",
+          "instruction": "Open Purchases.xlsx and choose the month's sheet.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "12/03/2027",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bricks and mortar",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "s",
+          "then": "Tab",
+          "caption": "S is for materials you use on jobs.",
+          "headline": "Letter S: materials",
+          "keyWord": "S",
+          "instruction": "Enter the expense letter, such as s for materials.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "300",
+          "then": "Enter",
+          "caption": "They cost £300.",
+          "headline": "Amount: £300",
+          "keyWord": "300",
+          "instruction": "Enter the amount of the purchase.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save"
+        }
+      ]
+    },
+    {
+      "id": "bank-setup",
+      "chapter": "Bank",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Bank.xlsx",
+          "note": "The host's start page opens a fresh copy of Bank.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "chapter": "Bank",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6",
+          "caption": "The Bank workbook matches your bank statement.",
+          "headline": "Your bank lines",
+          "keyWord": "Bank",
+          "instruction": "Open Bank.xlsx and enter each receipt and payment from your bank statement.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/03/2027",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Garden wall",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "DR",
+          "then": "Tab",
+          "caption": "The customer paid: DR is money from a customer.",
+          "headline": "DR: a customer paid",
+          "keyWord": "DR",
+          "instruction": "Enter DR for money a customer paid you.",
+          "crop": {
+            "cells": "Mar!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "1500",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!O6",
+          "caption": "And the payment for the bricks.",
+          "headline": "A payment",
+          "keyWord": "payment",
+          "instruction": "Enter each payment in the payments columns.",
+          "crop": {
+            "cells": "Mar!O1:T8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "12/03/2027",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bricks and mortar",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "CR",
+          "then": "Tab",
+          "caption": "CR is a payment to a supplier.",
+          "headline": "CR: you paid a supplier",
+          "keyWord": "CR",
+          "instruction": "Enter CR for a payment to a supplier.",
+          "crop": {
+            "cells": "Mar!O1:T8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "300",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save. Your records for the year are complete.",
+          "headline": "The year is in",
+          "keyWord": "year",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "headline": "Now the year end",
+          "keyWord": "test"
+        },
+        {
+          "action": "point",
+          "target": "#dynamicActivities",
+          "dwellMs": 300
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account keeps your submissions in one place.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "subscription",
+      "chapter": "Resident Pro",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Bundles decide which activities you can run.",
+          "headline": "Open your bundles",
+          "keyWord": "bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Pro",
+          "testPass": true,
+          "caption": "Resident Pro opens the Self Assessment activities.",
+          "headline": "Unlock Self Assessment",
+          "keyWord": "Self"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          }
+        },
+        {
+          "action": "await",
+          "until": ".developer-mode-toggle",
+          "label": "Waiting for the developer mode toggle"
+        },
+        {
+          "action": "click",
+          "target": ".developer-mode-toggle"
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "business-picker",
+      "chapter": "The dashboard's business picker",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Self Assessment (HMRC, sandbox)"
+          },
+          "expectsNavigation": true,
+          "caption": "Making Tax Digital for Income Tax starts from one dashboard.",
+          "headline": "One dashboard for MTD",
+          "keyWord": "dashboard",
+          "instruction": "Choose Self Assessment (HMRC, sandbox) on the Activities page."
+        },
+        {
+          "action": "await",
+          "until": "#businessPickerForm",
+          "label": "Opening the ITSA dashboard"
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the National Insurance number HMRC asks for.",
+          "headline": "Enter your NI number",
+          "keyWord": "NI",
+          "instruction": "Enter your National Insurance number."
+        },
+        {
+          "action": "click",
+          "target": "#findBusinessesBtn",
+          "caption": "Ask HMRC which businesses it holds against that number.",
+          "headline": "Ask HMRC for businesses",
+          "keyWord": "businesses",
+          "instruction": "Choose Find my businesses to ask HMRC for the businesses behind that number."
+        },
+        {
+          "action": "hmrcAuthorise",
+          "caption": "See the full HMRC access walkthrough in our HMRC authorisation video.",
+          "headline": "Grant access, faster",
+          "keyWord": "faster",
+          "timeoutMs": 60000,
+          "fastForward": true
+        },
+        {
+          "action": "await",
+          "until": "#businessPickerResults",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "HMRC answers with the businesses behind this Self Assessment.",
+          "headline": "HMRC lists your businesses",
+          "keyWord": "businesses",
+          "instruction": "Read the businesses that HMRC lists."
+        },
+        {
+          "action": "point",
+          "target": "#businessPickerList",
+          "caption": "Each business carries an ID.",
+          "headline": "Note each business ID",
+          "keyWord": "ID",
+          "dwellMs": 500,
+          "instruction": "Note the business ID beside each business."
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "annual-submission-from-package",
+      "chapter": "Year end: annual submission",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/annualSubmission.html",
+          "waitFor": "#itsaAnnualLoadForm",
+          "caption": "The year-end figures start on the annual submission page.",
+          "headline": "Year-end steps start",
+          "keyWord": "Year-end",
+          "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "fill",
+          "target": "#businessId",
+          "value": "XBIS00000000001"
+        },
+        {
+          "action": "select",
+          "target": "#taxYear",
+          "value": "2026-27"
+        },
+        {
+          "action": "click",
+          "target": "#loadBtn",
+          "caption": "Load what HMRC already holds for the year.",
+          "headline": "Load the year so far",
+          "keyWord": "Load",
+          "instruction": "Choose Load annual submission."
+        },
+        {
+          "action": "await",
+          "until": "#annualEditForm",
+          "label": "Loading the annual submission"
+        },
+        {
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "target/collabora/itsa-year-from-excel-self-employed.zip",
+          "name": "GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip",
+          "caption": "Drop your saved package zip on the form.",
+          "headline": "Drop your spreadsheet",
+          "keyWord": "Drop",
+          "instruction": "Zip your saved package and drop the zip on the box that says Drop a file here.",
+          "note": "The sheet host writes the saved package to this path after each sheetSave."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('Imported')",
+          "label": "Reading the workbooks",
+          "timeoutMs": 60000,
+          "caption": "The year's allowances and adjustments fill from your workbooks.",
+          "headline": "The figures fill",
+          "keyWord": "fill",
+          "instruction": "Wait for the form to fill, then check each figure against your workbooks."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "itsa-year-from-excel-self-employed-filled"
+        },
+        {
+          "action": "select",
+          "target": "#class4NicsExemptionReason",
+          "value": "over-state-pension-age",
+          "caption": "Say why Class 4 National Insurance doesn't apply: pension age, diver, non-resident.",
+          "headline": "Say why NICs don't apply",
+          "keyWord": "NICs",
+          "instruction": "Choose the reason in the Class 4 National Insurance exemption reason list, if one applies."
+        },
+        {
+          "action": "click",
+          "target": "#saveBtn",
+          "caption": "Save the year's allowances and non-financial details.",
+          "headline": "Save it all",
+          "keyWord": "Save",
+          "instruction": "Choose Save annual submission."
+        },
+        {
+          "action": "await",
+          "until": "#annualSubmissionResults",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "HMRC accepts the annual submission.",
+          "headline": "HMRC accepts the year",
+          "keyWord": "accepts",
+          "instruction": "Read the result to check that HMRC accepted the annual submission."
+        },
+        {
+          "action": "point",
+          "scrollTo": "#annualSubmissionCopy .customer-copy-header",
+          "target": "#annualSubmissionCopy .customer-copy-header",
+          "caption": "Saved. This is the record as submitted: its reference, its status and the date.",
+          "headline": "The record as submitted",
+          "keyWord": "record",
+          "dwellMs": 600,
+          "instruction": "Read the record for its reference, its status and the date."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "point",
+          "scrollTo": "#annualSubmissionCopy .customer-copy-section:nth-of-type(2)",
+          "target": "#annualSubmissionCopy .customer-copy-section:nth-of-type(2)",
+          "caption": "Every figure you claimed is on the record, ready to keep.",
+          "headline": "Keep this copy",
+          "keyWord": "keep",
+          "dwellMs": 600,
+          "instruction": "Check every figure you claimed in the record and keep your copy."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "itsa-year-from-excel-self-employed-annual"
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "tax-calculation",
+      "chapter": "Tax calculation",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/taxCalculation.html",
+          "waitFor": "#itsaCalculationTriggerForm",
+          "caption": "With the year-end figures in, HMRC can calculate.",
+          "headline": "HMRC can now calculate",
+          "keyWord": "calculate",
+          "instruction": "Choose Go to tax calculation on the Self Assessment dashboard."
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "select",
+          "target": "#taxYear",
+          "value": "2026-27"
+        },
+        {
+          "action": "select",
+          "target": "#calculationType",
+          "value": "intent-to-finalise",
+          "caption": "Intent to finalise is the calculation the final declaration confirms.",
+          "headline": "Intent to finalise",
+          "keyWord": "finalise",
+          "instruction": "Choose Intent to finalise in the Calculation type list."
+        },
+        {
+          "action": "testScenario",
+          "value": "UK_SE_GIFTAID_EXAMPLE"
+        },
+        {
+          "action": "click",
+          "target": "#triggerBtn"
+        },
+        {
+          "action": "await",
+          "until": "#calculationResults",
+          "label": "Calculating",
+          "timeoutMs": 60000,
+          "caption": "HMRC shows this disclaimer before any figure.",
+          "headline": "HMRC's disclaimer first",
+          "keyWord": "disclaimer",
+          "instruction": "Read the disclaimer that HMRC shows before the figures."
+        },
+        {
+          "action": "point",
+          "target": "#calculationDisclaimer",
+          "caption": "It is an estimate, and it can still change.",
+          "headline": "Still an estimate",
+          "keyWord": "estimate",
+          "dwellMs": 700,
+          "instruction": "Read the disclaimer: the figure is an estimate and can still change."
+        },
+        {
+          "action": "point",
+          "target": "#totalIncomeTaxAndNicsDue",
+          "caption": "What the whole tax year owes.",
+          "headline": "What the year owes",
+          "keyWord": "owes",
+          "dwellMs": 700,
+          "instruction": "Read Total Income Tax and National Insurance due for the whole year."
+        },
+        {
+          "action": "still",
+          "name": "itsa-year-from-excel-self-employed-tax-calculation"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "final-declaration",
+      "chapter": "Final declaration",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Continue to Final Declaration"
+          },
+          "caption": "The last step confirms this calculation and files the return.",
+          "headline": "The final step",
+          "keyWord": "final",
+          "instruction": "Choose Continue to Final Declaration."
+        },
+        {
+          "action": "await",
+          "until": "#itsaFinalDeclarationRetrieveForm",
+          "label": "Opening the final declaration form"
+        },
+        {
+          "action": "testScenario",
+          "target": "#calculationTestScenario",
+          "value": "UK_SE_GIFTAID_EXAMPLE"
+        },
+        {
+          "action": "click",
+          "target": "#retrieveBtn",
+          "caption": "Retrieve the calculation this declaration confirms.",
+          "headline": "Retrieve the calculation",
+          "keyWord": "calculation",
+          "instruction": "Choose Retrieve calculation."
+        },
+        {
+          "action": "await",
+          "until": "#declarationContainer",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "The same disclaimer, and the business HMRC counted.",
+          "headline": "Same disclaimer",
+          "keyWord": "disclaimer",
+          "instruction": "Read the disclaimer again and the businesses HMRC counted in the calculation."
+        },
+        {
+          "action": "scroll",
+          "target": "#businessesList"
+        },
+        {
+          "action": "point",
+          "target": "#businessesList",
+          "dwellMs": 600
+        },
+        {
+          "action": "click",
+          "target": "#declarationTick",
+          "caption": "I declare that the information and tax return I have submitted are correct and complete.",
+          "headline": "Confirm it's correct",
+          "keyWord": "correct",
+          "instruction": "Tick the declaration that the information and tax return you have submitted are (taken together) correct and complete to the best of your knowledge."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "target": "#submitDeclarationBtn",
+          "caption": "File the return for the whole year.",
+          "headline": "File the whole year",
+          "keyWord": "File",
+          "instruction": "Choose Submit final declaration."
+        },
+        {
+          "action": "await",
+          "until": "#finalDeclarationResults",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "HMRC accepts the final declaration. The year is filed.",
+          "headline": "The year is filed",
+          "keyWord": "filed",
+          "instruction": "Read the result to check that HMRC accepted the final declaration."
+        },
+        {
+          "action": "point",
+          "scrollTo": "#declarationCopy .customer-copy-header",
+          "target": "#declarationCopy .customer-copy-header",
+          "caption": "Filed. This is the declaration as made: the calculation ID, its status and the date.",
+          "headline": "The declaration as made",
+          "keyWord": "declaration",
+          "dwellMs": 600,
+          "instruction": "Read the record for the calculation ID, its status and the date."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "point",
+          "scrollTo": "#declarationCopy .customer-copy-section:last-of-type",
+          "target": "#declarationCopy .customer-copy-section:last-of-type",
+          "caption": "The total you declared and the statement you confirmed are on the record.",
+          "headline": "Total and confirmation",
+          "keyWord": "confirmation",
+          "dwellMs": 600,
+          "instruction": "Check the total and the statement you confirmed in the record, and keep your copy."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "itsa-year-from-excel-self-employed-final-declaration"
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        }
+      ]
+    }
+  ]
+}

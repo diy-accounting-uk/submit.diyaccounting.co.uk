@@ -315,3 +315,18 @@ script expects are turnover £555 and car, van and travel expenses £165. diya-g
 Taxi Driver workbook as the Basic Sole Trader template and refuses it ("This file does not match
 the current Basic Sole Trader template"). The script records past the drop once Submit pins a
 diya-gl that reads the Taxi Driver workbook.
+
+### Self Employed: the year end from the package
+
+`videos/itsa-year-from-excel-self-employed.json` (simulator) enters the year's last sale (£1,500 on
+15 March 2027), a £300 purchase and the two bank lines on the `Mar` sheets of the Apr27 package,
+saves each workbook, and drops the saved package on the annual submission page for 2026-27. It
+asks for an Income Tax test user (`hmrcServices` with `mtd-income-tax`) and grants HMRC access from
+the dashboard's business picker, as `itsa-year.json` does. It then saves the annual submission,
+runs the intent-to-finalise calculation and makes the final declaration.
+
+A stills-only run on the simulator reached the final declaration. The package's annual figures
+import as 8 fields, all zero ("Imported 8 figures"), so the annual body carries only the Class 4
+National Insurance exemption reason the scene chooses. An annual body with nothing in it answers
+`RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED`. The workbooks work out VAT at the rate in `Apr!H2`
+(20), so the £1,500 sale counts as £1,250 net.
