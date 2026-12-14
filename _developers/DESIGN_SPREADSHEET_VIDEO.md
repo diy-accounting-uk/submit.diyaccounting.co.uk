@@ -254,8 +254,29 @@ Bank rows at row 6.
 | Bank receipts | A date, B source, C invoice, D comment, E code (`DR` a customer paid), F amount |
 | Bank payments | O date, P supplier, Q invoice, R comment, S code (`CR` a supplier paid), T amount |
 
-`videos/vat-from-excel-self-employed.json` enters a £1,200 sale in April, a £600 sale in May, a
-£480 purchase in April and the two bank lines, then files the quarter ending 30 June 2026 on the
-simulator. The boxes the script expects are box 1 £300, box 4 £80 and box 5 £220. The VAT return
+`videos/vat-from-excel-self-employed.json` uses the Apr26 package. It enters a £1,200 sale in July
+2025, a £600 sale in August, a £480 purchase in July and the two bank lines, then files the quarter
+ending 30 September 2025 on the simulator.
+
+The VAT videos file a quarter more than a year old. The VAT return page checks a typed period
+against HMRC's open periods when the period falls in the last 12 months, and the simulator's open
+periods are in 2017, so a recent quarter stops before it is sent. An older quarter goes to the
+server, which files it against an open period of the synthetic test user, as `vat-from-books` does. The boxes the script expects are box 1 £300, box 4 £80 and box 5 £220. The VAT return
 page fills them through `deriveVatReturn`, which in diya-gl 1.2.115 answers a Company book only.
 The script records past the drop once Submit pins a diya-gl that answers a Self Employed book.
+
+### Company: the cells the video fills
+
+`videos/vat-from-excel-company.json` uses the Mar26 Company package (13 workbooks). Each workbook
+has one sheet a month; Sales and Purchases rows start at row 5, Current account rows at row 6.
+
+| Workbook | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D description, E income letter (`a` main sales), F amount with VAT; G works out the VAT |
+| Purchases | A date, B supplier, C invoice, D description, E expense letter (`s` materials), F amount with VAT |
+| Currentaccount receipts | A date, B source, C invoice, D reference, E code (`DR` a customer paid), F amount |
+| Currentaccount payments | S date, T supplier, U invoice, V cheque or direct debit, W code (`CR` a supplier paid), X amount |
+
+The script enters a £2,400 sale in July 2025, a £1,200 sale in August, a £720 purchase in July
+and the two bank lines, then files the quarter ending 30 September 2025 on the simulator. diya-gl 1.2.115
+derives box 1 £600, box 4 £120, box 5 £480, box 6 £3,000 and box 7 £600 from that package.

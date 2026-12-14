@@ -20,7 +20,7 @@
   "deviceScaleFactor": 2,
   "fps": 30,
   "localApp": {
-    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007' --saved-package target/collabora/vat-from-excel-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007' --saved-package target/collabora/vat-from-excel-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
     "url": "http://localhost:8099",
     "readyPattern": "collabora sheet host ready",
     "readyTimeoutMs": 240000,
@@ -79,25 +79,25 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Apr!A5",
+          "cell": "Jul!A5",
           "caption": "This is the Sales workbook of the Self Employed package, one sheet a month.",
           "headline": "Your Sales workbook",
           "keyWord": "Sales",
           "instruction": "Download the Self Employed package from the spreadsheets site and open Sales.xlsx.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
           "action": "sheetType",
-          "text": "10/04/2026",
+          "text": "10/07/2025",
           "then": "Tab",
           "caption": "Type the date of the sale.",
           "headline": "Date of the sale",
           "keyWord": "date",
           "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
@@ -109,7 +109,7 @@
           "keyWord": "customer",
           "instruction": "Enter the customer and the job.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
@@ -136,7 +136,7 @@
           "keyWord": "A",
           "instruction": "Enter the income code letter, such as a for your main sales.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
@@ -148,34 +148,34 @@
           "keyWord": "1,200",
           "instruction": "Enter the amount of the sale, including VAT.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
           "action": "sheetPoint",
-          "cell": "Apr!H5",
+          "cell": "Jul!H5",
           "caption": "The workbook works out the VAT in it: £200.",
           "headline": "VAT: £200",
           "keyWord": "200",
           "instruction": "Read the VAT the workbook works out for the sale.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
           "action": "sheetCell",
-          "cell": "May!A5",
-          "caption": "A second sale, in May: £600 for bathroom tiling.",
-          "headline": "A sale in May",
-          "keyWord": "May",
+          "cell": "Aug!A5",
+          "caption": "A second sale, in August: £600 for bathroom tiling.",
+          "headline": "A sale in August",
+          "keyWord": "August",
           "instruction": "Enter each sale on its month's sheet.",
           "crop": {
-            "cells": "May!A1:G8"
+            "cells": "Aug!A1:G8"
           }
         },
         {
           "action": "sheetType",
-          "text": "08/05/2026",
+          "text": "08/08/2025",
           "then": "Tab"
         },
         {
@@ -243,18 +243,18 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Apr!A5",
+          "cell": "Jul!A5",
           "caption": "Now the Purchases workbook: timber and tiles for the jobs.",
           "headline": "A purchase",
           "keyWord": "Purchases",
           "instruction": "Open Purchases.xlsx and choose the month's sheet.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
           "action": "sheetType",
-          "text": "15/04/2026",
+          "text": "15/07/2025",
           "then": "Tab"
         },
         {
@@ -286,7 +286,7 @@
           "keyWord": "S",
           "instruction": "Enter the expense letter, such as s for materials.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
@@ -298,7 +298,7 @@
           "keyWord": "480",
           "instruction": "Enter the amount of the purchase, including VAT.",
           "crop": {
-            "cells": "Apr!A1:G8"
+            "cells": "Jul!A1:G8"
           }
         },
         {
@@ -335,18 +335,18 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Apr!A6",
+          "cell": "Jul!A6",
           "caption": "The Bank workbook matches your bank statement.",
           "headline": "Your bank lines",
           "keyWord": "Bank",
           "instruction": "Open Bank.xlsx and enter each receipt and payment from your bank statement.",
           "crop": {
-            "cells": "Apr!A1:F8"
+            "cells": "Jul!A1:F8"
           }
         },
         {
           "action": "sheetType",
-          "text": "20/04/2026",
+          "text": "20/07/2025",
           "then": "Tab"
         },
         {
@@ -373,7 +373,7 @@
           "keyWord": "DR",
           "instruction": "Enter DR for money a customer paid you.",
           "crop": {
-            "cells": "Apr!A1:F8"
+            "cells": "Jul!A1:F8"
           }
         },
         {
@@ -383,18 +383,18 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Apr!O6",
+          "cell": "Jul!O6",
           "caption": "And the payment for the timber and tiles.",
           "headline": "A payment",
           "keyWord": "payment",
           "instruction": "Enter each payment in the payments columns.",
           "crop": {
-            "cells": "Apr!O1:T8"
+            "cells": "Jul!O1:T8"
           }
         },
         {
           "action": "sheetType",
-          "text": "15/04/2026",
+          "text": "15/07/2025",
           "then": "Tab"
         },
         {
@@ -421,7 +421,7 @@
           "keyWord": "CR",
           "instruction": "Enter CR for a payment to a supplier.",
           "crop": {
-            "cells": "Apr!O1:T8"
+            "cells": "Jul!O1:T8"
           }
         },
         {
@@ -546,8 +546,8 @@
         {
           "action": "fill",
           "target": "#periodEnd",
-          "value": "2026-06-30",
-          "caption": "Choose the quarter: April to June.",
+          "value": "2025-09-30",
+          "caption": "Choose the quarter: July to September.",
           "headline": "Choose the quarter",
           "keyWord": "quarter",
           "instruction": "Enter the Period end date of the quarter you are filing."
@@ -566,7 +566,7 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "target/collabora/vat-from-excel-self-employed.zip",
-          "name": "GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip",
+          "name": "GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007.zip",
           "caption": "Drop your saved package zip on the form.",
           "headline": "Drop your spreadsheet",
           "keyWord": "Drop",
