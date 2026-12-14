@@ -32,7 +32,12 @@ function isoDate(value) {
 
 async function answerOf(response) {
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body?.message || body?.code || `HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(body?.message || body?.code || `HTTP ${response.status}`);
+    // A save the account cannot keep names the page where the person subscribes.
+    if (typeof body?.subscribeUrl === "string") error.subscribeUrl = body.subscribeUrl;
+    throw error;
+  }
   return body;
 }
 
@@ -134,6 +139,12 @@ async function uploadFile(file, clientId, onSaved) {
     await onSaved();
   } catch (error) {
     result.textContent = siteText("records.upload-failed", "The file was not saved: {reason}", { reason: error.message });
+    if (error.subscribeUrl) {
+      const link = document.createElement("a");
+      link.href = error.subscribeUrl;
+      link.textContent = siteText("records.upload-subscribe", "Go to the subscriptions page");
+      result.append(" ", link);
+    }
   }
 }
 

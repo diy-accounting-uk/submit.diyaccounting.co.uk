@@ -410,6 +410,14 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
+      name: "spreadsheetsDownloadBehaviour",
+      testDir: "behaviour-tests",
+      testMatch: ["**/spreadsheetsDownload.behaviour.test.js"],
+      workers: 1,
+      outputDir: "./target/behaviour-test-results/",
+      timeout: 300_000,
+    },
+    {
       name: "changeRegisteredEmailBehaviour",
       testDir: "behaviour-tests",
       testMatch: ["**/changeRegisteredEmail.behaviour.test.js"],

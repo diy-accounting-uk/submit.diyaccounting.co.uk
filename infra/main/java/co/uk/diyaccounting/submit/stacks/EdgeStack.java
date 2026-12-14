@@ -322,6 +322,8 @@ public class EdgeStack extends Stack {
         // (us-east-1, required for CloudFront) never reach OpsStack's AlarmStateChangeRule
         // (eu-west-2 default bus). This rule forwards them across the account's default
         // event bus in eu-west-2, where that existing rule forwards to the Telegram Lambda.
+        // It forwards only this deployment's own alarms: ObservabilityUE1Stack forwards the
+        // environment's, so a change is forwarded once however many deployments stand.
         // The targets.EventBus construct creates the IAM role EventBridge needs to put
         // events onto the cross-region bus.
         IEventBus opsDefaultBus = EventBus.fromEventBusArn(
@@ -336,6 +338,7 @@ public class EdgeStack extends Stack {
                 .eventPattern(EventPattern.builder()
                         .source(List.of("aws.cloudwatch"))
                         .detailType(List.of("CloudWatch Alarm State Change"))
+                        .detail(Map.of("alarmName", List.of(Map.of("prefix", props.resourceNamePrefix() + "-"))))
                         .build())
                 .targets(List.of(new software.amazon.awscdk.services.events.targets.EventBus(opsDefaultBus)))
                 .build();
@@ -398,8 +401,10 @@ public class EdgeStack extends Stack {
         // The Content-Security-Policy of the web pages, up to its frame-ancestors directive. The
         // framed copy of the checker keeps every directive here and changes only frame-ancestors.
         String webContentSecurityPolicyUntilFrameAncestors = "default-src 'self'; "
-                + "script-src 'self' https://client.rum.us-east-1.amazonaws.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://bat.bing.com https://bat.bing.net; "
-                + "connect-src 'self' https://dataplane.rum.eu-west-2.amazonaws.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://bat.bing.com https://bat.bing.net; "
+                + "script-src 'self' https://client.rum.us-east-1.amazonaws.com https://www.googletagmanager.com https://accounts.google.com https://apis.google.com https://www.gstatic.com https://bat.bing.com https://bat.bing.net "
+                + "https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; "
+                + "connect-src 'self' https://dataplane.rum.eu-west-2.amazonaws.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://bat.bing.com https://bat.bing.net "
+                + "https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; "
                 // Wildcard, not just https://www.google-analytics.com: GA4's /g/collect
                 // beacon lands on a region-specific subdomain (e.g.
                 // region1.google-analytics.com),

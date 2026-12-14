@@ -24,7 +24,7 @@ import {
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { respondWithDiyaGlCors } from "../../lib/diyaGlCors.js";
 import { initializeSalt } from "../../services/subHasher.js";
-import { entitlementFor } from "../../services/diyaGlEntitlement.js";
+import { entitlementFor, refusalUnlessResident } from "../../services/diyaGlEntitlement.js";
 import { resolveOwnerPrefix, listBooks, isBookVisible } from "../../data/s3DiyaGlRepository.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
 
@@ -74,20 +74,25 @@ export async function ingestHandler(event) {
         }
       }
 
-      const entitlement = await entitlementFor(user.sub, clientId);
+      const entitlementRecord = await entitlementFor(user.sub, clientId);
+      const entitlement = {
+        reason: entitlementRecord.reason,
+        expiry: entitlementRecord.expiry,
+        residentTier: entitlementRecord.residentTier,
+        retention: entitlementRecord.retention,
+        refusal: refusalUnlessResident(entitlementRecord, clientId),
+      };
+      // A caller about to save asks for the entitlement alone, which needs no list of the bucket.
+      if (event.queryStringParameters?.only === "entitlement") {
+        return http200OkResponse({ request, headers: corsHeaders, data: { entitlement } });
+      }
+
       const ownerPrefix = await resolveOwnerPrefix(user.sub, undefined, clientId);
       const now = Date.now();
       const books = (await listBooks(ownerPrefix)).filter((book) => isBookVisible(book, now));
       books.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
 
-      return http200OkResponse({
-        request,
-        headers: corsHeaders,
-        data: {
-          entitlement: { reason: entitlement.reason, expiry: entitlement.expiry, residentTier: entitlement.residentTier },
-          books,
-        },
-      });
+      return http200OkResponse({ request, headers: corsHeaders, data: { entitlement, books } });
     } catch (error) {
       logger.error({ message: "Failed to list books", error: error.message, stack: error.stack });
       return http500ServerErrorResponse({

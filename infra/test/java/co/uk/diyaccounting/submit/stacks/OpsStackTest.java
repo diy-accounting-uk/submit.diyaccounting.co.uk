@@ -57,6 +57,48 @@ class OpsStackTest {
     }
 
     @Test
+    void alarmStateChangeRuleMatchesOnlyTheDeploymentsOwnAlarms() {
+        App app = new App();
+        SubmitSharedNames.SubmitSharedNamesProps sharedNamesProps = new SubmitSharedNames.SubmitSharedNamesProps();
+        sharedNamesProps.hostedZoneName = "example.com";
+        sharedNamesProps.envName = "prod";
+        sharedNamesProps.subDomainName = "submit";
+        sharedNamesProps.deploymentName = "prod-0d20155";
+        sharedNamesProps.regionName = "eu-west-2";
+        sharedNamesProps.awsAccount = "111111111111";
+        sharedNamesProps.lakeAccount = "111111111111";
+        SubmitSharedNames sharedNames = new SubmitSharedNames(sharedNamesProps);
+        OpsStack opsStack = new OpsStack(
+                app,
+                "TestOpsStack-deployment",
+                OpsStack.OpsStackProps.builder()
+                        .env(Environment.builder()
+                                .account("111111111111")
+                                .region("eu-west-2")
+                                .build())
+                        .crossRegionReferences(false)
+                        .envName("prod")
+                        .deploymentName("prod-0d20155")
+                        .resourceNamePrefix(sharedNames.appResourceNamePrefix)
+                        .cloudTrailEnabled("false")
+                        .sharedNames(sharedNames)
+                        .baseImageTag("latest")
+                        .githubAppId(TEST_GITHUB_APP_ID)
+                        .githubAppInstallationId(TEST_GITHUB_APP_INSTALLATION_ID)
+                        .build());
+        Template template = Template.fromStack(opsStack);
+
+        var rules = template.findResources(
+                "AWS::Events::Rule", Map.of("Properties", Map.of("Name", "prod-0d20155-app-alarm-state-change")));
+        assertEquals(1, rules.size());
+        var pattern = (Map<?, ?>) ((Map<?, ?>) rules.values().iterator().next().get("Properties")).get("EventPattern");
+        assertEquals(
+                List.of(Map.of("prefix", "prod-0d20155-app-")),
+                ((Map<?, ?>) pattern.get("detail")).get("alarmName"),
+                "a deployment's rule leaves the prod-env- alarms to the environment's rule");
+    }
+
+    @Test
     void alarmStateChangeRuleTargetsOnlyTelegramInCi() {
         OpsStack opsStack = synthOpsStack("ci", TEST_GITHUB_APP_ID, null);
         Template template = Template.fromStack(opsStack);

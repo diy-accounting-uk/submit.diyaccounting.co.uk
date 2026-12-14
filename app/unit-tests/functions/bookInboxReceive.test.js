@@ -130,6 +130,15 @@ describe("bookInboxReceive", () => {
     expect((await receiveMessage({ messageId: "msg-2", recipients: [`${TOKEN}@inbox.diyaccounting.co.uk`] })).stored).toBe(0);
   });
 
+  test("stores nothing in a book whose subscription has ended", async () => {
+    seedInbox();
+    objects.set(`${BOOKS}/users/${OWNER}/books/${BOOK_ID}/metadata.json`, { Body: JSON.stringify({ retention: "sandbox" }) });
+    seedMessage("msg-5");
+    const result = await receiveMessage({ messageId: "msg-5", recipients: [`${TOKEN}@inbox.diyaccounting.co.uk`] });
+    expect(result).toEqual({ stored: 0, books: 1, dropped: 0, skipped: null });
+    expect([...objects.keys()].some((key) => key.includes("/documents/"))).toBe(false);
+  });
+
   test("stores nothing when the scan failed, and never reads the message", async () => {
     seedInbox();
     seedMessage("msg-3");

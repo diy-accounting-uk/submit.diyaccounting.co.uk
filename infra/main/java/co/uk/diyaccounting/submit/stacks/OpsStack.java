@@ -22,6 +22,7 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
+import co.uk.diyaccounting.submit.names.OpsNames;
 import co.uk.diyaccounting.submit.utils.AlarmBreakdownAccess;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import java.util.ArrayList;
@@ -142,7 +143,7 @@ public class OpsStack extends Stack {
 
         @Value.Default
         default String opsGithubRepo() {
-            return "diy-accounting-uk/submit.diyaccounting.co.uk";
+            return OpsNames.ALARM_ISSUE_REPOSITORY;
         }
 
         // Both canaries run on the hour at this minute. A fixed minute rather than a rate, so
@@ -281,11 +282,9 @@ public class OpsStack extends Stack {
             alarmToGithubIssueLambda = alarmToGithubIssueLambdaConstruct.ingestLambda;
 
             // Claims the alarm name + state-change timestamp with a conditional put before
-            // raising or commenting on an issue, so two deployments whose own
-            // AlarmStateChangeRule both match the same environment-scoped alarm (see
-            // AlarmStateChangeDelivery's javadoc) race on one write instead of each opening its
-            // own issue. Env-scoped table, shared by every live deployment's copy of this
-            // Lambda.
+            // raising or commenting on an issue, so two invocations for one alarm change race on
+            // one write instead of each opening its own issue. Env-scoped table, shared by every
+            // live deployment's copy of this Lambda and the environment's own copy.
             ITable alarmIssueLockTable =
                     Table.fromTableName(this, "AlarmIssueLockTable", props.sharedNames().data.alarmIssueLockTableName);
             alarmIssueLockTable.grant(alarmToGithubIssueLambda, "dynamodb:PutItem");
@@ -456,8 +455,9 @@ public class OpsStack extends Stack {
         // alarm-to-GitHub-issue Lambda when one was created above.
         //
         // This rule is created once per app deployment, and the `alarmName` filter scopes it to
-        // alarms this deployment owns plus this environment's shared alarms, which no single
-        // deployment owns.
+        // the alarms this deployment owns. The environment's own alarms ({env}-env-*) reach
+        // Telegram and the GitHub issue function once, through ObservabilityStack's rule, however
+        // many deployments stand.
         //
         // A stack's error-like log lines raise one alarm, `{prefix}-{stack}-stack-errors`, however
         // many of its functions log them; the targets query the log groups behind it for each
@@ -477,11 +477,7 @@ public class OpsStack extends Stack {
                 .eventPattern(EventPattern.builder()
                         .source(List.of("aws.cloudwatch"))
                         .detailType(List.of("CloudWatch Alarm State Change"))
-                        .detail(Map.of(
-                                "alarmName",
-                                List.of(
-                                        Map.of("prefix", props.resourceNamePrefix() + "-"),
-                                        Map.of("prefix", props.sharedNames().envResourceNamePrefix + "-"))))
+                        .detail(Map.of("alarmName", List.of(Map.of("prefix", props.resourceNamePrefix() + "-"))))
                         .build())
                 .targets(alarmStateChangeTargets)
                 .build();

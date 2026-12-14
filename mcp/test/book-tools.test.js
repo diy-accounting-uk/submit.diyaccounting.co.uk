@@ -16,6 +16,12 @@ import { buildFileReportDocument } from "@diy-accounting-uk/diya-gl/dist/app/bin
 import { canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
+import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
+
+vi.mock("@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js", async (importOriginal) => {
+  const engine = await importOriginal();
+  return { ...engine, calculateFromDiyaGl: vi.fn(engine.calculateFromDiyaGl) };
+});
 
 import { createSession, listBooks, openBook, restoreCloudBook, saveBook, SAVE_FORMATS } from "../lib/book-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
@@ -338,5 +344,75 @@ describe("cloud books over the session's credentials", () => {
     expect(typeof session.credentials.accessToken).toBe("function");
     expect(typeof session.credentials.idToken).toBe("function");
     expect(session.pollBudgetMs).toBeNull();
+  });
+});
+
+describe("the check counts open_book and checks answer", () => {
+  // The totals the DIYA-GL app shows in its Checks summary (renderDriftSummary in its shell.js:
+  // every pass, and every check that does not pass as needing attention, over its book checks and
+  // its compliance checks), read from the app at diya-gl.co.uk with each fixture's book.toml and
+  // lines.jsonl loaded. The landlord book is one the engine works out only with its tax year's data.
+  const APP_TOTALS = {
+    "precision-code-ltd-full": { pass: 1193, attention: 7 },
+    "brickwork-pro-ltd-vat": { pass: 1112, attention: 0 },
+    "brickwork-pro-se-vat": { pass: 892, attention: 0 },
+    "landlord-uk-property": { pass: 676, attention: 2 },
+  };
+
+  it.each(Object.entries(APP_TOTALS))("answers the totals the DIYA-GL app shows for %s", async (dir, appTotals) => {
+    const session = createSession();
+    const summary = await openBook(session, { path: join(FIXTURES, dir) });
+    const { BOOK_READ_TOOLS } = await import("../lib/book-read-tools.js");
+    const checks = await BOOK_READ_TOOLS.checks.handler(session, {});
+
+    expect(summary.checkTotals).toEqual(appTotals);
+    expect(checks.checkTotals).toEqual(appTotals);
+    expect(summary.complianceUnavailable).toBeUndefined();
+    expect(summary.complianceAttention).toHaveLength(summary.complianceChecks.warn + summary.complianceChecks.fail);
+  });
+
+  it("says a book the engine cannot work out has no compliance checks, and answers no total", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "no-tax-year-"));
+    const source = join(FIXTURES, "landlord-uk-property");
+    const bookToml = readFileSync(join(source, "book.toml"), "utf8")
+      .replace("periodCoveredStart = 2025-04-06", "periodCoveredStart = 2095-04-06")
+      .replace("periodCoveredEnd = 2026-04-05", "periodCoveredEnd = 2096-04-05");
+    writeFileSync(join(dir, "book.toml"), bookToml);
+    copyFileSync(join(source, "lines.jsonl"), join(dir, "lines.jsonl"));
+    const session = createSession();
+
+    const summary = await openBook(session, { path: dir });
+    const { BOOK_READ_TOOLS } = await import("../lib/book-read-tools.js");
+    const checks = await BOOK_READ_TOOLS.checks.handler(session, {});
+    rmSync(dir, { recursive: true, force: true });
+
+    for (const answer of [summary, checks]) {
+      expect(answer.complianceChecks).toBeNull();
+      expect(answer.complianceAttention).toEqual([]);
+      expect(answer.complianceUnavailable).toBe(
+        "The engine could not work out this book: it holds no tax rates for a year ending 2096-04-05",
+      );
+      expect(answer.checkTotals).toBeNull();
+    }
+    expect(summary.bookChecks.pass + summary.bookChecks.warn + summary.bookChecks.fail).toBeGreaterThan(0);
+  });
+
+  it("runs the engine once for open_book's summary, a hosted save's summary and the checks tool", async () => {
+    const session = createSession();
+    calculateFromDiyaGl.mockClear();
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    expect(calculateFromDiyaGl).toHaveBeenCalledTimes(1);
+
+    session.cloud = { bookId: "book-1", clientId: null, etag: "etag-1" };
+    const { summaryOf } = await import("../lib/hosted-write-tools.js");
+    calculateFromDiyaGl.mockClear();
+    const saved = await summaryOf(session, 2);
+    expect(calculateFromDiyaGl).toHaveBeenCalledTimes(1);
+
+    const { BOOK_READ_TOOLS } = await import("../lib/book-read-tools.js");
+    calculateFromDiyaGl.mockClear();
+    await BOOK_READ_TOOLS.checks.handler(session, {});
+    expect(calculateFromDiyaGl).toHaveBeenCalledTimes(1);
+    expect(saved.checkTotals).toEqual(APP_TOTALS["brickwork-pro-ltd-vat"]);
   });
 });

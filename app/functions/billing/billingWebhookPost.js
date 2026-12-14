@@ -3,10 +3,10 @@
 
 // @capability BILL-21 Expire lapsed diya-gl books by S3 lifecycle
 // - **Use when:** a subscriber's resident bundle lapses or returns, and their diya-gl books must change retention tier.
-// - **Does:** The billingWebhookPost.js handler moves a lapsed owner's resident books to the sandbox tier on customer.subscription.deleted, and every client's books for a practice. It calls setOwnerBooksRetention, which retags each book object and rewrites its retention and expiresAt metadata. The retag restarts the clock of the diya-gl bucket's expire-sandbox lifecycle rule, which expires a sandbox book after 37 days. A checkout that activates the bundle again restores the sandbox books to resident. A replayed event changes nothing.
+// - **Does:** The billingWebhookPost.js handler moves a lapsed owner's resident books to the sandbox tier on customer.subscription.deleted, and every client's books for a practice. diyaGlBundleLapse.js does the same when a resident bundle ends any other way: removed, no longer active, or past its expiry. It calls setOwnerBooksRetention, which retags each book object and rewrites its retention and expiresAt metadata. The retag restarts the clock of the diya-gl bucket's expire-sandbox lifecycle rule, which expires a sandbox book after 37 days. A checkout that activates the bundle again restores the sandbox books to resident. A replayed event changes nothing.
 // - **Run:** no command; see Does and Entry
-// - **Entry:** `app/functions/billing/billingWebhookPost.js:lapseResidentBooks`; `app/functions/billing/billingWebhookPost.js:lapsePracticeClientBooks`; `app/data/s3DiyaGlRepository.js:setOwnerBooksRetention`
-// - **Files:** app/functions/billing/billingWebhookPost.js, app/data/s3DiyaGlRepository.js, app/unit-tests/functions/billingWebhookPost.test.js, app/unit-tests/data/s3DiyaGlRepository.test.js, behaviour-tests/diyaGlSubscription.behaviour.test.js, behaviour-tests/steps/behaviour-diya-gl-subscription-steps.js
+// - **Entry:** `app/services/diyaGlLapse.js:lapseResidentBooks`; `app/services/diyaGlLapse.js:lapsePracticeClientBooks`; `app/functions/diyaGl/diyaGlBundleLapse.js:ingestHandler`; `app/data/s3DiyaGlRepository.js:setOwnerBooksRetention`
+// - **Files:** app/functions/billing/billingWebhookPost.js, app/services/diyaGlLapse.js, app/functions/diyaGl/diyaGlBundleLapse.js, app/unit-tests/functions/diyaGlBundleLapse.test.js, app/data/s3DiyaGlRepository.js, app/unit-tests/functions/billingWebhookPost.test.js, app/unit-tests/data/s3DiyaGlRepository.test.js, behaviour-tests/diyaGlSubscription.behaviour.test.js, behaviour-tests/steps/behaviour-diya-gl-subscription-steps.js
 // - **Keywords:** diya-gl, lapse, s3 lifecycle, expire-sandbox, sandbox tier, resident tier, retag, setOwnerBooksRetention, subscription deleted
 // - **Related:** BILL-18, BILL-22
 // @end-capability
@@ -65,7 +65,12 @@ import { subscriptionRetention, endedSubscriptionRetention } from "../../lib/rec
 import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
 import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
-import { SANDBOX_RETENTION_MS } from "../../services/diyaGlEntitlement.js";
+import {
+  CLIENT_BOOK_RETENTION_CONCURRENCY,
+  lapsePracticeClientBooks,
+  lapseResidentBooks,
+  mapWithConcurrency,
+} from "../../services/diyaGlLapse.js";
 import { setOwnerBooksRetention } from "../../data/s3DiyaGlRepository.js";
 import { listClientsByHashedSub } from "../../data/dynamoDbPracticeClientRepository.js";
 import { acquisitionFromStripeMetadata } from "../../lib/acquisition.js";
@@ -80,81 +85,11 @@ function diyaGlPersonalBundleIds() {
 }
 const DIYA_GL_PRACTICE_BUNDLE_ID = "resident-tax-agent";
 
-// How many of a practice's clients are retagged at once on a resident-tax-agent lapse or reactivation.
-// Bounds the number of concurrent S3 calls a large practice would otherwise issue in one burst,
-// without serialising client after client.
-const CLIENT_BOOK_RETENTION_CONCURRENCY = 5;
-
-/**
- * Runs `fn` over `items` with at most `limit` calls in flight at once.
- *
- * @param {Array} items
- * @param {number} limit
- * @param {(item: any) => Promise<void>} fn
- */
-async function mapWithConcurrency(items, limit, fn) {
-  let nextIndex = 0;
-  async function worker() {
-    while (nextIndex < items.length) {
-      const item = items[nextIndex++];
-      await fn(item);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-}
-
-/**
- * Moves an owner's currently resident books onto the sandbox tier, with the same `expiresAt` a
- * newly-saved sandbox book gets, so the bucket's existing lifecycle rule expires them 37 days
- * later unless a resubscribe restores them first.
- *
- * @param {string} ownerPrefix - the owner's hashed sub, or a practice client's extended prefix
- */
-async function moveBooksToSandboxTier(ownerPrefix) {
-  const expiresAt = new Date(Date.now() + SANDBOX_RETENTION_MS).toISOString();
-  return setOwnerBooksRetention(ownerPrefix, "sandbox", { expiresAt });
-}
-
-/**
- * On `customer.subscription.deleted` for the personal Resident bundle, moves the owner's own
- * resident books to the sandbox tier.
- *
- * @param {string} hashedSub
- */
-async function lapseResidentBooks(hashedSub) {
-  const changed = await moveBooksToSandboxTier(hashedSub);
-  if (changed.length > 0) {
-    logger.info({ message: "Resident books moved to sandbox tier after subscription lapse", hashedSub, bookCount: changed.length });
-  }
-}
-
-/**
- * On `customer.subscription.deleted` for a practice's resident-tax-agent bundle, moves every one of the
- * practice's clients' resident books to the sandbox tier. A practice's own books are never
- * resident-tax-agent-scoped (see diyaGlEntitlement.js), so only client book sets are touched.
- *
- * @param {string} hashedSub - the practice's hashed sub
- */
-async function lapsePracticeClientBooks(hashedSub) {
-  const clients = await listClientsByHashedSub(hashedSub);
-  await mapWithConcurrency(clients, CLIENT_BOOK_RETENTION_CONCURRENCY, async (client) => {
-    const changed = await moveBooksToSandboxTier(`${hashedSub}/clients/${client.clientId}`);
-    if (changed.length > 0) {
-      logger.info({
-        message: "Practice client's resident books moved to sandbox tier after resident-tax-agent lapse",
-        hashedSub,
-        clientId: client.clientId,
-        bookCount: changed.length,
-      });
-    }
-  });
-}
-
 /**
  * On a checkout that activates the personal Resident bundle, restores the owner's currently
  * visible sandbox books to the resident tier (clearing `expiresAt`) - inside the sandbox
- * lifecycle window this reclaims a book a lapse moved there; a book already sandboxed before any
- * subscription is reclaimed the same way, matching what its next save would set anyway.
+ * lifecycle window this reclaims a book a lapse moved there, and a book saved on the sandbox tier
+ * before storage needed Resident Pro is reclaimed the same way.
  *
  * @param {string} hashedSub
  */

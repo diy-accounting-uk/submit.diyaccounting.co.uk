@@ -300,9 +300,9 @@
       "source": "Submit guide",
       "title": "MTD VAT Return in ChatGPT, Claude or Gemini: What you need first",
       "section": "MTD VAT Return in ChatGPT, Claude or Gemini",
-      "summary": "The connector works out a VAT return from a DIYA-GL book saved in your account. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account.",
+      "summary": "The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account.",
       "url": "https://submit.diyaccounting.co.uk/mcp.html#what-you-need",
-      "text": "The connector works out a VAT return from a DIYA-GL book saved in your account. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account. A DIYA-GL book saved in that account. A DIYA-GL book is one business's sales, purchases and bank lines. Keep your bookkeeping in DIYA-GL , which runs in your browser, and sign in there with the same account: DIYA-GL saves the book to it. The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out."
+      "text": "The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account. Your records, one of two ways. Attach them to the chat to file: a DIYA-GL book, a package zip or a spreadsheet workbook. The connector works them out and saves nothing. Or keep them in your account with Resident Pro : a DIYA-GL book (one business's sales, purchases and bank lines) that DIYA-GL saves when you sign in there with the same account. The tools that keep or change a book need Resident Pro. The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out."
     },
     {
       "source": "Submit guide",
@@ -1562,7 +1562,7 @@
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.114",
+    "diyaGlVersion": "1.2.115",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
       { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" },
@@ -1682,9 +1682,19 @@
         "description": "diya-gl: extension — The register of returns and accounts filed from this book: what was filed, for which period, when, the reference it was given, and the figures filed."
       },
       {
+        "name": "diya-gl:payments",
+        "type": "array",
+        "description": "diya-gl: extension — The register of tax payments made: what was paid, for which period, when and how much. The deadline list reads a payment here as Paid."
+      },
+      {
         "name": "diya-gl:statementBalances",
         "type": "object",
         "description": "diya-gl: extension — The balances the bank's own statements show, keyed by the account code declared in accounts.bank, or bank in a book with no bank journal."
+      },
+      {
+        "name": "diya-gl:checkAnswers",
+        "type": "array",
+        "description": "diya-gl: extension — The owner's answers to the book's checks that do not pass: \"I have checked this\", with the day and an optional note. An answer holds only while the lines behind the check are as they were when it was given: linesBehind is the SHA-256 digest of what the check reported and of each line it named, and a change to any of them clears the answer. One answer per check; a rolled book starts without them."
       },
       {
         "name": "diya-gl:paymentTerms",
@@ -1736,6 +1746,11 @@
         "name": "diya-gl:history",
         "type": "array",
         "description": "diya-gl: extension — The book's audit history: one event for each change to the book or its lines, oldest first, each with when, who, through what, the edit and its reason, and the fields before and after. The engine appends an event for every edit it records; the last table of book.toml, so a new event adds to the end of the file."
+      },
+      {
+        "name": "diya-gl:sample",
+        "type": "object",
+        "description": "diya-gl: extension — Marks a sample book the engine made for a tutorial, a test or a demo: the scenario it was made from and the day it stands at. A sample book is not a business's own records, so no live filing is made from it."
       }
     ],
     "lineFields": [
@@ -2036,6 +2051,11 @@
         "name": "diya-gl:partnerID",
         "type": "string",
         "description": "diya-gl: extension — The book.toml partners[] id of a DL bank line's partner: money out (C) is drawings, money in (D) is capital introduced."
+      },
+      {
+        "name": "diya-gl:payrollJournal",
+        "type": "object",
+        "description": "diya-gl: extension — The payroll journal a payroll line was read from: the provider preset that read it, the journal's own reference and the row of the file. The line stays proposed until the person confirms it. Payroll lines only."
       },
       {
         "name": "diya-gl:receiptRead",

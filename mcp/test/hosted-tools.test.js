@@ -18,6 +18,7 @@ import { HOSTED_ACCOUNTS_OVERRIDES } from "../lib/accounts-tools.js";
 import { HOSTED_SOURCE_TOOL_NAMES } from "../lib/hosted-source-tools.js";
 import { HOSTED_DOCUMENT_TOOL_NAMES } from "../lib/hosted-document-tools.js";
 import { HOSTED_BANK_LINES_TOOL_NAMES } from "../lib/hosted-bank-lines-tools.js";
+import { ATTACHED_RECORDS_TOOL_NAMES } from "../lib/hosted-storage-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 
 const NOT_HOSTED = ["sign_in", "sign_out", "save_book", "write_finance_package"];
@@ -40,7 +41,7 @@ describe("the hosted tool set", () => {
     expect(all.filter((name) => !HOSTED_TOOL_NAMES.includes(name)).sort()).toEqual([...NOT_HOSTED].sort());
   });
 
-  it("overrides open_book, run_for_clients, the two derivations that write a file locally only, and adds the write tools", () => {
+  it("overrides open_book, run_for_clients, the two derivations that write a file locally only and the four tools that take attached records, and adds the write tools", () => {
     expect(Object.keys(HOSTED_OVERRIDES).sort()).toEqual(
       [
         "derive_company_tax_return",
@@ -56,6 +57,7 @@ describe("the hosted tool set", () => {
         ...HOSTED_SOURCE_TOOL_NAMES,
         ...HOSTED_DOCUMENT_TOOL_NAMES,
         ...HOSTED_BANK_LINES_TOOL_NAMES,
+        ...ATTACHED_RECORDS_TOOL_NAMES,
       ].sort(),
     );
     expect(Object.keys(HOSTED_OVERRIDES.derive_company_tax_return.inputSchema)).toEqual([]);
@@ -342,6 +344,13 @@ describe("the hosted tool set", () => {
       const text = JSON.stringify(answer);
       expect(text, name).toMatch(/not found/i);
     }
+  });
+
+  it("sends a person who asks to open or see a DIYA-GL book to open_book_link's openUrl, not to open_book", () => {
+    expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/when the person asks to open, see or show a DIYA-GL book/);
+    expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/give them openUrl/);
+    expect(HOSTED_OVERRIDES.open_book.description).toMatch(/it is not how the person sees the book, which open_book_link gives/);
+    expect(hostedInstructions("prod")).toMatch(/to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl/);
   });
 
   describe("server instructions", () => {

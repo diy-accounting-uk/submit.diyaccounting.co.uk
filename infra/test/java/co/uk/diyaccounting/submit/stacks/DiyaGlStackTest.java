@@ -147,6 +147,53 @@ class DiyaGlStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void theDocumentsFunctionGetsBundleAccessToRefuseACallerWithoutResidentPro() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+        String functionName = (String) ((Map<String, Object>) template.findResources("AWS::Lambda::Function")
+                        .get(stack.getLogicalId((CfnElement)
+                                stack.diyaGlDocumentsLambda.getNode().getDefaultChild()))
+                        .get("Properties"))
+                .get("FunctionName");
+
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        functionName,
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "DIYA_GL_RESIDENT_TIER", "true",
+                                        "BUNDLE_DYNAMODB_TABLE_NAME", "docs-env-bundles")))))));
+        assertTrue(
+                iamStatementsForFunction(template, functionName).stream()
+                        .anyMatch(statement -> actionsOf(statement).contains("dynamodb:Query")),
+                "expected " + functionName + " to have dynamodb:Query on the bundles table");
+    }
+
+    @Test
+    void theBookMoveFunctionGetsTheResidentTierFlagForItsResidentTaxAgentCheck() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+        String functionName = stack.practiceClientBookMovePostLambdaProps.ingestFunctionName();
+
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        functionName,
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "DIYA_GL_RESIDENT_TIER", "true",
+                                        "BUNDLE_DYNAMODB_TABLE_NAME", "docs-env-bundles")))))));
+    }
+
+    @Test
     void theVersionFunctionGetsNoBundleAccessSinceTheBookMetadataCarriesItsOwnTier() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
@@ -512,6 +559,29 @@ class DiyaGlStackTest {
     private static List<String> actionsOf(Map<String, Object> statement) {
         Object action = statement.get("Action");
         return action instanceof List<?> list ? (List<String>) list : List.of(String.valueOf(action));
+    }
+
+    @Test
+    void everyFunctionThatReadsABookThatMayBeGoneCanListTheBucketSoAMissingKeyIsNotAccessDenied() {
+        DiyaGlStack stack = synthDiyaGlStack();
+        Template template = Template.fromStack(stack);
+        String bucketArn = "arn:aws:s3:::" + DIYA_GL_BUCKET_NAME;
+
+        for (String functionName : List.of(
+                stack.diyaGlListGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlVersionGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlPutLambdaProps.ingestFunctionName(),
+                stack.diyaGlDeleteLambdaProps.ingestFunctionName(),
+                stack.diyaGlDownloadGetLambdaProps.ingestFunctionName(),
+                stack.diyaGlLinkPostLambdaProps.ingestFunctionName(),
+                stack.diyaGlBookLinkGetLambdaProps.ingestFunctionName(),
+                stack.practiceClientBookMovePostLambdaProps.ingestFunctionName())) {
+            assertTrue(
+                    iamStatementsForFunction(template, functionName).stream()
+                            .anyMatch(statement -> actionsOf(statement).contains("s3:ListBucket")
+                                    && bucketArn.equals(statement.get("Resource"))),
+                    "expected " + functionName + " to have s3:ListBucket on " + bucketArn);
+        }
     }
 
     @Test

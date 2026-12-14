@@ -117,8 +117,8 @@ export async function ingestHandler(event) {
       const { metadata } = metadataResult;
 
       // A lapsed Resident subscription moves its books onto the sandbox tier at the moment it
-      // lapses (the billing webhook), with `expiresAt` set the same way a new sandbox book gets
-      // one - so the object's own metadata carries the whole answer here, with no separate live
+      // lapses (the billing webhook), with its `expiresAt` 35 days on, so the object's own
+      // metadata carries the whole answer here, with no separate live
       // entitlement check for a "resident" book still inside its grace window.
       if (metadata.retention === "sandbox" && metadata.expiresAt && Date.parse(metadata.expiresAt) <= Date.now()) {
         return http404NotFoundResponse({

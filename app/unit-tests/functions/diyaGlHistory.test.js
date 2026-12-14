@@ -49,7 +49,14 @@ const mockGetSignedUrl = vi.fn(
 vi.mock("@aws-sdk/s3-request-presigner", () => ({ getSignedUrl: (...args) => mockGetSignedUrl(...args) }));
 
 vi.mock("@app/data/dynamoDbPracticeClientRepository.js", () => ({ getClient: vi.fn() }));
-vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({ getUserBundles: vi.fn().mockResolvedValue([]) }));
+// The caller holds Resident Pro, which a save needs.
+vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
+  getUserBundles: vi
+    .fn()
+    .mockResolvedValue([
+      { bundleId: "resident-pro", subscriptionStatus: "active", expiry: new Date(Date.now() + 86_400_000).toISOString() },
+    ]),
+}));
 
 const mockPublishActivityEvent = vi.fn().mockResolvedValue({ published: true });
 vi.mock("@app/lib/activityAlert.js", async (importOriginal) => {
@@ -136,6 +143,7 @@ describe("a book PUT carrying a versions file", () => {
     process.env.DIYA_GL_BUCKET_NAME = "test-books-bucket";
     process.env.DIYA_GL_ALLOWED_ORIGINS = "https://spreadsheets.diyaccounting.co.uk";
     delete process.env.DIYA_GL_VERSIONS_KEPT;
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
     _setTestSalt("test-salt");
   });
 
@@ -202,6 +210,7 @@ describe("a book download as a versions file", () => {
     process.env.DIYA_GL_BUCKET_NAME = "test-books-bucket";
     process.env.DIYA_GL_ALLOWED_ORIGINS = "https://spreadsheets.diyaccounting.co.uk";
     delete process.env.DIYA_GL_VERSIONS_KEPT;
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
     _setTestSalt("test-salt");
   });
 

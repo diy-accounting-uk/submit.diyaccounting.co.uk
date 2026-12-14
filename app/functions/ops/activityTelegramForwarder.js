@@ -3,7 +3,7 @@
 
 // @capability OPS-70 Forward operational activity events to Telegram
 // - **Use when:** an EventBridge activity event needs routing to the ops or live Telegram group as formatted text, or the approved set changes.
-// - **Does:** activityTelegramForwarder.js is the EventBridge target Lambda for operational activity events. It sends only the approved set: alarm state changes, cost alerts and failed or rolled-back stack changes to the ops chat; subscription, pass redemption, support ticket, VAT submission and any failure from real customers to the live chat. Everything else reaches the lake only. handler(event) posts it to the Telegram Bot API. It runs on the activity EventBridge trigger, not on demand.
+// - **Does:** activityTelegramForwarder.js is the EventBridge target Lambda for operational activity events. It sends only the approved set: alarm state changes, cost alerts and failed or rolled-back stack changes to the ops chat; subscription, pass redemption, support ticket, a VAT, Company Tax Return, Companies House or Income Tax filing, and any failure from real customers to the live chat. Everything else reaches the lake only. handler(event) posts it to the Telegram Bot API. It runs on the activity EventBridge trigger, not on demand.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `app/functions/ops/activityTelegramForwarder.js:handler`
 // - **Files:** app/functions/ops/activityTelegramForwarder.js, app/unit-tests/functions/activityTelegramForwarder.test.js
@@ -30,6 +30,7 @@ import { isDeploymentSilenced } from "../../lib/alarmSilence.js";
 import { readSecret, refreshAfterAuthFailure } from "../../lib/cachedSecret.js";
 import { breakdownForAlarmEvent, renderBreakdownForTelegram, settleDeadlineFor } from "../../lib/alarmBreakdown.js";
 import { AUTHORIZER_DELETE_RETRIES } from "../../lib/stackDeleteRetries.js";
+import { companiesHouseSubmittedEvents } from "../../../web/public/lib/companies-house-forms.js";
 
 const logger = createLogger({ source: "app/functions/ops/activityTelegramForwarder.js" });
 
@@ -85,7 +86,34 @@ export function formatMessage(detail) {
 
 const OPS_STACK_STATUSES = ["CREATE_FAILED", "UPDATE_FAILED", "DELETE_FAILED", "UPDATE_ROLLBACK_COMPLETE"];
 const OPS_EVENTS = ["alarm-state-change", "cost-alert"];
-const LIVE_CUSTOMER_EVENTS = ["subscription-activated", "pass-redeemed", "support-ticket", "vat-return-submitted"];
+const ITSA_FILING_EVENTS = [
+  "itsa-self-employment-period-created",
+  "itsa-self-employment-period-amended",
+  "itsa-uk-property-period-created",
+  "itsa-uk-property-period-amended",
+  "itsa-foreign-property-period-created",
+  "itsa-foreign-property-period-amended",
+  "itsa-annual-submission-filed",
+  "itsa-uk-property-annual-submission-filed",
+  "itsa-foreign-property-annual-submission-filed",
+  "itsa-foreign-property-details-created",
+  "itsa-foreign-property-details-updated",
+  "itsa-losses-and-claims-filed",
+  "itsa-losses-and-claims-deleted",
+  "itsa-tax-liability-adjustments-filed",
+  "itsa-tax-liability-adjustments-deleted",
+  "itsa-final-declaration-submitted",
+];
+const LIVE_CUSTOMER_EVENTS = [
+  "subscription-activated",
+  "pass-redeemed",
+  "support-ticket",
+  "vat-return-submitted",
+  "hmrc-ct-return-submitted",
+  // One per kind of the Companies House forms table, so a new form joins by its table entry.
+  ...companiesHouseSubmittedEvents,
+  ...ITSA_FILING_EVENTS,
+];
 
 /**
  * Decide which chat an event belongs to. The approved set is the only way to a chat.

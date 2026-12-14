@@ -154,6 +154,29 @@ test.describe("the records page", () => {
     await expect(page.locator("#bookList .record-versions li")).toHaveText(["2026-11-28 Uploaded on this page"]);
   });
 
+  test("a save the account cannot keep shows the refusal with a link to the subscriptions page", async ({ page }) => {
+    await serveSite(page, { books: [] });
+    const refusal = {
+      message: "Keeping a DIYA-GL book in your account comes with Resident Pro.",
+      code: "records-need-resident-pro",
+      subscribeUrl: "/bundles.html",
+    };
+    await page.route("**/api/v1/books/*", async (route) => {
+      if (route.request().method() !== "PUT") return route.fallback();
+      return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify(refusal) });
+    });
+    await page.goto(RECORDS_URL, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#bookList")).toContainText("No DIYA-GL book is saved in your account yet.");
+
+    await page
+      .locator("#uploadFile")
+      .setInputFiles({ name: "precision.zip", mimeType: "application/zip", buffer: await zippedBook("precision-code-ltd-full") });
+
+    const result = page.locator("#uploadResult");
+    await expect(result).toContainText("The file was not saved: Keeping a DIYA-GL book in your account comes with Resident Pro.");
+    await expect(result.getByRole("link", { name: "Go to the subscriptions page" })).toHaveAttribute("href", "/bundles.html");
+  });
+
   test("a second change of the file while the first is saving saves no second DIYA-GL book", async ({ page }) => {
     const calls = await serveSite(page, { books: [] });
     let releaseSave;

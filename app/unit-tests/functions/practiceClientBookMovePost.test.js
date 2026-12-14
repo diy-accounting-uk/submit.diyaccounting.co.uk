@@ -13,6 +13,11 @@ vi.mock("@app/data/dynamoDbPracticeClientRepository.js", () => ({
   getClient: vi.fn(),
 }));
 
+vi.mock("@app/services/diyaGlEntitlement.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  entitlementFor: vi.fn(),
+}));
+
 vi.mock("@app/data/s3DiyaGlRepository.js", async () => {
   const actual = await vi.importActual("@app/data/s3DiyaGlRepository.js");
   return { ...actual, moveBookToClient: vi.fn() };
@@ -39,7 +44,9 @@ vi.mock("@aws-sdk/client-ssm", () => ({
 }));
 
 const { getClient } = await import("@app/data/dynamoDbPracticeClientRepository.js");
-const { moveBookToClient, BookNotFoundError, DestinationBookExistsError } = await import("@app/data/s3DiyaGlRepository.js");
+const { moveBookToClient, BookNotFoundError, BookOnSandboxTierError, DestinationBookExistsError } =
+  await import("@app/data/s3DiyaGlRepository.js");
+const { entitlementFor } = await import("@app/services/diyaGlEntitlement.js");
 const { ingestHandler } = await import("../../functions/practice/practiceClientBookMovePost.js");
 const { _setTestSalt } = await import("../../services/subHasher.js");
 
@@ -65,6 +72,7 @@ describe("practiceClientBookMovePost", () => {
     process.env.PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME = "test-practice-clients-table";
     getClient.mockReset();
     moveBookToClient.mockReset();
+    entitlementFor.mockReset().mockResolvedValue({ retention: "resident", reason: "active-subscription" });
     mockPublishActivityEvent.mockClear();
     mockSsmSend.mockReset();
     _setTestSalt("test-salt");
@@ -103,6 +111,29 @@ describe("practiceClientBookMovePost", () => {
         detail: expect.objectContaining({ bookId: BOOK_ID, movedObjectCount: 3 }),
       }),
     );
+  });
+
+  test("answers 403 with the Resident Tax Agent refusal and moves nothing when the practice does not keep client books", async () => {
+    getClient.mockResolvedValue({ clientId: CLIENT_ID, archivedAt: null });
+    entitlementFor.mockResolvedValue({ retention: "sandbox", reason: "no-practice-subscription" });
+
+    const result = await ingestHandler(buildAuthenticatedEvent({}));
+
+    expect(result.statusCode).toBe(403);
+    expect(JSON.parse(result.body)).toMatchObject({ code: "records-need-resident-pro", subscribeUrl: "/bundles.html" });
+    expect(JSON.parse(result.body).message).toMatch(/Resident Tax Agent/);
+    expect(entitlementFor).toHaveBeenCalledWith("practice-sub", CLIENT_ID);
+    expect(moveBookToClient).not.toHaveBeenCalled();
+  });
+
+  test("answers 409 for a book on the sandbox tier, which keeps its deletion date where it is", async () => {
+    getClient.mockResolvedValue({ clientId: CLIENT_ID, archivedAt: null });
+    moveBookToClient.mockRejectedValue(new BookOnSandboxTierError("sandbox"));
+
+    const result = await ingestHandler(buildAuthenticatedEvent({}));
+
+    expect(result.statusCode).toBe(409);
+    expect(JSON.parse(result.body)).toMatchObject({ code: "book-on-sandbox-tier" });
   });
 
   test("answers 404 for a client that does not belong to this practice", async () => {

@@ -13,7 +13,7 @@ vi.mock("@app/data/dynamoDbPracticeClientRepository.js", () => ({
 
 const { getUserBundles } = await import("@app/data/dynamoDbBundleRepository.js");
 const { getClient } = await import("@app/data/dynamoDbPracticeClientRepository.js");
-const { entitlementFor, hasActivePracticeSubscription } = await import("../../services/diyaGlEntitlement.js");
+const { entitlementFor, hasActivePracticeSubscription, refusalUnlessResident } = await import("../../services/diyaGlEntitlement.js");
 const { _setTestSalt, _clearSalt } = await import("../../services/subHasher.js");
 
 function restoreEnv(key, value) {
@@ -216,5 +216,25 @@ describe("hasActivePracticeSubscription", () => {
 
   test("is false when resident-tax-agent is held but not active", () => {
     expect(hasActivePracticeSubscription([{ bundleId: "resident-tax-agent", subscriptionStatus: "canceled" }])).toBe(false);
+  });
+});
+
+describe("refusalUnlessResident", () => {
+  test("refuses nothing under the resident tier", () => {
+    expect(refusalUnlessResident({ retention: "resident" })).toBeNull();
+  });
+
+  test("refuses a caller's own save under the sandbox tier with the Resident Pro upsell and the subscriptions page", () => {
+    expect(refusalUnlessResident({ retention: "sandbox" })).toEqual({
+      code: "records-need-resident-pro",
+      message: expect.stringMatching(/^Keeping a DIYA-GL book in your account comes with Resident Pro\./),
+      subscribeUrl: "/bundles.html",
+    });
+  });
+
+  test("refuses a practice client's save with the Resident Tax Agent upsell", () => {
+    expect(refusalUnlessResident({ retention: "sandbox" }, "client-1").message).toMatch(
+      /^Keeping a client's DIYA-GL book in the practice's account comes with Resident Tax Agent\./,
+    );
   });
 });

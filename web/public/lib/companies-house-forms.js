@@ -429,6 +429,14 @@ export const COMPANIES_HOUSE_FORMS = {
 /** The filing kinds, as the filing state and the receipts carry them. */
 export const COMPANIES_HOUSE_FORM_KINDS = Object.keys(COMPANIES_HOUSE_FORMS);
 
+/** The activity event a successful filing of a kind publishes. */
+export function companiesHouseSubmittedEvent(kind) {
+  return `companies-house-${kind}-submitted`;
+}
+
+/** The activity event of a successful filing of each kind. */
+export const companiesHouseSubmittedEvents = COMPANIES_HOUSE_FORM_KINDS.map(companiesHouseSubmittedEvent);
+
 /** The path a form files under. */
 export function companiesHouseFormPath(kind) {
   return `/api/v1/companies-house/${COMPANIES_HOUSE_FORMS[kind].routeSegment}`;

@@ -100,7 +100,7 @@ vi.mock("@aws-sdk/client-eventbridge", () => ({
   },
 }));
 
-import { publishActivityFailureEvent } from "@app/lib/activityAlert.js";
+import { publishActivityEvent, publishActivityFailureEvent } from "@app/lib/activityAlert.js";
 
 async function publishedDetail(publish) {
   process.env.ACTIVITY_BUS_NAME = "test-bus";
@@ -113,6 +113,42 @@ const CHAT_CONFIG = {
   live: "@diy_ci_live",
   ops: "@diy_ci_ops",
 };
+
+const FILING_EVENTS = [
+  "companies-house-accounts-submitted",
+  "companies-house-confirmation-statement-submitted",
+  "companies-house-officer-appointment-submitted",
+  "companies-house-officer-change-submitted",
+  "companies-house-officer-resignation-submitted",
+  "companies-house-psc-notification-submitted",
+  "companies-house-psc-change-details-submitted",
+  "companies-house-psc-cessation-submitted",
+  "companies-house-psc-statement-notification-submitted",
+  "companies-house-psc-statement-withdrawal-submitted",
+  "companies-house-psc-verification-statement-submitted",
+  "companies-house-allotment-of-shares-submitted",
+  "companies-house-change-of-name-submitted",
+  "companies-house-accounting-reference-date-submitted",
+  "companies-house-sail-address-submitted",
+  "companies-house-record-location-submitted",
+  "hmrc-ct-return-submitted",
+  "itsa-self-employment-period-created",
+  "itsa-self-employment-period-amended",
+  "itsa-uk-property-period-created",
+  "itsa-uk-property-period-amended",
+  "itsa-foreign-property-period-created",
+  "itsa-foreign-property-period-amended",
+  "itsa-annual-submission-filed",
+  "itsa-uk-property-annual-submission-filed",
+  "itsa-foreign-property-annual-submission-filed",
+  "itsa-foreign-property-details-created",
+  "itsa-foreign-property-details-updated",
+  "itsa-losses-and-claims-filed",
+  "itsa-losses-and-claims-deleted",
+  "itsa-tax-liability-adjustments-filed",
+  "itsa-tax-liability-adjustments-deleted",
+  "itsa-final-declaration-submitted",
+];
 
 describe("activityTelegramForwarder", () => {
   describe("escapeTelegramMarkdown", () => {
@@ -198,8 +234,26 @@ describe("activityTelegramForwarder", () => {
         },
       );
 
+      test.each(FILING_EVENTS)("sends the filing %s from a customer", (event) => {
+        expect(resolveTargetChatIds(customer(event), CHAT_CONFIG)).toEqual(LIVE);
+      });
+
+      test.each(FILING_EVENTS)("refuses the filing %s from an operator or a test user", (event) => {
+        for (const actor of ["operator", "test-user"]) {
+          expect(resolveTargetChatIds({ event, actor, flow: "user-journey" }, CHAT_CONFIG)).toEqual([]);
+        }
+      });
+
       test("refuses a customer event outside the set", () => {
         for (const event of [
+          "companies-house-accounts-rendered",
+          "companies-house-confirmation-statement-rendered",
+          "companies-house-transaction-opened",
+          "hmrc-ct-return-previewed",
+          "itsa-obligations-queried",
+          "itsa-self-employment-period-queried",
+          "itsa-calculation-queried",
+          "itsa-employment-pay-saved",
           "login",
           "activity-started",
           "vat-obligations-queried",
@@ -465,6 +519,37 @@ describe("activityTelegramForwarder", () => {
 
       expect(global.fetch).toHaveBeenCalledTimes(1);
       expect(JSON.parse(global.fetch.mock.calls[0][1].body).chat_id).toBe("@diy_ci_live");
+    });
+
+    test("sends a customer Company Tax Return filing with the filing named and no other field of the event", async () => {
+      const detail = await publishedDetail(() =>
+        publishActivityEvent({
+          event: "hmrc-ct-return-submitted",
+          summary: "HMRC Company Tax Return submitted",
+          actor: "customer",
+          userSub: "user-sub-1",
+          clientId: "client-1",
+          detail: { outcome: "success", correlationId: "corr-1", irmark: "IRMARK1", transactionId: "tx-1" },
+        }),
+      );
+
+      await handler({ "source": "diy.submit", "detail-type": "ActivityEvent", "detail": { ...detail, env: "prod" } });
+
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(global.fetch.mock.calls[0][1].body);
+      expect(body.chat_id).toBe("@diy_ci_live");
+      expect(body.text).toBe("*[submit/prod]* HMRC Company Tax Return submitted");
+    });
+
+    test("sends nothing for a filing published by a test-user or operator", async () => {
+      for (const actor of ["test-user", "operator"]) {
+        const detail = await publishedDetail(() =>
+          publishActivityEvent({ event: "companies-house-officer-appointment-submitted", summary: "Filed", actor }),
+        );
+        await handler({ "source": "diy.submit", "detail-type": "ActivityEvent", detail });
+      }
+
+      expect(global.fetch).not.toHaveBeenCalled();
     });
 
     test("sends nothing for a failure published by a test-user or operator", async () => {

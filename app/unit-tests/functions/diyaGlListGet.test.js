@@ -43,12 +43,13 @@ function jsonBody(object) {
   return { transformToString: async () => JSON.stringify(object) };
 }
 
-function buildAuthenticatedEvent({ sub = "test-sub", headers = {}, clientId } = {}) {
+function buildAuthenticatedEvent({ sub = "test-sub", headers = {}, clientId, only } = {}) {
+  const query = { ...(clientId ? { clientId } : {}), ...(only ? { only } : {}) };
   return buildLambdaEvent({
     method: "GET",
     path: "/api/v1/books",
     headers,
-    queryStringParameters: clientId ? { clientId } : null,
+    queryStringParameters: Object.keys(query).length > 0 ? query : null,
     authorizer: buildJwtAuthorizerContext(sub),
   });
 }
@@ -71,9 +72,28 @@ describe("diyaGlListGet", () => {
 
     expect(result.statusCode).toBe(200);
     expect(JSON.parse(result.body)).toEqual({
-      entitlement: { reason: "tier-disabled", expiry: null, residentTier: false },
+      entitlement: {
+        reason: "tier-disabled",
+        expiry: null,
+        residentTier: false,
+        retention: "sandbox",
+        refusal: expect.objectContaining({ code: "records-need-resident-pro", subscribeUrl: "/bundles.html" }),
+      },
       books: [],
     });
+  });
+
+  test("answers the entitlement alone, reading nothing from the bucket, when asked for only the entitlement", async () => {
+    const result = await ingestHandler(buildAuthenticatedEvent({ only: "entitlement" }));
+
+    expect(result.statusCode).toBe(200);
+    expect(JSON.parse(result.body)).toEqual({
+      entitlement: expect.objectContaining({
+        retention: "sandbox",
+        refusal: expect.objectContaining({ code: "records-need-resident-pro" }),
+      }),
+    });
+    expect(mockS3Send).not.toHaveBeenCalled();
   });
 
   test("returns books newest first", async () => {
@@ -134,7 +154,13 @@ describe("diyaGlListGet", () => {
 
     expect(result.statusCode).toBe(200);
     const responseBody = JSON.parse(result.body);
-    expect(responseBody.entitlement).toEqual({ reason: "expired", expiry: bundleExpiry, residentTier: true });
+    expect(responseBody.entitlement).toEqual({
+      reason: "expired",
+      expiry: bundleExpiry,
+      residentTier: true,
+      retention: "sandbox",
+      refusal: expect.objectContaining({ code: "records-need-resident-pro" }),
+    });
     expect(responseBody.books[0].expiresAt).toBeNull();
   });
 

@@ -588,6 +588,39 @@ export async function countActiveAllocations(bundleId, nowIso) {
   }
 }
 
+/**
+ * The holders whose allocation of a bundle reached its expiry in the window (from, to], from the
+ * bundleId-expiry-index. The index holds keys only, so each row is a hashed sub with the bundle id
+ * and expiry; the caller reads the holder's bundles for anything else.
+ *
+ * @param {string} bundleId
+ * @param {string} fromIso - exclusive
+ * @param {string} toIso - inclusive
+ * @returns {Promise<Array<{hashedSub: string, bundleId: string, expiry: string}>>}
+ */
+export async function listHoldersExpiredBetween(bundleId, fromIso, toIso) {
+  const tableName = getResourceName("BUNDLE_DYNAMODB_TABLE_NAME");
+  const holders = [];
+  let lastEvaluatedKey;
+  do {
+    const response = await executeDynamoDbCommand(
+      (module) =>
+        new module.QueryCommand({
+          TableName: tableName,
+          IndexName: "bundleId-expiry-index",
+          KeyConditionExpression: "bundleId = :bundleId AND expiry BETWEEN :from AND :to",
+          ExpressionAttributeValues: { ":bundleId": bundleId, ":from": fromIso, ":to": toIso },
+          ExclusiveStartKey: lastEvaluatedKey,
+        }),
+    );
+    for (const item of response.Items ?? []) {
+      if (item.expiry > fromIso) holders.push({ hashedSub: item.hashedSub, bundleId: item.bundleId, expiry: item.expiry });
+    }
+    lastEvaluatedKey = response.LastEvaluatedKey;
+  } while (lastEvaluatedKey);
+  return holders;
+}
+
 export async function getUserBundles(userId) {
   logger.info({ message: `getUserBundles [table: ${process.env.BUNDLE_DYNAMODB_TABLE_NAME}]`, userId });
 
@@ -897,6 +930,99 @@ export async function removeFromWatchedCompanies(userId, companyNumber) {
     }
   }
   throw new Error("The watch list changed on every attempt to remove from it");
+}
+
+// The spreadsheet downloads list is a map on the settings item, from each download's id to the download,
+// so one conditional write adds or removes one download whatever else changes at the same moment.
+function spreadsheetDownloadsOf(settings) {
+  const byId = settings?.spreadsheetDownloads;
+  if (!byId || typeof byId !== "object" || Array.isArray(byId)) return [];
+  return Object.values(byId).sort((a, b) => String(a.downloadedAt).localeCompare(String(b.downloadedAt)));
+}
+
+/**
+ * The account's spreadsheet downloads list, oldest first.
+ * @param {string} userId
+ * @returns {Promise<object[]>}
+ */
+export async function getSpreadsheetDownloads(userId) {
+  return spreadsheetDownloadsOf(await getAccountSettings(userId));
+}
+
+// The settings item with an empty downloads map when it has none, so a download can be set on it.
+async function ensureSpreadsheetDownloadsMap(userId) {
+  await ensureAccountSettingsItem(userId);
+  await executeDynamoDbCommand(
+    (module) =>
+      new module.UpdateCommand({
+        TableName: getResourceName("BUNDLE_DYNAMODB_TABLE_NAME"),
+        Key: { hashedSub: hashSub(userId), bundleId: ACCOUNT_SETTINGS_ITEM_ID },
+        UpdateExpression: "SET #settings.#downloads = if_not_exists(#settings.#downloads, :empty)",
+        ExpressionAttributeNames: { "#settings": "settings", "#downloads": "spreadsheetDownloads" },
+        ExpressionAttributeValues: { ":empty": {} },
+      }),
+  );
+}
+
+/**
+ * Add a download to the account's spreadsheet downloads list in one conditional write: the write sets
+ * the download under its id only while the list does not hold that id and holds fewer than cap
+ * downloads. Only the download's own path of the settings item is written.
+ * @param {string} userId
+ * @param {object} download - The download, with its id
+ * @param {number} cap - The most downloads the list holds
+ * @returns {Promise<{status: "added"|"unchanged"|"full", downloads: object[]}>} The list as stored
+ */
+export async function addSpreadsheetDownload(userId, download, cap) {
+  await ensureSpreadsheetDownloadsMap(userId);
+  try {
+    const response = await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: getResourceName("BUNDLE_DYNAMODB_TABLE_NAME"),
+          Key: { hashedSub: hashSub(userId), bundleId: ACCOUNT_SETTINGS_ITEM_ID },
+          UpdateExpression: "SET #settings.#downloads.#id = :download, updatedAt = :now",
+          ConditionExpression: "attribute_not_exists(#settings.#downloads.#id) AND size(#settings.#downloads) < :cap",
+          ExpressionAttributeNames: { "#settings": "settings", "#downloads": "spreadsheetDownloads", "#id": download.id },
+          ExpressionAttributeValues: { ":download": download, ":cap": cap, ":now": new Date().toISOString() },
+          ReturnValues: "ALL_NEW",
+        }),
+    );
+    return { status: "added", downloads: spreadsheetDownloadsOf(response.Attributes.settings) };
+  } catch (error) {
+    if (!isConditionFailure(error)) throw error;
+  }
+  const downloads = spreadsheetDownloadsOf(await readOwnAccountSettings(userId));
+  return { status: downloads.some((entry) => entry.id === download.id) ? "unchanged" : "full", downloads };
+}
+
+/**
+ * Remove a download from the account's spreadsheet downloads list in one conditional write. Only the
+ * download's own path of the settings item is written.
+ * @param {string} userId
+ * @param {string} downloadId
+ * @returns {Promise<{status: "removed"|"unchanged", downloads: object[]}>} The list as stored
+ */
+export async function removeSpreadsheetDownload(userId, downloadId) {
+  await ensureAccountSettingsItem(userId);
+  try {
+    const response = await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: getResourceName("BUNDLE_DYNAMODB_TABLE_NAME"),
+          Key: { hashedSub: hashSub(userId), bundleId: ACCOUNT_SETTINGS_ITEM_ID },
+          UpdateExpression: "REMOVE #settings.#downloads.#id SET updatedAt = :now",
+          ConditionExpression: "attribute_exists(#settings.#downloads.#id)",
+          ExpressionAttributeNames: { "#settings": "settings", "#downloads": "spreadsheetDownloads", "#id": downloadId },
+          ExpressionAttributeValues: { ":now": new Date().toISOString() },
+          ReturnValues: "ALL_NEW",
+        }),
+    );
+    return { status: "removed", downloads: spreadsheetDownloadsOf(response.Attributes.settings) };
+  } catch (error) {
+    if (!isConditionFailure(error)) throw error;
+  }
+  return { status: "unchanged", downloads: spreadsheetDownloadsOf(await getAccountSettings(userId)) };
 }
 
 /** Every bundle item of one account, read by its hashed sub; the account settings item is left out. */

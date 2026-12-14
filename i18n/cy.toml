@@ -19243,6 +19243,10 @@ cy = '''<strong>Tocynnau dilysu</strong>: Tocynnau mynediad, hunaniaeth ac adnew
 hash = "8930ec0f6f81"
 cy = '''<strong>Tocynnau OAuth CThEF</strong>: Tocynnau mynediad dros dro a geir pan fyddwch yn awdurdodi mynediad at CThEF (nid ydynt yn cael eu storio yn y tymor hir)'''
 
+[strings."privacy.spreadsheet-downloads-list-with-resident-pro-c62c4d"]
+hash = "c62c4da71b33"
+cy = '''<strong>Rhestr lawrlwythiadau taenlenni</strong>: gyda Resident Pro, pob pecyn taenlen a lawrlwythwch yn Submit a’r diwrnod y gwnaethoch ei lawrlwytho: enw a chyfeiriad y pecyn, neu ar gyfer pecyn a gynhyrchwyd ar gyfer cwmni, rhif y cwmni a diwedd y flwyddyn. Rydych yn dileu eitem o’r rhestr, ac rydym yn dileu’r rhestr pan fyddwn yn dileu eich cyfrif.'''
+
 [strings."privacy.vat-submission-data-219169"]
 hash = "2191696fbf6d"
 cy = '''Data cyflwyniad TAW'''
@@ -29689,9 +29693,9 @@ cy = '''Mewngofnodwch i gyflwyno’ch Ffurflen TAW i CThEF. Mae eich llyfrau DIY
 hash = "dde40382d9aa"
 cy = '''<span id="revisionCopyFull">Copi llawn oedd y cyfrifon a ffeiliwyd. Gallwch ffeilio’r diwygiad fel copi llawn neu gopi wedi’i hidlo isod.</span> <span id="revisionCopyFilleted">Copi wedi’i hidlo oedd y cyfrifon a ffeiliwyd, ac nid oes cyfrif elw a cholled ynddo. Gallwch ffeilio’r diwygiad fel copi llawn neu gopi wedi’i hidlo isod: ar gyfer copi llawn, teipiwch linellau’r cyfrif elw a cholled ar gyfer y ddwy flynedd, neu gollyngwch lyfr DIYA-GL neu becyn taenlenni’r cwmni ar y cerdyn Llenwi o’ch cofnodion uchod.</span>'''
 
-[strings."privacy.retention-we-keep-no-copy-of-35260a"]
-hash = "35260a52911d"
-cy = '''<strong>Cadw</strong>: nid ydym yn cadw copi o ateb. Tra byddwch wedi cysylltu, rydym yn cadw cofnod o’r cysylltiad sy’n dal id y llyfr agored. Rydym yn dileu’r cofnod hwnnw 24 awr ar ôl ei ddefnyddio ddiwethaf. Rydym yn dileu llyfr a gadwyd 35 diwrnod ar ôl ei gadw ddiwethaf, oni bai bod eich cyfrif yn cadw llyfrau DIYA-GL heb derfyn amser. Rydym yn cadw derbynebau TAW a chyfrifon am 7 mlynedd. Cyflenwr y cleient AI sy’n penderfynu am ba hyd y mae’n cadw’r atebion, o dan osodiadau eich cyfrif gydag ef.'''
+[strings."privacy.retention-we-keep-no-copy-of-894546"]
+hash = "8945460c0ad1"
+cy = '''<strong>Cadw</strong>: nid ydym yn cadw copi o ateb. Tra byddwch wedi cysylltu, rydym yn cadw cofnod o’r cysylltiad sy’n dal id y llyfr agored. Rydym yn dileu’r cofnod hwnnw 24 awr ar ôl ei ddefnyddio ddiwethaf. Rydym yn cadw llyfr a gadwyd tra bo gan eich cyfrif Resident Pro, neu Resident Tax Agent ar gyfer cleientiaid practis, ac yn ei ddileu 35 diwrnod ar ôl i’r tanysgrifiad hwnnw ddod i ben. Rydym yn cadw derbynebau TAW a chyfrifon am 7 mlynedd. Cyflenwr y cleient AI sy’n penderfynu am ba hyd y mae’n cadw’r atebion, o dan osodiadau eich cyfrif gydag ef.'''
 # == Box 85 of the CT600, ids ch.ct600.box-85* ==
 
 # no HMRC Welsh found for this label; built from HMRC's Welsh terms in the form and guide
@@ -30646,6 +30650,10 @@ cy = '''Wedi cadw {title} fel llyfr DIYA-GL newydd gyda {count} o linellau.'''
 [strings."records.upload-failed"]
 hash = "18a1e1f9bfbf"
 cy = '''Ni chafodd y ffeil ei chadw: {reason}'''
+
+[strings."records.upload-subscribe"]
+hash = "b0b48453ad0f"
+cy = '''Ewch i’r dudalen tanysgrifiadau'''
 
 [strings."records.download-xlsx"]
 hash = "26b91175df9d"
@@ -36496,3 +36504,107 @@ cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pw
 [strings."privacy.a-diya-gl-book-s-email-4b74c7"]
 hash = "4b74c7dfef25"
 cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL</strong>: pan fydd y cleient AI yn gofyn amdano, rydym yn gwneud cyfeiriad e-bost ar gyfer y llyfr DIYA-GL sydd ar agor. Pan fydd post yn cyrraedd y cyfeiriad hwnnw, rydym yn cadw’r neges am saith diwrnod ac yn cadw pob ffeil sydd ynghlwm gyda’r llyfr, cyhyd ag y byddwn yn cadw’r llyfr. Gall unrhyw un sydd â’r cyfeiriad anfon ato. Gofynnwch i’r cleient AI am gyfeiriad newydd i atal yr hen un: yna ni chedwir post i’r hen gyfeiriad.'''
+
+[strings."spreadsheets-download.title"]
+hash = "ee56125ad78c"
+cy = '''Lawrlwytho taenlenni - DIY Accounting Submit'''
+
+[strings."spreadsheets-download.download-spreadsheets-c3bf5b"]
+hash = "c3bf5bca743b"
+cy = '''Lawrlwytho taenlenni'''
+
+[strings."spreadsheets-download.the-diy-accounting-spreadsheets-with-no-69c846"]
+hash = "69c846a2da29"
+cy = '''Taenlenni DIY Accounting, heb gam rhoi rhodd, a rhestr o’r hyn a lawrlwythwyd gennych'''
+
+[strings."spreadsheets-download.choose-a-spreadsheet-30e967"]
+hash = "30e967b2ae07"
+cy = '''Dewis taenlen'''
+
+[strings."spreadsheets-download.loading-the-spreadsheets-4e853d"]
+hash = "4e853d5ac147"
+cy = '''Wrthi’n llwytho’r taenlenni...'''
+
+[strings."spreadsheets-download.product-fb9ef8"]
+hash = "fb9ef894175c"
+cy = '''Cynnyrch'''
+
+[strings."spreadsheets-download.accounting-period-year-end-944343"]
+hash = "944343e32c52"
+cy = '''Cyfnod cyfrifyddu (diwedd y flwyddyn)'''
+
+[strings."spreadsheets-download.download-659452"]
+hash = "659452255ca5"
+cy = '''<a id="downloadPackageBtn" class="btn" href="#">Lawrlwytho</a>'''
+
+[strings."spreadsheets-download.find-your-company-to-see-its-9b3c2a"]
+hash = "9b3c2a62b81f"
+cy = '''Dod o hyd i’ch cwmni i weld diwedd ei flynyddoedd'''
+
+[strings."spreadsheets-download.type-the-company-name-or-number-eb6926"]
+hash = "eb69260dc423"
+cy = '''Teipiwch enw neu rif y cwmni. Daw’r dyddiadau o Dŷ’r Cwmnïau.'''
+
+[strings."spreadsheets-download.find-company-d28340"]
+hash = "d283405b3c51"
+cy = '''Dod o hyd i gwmni'''
+
+[strings."spreadsheets-download.generate-49e49b"]
+hash = "49e49bb4401e"
+cy = '''Cynhyrchu'''
+
+[strings."spreadsheets-download.your-downloads-670d8a"]
+hash = "670d8a3ad3e8"
+cy = '''Eich lawrlwythiadau'''
+
+[strings."spreadsheets-download.you-have-downloaded-no-spreadsheets-here-1054ef"]
+hash = "1054eff60e34"
+cy = '''Nid ydych wedi lawrlwytho unrhyw daenlen yma eto.'''
+
+[strings."spreadsheets-download.sign-in-to-download-spreadsheets-90011d"]
+hash = "90011d218536"
+cy = '''Mewngofnodwch i lawrlwytho taenlenni'''
+
+[strings."spreadsheets-download.sign-in-with-an-account-that-8ad396"]
+hash = "8ad39660e881"
+cy = '''Mewngofnodwch gyda chyfrif sydd â Resident Pro i lawrlwytho’r taenlenni heb gam rhoi rhodd.'''
+
+[strings."spreadsheets.list-not-changed"]
+hash = "6436a216de4c"
+cy = '''Nid oedd modd darllen na newid y rhestr lawrlwythiadau. Rhowch gynnig arall arni.'''
+
+[strings."spreadsheets.needs-resident-pro"]
+hash = "656b3968ffc6"
+cy = '''Mae angen Resident Pro i lawrlwytho taenlenni yma.'''
+
+[strings."spreadsheets.generated-name"]
+hash = "d3a34b993cb9"
+cy = '''Pecyn cwmni ar gyfer {number}, y flwyddyn a ddaeth i ben {date}'''
+
+[strings."spreadsheets.download-again"]
+hash = "d6eafe823591"
+cy = '''Lawrlwytho'''
+
+[strings."spreadsheets.generate-again"]
+hash = "b93b72246a76"
+cy = '''Cynhyrchu eto'''
+
+[strings."spreadsheets.delete"]
+hash = "e2d0a54968ea"
+cy = '''Dileu'''
+
+[strings."spreadsheets.delete-named"]
+hash = "74c3e46c692b"
+cy = '''Dileu {name} o’r rhestr'''
+
+[strings."spreadsheets.catalogue-failed"]
+hash = "34c1419bf29c"
+cy = '''Nid oedd modd llwytho’r taenlenni. Rhowch gynnig arall arni yn nes ymlaen.'''
+
+[strings."spreadsheets.lookup-failed"]
+hash = "06cce72b99e2"
+cy = '''Nid oedd modd llwytho’r chwilio am gwmni. Gallwch ddewis diwedd blwyddyn o’r rhestr o hyd.'''
+
+[strings."spreadsheets.add-resident-pro"]
+hash = "419baff94eb4"
+cy = '''Ychwanegu Resident Pro'''

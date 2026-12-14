@@ -41,3 +41,26 @@
 @import url("css/passes.css");
 @import url("css/operator-dashboard.css");
 @import url("css/vat-ways-to-pay.css");
+
+/* The download-spreadsheets page: the spreadsheets site's company scripts hide and show by this class. */
+#company-lookup .hidden {
+  display: none;
+}
+
+.downloads-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.downloads-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.downloads-list-name {
+  flex: 1 1 16rem;
+}

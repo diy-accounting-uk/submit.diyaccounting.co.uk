@@ -7213,6 +7213,34 @@
         "operationId" : "sessionSignOut"
       }
     },
+    "/spreadsheets/downloads" : {
+      "get" : {
+        "summary" : "List spreadsheet downloads",
+        "description" : "Answers the spreadsheet packages the authenticated user downloaded with Resident Pro, newest first",
+        "operationId" : "listSpreadsheetDownloads"
+      },
+      "post" : {
+        "summary" : "Record a spreadsheet download",
+        "description" : "Adds a package from the spreadsheets site, or a generated package's company number and year end, to the list",
+        "operationId" : "addSpreadsheetDownload"
+      }
+    },
+    "/spreadsheets/downloads/{downloadId}" : {
+      "delete" : {
+        "summary" : "Delete a spreadsheet download",
+        "description" : "Deletes one package from the authenticated user's spreadsheet downloads list",
+        "operationId" : "deleteSpreadsheetDownload",
+        "parameters" : [ {
+          "name" : "downloadId",
+          "in" : "path",
+          "required" : true,
+          "description" : "The download's id",
+          "schema" : {
+            "type" : "string"
+          }
+        } ]
+      }
+    },
     "/support/ticket" : {
       "post" : {
         "summary" : "Submit a support ticket",

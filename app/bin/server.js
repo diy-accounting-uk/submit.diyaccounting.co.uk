@@ -37,6 +37,7 @@ import { apiEndpoint as bundleGetApiEndpoint } from "../functions/account/bundle
 import { apiEndpoint as bundlePostApiEndpoint } from "../functions/account/bundlePost.js";
 import { apiEndpoint as bundleDeleteApiEndpoint } from "../functions/account/bundleDelete.js";
 import { apiEndpoint as accountSettingsPutApiEndpoint } from "../functions/account/accountSettingsPut.js";
+import { apiEndpoint as spreadsheetDownloadsApiEndpoint } from "../functions/account/spreadsheetDownloads.js";
 import { apiEndpoint as dueListGetApiEndpoint } from "../functions/account/dueListGet.js";
 import { apiEndpoint as dueListBusinessPutApiEndpoint } from "../functions/account/dueListBusinessPut.js";
 import { apiEndpoint as dueListRowsPostApiEndpoint } from "../functions/account/dueListRowsPost.js";
@@ -354,7 +355,7 @@ app.use((req, res, next) => {
     // img-src needs the wildcard, not just https://www.google-analytics.com: GA4's /g/collect
     // beacon lands on a region-specific subdomain (e.g. region1.google-analytics.com), which the
     // literal host doesn't match and CSP then silently drops the pixel.
-    `default-src 'self'; script-src 'self' https://client.rum.us-east-1.amazonaws.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.google-analytics.com https://www.googletagmanager.com https://i.ytimg.com; font-src 'self'; connect-src 'self' https://*.hmrc.gov.uk https://*.amazoncognito.com https://dataplane.rum.eu-west-2.amazonaws.com https://*.google-analytics.com https://www.googletagmanager.com; frame-src 'self' https://www.youtube-nocookie.com${localSimulatorFrameOrigin(req.path)}; frame-ancestors ${frameAncestors}; form-action 'self'`,
+    `default-src 'self'; script-src 'self' https://client.rum.us-east-1.amazonaws.com https://www.googletagmanager.com https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.google-analytics.com https://www.googletagmanager.com https://i.ytimg.com; font-src 'self'; connect-src 'self' https://*.hmrc.gov.uk https://*.amazoncognito.com https://dataplane.rum.eu-west-2.amazonaws.com https://*.google-analytics.com https://www.googletagmanager.com https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; frame-src 'self' https://www.youtube-nocookie.com${localSimulatorFrameOrigin(req.path)}; frame-ancestors ${frameAncestors}; form-action 'self'`,
   );
   // Cross-Origin-Opener-Policy: Isolates browsing context (Spectre mitigation)
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
@@ -473,6 +474,7 @@ bundleGetApiEndpoint(app);
 bundlePostApiEndpoint(app);
 bundleDeleteApiEndpoint(app);
 accountSettingsPutApiEndpoint(app);
+spreadsheetDownloadsApiEndpoint(app);
 dueListGetApiEndpoint(app);
 dueListBusinessPutApiEndpoint(app);
 dueListRowsPostApiEndpoint(app);

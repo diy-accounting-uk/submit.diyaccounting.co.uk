@@ -21,6 +21,7 @@ import {
   http200OkResponse,
   http400BadRequestResponse,
   http401UnauthorizedResponse,
+  http403ForbiddenResponse,
   http404NotFoundResponse,
   http409ConflictResponse,
   http500ServerErrorResponse,
@@ -31,7 +32,14 @@ import { practiceEnforcementResponse } from "../../lib/practiceEnforcement.js";
 import { resolveAppClient } from "../../lib/appClientResolver.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
-import { isValidBookId, moveBookToClient, BookNotFoundError, DestinationBookExistsError } from "../../data/s3DiyaGlRepository.js";
+import {
+  isValidBookId,
+  moveBookToClient,
+  BookNotFoundError,
+  BookOnSandboxTierError,
+  DestinationBookExistsError,
+} from "../../data/s3DiyaGlRepository.js";
+import { entitlementFor, refusalUnlessResident } from "../../services/diyaGlEntitlement.js";
 import { corsOriginHeaders } from "../../lib/corsOrigins.js";
 
 const logger = createLogger({ source: "app/functions/practice/practiceClientBookMovePost.js" });
@@ -81,6 +89,13 @@ export async function ingestHandler(event) {
       return http404NotFoundResponse({ request, headers: responseHeaders, message: "Client not found", error: {} });
     }
 
+    // A client's book set is kept under Resident Tax Agent; a moved book would otherwise stay on
+    // the resident tier in a set the practice does not pay to keep.
+    const refusal = refusalUnlessResident(await entitlementFor(user.sub, clientId), clientId);
+    if (refusal) {
+      return http403ForbiddenResponse({ request, headers: responseHeaders, message: refusal.message, error: refusal });
+    }
+
     const result = await moveBookToClient(user.sub, clientId, bookId);
 
     const appClient = await resolveAppClient(user.appClientId);
@@ -97,6 +112,16 @@ export async function ingestHandler(event) {
   } catch (error) {
     if (error instanceof BookNotFoundError) {
       return http404NotFoundResponse({ request, headers: responseHeaders, message: error.message, error: {} });
+    }
+    if (error instanceof BookOnSandboxTierError) {
+      return http409ConflictResponse({
+        request,
+        headers: responseHeaders,
+        message:
+          "This DIYA-GL book is not kept under Resident Pro, so it keeps its deletion date where it is. " +
+          "Subscribe to Resident Pro to keep it, then move it to the client.",
+        error: { code: "book-on-sandbox-tier" },
+      });
     }
     if (error instanceof DestinationBookExistsError) {
       return http409ConflictResponse({ request, headers: responseHeaders, message: error.message, error: {} });

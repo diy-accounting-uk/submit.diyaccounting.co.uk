@@ -109,9 +109,9 @@ test("subscribes with a DIYA-GL token, then puts and reads a book", async ({ pag
 
   const apiBase = new URL("api/v1", baseUrl).toString().replace(/\/$/, "");
   // Fresh ids each run: the durable test user keeps its books, and a put on an existing book
-  // without its current etag answers 412. Two distinct books, not one put twice, because the
-  // retry loop below sends no If-Match and would 412 against its own first save.
-  const sandboxBookId = crypto.randomUUID();
+  // without its current etag answers 412. Two distinct ids, because the refused put and the
+  // retry loop below must not name the same book.
+  const refusedBookId = crypto.randomUUID();
   const bookId = crypto.randomUUID();
   const redirectUri = diyaGlPageUrl;
 
@@ -142,14 +142,16 @@ test("subscribes with a DIYA-GL token, then puts and reads a book", async ({ pag
     console.log(`Cleaned up ${deletedCount} existing books from previous test runs`);
   }
 
-  /* ******************************************************* */
-  /*  A SANDBOX SAVE BEFORE THE SUBSCRIPTION EXISTS  */
-  /* ******************************************************* */
+  /* ************************************************************ */
+  /*  A SAVE BEFORE THE SUBSCRIPTION EXISTS IS REFUSED, NOT KEPT  */
+  /* ************************************************************ */
 
-  const sandboxPut = await putDiyaGlBook({ apiBase, idToken, bookId: sandboxBookId, zipBase64: FIXTURE_ZIP_BASE64 });
-  expect(sandboxPut.status, `sandbox put response: ${JSON.stringify(sandboxPut.body)}`).toBe(200);
-  expect(sandboxPut.body.metadata.retention).toBe("sandbox");
-  expect(sandboxPut.body.metadata.expiresAt).not.toBeNull();
+  const refusedPut = await putDiyaGlBook({ apiBase, idToken, bookId: refusedBookId, zipBase64: FIXTURE_ZIP_BASE64 });
+  expect(refusedPut.status, `refused put response: ${JSON.stringify(refusedPut.body)}`).toBe(403);
+  expect(refusedPut.body.code).toBe("records-need-resident-pro");
+  expect(refusedPut.body.subscribeUrl).toBe("/bundles.html");
+  const refusedRead = await getDiyaGlBookLatest({ apiBase, idToken, bookId: refusedBookId });
+  expect(refusedRead.status).toBe(404);
 
   /* ******************************************************************** */
   /*  CHECKOUT WITH THE DIYA-GL TOKEN — THE AUDIENCE CHANGE UNDER TEST  */
@@ -198,8 +200,6 @@ test("subscribes with a DIYA-GL token, then puts and reads a book", async ({ pag
 
   const deleted = await deleteDiyaGlBook({ apiBase, idToken, bookId });
   expect(deleted.status).toBe(200);
-  const sandboxDeleted = await deleteDiyaGlBook({ apiBase, idToken, bookId: sandboxBookId });
-  expect(sandboxDeleted.status).toBe(200);
 
   /* ************************************ */
   /*  THE BILLING PORTAL, SAME TOKEN TOO  */

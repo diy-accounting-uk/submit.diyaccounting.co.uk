@@ -168,8 +168,10 @@ public class DiyaGlStack extends Stack {
                 .with("DIYA_GL_ALLOWED_ORIGINS", props.booksAllowedOrigins())
                 .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName());
 
-        // List GET reports the caller's live entitlement alongside the book list, so it alone
-        // needs this bundle lookup; DELETE and Version GET don't carry it. Version GET's
+        // List GET reports the caller's live entitlement alongside the book list, the documents
+        // route refuses an inbound address or a stored document without it, and the book move
+        // refuses a client set the practice does not keep under Resident Tax Agent; DELETE and
+        // Version GET don't carry it. Version GET's
         // book-expired check reads the book's own retention and expiresAt, which the billing
         // webhook keeps current on a lapse or a resubscribe, rather than checking the bundle live.
         var entitlementReadEnv = new PopulatedMap<String, String>(commonEnv)
@@ -261,6 +263,12 @@ public class DiyaGlStack extends Stack {
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksObjectsArnPattern))
+                .build());
+        // ListBucket lets a read of a book that is not there answer NoSuchKey, a 404, instead of AccessDenied.
+        this.diyaGlVersionGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
                 .build());
         practiceClientsTable.grant(this.diyaGlVersionGetLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlVersionGetLambda, region, account, props.envName());
@@ -425,6 +433,12 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // ListBucket lets a read of a book that is not there answer NoSuchKey, a 404, instead of AccessDenied.
+        this.diyaGlDownloadGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
         this.diyaGlDownloadGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:GetObject", "s3:PutObject"))
@@ -490,6 +504,12 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksMetadataArnPattern))
                 .build());
+        // ListBucket lets a read of a book that is not there answer NoSuchKey, a 404, instead of AccessDenied.
+        this.diyaGlLinkPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
         bookLinkSealKeySecret.grantRead(this.diyaGlLinkPostLambda);
         practiceClientsTable.grant(this.diyaGlLinkPostLambda, "dynamodb:GetItem");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlLinkPostLambda, region, account, props.envName());
@@ -529,6 +549,12 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("s3:GetObject"))
                 .resources(List.of(booksObjectsArnPattern))
                 .build());
+        // ListBucket lets a link to a book deleted since it was made answer NoSuchKey instead of AccessDenied.
+        this.diyaGlBookLinkGetLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
         bookLinkSealKeySecret.grantRead(this.diyaGlBookLinkGetLambda);
         // The response helper warms the operator list on every API call
         OperatorEmailsHelper.grantOperatorEmailsAccess(this.diyaGlBookLinkGetLambda, region, account, props.envName());
@@ -541,7 +567,7 @@ public class DiyaGlStack extends Stack {
         // book under documents/, and GET .../inbox answers the book's inbound email address, made on
         // first ask. Its routes go to ApiStack with the book links.
         // ============================================================================
-        var diyaGlDocumentsEnv = new PopulatedMap<String, String>(commonEnv)
+        var diyaGlDocumentsEnv = new PopulatedMap<String, String>(entitlementReadEnv)
                 .with("BOOK_INBOX_DOMAIN", props.sharedNames().email.bookInboxDomain);
         var diyaGlDocumentsApiLambda = new ApiLambda(
                 this,
@@ -600,6 +626,8 @@ public class DiyaGlStack extends Stack {
                 .resources(List.of(diyaGlBucketArn))
                 .build());
         practiceClientsTable.grant(this.diyaGlDocumentsLambda, "dynamodb:GetItem");
+        // An inbound address or a stored document needs the caller's Resident Pro entitlement.
+        bundlesTable.grant(this.diyaGlDocumentsLambda, "dynamodb:Query");
         SubHashSaltHelper.grantSaltAccess(this.diyaGlDocumentsLambda, region, account, props.envName());
         // The response helper warms the operator list on every API call
         OperatorEmailsHelper.grantOperatorEmailsAccess(this.diyaGlDocumentsLambda, region, account, props.envName());
@@ -631,8 +659,7 @@ public class DiyaGlStack extends Stack {
                         .urlPath(props.sharedNames().diyaGl.practiceClientBookMovePostLambdaUrlPath)
                         .jwtAuthorizer(props.sharedNames().diyaGl.practiceClientBookMovePostLambdaJwtAuthorizer)
                         .customAuthorizer(props.sharedNames().diyaGl.practiceClientBookMovePostLambdaCustomAuthorizer)
-                        .environment(new PopulatedMap<String, String>(commonEnv)
-                                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName()))
+                        .environment(entitlementReadEnv)
                         .build());
         this.practiceClientBookMovePostLambdaProps = practiceClientBookMovePostApiLambda.apiProps;
         this.practiceClientBookMovePostLambda = practiceClientBookMovePostApiLambda.ingestLambda;

@@ -1143,6 +1143,18 @@ metered = false
 paths = ["^/api/v1/hmrc/itsa/payment.*"]
 environments = ["local", "test", "simulator", "proxy", "ci"]
 
+# download-spreadsheets: the spreadsheets site's packages with no donation step, and the list of
+# what the person downloaded.
+[[activities]]
+id = "download-spreadsheets"
+name = "Download spreadsheets"
+nameCy = "Lawrlwytho taenlenni"
+display = "on-entitlement"
+bundles = ["resident-pro"]
+metered = false
+paths = ["spreadsheets/download.html", "^/api/v1/spreadsheets/downloads.*"]
+environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
+
 # Passes:
 # Example invite pass record in DynamoDB:
 # Do I need a pass admin screen?

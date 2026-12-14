@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,48 @@ class ObservabilityStackTest {
                         .build());
     }
 
+    private static ObservabilityStack synthObservabilityStackFor(String envName) {
+        App app = new App();
+        SubmitSharedNames.SubmitSharedNamesProps sharedNamesProps = new SubmitSharedNames.SubmitSharedNamesProps();
+        sharedNamesProps.hostedZoneName = "example.com";
+        sharedNamesProps.envName = envName;
+        sharedNamesProps.subDomainName = "submit";
+        sharedNamesProps.deploymentName = envName;
+        sharedNamesProps.regionName = "eu-west-2";
+        sharedNamesProps.awsAccount = "111111111111";
+        sharedNamesProps.lakeAccount = "111111111111";
+        SubmitSharedNames sharedNames = new SubmitSharedNames(sharedNamesProps);
+        return new ObservabilityStack(
+                app,
+                "TestObservabilityStack-" + envName,
+                ObservabilityStack.ObservabilityStackProps.builder()
+                        .env(Environment.builder()
+                                .account("111111111111")
+                                .region("eu-west-2")
+                                .build())
+                        .crossRegionReferences(false)
+                        .envName(envName)
+                        .deploymentName(envName)
+                        .resourceNamePrefix(sharedNames.envResourceNamePrefix)
+                        .cloudTrailEnabled("true")
+                        .sharedNames(sharedNames)
+                        .cloudTrailLogGroupPrefix("")
+                        .cloudTrailLogGroupRetentionPeriodDays("1")
+                        .accessLogGroupRetentionPeriodDays(1)
+                        .baseImageTag("latest")
+                        .githubAppId("123456")
+                        .githubAppInstallationId("7890")
+                        .build());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> envAlarmStateChangeRule(Template template, String envName) {
+        var rules = template.findResources(
+                "AWS::Events::Rule", Map.of("Properties", Map.of("Name", envName + "-env-alarm-state-change")));
+        assertEquals(1, rules.size(), "one environment alarm state change rule");
+        return (Map<String, Object>) rules.values().iterator().next().get("Properties");
+    }
+
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> trustedEventRoleStatements(Template template) {
         var statements = new ArrayList<Map<String, Object>>();
@@ -79,9 +123,148 @@ class ObservabilityStackTest {
     }
 
     @SuppressWarnings("unchecked")
+    private static String joinedArn(Object resource) {
+        if (resource instanceof String arn) {
+            return arn;
+        }
+        var join = (List<Object>) ((Map<String, Object>) resource).get("Fn::Join");
+        var arn = new StringBuilder();
+        for (Object part : (List<Object>) join.get(1)) {
+            arn.append(part instanceof Map<?, ?> ref ? "${" + ref.get("Ref") + "}" : String.valueOf(part));
+        }
+        return arn.toString();
+    }
+
+    @SuppressWarnings("unchecked")
     private static List<String> actionsOf(Map<String, Object> statement) {
         Object action = statement.get("Action");
         return action instanceof List<?> list ? (List<String>) list : List.of((String) action);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void envAlarmStateChangeRuleMatchesOnlyTheEnvironmentsAlarmsAndSendsThemToTelegramAndAProdIssue() {
+        Template prod = Template.fromStack(synthObservabilityStackFor("prod"));
+        var prodRule = envAlarmStateChangeRule(prod, "prod");
+        var pattern = (Map<String, Object>) prodRule.get("EventPattern");
+        assertEquals(List.of("aws.cloudwatch"), pattern.get("source"));
+        assertEquals(List.of("CloudWatch Alarm State Change"), pattern.get("detail-type"));
+        assertEquals(
+                List.of(Map.of("prefix", "prod-env-")), ((Map<String, Object>) pattern.get("detail")).get("alarmName"));
+        var prodTargets = ((List<Map<String, Object>>) prodRule.get("Targets"))
+                .stream().map(target -> String.valueOf(target.get("Arn"))).toList();
+        assertEquals(2, prodTargets.size(), "prod: the Telegram forwarder and the environment's issue function");
+        assertTrue(prodTargets.stream().anyMatch(arn -> arn.contains("prod-env-activity-telegram-forwarder")));
+        prod.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of(
+                        "FunctionName",
+                        "prod-env-alarm-to-github-issue",
+                        "ReservedConcurrentExecutions",
+                        1,
+                        "Environment",
+                        Match.objectLike(Map.of(
+                                "Variables",
+                                Match.objectLike(Map.of(
+                                        "GITHUB_REPO", "diy-accounting-uk/submit.diyaccounting.co.uk",
+                                        "ALARM_ISSUE_LOCK_DYNAMODB_TABLE_NAME", "prod-env-alarm-issue-locks")))))));
+
+        Template ci = Template.fromStack(synthObservabilityStackFor("ci"));
+        var ciRule = envAlarmStateChangeRule(ci, "ci");
+        assertEquals(
+                List.of(Map.of("prefix", "ci-env-")),
+                ((Map<String, Object>) ((Map<String, Object>) ciRule.get("EventPattern")).get("detail"))
+                        .get("alarmName"));
+        assertEquals(1, ((List<?>) ciRule.get("Targets")).size(), "ci: the Telegram forwarder only");
+        assertEquals(
+                0,
+                ci.findResources(
+                                "AWS::Lambda::Function",
+                                Map.of("Properties", Map.of("FunctionName", "ci-env-alarm-to-github-issue")))
+                        .size());
+    }
+
+    @Test
+    void envAlarmStateChangeRuleMayInvokeTheImportedTelegramForwarder() {
+        for (String envName : List.of("ci", "prod")) {
+            Template template = Template.fromStack(synthObservabilityStackFor(envName));
+            var rules = template.findResources(
+                    "AWS::Events::Rule", Map.of("Properties", Map.of("Name", envName + "-env-alarm-state-change")));
+            String ruleLogicalId = rules.keySet().iterator().next();
+            template.resourcePropertiesCountIs(
+                    "AWS::Lambda::Permission",
+                    Match.objectLike(Map.of(
+                            "Action",
+                            "lambda:InvokeFunction",
+                            "Principal",
+                            "events.amazonaws.com",
+                            "SourceArn",
+                            Map.of("Fn::GetAtt", List.of(ruleLogicalId, "Arn")),
+                            "FunctionName",
+                            "arn:aws:lambda:eu-west-2:111111111111:function:" + envName
+                                    + "-env-activity-telegram-forwarder")),
+                    1);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void envAlarmToGithubIssueFunctionReadsAndWritesOnlyItsOwnResources() {
+        Template prod = Template.fromStack(synthObservabilityStackFor("prod"));
+        var statementsBySid = new HashMap<String, Map<String, Object>>();
+        for (var policy : prod.findResources("AWS::IAM::Policy").values()) {
+            var document = (Map<String, Object>) ((Map<String, Object>) policy.get("Properties")).get("PolicyDocument");
+            for (var statement : (List<Map<String, Object>>) document.get("Statement")) {
+                if (statement.get("Sid") instanceof String sid) {
+                    statementsBySid.putIfAbsent(sid, statement);
+                }
+            }
+        }
+        var expected = new LinkedHashMap<String, List<Object>>();
+        expected.put(
+                "ClaimAlarmIssueLock",
+                List.of(
+                        "dynamodb:PutItem",
+                        "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/prod-env-alarm-issue-locks"));
+        expected.put(
+                "ReadOpsAppKey",
+                List.of(
+                        "secretsmanager:GetSecretValue",
+                        "arn:aws:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:prod/submit/github/ops_app_private_key-*"));
+        expected.put(
+                "ReadLastKnownGoodDeployment",
+                List.of(
+                        "ssm:GetParameter",
+                        "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/submit/prod/last-known-good-deployment"));
+        expected.put(
+                "ReadAlarmSilence",
+                List.of(
+                        "ssm:GetParameter",
+                        "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/submit/prod/alarm-silence/*"));
+        expected.forEach((sid, actionAndResource) -> {
+            var statement = statementsBySid.get(sid);
+            assertTrue(statement != null, "statement " + sid);
+            assertEquals("Allow", statement.get("Effect"), sid);
+            assertEquals(List.of(actionAndResource.get(0)), actionsOf(statement), sid);
+            assertEquals(actionAndResource.get(1), joinedArn(statement.get("Resource")), sid);
+        });
+
+        var functions = prod.findResources(
+                "AWS::Lambda::Function",
+                Map.of("Properties", Map.of("FunctionName", "prod-env-alarm-to-github-issue")));
+        var role = ((Map<String, Object>) functions.values().iterator().next().get("Properties")).get("Role");
+        String roleLogicalId = (String) ((List<Object>) ((Map<String, Object>) role).get("Fn::GetAtt")).get(0);
+        prod.hasResourceProperties(
+                "AWS::IAM::Policy",
+                Match.objectLike(Map.of(
+                        "Roles",
+                        List.of(Map.of("Ref", roleLogicalId)),
+                        "PolicyDocument",
+                        Match.objectLike(Map.of(
+                                "Statement",
+                                Match.arrayWith(expected.keySet().stream()
+                                        .map(sid -> (Object) Match.objectLike(Map.of("Sid", sid)))
+                                        .toList()))))));
     }
 
     @Test

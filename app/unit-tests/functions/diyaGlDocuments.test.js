@@ -71,12 +71,17 @@ vi.mock("@aws-sdk/client-s3", () => {
 });
 
 vi.mock("@app/data/dynamoDbPracticeClientRepository.js", () => ({ getClient: vi.fn() }));
+vi.mock("@app/services/diyaGlEntitlement.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  entitlementFor: vi.fn(),
+}));
 
 const { ingestHandler, MAX_DOCUMENT_BYTES } = await import("@app/functions/diyaGl/diyaGlDocuments.js");
 const { resolveInboxToken } = await import("@app/data/s3BookDocumentsRepository.js");
 const { deleteBook, moveBookToClient, retagBookObjects } = await import("@app/data/s3DiyaGlRepository.js");
 const { _setTestSalt, hashSub } = await import("@app/services/subHasher.js");
 const { getClient } = await import("@app/data/dynamoDbPracticeClientRepository.js");
+const { entitlementFor } = await import("@app/services/diyaGlEntitlement.js");
 
 const BOOK_ID = "11111111-2222-4333-8444-555555555555";
 
@@ -106,6 +111,8 @@ describe("diyaGlDocuments", () => {
     objects.clear();
     mockS3Send.mockClear();
     getClient.mockReset();
+    entitlementFor.mockReset();
+    entitlementFor.mockResolvedValue({ retention: "resident", reason: "active-subscription" });
     process.env.DIYA_GL_BUCKET_NAME = "test-books-bucket";
     process.env.DIYA_GL_ALLOWED_ORIGINS = "https://spreadsheets.diyaccounting.co.uk";
     process.env.BOOK_INBOX_DOMAIN = "inbox.diyaccounting.co.uk";
@@ -238,6 +245,36 @@ describe("diyaGlDocuments", () => {
     expect(tooLarge.statusCode).toBe(413);
     const badKind = await ingestHandler(event({ method: "PUT", body: { name: "a.pdf", contentBase64: "YQ==", kind: "poem" } }));
     expect(badKind.statusCode).toBe(400);
+  });
+
+  test("refuses a caller without Resident Pro an inbound address and a stored document, and writes nothing", async () => {
+    const prefix = seedBook("sandbox");
+    entitlementFor.mockResolvedValue({ retention: "sandbox", reason: "no-subscription" });
+    const before = [...objects.keys()];
+    const requests = [
+      event({ route: "inbox" }),
+      event({ method: "POST", route: "inbox" }),
+      event({ method: "PUT", body: { name: "bill.pdf", contentBase64: Buffer.from("%PDF bill").toString("base64") } }),
+    ];
+    for (const request of requests) {
+      const refused = await ingestHandler(request);
+      expect(refused.statusCode).toBe(403);
+      expect(JSON.parse(refused.body)).toMatchObject({ code: "records-need-resident-pro", subscribeUrl: "/bundles.html" });
+    }
+    expect([...objects.keys()]).toEqual(before);
+    expect(objects.has(`${prefix}inbox.json`)).toBe(false);
+    expect((await ingestHandler(event())).statusCode).toBe(200);
+  });
+
+  test("refuses a practice's client book an inbound address without Resident Tax Agent", async () => {
+    getClient.mockResolvedValue({ clientId: "client-1" });
+    entitlementFor.mockResolvedValue({ retention: "sandbox", reason: "no-subscription" });
+    const clientBookPrefix = `users/${hashSub("test-sub")}/clients/client-1/books/${BOOK_ID}/`;
+    objects.set(`${clientBookPrefix}metadata.json`, { Body: JSON.stringify({ bookId: BOOK_ID, retention: "resident" }) });
+    const refused = await ingestHandler(event({ route: "inbox", clientId: "client-1" }));
+    expect(refused.statusCode).toBe(403);
+    expect(JSON.parse(refused.body).message).toMatch(/Resident Tax Agent/);
+    expect(entitlementFor).toHaveBeenCalledWith("test-sub", "client-1");
   });
 
   test("answers 404 for a book the caller does not hold, 400 for a bad book id, 401 with no user, 403 for another practice's client", async () => {

@@ -782,7 +782,7 @@ hasDark = true
     medium = """
 DIYA-GL™ keeps Basic Sole Trader records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. Sign in and the 35-day sandbox keeps the book for 35 days after each save, on any device.
+With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -803,7 +803,7 @@ With no account, your records stay on your device until you clear your browser d
     medium = """
 DIYA-GL™ keeps Self Employed records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. Sign in and the 35-day sandbox keeps the book for 35 days after each save, on any device.
+With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -824,7 +824,7 @@ With no account, your records stay on your device until you clear your browser d
     medium = """
 DIYA-GL™ keeps Taxi Driver records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. Sign in and the 35-day sandbox keeps the book for 35 days after each save, on any device.
+With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -845,7 +845,7 @@ With no account, your records stay on your device until you clear your browser d
     medium = """
 DIYA-GL™ keeps Limited Company records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. Sign in and the 35-day sandbox keeps the book for 35 days after each save, on any device.
+With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -866,7 +866,7 @@ With no account, your records stay on your device until you clear your browser d
     medium = """
 DIYA-GL™ is bookkeeping in your browser, from the makers of DIY Accounting Spreadsheets™. It keeps Basic Sole Trader, Self Employed, Taxi Driver and Limited Company records, free.
 
-With no account, your records stay on your device, and you can download the DIYA-GL book to keep it. Sign in and the 35-day sandbox keeps it for 35 days after each save, on any device.
+With no account, your records stay on your device, and you can download the DIYA-GL book to keep it. A paid Submit subscription keeps it in your account, on any device.
 
 {link}"""
 
@@ -1550,16 +1550,16 @@ section = "diya-gl"
 link = "https://diya-gl.co.uk/"
 category = "Bookkeeping software"
 priceText = "Free"
-priceNote = "No account needed. Signed in, the 35-day sandbox keeps your DIYA-GL books for 35 days after each save."
+priceNote = "No account needed. A paid Submit subscription keeps your DIYA-GL books in your account."
 tagline = "Bookkeeping, free in the browser"
 oneLine = "Keep your Basic Sole Trader, Self Employed, Taxi Driver or Limited Company records, free in your browser."
 description160 = "DIYA-GL keeps your Basic Sole Trader, Self Employed, Taxi Driver or Limited Company records, free in your browser."
-description500 = """DIYA-GL keeps your Basic Sole Trader, Self Employed, Taxi Driver or Limited Company records, free in your browser. With no account, your records stay on your device, and you can download the DIYA-GL book to keep it. Sign in and the 35-day sandbox keeps the book for 35 days after each save, on any device. It comes from the family company behind DIY Accounting Spreadsheets and DIY Accounting Submit."""
+description500 = """DIYA-GL keeps your Basic Sole Trader, Self Employed, Taxi Driver or Limited Company records, free in your browser. With no account, your records stay on your device, and you can download the DIYA-GL book to keep it. A paid Submit subscription keeps the book in your account, on any device. It comes from the family company behind DIY Accounting Spreadsheets and DIY Accounting Submit."""
 long = """DIYA-GL is bookkeeping in the browser, from the family company that makes DIY Accounting Spreadsheets. It keeps the same four kinds of records as the spreadsheets: Basic Sole Trader, Self Employed, Taxi Driver and Limited Company.
 
 A DIYA-GL book, one business's sales, purchases and bank lines, can start new, or open from a DIY Accounting workbook, a zip of workbooks or a saved book file. Nothing is uploaded to open it: the file stays on the device. The book opens as sheets, as the workbook has them, and DIYA-GL works out its totals again from the entries. Where a figure read from a workbook differs from the figure that DIYA-GL works out, it shows the difference as a pencil correction, so a mistake in the workbook can be found.
 
-With no account, the records stay on the device until the browser data is cleared, and the book downloads as a file to keep for good. Signed in, the 35-day sandbox keeps the book for 35 days after each save, on any device.
+With no account, the records stay on the device until the browser data is cleared, and the book downloads as a file to keep for good. A paid Submit subscription keeps the book in the account, on any device.
 
 DIYA-GL is free. A VAT-registered business can fill its VAT return in DIY Accounting Submit from a DIYA-GL book, and DIYA-GL's own MCP server lets an AI assistant read a book. It is made by DIY Accounting Limited, a family company that has made accounting spreadsheets since 2006."""
 keywords = ["bookkeeping", "general ledger", "browser", "sole trader", "self-employed", "limited company", "taxi driver", "free"]
@@ -1570,7 +1570,7 @@ features = [
   "Starts a new book, or opens a workbook, a zip of workbooks or a saved book",
   "Shows where a workbook's figure differs from the worked-out figure",
   "Downloads the book as a file to keep",
-  "A 35-day sandbox on sign-in keeps the book on any device",
+  "A paid Submit subscription keeps the book in your account, on any device",
 ]
 integrations = ["DIY Accounting Spreadsheets", "DIY Accounting Submit", "MCP server for AI assistants"]
 videos = ["accounting-diya-gl-profit", "mcp-diya-gl", "short-diya-gl-books"]
@@ -1613,7 +1613,7 @@ description160 = "DIY Accounting Limited is the family company behind DIY Accoun
 description500 = """DIY Accounting Limited is a family company. Our founder, Terry Cartwright, started designing our accounting spreadsheets in 2006. We make DIY Accounting Spreadsheets, free Excel bookkeeping and accounts workbooks for UK small businesses; DIYA-GL, free bookkeeping in your browser; and DIY Accounting Submit, which files VAT returns with HMRC and company accounts with Companies House."""
 long = """DIY Accounting Limited is a family company, registered in England and Wales, that makes bookkeeping and filing software for UK small businesses. Its founder, Terry Cartwright, was a Chartered Management Accountant and a Chartered Company Secretary. He began designing payroll and accounting systems on Excel spreadsheets in 2006, and he answered customers' questions himself. His children have run the company since January 2010, with the same aim of ease of use and personal customer service.
 
-The company makes three products. DIY Accounting Spreadsheets are free Excel workbooks for sole traders, the self-employed, limited companies and taxi drivers, with a payslip workbook for small employers. DIYA-GL keeps the same records free in a browser, with nothing uploaded, and keeps them in a 35-day sandbox for a signed-in user.
+The company makes three products. DIY Accounting Spreadsheets are free Excel workbooks for sole traders, the self-employed, limited companies and taxi drivers, with a payslip workbook for small employers. DIYA-GL keeps the same records free in a browser, with nothing uploaded, and keeps them in the account with a paid Submit subscription.
 
 DIY Accounting Submit files returns from the figures a business already keeps. It sends VAT returns to HMRC under Making Tax Digital, and files micro-entity and small company accounts and the confirmation statement with Companies House. It is listed on HMRC's software finder for Making Tax Digital VAT.
 

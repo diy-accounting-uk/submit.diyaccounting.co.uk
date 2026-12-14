@@ -145,6 +145,13 @@ export const WELSH_PAGES = [
     markAttributes: CH_MARK_ATTRIBUTES,
   },
   {
+    id: "spreadsheets-download",
+    en: "spreadsheets/download.html",
+    cy: "cy/spreadsheets/download.html",
+    enUrl: `${SITE_ORIGIN}/spreadsheets/download.html`,
+    marks: "build",
+  },
+  {
     id: "ch-filings",
     en: "companies-house/filings.html",
     cy: "cy/companies-house/filings.html",

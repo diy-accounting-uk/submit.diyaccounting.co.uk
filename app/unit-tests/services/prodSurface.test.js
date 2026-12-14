@@ -23,13 +23,17 @@ describe("what the catalogue lists in each environment", () => {
     expect(isActivityListedInEnvironment(activity(id), "prod")).toBe(false);
   });
 
-  test.each(["file-company-tax-return", "file-company-tax-return-with-accounts", "file-revised-accounts", "due-list", "company-reports"])(
-    "%s is listed in ci and in prod",
-    (id) => {
-      expect(isActivityListedInEnvironment(activity(id), "ci")).toBe(true);
-      expect(isActivityListedInEnvironment(activity(id), "prod")).toBe(true);
-    },
-  );
+  test.each([
+    "file-company-tax-return",
+    "file-company-tax-return-with-accounts",
+    "file-revised-accounts",
+    "due-list",
+    "company-reports",
+    "download-spreadsheets",
+  ])("%s is listed in ci and in prod", (id) => {
+    expect(isActivityListedInEnvironment(activity(id), "ci")).toBe(true);
+    expect(isActivityListedInEnvironment(activity(id), "prod")).toBe(true);
+  });
 
   test("no activity names an environment outside its environments list", () => {
     for (const entry of catalog.activities) expect(entry).not.toHaveProperty("operatorPreviewEnvironments");

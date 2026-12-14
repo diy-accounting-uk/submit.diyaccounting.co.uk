@@ -10,6 +10,8 @@ import co.uk.diyaccounting.submit.utils.ResourceNameUtils;
 
 public class OpsNames {
 
+    public static final String ALARM_ISSUE_REPOSITORY = "diy-accounting-uk/submit.diyaccounting.co.uk";
+
     // Alarm-to-GitHub-issue Lambda (EventBridge target, not API)
     public String alarmToGithubIssueLambdaHandler;
     public String alarmToGithubIssueLambdaFunctionName;

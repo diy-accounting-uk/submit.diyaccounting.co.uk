@@ -101,7 +101,8 @@ describe("new_book_from_register on the hosted connector", () => {
     expect(HOSTED_TOOL_NAMES).toContain("new_book_from_register");
     expect(hostedToolNames("prod")).toContain("new_book_from_register");
     expect(hostedToolNames("ci", [REVIEWER_GROUP])).toContain("new_book_from_register");
-    expect(HOSTED_OVERRIDES.new_book_from_register).toBe(tool);
+    expect(HOSTED_OVERRIDES.new_book_from_register.description).toBe(tool.description);
+    expect(HOSTED_OVERRIDES.new_book_from_register.inputSchema).toBe(tool.inputSchema);
     expect(tool.annotations).toEqual({ readOnlyHint: false, destructiveHint: false, openWorldHint: true });
   });
 

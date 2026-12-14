@@ -218,9 +218,9 @@ class SubmitEnvironmentCdkResourceTest {
         observability.resourceCountIs("AWS::IAM::Role", 8);
         observability.resourceCountIs("AWS::Cognito::IdentityPool", 0);
         // Only prod opens issues for Health and ACM events, so this environment has the function
-        // and no rule for it: six rules are the security rules, and the seventh runs the live image
-        // check hourly.
-        observability.resourceCountIs("AWS::Events::Rule", 7);
+        // and no rule for it: six rules are the security rules, the seventh runs the live image
+        // check hourly, and the eighth sends the environment's alarm changes to Telegram.
+        observability.resourceCountIs("AWS::Events::Rule", 8);
         assertEquals(
                 0,
                 observability
@@ -473,7 +473,7 @@ class SubmitEnvironmentCdkResourceTest {
         // certificate is configured; this test's config doesn't set one.
         if (env.billingWebhookStack != null) {
             Template billingWebhook = Template.fromStack(env.billingWebhookStack);
-            SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(billingWebhook, 1, envRoutedPrefixes);
+            SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(billingWebhook, 2, envRoutedPrefixes);
         }
 
         // Every Lambda function across the environment stacks must route its logs to an explicit,

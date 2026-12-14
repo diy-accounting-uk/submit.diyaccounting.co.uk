@@ -89,7 +89,7 @@
           </p>
           <h2 id="what-you-need">What you need first</h2>
           <p>
-            The connector works out a VAT return from a DIYA-GL book saved in your account. Before you add it to an assistant, you need:
+            The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need:
           </p>
           <ol>
             <li>
@@ -97,9 +97,11 @@
               account.
             </li>
             <li>
-              A DIYA-GL book saved in that account. A DIYA-GL book is one business's sales, purchases and bank lines. Keep your bookkeeping
-              in <a href="https://diya-gl.co.uk/" target="_blank" rel="noopener">DIYA-GL</a>, which runs in your browser, and sign in there
-              with the same account: DIYA-GL saves the book to it.
+              Your records, one of two ways. Attach them to the chat to file: a DIYA-GL book, a package zip or a spreadsheet workbook. The
+              connector works them out and saves nothing. Or keep them in your account with
+              <a href="bundles.html">Resident Pro</a>: a DIYA-GL book (one business's sales, purchases and bank lines) that
+              <a href="https://diya-gl.co.uk/" target="_blank" rel="noopener">DIYA-GL</a> saves when you sign in there with the same
+              account. The tools that keep or change a book need Resident Pro.
             </li>
             <li>The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out.</li>
           </ol>
@@ -185,11 +187,11 @@
             <dt><code>open_book</code></dt>
             <dd>Open a saved DIYA-GL book by its id. It reports the product, the period covered and the book's checks.</dd>
             <dt><code>derive_vat_return</code></dt>
-            <dd>The nine VAT return boxes for one period of the open book, with the lines that fed them.</dd>
+            <dd>The nine VAT return boxes for one period of the open book, or of records you attach, with the lines that fed them.</dd>
             <dt><code>prepare_vat_return</code></dt>
             <dd>
-              The same figures for one period, with a link that opens the VAT form on this site with them filled in. The assistant files
-              nothing.
+              The same figures for one period, with a link that opens the VAT form on this site with them filled in. It takes attached
+              records too and saves nothing from them. The assistant files nothing.
             </dd>
             <dt><code>list_vat_receipts</code>, <code>get_vat_receipt</code></dt>
             <dd>List the VAT receipts Submit stored for your account, and read one.</dd>
@@ -203,8 +205,8 @@
             <dd>List the accounts filings Submit stored for your account, accepted and rejected.</dd>
             <dt><code>prepare_micro_entity_accounts</code>, <code>prepare_small_company_accounts</code></dt>
             <dd>
-              A link that opens the micro-entity or small company accounts form on this site with the figures from the open DIYA-GL book
-              filled in. You look up the company, check the figures and file there.
+              A link that opens the micro-entity or small company accounts form on this site with the figures from the open DIYA-GL book, or
+              from records you attach, filled in. You look up the company, check the figures and file there.
             </dd>
             <dt><code>prepare_company_tax_return</code></dt>
             <dd>A link that opens the Company Tax Return form on this site with the figures from the open DIYA-GL book filled in.</dd>

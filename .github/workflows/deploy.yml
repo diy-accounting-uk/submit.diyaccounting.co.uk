@@ -863,6 +863,37 @@ jobs:
           echo "Warning: Some stacks may still be deleting after ${MAX_WAIT_SECONDS}s timeout. Proceeding anyway."
           echo "Stacks still in DELETE_IN_PROGRESS: ${DELETING_STACKS}"
 
+  # A deployment creates about 320 IAM roles. Before the stacks of a prod deploy, count the account's
+  # roles against its RolesPerAccount quota and stop with both numbers and the standing sets when
+  # fewer than 400 are free, before any stack starts and rolls back.
+  iam-role-headroom:
+    name: 'iam role headroom'
+    needs:
+      - params
+      - names
+    if: ${{ needs.names.result == 'success' && needs.names.outputs.environment-name == 'prod' }}
+    runs-on: ubuntu-24.04
+    environment: ${{ needs.params.outputs.github-environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            .github/actions
+            scripts
+          persist-credentials: false
+
+      - name: Assume the AWS actions and deploy roles
+        uses: ./.github/actions/aws-role
+        with:
+          actions-role-arn: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
+          deploy-role-arn: ${{ vars.SUBMIT_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Count the IAM roles against the quota
+        shell: bash
+        run: node scripts/iam-role-headroom.mjs --minimum-free 400 2>&1 | tee iam-role-headroom.log
+
   build:
     name: 'build'
     if: ${{ !cancelled() && needs.names.result == 'success' }}
@@ -886,12 +917,13 @@ jobs:
 
   stacks:
     name: 'deploy stacks'
-    if: ${{ !cancelled() && needs.names.result == 'success' && needs.skip-deploy-check.result == 'success' && needs.build.outputs.push-images-result == 'success' }}
+    if: ${{ !cancelled() && needs.names.result == 'success' && needs.skip-deploy-check.result == 'success' && needs.build.outputs.push-images-result == 'success' && needs.iam-role-headroom.result != 'failure' }}
     needs:
       - params
       - names
       - skip-deploy-check
       - build
+      - iam-role-headroom
     uses: ./.github/workflows/deploy-stacks.yml
     secrets: inherit
     permissions:

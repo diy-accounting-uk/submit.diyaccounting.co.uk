@@ -107,6 +107,17 @@ class EdgeStackTest {
         // The certificate alarm and its forwarding rule stay on every set.
         template.resourceCountIs("AWS::Events::Rule", 1);
         template.hasResourceProperties(
+                "AWS::Events::Rule",
+                Match.objectLike(Map.of(
+                        "EventPattern",
+                        Match.objectLike(Map.of(
+                                "detail",
+                                Map.of(
+                                        "alarmName",
+                                        List.of(Map.of(
+                                                "prefix",
+                                                SubmitSharedNames.forDocs().appResourceNamePrefix + "-"))))))));
+        template.hasResourceProperties(
                 "AWS::CloudWatch::Alarm",
                 Match.objectLike(Map.of("AlarmName", Match.stringLikeRegexp(".*-cert-expiring"))));
     }

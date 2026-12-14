@@ -24,6 +24,7 @@ import co.uk.diyaccounting.submit.SubmitSharedNames;
 import co.uk.diyaccounting.submit.constructs.Lambda;
 import co.uk.diyaccounting.submit.constructs.LambdaProps;
 import co.uk.diyaccounting.submit.utils.IntegrationCallAccess;
+import co.uk.diyaccounting.submit.utils.KindCdk;
 import co.uk.diyaccounting.submit.utils.PopulatedMap;
 import co.uk.diyaccounting.submit.utils.Route53AliasUpsert;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
@@ -37,6 +38,9 @@ import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.Tags;
 import software.amazon.awscdk.aws_apigatewayv2_integrations.HttpLambdaIntegration;
+import software.amazon.awscdk.customresources.AwsCustomResource;
+import software.amazon.awscdk.customresources.AwsSdkCall;
+import software.amazon.awscdk.customresources.PhysicalResourceId;
 import software.amazon.awscdk.services.apigatewayv2.ApiMapping;
 import software.amazon.awscdk.services.apigatewayv2.DomainName;
 import software.amazon.awscdk.services.apigatewayv2.HttpApi;
@@ -47,10 +51,15 @@ import software.amazon.awscdk.services.certificatemanager.Certificate;
 import software.amazon.awscdk.services.certificatemanager.ICertificate;
 import software.amazon.awscdk.services.dynamodb.ITable;
 import software.amazon.awscdk.services.dynamodb.Table;
+import software.amazon.awscdk.services.events.Rule;
+import software.amazon.awscdk.services.events.Schedule;
+import software.amazon.awscdk.services.events.targets.LambdaFunction;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.iam.ServicePrincipal;
 import software.amazon.awscdk.services.lambda.Architecture;
+import software.amazon.awscdk.services.lambda.CfnEventSourceMapping;
+import software.amazon.awscdk.services.lambda.Function;
 import software.amazon.awscdk.services.lambda.Permission;
 import software.amazon.awscdk.services.logs.RetentionDays;
 import software.amazon.awscdk.services.route53.HostedZone;
@@ -66,6 +75,14 @@ import software.constructs.Construct;
  * provisioned concurrency — Stripe's built-in retry handles cold starts.
  */
 public class BillingWebhookStack extends Stack {
+
+    // A MODIFY or REMOVE of a bundle whose old image was an active subscription.
+    public static final String BUNDLE_LAPSE_FILTER_PATTERN = "{\"eventName\":[\"MODIFY\",\"REMOVE\"],"
+            + "\"dynamodb\":{\"OldImage\":{\"subscriptionStatus\":{\"S\":[\"active\"]}}}}";
+
+    public Function diyaGlBundleLapseFunction;
+    public CfnEventSourceMapping diyaGlBundleLapseStreamMapping;
+    public Rule diyaGlBundleLapseSchedule;
 
     @Value.Immutable
     public interface BillingWebhookStackProps extends StackProps, SubmitStackProps {
@@ -232,8 +249,6 @@ public class BillingWebhookStack extends Stack {
                 "Created env-level billing webhook Lambda %s",
                 webhookFunction.getNode().getId());
 
-        Lambda.stackAlarms(this, props.resourceNamePrefix(), "billing-webhook", List.of(webhookLambda));
-
         // Grant DynamoDB access
         subscriptionsTable.grant(webhookFunction, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem");
         // Query on bundles: a fee payment's checks read the payer's subscription bundles.
@@ -301,6 +316,110 @@ public class BillingWebhookStack extends Stack {
         grantSecretAccess(webhookFunction, props.stripeTestSecretKeyArn());
         grantSecretAccess(webhookFunction, props.stripeWebhookSecretArn());
         grantSecretAccess(webhookFunction, props.stripeTestWebhookSecretArn());
+
+        // ============================================================================
+        // DIYA-GL bundle lapse: a resident bundle that ends without Stripe's
+        // subscription.deleted (removed, no longer active, past its expiry) lapses the books it
+        // kept, with the same 35 days. The bundles table's stream answers a removal or a status
+        // change; an hourly sweep of the bundleId-expiry-index answers an expiry passing.
+        // ============================================================================
+        var lapseEnv = new PopulatedMap<String, String>()
+                .with("BUNDLE_DYNAMODB_TABLE_NAME", bundlesTable.getTableName())
+                .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
+                .with("DIYA_GL_BUCKET_NAME", props.sharedNames().data.diyaGlBucketName)
+                .with("ENVIRONMENT_NAME", props.envName());
+        var lapseLambda = new Lambda(
+                this,
+                LambdaProps.builder()
+                        .idPrefix(props.sharedNames().billing.envDiyaGlBundleLapseLambdaFunctionName)
+                        .baseImageTag(props.baseImageTag())
+                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
+                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
+                        .ingestFunctionName(props.sharedNames().billing.envDiyaGlBundleLapseLambdaFunctionName)
+                        .ingestHandler(props.sharedNames().billing.envDiyaGlBundleLapseLambdaHandler)
+                        .ingestLambdaArn(props.sharedNames().billing.envDiyaGlBundleLapseLambdaArn)
+                        .ingestProvisionedConcurrencyAliasArn(
+                                props.sharedNames().billing.envDiyaGlBundleLapseProvisionedConcurrencyAliasArn)
+                        .ingestProvisionedConcurrency(0)
+                        .provisionedConcurrencyAliasName("pc")
+                        .ingestMemorySize(512)
+                        .ingestLambdaTimeout(Duration.minutes(5))
+                        .ingestArchitecture(Architecture.ARM_64)
+                        .logGroupRetention(RetentionDays.ONE_MONTH)
+                        .logGroupRemovalPolicy(RemovalPolicy.DESTROY)
+                        .environment(lapseEnv)
+                        .build());
+        this.diyaGlBundleLapseFunction = lapseLambda.ingestLambda;
+        // One stack errors alarm watches both functions of the stack.
+        Lambda.stackAlarms(this, props.resourceNamePrefix(), "billing-webhook", List.of(webhookLambda, lapseLambda));
+
+        // Query: a holder's bundles, and the expiry index for the sweep.
+        bundlesTable.grant(this.diyaGlBundleLapseFunction, "dynamodb:Query");
+        this.diyaGlBundleLapseFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("dynamodb:Query"))
+                .resources(List.of("arn:aws:dynamodb:%s:%s:table/%s/index/bundleId-expiry-index"
+                        .formatted(region, account, props.sharedNames().data.bundlesTableName)))
+                .build());
+        practiceClientsTable.grant(this.diyaGlBundleLapseFunction, "dynamodb:Query");
+        this.diyaGlBundleLapseFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of(
+                        "dynamodb:GetRecords",
+                        "dynamodb:GetShardIterator",
+                        "dynamodb:DescribeStream",
+                        "dynamodb:ListStreams"))
+                .resources(List.of("arn:aws:dynamodb:%s:%s:table/%s/stream/*"
+                        .formatted(region, account, props.sharedNames().data.bundlesTableName)))
+                .build());
+        // The same book retag the webhook makes on subscription.deleted.
+        this.diyaGlBundleLapseFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:ListBucket"))
+                .resources(List.of(diyaGlBucketArn))
+                .build());
+        this.diyaGlBundleLapseFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(booksObjectsArnPattern))
+                .build());
+        this.diyaGlBundleLapseFunction.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("RetagBookInboxRecord")
+                .effect(Effect.ALLOW)
+                .actions(List.of("s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"))
+                .resources(List.of(diyaGlBucketArn + "/inbox/*"))
+                .build());
+
+        // Only a change to a bundle that was an active subscription can end one; a new bundle and
+        // every other write are filtered out before the function runs.
+        this.diyaGlBundleLapseStreamMapping = CfnEventSourceMapping.Builder.create(
+                        this, props.resourceNamePrefix() + "-DiyaGlBundleLapse-StreamMapping")
+                .eventSourceArn(describeTableStreamArn(props.sharedNames().data.bundlesTableName))
+                .functionName(this.diyaGlBundleLapseFunction.getFunctionName())
+                .startingPosition("LATEST")
+                .batchSize(100.0)
+                .maximumBatchingWindowInSeconds(10.0)
+                .bisectBatchOnFunctionError(true)
+                .maximumRetryAttempts(5.0)
+                .functionResponseTypes(List.of("ReportBatchItemFailures"))
+                .filterCriteria(CfnEventSourceMapping.FilterCriteriaProperty.builder()
+                        .filters(List.of(CfnEventSourceMapping.FilterProperty.builder()
+                                .pattern(BUNDLE_LAPSE_FILTER_PATTERN)
+                                .build()))
+                        .build())
+                .build();
+
+        this.diyaGlBundleLapseSchedule = Rule.Builder.create(
+                        this, props.sharedNames().billing.envDiyaGlBundleLapseLambdaFunctionName + "-Schedule")
+                .ruleName(props.sharedNames().billing.envDiyaGlBundleLapseLambdaFunctionName + "-schedule")
+                .description("Lapse the DIYA-GL books of resident bundles whose expiry has passed, every hour")
+                .schedule(Schedule.rate(Duration.hours(1)))
+                .targets(List.of(LambdaFunction.Builder.create(this.diyaGlBundleLapseFunction)
+                        .build()))
+                .build();
+        infof(
+                "Created DIYA-GL bundle lapse Lambda %s on the bundles stream and an hourly schedule",
+                this.diyaGlBundleLapseFunction.getNode().getId());
 
         // ============================================================================
         // API Gateway HTTP API v2 — single POST route, no authorizer
@@ -396,5 +515,39 @@ public class BillingWebhookStack extends Stack {
                 .actions(List.of("secretsmanager:GetSecretValue"))
                 .resources(List.of(arnWithWildcard))
                 .build());
+    }
+
+    /**
+     * Resolves a table's latest DynamoDB Streams ARN with a read-only {@code DescribeTable} call.
+     * DataStack enables the stream; this never enables one, so its policy needs only
+     * {@code dynamodb:DescribeTable}.
+     */
+    private String describeTableStreamArn(String tableName) {
+        var stack = Stack.of(this);
+        var describeTableCall = AwsSdkCall.builder()
+                .service("DynamoDB")
+                .action("describeTable")
+                .parameters(Map.of("TableName", tableName))
+                .physicalResourceId(PhysicalResourceId.of(tableName + "-stream-arn-lookup"))
+                .build();
+
+        var grant = KindCdk.grantToAwsCustomResourceProvider(
+                stack,
+                List.of(PolicyStatement.Builder.create()
+                        .effect(Effect.ALLOW)
+                        .actions(List.of("dynamodb:DescribeTable"))
+                        .resources(List.of("arn:aws:dynamodb:%s:%s:table/%s"
+                                .formatted(stack.getRegion(), stack.getAccount(), tableName)))
+                        .build()));
+
+        var resource = AwsCustomResource.Builder.create(this, tableName + "-DescribeTableStreamArn")
+                .onCreate(describeTableCall)
+                .onUpdate(describeTableCall)
+                .logGroup(KindCdk.ensureAwsCustomResourceProviderLogGroup(stack))
+                .role(KindCdk.ensureAwsCustomResourceProviderRole(stack))
+                .build();
+        resource.getNode().addDependency(grant);
+
+        return resource.getResponseField("Table.LatestStreamArn");
     }
 }
