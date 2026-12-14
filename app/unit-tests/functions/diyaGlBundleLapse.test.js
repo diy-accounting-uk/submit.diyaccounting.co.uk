@@ -26,6 +26,11 @@ function bundle(fields) {
   return { hashedSub: HASHED_SUB, bundleId: "resident-pro", subscriptionStatus: "active", expiry: FUTURE, ...fields };
 }
 
+function passBundle(fields) {
+  const { subscriptionStatus: _subscriptionStatus, ...withoutStatus } = bundle(fields);
+  return withoutStatus;
+}
+
 function streamRecord(eventName, oldImage, newImage, sequenceNumber = "1") {
   return {
     eventName,
@@ -70,6 +75,20 @@ describe("diyaGlBundleLapse", () => {
     await ingestHandler({ Records: [streamRecord("MODIFY", bundle({}), bundle({ expiry: PAST }))] });
 
     expectLapsed(HASHED_SUB);
+  });
+
+  test("lapses the holder's books when a Resident Pro bundle from a pass is removed", async () => {
+    await ingestHandler({ Records: [streamRecord("REMOVE", passBundle({}), null)] });
+
+    expectLapsed(HASHED_SUB);
+  });
+
+  test("keeps the books of a holder whose remaining Resident Pro bundle came from a pass", async () => {
+    getBundlesByHashedSub.mockResolvedValue([passBundle({ bundleId: "resident-pro-comp" })]);
+
+    await ingestHandler({ Records: [streamRecord("MODIFY", bundle({}), bundle({ subscriptionStatus: "past_due" }))] });
+
+    expect(setOwnerBooksRetention).not.toHaveBeenCalled();
   });
 
   test("reads nothing for a change that leaves the bundle active, such as a token spent", async () => {

@@ -195,6 +195,72 @@ describe("diyaGlEntitlement", () => {
   });
 });
 
+describe("entitlementFor by where the Resident Pro bundle came from", () => {
+  const originalResidentTier = process.env.DIYA_GL_RESIDENT_TIER;
+  const future = new Date(Date.now() + 60_000).toISOString();
+
+  beforeEach(() => {
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
+    _setTestSalt("test-salt");
+    getUserBundles.mockReset();
+  });
+
+  afterEach(() => {
+    restoreEnv("DIYA_GL_RESIDENT_TIER", originalResidentTier);
+    _clearSalt();
+  });
+
+  test("keeps the books of a Stripe subscriber whose subscription is active", async () => {
+    getUserBundles.mockResolvedValue([
+      { bundleId: "resident-pro", subscriptionStatus: "active", stripeSubscriptionId: "sub_1", expiry: future },
+    ]);
+
+    const result = await entitlementFor("stripe-active-sub");
+
+    expect(result.retention).toBe("resident");
+    expect(result.reason).toBe("active-subscription");
+  });
+
+  test("keeps no book for a Stripe subscriber whose subscription is cancelled or past due", async () => {
+    for (const subscriptionStatus of ["canceled", "past_due"]) {
+      getUserBundles.mockResolvedValue([{ bundleId: "resident-pro", subscriptionStatus, stripeSubscriptionId: "sub_1", expiry: future }]);
+
+      const result = await entitlementFor("stripe-lapsed-sub");
+
+      expect(result.retention).toBe("sandbox");
+      expect(result.reason).toBe("expired");
+    }
+  });
+
+  test("keeps the books of a holder whose Resident Pro came from a redeemed pass, which carries no subscription status", async () => {
+    getUserBundles.mockResolvedValue([{ bundleId: "resident-pro", expiry: future }]);
+
+    const result = await entitlementFor("pass-sub");
+
+    expect(result.retention).toBe("resident");
+    expect(result.reason).toBe("active-subscription");
+    expect(result.bundleId).toBe("resident-pro");
+  });
+
+  test("keeps the books of a holder of the complimentary resident-pro-comp grant", async () => {
+    getUserBundles.mockResolvedValue([{ bundleId: "resident-pro-comp" }]);
+
+    const result = await entitlementFor("comp-sub");
+
+    expect(result.retention).toBe("resident");
+    expect(result.bundleId).toBe("resident-pro-comp");
+  });
+
+  test("keeps no book for a pass whose expiry has passed", async () => {
+    getUserBundles.mockResolvedValue([{ bundleId: "resident-pro", expiry: new Date(Date.now() - 60_000).toISOString() }]);
+
+    const result = await entitlementFor("expired-pass-sub");
+
+    expect(result.retention).toBe("sandbox");
+    expect(result.reason).toBe("expired");
+  });
+});
+
 describe("hasActivePracticeSubscription", () => {
   test("is true for an active, unexpired resident-tax-agent bundle", () => {
     const future = new Date(Date.now() + 60_000).toISOString();
@@ -212,6 +278,11 @@ describe("hasActivePracticeSubscription", () => {
 
   test("is false when only resident-pro is held", () => {
     expect(hasActivePracticeSubscription([{ bundleId: "resident-pro", subscriptionStatus: "active" }])).toBe(false);
+  });
+
+  test("is true for a resident-tax-agent bundle from a pass, which carries no subscription status", () => {
+    const future = new Date(Date.now() + 60_000).toISOString();
+    expect(hasActivePracticeSubscription([{ bundleId: "resident-tax-agent", expiry: future }])).toBe(true);
   });
 
   test("is false when resident-tax-agent is held but not active", () => {
