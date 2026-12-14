@@ -612,11 +612,6 @@ document.getElementById("exportCsvBtn").addEventListener("click", async () => {
   exportCsv(rows);
 });
 
-// Auto-refresh on page focus
-window.addEventListener("focus", () => {
-  fetchReceipts();
-});
-
 // Initialize page - wait for submit.js module to be ready
 document.getElementById("receiptsClient").addEventListener("change", () => fetchReceipts());
 // A receipt a filing page links to opens as the page loads: ?receipt=<receipt id>.json.

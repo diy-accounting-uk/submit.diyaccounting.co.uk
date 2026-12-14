@@ -96,6 +96,12 @@ export async function ingestHandler(event) {
     });
   }
 
+  // A page's prefetch HEAD warms the function. It reads no receipt and logs no view, so one page load
+  // logs one view, from its GET.
+  if (event?.requestContext?.http?.method === "HEAD") {
+    return http200OkResponse({ request, headers: { ...responseHeaders }, data: {} });
+  }
+
   const errorMessages = [];
 
   // Extract and validate parameters
