@@ -13,9 +13,11 @@
 
 > Not yet " Start flint on the YouTube..". NO " Approve the £105 paid in-feed test" what about an engagement strategy in the videos with things such as (evaluate all): Mid video 'click here to <deep link into the action being shown> now', like share and subscribe upsell, rolling banner mentioning other content, end page with links to other videos on a path we create, presenting the AAT path manuals as a course with a sequence of videos including links to the prod filing versions of that transaction. presenting manuals as 'how to do <general task>' with DIY Accounting but from scratch including adding accounts to ledger and filing so while DIY Submit is needed the entry is immediate in a browser storage ledger and a pass or subscription may be required (but not always) so we legitimately cater to an international market trying to work out how to file taxes in the uk and we provide the answer and the platform.
 
+> Yes - "Should I start items 1 to 6 as the small YouTube PR on flint, and run items 7 to 9 through Claude in Chrome after it merges?. And talk me through these now: YT17, YT10"
+
 ## Status
 
-Opened 2026-12-14. Planning: no task is boarded or started; the start waits on the operator's word ("Not yet", 2026-12-14). No paid promotion (operator, 2026-12-14).
+Opened 2026-12-14. The quick wins YT1, YT2, YT5, YT8, YT24's mechanism and YT7's code build on flint as one pull request from `main` (YTQ1 on `NEXT.md`); after it merges, YT20's watermark, the end screens (YT6, YT21) and the pinned comments run through Claude in Chrome (operator, 2026-12-14). YT9's caption tracks are on 56 of the 57 videos already. No paid promotion (operator, 2026-12-14). The other tasks wait on the operator's word.
 
 ## What the data says (2026-12-14)
 
