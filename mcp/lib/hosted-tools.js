@@ -25,6 +25,7 @@ import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
 import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
 import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
+import { HOSTED_TUTORIAL_OVERRIDES, HOSTED_TUTORIAL_TOOL_NAMES } from "./hosted-tutorial-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
 import { guardKeepingABook, HOSTED_ATTACHED_RECORDS_OVERRIDES, KEEPS_A_BOOK_TOOL_NAMES } from "./hosted-storage-tools.js";
 
@@ -103,6 +104,7 @@ export const HOSTED_TOOL_NAMES = [
   ...HOSTED_SOURCE_TOOL_NAMES,
   ...HOSTED_DOCUMENT_TOOL_NAMES,
   ...HOSTED_BANK_LINES_TOOL_NAMES,
+  ...HOSTED_TUTORIAL_TOOL_NAMES,
 ];
 
 // Prod offers the DIYA-GL book tools (reading a book, changing it with an undo, starting new ones), the
@@ -433,6 +435,7 @@ const HOSTED_TOOL_DEFINITIONS = {
   ...HOSTED_SOURCE_OVERRIDES,
   ...HOSTED_DOCUMENT_OVERRIDES,
   ...HOSTED_BANK_LINES_OVERRIDES,
+  ...HOSTED_TUTORIAL_OVERRIDES,
   ...HOSTED_ATTACHED_RECORDS_OVERRIDES,
 };
 

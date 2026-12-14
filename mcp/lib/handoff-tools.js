@@ -19,8 +19,10 @@
 import { basename } from "node:path";
 
 import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-version.js";
+import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 
 import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
+import { sampleMarkerOf } from "./submit-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "./vat-payment-links.js";
 
@@ -64,6 +66,21 @@ export function handoffLink(formPath, handoff, client) {
   return `${publicBaseUrl()}${formPath}${campaign}#books=${encoded}`;
 }
 
+// A sample DIYA-GL book's hand-off carries the book's marker, so the form fills it only in a test
+// account's synthetic mode; the instruction says so.
+const SAMPLE_BOOK_SENTENCE =
+  "These figures come from a sample DIYA-GL book: the page fills them only for a test account in synthetic mode, " +
+  "against HMRC's and Companies House's test services, and files nothing live.";
+
+function sampleMarked(session, handoff) {
+  const marker = sampleMarkerOf(session.book);
+  return marker ? { ...handoff, [SAMPLE_FIELD]: marker } : handoff;
+}
+
+function instructionFor(session, sentence) {
+  return sampleMarkerOf(session.book) ? `${sentence} ${SAMPLE_BOOK_SENTENCE}` : sentence;
+}
+
 // The name the page shows for where the figures came from: the opened file, or the business.
 function sourceNameOf(session) {
   return session.sourcePath ? basename(session.sourcePath) : session.book.entityInformation?.organizationDescription || "book";
@@ -92,14 +109,14 @@ export async function prepareVatReturn(session, params = {}) {
   const period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
   const link = handoffLink(
     VAT_FORM_PATH,
-    { kind: "vat", sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures },
+    sampleMarked(session, { kind: "vat", sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures }),
     session.client,
   );
   return {
     link,
     period,
     figures,
-    instruction: VAT_FILING_SENTENCE,
+    instruction: instructionFor(session, VAT_FILING_SENTENCE),
   };
 }
 
@@ -219,10 +236,10 @@ async function accountsHandoff(session, { kind, formPath, accounts, names }) {
   const period = { periodStart: accounts.periodStart, periodEnd: accounts.periodEnd };
   const link = handoffLink(
     formPath,
-    { kind, sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures },
+    sampleMarked(session, { kind, sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures }),
     session.client,
   );
-  return { link, period, companyNumber: accounts.companyNumber, instruction: ACCOUNTS_FILING_SENTENCE };
+  return { link, period, companyNumber: accounts.companyNumber, instruction: instructionFor(session, ACCOUNTS_FILING_SENTENCE) };
 }
 
 /**
@@ -266,6 +283,6 @@ export async function prepareSmallCompanyAccounts(session) {
  */
 export async function prepareCompanyTaxReturn(session) {
   const handoff = await deriveCompanyTaxReturn(session, {});
-  const link = handoffLink(COMPANY_TAX_RETURN_FORM_PATH, handoff, session.client);
-  return { link, period: handoff.period, instruction: COMPANY_TAX_RETURN_FILING_SENTENCE };
+  const link = handoffLink(COMPANY_TAX_RETURN_FORM_PATH, sampleMarked(session, handoff), session.client);
+  return { link, period: handoff.period, instruction: instructionFor(session, COMPANY_TAX_RETURN_FILING_SENTENCE) };
 }

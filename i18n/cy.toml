@@ -36614,3 +36614,7 @@ cy = '''Nid oedd modd llwytho’r chwilio am gwmni. Gallwch ddewis diwedd blwydd
 [strings."spreadsheets.add-resident-pro"]
 hash = "419baff94eb4"
 cy = '''Ychwanegu Resident Pro'''
+
+[strings."widget.books-handoff-sample"]
+hash = "bf66e9717168"
+cy = '''Daw’r ffigurau o {file} o lyfr DIYA-GL sampl, felly nid ydynt wedi’u llenwi: dim ond ym modd synthetig cyfrif prawf y mae llyfr sampl yn ffeilio. Dim wedi’i lenwi.'''

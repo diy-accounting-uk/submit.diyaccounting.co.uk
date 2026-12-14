@@ -18,6 +18,7 @@ import { HOSTED_ACCOUNTS_OVERRIDES } from "../lib/accounts-tools.js";
 import { HOSTED_SOURCE_TOOL_NAMES } from "../lib/hosted-source-tools.js";
 import { HOSTED_DOCUMENT_TOOL_NAMES } from "../lib/hosted-document-tools.js";
 import { HOSTED_BANK_LINES_TOOL_NAMES } from "../lib/hosted-bank-lines-tools.js";
+import { HOSTED_TUTORIAL_TOOL_NAMES } from "../lib/hosted-tutorial-tools.js";
 import { ATTACHED_RECORDS_TOOL_NAMES } from "../lib/hosted-storage-tools.js";
 import { createServer, TOOLS } from "../lib/server.js";
 
@@ -34,6 +35,7 @@ describe("the hosted tool set", () => {
         ...HOSTED_SOURCE_TOOL_NAMES,
         ...HOSTED_DOCUMENT_TOOL_NAMES,
         ...HOSTED_BANK_LINES_TOOL_NAMES,
+        ...HOSTED_TUTORIAL_TOOL_NAMES,
         "open_book_link",
         "month_end_status",
         "pack",
@@ -57,6 +59,7 @@ describe("the hosted tool set", () => {
         ...HOSTED_SOURCE_TOOL_NAMES,
         ...HOSTED_DOCUMENT_TOOL_NAMES,
         ...HOSTED_BANK_LINES_TOOL_NAMES,
+        ...HOSTED_TUTORIAL_TOOL_NAMES,
         ...ATTACHED_RECORDS_TOOL_NAMES,
       ].sort(),
     );

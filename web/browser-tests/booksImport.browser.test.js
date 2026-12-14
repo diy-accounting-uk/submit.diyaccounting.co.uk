@@ -42,6 +42,8 @@ const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const BOOKS_DIR = path.join(process.cwd(), "mcp/test/fixtures");
 const VAT_URL = "http://localhost:3000/hmrc/vat/submitVat.html";
+const SAMPLE_MARKER = "diya-gl:sample";
+const SAMPLE = { scenario: "marlow-joinery", asOf: "2026-06-30" };
 const QUARTERLY_URL = "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html";
 const ANNUAL_URL = "http://localhost:3000/hmrc/itsa/annualSubmission.html";
 const UK_PROPERTY_PERIOD_URL = "http://localhost:3000/hmrc/itsa/ukPropertyPeriod.html";
@@ -86,7 +88,10 @@ async function zippedV3Book() {
   return zip.generateAsync({ type: "nodebuffer" });
 }
 
-async function serveRealSite(page) {
+// A test account's bundles carry the synthetic qualifier, which puts the pages in synthetic mode.
+const SYNTHETIC_BUNDLES = [{ bundleId: "test", qualifiers: { synthetic: true } }];
+
+async function serveRealSite(page, { synthetic = false } = {}) {
   await page.addInitScript((email) => {
     try {
       localStorage.setItem("cognitoIdToken", "mock-id-token");
@@ -101,7 +106,11 @@ async function serveRealSite(page) {
       return;
     }
     if (url.pathname === "/api/v1/bundle") {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ bundles: [], tokensRemaining: 0 }) });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ bundles: synthetic ? SYNTHETIC_BUNDLES : [], tokensRemaining: 0 }),
+      });
       return;
     }
     if (url.pathname.startsWith("/api/")) {
@@ -764,6 +773,33 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("figures from a sample DIYA-GL book are refused on an account outside synthetic mode and nothing fills", async ({ page }) => {
+    const { handoff } = await vatHandoffFor("brickwork-pro-ltd-vat", "2026-03-31");
+    await serveRealSite(page);
+
+    await page.goto(VAT_URL + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE }), { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "The figures from brickwork.diya-gl.zip come from a sample DIYA-GL book, so they are not filled: a sample book files only " +
+        "in a test account's synthetic mode. Nothing filled.",
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+    expect(await page.evaluate(() => location.hash)).toBe("");
+  });
+
+  test("figures from a sample DIYA-GL book fill the VAT form of a test account in synthetic mode", async ({ page }) => {
+    const { derived, handoff } = await vatHandoffFor("brickwork-pro-ltd-vat", "2026-03-31");
+    await serveRealSite(page, { synthetic: true });
+
+    await page.goto(VAT_URL + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE }), { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
+    );
+    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(String(derived.hmrc[id]));
   });
 
   test("a fragment that is not valid base64url is refused and cleared", async ({ page }) => {
@@ -1983,13 +2019,20 @@ async function assistantAnswer(prepare) {
   }
 }
 
+// The marker a sample DIYA-GL book's hand-off carries, added to a link's hand-off.
+function sampleLink(link) {
+  const at = link.indexOf("#books=");
+  const handoff = JSON.parse(Buffer.from(link.slice(at + "#books=".length), "base64url").toString("utf8"));
+  return link.slice(0, at) + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE });
+}
+
 function linkFigures(link) {
   return JSON.parse(Buffer.from(link.slice(link.indexOf("#books=") + "#books=".length), "base64url").toString("utf8")).figures;
 }
 
 // Opens a link signed in, with the company lookup answering for companyNumber.
-async function arriveWithLink(page, link, companyNumber) {
-  await serveRealSite(page);
+async function arriveWithLink(page, link, companyNumber, { synthetic = false } = {}) {
+  await serveRealSite(page, { synthetic });
   // The link's campaign query asks for a cookie choice; this reader has already declined.
   await page.addInitScript(() => localStorage.setItem("consent.analytics", "declined"));
   await page.route(`**/api/v1/companies-house/company/${companyNumber}`, (route) =>
@@ -2074,6 +2117,26 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await expect(page.locator("#periodEnd")).toHaveValue(figures.periodEnd);
     await expect(page.locator("#currentTurnover")).toHaveValue(String(figures.profitAndLoss.current.turnover));
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("a micro-entity link from a sample DIYA-GL book is refused outside synthetic mode and nothing waits for the lookup", async ({
+    page,
+  }) => {
+    const answer = await assistantAnswer(prepareMicroEntityAccounts);
+    await arriveWithLink(page, sampleLink(answer.link), answer.companyNumber);
+
+    await expect(page.locator("#booksImportStatus")).toHaveText(
+      `The figures from ${LINKED_BOOK} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a ` +
+        "test account's synthetic mode. Nothing filled.",
+    );
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("a micro-entity link from a sample DIYA-GL book waits for the company lookup in synthetic mode", async ({ page }) => {
+    const answer = await assistantAnswer(prepareMicroEntityAccounts);
+    await arriveWithLink(page, sampleLink(answer.link), answer.companyNumber, { synthetic: true });
+
+    await expect(page.locator("#booksImportStatus")).toHaveText(`Look up the company and the figures from ${LINKED_BOOK} fill this form.`);
   });
 
   test("a link for another company fills nothing when a different company is looked up", async ({ page }) => {
