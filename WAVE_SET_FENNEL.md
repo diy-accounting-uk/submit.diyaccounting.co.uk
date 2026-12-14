@@ -37,6 +37,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > "Move these to fennel: AL50 and AL51" (operator, 2026-12-14): both are on prod since prod-8f30cf0 and wait only on their proof events.
 
+> "Ship RPP1 now" (operator, 2026-12-14 15:50Z), to "Ship RPP1 now as its own submit PR, or keep it in fennel?": since prod-8f30cf0 (SBX1) refuses a book save without Resident Pro, every spreadsheets deploy's smoke test fails on its shared test user. RPP1 ships as its own submit PR, and the spreadsheets smoke test user redeems a resident-pro-test-pass.
+
 > "Also put any new minor issues in fennel if it doesn't need to block equinox" (operator, 2026-12-14): CHP1, RCP1, ACT1, TEV1 and PFT1 come from findings of 2026-12-13 and 2026-12-14.
 
 > VXL1 can stay in fennel. add a task dependant upon it to create the linked in post and advise based on these what we should post (operator, 2026-12-13, with screenshots of the LinkedIn group "Excel & VBA with AI").
