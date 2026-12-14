@@ -91,7 +91,7 @@ Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit
 
 **W1**: start (Sonnet): DGS3, then AA35 and DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`; each starts from its blizzard branch. site (Sonnet), after DGS3: DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending. ci-scope (Sonnet): TSC1, then PFT1 — `.github/workflows/test.yml`, `scripts/test-scope.mjs`; no shared file with the other W1 batches.
 
-W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: blizzard DGS3, AA35, DGS13 (branches `claude/blizzard-fennel-*`); cedar MAN27; dynamo TSC1, PFT1. Site (DGS14, DGS22, DGS6) goes out when DGS3 is done. W3's apex (MAN12, MAN13) and everest (GLP8) build from W1's base now and land on W3's base. Beside: husky DGH1.
+W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: blizzard DGS3, AA35, DGS13 (branches `claude/blizzard-fennel-*`); cedar MAN27. Landed: ci-scope (TSC1 a800bb0a2, PFT1 1f285681d, from dynamo). Site (DGS14, DGS22, DGS6) goes out when DGS3 is done. W3's apex (MAN12, MAN13) and everest (GLP8) build from W1's base now and land on W3's base. Beside: husky DGH1.
 
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
