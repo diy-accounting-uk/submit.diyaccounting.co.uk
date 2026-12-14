@@ -105,7 +105,7 @@ W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: bli
 
 **W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: pending. minor (Sonnet): CHP1, RCP1, ACT1, TEV1, RPP1, CNX1; and the proofs of AL50 and AL51 on their next events — each in its own files; no shared file with the other W1 batches.
 
-W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL1; cyclone DSC11; dusk CHP1, RCP1; flint ACT1, TEV1; garnet RPP1, CNX1; harbour WLH1, DEP6 (beside rows that change code ride this set's pull request).
+W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL1; cyclone DSC11; dusk CHP1, RCP1; flint ACT1, TEV1; garnet RPP1, CNX1; harbour WLH1, DEP6 (beside rows that change code ride this set's pull request). Landed: WLH1 a9d437c765, DEP6 ab21ce5e9f (harbour).
 
 **W2**: tutor (Sonnet): SUB6 (after GLP8 lands in diya-gl and SBX1 is on `main` with equinox), then MAN24, then MAN25. State: pending.
 
