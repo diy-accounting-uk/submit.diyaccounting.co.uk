@@ -3,7 +3,7 @@
 
 # PLAN: simplify diya-gl.co.uk into the engine's data view
 
-Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1, DGS5, DGS8 to DGS12, DGS15 to DGS18, DGS20 and DGS21 are on prod with wave set dune (spreadsheets PR #243, 2026-12-13). DGS2, DGS3 and DGS13 are tasks on `NEXT.md` in `WAVE_SET_EQUINOX.md` (operator, 2026-12-13); DGS4, DGS6, DGS7, DGS14, DGS19 and DGS22 are held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12). Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks.
+Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1, DGS5, DGS8 to DGS12, DGS15 to DGS18, DGS20 and DGS21 are on prod with wave set dune (spreadsheets PR #243, 2026-12-13). DGS2 is a task on `NEXT.md` in `WAVE_SET_EQUINOX.md` (operator, 2026-12-13); DGS3, DGS13, DGS4, DGS6, DGS7, DGS14, DGS19 and DGS22 are held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12). Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks.
 
 ## Operator assertions (verbatim)
 
