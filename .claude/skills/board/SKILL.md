@@ -186,8 +186,13 @@ in Part 2c.
 ```
 
 **Part 2c — Plans with every open task on the board.** One line per plan: the plan's name, the
-count of its open tasks and the board labels that carry them
-(`PLAN_HMRC_ASSIST_APPROVAL_IN_JAN.md: 8 open, all boarded (HA1 to HA8)`).
+count of its open tasks, then the count and the board labels for each `State` that Part 1 gives
+those tasks, in the order in-flight, ready, blocked. Leave out a state with no task.
+
+```
+- PLAN_MANUALS_AND_TUTOR.md: 13 open, all boarded: in-flight 8 (MAN12 to MAN18, MAN22); blocked 5 (MAN20, MAN21, MAN23 to MAN25).
+- PLAN_DONATIONS.md: 4 open, all boarded: in-flight 2 (DON6c, DLB1); ready 2 (DON7, ODON2).
+```
 
 **Part 2d — Plans held off the board.** One line per plan that the operator keeps off the board
 (planning only, a draft whose tasks follow a later step), with the reason in a few words
