@@ -105,7 +105,7 @@ W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: bli
 
 **W3**: ladder and tutorials. ladder (Opus): MAN12, then MAN13 (the sample books). tutorials (Opus): GLP8 (diya-gl's tutorial definitions and step checks). State: pending.
 
-**W4**: manuals (Sonnet, one batch each): MAN14, MAN15, MAN16, MAN17, MAN18; then course (Opus): MAN22, then MAN23. State: pending.
+**W4**: manuals (Sonnet, one batch each): MAN14, MAN15, MAN16, MAN17, MAN18; then course (Opus): MAN22, then MAN23. State: MAN14 to MAN18 building on `claude/fennel-b-base` (2473b1ce6: MAN12 and MAN13 plus a reference commit that never lands): cedar MAN14, everest MAN15, apex MAN16, husky MAN17, fusion MAN18.
 
 **Look wave**: DGS7 over every view at 1440, 390 and 320, light and dark.
 
