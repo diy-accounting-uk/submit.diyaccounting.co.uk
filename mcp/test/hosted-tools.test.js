@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { createSession, openBook } from "../lib/book-tools.js";
+import { createSession, openBook, saveBook } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, REVIEWER_GROUP, hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
 import { ACCOUNTS_FILING_SENTENCE, COMPANY_TAX_RETURN_FILING_SENTENCE, VAT_FILING_SENTENCE } from "../lib/handoff-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
@@ -346,11 +346,13 @@ describe("the hosted tool set", () => {
     }
   });
 
-  it("sends a person who asks to open or see a DIYA-GL book to open_book_link's openUrl, not to open_book", () => {
+  it("sends a person who asks to open or see a DIYA-GL book to openUrl, from open_book_link or from open_book", () => {
     expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/when the person asks to open, see or show a DIYA-GL book/);
     expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/give them openUrl/);
-    expect(HOSTED_OVERRIDES.open_book.description).toMatch(/it is not how the person sees the book, which open_book_link gives/);
+    expect(HOSTED_OVERRIDES.open_book.description).toMatch(/Answers openUrl, the link that opens the book in the DIYA-GL app/);
+    expect(HOSTED_OVERRIDES.open_book.description).toMatch(/Give the person openUrl first/);
     expect(hostedInstructions("prod")).toMatch(/to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl/);
+    expect(hostedInstructions("prod")).toMatch(/open_book loads a book for this conversation's tools and answers the same openUrl/);
   });
 
   describe("server instructions", () => {
@@ -505,6 +507,86 @@ describe("open_book_link", () => {
 
   it("gives every input property a name the hosted clients accept", () => {
     for (const key of Object.keys(HOSTED_OVERRIDES.open_book_link.inputSchema)) expect(key).toMatch(/^[a-zA-Z0-9_.-]{1,64}$/);
+  });
+});
+
+describe("the hosted open_book", () => {
+  const SUBMIT_BASE = "https://ci.submit.diyaccounting.co.uk/";
+  const FIXTURE = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures", "brickwork-pro-ltd-vat");
+  const OPEN_URL = "https://ci.diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fci.submit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c";
+
+  function signedInSession() {
+    return createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
+  }
+
+  async function savedZipBase64() {
+    const local = signedInSession();
+    await openBook(local, { path: FIXTURE });
+    let zipBase64;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url, init) => {
+        zipBase64 = JSON.parse(init.body).zipBase64;
+        return { ok: true, status: 200, json: async () => ({ metadata: { latestETag: "etag-1" } }) };
+      }),
+    );
+    await saveBook(local, { cloud: true, bookId: "book-1" });
+    return zipBase64;
+  }
+
+  function cloudRoute(zipBase64) {
+    const calls = [];
+    const fetch = vi.fn(async (url, init = {}) => {
+      const parsed = new URL(url);
+      calls.push({ url: parsed, method: init.method ?? "GET" });
+      if (parsed.pathname.endsWith("/link")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ url: "u", openUrl: OPEN_URL, expiresAt: "2026-12-14T10:15:00.000Z", version: 1, product: "ltd" }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ zipBase64, metadata: { latestETag: "etag-1" } }) };
+    });
+    return { fetch, calls };
+  }
+
+  beforeEach(() => {
+    process.env.DIYA_SUBMIT_BASE_URL = SUBMIT_BASE;
+  });
+
+  afterEach(() => {
+    delete process.env.DIYA_SUBMIT_BASE_URL;
+    vi.unstubAllGlobals();
+  });
+
+  it("answers openUrl first, with the instruction to give it to the person, then the book's summary", async () => {
+    const route = cloudRoute(await savedZipBase64());
+    vi.stubGlobal("fetch", route.fetch);
+    const session = signedInSession();
+
+    const answer = await HOSTED_OVERRIDES.open_book.handler(session, { bookId: "book-1" });
+
+    expect(Object.keys(answer)[0]).toBe("openUrl");
+    expect(answer.openUrl).toBe(OPEN_URL);
+    expect(answer.expiresAt).toBe("2026-12-14T10:15:00.000Z");
+    expect(answer.instruction).toMatch(/Give the person openUrl first/);
+    expect(answer.lineCount).toBeGreaterThan(0);
+    expect(session.cloud).toEqual({ bookId: "book-1", clientId: null, etag: "etag-1" });
+    expect(route.calls.map((call) => `${call.method} ${call.url.pathname}`)).toEqual([
+      "GET /api/v1/books/book-1/versions/latest",
+      "POST /api/v1/books/book-1/versions/latest/link",
+    ]);
+  });
+
+  it("links a practice client's book with the client's id", async () => {
+    const route = cloudRoute(await savedZipBase64());
+    vi.stubGlobal("fetch", route.fetch);
+
+    const answer = await HOSTED_OVERRIDES.open_book.handler(signedInSession(), { bookId: "book-1", clientId: "client-9" });
+
+    expect(answer.openUrl).toBe(OPEN_URL);
+    for (const call of route.calls) expect(call.url.searchParams.get("clientId")).toBe("client-9");
   });
 });
 

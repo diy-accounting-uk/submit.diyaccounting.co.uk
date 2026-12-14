@@ -31,6 +31,9 @@ const RULE_SOURCE_FIELDS = ["display", "id", "retrieved", "source", "title", "ur
 const ANSWER_FIELDS = {
   list_books: ["books[].bookId", "books[].period.end", "books[].period.start", "books[].product", "books[].title"],
   open_book: [
+    "openUrl",
+    "expiresAt",
+    "instruction",
     "bookChecks.fail",
     "bookChecks.pass",
     "bookChecks.warn",
@@ -586,6 +589,15 @@ describe("the tools prod's hosted connector serves", () => {
       if (path === `/api/v1/hmrc/receipt/${encodeURIComponent(RECEIPT_NAME)}`) return answer(STORED_VAT_RECEIPT);
       if (path === `/api/v1/hmrc/receipt/${encodeURIComponent(ACCOUNTS_RECEIPT_NAME)}`) return answer(storedAccountsReceipt());
       if (path === "/api/v1/public/company-deadlines") return answer(PUBLIC_DEADLINES);
+      if (path === `/api/v1/books/${BOOK_ID}/versions/latest/link`) {
+        return answer({
+          url: `https://submit.diyaccounting.co.uk/api/v1/book-links/v1.a.b.c`,
+          openUrl: "https://diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fsubmit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
+          expiresAt: "2026-12-14T10:15:00.000Z",
+          version: 1,
+          product: "ltd",
+        });
+      }
       return { ok: false, status: 404, json: async () => ({ message: `no route ${path}` }) };
     });
 
@@ -627,7 +639,7 @@ describe("the tools prod's hosted connector serves", () => {
     ]);
   });
 
-  it("open_book answers the product, the business name, the period, the line count and the checks only", async () => {
+  it("open_book answers the link that opens the book, the product, the business name, the period, the line count and the checks only", async () => {
     const answer = await call("open_book", { bookId: BOOK_ID });
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.open_book));
     expect(answer.entity).toBe("BrickWork Pro Ltd");

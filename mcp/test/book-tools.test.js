@@ -101,6 +101,12 @@ describe("open_book", () => {
     });
   }
 
+  it("answers no link from a path, which the person already holds", async () => {
+    const summary = await openBook(createSession(), { path: join(FIXTURES, EXAMPLES[0].dir) });
+    expect(summary).not.toHaveProperty("openUrl");
+    expect(summary).not.toHaveProperty("instruction");
+  });
+
   it("opens a v3 book as diya-gl/4 with the summary and report figures of the same book in v2, keeping the fields v3 adds", async () => {
     const source = join(FIXTURES, EXAMPLES[0].dir);
     const v3 = writeV3Book("brickwork-v3");
