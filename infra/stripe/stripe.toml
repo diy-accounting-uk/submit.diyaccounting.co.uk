@@ -74,6 +74,22 @@ url = "https://buy.stripe.com/8x23cueOB0EM4qdaQr4F202"
 bundle_id = "donation-custom"
 url = "https://buy.stripe.com/3cI28qbCpfzGf4RcYz4F204"
 
+[[payment_link]]
+bundle_id = "donation-12"
+url = "https://buy.stripe.com/dRm00i0XLdryaOB2jV4F205"
+
+[[payment_link]]
+bundle_id = "donation-24"
+url = "https://buy.stripe.com/bJecN4dKx73a4qd2jV4F206"
+
+[[payment_link]]
+bundle_id = "donation-45"
+url = "https://buy.stripe.com/cNibJ0gWJdry5uh0bN4F207"
+
+[[payment_link]]
+bundle_id = "donation-custom"
+url = "https://buy.stripe.com/9B66oG0XL4V21e1aQr4F208"
+
 # Each AWS account holds its own copy of the account API key it can reach: ci only the test
 # key, prod both, since the prod job's infra-apply.yml plan checks prod-billing in test mode
 # too. A key is never fetched cross-account.
