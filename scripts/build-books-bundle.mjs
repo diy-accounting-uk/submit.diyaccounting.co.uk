@@ -26,6 +26,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateStandaloneValidatorSource, STANDALONE_VALIDATOR_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-schema.js";
 import { SCHEMA_VERSIONS } from "@diy-accounting-uk/diya-gl/dist/app/lib/app-resources.js";
+import { parse as parseToml } from "smol-toml";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_DIR = resolve(ROOT, "node_modules", "@diy-accounting-uk", "diya-gl");
@@ -58,7 +59,7 @@ const THROWING_STUBS = {
 
 const THROWING_FS_NAMES = ["writeFileSync", "readdirSync", "mkdirSync", "rmSync", "cpSync", "statSync", "appendFileSync", "renameSync"];
 const EMBEDDED_RESOURCE_DIRS = [
-  { dir: resolve(PACKAGE_DIR, "dist", "app", "data"), prefix: "data/", pattern: /^(ltd|se)-\d{4}(-\d{4})?\.toml$/ },
+  { dir: resolve(PACKAGE_DIR, "dist", "app", "data"), prefix: "data/", pattern: /^(ltd|se|payroll)-\d{4}(-\d{4})?\.toml$/ },
 ];
 const EMBEDDED_RESOURCE_FILES = [
   { file: resolve(PACKAGE_DIR, "dist", "app", "data", "hmrc", "sa103-mtd-mapping.json"), key: "data/hmrc/sa103-mtd-mapping.json" },
@@ -222,6 +223,28 @@ export default Ajv2020Stub;`,
 // The bundle's public surface: the engine read, the book of a company's next period from the register, the book writers (a JSON file, book.toml and lines.jsonl text, the provenance stamps), the three derivations, the CT600 figures
 // model (ct600Figures.js and ct600LongPeriod.js, the modules the server works the boxes with), the two accounts derivations, and the schemas
 // registered so the read validates and the writers order their keys with no further setup.
+// Under Node the engine holds every payroll year from the start; a bundle holds
+// none until one is registered, and a book read calculates without loading one.
+// The years are parsed here and written as literals, so the bundle parses no
+// TOML date when it loads: a page under a fake clock (Playwright's
+// clock.install) replaces Date, and a TOML date made then has no methods.
+function literalSource(value) {
+  if (value instanceof Date) return `new Date(${JSON.stringify(value.toISOString())})`;
+  if (Array.isArray(value)) return `[${value.map(literalSource).join(", ")}]`;
+  if (value !== null && typeof value === "object") {
+    return `{ ${Object.entries(value)
+      .map(([key, entry]) => `${JSON.stringify(key)}: ${literalSource(entry)}`)
+      .join(", ")} }`;
+  }
+  return JSON.stringify(value);
+}
+
+const PAYROLL_YEARS_SOURCE = `[${readdirSync(resolve(PACKAGE_DIR, "dist", "app", "data"))
+  .filter((name) => /^payroll-\d{4}-\d{4}\.toml$/.test(name))
+  .sort()
+  .map((name) => literalSource(parseToml(readFileSync(resolve(PACKAGE_DIR, "dist", "app", "data", name), "utf8"))))
+  .join(", ")}]`;
+
 const ENTRY_SOURCE = `
 ${SCHEMA_VERSIONS.flatMap((version) =>
   ["book", "lines"].map(
@@ -241,6 +264,8 @@ export const readBookSources = (files, deps = {}) => readBookSourcesWith(files, 
 export { deriveVatReturn, deriveItsaQuarterlyUpdate, deriveItsaAnnualSubmission, deriveUkPropertyPeriod, deriveUkPropertyAnnual } from "@diy-accounting-uk/diya-gl";
 import { parse as parseToml } from "smol-toml";
 import { readFileSync } from "node:fs";
+import { registerPayrollYear } from "@diy-accounting-uk/diya-gl/dist/app/lib/payroll-year.js";
+for (const payroll of ${PAYROLL_YEARS_SOURCE}) registerPayrollYear(payroll);
 import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
 import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
@@ -313,7 +338,7 @@ async function main() {
     plugins: [nodeAbsentPlugin(embeddedResources()), overtypeSidecarAbsentPlugin(), ajvAbsentPlugin(generatedSource)],
     metafile: true,
     // export.js tests process.argv when it loads, to run as a command; a browser has no argv.
-    define: { "process.env.NODE_ENV": '"production"', "process.argv": "[]" },
+    define: { "process.env.NODE_ENV": '"production"', "process.argv": "[]", DIYA_GL_BUNDLE: "true" },
   });
 
   const bytes = statSync(BUNDLE_FILE).size;

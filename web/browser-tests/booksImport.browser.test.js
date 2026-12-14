@@ -221,14 +221,18 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#periodStart")).toHaveValue("2025-10-01");
   });
 
-  test("a self-employed book is named as the wrong kind of book", async ({ page }) => {
+  test("a self-employed book fills the nine boxes the derivation answers", async ({ page }) => {
+    const bytes = await zippedBook("brickwork-pro-se-vat");
+    const source = await readInTestProcess("se.diya-gl.zip", bytes);
     await openPage(page, VAT_URL);
     await page.locator("#periodEnd").fill("2026-03-31");
 
-    await chooseFile(page, "se.diya-gl.zip", await zippedBook("brickwork-pro-se-vat"));
+    await chooseFile(page, "se.diya-gl.zip", bytes);
 
-    await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
-    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "Filled the nine boxes from se.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+    );
+    await expectVatBoxesEqualDerivation(page, source, "2026-03-31");
   });
 
   test("a legacy .xls workbook is refused with the reason", async ({ page }) => {
@@ -1047,11 +1051,11 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCurrentAssets")).toHaveValue("206175");
-    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("60487");
+    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("60755");
     await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("46650");
     await expect(page.locator("#currentCalledUpShareCapital")).toHaveValue("100");
-    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307928");
-    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307660");
+    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("307760");
     await expect(page.locator("#priorFixedAssets")).toHaveValue("182902");
     await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("180802");
     await expect(page.locator("#averageEmployees")).toHaveValue("3");
@@ -1069,7 +1073,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText("The book's previous year is last year's, rolled forward.", {
       timeout: 60_000,
     });
-    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("307760");
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
   });
 
@@ -1120,16 +1124,16 @@ test.describe("books import on the small company accounts page", () => {
     await expect(page.locator("#currentTurnover")).toHaveValue("339200");
     await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentCostOfSales")).toHaveValue("18787");
-    await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("151548");
-    await expect(page.locator("#currentInterestReceivable")).toHaveValue("340");
-    await expect(page.locator("#currentTax")).toHaveValue("29062");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 142226.");
+    await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("151848");
+    await expect(page.locator("#currentInterestReceivable")).toHaveValue("276");
+    await expect(page.locator("#currentTax")).toHaveValue("28966");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 141958.");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCashAtBank")).toHaveValue("192995");
     await expect(page.locator("#currentBankLoansOverdrafts")).toHaveValue("0");
-    await expect(page.locator("#currentTaxationSocialSecurity")).toHaveValue("8957");
+    await expect(page.locator("#currentTaxationSocialSecurity")).toHaveValue("9257");
     await expect(page.locator("#currentAccruals")).toHaveValue("");
-    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307928");
+    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307660");
     await expect(page.locator("#currentBalanceSheetTotals")).toContainText("Matches share capital plus the profit and loss reserve.");
     await expect(page.locator("#includeFixedAssetNote")).toBeChecked();
     await expect(page.locator("#noteLandBuildingsCostAtStart")).toHaveValue("200000");
@@ -1210,10 +1214,10 @@ test.describe("books import of the small company prior year", () => {
     await expect(page.locator("#priorTurnover")).toHaveValue("339200");
     await expect(page.locator("#priorOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#priorCostOfSales")).toHaveValue("18787");
-    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("151548");
-    await expect(page.locator("#priorInterestReceivable")).toHaveValue("340");
-    await expect(page.locator("#priorTax")).toHaveValue("29062");
-    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("307928");
+    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("151848");
+    await expect(page.locator("#priorInterestReceivable")).toHaveValue("276");
+    await expect(page.locator("#priorTax")).toHaveValue("28966");
+    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("307660");
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
     await expect(status).not.toContainText("Turnover; Cost of sales;");
   });
@@ -1698,7 +1702,7 @@ test.describe("books import of a Company book's package on the accounts forms", 
 
     await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
-    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("307760");
   });
 
   test("a package zip fills the small company form", async ({ page }) => {

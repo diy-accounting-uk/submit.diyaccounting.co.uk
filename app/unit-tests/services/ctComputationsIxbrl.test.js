@@ -33,6 +33,19 @@ const LINES = {
   adjustedProfit: 123897,
 };
 
+// The precision-code-ltd book's computation lines, as the engine works them.
+const BOOK_LINES = {
+  profitLossPerAccounts: 170924,
+  nonTradingLoanRelationshipCredits: 275,
+  depreciation: 13740,
+  amortisation: 2500,
+  entertaining: 292,
+  donations: 417,
+  totalCapitalAllowances: 64000,
+  adjustedProfitBeforeCapitalAllowances: 187598,
+  adjustedProfit: 123598,
+};
+
 const INPUT = {
   companyName: "Precision Code Ltd",
   companyNumber: "00000007",
@@ -68,7 +81,7 @@ describe("computationLinesFromResults", () => {
   });
 
   test("reads the computation lines from a Company book, in whole pounds that add up", () => {
-    expect(computationLinesFromResults(results)).toEqual(LINES);
+    expect(computationLinesFromResults(results)).toEqual(BOOK_LINES);
   });
 
   test("refuses results with no tax working sheet", () => {
