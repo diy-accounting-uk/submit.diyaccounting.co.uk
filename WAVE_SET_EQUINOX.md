@@ -29,7 +29,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-approved 2026-12-13 (operator: `/collab-loop equinox`). Merged and on prod 2026-12-14: spreadsheets PR #245 (615cf178f; deploy and prod smoke test 23/23 passed) and submit PR #950 (8f30cf0d87; prod-8f30cf0 live, prod behaviour suites passed). Proved on prod: DON1 to DON4, LNK1, DGS2, the manuals, PIN1, AL49 (454 of 2000 IAM roles). Left: CT37's compliance run on ci-set1 (49297440133); SBX1's Resident Pro save on prod (operator's decision on pass-granted Resident Pro); CNX1's chat step. AL50 and AL51 moved to fennel (operator, 2026-12-14).
+approved 2026-12-13 (operator: `/collab-loop equinox`). Merged and on prod 2026-12-14: spreadsheets PR #245 (615cf178f; deploy and prod smoke test 23/23 passed) and submit PR #950 (8f30cf0d87; prod-8f30cf0 live, prod behaviour suites passed). Proved on prod: DON1 to DON4, LNK1, DGS2, the manuals, PIN1, AL49 (454 of 2000 IAM roles). Left: CT37's compliance run on ci-set1 (49297440133); CNX1's chat step. AL50 and AL51 moved to fennel, and SBX1's save proof goes with RPP1 (operator, 2026-12-14).
 
 ## The goal
 
