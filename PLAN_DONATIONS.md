@@ -3,7 +3,7 @@
 
 # PLAN: more donations per download, larger donations, and a Resident Pro way to download
 
-Status: reviewed again 2026-12-12 (three rounds; the operator settled round 3's two choices on 2026-12-12: `enforceBundles` follows `includes`, and the spreadsheets scripts load with `crossorigin="anonymous"`); DON1 to DON4, DON6a and DON6b are tasks on `NEXT.md` in wave set equinox (archived: `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_EQUINOX.md`) (operator, 2026-12-13), and DON6c in `WAVE_SET_FENNEL.md` (operator, 2026-12-12). Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity). DON1 to DON4 and DON6a are on prod with wave set equinox (spreadsheets PR #245, submit PR #950, 2026-12-14); DON6b is on prod with its signed-in proof running.
+Status: reviewed again 2026-12-12 (three rounds; the operator settled round 3's two choices on 2026-12-12: `enforceBundles` follows `includes`, and the spreadsheets scripts load with `crossorigin="anonymous"`); DON6c is held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12); DON7 and ODON2 are rows on `NEXT.md`. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity). DON1 to DON4, DON6a and DON6b are on prod with wave set equinox (spreadsheets PR #245, submit PR #950, 2026-12-14); DON6b's signed-in proof passed on prod on 2026-12-14.
 
 ## Operator assertions (verbatim)
 
