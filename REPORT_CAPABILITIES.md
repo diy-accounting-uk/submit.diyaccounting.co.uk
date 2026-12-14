@@ -550,7 +550,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments) Start the proxy and simulator local dev environments: use when starting local development against native HTTPS with Docker, or a Docker-free simulator variant.
     - [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets) Fetch and publish proxy-variant secrets: use when a local proxy-variant run needs HMRC, Stripe or Companies House secrets.
     - [DEV-60](#dev-60-fetch-the-local-tls-certificate) Fetch the local TLS certificate: use when a developer sets up local HTTPS for local.submit.diyaccounting.co.uk, or the stored certificate has been renewed.
-    - [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle: use when a test lane needs a working Cognito login, native email/password auth toggled, or test users purged.
+    - [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle: use when a test lane needs a working Cognito login, a test pass's bundle on its user, native email/password auth toggled, or test users purged.
   - [Test fixtures, reports & DynamoDB export](#test-fixtures-reports--dynamodb-export-dev)
     - [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports) Export and embed DynamoDB test state in reports: use when a behaviour or system test run's DynamoDB state needs exporting, reporting or publishing for review.
     - [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures) Provide shared unit/system-test fixtures: use when a unit or system test needs a Lambda event, ID token, fetch mock or DynamoDB double.
@@ -6184,12 +6184,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### DEV-16 Manage the durable Cognito test-user lifecycle
 
-- **Use when:** a test lane needs a working Cognito login, native email/password auth toggled, or test users purged.
-- **Does:** ensure-cognito-test-user.js creates and rotates the password, TOTP device and DynamoDB data for one test lane's durable Cognito user. toggle-cognito-native-auth.js switches native email/password sign-in on or off, and enable-cognito-native-test.js and disable-cognito-native-test.js wrap that toggle for local runs. cleanup-test-users.js purges test users' DynamoDB data and deletes the Cognito users, and create-hmrc-test-user.js provisions an HMRC Sandbox test user.
-- **Run:** `node scripts/ensure-cognito-test-user.js <environment-name> <test-lane>`; `node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|diya-gl|both]`; `npm run test:enableCognitoNative`; `npm run test:disableCognitoNative`; `node scripts/cleanup-test-users.js <environment-name> [--confirm] [--json]`; `node scripts/create-hmrc-test-user.js`; `npm run test:totpCode`
-- **Entry:** `scripts/ensure-cognito-test-user.js`; `scripts/toggle-cognito-native-auth.js`; `scripts/enable-cognito-native-test.js`; `scripts/disable-cognito-native-test.js`; `scripts/cleanup-test-users.js`; `scripts/create-hmrc-test-user.js`; `scripts/totp-code.js`
-- **Files:** scripts/ensure-cognito-test-user.js, scripts/toggle-cognito-native-auth.js, scripts/enable-cognito-native-test.js, scripts/disable-cognito-native-test.js, scripts/cleanup-test-users.js, scripts/create-hmrc-test-user.js, scripts/totp-code.js, app/unit-tests/scripts/create-hmrc-test-user.test.js, app/unit-tests/scripts/ensure-cognito-test-user.test.js, app/unit-tests/scripts/toggle-cognito-native-auth.test.js
-- **Keywords:** cognito, test user, totp, mfa, native auth, hosted ui, synthetic user, hmrc sandbox test user, durable user, supportedidentityproviders
+- **Use when:** a test lane needs a working Cognito login, a test pass's bundle on its user, native email/password auth toggled, or test users purged.
+- **Does:** ensure-cognito-test-user.js creates and rotates the password, TOTP device and DynamoDB data for one test lane's durable Cognito user. toggle-cognito-native-auth.js switches native email/password sign-in on or off, and enable-cognito-native-test.js and disable-cognito-native-test.js wrap that toggle for local runs. cleanup-test-users.js purges test users' DynamoDB data and deletes the Cognito users, and create-hmrc-test-user.js provisions an HMRC Sandbox test user. redeem-test-pass.js writes one test pass and redeems it through the API as the lane's user.
+- **Run:** `node scripts/ensure-cognito-test-user.js <environment-name> <test-lane>`; `TEST_AUTH_PASSWORD=<password> node scripts/redeem-test-pass.js <environment-name> <test-lane> <pass-type>`; `node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|diya-gl|both]`; `npm run test:enableCognitoNative`; `npm run test:disableCognitoNative`; `node scripts/cleanup-test-users.js <environment-name> [--confirm] [--json]`; `node scripts/create-hmrc-test-user.js`; `npm run test:totpCode`
+- **Entry:** `scripts/ensure-cognito-test-user.js`; `scripts/redeem-test-pass.js`; `scripts/toggle-cognito-native-auth.js`; `scripts/enable-cognito-native-test.js`; `scripts/disable-cognito-native-test.js`; `scripts/cleanup-test-users.js`; `scripts/create-hmrc-test-user.js`; `scripts/totp-code.js`
+- **Files:** scripts/ensure-cognito-test-user.js, scripts/redeem-test-pass.js, app/unit-tests/scripts/redeem-test-pass.test.js, scripts/toggle-cognito-native-auth.js, scripts/enable-cognito-native-test.js, scripts/disable-cognito-native-test.js, scripts/cleanup-test-users.js, scripts/create-hmrc-test-user.js, scripts/totp-code.js, app/unit-tests/scripts/create-hmrc-test-user.test.js, app/unit-tests/scripts/ensure-cognito-test-user.test.js, app/unit-tests/scripts/toggle-cognito-native-auth.test.js
+- **Keywords:** cognito, test user, totp, mfa, native auth, hosted ui, synthetic user, hmrc sandbox test user, durable user, supportedidentityproviders, test pass, redeem test pass
 - **Related:** DEV-14
 
 ### Test fixtures, reports & DynamoDB export (DEV)
@@ -9759,6 +9759,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - redact: [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing)
 - redaction: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - redeem pass: [BILL-10](#bill-10-redeem-a-pass), [BILL-58](#bill-58-pass-link-landing-page)
+- redeem test pass: [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - redeempass: [BILL-10](#bill-10-redeem-a-pass)
 - redeploy: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - redirect: [OPS-131](#ops-131-serve-the-404-page-and-extensionless-paths-at-the-edge), [OPS-133](#ops-133-serve-the-root-domain-holding-page)
@@ -10351,6 +10352,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - test mode: [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status)
 - test naming: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - test pack: [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
+- test pass: [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - test records: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - test report: [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports), [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report)
 - test router: [SS-42](#ss-42-route-tests-by-blast-radius)
