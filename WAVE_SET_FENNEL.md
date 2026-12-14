@@ -25,6 +25,8 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 > Put this DSC11 in WAVE_SET_FENNEL.md
 
+> TSC1, spreadsheets CI runs only the tiers a change reaches: "yes for fennel" (operator, 2026-12-14, after a one-button template change cost a full 45-minute app-test with workbook recalculation).
+
 > VXL1 can stay in fennel. add a task dependant upon it to create the linked in post and advise based on these what we should post (operator, 2026-12-13, with screenshots of the LinkedIn group "Excel & VBA with AI").
 
 > How about we approach it as "Iook what we can do with our excel file directly to the web"? (evaluate). I want to hook the excel advocates to share with the diya-gl capability as the shareable value by motivated excel advocates and get shares and views where there maybe some uk tax payers and they need to see it and investigate diy accounting.
@@ -45,7 +47,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 | Repository | Rows |
 |---|---|
-| spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27 |
+| spreadsheets | DGS3, AA35, DGS13, DGS14, DGS22, DGS6, DGS4, DGS19, DON6c, DGS7, GLP8, MAN12, MAN13, MAN14, MAN15, MAN16, MAN17, MAN18, MAN22, MAN23, MAN20, MAN27, TSC1 |
 | submit | VXL1 to VXL6, LKD1, AA17, AA33, LOOK2, SUB6, MAN24, MAN25, MAN21 (with its spreadsheets part), DSC11 |
 
 
@@ -53,7 +55,7 @@ The three sets: dune (archived: `../private.diyaccounting.co.uk/engineering/subm
 
 ### Spreadsheets
 
-**W1**: start (Sonnet): DGS3, then AA35 and DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`; each starts from its blizzard branch. site (Sonnet), after DGS3: DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending.
+**W1**: start (Sonnet): DGS3, then AA35 and DGS13 — `shell.js`, `index.html`, `products/ltd.js`'s new book form, `edits.js`; each starts from its blizzard branch. site (Sonnet), after DGS3: DGS14, DGS22, DGS6 — `shell.js`, `edits.js`, `index.html`, `diya-gl.css`. engine (Sonnet): MAN27 — `app/lib/diya-gl-engine.js` and `app/lib/diya-gl-interchange.js` cell maps, the BST car tests. State: pending. ci-scope (Sonnet): TSC1 — `.github/workflows/test.yml`, `scripts/test-scope.mjs`; no shared file with the other W1 batches.
 
 **W2**: book (Sonnet): DGS4, DGS19, DON6c — `cloud.js`, `save.js`, `shell.js`'s Book tab, `submit-handoff.js`, the upsell lines. State: pending.
 
@@ -168,6 +170,8 @@ The manuals rows (MAN7 to MAN11, MAN19 and MAN26 here; MAN12 to MAN18 and MAN20 
 - **AA35. The spreadsheets site and the DIYA-GL app say company books can start from Companies House.** AA34 is on prod (prod-42ca648). Add: under the Company new book form (`../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/shell.js` `renderNewBookForm`, `products/ltd.js` `newBook`) one line "Start from what Companies House holds" linking to Submit's page through `submitOrigin` (`cloud-config.js`); one line on `web/diya-gl.co.uk/public/index.html`; one line on the Company product page; one knowledge-base article, "Start your company books from the accounts on file at Companies House", by AA20's method. Tests: a browser test of the link on the Ltd new book form; `npx vitest run web/unit-tests/seo-validation.test.js`; `npm run build:sitemaps`. Full brief: the plan's AA35. **Source**: `PLAN_AMENDED_ACCOUNTS.md` AA35 (section 5.2 brief, section 5.3 state); boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~7 files. **Repository**: spreadsheets. Start from `claude/blizzard-aa35`: blizzard merged DGS3 into it and stopped it as wip on 2026-12-13.
 
 - **DGS13. Add rows: VAT code, purchase reference, named bank codes.** Do the add-row part of "The entries grid". `edits.js:353-372` (`addEntry`) writes `taxCode` and `taxRate` from the new VAT select in a VAT-registered book. `shell.js:2560-2600` (the add form) gains the select, and the reference field for purchases (`:2583-2589` shows it for sales only). The bank code select (`products/ltd.js:879`) shows "code — name"; add the names beside `bankCodesFor` (`products/ltd.js:158-171`) and in the SE bank journal. Brief, tests and proof: `PLAN_DIYA_GL_SIMPLIFY.md` "DGS13". Proof: on ci, add a £1,200 sale to `ltd-brickwork-pro-vat`: the check "Every sale and purchase of a VAT-registered company is standard rated at 20%" still passes. **Source**: `PLAN_DIYA_GL_SIMPLIFY.md` DGS13; boarded by the operator, 2026-12-12. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~5 files. **Repository**: spreadsheets. Start from `claude/blizzard-dgs13`: blizzard stopped it as wip on 2026-12-13, with the VAT select, the purchase reference and the named bank codes built.
+
+- **TSC1. Spreadsheets CI runs only the tiers a change reaches.** `.github/workflows/test.yml`'s `app-test` job (line 241, `timeout-minutes: 60`) runs every tier on any non-Markdown change: unit (about 11 minutes), calc with the LibreOffice workbook recalculation, and all 60 browser test files, about 45 minutes in all. `green-check` skips the tiers only when the exact tree passed once before. On 2026-12-14 a change to the donate page's PayPal button alone (PR #245) cost that full run. `scripts/test-scope.mjs` already maps changed paths to tiers for the local `npm test` (it diffs against the merge base with `origin/main`, and `--base` names another point). Make `app-test` call it on the diff against the newest commit of the same branch that has a GREEN record (the `green-<hash>` artifact that `green-check` reads), and fall back to every tier when no such commit exists or the diff touches the routing table, `package.json`, the lockfile or a workflow. Keep `green-check` as it is. Test: a unit test of the base choice (a GREEN ancestor found, none found, a workflow change); then a PR whose only change is a template line runs the browser tiers that file reaches and no calc tier, with the run's step list in the report. Proof: the next spreadsheets PR's runs show the scoped tiers. Size ~3 files. Model: Sonnet. **Wave set**: fennel W1 ci-scope.
 
 - **MAN27. The Basic Sole Trader car and later-van cells in the cell map.** The BST engine publishes a car's cost and allowance cells (Fixed Assets `E97`, `L97`, `M97`) and each van after the first (the rows after `E103`), but the saved workbook's cell map does not list them, so a DIYA-GL book with a car fails the S3 check that the workbook equals the engine. MAN7 added `E103` beside `E67` for the first van; do the same for the car rows and the later van rows, in the cell map and the page's declared cells. Proof: a BST book with a car and two vans passes S3; `npm run reconciliation -- --package bst`. **Source**: dynamo's MAN7 report (equinox, 2026-12-13); operator, 2026-12-13. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files. **Repository**: spreadsheets.
 
