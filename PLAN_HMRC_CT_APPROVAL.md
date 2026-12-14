@@ -72,7 +72,7 @@ The briefs of CT34 to CT36 are in the section "Open tasks of the recognition tra
 
 ### Blocked
 
-- [ ] **CT37. One record of our own tests and of ETS on the release commit.** Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_<date>.md` with the commit and, for each suite (unit, system, browser, behaviour on the simulator and on ci, `compliance.yml`, CT34's matrix), the command or run id, the counts and the result. The operator approved the matrix's run on the release commit on 2026-11-23: the session runs it when the preconditions hold. Blocked on CT36. **Owner**: Claude Code. **Model**: Sonnet.
+- [x] **CT37. One record of our own tests and of ETS on the release commit.** Landed 2026-12-14: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_2026-12-14.md` (compliance 49297440133, ETS 49128501665 and 49128504841, the local runs on 0d201556e6). Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_<date>.md` with the commit and, for each suite (unit, system, browser, behaviour on the simulator and on ci, `compliance.yml`, CT34's matrix), the command or run id, the counts and the result. The operator approved the matrix's run on the release commit on 2026-11-23: the session runs it when the preconditions hold. Blocked on CT36. **Owner**: Claude Code. **Model**: Sonnet.
 
 - [ ] **OCT7. Confirm to SDST that the product is ready, and ask for the pack.** Email 2 of the draft, brought up to date from CT34 to CT37, stating that the CT600 is open to customers on prod; no sentence stays without its evidence. The operator chose on 2026-11-23 to send no reply to SDST until Email 2 is true. Blocked on CT37. **Owner**: Claude Code (draft), Operator (send). **Model**: Opus.
 
