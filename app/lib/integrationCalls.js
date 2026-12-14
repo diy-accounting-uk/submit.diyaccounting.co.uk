@@ -110,16 +110,17 @@ function buildItem({ org, target, api, actor, url, method, startedAt, durationMs
 }
 
 /**
- * The actor class of the caller of an outbound call. A class set with setCallActor wins. A
- * request, which carries a request id, otherwise has the class of the signed-in user. A scheduled
- * job has no request id and is `system`.
+ * The actor class of the caller of an outbound call. A class set with setCallActor wins. An
+ * inbound request (an HTTP request, or a queued message that carries one) otherwise has a request
+ * source and the class of the signed-in user. A scheduled or stream invocation has a request id
+ * for its log lines but no request source, and is `system`.
  *
  * @returns {"customer"|"operator"|"test-user"|"probe"|"system"}
  */
 export function callActorClass() {
   const callActor = context.get("callActor");
   if (callActor) return callActor;
-  return context.get("requestId") ? resolveActorClass() : "system";
+  return context.get("requestSource") ? resolveActorClass() : "system";
 }
 
 /**

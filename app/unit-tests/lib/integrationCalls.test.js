@@ -252,22 +252,46 @@ describe("lib/integrationCalls", () => {
       expect(recordedItem().actor).toBeUndefined();
     });
 
-    it("reads a call with no request id as system, and a request as the class of its user", () => {
+    it("reads a call outside a request as system, and a request as the class of its user", () => {
       expect(callActorClass()).toBe("system");
       const request = new Map([
         ["requestId", "req-1"],
+        ["requestSource", "submit"],
         ["userEmail", "synthetic-local@test.diyaccounting.co.uk"],
       ]);
       expect(context.run(request, () => callActorClass())).toBe("test-user");
-      expect(context.run(new Map([["requestId", "test_req-2"]]), () => callActorClass())).toBe("test-user");
-      expect(context.run(new Map([["requestId", "req-3"]]), () => callActorClass())).toBe("customer");
+      const browserTestRequest = new Map([
+        ["requestId", "test_req-2"],
+        ["requestSource", "submit"],
+      ]);
+      expect(context.run(browserTestRequest, () => callActorClass())).toBe("test-user");
+      expect(
+        context.run(
+          new Map([
+            ["requestId", "req-3"],
+            ["requestSource", "submit"],
+          ]),
+          () => callActorClass(),
+        ),
+      ).toBe("customer");
+    });
+
+    it("reads a scheduled invocation, which has a request id for its log lines and no request source, as system", () => {
+      expect(context.run(new Map([["requestId", "lambda-invocation-1"]]), () => callActorClass())).toBe("system");
     });
 
     it("reads the class that the invocation set for a request with no signed-in user", () => {
-      const webhookRequest = new Map([["requestId", "req-4"]]);
+      const webhookRequest = new Map([
+        ["requestId", "req-4"],
+        ["requestSource", "other"],
+      ]);
       context.run(webhookRequest, () => setCallActor("test-user"));
       expect(context.run(webhookRequest, () => callActorClass())).toBe("test-user");
-      expect(context.run(new Map([["requestId", "req-5"]]), () => callActorClass())).toBe("customer");
+      const otherWebhookRequest = new Map([
+        ["requestId", "req-5"],
+        ["requestSource", "other"],
+      ]);
+      expect(context.run(otherWebhookRequest, () => callActorClass())).toBe("customer");
     });
   });
 
