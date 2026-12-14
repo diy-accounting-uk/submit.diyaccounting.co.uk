@@ -14,6 +14,7 @@
 // need TEST_AUTH_PROVIDER=cognito-native.
 
 import { test } from "./helpers/playwrightTestWithout.js";
+import { cancelLaneTestSubscriptions } from "./helpers/stripeTestTeardown.js";
 import { expect } from "@playwright/test";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -43,6 +44,7 @@ import {
   verifyLoggedInStatus,
 } from "./steps/behaviour-login-steps.js";
 import { goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
+import { ensureBundleViaCheckout } from "./steps/behaviour-bundle-steps.js";
 
 dotenvConfigIfNotBlank({ path: ".env" });
 
@@ -99,6 +101,7 @@ test.afterAll(async () => {
   try {
     await dynamoControl?.stop?.();
   } catch {}
+  await cancelLaneTestSubscriptions({ email: testAuthUsername });
 });
 
 const siteHost = () => new URL(baseUrl).host;
@@ -271,7 +274,10 @@ async function signInAndRefresh(page, { tokenUrl, clientId, pkce, state }) {
   return refreshed.body.access_token;
 }
 
-test("a chat client connects, signs in, refreshes, lists the hosted tools and derives a VAT return from a cloud book", async ({ page }) => {
+test("a chat client connects, signs in, refreshes, lists the hosted tools and derives a VAT return from a cloud book", async ({
+  page,
+  browser,
+}) => {
   test.skip(testAuthProvider !== "cognito-native", "the sign-in needs the Cognito Hosted UI with a native test user");
   addOnPageLogging(page);
 
@@ -282,6 +288,7 @@ test("a chat client connects, signs in, refreshes, lists the hosted tools and de
   /*  SAVE THE BOOK TO THE USER'S CLOUD STORAGE WITH THE CONNECTOR'S OWN ACCESS TOKEN  */
   /* ******************************************************************************* */
 
+  await ensureResidentProStorage({ browser, accessToken });
   const bookId = randomUUID();
   process.env.DIYA_SUBMIT_BASE_URL = baseUrl;
   const savingSession = createSession({ credentials: { accessToken: async () => accessToken, idToken: async () => null } });
@@ -372,6 +379,7 @@ const SALE = {
 
 test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new ones, and gets rules, help and the form links", async ({
   page,
+  browser,
 }) => {
   test.skip(testAuthProvider !== "cognito-native", "the sign-in needs the Cognito Hosted UI with a native test user");
   addOnPageLogging(page);
@@ -379,6 +387,7 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
   const { mcpUrl, tokenUrl, clientId, pkce, state } = await discoverRegisterAndConsent(page);
   const accessToken = await signInAndRefresh(page, { tokenUrl, clientId, pkce, state });
 
+  await ensureResidentProStorage({ browser, accessToken });
   const bookId = randomUUID();
   process.env.DIYA_SUBMIT_BASE_URL = baseUrl;
   const savingSession = createSession({ credentials: { accessToken: async () => accessToken, idToken: async () => null } });
@@ -520,6 +529,33 @@ test("a chat client reads, changes and undoes a cloud DIYA-GL book, starts new o
   }
 });
 
+// The storage retention a save by the connector's token gets now, from the route that lists the books.
+async function storageRetention(accessToken) {
+  const response = await fetch(siteUrl("api/v1/books"), { headers: { Authorization: `Bearer ${accessToken}` } });
+  const body = await response.json();
+  expect(response.status, JSON.stringify(body)).toBe(200);
+  return body.entitlement.retention;
+}
+
+// Only Resident Pro keeps a DIYA-GL book in the account. The test user subscribes through the site's
+// Stripe test checkout when it does not hold it, and the webhook's grant is awaited.
+async function ensureResidentProStorage({ browser, accessToken }) {
+  if ((await storageRetention(accessToken)) === "resident") return;
+  const context = await browser.newContext();
+  try {
+    const sitePage = await context.newPage();
+    addOnPageLogging(sitePage);
+    await goToHomePageExpectNotLoggedIn(sitePage, baseUrl, screenshotPath);
+    await clickLogIn(sitePage, screenshotPath);
+    await loginWithCognitoOrMockAuth(sitePage, testAuthProvider, testAuthUsername, screenshotPath, testAuthPassword);
+    await verifyLoggedInStatus(sitePage, screenshotPath);
+    await ensureBundleViaCheckout(sitePage, "resident-pro", screenshotPath, { skipPass: true });
+  } finally {
+    await context.close();
+  }
+  await expect.poll(() => storageRetention(accessToken), { timeout: 30_000, intervals: [2_000] }).toBe("resident");
+}
+
 // The site's own sign-in in a fresh browser context, answering the Cognito ID token the page keeps.
 // The pass admin route reads the caller's email claim, which the connector's access token does not carry.
 async function siteIdToken(browser) {
@@ -650,6 +686,7 @@ test("a chat client files revised micro-entity accounts through the hosted conne
 
 test("a chat client reads a company's filed accounts and starts its next DIYA-GL book from them through the hosted connector", async ({
   page,
+  browser,
 }) => {
   test.skip(testAuthProvider !== "cognito-native", "the sign-in needs the Cognito Hosted UI with a native test user");
   test.skip((envFilePath ?? "").includes(".env.prod"), "prod's hosted connector does not offer the Companies House book tools");
@@ -658,6 +695,7 @@ test("a chat client reads a company's filed accounts and starts its next DIYA-GL
   const { mcpUrl, tokenUrl, clientId, pkce, state } = await discoverRegisterAndConsent(page);
   const accessToken = await signInAndRefresh(page, { tokenUrl, clientId, pkce, state });
 
+  await ensureResidentProStorage({ browser, accessToken });
   const { companyNumber } = companiesHouseLookupFixture(envFilePath);
   const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), {
     requestInit: { headers: { Authorization: `Bearer ${accessToken}` } },

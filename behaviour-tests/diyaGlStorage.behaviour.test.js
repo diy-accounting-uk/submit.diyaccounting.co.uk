@@ -6,10 +6,12 @@
 // Drives the DIYA-GL storage API's four routes as the diya-gl.co.uk pages do: sign in through the
 // Cognito hosted UI on the DIYA-GL app client (the audience the books authoriser accepts), then
 // navigate to a page on the diya-gl.co.uk origin and call the API from there with fetch, so the
-// browser enforces the same CORS the deployed API answers with. A caller without a subscription
-// gets the sandbox tier, which accepts the save, so the case needs no checkout.
+// browser enforces the same CORS the deployed API answers with. Only Resident Pro keeps a book in
+// the account, so the test user subscribes through Stripe's test checkout first, and the lane's
+// test subscriptions are cancelled after the run.
 
 import { test } from "./helpers/playwrightTestWithout.js";
+import { cancelLaneTestSubscriptions } from "./helpers/stripeTestTeardown.js";
 import { expect } from "@playwright/test";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -23,7 +25,13 @@ import {
   runLocalHttpServer,
   runLocalOAuth2Server,
 } from "./helpers/behaviour-helpers.js";
-import { signInWithDiyaGlHostedUi, deleteDiyaGlBook } from "./steps/behaviour-diya-gl-subscription-steps.js";
+import { fillAndSubmitStripeTestCard } from "./steps/behaviour-bundle-steps.js";
+import {
+  signInWithDiyaGlHostedUi,
+  deleteDiyaGlBook,
+  listDiyaGlBooks,
+  postDiyaGlCheckout,
+} from "./steps/behaviour-diya-gl-subscription-steps.js";
 
 dotenvConfigIfNotBlank({ path: ".env" });
 
@@ -77,6 +85,7 @@ test.afterAll(async () => {
   try {
     await dynamoControl?.stop?.();
   } catch {}
+  await cancelLaneTestSubscriptions({ email: testAuthUsername });
 });
 
 test("create, read latest, 412 on a stale ETag, then delete a book from the diya-gl.co.uk origin", async ({ page }) => {
@@ -111,6 +120,24 @@ test("create, read latest, 412 on a stale ETag, then delete a book from the diya
   );
   expect(idToken).toBeTruthy();
 
+  /* ************************************************************ */
+  /*  SUBSCRIBE TO RESIDENT PRO, WHICH KEEPS A BOOK IN THE ACCOUNT  */
+  /* ************************************************************ */
+
+  const apiBase = new URL("api/v1", baseUrl).toString().replace(/\/$/, "");
+  const listed = await listDiyaGlBooks({ apiBase, idToken });
+  expect(listed.status, `list response: ${JSON.stringify(listed.body)}`).toBe(200);
+  if (listed.body.entitlement.retention !== "resident") {
+    const diyaGlPageUrl = new URL("ltd.html", diyaGlBaseUrl).toString();
+    const checkout = await postDiyaGlCheckout({ apiBase, idToken, bundleId: "resident-pro", returnTo: diyaGlPageUrl });
+    expect(checkout.status, `checkout response: ${JSON.stringify(checkout.body)}`).toBe(200);
+    await page.goto(checkout.body.checkoutUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await fillAndSubmitStripeTestCard(page, screenshotPath);
+    await page.waitForURL((url) => url.toString().startsWith(diyaGlPageUrl) && url.searchParams.get("checkout") === "success", {
+      timeout: 120_000,
+    });
+  }
+
   /* ************************************************** */
   /*  DRIVE THE API FROM THE SPREADSHEETS SITE'S ORIGIN  */
   /* ************************************************** */
@@ -123,25 +150,39 @@ test("create, read latest, 412 on a stale ETag, then delete a book from the diya
   const bookId = crypto.randomUUID();
 
   try {
-    const created = await page.evaluate(
-      async ({ apiBaseUrl, bookId, idToken, zipBase64 }) => {
-        const response = await fetch(`${apiBaseUrl}/${bookId}`, {
-          method: "PUT",
-          headers: { "Authorization": `Bearer ${idToken}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: "Behaviour Probe Book",
-            product: "ltd",
-            periodCoveredStart: "2025-04-01",
-            periodCoveredEnd: "2026-03-31",
-            provenance: { formatVersion: "1", engineVersion: "1.0.0", taxDataHash: null, templateHash: null, reconciledCommit: null },
-            zipBase64,
-          }),
-        });
-        return { status: response.status, body: await response.json(), etag: response.headers.get("ETag") };
-      },
-      { apiBaseUrl, bookId, idToken, zipBase64: FIXTURE_ZIP_BASE64 },
-    );
-    expect(created.status).toBe(200);
+    // The Stripe webhook grants the bundle a few seconds after the checkout returns; until then the
+    // save answers 403 records-need-resident-pro.
+    const putBook = () =>
+      page.evaluate(
+        async ({ apiBaseUrl, bookId, idToken, zipBase64 }) => {
+          const response = await fetch(`${apiBaseUrl}/${bookId}`, {
+            method: "PUT",
+            headers: { "Authorization": `Bearer ${idToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: "Behaviour Probe Book",
+              product: "ltd",
+              periodCoveredStart: "2025-04-01",
+              periodCoveredEnd: "2026-03-31",
+              provenance: { formatVersion: "1", engineVersion: "1.0.0", taxDataHash: null, templateHash: null, reconciledCommit: null },
+              zipBase64,
+            }),
+          });
+          return { status: response.status, body: await response.json(), etag: response.headers.get("ETag") };
+        },
+        { apiBaseUrl, bookId, idToken, zipBase64: FIXTURE_ZIP_BASE64 },
+      );
+    let created;
+    await expect
+      .poll(
+        async () => {
+          created = await putBook();
+          return created.status;
+        },
+        { timeout: 30_000, intervals: [2_000] },
+      )
+      .not.toBe(403);
+    expect(created.status, `put response: ${JSON.stringify(created.body)}`).toBe(200);
+    expect(created.body.metadata.retention).toBe("resident");
     const firstETag = created.body.metadata.latestETag;
 
     const read = await page.evaluate(
@@ -211,6 +252,6 @@ test("create, read latest, 412 on a stale ETag, then delete a book from the diya
     expect(deleted.status).toBe(200);
     expect(deleted.body.bookId).toBe(bookId);
   } finally {
-    await deleteDiyaGlBook({ apiBase: new URL("api/v1", baseUrl).toString().replace(/\/$/, ""), idToken, bookId });
+    await deleteDiyaGlBook({ apiBase, idToken, bookId });
   }
 });
