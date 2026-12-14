@@ -115,7 +115,7 @@ W1 state (spreadsheets): building on `claude/fennel-w01` (f944a6c). Workers: bli
 
 W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL1; cyclone DSC11; dusk CHP1, RCP1; flint ACT1, TEV1; garnet RPP1, CNX1; harbour WLH1, DEP6 (beside rows that change code ride this set's pull request). Landed: WLH1 a9d437c765, DEP6 ab21ce5e9f (harbour); RPP1 0234f8ac7e (garnet); ACT1 029ceddcbc, TEV1 b4fa04abd3 (flint); CNX1 5b8eaae382 (garnet); VXL1 faac415ed6 (bugle; its recording stops at the nine boxes until Submit pins a diya-gl release with MAN26, 1.2.116). VXL2 to VXL6's scene scripts build early on `claude/fennel-w01-faac415`: bugle VXL2, harbour VXL3, flint VXL4, garnet VXL5, cyclone VXL6.
 
-**W2**: tutor (Sonnet): SUB6 (after GLP8 lands in diya-gl and SBX1 is on `main` with equinox), then MAN24, then MAN25. State: pending.
+**W2**: tutor (Sonnet): SUB6, then MAN24, then MAN25 (MAN24 and MAN25 in submit 2). State: SUB6 building on jasper from `claude/fennel-sub6-base` (diya-gl packed from GLP8's branch; the pin moves after spreadsheets A's release).
 
 **Look wave**: the recordings VXL1 to VXL6, then LKD1 from VXL1's public video, and MAN21's manual videos after MAN14 to MAN18; then MAN20, the self-help page on the local lane; AA17, AA33 and LOOK2's frames with one builder; `visual-review`; uploads unlisted by the `video-publish` skill.
 
