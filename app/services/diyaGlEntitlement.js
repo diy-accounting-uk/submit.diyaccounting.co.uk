@@ -107,9 +107,15 @@ export function grantsResidentTier(bundleId) {
   return bundleId === PRACTICE_BUNDLE_ID || personalBundleIds().includes(bundleId);
 }
 
+// A bundle from a pass or a complimentary grant carries no Stripe subscription status; only a
+// Stripe status other than "active" (past_due, canceled) stops a bundle counting.
+function subscriptionIsActive(bundle) {
+  return bundle.subscriptionStatus === undefined || bundle.subscriptionStatus === null || bundle.subscriptionStatus === "active";
+}
+
 export function isActiveAndUnexpired(bundle) {
   const isUnexpired = bundle.expiry ? Date.parse(bundle.expiry) > Date.now() : true;
-  return bundle.subscriptionStatus === "active" && isUnexpired;
+  return subscriptionIsActive(bundle) && isUnexpired;
 }
 
 /**

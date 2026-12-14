@@ -12,6 +12,10 @@ describe("holdsPracticeLicence", () => {
     expect(holdsPracticeLicence([{ bundleId: "resident-tax-agent", subscriptionStatus: "active" }])).toBe(true);
   });
 
+  test("holds it for a resident-tax-agent bundle from a pass, which carries no subscription status", () => {
+    expect(holdsPracticeLicence([{ bundleId: "resident-tax-agent", expiry: future }])).toBe(true);
+  });
+
   test("holds it for a resident-pro-comp pass", () => {
     expect(holdsPracticeLicence([{ bundleId: "resident-pro-comp" }])).toBe(true);
     expect(holdsPracticeLicence([{ bundleId: "resident-pro-comp", expiry: future }])).toBe(true);
@@ -23,6 +27,7 @@ describe("holdsPracticeLicence", () => {
 
   test("does not hold it for a lapsed or expired resident-tax-agent subscription", () => {
     expect(holdsPracticeLicence([{ bundleId: "resident-tax-agent", subscriptionStatus: "cancelled" }])).toBe(false);
+    expect(holdsPracticeLicence([{ bundleId: "resident-tax-agent", subscriptionStatus: "past_due" }])).toBe(false);
     expect(holdsPracticeLicence([{ bundleId: "resident-tax-agent", subscriptionStatus: "active", expiry: past }])).toBe(false);
   });
 
