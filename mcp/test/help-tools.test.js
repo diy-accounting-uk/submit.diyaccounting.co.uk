@@ -45,11 +45,54 @@ describe("find_help", () => {
     expect(findHelp(createSession(), { query: "VAT", limit: 50 }).matches).toHaveLength(MAX_MATCHES);
   });
 
+  it("answers where to enter closing stock with the Basic Sole Trader manual's anchor and its cells", () => {
+    const { matches } = findHelp(createSession(), { query: "where do I enter closing stock" });
+    expect(matches[0]).toMatchObject({
+      source: "DIY Accounting manual",
+      url: "https://spreadsheets.diyaccounting.co.uk/guides/bst-getting-started.html#bst-start-closing-stock",
+      cells: expect.arrayContaining([expect.stringMatching(/!/)]),
+    });
+    expect(matches.find((match) => match.url === "https://spreadsheets.diyaccounting.co.uk/guides/bst.html#bst-stock")).toMatchObject({
+      title: "Basic Sole Trader User Guide: Stock",
+      sheets: expect.arrayContaining(["PurchasesStock"]),
+      cells: expect.arrayContaining(["PurchasesStock!D30"]),
+    });
+  });
+
+  it("answers a manual section's rules with the title and address of each source", () => {
+    const manuals = index.entries.filter((entry) => entry.source === "DIY Accounting manual");
+    const cited = manuals.find((entry) => entry.rules);
+    const { matches } = findHelp(createSession(), { query: cited.title, source: "manual" });
+    const match = matches.find((candidate) => candidate.url === cited.url);
+    expect(match.rules[0].sources[0]).toEqual({ title: expect.stringMatching(/\S/), url: expect.stringMatching(/^https:\/\//) });
+    expect(matches.every((candidate) => candidate.source === "DIY Accounting manual")).toBe(true);
+  });
+
+  it("finds a bookkeeping course lesson, with its anchor and the manual sections it cites", () => {
+    const { matches } = findHelp(createSession(), { query: "produce trial balances", source: "course" });
+    expect(matches[0]).toMatchObject({
+      source: "Bookkeeping course",
+      url: expect.stringMatching(/^https:\/\/spreadsheets\.diyaccounting\.co\.uk\/courses\/.+\.html#/),
+    });
+    expect(matches[0].manual.every((url) => url.startsWith("https://spreadsheets.diyaccounting.co.uk/guides/"))).toBe(true);
+  });
+
+  it("indexes the five manuals and the twenty-three course lessons", () => {
+    const manuals = new Set(
+      index.entries.filter((entry) => entry.source === "DIY Accounting manual").map((entry) => new URL(entry.url).pathname),
+    );
+    expect(manuals).toEqual(
+      new Set(["bst", "bst-getting-started", "se", "ltd", "taxi", "payslip"].map((manual) => `/guides/${manual}.html`)),
+    );
+    expect(index.entries.filter((entry) => entry.source === "Bookkeeping course")).toHaveLength(23);
+  });
+
   it("says where the guide and the knowledge base are when nothing matches", () => {
     const answer = findHelp(createSession(), { query: "zzqxv" });
     expect(answer.matches).toEqual([]);
     expect(answer.note).toContain("https://submit.diyaccounting.co.uk/guide.html");
     expect(answer.note).toContain("https://spreadsheets.diyaccounting.co.uk/knowledge-base.html");
+    expect(answer.note).toContain("https://spreadsheets.diyaccounting.co.uk/guides/");
   });
 
   it("finds the DIYA-GL book format's section on each part of the records an assistant works in", () => {
@@ -128,9 +171,15 @@ describe("book_format", () => {
 });
 
 describe("the help index", () => {
-  it("holds the guide's journeys, the three pages' sections, the knowledge base's articles and the book format's sections, each with a public address", () => {
+  it("holds the guide's journeys, the three pages' sections, the knowledge base's articles, the book format's sections, the manuals' sections and the course's lessons, each with a public address", () => {
     const sources = new Set(index.entries.map((entry) => entry.source));
-    expect([...sources].sort()).toEqual(["DIYA-GL book format", "Submit guide", "diya-gl knowledge base"]);
+    expect([...sources].sort()).toEqual([
+      "Bookkeeping course",
+      "DIY Accounting manual",
+      "DIYA-GL book format",
+      "Submit guide",
+      "diya-gl knowledge base",
+    ]);
     for (const page of ["guide.html#", "mcp.html", "rates.html", "mtd-calendar.html"]) {
       expect(
         index.entries.some((entry) => entry.url.includes(page)),

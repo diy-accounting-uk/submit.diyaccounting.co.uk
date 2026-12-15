@@ -511,7 +511,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures: use when a self-employed book's quarterly update or annual submission figures are needed for HMRC's Self Employment Business API.
     - [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file: use when an assistant has derived a VAT return, a company's micro-entity or small company accounts or a Company Tax Return, and the user must check and file it on the Submit page.
     - [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant: use when an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the VAT form.
-    - [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector: use when an assistant needs Submit's own help on a step, a diya-gl knowledge base article, the shape of a DIYA-GL book, or a CT600 box.
+    - [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector: use when an assistant needs Submit's own help on a step, a diya-gl knowledge base article, a spreadsheet manual's section, a bookkeeping course lesson, the shape of a DIYA-GL book, or a CT600 box.
     - [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment: use when the operator plays an MCP chat harness script on ci or prod against the tools prod's hosted connector serves.
   - [Filing and practice tools](#filing-and-practice-tools-mcp)
     - [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api) File VAT returns and accounts via API: use when confirmed VAT or accounts figures must be filed, fetched or polled against the deployed API.
@@ -5800,12 +5800,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### MCP-29 Answer help questions and the DIYA-GL book format from the hosted connector
 
-- **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, the shape of a DIYA-GL book, or a CT600 box.
-- **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles and the DIYA-GL book format's specification sections against a question and answers each match's title, a two-line summary and its public address. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
-- **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base again)
+- **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, a spreadsheet manual's section, a bookkeeping course lesson, the shape of a DIYA-GL book, or a CT600 box.
+- **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles, the DIYA-GL book format's specification sections, the spreadsheet manuals' sections and the bookkeeping course's lessons against a question and answers each match's title, a two-line summary and its public address; a manual section or a lesson also answers its sheets and cells, the sources of its rules, its video addresses and, for a lesson, the manual sections it cites. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
+- **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base, manuals, course and references again)
 - **Entry:** `mcp/lib/help-tools.js:findHelp`; `mcp/lib/help-tools.js:bookFormat`; `scripts/build-mcp-help-index.mjs:buildHelpIndex`
 - **Files:** mcp/lib/help-tools.js, mcp/lib/help-index.json, scripts/build-mcp-help-index.mjs, mcp/test/help-tools.test.js, app/unit-tests/scripts/buildMcpHelpIndex.test.js
-- **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index
+- **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index, manual, course, sidecar
 - **Related:** MCP-01
 
 #### MCP-30 Run a hosted MCP tool from the chat harness on a deployed environment
@@ -8187,6 +8187,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - countactiveallocations: [BILL-05](#bill-05-reconcile-bundle-capacity-counters)
 - country change: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
 - country code: [HMRC-39](#hmrc-39-submit-and-manage-foreign-property-periodic-updates-and-property-details)
+- course: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - coverage drop: [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks)
 - coverage thresholds: [DEV-23](#dev-23-configure-the-test-and-lint-toolchains)
 - cowork: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
@@ -9187,6 +9188,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - manage-secrets workflow: [OPS-45](#ops-45-manage-aws-secrets-manager-entries-and-rotation-tags)
 - management account: [DATA-08](#data-08-copy-the-aws-focus-cost-export), [DATA-17](#data-17-export-aws-billing-data-in-focus-format)
 - manifest.toml: [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
+- manual: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - manual adjustment: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments)
 - manual change: [OPS-32](#ops-32-detect-cloudformation-drift)
 - manual check: [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending)
@@ -10100,6 +10102,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - short retention: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
 - short ttl: [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records)
 - sibling repositories: [DEV-34](#dev-34-clean-up-stale-deployments-and-branches)
+- sidecar: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - sideways relief: [HMRC-17](#hmrc-17-manage-itsa-losses-and-claims)
 - sign in: [SITE-01](#site-01-sign-customers-in-via-cognito), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
 - sign_up: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)

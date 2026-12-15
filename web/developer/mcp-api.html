@@ -450,12 +450,12 @@
       </details>
       <details class="tool" id="tool-find_help">
         <summary><code>find_help</code> <span class="tag">hosted, production</span></summary>
-        <p>Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages), the diya-gl knowledge base and the DIYA-GL book format's sections (the history, imports, documents, reconciliation, the month-end check, packs and the management reports) for a question, and answers each match's title, a two-line summary and its public address, best match first. Use this when the person asks how to do something on DIY Accounting Submit, what a step of a filing involves, or a bookkeeping or tax question the knowledge base explains, and give them the address to read. It needs no DIYA-GL book, does not read the person's records, and gives no advice on their own case.</p>
+        <p>Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages), the diya-gl knowledge base, the DIYA-GL book format's sections (the history, imports, documents, reconciliation, the month-end check, packs and the management reports), the spreadsheet manuals' sections and the bookkeeping course's lessons for a question, and answers each match's title, a two-line summary and its public address, best match first. A manual section or a lesson also answers the spreadsheet's sheets and cells, the source of each rule, its videos and, for a lesson, the manual sections it cites. Use this when the person asks how to do something on DIY Accounting Submit or in a DIY Accounting spreadsheet, what a step of a filing involves, or a bookkeeping or tax question the knowledge base explains, and give them the address to read. It needs no DIYA-GL book, does not read the person's records, and gives no advice on their own case.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>query</code></td><td>string</td><td>yes</td><td>The question or the words to search for, as the person put it</td></tr>
-            <tr><td><code>source</code></td><td>&quot;guide&quot; | &quot;knowledge-base&quot; | &quot;book-format&quot;</td><td>no</td><td>Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base) or the DIYA-GL book format (book-format)</td></tr>
+            <tr><td><code>source</code></td><td>&quot;guide&quot; | &quot;knowledge-base&quot; | &quot;book-format&quot; | &quot;manual&quot; | &quot;course&quot;</td><td>no</td><td>Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base), the DIYA-GL book format (book-format), the spreadsheet manuals (manual) or the bookkeeping course (course)</td></tr>
             <tr><td><code>limit</code></td><td>integer</td><td>no</td><td>How many matches to answer, 1 to 10; 5 when omitted</td></tr>
           </tbody>
         </table>
@@ -469,12 +469,14 @@
       &quot;description&quot;: &quot;The question or the words to search for, as the person put it&quot;
     },
     &quot;source&quot;: {
-      &quot;description&quot;: &quot;Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base) or the DIYA-GL book format (book-format)&quot;,
+      &quot;description&quot;: &quot;Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base), the DIYA-GL book format (book-format), the spreadsheet manuals (manual) or the bookkeeping course (course)&quot;,
       &quot;type&quot;: &quot;string&quot;,
       &quot;enum&quot;: [
         &quot;guide&quot;,
         &quot;knowledge-base&quot;,
-        &quot;book-format&quot;
+        &quot;book-format&quot;,
+        &quot;manual&quot;,
+        &quot;course&quot;
       ]
     },
     &quot;limit&quot;: {

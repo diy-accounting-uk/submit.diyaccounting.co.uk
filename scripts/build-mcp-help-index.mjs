@@ -4,10 +4,13 @@
 // Builds mcp/lib/help-index.json, the data behind the hosted connector's find_help and book_format tools:
 // the Submit guide's journeys and the sections of the MCP, rates and MTD calendar pages, the diya-gl
 // knowledge base's articles, the sections of the DIYA-GL book format's specification an assistant reaches
-// for, the book format from the diya-gl package's v4 schemas, and the CT600 box map from the same package.
+// for, the sections of the spreadsheet manuals and the bookkeeping course, the book format from the diya-gl
+// package's v4 schemas, and the CT600 box map from the same package.
 // Usage: node scripts/build-mcp-help-index.mjs [--fetch]   (npm run build:mcp-help-index)
-// The diya-gl package ships the knowledge base's keywords but not its index, so --fetch reads the published
-// knowledge-base.toml; without it the build keeps the articles the committed file already holds.
+// The diya-gl package ships the knowledge base's keywords but not its index, and the manuals and the course
+// are published on the spreadsheets site only, so --fetch reads knowledge-base.toml, each manual's and the
+// course's index.json and references.toml from that site; without it the build keeps the entries the
+// committed file already holds from those sources.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,6 +30,15 @@ export const SUBMIT_ORIGIN = "https://submit.diyaccounting.co.uk";
 export const SPREADSHEETS_ORIGIN = "https://spreadsheets.diyaccounting.co.uk";
 export const KNOWLEDGE_BASE_URL = `${SPREADSHEETS_ORIGIN}/knowledge-base.toml`;
 export const SPECIFICATION_URL = `${SPREADSHEETS_ORIGIN}/schema/diya-gl-docs.md`;
+export const REFERENCES_URL = `${SPREADSHEETS_ORIGIN}/references.toml`;
+// The published sidecar of each spreadsheet manual, and of the Basic Sole Trader's Getting Started walk-through.
+export const MANUAL_INDEX_URLS = ["bst", "bst-getting-started", "se", "ltd", "taxi", "payslip"].map(
+  (manual) => `${SPREADSHEETS_ORIGIN}/guides/${manual}.index.json`,
+);
+export const COURSE_INDEX_URL = `${SPREADSHEETS_ORIGIN}/courses/bookkeeping.index.json`;
+export const MANUAL_SOURCE = "DIY Accounting manual";
+export const COURSE_SOURCE = "Bookkeeping course";
+const PUBLISHED_SOURCES = ["diya-gl knowledge base", MANUAL_SOURCE, COURSE_SOURCE];
 const PAGES = ["mcp.html", "rates.html", "mtd-calendar.html"];
 // The specification's sections on what an assistant does in a person's records, named by heading so a
 // release that renumbers them changes nothing here.
@@ -62,7 +74,8 @@ export function textOf(html) {
 
 /** The first sentences of a text, up to the summary limit: about two lines. */
 export function summaryOf(text) {
-  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [text];
+  // A sentence ends at a stop followed by a space, so a cell such as PurchasesStock!D30 or an address stays whole.
+  const sentences = text.match(/[\s\S]*?[.!?]+(?:\s+|$)/g) ?? [text];
   let summary = "";
   for (const sentence of sentences) {
     if (summary && (summary + sentence).length > SUMMARY_LIMIT) break;
@@ -127,6 +140,66 @@ export function knowledgeBaseEntries(tomlText) {
     summary: summaryOf(article.description ?? ""),
     url: `${SPREADSHEETS_ORIGIN}/articles/${article.id}.html`,
     text: [article.category, ...(article.keywords ?? [])].join(" "),
+  }));
+}
+
+/** Each cited reference's id, its claim, and the title and address of each of its sources, by id. */
+export function referenceSources(tomlText) {
+  return new Map(
+    (toml.parse(tomlText).reference ?? []).map((reference) => [
+      reference.id,
+      {
+        id: reference.id,
+        claim: reference.claim,
+        sources: (reference.source ?? []).map((source) => ({ title: source.title, url: source.url })),
+      },
+    ]),
+  );
+}
+
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+const videoUrlOf = (video) => (YOUTUBE_ID.test(video) ? `https://www.youtube.com/watch?v=${video}` : video);
+
+/** The fields a manual or course section carries beyond the text: its cells, its rules' sources and its videos. */
+function sectionDetails(section, references) {
+  const rules = (section.references ?? []).map((id) => {
+    const reference = references.get(id);
+    if (!reference) throw new Error(`${section.url} cites ${id}, which ${REFERENCES_URL} does not hold`);
+    return reference;
+  });
+  return {
+    ...(section.sheets?.length ? { sheets: section.sheets } : {}),
+    ...(section.cells?.length ? { cells: section.cells } : {}),
+    ...(rules.length ? { rules } : {}),
+    ...(section.videos?.length ? { videos: section.videos.map(videoUrlOf) } : {}),
+  };
+}
+
+/** A manual's sections from its published sidecar: each one's title, anchor address, cells, rules and videos. */
+export function manualEntries(sidecar, references) {
+  const manual = sidecar.title.replace(/^DIY Accounting /, "");
+  return sidecar.sections.map((section) => ({
+    source: MANUAL_SOURCE,
+    title: `${manual}: ${section.title}`,
+    section: manual,
+    summary: summaryOf(section.text),
+    url: section.url,
+    text: section.text.slice(0, TEXT_LIMIT),
+    ...sectionDetails(section, references),
+  }));
+}
+
+/** The course's lessons from its published sidecar: each one's title, anchor address, manual sections and the rest. */
+export function courseEntries(sidecar, references) {
+  return sidecar.sections.map((section) => ({
+    source: COURSE_SOURCE,
+    title: section.title,
+    section: sidecar.title,
+    summary: summaryOf(section.text),
+    url: section.url,
+    text: section.text.slice(0, TEXT_LIMIT),
+    ...(section.manual?.length ? { manual: section.manual } : {}),
+    ...sectionDetails(section, references),
   }));
 }
 
@@ -246,14 +319,27 @@ export function ct600BoxMap(tomlText) {
   };
 }
 
-async function knowledgeBaseArticles(fetchPublished) {
-  if (fetchPublished) {
-    const response = await fetch(KNOWLEDGE_BASE_URL);
-    if (!response.ok) throw new Error(`${KNOWLEDGE_BASE_URL} answered ${response.status}`);
-    return knowledgeBaseEntries(await response.text());
-  }
-  if (!existsSync(OUTPUT_PATH)) throw new Error(`no ${OUTPUT_PATH} to keep the knowledge base from; run with --fetch`);
-  return JSON.parse(readFileSync(OUTPUT_PATH, "utf8")).entries.filter((entry) => entry.source === "diya-gl knowledge base");
+async function published(url, read) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return read(response);
+}
+
+/** The knowledge base's, the manuals' and the course's entries, read from the spreadsheets site. */
+export async function publishedEntries(fetchText = (url) => published(url, (response) => response.text())) {
+  const references = referenceSources(await fetchText(REFERENCES_URL));
+  const sidecar = async (url) => JSON.parse(await fetchText(url));
+  return [
+    ...knowledgeBaseEntries(await fetchText(KNOWLEDGE_BASE_URL)),
+    ...(await Promise.all(MANUAL_INDEX_URLS.map(sidecar))).flatMap((manual) => manualEntries(manual, references)),
+    ...courseEntries(await sidecar(COURSE_INDEX_URL), references),
+  ];
+}
+
+async function publishedOrKept(fetchPublished) {
+  if (fetchPublished) return publishedEntries();
+  if (!existsSync(OUTPUT_PATH)) throw new Error(`no ${OUTPUT_PATH} to keep the published entries from; run with --fetch`);
+  return JSON.parse(readFileSync(OUTPUT_PATH, "utf8")).entries.filter((entry) => PUBLISHED_SOURCES.includes(entry.source));
 }
 
 /**
@@ -263,11 +349,14 @@ async function knowledgeBaseArticles(fetchPublished) {
  */
 export async function buildHelpIndex({ fetchPublished = false } = {}) {
   const specification = readFileSync(SPECIFICATION_PATH, "utf8");
+  const publishedSources = Object.groupBy(await publishedOrKept(fetchPublished), (entry) => entry.source);
   const entries = [
     ...guideEntries(readFileSync(join(PUBLIC_DIR, "guide.html"), "utf8")),
     ...PAGES.flatMap((page) => pageEntries(readFileSync(join(PUBLIC_DIR, page), "utf8"), page)),
-    ...(await knowledgeBaseArticles(fetchPublished)),
+    ...(publishedSources["diya-gl knowledge base"] ?? []),
     ...specificationEntries(specification, SPECIFICATION_SECTIONS),
+    ...(publishedSources[MANUAL_SOURCE] ?? []),
+    ...(publishedSources[COURSE_SOURCE] ?? []),
   ];
   const version = JSON.parse(readFileSync(join(DIYA_GL_DIR, "package.json"), "utf8")).version;
   const index = {

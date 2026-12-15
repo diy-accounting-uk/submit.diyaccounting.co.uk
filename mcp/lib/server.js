@@ -1337,11 +1337,13 @@ export const TOOLS = {
     annotations: READS,
     description:
       "Searches the DIY Accounting Submit guide (its how-to journeys and the MCP, rates and MTD calendar pages), the " +
-      "diya-gl knowledge base and the DIYA-GL book format's sections (the history, imports, documents, reconciliation, " +
-      "the month-end check, packs and the management reports) for a question, and answers each match's title, a " +
-      "two-line summary and its public address, best match first. Use this when the person asks how to do something on " +
-      "DIY Accounting Submit, what a step of a filing involves, or a bookkeeping or tax question the knowledge base " +
-      "explains, and give them the address to read. " +
+      "diya-gl knowledge base, the DIYA-GL book format's sections (the history, imports, documents, reconciliation, " +
+      "the month-end check, packs and the management reports), the spreadsheet manuals' sections and the bookkeeping " +
+      "course's lessons for a question, and answers each match's title, a two-line summary and its public address, " +
+      "best match first. A manual section or a lesson also answers the spreadsheet's sheets and cells, the source of " +
+      "each rule, its videos and, for a lesson, the manual sections it cites. Use this when the person asks how to do " +
+      "something on DIY Accounting Submit or in a DIY Accounting spreadsheet, what a step of a filing involves, or a " +
+      "bookkeeping or tax question the knowledge base explains, and give them the address to read. " +
       "It needs no DIYA-GL book, does not read the person's records, and gives no advice on their own case.",
     inputSchema: {
       query: z.string().describe("The question or the words to search for, as the person put it"),
@@ -1349,7 +1351,7 @@ export const TOOLS = {
         .enum(Object.keys(HELP_SOURCES))
         .optional()
         .describe(
-          "Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base) or the DIYA-GL book format (book-format)",
+          "Search only the Submit guide (guide), the diya-gl knowledge base (knowledge-base), the DIYA-GL book format (book-format), the spreadsheet manuals (manual) or the bookkeeping course (course)",
         ),
       limit: z
         .number()
