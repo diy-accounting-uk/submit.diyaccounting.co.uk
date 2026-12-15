@@ -14149,6 +14149,7 @@
       "description": "A limited company enters its last sales, a purchase and two bank lines of the year in the Company Excel package, saves it, drops the saved package on Submit's Company Tax Return form, sends the accounts to Companies House and the return to HMRC as one filing on the test services, and sees both accepted. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The spreadsheet is the real download, opened in Collabora Online, and the filings run against the simulators of the Companies House and HMRC test services. It is a real recording, not a mockup. Submit: https://submit.diyaccounting.co.uk/",
       "tags": ["DIY Accounting", "company accounts", "Company Tax Return", "CT600", "Companies House", "Excel"],
       "categoryId": "27",
+      "landingPath": "/companies-house/fileCompanyTaxReturn.html",
       "chapters": [
         {
           "startSeconds": 0,
