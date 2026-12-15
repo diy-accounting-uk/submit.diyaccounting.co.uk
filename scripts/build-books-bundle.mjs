@@ -338,7 +338,7 @@ async function main() {
     plugins: [nodeAbsentPlugin(embeddedResources()), overtypeSidecarAbsentPlugin(), ajvAbsentPlugin(generatedSource)],
     metafile: true,
     // export.js tests process.argv when it loads, to run as a command; a browser has no argv.
-    define: { "process.env.NODE_ENV": '"production"', "process.argv": "[]", DIYA_GL_BUNDLE: "true" },
+    define: { "process.env.NODE_ENV": '"production"', "process.argv": "[]", "DIYA_GL_BUNDLE": "true" },
   });
 
   const bytes = statSync(BUNDLE_FILE).size;
