@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_JOURNAL_CODES
+# PLAN_PRODUCT_JOURNAL_CODES
 
 Status: held off the board by the operator (2026-12-15). JNL1 and JNL2 live in this plan only and start on the operator's word. The operator agreed the long codes below.
 
@@ -11,7 +11,7 @@ Status: held off the board by the operator (2026-12-15). JNL1 and JNL2 live in t
 
 > short codes, For the journal redesign task we shall change diya-gl to read and write the human meaninful journal codes. I also want you to propose human meaningful long codes for another task which we'll use to update diya-gl. (operator, 2026-12-15)
 
-> yes and actually for both these journal tasks, keep them off the board  and in PLAN_JOURNAL_CODES (operator, 2026-12-15)
+> yes and actually for both these journal tasks, keep them off the board  and in PLAN_PRODUCT_JOURNAL_CODES (operator, 2026-12-15)
 
 > "Twelve month rows" (operator, 2026-12-15), to "How should the journal category totals reach the trial balance's twelve months?"
 

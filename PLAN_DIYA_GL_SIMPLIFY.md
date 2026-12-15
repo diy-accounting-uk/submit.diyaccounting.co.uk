@@ -9,7 +9,7 @@ Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 chang
 
 Operator, 2026-12-12:
 
-> Please create an opus 5.5 sub-agent to use the /frontend-design:frontend-design and /ui-ux-pro-max to review diya-gl's web interface and create a new PLAN_*.md doc to simplify it so that diya-gl is more of a raw data view of the diya-gl library and ingested spreadsheet data, it can be a view of an uploaded spreadsheet and a have the canned examples but no storage, so this is fine "On this device, no account: kept on this device until you clear your browser data; download the file to keep it for good." but not this "35-day sandbox, signed in: your records are kept for 35 days after each save, on any device." the only sign in that has persistence will be with a resident-pro bundle. on the attached screen the piuce chart summary thing should be a new tab instead of over the monthly summary rows, the checks on the right should be their own tab too. "Theme" should match the 3 state dark mode of submit, [Image #10] on the persistence this needs simplifying, a new tab I think look at this mess and advise, we have a top strip of types of product, then some more stuff about take it off line, then what looks like a full page header and a confusing panal about what is stored where and a blank panel on the right: [Image #11]. Primerily diya-gl is a place to test the diya-gl engine and it's ability to read and generate spreadsheets and link out to submit but it has become a confusing mixed bag and now with the PLAN_DIYA_LEDGER_PRODUCT.md we have a home for the product we can simplify diya-gl. Aso the trail balance is a mess, the lines buttons expand a list of lines which are usually off the screen so it doesn't look like anything is happening. [Image #12] [Image #13].
+> Please create an opus 5.5 sub-agent to use the /frontend-design:frontend-design and /ui-ux-pro-max to review diya-gl's web interface and create a new PLAN_*.md doc to simplify it so that diya-gl is more of a raw data view of the diya-gl library and ingested spreadsheet data, it can be a view of an uploaded spreadsheet and a have the canned examples but no storage, so this is fine "On this device, no account: kept on this device until you clear your browser data; download the file to keep it for good." but not this "35-day sandbox, signed in: your records are kept for 35 days after each save, on any device." the only sign in that has persistence will be with a resident-pro bundle. on the attached screen the piuce chart summary thing should be a new tab instead of over the monthly summary rows, the checks on the right should be their own tab too. "Theme" should match the 3 state dark mode of submit, [Image #10] on the persistence this needs simplifying, a new tab I think look at this mess and advise, we have a top strip of types of product, then some more stuff about take it off line, then what looks like a full page header and a confusing panal about what is stored where and a blank panel on the right: [Image #11]. Primerily diya-gl is a place to test the diya-gl engine and it's ability to read and generate spreadsheets and link out to submit but it has become a confusing mixed bag and now with the PLAN_PRODUCT_DIYA_LEDGER.md we have a home for the product we can simplify diya-gl. Aso the trail balance is a mess, the lines buttons expand a list of lines which are usually off the screen so it doesn't look like anything is happening. [Image #12] [Image #13].
 
 The operator's images, in the screenshots folder:
 
@@ -20,9 +20,9 @@ The operator's images, in the screenshots folder:
 
 Decisions already made, which this plan keeps:
 
-- Only a Resident Pro sign-in keeps a DIYA-GL book in the account (`PLAN_DIYA_LEDGER_PRODUCT.md` LD15).
+- Only a Resident Pro sign-in keeps a DIYA-GL book in the account (`PLAN_PRODUCT_DIYA_LEDGER.md` LD15).
 - The free 35-day sandbox goes (`NEXT.md` row SBX1).
-- DIYA Ledger is the owner-facing product (`PLAN_DIYA_LEDGER_PRODUCT.md`). diya-gl.co.uk stays as the data and file format view.
+- DIYA Ledger is the owner-facing product (`PLAN_PRODUCT_DIYA_LEDGER.md`). diya-gl.co.uk stays as the data and file format view.
 - Google Drive leaves diya-gl.co.uk; editing (line edits, undo, check fixes) stays; the home page opens on the start page and loads no example on arrival (operator, 2026-12-12).
 
 ## Goals
@@ -37,7 +37,7 @@ Each goal restates part of the operator's assertion above. The accessibility bar
 6. The summary charts are a tab of their own, not above the month rows. The checks are a tab of their own.
 7. The theme control matches Submit's three-state dark mode control.
 8. In the trial balance, an account's lines show where the person pressed, so the press visibly does something.
-9. DIYA Ledger (`PLAN_DIYA_LEDGER_PRODUCT.md`) is the home of the owner-facing product, so diya-gl.co.uk drops what serves only that product.
+9. DIYA Ledger (`PLAN_PRODUCT_DIYA_LEDGER.md`) is the home of the owner-facing product, so diya-gl.co.uk drops what serves only that product.
 
 ## Where it stands
 

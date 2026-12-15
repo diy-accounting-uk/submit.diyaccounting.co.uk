@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_SELF_ASSESSMENT: the full Self Assessment return (SA100) through HMRC's Transaction Engine, live for 2025-26
+# PLAN_PRODUCT_SELF_ASSESSMENT: the full Self Assessment return (SA100) through HMRC's Transaction Engine, live for 2025-26
 
 ## Operator assertions (verbatim)
 
@@ -28,8 +28,8 @@ A person files the full Self Assessment tax return for 2025-26 (SA100 with every
 | The Transaction Engine client | `app/services/hmrcTransactionEngine.js` | the GovTalk envelope 2.0, the IRmark (`computeIrmark`, `withIrmark`), submit, poll and delete, the live and test endpoints, the 4-digit vendor ID check; the CT600 uses class `HMRC-CT-CT600` |
 | A figures model and its XML | `app/services/ct600Figures.js`, `app/services/ct600Xml.js` | the pattern: one module works every box from the inputs, one module writes the schema's XML in its element order |
 | Submission state and receipts | `app/services/hmrcCtSubmissionStatus.js`, `app/services/hmrcCtPendingReturnCheck.js`, `app/functions/hmrc/hmrcCtReturnPost.js`, `hmrcCtReturnPreviewPost.js`, `hmrcCtReturnGet.js` | the async submit, the poll, the pending receipt, the preview |
-| Self-employment and property figures | the ITSA derivations from a DIYA-GL book (`PLAN_ITSA_APPROVAL.md`) | the income and expense categories that SA103 and SA105 ask for |
-| Live filing without recognition | SDST, 2026-11-23 (`PLAN_HMRC_CT_APPROVAL.md`): "Recognition is optional" for the CT600 | the CT600 went from its first commit (2026-10-05) to a live acceptance (2026-11-25) in 7 weeks |
+| Self-employment and property figures | the ITSA derivations from a DIYA-GL book (`PLAN_PRODUCT_ITSA_APPROVAL.md`) | the income and expense categories that SA103 and SA105 ask for |
+| Live filing without recognition | SDST, 2026-11-23 (`PLAN_PRODUCT_HMRC_CT_APPROVAL.md`): "Recognition is optional" for the CT600 | the CT600 went from its first commit (2026-10-05) to a live acceptance (2026-11-25) in 7 weeks |
 | The specification | https://www.gov.uk/government/collections/self-assessment-online-support-for-software-developers (the 2026 individual specification, dated 19 May 2026, for 2025-26 returns) | schemas, business rules and the tax calculation rules |
 
 ## 3. Dates
@@ -67,7 +67,7 @@ SA1 ──► SA2 ──► SA4 ──► SA5a..SA5e ──► SA7 ──┘    
 
 ## 5. After this plan
 
-Micro-employer payroll (PAYE RTI, FPS and EPS) follows the Self Assessment return (operator, 2026-11-28; bundle B12 of the report): `PLAN_MICRO_PAYROLL.md`, which shares SA6's tax and National Insurance rules.
+Micro-employer payroll (PAYE RTI, FPS and EPS) follows the Self Assessment return (operator, 2026-11-28; bundle B12 of the report): `PLAN_PRODUCT_MICRO_PAYROLL.md`, which shares SA6's tax and National Insurance rules.
 
 ## 6. Proof
 

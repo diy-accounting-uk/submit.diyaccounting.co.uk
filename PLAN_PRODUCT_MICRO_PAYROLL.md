@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_MICRO_PAYROLL: payroll for employers with 1 to 9 staff, filed to HMRC by PAYE Real Time Information
+# PLAN_PRODUCT_MICRO_PAYROLL: payroll for employers with 1 to 9 staff, filed to HMRC by PAYE Real Time Information
 
 ## Operator assertions (verbatim)
 
@@ -13,7 +13,7 @@
 
 ## Status
 
-Planning only (operator, 2026-11-28): no row is on `NEXT.md` and no task is in a wave set until the operator says so. It follows `PLAN_SELF_ASSESSMENT.md`. Not reviewed by `/plan-review-loop` yet.
+Planning only (operator, 2026-11-28): no row is on `NEXT.md` and no task is in a wave set until the operator says so. It follows `PLAN_PRODUCT_SELF_ASSESSMENT.md`. Not reviewed by `/plan-review-loop` yet.
 
 ## 1. The goal
 
@@ -31,7 +31,7 @@ A small employer (1 to 9 staff, often a director paying themselves a salary) run
 |---|---|---|
 | The Transaction Engine client | `app/services/hmrcTransactionEngine.js` | the GovTalk envelope, the IRmark, submit and poll; RTI uses the same gateway with its own message classes |
 | A figures model and its XML | `app/services/ct600Figures.js`, `app/services/ct600Xml.js` | the pattern for the pay calculation and the FPS and EPS writers |
-| The Self Assessment build | `PLAN_SELF_ASSESSMENT.md` | the income tax bands, the National Insurance rules and the student loan plans, which the pay calculation shares |
+| The Self Assessment build | `PLAN_PRODUCT_SELF_ASSESSMENT.md` | the income tax bands, the National Insurance rules and the student loan plans, which the pay calculation shares |
 | The DIYA-GL book | the book lines and the chart | where the pay run posts wages, employer NI, PAYE and pension liabilities |
 | The Payslip spreadsheet package | `../spreadsheets.diyaccounting.co.uk` | today's customers and the payslip layout they know |
 
@@ -48,7 +48,7 @@ A small employer (1 to 9 staff, often a director paying themselves a salary) run
 |---|---|---|---|---|---|
 | PR0 | Ask SDST: is PAYE recognition required to file RTI live; does our vendor ID cover the RTI classes; the test service steps and the yearly test scenarios | nothing | Claude Code (draft, `email-draft`), Operator (send) | Opus | 1 file (private) |
 | PR1 | The specification record: the 2027-28 RTI schemas (FPS, EPS, EYU, NVREP), the business rules, the tax code and National Insurance category tables, the statutory payments, the benefits in kind payrolling rules; into `../private.diyaccounting.co.uk/hmrc/paye/SPEC_READING_2027-28.md` | nothing | Claude Code | Opus | 1 file (private) |
-| PR2 | The design: employers, employees and pay periods; the pay calculation module; the FPS and EPS writers; the payslip; the book postings; the pension output; storage, receipts, the activity and the order of the build | PR1, `PLAN_SELF_ASSESSMENT.md` SA6 | Claude Code | Opus | 1 file |
+| PR2 | The design: employers, employees and pay periods; the pay calculation module; the FPS and EPS writers; the payslip; the book postings; the pension output; storage, receipts, the activity and the order of the build | PR1, `PLAN_PRODUCT_SELF_ASSESSMENT.md` SA6 | Claude Code | Opus | 1 file |
 | PR3 | The pay calculation: tax by tax code (cumulative and week 1 or month 1, Scottish and Welsh rates), Class 1 National Insurance by category with the employment allowance, student and postgraduate loans, statutory sick, maternity and paternity pay with their recovery, payrolled benefits; each figure tested against HMRC's tables and worked examples | PR2 | Claude Code | Opus (design), Sonnet (build) | ~12 files |
 | PR4 | RTI on the Transaction Engine: the FPS, EPS, EYU and NVREP messages, their classes, the employer PAYE reference keys, the poll, the receipts | PR2, PR0 | Claude Code | Sonnet | ~8 files |
 | PR5 | The web journey: set up an employer and employees (starter checklist, P45 in), run a pay period, preview, submit the FPS, the EPS, the payslip PDF, a leaver's P45, the P60 at year end; Welsh text; the `payroll` activity with no `prod` until PR8 | PR3, PR4 | Claude Code | Sonnet | ~25 files |

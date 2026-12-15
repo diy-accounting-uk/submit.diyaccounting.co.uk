@@ -1,17 +1,17 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_SPREADSHEETS_BETTER_MANUAL
+# PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL
 
 Status: started 2026-12-15. Held off the board by the operator (2026-12-15): no task of this plan is on `NEXT.md`, and none returns there until the operator says so. BMN2's board text is in "Held off the board" at the end.
 
 ## Operator assertions (verbatim)
 
-> Start a PLAN_SPREADSHEETS_BETTER_MANUAL.md which will review the design of https://spreadsheets.diyaccounting.co.uk/guides/index.html and include new pages which go through the illustrated step by step for each step in the ladder (we can just do a couple of months of focused transactions and skim the other months). The manuals area should have multiple navigation options (detailed twisties to expand), topical pages (per product) to click. Also where are the AAT like courses? (operator, 2026-12-15)
+> Start a PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md which will review the design of https://spreadsheets.diyaccounting.co.uk/guides/index.html and include new pages which go through the illustrated step by step for each step in the ladder (we can just do a couple of months of focused transactions and skim the other months). The manuals area should have multiple navigation options (detailed twisties to expand), topical pages (per product) to click. Also where are the AAT like courses? (operator, 2026-12-15)
 
 > board a task to link to these and the guides from the spreadsheets home page (operator, 2026-12-15, on the unlinked course pages)
 
-> add scope to PLAN_SPREADSHEETS_BETTER_MANUAL.md to have videos for the AAT courses with the pages ebedding videos of part of it and the full length being in 1 video per course page on youtube. (operator, 2026-12-15)
+> add scope to PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md to have videos for the AAT courses with the pages ebedding videos of part of it and the full length being in 1 video per course page on youtube. (operator, 2026-12-15)
 
 ## Today
 
@@ -86,6 +86,6 @@ The operator, 2026-12-15: "move 2 and 3 into their plans" (group 3). LDF1's ladd
 
 ## Held off the board
 
-The operator, 2026-12-15: "these should also be classed as held off the board: ... PLAN_SPREADSHEETS_BETTER_MANUAL.md ... and any not in-flight open tasks taken off the board." BMN2 keeps its board text.
+The operator, 2026-12-15: "these should also be classed as held off the board: ... PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md ... and any not in-flight open tasks taken off the board." BMN2 keeps its board text.
 
-- [ ] **BMN2. Link the courses and the guides from the spreadsheets home page.** The four AAT-style course pages are live (https://spreadsheets.diyaccounting.co.uk/courses/h-618-3583.html, k-618-3584.html, r-618-3580.html, y-618-3581.html) but no page on the site links to them, and `sitemap.xml` omits them and every `guides/` page; the home page (`web/spreadsheets.diyaccounting.co.uk/public/index.html` in the spreadsheets repository) links only `knowledge-base.html`, not the guides (`guides/index.html`). Add to the home page a link to the guides and a courses section naming the four units with their AAT level; add a Courses section to the help page (`app/lib/help-page.js`); add `courses/index.html` listing the units and their lessons from `courses/bookkeeping.index.json`; add the guides pages, the course pages and the course index to the sitemap (`app/lib/sitemap-builder.js`) and to `llms.txt` (`app/lib/llms-txt.js`). Proof: browser tests that the home page and the help page link to the guides, the course index and each unit; every link resolves on ci; the sitemap lists the guides pages and the five course pages; `visual-review` of the home page and the course index at 1440 and 390 wide. **Source**: `PLAN_SPREADSHEETS_BETTER_MANUAL.md` BMN2; operator, 2026-12-15: "board a task to link to these and the guides from the spreadsheets home page". **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~7 files. **Repository**: spreadsheets.
+- [ ] **BMN2. Link the courses and the guides from the spreadsheets home page.** The four AAT-style course pages are live (https://spreadsheets.diyaccounting.co.uk/courses/h-618-3583.html, k-618-3584.html, r-618-3580.html, y-618-3581.html) but no page on the site links to them, and `sitemap.xml` omits them and every `guides/` page; the home page (`web/spreadsheets.diyaccounting.co.uk/public/index.html` in the spreadsheets repository) links only `knowledge-base.html`, not the guides (`guides/index.html`). Add to the home page a link to the guides and a courses section naming the four units with their AAT level; add a Courses section to the help page (`app/lib/help-page.js`); add `courses/index.html` listing the units and their lessons from `courses/bookkeeping.index.json`; add the guides pages, the course pages and the course index to the sitemap (`app/lib/sitemap-builder.js`) and to `llms.txt` (`app/lib/llms-txt.js`). Proof: browser tests that the home page and the help page link to the guides, the course index and each unit; every link resolves on ci; the sitemap lists the guides pages and the five course pages; `visual-review` of the home page and the course index at 1440 and 390 wide. **Source**: `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md` BMN2; operator, 2026-12-15: "board a task to link to these and the guides from the spreadsheets home page". **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~7 files. **Repository**: spreadsheets.

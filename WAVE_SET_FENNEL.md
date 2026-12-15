@@ -9,10 +9,10 @@
 
 > "Should I upload the 11 fennel videos to the YouTube channel and set each one public once its frames pass review?" yes (operator, 2026-12-15: VXL1 to VXL6 and the five MAN21 manual videos; each uploads by the `video-publish` skill after `visual-review` passes its frames, then goes public).
 
-> Please create a /wave-set out of PLAN_MANUALS_AND_TUTOR.md PLAN_DONATIONS.md PLAN_DIYA_LEDGER_PRODUCT.md PLAN_DIYA_GL_SIMPLIFY.md and the "27 ready rows sit outside those four plans: 25 machine-only and 2 human-driven" plus these 3 chains ```1. CT36 → CT37 → OCT7 → (SDST's pack) → CT25 → CT26. This is the CT600 recognition track. CT36 is a Haiku job with three screenshots. After OCT7, the chain waits on SDST sending its pack.
+> Please create a /wave-set out of PLAN_MANUALS_AND_TUTOR.md PLAN_DONATIONS.md PLAN_PRODUCT_DIYA_LEDGER.md PLAN_DIYA_GL_SIMPLIFY.md and the "27 ready rows sit outside those four plans: 25 machine-only and 2 human-driven" plus these 3 chains ```1. CT36 → CT37 → OCT7 → (SDST's pack) → CT25 → CT26. This is the CT600 recognition track. CT36 is a Haiku job with three screenshots. After OCT7, the chain waits on SDST sending its pack.
 > 2. VXL1 → VXL2, VXL3, VXL4, VXL5, VXL6. VXL1 builds the multi-workbook Collabora host, and the other five spreadsheet-to-filing videos reuse it. 4. DSH1 → DSH2, and CPA1 → CPA2. These aren't formal blockers, but DSH2 changes the same chart's opening lines after DSH1, and CPA2 adds views to CPA1's chart.```
 
-> I asked for a few unblocking ledger tasks to be added to the board, I want those in wave set dune, I do not want the rest of PLAN_DIYA_LEDGER_PRODUCT.md in dune.
+> I asked for a few unblocking ledger tasks to be added to the board, I want those in wave set dune, I do not want the rest of PLAN_PRODUCT_DIYA_LEDGER.md in dune.
 
 > When the wave set is defined, estimate the run time, and propose groupings we could apply to have multiple wave sets each of which has a start to final proof in prod duration between 12 and 24 hours (aiming for 18).
 
@@ -117,7 +117,7 @@ W1 gate (spreadsheets): gated aefc2d3 with `main` merged, on dynamo, 2026-12-14:
 
 ### Submit
 
-**W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: on main (eb5cd44d2a); the operator's three choices are the DSC11 task. minor (Sonnet): CHP1, RCP1, ACT1, TEV1, RPP1, CNX1; and the proofs of AL50 and AL51 on their next events — each in its own files; no shared file with the other W1 batches.
+**W1**: video-host (Sonnet): VXL1's host change — `scripts/collabora-sheet-host.js`, `scripts/lib/video/collabora.js`. design (Opus): DSC11 — `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` only, a proposal; its build is a later set. State: on main (eb5cd44d2a); the operator's three choices are the DSC11 task. minor (Sonnet): CHP1, RCP1, ACT1, TEV1, RPP1, CNX1; and the proofs of AL50 and AL51 on their next events — each in its own files; no shared file with the other W1 batches.
 
 W1 state (submit): building on `claude/fennel-w01` (b8ad59d). Workers: bugle VXL1; cyclone DSC11; dusk CHP1, RCP1; flint ACT1, TEV1; garnet RPP1, CNX1; harbour WLH1, DEP6 (beside rows that change code ride this set's pull request). Landed: WLH1 a9d437c765, DEP6 ab21ce5e9f (harbour); RPP1 0234f8ac7e (garnet); ACT1 029ceddcbc, TEV1 b4fa04abd3 (flint); CNX1 5b8eaae382 (garnet); VXL2 a9e2058348 (bugle); VXL6 2eca6be196 (cyclone); VXL4 e67ae6f1aa (flint; stops at the drop: diya-gl 1.2.115 reads a Taxi Driver workbook as BST); VXL5 976ef7dd7b (garnet; diya-gl 1.2.115's annual figures are all zero); VXL3 b02d023c57 (harbour; stops at the drop, GLI1); AL52 329cc8fb62 (flint); PIN1 e437f4affc (cyclone; the pin moves when spreadsheets A publishes); CHP1 dfbeaf29be, RCP1 24216171cf (dusk); VXL1 faac415ed6 (bugle; its recording stops at the nine boxes until Submit pins a diya-gl release with MAN26, 1.2.116). VXL2 to VXL6's scene scripts build early on `claude/fennel-w01-faac415`: bugle VXL2, harbour VXL3, flint VXL4, garnet VXL5, cyclone VXL6.
 

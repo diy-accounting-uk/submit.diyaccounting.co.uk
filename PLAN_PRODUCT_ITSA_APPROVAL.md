@@ -17,7 +17,7 @@ update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f
 
 ## Operator assertions (verbatim)
 
-> refresh and then extend PLAN_ITSA_APPROVAL.md to include 'the account balance, charges and
+> refresh and then extend PLAN_PRODUCT_ITSA_APPROVAL.md to include 'the account balance, charges and
 > transactions, payments and their allocation, coding-out details' from Self Assessment Accounts
 > (MTD) 4.0.
 
@@ -26,9 +26,9 @@ update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f
 > Please list all the ITSA tasks hanging off O11
 
 > Create a new plan doc for all these: [the seven items below] as well as O11 called
-> PLAN_ITSA_APPROVAL.md and move items out of PLAN_ITSA_PHASE_2.md and NEXT.md and BACKLOG.md that
-> hang off O11 as well as O11 into PLAN_ITSA_APPROVAL.md. Include that email in
-> PLAN_ITSA_APPROVAL.md and your appraisal of it.
+> PLAN_PRODUCT_ITSA_APPROVAL.md and move items out of PLAN_ITSA_PHASE_2.md and NEXT.md and BACKLOG.md that
+> hang off O11 as well as O11 into PLAN_PRODUCT_ITSA_APPROVAL.md. Include that email in
+> PLAN_PRODUCT_ITSA_APPROVAL.md and your appraisal of it.
 
 The seven items as listed on 2026-10-03, before HMRC's letter was read:
 
@@ -576,7 +576,7 @@ The built Income Tax (MTD) work files the self-employment and property updates a
 | The ITSA clients and journeys | the eight ITSA behaviour suites (`behaviour-tests/itsa*.behaviour.test.js`) and their simulator routes (`app/http-simulator/routes/itsa-*.js`) | the pattern each add-on follows: a client, simulator routes, a page section, a behaviour suite |
 | The final declaration | `itsaFinalDeclaration.behaviour.test.js`, Individual Calculations (MTD) 9.0 | the calculation the add-ons feed |
 | The sandbox subscriptions | the operator's list, 2026-11-30 | every add-on API above is subscribed, and Individual Calculations 9.0 beside 8.0 |
-| The Self Assessment build | `PLAN_SELF_ASSESSMENT.md` | the same kinds of income on the SA100 pages; the field rules can be shared |
+| The Self Assessment build | `PLAN_PRODUCT_SELF_ASSESSMENT.md` | the same kinds of income on the SA100 pages; the field rules can be shared |
 
 ### Facts the tasks rely on
 
@@ -667,7 +667,7 @@ Each row adds one page activity to `web/public/submit.catalogue.toml` (`itsa-cis
 #### The DIYA-GL book lines that feed them
 
 - **CIS (IAX2).** A self-employed book's sales lines carry `diya-gl:cisDeduction`, the tax a contractor customer took off (`@diy-accounting-uk/diya-gl` `app/lib/scenario-extractor.js`, `CIS_DEDUCTION_FIELD`; the Self Employed workbook's sales column W). The books import card gains a kind, `itsa-cis`, in `web/public/widgets/books-import.js`, read by a new module `web/public/lib/cis-from-book.js` from the card's `source.lines`. It groups the sales lines that carry a deduction by customer (the line's `detailComment`) and by tax month (the 6th to the 5th). Per contractor and month, `deductionAmount` is the sum of the deductions and `grossAmountPaid` the sum of the lines' amounts. The book holds no contractor employer reference and no cost of materials, so the page asks for the employer reference once per contractor and leaves the materials blank. A diya-gl column for the employer reference is a spreadsheets row, not IAX2's.
-- **The others.** A self-employed or property book holds no dividends, interest, pay, pensions, reliefs or benefits, so IAX3 and IAX4 take no book feed: the person types the figures, or copies them from the SA100 pages of the Self Assessment build (`PLAN_SELF_ASSESSMENT.md`), whose field rules the pages share.
+- **The others.** A self-employed or property book holds no dividends, interest, pay, pensions, reliefs or benefits, so IAX3 and IAX4 take no book feed: the person types the figures, or copies them from the SA100 pages of the Self Assessment build (`PLAN_PRODUCT_SELF_ASSESSMENT.md`), whose field rules the pages share.
 - **Year to date (IAX5).** BISS reads what HMRC holds; nothing is fed.
 
 #### The simulator

@@ -196,7 +196,7 @@ those tasks, in the order in-flight, ready, blocked. Leave out a state with no t
 
 **Part 2d — Plans held off the board.** One line per plan that the operator keeps off the board
 (planning only, a draft whose tasks follow a later step), with the reason in a few words
-(`PLAN_SELF_ASSESSMENT.md: planning only`). The plan's own status line or `NEXT.md` records the
+(`PLAN_PRODUCT_SELF_ASSESSMENT.md: planning only`). The plan's own status line or `NEXT.md` records the
 decision; a plan with open tasks and no such record belongs in Part 2a.
 
 **Part 2e — Plans with no open task.** One line per plan, each a candidate for the archive
@@ -368,7 +368,7 @@ the end) gets a note in `Action`: rename before its next push.
   archived plan, a gone branch or a superseded blocker gets the reference corrected. Name the
   evidence in the commit message: a commit, a file, a run. A stale fact reported as a note for the
   operator, and not fixed, is the failure this rule exists to prevent (2026-12-09: ISA1 to ISA8
-  stayed unticked in `PLAN_ITSA_APPROVAL.md` after a render saw that they had landed). Pulling a
+  stayed unticked in `PLAN_PRODUCT_ITSA_APPROVAL.md` after a render saw that they had landed). Pulling a
   held task onto the board and archiving a plan stay the operator's decisions; the render names
   them and does not do them.
 

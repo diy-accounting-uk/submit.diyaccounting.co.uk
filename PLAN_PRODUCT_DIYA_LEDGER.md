@@ -107,7 +107,7 @@ DIYA Ledger records payroll; it does not work out tax or National Insurance and 
 | PY4 | Match the payments | Nothing extra | Matches the net pay bank lines to each employee and the HMRC payment (the PAYE bill, due the 22nd after each tax month for an electronic payment) to the PAYE liability, as other bank lines |
 | PY5 | File and pay where it is filed | Files the FPS and EPS in Basic PAYE Tools or the provider | Shows the RTI dates on the band as dates the owner files elsewhere, with a link to Basic PAYE Tools and "How to pay HMRC" for the PAYE bill; nothing is filed from Ledger or Submit |
 
-A director paid a salary uses the same routes. Ledger never suggests a salary level or a threshold, because that is a tax calculation. Submit's own payroll (`PLAN_MICRO_PAYROLL.md`) is a separate plan; if it lands, PY5 links to it in place of Basic PAYE Tools.
+A director paid a salary uses the same routes. Ledger never suggests a salary level or a threshold, because that is a tax calculation. Submit's own payroll (`PLAN_PRODUCT_MICRO_PAYROLL.md`) is a separate plan; if it lands, PY5 links to it in place of Basic PAYE Tools.
 
 ## Tutorials
 

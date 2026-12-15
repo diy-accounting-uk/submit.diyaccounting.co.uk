@@ -14,7 +14,7 @@ The rules of that repository win over the rules of the repository you started in
 ## Read first, in order
 
 1. `../ledger.diyaccounting.co.uk/CLAUDE.md`, section "Repository".
-2. `../submit.diyaccounting.co.uk/PLAN_DIYA_LEDGER_PRODUCT.md`, the plan and the design of record.
+2. `../submit.diyaccounting.co.uk/PLAN_PRODUCT_DIYA_LEDGER.md`, the plan and the design of record.
 3. `../ledger.diyaccounting.co.uk/.claude/skills/plain-prose/SKILL.md` before human-facing text.
 
 ## Facts that trip a session from another repository
