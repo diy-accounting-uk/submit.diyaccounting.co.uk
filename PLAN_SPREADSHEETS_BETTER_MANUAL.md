@@ -1,0 +1,60 @@
+# PLAN_SPREADSHEETS_BETTER_MANUAL
+
+Status: started 2026-12-15. Planning only; no task is on `NEXT.md` until the operator pulls one.
+
+## Operator assertions (verbatim)
+
+> Start a PLAN_SPREADSHEETS_BETTER_MANUAL.md which will review the design of https://spreadsheets.diyaccounting.co.uk/guides/index.html and include new pages which go through the illustrated step by step for each step in the ladder (we can just do a couple of months of focused transactions and skim the other months). The manuals area should have multiple navigation options (detailed twisties to expand), topical pages (per product) to click. Also where are the AAT like courses? (operator, 2026-12-15)
+
+## Today
+
+The help page (`web/spreadsheets.diyaccounting.co.uk/public/guides/index.html` in the spreadsheets repository, built by `app/lib/help-page.js`, 44 KB) is one long page in this order: search the knowledge base; the cheese shop ladder (a table of L1 to L8, each with a workbook download and a DIYA-GL book that opens on diya-gl.co.uk); the videos; then one block per product (Basic Sole Trader with its Getting Started sections, Self Employed, Company, Taxi Driver, Payslip), each with its videos and a flat list of the manual's sections. The page has no `<details>` element: every list is open at once. Its links go to the product manuals (`guides/se.html` 67 links, `ltd.html` 55, `taxi.html` 54, `bst.html` 52, `bst-getting-started.html` 30, `payslip.html` 22), the downloads and the knowledge base.
+
+The ladder table gives each step's files and nothing about what the step teaches or how to work through it.
+
+The AAT-style courses are published and unlinked. MAN23 (fennel) put one page per AAT bookkeeping unit under `public/courses/`, live on the site, and the course sidecar `courses/bookkeeping.index.json` that Submit's help index reads (MAN24). No page on the spreadsheets site links to them, and they are not in the sitemap:
+
+- https://spreadsheets.diyaccounting.co.uk/courses/h-618-3583.html Introduction to Bookkeeping (H/618/3583), AAT Level 2
+- https://spreadsheets.diyaccounting.co.uk/courses/k-618-3584.html Principles of Bookkeeping Controls (K/618/3584), AAT Level 2
+- https://spreadsheets.diyaccounting.co.uk/courses/r-618-3580.html Financial Accounting: Preparing Financial Statements (R/618/3580), AAT Level 3
+- https://spreadsheets.diyaccounting.co.uk/courses/y-618-3581.html Tax Processes for Businesses (Y/618/3581), AAT Level 3
+
+The course design is item 6 of `PLAN_MANUALS_AND_TUTOR.md` (23 lessons, one per learning outcome, from AAT Level 2 to AATQB).
+
+## Design
+
+### 1. The manuals area: navigation
+
+1. **A contents tree of twisties** on the help page: product, then the manual's chapters, then its sections, each a `<details>` that opens to the next level, with a deep link at every level. The same tree appears, collapsed, at the side of each product manual page.
+2. **Topical pages per product**: one landing page per product (`guides/bst/`, `guides/se/`, `guides/ltd/`, `guides/taxi/`, `guides/payslip/`) with the jobs a user comes for ("record a sale", "do the VAT return", "close the year", "run the payroll"), each linking to its manual section, its ladder walkthrough step and its video. The help page links to the five landing pages as cards.
+3. **Three ways in**: by product (the landing pages), by task (a task index across the products: "VAT return", "year end", "fixed assets", "director's loan", with every product's section for that task), and by search (the knowledge base search, kept at the top).
+4. **The courses**: a "Courses" section on the help page with the four AAT units, a course index page (`courses/index.html`) that lists the units and their lessons, links from each product landing page to the lessons that use that product, and the course pages in the sitemap.
+5. **The ladder**: the table stays, with a column naming what each step adds, and each step's name links to its walkthrough (item 2).
+
+### 2. The ladder walkthroughs
+
+One page per ladder step, `guides/ladder/l1.html` to `l8.html`: the Curdwell Cheese Shop from a first year as a sole trader (L1) to a company with VAT, employees and fixed assets (L7), and the delivery driver on the Taxi Driver workbook (L8).
+
+- **Two focus months in full**: the first month of the year, entry by entry (sales, purchases, bank, and what the step adds: VAT, wages, a director's loan, an asset), and the year-end month (stock count, accruals, depreciation, the tax and the accounts). Each entry is a numbered step with a screenshot of the sheet and the cell, the value typed, and the total it changes.
+- **The other months skimmed**: one table of each month's totals per sheet, with the one or two entries that differ from the routine (a bad debt, a VAT quarter, an asset sale), each linked to the manual section that covers it.
+- **The result**: the step's figures (profit, VAT return boxes, accounts) and how they are filed, with a link to the matching Submit guide and video.
+- **The book**: the step's workbook download and its DIYA-GL book on diya-gl.co.uk, so a reader can follow along in either.
+- **Screenshots** come from the ladder workbooks rendered in Collabora Online by the capture tooling the manual videos used (Submit `scripts/collabora-sheet-host.js` and the scene scripts of MAN21), so every picture is a real sheet of the real download.
+
+### 3. Review of today's design
+
+Before the build, the `visual-review` and `ui-ux-pro-max` skills judge the help page at 1440 and 390 wide, and the findings join this plan.
+
+## Tasks
+
+| Task | Repository | What | Follows |
+|---|---|---|---|
+| BMN1 | spreadsheets | The review of today's help page (item 3): screenshots at 1440 and 390, the two skills' findings written here | — |
+| BMN2 | spreadsheets | Link the courses: a Courses section on the help page, `courses/index.html`, the sitemap, product landing page links (item 1.4) | — |
+| BMN3 | spreadsheets | The contents tree of twisties on the help page and beside each manual (item 1.1) | BMN1 |
+| BMN4 | spreadsheets | The five product landing pages and the task index (items 1.2, 1.3) | BMN3 |
+| BMN5 | submit, spreadsheets | The ladder walkthrough screenshots: one capture run per step on the simulator, two focus months each | — |
+| BMN6 | spreadsheets | The eight walkthrough pages from BMN5's screenshots and the ladder workbooks' figures (item 2), and the ladder table's new column and links (item 1.5) | BMN5 |
+| BMN7 | submit | The help index reads the walkthrough pages, so `find_help` answers from them | BMN6 |
+
+Each page task's proof: the browser tests for its links and twisties; `visual-review` of its screenshots passes; every link resolves on ci.
