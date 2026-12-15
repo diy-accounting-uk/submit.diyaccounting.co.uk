@@ -12,6 +12,8 @@
     "web/public/index.html",
     "web/public/auth/login.html",
     "web/public/bundles.html",
+    "web/public/hmrc/itsa/dashboard.html",
+    "web/public/hmrc/itsa/selfEmploymentPeriod.html",
     "web/public/hmrc/itsa/annualSubmission.html",
     "web/public/hmrc/itsa/taxCalculation.html",
     "web/public/hmrc/itsa/finalDeclaration.html"
@@ -105,12 +107,12 @@
         },
         {
           "action": "sheetType",
-          "text": "Garden wall, 7 Elm Close",
+          "text": "Mrs Patel",
           "then": "Tab",
-          "caption": "the customer and the job,",
+          "caption": "the customer,",
           "headline": "The customer",
           "keyWord": "customer",
-          "instruction": "Enter the customer and the job.",
+          "instruction": "Enter the customer's name.",
           "crop": {
             "cells": "Mar!A1:G8"
           }
@@ -127,17 +129,24 @@
         },
         {
           "action": "sheetType",
-          "text": "",
-          "then": "Tab"
+          "text": "Garden wall, 7 Elm Close",
+          "then": "Tab",
+          "caption": "the job,",
+          "headline": "The job",
+          "keyWord": "job",
+          "instruction": "Enter what the sale was for in Sales Description.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
         },
         {
           "action": "sheetType",
-          "text": "a",
+          "text": "A",
           "then": "Tab",
           "caption": "the income letter, A for your main sales,",
           "headline": "Letter A: sales",
           "keyWord": "A",
-          "instruction": "Enter the income code letter, such as a for your main sales.",
+          "instruction": "Enter the income code letter, such as A for your main sales.",
           "crop": {
             "cells": "Mar!A1:G8"
           }
@@ -153,6 +162,22 @@
           "crop": {
             "cells": "Mar!A1:G8"
           }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!L5",
+          "caption": "Mrs Patel has paid, so the amount received is £1,500 too.",
+          "headline": "Paid: £1,500",
+          "keyWord": "paid",
+          "instruction": "Enter what the customer paid in Receipts from Customers.",
+          "crop": {
+            "cells": "Mar!G1:N8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "1500",
+          "then": "Enter"
         },
         {
           "action": "sheetSave",
@@ -205,32 +230,46 @@
         },
         {
           "action": "sheetType",
+          "text": "Brook Merchants",
+          "then": "Tab",
+          "caption": "Who you bought from,",
+          "headline": "The supplier",
+          "keyWord": "supplier",
+          "instruction": "Enter the supplier's name.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
           "text": "Bricks and mortar",
-          "then": "Tab"
+          "then": "Tab",
+          "caption": "and what you bought.",
+          "headline": "What you bought",
+          "keyWord": "bought",
+          "instruction": "Enter what you bought in Purchase Description.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
         },
         {
           "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "s",
+          "text": "S",
           "then": "Tab",
           "caption": "S is for materials you use on jobs.",
           "headline": "Letter S: materials",
           "keyWord": "S",
-          "instruction": "Enter the expense letter, such as s for materials.",
+          "instruction": "Enter the expense letter, such as S for materials.",
           "crop": {
             "cells": "Mar!A1:G8"
           }
@@ -246,6 +285,90 @@
           "crop": {
             "cells": "Mar!A1:G8"
           }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!L5",
+          "crop": {
+            "cells": "Mar!G1:N8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "300",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6",
+          "caption": "In March you also bought a cement mixer.",
+          "headline": "A cement mixer",
+          "keyWord": "mixer",
+          "instruction": "Enter equipment you bought on its own row.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/03/2027",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Brook Merchants",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Cement mixer",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "FA",
+          "then": "Tab",
+          "caption": "FA marks it as a fixed asset: it lasts for years.",
+          "headline": "FA: a fixed asset",
+          "keyWord": "FA",
+          "instruction": "Enter FA for equipment that lasts more than a year.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "450",
+          "then": "Enter",
+          "caption": "It cost £450.",
+          "headline": "Mixer: £450",
+          "keyWord": "450",
+          "instruction": "Enter the amount.",
+          "crop": {
+            "cells": "Mar!A1:G8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!L6",
+          "crop": {
+            "cells": "Mar!G1:N8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "450",
+          "then": "Enter"
         },
         {
           "action": "sheetSave",
@@ -297,7 +420,7 @@
         },
         {
           "action": "sheetType",
-          "text": "Garden wall",
+          "text": "Mrs Patel",
           "then": "Tab"
         },
         {
@@ -345,7 +468,7 @@
         },
         {
           "action": "sheetType",
-          "text": "Bricks and mortar",
+          "text": "Brook Merchants",
           "then": "Tab"
         },
         {
@@ -376,8 +499,195 @@
           "then": "Enter"
         },
         {
+          "action": "sheetCell",
+          "cell": "Mar!O7",
+          "caption": "And the payment for the mixer.",
+          "headline": "The mixer paid",
+          "keyWord": "mixer",
+          "instruction": "Enter each payment on its own row.",
+          "crop": {
+            "cells": "Mar!O1:T8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/03/2027",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Brook Merchants",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "CR",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "450",
+          "then": "Enter"
+        },
+        {
           "action": "sheetSave",
-          "caption": "Save. Your records for the year are complete.",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "fixed-assets-setup",
+      "chapter": "Fixed assets",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Fixedassets.xlsx",
+          "note": "The host's start page opens a fresh copy of Fixedassets.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "Schedule",
+          "columns": ["F", "G", "H", "I", "J", "K", "L", "M", "N", "O"],
+          "note": "The depreciation columns sit between the cost and the allowance; hidden, the crop shows the two side by side."
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "fixed-assets",
+      "chapter": "Fixed assets",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!B67",
+          "caption": "Equipment goes on the Fixed Assets schedule, under Plant & Machinery.",
+          "headline": "The fixed asset schedule",
+          "keyWord": "Fixed",
+          "instruction": "Open Fixedassets.xlsx and find New Plant & Machinery on the Schedule sheet.",
+          "crop": {
+            "cells": "Schedule!A59:Q72"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/03/2027",
+          "then": "Tab",
+          "caption": "The date you bought it,",
+          "headline": "Date bought",
+          "keyWord": "date",
+          "instruction": "Enter the date you bought the equipment.",
+          "crop": {
+            "cells": "Schedule!A59:Q72"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Cement mixer",
+          "then": "Tab",
+          "caption": "what it is,",
+          "headline": "What it is",
+          "keyWord": "what",
+          "instruction": "Enter what the equipment is.",
+          "crop": {
+            "cells": "Schedule!A59:Q72"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "450",
+          "then": "Enter",
+          "caption": "and what it cost: £450.",
+          "headline": "Cost: £450",
+          "keyWord": "450",
+          "instruction": "Enter the original cost.",
+          "crop": {
+            "cells": "Schedule!A59:Q72"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!Q67",
+          "caption": "The Annual Investment Allowance column claims the whole cost this year.",
+          "headline": "Allowance: the whole cost",
+          "keyWord": "Allowance",
+          "instruction": "Read the Annual Investment Allowance column for the equipment.",
+          "crop": {
+            "cells": "Schedule!A59:Q72"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "accounts-setup",
+      "chapter": "Fixed assets",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccounts.xlsx",
+          "note": "Opening Financial accounts after the schedule is saved brings the allowance across its link."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "chapter": "Fixed assets",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "SE Full!D139",
+          "caption": "The accounts workbook carries it to box 49 of the self-employment pages.",
+          "headline": "Box 49: £450",
+          "keyWord": "49",
+          "instruction": "Open Financialaccounts.xlsx and read box 49, Annual Investment Allowance, on the SE Full sheet.",
+          "crop": {
+            "cells": "SE Full!A134:E140"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save. The year's records are in your workbooks.",
           "headline": "The year is in",
           "keyWord": "year",
           "instruction": "Save the workbook."
@@ -464,26 +774,6 @@
         {
           "action": "hold",
           "ms": 500
-        },
-        {
-          "action": "click",
-          "target": {
-            "role": "link",
-            "name": "Activities"
-          }
-        },
-        {
-          "action": "await",
-          "until": ".developer-mode-toggle",
-          "label": "Waiting for the developer mode toggle"
-        },
-        {
-          "action": "click",
-          "target": ".developer-mode-toggle"
-        },
-        {
-          "action": "hold",
-          "ms": 400
         }
       ]
     },
@@ -493,21 +783,13 @@
       "still": true,
       "steps": [
         {
-          "action": "click",
-          "target": {
-            "role": "button",
-            "name": "Self Assessment (HMRC, sandbox)"
-          },
-          "expectsNavigation": true,
+          "action": "goto",
+          "url": "/hmrc/itsa/dashboard.html",
+          "waitFor": "#businessPickerForm",
           "caption": "Making Tax Digital for Income Tax starts from one dashboard.",
           "headline": "One dashboard for MTD",
           "keyWord": "dashboard",
           "instruction": "Choose Self Assessment (HMRC, sandbox) on the Activities page."
-        },
-        {
-          "action": "await",
-          "until": "#businessPickerForm",
-          "label": "Opening the ITSA dashboard"
         },
         {
           "action": "type",
@@ -550,8 +832,8 @@
         {
           "action": "point",
           "target": "#businessPickerList",
-          "caption": "Each business carries an ID.",
-          "headline": "Note each business ID",
+          "caption": "HMRC lists the business with its ID. Submit carries the ID to the next forms.",
+          "headline": "Your business and its ID",
           "keyWord": "ID",
           "dwellMs": 500,
           "instruction": "Note the business ID beside each business."
@@ -559,6 +841,109 @@
         {
           "action": "hold",
           "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "year-figures",
+      "chapter": "The year's income and costs",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/selfEmploymentPeriod.html",
+          "waitFor": "#itsaSelfEmploymentPeriodForm",
+          "caption": "First, the year's income and costs go to HMRC on the update form.",
+          "headline": "Send the year's figures",
+          "keyWord": "income",
+          "instruction": "Choose Go to quarterly update on the Self Assessment dashboard."
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "select",
+          "target": "#taxYear",
+          "value": "2026-27"
+        },
+        {
+          "action": "fill",
+          "target": "#periodEndDate",
+          "value": "2027-04-05",
+          "caption": "The update runs to the end of the tax year, 5 April 2027.",
+          "headline": "To 5 April 2027",
+          "keyWord": "April",
+          "instruction": "Enter 5 April 2027 as the Period end date."
+        },
+        {
+          "scrollTo": "h1",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "target/collabora/itsa-year-from-excel-self-employed.zip",
+          "name": "GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip",
+          "caption": "Drop your saved package zip on the form.",
+          "headline": "Drop your spreadsheet",
+          "keyWord": "Drop",
+          "instruction": "Zip your saved package and drop the zip on the box that says Drop a file here."
+        },
+        {
+          "scrollTo": "h1",
+          "action": "await",
+          "until": "#booksImportStatus:has-text('from GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007.zip')",
+          "label": "Reading the workbooks",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "scroll",
+          "target": "#turnover"
+        },
+        {
+          "action": "point",
+          "target": "#turnover",
+          "dwellMs": 500,
+          "caption": "Turnover for the year: the garden wall, £1,250 without its VAT.",
+          "headline": "Turnover: £1,250",
+          "keyWord": "1,250",
+          "instruction": "Check that Turnover is the year's sales in your workbooks."
+        },
+        {
+          "action": "point",
+          "target": "#costOfGoods",
+          "dwellMs": 500,
+          "caption": "Cost of goods: the bricks, £250 without VAT.",
+          "headline": "Materials: £250",
+          "keyWord": "250",
+          "instruction": "Check the cost of goods against your purchases."
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn",
+          "caption": "Send the year's figures.",
+          "headline": "Send them",
+          "keyWord": "Send",
+          "instruction": "Choose File quarterly update."
+        },
+        {
+          "action": "await",
+          "until": "#selfEmploymentPeriodResults",
+          "label": "Sending the year's figures",
+          "timeoutMs": 60000,
+          "caption": "HMRC now holds the year's income and costs.",
+          "headline": "HMRC holds the year",
+          "keyWord": "holds",
+          "instruction": "Read the result to check that HMRC accepted the update."
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        },
+        {
+          "action": "still",
+          "name": "itsa-year-from-excel-self-employed-year-figures"
         }
       ]
     },
@@ -582,11 +967,6 @@
           "text": "{{hmrcNino}}",
           "clear": true,
           "secret": true
-        },
-        {
-          "action": "fill",
-          "target": "#businessId",
-          "value": "XBIS00000000001"
         },
         {
           "action": "select",
@@ -622,9 +1002,9 @@
           "until": "#booksImportStatus:has-text('Imported')",
           "label": "Reading the workbooks",
           "timeoutMs": 60000,
-          "caption": "The year's allowances and adjustments fill from your workbooks.",
-          "headline": "The figures fill",
-          "keyWord": "fill",
+          "caption": "The Annual Investment Allowance fills: £375, the mixer without its VAT.",
+          "headline": "Allowance: £375",
+          "keyWord": "Allowance",
           "instruction": "Wait for the form to fill, then check each figure against your workbooks."
         },
         {
@@ -636,18 +1016,9 @@
           "name": "itsa-year-from-excel-self-employed-filled"
         },
         {
-          "action": "select",
-          "target": "#class4NicsExemptionReason",
-          "value": "over-state-pension-age",
-          "caption": "Say why Class 4 National Insurance doesn't apply: pension age, diver, non-resident.",
-          "headline": "Say why NICs don't apply",
-          "keyWord": "NICs",
-          "instruction": "Choose the reason in the Class 4 National Insurance exemption reason list, if one applies."
-        },
-        {
           "action": "click",
           "target": "#saveBtn",
-          "caption": "Save the year's allowances and non-financial details.",
+          "caption": "Save the year's allowances.",
           "headline": "Save it all",
           "keyWord": "Save",
           "instruction": "Choose Save annual submission."
@@ -680,7 +1051,7 @@
           "action": "point",
           "scrollTo": "#annualSubmissionCopy .customer-copy-section:nth-of-type(2)",
           "target": "#annualSubmissionCopy .customer-copy-section:nth-of-type(2)",
-          "caption": "Every figure you claimed is on the record, ready to keep.",
+          "caption": "The £375 allowance you claimed is on the record, ready to keep.",
           "headline": "Keep this copy",
           "keyWord": "keep",
           "dwellMs": 600,
@@ -740,10 +1111,6 @@
           "instruction": "Choose Intent to finalise in the Calculation type list."
         },
         {
-          "action": "testScenario",
-          "value": "UK_SE_GIFTAID_EXAMPLE"
-        },
-        {
           "action": "click",
           "target": "#triggerBtn"
         },
@@ -769,9 +1136,9 @@
         {
           "action": "point",
           "target": "#totalIncomeTaxAndNicsDue",
-          "caption": "What the whole tax year owes.",
-          "headline": "What the year owes",
-          "keyWord": "owes",
+          "caption": "A profit of £625 is under the Personal Allowance, so the year owes nothing.",
+          "headline": "Nothing to pay",
+          "keyWord": "nothing",
           "dwellMs": 700,
           "instruction": "Read Total Income Tax and National Insurance due for the whole year."
         },
@@ -805,11 +1172,6 @@
           "action": "await",
           "until": "#itsaFinalDeclarationRetrieveForm",
           "label": "Opening the final declaration form"
-        },
-        {
-          "action": "testScenario",
-          "target": "#calculationTestScenario",
-          "value": "UK_SE_GIFTAID_EXAMPLE"
         },
         {
           "action": "click",

@@ -7,6 +7,7 @@
 
 import { randomUUID } from "crypto";
 import { getAnnualSubmissionForScenario, getAnnualSubmissionAmendErrorForScenario } from "../scenarios/itsa-self-employment-annual.js";
+import { annualSubmissionKey, storeStatefulSave } from "../state/store.js";
 
 /**
  * Validate National Insurance number format (two letters, six digits, one suffix letter).
@@ -116,7 +117,9 @@ export function apiEndpoint(app) {
       return res.status(scenarioError.status).json(scenarioError.body);
     }
 
-    // Default and STATEFUL: HMRC's create/amend endpoint returns 204 with no body.
+    // Default and STATEFUL: hold the body for the calculation, which counts its allowances and
+    // Class 4 exemption. HMRC's create/amend endpoint returns 204 with no body.
+    storeStatefulSave("self-employment-annual", annualSubmissionKey(nino, businessId, taxYear), req.body);
     res.setHeader("x-correlationid", randomUUID());
     res.status(204).send();
   });

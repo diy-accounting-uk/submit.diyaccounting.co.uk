@@ -14,15 +14,42 @@ import {
   getFinalDeclarationErrorForScenario,
 } from "../scenarios/itsa-calculations.js";
 import { ADD_ONS_CALCULATION_SCENARIO, applyAddOns } from "../scenarios/itsa-calculation-add-ons.js";
+import { calculationFromHeldFigures } from "../scenarios/itsa-calculation-from-held.js";
+import { DEFAULT_TRADING_NAME } from "../scenarios/business-details.js";
+import { annualSubmissionKey, cumulativeSummariesFor, getStatefulSave, getTestSupportBusinesses } from "../state/store.js";
 
 const TRIGGER_CALCULATION_TYPES = ["in-year", "intent-to-finalise", "intent-to-amend"];
 const FINAL_DECLARATION_CALCULATION_TYPES = ["final-declaration", "confirm-amendment"];
 
-// Remembers which calculationType each triggered calculationId was requested with, for this
-// simulator process's lifetime, so the retrieve endpoint can echo it back the way HMRC's own
-// retrieve response does. HMRC's GET carries no calculationType of its own - the type lives
+// Remembers which calculationType each triggered calculationId was requested with, and when, for
+// this simulator process's lifetime, so the retrieve endpoint can echo them back the way HMRC's
+// own retrieve response does. HMRC's GET carries no calculationType of its own - the type lives
 // only in what the matching trigger call asked for.
-const triggeredCalculationTypes = new Map();
+const triggeredCalculations = new Map();
+
+// With no scenario or STATEFUL, a NINO whose cumulative self-employment figures are held for the
+// year gets a calculation worked from them, as HMRC's own calculation is; with none held the read
+// stays HMRC's published example.
+function heldFiguresCalculation(govTestScenario, nino, taxYear, calculationId, triggered) {
+  const scenario = String(govTestScenario ?? "").toUpperCase();
+  if (scenario !== "" && scenario !== "STATEFUL") return null;
+  const held = cumulativeSummariesFor(nino, taxYear);
+  if (held.length === 0) return null;
+  const names = new Map(getTestSupportBusinesses(nino).map((business) => [business.businessId, business.tradingName]));
+  return calculationFromHeldFigures({
+    nino,
+    taxYear,
+    calculationId,
+    calculationType: triggered.calculationType,
+    calculationTimestamp: triggered.triggeredAt,
+    businesses: held.map(({ businessId, summary }) => ({
+      businessId,
+      summary,
+      annual: getStatefulSave("self-employment-annual", annualSubmissionKey(nino, businessId, taxYear)),
+      tradingName: names.has(businessId) ? names.get(businessId) : DEFAULT_TRADING_NAME,
+    })),
+  });
+}
 
 // Only Submit's own scenario works the calculation from what has been filed. With no scenario,
 // DYNAMIC or a named example the read stays HMRC's published calculation, as the sandbox's does.
@@ -78,7 +105,7 @@ export function apiEndpoint(app) {
     // Default and STATEFUL: perform a real trigger. The simulator has no per-user mutable
     // state to track prior submissions, so STATEFUL behaves the same as the default.
     const calculationId = randomUUID();
-    triggeredCalculationTypes.set(calculationId, calculationType);
+    triggeredCalculations.set(calculationId, { calculationType, triggeredAt: new Date().toISOString() });
     res.setHeader("Content-Type", "application/json");
     res.setHeader("x-correlationid", randomUUID());
     res.status(202).json({ calculationId });
@@ -101,14 +128,19 @@ export function apiEndpoint(app) {
       return res.status(400).json({ code: "FORMAT_CALCULATION_ID", message: "The provided calculationId is invalid" });
     }
 
-    const calculationType = triggeredCalculationTypes.get(calculationId) || "in-year";
-    const result = getCalculationForScenario(govTestScenario, nino, taxYear, calculationId, calculationType);
+    const triggered = triggeredCalculations.get(calculationId);
+    const calculationType = triggered?.calculationType || "in-year";
+    const fromHeld = triggered ? heldFiguresCalculation(govTestScenario, nino, taxYear, calculationId, triggered) : null;
+    const result = fromHeld
+      ? { calculation: fromHeld }
+      : getCalculationForScenario(govTestScenario, nino, taxYear, calculationId, calculationType);
     if (result.status) {
       return res.status(result.status).json(result.body);
     }
     if (reflectsHeldAddOns(govTestScenario)) {
       applyAddOns(result.calculation.calculation, nino, taxYear);
     }
+    if (triggered) result.calculation.metadata.calculationTimestamp = triggered.triggeredAt;
 
     res.setHeader("Content-Type", "application/json");
     res.setHeader("x-correlationid", randomUUID());

@@ -42,6 +42,7 @@ const STEP_GROUP = {
   sheetZoom: null,
   sheetHideColumns: null,
   sheetWidenColumns: null,
+  sheetFormatAmounts: null,
   sheetCell: 2,
   sheetType: 2,
   sheetPoint: 2,

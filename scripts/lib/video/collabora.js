@@ -85,6 +85,17 @@ export async function widenColumns(page, sheet, columns, widthMm) {
   }
 }
 
+// Shows a block of cells as amounts with two decimal places (LibreOffice's "#,##0.00"), so a
+// whole number typed into a General cell reads 45.00 beside the workbook's other amounts.
+// GoToCell selects the block; NumberFormatDecimal formats the selection.
+export async function formatAmounts(page, range) {
+  const match = /^(.+)!([A-Z]{1,3}[0-9]{1,7}):([A-Z]{1,3}[0-9]{1,7})$/.exec(range);
+  if (!match) throw new Error(`"${range}" is not a block of cells like PurchasesApr!F5:F40`);
+  await goToCell(page, `${libreOfficeReference(`${match[1]}!${match[2]}`)}:${match[3]}`);
+  await page.evaluate(() => window.app.map.sendUnoCommand(".uno:NumberFormatDecimal"));
+  await page.waitForTimeout(300);
+}
+
 // Hides each column of the sheet, so a crop over the columns either side of it shows them side by side.
 // The cursor visits each column and LibreOffice hides the column the cursor is in.
 export async function hideColumns(page, sheet, columns) {

@@ -116,6 +116,35 @@ describe("sheet actions in the scene script", () => {
     ]);
   });
 
+  test("sheetFormatAmounts selects the block and shows it as amounts with two decimal places", async () => {
+    const sent = [];
+    const page = {
+      waitForTimeout: vi.fn(async () => {}),
+      waitForFunction: vi.fn(async () => {}),
+      evaluate: vi.fn(async (fn, arg) => {
+        globalThis.window = { app: { map: { sendUnoCommand: (command, args) => sent.push([command, args]) } } };
+        try {
+          return fn(arg);
+        } finally {
+          delete globalThis.window;
+        }
+      }),
+    };
+    await executeAction(page, { action: "sheetFormatAmounts", cells: "PurchasesApr!F5:F40" }, { sceneId: "setup", stepIndex: 0 });
+    expect(sent).toEqual([
+      [".uno:GoToCell", { ToPoint: { type: "string", value: "$PurchasesApr.F5:F40" } }],
+      [".uno:NumberFormatDecimal", undefined],
+    ]);
+  });
+
+  test("a sheetFormatAmounts step names a block of cells", () => {
+    const script = JSON.parse(fs.readFileSync("videos/accounting-spreadsheet-profit.json", "utf8"));
+    const withStep = (step) => ({ ...script, scenes: [{ id: "setup", chapter: "Setup", offCamera: true, steps: [step] }] });
+    expect(() => validateScript(withStep({ action: "sheetFormatAmounts", cells: "PurchasesApr!F5:F40" }))).not.toThrow();
+    expect(() => validateScript(withStep({ action: "sheetFormatAmounts", cells: "PurchasesApr!F5" }))).toThrow(/cells/);
+    expect(() => validateScript(withStep({ action: "sheetFormatAmounts" }))).toThrow(/cells/);
+  });
+
   test("a sheetHideColumns step names a sheet and column letters", () => {
     const script = JSON.parse(fs.readFileSync("videos/accounting-spreadsheet-profit.json", "utf8"));
     const withStep = (step) => ({ ...script, scenes: [{ id: "setup", chapter: "Setup", offCamera: true, steps: [step] }] });

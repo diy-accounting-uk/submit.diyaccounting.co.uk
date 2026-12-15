@@ -59,6 +59,7 @@ const STEP_REQUIRED_FIELDS = {
   sheetZoom: ["percent"],
   sheetHideColumns: ["sheet", "columns"],
   sheetWidenColumns: ["sheet", "columns", "widthMm"],
+  sheetFormatAmounts: ["cells"],
   sheetCell: ["cell"],
   sheetType: ["text"],
   sheetPoint: ["cell"],
@@ -161,6 +162,12 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
   }
   if (step.action === "sheetWidenColumns" && !(typeof step.widthMm === "number" && step.widthMm > 0 && step.widthMm <= 600)) {
     fail(`${path}.widthMm`, "must be a width in millimetres, more than 0 and at most 600");
+  }
+  if (
+    step.action === "sheetFormatAmounts" &&
+    !(typeof step.cells === "string" && /^.+![A-Z]{1,3}[0-9]{1,7}:[A-Z]{1,3}[0-9]{1,7}$/.test(step.cells))
+  ) {
+    fail(`${path}.cells`, "must be a block of cells, such as PurchasesApr!F5:F40");
   }
   if (step.action === "sheetHideColumns" || step.action === "sheetWidenColumns") {
     if (typeof step.sheet !== "string" || step.sheet.length === 0) fail(`${path}.sheet`, "must be a sheet name");

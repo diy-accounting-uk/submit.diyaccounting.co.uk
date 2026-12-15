@@ -633,6 +633,20 @@
           }
         },
         {
+          "if": { "properties": { "action": { "const": "sheetFormatAmounts" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action", "cells"],
+            "description": "Shows a block of cells as amounts with two decimal places.",
+            "properties": {
+              "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
+              "cells": { "type": "string", "pattern": "^.+![A-Z]{1,3}[0-9]{1,7}:[A-Z]{1,3}[0-9]{1,7}$" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
           "if": { "properties": { "action": { "const": "sheetZoom" } } },
           "then": {
             "additionalProperties": false,
