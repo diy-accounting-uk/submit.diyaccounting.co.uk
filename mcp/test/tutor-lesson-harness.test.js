@@ -66,7 +66,8 @@ describe("the tutor lesson in the chat harness", () => {
     const answers = await play();
     for (const turn of toolTurns) expect(answers[turn.id].ok, turn.id).toBe(true);
     expect(answers.start.result.tutorial.business).toBe("Curdwell Cheese Shop, ladder step L1");
-    const entryNumber = "TUT-0001";
+    const entryNumber = answers["wrong-entry"].result.entryNumber;
+    expect(entryNumber).toMatch(/^TXN-\d{4}$/);
     expect(answers["first-check"].result.passed).toBe(false);
     expect(answers["first-check"].result.results.map((result) => result.fix)).toContain(
       `Entry ${entryNumber}: amount 1840.00 should be 1480.00.`,

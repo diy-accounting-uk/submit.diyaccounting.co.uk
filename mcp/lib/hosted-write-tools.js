@@ -189,15 +189,35 @@ export function lineInputSchema({ required, leaveOut }) {
 
 const LINE_REQUIRED = LINE_SCHEMA.required.filter((name) => name !== "sourceJournalID");
 
-// A tool that adds one line to a journal of the open book.
+const ENTRY_NUMBER = /^TXN-(\d+)$/;
+
+/** The entry number after the highest TXN- number the lines use, as wide as the widest of them and at least four digits. */
+export function nextEntryNumber(lines = []) {
+  let highest = 0;
+  let width = 4;
+  for (const line of lines) {
+    const match = ENTRY_NUMBER.exec(String(line.entryNumber ?? ""));
+    if (!match) continue;
+    highest = Math.max(highest, Number(match[1]));
+    width = Math.max(width, match[1].length);
+  }
+  return `TXN-${String(highest + 1).padStart(width, "0")}`;
+}
+
+// A tool that adds one line to a journal of the open book. A line the caller gives no entry number takes the
+// next free one, so change_line, remove_line and reverse_entry can find it; the answer names the number.
 function addLineTool({ journal, edit, tool, title, description, required = LINE_REQUIRED, leaveOut }) {
   return {
     title,
     annotations: CHANGES_OUTSIDE_UNDOABLE,
-    description,
+    description: `${description} A line given no entryNumber takes the next free one, which the answer names.`,
     inputSchema: lineInputSchema({ required, leaveOut }),
-    handler: (session, fields = {}) =>
-      applyEdits(session, tool, [{ edit, params: { line: { ...lineOfInput(fields), sourceJournalID: journal } } }]),
+    handler: async (session, fields = {}) => {
+      const line = { ...lineOfInput(fields), sourceJournalID: journal };
+      line.entryNumber ||= nextEntryNumber(session.lines);
+      const answer = await applyEdits(session, tool, [{ edit, params: { line } }]);
+      return { entryNumber: line.entryNumber, ...answer };
+    },
   };
 }
 

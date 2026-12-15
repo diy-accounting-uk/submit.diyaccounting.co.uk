@@ -20,6 +20,7 @@ import {
   LINE_EDIT_TOOL_NAMES,
   LINE_SCHEMA,
   STALE_BOOK_MESSAGE,
+  nextEntryNumber,
 } from "../lib/hosted-write-tools.js";
 import { createServer } from "../lib/server.js";
 import JSZip from "jszip";
@@ -212,6 +213,52 @@ describe("the hosted write tools", () => {
   it("a line edit refuses with no saved DIYA-GL book open, and makes no call", async () => {
     await expect(addSale(createSession())).rejects.toThrow(/open_book/);
     expect(store.fetch).not.toHaveBeenCalled();
+  });
+
+  it("the next free entry number follows the highest TXN- number at its width, and starts at TXN-0001", () => {
+    expect(nextEntryNumber([])).toBe("TXN-0001");
+    expect(nextEntryNumber([{ entryNumber: "TXN-0009" }, { entryNumber: "STRIPE-ch_1" }, { entryNumber: "TXN-0012" }])).toBe("TXN-0013");
+    expect(nextEntryNumber([{ entryNumber: "TXN-99999" }])).toBe("TXN-100000");
+  });
+
+  for (const [tool, fields] of [
+    ["add_sale_line", { ...SALE, entryNumber: undefined }],
+    [
+      "add_purchase_line",
+      {
+        postingDate: "2025-06-16",
+        accountMainID: "5000",
+        amount: 240,
+        documentType: "invoice",
+        detailComment: "Supplier Ltd",
+        taxCode: "S",
+        taxRate: 0.2,
+      },
+    ],
+    [
+      "add_bank_line",
+      { postingDate: "2025-06-20", accountMainID: "1200", amount: 300, debitCreditCode: "D", bankAccountID: "1200", bankCode: "DR" },
+    ],
+  ]) {
+    it(`${tool} gives a line with no entry number the next free one and names it in the answer`, async () => {
+      const session = await openSavedBook(store);
+      const expected = nextEntryNumber(session.lines);
+
+      const answer = await HOSTED_WRITE_OVERRIDES[tool].handler(
+        session,
+        Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
+      );
+
+      expect(answer.entryNumber).toBe(expected);
+      expect(session.lines.filter((line) => line.entryNumber === expected)).toHaveLength(1);
+      await HOSTED_WRITE_OVERRIDES.change_line.handler(session, { entryNumber: expected, amount: 7 });
+      expect(session.lines.find((line) => line.entryNumber === expected).amount).toBe(7);
+    });
+  }
+
+  it("add_sale_line keeps the entry number the caller gives", async () => {
+    const session = await openSavedBook(store);
+    expect((await addSale(session)).entryNumber).toBe("TXN-9001");
   });
 
   it("add_sale_line sets the sales journal on the line, whatever the caller sends", async () => {
