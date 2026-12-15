@@ -8274,6 +8274,24 @@
           "fullWidth": 876,
           "fullHeight": 1046
         }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Open the example book"
+        },
+        {
+          "startSeconds": 27,
+          "label": "April: two sales and a purchase"
+        },
+        {
+          "startSeconds": 107,
+          "label": "May: a sale and a purchase"
+        },
+        {
+          "startSeconds": 173,
+          "label": "See the profit"
+        }
       ]
     },
     {
@@ -8469,6 +8487,24 @@
           "thumbHeight": 568,
           "fullWidth": 620,
           "fullHeight": 734
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "The workbook"
+        },
+        {
+          "startSeconds": 17,
+          "label": "April: two sales and a purchase"
+        },
+        {
+          "startSeconds": 113,
+          "label": "May: a sale and a purchase"
+        },
+        {
+          "startSeconds": 157,
+          "label": "See the profit"
         }
       ]
     },
