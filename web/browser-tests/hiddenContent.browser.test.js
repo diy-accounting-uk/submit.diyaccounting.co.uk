@@ -80,7 +80,7 @@ test.describe("Hidden feature content", () => {
     await page.goto("http://localhost:3000/videos-hmrc-vat.html", { waitUntil: "networkidle" });
     await expect(page.locator("section.video-section#submit-return")).toHaveCount(1);
     const contents = page.locator("#videoContents");
-    await expect(contents).toContainText("submit a VAT return");
+    await expect(contents).toContainText("Submit a VAT return");
     await expect(contents).not.toContainText("quarterly update");
     await expect(contents.locator("h3", { hasText: "Self Assessment" })).toHaveCount(0);
   });

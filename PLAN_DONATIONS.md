@@ -3,7 +3,7 @@
 
 # PLAN: more donations per download, larger donations, and a Resident Pro way to download
 
-Status: reviewed again 2026-12-12 (three rounds; the operator settled round 3's two choices on 2026-12-12: `enforceBundles` follows `includes`, and the spreadsheets scripts load with `crossorigin="anonymous"`); DON6c is held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12); DON7 and ODON2 are rows on `NEXT.md`. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity). DON1 to DON4, DON6a and DON6b are on prod with wave set equinox (spreadsheets PR #245, submit PR #950, 2026-12-14); DON6b's signed-in proof passed on prod on 2026-12-14.
+Status: reviewed again 2026-12-12 (three rounds; the operator settled round 3's two choices on 2026-12-12: `enforceBundles` follows `includes`, and the spreadsheets scripts load with `crossorigin="anonymous"`); DON6c is held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12), its spreadsheets half on prod with fennel A (spreadsheets PR #248, 2026-12-15) and its submit half in Submit 1; DLB1 is on prod with fennel B (spreadsheets PR #250, 2026-12-15), its look review and prod proof a row on `NEXT.md`; DON7 and ODON2 are rows on `NEXT.md`. Repositories: `../spreadsheets.diyaccounting.co.uk` (the donate page, the download page, the packages), submit (the Stripe catalogue, the analytics, the Resident Pro activity). DON1 to DON4, DON6a and DON6b are on prod with wave set equinox (spreadsheets PR #245, submit PR #950, 2026-12-14); DON6b's signed-in proof passed on prod on 2026-12-14.
 
 ## Operator assertions (verbatim)
 
@@ -35,6 +35,15 @@ GEN1 (the generated package's in-page donation choice) is on spreadsheets main (
 
 Google Pay was turned on in the live Stripe account on 2026-12-12; Apple Pay was already on.
 
+> Add a task for these buttons, the names are confusing: [Image #9] "Package ready to download" is not obvious that it leads to generation something like "Populate with Companies House data", and similarly "Generate" is "Generate <Your company> <year end> spreadsheets" and new download button "Download with optional donation" to be "Download <Your company> <year end> with
+>   optional donation" and the lower "Download with optional donation" is Download for March 2027 with optional donation" also see the confusing upper and lower buttons and repeated graphic [Image #10]. (board it but don't add to fenel unless it will go in without disrupting current work, perhaps in spreadsheets PR B.)
+
+(operator, 2026-12-14; the images are the download page's company lookup for DIY ACCOUNTING LIMITED, year ended 31 March 2027)
+
+> "Option: 3. Rebuild it on return" - but it's not "rebuild", just "build" because we'll go: "Populate with Companies House data" -> "Generate <Your company> <year end> spreadsheets with optional donation" - donation path and subtle "Download without donating" - then it say's generating on return, does the generation and displays "Download <Your company> <year end>". How's that?
+
+(operator, 2026-12-14, choosing how the generated package's download follows the donation)
+
 ## Tasks
 
 | Id | Task | Repository | Waits on | Model | Size |
@@ -46,6 +55,7 @@ Google Pay was turned on in the live Stripe account on 2026-12-12; Apple Pay was
 | DON6a | Resident Pro's spreadsheet downloads list: the store and the API | submit | none | Opus | ~8 files |
 | DON6b | Resident Pro's "Download spreadsheets" page and its list | submit, spreadsheets | DON6a | Opus | ~12 files |
 | DON6c | The Resident Pro upsell line on the donate page and in GEN1's choice | spreadsheets, submit | DON6b | Sonnet | ~3 files |
+| DLB1 | Button names on the download page, one Workbook Links note, and the generated package built after the donation | spreadsheets | none | Opus | ~7 files |
 | DON7 | The PayPal Donate button's suggested amounts match Stripe's | PayPal account (operator) | DON1 | operator | 0 files |
 
 ### DON1. The amounts £12, £24, £45 and Any amount, the same on Stripe and PayPal
@@ -88,6 +98,22 @@ Proof: the browser tests open `download.html?stripe=success` and `download.html?
 Replace the general text ("we rely on voluntary donations to fund ongoing development…", `donate.template.html` lines 60 to 67) with facts the build reads, so the line is never stale: the number of days since 6 April of the current tax year on which the packages changed, the date of the latest, and the tax year whose rates they carry (for example "Updated on 36 days since 6 April 2026, the latest on 10 December, with the 2026-27 rates"). Read the days from `git log` of `packages/`; the deploy checks out the full history (`.github/workflows/deploy.yml` line 254, `fetch-depth: 0`).
 
 Write the line into `donate.template.html` through `scripts/build-donate-page.mjs`, and into GEN1's choice from the same output (`public/lib/donate-links.js`). Proof: the deployed page shows the figures, and a test fails when the source is missing.
+
+### DLB1. Button names on the download page, one Workbook Links note, and the generated package built after the donation
+
+Today the generated package is built first and downloads the moment the person picks a donation amount, because it exists only in the tab (`public/lib/generate-package.js` lines 238 to 275: Stripe opens in a new tab and the download starts in the same click). The site packages download after the payer returns (`public/lib/download-page.js` lines 153 to 165 read the download from `sessionStorage` on the Stripe or PayPal return). DLB1 makes the generated package follow the same order, and builds it once, after the donation choice. On `download.html` with a company found (`public/lib/company-lookup.js`, `public/lib/generate-package.js`, `public/lib/download-page.js`, `public/lib/linked-package-note.js`, `download.html` lines 97 to 118):
+
+1. The year-end choice's mark "Package ready to download" (`company-lookup.js` line 72) becomes "Populate with Companies House data"; "No package built yet" changes to match.
+2. The "Generate" button (`download.html` line 109) becomes "Generate DIY ACCOUNTING LIMITED 31 March 2027 spreadsheets with optional donation". It opens the donation choice (the same amounts, DON4's line and DON6c's line), with a quieter "Download without donating" link.
+3. An amount saves the company number, the year end and the amount in `sessionStorage`, as `donate-page.js` does for a site package, and goes to Stripe (or PayPal) in the same tab.
+4. On the return (`download.html?stripe=success`, or PayPal's), the page reads that entry, shows "Generating DIY ACCOUNTING LIMITED 31 March 2027 spreadsheets", builds the package, and shows a "Download DIY ACCOUNTING LIMITED 31 March 2027" button. It removes the entry, so a reload does not build again.
+5. "Download without donating" builds the package at once and shows the same "Download <company> <year end>" button.
+6. A person who returns from Stripe without paying (the browser's back button) sees the donation choice again with "Download without donating".
+7. The site package's button (`download.html` line 117, `#download-donate-btn`) becomes "Download for March 2027 with optional donation", from the year end the page has chosen.
+8. The linked-package note (the text and the Workbook Links picture) shows once, above both packages' buttons, and each button sits with the package it downloads.
+9. The GA4 events keep their names (`begin_checkout` on an amount, `add_to_cart` on "Download without donating") and the download marker (`downloadedMarkerUrl`) fires when the package downloads.
+
+Tests: browser tests for the donation path (an amount, a stubbed Stripe return, the build, the download button), "Download without donating", the return without payment, and each button's text; one Workbook Links picture. Screenshots at 1440 and 390; the `visual-review` skill judges them. `generate-package.js` also changes in DON6c (the upsell line in the donation choice): keep both when spreadsheets B takes `main` after spreadsheets A merges.
 
 ### DON7. The PayPal Donate button's suggested amounts match Stripe's
 

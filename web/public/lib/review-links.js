@@ -4,4 +4,7 @@
 // Generated from the listing register by scripts/build-review-links.mjs, do not edit. Run
 // npm run build:review-links.
 
-export const reviewLinks = [{ site: "Trustpilot", url: "https://www.trustpilot.com/review/diyaccounting.co.uk" }];
+export const reviewLinks = [
+  { site: "Trustpilot", url: "https://www.trustpilot.com/review/diyaccounting.co.uk" },
+  { site: "Capterra", url: "https://www.capterra.com/p/10287544/DIY-Accounting-Submit/" },
+];

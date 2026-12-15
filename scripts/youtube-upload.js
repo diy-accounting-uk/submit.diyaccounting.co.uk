@@ -4,11 +4,11 @@
 
 // @capability OPS-93 Publish demo videos to YouTube
 // - **Use when:** a recorded demo video is ready to upload to YouTube, unlisted or public, or its manifest needs syncing.
-// - **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
-// - **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
-// - **Entry:** `scripts/youtube-upload.js`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
-// - **Files:** scripts/youtube-upload.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
-// - **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record
+// - **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags, landing page, chapters, translations and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. Each description link to our sites carries utm_campaign=<the video's id>. --sync-metadata plans and writes the snippet and translations; --sync-channel plans and writes the channel description and the family playlists of infra/google/gcp/youtube.toml. youtube-chapters.mjs stores each video's chapters from its caption file. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
+// - **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `node scripts/youtube-upload.js --sync-metadata`; `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-chapters.mjs --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
+// - **Entry:** `scripts/youtube-upload.js`; `scripts/youtube-chapters.mjs`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
+// - **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
+// - **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record, utm_campaign, youtube chapters, playlists, channel description, localizations
 // - **Related:** OPS-88, OPS-94
 // @end-capability
 
@@ -19,6 +19,7 @@
 //        node scripts/youtube-upload.js --store-client <path>
 //        node scripts/youtube-upload.js --sync-status [--apply]
 //        node scripts/youtube-upload.js --sync-metadata [--apply]
+//        node scripts/youtube-upload.js --sync-channel [--apply]
 //        node scripts/youtube-upload.js --caption-only <id>[,<id>...]
 //
 // Credentials come from an OAuth client of our own (type Desktop app), created once in the
@@ -59,9 +60,13 @@
 // recorded for every entry with a videoId, and prints the differences. Nothing is written
 // until --apply is also given.
 //
-// --sync-metadata does the same for the title and description in videos/publish.json against
-// YouTube's snippet. A write sends the declared title and description with the live video's own
-// categoryId, tags and defaultLanguage, because videos.update replaces the whole snippet.
+// --sync-metadata does the same for the title, description, tags, default language and
+// translations in videos/publish.json against YouTube's snippet and localizations. A write sends
+// them with the live video's own categoryId, because videos.update replaces the whole snippet.
+//
+// --sync-channel does the same for the channel description and the playlists that
+// infra/google/gcp/youtube.toml declares: one playlist per family, its videos taken from
+// publish.json. Nothing is written until --apply is also given.
 
 //
 // --caption-only uploads the caption file of each named entry to the video id already recorded
@@ -79,17 +84,28 @@ import { OAuth2Client } from "google-auth-library";
 import { SecretsManagerClient, GetSecretValueCommand, UpdateSecretCommand, CreateSecretCommand } from "@aws-sdk/client-secrets-manager";
 import { copyVideosManifest } from "./copy-videos-manifest.js";
 import { readPipelineVersion } from "./lib/video/pipelineVersion.js";
+import { chapterLinesOf, tagOwnSiteLinks, withLandingPath, withoutChapterLines } from "./lib/video/youtubeMetadata.js";
 
 export const PUBLISH_LIST_PATH = path.resolve("videos/publish.json");
 export const CONFIG_PATH = "infra/google/gcp/youtube.toml";
 
-export const OAUTH_SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl"];
+export const OAUTH_SCOPES = [
+  "https://www.googleapis.com/auth/youtube.upload",
+  "https://www.googleapis.com/auth/youtube.force-ssl",
+  "https://www.googleapis.com/auth/yt-analytics.readonly",
+];
+
+// The language every title and description is written in; a translation is a localization.
+export const DEFAULT_LANGUAGE = "en-GB";
+// The campaign tag of the links in the channel description.
+export const CHANNEL_CAMPAIGN = "channel";
 
 /**
  * Parse infra/google/gcp/youtube.toml's content.
  *
  * @param {string} tomlString
- * @returns {{channelHandle: string, quotaProject: string, clientSecretName: string, refreshTokenSecretName: string}}
+ * @returns {{channelHandle: string, quotaProject: string, clientSecretName: string, refreshTokenSecretName: string,
+ *   channelDescription: string|null, playlists: Array<{key: string, title: string, description: string, groups: string[], ids: string[]}>}}
  */
 export function parseConfig(tomlString) {
   const parsed = TOML.parse(tomlString);
@@ -100,7 +116,18 @@ export function parseConfig(tomlString) {
   if (!channelHandle || !quotaProject || !clientSecretName || !refreshTokenSecretName) {
     throw new Error("youtube.toml is missing [channel].handle, [channel].quota_project, [secrets].oauth_client or [secrets].refresh_token");
   }
-  return { channelHandle, quotaProject, clientSecretName, refreshTokenSecretName };
+  const playlists = (parsed.playlists ?? []).map((playlist) => {
+    if (!playlist.key || !playlist.title) throw new Error("youtube.toml: each [[playlists]] needs a key and a title");
+    return {
+      key: playlist.key,
+      title: playlist.title,
+      description: playlist.description ?? "",
+      groups: playlist.groups ?? [],
+      ids: playlist.ids ?? [],
+    };
+  });
+  const channelDescription = parsed.channel?.description ?? null;
+  return { channelHandle, quotaProject, clientSecretName, refreshTokenSecretName, channelDescription, playlists };
 }
 
 export function loadConfigFromRoot() {
@@ -114,11 +141,15 @@ export const CHANNEL_HANDLE = config.channelHandle;
 export const CLIENT_SECRET_NAME = config.clientSecretName;
 export const REFRESH_TOKEN_SECRET_NAME = config.refreshTokenSecretName;
 export const DEFAULT_QUOTA_PROJECT = config.quotaProject;
+export const CHANNEL_DESCRIPTION = config.channelDescription;
+export const PLAYLISTS = config.playlists;
 
 const CHANNELS_ENDPOINT = "https://www.googleapis.com/youtube/v3/channels";
 const VIDEOS_ENDPOINT = "https://www.googleapis.com/youtube/v3/videos";
 const UPLOAD_VIDEOS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/videos";
 const UPLOAD_CAPTIONS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/captions";
+const PLAYLISTS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlists";
+const PLAYLIST_ITEMS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlistItems";
 
 export function parseArgs(argv) {
   return {
@@ -126,6 +157,7 @@ export function parseArgs(argv) {
     check: argv.includes("--check"),
     syncStatus: argv.includes("--sync-status"),
     syncMetadata: argv.includes("--sync-metadata"),
+    syncChannel: argv.includes("--sync-channel"),
     apply: argv.includes("--apply"),
     clientFile: readFlagValue(argv, "--client-file"),
     storeClient: readFlagValue(argv, "--store-client"),
@@ -215,14 +247,32 @@ export function hasVideoLink(entry) {
   return typeof entry.description === "string" && new RegExp(VIDEO_LINK_PATTERN.source).test(entry.description);
 }
 
+// The description as YouTube gets it: links to other videos filled in, the first Submit link sent
+// to the entry's landingPath, every link to our sites tagged with the entry's id as the campaign,
+// and, when the entry stores chapters, its chapter lines rebuilt from them.
 export function resolveDescription(entry, list) {
   if (typeof entry.description !== "string") return entry.description;
-  return entry.description.replace(VIDEO_LINK_PATTERN, (_match, targetId) => {
+  const linked = entry.description.replace(VIDEO_LINK_PATTERN, (_match, targetId) => {
     const target = list.videos.find((video) => video.id === targetId);
     if (!target) throw new Error(`${entry.id}: description links to "${targetId}", which is not in videos/publish.json`);
     if (!target.videoId) throw new Error(`${entry.id}: description links to "${targetId}", which has no videoId yet; upload it first`);
     return `https://youtu.be/${target.videoId}`;
   });
+  const landed = entry.landingPath ? withLandingPath(linked, entry.landingPath) : linked;
+  const tagged = tagOwnSiteLinks(landed, entry.id);
+  if (!entry.chapters?.length) return tagged;
+  return `${withoutChapterLines(tagged)}\n\n${chapterLinesOf(entry.chapters)}`;
+}
+
+// Each translation's description carries the same campaign tag as the English one.
+export function resolveLocalizations(entry) {
+  if (!entry.localizations) return undefined;
+  return Object.fromEntries(
+    Object.entries(entry.localizations).map(([language, { title, description }]) => [
+      language,
+      { title, description: tagOwnSiteLinks(description, entry.id) },
+    ]),
+  );
 }
 
 export function buildVideoResource(entry, { publicVideo, declaredStatus = {} }) {
@@ -702,10 +752,11 @@ export async function runStatusSync({
   return plan;
 }
 
+// Each video's snippet, with its translations (the localizations part) as snippet.localizations.
 export async function fetchVideoSnippets({ videoIds, accessToken, quotaProject = resolveQuotaProject(), fetchImpl = fetch }) {
   const snippetsById = {};
   for (const batch of chunkIntoBatches(videoIds, VIDEO_STATUS_BATCH_SIZE)) {
-    const response = await fetchImpl(`${VIDEOS_ENDPOINT}?part=snippet&id=${batch.join(",")}`, {
+    const response = await fetchImpl(`${VIDEOS_ENDPOINT}?part=snippet,localizations&id=${batch.join(",")}`, {
       headers: { "Authorization": `Bearer ${accessToken}`, "x-goog-user-project": quotaProject },
     });
     if (!response.ok) {
@@ -713,7 +764,7 @@ export async function fetchVideoSnippets({ videoIds, accessToken, quotaProject =
     }
     const data = await response.json();
     for (const item of data.items ?? []) {
-      snippetsById[item.id] = item.snippet;
+      snippetsById[item.id] = item.localizations ? { ...item.snippet, localizations: item.localizations } : item.snippet;
     }
   }
   return snippetsById;
@@ -725,9 +776,20 @@ function trimEnd(value) {
   return typeof value === "string" ? value.trimEnd() : value;
 }
 
+const sameJson = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+// YouTube returns a video's tags in an order of its own, so tags match when they have the same members.
+function sameTagSet(live, declared) {
+  if (!Array.isArray(live) || !Array.isArray(declared)) return false;
+  const liveSet = new Set(live);
+  const declaredSet = new Set(declared);
+  return liveSet.size === declaredSet.size && [...declaredSet].every((tag) => liveSet.has(tag));
+}
+
 /**
- * Compare each entry's declared title and description against YouTube's snippet.
- * Pure, so it is unit tested; the network call that produces `liveSnippetsById` is not.
+ * Compare each entry's declared title, description, tags, default language and translations
+ * against YouTube's snippet. Pure, so it is unit tested; the network call that produces
+ * `liveSnippetsById` is not. An entry with no tags or no translations leaves the live ones alone.
  *
  * @returns {Array<{id: string, videoId: string, field: string, live: unknown, declared: unknown}>}
  */
@@ -736,35 +798,52 @@ export function planMetadataSync({ list, liveSnippetsById }) {
   for (const listed of list.videos.filter((video) => video.videoId)) {
     const entry = { ...listed, description: resolveDescription(listed, list) };
     const live = liveSnippetsById[entry.videoId] ?? {};
+    const change = (field, liveValue, declared) => plan.push({ id: entry.id, videoId: entry.videoId, field, live: liveValue, declared });
     for (const field of SYNCED_SNIPPET_FIELDS) {
       // YouTube stores a snippet with its trailing whitespace removed.
-      if (live[field] !== trimEnd(entry[field])) {
-        plan.push({ id: entry.id, videoId: entry.videoId, field, live: live[field], declared: entry[field] });
-      }
+      if (live[field] !== trimEnd(entry[field])) change(field, live[field], entry[field]);
     }
+    if (entry.tags && !sameTagSet(live.tags, entry.tags)) change("tags", live.tags, entry.tags);
+    if (live.defaultLanguage !== DEFAULT_LANGUAGE) change("defaultLanguage", live.defaultLanguage, DEFAULT_LANGUAGE);
+    const localizations = resolveLocalizations(entry);
+    if (localizations && !sameJson(live.localizations, localizations)) change("localizations", live.localizations, localizations);
   }
   return plan;
 }
 
-// The snippet part is replaced whole, so the live categoryId, tags and defaultLanguage travel
-// with the declared title and description; categoryId and title are required by YouTube.
+/**
+ * The videos.update request for one entry. The snippet part is replaced whole, so the live
+ * categoryId travels with the declared fields (categoryId and title are required), and the live
+ * tags stay when the entry declares none. Translations go in the localizations part, which needs
+ * the snippet's defaultLanguage.
+ *
+ * @returns {{parts: string, resource: object}}
+ */
 export function buildSnippetUpdate({ entry, liveSnippet }) {
   const snippet = {
     title: entry.title,
     description: entry.description,
     categoryId: liveSnippet.categoryId,
+    defaultLanguage: DEFAULT_LANGUAGE,
   };
-  if (liveSnippet.tags) {
-    snippet.tags = liveSnippet.tags;
+  const tags = entry.tags ?? liveSnippet.tags;
+  if (tags) {
+    snippet.tags = tags;
   }
-  if (liveSnippet.defaultLanguage) {
-    snippet.defaultLanguage = liveSnippet.defaultLanguage;
-  }
-  return { id: entry.videoId, snippet };
+  const resource = { id: entry.videoId, snippet };
+  const localizations = resolveLocalizations(entry);
+  if (!localizations) return { parts: "snippet", resource };
+  return { parts: "snippet,localizations", resource: { ...resource, localizations } };
 }
 
-export async function setVideoSnippet({ resource, accessToken, quotaProject = resolveQuotaProject(), fetchImpl = fetch }) {
-  const response = await fetchImpl(`${VIDEOS_ENDPOINT}?part=snippet`, {
+export async function setVideoSnippet({
+  parts = "snippet",
+  resource,
+  accessToken,
+  quotaProject = resolveQuotaProject(),
+  fetchImpl = fetch,
+}) {
+  const response = await fetchImpl(`${VIDEOS_ENDPOINT}?part=${parts}`, {
     method: "PUT",
     headers: {
       "Authorization": `Bearer ${accessToken}`,
@@ -797,7 +876,7 @@ export async function runMetadataSync({
   const liveSnippetsById = await fetchVideoSnippetsImpl({ videoIds, accessToken, quotaProject });
   const plan = planMetadataSync({ list, liveSnippetsById });
   if (plan.length === 0) {
-    log("Every video's title and description match videos/publish.json.");
+    log("Every video's title, description, tags, language and translations match videos/publish.json.");
     return plan;
   }
   printPlan(plan);
@@ -808,8 +887,8 @@ export async function runMetadataSync({
   for (const videoId of new Set(plan.map((change) => change.videoId))) {
     const listed = list.videos.find((video) => video.videoId === videoId);
     const entry = { ...listed, description: resolveDescription(listed, list) };
-    const resource = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById[videoId] });
-    await setVideoSnippetImpl({ resource, accessToken, quotaProject });
+    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById[videoId] });
+    await setVideoSnippetImpl({ parts, resource, accessToken, quotaProject });
     log(`${entry.id} https://youtu.be/${videoId} snippet updated: ${entry.title}`);
   }
   return plan;
@@ -969,8 +1048,185 @@ export async function runCaptionOnly({ list, ids, accessToken, quotaProject, upl
   return results;
 }
 
+/**
+ * The YouTube Data API calls the channel sync makes, each on the force-ssl scope. A test hands in a
+ * fake with the same methods.
+ */
+export function youtubeApi({ accessToken, quotaProject = resolveQuotaProject(), fetchImpl = fetch }) {
+  const headers = { "Authorization": `Bearer ${accessToken}`, "x-goog-user-project": quotaProject };
+  async function call(method, url, body) {
+    const response = await fetchImpl(url, {
+      method,
+      headers: body ? { ...headers, "Content-Type": "application/json" } : headers,
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!response.ok) throw new Error(`${method} ${url.split("?")[0]} failed: ${response.status} ${await response.text()}`);
+    return response.status === 204 ? null : response.json();
+  }
+  async function listAll(url) {
+    const items = [];
+    let pageToken;
+    do {
+      const data = await call("GET", `${url}&maxResults=50${pageToken ? `&pageToken=${pageToken}` : ""}`);
+      items.push(...(data.items ?? []));
+      pageToken = data.nextPageToken;
+    } while (pageToken);
+    return items;
+  }
+  return {
+    async fetchChannel() {
+      const data = await call("GET", `${CHANNELS_ENDPOINT}?part=brandingSettings&mine=true`);
+      const channel = data.items?.[0];
+      if (!channel) throw new Error("The signed-in account has no YouTube channel linked to it.");
+      return channel;
+    },
+    updateChannel: (channel) => call("PUT", `${CHANNELS_ENDPOINT}?part=brandingSettings`, channel),
+    listPlaylists: () => listAll(`${PLAYLISTS_ENDPOINT}?part=snippet&mine=true`),
+    insertPlaylist: (playlist) => call("POST", `${PLAYLISTS_ENDPOINT}?part=snippet,status`, playlist),
+    updatePlaylist: (playlist) => call("PUT", `${PLAYLISTS_ENDPOINT}?part=snippet`, playlist),
+    listPlaylistItems: (playlistId) => listAll(`${PLAYLIST_ITEMS_ENDPOINT}?part=snippet&playlistId=${playlistId}`),
+    insertPlaylistItem: (item) => call("POST", `${PLAYLIST_ITEMS_ENDPOINT}?part=snippet`, item),
+    deletePlaylistItem: (id) => call("DELETE", `${PLAYLIST_ITEMS_ENDPOINT}?id=${id}`),
+  };
+}
+
+/**
+ * The video ids of each declared playlist, in publish.json order: every published entry with a
+ * videoId whose group is one of the playlist's groups or whose id the playlist names.
+ *
+ * @returns {Record<string, string[]>} video ids keyed by playlist key
+ */
+export function playlistMembers({ list, playlists }) {
+  return Object.fromEntries(
+    playlists.map((playlist) => [
+      playlist.key,
+      list.videos
+        .filter((entry) => entry.publish === true && entry.videoId)
+        .filter((entry) => playlist.groups.includes(entry.group) || playlist.ids.includes(entry.id))
+        .map((entry) => entry.videoId),
+    ]),
+  );
+}
+
+/**
+ * The changes that bring the channel description and the declared playlists to what
+ * youtube.toml and publish.json say. A playlist is matched by its title. Pure, so it is unit
+ * tested; the calls that read the live channel are not.
+ *
+ * @returns {Array<object>} each with a kind: channel-description, insert-playlist, update-playlist,
+ *   insert-item or delete-item
+ */
+export function planChannelSync({ list, channelDescription, playlists, liveChannel, livePlaylists, liveItemsByPlaylistId }) {
+  const plan = [];
+  if (channelDescription) {
+    const declared = tagOwnSiteLinks(channelDescription, CHANNEL_CAMPAIGN).trimEnd();
+    const live = liveChannel.brandingSettings?.channel?.description ?? "";
+    if (live !== declared) plan.push({ kind: "channel-description", live, declared });
+  }
+  const membersByKey = playlistMembers({ list, playlists });
+  for (const playlist of playlists) {
+    const description = tagOwnSiteLinks(playlist.description, CHANNEL_CAMPAIGN).trimEnd();
+    const live = livePlaylists.find((candidate) => candidate.snippet?.title === playlist.title);
+    const members = membersByKey[playlist.key];
+    if (!live) {
+      plan.push({ kind: "insert-playlist", key: playlist.key, title: playlist.title, description });
+      for (const videoId of members) plan.push({ kind: "insert-item", key: playlist.key, videoId });
+      continue;
+    }
+    if ((live.snippet.description ?? "") !== description) {
+      plan.push({ kind: "update-playlist", key: playlist.key, playlistId: live.id, title: playlist.title, description });
+    }
+    const liveItems = liveItemsByPlaylistId[live.id] ?? [];
+    const liveVideoIds = liveItems.map((item) => item.snippet?.resourceId?.videoId);
+    for (const videoId of members.filter((id) => !liveVideoIds.includes(id))) {
+      plan.push({ kind: "insert-item", key: playlist.key, playlistId: live.id, videoId });
+    }
+    for (const item of liveItems.filter((candidate) => !members.includes(candidate.snippet?.resourceId?.videoId))) {
+      plan.push({ kind: "delete-item", key: playlist.key, playlistItemId: item.id, videoId: item.snippet?.resourceId?.videoId });
+    }
+  }
+  return plan;
+}
+
+/**
+ * Write the plan, in order. A new playlist's items go to the id YouTube answers for it. The channel
+ * write carries the live brandingSettings with the new description, because channels.update
+ * replaces the whole part.
+ */
+export async function applyChannelSync({ plan, liveChannel, api, log = console.log }) {
+  const playlistIdByKey = {};
+  for (const change of plan) {
+    if (change.kind === "channel-description") {
+      const brandingSettings = liveChannel.brandingSettings ?? {};
+      await api.updateChannel({
+        id: liveChannel.id,
+        brandingSettings: { ...brandingSettings, channel: { ...(brandingSettings.channel ?? {}), description: change.declared } },
+      });
+      log("channel description updated");
+    } else if (change.kind === "insert-playlist") {
+      const created = await api.insertPlaylist({
+        snippet: { title: change.title, description: change.description, defaultLanguage: DEFAULT_LANGUAGE },
+        status: { privacyStatus: "public" },
+      });
+      playlistIdByKey[change.key] = created.id;
+      log(`playlist ${change.title} created: ${created.id}`);
+    } else if (change.kind === "update-playlist") {
+      await api.updatePlaylist({
+        id: change.playlistId,
+        snippet: { title: change.title, description: change.description, defaultLanguage: DEFAULT_LANGUAGE },
+      });
+      log(`playlist ${change.title} description updated`);
+    } else if (change.kind === "insert-item") {
+      const playlistId = change.playlistId ?? playlistIdByKey[change.key];
+      await api.insertPlaylistItem({ snippet: { playlistId, resourceId: { kind: "youtube#video", videoId: change.videoId } } });
+      log(`playlist ${change.key}: added https://youtu.be/${change.videoId}`);
+    } else if (change.kind === "delete-item") {
+      await api.deletePlaylistItem(change.playlistItemId);
+      log(`playlist ${change.key}: removed https://youtu.be/${change.videoId}`);
+    } else {
+      throw new Error(`unknown channel change ${change.kind}`);
+    }
+  }
+}
+
+/**
+ * The --sync-channel mode: read the channel and its playlists, plan the differences against
+ * youtube.toml and publish.json, print the plan, and write it only when asked.
+ */
+export async function runChannelSync({
+  list,
+  channelDescription,
+  playlists,
+  api,
+  apply,
+  log = console.log,
+  printPlan = (plan) => console.table(plan.map(({ kind, key, videoId, title }) => ({ kind, key, videoId, title }))),
+}) {
+  const liveChannel = await api.fetchChannel();
+  const livePlaylists = await api.listPlaylists();
+  const declaredTitles = playlists.map((playlist) => playlist.title);
+  const liveItemsByPlaylistId = {};
+  for (const live of livePlaylists.filter((candidate) => declaredTitles.includes(candidate.snippet?.title))) {
+    liveItemsByPlaylistId[live.id] = await api.listPlaylistItems(live.id);
+  }
+  const plan = planChannelSync({ list, channelDescription, playlists, liveChannel, livePlaylists, liveItemsByPlaylistId });
+  if (plan.length === 0) {
+    log("The channel description and every declared playlist match youtube.toml and videos/publish.json.");
+    return plan;
+  }
+  printPlan(plan);
+  if (!apply) {
+    log("Plan only. Re-run with --apply to write these changes.");
+    return plan;
+  }
+  await applyChannelSync({ plan, liveChannel, api, log });
+  return plan;
+}
+
 export async function main() {
-  const { publicVideo, check, syncStatus, syncMetadata, apply, clientFile, storeClient, captionOnly } = parseArgs(process.argv.slice(2));
+  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, apply, clientFile, storeClient, captionOnly } = parseArgs(
+    process.argv.slice(2),
+  );
 
   if (storeClient) {
     await storeClientCredentials({ clientFile: storeClient });
@@ -1001,6 +1257,12 @@ export async function main() {
 
   if (syncMetadata) {
     await runMetadataSync({ list, accessToken, quotaProject, apply });
+    return;
+  }
+
+  if (syncChannel) {
+    const api = youtubeApi({ accessToken, quotaProject });
+    await runChannelSync({ list, channelDescription: CHANNEL_DESCRIPTION, playlists: PLAYLISTS, api, apply });
     return;
   }
 

@@ -31,9 +31,11 @@ describe("the generated review links", () => {
   });
 
   test("it holds an empty list while no review profile is live", async () => {
-    expect(await renderReviewLinks(fixtureRegister({ trustpilot: { state: "submitted", url: TRUSTPILOT.url } }))).toContain(
-      "export const reviewLinks = [];",
-    );
+    expect(
+      await renderReviewLinks(
+        fixtureRegister({ trustpilot: { state: "submitted", url: TRUSTPILOT.url }, capterra: { state: "submitted", url: CAPTERRA.url } }),
+      ),
+    ).toContain("export const reviewLinks = [];");
   });
 
   test("it holds Trustpilot first and Capterra second for live profiles with a URL", async () => {
@@ -45,9 +47,9 @@ describe("the generated review links", () => {
   });
 
   test("a live listing without a URL is left out", async () => {
-    expect(await renderReviewLinks(fixtureRegister({ trustpilot: { state: "live", url: "" } }))).toContain(
-      "export const reviewLinks = [];",
-    );
+    expect(
+      await renderReviewLinks(fixtureRegister({ trustpilot: { state: "live", url: "" }, capterra: { state: "live", url: "" } })),
+    ).toContain("export const reviewLinks = [];");
   });
 });
 
