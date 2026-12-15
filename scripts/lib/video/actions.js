@@ -828,9 +828,14 @@ async function doSheetType(page, step, ctx) {
   await pointAtCellRect(page, rect, ctx.onTargetRect);
   if (text) {
     await overlay.highlight(page, rect, text.length * ctx.pacing.perCharMs + 200);
+    // Each character is due perCharMs after the previous one's due time, so the socket message
+    // and the typeChar round trip come out of the wait, as in doType.
+    let nextCharacterDueMs = Date.now();
     for (const character of text) {
-      await typeIntoCell(page, character, { perCharMs: ctx.pacing.perCharMs });
+      await typeIntoCell(page, character, { perCharMs: 0 });
       if (ctx.pacing.perCharMs > 0) await overlay.typeChar(page, rect);
+      nextCharacterDueMs += ctx.pacing.perCharMs;
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, nextCharacterDueMs - Date.now())));
     }
   }
   if (step.then) await pressKeyToNextCell(page, step.then);

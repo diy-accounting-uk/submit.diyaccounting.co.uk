@@ -122,6 +122,28 @@ describe("sheetType", () => {
     expect(page.keyboard.press).not.toHaveBeenCalled();
   });
 
+  test("a slow browser round trip comes out of the per-character wait", async () => {
+    const page = fakePage();
+    const roundTripMs = 30;
+    const evaluate = page.evaluate;
+    const typedAt = [];
+    overlay.typeChar.mockImplementation(async () => {
+      typedAt.push(Date.now());
+      await new Promise((resolve) => setTimeout(resolve, roundTripMs));
+    });
+    page.evaluate = vi.fn(async (fn, arg) => {
+      if (fn.toString().includes("textinput")) await new Promise((resolve) => setTimeout(resolve, roundTripMs));
+      return evaluate(fn, arg);
+    });
+    const perCharMs = 100;
+    await executeAction(page, { action: "sheetType", text: "abcdef" }, { ...ctx, pacing: { perCharMs } });
+    const gaps = typedAt.slice(1).map((t, i) => t - typedAt[i]);
+    const meanGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    expect(gaps).toHaveLength(5);
+    expect(Math.abs(meanGap - perCharMs)).toBeLessThan(25);
+    overlay.typeChar.mockImplementation(async () => {});
+  });
+
   test("empty text presses the key alone", async () => {
     const page = fakePage();
     await executeAction(page, { action: "sheetType", text: "", then: "Enter" }, ctx);
