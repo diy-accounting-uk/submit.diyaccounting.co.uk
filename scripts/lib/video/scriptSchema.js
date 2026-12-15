@@ -58,6 +58,7 @@ const STEP_REQUIRED_FIELDS = {
   sheetPrepare: [],
   sheetZoom: ["percent"],
   sheetHideColumns: ["sheet", "columns"],
+  sheetWidenColumns: ["sheet", "columns", "widthMm"],
   sheetCell: ["cell"],
   sheetType: ["text"],
   sheetPoint: ["cell"],
@@ -151,7 +152,10 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);
     validateTarget(step.scrollTo, `${path}.scrollTo`);
   }
-  if (step.action === "sheetHideColumns") {
+  if (step.action === "sheetWidenColumns" && !(typeof step.widthMm === "number" && step.widthMm > 0 && step.widthMm <= 600)) {
+    fail(`${path}.widthMm`, "must be a width in millimetres, more than 0 and at most 600");
+  }
+  if (step.action === "sheetHideColumns" || step.action === "sheetWidenColumns") {
     if (typeof step.sheet !== "string" || step.sheet.length === 0) fail(`${path}.sheet`, "must be a sheet name");
     if (!Array.isArray(step.columns) || step.columns.length === 0 || !step.columns.every((column) => /^[A-Z]{1,3}$/.test(column))) {
       fail(`${path}.columns`, 'must be column letters, such as ["C", "D"]');

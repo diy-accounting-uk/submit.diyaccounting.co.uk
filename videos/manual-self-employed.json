@@ -13,7 +13,7 @@
   "deviceScaleFactor": 2,
   "fps": 30,
   "localApp": {
-    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L4.zip --saved-package target/collabora/manual-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L4/SelfEmployed.zip --saved-package target/collabora/manual-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
     "url": "http://localhost:8099",
     "readyPattern": "collabora sheet host ready",
     "readyTimeoutMs": 240000
@@ -161,17 +161,17 @@
         },
         {
           "action": "sheetType",
-          "text": "Cheese for the tea room",
+          "text": "Wine for the tea room",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "a",
+          "text": "b",
           "then": "Tab",
-          "caption": "The income letter sorts it. A is your main product.",
-          "headline": "Letter A: sales",
-          "keyWord": "A",
-          "instruction": "Enter the income code letter.",
+          "caption": "The income letter sorts it. B is the wine, which takes VAT at 20%.",
+          "headline": "Letter B: wine",
+          "keyWord": "B",
+          "instruction": "Enter the income code letter, such as b for the wine.",
           "crop": {
             "cells": "Apr!A1:I17"
           }
@@ -224,6 +224,20 @@
           "crop": {
             "cells": "Apr!A1:I8"
           }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G1",
+          "caption": "Save the workbook. The accounts read the month's sales from it.",
+          "headline": "Save the workbook",
+          "keyWord": "Save",
+          "instruction": "Save Sales.xlsx before you open Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        },
+        {
+          "action": "sheetSave"
         }
       ]
     },
@@ -268,7 +282,7 @@
         {
           "action": "sheetPoint",
           "cell": "VATQtr1!G17",
-          "caption": "It fills the nine boxes. Box 5 is the VAT you pay.",
+          "caption": "It fills boxes 1 to 7 of the return. Box 5 is the VAT you pay.",
           "headline": "Box 5: VAT to pay",
           "keyWord": "Box 5",
           "crop": {
@@ -394,6 +408,11 @@
           "percent": 120
         },
         {
+          "action": "sheetHideColumns",
+          "sheet": "Wagesinterface",
+          "columns": ["J"]
+        },
+        {
           "action": "sheetCell",
           "cell": "Wagesinterface!A1"
         }
@@ -406,13 +425,13 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Wagesinterface!C6",
+          "cell": "Wagesinterface!C2",
           "caption": "The Wages Interface takes each month's pay into the accounts.",
           "headline": "The Wages Interface",
           "keyWord": "Wages Interface",
           "instruction": "Copy each month's wages totals to the Wagesinterface sheet.",
           "crop": {
-            "cells": "Wagesinterface!B2:H10"
+            "cells": "Wagesinterface!B2:I10"
           }
         }
       ]

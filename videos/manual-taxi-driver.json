@@ -13,7 +13,7 @@
   "deviceScaleFactor": 2,
   "fps": 30,
   "localApp": {
-    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L8.xlsx --saved-package target/collabora/manual-taxi-driver.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L8/TaxiDriver.xlsx --saved-package target/collabora/manual-taxi-driver.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
     "url": "http://localhost:8099",
     "readyPattern": "collabora sheet host ready",
     "readyTimeoutMs": 240000

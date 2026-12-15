@@ -13,7 +13,7 @@
   "deviceScaleFactor": 2,
   "fps": 30,
   "localApp": {
-    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L7.zip --saved-package target/collabora/manual-company.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L7/Company.zip --saved-package target/collabora/manual-company.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
     "url": "http://localhost:8099",
     "readyPattern": "collabora sheet host ready",
     "readyTimeoutMs": 240000
@@ -202,17 +202,17 @@
         },
         {
           "action": "sheetType",
-          "text": "Cheese for the tea room",
+          "text": "Wine for the tea room",
           "then": "Tab"
         },
         {
           "action": "sheetType",
-          "text": "a",
+          "text": "b",
           "then": "Tab",
-          "caption": "The code letter sorts it. A is your main product.",
-          "headline": "Letter A",
-          "keyWord": "A",
-          "instruction": "Enter the income code letter.",
+          "caption": "The code letter sorts it. B is the wine, which takes VAT at 20%.",
+          "headline": "Letter B: wine",
+          "keyWord": "B",
+          "instruction": "Enter the income code letter, such as b for the wine.",
           "crop": {
             "cells": "Apr!A1:H17"
           }
@@ -255,6 +255,20 @@
           "crop": {
             "cells": "Apr!A1:H8"
           }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!F1",
+          "caption": "Save the workbook. The accounts read the month's sales from it.",
+          "headline": "Save the workbook",
+          "keyWord": "Save",
+          "instruction": "Save Sales.xlsx before you open Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "Apr!A1:H17"
+          }
+        },
+        {
+          "action": "sheetSave"
         }
       ]
     },
@@ -298,11 +312,11 @@
         },
         {
           "action": "sheetPoint",
-          "cell": "Apr!A4",
-          "caption": "When the sheet agrees with the bank statement, the reconciliation reads the same.",
+          "cell": "Apr!A3",
+          "caption": "Enter the balance on the bank statement here. The sheet reconciles to it.",
           "headline": "Reconcile the bank",
           "keyWord": "reconcile",
-          "instruction": "Enter the statement balance and check the reconciliation cell.",
+          "instruction": "Enter the month-end balance from the bank statement in cell A3.",
           "crop": {
             "cells": "Apr!A1:J9"
           }
@@ -350,9 +364,9 @@
         {
           "action": "sheetPoint",
           "cell": "VATQtr1!G17",
-          "caption": "It fills the nine boxes. Submit reads them from the saved package.",
-          "headline": "The nine boxes",
-          "keyWord": "nine boxes",
+          "caption": "It fills boxes 1 to 7. Submit reads them from the saved package.",
+          "headline": "Boxes 1 to 7",
+          "keyWord": "boxes",
           "instruction": "Save the package and drop it on DIY Accounting Submit's VAT return form.",
           "crop": {
             "cells": "VATQtr1!B2:G23"
@@ -425,6 +439,12 @@
         {
           "action": "sheetZoom",
           "percent": 120
+        },
+        {
+          "action": "sheetWidenColumns",
+          "sheet": "Boardmeeting",
+          "columns": ["F"],
+          "widthMm": 60
         },
         {
           "action": "sheetCell",
@@ -590,7 +610,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "CorporationTax!K35",
+          "cell": "CorporationTax!C35",
           "caption": "CorporationTax works out the tax on the year's profit.",
           "headline": "Corporation Tax",
           "keyWord": "Corporation Tax",

@@ -73,6 +73,47 @@ describe("sheet actions in the scene script", () => {
     expect(groupFor("sheetPrepare")).toBeNull();
     expect(groupFor("sheetZoom")).toBeNull();
     expect(groupFor("sheetHideColumns")).toBeNull();
+    expect(groupFor("sheetWidenColumns")).toBeNull();
+  });
+
+  test("a sheetWidenColumns step names a sheet, column letters and a width in millimetres", () => {
+    const script = JSON.parse(fs.readFileSync("videos/accounting-spreadsheet-profit.json", "utf8"));
+    const withStep = (step) => ({ ...script, scenes: [{ id: "setup", chapter: "Setup", offCamera: true, steps: [step] }] });
+    expect(() =>
+      validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"], widthMm: 55 })),
+    ).not.toThrow();
+    expect(() => validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["f"], widthMm: 55 }))).toThrow(
+      /columns/,
+    );
+    expect(() => validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"] }))).toThrow(/widthMm/);
+    expect(() => validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"], widthMm: 0 }))).toThrow(
+      /widthMm/,
+    );
+  });
+
+  test("sheetWidenColumns sets the width of the column the cursor is in, in hundredths of a millimetre", async () => {
+    const sent = [];
+    const page = {
+      waitForTimeout: vi.fn(async () => {}),
+      waitForFunction: vi.fn(async () => {}),
+      evaluate: vi.fn(async (fn, arg) => {
+        globalThis.window = { app: { map: { sendUnoCommand: (command, args) => sent.push([command, args]) } } };
+        try {
+          return fn(arg);
+        } finally {
+          delete globalThis.window;
+        }
+      }),
+    };
+    await executeAction(
+      page,
+      { action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"], widthMm: 55 },
+      { sceneId: "dividend", stepIndex: 0 },
+    );
+    expect(sent).toEqual([
+      [".uno:GoToCell", { ToPoint: { type: "string", value: "$Boardmeeting.F1" } }],
+      [".uno:ColumnWidth", { ColumnWidth: { type: "unsigned short", value: 5500 } }],
+    ]);
   });
 
   test("a sheetHideColumns step names a sheet and column letters", () => {

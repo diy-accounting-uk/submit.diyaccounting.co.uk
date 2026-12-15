@@ -22,6 +22,7 @@ import {
   prepareWorkbook,
   setZoom,
   hideColumns,
+  widenColumns,
   goToCell,
   libreOfficeReference,
   cellCursorRect,
@@ -805,6 +806,11 @@ async function doSheetHideColumns(page, step) {
   return { waitMs: 0, rect: null };
 }
 
+async function doSheetWidenColumns(page, step) {
+  await widenColumns(page, step.sheet, step.columns, step.widthMm);
+  return { waitMs: 0, rect: null };
+}
+
 async function doSheetZoom(page, step) {
   await setZoom(page, step.percent);
   return { waitMs: 0, rect: null };
@@ -854,6 +860,7 @@ const HANDLERS = {
   sheetPrepare: doSheetPrepare,
   sheetZoom: doSheetZoom,
   sheetHideColumns: doSheetHideColumns,
+  sheetWidenColumns: doSheetWidenColumns,
   sheetCell: doSheetCell,
   sheetType: doSheetType,
   sheetPoint: (page, step, ctx) => doSheetCell(page, { ...step, dwellMs: step.dwellMs ?? 600 }, ctx),

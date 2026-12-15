@@ -362,11 +362,21 @@ of a package starts with an off-camera `goto` to `/?workbook=<file name>`.
 
 | Script                     | Fixture   | Scenes |
 | -------------------------- | --------- | ------ |
-| `manual-basic-sole-trader` | `L1.xlsx` | 6      |
-| `manual-self-employed`     | `L4.zip`  | 8      |
-| `manual-company`           | `L7.zip`  | 14     |
-| `manual-taxi-driver`       | `L8.xlsx` | 9      |
-| `manual-payslip`           | `L7.zip`  | 10     |
+| `manual-basic-sole-trader` | `L1/BasicSoleTrader.xlsx` | 6      |
+| `manual-self-employed`     | `L4/SelfEmployed.zip`  | 8      |
+| `manual-company`           | `L7/Company.zip`  | 14     |
+| `manual-taxi-driver`       | `L8/TaxiDriver.xlsx` | 9      |
+| `manual-payslip`           | `L7/Company.zip`  | 10     |
+
+A package's workbooks link to each other (Financialaccounts.xlsx reads `Sales.xlsx` `Apr!$P$1`).
+Collabora opens each workbook alone in its own jail, so its "links to external content" toast's
+Allow cannot load a linked workbook. The sheet host writes each link's cached values from the
+package's workbooks as last saved when it serves a workbook (`scripts/lib/video/externalLinkCache.js`),
+and `sheetPrepare` hides the toast. A scene that types in one workbook saves it with `sheetSave`
+before a workbook that links to it opens.
+
+A note the workbook saves as always shown (the marginal relief note on `CorporationTax` I31) stays
+on screen: Collabora ignores `.uno:HideNote`, `.uno:ShowNote` and `.uno:HideAllNotes` for it.
 
 The address box shows a defined name in place of the address for a named cell (`VitalTax!C5`
 shows `Q1_IncomeTurnover`), and nothing for a cell inside a merge other than its top-left one. In
