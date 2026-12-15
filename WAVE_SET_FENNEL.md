@@ -55,7 +55,7 @@ Gate depth: the simulator suites and the proxy suites (operator, 2026-12-12). DO
 
 ## Status
 
-defined 2026-12-12 (set 3 of 3); its rows are on `NEXT.md` since 2026-12-14 (operator); approved 2026-12-14 (`/collab-loop fennel`); started 2026-12-14 14:20Z on the cloud workers. MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 (operator). DGS3, AA35 and DGS13 moved here from equinox on 2026-12-13 (operator).
+defined 2026-12-12 (set 3 of 3); its rows are on `NEXT.md` since 2026-12-14 (operator); approved 2026-12-14 (`/collab-loop fennel`); started 2026-12-14 14:20Z on the cloud workers. MAN12 to MAN18, MAN20 to MAN25, GLP8 and SUB6 joined on 2026-12-13 (operator). DGS3, AA35 and DGS13 moved here from equinox on 2026-12-13 (operator). Spreadsheets A (PR #248, b8510e615) and spreadsheets B (PR #250, b1583173d) are on prod (2026-12-15), with diya-gl 1.2.117 and 1.2.118; Submit 1 and Submit 2 remain.
 
 ## The goal
 
