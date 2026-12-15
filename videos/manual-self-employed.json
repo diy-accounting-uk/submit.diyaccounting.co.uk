@@ -1,0 +1,473 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "manual-self-employed",
+  "title": "The Self Employed workbooks: sales, VAT, vehicles, wages and the year's tax",
+  "description": "A VAT-registered cheese shop keeps its year in the Self Employed Excel package: business details, a sale and a purchase, the VAT rate and a quarter's VAT return, the vehicle rows on the fixed assets schedule, a payslip and the wages interface, and the income tax and profit forecast sheets. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L4/SelfEmployed.zip --saved-package target/collabora/manual-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "accounts-setup",
+      "chapter": "Install and enable editing",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Business Details!A1"
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "chapter": "Install and enable editing",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Business Details!C5",
+          "caption": "The Self Employed package is nine workbooks. Choose Enable Editing in each one.",
+          "headline": "Nine workbooks",
+          "keyWord": "Enable Editing",
+          "instruction": "Unzip the package into one folder, open Financialaccounts.xlsx and choose Enable Editing.",
+          "crop": {
+            "cells": "Business Details!A1:H20"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Business Details!C17",
+          "caption": "Business Details holds your name, business and address for the tax pages.",
+          "headline": "Business Details",
+          "keyWord": "Business Details",
+          "crop": {
+            "cells": "Business Details!A1:H20"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sales-setup",
+      "chapter": "A sale and a purchase",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A1"
+        }
+      ]
+    },
+    {
+      "id": "sale",
+      "chapter": "A sale and a purchase",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A15",
+          "caption": "Each sale goes on the next empty row of the month's sheet in Sales.xlsx.",
+          "headline": "April's sales",
+          "keyWord": "sale",
+          "instruction": "Open Sales.xlsx, choose the month's sheet and go to the first empty row.",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "29/04/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Lantern Tea Room",
+          "then": "Tab",
+          "caption": "Type the date and the customer.",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "CCS-140",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Wine for the tea room",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "b",
+          "then": "Tab",
+          "caption": "The income letter sorts it. B is the wine, which takes VAT at 20%.",
+          "headline": "Letter B: wine",
+          "keyWord": "B",
+          "instruction": "Enter the income code letter, such as b for the wine.",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "180",
+          "then": "Enter",
+          "caption": "And the amount with VAT: £180.",
+          "headline": "Amount: £180",
+          "keyWord": "180",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G1",
+          "caption": "The month's total takes in the sale, and the profit and loss account with it.",
+          "headline": "The month's sales total",
+          "keyWord": "total",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vat-rate",
+      "chapter": "VAT",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!H2",
+          "caption": "If you are VAT registered, the VAT rate goes at the top of each month's sales.",
+          "headline": "The VAT rate",
+          "keyWord": "VAT rate",
+          "instruction": "Enter your VAT rate in cell H2 of each month's sheet, or leave it blank if you are not registered.",
+          "crop": {
+            "cells": "Apr!A1:I8"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H6",
+          "caption": "The sheet then works out the VAT in each sale.",
+          "headline": "VAT on each sale",
+          "keyWord": "VAT",
+          "crop": {
+            "cells": "Apr!A1:I8"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G1",
+          "caption": "Save the workbook. The accounts read the month's sales from it.",
+          "headline": "Save the workbook",
+          "keyWord": "Save",
+          "instruction": "Save Sales.xlsx before you open Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "Apr!A1:I17"
+          }
+        },
+        {
+          "action": "sheetSave"
+        }
+      ]
+    },
+    {
+      "id": "vat-setup",
+      "chapter": "VAT",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Vat.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!A1"
+        }
+      ]
+    },
+    {
+      "id": "vat-return",
+      "chapter": "VAT",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!G5",
+          "caption": "Vat.xlsx works out each quarter's return. The quarter end goes here.",
+          "headline": "The quarter's VAT return",
+          "keyWord": "VAT return",
+          "instruction": "Open Vat.xlsx and enter the quarter's end date in cell G5.",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G17",
+          "caption": "It fills boxes 1 to 7 of the return. Box 5 is the VAT you pay.",
+          "headline": "Box 5: VAT to pay",
+          "keyWord": "Box 5",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        }
+      ]
+    },
+    {
+      "id": "assets-setup",
+      "chapter": "Vehicles",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Fixedassets.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!A1"
+        }
+      ]
+    },
+    {
+      "id": "vehicles",
+      "chapter": "Vehicles",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C39",
+          "caption": "A car goes on one of the Cars rows, with its date, description and cost.",
+          "headline": "The Cars rows",
+          "keyWord": "Cars",
+          "instruction": "In Fixedassets.xlsx, enter a car on a Motor Vehicles - Cars row of the Schedule sheet.",
+          "crop": {
+            "cells": "Schedule!B36:M44"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!M38",
+          "caption": "Enter each vehicle's private use as a percentage. It reduces the allowance.",
+          "headline": "Private use",
+          "keyWord": "private use",
+          "crop": {
+            "cells": "Schedule!B36:M44"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payslips-setup",
+      "chapter": "Wages",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Employee!A1"
+        }
+      ]
+    },
+    {
+      "id": "payslip",
+      "chapter": "Wages",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Employee!D15",
+          "caption": "Payslips.xlsx holds each employee's details and works out their pay.",
+          "headline": "The employee",
+          "keyWord": "employee",
+          "instruction": "Open Payslips.xlsx and enter each employee on the Employee sheet.",
+          "crop": {
+            "cells": "Employee!B13:M30"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Employee!D28",
+          "caption": "M pays them monthly, W weekly.",
+          "headline": "Monthly or weekly",
+          "keyWord": "monthly",
+          "crop": {
+            "cells": "Employee!B13:M30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "results-setup",
+      "chapter": "Income tax and the forecast",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "Wagesinterface",
+          "columns": ["J"]
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Wagesinterface!A1"
+        }
+      ]
+    },
+    {
+      "id": "wages-interface",
+      "chapter": "Wages",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Wagesinterface!C2",
+          "caption": "The Wages Interface takes each month's pay into the accounts.",
+          "headline": "The Wages Interface",
+          "keyWord": "Wages Interface",
+          "instruction": "Copy each month's wages totals to the Wagesinterface sheet.",
+          "crop": {
+            "cells": "Wagesinterface!B2:I10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "income-tax",
+      "chapter": "Income tax and the forecast",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Income Tax!E5",
+          "caption": "The Income Tax sheet gives an estimate of the tax on the year's profit.",
+          "headline": "Income tax estimate",
+          "keyWord": "Income Tax",
+          "instruction": "Open the Income Tax sheet to read the estimate.",
+          "crop": {
+            "cells": "Income Tax!B2:E12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit Forecast!C2",
+          "caption": "Profit Forecast sets the months so far against the rest of the year.",
+          "headline": "Profit Forecast",
+          "keyWord": "forecast",
+          "instruction": "Open Profit Forecast to plan the rest of the year.",
+          "crop": {
+            "cells": "Profit Forecast!B2:H6"
+          }
+        },
+        {
+          "action": "hold",
+          "ms": 5000
+        }
+      ]
+    }
+  ]
+}

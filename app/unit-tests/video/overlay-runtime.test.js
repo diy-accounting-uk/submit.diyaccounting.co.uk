@@ -172,6 +172,45 @@ describe("overlay-runtime.js", () => {
     return globalThis.window.__svc;
   }
 
+  test("clears the pointer trail once no stamp has landed for two seconds", async () => {
+    let now = 0;
+    let frames = [];
+    const cleared = [];
+    globalThis.performance = { now: () => now };
+    globalThis.requestAnimationFrame = (fn) => frames.push(fn);
+    const createElement = globalThis.document.createElement;
+    globalThis.document.createElement = (tag) => {
+      const node = createElement(tag);
+      if (tag === "canvas") node.getContext = () => ({ ...fakeCanvasContext(), clearRect: () => cleared.push(now) });
+      return node;
+    };
+    const runFrames = (until, stepMs = 16) => {
+      while (now < until) {
+        now += stepMs;
+        const due = frames;
+        frames = [];
+        due.forEach((fn) => fn(now));
+      }
+    };
+
+    const svc = loadRuntime();
+    let movedAt = null;
+    const moved = svc.pointTo(400, 300).then(() => (movedAt = now));
+    while (movedAt === null) {
+      runFrames(now + 16);
+      await Promise.resolve();
+    }
+    await moved;
+    expect(cleared).toEqual([]);
+
+    runFrames(movedAt + 1900);
+    expect(cleared).toEqual([]);
+    runFrames(movedAt + 2100);
+    expect(cleared).toHaveLength(1);
+    runFrames(movedAt + 5000);
+    expect(cleared).toHaveLength(1);
+  });
+
   test("chapter() builds its element on demand on a document whose DOMContentLoaded has not fired", () => {
     const svc = loadRuntime();
     expect(scheduledDomContentLoaded).toBeTypeOf("function"); // ready() deferred the build; never invoked below

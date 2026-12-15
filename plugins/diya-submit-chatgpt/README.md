@@ -3,7 +3,7 @@
 
 # DIY Accounting Submit for ChatGPT
 
-The package source for the OpenAI plugin directory. It names one MCP server, `https://submit.diyaccounting.co.uk/mcp`, and one skill.
+The package source for the OpenAI plugin directory. It names one MCP server, `https://submit.diyaccounting.co.uk/mcp`, and two skills: `file-a-uk-vat-return` and `tutor-bookkeeping`.
 
 ## Build the ZIP
 

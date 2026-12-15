@@ -172,7 +172,8 @@
         },
         {
           "action": "click",
-          "target": "#triggerBtn"
+          "target": "#triggerBtn",
+          "expectsNavigation": true
         },
         {
           "action": "hmrcAuthorise",

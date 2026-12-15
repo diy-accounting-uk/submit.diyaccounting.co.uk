@@ -45,11 +45,36 @@ const COMMON_STYLES = `
     label { display: block; font-weight: bold; margin-top: 15px; }
 `;
 
+const SUBJECT_WORDING = {
+  "vat": {
+    subject: "your VAT information",
+    permissions: ["View your VAT information", "View your VAT obligations", "Submit VAT returns on your behalf"],
+  },
+  "self-assessment": {
+    subject: "your Income Tax (Self Assessment) information",
+    permissions: ["View your Income Tax (Self Assessment) information", "Send Income Tax updates on your behalf"],
+  },
+};
+
+export function grantWording(scope) {
+  const subjects = [];
+  for (const token of String(scope || "read:vat write:vat").split(/\s+/)) {
+    const subject = token.split(":")[1];
+    if (SUBJECT_WORDING[subject] && !subjects.includes(subject)) subjects.push(subject);
+  }
+  if (subjects.length === 0) subjects.push("vat");
+  return {
+    subject: subjects.map((name) => SUBJECT_WORDING[name].subject).join(" and "),
+    permissions: subjects.flatMap((name) => SUBJECT_WORDING[name].permissions),
+  };
+}
+
 /**
  * Step 1: Generate the HMRC permission page HTML
  * This mimics the HMRC grant authorization page with "Continue" button
  */
 function generatePermissionPage(clientId, redirectUri, scope, state) {
+  const wording = grantWording(scope);
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -72,11 +97,10 @@ function generatePermissionPage(clientId, redirectUri, scope, state) {
       This page simulates the HMRC OAuth grant authorization flow.
     </div>
     <p id="appNameParagraph">DIY Accounting Submit</p>
-    <p>is requesting permission to access your VAT information.</p>
+    <p>is requesting permission to access ${wording.subject}.</p>
     <div class="scope-list">
       <div class="scope-item"><strong>Scope:</strong> ${scope || "read:vat write:vat"}</div>
-      <div class="scope-item">Submit VAT returns on your behalf</div>
-      <div class="scope-item">View your VAT obligations</div>
+${wording.permissions.map((permission) => `      <div class="scope-item">${permission}</div>`).join("\n")}
     </div>
     <form method="POST" action="/oauth/authorize">
       <input type="hidden" name="redirect_uri" value="${redirectUri}">
@@ -169,6 +193,7 @@ function generateCredentialsPage(clientId, redirectUri, scope, state) {
  * Shows #givePermission button
  */
 function generateGrantPermissionPage(clientId, redirectUri, scope, state) {
+  const wording = grantWording(scope);
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -186,8 +211,7 @@ function generateGrantPermissionPage(clientId, redirectUri, scope, state) {
     </div>
     <p>DIY Accounting Submit is requesting permission to:</p>
     <ul>
-      <li>View your VAT information</li>
-      <li>Submit VAT returns on your behalf</li>
+${wording.permissions.map((permission) => `      <li>${permission}</li>`).join("\n")}
     </ul>
     <form method="POST" action="/oauth/authorize">
       <input type="hidden" name="redirect_uri" value="${redirectUri}">

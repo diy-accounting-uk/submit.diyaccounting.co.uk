@@ -8,7 +8,8 @@
 //   GET  /                       opens the package's first workbook in the editor
 //   GET  /?workbook=Sales.xlsx   opens that workbook
 //   GET  /wopi/files/<id>        WOPI CheckFileInfo
-//   GET  /wopi/files/<id>/contents  the workbook as it came in the package
+//   GET  /wopi/files/<id>/contents  the workbook as it came in the package, its links' cached
+//                                   values taken from the package's workbooks as last saved
 //   POST /wopi/files/<id>/contents  a save: kept for that workbook, and the saved package written
 //   GET  /package.zip            the package with every saved workbook in place
 // Every page load opens a fresh, pristine copy of the workbook under a new file id, so a second
@@ -18,6 +19,7 @@
 import fs from "fs";
 import path from "path";
 import { packageWithSaves, writeZip } from "./packageZip.js";
+import { refreshExternalLinks } from "./externalLinkCache.js";
 
 const FILE_ID = /^\/wopi\/files\/(\d+)-\d+(\/contents)?$/;
 
@@ -36,6 +38,8 @@ export function createSheetHost({ entries, workbooks, editUrl, wopiBase, savedPa
   let loads = 0;
 
   const savedPackage = () => writeZip(packageWithSaves(entries, saved));
+  const openedBytes = (workbook) =>
+    refreshExternalLinks(workbook.bytes, new Map(workbooks.map((each) => [each.name, saved.get(each.name) ?? each.bytes])));
 
   async function handle(req, res) {
     const url = new URL(req.url, "http://host");
@@ -52,7 +56,7 @@ export function createSheetHost({ entries, workbooks, editUrl, wopiBase, savedPa
         res.end(
           JSON.stringify({
             BaseFileName: workbook.name,
-            Size: workbook.bytes.length,
+            Size: openedBytes(workbook).length,
             OwnerId: "video",
             UserId: "video",
             UserFriendlyName: userName,
@@ -64,7 +68,7 @@ export function createSheetHost({ entries, workbooks, editUrl, wopiBase, savedPa
         return;
       }
       if (file[2] && req.method === "GET") {
-        res.end(workbook.bytes);
+        res.end(openedBytes(workbook));
         return;
       }
       if (file[2] && req.method === "POST") {

@@ -183,6 +183,7 @@
         {
           "action": "click",
           "target": "#retrieveBtn",
+          "expectsNavigation": true,
           "caption": "The first request sends you to HMRC to grant access.",
           "headline": "Ask HMRC for access",
           "keyWord": "access",

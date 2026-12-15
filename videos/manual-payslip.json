@@ -1,0 +1,313 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "manual-payslip",
+  "title": "The Payslip workbook: employees, monthly pay, payslips and HMRC payments",
+  "description": "A company runs its payroll in the Payslip workbook of the Company Excel package: the sheets, the employer and employee details, a starter, the monthly pay block, the payslips, the PAYE payment to HMRC, statutory sick pay, a leaver, the wages interface and a director. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L7/Company.zip --saved-package target/collabora/manual-payslip.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "setup",
+      "chapter": "The sheets",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Employee!A1"
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "chapter": "The sheets",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Employee!B3",
+          "caption": "The Payslip workbook has an Employee sheet, a sheet a month, payslips and payments.",
+          "headline": "The Payslip workbook",
+          "keyWord": "Payslip",
+          "instruction": "Open Payslips.xlsx.",
+          "crop": {
+            "cells": "Employee!B3:M10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "chapter": "Employer and employee",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Employee!D5",
+          "caption": "Enter the business name and address once.",
+          "headline": "The employer",
+          "keyWord": "business",
+          "instruction": "Enter the business details at the top of the Employee sheet.",
+          "crop": {
+            "cells": "Employee!B3:M10"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Employee!D15",
+          "caption": "Each employee has a block: name, start date and how often they are paid.",
+          "headline": "The employee",
+          "keyWord": "employee",
+          "instruction": "Enter each employee's details in their block.",
+          "crop": {
+            "cells": "Employee!B13:M30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starter",
+      "chapter": "A starter",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Employee!D24",
+          "caption": "A starter's first day goes here. Someone already employed starts on 6 April.",
+          "headline": "Starting date",
+          "keyWord": "starter",
+          "instruction": "Enter a new employee's starting date.",
+          "crop": {
+            "cells": "Employee!B13:M30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "monthly",
+      "chapter": "Monthly pay",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M51",
+          "caption": "Each month's sheet has a monthly block: gross pay for each person.",
+          "headline": "The monthly block",
+          "keyWord": "gross",
+          "instruction": "Enter each person's gross pay in the month's monthly block.",
+          "crop": {
+            "cells": "Apr!B48:T56"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!N53",
+          "caption": "It works out the income tax and National Insurance.",
+          "headline": "Tax and NI",
+          "keyWord": "tax",
+          "crop": {
+            "cells": "Apr!B48:T56"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!R53",
+          "caption": "And the net pay to pay them.",
+          "headline": "Net pay",
+          "keyWord": "net pay",
+          "crop": {
+            "cells": "Apr!B48:T56"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payslips",
+      "chapter": "Payslips",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Payslips!F3",
+          "caption": "Payslips prints them: M for monthly, then the month number.",
+          "headline": "Print the payslips",
+          "keyWord": "payslips",
+          "instruction": "On Payslips, enter M and the month number, then print.",
+          "crop": {
+            "cells": "Payslips!B3:G4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "chapter": "Paying HMRC",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Payment!C4",
+          "caption": "Payment gives what to pay HMRC each month, due on the 22nd.",
+          "headline": "Pay HMRC by the 22nd",
+          "keyWord": "22nd",
+          "instruction": "Pay HMRC the amount on the Payment sheet by the 22nd of the next month.",
+          "crop": {
+            "cells": "Payment!B2:N6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ssp",
+      "chapter": "Statutory sick pay",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G3",
+          "caption": "Statutory sick pay goes in the SSP column of the month.",
+          "headline": "Statutory sick pay",
+          "keyWord": "SSP",
+          "instruction": "Enter statutory sick pay in the SSP column.",
+          "crop": {
+            "cells": "Apr!B3:G6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaver",
+      "chapter": "A leaver",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Employee!D26",
+          "caption": "When someone leaves, enter their leaving date.",
+          "headline": "Leaving date",
+          "keyWord": "leaver",
+          "instruction": "Enter the leaving date in the employee's block.",
+          "crop": {
+            "cells": "Employee!B13:M30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "director",
+      "chapter": "Directors",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Employee!D30",
+          "caption": "D marks a director, whose National Insurance works on the year.",
+          "headline": "D for a director",
+          "keyWord": "director",
+          "instruction": "Enter D for a director.",
+          "crop": {
+            "cells": "Employee!B13:M30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "interface-setup",
+      "chapter": "The wages interface",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "WagesInterface",
+          "columns": ["J"]
+        },
+        {
+          "action": "sheetCell",
+          "cell": "WagesInterface!A1"
+        }
+      ]
+    },
+    {
+      "id": "wages-interface",
+      "chapter": "The wages interface",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "WagesInterface!C2",
+          "caption": "The accounts take each month's payroll totals from here.",
+          "headline": "Into the accounts",
+          "keyWord": "accounts",
+          "instruction": "Copy each month's payroll totals to the WagesInterface sheet.",
+          "crop": {
+            "cells": "WagesInterface!B2:I8"
+          }
+        },
+        {
+          "action": "hold",
+          "ms": 5000
+        }
+      ]
+    }
+  ]
+}

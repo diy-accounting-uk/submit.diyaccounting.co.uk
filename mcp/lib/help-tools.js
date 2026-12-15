@@ -2,12 +2,12 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // @capability MCP-29 Answer help questions and the DIYA-GL book format from the hosted connector
-// - **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, the shape of a DIYA-GL book, or a CT600 box.
-// - **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles and the DIYA-GL book format's specification sections against a question and answers each match's title, a two-line summary and its public address. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
-// - **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base again)
+// - **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, a spreadsheet manual's section, a bookkeeping course lesson, the shape of a DIYA-GL book, or a CT600 box.
+// - **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles, the DIYA-GL book format's specification sections, the spreadsheet manuals' sections and the bookkeeping course's lessons against a question and answers each match's title, a two-line summary and its public address; a manual section or a lesson also answers its sheets and cells, the sources of its rules, its video addresses and, for a lesson, the manual sections it cites. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
+// - **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base, manuals, course and references again)
 // - **Entry:** `mcp/lib/help-tools.js:findHelp`; `mcp/lib/help-tools.js:bookFormat`; `scripts/build-mcp-help-index.mjs:buildHelpIndex`
 // - **Files:** mcp/lib/help-tools.js, mcp/lib/help-index.json, scripts/build-mcp-help-index.mjs, mcp/test/help-tools.test.js, app/unit-tests/scripts/buildMcpHelpIndex.test.js
-// - **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index
+// - **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index, manual, course, sidecar
 // - **Related:** MCP-01
 // @end-capability
 
@@ -18,7 +18,16 @@ import { readFileSync } from "node:fs";
 const INDEX_URL = new URL("./help-index.json", import.meta.url);
 export const GUIDE_URL = "https://submit.diyaccounting.co.uk/guide.html";
 export const KNOWLEDGE_BASE_PAGE_URL = "https://spreadsheets.diyaccounting.co.uk/knowledge-base.html";
-export const HELP_SOURCES = { "guide": "Submit guide", "knowledge-base": "diya-gl knowledge base", "book-format": "DIYA-GL book format" };
+export const HELP_SOURCES = {
+  "guide": "Submit guide",
+  "knowledge-base": "diya-gl knowledge base",
+  "book-format": "DIYA-GL book format",
+  "manual": "DIY Accounting manual",
+  "course": "Bookkeeping course",
+};
+export const SPREADSHEET_MANUALS_URL = "https://spreadsheets.diyaccounting.co.uk/guides/";
+// What a manual section or a course lesson carries beyond its address, answered only when it has some.
+const SECTION_DETAILS = ["sheets", "cells", "rules", "videos", "manual"];
 export const DEFAULT_MATCHES = 5;
 export const MAX_MATCHES = 10;
 
@@ -66,9 +75,10 @@ export function scoreOf(entry, terms, phrase) {
 }
 
 /**
- * The guide sections, knowledge base articles and book format sections that answer a question, best first.
+ * The guide sections, knowledge base articles, book format sections, manual sections and course lessons that
+ * answer a question, best first.
  * @param {Object} _session - unused: the help index is the same for every caller
- * @param {{query: string, source?: "guide"|"knowledge-base"|"book-format", limit?: number}} args
+ * @param {{query: string, source?: "guide"|"knowledge-base"|"book-format"|"manual"|"course", limit?: number}} args
  */
 export function findHelp(_session, { query, source, limit = DEFAULT_MATCHES } = {}) {
   const terms = queryTerms(query);
@@ -83,12 +93,18 @@ export function findHelp(_session, { query, source, limit = DEFAULT_MATCHES } = 
     .filter((candidate) => candidate.score > 0)
     .sort((a, b) => b.score - a.score || a.order - b.order)
     .slice(0, count)
-    .map(({ entry }) => ({ source: entry.source, title: entry.title, summary: entry.summary, url: entry.url }));
+    .map(({ entry }) => ({
+      source: entry.source,
+      title: entry.title,
+      summary: entry.summary,
+      url: entry.url,
+      ...Object.fromEntries(SECTION_DETAILS.filter((field) => entry[field]).map((field) => [field, entry[field]])),
+    }));
   if (matches.length > 0) return { query, matches };
   return {
     query,
     matches,
-    note: `Nothing in the Submit guide, the diya-gl knowledge base or the DIYA-GL book format matches. The guide is ${GUIDE_URL} and the knowledge base is ${KNOWLEDGE_BASE_PAGE_URL}.`,
+    note: `Nothing in the Submit guide, the diya-gl knowledge base, the DIYA-GL book format, the spreadsheet manuals or the bookkeeping course matches. The guide is ${GUIDE_URL}, the knowledge base is ${KNOWLEDGE_BASE_PAGE_URL} and the manuals are ${SPREADSHEET_MANUALS_URL}.`,
   };
 }
 

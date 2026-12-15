@@ -4,9 +4,11 @@
 // app/unit-tests/video/calculationFigures.test.js
 //
 // HMRC's sandbox answers a calculation retrieve that carries no Gov-Test-Scenario with its
-// schema-boundary example body (-99999999999.99). A scene script that retrieves a calculation
-// must pick one of the realistic calculation scenarios first, and no script may fill or expect
-// that placeholder.
+// schema-boundary example body (-99999999999.99). A scene script that can run against the
+// sandbox and retrieves a calculation must pick one of the realistic calculation scenarios
+// first, and no script may fill or expect that placeholder. A script that runs only against the
+// simulator may retrieve with no scenario: the simulator works that calculation from the
+// figures the script sent.
 
 import fs from "fs";
 import path from "path";
@@ -41,7 +43,12 @@ function calculationRetrieveIndex(scene) {
   );
 }
 
+function runsOnlyOnSimulator(script) {
+  return Array.isArray(script.environments) && script.environments.length > 0 && script.environments.every((env) => env === "simulator");
+}
+
 function scenesRetrievingWithoutScenario(script) {
+  if (runsOnlyOnSimulator(script)) return [];
   return script.scenes.filter((scene) => {
     const retrieveIndex = calculationRetrieveIndex(scene);
     if (retrieveIndex === -1) return false;
@@ -65,6 +72,12 @@ describe("calculation figures in scene scripts", () => {
       expect(scenesRetrievingWithoutScenario(script).map((scene) => scene.id)).toEqual([]);
     },
   );
+
+  test("a script that runs only on the simulator may retrieve with no scenario", () => {
+    const scene = { id: "calc", steps: [{ action: "click", target: "#showEarlierYearBtn" }] };
+    expect(scenesRetrievingWithoutScenario({ environments: ["simulator"], scenes: [scene] })).toEqual([]);
+    expect(scenesRetrievingWithoutScenario({ environments: ["simulator", "ci"], scenes: [scene] }).map((s) => s.id)).toEqual(["calc"]);
+  });
 
   test("a scene that retrieves a calculation with no scenario is rejected", () => {
     const script = { scenes: [{ id: "calc", steps: [{ action: "click", target: "#showEarlierYearBtn" }] }] };

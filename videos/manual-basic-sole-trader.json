@@ -1,0 +1,368 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "manual-basic-sole-trader",
+  "title": "The Basic Sole Trader workbook: a year from the first sale to the tax return",
+  "description": "A cheese shop keeps a year in the Basic Sole Trader Excel workbook: business details, a sale and a purchase in April, the stock count at a month end, a van on the fixed assets sheet, the year's profit and loss and the SE Short boxes. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L1/BasicSoleTrader.xlsx --saved-package target/collabora/manual-basic-sole-trader.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "setup",
+      "chapter": "Download and open",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Home!B2"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "chapter": "Download and open",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Home!C8",
+          "caption": "This is the Basic Sole Trader workbook. Each month has a sales sheet and a purchases sheet.",
+          "headline": "The Basic Sole Trader workbook",
+          "keyWord": "Basic Sole Trader",
+          "instruction": "Download the Basic Sole Trader workbook from the spreadsheets site and open it in Excel.",
+          "crop": {
+            "cells": "Home!B2:E19"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Business Details!C5",
+          "caption": "Choose Enable Editing, then enter your business name and address.",
+          "headline": "Enable editing",
+          "keyWord": "Enable Editing",
+          "instruction": "Choose Enable Editing, then fill in the Business Details sheet.",
+          "crop": {
+            "cells": "Business Details!A1:H15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-entries",
+      "chapter": "First sales and purchases",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!A8",
+          "caption": "Each sale goes on the next empty row of its month's sheet.",
+          "headline": "April's sales",
+          "keyWord": "sale",
+          "instruction": "Open the SalesApr sheet and go to the first empty row.",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "28/04/2026",
+          "then": "Tab",
+          "caption": "Type the date of the sale.",
+          "headline": "Date of the sale",
+          "keyWord": "date",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Shop takings",
+          "then": "Tab",
+          "caption": "Then who paid you.",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "TILL-05",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bank",
+          "then": "Tab",
+          "caption": "Then how you were paid: cash or bank.",
+          "headline": "How you were paid",
+          "keyWord": "Bank",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "1490",
+          "then": "Enter",
+          "caption": "And the amount of the sale: £1,490.",
+          "headline": "Amount: £1,490",
+          "keyWord": "1,490",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "SalesApr!F1",
+          "caption": "The month's total at the top goes up by the sale.",
+          "headline": "The month's total",
+          "keyWord": "total",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A10",
+          "caption": "A purchase goes on the purchases sheet for the same month.",
+          "headline": "April's purchases",
+          "keyWord": "purchase",
+          "instruction": "Open the PurchasesApr sheet and go to the first empty row.",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "29/04/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Dale Packaging",
+          "then": "Tab",
+          "caption": "Type the date and the supplier.",
+          "headline": "The supplier",
+          "keyWord": "supplier",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "DP-118",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bank",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "o",
+          "then": "Tab",
+          "caption": "The expense letter sorts it. O is other expenses.",
+          "headline": "Letter O: other",
+          "keyWord": "O",
+          "instruction": "Enter the expense code letter for the purchase.",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "64",
+          "then": "Enter",
+          "caption": "And the amount you paid: £64.",
+          "headline": "Amount: £64",
+          "keyWord": "64",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!G1",
+          "caption": "The month's purchases total takes it in.",
+          "headline": "The month's purchases",
+          "keyWord": "purchases",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "chapter": "Stock and the month end",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!J6",
+          "caption": "Stock you buy to sell takes the letter S and goes in the stock column.",
+          "headline": "Stock purchases",
+          "keyWord": "S",
+          "instruction": "Use the letter s for goods you buy to sell.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesStock!D7",
+          "caption": "At each month end, count the stock and enter its value at cost.",
+          "headline": "The month-end stock count",
+          "keyWord": "stock",
+          "instruction": "On PurchasesStock, enter the value of the stock you counted at each month end.",
+          "crop": {
+            "cells": "PurchasesStock!B2:D12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "van",
+      "chapter": "Fixed assets: a van",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Fixed Assets!C103",
+          "caption": "A van bought in the year goes on a new vans row, with its date and cost.",
+          "headline": "A van bought this year",
+          "keyWord": "van",
+          "instruction": "Enter a vehicle you bought in the year on a new Motor Vehicles row.",
+          "crop": {
+            "cells": "Fixed Assets!B100:K110"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Fixed Assets!K103",
+          "caption": "The annual investment allowance sets its cost against this year's profit.",
+          "headline": "Annual investment allowance",
+          "keyWord": "allowance",
+          "crop": {
+            "cells": "Fixed Assets!B100:K110"
+          }
+        }
+      ]
+    },
+    {
+      "id": "year-end",
+      "chapter": "Year end and SE Short",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Acc!C4",
+          "caption": "At the year end the Profit & Loss account adds up the twelve months.",
+          "headline": "The year's profit and loss",
+          "keyWord": "profit",
+          "instruction": "Open Profit & Loss Acc to read the year's figures.",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:F12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SE Short!D38",
+          "caption": "SE Short gives the figures for the self-employment pages of your tax return.",
+          "headline": "SE Short",
+          "keyWord": "SE Short",
+          "instruction": "Copy the SE Short figures to your Self Assessment return.",
+          "crop": {
+            "cells": "SE Short!A33:E39"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hand-off",
+      "chapter": "Hand the workbook to Submit",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "SalesApr!F1",
+          "caption": "Save the workbook. Submit reads it to send your quarterly updates to HMRC.",
+          "headline": "Save, then use Submit",
+          "keyWord": "Submit",
+          "instruction": "Save the workbook, then drop it on DIY Accounting Submit's quarterly update form.",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetSave"
+        },
+        {
+          "action": "hold",
+          "ms": 5000
+        }
+      ]
+    }
+  ]
+}

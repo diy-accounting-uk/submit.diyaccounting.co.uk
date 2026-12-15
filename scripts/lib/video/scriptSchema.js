@@ -58,6 +58,8 @@ const STEP_REQUIRED_FIELDS = {
   sheetPrepare: [],
   sheetZoom: ["percent"],
   sheetHideColumns: ["sheet", "columns"],
+  sheetWidenColumns: ["sheet", "columns", "widthMm"],
+  sheetFormatAmounts: ["cells"],
   sheetCell: ["cell"],
   sheetType: ["text"],
   sheetPoint: ["cell"],
@@ -65,6 +67,7 @@ const STEP_REQUIRED_FIELDS = {
   caption: ["text"],
   hold: ["ms"],
   await: ["until"],
+  companiesHouseAskAgain: ["until"],
   still: ["name"],
   login: [],
   hostedUiLogin: [],
@@ -92,6 +95,7 @@ const USER_ONLY_ACTIONS = new Set([
   "createPass",
   "hmrcAuthorise",
   "companiesHouseAuthorise",
+  "companiesHouseAskAgain",
   "submitReturn",
 ]);
 
@@ -151,7 +155,21 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);
     validateTarget(step.scrollTo, `${path}.scrollTo`);
   }
-  if (step.action === "sheetHideColumns") {
+  if (step.action === "companiesHouseAskAgain") {
+    if ("tries" in step && !(Number.isInteger(step.tries) && step.tries >= 1 && step.tries <= 20))
+      fail(`${path}.tries`, "must be a whole number from 1 to 20");
+    if ("button" in step && (typeof step.button !== "string" || step.button.length === 0)) fail(`${path}.button`, "must be a CSS selector");
+  }
+  if (step.action === "sheetWidenColumns" && !(typeof step.widthMm === "number" && step.widthMm > 0 && step.widthMm <= 600)) {
+    fail(`${path}.widthMm`, "must be a width in millimetres, more than 0 and at most 600");
+  }
+  if (
+    step.action === "sheetFormatAmounts" &&
+    !(typeof step.cells === "string" && /^.+![A-Z]{1,3}[0-9]{1,7}:[A-Z]{1,3}[0-9]{1,7}$/.test(step.cells))
+  ) {
+    fail(`${path}.cells`, "must be a block of cells, such as PurchasesApr!F5:F40");
+  }
+  if (step.action === "sheetHideColumns" || step.action === "sheetWidenColumns") {
     if (typeof step.sheet !== "string" || step.sheet.length === 0) fail(`${path}.sheet`, "must be a sheet name");
     if (!Array.isArray(step.columns) || step.columns.length === 0 || !step.columns.every((column) => /^[A-Z]{1,3}$/.test(column))) {
       fail(`${path}.columns`, 'must be column letters, such as ["C", "D"]');
@@ -181,6 +199,24 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     fail(path, `action "${step.action}" needs the script's auth to be "user", not "${auth}"`);
   }
   return { sceneId, stepIndex, action: step.action };
+}
+
+// hmrcAuthorise and companiesHouseAuthorise fail unless the browser has left the site, so the
+// click before one starts that redirect. Without expectsNavigation the click returns while the
+// browser replaces the document, and the step's still then fails: Chromium cannot capture a
+// page that is being replaced.
+const AUTHORISE_ACTIONS = new Set(["hmrcAuthorise", "companiesHouseAuthorise"]);
+
+function checkClicksBeforeAuthorise(scenes) {
+  const steps = scenes.flatMap((scene, sceneIndex) =>
+    scene.steps.map((step, stepIndex) => ({ step, path: `scenes[${sceneIndex}].steps[${stepIndex}]` })),
+  );
+  steps.forEach(({ step, path }, i) => {
+    const next = steps[i + 1]?.step;
+    if (step.action === "click" && next && AUTHORISE_ACTIONS.has(next.action) && step.expectsNavigation !== true) {
+      fail(`${path}.expectsNavigation`, `must be true: the ${next.action} step after this click needs the redirect it starts`);
+    }
+  });
 }
 
 function validateScene(scene, index, auth) {
@@ -272,6 +308,7 @@ export function validateScript(script) {
 
   if (!Array.isArray(script.scenes) || script.scenes.length === 0) fail("scenes", "must be a non-empty array");
   script.scenes.forEach((scene, index) => validateScene(scene, index, script.auth));
+  checkClicksBeforeAuthorise(script.scenes);
 
   return script;
 }

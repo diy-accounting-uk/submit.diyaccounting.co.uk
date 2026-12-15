@@ -163,8 +163,15 @@
     ringEl.style.top = `${y}px`;
   }
 
+  // The fade takes a small fraction off each pixel's 8-bit alpha every frame; once the alpha is
+  // low enough the fraction rounds to nothing and a faint dotted trail stays for good. A trail
+  // with no new stamp for this long is cleared outright.
+  const TRAIL_CLEAR_AFTER_MS = 2000;
+  let lastTrailStampAt = 0;
+
   function stampTrail(x, y) {
     if (!trailCtx) return;
+    lastTrailStampAt = performance.now();
     trailCtx.save();
     trailCtx.globalCompositeOperation = "source-over";
     const gradient = trailCtx.createRadialGradient(x, y, 0, x, y, 10);
@@ -179,7 +186,10 @@
 
   function startTrailFade() {
     function frame() {
-      if (trailCtx) {
+      if (trailCtx && lastTrailStampAt && performance.now() - lastTrailStampAt > TRAIL_CLEAR_AFTER_MS) {
+        trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+        lastTrailStampAt = 0;
+      } else if (trailCtx) {
         trailCtx.save();
         trailCtx.globalCompositeOperation = "destination-out";
         trailCtx.fillStyle = "rgba(0,0,0,0.035)";

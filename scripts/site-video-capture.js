@@ -50,7 +50,7 @@ import {
   readEvents,
 } from "./lib/video/overlay.js";
 import { executeAction, formSectionOf, SceneStepError } from "./lib/video/actions.js";
-import { createWaitPhase } from "./lib/video/waitPhase.js";
+import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
 import { isFastForward } from "./lib/video/fastForward.js";
 import { createCapture } from "./lib/video/capture.js";
 import { writeManifest, resolveFfmpegBinary, encodeVideo, buildContactSheet, mixNarrationTrack, muxNarration } from "./lib/video/encode.js";
@@ -220,6 +220,10 @@ function describeStep(step, waitMs, values, now) {
       return `zooms the sheet to ${step.percent}%`;
     case "sheetHideColumns":
       return `hides columns ${step.columns.join(", ")} of ${step.sheet}`;
+    case "sheetFormatAmounts":
+      return `shows ${step.cells} as amounts`;
+    case "sheetWidenColumns":
+      return `widens columns ${step.columns.join(", ")} of ${step.sheet} to ${step.widthMm} mm`;
     case "sheetCell":
     case "sheetPoint":
       return `points at ${step.cell}`;
@@ -229,6 +233,8 @@ function describeStep(step, waitMs, values, now) {
       return "saves the workbook";
     case "await":
       return `waits for ${step.label || step.until}${waitSuffix}`;
+    case "companiesHouseAskAgain":
+      return `asks Companies House again while it has not settled, until ${step.label || step.until}${waitSuffix}`;
     case "hold":
       return "pauses";
     case "still":
@@ -251,19 +257,6 @@ function describeStep(step, waitMs, values, now) {
       return step.action;
   }
 }
-
-const WAIT_CAPABLE_ACTIONS = new Set([
-  "goto",
-  "click",
-  "await",
-  "login",
-  "hostedUiLogin",
-  "consent",
-  "ensureBundle",
-  "createPass",
-  "hmrcAuthorise",
-  "companiesHouseAuthorise",
-]);
 
 // Journey actions end wherever the identity provider or HMRC sent them, which can be the URL they
 // started on. Every other action is judged by whether the URL moved. Either way the overlay was

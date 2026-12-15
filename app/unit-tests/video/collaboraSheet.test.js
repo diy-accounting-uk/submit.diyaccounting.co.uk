@@ -73,6 +73,76 @@ describe("sheet actions in the scene script", () => {
     expect(groupFor("sheetPrepare")).toBeNull();
     expect(groupFor("sheetZoom")).toBeNull();
     expect(groupFor("sheetHideColumns")).toBeNull();
+    expect(groupFor("sheetWidenColumns")).toBeNull();
+  });
+
+  test("a sheetWidenColumns step names a sheet, column letters and a width in millimetres", () => {
+    const script = JSON.parse(fs.readFileSync("videos/accounting-spreadsheet-profit.json", "utf8"));
+    const withStep = (step) => ({ ...script, scenes: [{ id: "setup", chapter: "Setup", offCamera: true, steps: [step] }] });
+    expect(() =>
+      validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"], widthMm: 55 })),
+    ).not.toThrow();
+    expect(() => validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["f"], widthMm: 55 }))).toThrow(
+      /columns/,
+    );
+    expect(() => validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"] }))).toThrow(/widthMm/);
+    expect(() => validateScript(withStep({ action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"], widthMm: 0 }))).toThrow(
+      /widthMm/,
+    );
+  });
+
+  test("sheetWidenColumns sets the width of the column the cursor is in, in hundredths of a millimetre", async () => {
+    const sent = [];
+    const page = {
+      waitForTimeout: vi.fn(async () => {}),
+      waitForFunction: vi.fn(async () => {}),
+      evaluate: vi.fn(async (fn, arg) => {
+        globalThis.window = { app: { map: { sendUnoCommand: (command, args) => sent.push([command, args]) } } };
+        try {
+          return fn(arg);
+        } finally {
+          delete globalThis.window;
+        }
+      }),
+    };
+    await executeAction(
+      page,
+      { action: "sheetWidenColumns", sheet: "Boardmeeting", columns: ["F"], widthMm: 55 },
+      { sceneId: "dividend", stepIndex: 0 },
+    );
+    expect(sent).toEqual([
+      [".uno:GoToCell", { ToPoint: { type: "string", value: "$Boardmeeting.F1" } }],
+      [".uno:ColumnWidth", { ColumnWidth: { type: "unsigned short", value: 5500 } }],
+    ]);
+  });
+
+  test("sheetFormatAmounts selects the block and shows it as amounts with two decimal places", async () => {
+    const sent = [];
+    const page = {
+      waitForTimeout: vi.fn(async () => {}),
+      waitForFunction: vi.fn(async () => {}),
+      evaluate: vi.fn(async (fn, arg) => {
+        globalThis.window = { app: { map: { sendUnoCommand: (command, args) => sent.push([command, args]) } } };
+        try {
+          return fn(arg);
+        } finally {
+          delete globalThis.window;
+        }
+      }),
+    };
+    await executeAction(page, { action: "sheetFormatAmounts", cells: "PurchasesApr!F5:F40" }, { sceneId: "setup", stepIndex: 0 });
+    expect(sent).toEqual([
+      [".uno:GoToCell", { ToPoint: { type: "string", value: "$PurchasesApr.F5:F40" } }],
+      [".uno:NumberFormatDecimal", undefined],
+    ]);
+  });
+
+  test("a sheetFormatAmounts step names a block of cells", () => {
+    const script = JSON.parse(fs.readFileSync("videos/accounting-spreadsheet-profit.json", "utf8"));
+    const withStep = (step) => ({ ...script, scenes: [{ id: "setup", chapter: "Setup", offCamera: true, steps: [step] }] });
+    expect(() => validateScript(withStep({ action: "sheetFormatAmounts", cells: "PurchasesApr!F5:F40" }))).not.toThrow();
+    expect(() => validateScript(withStep({ action: "sheetFormatAmounts", cells: "PurchasesApr!F5" }))).toThrow(/cells/);
+    expect(() => validateScript(withStep({ action: "sheetFormatAmounts" }))).toThrow(/cells/);
   });
 
   test("a sheetHideColumns step names a sheet and column letters", () => {
@@ -120,6 +190,28 @@ describe("sheetType", () => {
     expect(page.sent.filter((m) => m.startsWith("key type=input"))).toEqual(["key type=input char=9 key=1282"]);
     expect(page.keyboard.type).not.toHaveBeenCalled();
     expect(page.keyboard.press).not.toHaveBeenCalled();
+  });
+
+  test("a slow browser round trip comes out of the per-character wait", async () => {
+    const page = fakePage();
+    const roundTripMs = 70;
+    const evaluate = page.evaluate;
+    const typedAt = [];
+    overlay.typeChar.mockImplementation(async () => {
+      typedAt.push(Date.now());
+      await new Promise((resolve) => setTimeout(resolve, roundTripMs));
+    });
+    page.evaluate = vi.fn(async (fn, arg) => {
+      if (fn.toString().includes("textinput")) await new Promise((resolve) => setTimeout(resolve, roundTripMs));
+      return evaluate(fn, arg);
+    });
+    const perCharMs = 100;
+    await executeAction(page, { action: "sheetType", text: "abcdef" }, { ...ctx, pacing: { perCharMs } });
+    const gaps = typedAt.slice(1).map((t, i) => t - typedAt[i]);
+    const meanGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    expect(gaps).toHaveLength(5);
+    expect(Math.abs(meanGap - perCharMs)).toBeLessThan(25);
+    overlay.typeChar.mockImplementation(async () => {});
   });
 
   test("empty text presses the key alone", async () => {

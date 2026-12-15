@@ -22,6 +22,8 @@ import {
   prepareWorkbook,
   setZoom,
   hideColumns,
+  widenColumns,
+  formatAmounts,
   goToCell,
   libreOfficeReference,
   cellCursorRect,
@@ -496,6 +498,53 @@ async function doAwait(page, step, ctx) {
   return { waitMs: Date.now() - start, rect: null };
 }
 
+// The Company Tax Return page polls Companies House once after a joint filing. When the accounts
+// are still waiting to be checked, it shows the choice to send the return now or to wait for
+// Companies House; each press of the wait button asks Companies House again. This presses it
+// while the choice shows, up to step.tries times, until step.until appears, and does nothing
+// when the first poll already answered. A page that never shows step.until fails the step.
+const COMPANIES_HOUSE_ASK_AGAIN_TRIES = 5;
+
+async function settledOrPending(page, outcome, askAgain, timeoutMs) {
+  const spinner = page.locator("#loadingSpinner");
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    if (await outcome.isVisible()) return "settled";
+    const spinnerShown = (await spinner.count()) > 0 && (await spinner.first().isVisible());
+    if (!spinnerShown && (await askAgain.isVisible()) && (await askAgain.isEnabled())) return "pending";
+    if (Date.now() > deadline) return "neither";
+    await page.waitForTimeout(250);
+  }
+}
+
+async function doCompaniesHouseAskAgain(page, step, ctx) {
+  const outcome = page.locator(step.until).first();
+  const askAgain = page.locator(step.button || "#waitForCompaniesHouseBtn").first();
+  const tries = step.tries ?? COMPANIES_HOUSE_ASK_AGAIN_TRIES;
+  const timeoutMs = step.timeoutMs || 60000;
+  const start = Date.now();
+  let rect = null;
+  for (let asked = 0; ; asked += 1) {
+    const state = await ctx.waitPhase(() => settledOrPending(page, outcome, askAgain, timeoutMs));
+    if (state === "settled") return { waitMs: Date.now() - start, rect };
+    if (state === "neither" || asked === tries) {
+      await writeFailureStill(page, ctx);
+      const why =
+        state === "neither"
+          ? `neither "${step.until}" nor the button to ask again showed within ${timeoutMs}ms`
+          : `"${step.until}" never appeared after asking ${tries} times`;
+      throw new SceneStepError(`scene "${ctx.sceneId}" step ${ctx.stepIndex} (companiesHouseAskAgain): ${why}`, {
+        sceneId: ctx.sceneId,
+        stepIndex: ctx.stepIndex,
+        target: step.until,
+      });
+    }
+    rect = await pointAndReturnRect(page, askAgain, ctx.onTargetRect);
+    await overlay.click(page, rect);
+    await askAgain.click();
+  }
+}
+
 function requireJourney(step, ctx) {
   if (!ctx.journey) {
     throw new SceneStepError(`scene "${ctx.sceneId}" step ${ctx.stepIndex} (${step.action}): the run has no signed-in journey context`, {
@@ -805,6 +854,16 @@ async function doSheetHideColumns(page, step) {
   return { waitMs: 0, rect: null };
 }
 
+async function doSheetFormatAmounts(page, step) {
+  await formatAmounts(page, step.cells);
+  return { waitMs: 0, rect: null };
+}
+
+async function doSheetWidenColumns(page, step) {
+  await widenColumns(page, step.sheet, step.columns, step.widthMm);
+  return { waitMs: 0, rect: null };
+}
+
 async function doSheetZoom(page, step) {
   await setZoom(page, step.percent);
   return { waitMs: 0, rect: null };
@@ -828,9 +887,15 @@ async function doSheetType(page, step, ctx) {
   await pointAtCellRect(page, rect, ctx.onTargetRect);
   if (text) {
     await overlay.highlight(page, rect, text.length * ctx.pacing.perCharMs + 200);
+    // Each character is due perCharMs after the previous one's due time, so the socket message
+    // and the typeChar round trip come out of the wait, as in doType. The two go to the page
+    // together, so a character costs one round trip: on a loaded Collabora page two in turn
+    // take longer than perCharMs.
+    let nextCharacterDueMs = Date.now();
     for (const character of text) {
-      await typeIntoCell(page, character, { perCharMs: ctx.pacing.perCharMs });
-      if (ctx.pacing.perCharMs > 0) await overlay.typeChar(page, rect);
+      await Promise.all([typeIntoCell(page, character, { perCharMs: 0 }), ctx.pacing.perCharMs > 0 ? overlay.typeChar(page, rect) : null]);
+      nextCharacterDueMs += ctx.pacing.perCharMs;
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, nextCharacterDueMs - Date.now())));
     }
   }
   if (step.then) await pressKeyToNextCell(page, step.then);
@@ -849,6 +914,8 @@ const HANDLERS = {
   sheetPrepare: doSheetPrepare,
   sheetZoom: doSheetZoom,
   sheetHideColumns: doSheetHideColumns,
+  sheetWidenColumns: doSheetWidenColumns,
+  sheetFormatAmounts: doSheetFormatAmounts,
   sheetCell: doSheetCell,
   sheetType: doSheetType,
   sheetPoint: (page, step, ctx) => doSheetCell(page, { ...step, dwellMs: step.dwellMs ?? 600 }, ctx),
@@ -869,6 +936,7 @@ const HANDLERS = {
   scroll: doScroll,
   highlight: doHighlight,
   await: doAwait,
+  companiesHouseAskAgain: doCompaniesHouseAskAgain,
   login: doLogin,
   hostedUiLogin: doHostedUiLogin,
   consent: doConsent,

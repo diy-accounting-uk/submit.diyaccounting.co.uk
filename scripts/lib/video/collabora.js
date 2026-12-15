@@ -71,6 +71,31 @@ export function firstRowCells(sheet, columns) {
   });
 }
 
+// Sets each column of the sheet to widthMm wide, so a value too long for its column (a long date
+// shows as ###) reads in full. The cursor visits each column and LibreOffice sizes the column the
+// cursor is in; ColumnWidth takes hundredths of a millimetre.
+export async function widenColumns(page, sheet, columns, widthMm) {
+  for (const cell of firstRowCells(sheet, columns)) {
+    await goToCell(page, cell);
+    await page.evaluate(
+      (width) => window.app.map.sendUnoCommand(".uno:ColumnWidth", { ColumnWidth: { type: "unsigned short", value: width } }),
+      Math.round(widthMm * 100),
+    );
+    await page.waitForTimeout(300);
+  }
+}
+
+// Shows a block of cells as amounts with two decimal places (LibreOffice's "#,##0.00"), so a
+// whole number typed into a General cell reads 45.00 beside the workbook's other amounts.
+// GoToCell selects the block; NumberFormatDecimal formats the selection.
+export async function formatAmounts(page, range) {
+  const match = /^(.+)!([A-Z]{1,3}[0-9]{1,7}):([A-Z]{1,3}[0-9]{1,7})$/.exec(range);
+  if (!match) throw new Error(`"${range}" is not a block of cells like PurchasesApr!F5:F40`);
+  await goToCell(page, `${libreOfficeReference(`${match[1]}!${match[2]}`)}:${match[3]}`);
+  await page.evaluate(() => window.app.map.sendUnoCommand(".uno:NumberFormatDecimal"));
+  await page.waitForTimeout(300);
+}
+
 // Hides each column of the sheet, so a crop over the columns either side of it shows them side by side.
 // The cursor visits each column and LibreOffice hides the column the cursor is in.
 export async function hideColumns(page, sheet, columns) {
@@ -86,16 +111,23 @@ export async function waitForWorkbook(page, { timeoutMs = 120000 } = {}) {
   await page.waitForFunction(() => window.app?.socket && window.app?.calc?.cellCursorRectangle, null, { timeout: timeoutMs });
 }
 
-// Off camera, once per load: hides the "what's new" panel CODE shows on a first visit,
-// recalculates every formula (LibreOffice keeps an xlsx's cached values on load, so the package's
-// month headers and tax year label read the template's year until a hard recalculation), and
-// turns off the spelling underline.
+// Off camera, once per load: hides the "what's new" panel CODE shows on a first visit and the
+// "links to external content" toast a linked workbook raises, recalculates every formula
+// (LibreOffice keeps an xlsx's cached values on load, so the package's month headers and tax
+// year label read the template's year until a hard recalculation), and turns off the spelling
+// underline. The toast's Allow cannot load a linked workbook, because Collabora opens each one
+// alone in its own jail; the sheet host writes the linked figures into the workbook's link cache
+// instead, so the workbook opens showing them.
 export async function prepareWorkbook(page) {
   await page.evaluate(() => {
-    const hide = () =>
+    const hide = () => {
       document.querySelectorAll(".iframe-welcome-wrap").forEach((panel) => {
         if (panel.style.display !== "none") panel.style.display = "none";
       });
+      document.querySelectorAll("#snackbar").forEach((toast) => {
+        if (toast.style.display !== "none" && /external content/i.test(toast.textContent)) toast.style.display = "none";
+      });
+    };
     hide();
     new MutationObserver(hide).observe(document.body, {
       childList: true,

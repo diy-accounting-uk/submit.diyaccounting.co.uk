@@ -180,8 +180,8 @@ test.describe("area pages", () => {
 test.describe("videos-hmrc-itsa.html", () => {
   const itsaVideos = EMBEDDED.filter((v) => v.group === "itsa");
 
-  test("embeds all thirteen itsa videos, each with its title and a caption track", async ({ page }) => {
-    expect(itsaVideos).toHaveLength(13);
+  test("embeds all sixteen itsa videos, each with its title and a caption track", async ({ page }) => {
+    expect(itsaVideos).toHaveLength(16);
     await serveRealSite(page);
     await page.goto("http://localhost:3000/videos-hmrc-itsa.html", { waitUntil: "domcontentloaded" });
     await assertSections(page, itsaVideos);

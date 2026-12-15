@@ -192,7 +192,8 @@
         },
         {
           "action": "click",
-          "target": "#findBusinessesBtn"
+          "target": "#findBusinessesBtn",
+          "expectsNavigation": true
         },
         {
           "action": "hmrcAuthorise",

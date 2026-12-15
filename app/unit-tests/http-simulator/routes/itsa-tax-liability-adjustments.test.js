@@ -7,7 +7,7 @@ import { describe, test, expect, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
 import { apiEndpoint as taxLiabilityAdjustmentsEndpoint } from "@app/http-simulator/routes/itsa-tax-liability-adjustments.js";
-import { reset as resetState } from "@app/http-simulator/state/store.js";
+import { reset as resetState, periodSummaryKey, storePeriodSummary } from "@app/http-simulator/state/store.js";
 
 const PATH = "/individuals/tax-liability/adjustments/AA123456A/2026-27";
 
@@ -52,5 +52,20 @@ describe("http-simulator/routes/itsa-tax-liability-adjustments under Gov-Test-Sc
 
     expect(response.status).toBe(200);
     expect(response.body.carryBackLossesDecrease).toEqual({ incomeTax: 100 });
+  });
+
+  test("a read with no scenario, by a NINO that has filed the year's figures, answers what it holds", async () => {
+    storePeriodSummary(periodSummaryKey("AA123456A", "XBIS00000000001", "2026-27"), { periodIncome: { turnover: 1000 } });
+
+    const before = await request(app).get(PATH);
+    expect(before.status).toBe(404);
+
+    await request(app)
+      .put(PATH)
+      .send({ carryBackLossesDecrease: { incomeTax: 20 } })
+      .expect(204);
+    const after = await request(app).get(PATH);
+    expect(after.status).toBe(200);
+    expect(after.body.carryBackLossesDecrease).toEqual({ incomeTax: 20 });
   });
 });

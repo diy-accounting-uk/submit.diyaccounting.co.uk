@@ -68,6 +68,11 @@
           "action": "sheetPrepare"
         },
         {
+          "action": "sheetFormatAmounts",
+          "cells": "PurchasesApr!F5:F40",
+          "note": "The amount column is General, so a typed 45.00 would show as 45."
+        },
+        {
           "action": "sheetZoom",
           "percent": 120
         }
@@ -183,12 +188,12 @@
         },
         {
           "action": "sheetType",
-          "text": "d",
+          "text": "D",
           "then": "Tab",
           "caption": "The letter sorts the cost. D is fuel and oil.",
           "headline": "Letter D: fuel",
           "keyWord": "D",
-          "instruction": "Enter the expense code letter, such as d for fuel and oil.",
+          "instruction": "Enter the expense code letter, such as D for fuel and oil.",
           "crop": {
             "cells": "PurchasesApr!A1:J8"
           }
@@ -200,7 +205,7 @@
         },
         {
           "action": "sheetType",
-          "text": "45",
+          "text": "45.00",
           "then": "Enter",
           "caption": "And the amount with VAT: £45.",
           "headline": "Fuel: £45",
@@ -238,7 +243,7 @@
         },
         {
           "action": "sheetType",
-          "text": "r",
+          "text": "R",
           "then": "Tab"
         },
         {
@@ -248,7 +253,7 @@
         },
         {
           "action": "sheetType",
-          "text": "120",
+          "text": "120.00",
           "then": "Enter"
         },
         {
@@ -484,6 +489,7 @@
         {
           "action": "click",
           "target": "#submitBtn",
+          "expectsNavigation": true,
           "caption": "Submitting sends you to HMRC to grant access.",
           "headline": "Submit the update",
           "keyWord": "Submit",

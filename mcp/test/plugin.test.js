@@ -6,11 +6,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { TOOLS as LOCAL_DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
+
 import { hostedToolNames } from "../lib/hosted-tools.js";
 import { buildPluginZip, packageEntries } from "../../scripts/build-chatgpt-plugin.mjs";
 
 const read = (relativePath) => readFileSync(new URL(`../../plugins/diya-submit/${relativePath}`, import.meta.url), "utf8");
 const serverJson = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
+const toolsCalledIn = (skill) => new Set([...skill.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((match) => match[1]));
+const TUTORIAL_TOOLS = ["start_tutorial", "tutorial_step", "check_tutorial_step"];
 
 describe("the diya-submit plugin", () => {
   it("names the plugin in lowercase words joined by hyphens and carries the directory's fields", () => {
@@ -31,6 +35,26 @@ describe("the diya-submit plugin", () => {
     expect(called.length).toBeGreaterThan(0);
     const prod = hostedToolNames("prod");
     for (const name of called) expect(prod, name).toContain(name);
+  });
+
+  it("names its tutor skill after its folder and calls prod's tools, the tutorial tools and the local diya-gl MCP's", () => {
+    const skill = read("skills/tutor-bookkeeping/SKILL.md");
+    expect(skill).toMatch(/^---\nname: tutor-bookkeeping\ndescription: .+\n---\n/);
+    const called = toolsCalledIn(skill);
+    for (const name of ["find_help", "open_book_link", "check_tutorial_step", "extract_book", "edit_lines", "save_workbook"]) {
+      expect(called, name).toContain(name);
+    }
+    const prod = hostedToolNames("prod");
+    const ci = hostedToolNames("ci");
+    for (const name of called) {
+      if (prod.includes(name)) continue;
+      if (TUTORIAL_TOOLS.includes(name)) expect(ci, name).toContain(name);
+      else expect(Object.keys(LOCAL_DIYA_GL_TOOLS), name).toContain(name);
+    }
+  });
+
+  it("tells the assistant in its tutor skill to start a tutorial only when the connector lists it", () => {
+    expect(read("skills/tutor-bookkeeping/SKILL.md")).toMatch(/When the connector lists `start_tutorial`/);
   });
 });
 
@@ -81,6 +105,7 @@ describe("the diya-submit ChatGPT plugin package", () => {
     OFFER_WORDS.push("subscribe", "subscription", "subscriptions", "free", "trial", "discount", "promotion", "checkout", "upgrade");
     const texts = { "plugin.json": JSON.stringify(manifest), "mcp.json": chatgptRead("mcp.json") };
     texts["SKILL.md"] = chatgptRead("skills/file-a-uk-vat-return/SKILL.md");
+    texts["tutor-bookkeeping/SKILL.md"] = chatgptRead("skills/tutor-bookkeeping/SKILL.md");
     for (const [name, text] of Object.entries(texts)) {
       // HMRC calls its receipt reference a form bundle number, which offers nothing.
       const words = text
@@ -113,11 +138,18 @@ describe("the diya-submit ChatGPT plugin package", () => {
     expect(Object.values(mcpServers)[0].url).toBe(serverJson.remotes[0].url);
   });
 
-  it("calls in its skill only tools prod serves", () => {
-    const skill = chatgptRead("skills/file-a-uk-vat-return/SKILL.md");
-    const called = new Set([...skill.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((match) => match[1]));
-    expect(called.size).toBeGreaterThan(0);
-    for (const tool of called) expect(hostedToolNames("prod"), tool).toContain(tool);
+  it("calls in each skill only tools prod serves", () => {
+    for (const name of ["file-a-uk-vat-return", "tutor-bookkeeping"]) {
+      const called = toolsCalledIn(chatgptRead(`skills/${name}/SKILL.md`));
+      expect(called.size, name).toBeGreaterThan(0);
+      for (const tool of called) expect(hostedToolNames("prod"), `${name}: ${tool}`).toContain(tool);
+    }
+  });
+
+  it("names its tutor skill after its folder and teaches from find_help", () => {
+    const skill = chatgptRead("skills/tutor-bookkeeping/SKILL.md");
+    expect(skill).toMatch(/^---\nname: tutor-bookkeeping\ndescription: .+\n---\n/);
+    expect(toolsCalledIn(skill)).toContain("find_help");
   });
 
   it("holds five positive and three negative review test cases and the walk-through in the manifest", () => {
@@ -134,7 +166,14 @@ describe("the diya-submit ChatGPT plugin package", () => {
   });
 
   it("builds the same ZIP twice and leaves out the README", () => {
-    expect(packageEntries()).toEqual(["LICENSE", "assets/logo.png", "mcp.json", "plugin.json", "skills/file-a-uk-vat-return/SKILL.md"]);
+    expect(packageEntries()).toEqual([
+      "LICENSE",
+      "assets/logo.png",
+      "mcp.json",
+      "plugin.json",
+      "skills/file-a-uk-vat-return/SKILL.md",
+      "skills/tutor-bookkeeping/SKILL.md",
+    ]);
     expect(buildPluginZip().equals(buildPluginZip())).toBe(true);
   });
 });

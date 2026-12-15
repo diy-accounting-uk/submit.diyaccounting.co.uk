@@ -349,3 +349,36 @@ drops the saved package on `web/public/hmrc/itsa/selfEmploymentPeriod.html` for 
 £60. With diya-gl 1.2.115 the page refuses the drop: "The book is a "bst" book; the ITSA
 derivations read a self-employed (se) book." The script records past the drop once Submit pins a
 diya-gl whose `deriveItsaQuarterlyUpdate` answers a Basic Sole Trader book.
+
+### The product manuals: one script per product from the ladder workbooks
+
+`videos/manual-basic-sole-trader.json`, `manual-self-employed.json`, `manual-company.json`,
+`manual-taxi-driver.json` and `manual-payslip.json` walk each product's workbooks sheet by sheet.
+They open the fixtures in `videos/fixtures/ladder/` (diya-gl's sample ladder, written by its
+`save_workbook`; the README there names the command) with `collabora-sheet-host.js --file`, so
+the workbooks hold a year of the cheese shop's figures. Each script is `auth: "none"` and stays in
+Collabora: its Submit scene is a caption and a `sheetSave`. A scene that moves to another workbook
+of a package starts with an off-camera `goto` to `/?workbook=<file name>`.
+
+| Script                     | Fixture   | Scenes |
+| -------------------------- | --------- | ------ |
+| `manual-basic-sole-trader` | `L1/BasicSoleTrader.xlsx` | 6      |
+| `manual-self-employed`     | `L4/SelfEmployed.zip`  | 8      |
+| `manual-company`           | `L7/Company.zip`  | 14     |
+| `manual-taxi-driver`       | `L8/TaxiDriver.xlsx` | 9      |
+| `manual-payslip`           | `L7/Company.zip`  | 10     |
+
+A package's workbooks link to each other (Financialaccounts.xlsx reads `Sales.xlsx` `Apr!$P$1`).
+Collabora opens each workbook alone in its own jail, so its "links to external content" toast's
+Allow cannot load a linked workbook. The sheet host writes each link's cached values from the
+package's workbooks as last saved when it serves a workbook (`scripts/lib/video/externalLinkCache.js`),
+and `sheetPrepare` hides the toast. A scene that types in one workbook saves it with `sheetSave`
+before a workbook that links to it opens.
+
+A note the workbook saves as always shown (the marginal relief note on `CorporationTax` I31) stays
+on screen: Collabora ignores `.uno:HideNote`, `.uno:ShowNote` and `.uno:HideAllNotes` for it.
+
+The address box shows a defined name in place of the address for a named cell (`VitalTax!C5`
+shows `Q1_IncomeTurnover`), and nothing for a cell inside a merge other than its top-left one. In
+either case `goToCell` waits out its timeout. Keep `cell` and `crop.cells` corners off named cells
+and off the inside of merges.

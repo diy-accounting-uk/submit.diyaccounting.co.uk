@@ -19,6 +19,10 @@ export function generateBusinessId() {
   return `X${middleChar}IS${digits}`;
 }
 
+// The name and trade of the business the default list answers with; the calculation names it too.
+export const DEFAULT_TRADING_NAME = "Hill Street Builders";
+export const DEFAULT_TRADING_TYPE = "Building";
+
 /**
  * Default response: one self-employment business, shaped like the sandbox response the
  * ITSA spike recorded (see _developers/hmrc/ITSA_SPIKE.md).
@@ -28,8 +32,8 @@ function defaultBusinesses() {
     {
       typeOfBusiness: "self-employment",
       businessId: generateBusinessId(),
-      tradingType: "Simulated Trading Activity",
-      tradingName: "Simulated Trading Co",
+      tradingType: DEFAULT_TRADING_TYPE,
+      tradingName: DEFAULT_TRADING_NAME,
     },
   ];
 }
@@ -44,8 +48,8 @@ const scenarioBusinesses = {
     {
       typeOfBusiness: "self-employment",
       businessId: "XBIS00000000001",
-      tradingType: "Simulated Trading Activity",
-      tradingName: "Simulated Trading Co",
+      tradingType: DEFAULT_TRADING_TYPE,
+      tradingName: DEFAULT_TRADING_NAME,
     },
     { typeOfBusiness: "uk-property", businessId: "XPIS00000000002" },
     { typeOfBusiness: "foreign-property", businessId: "XFIS00000000002" },

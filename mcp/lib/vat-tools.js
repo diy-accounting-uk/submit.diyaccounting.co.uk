@@ -3,7 +3,7 @@
 
 // @capability MCP-05 Derive VAT figures via MCP tools
 // - **Use when:** a VAT return's nine HMRC boxes must be computed from a loaded book before filing or review.
-// - **Does:** deriveVatReturn in mcp/lib/vat-tools.js reads the engine's Vatreturns.xlsx Vatinterface sheet for one obligation quarter. It cross-checks the sheet totals against the sales and purchases journal lines and throws on disagreement. It returns every line behind boxes 1, 4, 6 and 7.
+// - **Does:** deriveVatReturn in mcp/lib/vat-tools.js reads the engine's Vatinterface sheet for one obligation quarter: Vatreturns.xlsx for a Company book, Vat.xlsx for a Self Employed book; it refuses a book of any other product. It cross-checks the sheet totals against the sales and purchases journal lines and throws on disagreement. It returns every line behind boxes 1, 4, 6 and 7.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `mcp/lib/vat-tools.js:deriveVatReturn`; `mcp/lib/vat-tools.js:interfaceRows`
 // - **Files:** mcp/lib/vat-tools.js, mcp/test/vat-tools.test.js

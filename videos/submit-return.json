@@ -172,6 +172,7 @@
         {
           "action": "click",
           "target": "#retrieveBtn",
+          "expectsNavigation": true,
           "caption": "The first request sends you to HMRC to grant access.",
           "headline": "Ask HMRC for access",
           "keyWord": "access"
@@ -333,6 +334,7 @@
         {
           "action": "click",
           "target": "#submitBtn",
+          "expectsNavigation": true,
           "caption": "Submitting needs a wider grant, so HMRC asks once more.",
           "headline": "HMRC asks once more",
           "keyWord": "once"

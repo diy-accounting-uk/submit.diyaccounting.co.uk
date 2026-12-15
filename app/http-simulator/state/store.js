@@ -74,6 +74,22 @@ export function getPeriodSummary(key) {
 }
 
 /**
+ * Every cumulative self-employment summary held for a NINO and tax year, one per business
+ * @param {string} nino - National Insurance number
+ * @param {string} taxYear - Tax year, such as 2026-27
+ * @returns {{businessId: string, summary: Object}[]}
+ */
+export function cumulativeSummariesFor(nino, taxYear) {
+  const prefix = `${String(nino).replace(/\s+/g, "").toUpperCase()}:`;
+  const held = [];
+  for (const [key, summary] of state.periodSummaries) {
+    if (!key.startsWith(prefix) || !key.endsWith(`:${taxYear}`)) continue;
+    held.push({ businessId: key.slice(prefix.length, key.length - taxYear.length - 1), summary });
+  }
+  return held;
+}
+
+/**
  * Build the key a self-employment period summary is stored under
  * @param {string} nino - National Insurance number
  * @param {string} businessId - Business ID
@@ -408,6 +424,11 @@ export function listIncomeRecords(kind, keyPrefix) {
  */
 export function storeStatefulSave(resource, key, body) {
   state.statefulSaves.set(`${resource}|${key}`, body);
+}
+
+/** The key a self-employment annual submission is held under: NINO, business and tax year */
+export function annualSubmissionKey(nino, businessId, taxYear) {
+  return `${String(nino).replace(/\s+/g, "").toUpperCase()}:${businessId}:${taxYear}`;
 }
 
 /** The body a STATEFUL create or amend saved, or undefined */

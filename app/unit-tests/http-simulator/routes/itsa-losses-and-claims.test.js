@@ -7,7 +7,7 @@ import { describe, test, expect, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
 import { apiEndpoint as itsaLossesAndClaimsEndpoint } from "@app/http-simulator/routes/itsa-losses-and-claims.js";
-import { reset as resetState } from "@app/http-simulator/state/store.js";
+import { reset as resetState, periodSummaryKey, storePeriodSummary } from "@app/http-simulator/state/store.js";
 
 const NINO = "AA123456A";
 const BUSINESS_ID = "XBIS00000000001";
@@ -115,5 +115,13 @@ describe("http-simulator/routes/itsa-losses-and-claims", () => {
       expect(again.status).toBe(404);
       expect(read.status).toBe(404);
     });
+  });
+
+  test("a read with no scenario, by a NINO that has filed the year's figures, answers 404 until a claim is saved", async () => {
+    storePeriodSummary(periodSummaryKey(NINO, BUSINESS_ID, "2026-27"), { periodIncome: { turnover: 1000 } });
+
+    expect((await request(app).get(path("2026-27"))).status).toBe(404);
+    const otherNino = await request(app).get(`/individuals/losses/AB123456C/businesses/${BUSINESS_ID}/loss-claims/2026-27`);
+    expect(otherNino.status).toBe(200);
   });
 });

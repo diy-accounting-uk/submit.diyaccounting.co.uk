@@ -1,0 +1,311 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "manual-taxi-driver",
+  "title": "The Taxi Driver workbook: takings, running costs and the year's tax",
+  "description": "A delivery driver keeps a year in the Taxi Driver Excel workbook: the home page, business details and vehicles, takings and mileage, running costs by expense letter, the profit and loss account, the vehicle rows, SE Short and the draft tax calculation, and VitalTax for Submit. The workbook is shown in Collabora Online, which runs the real .xlsx file.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L8/TaxiDriver.xlsx --saved-package target/collabora/manual-taxi-driver.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "setup",
+      "chapter": "The workbook",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Home!B2"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "chapter": "The workbook",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Home!C8",
+          "caption": "The Taxi Driver workbook has a takings sheet and an expenses sheet for each month.",
+          "headline": "The Taxi Driver workbook",
+          "keyWord": "Taxi Driver",
+          "instruction": "Download the Taxi Driver workbook and open it in Excel.",
+          "crop": {
+            "cells": "Home!B6:E19"
+          }
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "chapter": "Business details",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Business Details!C5",
+          "caption": "Enter your name, business and address on Business Details.",
+          "headline": "Business Details",
+          "keyWord": "Business Details",
+          "instruction": "Fill in the Business Details sheet.",
+          "crop": {
+            "cells": "Business Details!A1:H29"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Fixed Assets!D44",
+          "caption": "Your car and other vehicles go on the Fixed Assets sheet, with their cost.",
+          "headline": "Your vehicle",
+          "keyWord": "vehicle",
+          "instruction": "Enter your vehicle on the Fixed Assets sheet.",
+          "crop": {
+            "cells": "Fixed Assets!A43:I55"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takings",
+      "chapter": "Takings and mileage",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!E6",
+          "caption": "Each day's takings, tips included, go on the day's row with the miles driven.",
+          "headline": "Takings and mileage",
+          "keyWord": "takings",
+          "instruction": "Enter each day's takings and mileage on the month's sales sheet.",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "SalesApr!E1",
+          "caption": "The month's takings total is at the top.",
+          "headline": "The month's takings",
+          "keyWord": "total",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "costs",
+      "chapter": "Running costs",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!D5",
+          "caption": "Each cost takes an expense letter. D is fuel.",
+          "headline": "Letter D: fuel",
+          "keyWord": "D",
+          "instruction": "Enter each running cost with its expense letter.",
+          "crop": {
+            "cells": "PurchasesApr!A1:J10"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!G4",
+          "caption": "The letters across the top show where each cost goes.",
+          "headline": "The expense letters",
+          "keyWord": "letters",
+          "crop": {
+            "cells": "PurchasesApr!A1:J10"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!T1",
+          "caption": "A vehicle bought goes in the fixed assets column, with its make and registration.",
+          "headline": "Buying a vehicle",
+          "keyWord": "vehicle",
+          "crop": {
+            "cells": "PurchasesApr!P1:T5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "profit",
+      "chapter": "Profit and loss",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Acc!B10",
+          "caption": "The Profit & Loss account adds up the months as they go.",
+          "headline": "The profit so far",
+          "keyWord": "profit",
+          "instruction": "Open Profit & Loss Acc to read the profit to date.",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:F14"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Profit & Loss Acc!J1",
+          "caption": "Vehicle expenses show on their own, for the most tax-efficient method.",
+          "headline": "Vehicle expenses",
+          "keyWord": "vehicle",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:J4"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesMar!A1",
+          "caption": "At the year end, the last month's sheet holds the year's mileage.",
+          "headline": "The year's mileage",
+          "keyWord": "mileage",
+          "crop": {
+            "cells": "PurchasesMar!A1:G4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle-rows",
+      "chapter": "Vehicles",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Fixed Assets!B47",
+          "caption": "A car bought in the year goes on one of these rows, with its date and cost.",
+          "headline": "Cars bought in the year",
+          "keyWord": "cars",
+          "instruction": "Enter a car bought in the year on a row under Cars bought in the year.",
+          "crop": {
+            "cells": "Fixed Assets!A43:I55"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tax",
+      "chapter": "The year's tax",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "SE Short!D38",
+          "caption": "SE Short gives the self-employment figures for your tax return.",
+          "headline": "SE Short",
+          "keyWord": "SE Short",
+          "instruction": "Copy the SE Short figures to your Self Assessment return.",
+          "crop": {
+            "cells": "SE Short!A33:E39"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Draft Tax calculation!E5",
+          "caption": "The draft tax calculation estimates the tax and National Insurance.",
+          "headline": "Draft tax",
+          "keyWord": "tax",
+          "instruction": "Read the draft tax calculation.",
+          "crop": {
+            "cells": "Draft Tax calculation!A1:F26"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vitaltax",
+      "chapter": "Making Tax Digital",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "VitalTax!B5",
+          "caption": "VitalTax holds the figures Submit sends to HMRC each quarter.",
+          "headline": "VitalTax",
+          "keyWord": "VitalTax",
+          "instruction": "Save the workbook and drop it on DIY Accounting Submit's quarterly update form.",
+          "crop": {
+            "cells": "VitalTax!A1:H30"
+          }
+        },
+        {
+          "action": "sheetSave"
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "chapter": "The tax year",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "Profit & Loss Acc!A4",
+          "caption": "The workbook runs from 6 April to 5 April, the tax year.",
+          "headline": "The tax year",
+          "keyWord": "tax year",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:F6"
+          }
+        },
+        {
+          "action": "hold",
+          "ms": 5000
+        }
+      ]
+    }
+  ]
+}
