@@ -10,6 +10,8 @@ Tax (MTD), the software finder listing, the Income Tax ad group, and the unhide 
 forms on prod. It also carries the Income Tax account view from HMRC's Self Assessment Accounts
 API (ISA1 to ISA8).
 
+Held off the board by the operator (2026-12-15): no task of this plan is on `NEXT.md`, and none returns there until the operator says so.
+
 Status (2026-11-26): IA5 to IA10 and UH1 to UH3 are open, and each waits on HMRC's early-2027
 update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f481d0ff) and ISA8 with cinder (3afd15f04). The ISA pages reach prod with UH3. IA5 to IA10 and UH1 to UH3 stay here until HMRC's update.
 
