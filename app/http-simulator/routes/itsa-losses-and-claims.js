@@ -6,7 +6,7 @@
 // Handles: GET|PUT|DELETE /individuals/losses/{nino}/businesses/{businessId}/loss-claims/{taxYear}
 
 import { randomUUID } from "crypto";
-import { deleteStatefulSave, getStatefulSave, storeStatefulSave } from "../state/store.js";
+import { cumulativeSummariesFor, deleteStatefulSave, getStatefulSave, storeStatefulSave } from "../state/store.js";
 import {
   getLossesAndClaimsForScenario,
   getLossesAndClaimsAmendErrorForScenario,
@@ -92,7 +92,10 @@ export function apiEndpoint(app) {
 
     if (!validatePathParams(req, res)) return;
 
-    if (isStateful(govTestScenario)) {
+    // With no scenario, a NINO that has filed the year's figures here reads what it holds, as
+    // the calculation does: a claim it saved, or none.
+    const readsHeldState = isStateful(govTestScenario) || (!govTestScenario && cumulativeSummariesFor(nino, taxYear).length > 0);
+    if (readsHeldState) {
       const saved = getStatefulSave("loss-claims", statefulKey(req.params));
       if (!saved) return res.status(404).json(NOT_FOUND);
       res.setHeader("x-correlationid", randomUUID());
@@ -130,8 +133,9 @@ export function apiEndpoint(app) {
       return res.status(scenarioError.status).json(scenarioError.body);
     }
 
-    // Default and STATEFUL: HMRC's create/amend endpoint returns 204 with no body.
-    if (isStateful(govTestScenario)) {
+    // Default and STATEFUL: HMRC's create/amend endpoint returns 204 with no body. The body is
+    // held for a STATEFUL read and for a default read by a NINO that has filed figures here.
+    if (isStateful(govTestScenario) || !govTestScenario) {
       storeStatefulSave("loss-claims", statefulKey(req.params), { submittedOn: new Date().toISOString(), ...req.body });
     }
     res.setHeader("x-correlationid", randomUUID());

@@ -620,12 +620,12 @@
         },
         {
           "action": "sheetType",
-          "text": "450",
+          "text": "375",
           "then": "Enter",
-          "caption": "and what it cost: £450.",
-          "headline": "Cost: £450",
-          "keyWord": "450",
-          "instruction": "Enter the original cost.",
+          "caption": "and its cost without the VAT you reclaim: £375.",
+          "headline": "Cost: £375",
+          "keyWord": "375",
+          "instruction": "Enter the original cost without the VAT you reclaim.",
           "crop": {
             "cells": "Schedule!A59:Q72"
           }
@@ -633,8 +633,8 @@
         {
           "action": "sheetPoint",
           "cell": "Schedule!Q67",
-          "caption": "The Annual Investment Allowance column claims the whole cost this year.",
-          "headline": "Allowance: the whole cost",
+          "caption": "The Annual Investment Allowance claims the whole £375 this year.",
+          "headline": "Allowance: £375",
           "keyWord": "Allowance",
           "instruction": "Read the Annual Investment Allowance column for the equipment.",
           "crop": {
@@ -677,8 +677,8 @@
         {
           "action": "sheetPoint",
           "cell": "SE Full!D139",
-          "caption": "The accounts workbook carries it to box 49 of the self-employment pages.",
-          "headline": "Box 49: £450",
+          "caption": "The accounts workbook carries the £375 to box 49 of the self-employment pages.",
+          "headline": "Box 49: £375",
           "keyWord": "49",
           "instruction": "Open Financialaccounts.xlsx and read box 49, Annual Investment Allowance, on the SE Full sheet.",
           "crop": {
@@ -987,6 +987,25 @@
           "label": "Loading the annual submission"
         },
         {
+          "action": "fill",
+          "target": "#includedNonTaxableProfits",
+          "value": "",
+          "caption": "HMRC's test service loads example figures. Clear the ones that are not yours.",
+          "headline": "Clear the examples",
+          "keyWord": "Clear",
+          "instruction": "Clear any figure on the form that is not from your records."
+        },
+        {
+          "action": "fill",
+          "target": "#basisAdjustment",
+          "value": ""
+        },
+        {
+          "action": "fill",
+          "target": "#capitalAllowanceMainPool",
+          "value": ""
+        },
+        {
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "target/collabora/itsa-year-from-excel-self-employed.zip",
@@ -1002,7 +1021,7 @@
           "until": "#booksImportStatus:has-text('Imported')",
           "label": "Reading the workbooks",
           "timeoutMs": 60000,
-          "caption": "The Annual Investment Allowance fills: £375, the mixer without its VAT.",
+          "caption": "The Annual Investment Allowance fills from your workbooks: £375 for the mixer.",
           "headline": "Allowance: £375",
           "keyWord": "Allowance",
           "instruction": "Wait for the form to fill, then check each figure against your workbooks."
