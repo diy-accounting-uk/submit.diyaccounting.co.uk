@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
 # PLAN_INVESTMENTS_AND_CAPITAL_LOSSES
 
 Status: held off the board by the operator (2026-12-15). Planning only; no task is on `NEXT.md`. The customer's reply goes out separately with what Submit files today.

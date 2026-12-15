@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
 # PLAN_JOURNAL_CODES
 
 Status: held off the board by the operator (2026-12-15). JNL1 and JNL2 live in this plan only and start on the operator's word. The operator agreed the long codes below.

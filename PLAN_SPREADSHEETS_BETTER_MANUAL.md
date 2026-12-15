@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
 # PLAN_SPREADSHEETS_BETTER_MANUAL
 
 Status: started 2026-12-15. BMN2 is on `NEXT.md` (operator, 2026-12-15); the other tasks are planning only until the operator pulls them.
