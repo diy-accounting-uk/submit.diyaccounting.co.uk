@@ -1,0 +1,644 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "manual-company",
+  "title": "The Company workbooks: opening balances to the Company Tax Return",
+  "description": "A limited company keeps its year in the Company Excel package: the opening balance sheet, the opening debtors and fixed assets, a sale, a purchase and a bank receipt with their code letters, the VAT return, wages and directors' pay, the board meeting for a dividend, the year-end journals and trial balance, the published accounts and the CT600 figures. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --file videos/fixtures/ladder/L7.zip --saved-package target/collabora/manual-company.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "accounts-setup",
+      "chapter": "Choose the package",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "OpenAccounts!A1"
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "chapter": "Choose the package",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "OpenAccounts!E2",
+          "caption": "Choose the Company package for your year end. This one ends on 31 March 2027.",
+          "headline": "The package for your year end",
+          "keyWord": "year end",
+          "instruction": "Download the Company package whose year end matches your company's.",
+          "crop": {
+            "cells": "OpenAccounts!B1:E8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening",
+      "chapter": "Opening balances",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "OpenAccounts!E3",
+          "caption": "Enter the company name and number, then last year's balance sheet in column E.",
+          "headline": "Opening balance sheet",
+          "keyWord": "opening",
+          "instruction": "On OpenAccounts, enter the company details and last year's closing balance sheet.",
+          "crop": {
+            "cells": "OpenAccounts!B1:E37"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "OpenAccounts!E37",
+          "caption": "When the balance sheet is complete, the check cell reads zero.",
+          "headline": "The check reads zero",
+          "keyWord": "zero",
+          "crop": {
+            "cells": "OpenAccounts!B28:E37"
+          }
+        }
+      ]
+    },
+    {
+      "id": "debtors-setup",
+      "chapter": "Opening balances",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "OpeningDebtors!A1"
+        }
+      ]
+    },
+    {
+      "id": "debtors",
+      "chapter": "Opening balances",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "OpeningDebtors!C1",
+          "caption": "List the invoices unpaid at the start of the year. Their total must match.",
+          "headline": "Opening debtors",
+          "keyWord": "debtors",
+          "instruction": "On OpeningDebtors, list each invoice unpaid at the start of the year.",
+          "crop": {
+            "cells": "OpeningDebtors!A1:F8"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "OpeningDebtors!F1",
+          "caption": "This total must agree with trade debtors on the opening balance sheet.",
+          "headline": "The totals agree",
+          "keyWord": "agree",
+          "crop": {
+            "cells": "OpeningDebtors!A1:F8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sale",
+      "chapter": "Sales, purchases and bank",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A15",
+          "caption": "A sale goes on the next empty row of its month in Sales.xlsx.",
+          "headline": "A sale",
+          "keyWord": "sale",
+          "instruction": "Open Sales.xlsx, choose the month's sheet and go to the first empty row.",
+          "crop": {
+            "cells": "Apr!A1:H17"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "29/04/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Lantern Tea Room",
+          "then": "Tab",
+          "caption": "Type the date and the customer.",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "crop": {
+            "cells": "Apr!A1:H17"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "CCS-140",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Cheese for the tea room",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab",
+          "caption": "The code letter sorts it. A is your main product.",
+          "headline": "Letter A",
+          "keyWord": "A",
+          "instruction": "Enter the income code letter.",
+          "crop": {
+            "cells": "Apr!A1:H17"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "180",
+          "then": "Enter",
+          "caption": "And the amount with VAT: £180.",
+          "headline": "Amount: £180",
+          "keyWord": "180",
+          "crop": {
+            "cells": "Apr!A1:H17"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vat-sales",
+      "chapter": "VAT",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G2",
+          "caption": "The VAT rate at the top of the sheet works out the VAT in each sale.",
+          "headline": "The VAT rate",
+          "keyWord": "VAT rate",
+          "instruction": "Enter your VAT rate in cell G2 of each month's sheet.",
+          "crop": {
+            "cells": "Apr!A1:H8"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G6",
+          "caption": "The VAT column holds the output VAT for the return.",
+          "headline": "Output VAT",
+          "keyWord": "VAT",
+          "crop": {
+            "cells": "Apr!A1:H8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank-setup",
+      "chapter": "Sales, purchases and bank",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A1"
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "chapter": "Sales, purchases and bank",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!E6",
+          "caption": "On the bank sheet each receipt takes a code letter. DR is a customer paying.",
+          "headline": "Code letters",
+          "keyWord": "DR",
+          "instruction": "Enter each bank receipt with its code letter, such as DR for a debtor paying.",
+          "crop": {
+            "cells": "Apr!A1:J9"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!A4",
+          "caption": "When the sheet agrees with the bank statement, the reconciliation reads the same.",
+          "headline": "Reconcile the bank",
+          "keyWord": "reconcile",
+          "instruction": "Enter the statement balance and check the reconciliation cell.",
+          "crop": {
+            "cells": "Apr!A1:J9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vat-setup",
+      "chapter": "VAT",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Vatreturns.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!A1"
+        }
+      ]
+    },
+    {
+      "id": "vat-return",
+      "chapter": "VAT",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!G5",
+          "caption": "Vatreturns.xlsx works out each quarter. Enter the quarter end here.",
+          "headline": "The VAT return",
+          "keyWord": "VAT return",
+          "instruction": "Open Vatreturns.xlsx and enter the quarter's end date.",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G17",
+          "caption": "It fills the nine boxes. Submit reads them from the saved package.",
+          "headline": "The nine boxes",
+          "keyWord": "nine boxes",
+          "instruction": "Save the package and drop it on DIY Accounting Submit's VAT return form.",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wages-setup",
+      "chapter": "Wages and directors' pay",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A1"
+        }
+      ]
+    },
+    {
+      "id": "wages",
+      "chapter": "Wages and directors' pay",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!F51",
+          "caption": "Payslips.xlsx pays the directors and staff each month.",
+          "headline": "Directors' pay",
+          "keyWord": "directors",
+          "instruction": "Enter each director and employee in Payslips.xlsx.",
+          "crop": {
+            "cells": "Apr!B48:T56"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!B51",
+          "caption": "D marks a director, whose National Insurance works on the year.",
+          "headline": "D for a director",
+          "keyWord": "director",
+          "crop": {
+            "cells": "Apr!B48:T56"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secretary-setup",
+      "chapter": "Dividends",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Companysecretary.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Boardmeeting!A1"
+        }
+      ]
+    },
+    {
+      "id": "dividend",
+      "chapter": "Dividends",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Boardmeeting!E4",
+          "caption": "A dividend needs board minutes. Enter the amount declared here.",
+          "headline": "Declare a dividend",
+          "keyWord": "dividend",
+          "instruction": "In Companysecretary.xlsx, record the board meeting that declares the dividend.",
+          "crop": {
+            "cells": "Boardmeeting!B2:F10"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Boardmeeting!F2",
+          "caption": "The minutes carry the meeting date, and the dividend voucher follows.",
+          "headline": "Minutes and voucher",
+          "keyWord": "voucher",
+          "crop": {
+            "cells": "Boardmeeting!B2:F10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "assets-setup",
+      "chapter": "Fixed assets",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Fixedassets.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!A1"
+        }
+      ]
+    },
+    {
+      "id": "assets",
+      "chapter": "Fixed assets",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C38",
+          "caption": "Plant, cars and vans each have their own rows on the Schedule.",
+          "headline": "The Schedule",
+          "keyWord": "Schedule",
+          "instruction": "Enter each asset on its type's rows of the Schedule sheet.",
+          "crop": {
+            "cells": "Schedule!B36:M44"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!M38",
+          "caption": "Column M takes a vehicle's private use.",
+          "headline": "Private use",
+          "keyWord": "private use",
+          "crop": {
+            "cells": "Schedule!B36:M44"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "HPfinance!B3",
+          "caption": "Assets on hire purchase go on HPfinance, and leases on Leases.",
+          "headline": "Hire purchase and leases",
+          "keyWord": "HPfinance",
+          "instruction": "Enter hire purchase agreements on HPfinance and leases on Leases.",
+          "crop": {
+            "cells": "HPfinance!A1:F8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "year-end-setup",
+      "chapter": "Year end",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A1"
+        }
+      ]
+    },
+    {
+      "id": "year-end",
+      "chapter": "Year end",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5",
+          "caption": "Year-end adjustments go on Journals, one debit or credit per row.",
+          "headline": "Journals",
+          "keyWord": "Journals",
+          "instruction": "Enter accruals, prepayments and other adjustments on the Journals sheet.",
+          "crop": {
+            "cells": "Journals!A1:H8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ91",
+          "caption": "The trial balance brings every account together for the year.",
+          "headline": "The trial balance",
+          "keyWord": "trial balance",
+          "instruction": "Check the TrialBalance sheet before the accounts.",
+          "crop": {
+            "cells": "TrialBalance!EF85:EJ91"
+          }
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "chapter": "The published accounts",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!A1",
+          "caption": "PubP&L, PubBalSht and PubNotes are the accounts for Companies House.",
+          "headline": "The published accounts",
+          "keyWord": "accounts",
+          "instruction": "Read the published accounts on PubP&L, PubBalSht and PubNotes.",
+          "crop": {
+            "cells": "PubP&L!A1:F20"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "CorporationTax!K35",
+          "caption": "CorporationTax works out the tax on the year's profit.",
+          "headline": "Corporation Tax",
+          "keyWord": "Corporation Tax",
+          "instruction": "Check the Corporation Tax calculation.",
+          "crop": {
+            "cells": "CorporationTax!A30:K36"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ct600",
+      "chapter": "The Company Tax Return",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "CT600!C4",
+          "caption": "CT600 sets out the figures for the Company Tax Return.",
+          "headline": "The CT600",
+          "keyWord": "CT600",
+          "instruction": "Copy the CT600 figures, or file the return from DIY Accounting Submit.",
+          "crop": {
+            "cells": "CT600!A1:H20"
+          }
+        }
+      ]
+    },
+    {
+      "id": "december",
+      "chapter": "A December year end",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetPoint",
+          "cell": "OpenAccounts!E2",
+          "caption": "A company with a December year end downloads the Dec package and works the same way.",
+          "headline": "Other year ends",
+          "keyWord": "December",
+          "crop": {
+            "cells": "OpenAccounts!B1:E8"
+          }
+        },
+        {
+          "action": "hold",
+          "ms": 5000
+        }
+      ]
+    }
+  ]
+}
