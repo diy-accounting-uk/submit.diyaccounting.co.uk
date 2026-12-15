@@ -82,14 +82,14 @@ Wave set equinox is archived (`../private.diyaccounting.co.uk/engineering/submit
 | OCT7, then CT25 and CT26 | Confirm to SDST from CT37's release record; CT25 and CT26 follow SDST's pack |
 | BA2 | The Show HN post, after DGH1 |
 | AL48 | The proof on the next HMRC 5xx that a retry clears |
-| ECR1 | The image counts after 2026-12-14 13:00Z |
-| DSF4 | The proof on the next three prod teardowns |
+| ECR1 | The image counts after 2026-12-15 07:07Z |
+| DSF4 | Closed 2026-12-15: the teardowns of prod-8f30cf0, prod-02d21c9 and prod-ccf1286 each failed ApiStack on authorisers only and sent no Telegram message |
 | ERA1 | The restore drill after an erasure on prod |
 | OWB1 | The six workbooks in Excel |
 | DSH1, DSH2, CPA1, CPA2 | The proofs on a prod snapshot |
 | DEP6 | The minimatch alert, after aws-cdk-lib 2.279.0 |
 | WLH1 | The Welsh pages' link to HMRC's Welsh helplines |
-| DMARC2 | The weekly DMARC check |
+| DMARC2 | Closed 2026-12-15: `weekly/2026-12-14.json` written, `ReportsRead` 7, both DMARC alarms OK |
 | OECR2 | The ci image-delete test |
 | ODON2, DON7, CHL2, BA1, BA6 | The operator's own steps |
 
