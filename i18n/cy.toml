@@ -21311,9 +21311,9 @@ cy = '''Busnesau sy’n ffeilio drostynt eu hunain'''
 hash = "f46bba994906"
 cy = '''£39.99 y flwyddyn, neu £3.99 y mis'''
 
-[strings."terms.submit-vat-returns-to-hmrc-and-e6659c"]
-hash = "e6659c0dfe13"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm a chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
+[strings."terms.submit-vat-returns-to-hmrc-and-4ef911"]
+hash = "4ef911cc872e"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm a chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
 
 [strings."terms.resident-tax-agent-ee4318"]
 hash = "ee43181cf79e"
