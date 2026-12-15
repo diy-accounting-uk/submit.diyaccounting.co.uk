@@ -1,6 +1,6 @@
 ---
 name: company-book
-description: Build, verify and hand over DIY Accounting Limited's own diya-gl book from its bank, Stripe, PayPal and supplier sources, and tell Cowork where it is. Invoke when the operator asks for the company's accounts, P&L, book, bookkeeping, a month's figures, "write the accounts", "assemble the book", or to let Cowork or the spreadsheets MCP read the finances.
+description: Build, verify and hand over DIY Accounting Limited's own diya-gl book from its bank, Stripe, PayPal and supplier sources, and tell Cowork how to open it. Invoke when the operator asks for the company's accounts, P&L, book, bookkeeping, a month's figures, "write the accounts", "assemble the book", or to let Cowork read the finances.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
@@ -8,11 +8,11 @@ description: Build, verify and hand over DIY Accounting Limited's own diya-gl bo
 
 <!-- @capability MCP-17 Build and hand over the company's own book
 - **Use when:** the operator asks for DIY Accounting Limited's accounts, P&L or book, or wants Cowork to read the finances.
-- **Does:** The company-book skill builds the book from bank, Stripe, PayPal and supplier sources with the finance parsers. It writes VERIFICATION.md and a zip the spreadsheets MCP loads. It tells Cowork through INBOX.md how to read it with diya-gl-mcp.
+- **Does:** The company-book skill builds the book from bank, Stripe, PayPal and supplier sources with the finance parsers. It writes VERIFICATION.md. Cowork opens the saved book in the DIY Accounting Submit plugin.
 - **Run:** `/company-book`
 - **Entry:** `.claude/skills/company-book/SKILL.md`
 - **Files:** .claude/skills/company-book/SKILL.md, mcp/lib/finance/book-from-workbook.js, mcp/lib/finance/bank-lines.js, mcp/lib/finance/stripe-lines.js, mcp/lib/finance/paypal-statement-lines.js, mcp/lib/finance/mail-invoices.js
-- **Keywords:** company accounts, book, bookkeeping, p&l, verification, cowork, diya-gl-mcp, spreadsheets mcp, staging
+- **Keywords:** company accounts, book, bookkeeping, p&l, verification, cowork, diya submit plugin, open_book, staging
 - **Related:** MCP-13, MCP-16
 @end-capability -->
 
@@ -165,24 +165,11 @@ the figures. Record the answer in `VERIFICATION.md`.
 
 ## Tell Cowork
 
-Cowork runs in a Linux VM with the workspace mounted, and reaches the book through the published
-spreadsheets MCP, `@diy-accounting-uk/diya-gl` (binary `diya-gl-mcp`; tools `extract_book`,
-`report`, `edit_lines`, `save_workbook`; it reads and edits, it never submits). Append a block
-to `INBOX.md` at the workspace root, stamped with `date -u +%FT%TZ`:
+Cowork reads the book through the DIY Accounting Submit plugin, which the operator has added in
+claude.ai (Settings, Plugins). The `month-end` skill saves each committed month end to the DIYA-GL
+account, so Cowork needs only the book id: `../private.diyaccounting.co.uk/finance/books/diya/cloud-book-id`.
+Cowork calls `open_book` with that id, then `report`, `checks`, `lines` or `ledger`. The plugin's
+tools that add or change a line save a new version of the book. Rebuilding the book and pulling
+Stripe or PayPal stay with Claude Code on the host, through the diya-books toolkit.
 
-```markdown
-## [unread] <ISO-8601 UTC> — to: cowork
-DIY Accounting Limited's book for <period> is ready at `staging/<yyyy-yyyy>/book/`
-(relative to the workspace root): `book-diya-gl.zip` (book.toml + lines.jsonl, <n> lines),
-with `VERIFICATION.md` beside it.
-
-To read it, add the spreadsheets MCP as a stdio server:
-`npx -y -p @diy-accounting-uk/diya-gl diya-gl-mcp` (needs Node and npm access in the VM).
-Then call `extract_book` with the zip's path, then `report` for the P&L, balance sheet, VAT and
-checks. `edit_lines` tries a change in the session; `save_workbook` writes a spreadsheets
-package: save it under `staging/`, never under `drive/` (the Drive mirror is read-only and a
-pull overwrites it). The source statements are in `drive/DIY Accounting Limited/finance/`.
-Rebuilding the book and pulling Stripe or PayPal stay with Claude Code on the host.
-```
-
-Write a new block when the book is rebuilt; mark the old one `[read]` if Cowork has not.
+Send Cowork a message only when the book id changes.

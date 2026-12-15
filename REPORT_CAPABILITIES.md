@@ -5942,11 +5942,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### MCP-17 Build and hand over the company's own book
 
 - **Use when:** the operator asks for DIY Accounting Limited's accounts, P&L or book, or wants Cowork to read the finances.
-- **Does:** The company-book skill builds the book from bank, Stripe, PayPal and supplier sources with the finance parsers. It writes VERIFICATION.md and a zip the spreadsheets MCP loads. It tells Cowork through INBOX.md how to read it with diya-gl-mcp.
+- **Does:** The company-book skill builds the book from bank, Stripe, PayPal and supplier sources with the finance parsers. It writes VERIFICATION.md. Cowork opens the saved book in the DIY Accounting Submit plugin.
 - **Run:** `/company-book`
 - **Entry:** `.claude/skills/company-book/SKILL.md`
 - **Files:** .claude/skills/company-book/SKILL.md, mcp/lib/finance/book-from-workbook.js, mcp/lib/finance/bank-lines.js, mcp/lib/finance/stripe-lines.js, mcp/lib/finance/paypal-statement-lines.js, mcp/lib/finance/mail-invoices.js
-- **Keywords:** company accounts, book, bookkeeping, p&l, verification, cowork, diya-gl-mcp, spreadsheets mcp, staging
+- **Keywords:** company accounts, book, bookkeeping, p&l, verification, cowork, diya submit plugin, open_book, staging
 - **Related:** MCP-13, MCP-16
 
 ### Documentation and disclaimer (MCP)
@@ -8393,6 +8393,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - distribution: [OPS-73](#ops-73-detect-404-scan-rate-attacks)
 - dividends: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax), [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox), [SS-04](#ss-04-apply-book-edits-and-derivations)
 - diy-accounting-archive: [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
+- diya submit plugin: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - diya-gl: [BILL-15](#bill-15-move-a-book-to-a-client), [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-18](#bill-18-delete-a-diya-gl-book), [BILL-19](#bill-19-list-a-users-diya-gl-books), [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book), [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle), [BILL-22](#bill-22-check-diya-gl-retention-entitlement), [BILL-23](#bill-23-store-diya-gl-books-in-s3), [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - diya-gl bank lines: [MCP-10](#mcp-10-import-a-natwest-bank-statement-into-diya-gl-lines)
 - diya-gl book: [DATA-52](#data-52-pull-the-companys-own-diya-gl-book-into-the-lake)
@@ -8408,7 +8409,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - diya-gl stack: [BILL-39](#bill-39-cdk-diya-gl-stack)
 - diya-gl zip: [SS-03](#ss-03-read-and-write-diya-gl-interchange-formats)
 - diya-gl-cert: [SS-37](#ss-37-request-acm-certificates)
-- diya-gl-mcp: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - diya-submit-ci: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
 - diya-submit-ci-session: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - diya-submit-mcp: [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools)
@@ -9396,7 +9396,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - one-stop dashboard: [OPS-25](#ops-25-record-dora-and-probe-metrics), [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - one-stop objectives: [DATA-18](#data-18-publish-the-nightly-operator-dashboard-snapshot), [DATA-26](#data-26-render-the-operator-objectives-dashboard)
 - open work: [DEV-27](#dev-27-render-the-open-work-board), [SS-46](#ss-46-render-the-spreadsheets-work-board)
-- open_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
+- open_book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp), [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - openapi 3.0.3: [DEV-13](#dev-13-generate-the-openapi-spec-from-cdk-route-definitions)
 - openapi generator: [DEV-13](#dev-13-generate-the-openapi-spec-from-cdk-route-definitions)
 - openapi spec: [DEV-06](#dev-06-simulate-hmrc-test-user-provisioning-and-api-docs)
@@ -10161,7 +10161,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - spreadsheets contract: [HMRC-08](#hmrc-08-parse-vat-returns-from-a-bulk-csv-file)
 - spreadsheets downloads: [DATA-80](#data-80-pull-the-spreadsheets-sites-zip-downloads-into-the-lake)
 - spreadsheets homepage: [SS-21](#ss-21-serve-the-spreadsheets-product-catalogue-and-downloads)
-- spreadsheets mcp: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
 - spreadsheets product: [SITE-11](#site-11-promote-sibling-products-and-partners)
 - spreadsheets rows: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - spreadsheets-cloud: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator), [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
