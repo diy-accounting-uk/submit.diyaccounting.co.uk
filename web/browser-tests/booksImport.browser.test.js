@@ -267,7 +267,7 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await chooseFile(page, "brickwork-se.diya-gl.zip", await zippedBook("brickwork-pro-se-vat"));
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Filled 17 figures from brickwork-se.diya-gl.zip for the period ending 2025-07-05.",
+      "Filled 11 figures from brickwork-se.diya-gl.zip for the period ending 5 July 2025.",
     );
     await expect(page.locator("#booksImportStatus")).not.toContainText("The form has no field");
     await expect(page.locator("#booksImportStatus")).not.toContainText("Disallowable");
@@ -282,6 +282,34 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await expect(page.locator("#costOfGoods")).toHaveValue("6825");
     await expect(page.locator("#otherExpenses")).toHaveValue("1800");
     await expect(page.locator("#periodStartDate")).toHaveValue("2025-04-06");
+  });
+
+  test("shows every expense box the book has no figure for as blank, counts only figures above nil and hides an empty disallowable section", async ({
+    page,
+  }) => {
+    const workbook = fs.readFileSync(path.join(process.cwd(), "videos/fixtures/diya-gl-taxi-driver.xlsx"));
+    const source = await readInTestProcess("taxi-driver.xlsx", workbook);
+    const derived = await deriveItsaQuarterlyUpdate(source.book, source.lines, {});
+    const period = derived.periods.find((candidate) => candidate.periodIncome.turnover > 0);
+    expect(Object.values(period.periodDisallowableExpenses ?? {}).filter((figure) => figure !== 0)).toEqual([]);
+    const expected = [period.periodIncome.turnover, period.periodIncome.other ?? 0, ...Object.values(period.periodExpenses)].filter(
+      (figure) => figure !== 0,
+    ).length;
+    await openPage(page, QUARTERLY_URL);
+    await page.locator("#taxYear").selectOption(derived.taxYear);
+    await page.locator("#periodEndDate").fill(period.periodDates.periodEndDate);
+
+    await chooseFile(page, "taxi-driver.xlsx", workbook, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+    await expect(page.locator("#booksImportStatus")).toContainText(`Filled ${expected} figure`);
+    for (const { id } of await page.evaluate(() => window.selfEmploymentExpenses.ITEMISED_FIELDS)) {
+      const figure = period.periodExpenses[id];
+      await expect(page.locator(`#${id}`), id).toHaveValue(typeof figure === "number" && figure !== 0 ? String(figure) : "");
+    }
+    await expect(page.locator("#disallowableExpenses")).toBeHidden();
+
+    await page.locator("#adminCosts").fill("12");
+    await expect(page.locator("#disallowableExpenses")).toBeVisible();
   });
 
   test("the period body carries the itemised expenses, or the total alone, never both", async ({ page }) => {
@@ -339,8 +367,8 @@ test.describe("books import on the ITSA quarterly update page", () => {
 
     await chooseFile(page, "brickwork-se.diya-gl.zip", await zippedBook("brickwork-pro-se-vat"));
 
-    await expect(page.locator("#booksImportStatus")).toContainText("No period in brickwork-se.diya-gl.zip ends on 2025-08-31.");
-    await expect(page.locator("#booksImportStatus")).toContainText("2025-07-05, 2025-10-05, 2026-01-05");
+    await expect(page.locator("#booksImportStatus")).toContainText("No period in brickwork-se.diya-gl.zip ends on 31 August 2025.");
+    await expect(page.locator("#booksImportStatus")).toContainText("5 July 2025, 5 October 2025, 5 January 2026");
     await expect(page.locator("#turnover")).toHaveValue("0");
   });
 
@@ -602,7 +630,7 @@ test.describe("books import fills equal the derivations run on the same book", (
     await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
     await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
     }
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
@@ -622,7 +650,7 @@ test.describe("books import fills equal the derivations run on the same book", (
     await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
     await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
     }
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
@@ -644,7 +672,7 @@ test.describe("books import fills equal the derivations run on the same book", (
     await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
     await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
     }
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
@@ -767,13 +795,13 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
 
     await page.goto(QUARTERLY_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#booksImportStatus")).toContainText("from brickwork-se.diya-gl.zip for the period ending 2025-07-05.");
+    await expect(page.locator("#booksImportStatus")).toContainText("from brickwork-se.diya-gl.zip for the period ending 5 July 2025.");
     await expect(page.locator("#taxYear")).toHaveValue(handoff.period.taxYear);
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
     await expect(page.locator("#periodEndDate")).toHaveValue("2025-07-05");
     await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
     }
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
     expect(await page.evaluate(() => location.hash)).toBe("");

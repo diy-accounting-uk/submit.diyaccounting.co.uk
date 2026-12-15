@@ -279,34 +279,31 @@
     return lacking;
   }
 
-  // Every itemised expense field takes the book's figure, or its starting value when the book
-  // has none, and the total-expenses field is cleared because HMRC takes one or the other.
-  // Each disallowable field takes the book's figure or is cleared.
+  // Writes a figure above or below nil and answers 1, or clears the box and answers 0: every expense box
+  // the book has no figure for looks the same, and the page still sends cost of goods and other expenses as 0.
+  function fillExpenseBox(id, figure) {
+    if (typeof figure === "number" && figure !== 0) {
+      setField(id, figureText(figure));
+      return 1;
+    }
+    setField(id, "");
+    return 0;
+  }
+
+  // Every itemised and disallowable expense box takes the book's figure or is cleared, and the
+  // total-expenses box is cleared because HMRC takes one or the other.
   function fillExpenseFields(periodExpenses, periodDisallowableExpenses) {
     const { ITEMISED_FIELDS, CONSOLIDATED_FIELD, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
     let filled = 0;
     setField(CONSOLIDATED_FIELD, "");
     ITEMISED_FIELDS.forEach(({ id }) => {
-      const figure = periodExpenses?.[id];
-      const alwaysSent = id === "costOfGoods" || id === "otherExpenses";
-      if (typeof figure === "number") {
-        setField(id, figureText(figure));
-        filled += 1;
-      } else {
-        setField(id, alwaysSent ? "0" : "");
-        if (alwaysSent) filled += 1;
-      }
+      filled += fillExpenseBox(id, periodExpenses?.[id]);
     });
     DISALLOWABLE_IDS.forEach((id) => {
-      const figure = periodDisallowableExpenses?.[id];
-      if (typeof figure === "number") {
-        setField(id, figureText(figure));
-        filled += 1;
-      } else {
-        setField(id, "");
-      }
+      filled += fillExpenseBox(id, periodDisallowableExpenses?.[id]);
     });
     window.selfEmploymentExpenses.revealFilledSections();
+    window.selfEmploymentExpenses.hideEmptyDisallowable();
     return filled;
   }
 
@@ -320,12 +317,14 @@
     const periodEnd = fieldValue("periodEndDate");
     if (!periodEnd) {
       throw new Refusal(
-        `Enter the period end date and the figures fill from ${fileName}. This book's periods end on ${periodEnds.join(", ")}.`,
+        `Enter the period end date and the figures fill from ${fileName}. This book's periods end on ${periodEnds.map(dayText).join(", ")}.`,
       );
     }
     const period = derived.periods.find((candidate) => candidate.periodDates.periodEndDate === periodEnd);
     if (!period) {
-      throw new Refusal(`No period in ${fileName} ends on ${periodEnd}. Its periods end on ${periodEnds.join(", ")}. Nothing filled.`);
+      throw new Refusal(
+        `No period in ${fileName} ends on ${dayText(periodEnd)}. Its periods end on ${periodEnds.map(dayText).join(", ")}. Nothing filled.`,
+      );
     }
     if (!formTaxYear) setField("taxYear", derived.taxYear);
     if (!fieldValue("periodStartDate")) setField("periodStartDate", period.periodDates.periodStartDate);
@@ -333,8 +332,11 @@
   }
 
   function applyQuarterlyFigures(period, fileName, periodEnd) {
-    setField("turnover", figureText(period.periodIncome?.turnover ?? 0));
-    setField("otherIncome", figureText(period.periodIncome?.other ?? 0));
+    // Turnover is required, so the income boxes show 0 when the book has none; a nil figure is not counted.
+    const income = [period.periodIncome?.turnover ?? 0, period.periodIncome?.other ?? 0];
+    setField("turnover", figureText(income[0]));
+    setField("otherIncome", figureText(income[1]));
+    const filledIncome = income.filter((figure) => figure !== 0).length;
     const filledExpenses = fillExpenseFields(period.periodExpenses, period.periodDisallowableExpenses);
     const lacking = figuresTheFormLacks(period);
     const lackingText = lacking.length ? ` The form has no field for these figures from the book: ${namedList(lacking)}.` : "";
@@ -342,9 +344,9 @@
       "itsa.books-filled-quarter",
       "Filled {figures} from {file} for the period ending {end}. Check them, then submit.",
       {
-        figures: figureCount(2 + filledExpenses),
+        figures: figureCount(filledIncome + filledExpenses),
         file: fileName,
-        end: periodEnd,
+        end: dayText(periodEnd),
       },
     );
     return `${filledText}${lackingText}`;
@@ -452,12 +454,23 @@
     return { taxYear: parsed.taxYear, allowances, adjustments };
   }
 
+  // A nil figure in a package is the package's blank cell: it neither fills a box nor counts as imported,
+  // so it never writes over a figure the form loaded from HMRC.
+  function withoutNilFigures(group) {
+    return Object.fromEntries(Object.entries(group || {}).filter(([, value]) => (Array.isArray(value) ? value.length > 0 : value !== 0)));
+  }
+
   function applyAnnualFigures(figures, fileName, hooks) {
     const formTaxYear = hooks.taxYear();
     if (formTaxYear && figures.taxYear !== formTaxYear) {
       throw new Refusal(`${fileName} is for ${figures.taxYear}; this form is for ${formTaxYear}. Nothing imported.`);
     }
-    const { imported, unmapped } = hooks.fill(figures);
+    const allowances = withoutNilFigures(figures.allowances);
+    const adjustments = withoutNilFigures(figures.adjustments);
+    if (Object.keys(allowances).length === 0 && Object.keys(adjustments).length === 0) {
+      throw new Refusal(`${fileName} carries no allowances and no adjustments above nil for ${figures.taxYear}. Nothing imported.`);
+    }
+    const { imported, unmapped } = hooks.fill({ ...figures, allowances, adjustments });
     const left = unmapped.length ? " Some fields were not on this form." : "";
     return `Imported ${plural(imported, "figure")} from ${fileName} for ${figures.taxYear}.${left}`;
   }
@@ -1996,5 +2009,6 @@
     fillMicroEntityFormFromMapped,
     fillSmallCompanyFormFromMapped,
     loadBundle,
+    withoutNilFigures,
   };
 })();

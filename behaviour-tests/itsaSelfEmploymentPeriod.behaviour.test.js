@@ -564,7 +564,7 @@ test("Click through: File an ITSA Quarterly Update filled from a dropped book", 
   await page.locator("#nino").fill(testNino);
   await page.locator("#businessId").fill(businessId);
   await page.locator("#periodEndDate").fill("2025-10-05");
-  await dropBookOnForm(page, bookFile, "figures from brickwork-pro-se-vat.json for the period ending 2025-10-05", screenshotPath);
+  await dropBookOnForm(page, bookFile, "figures from brickwork-pro-se-vat.json for the period ending 5 October 2025", screenshotPath);
 
   await expect(page.locator("#taxYear")).toHaveValue("2025-26");
   await expect(page.locator("#periodStartDate")).toHaveValue("2025-04-06");

@@ -98,6 +98,11 @@ async function openEditForm(page, taxYear) {
   }, taxYear);
 }
 
+// The figures a load from HMRC put on the form, through the page's own populateEditForm.
+async function loadFigures(page, annualSubmission) {
+  await page.evaluate((loaded) => populateEditForm(loaded), annualSubmission);
+}
+
 async function importFile(page, name, content) {
   await page.locator("#booksImportFile").setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(content) });
 }
@@ -109,13 +114,13 @@ test.describe("annualSubmission.html imports a book's derived figures", () => {
     await importFile(page, "annual.json", JSON.stringify(DERIVED_2025_26));
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "Imported 6 figures from annual.json for 2025-26. Some fields were not on this form.",
+      "Imported 4 figures from annual.json for 2025-26. Some fields were not on this form.",
     );
     await expect(page.locator("#allowanceTypeItemised")).toBeChecked();
     await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12000");
     await expect(page.locator("#annualInvestmentAllowance")).toBeEnabled();
     await expect(page.locator("#zeroEmissionsCarAllowance")).toHaveValue("250");
-    await expect(page.locator("#capitalAllowanceMainPool")).toHaveValue("0");
+    await expect(page.locator("#capitalAllowanceMainPool")).toHaveValue("");
     await expect(page.locator("#includedNonTaxableProfits")).toHaveValue("75.5");
     await expect(page.locator("#tradingIncomeAllowance")).toBeDisabled();
     await expect(page.locator("#sba-1-amount")).toHaveValue("100");
@@ -157,5 +162,60 @@ test.describe("annualSubmission.html imports a book's derived figures", () => {
       "Could not import empty.json: the file carries no allowances and no adjustments.",
     );
     await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("0");
+  });
+
+  test("keeps each loaded figure the file has no figure for, and a nil figure in the file does not count or overwrite", async ({
+    page,
+  }) => {
+    await openEditForm(page, "2025-26");
+    await loadFigures(page, {
+      allowances: { capitalAllowanceMainPool: 200, annualInvestmentAllowance: 50 },
+      adjustments: { goodsAndServicesOwnUse: 100 },
+    });
+
+    await importFile(
+      page,
+      "annual.json",
+      JSON.stringify({
+        taxYear: "2025-26",
+        allowances: { annualInvestmentAllowance: 12000, capitalAllowanceMainPool: 0 },
+        adjustments: { goodsAndServicesOwnUse: 0 },
+      }),
+    );
+
+    await expect(page.locator("#booksImportStatus")).toHaveText("Imported 1 figure from annual.json for 2025-26.");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12000");
+    await expect(page.locator("#capitalAllowanceMainPool")).toHaveValue("200");
+    await expect(page.locator("#goodsAndServicesOwnUse")).toHaveValue("100");
+    await expect(page.locator("#allowanceTypeItemised")).toBeChecked();
+  });
+
+  test("a file of nil figures imports nothing and leaves the loaded figures", async ({ page }) => {
+    await openEditForm(page, "2025-26");
+    await loadFigures(page, { allowances: { capitalAllowanceMainPool: 200 }, adjustments: { goodsAndServicesOwnUse: 100 } });
+
+    await importFile(
+      page,
+      "nil.json",
+      JSON.stringify({ taxYear: "2025-26", allowances: { annualInvestmentAllowance: 0 }, adjustments: { goodsAndServicesOwnUse: 0 } }),
+    );
+
+    await expect(page.locator("#booksImportStatus")).toHaveText(
+      "nil.json carries no allowances and no adjustments above nil for 2025-26. Nothing imported.",
+    );
+    await expect(page.locator("#capitalAllowanceMainPool")).toHaveValue("200");
+    await expect(page.locator("#goodsAndServicesOwnUse")).toHaveValue("100");
+  });
+
+  test("a file's trading allowance replaces the loaded itemised allowances, and keeps the loaded adjustments", async ({ page }) => {
+    await openEditForm(page, "2025-26");
+    await loadFigures(page, { allowances: { capitalAllowanceMainPool: 200 }, adjustments: { goodsAndServicesOwnUse: 100 } });
+
+    await importFile(page, "trading.json", JSON.stringify({ taxYear: "2025-26", allowances: { tradingIncomeAllowance: 1000 } }));
+
+    await expect(page.locator("#allowanceTypeTrading")).toBeChecked();
+    await expect(page.locator("#tradingIncomeAllowance")).toHaveValue("1000");
+    await expect(page.locator("#capitalAllowanceMainPool")).toHaveValue("");
+    await expect(page.locator("#goodsAndServicesOwnUse")).toHaveValue("100");
   });
 });

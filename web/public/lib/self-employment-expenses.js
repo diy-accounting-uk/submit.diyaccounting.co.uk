@@ -192,13 +192,25 @@
     return section;
   }
 
-  // Opens each section that holds a figure, so a figure set by a load or an import is not hidden.
+  function holdsFigure(section) {
+    return Array.from(section.querySelectorAll("input")).some((input) => isFilled(input.value) && input.value.trim() !== "0");
+  }
+
+  // Shows and opens each section that holds a figure, so a figure set by a load or an import is not hidden.
   function revealFilledSections() {
     document.querySelectorAll("details.field-group").forEach((section) => {
-      if (Array.from(section.querySelectorAll("input")).some((input) => isFilled(input.value) && input.value.trim() !== "0")) {
+      if (holdsFigure(section)) {
+        section.hidden = false;
         section.open = true;
       }
     });
+  }
+
+  // After an import with no disallowable figure the section's heading would stand over nothing, so it is
+  // hidden until the customer changes an itemised expense.
+  function hideEmptyDisallowable() {
+    const section = document.getElementById("disallowableExpenses");
+    if (section && !holdsFigure(section)) section.hidden = true;
   }
 
   // Fills the container with the total-expenses field, a section of itemised expenses and a
@@ -210,15 +222,20 @@
       siteText("itsa.se-total-expenses-hint", "Leave blank if you itemise the expenses below. Cannot be used with the itemised expenses."),
     );
     const exampleHint = siteText("itsa.money-example-hint", "For example, £600 or £193.54. Amounts are in pounds and pence.");
+    const itemised = fieldSection({
+      id: "itemisedExpenses",
+      title: siteText("itsa.se-itemised-expenses", "Itemised expenses"),
+      intro: `${exampleHint} ${siteText("itsa.se-itemised-hint", "Cost of goods and other expenses are sent even when they are 0.")}`,
+      fields: ITEMISED_FIELDS.map((field) => ({ ...field, defaultValue: ALWAYS_SENT.includes(field.id) ? "0" : "" })),
+      open: true,
+    });
+    itemised.addEventListener("input", () => {
+      const disallowable = document.getElementById("disallowableExpenses");
+      if (disallowable) disallowable.hidden = false;
+    });
     container.replaceChildren(
       totalGroup,
-      fieldSection({
-        id: "itemisedExpenses",
-        title: siteText("itsa.se-itemised-expenses", "Itemised expenses"),
-        intro: `${exampleHint} ${siteText("itsa.se-itemised-hint", "Cost of goods and other expenses are sent even when they are 0.")}`,
-        fields: ITEMISED_FIELDS.map((field) => ({ ...field, defaultValue: ALWAYS_SENT.includes(field.id) ? "0" : "" })),
-        open: true,
-      }),
+      itemised,
       fieldSection({
         id: "disallowableExpenses",
         title: siteText("itsa.se-disallowable-expenses", "Disallowable expenses"),
@@ -242,5 +259,6 @@
     mountFields,
     moneyGroup,
     revealFilledSections,
+    hideEmptyDisallowable,
   };
 })();

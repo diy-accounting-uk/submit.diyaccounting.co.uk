@@ -147,6 +147,26 @@ function readNonFinancials() {
   return class4NicsExemptionReason ? { class4NicsExemptionReason } : {};
 }
 
+function definedFigures(group) {
+  return Object.fromEntries(Object.entries(group).filter(([, value]) => value !== undefined));
+}
+
+// A package's figures go over the figures on the form, and every other box keeps what HMRC's load
+// or the customer put there. The trading allowance and the itemised allowances exclude each other,
+// so a package's allowance of one kind replaces the form's allowances of the other.
+function figuresWithImport(imported) {
+  const allowances = definedFigures(readAllowances());
+  const { tradingIncomeAllowance, ...itemised } = allowances;
+  let mergedAllowances = allowances;
+  if ("tradingIncomeAllowance" in imported.allowances) mergedAllowances = imported.allowances;
+  else if (Object.keys(imported.allowances).length > 0) mergedAllowances = { ...itemised, ...imported.allowances };
+  return {
+    adjustments: { ...definedFigures(readAdjustments()), ...imported.adjustments },
+    allowances: mergedAllowances,
+    nonFinancials: readNonFinancials(),
+  };
+}
+
 function populateEditForm(annualSubmission) {
   // A figure the last load filled in must not stay behind when this load has none, or the
   // customer would save another business's figure.
@@ -427,7 +447,7 @@ window.booksImport.mount(document.getElementById("booksImport"), {
         else unmapped.push(`${group}.${key}`);
       });
     });
-    populateEditForm({ allowances: figures.allowances, adjustments: figures.adjustments, nonFinancials: readNonFinancials() });
+    populateEditForm(figuresWithImport(figures));
     return { imported, unmapped };
   },
 });
