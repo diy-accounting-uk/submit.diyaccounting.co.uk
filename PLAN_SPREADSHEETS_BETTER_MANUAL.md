@@ -8,6 +8,8 @@ Status: started 2026-12-15. BMN2 is on `NEXT.md` (operator, 2026-12-15); the oth
 
 > board a task to link to these and the guides from the spreadsheets home page (operator, 2026-12-15, on the unlinked course pages)
 
+> add scope to PLAN_SPREADSHEETS_BETTER_MANUAL.md to have videos for the AAT courses with the pages ebedding videos of part of it and the full length being in 1 video per course page on youtube. (operator, 2026-12-15)
+
 ## Today
 
 The help page (`web/spreadsheets.diyaccounting.co.uk/public/guides/index.html` in the spreadsheets repository, built by `app/lib/help-page.js`, 44 KB) is one long page in this order: search the knowledge base; the cheese shop ladder (a table of L1 to L8, each with a workbook download and a DIYA-GL book that opens on diya-gl.co.uk); the videos; then one block per product (Basic Sole Trader with its Getting Started sections, Self Employed, Company, Taxi Driver, Payslip), each with its videos and a flat list of the manual's sections. The page has no `<details>` element: every list is open at once. Its links go to the product manuals (`guides/se.html` 67 links, `ltd.html` 55, `taxi.html` 54, `bst.html` 52, `bst-getting-started.html` 30, `payslip.html` 22), the downloads and the knowledge base.
@@ -43,7 +45,15 @@ One page per ladder step, `guides/ladder/l1.html` to `l8.html`: the Curdwell Che
 - **The book**: the step's workbook download and its DIYA-GL book on diya-gl.co.uk, so a reader can follow along in either.
 - **Screenshots** come from the ladder workbooks rendered in Collabora Online by the capture tooling the manual videos used (Submit `scripts/collabora-sheet-host.js` and the scene scripts of MAN21), so every picture is a real sheet of the real download.
 
-### 3. Review of today's design
+### 3. Course videos
+
+- **One full-length video per course page** on the YouTube channel: one for each AAT unit (H/618/3583, K/618/3584, R/618/3580, Y/618/3581), four in all, each walking the unit's lessons in order on the ladder workbooks and their DIYA-GL books, with a chapter per lesson.
+- **Part videos embedded on the page**: each lesson section of a course page embeds a short video of that lesson, cut from the full-length recording at its chapter marks, so the page plays one lesson at a time and links to the full video.
+- **The recording**: scene scripts per unit (Submit `videos/`, as the MAN21 manual videos are made), recorded on the simulator in Collabora Online with the ladder workbooks; one script per unit gives the full video, and the per-lesson parts are its chapters exported as separate files (or one script per lesson joined for the full video, whichever the capture tooling keeps in step).
+- **Publishing**: the full videos public on the channel in a "Bookkeeping course" playlist, the part videos unlisted or as YouTube clips of the full one, each course page carrying the ids in its sidecar `courses/bookkeeping.index.json`; `visual-review` of each recording's frames before upload; the operator's yes before the first upload.
+- **Help**: the help page's Courses section and the course index (BMN2) link the full videos; Submit's help index (MAN24) reads the video ids from the course sidecar.
+
+### 4. Review of today's design
 
 Before the build, the `visual-review` and `ui-ux-pro-max` skills judge the help page at 1440 and 390 wide, and the findings join this plan.
 
@@ -51,12 +61,15 @@ Before the build, the `visual-review` and `ui-ux-pro-max` skills judge the help 
 
 | Task | Repository | What | Follows |
 |---|---|---|---|
-| BMN1 | spreadsheets | The review of today's help page (item 3): screenshots at 1440 and 390, the two skills' findings written here | — |
+| BMN1 | spreadsheets | The review of today's help page (item 4): screenshots at 1440 and 390, the two skills' findings written here | — |
 | BMN2 | spreadsheets | Link the courses and the guides from the home page; a Courses section on the help page, `courses/index.html`, the sitemap and `llms.txt` (item 1.4; the product landing page links come with BMN4) | — |
 | BMN3 | spreadsheets | The contents tree of twisties on the help page and beside each manual (item 1.1) | BMN1 |
 | BMN4 | spreadsheets | The five product landing pages and the task index (items 1.2, 1.3) | BMN3 |
 | BMN5 | submit, spreadsheets | The ladder walkthrough screenshots: one capture run per step on the simulator, two focus months each | — |
 | BMN6 | spreadsheets | The eight walkthrough pages from BMN5's screenshots and the ladder workbooks' figures (item 2), and the ladder table's new column and links (item 1.5) | BMN5 |
 | BMN7 | submit | The help index reads the walkthrough pages, so `find_help` answers from them | BMN6 |
+| BMN8 | submit | Course video scene scripts: one per AAT unit, a chapter per lesson, on the ladder workbooks in Collabora Online; recorded on the simulator and reviewed | BMN2 |
+| BMN9 | submit | Publish the four full course videos (playlist "Bookkeeping course") and the per-lesson parts, after the operator's yes; ids into `courses/bookkeeping.index.json` | BMN8 |
+| BMN10 | spreadsheets | Course pages embed each lesson's part video and link the full video; the help page and the course index link the full videos | BMN9 |
 
 Each page task's proof: the browser tests for its links and twisties; `visual-review` of its screenshots passes; every link resolves on ci.
