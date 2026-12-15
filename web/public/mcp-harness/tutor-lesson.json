@@ -1,0 +1,102 @@
+{
+  "title": "Learn bookkeeping with a tutorial step",
+  "config": {
+    "serverName": "diya-submit",
+    "hostedPath": "/mcp",
+    "stdioCommand": "node mcp/bin/diya-submit-mcp.js"
+  },
+  "turns": [
+    {
+      "id": "ask",
+      "role": "user",
+      "text": "How do I record a sales invoice with VAT? Teach me with an example I can try."
+    },
+    {
+      "id": "help",
+      "role": "tool",
+      "tool": "find_help",
+      "arguments": {
+        "query": "record a sales invoice with VAT",
+        "limit": 3
+      }
+    },
+    {
+      "id": "cite",
+      "role": "assistant",
+      "text": "The manual section above says where a sale goes and what each column holds. Now try one in a sample DIYA-GL book."
+    },
+    {
+      "id": "start",
+      "role": "tool",
+      "tool": "start_tutorial",
+      "arguments": {
+        "tutorial": "marlow-joinery-april"
+      }
+    },
+    {
+      "id": "explain",
+      "role": "assistant",
+      "text": "Marlow Joinery Ltd's book stands as on 5 April 2026. Record the sales invoice the step gives: MJ-0106 on 6 April 2026."
+    },
+    {
+      "id": "learner-entry",
+      "role": "user",
+      "text": "Add to my DIYA-GL book: sales invoice MJ-0106 on 6 April 2026 to Thames Valley Homes, £4,520.00 net to Joinery work (4000), standard rated at 20%."
+    },
+    {
+      "id": "wrong-entry",
+      "role": "tool",
+      "tool": "add_sale_line",
+      "arguments": {
+        "entryNumber": "TUT-0001",
+        "postingDate": "2026-04-06",
+        "accountMainID": "4000",
+        "amount": 4520,
+        "taxCode": "S",
+        "taxRate": 0.2,
+        "documentType": "invoice",
+        "paymentMethod": "bank-transfer",
+        "documentReference": "MJ-0106",
+        "detailComment": "Thames Valley Homes",
+        "lineItemComment": "Staircase and balustrade"
+      }
+    },
+    {
+      "id": "first-check",
+      "role": "tool",
+      "tool": "check_tutorial_step",
+      "arguments": {
+        "tutorial": "marlow-joinery-april",
+        "step": "first-sale"
+      }
+    },
+    {
+      "id": "name-fix",
+      "role": "assistant",
+      "text": "The check names the fix: the invoice is £4,250.00 net, and the line says £4,520.00. Shall I change it?"
+    },
+    {
+      "id": "right-entry",
+      "role": "tool",
+      "tool": "change_line",
+      "arguments": {
+        "entryNumber": "TUT-0001",
+        "amount": 4250
+      }
+    },
+    {
+      "id": "second-check",
+      "role": "tool",
+      "tool": "check_tutorial_step",
+      "arguments": {
+        "tutorial": "marlow-joinery-april",
+        "step": "first-sale"
+      }
+    },
+    {
+      "id": "next",
+      "role": "assistant",
+      "text": "The step passes. The next step records the supplier invoices."
+    }
+  ]
+}

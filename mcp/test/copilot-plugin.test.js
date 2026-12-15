@@ -116,6 +116,11 @@ describe("the diya-submit Microsoft 365 Copilot package", () => {
     expect(manifest.description.full.indexOf("DIYA-GL book")).toBeLessThan(manifest.description.full.indexOf("the book"));
   });
 
+  it("tells the agent to tutor from find_help and to let the learner make the entries", () => {
+    expect(agent.instructions).toMatch(/Tutor: .*call find_help with their question/);
+    expect(agent.instructions).toContain("Let the learner make the entries.");
+  });
+
   it("names in the agent's instructions only tools the prod connector serves", () => {
     const named = new Set([...agent.instructions.matchAll(/\b([a-z]+(?:_[a-z]+)+)\b/g)].map((match) => match[1]));
     expect(named.size).toBeGreaterThan(0);
