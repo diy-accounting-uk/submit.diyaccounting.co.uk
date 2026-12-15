@@ -2,7 +2,10 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, test, expect } from "vitest";
+import { Readable } from "node:stream";
+import { LambdaClient } from "@aws-sdk/client-lambda";
 import {
+  AWS_CLIENT_RETRY,
   alarmReason,
   checkLiveImages,
   liveDeployments,
@@ -323,5 +326,110 @@ describe("the alarm and the metric", () => {
         },
       ],
     });
+  });
+});
+
+// A real Lambda client with the check's retry settings, answering through a request handler that
+// throttles the first `throttles` requests: ListFunctions names one image function, GetFunction
+// answers its $LATEST image, and the pc alias is absent.
+function throttlingLambdaClient(throttles) {
+  const requests = [];
+  const answer = (statusCode, body, errorType) => ({
+    response: {
+      statusCode,
+      headers: { "content-type": "application/json", ...(errorType ? { "x-amzn-errortype": errorType } : {}) },
+      body: Readable.from([Buffer.from(JSON.stringify(body))]),
+    },
+  });
+  const requestHandler = {
+    handle: async (request) => {
+      requests.push(`${request.path}${request.query?.Qualifier ? `?Qualifier=${request.query.Qualifier}` : ""}`);
+      if (requests.length <= throttles) return answer(429, { message: "Rate exceeded", Type: "User" }, "TooManyRequestsException");
+      if (/\/functions\/?$/.test(request.path)) {
+        return answer(200, { Functions: [{ FunctionName: "ci-set1-app-bundle-get", PackageType: "Image" }] });
+      }
+      if (request.query?.Qualifier) return answer(404, { message: "no alias" }, "ResourceNotFoundException");
+      return answer(200, { Code: { ResolvedImageUri: imageUri("ci-env-ecr", DIGEST) }, Configuration: {} });
+    },
+  };
+  const client = new LambdaClient({
+    region: "eu-west-2",
+    ...AWS_CLIENT_RETRY,
+    credentials: { accessKeyId: "AKIDEXAMPLE", secretAccessKey: "example" },
+    requestHandler,
+  });
+  return { client, requests };
+}
+
+const throttling = () =>
+  fakeClient(() => {
+    const error = awsError("TooManyRequestsException");
+    error.$metadata = { httpStatusCode: 429 };
+    throw error;
+  });
+
+describe("AWS throttling", () => {
+  test("each client retries in the adaptive mode, with more attempts than the SDK's three", () => {
+    expect(AWS_CLIENT_RETRY.retryMode).toBe("adaptive");
+    expect(AWS_CLIENT_RETRY.maxAttempts).toBeGreaterThan(3);
+  });
+
+  test(
+    "a read throttled four times, past the SDK default of three attempts, and then answered gives a clean run",
+    { timeout: 30_000 },
+    async () => {
+      const { client, requests } = throttlingLambdaClient(4);
+      const result = await check({ lambdaClient: client, ecrClient: fakeEcr([DIGEST]) });
+      expect(result.problems).toEqual([]);
+      expect(requests.slice(0, 5)).toEqual(Array(5).fill("/2015-03-31/functions"));
+      expect(result.deployments[0].regions[0]).toMatchObject({ region: "eu-west-2", functionCount: 1, imageCount: 1 });
+    },
+  );
+
+  test("a region whose reads stay throttled is one problem line naming the region and the call", async () => {
+    const result = await check(oneCleanFunction(), { lambdaClient: throttling(), ecrClient: fakeEcr([]) });
+    expect(result.problems).toEqual([
+      {
+        deploymentName: "ci-set1",
+        servedOn: [APEX, SET1],
+        region: "us-east-1",
+        problem: "throttled in us-east-1: ListFunctions (TooManyRequestsException)",
+      },
+    ]);
+    expect(alarmReason(result.problems).reason).toBe(
+      "1 live image problem on ci-set1: ci-set1 throttled in us-east-1: ListFunctions (TooManyRequestsException)",
+    );
+  });
+
+  test("an ECR read that stays throttled names DescribeImages", async () => {
+    const result = await check({ lambdaClient: oneCleanFunction().lambdaClient, ecrClient: throttling() });
+    expect(result.problems.map((problem) => problem.problem)).toEqual([
+      "throttled in eu-west-2: DescribeImages (TooManyRequestsException)",
+    ]);
+  });
+
+  test("a CloudFront read that stays throttled is one problem line and checks no deployment", async () => {
+    const result = await checkLiveImages({
+      clientsFor: async () => {
+        throw new Error("no region is read");
+      },
+      cloudFrontClient: throttling(),
+      hosts: HOSTS,
+      holdingDomain: HOLDING,
+      accountId: ACCOUNT,
+    });
+    expect(result).toEqual({
+      deployments: [],
+      problems: [
+        { host: HOSTS.join(","), region: "us-east-1", problem: "throttled in us-east-1: ListDistributions (TooManyRequestsException)" },
+      ],
+    });
+  });
+
+  test("an error that is not a throttle still ends the run", async () => {
+    const failing = fakeClient(() => {
+      throw awsError("AccessDeniedException");
+    });
+    await expect(check({ lambdaClient: failing, ecrClient: fakeEcr([]) })).rejects.toThrow("AccessDeniedException");
   });
 });
