@@ -13,6 +13,8 @@ Status: held off the board by the operator (2026-12-15). JNL1 and JNL2 live in t
 
 > yes and actually for both these journal tasks, keep them off the board  and in PLAN_JOURNAL_CODES (operator, 2026-12-15)
 
+> "Twelve month rows" (operator, 2026-12-15), to "How should the journal category totals reach the trial balance's twelve months?"
+
 ## Today
 
 `Financialaccounts.xlsx` > `Journals` (Company package): rows 5 to 304 take A date, B reference, C account number, D debit, E credit, F reason, G reverse on. H5 is `=IF(C5="","",VLOOKUP(C5,$L$5:$M$60,2,FALSE))`, the trial balance row from the table in L and M (43 accounts, numbers only, no names). Each month block of `TrialBalance` sums `Journals!J` by that row and the month in I (`TrialBalance!N85 = SUMIFS(Journals!$J$5:$J$304,Journals!$H$5:$H$304,85,Journals!$I$5:$I$304,1)`). The numbers are DIYA-GL's chart (`app/lib/posting-rules.js`, `app/lib/journal-accounts.js`, `journalTrialBalanceRow` in `app/lib/calculators/ltd.js` line 184), and one number can mean different accounts in different products (5801 is charitable donations in the Company journal table and insurance in the Self Employed chart, `app/lib/cheese-shop.js` line 338).
@@ -22,9 +24,9 @@ The Sales sheet's pattern: E5:E300 is a dropdown of the code row `$O$4:$U$4`; ea
 ## JNL1: Journals by short code (spreadsheets, diya-gl)
 
 1. Column C is a dropdown of the short codes in the code row of the category columns. The L:M table and column H go.
-2. One category column per journal code (the table below): row 3 the name, row 4 the code, rows 5 to 304 `=IF($C5=X$4,$J5," ")`, row 1 the column's total for the year.
-3. `TrialBalance` gains a journal code column. Each month's journal cell finds its category column by that code and sums the month: `=SUMIFS(INDEX(Journals!<category columns>,0,MATCH(<code>,Journals!<code row>,0)),Journals!$I$5:$I$304,<month>)`. No journal line carries a trial balance row. (Monthly totals: option (a), the year total in row 1 and the month taken by date; the operator chose the short codes and did not choose between (a) and twelve month rows, so (a) stands until he says otherwise.)
-4. A check cell per column: the row 1 total equals the twelve month journal cells of its `TrialBalance` row.
+2. One category column per journal code (the table below). Above the entries each column holds twelve month total rows, one per month of the year from `Admin`'s year start, each `=SUMIFS(<the column's entries>,<the month column I>,<month>)`; then the year total, the name and the code. The entry rows move down below them, and each entry cell is `=IF($C<row>=X<code row>,$J<row>," ")`.
+3. `TrialBalance` gains a journal code column. Each month's journal cell finds its category column by that code and reads that month's total row: `=INDEX(Journals!<month total rows>,<month>,MATCH(<code>,Journals!<code row>,0))`. No journal line carries a trial balance row. (Monthly totals: twelve month rows, the operator's choice of 2026-12-15, over a year total summed by date.)
+4. A check cell per column: its year total equals its twelve month rows, and equals the twelve month journal cells of its `TrialBalance` row.
 5. diya-gl writes the short code into column C (`app/lib/xlsx-exporter.js`) and reads it back to its account; `journalTrialBalanceRow` becomes a code map. Two DIYA-GL accounts that land on one row (5800 and 5803 on row 80) share the code LP; a read of LP gives 5800.
 6. Proof: the Company fixtures' journals round-trip (book to workbook to book) with no change; the trial balance and the published accounts of every Company fixture are unchanged; the Excel sweep is clean; a diya-gl release.
 
