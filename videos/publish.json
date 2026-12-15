@@ -12429,43 +12429,16 @@
       "group": "itsa",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49597901869,
+      "sourceRun": 49634922206,
       "sourceArtifact": "video-itsa-quarterly-from-excel-sole-trader-simulator",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/vxl-videos/49597901869/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/vxl-videos/49597901869/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.vtt",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/fennel-submit2/target/vxl-videos/49634922206/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/fennel-submit2/target/vxl-videos/49634922206/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.vtt",
       "title": "Send an MTD Income Tax quarterly update from an Excel spreadsheet (sandbox)",
       "description": "A sole trader enters two sales and two purchases in April and May in the Basic Sole Trader Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx. The spreadsheet is the real download, opened in Collabora Online, and the filing runs against the simulator of HMRC's sandbox. It is a real recording, not a mockup. Submit: https://submit.diyaccounting.co.uk/",
       "tags": ["DIY Accounting", "Making Tax Digital", "Income Tax", "quarterly update", "Excel", "sole trader"],
       "categoryId": "27",
       "catalogueActivity": "self-employed",
       "activity": "self-employed",
-      "chapters": [
-        {
-          "startSeconds": 0,
-          "label": "April"
-        },
-        {
-          "startSeconds": 67,
-          "label": "May"
-        },
-        {
-          "startSeconds": 112,
-          "label": "Resident Pro"
-        },
-        {
-          "startSeconds": 127,
-          "label": "Choose the quarter"
-        },
-        {
-          "startSeconds": 152,
-          "label": "Fill from your spreadsheet"
-        },
-        {
-          "startSeconds": 188,
-          "label": "Submit to HMRC"
-        }
-      ],
-      "videoId": "1KbxbZSpW9k",
       "walkthrough": [
         {
           "scene": "april",
@@ -12774,7 +12747,34 @@
           "fullWidth": 1600,
           "fullHeight": 516
         }
-      ]
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "April"
+        },
+        {
+          "startSeconds": 67,
+          "label": "May"
+        },
+        {
+          "startSeconds": 112,
+          "label": "Resident Pro"
+        },
+        {
+          "startSeconds": 127,
+          "label": "Choose the quarter"
+        },
+        {
+          "startSeconds": 153,
+          "label": "Fill from your spreadsheet"
+        },
+        {
+          "startSeconds": 188,
+          "label": "Submit to HMRC"
+        }
+      ],
+      "videoId": "EgCaKtiCrmY"
     },
     {
       "id": "itsa-quarterly-from-excel-taxi",
