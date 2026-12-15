@@ -11078,6 +11078,84 @@
       "tags": ["DIY Accounting", "ChatGPT", "plugin", "DIY Accounting Submit"],
       "categoryId": "27",
       "videoId": "9_kkDNZmVMQ"
+    },
+    {
+      "id": "manual-payslip",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49535685009,
+      "sourceArtifact": "video-manual-payslip-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49535685009/video-manual-payslip-simulator/manual-payslip.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49535685009/video-manual-payslip-simulator/manual-payslip.vtt",
+      "title": "Payroll spreadsheet in Excel: employees, payslips and PAYE | DIY Accounting",
+      "description": "A company runs its payroll in the Payslip workbook of the DIY Accounting Company Excel package. The video goes through the sheets, the employer and employee details, a starter, the monthly pay block that works out income tax and National Insurance, the payslips, the PAYE payment to HMRC by the 22nd, and the wages figures the accounts take in. The workbook is the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The Payslip manual: https://spreadsheets.diyaccounting.co.uk/guides/payslip.html",
+      "tags": ["DIY Accounting", "payroll spreadsheet", "Excel payroll", "payslips", "PAYE", "limited company"],
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Employer and employee"
+        },
+        {
+          "startSeconds": 24,
+          "label": "Monthly pay"
+        },
+        {
+          "startSeconds": 55,
+          "label": "Paying HMRC"
+        },
+        {
+          "startSeconds": 72,
+          "label": "A leaver"
+        },
+        {
+          "startSeconds": 87,
+          "label": "The wages interface"
+        }
+      ],
+      "videoId": "K7iJlhuR1-o"
+    },
+    {
+      "id": "manual-taxi-driver",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49537020244,
+      "sourceArtifact": "video-manual-taxi-driver-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49537020244/video-manual-taxi-driver-simulator/manual-taxi-driver.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49537020244/video-manual-taxi-driver-simulator/manual-taxi-driver.vtt",
+      "title": "Taxi driver accounts spreadsheet in Excel: takings, costs and tax | DIY Accounting",
+      "description": "A delivery driver keeps a year in the DIY Accounting Taxi Driver Excel workbook: business details and vehicles, daily takings and miles, running costs by expense letter, the profit and loss account, the vehicle costs against the mileage rate, and the year's Income Tax and National Insurance. The workbook is the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The Taxi Driver manual: https://spreadsheets.diyaccounting.co.uk/guides/taxi.html",
+      "tags": ["DIY Accounting", "taxi driver accounts", "Excel bookkeeping", "self-employed", "mileage", "Self Assessment"],
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Business details"
+        },
+        {
+          "startSeconds": 25,
+          "label": "Takings and mileage"
+        },
+        {
+          "startSeconds": 41,
+          "label": "Running costs"
+        },
+        {
+          "startSeconds": 65,
+          "label": "Profit and loss"
+        },
+        {
+          "startSeconds": 89,
+          "label": "The year's tax"
+        },
+        {
+          "startSeconds": 115,
+          "label": "Making Tax Digital"
+        }
+      ],
+      "videoId": "gd7-XuT3PUg"
     }
   ]
 }
