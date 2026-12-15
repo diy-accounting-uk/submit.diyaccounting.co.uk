@@ -5,7 +5,7 @@
 
 Two tools of the hosted connector at `https://submit.diyaccounting.co.uk/mcp` answer a caller who has no Submit account: `company_filing_deadlines` and a new `mtd_start_date`. Every other tool keeps its sign-in. This plan is a proposal. Nothing is built until the operator accepts it.
 
-**Status**: proposed. No build task has started.
+**Status**: accepted (operator, 2026-12-15), with the recommended choice in each of section 11's three decisions. AMT1 to AMT7 are on the board for the set after fennel.
 
 ## Source (verbatim, the DSC11 row of `NEXT.md`)
 
@@ -183,8 +183,8 @@ AMT1 lands before AMT3, so the anonymous path never uses the shared-address rout
 7. On ci: 70 `company_filing_deadlines` calls in 5 minutes through the hosted connector all answer (the shared-address defect is gone).
 8. The lake view shows the ci calls by tool and client on the next day.
 
-## 11. Decisions for the operator
+## 11. Decisions (operator, 2026-12-15)
 
-1. Accept the in-process lookup (3.2), or keep the HTTP call with a header excluded from the address rule.
-2. The anonymous sub-budget: 40 of the public 100, or another figure.
-3. List `mtd_start_date` on ChatGPT and accept the 1.1 a risk, or list it on Claude and the other directories only.
+1. "In-process lookup (Recommended)": the service module of section 3.2. The HTTP call with an excluded header is not built.
+2. "40 of 100 (Recommended)": anonymous MCP calls may use 40 of the public 100 lookups in a window.
+3. "List it everywhere (Recommended)": `mtd_start_date` is listed on ChatGPT too. If OpenAI's review refuses it under rule 1.1 a, AMT7 removes it from the ChatGPT tool list and keeps it for Claude and the other directories.

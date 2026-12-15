@@ -15,6 +15,8 @@
 
 > Yes - "Should I start items 1 to 6 as the small YouTube PR on flint, and run items 7 to 9 through Claude in Chrome after it merges?. And talk me through these now: YT17, YT10"
 
+> "Apply both (Recommended)" (operator, 2026-12-15, to: apply the metadata sync to 57 videos and the channel sync of the description and 5 playlists).
+
 ## Status
 
 Opened 2026-12-14. The quick wins YT1, YT2, YT5, YT8, YT24's mechanism and YT7's code build on flint as one pull request from `main` (YTQ1 on `NEXT.md`); after it merges, YT20's watermark, the end screens (YT6, YT21) and the pinned comments run through Claude in Chrome (operator, 2026-12-14). YT9's caption tracks are on 56 of the 57 videos already. No paid promotion (operator, 2026-12-14). The other tasks wait on the operator's word.
