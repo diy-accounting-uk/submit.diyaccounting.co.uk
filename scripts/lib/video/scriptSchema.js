@@ -66,6 +66,7 @@ const STEP_REQUIRED_FIELDS = {
   caption: ["text"],
   hold: ["ms"],
   await: ["until"],
+  companiesHouseAskAgain: ["until"],
   still: ["name"],
   login: [],
   hostedUiLogin: [],
@@ -93,6 +94,7 @@ const USER_ONLY_ACTIONS = new Set([
   "createPass",
   "hmrcAuthorise",
   "companiesHouseAuthorise",
+  "companiesHouseAskAgain",
   "submitReturn",
 ]);
 
@@ -151,6 +153,11 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
   if ("scrollTo" in step) {
     if (NO_SCROLL_TO_ACTIONS.has(step.action)) fail(`${path}.scrollTo`, `a "${step.action}" step has no page to scroll`);
     validateTarget(step.scrollTo, `${path}.scrollTo`);
+  }
+  if (step.action === "companiesHouseAskAgain") {
+    if ("tries" in step && !(Number.isInteger(step.tries) && step.tries >= 1 && step.tries <= 20))
+      fail(`${path}.tries`, "must be a whole number from 1 to 20");
+    if ("button" in step && (typeof step.button !== "string" || step.button.length === 0)) fail(`${path}.button`, "must be a CSS selector");
   }
   if (step.action === "sheetWidenColumns" && !(typeof step.widthMm === "number" && step.widthMm > 0 && step.widthMm <= 600)) {
     fail(`${path}.widthMm`, "must be a width in millimetres, more than 0 and at most 600");

@@ -815,6 +815,43 @@
           }
         },
         {
+          "if": { "properties": { "action": { "const": "companiesHouseAskAgain" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action", "until"],
+            "description": "While the page shows the choice to wait for Companies House, presses the wait button to ask again, until the until element shows; nothing when the first poll already answered. Fails when it never shows.",
+            "properties": {
+              "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
+              "until": { "type": "string", "minLength": 1 },
+              "button": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The button that asks Companies House again; #waitForCompaniesHouseBtn when left out."
+              },
+              "tries": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "description": "How many times to ask again before the step fails; 5 when left out."
+              },
+              "label": { "type": "string" },
+              "timeoutMs": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "How long each wait for the outcome or the button may take; 60000 when left out."
+              },
+              "caption": { "type": "string" },
+              "instruction": { "type": "string", "minLength": 1 },
+              "headline": { "type": "string", "minLength": 1 },
+              "keyWord": { "type": "string", "minLength": 1 },
+              "scrollTo": { "$ref": "#/definitions/target" },
+              "pauseMs": { "type": "number", "minimum": 0 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
           "if": { "properties": { "action": { "const": "await" } } },
           "then": {
             "additionalProperties": false,

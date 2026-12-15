@@ -602,15 +602,15 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#companiesHouseOutcome:has-text('Companies House accepted the accounts')",
           "label": "Waiting for Companies House",
           "timeoutMs": 120000,
           "scrollTo": "#companiesHouseHeading",
-          "caption": "Companies House accepts the accounts first.",
+          "caption": "Companies House checks the accounts first, then accepts them.",
           "headline": "Companies House accepts",
           "keyWord": "accepts",
-          "instruction": "Read the Companies House outcome to check it accepted the accounts."
+          "instruction": "If the page says Companies House has not settled the accounts yet, choose Wait for Companies House until it accepts them."
         },
         {
           "action": "await",

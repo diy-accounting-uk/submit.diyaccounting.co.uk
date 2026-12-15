@@ -497,6 +497,53 @@ async function doAwait(page, step, ctx) {
   return { waitMs: Date.now() - start, rect: null };
 }
 
+// The Company Tax Return page polls Companies House once after a joint filing. When the accounts
+// are still waiting to be checked, it shows the choice to send the return now or to wait for
+// Companies House; each press of the wait button asks Companies House again. This presses it
+// while the choice shows, up to step.tries times, until step.until appears, and does nothing
+// when the first poll already answered. A page that never shows step.until fails the step.
+const COMPANIES_HOUSE_ASK_AGAIN_TRIES = 5;
+
+async function settledOrPending(page, outcome, askAgain, timeoutMs) {
+  const spinner = page.locator("#loadingSpinner");
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    if (await outcome.isVisible()) return "settled";
+    const spinnerShown = (await spinner.count()) > 0 && (await spinner.first().isVisible());
+    if (!spinnerShown && (await askAgain.isVisible()) && (await askAgain.isEnabled())) return "pending";
+    if (Date.now() > deadline) return "neither";
+    await page.waitForTimeout(250);
+  }
+}
+
+async function doCompaniesHouseAskAgain(page, step, ctx) {
+  const outcome = page.locator(step.until).first();
+  const askAgain = page.locator(step.button || "#waitForCompaniesHouseBtn").first();
+  const tries = step.tries ?? COMPANIES_HOUSE_ASK_AGAIN_TRIES;
+  const timeoutMs = step.timeoutMs || 60000;
+  const start = Date.now();
+  let rect = null;
+  for (let asked = 0; ; asked += 1) {
+    const state = await ctx.waitPhase(() => settledOrPending(page, outcome, askAgain, timeoutMs));
+    if (state === "settled") return { waitMs: Date.now() - start, rect };
+    if (state === "neither" || asked === tries) {
+      await writeFailureStill(page, ctx);
+      const why =
+        state === "neither"
+          ? `neither "${step.until}" nor the button to ask again showed within ${timeoutMs}ms`
+          : `"${step.until}" never appeared after asking ${tries} times`;
+      throw new SceneStepError(`scene "${ctx.sceneId}" step ${ctx.stepIndex} (companiesHouseAskAgain): ${why}`, {
+        sceneId: ctx.sceneId,
+        stepIndex: ctx.stepIndex,
+        target: step.until,
+      });
+    }
+    rect = await pointAndReturnRect(page, askAgain, ctx.onTargetRect);
+    await overlay.click(page, rect);
+    await askAgain.click();
+  }
+}
+
 function requireJourney(step, ctx) {
   if (!ctx.journey) {
     throw new SceneStepError(`scene "${ctx.sceneId}" step ${ctx.stepIndex} (${step.action}): the run has no signed-in journey context`, {
@@ -882,6 +929,7 @@ const HANDLERS = {
   scroll: doScroll,
   highlight: doHighlight,
   await: doAwait,
+  companiesHouseAskAgain: doCompaniesHouseAskAgain,
   login: doLogin,
   hostedUiLogin: doHostedUiLogin,
   consent: doConsent,

@@ -18,6 +18,7 @@ export const WAIT_CAPABLE_ACTIONS = new Set([
   "goto",
   "click",
   "await",
+  "companiesHouseAskAgain",
   "login",
   "hostedUiLogin",
   "consent",

@@ -231,6 +231,8 @@ function describeStep(step, waitMs, values, now) {
       return "saves the workbook";
     case "await":
       return `waits for ${step.label || step.until}${waitSuffix}`;
+    case "companiesHouseAskAgain":
+      return `asks Companies House again while it has not settled, until ${step.label || step.until}${waitSuffix}`;
     case "hold":
       return "pauses";
     case "still":

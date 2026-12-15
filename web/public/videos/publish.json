@@ -9944,7 +9944,7 @@
           "step": 0,
           "headline": "Companies House accepts",
           "caption": "Companies House accepts the accounts first.",
-          "instruction": "Read the Companies House outcome to check it accepted the accounts.",
+          "instruction": "If the page says Companies House has not settled the accounts yet, choose Wait for Companies House until it accepts them.",
           "startSeconds": 265,
           "thumb": "videos/file-company-tax-return-with-accounts/result-0-thumb.webp",
           "full": "videos/file-company-tax-return-with-accounts/result-0.webp",

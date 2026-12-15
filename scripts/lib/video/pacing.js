@@ -47,6 +47,7 @@ const STEP_GROUP = {
   sheetPoint: 2,
   sheetSave: 2,
   await: 2,
+  companiesHouseAskAgain: 2,
   login: 2,
   hostedUiLogin: 2,
   consent: 2,
