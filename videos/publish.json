@@ -11403,6 +11403,208 @@
           "fullHeight": 346
         }
       ]
+    },
+    {
+      "id": "manual-self-employed",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49568067387,
+      "sourceArtifact": "video-manual-self-employed-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49568067387/video-manual-self-employed-simulator/manual-self-employed.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49568067387/video-manual-self-employed-simulator/manual-self-employed.vtt",
+      "title": "Self employed accounts spreadsheet in Excel: sales, VAT, payroll and tax | DIY Accounting",
+      "description": "A cheese shop keeps its year in the DIY Accounting Self Employed Excel package: the workbooks it installs, sales by income letter, the VAT rate on each line and the quarter's VAT return, vehicles and the capital allowances, a payslip for the shop assistant and the wages figures, then the profit, the Income Tax and the forecast. The workbooks are the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The Self Employed manual: https://spreadsheets.diyaccounting.co.uk/guides/se.html",
+      "tags": ["DIY Accounting", "self employed accounts", "Excel bookkeeping", "VAT return", "sole trader", "Self Assessment"],
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Install and enable editing"
+        },
+        {
+          "startSeconds": 18,
+          "label": "A sale and a purchase"
+        },
+        {
+          "startSeconds": 66,
+          "label": "VAT"
+        },
+        {
+          "startSeconds": 91,
+          "label": "VAT"
+        },
+        {
+          "startSeconds": 110,
+          "label": "Vehicles"
+        },
+        {
+          "startSeconds": 129,
+          "label": "Wages"
+        },
+        {
+          "startSeconds": 145,
+          "label": "Income tax and the forecast"
+        }
+      ],
+      "videoId": "UquPuaZjw78",
+      "walkthrough": [
+        {
+          "scene": "install",
+          "headline": "Install and enable editing",
+          "caption": "The Self Employed package is nine workbooks. Choose Enable Editing in each one. Business Details holds your name, business and address for the tax pages.",
+          "instruction": "Unzip the package into one folder, open Financialaccounts.xlsx and choose Enable Editing.",
+          "startSeconds": 0,
+          "thumb": "videos/manual-self-employed/install-thumb.webp",
+          "full": "videos/manual-self-employed/install.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 210,
+          "fullWidth": 1600,
+          "fullHeight": 700
+        },
+        {
+          "scene": "sale",
+          "step": 0,
+          "headline": "April's sales",
+          "caption": "Each sale goes on the next empty row of the month's sheet in Sales.xlsx.",
+          "instruction": "Open Sales.xlsx, choose the month's sheet and go to the first empty row.",
+          "startSeconds": 18,
+          "thumb": "videos/manual-self-employed/sale-0-thumb.webp",
+          "full": "videos/manual-self-employed/sale-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 198,
+          "fullWidth": 1600,
+          "fullHeight": 662
+        },
+        {
+          "scene": "sale",
+          "step": 2,
+          "headline": "The customer",
+          "caption": "Type the date and the customer.",
+          "startSeconds": 28,
+          "thumb": "videos/manual-self-employed/sale-2-thumb.webp",
+          "full": "videos/manual-self-employed/sale-2.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 198,
+          "fullWidth": 1600,
+          "fullHeight": 662
+        },
+        {
+          "scene": "sale",
+          "step": 6,
+          "headline": "Letter B: wine",
+          "caption": "The income letter sorts it. B is the wine, which takes VAT at 20%.",
+          "instruction": "Enter the income code letter, such as b for the wine.",
+          "startSeconds": 41,
+          "thumb": "videos/manual-self-employed/sale-6-thumb.webp",
+          "full": "videos/manual-self-employed/sale-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 198,
+          "fullWidth": 1600,
+          "fullHeight": 662
+        },
+        {
+          "scene": "sale",
+          "step": 7,
+          "headline": "Amount: £180",
+          "caption": "And the amount with VAT: £180.",
+          "startSeconds": 50,
+          "thumb": "videos/manual-self-employed/sale-7-thumb.webp",
+          "full": "videos/manual-self-employed/sale-7.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 198,
+          "fullWidth": 1600,
+          "fullHeight": 662
+        },
+        {
+          "scene": "sale",
+          "step": 8,
+          "headline": "The month's sales total",
+          "caption": "The month's total takes in the sale, and the profit and loss account with it.",
+          "startSeconds": 57,
+          "thumb": "videos/manual-self-employed/sale-8-thumb.webp",
+          "full": "videos/manual-self-employed/sale-8.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 198,
+          "fullWidth": 1600,
+          "fullHeight": 662
+        },
+        {
+          "scene": "vat-rate",
+          "headline": "VAT",
+          "caption": "The sheet then works out the VAT in each sale. Save the workbook. The accounts read the month's sales from it.",
+          "instruction": "Save Sales.xlsx before you open Financialaccounts.xlsx.",
+          "startSeconds": 66,
+          "full": "videos/manual-self-employed/sale-8.webp",
+          "fullWidth": 1600,
+          "fullHeight": 662
+        },
+        {
+          "scene": "vat-return",
+          "headline": "VAT",
+          "caption": "Vat.xlsx works out each quarter's return. The quarter end goes here. It fills boxes 1 to 7 of the return. Box 5 is the VAT you pay.",
+          "instruction": "Open Vat.xlsx and enter the quarter's end date in cell G5.",
+          "startSeconds": 91,
+          "thumb": "videos/manual-self-employed/vat-return-thumb.webp",
+          "full": "videos/manual-self-employed/vat-return.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 364,
+          "fullWidth": 1310,
+          "fullHeight": 992
+        },
+        {
+          "scene": "vehicles",
+          "headline": "Vehicles",
+          "caption": "A car goes on one of the Cars rows, with its date, description and cost. Enter each vehicle's private use as a percentage. It reduces the allowance.",
+          "instruction": "In Fixedassets.xlsx, enter a car on a Motor Vehicles - Cars row of the Schedule sheet.",
+          "startSeconds": 110,
+          "thumb": "videos/manual-self-employed/vehicles-thumb.webp",
+          "full": "videos/manual-self-employed/vehicles.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 68,
+          "fullWidth": 1600,
+          "fullHeight": 228
+        },
+        {
+          "scene": "payslip",
+          "headline": "Wages",
+          "caption": "Payslips.xlsx holds each employee's details and works out their pay. M pays them monthly, W weekly.",
+          "instruction": "Open Payslips.xlsx and enter each employee on the Employee sheet.",
+          "startSeconds": 129,
+          "thumb": "videos/manual-self-employed/payslip-thumb.webp",
+          "full": "videos/manual-self-employed/payslip.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 184,
+          "fullWidth": 1600,
+          "fullHeight": 614
+        },
+        {
+          "scene": "wages-interface",
+          "headline": "Wages",
+          "caption": "The Wages Interface takes each month's pay into the accounts.",
+          "instruction": "Copy each month's wages totals to the Wagesinterface sheet.",
+          "startSeconds": 145,
+          "thumb": "videos/manual-self-employed/wages-interface-thumb.webp",
+          "full": "videos/manual-self-employed/wages-interface.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 374,
+          "fullWidth": 1494,
+          "fullHeight": 1162
+        },
+        {
+          "scene": "income-tax",
+          "headline": "Income tax and the forecast",
+          "caption": "The Income Tax sheet gives an estimate of the tax on the year's profit. Profit Forecast sets the months so far against the rest of the year.",
+          "instruction": "Open Profit Forecast to plan the rest of the year.",
+          "startSeconds": 152,
+          "thumb": "videos/manual-self-employed/income-tax-thumb.webp",
+          "full": "videos/manual-self-employed/income-tax.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 66,
+          "fullWidth": 1316,
+          "fullHeight": 180
+        }
+      ]
     }
   ]
 }
