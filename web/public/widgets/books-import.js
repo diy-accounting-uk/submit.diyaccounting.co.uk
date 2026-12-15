@@ -56,7 +56,9 @@
 // A DIYA-GL page can also send figures it derived itself. They arrive in the URL fragment as
 // "#books=<base64url JSON>"; lib/auth-url-builder.js keeps the decoded text in sessionStorage
 // through sign-in, and mounting the card fills the form from it and drops the stored copy. The JSON:
-//   { kind, sourceFileName, packageVersion, period, figures }
+//   { kind, sourceFileName, packageVersion, period, figures, "diya-gl:sample"? }
+// A hand-off from a sample DIYA-GL book carries the book's "diya-gl:sample" marker; the card fills
+// the form from it only in a test account's synthetic mode and refuses it otherwise.
 //   kind "vat"             period { periodStart, periodEnd }
 //                          figures { vatDueSales, vatDueAcquisitions, vatReclaimedCurrPeriod,
 //                                    totalValueSalesExVAT, totalValuePurchasesExVAT,
@@ -1185,6 +1187,9 @@
 
   class HandoffProblem extends Error {}
 
+  // A sample DIYA-GL book's hand-off carries the book's own marker, as the book.toml does.
+  const SAMPLE_MARKER = "diya-gl:sample";
+
   function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
@@ -1341,8 +1346,16 @@
       kind: parsed.kind,
       sourceFileName: requireText(parsed.sourceFileName, "the source file name"),
       packageVersion: requireText(parsed.packageVersion, "the package version"),
+      sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
       ...parser(parsed.period, parsed.figures),
     };
+  }
+
+  // Only a test account's synthetic mode files from a sample DIYA-GL book. A page without
+  // developer-mode.js has no account to ask, so it is not in synthetic mode.
+  async function inSyntheticMode() {
+    if (typeof window.readHmrcAccount !== "function") return false;
+    return (await window.readHmrcAccount()) === "synthetic";
   }
 
   function applyVatHandoff(handoff) {
@@ -1686,6 +1699,17 @@
       if (!localStorage.getItem("cognitoIdToken")) {
         say(
           siteText("widget.books-handoff-sign-in", "Sign in and the figures from {file} fill this form.", { file: handoff.sourceFileName }),
+        );
+        return;
+      }
+      if (handoff.sample && !(await inSyntheticMode())) {
+        sessionStorage.removeItem(HANDOFF_KEY);
+        say(
+          siteText(
+            "widget.books-handoff-sample",
+            "The figures from {file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test account's synthetic mode. Nothing filled.",
+            { file: handoff.sourceFileName },
+          ),
         );
         return;
       }

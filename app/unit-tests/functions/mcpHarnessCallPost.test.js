@@ -52,6 +52,15 @@ async function stubBookStore() {
     const answer = (body) => ({ ok: true, status: 200, json: async () => body });
     if (path === "/api/v1/books") return answer({ books: [metadata] });
     if (path === `/api/v1/books/${BOOK_ID}/versions/latest`) return answer({ metadata, version: 1, etag: "etag-1", zipBase64 });
+    if (path === `/api/v1/books/${BOOK_ID}/versions/latest/link`) {
+      return answer({
+        url: "u",
+        openUrl: "https://diya-gl.co.uk/ltd.html?book=u",
+        expiresAt: "2026-12-14T10:15:00.000Z",
+        version: 1,
+        product: "ltd",
+      });
+    }
     return { ok: false, status: 404, json: async () => ({ message: `no route ${path}` }) };
   });
   return bearers;
@@ -93,6 +102,7 @@ describe("mcpHarnessCallPost", () => {
     const answer = bodyOf(response);
     expect(answer.ok).toBe(true);
     expect(answer.result.product).toBe("ltd");
+    expect(answer.result.openUrl).toBe("https://diya-gl.co.uk/ltd.html?book=u");
     expect(answer.openBook).toEqual({ bookId: BOOK_ID, clientId: null });
     expect(bearers.every((bearer) => bearer === "Bearer operator-id-token")).toBe(true);
   });

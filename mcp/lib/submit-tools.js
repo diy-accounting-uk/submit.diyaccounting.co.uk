@@ -35,6 +35,7 @@
 // No tool takes the token as an argument, and none answers the grant id or a token to the chat.
 
 import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
+import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 
 function baseUrl() {
   const value = process.env.DIYA_SUBMIT_BASE_URL;
@@ -198,6 +199,36 @@ export async function hmrcGrantFor(session, toolName, hmrcAccount) {
 }
 
 /**
+ * A sample DIYA-GL book's marker, with its day as YYYY-MM-DD however the book was read (a book.toml
+ * read back gives the day as a date); null for any other book.
+ * @param {Object|null} book
+ * @returns {{scenario: string, asOf: string}|null}
+ */
+export function sampleMarkerOf(book) {
+  const marker = book?.[SAMPLE_FIELD];
+  if (!marker) return null;
+  const asOf = marker.asOf instanceof Date ? marker.asOf.toISOString().slice(0, 10) : String(marker.asOf);
+  return { scenario: marker.scenario, asOf };
+}
+
+/**
+ * Throws when the DIYA-GL book open in the conversation is a sample and a filing would reach HMRC's
+ * live service: a sample book files only to HMRC's sandbox, the synthetic account.
+ * @param {Object} session
+ * @param {string} toolName
+ * @param {string} hmrcAccount - the account the session's HMRC authorisation is for
+ */
+export function refuseLiveFilingFromSample(session, toolName, hmrcAccount) {
+  const marker = sampleMarkerOf(session.book);
+  if (!marker || hmrcAccount === "synthetic") return;
+  throw new Error(
+    `${toolName}: the open DIYA-GL book is a sample book (${marker.scenario} as on ${marker.asOf}), so it files only to ` +
+      "HMRC's sandbox. Call request_hmrc_authorisation with hmrcAccount synthetic to file it there, or open the person's " +
+      "own DIYA-GL book. Nothing was filed.",
+  );
+}
+
+/**
  * list_vat_obligations: the open and fulfilled obligations for one VRN, or for one practice
  * client's VRN when clientId is given instead (hmrcVatObligationGet.js resolves it from the
  * client row; a client that is not this practice's own answers 403 client-not-found). The HMRC
@@ -319,7 +350,8 @@ export async function submitVatReturn(session, params = {}) {
     boxes[field] = requireField("submit_vat_return", params, field);
   }
   const { govTestScenario, runFraudPreventionHeaderValidation, allowSyntheticObligations } = params;
-  const { grantHeaders } = await hmrcGrantFor(session, "submit_vat_return", params.hmrcAccount);
+  const { grantHeaders, hmrcAccount } = await hmrcGrantFor(session, "submit_vat_return", params.hmrcAccount);
+  refuseLiveFilingFromSample(session, "submit_vat_return", hmrcAccount);
 
   const headers = { ...grantHeaders };
   if (govTestScenario) headers["Gov-Test-Scenario"] = govTestScenario;

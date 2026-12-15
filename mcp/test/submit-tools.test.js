@@ -33,6 +33,7 @@ import {
   requestCompaniesHouseCodes,
 } from "../lib/submit-tools.js";
 import { createSession } from "../lib/book-tools.js";
+import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { buildMicroEntityAccounts } from "../../app/services/microEntityAccountsIxbrl.js";
 import { buildSmallCompanyAccounts } from "../../app/services/smallCompanyAccountsIxbrl.js";
 import { SMALL_COMPANY_CASE_INPUT } from "../../app/test-helpers/accountsDocumentCases.js";
@@ -418,6 +419,30 @@ describe("submit-tools", () => {
       await expect(
         submitVatReturn(ungranted, { vatNumber: VRN, periodStart: "2025-01-01", periodEnd: "2025-03-31", ...NINE_BOX_FIELDS }),
       ).rejects.toThrow("request_hmrc_authorisation");
+    });
+
+    it("refuses a sample DIYA-GL book's return under a live HMRC authorisation, posting nothing", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      const sampled = createSession({ credentials: session.credentials });
+      sampled.hmrcGrant = session.hmrcGrant;
+      sampled.book = sampleBook("marlow-joinery", "2026-06-30").book;
+      await expect(
+        submitVatReturn(sampled, { vatNumber: VRN, periodStart: "2026-04-01", periodEnd: "2026-06-30", ...NINE_BOX_FIELDS }),
+      ).rejects.toThrow(
+        "submit_vat_return: the open DIYA-GL book is a sample book (marlow-joinery as on 2026-06-30), so it files only to HMRC's sandbox.",
+      );
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("files a sample DIYA-GL book's return to HMRC's sandbox", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
+      vi.stubGlobal("fetch", withGrant(mockFetch, "synthetic"));
+      const sampled = createSession({ credentials: session.credentials });
+      sampled.hmrcGrant = session.hmrcGrant;
+      sampled.book = sampleBook("marlow-joinery", "2026-06-30").book;
+      await submitVatReturn(sampled, { vatNumber: VRN, periodStart: "2026-04-01", periodEnd: "2026-06-30", ...NINE_BOX_FIELDS });
+      expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
     it("requires vatNumber, or clientId", async () => {

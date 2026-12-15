@@ -13,7 +13,7 @@
 
 // @capability OPS-88 Orchestrate demo-video recording journeys
 // - **Use when:** a new or changed product journey needs a recorded demo video driven end to end by Playwright.
-// - **Does:** site-video-capture.js drives Playwright through a scene script (videos/*.json) end to end. journey.js stands up the local services and mints the HMRC sandbox test user a logged-in scene needs. localApp.js starts a scene script's declared `localApp` instead — a command, the url its web UI serves, and a readiness pattern — for a script whose target is a different local tool entirely rather than the submit site (videos/mcp-diya-gl.json records MCP Inspector driving diya-gl's MCP server this way). behaviourSteps.js bridges into the same step functions the behaviour tests use, via appAliasHook.js's @app/* resolution. actions.js dispatches each scene step to a Playwright locator, waitPhase.js brackets the real network wait, pacing.js computes the pause and wait-compression timing, and values.js resolves placeholders such as VAT number, NINO and dates.
+// - **Does:** site-video-capture.js drives Playwright through a scene script (videos/*.json) end to end. journey.js stands up the local services and mints the HMRC sandbox test user a logged-in scene needs. localApp.js starts a scene script's declared `localApp` instead — a command, the url its web UI serves, and a readiness pattern — for a script whose target is a different local tool entirely rather than the submit site (videos/mcp-diya-gl.json records MCP Inspector driving diya-gl's MCP server this way). A localApp with `besideSite` runs beside the submit site instead, which stays the base url (videos/vat-from-excel-self-employed.json fills the Self Employed workbooks in Collabora, then files from them on the site). behaviourSteps.js bridges into the same step functions the behaviour tests use, via appAliasHook.js's @app/* resolution. actions.js dispatches each scene step to a Playwright locator, waitPhase.js brackets the real network wait, pacing.js computes the pause and wait-compression timing, and values.js resolves placeholders such as VAT number, NINO and dates.
 // - **Run:** `node scripts/site-video-capture.js --script videos/<name>.json`; `npm run video:record -- <scene> <simulator|proxy|ci|prod>`; `npm run video:record -- tour proxy`; `npm run video:record -- view-obligations ci`; `npm run video:mcp-diya-gl`; `npm run video:accounting-diya-gl-profit`
 // - **Entry:** `scripts/site-video-capture.js`; `scripts/lib/video/journey.js`
 // - **Files:** scripts/site-video-capture.js, scripts/lib/video/capture.js, scripts/lib/video/journey.js, scripts/lib/video/localApp.js, scripts/lib/video/behaviourSteps.js, scripts/lib/video/appAliasHook.js, scripts/lib/video/actions.js, scripts/lib/video/waitPhase.js, scripts/lib/video/pacing.js, scripts/lib/video/values.js, app/unit-tests/video/journey.test.js, app/unit-tests/video/localApp.test.js, app/unit-tests/video/pacing.test.js, app/unit-tests/video/waitPhase.test.js, app/unit-tests/video/values.test.js
@@ -225,6 +225,8 @@ function describeStep(step, waitMs, values, now) {
       return `points at ${step.cell}`;
     case "sheetType":
       return `types ${describeValue(step, "text", values, now)} into the current cell${step.then ? ` and presses ${step.then}` : ""}`;
+    case "sheetSave":
+      return "saves the workbook";
     case "await":
       return `waits for ${step.label || step.until}${waitSuffix}`;
     case "hold":
@@ -339,11 +341,13 @@ async function main() {
   // Its url becomes this run's base url when --base-url was not given explicitly, exactly like
   // journey.js's startLocalServices does for a logged-in submit scene, generalised to any command.
   // A lane's DIY_SUBMIT_BASE_URL names the submit site, which such a script does not record.
+  // A localApp with "besideSite" runs beside the submit site: the site stays the base url, and the
+  // script's steps reach the local app at its own absolute url.
   let localApp = { stop: async () => {} };
   if (script.localApp) {
     const { startLocalApp } = await import("./lib/video/localApp.js");
     localApp = await startLocalApp(script.localApp);
-    args.baseUrl = args.baseUrl || localApp.url;
+    if (!script.localApp.besideSite) args.baseUrl = args.baseUrl || localApp.url;
   }
   args.baseUrl = args.baseUrl || process.env.DIY_SUBMIT_BASE_URL || null;
   if (!args.baseUrl) {

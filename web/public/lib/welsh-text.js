@@ -142,7 +142,7 @@ window.WELSH_TEXT = {
   "bundles.description-resident-ltd":
     "Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-pro":
-    "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.",
+    "Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-se":
     "Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.",
   "bundles.description-resident-tax-agent":
@@ -304,7 +304,7 @@ window.WELSH_TEXT = {
     "Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnyddio, felly ni anfonwyd dim at Dŷ’r Cwmnïau. Mae credydau’n adnewyddu ar ddechrau’r cyfnod nesaf. Ewch i’r dudalen Bundles am fwy o ddewisiadau.",
   "ch.accounts.not-applicable": "Ddim yn berthnasol",
   "ch.accounts.not-confirmed": "Cyflwynwyd eich cyfrifon. Nid yw Tŷ’r Cwmnïau wedi cadarnhau’r canlyniad eto.",
-  "ch.accounts.not-finished": "Mae’r cyfrifon gan Dŷ’r Cwmnïau ac nid yw wedi gorffen eu gwirio.",
+  "ch.accounts.not-finished": "Mae Tŷ’r Cwmnïau yn gwirio eich ffeilio.",
   "ch.accounts.not-going-concern-basis": "Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol",
   "ch.accounts.not-going-concern-reason":
     "Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol",
@@ -1051,6 +1051,7 @@ window.WELSH_TEXT = {
   "ch.ct.rate-customer": "y gyfradd a roesoch",
   "ch.ct.rate-online-rules": "y gyfradd y mae rheolau ar-lein CThEF yn ei derbyn",
   "ch.ct.rate-tax-data": "o’r data treth ar gyfer blwyddyn dreth y benthyciad",
+  "ch.ct.receipt-email": "Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd Tŷ’r Cwmnïau yn derbyn y cyfrifon.",
   "ch.ct.receipt-proof": "Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon. Cadwch hi gyda chofnodion y cwmni.",
   "ch.ct.receipts-proof": "Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn. Cadwch nhw gyda chofnodion y cwmni.",
   "ch.ct.record-accepted": "Derbyniwyd gan CThEF",
@@ -1877,9 +1878,9 @@ window.WELSH_TEXT = {
     "Anfonwyd cyflwyniad {number} i Dŷ’r Cwmnïau, ac nid yw ei ganlyniad yn hysbys eto: methodd y gwiriad statws ({message}). Dewiswch Gwirio eto i ofyn am y canlyniad.",
   "ch.gateway.not-yet-indexed": "Nid yw Tŷ’r Cwmnïau wedi mynegeio cyflwyniad {number} eto. Yn gwirio eto...",
   "ch.gateway.pending":
-    "Nid yw Tŷ’r Cwmnïau wedi gorffen gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa.",
+    "Mae Tŷ’r Cwmnïau yn gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa. Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd yn derbyn y ffeilio.",
   "ch.gateway.pending-note":
-    "Nid yw Tŷ’r Cwmnïau wedi gorffen gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa. Dewiswch Gwirio eto i ofyn am y canlyniad. Unwaith y bydd Tŷ’r Cwmnïau yn derbyn y ffeilio, mae eich copi yn eich ffeiliadau.",
+    "Mae Tŷ’r Cwmnïau yn gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa. Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd yn derbyn y ffeilio, ac yna mae eich copi yn eich ffeiliadau. Dewiswch Gwirio eto i ofyn am y canlyniad nawr.",
   "ch.gateway.status-accept": "wedi’i dderbyn",
   "ch.gateway.status-parked": "wedi’i ddal i’w wirio â llaw",
   "ch.gateway.status-pending": "yn aros i gael ei wirio",
@@ -4845,6 +4846,8 @@ window.WELSH_TEXT = {
   "widget.books-filed-use": "Llenwi o’r ffeilio hwn",
   "widget.books-filled-ixbrl": "Llenwyd {fields} o {file} ({taxonomy}) ar gyfer y cyfnod {start} hyd at {end}.",
   "widget.books-handoff-company": "Chwiliwch am y cwmni a bydd y ffigurau o {file} yn llenwi’r ffurflen hon.",
+  "widget.books-handoff-sample":
+    "Daw’r ffigurau o {file} o lyfr DIYA-GL sampl, felly nid ydynt wedi’u llenwi: dim ond ym modd synthetig cyfrif prawf y mae llyfr sampl yn ffeilio. Dim wedi’i lenwi.",
   "widget.books-handoff-sign-in": "Mewngofnodwch a bydd y ffigurau o {file} yn llenwi’r ffurflen hon.",
   "widget.books-handoff-unusable": "Nid oedd modd defnyddio’r ffigurau a anfonwyd o’ch llyfr DIYA-GL: {reason}. Ni lenwyd dim.",
   "widget.books-heading": "Llenwi o’ch cofnodion",

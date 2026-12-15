@@ -1,0 +1,582 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "itsa-quarterly-from-excel-sole-trader",
+  "title": "Send your Making Tax Digital quarterly update from your Excel spreadsheet (sole trader)",
+  "description": "A sole trader enters two sales and two purchases in April and May in the Basic Sole Trader Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx.",
+  "auth": "user",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/hmrc/itsa/selfEmploymentPeriod.html"
+  ],
+  "hmrcServices": ["mtd-income-tax"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Basic Sole Trader 2027-04-05 (Apr27) Excel 2007' --saved-package target/collabora/itsa-quarterly-from-excel-sole-trader.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000,
+    "besideSite": true
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "workbook-setup",
+      "chapter": "The workbook",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Financialaccountsto050427.xlsx",
+          "note": "The host's start page opens a fresh copy of the package's one workbook in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "PurchasesApr",
+          "columns": ["C", "D", "F"],
+          "note": "The purchases stills show the date, supplier, expense letter and amount side by side."
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "PurchasesMay",
+          "columns": ["C", "D", "F"]
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Home!A1"
+        }
+      ]
+    },
+    {
+      "id": "april",
+      "chapter": "April",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#spreadsheet-tab8",
+          "caption": "This is the Basic Sole Trader workbook, a sheet a month for sales and one for purchases.",
+          "headline": "Your Basic Sole Trader workbook",
+          "keyWord": "Basic Sole Trader",
+          "instruction": "Download the Basic Sole Trader package from the spreadsheets site, open the workbook and choose April's sales sheet.",
+          "crop": {
+            "cells": "SalesApr!A1:F8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!A4"
+        },
+        {
+          "action": "sheetType",
+          "text": "10/04/2026",
+          "then": "Tab",
+          "caption": "Type the date of the sale.",
+          "headline": "Date of the sale",
+          "keyWord": "date",
+          "instruction": "Enter the date of the sale in the first empty row of the month's sales sheet.",
+          "crop": {
+            "cells": "SalesApr!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Harbour Lane Joinery",
+          "then": "Tab",
+          "caption": "Then the customer.",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "instruction": "Enter the customer.",
+          "crop": {
+            "cells": "SalesApr!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bank",
+          "then": "Tab",
+          "caption": "How they paid: into the bank.",
+          "headline": "Paid into the bank",
+          "keyWord": "bank",
+          "instruction": "Enter how the customer paid, such as Bank.",
+          "crop": {
+            "cells": "SalesApr!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "1500",
+          "then": "Enter",
+          "caption": "And the amount: £1,500.",
+          "headline": "Amount: £1,500",
+          "keyWord": "1,500",
+          "instruction": "Enter the amount of the sale.",
+          "crop": {
+            "cells": "SalesApr!A1:F8"
+          }
+        },
+        {
+          "action": "click",
+          "target": "#spreadsheet-tab9",
+          "caption": "Then April's purchases: stock you sell on.",
+          "headline": "A purchase",
+          "keyWord": "purchase",
+          "instruction": "Choose the sheet for April's purchases.",
+          "crop": {
+            "cells": "PurchasesApr!A1:G8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A5"
+        },
+        {
+          "action": "sheetType",
+          "text": "15/04/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "SoftStock Ltd",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "s",
+          "then": "Tab",
+          "caption": "The expense letter sorts it. S is for stock.",
+          "headline": "Letter S: stock",
+          "keyWord": "S",
+          "instruction": "Enter the expense letter, such as s for stock and materials.",
+          "crop": {
+            "cells": "PurchasesApr!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "240",
+          "then": "Enter",
+          "caption": "It cost £240.",
+          "headline": "Amount: £240",
+          "keyWord": "240",
+          "instruction": "Enter the amount of the purchase.",
+          "crop": {
+            "cells": "PurchasesApr!A1:G8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "may",
+      "chapter": "May",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#spreadsheet-tab10",
+          "caption": "May: a sale of £900.",
+          "headline": "A sale in May",
+          "keyWord": "May",
+          "instruction": "Enter each sale on its month's sheet.",
+          "crop": {
+            "cells": "SalesMay!A1:F8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SalesMay!A4"
+        },
+        {
+          "action": "sheetType",
+          "text": "08/05/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Kingfisher Design",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bank",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "900",
+          "then": "Enter"
+        },
+        {
+          "action": "click",
+          "target": "#spreadsheet-tab11",
+          "caption": "And £60 of leaflets. A is for advertising.",
+          "headline": "Letter A: advertising",
+          "keyWord": "A",
+          "instruction": "Enter each purchase on its month's sheet with its expense letter.",
+          "crop": {
+            "cells": "PurchasesMay!A1:G8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesMay!A5"
+        },
+        {
+          "action": "sheetType",
+          "text": "12/05/2026",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Leaflets",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "60",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook. Your records are ready for the quarterly update.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "headline": "Now the quarterly update",
+          "keyWord": "test"
+        },
+        {
+          "action": "point",
+          "target": "#dynamicActivities",
+          "dwellMs": 300
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account keeps a whole year's filings in one place.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "subscription",
+      "chapter": "Resident Pro",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Bundles decide which activities you can run.",
+          "headline": "Open your bundles",
+          "keyWord": "bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Pro",
+          "testPass": true,
+          "caption": "Resident Pro opens the Self Assessment activities.",
+          "headline": "Unlock Self Assessment",
+          "keyWord": "Self"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "quarter-form",
+      "chapter": "Choose the quarter",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/selfEmploymentPeriod.html",
+          "waitFor": "#itsaSelfEmploymentPeriodForm",
+          "caption": "This is the form a quarterly update is filed on.",
+          "headline": "The quarterly form",
+          "keyWord": "quarterly",
+          "instruction": "Choose Go to file a quarterly update on the Self Assessment dashboard."
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the National Insurance number.",
+          "headline": "Enter your NI number",
+          "keyWord": "National",
+          "instruction": "Enter your National Insurance number."
+        },
+        {
+          "action": "fill",
+          "target": "#businessId",
+          "value": "XBIS00000000001",
+          "caption": "Then the business the update is for.",
+          "headline": "Choose the business",
+          "keyWord": "business",
+          "instruction": "Enter the Business ID of the business the update is for."
+        },
+        {
+          "action": "fill",
+          "target": "#periodEndDate",
+          "value": "2026-07-05",
+          "caption": "Choose the quarter: 6 April to 5 July.",
+          "headline": "Choose the quarter end",
+          "keyWord": "ends",
+          "instruction": "Enter the Period end date of the quarter."
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "import-package",
+      "chapter": "Fill from your spreadsheet",
+      "still": true,
+      "steps": [
+        {
+          "scrollTo": "h1",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "target/collabora/itsa-quarterly-from-excel-sole-trader.zip",
+          "name": "GB Accounts Basic Sole Trader 2027-04-05 (Apr27) Excel 2007.zip",
+          "caption": "Drop your saved package zip on the form.",
+          "headline": "Drop your spreadsheet",
+          "keyWord": "Drop",
+          "instruction": "Zip your saved package and drop the zip on the box that says Drop a file here.",
+          "note": "The sheet host writes the saved package to this path after each sheetSave."
+        },
+        {
+          "scrollTo": "h1",
+          "action": "await",
+          "until": "#booksImportStatus:has-text('Filled')",
+          "label": "Reading the workbook",
+          "timeoutMs": 60000,
+          "caption": "The quarter's figures fill from your workbook.",
+          "headline": "The figures fill",
+          "keyWord": "fill",
+          "instruction": "Read the status line that says the figures are filled from your workbook."
+        },
+        {
+          "action": "scroll",
+          "target": "#turnover"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "point",
+          "target": "#turnover",
+          "dwellMs": 500,
+          "caption": "Turnover: £2,400 of sales in the quarter.",
+          "headline": "Turnover: £2,400",
+          "keyWord": "2,400",
+          "instruction": "Check that Turnover is the quarter's sales in your workbook."
+        },
+        {
+          "action": "point",
+          "target": "#costOfGoods",
+          "dwellMs": 500,
+          "caption": "Cost of goods: the £240 of stock.",
+          "headline": "Cost of goods: £240",
+          "keyWord": "240",
+          "instruction": "Check the expenses against your purchases sheets."
+        },
+        {
+          "action": "point",
+          "target": "#advertisingCosts",
+          "dwellMs": 500,
+          "caption": "Advertising: the £60 of leaflets.",
+          "headline": "Advertising: £60",
+          "keyWord": "60",
+          "instruction": "Check every figure on the form against your records before you submit."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "itsa-quarterly-from-excel-sole-trader-filled"
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "Submit to HMRC",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#submitBtn",
+          "caption": "Submitting sends you to HMRC to grant access.",
+          "headline": "Submit the update",
+          "keyWord": "Submit",
+          "instruction": "Choose File quarterly update; the first filing sends you to HMRC to give permission."
+        },
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000,
+          "caption": "Sign in to HMRC and say yes.",
+          "headline": "Grant HMRC access",
+          "keyWord": "HMRC",
+          "instruction": "Sign in to HMRC and give permission."
+        },
+        {
+          "action": "await",
+          "until": "#selfEmploymentPeriodResults",
+          "label": "Filing the quarter",
+          "timeoutMs": 60000,
+          "caption": "HMRC accepts the quarterly update.",
+          "headline": "HMRC accepts it",
+          "keyWord": "accepts",
+          "instruction": "Read the result to check that HMRC accepted the quarterly update."
+        },
+        {
+          "action": "scroll",
+          "target": "#selfEmploymentPeriodResults"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "point",
+          "target": "#selfEmploymentPeriodResults h3",
+          "dwellMs": 600,
+          "caption": "The result is your record that it went through.",
+          "headline": "Keep the result",
+          "keyWord": "result",
+          "instruction": "Read the result and keep it as your record."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "itsa-quarterly-from-excel-sole-trader-result"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    }
+  ]
+}

@@ -271,6 +271,22 @@ describe("companiesHousePublicRegisterGet ingestHandler", () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
+  test("answers a JSON 504, not cached, when the filing history read times out", async () => {
+    routes.unshift([
+      (url) => url.startsWith(`${API}/company/00000008/filing-history`),
+      () => {
+        throw Object.assign(new Error("The operation was aborted."), { name: "AbortError" });
+      },
+    ]);
+
+    const response = await get("00000008");
+
+    expect(response.statusCode).toBe(504);
+    expect(response.headers["Content-Type"]).toBe("application/json");
+    expect(response.headers["Cache-Control"]).toBe("no-store");
+    expect(parseResponseBody(response).message).toBe("Companies House is slow to answer. Try again in a few minutes.");
+  });
+
   test("answers a JSON 429 with Retry-After when Companies House rate limits any of the reads", async () => {
     withHistory([]);
     routes.unshift([

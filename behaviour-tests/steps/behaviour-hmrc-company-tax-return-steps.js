@@ -7,6 +7,7 @@
 
 import { expect, test } from "@playwright/test";
 import { loggedClick, loggedFill, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
+import { askCompaniesHouseAgainWhilePending } from "../helpers/companiesHouseAskAgain.js";
 import fs from "node:fs";
 import path from "node:path";
 import JSZip from "jszip";
@@ -456,6 +457,8 @@ export async function enterJointCredentialsAndSubmit(page, { userId, password, c
 
 export async function verifyCompaniesHouseAccepted(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user sees Companies House accept the accounts", async () => {
+    const accepted = page.locator("#companiesHouseOutcome", { hasText: "Companies House accepted the accounts" });
+    await askCompaniesHouseAgainWhilePending(page, accepted, "#waitForCompaniesHouseBtn", 60000);
     await expect(page.locator("#companiesHouseOutcome")).toContainText("Companies House accepted the accounts", { timeout: 60000 });
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-companies-house-accepted.png`, readerView: true });
   });
@@ -576,6 +579,7 @@ export async function reloadWhileCompaniesHouseIsPending(page, screenshotPath = 
 export async function sendTheTaxReturnAfterCompaniesHouseAccepts(page, { userId, password }, screenshotPath = defaultScreenshotPath) {
   await test.step("The user waits for Companies House, sees the accounts locked, and types the credentials again to send the Company Tax Return alone", async () => {
     await waitForCompaniesHouse(page, screenshotPath);
+    await askCompaniesHouseAgainWhilePending(page, page.locator("#previewView"), "#waitForCompaniesHouseBtn", 60000);
     await expect(page.locator("#previewView")).toBeVisible({ timeout: 60000 });
     await expect(page.locator("#sendStepHeading")).toHaveText("Send to HMRC");
     await expect(page.locator("#companyAuthCodeGroup")).toBeHidden();
@@ -721,6 +725,8 @@ export async function describeTheRevisionAndSend(
 
 export async function verifyRevisedAccountsAndAmendedReturnAccepted(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user sees Companies House accept the revised accounts and HMRC accept the amended return", async () => {
+    const accepted = page.locator("#companiesHouseOutcome", { hasText: "Companies House accepted the revised accounts" });
+    await askCompaniesHouseAgainWhilePending(page, accepted, "#waitForCompaniesHouseBtn", 60000);
     await expect(page.locator("#companiesHouseOutcome")).toContainText("Companies House accepted the revised accounts", { timeout: 60000 });
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted the amended Company Tax Return", { timeout: 60000 });
     await expect(page.locator("#returnIrmark")).toContainText(/IRmark: [A-Z2-7]{32}/);

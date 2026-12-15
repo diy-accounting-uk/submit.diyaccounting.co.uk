@@ -1,0 +1,719 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "vat-from-excel-self-employed",
+  "title": "File your VAT return from your Excel spreadsheet (self-employed)",
+  "description": "A self-employed builder enters two sales, a purchase and two bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's VAT return form, checks the nine boxes it fills and files the return with HMRC's test service. The workbooks are shown in Collabora Online, which runs the real .xlsx files.",
+  "auth": "user",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/hmrc/vat/submitVat.html"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007' --saved-package target/collabora/vat-from-excel-self-employed.zip ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000,
+    "besideSite": true
+  },
+  "pacing": {
+    "perCharMs": 80,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "sales-setup",
+      "chapter": "Sales",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Sales.xlsx",
+          "note": "The host's start page opens a fresh copy of Sales.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "chapter": "Sales",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jul!A5",
+          "caption": "This is the Sales workbook of the Self Employed package, one sheet a month.",
+          "headline": "Your Sales workbook",
+          "keyWord": "Sales",
+          "instruction": "Download the Self Employed package from the spreadsheets site and open Sales.xlsx.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "10/07/2025",
+          "then": "Tab",
+          "caption": "Type the date of the sale.",
+          "headline": "Date of the sale",
+          "keyWord": "date",
+          "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "Kitchen refit, 12 Oak Road",
+          "then": "Tab",
+          "caption": "Then the customer and the job.",
+          "headline": "The customer",
+          "keyWord": "customer",
+          "instruction": "Enter the customer and the job.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab",
+          "caption": "The income letter sorts it. A is your main sales.",
+          "headline": "Letter A: sales",
+          "keyWord": "A",
+          "instruction": "Enter the income code letter, such as a for your main sales.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "1200",
+          "then": "Enter",
+          "caption": "And the amount with VAT: £1,200.",
+          "headline": "Amount: £1,200",
+          "keyWord": "1,200",
+          "instruction": "Enter the amount of the sale, including VAT.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Jul!H5",
+          "caption": "The workbook works out the VAT in it: £200.",
+          "headline": "VAT: £200",
+          "keyWord": "200",
+          "instruction": "Read the VAT the workbook works out for the sale.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Aug!A5",
+          "caption": "A second sale, in August: £600 for bathroom tiling.",
+          "headline": "A sale in August",
+          "keyWord": "August",
+          "instruction": "Enter each sale on its month's sheet.",
+          "crop": {
+            "cells": "Aug!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "08/08/2025",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Bathroom tiling, 3 Mill Lane",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "a",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "600",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "purchases-setup",
+      "chapter": "Purchases",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Purchases.xlsx",
+          "note": "The host's start page opens a fresh copy of Purchases.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "purchases",
+      "chapter": "Purchases",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jul!A5",
+          "caption": "Now the Purchases workbook: timber and tiles for the jobs.",
+          "headline": "A purchase",
+          "keyWord": "Purchases",
+          "instruction": "Open Purchases.xlsx and choose the month's sheet.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "15/07/2025",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Timber and tiles",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "s",
+          "then": "Tab",
+          "caption": "S is for materials you use on jobs.",
+          "headline": "Letter S: materials",
+          "keyWord": "S",
+          "instruction": "Enter the expense letter, such as s for materials.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "480",
+          "then": "Enter",
+          "caption": "They cost £480, with £80 of VAT you reclaim.",
+          "headline": "Amount: £480",
+          "keyWord": "480",
+          "instruction": "Enter the amount of the purchase, including VAT.",
+          "crop": {
+            "cells": "Jul!A1:G8"
+          }
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save the workbook.",
+          "headline": "Save",
+          "keyWord": "Save"
+        }
+      ]
+    },
+    {
+      "id": "bank-setup",
+      "chapter": "Bank",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/?workbook=Bank.xlsx",
+          "note": "The host's start page opens a fresh copy of Bank.xlsx from the downloaded package in Collabora."
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 120
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "chapter": "Bank",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jul!A6",
+          "caption": "The Bank workbook matches your bank statement.",
+          "headline": "Your bank lines",
+          "keyWord": "Bank",
+          "instruction": "Open Bank.xlsx and enter each receipt and payment from your bank statement.",
+          "crop": {
+            "cells": "Jul!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "20/07/2025",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Kitchen refit",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "DR",
+          "then": "Tab",
+          "caption": "The customer paid: DR is money from a customer.",
+          "headline": "DR: a customer paid",
+          "keyWord": "DR",
+          "instruction": "Enter DR for money a customer paid you.",
+          "crop": {
+            "cells": "Jul!A1:F8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "1200",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jul!O6",
+          "caption": "And the payment for the timber and tiles.",
+          "headline": "A payment",
+          "keyWord": "payment",
+          "instruction": "Enter each payment in the payments columns.",
+          "crop": {
+            "cells": "Jul!O1:T8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "15/07/2025",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "Timber and tiles",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "CR",
+          "then": "Tab",
+          "caption": "CR is a payment to a supplier.",
+          "headline": "CR: you paid a supplier",
+          "keyWord": "CR",
+          "instruction": "Enter CR for a payment to a supplier.",
+          "crop": {
+            "cells": "Jul!O1:T8"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "480",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetSave",
+          "caption": "Save. Your records are ready for the VAT return.",
+          "headline": "Your records are ready",
+          "keyWord": "ready",
+          "instruction": "Save the workbook."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "chapter": "Home",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent",
+          "caption": "Now Submit, against HMRC's test service. Nothing here is a live filing.",
+          "headline": "Now the VAT return",
+          "keyWord": "test"
+        },
+        {
+          "action": "point",
+          "target": "#dynamicActivities",
+          "dwellMs": 300
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "sign-in",
+      "chapter": "Sign in",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "a.login-link",
+          "caption": "Sign in with the account you already use.",
+          "headline": "Sign in first",
+          "keyWord": "Sign"
+        },
+        {
+          "action": "login",
+          "caption": "Your account keeps your submissions in one place.",
+          "headline": "Confirm your identity",
+          "keyWord": "identity"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "hold",
+          "ms": 400
+        }
+      ]
+    },
+    {
+      "id": "day-pass",
+      "chapter": "Day pass",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          },
+          "caption": "Bundles decide which activities you can run.",
+          "headline": "Open your bundles",
+          "keyWord": "bundles"
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Day pass",
+          "testPass": true,
+          "caption": "A day pass opens the VAT activities for a day.",
+          "headline": "Get a day pass",
+          "keyWord": "pass"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "vat-form",
+      "chapter": "The VAT return",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/vat/submitVat.html",
+          "waitFor": "#vatSubmissionForm",
+          "caption": "This is the form a VAT return is filed on.",
+          "headline": "The VAT return form",
+          "keyWord": "VAT"
+        },
+        {
+          "action": "type",
+          "target": "#vatNumber",
+          "text": "{{hmrcVatNumber}}",
+          "clear": true,
+          "caption": "Type the VAT registration number.",
+          "headline": "Enter your VAT number",
+          "keyWord": "number",
+          "instruction": "Enter your VAT registration number."
+        },
+        {
+          "action": "fill",
+          "target": "#periodEnd",
+          "value": "2025-09-30",
+          "caption": "Choose the quarter: July to September.",
+          "headline": "Choose the quarter",
+          "keyWord": "quarter",
+          "instruction": "Enter the Period end date of the quarter you are filing."
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "import-package",
+      "chapter": "Fill from your spreadsheet",
+      "steps": [
+        {
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "target/collabora/vat-from-excel-self-employed.zip",
+          "name": "GB Accounts Self Employed 2026-04-05 (Apr26) Excel 2007.zip",
+          "caption": "Drop your saved package zip on the form.",
+          "headline": "Drop your spreadsheet",
+          "keyWord": "Drop",
+          "instruction": "Zip your saved package and drop the zip on the box that says Drop a file here.",
+          "note": "The sheet host writes the saved package to this path after each sheetSave."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('Filled the nine boxes')",
+          "label": "Reading the workbooks",
+          "timeoutMs": 60000,
+          "caption": "The nine boxes fill from your workbooks.",
+          "headline": "The boxes fill",
+          "keyWord": "fill",
+          "instruction": "Wait for the nine boxes to fill."
+        },
+        {
+          "action": "scroll",
+          "target": "#vatDueSales"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        },
+        {
+          "action": "point",
+          "target": "#vatDueSales",
+          "dwellMs": 500,
+          "caption": "Box 1: £300 of VAT on your sales.",
+          "headline": "Box 1: £300",
+          "keyWord": "300",
+          "instruction": "Check box 1, the VAT due on sales, against your workbooks."
+        },
+        {
+          "action": "point",
+          "target": "#vatReclaimedCurrPeriod",
+          "dwellMs": 500,
+          "caption": "Box 4: £80 you reclaim on purchases.",
+          "headline": "Box 4: £80",
+          "keyWord": "80",
+          "instruction": "Check box 4, the VAT you reclaim on purchases."
+        },
+        {
+          "action": "point",
+          "target": "#netVatDue",
+          "dwellMs": 500,
+          "caption": "Box 5: you pay HMRC £220.",
+          "headline": "Box 5: £220 to pay",
+          "keyWord": "220",
+          "instruction": "Check box 5, the VAT you pay or reclaim."
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        },
+        {
+          "action": "still",
+          "name": "vat-from-excel-self-employed-filled"
+        },
+        {
+          "action": "click",
+          "target": "#declaration",
+          "caption": "Tick the declaration to confirm the return is accurate.",
+          "headline": "Confirm the declaration",
+          "keyWord": "declaration",
+          "instruction": "Tick the declaration that the information is true and complete."
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "Submit to HMRC",
+      "still": true,
+      "steps": [
+        {
+          "action": "checkHidden",
+          "target": "#allowSyntheticObligations"
+        },
+        {
+          "action": "click",
+          "target": "#submitBtn",
+          "caption": "Submitting sends you to HMRC to grant access.",
+          "headline": "Submit the return",
+          "keyWord": "Submit"
+        },
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000,
+          "caption": "Sign in to HMRC and say yes.",
+          "headline": "Grant HMRC access",
+          "keyWord": "HMRC",
+          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission."
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "chapter": "Submitted",
+      "still": true,
+      "steps": [
+        {
+          "action": "await",
+          "until": "#receiptDisplay",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "HMRC confirms the return is filed.",
+          "headline": "HMRC confirms it's filed",
+          "keyWord": "filed"
+        },
+        {
+          "action": "scroll",
+          "target": "#receiptDisplay"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "point",
+          "target": "#receiptDisplay",
+          "dwellMs": 600,
+          "caption": "The receipt is your record that it went through.",
+          "headline": "Keep your receipt",
+          "keyWord": "receipt",
+          "instruction": "Read the receipt that HMRC returns, with its Form Bundle Number, and keep it as your record."
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "vat-from-excel-self-employed-receipt"
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        }
+      ]
+    }
+  ]
+}

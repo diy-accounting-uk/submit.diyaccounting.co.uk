@@ -97,6 +97,18 @@ describe("hmrcReceiptGet ingestHandler", () => {
     expect([200, 400, 401, 500]).toContain(response.statusCode);
   });
 
+  test("a signed-in HEAD answers 200 and reads no receipt, no filing in progress and logs no view", async () => {
+    const event = buildAuthenticatedEvent({ sub: "head-sub" });
+    event.requestContext.http = { method: "HEAD", path: "/api/v1/hmrc/receipt" };
+    const response = await hmrcReceiptGetHandler(event);
+
+    expect(response.statusCode).toBe(200);
+    expect(listUserReceipts).not.toHaveBeenCalled();
+    expect(listFilingsInProgress).not.toHaveBeenCalled();
+    expect(listCompanyTaxReturnsInProgress).not.toHaveBeenCalled();
+    expect(publishActivityEvent).not.toHaveBeenCalled();
+  });
+
   test("returns expected response for receipt request", async () => {
     const event = buildHmrcEvent({ queryStringParameters: {} });
     const response = await hmrcReceiptGetHandler(event);

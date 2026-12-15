@@ -108,7 +108,9 @@ import {
 
 const JOINT_STORAGE_KEY = "jointFiling";
 const MAX_POLLS = 60;
-const MAX_COMPANIES_HOUSE_POLLS = 8;
+// Each status poll reaches Companies House's gateway; the scheduled presenter poll settles a filing
+// still pending after this one and emails its receipt.
+const MAX_COMPANIES_HOUSE_POLLS = 1;
 const COMPANY_AUTH_CODE_LENGTH = { min: 6, max: 8 };
 const WORKED_TAX_ID = "workedTax";
 const SUMMARY_ID = "ct600-error-summary";
@@ -3892,6 +3894,7 @@ function renderCompaniesHouse() {
           { strong: word },
           siteText("ch.ct.full-stop", "."),
         ),
+    paragraph(siteText("ch.ct.receipt-email", "We email you a copy of the receipt when Companies House accepts the accounts.")),
     ...(sending.taxReturnSent
       ? []
       : [

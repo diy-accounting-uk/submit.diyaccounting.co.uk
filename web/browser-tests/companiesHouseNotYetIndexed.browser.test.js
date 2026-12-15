@@ -4,7 +4,8 @@
 // web/browser-tests/companiesHouseNotYetIndexed.browser.test.js
 //
 // A status poll of a submission Companies House has not yet indexed answers pending with
-// notYetIndexed. The accounts and confirmation statement pages say so while they keep polling. Every
+// notYetIndexed. A page polls once, then says Companies House is checking the submission and offers
+// Check again. Every
 // Companies House filing page offers Start a new filing only once Companies House has decided the
 // submission, or when the gateway asked for no more polls; a failed status check shows the submission
 // as sent, and a submission still pending or unread gets Check again.
@@ -107,13 +108,17 @@ const NOT_YET_INDEXED = { submissionNumber: "000001", statusCode: "PENDING", rej
 
 test.describe("A submission Companies House has not yet indexed", () => {
   for (const pagePath of ["companies-house/fileMicroEntityAccounts.html", "companies-house/fileSmallCompanyAccounts.html"]) {
-    test(`${pagePath} says so, keeps polling, and offers Start a new filing only once Companies House decides`, async ({ page }) => {
+    test(`${pagePath} says Companies House is checking the submission, and offers Start a new filing only once Companies House decides`, async ({
+      page,
+    }) => {
       await serveSite(page, { language: "en" });
 
       await fileWithPolls(page, pagePath, [NOT_YET_INDEXED, "hold"]);
 
       const result = page.locator("#filingResult");
-      await expect(result).toHaveText("Companies House has not indexed submission 000001 yet. Checking again...", { timeout: 15000 });
+      await expect(result).toContainText("Companies House is checking submission 000001.", { timeout: 15000 });
+      await expect(page.locator("#startAgainBtn")).toBeHidden();
+      await page.locator("#checkAgainBtn").click();
       await page.waitForFunction(() => typeof window.releasePoll === "function");
       await expect(page.locator("#startAgainBtn")).toBeHidden();
 
@@ -124,24 +129,23 @@ test.describe("A submission Companies House has not yet indexed", () => {
     });
   }
 
-  test("the micro-entity page shows the not-indexed note in Welsh", async ({ page }) => {
+  test("the micro-entity page says in Welsh that Companies House is checking the submission", async ({ page }) => {
     await serveSite(page, { language: "cy" });
 
-    await fileWithPolls(page, "cy/companies-house/fileMicroEntityAccounts.html", [NOT_YET_INDEXED, "hold"]);
+    await fileWithPolls(page, "cy/companies-house/fileMicroEntityAccounts.html", [NOT_YET_INDEXED]);
 
-    await expect(page.locator("#filingResult")).toHaveText("Nid yw Tŷ’r Cwmnïau wedi mynegeio cyflwyniad 000001 eto. Yn gwirio eto...", {
-      timeout: 15000,
-    });
+    await expect(page.locator("#filingResult")).toContainText("Mae Tŷ’r Cwmnïau yn gwirio cyflwyniad 000001.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText("Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost");
   });
 
-  test("the micro-entity page still pending after its polls offers Check again and not Start a new filing", async ({ page }) => {
+  test("the micro-entity page still pending after its poll offers Check again and not Start a new filing", async ({ page }) => {
     await serveSite(page, { language: "en" });
 
     await fileWithPolls(page, "companies-house/fileMicroEntityAccounts.html", [NOT_YET_INDEXED]);
 
     await expect(page.locator("#checkAgainBtn")).toBeVisible({ timeout: 20000 });
     await expect(page.locator("#startAgainBtn")).toBeHidden();
-    await expect(page.locator("#filingResult")).toContainText("has not finished checking submission 000001");
+    await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission 000001.");
   });
 
   test("the small company page shows a submission whose first status check fails as sent, with Check again and not Start a new filing", async ({
@@ -205,11 +209,9 @@ test.describe("A submission Companies House has not yet indexed", () => {
     );
 
     const result = page.locator("#filingResult");
-    await expect(result).toHaveText("Companies House has not indexed submission 000001 yet. Checking again...", { timeout: 15000 });
-    await expect(page.locator("#startAgainBtn")).toBeHidden();
     await expect(page.locator("#checkAgainBtn")).toBeVisible({ timeout: 20000 });
     await expect(page.locator("#startAgainBtn")).toBeHidden();
-    await expect(result).toContainText("has not finished checking submission 000001");
+    await expect(result).toContainText("Companies House is checking submission 000001.");
   });
 
   test("the confirmation statement page shows a submission whose status check fails as sent, with Check again and not Start a new filing", async ({
@@ -256,7 +258,7 @@ test.describe("A submission Companies House has not yet indexed", () => {
     });
   }
 
-  test("a form page still pending after its polls offers Check again and not Start a new filing", async ({ page }) => {
+  test("a form page still pending after its poll offers Check again and not Start a new filing", async ({ page }) => {
     await serveSite(page, { language: "en" });
     await page.goto("http://localhost:3000/companies-house/recordsLocation.html", { waitUntil: "load" });
     await page.waitForFunction(() => window.companiesHouseFormPage && window.companiesHouseGatewayPoll);
@@ -265,7 +267,7 @@ test.describe("A submission Companies House has not yet indexed", () => {
     await page.evaluate(
       ({ pending }) => {
         window.submitCompaniesHouseForm = async () => ({ submissionNumber: "000001", pollInterval: 1 });
-        window.pollCompaniesHouseForm = window.pollAnswer([pending, pending, pending, pending, pending, pending, pending, pending, "hold"]);
+        window.pollCompaniesHouseForm = window.pollAnswer([pending, "hold"]);
         showView("resultView");
         window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.getElementById("filingResult") });
       },
@@ -273,7 +275,7 @@ test.describe("A submission Companies House has not yet indexed", () => {
     );
 
     const result = page.locator("#filingResult");
-    await expect(result).toContainText("has not finished checking submission 000001", { timeout: 20000 });
+    await expect(result).toContainText("Companies House is checking submission 000001.", { timeout: 20000 });
     await expect(result).toContainText("Choose Check again");
     await expect(page.locator("#checkAgainBtn")).toBeVisible();
     await expect(page.locator("#startAgainBtn")).toBeHidden();
@@ -320,7 +322,7 @@ test.describe("A submission Companies House has not yet indexed", () => {
       window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.getElementById("filingResult") });
     });
 
-    await expect(page.locator("#filingResult")).toContainText("has not finished checking submission 000001", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission 000001.", { timeout: 15000 });
     await expect(page.locator("#checkAgainBtn")).toHaveCount(0);
     await expect(page.locator("#startAgainBtn")).toBeVisible();
   });

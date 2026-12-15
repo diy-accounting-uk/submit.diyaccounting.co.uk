@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createSession, openBook } from "../lib/book-tools.js";
+import { SAMPLE_FIELD, sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import {
   ACCOUNTS_FILING_SENTENCE,
   COMPANY_TAX_RETURN_FILING_SENTENCE,
@@ -92,6 +94,18 @@ describe("prepare_vat_return", () => {
     it("refuses with no book loaded", async () => {
       await expect(prepareVatReturn(createSession(), { periodEnd: "2025-06-30" })).rejects.toThrow(/No book is loaded/);
     });
+  });
+
+  it("marks the hand-off of a sample DIYA-GL book and says the page fills it only in synthetic mode", async () => {
+    const session = createSession();
+    const rateData = await loadTaxDataForBook(sampleBook("marlow-joinery", "2026-06-30").book);
+    Object.assign(session, sampleBook("marlow-joinery", "2026-06-30", rateData));
+    const answer = await prepareVatReturn(session, { periodEnd: "2026-06-30" });
+    expect(decodeFragment(answer.link)[SAMPLE_FIELD]).toEqual({ scenario: "marlow-joinery", asOf: "2026-06-30" });
+    expect(answer.instruction).toBe(
+      `${VAT_FILING_SENTENCE} These figures come from a sample DIYA-GL book: the page fills them only for a test account in ` +
+        "synthetic mode, against HMRC's and Companies House's test services, and files nothing live.",
+    );
   });
 
   it("carries pence and a figure of 0 through the link unchanged", () => {

@@ -71,7 +71,7 @@ describe("derive_vat_return", () => {
       });
 
       it("answers every in-year month end, with the workbook's boxes equal to the interface row's quarter columns", async () => {
-        const rows = interfaceRows(results).filter((r) => r.quarter);
+        const rows = interfaceRows(results, "ltd").filter((r) => r.quarter);
         expect(rows).toHaveLength(15);
         for (const row of rows) {
           const answer = await deriveVatReturn(session, { periodEnd: row.periodEnd });
@@ -85,7 +85,7 @@ describe("derive_vat_return", () => {
       });
 
       it("answers the workbook's boxes for a quarter of standard-rated lines, and otherwise the boxes each line's tax code gives, naming how they differ", async () => {
-        const rows = interfaceRows(results).filter((r) => r.quarter);
+        const rows = interfaceRows(results, "ltd").filter((r) => r.quarter);
         for (const row of rows) {
           const answer = await deriveVatReturn(session, { periodEnd: row.periodEnd });
           if (!answer.followsTaxCodes) {
@@ -153,7 +153,7 @@ describe("derive_vat_return", () => {
     const session = createSession();
     await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
     session.book = { ...session.book, entityInformation: { ...session.book.entityInformation, "diya-gl:vatRegistered": false } };
-    await expect(deriveVatReturn(session, { periodEnd: "2025-06-30" })).rejects.toThrow(/not declare the company VAT registered/);
+    await expect(deriveVatReturn(session, { periodEnd: "2025-06-30" })).rejects.toThrow(/not declare BrickWork Pro Ltd VAT registered/);
   });
 
   it("refuses a book whose lines do not reconcile with its VAT interface", async () => {

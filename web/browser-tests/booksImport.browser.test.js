@@ -42,6 +42,8 @@ const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const BOOKS_DIR = path.join(process.cwd(), "mcp/test/fixtures");
 const VAT_URL = "http://localhost:3000/hmrc/vat/submitVat.html";
+const SAMPLE_MARKER = "diya-gl:sample";
+const SAMPLE = { scenario: "marlow-joinery", asOf: "2026-06-30" };
 const QUARTERLY_URL = "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html";
 const ANNUAL_URL = "http://localhost:3000/hmrc/itsa/annualSubmission.html";
 const UK_PROPERTY_PERIOD_URL = "http://localhost:3000/hmrc/itsa/ukPropertyPeriod.html";
@@ -86,7 +88,10 @@ async function zippedV3Book() {
   return zip.generateAsync({ type: "nodebuffer" });
 }
 
-async function serveRealSite(page) {
+// A test account's bundles carry the synthetic qualifier, which puts the pages in synthetic mode.
+const SYNTHETIC_BUNDLES = [{ bundleId: "test", qualifiers: { synthetic: true } }];
+
+async function serveRealSite(page, { synthetic = false } = {}) {
   await page.addInitScript((email) => {
     try {
       localStorage.setItem("cognitoIdToken", "mock-id-token");
@@ -101,7 +106,11 @@ async function serveRealSite(page) {
       return;
     }
     if (url.pathname === "/api/v1/bundle") {
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ bundles: [], tokensRemaining: 0 }) });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ bundles: synthetic ? SYNTHETIC_BUNDLES : [], tokensRemaining: 0 }),
+      });
       return;
     }
     if (url.pathname.startsWith("/api/")) {
@@ -212,14 +221,18 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#periodStart")).toHaveValue("2025-10-01");
   });
 
-  test("a self-employed book is named as the wrong kind of book", async ({ page }) => {
+  test("a self-employed book fills the nine boxes the derivation answers", async ({ page }) => {
+    const bytes = await zippedBook("brickwork-pro-se-vat");
+    const source = await readInTestProcess("se.diya-gl.zip", bytes);
     await openPage(page, VAT_URL);
     await page.locator("#periodEnd").fill("2026-03-31");
 
-    await chooseFile(page, "se.diya-gl.zip", await zippedBook("brickwork-pro-se-vat"));
+    await chooseFile(page, "se.diya-gl.zip", bytes);
 
-    await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
-    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "Filled the nine boxes from se.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+    );
+    await expectVatBoxesEqualDerivation(page, source, "2026-03-31");
   });
 
   test("a legacy .xls workbook is refused with the reason", async ({ page }) => {
@@ -614,12 +627,30 @@ test.describe("books import fills equal the derivations run on the same book", (
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
 
-  test("an .xlsx workbook of a taxi book is read in the browser, fills nothing and says the ITSA derivations take self-employed books", async ({
-    page,
-  }) => {
+  test("an .xlsx workbook of a taxi book fills the quarterly period summary the derivation answers", async ({ page }) => {
     const workbook = fs.readFileSync(path.join(process.cwd(), "videos/fixtures/diya-gl-taxi-driver.xlsx"));
     const source = await readInTestProcess("taxi-driver.xlsx", workbook);
     expect(source.product).toBe("taxi");
+    const derived = await deriveItsaQuarterlyUpdate(source.book, source.lines, {});
+    expect(derived.taxYear).toBe("2026-27");
+    const period = derived.periods.find((candidate) => candidate.periodIncome.turnover > 0);
+    await openPage(page, QUARTERLY_URL);
+    await page.locator("#taxYear").selectOption(derived.taxYear);
+    await page.locator("#periodEndDate").fill(period.periodDates.periodEndDate);
+
+    await chooseFile(page, "taxi-driver.xlsx", workbook, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled");
+    await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
+    await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
+    for (const [name, figure] of Object.entries(period.periodExpenses)) {
+      await expect(page.locator(`#${name}`)).toHaveValue(String(figure));
+    }
+    await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
+  });
+
+  test("an .xlsx workbook of a taxi book for 2026-27 fills nothing on a 2025-26 form and says the years differ", async ({ page }) => {
+    const workbook = fs.readFileSync(path.join(process.cwd(), "videos/fixtures/diya-gl-taxi-driver.xlsx"));
     await openPage(page, QUARTERLY_URL);
     await page.locator("#taxYear").selectOption("2025-26");
     await page.locator("#periodEndDate").fill("2025-07-05");
@@ -627,7 +658,7 @@ test.describe("books import fills equal the derivations run on the same book", (
     await chooseFile(page, "taxi-driver.xlsx", workbook, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      'Could not import taxi-driver.xlsx: The book is a "taxi" book; the ITSA derivations read a self-employed (se) book.',
+      "taxi-driver.xlsx is for 2026-27; this form is for 2025-26. Nothing filled.",
     );
     await expect(page.locator("#turnover")).toHaveValue("0");
   });
@@ -764,6 +795,33 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("figures from a sample DIYA-GL book are refused on an account outside synthetic mode and nothing fills", async ({ page }) => {
+    const { handoff } = await vatHandoffFor("brickwork-pro-ltd-vat", "2026-03-31");
+    await serveRealSite(page);
+
+    await page.goto(VAT_URL + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE }), { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "The figures from brickwork.diya-gl.zip come from a sample DIYA-GL book, so they are not filled: a sample book files only " +
+        "in a test account's synthetic mode. Nothing filled.",
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+    expect(await page.evaluate(() => location.hash)).toBe("");
+  });
+
+  test("figures from a sample DIYA-GL book fill the VAT form of a test account in synthetic mode", async ({ page }) => {
+    const { derived, handoff } = await vatHandoffFor("brickwork-pro-ltd-vat", "2026-03-31");
+    await serveRealSite(page, { synthetic: true });
+
+    await page.goto(VAT_URL + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE }), { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
+    );
+    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(String(derived.hmrc[id]));
   });
 
   test("a fragment that is not valid base64url is refused and cleared", async ({ page }) => {
@@ -1011,11 +1069,11 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCurrentAssets")).toHaveValue("206175");
-    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("60487");
+    await expect(page.locator("#currentCreditorsWithinOneYear")).toHaveValue("60755");
     await expect(page.locator("#currentCreditorsAfterOneYear")).toHaveValue("46650");
     await expect(page.locator("#currentCalledUpShareCapital")).toHaveValue("100");
-    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307928");
-    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307660");
+    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("307760");
     await expect(page.locator("#priorFixedAssets")).toHaveValue("182902");
     await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("180802");
     await expect(page.locator("#averageEmployees")).toHaveValue("3");
@@ -1033,7 +1091,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText("The book's previous year is last year's, rolled forward.", {
       timeout: 60_000,
     });
-    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#priorCapitalAndReserves")).toHaveValue("307760");
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
   });
 
@@ -1084,16 +1142,16 @@ test.describe("books import on the small company accounts page", () => {
     await expect(page.locator("#currentTurnover")).toHaveValue("339200");
     await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentCostOfSales")).toHaveValue("18787");
-    await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("151548");
-    await expect(page.locator("#currentInterestReceivable")).toHaveValue("340");
-    await expect(page.locator("#currentTax")).toHaveValue("29062");
-    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 142226.");
+    await expect(page.locator("#currentAdministrativeExpenses")).toHaveValue("151848");
+    await expect(page.locator("#currentInterestReceivable")).toHaveValue("276");
+    await expect(page.locator("#currentTax")).toHaveValue("28966");
+    await expect(page.locator("#currentProfitAndLossTotals")).toContainText("Profit for the year: 141958.");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCashAtBank")).toHaveValue("192995");
     await expect(page.locator("#currentBankLoansOverdrafts")).toHaveValue("0");
-    await expect(page.locator("#currentTaxationSocialSecurity")).toHaveValue("8957");
+    await expect(page.locator("#currentTaxationSocialSecurity")).toHaveValue("9257");
     await expect(page.locator("#currentAccruals")).toHaveValue("");
-    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307928");
+    await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue("307660");
     await expect(page.locator("#currentBalanceSheetTotals")).toContainText("Matches share capital plus the profit and loss reserve.");
     await expect(page.locator("#includeFixedAssetNote")).toBeChecked();
     await expect(page.locator("#noteLandBuildingsCostAtStart")).toHaveValue("200000");
@@ -1174,10 +1232,10 @@ test.describe("books import of the small company prior year", () => {
     await expect(page.locator("#priorTurnover")).toHaveValue("339200");
     await expect(page.locator("#priorOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#priorCostOfSales")).toHaveValue("18787");
-    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("151548");
-    await expect(page.locator("#priorInterestReceivable")).toHaveValue("340");
-    await expect(page.locator("#priorTax")).toHaveValue("29062");
-    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("307928");
+    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("151848");
+    await expect(page.locator("#priorInterestReceivable")).toHaveValue("276");
+    await expect(page.locator("#priorTax")).toHaveValue("28966");
+    await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("307660");
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("3");
     await expect(status).not.toContainText("Turnover; Cost of sales;");
   });
@@ -1662,7 +1720,7 @@ test.describe("books import of a Company book's package on the accounts forms", 
 
     await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
-    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("308028");
+    await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("307760");
   });
 
   test("a package zip fills the small company form", async ({ page }) => {
@@ -1983,13 +2041,20 @@ async function assistantAnswer(prepare) {
   }
 }
 
+// The marker a sample DIYA-GL book's hand-off carries, added to a link's hand-off.
+function sampleLink(link) {
+  const at = link.indexOf("#books=");
+  const handoff = JSON.parse(Buffer.from(link.slice(at + "#books=".length), "base64url").toString("utf8"));
+  return link.slice(0, at) + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE });
+}
+
 function linkFigures(link) {
   return JSON.parse(Buffer.from(link.slice(link.indexOf("#books=") + "#books=".length), "base64url").toString("utf8")).figures;
 }
 
 // Opens a link signed in, with the company lookup answering for companyNumber.
-async function arriveWithLink(page, link, companyNumber) {
-  await serveRealSite(page);
+async function arriveWithLink(page, link, companyNumber, { synthetic = false } = {}) {
+  await serveRealSite(page, { synthetic });
   // The link's campaign query asks for a cookie choice; this reader has already declined.
   await page.addInitScript(() => localStorage.setItem("consent.analytics", "declined"));
   await page.route(`**/api/v1/companies-house/company/${companyNumber}`, (route) =>
@@ -2074,6 +2139,26 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await expect(page.locator("#periodEnd")).toHaveValue(figures.periodEnd);
     await expect(page.locator("#currentTurnover")).toHaveValue(String(figures.profitAndLoss.current.turnover));
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("a micro-entity link from a sample DIYA-GL book is refused outside synthetic mode and nothing waits for the lookup", async ({
+    page,
+  }) => {
+    const answer = await assistantAnswer(prepareMicroEntityAccounts);
+    await arriveWithLink(page, sampleLink(answer.link), answer.companyNumber);
+
+    await expect(page.locator("#booksImportStatus")).toHaveText(
+      `The figures from ${LINKED_BOOK} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a ` +
+        "test account's synthetic mode. Nothing filled.",
+    );
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("a micro-entity link from a sample DIYA-GL book waits for the company lookup in synthetic mode", async ({ page }) => {
+    const answer = await assistantAnswer(prepareMicroEntityAccounts);
+    await arriveWithLink(page, sampleLink(answer.link), answer.companyNumber, { synthetic: true });
+
+    await expect(page.locator("#booksImportStatus")).toHaveText(`Look up the company and the figures from ${LINKED_BOOK} fill this form.`);
   });
 
   test("a link for another company fills nothing when a different company is looked up", async ({ page }) => {

@@ -81,7 +81,8 @@
 # Sources: https://www.gov.uk/guidance/find-software-thats-compatible-with-making-tax-digital-for-vat.cy
 #          https://www.gov.uk/guidance/choose-the-right-software-for-making-tax-digital-for-income-tax.cy
 #          https://www.gov.uk/government/news/sole-traders-and-landlords-earning-more-than-30000-urged-to-act-now.cy
-#          https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines (updated 19 Rhagfyr 2025)
+#          https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy (the Income Tax line)
+#          https://www.gov.uk/find-hmrc-contacts/ymholiadau-taw-tollau-ac-ecseis (the VAT line)
 #          https://www.gov.uk/government/organisations/hm-revenue-customs/contact/vat-customs-and-excise-and-duties-enquiries-for-welsh-speaking-customers (updated 19 Rhagfyr 2025)
 #          https://assets.publishing.service.gov.uk/media/69c54374cdfd19de13d0f708/ct600_welsh.pdf (CT600(2026) Fersiwn 3: rhyddhad ffiniol, gwariant llawn, cyfradd elw bychan)
 #          https://www.gov.uk/cyflwyno-ffurflen-taw (gwerthiannau a phryniannau, trosiant, dyddiad cau)
@@ -168,7 +169,8 @@ cy = '''
 <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
 <p>Mae sgriniau a negeseuon ar-lein CThEF ar gael yn Gymraeg. Pan fydd Submit yn eich anfon i CThEF i fewngofnodi, dewiswch ‘Cymraeg’ ar dudalen CThEF.</p>
 <p>Llinell gymorth Gymraeg CThEF ar gyfer Treth Incwm, Hunanasesiad, Yswiriant Gwladol a TWE: <a href="tel:+443002001900">0300 200 1900</a>. Ar gyfer TAW, tollau ac ecséis: <a href="tel:+443002003705">0300 200 3705</a>. Mae’r ddwy linell ar agor o ddydd Llun i ddydd Gwener, 8:30am i 5pm, ac ar gau ar wyliau banc.</p>
-<p><a href="https://www.gov.uk/government/organisations/hm-revenue-customs/contact/welsh-language-helplines">Llinellau cymorth Cymraeg CThEF ar GOV.UK</a></p>
+<p><a href="https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy">Llinell gymorth Gymraeg Treth Incwm, Hunanasesiad a mwy ar GOV.UK</a></p>
+<p><a href="https://www.gov.uk/find-hmrc-contacts/ymholiadau-taw-tollau-ac-ecseis">Llinell gymorth Gymraeg TAW, tollau ac ecséis ar GOV.UK</a></p>
 <p class="welsh-services-note">Cyfieithiad o’n tudalen Saesneg yw’r dudalen hon. Mae rhannau o Submit, a’r testun y mae CThEF yn ei anfon yn ôl, yn Saesneg.</p>
 '''
 
@@ -775,8 +777,8 @@ hash = "06969571d87b"
 cy = '''Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-pro"]
-hash = "7329b7256561"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.'''
+hash = "5fc0464d9b22"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-tax-agent"]
 hash = "bc839cd690dc"
@@ -13825,8 +13827,8 @@ hash = "32fb1f012a68"
 cy = '''Gwrthododd Tŷ’r Cwmnïau y cyfrifon.'''
 
 [strings."ch.accounts.not-finished"]
-hash = "f8173276046f"
-cy = '''Mae’r cyfrifon gan Dŷ’r Cwmnïau ac nid yw wedi gorffen eu gwirio.'''
+hash = "966c53ca359a"
+cy = '''Mae Tŷ’r Cwmnïau yn gwirio eich ffeilio.'''
 
 [strings."ch.accounts.status-line"]
 hash = "73f563a802a8"
@@ -14437,12 +14439,12 @@ hash = "d8832e35fa30"
 cy = '''Mae Tŷ’r Cwmnïau yn gwirio’r hyn rydych yn ei ffeilio yma yn y modd prawf ac nid yw’n cofnodi dim. Nid oes dim rydych yn ei ffeilio yma yn cyrraedd y gofrestr fyw.'''
 
 [strings."ch.gateway.pending"]
-hash = "7b3f3f6e3429"
-cy = '''Nid yw Tŷ’r Cwmnïau wedi gorffen gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa.'''
+hash = "f3f90abb0d40"
+cy = '''Mae Tŷ’r Cwmnïau yn gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa. Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd yn derbyn y ffeilio.'''
 
 [strings."ch.gateway.pending-note"]
-hash = "0cb32fe2bd5a"
-cy = '''Nid yw Tŷ’r Cwmnïau wedi gorffen gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa. Dewiswch Gwirio eto i ofyn am y canlyniad. Unwaith y bydd Tŷ’r Cwmnïau yn derbyn y ffeilio, mae eich copi yn eich ffeiliadau.'''
+hash = "09828c75be29"
+cy = '''Mae Tŷ’r Cwmnïau yn gwirio cyflwyniad {number}. Mae’n gwirio rhai ffeiliadau â llaw, yn ystod oriau swyddfa. Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd yn derbyn y ffeilio, ac yna mae eich copi yn eich ffeiliadau. Dewiswch Gwirio eto i ofyn am y canlyniad nawr.'''
 
 [strings."ch.ct.line-profit-per-accounts"]
 hash = "a55754cf6271"
@@ -15359,6 +15361,10 @@ cy = '''Gwiriwch y cyfrifon, newidiwch nhw yn yr adolygiad, ac anfonwch eto. Nid
 [strings."ch.ct.ch-not-settled"]
 hash = "ee85937fc823"
 cy = '''Nid yw Tŷ’r Cwmnïau wedi setlo’r cyfrifon eto. Statws cyflwyniad '''
+
+[strings."ch.ct.receipt-email"]
+hash = "6309df2527d5"
+cy = '''Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd Tŷ’r Cwmnïau yn derbyn y cyfrifon.'''
 
 [strings."ch.ct.send-now-or-wait"]
 hash = "8e58eed55150"
@@ -21305,9 +21311,9 @@ cy = '''Busnesau sy’n ffeilio drostynt eu hunain'''
 hash = "f46bba994906"
 cy = '''£39.99 y flwyddyn, neu £3.99 y mis'''
 
-[strings."terms.submit-vat-returns-to-hmrc-and-e6659c"]
-hash = "e6659c0dfe13"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm a chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
+[strings."terms.submit-vat-returns-to-hmrc-and-4ef911"]
+hash = "4ef911cc872e"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm a chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
 
 [strings."terms.resident-tax-agent-ee4318"]
 hash = "ee43181cf79e"
@@ -36608,3 +36614,7 @@ cy = '''Nid oedd modd llwytho’r chwilio am gwmni. Gallwch ddewis diwedd blwydd
 [strings."spreadsheets.add-resident-pro"]
 hash = "419baff94eb4"
 cy = '''Ychwanegu Resident Pro'''
+
+[strings."widget.books-handoff-sample"]
+hash = "bf66e9717168"
+cy = '''Daw’r ffigurau o {file} o lyfr DIYA-GL sampl, felly nid ydynt wedi’u llenwi: dim ond ym modd synthetig cyfrif prawf y mae llyfr sampl yn ffeilio. Dim wedi’i lenwi.'''

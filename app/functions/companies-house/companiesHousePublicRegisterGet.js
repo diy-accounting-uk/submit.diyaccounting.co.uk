@@ -26,6 +26,7 @@ import {
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { HttpTimeoutError } from "../../lib/httpFetch.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { companiesHouseHttpGet, isValidCompanyNumber } from "../../services/companiesHouseApi.js";
 import { fetchLastFiledAccounts } from "../../services/companiesHouseFiledAccounts.js";
@@ -156,11 +157,20 @@ export async function ingestHandler(event) {
   try {
     const answer = await Promise.race([readRegister(request, normalised), deadline]);
     if (answer !== DEADLINE_PASSED) return answer;
+  } catch (error) {
+    // One Companies House read ran past its own timeout before the deadline did.
+    if (!(error instanceof HttpTimeoutError)) throw error;
+    logger.warn({ message: "A register read timed out", url: error.url, timeoutMs: error.timeoutMs });
+    return slowAnswerResponse(request);
   } finally {
     clearTimeout(timer);
   }
-  countOriginRequest("timeout");
   logger.warn({ message: "The register reads outlasted the deadline", deadlineMs: REGISTER_DEADLINE_MS });
+  return slowAnswerResponse(request);
+}
+
+function slowAnswerResponse(request) {
+  countOriginRequest("timeout");
   return http504GatewayTimeoutResponse({
     request,
     headers: jsonHeaders(NO_STORE),

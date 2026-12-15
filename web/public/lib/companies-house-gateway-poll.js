@@ -4,14 +4,15 @@
 // web/public/lib/companies-house-gateway-poll.js
 // Polls Companies House's XML gateway for one submission the way its technical interface
 // specification asks: the gateway's acknowledgement carries a PollInterval, the seconds to leave
-// before polling that submission, and an interval of 0 means poll it no more. The page polls a
-// bounded number of times; a filing Companies House checks by hand stays pending for hours, and
-// the reader asks again with Check again.
+// before polling that submission, and an interval of 0 means poll it no more. The page polls once,
+// after that interval. A filing still pending then is left to the scheduled presenter poll, which
+// keeps the presenter at one poll per 10 minutes or more and emails the receipt on acceptance; the
+// reader can ask once more with Check again.
 
 (function () {
   "use strict";
 
-  const MAX_GATEWAY_POLLS = 8;
+  const MAX_GATEWAY_POLLS = 1;
   // An acknowledgement with no PollInterval waits the shortest gap, as the Company Tax Return page does.
   const SHORTEST_POLL_SECONDS = 1;
 
@@ -26,7 +27,7 @@
   }
 
   // poll() fetches the submission's status once; onPending(result) shows a status that is neither
-  // ACCEPT nor REJECT. Resolves with the last status, settled or not.
+  // ACCEPT nor REJECT while another poll follows. Resolves with the last status, settled or not.
   async function pollGatewayUntilSettled({ submissionNumber, pollIntervalSeconds, poll, onPending }) {
     let result = { submissionNumber, statusCode: "PENDING" };
     if (pollIntervalSeconds === 0) return result;
@@ -35,7 +36,7 @@
       await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
       result = await poll();
       if (isSettled(result)) return result;
-      if (onPending) onPending(result);
+      if (onPending && attempt < MAX_GATEWAY_POLLS - 1) onPending(result);
     }
     return result;
   }
@@ -50,13 +51,13 @@
     if (!mayCheckAgain(submission)) {
       return siteText(
         "ch.gateway.pending",
-        "Companies House has not finished checking submission {number}. It checks some filings by hand, in office hours.",
+        "Companies House is checking submission {number}. It checks some filings by hand, in office hours. We email you a copy of the receipt when it accepts the filing.",
         { number: submission.submissionNumber },
       );
     }
     return siteText(
       "ch.gateway.pending-note",
-      "Companies House has not finished checking submission {number}. It checks some filings by hand, in office hours. Choose Check again to ask for the outcome. Once Companies House accepts the filing, your copy is in your filings.",
+      "Companies House is checking submission {number}. It checks some filings by hand, in office hours. We email you a copy of the receipt when it accepts the filing, and your copy is then in your filings. Choose Check again to ask for the outcome now.",
       { number: submission.submissionNumber },
     );
   }

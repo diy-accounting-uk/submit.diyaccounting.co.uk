@@ -27,6 +27,7 @@ import { createLogger } from "../../lib/logger.js";
 import { extractRequest } from "../../lib/httpResponseHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { getStripeClient } from "../../lib/stripeClient.js";
+import { setCallActor } from "../../lib/integrationCalls.js";
 import { readSecret, refreshAfterAuthFailure } from "../../lib/cachedSecret.js";
 import { subscriptionPeriod, cancelsAtPeriodEnd } from "../../lib/stripeSubscriptionPeriod.js";
 import {
@@ -250,6 +251,7 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
   // DynamoDB stream projection to analytics) can read it back without knowing Stripe mode.
   await warmOperators();
   const actor = classifyActor(customerEmail);
+  setCallActor(actor);
 
   logger.info({ message: "Processing checkout.session.completed", hashedSub, bundleId, subscriptionId });
 
@@ -383,7 +385,9 @@ async function handleActivityChargeComplete(session, { test = false } = {}) {
   }
 
   const customerEmail = session.customer_email || session.customer_details?.email || "";
+  await warmOperators();
   const actor = classifyActor(customerEmail);
+  setCallActor(actor);
   const amountPence = session.amount_total ?? null;
   const chargeDetails = {
     stripeSessionId: session.id,
@@ -654,6 +658,7 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
       invoiceId: invoice.id,
     });
     const { hashedSub, bundleId, actor } = metadata;
+    if (actor) setCallActor(actor);
     try {
       const stripe = await getStripeClient({ test });
       await accrueCommission({ invoice, subscriptionId, subRecord: { hashedSub, bundleId, actor }, stripe });
@@ -664,6 +669,7 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
   }
 
   const { hashedSub, bundleId } = subRecord;
+  if (subRecord.actor) setCallActor(subRecord.actor);
   const tokensGranted = getCatalogTokensGranted(bundleId);
 
   // The new period end comes from Stripe alone. A failed retrieve or a reply without a period end
@@ -1203,6 +1209,9 @@ export async function ingestHandler(event) {
 
   // Stripe sets livemode=false for test mode events — use this to select the correct API key
   const test = stripeEvent.livemode === false;
+  // Stripe calls the webhook with no signed-in user, so its outbound Stripe calls take the class of
+  // the event's account: the Stripe mode until a handler reads the account's own class.
+  setCallActor(test ? "test-user" : "customer");
 
   // Route events to handlers
   try {

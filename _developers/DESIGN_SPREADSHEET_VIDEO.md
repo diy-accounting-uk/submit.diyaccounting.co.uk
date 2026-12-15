@@ -167,7 +167,7 @@ a service container on the job's network instead, started only for this script:
         image: ${{ needs.params.outputs.script == 'accounting-spreadsheet-profit' && 'collabora/code@sha256:4e983196eb9878f339cc506c38c21f1cc3473bca3d6de883c5de08f9c0cc3a6c' || '' }}
         env:
           aliasgroup1: http://.*:8099
-          extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic
+          extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=classic --o:net.proto=IPv4 --o:per_document.idlesave_duration_secs=0 --o:per_document.autosave_duration_secs=0
         options: --cap-add MKNOD --cap-add SYS_ADMIN
 ```
 
@@ -214,3 +214,138 @@ The capture step sets `COLLABORA_URL: http://collabora:9980` for this script. Lo
    service reaches the host at `hostname -i`.
 6. Add the entry to `videos/publish.json` and the video to `web/public/videos-accounting.html`,
    as for `accounting-diya-gl-profit`.
+
+## A package of several workbooks, handed to a Submit page
+
+The Self Employed package holds nine workbooks (`Cash.xlsx`, `Sales.xlsx`, `Purchases.xlsx`,
+`Financialaccounts.xlsx`, `Bank.xlsx`, `Salesinvoice.xlsx`, `Payslips.xlsx`, `Vat.xlsx`,
+`Fixedassets.xlsx`). The filing videos fill some of them, save, and drop the saved package on a
+Submit page. The host serves this shape:
+
+- `--package <name>` or `--file <zip>` reads every entry of the package. `/` opens the first
+  workbook and `/?workbook=Sales.xlsx` opens that one, each a fresh copy of the download per load.
+- `sheetSave` calls Collabora's own `map.save` (File > Save sends a `save` socket message; `.uno:Save`
+  through `sendUnoCommand` does not save) and waits for Collabora's save result. The host keeps the saved
+  workbook and writes the package, with every saved workbook in place, to `--saved-package <path>`
+  before it answers the save. A later `dropFile` step names that path.
+- Collabora's idle save (30 seconds) and autosave (5 minutes) are off, so a workbook reaches the
+  saved package only by the scene's own save.
+- `sheetType` ends once the address box names the cell its Tab or Enter moved to. A step's crop
+  moves the cursor to the range corners and back to the address the box shows, so a key still in
+  flight sent the next entry to the cell before it.
+- `localApp.besideSite: true` keeps the Submit site as the run's base url and its consent answer.
+  The workbook scenes `goto` the host by its absolute url. `video-capture.yml` treats such a script
+  as a site recording: the names job runs and `DIY_SUBMIT_BASE_URL` is set.
+
+A run against the Apr27 Self Employed package (Collabora at the pinned digest) typed two sales,
+one purchase and two bank lines and saved each workbook. Each save took under a second. The
+reader in `web/public/lib/books-bundle.js` read the saved package as five lines: sales of 1,200
+and 600 at a 20% rate, a purchase of 480, and the two bank lines.
+
+### Self Employed: the cells the video fills
+
+Each workbook has one sheet a month (`Apr` to `Mar`). Sales and Purchases rows start at row 5,
+Bank rows at row 6.
+
+| Workbook | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D mileage, E description, F income letter (`a` main sales), G amount with VAT; H works out the VAT at the rate in `Apr!H2` (20) |
+| Purchases | A date, B supplier, C invoice, D mileage, E description, F expense letter (`s` materials), G amount with VAT |
+| Bank receipts | A date, B source, C invoice, D comment, E code (`DR` a customer paid), F amount |
+| Bank payments | O date, P supplier, Q invoice, R comment, S code (`CR` a supplier paid), T amount |
+
+`videos/vat-from-excel-self-employed.json` uses the Apr26 package. It enters a £1,200 sale in July
+2025, a £600 sale in August, a £480 purchase in July and the two bank lines, then files the quarter
+ending 30 September 2025 on the simulator.
+
+The VAT videos file a quarter more than a year old. The VAT return page checks a typed period
+against HMRC's open periods when the period falls in the last 12 months, and the simulator's open
+periods are in 2017, so a recent quarter stops before it is sent. An older quarter goes to the
+server, which files it against an open period of the synthetic test user, as `vat-from-books` does. The boxes the script expects are box 1 £300, box 4 £80 and box 5 £220. The VAT return
+page fills them through `deriveVatReturn`, which in diya-gl 1.2.115 answers a Company book only.
+The script records past the drop once Submit pins a diya-gl that answers a Self Employed book.
+
+### Company: the cells the video fills
+
+`videos/vat-from-excel-company.json` uses the Mar26 Company package (13 workbooks). Each workbook
+has one sheet a month; Sales and Purchases rows start at row 5, Current account rows at row 6.
+
+| Workbook | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D description, E income letter (`a` main sales), F amount with VAT; G works out the VAT |
+| Purchases | A date, B supplier, C invoice, D description, E expense letter (`s` materials), F amount with VAT |
+| Currentaccount receipts | A date, B source, C invoice, D reference, E code (`DR` a customer paid), F amount |
+| Currentaccount payments | S date, T supplier, U invoice, V cheque or direct debit, W code (`CR` a supplier paid), X amount |
+
+The script enters a £2,400 sale in July 2025, a £1,200 sale in August, a £720 purchase in July
+and the two bank lines, then files the quarter ending 30 September 2025 on the simulator. diya-gl 1.2.115
+derives box 1 £600, box 4 £120, box 5 £480, box 6 £3,000 and box 7 £600 from that package.
+
+The Company package holds thirteen workbooks; the video fills three. Each has one sheet a month
+(`Apr` to `Mar`). Sales and Purchases rows start at row 5, Currentaccount rows at row 6.
+
+| Workbook | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D description, E sales letter (`a` product A), F amount with VAT |
+| Purchases | A date, B supplier, C invoice, D description, E expense letter (`a` advertising), F amount with VAT |
+| Currentaccount receipts | A date, B source, C invoice, D reference, E code (`DR` a customer paid), F amount |
+| Currentaccount payments | S date, T supplier, U invoice, V cheque or direct debit, W code (`CR` a supplier paid), X amount |
+
+`videos/accounts-and-tax-from-excel-company.json` uses the Mar26 package (year ended 31 March
+2026), the period the simulator's Companies House answers for PRECISION CODE LTD (00000007). It
+enters sales of £7,200 and £3,600 and a £480 purchase on the March sheets, a receipt and a payment,
+then drops the saved package on `web/public/companies-house/fileCompanyTaxReturn.html` and files
+the accounts and the Company Tax Return together, as `videos/file-company-tax-return-with-accounts.json`
+does from a DIYA-GL book.
+
+### Taxi Driver: the cells the video fills
+
+The Taxi Driver package holds one workbook, `Financialaccountsyearto050427.xlsx`, so the host's
+`/` opens it. Each month has a `Sales<Mon>` sheet and a `Purchases<Mon>` sheet.
+
+| Sheet | Columns |
+| --- | --- |
+| `SalesApr` | one row a day from row 5 (6 April); A date and B day are filled in; C customer, D sales mileage, E gross takings including tips, F other income; `E1` is the month's total |
+| `PurchasesApr` | rows from row 5: A date, B supplier, C reference, D expense letter (`d` fuel and oil, `r` repairs and servicing, `t` road tax and insurance), E mileage, F amount with VAT; G to S sort F by the letter, with totals in row 1 |
+
+`videos/itsa-quarterly-from-excel-taxi.json` types takings of £180, £210 and £165 on 6 to 8
+April, a £45 fuel receipt and a £120 service, saves the workbook, and drops the saved package on
+the quarterly update form for the quarter ending 5 July 2026 on the simulator. The figures the
+script expects are turnover £555 and car, van and travel expenses £165. diya-gl 1.2.115 reads a
+Taxi Driver workbook as the Basic Sole Trader template and refuses it ("This file does not match
+the current Basic Sole Trader template"). The script records past the drop once Submit pins a
+diya-gl that reads the Taxi Driver workbook.
+
+### Self Employed: the year end from the package
+
+`videos/itsa-year-from-excel-self-employed.json` (simulator) enters the year's last sale (£1,500 on
+15 March 2027), a £300 purchase and the two bank lines on the `Mar` sheets of the Apr27 package,
+saves each workbook, and drops the saved package on the annual submission page for 2026-27. It
+asks for an Income Tax test user (`hmrcServices` with `mtd-income-tax`) and grants HMRC access from
+the dashboard's business picker, as `itsa-year.json` does. It then saves the annual submission,
+runs the intent-to-finalise calculation and makes the final declaration.
+
+A stills-only run on the simulator reached the final declaration. The package's annual figures
+import as 8 fields, all zero ("Imported 8 figures"), so the annual body carries only the Class 4
+National Insurance exemption reason the scene chooses. An annual body with nothing in it answers
+`RULE_INCORRECT_OR_EMPTY_BODY_SUBMITTED`. The workbooks work out VAT at the rate in `Apr!H2`
+(20), so the £1,500 sale counts as £1,250 net.
+### Basic Sole Trader: the quarterly update video
+
+The Apr27 Basic Sole Trader package holds one workbook, `Financialaccountsto050427.xlsx`, with a
+sales and a purchases sheet a month (`SalesApr` is tab 8, `PurchasesApr` tab 9, `SalesMay` tab 10,
+`PurchasesMay` tab 11). In the empty package, sales rows start at row 4 and purchases rows at
+row 5, because row 4 of a purchases sheet holds the mileage claim.
+
+| Sheet | Columns |
+| --- | --- |
+| Sales | A date, B customer, C invoice, D how paid (`Bank`), E mileage, F gross sales, G other income |
+| Purchases | A date, B supplier, C invoice, D payment method, E expense letter (`s` stock, `a` advertising), F mileage, G total |
+
+`videos/itsa-quarterly-from-excel-sole-trader.json` hides purchases columns C, D and F, enters a
+£1,500 sale and a £240 stock purchase in April, a £900 sale and £60 of leaflets in May, saves, and
+drops the saved package on `web/public/hmrc/itsa/selfEmploymentPeriod.html` for the quarter ending
+5 July 2026. The figures the script expects are turnover £2,400, cost of goods £240 and advertising
+£60. With diya-gl 1.2.115 the page refuses the drop: "The book is a "bst" book; the ITSA
+derivations read a self-employed (se) book." The script records past the drop once Submit pins a
+diya-gl whose `deriveItsaQuarterlyUpdate` answers a Basic Sole Trader book.

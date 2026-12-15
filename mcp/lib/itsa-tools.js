@@ -32,7 +32,7 @@ import {
 import { QUARTERLY_PERIOD_TYPES } from "@diy-accounting-uk/diya-gl/dist/app/lib/derivations/itsa.js";
 import { z } from "zod";
 
-import { callSubmitApi, hmrcGrantFor, HMRC_ACCOUNTS, requireField } from "./submit-tools.js";
+import { callSubmitApi, hmrcGrantFor, HMRC_ACCOUNTS, refuseLiveFilingFromSample, requireField } from "./submit-tools.js";
 import { CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
 
 function requireLoaded(session) {
@@ -113,7 +113,8 @@ export async function submitItsaQuarterlyUpdate(session, params = {}) {
   const taxYear = requireField("submit_itsa_quarterly_update", params, "taxYear");
   const { periodStartDate, periodEndDate, periodIncome, periodExpenses, periodDisallowableExpenses } = params;
   const { govTestScenario, runFraudPreventionHeaderValidation } = params;
-  const { grantHeaders } = await hmrcGrantFor(session, "submit_itsa_quarterly_update", params.hmrcAccount);
+  const { grantHeaders, hmrcAccount } = await hmrcGrantFor(session, "submit_itsa_quarterly_update", params.hmrcAccount);
+  refuseLiveFilingFromSample(session, "submit_itsa_quarterly_update", hmrcAccount);
 
   return callSubmitApi(session, "/api/v1/hmrc/itsa/self-employment/period", {
     method: "POST",
@@ -146,7 +147,8 @@ export async function submitItsaAnnualSubmission(session, params = {}) {
   const businessId = requireField("submit_itsa_annual_submission", params, "businessId");
   const taxYear = requireField("submit_itsa_annual_submission", params, "taxYear");
   const { adjustments, allowances, nonFinancials, govTestScenario, runFraudPreventionHeaderValidation } = params;
-  const { grantHeaders } = await hmrcGrantFor(session, "submit_itsa_annual_submission", params.hmrcAccount);
+  const { grantHeaders, hmrcAccount } = await hmrcGrantFor(session, "submit_itsa_annual_submission", params.hmrcAccount);
+  refuseLiveFilingFromSample(session, "submit_itsa_annual_submission", hmrcAccount);
 
   return callSubmitApi(session, "/api/v1/hmrc/itsa/self-employment/annual", {
     method: "PUT",

@@ -525,7 +525,7 @@ async function checkOutcome(submission, headers) {
     showFilingResult(
       notReceived?.title ||
         outcomeHeadlines[outcome.statusCode] ||
-        window.siteText("ch.accounts.not-finished", "Companies House has the accounts and has not finished checking them."),
+        window.siteText("ch.accounts.not-finished", "Companies House is checking your filing."),
       notReceived?.detail ||
         (settled
           ? window.companiesHouseGatewayPoll.statusText(

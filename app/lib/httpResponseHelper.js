@@ -335,6 +335,7 @@ export function extractRequest(event) {
   context.set("requestSource", requestSourceOf(event.headers, event.rawPath || event.path || event.requestContext?.http?.path));
   const loggedPath = loggedPathOf(event);
   context.set("loggedPath", loggedPath || undefined);
+  context.set("callActor", undefined);
   if (event.headers) {
     try {
       let baseRequestUrl;

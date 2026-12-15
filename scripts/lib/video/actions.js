@@ -26,7 +26,8 @@ import {
   libreOfficeReference,
   cellCursorRect,
   typeIntoCell,
-  pressKey,
+  pressKeyToNextCell,
+  saveWorkbook,
 } from "./collabora.js";
 
 // How far from the viewport's right edge a resting pointer sits: well outside the content column.
@@ -818,7 +819,9 @@ async function doSheetCell(page, step, ctx) {
 }
 
 // Types into the cell the cursor is on, through Collabora's socket messages, then presses the
-// key that leaves the cell. Empty text presses the key alone, to step over a column.
+// key that leaves the cell and waits until the cursor has left it. Empty text presses the key
+// alone, to step over a column. The step's still reads the address box to put the cursor back
+// after a crop, so the step ends only once the box names the next cell.
 async function doSheetType(page, step, ctx) {
   const text = substituteValues(step.text, ctx.values, ctx.now);
   const rect = await currentCellRect(page);
@@ -830,8 +833,16 @@ async function doSheetType(page, step, ctx) {
       if (ctx.pacing.perCharMs > 0) await overlay.typeChar(page, rect);
     }
   }
-  if (step.then) await pressKey(page, step.then);
+  if (step.then) await pressKeyToNextCell(page, step.then);
   return { waitMs: 0, rect };
+}
+
+// Saves the workbook to the sheet host, which writes the saved package for a later dropFile step.
+// A large workbook takes Collabora tens of seconds to save, so the save is the step's wait phase.
+async function doSheetSave(page, step, ctx) {
+  const start = Date.now();
+  await ctx.waitPhase(() => saveWorkbook(page, { timeoutMs: step.timeoutMs || 120000 }));
+  return { waitMs: Date.now() - start, rect: null };
 }
 
 const HANDLERS = {
@@ -841,6 +852,7 @@ const HANDLERS = {
   sheetCell: doSheetCell,
   sheetType: doSheetType,
   sheetPoint: (page, step, ctx) => doSheetCell(page, { ...step, dwellMs: step.dwellMs ?? 600 }, ctx),
+  sheetSave: doSheetSave,
   goto: doGoto,
   click: doClick,
   point: doPoint,

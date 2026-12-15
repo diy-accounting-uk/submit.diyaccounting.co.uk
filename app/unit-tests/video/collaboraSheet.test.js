@@ -96,11 +96,13 @@ describe("sheetType", () => {
       sent,
       keyboard: { type: vi.fn(), press: vi.fn() },
       waitForTimeout: vi.fn(async () => {}),
+      waitForFunction: vi.fn(async (fn, arg) => sent.push(`wait for a cell other than ${arg}`)),
       evaluate: vi.fn(async (fn, arg) => {
         globalThis.window = { app: { socket: { sendMessage: (m) => sent.push(m) }, calc: {} } };
         try {
           const source = fn.toString();
           if (source.includes("cellCursorRectangle")) return { left: 10, top: 20, width: 100, height: 20 };
+          if (source.includes("pos_window-input-address")) return "F5";
           return fn(arg);
         } finally {
           delete globalThis.window;
@@ -125,6 +127,18 @@ describe("sheetType", () => {
     await executeAction(page, { action: "sheetType", text: "", then: "Enter" }, ctx);
     expect(page.sent.filter((m) => m.startsWith("textinput"))).toEqual([]);
     expect(page.sent.filter((m) => m.startsWith("key type=input"))).toEqual(["key type=input char=13 key=1280"]);
+  });
+
+  test("the step ends once the cursor has left the cell the key was pressed in", async () => {
+    const page = fakePage();
+    await executeAction(page, { action: "sheetType", text: "s", then: "Tab" }, ctx);
+    expect(page.sent.slice(-2)).toEqual(["key type=up char=0 key=1282", "wait for a cell other than F5"]);
+  });
+
+  test("a step with no key does not wait for the cursor", async () => {
+    const page = fakePage();
+    await executeAction(page, { action: "sheetType", text: "s" }, ctx);
+    expect(page.waitForFunction).not.toHaveBeenCalled();
   });
 
   test("points the overlay at the middle of the cell", async () => {

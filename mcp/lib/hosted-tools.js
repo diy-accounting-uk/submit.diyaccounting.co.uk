@@ -25,6 +25,7 @@ import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
 import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
 import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
+import { HOSTED_TUTORIAL_OVERRIDES, HOSTED_TUTORIAL_TOOL_NAMES } from "./hosted-tutorial-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
 import { guardKeepingABook, HOSTED_ATTACHED_RECORDS_OVERRIDES, KEEPS_A_BOOK_TOOL_NAMES } from "./hosted-storage-tools.js";
 
@@ -103,6 +104,7 @@ export const HOSTED_TOOL_NAMES = [
   ...HOSTED_SOURCE_TOOL_NAMES,
   ...HOSTED_DOCUMENT_TOOL_NAMES,
   ...HOSTED_BANK_LINES_TOOL_NAMES,
+  ...HOSTED_TUTORIAL_TOOL_NAMES,
 ];
 
 // Prod offers the DIYA-GL book tools (reading a book, changing it with an undo, starting new ones), the
@@ -243,7 +245,8 @@ const PROD_HOSTED_INSTRUCTIONS =
   "the person uploads a spreadsheet or package zip as a DIYA-GL book. " +
   "download_book_link gives the link that downloads the open book as a spreadsheet or a file. When the person asks " +
   "to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl, which opens the book in the " +
-  "DIYA-GL app for fifteen minutes; open_book only loads a book for this conversation's tools. connect_source checks the Stripe or " +
+  "DIYA-GL app for fifteen minutes; open_book loads a book for this conversation's tools and answers the same openUrl, " +
+  "which you give the person first. connect_source checks the Stripe or " +
   "PayPal account the person connected on the Submit settings page, or gives the link where they connect it; never ask " +
   "for a key in the chat. pull_source reads its records for a period into the open DIYA-GL book. " +
   RECORDS_GUIDANCE +
@@ -357,17 +360,27 @@ const HOSTED_TOOL_DEFINITIONS = {
     annotations: READS,
     description:
       "Opens a DIYA-GL book saved in the person's DIY Accounting Submit account by its bookId, which list_books gives " +
-      "(a practice client's own DIYA-GL book with clientId). Answers the product, the business, the period covered, the " +
-      "line count and the book's checks, and replaces any DIYA-GL book already open in this conversation. Use this when " +
-      "this conversation's tools need the book, before working out figures or preparing a return; it is not how the " +
-      "person sees the book, which open_book_link gives. It does not change the book, file anything or contact HMRC.",
+      "(a practice client's own DIYA-GL book with clientId). Answers openUrl, the link that opens the book in the " +
+      "DIYA-GL app for fifteen minutes, then the product, the business, the period covered, the line count and the " +
+      "book's checks, and replaces any DIYA-GL book already open in this conversation. Give the person openUrl first. " +
+      "Use this when this conversation's tools need the book, before working out figures or preparing a return, or " +
+      "when the person asks to open it. It does not change the book, file anything or contact HMRC.",
     inputSchema: {
       bookId: z.string().describe("The cloud book's id"),
       clientId: z.string().optional().describe("A practice client's id, to open that client's book instead of the practice's own"),
     },
     handler: async (session, { bookId, clientId } = {}) => {
       if (!bookId) throw new Error("open_book requires bookId");
-      return openBook(session, { cloud: true, bookId, clientId });
+      const summary = await openBook(session, { cloud: true, bookId, clientId });
+      const link = await openBookLink(session, { bookId, clientId });
+      return {
+        openUrl: link.openUrl,
+        expiresAt: link.expiresAt,
+        instruction:
+          "Give the person openUrl first: it opens this DIYA-GL book in the DIYA-GL app and stops working at expiresAt. " +
+          "The book is also open for this conversation's tools.",
+        ...summary,
+      };
     },
   },
   derive_itsa_annual_submission: {
@@ -422,6 +435,7 @@ const HOSTED_TOOL_DEFINITIONS = {
   ...HOSTED_SOURCE_OVERRIDES,
   ...HOSTED_DOCUMENT_OVERRIDES,
   ...HOSTED_BANK_LINES_OVERRIDES,
+  ...HOSTED_TUTORIAL_OVERRIDES,
   ...HOSTED_ATTACHED_RECORDS_OVERRIDES,
 };
 

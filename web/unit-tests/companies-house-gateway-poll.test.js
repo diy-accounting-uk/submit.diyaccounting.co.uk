@@ -24,30 +24,37 @@ describe("companies-house-gateway-poll", () => {
     return done;
   }
 
-  test("waits the gateway's PollInterval before each poll and stops at the outcome", async () => {
+  test("polls once, after the gateway's PollInterval, and hands back the outcome", async () => {
+    const start = Date.now();
     const times = [];
-    const statuses = ["PENDING", "PENDING", "ACCEPT"];
     const result = await run({
       submissionNumber: "000001",
       pollIntervalSeconds: 10,
       poll: () => {
         times.push(Date.now());
-        return Promise.resolve({ submissionNumber: "000001", statusCode: statuses.shift() });
+        return Promise.resolve({ submissionNumber: "000001", statusCode: "ACCEPT" });
       },
     });
     expect(result.statusCode).toBe("ACCEPT");
-    expect(times).toHaveLength(3);
-    expect(times[1] - times[0]).toBe(10_000);
-    expect(times[2] - times[1]).toBe(10_000);
+    expect(times).toEqual([start + 10_000]);
   });
 
-  test("polls at most MAX_GATEWAY_POLLS times and hands back the pending status", async () => {
+  test("hands a pending filing back after one poll, with no progress line, for the scheduled poll to settle", async () => {
     const poll = vi.fn(() => Promise.resolve({ submissionNumber: "000001", statusCode: "PENDING" }));
     const onPending = vi.fn();
     const result = await run({ submissionNumber: "000001", pollIntervalSeconds: 1, poll, onPending });
     expect(result.statusCode).toBe("PENDING");
-    expect(poll).toHaveBeenCalledTimes(gatewayPoll.MAX_GATEWAY_POLLS);
-    expect(onPending).toHaveBeenCalledTimes(gatewayPoll.MAX_GATEWAY_POLLS);
+    expect(gatewayPoll.MAX_GATEWAY_POLLS).toBe(1);
+    expect(poll).toHaveBeenCalledTimes(1);
+    expect(onPending).not.toHaveBeenCalled();
+  });
+
+  test("the pending note says Companies House is checking the filing and the receipt comes by email", () => {
+    for (const pollInterval of [5, 0]) {
+      const note = gatewayPoll.pendingNote({ submissionNumber: "000001", pollInterval });
+      expect(note).toContain("Companies House is checking submission 000001.");
+      expect(note).toContain("We email you a copy of the receipt when it accepts the filing");
+    }
   });
 
   test("polls no more when the PollInterval is 0", async () => {

@@ -10,6 +10,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vit
 
 import { createSession, openBook } from "../lib/book-tools.js";
 import { annualFieldSlotsForTaxYear, quarterlyFieldSlots } from "@diy-accounting-uk/diya-gl/dist/app/lib/derivations/itsa.js";
+import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 
 import {
   deriveItsaAnnualSubmission,
@@ -310,6 +311,30 @@ describe("the Income Tax filing tools", () => {
       allowances: { annualInvestmentAllowance: 12000 },
       adjustments: { includedNonTaxableProfits: 5 },
     });
+  });
+
+  test("both file a sample DIYA-GL book's figures to HMRC's sandbox", async () => {
+    session.book = sampleBook("priya-shah-photography", "2026-05-31").book;
+    await submitItsaQuarterlyUpdate(session, { ...ids, periodIncome: { turnover: 1000 } });
+    await submitItsaAnnualSubmission(session, ids);
+    expect(calls).toHaveLength(2);
+  });
+
+  test("both refuse a sample DIYA-GL book's figures under a live HMRC authorisation, filing nothing", async () => {
+    session.book = sampleBook("priya-shah-photography", "2026-05-31").book;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url, init) => {
+        if (String(url).includes(`/api/v1/mcp/hmrc-grants/${GRANT_ID}`)) return reply({ status: "granted", hmrcAccount: "live" });
+        calls.push({ url: String(url), init });
+        return reply({ receipt: { ok: true } });
+      }),
+    );
+    await expect(submitItsaQuarterlyUpdate(session, ids)).rejects.toThrow(
+      "submit_itsa_quarterly_update: the open DIYA-GL book is a sample book (priya-shah-photography as on 2026-05-31)",
+    );
+    await expect(submitItsaAnnualSubmission(session, ids)).rejects.toThrow(/HMRC's sandbox.*Nothing was filed/);
+    expect(calls).toEqual([]);
   });
 
   test("both refuse with the authorisation message when the session holds no HMRC grant", async () => {

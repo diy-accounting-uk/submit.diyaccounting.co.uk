@@ -1375,7 +1375,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect.poll(() => submission.requests.length).toBe(1);
     const previewed = await previewAnswer(previewRequests.at(-1), ESTABLISHED_PROFILE);
     expect(submission.requests[0].reviewedBoxes).toEqual(previewed.body.boxes);
-    expect(submission.requests[0].reviewedBoxes[440]).toBe(29062.3);
+    expect(submission.requests[0].reviewedBoxes[440]).toBe(28965.84);
     await expect(page.locator("#previewView")).toBeVisible();
     await expect(page.locator("#statusMessagesContainer")).toContainText(message);
     expect(new URL(page.url()).hash).toBe("#review");
@@ -2731,7 +2731,7 @@ test.describe("File Company Tax Return entry form", () => {
       const chargeable = record.locator("tr", { hasText: "Corporation Tax chargeable" });
       await expect(chargeable.locator("td.box-reference")).toHaveText("Box 440");
       await expect(chargeable.locator("td.label").nth(1)).toHaveText("Corporation Tax chargeable");
-      await expect(chargeable.locator("td.figure")).toHaveText("29,062.30");
+      await expect(chargeable.locator("td.figure")).toHaveText("28,965.84");
       const liability = record.locator("tr", { hasText: "Net Corporation Tax liability" });
       await expect(liability.locator("td.box-reference")).toHaveText("Box 475");
       await expect(liability).not.toHaveClass("total");
@@ -3501,7 +3501,7 @@ test.describe("File Company Tax Return entry form", () => {
       microEntityProvisions: true,
     });
     expect(sent.balanceSheet.priorYear.fixedAssets).toBe(182902);
-    expect(sent.profitAndLoss.currentYear).toMatchObject({ turnover: 341283, otherIncome: 340, tax: 29062 });
+    expect(sent.profitAndLoss.currentYear).toMatchObject({ turnover: 341283, otherIncome: 276, tax: 28966 });
     await expect(page.locator("#review-row-accountsRegime")).toContainText("Micro-entity accounts (FRS 105)");
     await expect(page.locator("#review-row-microCurrentRawMaterials")).toContainText("Cost of raw materials and consumables, this year");
     await expect(page.locator("#review-row-statementMicroEntityProvisions")).toContainText("Yes");

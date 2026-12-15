@@ -3,7 +3,7 @@
 
 // @capability OPS-220 Alarm when the image of the live deployment is gone
 // - **Use when:** an environment's live deployment may have lost its container image (an ECR lifecycle expiry or a delete) before its functions go cold.
-// - **Does:** liveImageCheck.js runs hourly. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it lists the image functions in eu-west-2 and us-east-1 and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
+// - **Does:** liveImageCheck.js runs hourly. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it lists the image functions in eu-west-2 and us-east-1 and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. Its AWS clients use the adaptive retry mode with eight attempts, and a read still throttled after them is a problem line naming the region and the call. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
 // - **Run:** no command; the schedule invokes it
 // - **Entry:** `app/functions/infra/liveImageCheck.js:ingestHandler`
 // - **Files:** app/functions/infra/liveImageCheck.js, app/unit-tests/functions/liveImageCheck.test.js, app/unit-tests/functions/liveImageCheckHandler.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java
@@ -18,10 +18,48 @@ const logger = createLogger({ source: "app/functions/infra/liveImageCheck.js" })
 export const METRICS_NAMESPACE = "Submit/Ops";
 export const METRIC_NAME = "LiveImageMissing";
 export const REGIONS = ["eu-west-2", "us-east-1"];
+const CLOUDFRONT_REGION = "us-east-1";
 const PROVISIONED_CONCURRENCY_ALIAS = "pc";
 // CloudWatch caps an alarm state reason at 1,023 characters and its reasonData at 4,000.
 const REASON_LIMIT = 1023;
 const REASON_DATA_LIMIT = 4000;
+
+// A deploy's own reads can use up the account's Lambda, ECR and CloudFront request rates. The
+// adaptive mode slows the client's sends when it is throttled and retries; the SDK's default is
+// three attempts, which a deploy outlasts.
+export const AWS_CLIENT_RETRY = { retryMode: "adaptive", maxAttempts: 8 };
+const THROTTLE_ERROR_NAMES = ["TooManyRequestsException", "ThrottlingException", "Throttling", "RequestLimitExceeded"];
+
+export function isThrottle(error) {
+  return THROTTLE_ERROR_NAMES.includes(error?.name) || error?.$metadata?.httpStatusCode === 429;
+}
+
+// A read still throttled after the client's retries. The check reports it as a problem in that
+// region, so the hourly run ends with a report and is not counted as a Lambda error.
+export class ThrottledRead extends Error {
+  constructor(region, call, cause) {
+    super(`${call} in ${region} was still throttled after ${AWS_CLIENT_RETRY.maxAttempts} attempts`);
+    this.name = "ThrottledRead";
+    this.region = region;
+    this.call = call;
+    this.cause = cause;
+  }
+}
+
+async function sendRead(client, command, { region, call }) {
+  try {
+    return await client.send(command);
+  } catch (error) {
+    if (isThrottle(error)) throw new ThrottledRead(region, call, error);
+    throw error;
+  }
+}
+
+const throttleProblem = (error, context) => ({
+  ...context,
+  region: error.region,
+  problem: `throttled in ${error.region}: ${error.call} (${error.cause?.name ?? "throttled"})`,
+});
 
 // The distribution holding each live host serves a deployment. Its OriginFor tag names the
 // deployment's own domain, whose first label is the deployment. The holding page's distribution
@@ -33,7 +71,10 @@ export async function liveDeployments({ cloudFrontClient, hosts, holdingDomain, 
   const holders = new Map();
   let marker;
   do {
-    const page = await cloudFrontClient.send(new ListDistributionsCommand({ Marker: marker }));
+    const page = await sendRead(cloudFrontClient, new ListDistributionsCommand({ Marker: marker }), {
+      region: CLOUDFRONT_REGION,
+      call: "ListDistributions",
+    });
     const list = page.DistributionList ?? {};
     for (const item of list.Items ?? []) {
       for (const host of hosts) {
@@ -48,8 +89,10 @@ export async function liveDeployments({ cloudFrontClient, hosts, holdingDomain, 
   for (const host of hosts) {
     const holderId = holders.get(host);
     if (!holderId) continue;
-    const tags = await cloudFrontClient.send(
+    const tags = await sendRead(
+      cloudFrontClient,
       new ListTagsForResourceCommand({ Resource: `arn:aws:cloudfront::${accountId}:distribution/${holderId}` }),
+      { region: CLOUDFRONT_REGION, call: "ListTagsForResource" },
     );
     const originFor = (tags.Tags?.Items ?? []).find((tag) => tag.Key === "OriginFor")?.Value;
     if (!originFor) {
@@ -69,13 +112,13 @@ export function parseImageUri(imageUri) {
   return match ? { repositoryName: match[1], imageDigest: match[2] } : null;
 }
 
-async function imageFunctionNames({ lambdaClient, deploymentName }) {
+async function imageFunctionNames({ region, lambdaClient, deploymentName }) {
   const { ListFunctionsCommand } = await import("@aws-sdk/client-lambda");
   const prefix = `${deploymentName}-app-`;
   const names = [];
   let marker;
   do {
-    const page = await lambdaClient.send(new ListFunctionsCommand({ Marker: marker }));
+    const page = await sendRead(lambdaClient, new ListFunctionsCommand({ Marker: marker }), { region, call: "ListFunctions" });
     for (const fn of page.Functions ?? []) {
       if (fn.PackageType === "Image" && fn.FunctionName.startsWith(prefix)) names.push(fn.FunctionName);
     }
@@ -86,11 +129,14 @@ async function imageFunctionNames({ lambdaClient, deploymentName }) {
 
 // $LATEST and the pc alias each name an image: the alias serves traffic, and $LATEST is what a
 // redeploy publishes from. A function without the alias has $LATEST only.
-async function functionImages({ lambdaClient, functionName }) {
+async function functionImages({ region, lambdaClient, functionName }) {
   const { GetFunctionCommand } = await import("@aws-sdk/client-lambda");
   const read = async (qualifier) => {
     try {
-      const answer = await lambdaClient.send(new GetFunctionCommand({ FunctionName: functionName, Qualifier: qualifier }));
+      const answer = await sendRead(lambdaClient, new GetFunctionCommand({ FunctionName: functionName, Qualifier: qualifier }), {
+        region,
+        call: "GetFunction",
+      });
       return {
         functionName,
         qualifier: qualifier ?? "$LATEST",
@@ -105,10 +151,13 @@ async function functionImages({ lambdaClient, functionName }) {
   return [await read(undefined), await read(PROVISIONED_CONCURRENCY_ALIAS)].filter(Boolean);
 }
 
-async function digestExists({ ecrClient, repositoryName, imageDigest }) {
+async function digestExists({ region, ecrClient, repositoryName, imageDigest }) {
   const { DescribeImagesCommand } = await import("@aws-sdk/client-ecr");
   try {
-    const answer = await ecrClient.send(new DescribeImagesCommand({ repositoryName, imageIds: [{ imageDigest }] }));
+    const answer = await sendRead(ecrClient, new DescribeImagesCommand({ repositoryName, imageIds: [{ imageDigest }] }), {
+      region,
+      call: "DescribeImages",
+    });
     return (answer.imageDetails ?? []).length > 0;
   } catch (error) {
     if (error.name === "ImageNotFoundException") return false;
@@ -119,9 +168,9 @@ async function digestExists({ ecrClient, repositoryName, imageDigest }) {
 // Every image function of the deployment in one region, each problem named: a digest its
 // repository no longer holds, or a function Lambda has marked ImageDeleted.
 export async function checkRegion({ region, lambdaClient, ecrClient, deploymentName }) {
-  const names = await imageFunctionNames({ lambdaClient, deploymentName });
+  const names = await imageFunctionNames({ region, lambdaClient, deploymentName });
   const images = [];
-  for (const functionName of names) images.push(...(await functionImages({ lambdaClient, functionName })));
+  for (const functionName of names) images.push(...(await functionImages({ region, lambdaClient, functionName })));
   const known = new Map();
   const problems = [];
   for (const image of images) {
@@ -135,24 +184,38 @@ export async function checkRegion({ region, lambdaClient, ecrClient, deploymentN
       continue;
     }
     const key = `${parsed.repositoryName}@${parsed.imageDigest}`;
-    if (!known.has(key)) known.set(key, await digestExists({ ecrClient, ...parsed }));
+    if (!known.has(key)) known.set(key, await digestExists({ region, ecrClient, ...parsed }));
     if (!known.get(key)) problems.push({ deploymentName, region, ...image, problem: "digest missing" });
   }
   return { region, functionCount: names.length, imageCount: images.length, problems };
 }
 
 export async function checkLiveImages({ clientsFor, cloudFrontClient, hosts, holdingDomain, accountId }) {
-  const served = await liveDeployments({ cloudFrontClient, hosts, holdingDomain, accountId });
+  let served;
+  try {
+    served = await liveDeployments({ cloudFrontClient, hosts, holdingDomain, accountId });
+  } catch (error) {
+    if (!(error instanceof ThrottledRead)) throw error;
+    return { deployments: [], problems: [throttleProblem(error, { host: hosts.join(",") })] };
+  }
   const deployments = [];
   const problems = [...served.problems];
   for (const { deploymentName, servedOn } of served.deployments) {
     const regions = [];
+    let throttled = false;
     for (const region of REGIONS) {
       const { lambdaClient, ecrClient } = await clientsFor(region);
-      regions.push(await checkRegion({ region, lambdaClient, ecrClient, deploymentName }));
+      try {
+        regions.push(await checkRegion({ region, lambdaClient, ecrClient, deploymentName }));
+      } catch (error) {
+        if (!(error instanceof ThrottledRead)) throw error;
+        throttled = true;
+        problems.push(throttleProblem(error, { deploymentName, servedOn }));
+      }
     }
-    // A label that names no functions is not a clean deployment: nothing could be checked.
-    if (regions.every((result) => result.functionCount === 0)) {
+    // A label that names no functions is not a clean deployment: nothing could be checked. A
+    // throttled region was not read, so its count says nothing.
+    if (!throttled && regions.every((result) => result.functionCount === 0)) {
       problems.push({ deploymentName, servedOn, problem: "no image functions" });
     }
     problems.push(...regions.flatMap((result) => result.problems));
@@ -221,7 +284,10 @@ async function clientsFor(region) {
   if (!clients.has(region)) {
     const { LambdaClient } = await import("@aws-sdk/client-lambda");
     const { ECRClient } = await import("@aws-sdk/client-ecr");
-    clients.set(region, { lambdaClient: new LambdaClient({ region }), ecrClient: new ECRClient({ region }) });
+    clients.set(region, {
+      lambdaClient: new LambdaClient({ region, ...AWS_CLIENT_RETRY }),
+      ecrClient: new ECRClient({ region, ...AWS_CLIENT_RETRY }),
+    });
   }
   return clients.get(region);
 }
@@ -242,13 +308,13 @@ export async function ingestHandler(event, context) {
   const { CloudWatchClient } = await import("@aws-sdk/client-cloudwatch");
   const result = await checkLiveImages({
     clientsFor,
-    cloudFrontClient: new CloudFrontClient({ region: "us-east-1" }),
+    cloudFrontClient: new CloudFrontClient({ region: CLOUDFRONT_REGION, ...AWS_CLIENT_RETRY }),
     hosts,
     holdingDomain,
     accountId,
   });
   for (const problem of result.problems) logger.error({ message: "A live image problem", ...problem });
-  const cloudWatchClient = new CloudWatchClient({ region: process.env.AWS_REGION || "eu-west-2" });
+  const cloudWatchClient = new CloudWatchClient({ region: process.env.AWS_REGION || "eu-west-2", ...AWS_CLIENT_RETRY });
   // The schedule's own time puts each hour's datapoint in that hour's period, so the alarm sees one
   // point an hour however long a run takes.
   const timestamp = event?.time ? new Date(event.time) : undefined;

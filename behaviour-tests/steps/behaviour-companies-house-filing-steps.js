@@ -9,6 +9,7 @@
 import { expect, test } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
 import { loggedClick, loggedFill, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
+import { askCompaniesHouseAgainWhilePending } from "../helpers/companiesHouseAskAgain.js";
 import { createTestCompany, deleteTestCompany } from "../../scripts/companies-house-test-company.js";
 import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
@@ -373,6 +374,7 @@ export async function submitFiling(page, screenshotPath = defaultScreenshotPath)
 export async function verifyFilingAccepted(page, screenshotPath = defaultScreenshotPath) {
   await test.step("The user sees the filing accepted", async () => {
     await expect(page.locator("#resultView")).toBeVisible({ timeout: 20000 });
+    await askCompaniesHouseAgainWhilePending(page, page.locator("#filingResult", { hasText: "accepted" }), "#checkAgainBtn", 20000);
     await expect(page.locator("#filingResult")).toContainText("accepted", { timeout: 20000 });
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-filing-accepted.png`, readerView: true });
   });
