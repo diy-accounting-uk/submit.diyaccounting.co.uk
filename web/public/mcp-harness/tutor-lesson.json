@@ -1,5 +1,5 @@
 {
-  "title": "Learn bookkeeping with a tutorial step",
+  "title": "Learn bookkeeping with a course lesson",
   "config": {
     "serverName": "diya-submit",
     "hostedPath": "/mcp",
@@ -9,39 +9,40 @@
     {
       "id": "ask",
       "role": "user",
-      "text": "How do I record a sales invoice with VAT? Teach me with an example I can try."
+      "text": "I want to learn bookkeeping. How do I set up a bookkeeping system? Teach me with the first lesson."
     },
     {
       "id": "help",
       "role": "tool",
       "tool": "find_help",
       "arguments": {
-        "query": "record a sales invoice with VAT",
+        "query": "set up bookkeeping systems",
+        "source": "course",
         "limit": 3
       }
     },
     {
       "id": "cite",
       "role": "assistant",
-      "text": "The manual section above says where a sale goes and what each column holds. Now try one in a sample DIYA-GL book."
+      "text": "The lesson above maps to AAT's Introduction to Bookkeeping, learning outcome 1, and cites the Basic Sole Trader manual's sections. Now make its entries in the cheese shop's DIYA-GL book."
     },
     {
       "id": "start",
       "role": "tool",
       "tool": "start_tutorial",
       "arguments": {
-        "tutorial": "marlow-joinery-april"
+        "tutorial": "introduction-to-bookkeeping-1"
       }
     },
     {
       "id": "explain",
       "role": "assistant",
-      "text": "Marlow Joinery Ltd's book stands as on 5 April 2026. Record the sales invoice the step gives: MJ-0106 on 6 April 2026."
+      "text": "Curdwell Cheese Shop's book stands as on 1 April 2026. Record the week's takings on 4 April and the shop rent on 6 April."
     },
     {
       "id": "learner-entry",
       "role": "user",
-      "text": "Add to my DIYA-GL book: sales invoice MJ-0106 on 6 April 2026 to Thames Valley Homes, £4,520.00 net to Joinery work (4000), standard rated at 20%."
+      "text": "Add to my DIYA-GL book: sale TILL-01 on 4 April 2026, shop takings for the week's cheese sales over the counter, £1,840.00 to Sales (4000), paid by debit card."
     },
     {
       "id": "wrong-entry",
@@ -49,16 +50,14 @@
       "tool": "add_sale_line",
       "arguments": {
         "entryNumber": "TUT-0001",
-        "postingDate": "2026-04-06",
+        "postingDate": "2026-04-04",
         "accountMainID": "4000",
-        "amount": 4520,
-        "taxCode": "S",
-        "taxRate": 0.2,
-        "documentType": "invoice",
-        "paymentMethod": "bank-transfer",
-        "documentReference": "MJ-0106",
-        "detailComment": "Thames Valley Homes",
-        "lineItemComment": "Staircase and balustrade"
+        "amount": 1840,
+        "documentType": "receipt",
+        "documentReference": "TILL-01",
+        "detailComment": "Shop takings",
+        "lineItemComment": "Week's cheese sales over the counter",
+        "paymentMethod": "debit-card"
       }
     },
     {
@@ -66,14 +65,14 @@
       "role": "tool",
       "tool": "check_tutorial_step",
       "arguments": {
-        "tutorial": "marlow-joinery-april",
-        "step": "first-sale"
+        "tutorial": "introduction-to-bookkeeping-1",
+        "step": "entries"
       }
     },
     {
       "id": "name-fix",
       "role": "assistant",
-      "text": "The check names the fix: the invoice is £4,250.00 net, and the line says £4,520.00. Shall I change it?"
+      "text": "The check names two fixes: the takings were £1,480.00, and the line says £1,840.00; and the shop rent is not entered yet. Shall I correct the takings?"
     },
     {
       "id": "right-entry",
@@ -81,7 +80,22 @@
       "tool": "change_line",
       "arguments": {
         "entryNumber": "TUT-0001",
-        "amount": 4250
+        "amount": 1480
+      }
+    },
+    {
+      "id": "rent",
+      "role": "tool",
+      "tool": "add_purchase_line",
+      "arguments": {
+        "postingDate": "2026-04-06",
+        "accountMainID": "5200",
+        "amount": 850,
+        "documentType": "invoice",
+        "documentReference": "OR-RENT-01",
+        "detailComment": "Ostler Row Estates",
+        "lineItemComment": "Shop rent",
+        "paymentMethod": "bank-transfer"
       }
     },
     {
@@ -89,14 +103,14 @@
       "role": "tool",
       "tool": "check_tutorial_step",
       "arguments": {
-        "tutorial": "marlow-joinery-april",
-        "step": "first-sale"
+        "tutorial": "introduction-to-bookkeeping-1",
+        "step": "entries"
       }
     },
     {
       "id": "next",
       "role": "assistant",
-      "text": "The step passes. The next step records the supplier invoices."
+      "text": "The lesson's entries pass. The next lesson processes customer transactions."
     }
   ]
 }
