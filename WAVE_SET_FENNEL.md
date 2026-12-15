@@ -137,7 +137,7 @@ Four pull requests, in this order (operator, 2026-12-14):
 | Spreadsheets B | MAN12, MAN13, MAN14 to MAN18, MAN22, MAN23, DLB1 | built beside submit 1 | after spreadsheets A, beside submit 1 |
 | Submit 2 | MAN24, MAN25, MAN21, MAN20 | after spreadsheets B is on prod | last; fennel closes with it |
 
-1. Spreadsheets A: gate, push, one pull request, `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 by its proof), `/auto-merge --merge`, prod proofs. Its release of diya-gl carries GLP8 for SUB6's pin.
+1. Spreadsheets A: gated GREEN on 51246f0f1 (dynamo, 2026-12-15) and pushed as spreadsheets PR #248 (`claude/fennel-a`); then `/watch`, ci proofs (DGS4, DGS6, DGS14, DGS19, DGS22, DGS7's look pass on `ci.diya-gl.co.uk`; GLP8 by its proof), `/auto-merge --merge`, prod proofs. Its release of diya-gl carries GLP8 for SUB6's pin.
 2. Submit 1: gate, push, one pull request, `/watch`, ci proofs (`npm run video:embed-check`; SUB6 by its proof), `/auto-merge --merge` after spreadsheets A is on prod, prod proofs; then the videos' public flips.
 3. Spreadsheets B: gate, push, one pull request, `/watch`, ci proofs (MAN12 to MAN23 by their proofs), `/auto-merge --merge`, prod proofs.
 4. Submit 2: MAN24's `scripts/build-mcp-help-index.mjs` fetches `guides/<product>.index.json` and `courses/bookkeeping.index.json` from the spreadsheets site, so it builds after spreadsheets B is on prod; then MAN25, MAN21 and MAN20, one pull request, the usual proofs.
