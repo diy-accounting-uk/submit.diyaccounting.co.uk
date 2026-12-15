@@ -50,7 +50,7 @@ import {
   readEvents,
 } from "./lib/video/overlay.js";
 import { executeAction, formSectionOf, SceneStepError } from "./lib/video/actions.js";
-import { createWaitPhase } from "./lib/video/waitPhase.js";
+import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
 import { isFastForward } from "./lib/video/fastForward.js";
 import { createCapture } from "./lib/video/capture.js";
 import { writeManifest, resolveFfmpegBinary, encodeVideo, buildContactSheet, mixNarrationTrack, muxNarration } from "./lib/video/encode.js";
@@ -251,19 +251,6 @@ function describeStep(step, waitMs, values, now) {
       return step.action;
   }
 }
-
-const WAIT_CAPABLE_ACTIONS = new Set([
-  "goto",
-  "click",
-  "await",
-  "login",
-  "hostedUiLogin",
-  "consent",
-  "ensureBundle",
-  "createPass",
-  "hmrcAuthorise",
-  "companiesHouseAuthorise",
-]);
 
 // Journey actions end wherever the identity provider or HMRC sent them, which can be the URL they
 // started on. Every other action is judged by whether the URL moved. Either way the overlay was

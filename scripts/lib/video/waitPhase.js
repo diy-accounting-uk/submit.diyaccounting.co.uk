@@ -12,6 +12,22 @@
 
 import { timerStart, timerSetCompressing, timerStop } from "./overlay.js";
 
+// The actions whose handler wraps a real wait in ctx.waitPhase. createWaitPhase arms the timer
+// pill only for these, so a handler that calls ctx.waitPhase and is missing here never shows it.
+export const WAIT_CAPABLE_ACTIONS = new Set([
+  "goto",
+  "click",
+  "await",
+  "login",
+  "hostedUiLogin",
+  "consent",
+  "ensureBundle",
+  "createPass",
+  "hmrcAuthorise",
+  "companiesHouseAuthorise",
+  "sheetSave",
+]);
+
 export function createWaitPhase(page, step, unscaledPacing, capture, supportsTimer) {
   let shown = false;
 
