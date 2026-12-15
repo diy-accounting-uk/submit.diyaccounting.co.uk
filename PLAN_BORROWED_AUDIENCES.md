@@ -19,7 +19,7 @@
 
 ## Status
 
-Opened 2026-12-13. LKD1 is held in `WAVE_SET_FENNEL.md` and waits on VXL1. BA2 (Show HN), BA1 (r/ClaudeAI) and BA6 (Cymraeg on Bluesky and Mastodon) are boarded on `NEXT.md` as the next three posts, chosen to differ on topic, currency and platform from LKD1 and from each other (operator, 2026-12-13). The other candidates from the strategy, held off the board until the operator picks them. Each candidate is one cell of topic × currency × platform; the strategy's "The cube" names the venues by platform. The strategy, its reasoning and the table of audiences are in `../private.diyaccounting.co.uk/strategy/marketing/STRATEGY_BORROWED_AUDIENCES.md`.
+Opened 2026-12-13. LKD1 is on `NEXT.md`: VXL1 is public (https://youtu.be/YND_-9d0vLs). BA2 (Show HN), BA1 (r/ClaudeAI) and BA6 (Cymraeg on Bluesky and Mastodon) are boarded on `NEXT.md` as the next three posts, chosen to differ on topic, currency and platform from LKD1 and from each other (operator, 2026-12-13). The other candidates from the strategy, held off the board until the operator picks them. Each candidate is one cell of topic × currency × platform; the strategy's "The cube" names the venues by platform. The strategy, its reasoning and the table of audiences are in `../private.diyaccounting.co.uk/strategy/marketing/STRATEGY_BORROWED_AUDIENCES.md`.
 
 ## The form
 

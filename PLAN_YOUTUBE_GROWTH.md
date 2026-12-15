@@ -19,7 +19,7 @@
 
 ## Status
 
-Opened 2026-12-14. The quick wins YT1, YT2, YT5, YT8, YT24's mechanism and YT7's code build on flint as one pull request from `main` (YTQ1 on `NEXT.md`); after it merges, YT20's watermark, the end screens (YT6, YT21) and the pinned comments run through Claude in Chrome (operator, 2026-12-14). YT9's caption tracks are on 56 of the 57 videos already. No paid promotion (operator, 2026-12-14). The other tasks wait on the operator's word.
+Opened 2026-12-14. The quick wins YT1, YT2, YT5, YT8, YT24's mechanism and YT7's code are on prod (submit PR #954) and applied to the channel (2026-12-15). YTQ1's YouTube Studio steps (YT20's watermark, the end screens YT6 and YT21, the pinned comments) and the video polish tasks are in "Video quality" below, off the board (operator, 2026-12-15). YT9's caption tracks are on 56 of the 57 videos already. No paid promotion (operator, 2026-12-14). The other tasks wait on the operator's word.
 
 ## What the data says (2026-12-14)
 
