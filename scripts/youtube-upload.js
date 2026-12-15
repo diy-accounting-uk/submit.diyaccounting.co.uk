@@ -778,6 +778,14 @@ function trimEnd(value) {
 
 const sameJson = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+// YouTube returns a video's tags in an order of its own, so tags match when they have the same members.
+function sameTagSet(live, declared) {
+  if (!Array.isArray(live) || !Array.isArray(declared)) return false;
+  const liveSet = new Set(live);
+  const declaredSet = new Set(declared);
+  return liveSet.size === declaredSet.size && [...declaredSet].every((tag) => liveSet.has(tag));
+}
+
 /**
  * Compare each entry's declared title, description, tags, default language and translations
  * against YouTube's snippet. Pure, so it is unit tested; the network call that produces
@@ -795,7 +803,7 @@ export function planMetadataSync({ list, liveSnippetsById }) {
       // YouTube stores a snippet with its trailing whitespace removed.
       if (live[field] !== trimEnd(entry[field])) change(field, live[field], entry[field]);
     }
-    if (entry.tags && !sameJson(live.tags, entry.tags)) change("tags", live.tags, entry.tags);
+    if (entry.tags && !sameTagSet(live.tags, entry.tags)) change("tags", live.tags, entry.tags);
     if (live.defaultLanguage !== DEFAULT_LANGUAGE) change("defaultLanguage", live.defaultLanguage, DEFAULT_LANGUAGE);
     const localizations = resolveLocalizations(entry);
     if (localizations && !sameJson(live.localizations, localizations)) change("localizations", live.localizations, localizations);

@@ -1297,6 +1297,20 @@ describe("metadata sync", () => {
     expect(planMetadataSync({ list: trailing, liveSnippetsById: live })).toEqual([]);
   });
 
+  test("live tags in another order plan no change, and a missing or an extra tag plans one", () => {
+    const entry = { id: "tagged", videoId: "yt-4", title: "T", description: "D", tags: ["VAT return", "MTD", "sole trader"] };
+    const planFor = (liveTags) =>
+      planMetadataSync({
+        list: { videos: [entry] },
+        liveSnippetsById: { "yt-4": { title: "T", description: "D", tags: liveTags, defaultLanguage: "en-GB" } },
+      });
+    expect(planFor(["sole trader", "VAT return", "MTD"])).toEqual([]);
+    expect(planFor(["sole trader", "VAT return"]).map((change) => change.field)).toEqual(["tags"]);
+    expect(planFor(["sole trader", "VAT return", "MTD", "extra"]).map((change) => change.field)).toEqual(["tags"]);
+    expect(planFor(["sole trader", "VAT return", "other"]).map((change) => change.field)).toEqual(["tags"]);
+    expect(planFor(undefined).map((change) => change.field)).toEqual(["tags"]);
+  });
+
   test("plans the declared tags, the en-GB default language and the translations", () => {
     const entry = {
       id: "translated",
