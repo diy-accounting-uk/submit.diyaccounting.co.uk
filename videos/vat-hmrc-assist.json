@@ -196,6 +196,7 @@
         {
           "action": "click",
           "target": "#connectHmrcBtn",
+          "expectsNavigation": true,
           "caption": "HMRC lists your open periods once you grant access.",
           "headline": "Ask HMRC for access",
           "keyWord": "access"

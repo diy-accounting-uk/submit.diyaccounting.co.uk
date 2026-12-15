@@ -178,7 +178,8 @@
         },
         {
           "action": "click",
-          "target": "#submitBtn"
+          "target": "#submitBtn",
+          "expectsNavigation": true
         },
         {
           "action": "hmrcAuthorise",

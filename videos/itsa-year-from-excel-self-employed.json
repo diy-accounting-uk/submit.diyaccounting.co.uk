@@ -523,6 +523,7 @@
         {
           "action": "click",
           "target": "#findBusinessesBtn",
+          "expectsNavigation": true,
           "caption": "Ask HMRC which businesses it holds against that number.",
           "headline": "Ask HMRC for businesses",
           "keyWord": "businesses",

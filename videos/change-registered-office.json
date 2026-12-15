@@ -234,6 +234,7 @@
         {
           "action": "click",
           "target": "#submitFilingBtn",
+          "expectsNavigation": true,
           "caption": "File the change with Companies House's sandbox.",
           "headline": "File with the sandbox",
           "keyWord": "sandbox"

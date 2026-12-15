@@ -129,6 +129,7 @@
         {
           "action": "click",
           "target": "#companyLookupBtn",
+          "expectsNavigation": true,
           "caption": "This checks eligibility at Companies House.",
           "headline": "Check eligibility first",
           "keyWord": "eligibility",

@@ -165,7 +165,7 @@ describe("sheetType", () => {
 
   test("a slow browser round trip comes out of the per-character wait", async () => {
     const page = fakePage();
-    const roundTripMs = 30;
+    const roundTripMs = 70;
     const evaluate = page.evaluate;
     const typedAt = [];
     overlay.typeChar.mockImplementation(async () => {

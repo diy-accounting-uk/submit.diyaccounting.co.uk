@@ -165,7 +165,8 @@
         },
         {
           "action": "click",
-          "target": "#retrieveBtn"
+          "target": "#retrieveBtn",
+          "expectsNavigation": true
         }
       ]
     },
@@ -293,6 +294,7 @@
         {
           "action": "click",
           "target": "#submitBtn",
+          "expectsNavigation": true,
           "caption": "Then submit it to HMRC.",
           "headline": "Submit to HMRC",
           "keyWord": "Submit",

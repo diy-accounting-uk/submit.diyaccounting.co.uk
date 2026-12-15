@@ -265,6 +265,7 @@
         {
           "action": "click",
           "target": "#submitBtn",
+          "expectsNavigation": true,
           "caption": "Submitting sends you to HMRC to grant access.",
           "headline": "Submit the update",
           "keyWord": "Submit",

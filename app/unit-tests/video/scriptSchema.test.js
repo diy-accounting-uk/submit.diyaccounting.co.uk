@@ -116,6 +116,41 @@ describe("checkHidden steps", () => {
   });
 });
 
+describe("a click before an authorise step", () => {
+  const journey = (click, authorise, split = false) => {
+    const steps = [{ action: "goto", url: "/" }, click, authorise];
+    const scenes = split
+      ? [
+          { id: "form", chapter: "Form", steps: steps.slice(0, 2) },
+          { id: "grant", chapter: "Grant", steps: steps.slice(2) },
+        ]
+      : [{ id: "form", chapter: "Form", steps }];
+    return baseScript({ auth: "user", scenes });
+  };
+
+  test("expects the navigation the authorise step waits for", () => {
+    expect(() =>
+      validateScript(journey({ action: "click", target: "#submitBtn", expectsNavigation: true }, { action: "hmrcAuthorise" })),
+    ).not.toThrow();
+    expect(() => validateScript(journey({ action: "click", target: "#submitBtn" }, { action: "hmrcAuthorise" }))).toThrow(
+      /expectsNavigation/,
+    );
+    expect(() => validateScript(journey({ action: "click", target: "#fileBtn" }, { action: "companiesHouseAuthorise" }))).toThrow(
+      /expectsNavigation/,
+    );
+  });
+
+  test("is checked across a scene boundary", () => {
+    expect(() => validateScript(journey({ action: "click", target: "#submitBtn" }, { action: "hmrcAuthorise" }, true))).toThrow(
+      /scenes\[0\]\.steps\[1\]\.expectsNavigation/,
+    );
+  });
+
+  test("a click before any other step is not held to it", () => {
+    expect(() => validateScript(journey({ action: "click", target: "#submitBtn" }, { action: "await", until: "#done" }))).not.toThrow();
+  });
+});
+
 describe("dropFile steps", () => {
   const withStep = (step) => baseScript({ scenes: [{ id: "upload", chapter: "Upload", steps: [{ action: "goto", url: "/" }, step] }] });
 

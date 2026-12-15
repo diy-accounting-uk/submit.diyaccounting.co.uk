@@ -187,6 +187,24 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
   return { sceneId, stepIndex, action: step.action };
 }
 
+// hmrcAuthorise and companiesHouseAuthorise fail unless the browser has left the site, so the
+// click before one starts that redirect. Without expectsNavigation the click returns while the
+// browser replaces the document, and the step's still then fails: Chromium cannot capture a
+// page that is being replaced.
+const AUTHORISE_ACTIONS = new Set(["hmrcAuthorise", "companiesHouseAuthorise"]);
+
+function checkClicksBeforeAuthorise(scenes) {
+  const steps = scenes.flatMap((scene, sceneIndex) =>
+    scene.steps.map((step, stepIndex) => ({ step, path: `scenes[${sceneIndex}].steps[${stepIndex}]` })),
+  );
+  steps.forEach(({ step, path }, i) => {
+    const next = steps[i + 1]?.step;
+    if (step.action === "click" && next && AUTHORISE_ACTIONS.has(next.action) && step.expectsNavigation !== true) {
+      fail(`${path}.expectsNavigation`, `must be true: the ${next.action} step after this click needs the redirect it starts`);
+    }
+  });
+}
+
 function validateScene(scene, index, auth) {
   const path = `scenes[${index}]`;
   if (!scene || typeof scene !== "object") fail(path, "scene must be an object");
@@ -276,6 +294,7 @@ export function validateScript(script) {
 
   if (!Array.isArray(script.scenes) || script.scenes.length === 0) fail("scenes", "must be a non-empty array");
   script.scenes.forEach((scene, index) => validateScene(scene, index, script.auth));
+  checkClicksBeforeAuthorise(script.scenes);
 
   return script;
 }
