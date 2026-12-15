@@ -71,7 +71,7 @@
     {
       "id": "name-fix",
       "role": "assistant",
-      "text": "The check names two fixes: the takings were £1,480.00, and the line says £1,840.00; and the shop rent is not entered yet. Shall I correct the takings?"
+      "text": "The check names two fixes: the takings were £1,040.00, and the line says £1,840.00; and the shop rent is not entered yet. Shall I correct the takings?"
     },
     {
       "id": "right-entry",
@@ -79,7 +79,7 @@
       "tool": "change_line",
       "arguments": {
         "entryNumber": "${wrong-entry.entryNumber}",
-        "amount": 1480
+        "amount": 1040
       }
     },
     {

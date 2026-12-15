@@ -70,7 +70,7 @@ describe("the tutor lesson in the chat harness", () => {
     expect(entryNumber).toMatch(/^TXN-\d{4}$/);
     expect(answers["first-check"].result.passed).toBe(false);
     expect(answers["first-check"].result.results.map((result) => result.fix)).toContain(
-      `Entry ${entryNumber}: amount 1840.00 should be 1480.00.`,
+      `Entry ${entryNumber}: amount 1840.00 should be 1040.00.`,
     );
     expect(answers["second-check"].result.passed).toBe(true);
   });
