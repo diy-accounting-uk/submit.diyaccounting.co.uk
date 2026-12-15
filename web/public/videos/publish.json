@@ -11078,6 +11078,331 @@
       "tags": ["DIY Accounting", "ChatGPT", "plugin", "DIY Accounting Submit"],
       "categoryId": "27",
       "videoId": "9_kkDNZmVMQ"
+    },
+    {
+      "id": "manual-payslip",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49535685009,
+      "sourceArtifact": "video-manual-payslip-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49535685009/video-manual-payslip-simulator/manual-payslip.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49535685009/video-manual-payslip-simulator/manual-payslip.vtt",
+      "title": "Payroll spreadsheet in Excel: employees, payslips and PAYE | DIY Accounting",
+      "description": "A company runs its payroll in the Payslip workbook of the DIY Accounting Company Excel package. The video goes through the sheets, the employer and employee details, a starter, the monthly pay block that works out income tax and National Insurance, the payslips, the PAYE payment to HMRC by the 22nd, and the wages figures the accounts take in. The workbook is the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The Payslip manual: https://spreadsheets.diyaccounting.co.uk/guides/payslip.html",
+      "tags": ["DIY Accounting", "payroll spreadsheet", "Excel payroll", "payslips", "PAYE", "limited company"],
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Employer and employee"
+        },
+        {
+          "startSeconds": 24,
+          "label": "Monthly pay"
+        },
+        {
+          "startSeconds": 55,
+          "label": "Paying HMRC"
+        },
+        {
+          "startSeconds": 72,
+          "label": "A leaver"
+        },
+        {
+          "startSeconds": 87,
+          "label": "The wages interface"
+        }
+      ],
+      "videoId": "K7iJlhuR1-o",
+      "walkthrough": [
+        {
+          "scene": "tabs",
+          "headline": "The sheets",
+          "caption": "The Payslip workbook has an Employee sheet, a sheet a month, payslips and payments.",
+          "instruction": "Open Payslips.xlsx.",
+          "startSeconds": 0,
+          "thumb": "videos/manual-payslip/tabs-thumb.webp",
+          "full": "videos/manual-payslip/tabs.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 76,
+          "fullWidth": 1600,
+          "fullHeight": 254
+        },
+        {
+          "scene": "details",
+          "headline": "Employer and employee",
+          "caption": "Enter the business name and address once. Each employee has a block: name, start date and how often they are paid.",
+          "instruction": "Enter each employee's details in their block.",
+          "startSeconds": 9,
+          "thumb": "videos/manual-payslip/details-thumb.webp",
+          "full": "videos/manual-payslip/details.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 184,
+          "fullWidth": 1600,
+          "fullHeight": 614
+        },
+        {
+          "scene": "starter",
+          "headline": "A starter",
+          "caption": "A starter's first day goes here. Someone already employed starts on 6 April.",
+          "instruction": "Enter a new employee's starting date.",
+          "startSeconds": 24,
+          "thumb": "videos/manual-payslip/starter-thumb.webp",
+          "full": "videos/manual-payslip/starter.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 184,
+          "fullWidth": 1600,
+          "fullHeight": 614
+        },
+        {
+          "scene": "monthly",
+          "headline": "Monthly pay",
+          "caption": "It works out the income tax and National Insurance. And the net pay to pay them.",
+          "startSeconds": 34,
+          "thumb": "videos/manual-payslip/monthly-thumb.webp",
+          "full": "videos/manual-payslip/monthly.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 96,
+          "fullWidth": 1600,
+          "fullHeight": 322
+        },
+        {
+          "scene": "payslips",
+          "headline": "Payslips",
+          "caption": "Payslips prints them: M for monthly, then the month number.",
+          "instruction": "On Payslips, enter M and the month number, then print.",
+          "startSeconds": 55,
+          "thumb": "videos/manual-payslip/payslips-thumb.webp",
+          "full": "videos/manual-payslip/payslips.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 32,
+          "fullWidth": 1284,
+          "fullHeight": 88
+        },
+        {
+          "scene": "payment",
+          "headline": "Paying HMRC",
+          "caption": "Payment gives what to pay HMRC each month, due on the 22nd.",
+          "instruction": "Pay HMRC the amount on the Payment sheet by the 22nd of the next month.",
+          "startSeconds": 64,
+          "thumb": "videos/manual-payslip/payment-thumb.webp",
+          "full": "videos/manual-payslip/payment.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 64,
+          "fullWidth": 1600,
+          "fullHeight": 216
+        },
+        {
+          "scene": "ssp",
+          "headline": "Statutory sick pay",
+          "caption": "Statutory sick pay goes in the SSP column of the month.",
+          "instruction": "Enter statutory sick pay in the SSP column.",
+          "startSeconds": 72,
+          "thumb": "videos/manual-payslip/ssp-thumb.webp",
+          "full": "videos/manual-payslip/ssp.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 134,
+          "fullWidth": 714,
+          "fullHeight": 200
+        },
+        {
+          "scene": "leaver",
+          "headline": "A leaver",
+          "caption": "When someone leaves, enter their leaving date.",
+          "instruction": "Enter the leaving date in the employee's block.",
+          "startSeconds": 80,
+          "thumb": "videos/manual-payslip/leaver-thumb.webp",
+          "full": "videos/manual-payslip/leaver.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 184,
+          "fullWidth": 1600,
+          "fullHeight": 614
+        },
+        {
+          "scene": "director",
+          "headline": "Directors",
+          "caption": "D marks a director, whose National Insurance works on the year.",
+          "instruction": "Enter D for a director.",
+          "startSeconds": 87,
+          "thumb": "videos/manual-payslip/director-thumb.webp",
+          "full": "videos/manual-payslip/director.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 184,
+          "fullWidth": 1600,
+          "fullHeight": 614
+        },
+        {
+          "scene": "wages-interface",
+          "headline": "The wages interface",
+          "caption": "The accounts take each month's payroll totals from here.",
+          "instruction": "Copy each month's payroll totals to the WagesInterface sheet.",
+          "startSeconds": 95,
+          "thumb": "videos/manual-payslip/wages-interface-thumb.webp",
+          "full": "videos/manual-payslip/wages-interface.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 142,
+          "fullWidth": 1306,
+          "fullHeight": 384
+        }
+      ]
+    },
+    {
+      "id": "manual-taxi-driver",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49537020244,
+      "sourceArtifact": "video-manual-taxi-driver-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49537020244/video-manual-taxi-driver-simulator/manual-taxi-driver.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49537020244/video-manual-taxi-driver-simulator/manual-taxi-driver.vtt",
+      "title": "Taxi driver accounts spreadsheet in Excel: takings, costs and tax | DIY Accounting",
+      "description": "A delivery driver keeps a year in the DIY Accounting Taxi Driver Excel workbook: business details and vehicles, daily takings and miles, running costs by expense letter, the profit and loss account, the vehicle costs against the mileage rate, and the year's Income Tax and National Insurance. The workbook is the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The Taxi Driver manual: https://spreadsheets.diyaccounting.co.uk/guides/taxi.html",
+      "tags": ["DIY Accounting", "taxi driver accounts", "Excel bookkeeping", "self-employed", "mileage", "Self Assessment"],
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Business details"
+        },
+        {
+          "startSeconds": 25,
+          "label": "Takings and mileage"
+        },
+        {
+          "startSeconds": 41,
+          "label": "Running costs"
+        },
+        {
+          "startSeconds": 65,
+          "label": "Profit and loss"
+        },
+        {
+          "startSeconds": 89,
+          "label": "The year's tax"
+        },
+        {
+          "startSeconds": 115,
+          "label": "Making Tax Digital"
+        }
+      ],
+      "videoId": "gd7-XuT3PUg",
+      "walkthrough": [
+        {
+          "scene": "home",
+          "headline": "The workbook",
+          "caption": "The Taxi Driver workbook has a takings sheet and an expenses sheet for each month.",
+          "instruction": "Download the Taxi Driver workbook and open it in Excel.",
+          "startSeconds": 0,
+          "thumb": "videos/manual-taxi-driver/home-thumb.webp",
+          "full": "videos/manual-taxi-driver/home.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 178,
+          "fullWidth": 1542,
+          "fullHeight": 570
+        },
+        {
+          "scene": "details",
+          "headline": "Business details",
+          "caption": "Enter your name, business and address on Business Details. Your car and other vehicles go on the Fixed Assets sheet, with their cost.",
+          "instruction": "Enter your vehicle on the Fixed Assets sheet.",
+          "startSeconds": 9,
+          "thumb": "videos/manual-taxi-driver/details-thumb.webp",
+          "full": "videos/manual-taxi-driver/details.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 154,
+          "fullWidth": 1600,
+          "fullHeight": 512
+        },
+        {
+          "scene": "takings",
+          "headline": "Takings and mileage",
+          "caption": "Each day's takings, tips included, go on the day's row with the miles driven. The month's takings total is at the top.",
+          "instruction": "Enter each day's takings and mileage on the month's sales sheet.",
+          "startSeconds": 25,
+          "thumb": "videos/manual-taxi-driver/takings-thumb.webp",
+          "full": "videos/manual-taxi-driver/takings.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 158,
+          "fullWidth": 1354,
+          "fullHeight": 444
+        },
+        {
+          "scene": "costs",
+          "headline": "Running costs",
+          "caption": "The letters across the top show where each cost goes. A vehicle bought goes in the fixed assets column, with its make and registration.",
+          "startSeconds": 41,
+          "thumb": "videos/manual-taxi-driver/costs-thumb.webp",
+          "full": "videos/manual-taxi-driver/costs.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 812,
+          "fullHeight": 318
+        },
+        {
+          "scene": "profit",
+          "headline": "Profit and loss",
+          "caption": "Vehicle expenses show on their own, for the most tax-efficient method. At the year end, the last month's sheet holds the year's mileage.",
+          "startSeconds": 65,
+          "thumb": "videos/manual-taxi-driver/profit-thumb.webp",
+          "full": "videos/manual-taxi-driver/profit.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 82,
+          "fullWidth": 1600,
+          "fullHeight": 276
+        },
+        {
+          "scene": "vehicle-rows",
+          "headline": "Vehicles",
+          "caption": "A car bought in the year goes on one of these rows, with its date and cost.",
+          "instruction": "Enter a car bought in the year on a row under Cars bought in the year.",
+          "startSeconds": 89,
+          "thumb": "videos/manual-taxi-driver/vehicle-rows-thumb.webp",
+          "full": "videos/manual-taxi-driver/vehicle-rows.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 154,
+          "fullWidth": 1600,
+          "fullHeight": 512
+        },
+        {
+          "scene": "tax",
+          "headline": "The year's tax",
+          "caption": "SE Short gives the self-employment figures for your tax return. The draft tax calculation estimates the tax and National Insurance.",
+          "instruction": "Read the draft tax calculation.",
+          "startSeconds": 98,
+          "thumb": "videos/manual-taxi-driver/tax-thumb.webp",
+          "full": "videos/manual-taxi-driver/tax.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 346,
+          "fullWidth": 1254,
+          "fullHeight": 902
+        },
+        {
+          "scene": "vitaltax",
+          "headline": "Making Tax Digital",
+          "caption": "VitalTax holds the figures Submit sends to HMRC each quarter.",
+          "instruction": "Save the workbook and drop it on DIY Accounting Submit's quarterly update form.",
+          "startSeconds": 115,
+          "thumb": "videos/manual-taxi-driver/vitaltax-thumb.webp",
+          "full": "videos/manual-taxi-driver/vitaltax.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 338,
+          "fullWidth": 1600,
+          "fullHeight": 1124
+        },
+        {
+          "scene": "dates",
+          "headline": "The tax year",
+          "caption": "The workbook runs from 6 April to 5 April, the tax year.",
+          "startSeconds": 125,
+          "thumb": "videos/manual-taxi-driver/dates-thumb.webp",
+          "full": "videos/manual-taxi-driver/dates.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 134,
+          "fullWidth": 1232,
+          "fullHeight": 346
+        }
+      ]
     }
   ]
 }
