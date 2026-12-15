@@ -133,6 +133,7 @@ describe("arguments and specs", () => {
     expect(tokens.youtube.scopes).toEqual([
       "https://www.googleapis.com/auth/youtube.upload",
       "https://www.googleapis.com/auth/youtube.force-ssl",
+      "https://www.googleapis.com/auth/yt-analytics.readonly",
     ]);
     expect(tokens.ads.scopes).toEqual(["https://www.googleapis.com/auth/adwords", "https://www.googleapis.com/auth/datamanager"]);
     expect(tokens.msads.scopes).toEqual(["openid", "profile", "email"]);

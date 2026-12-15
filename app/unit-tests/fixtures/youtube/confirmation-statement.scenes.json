@@ -1,0 +1,20 @@
+{
+  "scenes": [
+    { "id": "setup", "chapter": "Setup", "offCamera": true, "steps": [{ "action": "goto", "caption": "This is the setup." }] },
+    { "id": "home", "chapter": "Home", "steps": [{ "action": "goto", "caption": "This is DIY Accounting Submit." }] },
+    { "id": "sign-in", "chapter": "Sign in", "steps": [{ "action": "click", "caption": "Sign in with the account you already use." }] },
+    {
+      "id": "bundle",
+      "chapter": "Resident Ltd",
+      "steps": [{ "action": "ensureBundle", "caption": "Resident Ltd opens the Companies House activities." }]
+    },
+    { "id": "lookup", "chapter": "Which company?", "steps": [{ "action": "type", "caption": "Type the company number." }] },
+    {
+      "id": "register",
+      "chapter": "The register",
+      "steps": [{ "action": "point" }, { "action": "caption", "text": "This is the company's own register of officers." }]
+    },
+    { "id": "review", "chapter": "Review the statement", "steps": [{ "action": "click", "caption": "Confirm the directors." }] },
+    { "id": "file", "chapter": "The filing", "steps": [{ "action": "await", "caption": "Companies House accepts the statement." }] }
+  ]
+}

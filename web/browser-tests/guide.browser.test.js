@@ -290,7 +290,7 @@ test.describe("guide.html", () => {
     const journey = page.locator("details.guide-journey#start-company-books");
     await expect(journey).toBeAttached();
     expect(await page.locator("details#company-lookup + details").getAttribute("id")).toBe("start-company-books");
-    await expect(journey.locator("summary")).toContainText("How to start a company's DIYA-GL book from Companies House");
+    await expect(journey.locator("summary")).toContainText("Start a limited company's DIYA-GL book from Companies House");
     await journey.locator("summary").click();
     await expect(journey.locator("li.guide-step")).toHaveCount(books.walkthrough.length);
     await expect(journey.locator(".guide-caption").first()).toHaveText(books.walkthrough[0].instruction);

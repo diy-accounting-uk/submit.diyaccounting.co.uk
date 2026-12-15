@@ -550,7 +550,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-14](#dev-14-start-the-proxy-and-simulator-local-dev-environments) Start the proxy and simulator local dev environments: use when starting local development against native HTTPS with Docker, or a Docker-free simulator variant.
     - [DEV-15](#dev-15-fetch-and-publish-proxy-variant-secrets) Fetch and publish proxy-variant secrets: use when a local proxy-variant run needs HMRC, Stripe or Companies House secrets.
     - [DEV-60](#dev-60-fetch-the-local-tls-certificate) Fetch the local TLS certificate: use when a developer sets up local HTTPS for local.submit.diyaccounting.co.uk, or the stored certificate has been renewed.
-    - [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle: use when a test lane needs a working Cognito login, native email/password auth toggled, or test users purged.
+    - [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle) Manage the durable Cognito test-user lifecycle: use when a test lane needs a working Cognito login, a test pass's bundle on its user, native email/password auth toggled, or test users purged.
   - [Test fixtures, reports & DynamoDB export](#test-fixtures-reports--dynamodb-export-dev)
     - [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports) Export and embed DynamoDB test state in reports: use when a behaviour or system test run's DynamoDB state needs exporting, reporting or publishing for review.
     - [DEV-18](#dev-18-provide-shared-unitsystem-test-fixtures) Provide shared unit/system-test fixtures: use when a unit or system test needs a Lambda event, ID token, fetch mock or DynamoDB double.
@@ -4192,11 +4192,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-93 Publish demo videos to YouTube
 
 - **Use when:** a recorded demo video is ready to upload to YouTube, unlisted or public, or its manifest needs syncing.
-- **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
-- **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
-- **Entry:** `scripts/youtube-upload.js`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
-- **Files:** scripts/youtube-upload.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
-- **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record
+- **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags, landing page, chapters, translations and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. Each description link to our sites carries utm_campaign=<the video's id>. --sync-metadata plans and writes the snippet and translations; --sync-channel plans and writes the channel description and the family playlists of infra/google/gcp/youtube.toml. youtube-chapters.mjs stores each video's chapters from its caption file. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
+- **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `node scripts/youtube-upload.js --sync-metadata`; `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-chapters.mjs --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
+- **Entry:** `scripts/youtube-upload.js`; `scripts/youtube-chapters.mjs`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
+- **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
+- **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record, utm_campaign, youtube chapters, playlists, channel description, localizations
 - **Related:** OPS-88, OPS-94
 
 #### OPS-94 Play demo videos on the public site
@@ -5525,8 +5525,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DATA-46 Configure the YouTube channel as code
 
 - **Use when:** the channel scripts/youtube-upload.js targets needs declaring or checking without a recorded channel id.
-- **Does:** youtube.toml declares the YouTube channel scripts/youtube-upload.js uploads to. The channel is resolved by handle through the YouTube Data API rather than a recorded channel id.
-- **Run:** no command; see Does and Entry
+- **Does:** youtube.toml declares the YouTube channel scripts/youtube-upload.js uploads to, its description and one playlist per family of videos. The channel is resolved by handle through the YouTube Data API rather than a recorded channel id. `--sync-channel` plans the description and playlists against the live channel and writes them with `--apply`.
+- **Run:** `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-upload.js --sync-channel --apply`
 - **Entry:** `infra/google/gcp/youtube.toml:`
 - **Files:** infra/google/gcp/youtube.toml
 - **Keywords:** youtube channel config, youtube data api, channel handle, youtube-upload.js, channel as code
@@ -6184,12 +6184,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### DEV-16 Manage the durable Cognito test-user lifecycle
 
-- **Use when:** a test lane needs a working Cognito login, native email/password auth toggled, or test users purged.
-- **Does:** ensure-cognito-test-user.js creates and rotates the password, TOTP device and DynamoDB data for one test lane's durable Cognito user. toggle-cognito-native-auth.js switches native email/password sign-in on or off, and enable-cognito-native-test.js and disable-cognito-native-test.js wrap that toggle for local runs. cleanup-test-users.js purges test users' DynamoDB data and deletes the Cognito users, and create-hmrc-test-user.js provisions an HMRC Sandbox test user.
-- **Run:** `node scripts/ensure-cognito-test-user.js <environment-name> <test-lane>`; `node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|diya-gl|both]`; `npm run test:enableCognitoNative`; `npm run test:disableCognitoNative`; `node scripts/cleanup-test-users.js <environment-name> [--confirm] [--json]`; `node scripts/create-hmrc-test-user.js`; `npm run test:totpCode`
-- **Entry:** `scripts/ensure-cognito-test-user.js`; `scripts/toggle-cognito-native-auth.js`; `scripts/enable-cognito-native-test.js`; `scripts/disable-cognito-native-test.js`; `scripts/cleanup-test-users.js`; `scripts/create-hmrc-test-user.js`; `scripts/totp-code.js`
-- **Files:** scripts/ensure-cognito-test-user.js, scripts/toggle-cognito-native-auth.js, scripts/enable-cognito-native-test.js, scripts/disable-cognito-native-test.js, scripts/cleanup-test-users.js, scripts/create-hmrc-test-user.js, scripts/totp-code.js, app/unit-tests/scripts/create-hmrc-test-user.test.js, app/unit-tests/scripts/ensure-cognito-test-user.test.js, app/unit-tests/scripts/toggle-cognito-native-auth.test.js
-- **Keywords:** cognito, test user, totp, mfa, native auth, hosted ui, synthetic user, hmrc sandbox test user, durable user, supportedidentityproviders
+- **Use when:** a test lane needs a working Cognito login, a test pass's bundle on its user, native email/password auth toggled, or test users purged.
+- **Does:** ensure-cognito-test-user.js creates and rotates the password, TOTP device and DynamoDB data for one test lane's durable Cognito user. toggle-cognito-native-auth.js switches native email/password sign-in on or off, and enable-cognito-native-test.js and disable-cognito-native-test.js wrap that toggle for local runs. cleanup-test-users.js purges test users' DynamoDB data and deletes the Cognito users, and create-hmrc-test-user.js provisions an HMRC Sandbox test user. redeem-test-pass.js writes one test pass and redeems it through the API as the lane's user.
+- **Run:** `node scripts/ensure-cognito-test-user.js <environment-name> <test-lane>`; `TEST_AUTH_PASSWORD=<password> node scripts/redeem-test-pass.js <environment-name> <test-lane> <pass-type>`; `node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|diya-gl|both]`; `npm run test:enableCognitoNative`; `npm run test:disableCognitoNative`; `node scripts/cleanup-test-users.js <environment-name> [--confirm] [--json]`; `node scripts/create-hmrc-test-user.js`; `npm run test:totpCode`
+- **Entry:** `scripts/ensure-cognito-test-user.js`; `scripts/redeem-test-pass.js`; `scripts/toggle-cognito-native-auth.js`; `scripts/enable-cognito-native-test.js`; `scripts/disable-cognito-native-test.js`; `scripts/cleanup-test-users.js`; `scripts/create-hmrc-test-user.js`; `scripts/totp-code.js`
+- **Files:** scripts/ensure-cognito-test-user.js, scripts/redeem-test-pass.js, app/unit-tests/scripts/redeem-test-pass.test.js, scripts/toggle-cognito-native-auth.js, scripts/enable-cognito-native-test.js, scripts/disable-cognito-native-test.js, scripts/cleanup-test-users.js, scripts/create-hmrc-test-user.js, scripts/totp-code.js, app/unit-tests/scripts/create-hmrc-test-user.test.js, app/unit-tests/scripts/ensure-cognito-test-user.test.js, app/unit-tests/scripts/toggle-cognito-native-auth.test.js
+- **Keywords:** cognito, test user, totp, mfa, native auth, hosted ui, synthetic user, hmrc sandbox test user, durable user, supportedidentityproviders, test pass, redeem test pass
 - **Related:** DEV-14
 
 ### Test fixtures, reports & DynamoDB export (DEV)
@@ -7938,6 +7938,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - changelineamount: [SS-04](#ss-04-apply-book-edits-and-derivations)
 - channel: [DATA-68](#data-68-sql-view-campaign-results-by-place), [DEV-41](#dev-41-publish-videos-to-the-youtube-channel)
 - channel as code: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
+- channel description: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - channel handle: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
 - channel state: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - channel uploads: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
@@ -9150,6 +9151,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - local session: [DATA-53](#data-53-reach-google-cloud-from-a-local-session-via-aws-sso)
 - local tls: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc), [DEV-60](#dev-60-fetch-the-local-tls-certificate)
 - local.submit: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc), [DEV-60](#dev-60-fetch-the-local-tls-certificate)
+- localizations: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - localstorage wrapper: [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries)
 - lock: [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms)
 - log appenders: [OPS-129](#ops-129-configure-lambdacdk-application-logging)
@@ -9559,6 +9561,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - plan submission mcp: [MCP-14](#mcp-14-document-the-submission-mcps-plan-and-tool-reference)
 - plan-do-check-act: [SS-49](#ss-49-run-the-delivery-cycle-unattended)
 - playback controls: [OPS-94](#ops-94-play-demo-videos-on-the-public-site)
+- playlists: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - playwright: [HMRC-33](#hmrc-33-drive-hmrcs-sandbox-authorisation-flow-for-test-scripts), [OPS-191](#ops-191-render-the-operator-dashboard-without-a-browser-session), [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys), [OPS-96](#ops-96-scan-pages-for-accessibility-violations), [SS-44](#ss-44-run-spreadsheets-behaviour-tests)
 - playwright component test: [DEV-12](#dev-12-prove-the-client-status-stack-and-fetchauth)
 - playwright config: [DEV-23](#dev-23-configure-the-test-and-lint-toolchains)
@@ -9761,6 +9764,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - redact: [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing)
 - redaction: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
 - redeem pass: [BILL-10](#bill-10-redeem-a-pass), [BILL-58](#bill-58-pass-link-landing-page)
+- redeem test pass: [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - redeempass: [BILL-10](#bill-10-redeem-a-pass)
 - redeploy: [DEV-72](#dev-72-take-a-change-through-the-deploy-cycle-to-a-proven-ci-deployment)
 - redirect: [OPS-131](#ops-131-serve-the-404-page-and-extensionless-paths-at-the-edge), [OPS-133](#ops-133-serve-the-root-domain-holding-page)
@@ -10355,6 +10359,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - test mode: [BILL-25](#bill-25-retrieve-a-stripe-checkout-sessions-status)
 - test naming: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - test pack: [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
+- test pass: [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - test records: [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables)
 - test report: [DEV-17](#dev-17-export-and-embed-dynamodb-test-state-in-reports), [DEV-54](#dev-54-run-a-behaviour-suite-with-synthetic-account-or-report)
 - test router: [SS-42](#ss-42-route-tests-by-blast-radius)
@@ -10495,7 +10500,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - user-restricted api: [HMRC-33](#hmrc-33-drive-hmrcs-sandbox-authorisation-flow-for-test-scripts)
 - usesperaccount: [BILL-59](#bill-59-create-a-custom-campaign-pass)
 - utm: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)
-- utm_campaign: [DATA-68](#data-68-sql-view-campaign-results-by-place), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
+- utm_campaign: [OPS-93](#ops-93-publish-demo-videos-to-youtube), [DATA-68](#data-68-sql-view-campaign-results-by-place), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
 - utm_source: [DATA-68](#data-68-sql-view-campaign-results-by-place), [DATA-58](#data-58-count-paid-landings-from-cloudfront-access-logs)
 - utr: [HMRC-27](#hmrc-27-validate-hmrc-identifiers-dates-and-amounts), [CH-15](#ch-15-file-a-company-tax-return-with-hmrc)
 - ux review: [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them)
@@ -10682,6 +10687,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - year-end sequence: [SS-08](#ss-08-generate-spreadsheet-packages-from-product-modules)
 - year-end summary: [HMRC-15](#hmrc-15-submit-and-manage-the-uk-property-annual-summary), [HMRC-40](#hmrc-40-submit-and-manage-the-foreign-property-annual-summary-and-its-adjustments)
 - youtube channel config: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
+- youtube chapters: [OPS-93](#ops-93-publish-demo-videos-to-youtube)
 - youtube check: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - youtube client secret: [DATA-44](#data-44-assert-google-oauth-client-configuration)
 - youtube data api: [DATA-46](#data-46-configure-the-youtube-channel-as-code)

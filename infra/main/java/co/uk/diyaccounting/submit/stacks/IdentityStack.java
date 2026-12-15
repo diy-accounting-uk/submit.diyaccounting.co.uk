@@ -498,10 +498,10 @@ public class IdentityStack extends Stack {
         cfnOutput(this, "CognitoGoogleIdpId", this.googleIdentityProvider.getProviderName());
 
         // Role the spreadsheets repository's GitHub Actions assumes to mint and rotate its own
-        // Cognito test user against this pool, and purge that user's DynamoDB data between runs,
-        // the same two scripts (ensure-cognito-test-user.js, delete-user-data.js) this repository
-        // runs on itself. The role name is fixed so the spreadsheets workflow can reference the
-        // ARN without reading a CloudFormation output from this repository's stacks.
+        // Cognito test user against this pool, purge that user's DynamoDB data between runs, and
+        // give that user a test pass's bundle: ensure-cognito-test-user.js, delete-user-data.js
+        // and redeem-test-pass.js. The role name is fixed so the spreadsheets workflow can
+        // reference the ARN without reading a CloudFormation output from this repository's stacks.
         var spreadsheetsBehaviourRoleName = props.envName() + "-env-spreadsheets-behaviour-role";
         var githubOidcProviderArn =
                 "arn:aws:iam::" + props.getEnv().getAccount() + ":oidc-provider/token.actions.githubusercontent.com";
@@ -608,6 +608,18 @@ public class IdentityStack extends Stack {
                         props.getEnv().getRegion(),
                         props.getEnv().getAccount(),
                         props.sharedNames().data.receiptsTableName)))
+                .build());
+
+        // scripts/redeem-test-pass.js writes one test pass for the lane user to redeem through the
+        // API, so that the user holds the bundle a DIYA-GL book save needs.
+        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("dynamodb:PutItem"))
+                .resources(List.of(String.format(
+                        "arn:aws:dynamodb:%s:%s:table/%s",
+                        props.getEnv().getRegion(),
+                        props.getEnv().getAccount(),
+                        props.sharedNames().data.passesTableName)))
                 .build());
 
         cfnOutput(this, "SpreadsheetsBehaviourRoleArn", spreadsheetsBehaviourRole.getRoleArn());

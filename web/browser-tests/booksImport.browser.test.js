@@ -627,12 +627,30 @@ test.describe("books import fills equal the derivations run on the same book", (
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
 
-  test("an .xlsx workbook of a taxi book is read in the browser, fills nothing and says the ITSA derivations take self-employed books", async ({
-    page,
-  }) => {
+  test("an .xlsx workbook of a taxi book fills the quarterly period summary the derivation answers", async ({ page }) => {
     const workbook = fs.readFileSync(path.join(process.cwd(), "videos/fixtures/diya-gl-taxi-driver.xlsx"));
     const source = await readInTestProcess("taxi-driver.xlsx", workbook);
     expect(source.product).toBe("taxi");
+    const derived = await deriveItsaQuarterlyUpdate(source.book, source.lines, {});
+    expect(derived.taxYear).toBe("2026-27");
+    const period = derived.periods.find((candidate) => candidate.periodIncome.turnover > 0);
+    await openPage(page, QUARTERLY_URL);
+    await page.locator("#taxYear").selectOption(derived.taxYear);
+    await page.locator("#periodEndDate").fill(period.periodDates.periodEndDate);
+
+    await chooseFile(page, "taxi-driver.xlsx", workbook, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled");
+    await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
+    await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
+    for (const [name, figure] of Object.entries(period.periodExpenses)) {
+      await expect(page.locator(`#${name}`)).toHaveValue(String(figure));
+    }
+    await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
+  });
+
+  test("an .xlsx workbook of a taxi book for 2026-27 fills nothing on a 2025-26 form and says the years differ", async ({ page }) => {
+    const workbook = fs.readFileSync(path.join(process.cwd(), "videos/fixtures/diya-gl-taxi-driver.xlsx"));
     await openPage(page, QUARTERLY_URL);
     await page.locator("#taxYear").selectOption("2025-26");
     await page.locator("#periodEndDate").fill("2025-07-05");
@@ -640,7 +658,7 @@ test.describe("books import fills equal the derivations run on the same book", (
     await chooseFile(page, "taxi-driver.xlsx", workbook, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      'Could not import taxi-driver.xlsx: The book is a "taxi" book; the ITSA derivations read a self-employed (se) book.',
+      "taxi-driver.xlsx is for 2026-27; this form is for 2025-26. Nothing filled.",
     );
     await expect(page.locator("#turnover")).toHaveValue("0");
   });
