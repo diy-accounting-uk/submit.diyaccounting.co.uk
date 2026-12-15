@@ -343,6 +343,9 @@ jobs:
           npx dotenv run -q -f .env.simulator -- node scripts/site-video-capture.js \
             --script "videos/${{ needs.params.outputs.script }}.json" \
             --out "target/videos/${{ needs.params.outputs.script }}"
+        env:
+          # The workbook videos' Collabora service container; the host starts no container of its own when this is set.
+          COLLABORA_URL: ${{ needs.script-meta.outputs.uses-collabora == 'true' && 'http://collabora:9980' || '' }}
 
       - name: 'Record ${{ needs.params.outputs.script }}'
         if: ${{ env.CAPTURE_ENVIRONMENT_NAME != 'simulator' }}
