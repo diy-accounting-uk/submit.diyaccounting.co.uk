@@ -1,10 +1,12 @@
 # PLAN_SPREADSHEETS_BETTER_MANUAL
 
-Status: started 2026-12-15. Planning only; no task is on `NEXT.md` until the operator pulls one.
+Status: started 2026-12-15. BMN2 is on `NEXT.md` (operator, 2026-12-15); the other tasks are planning only until the operator pulls them.
 
 ## Operator assertions (verbatim)
 
 > Start a PLAN_SPREADSHEETS_BETTER_MANUAL.md which will review the design of https://spreadsheets.diyaccounting.co.uk/guides/index.html and include new pages which go through the illustrated step by step for each step in the ladder (we can just do a couple of months of focused transactions and skim the other months). The manuals area should have multiple navigation options (detailed twisties to expand), topical pages (per product) to click. Also where are the AAT like courses? (operator, 2026-12-15)
+
+> board a task to link to these and the guides from the spreadsheets home page (operator, 2026-12-15, on the unlinked course pages)
 
 ## Today
 
@@ -50,7 +52,7 @@ Before the build, the `visual-review` and `ui-ux-pro-max` skills judge the help 
 | Task | Repository | What | Follows |
 |---|---|---|---|
 | BMN1 | spreadsheets | The review of today's help page (item 3): screenshots at 1440 and 390, the two skills' findings written here | — |
-| BMN2 | spreadsheets | Link the courses: a Courses section on the help page, `courses/index.html`, the sitemap, product landing page links (item 1.4) | — |
+| BMN2 | spreadsheets | Link the courses and the guides from the home page; a Courses section on the help page, `courses/index.html`, the sitemap and `llms.txt` (item 1.4; the product landing page links come with BMN4) | — |
 | BMN3 | spreadsheets | The contents tree of twisties on the help page and beside each manual (item 1.1) | BMN1 |
 | BMN4 | spreadsheets | The five product landing pages and the task index (items 1.2, 1.3) | BMN3 |
 | BMN5 | submit, spreadsheets | The ladder walkthrough screenshots: one capture run per step on the simulator, two focus months each | — |
