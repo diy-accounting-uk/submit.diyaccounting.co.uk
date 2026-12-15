@@ -13557,6 +13557,551 @@
         "section-company": 283,
         "section-declaration": 284
       }
+    },
+    {
+      "id": "manual-company",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49619322186,
+      "sourceArtifact": "video-manual-company-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49619322186/video-manual-company-simulator/manual-company.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49619322186/video-manual-company-simulator/manual-company.vtt",
+      "title": "Company accounts spreadsheet in Excel: VAT, bank, payroll and tax | DIY Accounting",
+      "description": "A limited company keeps its year in the DIY Accounting Company Excel package: opening balances and debtors, sales and the VAT on each line, the VAT return, the bank reconciliation, payroll, the board meeting and dividend, then the accounts and the Company Tax Return figures. The workbooks are the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The manual: https://spreadsheets.diyaccounting.co.uk/guides/ltd.html",
+      "tags": ["DIY Accounting", "company accounts", "Excel bookkeeping", "VAT return", "limited company", "Corporation Tax"],
+      "categoryId": "27",
+      "defaultLanguage": "en-GB",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Choose the package"
+        },
+        {
+          "startSeconds": 11,
+          "label": "Opening balances"
+        },
+        {
+          "startSeconds": 27,
+          "label": "Opening balances"
+        },
+        {
+          "startSeconds": 44,
+          "label": "Sales, purchases and bank"
+        },
+        {
+          "startSeconds": 82,
+          "label": "VAT"
+        },
+        {
+          "startSeconds": 108,
+          "label": "Sales, purchases and bank"
+        },
+        {
+          "startSeconds": 126,
+          "label": "VAT"
+        },
+        {
+          "startSeconds": 145,
+          "label": "Wages and directors' pay"
+        },
+        {
+          "startSeconds": 161,
+          "label": "Dividends"
+        },
+        {
+          "startSeconds": 178,
+          "label": "Fixed assets"
+        },
+        {
+          "startSeconds": 201,
+          "label": "Year end"
+        },
+        {
+          "startSeconds": 217,
+          "label": "The published accounts"
+        },
+        {
+          "startSeconds": 234,
+          "label": "A December year end"
+        }
+      ],
+      "videoId": "yjLk6bHKTII",
+      "walkthrough": [
+        {
+          "scene": "package",
+          "headline": "Choose the package",
+          "caption": "Choose the Company package for your year end. This one ends on 31 March 2027.",
+          "instruction": "Download the Company package whose year end matches your company's.",
+          "startSeconds": 0,
+          "thumb": "videos/manual-company/package-thumb.webp",
+          "full": "videos/manual-company/package.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 108,
+          "fullWidth": 1346,
+          "fullHeight": 302
+        },
+        {
+          "scene": "opening",
+          "headline": "Opening balances",
+          "caption": "Enter the company name and number, then last year's balance sheet in column E. When the balance sheet is complete, the check cell reads zero.",
+          "instruction": "On OpenAccounts, enter the company details and last year's closing balance sheet.",
+          "startSeconds": 11,
+          "thumb": "videos/manual-company/opening-thumb.webp",
+          "full": "videos/manual-company/opening.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 190,
+          "fullWidth": 856,
+          "fullHeight": 338
+        },
+        {
+          "scene": "debtors",
+          "headline": "Opening balances",
+          "caption": "List the invoices unpaid at the start of the year. Their total must match. This total must agree with trade debtors on the opening balance sheet.",
+          "instruction": "On OpeningDebtors, list each invoice unpaid at the start of the year.",
+          "startSeconds": 27,
+          "thumb": "videos/manual-company/debtors-thumb.webp",
+          "full": "videos/manual-company/debtors.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 140,
+          "fullWidth": 1370,
+          "fullHeight": 398
+        },
+        {
+          "scene": "sale",
+          "step": 0,
+          "headline": "A sale",
+          "caption": "A sale goes on the next empty row of its month in Sales.xlsx.",
+          "instruction": "Open Sales.xlsx, choose the month's sheet and go to the first empty row.",
+          "startSeconds": 44,
+          "thumb": "videos/manual-company/sale-0-thumb.webp",
+          "full": "videos/manual-company/sale-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 216,
+          "fullWidth": 1600,
+          "fullHeight": 716
+        },
+        {
+          "scene": "sale",
+          "step": 2,
+          "headline": "The customer",
+          "caption": "Type the date and the customer.",
+          "startSeconds": 54,
+          "thumb": "videos/manual-company/sale-2-thumb.webp",
+          "full": "videos/manual-company/sale-2.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 216,
+          "fullWidth": 1600,
+          "fullHeight": 716
+        },
+        {
+          "scene": "sale",
+          "step": 5,
+          "headline": "Letter B: wine",
+          "caption": "The code letter sorts it. B is the wine, which takes VAT at 20%.",
+          "instruction": "Enter the income code letter, such as b for the wine.",
+          "startSeconds": 66,
+          "thumb": "videos/manual-company/sale-5-thumb.webp",
+          "full": "videos/manual-company/sale-5.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 216,
+          "fullWidth": 1600,
+          "fullHeight": 716
+        },
+        {
+          "scene": "sale",
+          "step": 6,
+          "headline": "Amount: £180",
+          "caption": "And the amount with VAT: £180.",
+          "startSeconds": 75,
+          "thumb": "videos/manual-company/sale-6-thumb.webp",
+          "full": "videos/manual-company/sale-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 216,
+          "fullWidth": 1600,
+          "fullHeight": 716
+        },
+        {
+          "scene": "vat-sales",
+          "headline": "VAT",
+          "caption": "The VAT column holds the output VAT for the return. Save the workbook. The accounts read the month's sales from it.",
+          "instruction": "Save Sales.xlsx before you open Financialaccounts.xlsx.",
+          "startSeconds": 82,
+          "thumb": "videos/manual-company/vat-sales-thumb.webp",
+          "full": "videos/manual-company/vat-sales.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 216,
+          "fullWidth": 1600,
+          "fullHeight": 716
+        },
+        {
+          "scene": "bank",
+          "headline": "Sales, purchases and bank",
+          "caption": "On the bank sheet each receipt takes a code letter. DR is a customer paying. Enter the balance on the bank statement here. The sheet reconciles to it.",
+          "instruction": "Enter the month-end balance from the bank statement in cell A3.",
+          "startSeconds": 108,
+          "thumb": "videos/manual-company/bank-thumb.webp",
+          "full": "videos/manual-company/bank.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 116,
+          "fullWidth": 1600,
+          "fullHeight": 386
+        },
+        {
+          "scene": "vat-return",
+          "headline": "VAT",
+          "caption": "Vatreturns.xlsx works out each quarter. Enter the quarter end here. It fills boxes 1 to 7. Submit reads them from the saved package.",
+          "instruction": "Save the package and drop it on DIY Accounting Submit's VAT return form.",
+          "startSeconds": 126,
+          "thumb": "videos/manual-company/vat-return-thumb.webp",
+          "full": "videos/manual-company/vat-return.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 364,
+          "fullWidth": 1310,
+          "fullHeight": 992
+        },
+        {
+          "scene": "wages",
+          "headline": "Wages and directors' pay",
+          "caption": "Payslips.xlsx pays the directors and staff each month. D marks a director, whose National Insurance works on the year.",
+          "instruction": "Enter each director and employee in Payslips.xlsx.",
+          "startSeconds": 145,
+          "thumb": "videos/manual-company/wages-thumb.webp",
+          "full": "videos/manual-company/wages.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 96,
+          "fullWidth": 1600,
+          "fullHeight": 322
+        },
+        {
+          "scene": "dividend",
+          "headline": "Dividends",
+          "caption": "A dividend needs board minutes. Enter the amount declared here. The minutes carry the meeting date, and the dividend voucher follows.",
+          "instruction": "In Companysecretary.xlsx, record the board meeting that declares the dividend.",
+          "startSeconds": 161,
+          "thumb": "videos/manual-company/dividend-thumb.webp",
+          "full": "videos/manual-company/dividend.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 134,
+          "fullWidth": 1262,
+          "fullHeight": 352
+        },
+        {
+          "scene": "assets",
+          "headline": "Fixed assets",
+          "caption": "Column M takes a vehicle's private use. Assets on hire purchase go on HPfinance, and leases on Leases.",
+          "instruction": "Enter hire purchase agreements on HPfinance and leases on Leases.",
+          "startSeconds": 178,
+          "thumb": "videos/manual-company/assets-thumb.webp",
+          "full": "videos/manual-company/assets.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 146,
+          "fullWidth": 1284,
+          "fullHeight": 392
+        },
+        {
+          "scene": "year-end",
+          "headline": "Year end",
+          "caption": "Year-end adjustments go on Journals, one debit or credit per row. The trial balance brings every account together for the year.",
+          "instruction": "Check the TrialBalance sheet before the accounts.",
+          "startSeconds": 201,
+          "thumb": "videos/manual-company/year-end-thumb.webp",
+          "full": "videos/manual-company/year-end.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 218,
+          "fullWidth": 604,
+          "fullHeight": 274
+        },
+        {
+          "scene": "accounts",
+          "headline": "The published accounts",
+          "caption": "PubP&L, PubBalSht and PubNotes are the accounts for Companies House. CorporationTax works out the tax on the year's profit.",
+          "instruction": "Check the Corporation Tax calculation.",
+          "startSeconds": 217,
+          "thumb": "videos/manual-company/accounts-thumb.webp",
+          "full": "videos/manual-company/accounts.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 78,
+          "fullWidth": 1600,
+          "fullHeight": 260
+        },
+        {
+          "scene": "ct600",
+          "headline": "The Company Tax Return",
+          "caption": "CT600 sets out the figures for the Company Tax Return.",
+          "instruction": "Copy the CT600 figures, or file the return from DIY Accounting Submit.",
+          "startSeconds": 234,
+          "thumb": "videos/manual-company/ct600-thumb.webp",
+          "full": "videos/manual-company/ct600.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 1584,
+          "fullWidth": 268,
+          "fullHeight": 884
+        },
+        {
+          "scene": "december",
+          "headline": "A December year end",
+          "caption": "A company with a December year end downloads the Dec package and works the same way.",
+          "startSeconds": 242,
+          "thumb": "videos/manual-company/december-thumb.webp",
+          "full": "videos/manual-company/december.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 108,
+          "fullWidth": 1346,
+          "fullHeight": 302
+        }
+      ]
+    },
+    {
+      "id": "manual-basic-sole-trader",
+      "group": "accounting",
+      "publish": true,
+      "pipelineVersion": 10,
+      "sourceRun": 49622109173,
+      "sourceArtifact": "video-manual-basic-sole-trader-simulator",
+      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49622109173/video-manual-basic-sole-trader-simulator/manual-basic-sole-trader.mp4",
+      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/manual-videos/49622109173/video-manual-basic-sole-trader-simulator/manual-basic-sole-trader.vtt",
+      "title": "Sole trader accounts spreadsheet in Excel: sales, costs and tax | DIY Accounting",
+      "description": "A cheese shop starts its first year in the DIY Accounting Basic Sole Trader Excel workbook: business details, opening stock, weekly sales, purchases by expense letter, a van under the annual investment allowance, closing stock, the short self-employment pages and the Income Tax. The workbooks are the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. The manual: https://spreadsheets.diyaccounting.co.uk/guides/bst.html",
+      "tags": ["DIY Accounting", "sole trader accounts", "Excel bookkeeping", "self employed", "Self Assessment", "SA103S"],
+      "categoryId": "27",
+      "defaultLanguage": "en-GB",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Download and open"
+        },
+        {
+          "startSeconds": 18,
+          "label": "First sales and purchases"
+        },
+        {
+          "startSeconds": 101,
+          "label": "Stock and the month end"
+        },
+        {
+          "startSeconds": 118,
+          "label": "Fixed assets: a van"
+        },
+        {
+          "startSeconds": 136,
+          "label": "Year end and SE Short"
+        }
+      ],
+      "videoId": "R61DoW7r9vE",
+      "walkthrough": [
+        {
+          "scene": "open",
+          "headline": "Download and open",
+          "caption": "This is the Basic Sole Trader workbook. Each month has a sales sheet and a purchases sheet. Choose Enable Editing, then enter your business name and address.",
+          "instruction": "Choose Enable Editing, then fill in the Business Details sheet.",
+          "startSeconds": 0,
+          "thumb": "videos/manual-basic-sole-trader/open-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/open.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 158,
+          "fullWidth": 1600,
+          "fullHeight": 524
+        },
+        {
+          "scene": "first-entries",
+          "step": 0,
+          "headline": "April's sales",
+          "caption": "Each sale goes on the next empty row of its month's sheet.",
+          "instruction": "Open the SalesApr sheet and go to the first empty row.",
+          "startSeconds": 18,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-0-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 1,
+          "headline": "Date of the sale",
+          "caption": "Type the date of the sale.",
+          "startSeconds": 25,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-1-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-1.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 2,
+          "headline": "The customer",
+          "caption": "Then who paid you.",
+          "startSeconds": 31,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-2-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-2.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 4,
+          "headline": "How you were paid",
+          "caption": "Then how you were paid: cash or bank.",
+          "startSeconds": 38,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-4-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-4.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 6,
+          "headline": "Amount: £1,490",
+          "caption": "And the amount of the sale: £1,490.",
+          "startSeconds": 46,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-6-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 7,
+          "headline": "The month's total",
+          "caption": "The month's total at the top goes up by the sale.",
+          "startSeconds": 53,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-7-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-7.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 8,
+          "headline": "April's purchases",
+          "caption": "A purchase goes on the purchases sheet for the same month.",
+          "instruction": "Open the PurchasesApr sheet and go to the first empty row.",
+          "startSeconds": 60,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-8-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-8.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 148,
+          "fullWidth": 1600,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 10,
+          "headline": "The supplier",
+          "caption": "Type the date and the supplier.",
+          "startSeconds": 69,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-10-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-10.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 148,
+          "fullWidth": 1600,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 13,
+          "headline": "Letter O: other",
+          "caption": "The expense letter sorts it. O is other expenses.",
+          "instruction": "Enter the expense code letter for the purchase.",
+          "startSeconds": 79,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-13-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-13.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 148,
+          "fullWidth": 1600,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 15,
+          "headline": "Amount: £64",
+          "caption": "And the amount you paid: £64.",
+          "startSeconds": 87,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-15-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-15.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 148,
+          "fullWidth": 1600,
+          "fullHeight": 490
+        },
+        {
+          "scene": "first-entries",
+          "step": 16,
+          "headline": "The month's purchases",
+          "caption": "The month's purchases total takes it in.",
+          "startSeconds": 94,
+          "thumb": "videos/manual-basic-sole-trader/first-entries-16-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/first-entries-16.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 148,
+          "fullWidth": 1600,
+          "fullHeight": 490
+        },
+        {
+          "scene": "stock",
+          "headline": "Stock and the month end",
+          "caption": "Stock you buy to sell takes the letter S and goes in the stock column. At each month end, count the stock and enter its value at cost.",
+          "instruction": "On PurchasesStock, enter the value of the stock you counted at each month end.",
+          "startSeconds": 101,
+          "thumb": "videos/manual-basic-sole-trader/stock-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/stock.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 444,
+          "fullWidth": 498,
+          "fullHeight": 460
+        },
+        {
+          "scene": "van",
+          "headline": "Fixed assets: a van",
+          "caption": "A van bought in the year goes on a new vans row, with its date and cost. The annual investment allowance sets its cost against this year's profit.",
+          "instruction": "Enter a vehicle you bought in the year on a new Motor Vehicles row.",
+          "startSeconds": 118,
+          "thumb": "videos/manual-basic-sole-trader/van-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/van.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 126,
+          "fullWidth": 1596,
+          "fullHeight": 422
+        },
+        {
+          "scene": "year-end",
+          "headline": "Year end and SE Short",
+          "caption": "At the year end the Profit & Loss account adds up the twelve months. SE Short gives the figures for the self-employment pages of your tax return.",
+          "instruction": "Copy the SE Short figures to your Self Assessment return.",
+          "startSeconds": 136,
+          "thumb": "videos/manual-basic-sole-trader/year-end-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/year-end.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 70,
+          "fullWidth": 1600,
+          "fullHeight": 234
+        },
+        {
+          "scene": "hand-off",
+          "headline": "Hand the workbook to Submit",
+          "caption": "Save the workbook. Submit reads it to send your quarterly updates to HMRC.",
+          "instruction": "Save the workbook, then drop it on DIY Accounting Submit's quarterly update form.",
+          "startSeconds": 153,
+          "thumb": "videos/manual-basic-sole-trader/hand-off-thumb.webp",
+          "full": "videos/manual-basic-sole-trader/hand-off.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 188,
+          "fullWidth": 1248,
+          "fullHeight": 490
+        }
+      ]
     }
   ]
 }
