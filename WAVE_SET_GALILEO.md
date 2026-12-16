@@ -78,7 +78,7 @@ State: landed on `claude/galileo-w01`, so the set has no `claude/galileo-w02`.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: merged as 2c608c387 (#253), 2026-12-16 07:32Z. Left: prod, then MAN28's, DGS23's and SUB6's proofs. FPB1's copy is on `main`.
+State: on prod since 2026-12-16 07:47Z (#253, 2c608c387). MAN28 and DGS23 are proved on the live sites. Left: SUB6's proof, after submit's prod deploy. FPB1's copy is on `main`.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
