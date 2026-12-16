@@ -1371,6 +1371,14 @@
     return (await window.readHmrcAccount()) === "synthetic";
   }
 
+  function sampleBookRefusal(fileName) {
+    return siteText(
+      "widget.books-handoff-sample",
+      "The figures from {file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test account's synthetic mode. Nothing filled.",
+      { file: fileName },
+    );
+  }
+
   function applyVatHandoff(handoff) {
     VAT_BOX_FIELDS.forEach((id) => setField(id, figureText(handoff.figures[id])));
     setField("periodStart", handoff.period.periodStart);
@@ -1574,7 +1582,14 @@
       unplacedFacts.hidden = unplaced.length === 0;
     }
 
+    // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
     async function fillFromLoaded() {
+      const book = loaded.source.book;
+      if (book && SAMPLE_MARKER in book && book[SAMPLE_MARKER] !== null && !(await inSyntheticMode())) {
+        const { fileName } = loaded;
+        loaded = null;
+        throw new Refusal(sampleBookRefusal(fileName));
+      }
       const bundle = await loadBundle();
       return filler.fill({ bundle, source: loaded.source, fileName: loaded.fileName, hooks: options });
     }
@@ -1717,13 +1732,7 @@
       }
       if (handoff.sample && !(await inSyntheticMode())) {
         sessionStorage.removeItem(HANDOFF_KEY);
-        say(
-          siteText(
-            "widget.books-handoff-sample",
-            "The figures from {file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test account's synthetic mode. Nothing filled.",
-            { file: handoff.sourceFileName },
-          ),
-        );
+        say(sampleBookRefusal(handoff.sourceFileName));
         return;
       }
       if (kind === "itsa-annual" && !options.taxYear()) {

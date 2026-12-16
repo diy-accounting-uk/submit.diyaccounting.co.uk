@@ -10,6 +10,10 @@ import { pageScrollsSideways, recordScreenshotPath } from "./submissionRecordAss
 import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
+import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
+import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
+import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import {
@@ -239,7 +243,10 @@ test.describe("File Company Tax Return entry form", () => {
         await route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify({ bundles: [{ bundleId: "resident-ltd", allocated: true }], tokensRemaining: 0 }),
+          body: JSON.stringify({
+            bundles: [{ bundleId: "resident-ltd", allocated: true, ...(practice.synthetic ? { qualifiers: { synthetic: true } } : {}) }],
+            tokensRemaining: 0,
+          }),
         });
         return;
       }
@@ -3950,5 +3957,39 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#savedBooksUse").click();
     await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
     expect(requested.some((entry) => entry.includes("clientId=client-1"))).toBe(true);
+  });
+
+  test("a saved sample DIYA-GL book of the client is refused outside synthetic mode and fills in it", async ({ browser }) => {
+    const rateData = await loadTaxDataForBook(sampleBook("marlow-joinery", "2027-03-31").book);
+    const { book, lines } = sampleBook("marlow-joinery", "2027-03-31", rateData);
+    const zip = new JSZip();
+    zip.file("book.toml", canonicalBookToml(stampV4(book)));
+    zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV4(book)));
+    const zipBase64 = (await zip.generateAsync({ type: "nodebuffer" })).toString("base64");
+    for (const synthetic of [false, true]) {
+      const page = await browser.newPage();
+      await openPracticePage(page, {
+        books: [{ bookId: "book-1", title: "Marlow Joinery sample", latestVersion: 1 }],
+        zipBase64,
+        synthetic,
+      });
+      await page.locator("#clientChoice-client-1").check();
+      await page.locator("#practiceName").fill(PRACTICE_NAME);
+      await page.locator("#companyLookupBtn").click();
+      await expect(page.locator("#formView")).toBeVisible();
+      await page.locator("#savedBooksUse").click();
+      if (synthetic) {
+        await expect(page.locator("#booksImportStatus")).toContainText("from book-1.zip for the period 2026-04-01 to 2027-03-31.", {
+          timeout: 60_000,
+        });
+      } else {
+        await expect(page.locator("#booksImportStatus")).toHaveText(
+          "The figures from book-1.zip come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test " +
+            "account's synthetic mode. Nothing filled.",
+        );
+        await expect(page.locator("#periodEnd")).toHaveValue("");
+      }
+      await page.close();
+    }
   });
 });
