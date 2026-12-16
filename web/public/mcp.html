@@ -171,7 +171,7 @@
             <li>Google asks you to link your Google Account and the Diyaccounting account. Choose Continue.</li>
             <li>Sign in to your account on the DIY Accounting Submit page.</li>
             <li>
-              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the fifty-seven tools under
+              In &ldquo;Save your custom app&rdquo;, keep the name <code>DIY Accounting Submit</code>. It lists the sixty tools under
               Available actions. Choose Connect.
             </li>
           </ol>
@@ -180,7 +180,7 @@
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
           <h3>Tools</h3>
-          <p>The connector has fifty-seven tools. It does not reach HMRC and it files nothing.</p>
+          <p>The connector has sixty tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>
@@ -322,6 +322,12 @@
             <dd>
               The open DIYA-GL book's own email address: files attached to mail you send or forward to it are kept beside the book. Then
               attach one of them, or a file you give in the chat, to the line it supports, saved as a new version of the book.
+            </dd>
+            <dt><code>start_tutorial</code>, <code>tutorial_step</code>, <code>check_tutorial_step</code></dt>
+            <dd>
+              Learn bookkeeping on a sample DIYA-GL book: a made-up business's records that file nothing live. Start a tutorial step, read
+              what it asks you to enter, and check your entries; the check says what to change. With Resident Pro the sample book is saved
+              in your account. Without it, nothing is saved and the assistant carries the sample records from one step to the next.
             </dd>
           </dl>
           <p>

@@ -144,7 +144,7 @@ describe("System: hosted MCP endpoint through Express", () => {
     await client.close();
   });
 
-  it("lists prod's fifty-seven tools on prod", async () => {
+  it("lists prod's sixty tools on prod", async () => {
     const environmentName = process.env.ENVIRONMENT_NAME;
     process.env.ENVIRONMENT_NAME = "prod";
     try {
@@ -209,6 +209,9 @@ describe("System: hosted MCP endpoint through Express", () => {
           "book_inbox_address",
           "attach_document",
           "add_bank_lines",
+          "start_tutorial",
+          "tutorial_step",
+          "check_tutorial_step",
         ].sort(),
       );
       await client.close();

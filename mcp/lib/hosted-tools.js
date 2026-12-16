@@ -110,8 +110,9 @@ export const HOSTED_TOOL_NAMES = [
 // Prod offers the DIYA-GL book tools (reading a book, changing it with an undo, starting new ones), the
 // VAT, accounts and Company Tax Return derivations, the links that open the VAT, accounts and CT600 forms
 // with the figures filled in, the rules and rates with their sources, the site's help, a company's filing
-// deadlines from the public register, the stored receipts, and the Stripe and PayPal records the person connects on the
-// settings page, and the documents a book receives at its inbound address. No hosted tool on prod files or reaches
+// deadlines from the public register, the stored receipts, the Stripe and PayPal records the person connects on the
+// settings page, the documents a book receives at its inbound address, and the tutorials over the sample DIYA-GL
+// books, whose made-up records file nothing live. No hosted tool on prod files or reaches
 // HMRC, because an AI client cannot give the fraud prevention headers a call needs. The HMRC tools, the
 // sandbox filing tools and the practice tools register in every other environment.
 const PROD_HOSTED_TOOL_NAMES = [
@@ -157,6 +158,7 @@ const PROD_HOSTED_TOOL_NAMES = [
   ...HOSTED_SOURCE_TOOL_NAMES,
   ...HOSTED_DOCUMENT_TOOL_NAMES,
   ...HOSTED_BANK_LINES_TOOL_NAMES,
+  ...HOSTED_TUTORIAL_TOOL_NAMES,
 ];
 
 // The demo user that directory reviewers sign in as belongs to this Cognito group. Its token sees
@@ -255,6 +257,10 @@ const PROD_HOSTED_INSTRUCTIONS =
   "rule, rate or deadline with its gov.uk source; quote the source and send the person to HMRC or Companies House for " +
   "a ruling. find_help finds the Submit guide, the MCP page or the knowledge base article that answers a question; " +
   "give its link. book_format describes the DIYA-GL book's files and fields, or the CT600 box map. " +
+  "When the person wants to learn or practise bookkeeping, start a tutorial with start_tutorial, read its steps with " +
+  "tutorial_step and check each step with check_tutorial_step. A tutorial's sample DIYA-GL book holds a made-up " +
+  "business's records and files nothing live. Without Resident Pro, start_tutorial saves nothing and answers the " +
+  "records as bookToml and linesJsonl, which are attached to the next call. " +
   "prepare_micro_entity_accounts and prepare_small_company_accounts give the link to the accounts form with the " +
   `figures filled in; tell the person: "${ACCOUNTS_FILING_SENTENCE}" prepare_company_tax_return gives the link to the ` +
   `Company Tax Return form with the figures filled in; tell the person: "${COMPANY_TAX_RETURN_FILING_SENTENCE}"`;

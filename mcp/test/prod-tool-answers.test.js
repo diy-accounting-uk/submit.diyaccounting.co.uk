@@ -325,7 +325,7 @@ const ANSWER_FIELDS = {
 };
 
 // The one tool that reads outside the person's own records: the Companies House public register.
-// The DIYA-GL book, rule, help and form-link tools, whose answers their own tests in this folder check.
+// The DIYA-GL book, rule, help, form-link and tutorial tools, whose answers their own tests in this folder check.
 const BOOK_TOOLS = [
   "report",
   "trial_balance",
@@ -373,6 +373,9 @@ const BOOK_TOOLS = [
   "book_inbox_address",
   "attach_document",
   "add_bank_lines",
+  "start_tutorial",
+  "tutorial_step",
+  "check_tutorial_step",
 ];
 
 const ANNOTATIONS = {
@@ -403,6 +406,7 @@ const ANNOTATIONS = {
   book_inbox_address: CHANGES_OUTSIDE,
   attach_document: ADDS_OUTSIDE,
   add_bank_lines: CHANGES_OUTSIDE_UNDOABLE,
+  start_tutorial: ADDS_OUTSIDE,
 };
 
 // The fields the link of prepare_vat_return carries in its fragment, which the VAT form reads.
@@ -731,7 +735,7 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
     categories.push(
-      "fifty-seven tools",
+      "sixty tools",
       "Packs",
       "trial balance",
       "ledger reports",

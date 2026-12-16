@@ -12,6 +12,7 @@ import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { createSession } from "../lib/book-tools.js";
+import { callHarnessTool } from "../lib/harness.js";
 import { sampleMarkerOf } from "../lib/submit-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
 import { HOSTED_TUTORIAL_OVERRIDES, HOSTED_TUTORIAL_TOOL_NAMES } from "../lib/hosted-tutorial-tools.js";
@@ -43,11 +44,11 @@ describe("the hosted tutorial tools", () => {
     vi.unstubAllGlobals();
   });
 
-  it("are offered outside prod only, with the reads marked as reads", () => {
+  it("are offered on ci, on prod and to the reviewer group, with the reads marked as reads", () => {
     for (const name of HOSTED_TUTORIAL_TOOL_NAMES) {
       expect(HOSTED_TOOL_NAMES, name).toContain(name);
-      expect(hostedToolNames("prod"), name).not.toContain(name);
-      expect(hostedToolNames("ci", [REVIEWER_GROUP]), name).not.toContain(name);
+      expect(hostedToolNames("prod"), name).toContain(name);
+      expect(hostedToolNames("ci", [REVIEWER_GROUP]), name).toContain(name);
       expect(HOSTED_OVERRIDES[name].description, name).toBe(HOSTED_TUTORIAL_OVERRIDES[name].description);
     }
     expect(HOSTED_TUTORIAL_OVERRIDES.tutorial_step.annotations).toEqual(READS);
@@ -64,6 +65,20 @@ describe("the hosted tutorial tools", () => {
     expect(answer.nextStep).toBe(TUTORIALS[TUTORIAL].steps[1].id);
     expect(answer.instruction).toMatch(/Nothing was saved/);
     const { book } = parseDiyaGlData(answer.bookToml, answer.linesJsonl);
+    expect(sampleMarkerOf(book)).toEqual({ scenario: "marlow-joinery", asOf: FIRST_STEP.startsAsOf });
+  });
+
+  it("start a step on prod's tool set without Resident Pro as records to attach, putting no book", async () => {
+    store = fakeBookStore({ retention: "sandbox" });
+    vi.stubGlobal("fetch", store.fetch);
+    const serverOptions = { toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES };
+    const answer = await callHarnessTool(signedIn(), "start_tutorial", { tutorial: TUTORIAL }, serverOptions);
+
+    expect(answer.ok).toBe(true);
+    expect(store.calls.filter((made) => made.method === "PUT")).toEqual([]);
+    expect(answer.result.bookToml).toEqual(expect.any(String));
+    expect(answer.result.linesJsonl).toEqual(expect.any(String));
+    const { book } = parseDiyaGlData(answer.result.bookToml, answer.result.linesJsonl);
     expect(sampleMarkerOf(book)).toEqual({ scenario: "marlow-joinery", asOf: FIRST_STEP.startsAsOf });
   });
 

@@ -204,7 +204,7 @@ describe("the hosted tool set", () => {
     expect(Object.keys(server._registeredTools).sort()).toEqual([...prodNames].sort());
   });
 
-  it("keeps prod's tool set to the tools prod serves: the DIYA-GL book tools, the derivations and links, the rules, help, deadlines and receipts", () => {
+  it("keeps prod's tool set to the tools prod serves: the DIYA-GL book tools, the derivations and links, the rules, help, deadlines, receipts and tutorials", () => {
     expect([...hostedToolNames("prod")].sort()).toEqual([
       "add_bank_line",
       "add_bank_lines",
@@ -219,6 +219,7 @@ describe("the hosted tool set", () => {
       "change_line",
       "change_payroll_line",
       "chart",
+      "check_tutorial_step",
       "checks",
       "company_filing_deadlines",
       "connect_source",
@@ -260,10 +261,22 @@ describe("the hosted tool set", () => {
       "set_members",
       "set_partners",
       "set_statement_balance",
+      "start_tutorial",
       "trial_balance",
+      "tutorial_step",
       "undo_book_change",
       "upload_book_link",
     ]);
+  });
+
+  it("lists the three tutorial tools in prod's set and tells the assistant when to use them and what they save", () => {
+    expect(hostedToolNames("prod")).toEqual(expect.arrayContaining(HOSTED_TUTORIAL_TOOL_NAMES));
+    expect(HOSTED_TUTORIAL_TOOL_NAMES).toEqual(["start_tutorial", "tutorial_step", "check_tutorial_step"]);
+    const instructions = hostedInstructions("prod");
+    expect(instructions).toMatch(/learn or practise bookkeeping/);
+    for (const name of HOSTED_TUTORIAL_TOOL_NAMES) expect(instructions, name).toMatch(new RegExp(`\\b${name}\\b`));
+    expect(instructions).toMatch(/made-up business's records and files nothing live/);
+    expect(instructions).toMatch(/Without Resident Pro, start_tutorial saves nothing and answers the records as bookToml and linesJsonl/);
   });
 
   it("gives each DIYA-GL book, rule, help and form-link tool a sentence of its own in prod's instructions", () => {

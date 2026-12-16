@@ -115,7 +115,8 @@ export const HOSTED_TUTORIAL_OVERRIDES = {
       "the step's first day) and answers the tutorial's overview, the step's words, the prompts to type and the entries " +
       "the step asks for. With Resident Pro the sample book is saved in the person's account as a new book and opened; " +
       "otherwise nothing is saved and the answer carries the book as bookToml and linesJsonl to attach to " +
-      "check_tutorial_step. A sample book files nothing live: its figures go only to HMRC's test service.",
+      "check_tutorial_step. Use this when the person wants to learn or practise bookkeeping on a made-up business. A " +
+      "sample book does not file anything live: its figures go only to HMRC's test service.",
     inputSchema: {
       tutorial: tutorialSchema,
       step: stepSchema.optional().describe("The step to start; the tutorial's first step when left out"),
@@ -129,7 +130,8 @@ export const HOSTED_TUTORIAL_OVERRIDES = {
     description:
       "Gives a tutorial's overview, one of its steps (what the step teaches, the prompts the person can type and the " +
       "entries it asks for) and the id of the step after it. Left without a step, it gives the step the open sample " +
-      "DIYA-GL book was started at. It changes nothing.",
+      "DIYA-GL book was started at. Use this when the person asks what a tutorial step wants them to enter. It does " +
+      "not change any book.",
     inputSchema: { tutorial: tutorialSchema, step: stepSchema.optional() },
     handler: tutorialStep,
   },
@@ -140,7 +142,8 @@ export const HOSTED_TUTORIAL_OVERRIDES = {
       "Checks the sample DIYA-GL book against a tutorial step: each entry the step asks for passes or says which " +
       "fields to change, and a line the step did not ask for fails it. Answers passed, the results and, when the step " +
       "passes, the step after it. It works on the open book, or on the records attached to the call (bookToml with " +
-      "linesJsonl), and saves nothing.",
+      "linesJsonl). Use this when the person has made a step's entries and wants them checked. It does not save " +
+      "anything.",
     inputSchema: { tutorial: tutorialSchema, step: stepSchema, ...ATTACHED_RECORDS_INPUT },
     handler: withAttachedRecords(checkTutorialStep),
   },
