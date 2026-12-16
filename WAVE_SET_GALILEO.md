@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: merged as f729139b37 (#961), 2026-12-16 09:33Z; the prod deploy is run 49765161711. ci proofs done on ci-set1: WAF4's handler, ACT1, RCF1. Left: prod and its proofs, OECR2 on ci-set1 after `vat-from-books` is recorded, the videos. ETA: prod about 10:35Z.
+State: on prod as prod-f729139 (#961), 2026-12-16 10:06Z; the deploy run is green. Left: RCF1's last two videos, the site's new video ids and guide screenshots (`claude/galileo-videos`).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
