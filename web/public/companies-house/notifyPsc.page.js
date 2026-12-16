@@ -379,7 +379,20 @@ async function handleFile() {
   showView("resultView");
   showLoading();
   try {
-    await window.companiesHouseFormPage.fileAndShowOutcome({ kind: FORM_KIND, form, result: field("filingResult"), headers });
+    await window.companiesHouseFormPage.fileAndShowOutcome({
+      kind: FORM_KIND,
+      form,
+      result: field("filingResult"),
+      headers,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.notify-psc.result-filed", "Notice of a person with significant control"),
+        date: {
+          label: window.siteText("ch.notify-psc.review-became", "Became a person with significant control"),
+          value: form.notificationDate,
+        },
+      },
+    });
   } finally {
     hideLoading();
   }

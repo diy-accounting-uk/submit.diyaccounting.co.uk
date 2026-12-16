@@ -195,6 +195,8 @@ export async function servePageScripts(page) {
   await serveFile(page, "**/lib/receipt-kind.js", "lib/receipt-kind.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-revision-register.js", "lib/accounts-revision-register.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-filing-failure.js", "lib/accounts-filing-failure.js", "application/javascript");
+  await serveFile(page, "**/lib/accounts-filing-result.js", "lib/accounts-filing-result.js", "application/javascript");
+  await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js", "application/javascript");
   await serveFile(page, "**/lib/filing-failure.js", "lib/filing-failure.js", "application/javascript");
   await serveFile(page, "**/lib/company-lookup-failure.js", "lib/company-lookup-failure.js", "application/javascript");
   await serveFile(page, "**/lib/companies-house-labels.js", "lib/companies-house-labels.js", "application/javascript");

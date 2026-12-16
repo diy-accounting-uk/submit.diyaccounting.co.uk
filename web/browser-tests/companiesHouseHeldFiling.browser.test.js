@@ -38,7 +38,31 @@ test("the accounts page settles a rejected earlier filing through its status cal
     // eslint-disable-next-line no-undef -- the page's own view switch, to the view Submit is on
     showView("previewView");
     document.getElementById("companyAuthCode").value = "ABC123";
-    window.buildAccountsPayload = () => ({});
+    window.buildAccountsPayload = () => ({
+      companyNumber: "00000001",
+      companyName: "HARBOUR LANE JOINERY LIMITED",
+      periodStart: "2025-04-01",
+      periodEnd: "2026-03-31",
+      balanceSheet: { currentYear: { fixedAssets: 1000, currentAssets: 500, creditorsWithinOneYear: 200, creditorsAfterOneYear: 0 } },
+      smallCompany: {
+        balanceSheet: {
+          currentYear: {
+            fixedAssets: 1000,
+            stocks: 0,
+            debtors: 300,
+            cashAtBank: 200,
+            bankLoansOverdrafts: 0,
+            tradeCreditors: 200,
+            corporationTax: 0,
+            taxationSocialSecurity: 0,
+            otherCreditors: 0,
+            creditorsAfterOneYear: 0,
+            provisionsForLiabilities: 0,
+          },
+        },
+        profitAndLoss: { currentYear: { turnover: 9000, profit: 1300 } },
+      },
+    });
     window.filingsSent = 0;
     window.statusCalls = [];
     window.submitMicroEntityAccounts = () => {
@@ -79,7 +103,31 @@ test("the accounts page keeps the wait message while the earlier filing is pendi
     // eslint-disable-next-line no-undef -- the page's own view switch, to the view Submit is on
     showView("previewView");
     document.getElementById("companyAuthCode").value = "ABC123";
-    window.buildAccountsPayload = () => ({});
+    window.buildAccountsPayload = () => ({
+      companyNumber: "00000001",
+      companyName: "HARBOUR LANE JOINERY LIMITED",
+      periodStart: "2025-04-01",
+      periodEnd: "2026-03-31",
+      balanceSheet: { currentYear: { fixedAssets: 1000, currentAssets: 500, creditorsWithinOneYear: 200, creditorsAfterOneYear: 0 } },
+      smallCompany: {
+        balanceSheet: {
+          currentYear: {
+            fixedAssets: 1000,
+            stocks: 0,
+            debtors: 300,
+            cashAtBank: 200,
+            bankLoansOverdrafts: 0,
+            tradeCreditors: 200,
+            corporationTax: 0,
+            taxationSocialSecurity: 0,
+            otherCreditors: 0,
+            creditorsAfterOneYear: 0,
+            provisionsForLiabilities: 0,
+          },
+        },
+        profitAndLoss: { currentYear: { turnover: 9000, profit: 1300 } },
+      },
+    });
     window.submitMicroEntityAccounts = () => Promise.reject(Object.assign(new Error(refusal.body.message), refusal));
     window.pollMicroEntityAccounts = (submissionNumber) => Promise.resolve({ submissionNumber, statusCode: "PENDING" });
     document.getElementById("submitFilingBtn").click();
@@ -114,7 +162,15 @@ test("a form page settles a rejected earlier filing through its status call, the
     const result = document.createElement("div");
     result.id = "heldFilingResult";
     document.querySelector("main").append(result);
-    window.companiesHouseFormPage.fileAndShowOutcome({ kind: "psc-cessation", form: {}, result });
+    window.companiesHouseFormPage.fileAndShowOutcome({
+      kind: "psc-cessation",
+      form: {},
+      result,
+      filed: {
+        company: { companyNumber: "00000001", companyName: "HELD LTD" },
+        filed: "Notice that a person with significant control has ceased",
+      },
+    });
   }, HELD_REFUSAL);
 
   const result = page.locator("#heldFilingResult");
@@ -123,6 +179,6 @@ test("a form page settles a rejected earlier filing through its status call, the
   expect(await page.evaluate(() => window.statusCalls)).toEqual(["psc-cessation:00001A"]);
 
   await page.locator("#refileBtn").click();
-  await expect(result).toContainText("Submission 00001B was accepted.");
+  await expect(result).toContainText(/Companies House submission number\s*00001B/);
   expect(await page.evaluate(() => window.filingsSent)).toBe(2);
 });

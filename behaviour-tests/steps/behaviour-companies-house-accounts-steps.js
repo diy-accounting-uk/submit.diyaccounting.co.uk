@@ -135,9 +135,11 @@ const REAL_GATEWAY_OUTCOME_TIMEOUT_MS = 300_000;
 export async function verifyFilingAccepted(page, screenshotPath = defaultScreenshotPath) {
   if (!filesThroughRealCompaniesHouseGateway()) {
     await test.step("The user sees the filing accepted", async () => {
-      const accepted = page.locator("#filingResult", { hasText: /\b(?:Status:|was) accepted\b/ });
+      const accepted = page.locator("#filingResult", { hasText: /\b(?:Status:|was) accepted\b|\bCompanies House accepted the accounts\b/ });
       await askCompaniesHouseAgainWhilePending(page, accepted, "#checkAgainBtn", 30000);
-      await expect(page.locator("#filingResult")).toContainText(/\b(?:Status:|was) accepted\b/, { timeout: 30000 });
+      await expect(page.locator("#filingResult")).toContainText(/\b(?:Status:|was) accepted\b|\bCompanies House accepted the accounts\b/, {
+        timeout: 30000,
+      });
       await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-accepted.png`, readerView: true });
     });
     return;
@@ -145,7 +147,7 @@ export async function verifyFilingAccepted(page, screenshotPath = defaultScreens
   await test.step("The user sees the filing accepted, or still being checked under its submission number", async () => {
     // A regular expression, because hasText with a string ignores case and the pending note's own
     // words ("Once Companies House accepts the filing") would match a looser text.
-    const accepted = page.locator("#filingResult", { hasText: /\b(?:Status:|was) accepted\b/ });
+    const accepted = page.locator("#filingResult", { hasText: /\b(?:Status:|was) accepted\b|\bCompanies House accepted the accounts\b/ });
     const pending = page.locator("#checkAgainBtn");
     await expect(accepted.or(pending).first()).toBeVisible({ timeout: REAL_GATEWAY_OUTCOME_TIMEOUT_MS });
     // allocateSubmissionNumber writes a base-36 counter, zero-padded to six digits and capital

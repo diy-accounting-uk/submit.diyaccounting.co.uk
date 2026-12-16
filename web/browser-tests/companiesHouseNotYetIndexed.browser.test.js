@@ -94,7 +94,31 @@ async function fileWithPolls(page, pagePath, answers) {
     ({ pollAnswers, companyName }) => {
       window.submitMicroEntityAccounts = async () => ({ submissionNumber: "000001", pollInterval: 1 });
       window.pollMicroEntityAccounts = window.pollAnswer(pollAnswers);
-      window.buildAccountsPayload = () => ({});
+      window.buildAccountsPayload = () => ({
+        companyNumber: "00000001",
+        companyName: "HARBOUR LANE JOINERY LIMITED",
+        periodStart: "2025-04-01",
+        periodEnd: "2026-03-31",
+        balanceSheet: { currentYear: { fixedAssets: 1000, currentAssets: 500, creditorsWithinOneYear: 200, creditorsAfterOneYear: 0 } },
+        smallCompany: {
+          balanceSheet: {
+            currentYear: {
+              fixedAssets: 1000,
+              stocks: 0,
+              debtors: 300,
+              cashAtBank: 200,
+              bankLoansOverdrafts: 0,
+              tradeCreditors: 200,
+              corporationTax: 0,
+              taxationSocialSecurity: 0,
+              otherCreditors: 0,
+              creditorsAfterOneYear: 0,
+              provisionsForLiabilities: 0,
+            },
+          },
+          profitAndLoss: { currentYear: { turnover: 9000, profit: 1300 } },
+        },
+      });
       company = { companyNumber: "00000001", companyName };
       showView("previewView");
       document.getElementById("companyAuthCode").value = "ABC123";
@@ -246,14 +270,19 @@ test.describe("A submission Companies House has not yet indexed", () => {
         window.submitCompaniesHouseForm = async () => ({ submissionNumber: "000001", pollInterval: 1 });
         window.pollCompaniesHouseForm = window.pollAnswer(["hold"]);
         showView("resultView");
-        window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.getElementById("filingResult") });
+        window.companiesHouseFormPage.fileAndShowOutcome({
+          kind: "form",
+          form: {},
+          result: document.getElementById("filingResult"),
+          filed: { company: { companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" }, filed: "The change" },
+        });
       });
       await page.waitForFunction(() => typeof window.releasePoll === "function");
       await expect(page.locator("#startAgainBtn")).toBeHidden();
 
       await page.evaluate(() => window.releasePoll());
 
-      await expect(page.locator("#filingResult")).toContainText("Submission 000001 was accepted.", { timeout: 15000 });
+      await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000001/, { timeout: 15000 });
       await expect(page.locator("#startAgainBtn")).toBeVisible();
     });
   }
@@ -269,7 +298,12 @@ test.describe("A submission Companies House has not yet indexed", () => {
         window.submitCompaniesHouseForm = async () => ({ submissionNumber: "000001", pollInterval: 1 });
         window.pollCompaniesHouseForm = window.pollAnswer([pending, "hold"]);
         showView("resultView");
-        window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.getElementById("filingResult") });
+        window.companiesHouseFormPage.fileAndShowOutcome({
+          kind: "form",
+          form: {},
+          result: document.getElementById("filingResult"),
+          filed: { company: { companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" }, filed: "The change" },
+        });
       },
       { pending: { submissionNumber: "000001", statusCode: "PENDING", rejections: [] } },
     );
@@ -284,7 +318,7 @@ test.describe("A submission Companies House has not yet indexed", () => {
     await page.waitForFunction(() => typeof window.releasePoll === "function");
     await page.evaluate(() => window.releasePoll());
 
-    await expect(result).toContainText("Submission 000001 was accepted.", { timeout: 15000 });
+    await expect(result).toContainText(/Companies House submission number\s*000001/, { timeout: 15000 });
     await expect(page.locator("#checkAgainBtn")).toHaveCount(0);
     await expect(page.locator("#startAgainBtn")).toBeVisible();
   });
@@ -301,7 +335,12 @@ test.describe("A submission Companies House has not yet indexed", () => {
       window.submitCompaniesHouseForm = async () => ({ submissionNumber: "000001", pollInterval: 1 });
       window.pollCompaniesHouseForm = window.pollAnswer(["throw"]);
       showView("resultView");
-      window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.getElementById("filingResult") });
+      window.companiesHouseFormPage.fileAndShowOutcome({
+        kind: "form",
+        form: {},
+        result: document.getElementById("filingResult"),
+        filed: { company: { companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" }, filed: "The change" },
+      });
     });
 
     await expect(page.locator("#filingResult")).toContainText("Submission 000001 was sent to Companies House", { timeout: 15000 });
@@ -319,7 +358,12 @@ test.describe("A submission Companies House has not yet indexed", () => {
       window.submitCompaniesHouseForm = async () => ({ submissionNumber: "000001", pollInterval: 0 });
       window.pollCompaniesHouseForm = window.pollAnswer([{ submissionNumber: "000001", statusCode: "PENDING", rejections: [] }]);
       showView("resultView");
-      window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.getElementById("filingResult") });
+      window.companiesHouseFormPage.fileAndShowOutcome({
+        kind: "form",
+        form: {},
+        result: document.getElementById("filingResult"),
+        filed: { company: { companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" }, filed: "The change" },
+      });
     });
 
     await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission 000001.", { timeout: 15000 });

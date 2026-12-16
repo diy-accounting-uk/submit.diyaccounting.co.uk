@@ -282,6 +282,11 @@ async function handleFile() {
     await window.companiesHouseFormPage.fileAndShowOutcome({
       kind: FORM_KIND,
       form: filing.form,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.ard.result-filed", "Change of accounting reference date"),
+        period: { start: filing.period.start, end: filing.form.newPeriodEnd },
+      },
       result: document.getElementById("filingResult"),
       headers,
       onSettled: async (outcome) => {

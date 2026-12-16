@@ -336,6 +336,13 @@ async function handleFile() {
       result: document.getElementById("filingResult"),
       headers,
       onPaymentRequired: (due) => startCheckout(due, form),
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.name.result-filed", "Change of company name to {name}", { name: form.proposedName }),
+        ...(form.meetingDate
+          ? { date: { label: window.siteText("ch.name.review-meeting-date", "Date the resolution was passed"), value: form.meetingDate } }
+          : {}),
+      },
       onRefusal: showFeeCameBack,
       onSettled: async (outcome) => {
         if (outcome.statusCode === "ACCEPT") await showRegisterNow();

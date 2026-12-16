@@ -3201,10 +3201,6 @@ cy = '''<strong>Rhif cofrestru TAW</strong>'''
 hash = "35a97c1c2c80"
 cy = '''<strong>Cyfnod</strong>'''
 
-[strings."vat-submit.keep-this-receipt-for-your-records-a1fdec"]
-hash = "a1fdecc1dc99"
-cy = '''Cadwch y dderbynneb hon ar gyfer eich cofnodion.'''
-
 [strings."vat-submit.see-your-receipts-ab780d"]
 hash = "ab780dfb3ddb"
 cy = '''Gweld eich derbynebau'''
@@ -27507,10 +27503,6 @@ cy = '''Blaenswm {number}'''
 [strings."widget.answer-not-json"]
 hash = "de223fb9dd60"
 cy = '''Ni roddodd y gwasanaeth ateb y gall y dudalen hon ei ddarllen (statws {status}). Rhowch gynnig arall arni ymhen ychydig funudau.'''
-
-[strings."ch.form.receipt-link"]
-hash = "a73841a7f764"
-cy = '''Gweld y dderbynneb ar gyfer y ffeilio hwn'''
 
 [strings."ch.cease.future-cessation"]
 hash = "251db69d67d6"

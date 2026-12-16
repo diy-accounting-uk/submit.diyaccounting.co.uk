@@ -123,6 +123,22 @@ test.describe("VAT return sent once", () => {
     await expect(page.locator("#failureDetail")).toHaveCount(0);
   });
 
+  test("the receipt names the period in words and the form bundle number, and links its stored receipt", async ({ page }) => {
+    const returnAnswer = { status: 200, body: { receipt: FILED.body, receiptId: "2026-11-27T12:00:01.000Z-123456789012" } };
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+    await fillReturn(page);
+
+    await page.locator("#submitBtn").click();
+
+    const receipt = page.locator("#receiptDisplay");
+    await expect(receipt).toBeVisible();
+    await expect(page.locator("#filedPeriod")).toHaveText("1 July 2026 to 30 September 2026");
+    await expect(page.locator("#formBundleNumber")).toHaveText("123456789012");
+    await expect(receipt).not.toContainText("Keep this receipt");
+    const link = receipt.getByRole("link", { name: "See this receipt" });
+    await expect(link).toHaveAttribute("href", "../receipt/receipts.html?receipt=2026-11-27T12%3A00%3A01.000Z-123456789012.json");
+  });
+
   test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);

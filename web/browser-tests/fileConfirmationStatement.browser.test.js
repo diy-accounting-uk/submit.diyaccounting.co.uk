@@ -1401,12 +1401,17 @@ test.describe("File Confirmation Statement page", () => {
     await page.fill("#directorPersonalCode-0", "CWMPS832223");
     await page.click("#previewBtn");
     await delay(200);
+    await page.evaluate(() => {
+      window.pollConfirmationStatement = (submissionNumber) =>
+        Promise.resolve({ submissionNumber, statusCode: "ACCEPT", rejections: [], receiptId: "2026-09-24T00:00:00.000Z-ABC123" });
+    });
     await page.click("#submitFilingBtn");
 
     const copy = page.locator("#filingRecord .customer-copy");
     await expect(copy).toBeVisible();
     await expect(copy.locator(".customer-copy-title")).toHaveText(`Your copy of the confirmation statement for ${COMPANY.name}`);
     await expect(copy.locator(".customer-copy-submission")).toContainText("ABC123");
+    await expect(copy.locator(".customer-copy-submission")).toContainText("Companies House submission number");
     await expect(copy.locator(".customer-copy-status")).toHaveText("Accepted by Companies House");
 
     const statement = copy.locator(".submission-record").first();
@@ -1427,7 +1432,11 @@ test.describe("File Confirmation Statement page", () => {
     await expect(pscs.locator("tr", { hasText: "Jane Doe" }).locator("td.text-value")).toContainText(
       "Ownership of shares 25 to 50 percent",
     );
-    await expect(copy.locator(".customer-copy-links a")).toHaveText(["Look up another company", "All your receipts"]);
+    await expect(copy.locator(".customer-copy-links a")).toHaveText(["See the receipt", "Look up another company", "All your receipts"]);
+    await expect(copy.getByRole("link", { name: "See the receipt" })).toHaveAttribute(
+      "href",
+      "../hmrc/receipt/receipts.html?receipt=2026-09-24T00%3A00%3A00.000Z-ABC123.json",
+    );
 
     const text = await page.locator("#filingRecord").innerText();
     expect(text).not.toContain("undefined");

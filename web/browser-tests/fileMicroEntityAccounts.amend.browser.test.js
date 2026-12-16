@@ -158,6 +158,9 @@ async function openAmend(
   await serveFile(page, "**/lib/revision-downloads.js", "lib/revision-downloads.js");
   await serveFile(page, "**/lib/diya-gl-link.js", "lib/diya-gl-link.js");
   await serveFile(page, "**/lib/companies-house-held-filing.js", "lib/companies-house-held-filing.js");
+  await serveFile(page, "**/lib/accounts-filing-result.js", "lib/accounts-filing-result.js");
+  await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js");
+  await serveFile(page, "**/lib/long-period.js", "lib/long-period.js");
   await page.route("**/lib/companies-house-gateway-poll.js", (route) =>
     route.fulfill({
       status: 200,
@@ -445,6 +448,10 @@ test.describe("File micro-entity accounts page - revising accounts from a receip
         return handleSubmitFiling();
       });
       await expect(page.locator("#filingResult")).toContainText("Companies House accepted the revised accounts.");
+      const panel = page.locator("#filingResult .filing-result");
+      await expect(panel).toContainText(/Period\s*\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/);
+      await expect(panel).toContainText("Net assets");
+      await expect(panel.getByText("Companies House submission number")).toBeVisible();
       const [sent] = await page.evaluate(() => window.sentAccounts);
       expect(sent.directorsAdvances).toEqual(directorsAdvances);
     });

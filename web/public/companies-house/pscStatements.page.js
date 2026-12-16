@@ -250,6 +250,17 @@ async function handleFile() {
     await window.companiesHouseFormPage.fileAndShowOutcome({
       kind: KINDS[filing.action],
       form: filing.form,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed:
+          filing.action === "notify"
+            ? window.siteText("ch.psc-statements.result-filed-notify", "Statement about people with significant control")
+            : window.siteText("ch.psc-statements.result-filed-withdraw", "Withdrawal of a statement about people with significant control"),
+        date: {
+          label: window.siteText("ch.psc-statements.review-date", "Relevant date"),
+          value: filing.form.relevantDate || filing.form.withdrawalDate,
+        },
+      },
       result: document.getElementById("filingResult"),
       headers,
     });

@@ -1872,7 +1872,6 @@ window.WELSH_TEXT = {
   "ch.form.line-break": "toriad llinell",
   "ch.form.not-filed": "Ni ffeiliwyd y ffurflen. Mae “Beth ddigwyddodd” uchod yn dweud pam a beth i’w wneud nesaf.",
   "ch.form.outcome": "Statws cyflwyniad {number}: {status}.",
-  "ch.form.receipt-link": "Gweld y dderbynneb ar gyfer y ffeilio hwn",
   "ch.form.sent": "Derbyniodd y porth gyflwyniad {number}. Wrthi’n aros am Dŷ’r Cwmnïau...",
   "ch.gateway.check-failed":
     "Anfonwyd cyflwyniad {number} i Dŷ’r Cwmnïau, ac nid yw ei ganlyniad yn hysbys eto: methodd y gwiriad statws ({message}). Dewiswch Gwirio eto i ofyn am y canlyniad.",

@@ -176,7 +176,13 @@ for (const width of [1280, 390]) {
     await shoot(page, "cash-review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Return of allotment of shares");
+    await expect(panel).toContainText("Allotment dates");
+    await expect(panel).toContainText("2 November 2026");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings).toHaveLength(1);
     expect(filings[0]).toMatchObject({
       companyNumber: "00000001",
@@ -256,7 +262,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "new-class-review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       startDate: "2026-11-02",
       endDate: "2026-11-09",
@@ -311,7 +317,7 @@ for (const width of [1280, 390]) {
     expect(await noSideScroll(page)).toBe(true);
     await shoot(page, "non-cash-review");
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     expect(filings[0].allotments[0].consideration).toBe("The transfer to the company of a delivery van, valued at 125 pounds.");
   });
 }
@@ -331,7 +337,7 @@ test("two allotments, one of a class held and one of a new class, add up in the 
   await page.locator("#newClassParticulars textarea").fill("One vote a share.");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].allotments).toHaveLength(2);
   expect(filings[0].statementOfCapital[0].shares).toEqual([
     { shareClass: "Ordinary", prescribedParticulars: RIGHTS, numShares: "100.5", aggregateNominalValue: "100.5" },
@@ -374,7 +380,7 @@ test("a company whose register shows no capital gets no table of shares held bef
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewView")).toBeVisible();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].statementOfCapital[0].shares).toEqual([
     { shareClass: "Ordinary", prescribedParticulars: "One vote a share.", numShares: "50", aggregateNominalValue: "50" },
   ]);
@@ -605,7 +611,7 @@ for (const width of [1280, 390]) {
     await expect(page.locator("#reviewList")).toContainText("Capital after: totals in USD");
     await shoot(page, "pounds-company-allots-dollars-review");
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     expect(filings[0].allotments[0]).toMatchObject({ shareClass: "Ordinary", currency: "USD" });
     expect(filings[0].statementOfCapital).toEqual([
       {
@@ -646,7 +652,7 @@ for (const width of [1280, 390]) {
     expect(await noSideScroll(page)).toBe(true);
     await shoot(page, "two-currencies-review-cy");
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0].statementOfCapital.map((capital) => [capital.currency, capital.shares.map((share) => share.numShares)])).toEqual([
       ["GBP", ["100"]],
       ["USD", ["15"]],
@@ -757,7 +763,7 @@ for (const width of [1280, 390]) {
 
     await page.getByLabel("The capital this return states is the company's capital at the date the return is made up to").check();
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     await expect(page.locator("#statusMessagesContainer")).not.toContainText("Tick the confirmation");
     expect(filings).toHaveLength(2);
     expect(filings[0]).not.toHaveProperty("capitalDifferenceConfirmed");
@@ -784,7 +790,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "capital-warning-cy");
     await page.locator("#confirmCapital").check();
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[1].capitalDifferenceConfirmed).toBe(true);
   });
 }
@@ -899,7 +905,7 @@ test.describe("the allotment dates against today", () => {
     await expect(page.locator("#lateReturn")).toBeVisible();
     await page.getByLabel("The capital this return states is the company's capital at the date the return is made up to").check();
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     expect(filings.at(-1).capitalDifferenceConfirmed).toBe(true);
   });
 

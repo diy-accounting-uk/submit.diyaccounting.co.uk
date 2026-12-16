@@ -20,6 +20,11 @@ function siteText(id, english, values) {
 
 // A function, so the link text is read in the chrome's language when a copy is drawn.
 const receiptsLink = () => ({ href: "../hmrc/receipt/receipts.html", text: siteText("ch.record.all-receipts", "All your receipts") });
+// The stored receipt of one accepted filing, on the receipts page.
+const receiptLink = (receiptId) => ({
+  href: `../hmrc/receipt/receipts.html?${new URLSearchParams({ receipt: receiptId + ".json" })}`,
+  text: siteText("ch.record.see-receipt", "See the receipt"),
+});
 const TAX_BOXES = [440, 475, 528];
 
 function longDate(isoDate) {
@@ -55,7 +60,7 @@ function changedOrConfirmed(changed) {
  * @param {boolean} filed.shareholdingsChanged - whether the shareholdings sent differ from the register's
  * @param {{name: string, role: string, verification: string}[]} filed.officers - as confirmed
  * @param {{name: string, control: string, notifiedOn: string}[]} filed.pscs - as confirmed
- * @param {{submissionNumber: string, statusCode: string}} filed.outcome
+ * @param {{submissionNumber: string, statusCode: string, receiptId?: string}} filed.outcome
  * @param {string} filed.dateText
  * @returns {string}
  */
@@ -108,7 +113,10 @@ export function confirmationStatementCopyHtml({ company, payload, shareholdingsC
   const submission = receiptPage(outcome.submissionNumber, company.companyNumber, statementStatus(outcome.statusCode).text, dateText);
   return customerCopyHtml({
     title: siteText("ch.record.cs-copy-title", "Your copy of the confirmation statement for {company}", { company: company.companyName }),
-    reference: { label: siteText("ch.record.submission-number", "Submission number"), value: String(outcome.submissionNumber ?? ABSENT) },
+    reference: {
+      label: siteText("ch.record.ch-submission-number", "Companies House submission number"),
+      value: String(outcome.submissionNumber ?? ABSENT),
+    },
     status: statementStatus(outcome.statusCode),
     date: dateText,
     sections: [
@@ -148,7 +156,11 @@ export function confirmationStatementCopyHtml({ company, payload, shareholdingsC
         recordHtml: submission,
       },
     ],
-    links: [{ href: "companySearch.html", text: siteText("ch.record.look-up-another", "Look up another company") }, receiptsLink()],
+    links: [
+      ...(outcome.receiptId ? [receiptLink(outcome.receiptId)] : []),
+      { href: "companySearch.html", text: siteText("ch.record.look-up-another", "Look up another company") },
+      receiptsLink(),
+    ],
   });
 }
 
@@ -308,7 +320,10 @@ export function registeredChangeCopyHtml({ title, companyNumber, transaction, de
   const receiptRecord = receiptPage(transaction.transactionId, companyNumber, status.text, dateText);
   return customerCopyHtml({
     title: siteText("ch.record.change-copy-title", "Your copy of the {title}", { title: title.charAt(0).toLowerCase() + title.slice(1) }),
-    reference: { label: siteText("ch.record.submission-number", "Submission number"), value: String(transaction.transactionId ?? ABSENT) },
+    reference: {
+      label: siteText("ch.record.ch-submission-number", "Companies House submission number"),
+      value: String(transaction.transactionId ?? ABSENT),
+    },
     status,
     date: dateText,
     sections: [

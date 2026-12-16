@@ -682,6 +682,14 @@ function showFiledReturn(filed) {
   filedSection.style.display = "";
 }
 
+// The link below the receipt opens the stored receipt of this return when the answer names it.
+function showReceiptLink(receiptId) {
+  const link = document.getElementById("receiptLink");
+  if (!link || !receiptId) return;
+  link.href = `../receipt/receipts.html?${new URLSearchParams({ receipt: receiptId + ".json" })}`;
+  link.textContent = siteText("vat-submit.see-this-receipt", "See this receipt");
+}
+
 // Below the receipt: the ways to pay when the return pays HMRC, with the box 5 amount, or what
 // HMRC owes when it is a repayment. Box 5 is the size of the difference, so the direction comes
 // from box 3 against box 4. The receipt is gone when the page reloads, so a payment's back page is
@@ -758,6 +766,7 @@ function displayReceipt(response, filed) {
   setReceiptReference("chargeRefNumber", receipt.chargeRefNumber);
 
   showFiledReturn(filed);
+  showReceiptLink(response.receiptId);
   showPaymentAfterReceipt(receipt, filed);
 
   // Show the receipt, with the way back to the form below it

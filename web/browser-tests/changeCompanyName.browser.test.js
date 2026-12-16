@@ -225,7 +225,13 @@ for (const width of [1280, 390]) {
     await shoot(page, "review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Change of company name to");
+    await expect(panel).toContainText("Date the resolution was passed");
+    await expect(panel).toContainText("20 November 2026");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     await expect(page.locator("#registerNow")).toContainText("The register now shows the company as BRAMWELL TENNANT TRADING LIMITED.");
     await expect(page.locator("#registerNow a")).toHaveAttribute("href", "companySearch.html?companyNumber=00000001");
     expect(filings[0]).toMatchObject({
@@ -273,7 +279,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "review-letter-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     await expect(page.locator("#registerNow")).toContainText(
       "Mae’r gofrestr bellach yn dangos y cwmni fel BRAMWELL ACCREDITED TRAINING LIMITED.",
     );
@@ -318,7 +324,7 @@ test("the same-day service shows its fee on the review and is sent", async ({ pa
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("Same-day service: Companies House's fee £85, you pay £104.12");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({ sameDay: true });
 });
 
@@ -338,7 +344,7 @@ test("the page files a change by special resolution only, and quotes GOV.UK on w
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("By a special resolution");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({ method: "resolution", meetingDate: "2026-11-20" });
 });
 
@@ -355,7 +361,7 @@ test("a letter of no objection to a same-as name is sent as that kind", async ({
     "No objection from the company or LLP that has the same name: permission-letter.pdf",
   );
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].supportingDocument.kind).toBe("same-as-no-objection");
 });
 
@@ -493,7 +499,7 @@ test("once the filing is sent the page holds the letter and the authentication c
   await page.locator("#letterFile").setInputFiles(LETTER);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   const letterBase64 = LETTER.buffer.toString("base64");
   expect(filings[0].supportingDocument.contentBase64).toBe(letterBase64);
   await expect(page.locator("#registerNow")).toBeVisible();
