@@ -74,6 +74,29 @@ export function getPeriodSummary(key) {
 }
 
 /**
+ * Every dated self-employment period held for a business whose start falls in a tax year, earliest first
+ * @param {string} nino - National Insurance number
+ * @param {string} businessId - Business ID
+ * @param {string} taxYear - Tax year, such as 2024-25, which runs from 6 April of its first year to 5 April of the next
+ * @returns {{periodId: string, periodStartDate: string, periodEndDate: string}[]}
+ */
+export function datedPeriodsFor(nino, businessId, taxYear) {
+  const prefix = `${String(nino).replace(/\s+/g, "").toUpperCase()}:${businessId}:`;
+  const firstYear = Number(String(taxYear).slice(0, 4));
+  const yearStart = `${firstYear}-04-06`;
+  const yearEnd = `${firstYear + 1}-04-05`;
+  const held = [];
+  for (const key of state.periodSummaries.keys()) {
+    if (!key.startsWith(prefix)) continue;
+    const periodId = key.slice(prefix.length);
+    const [periodStartDate, periodEndDate] = periodId.split("_");
+    if (!periodEndDate || periodStartDate < yearStart || periodStartDate > yearEnd) continue;
+    held.push({ periodId, periodStartDate, periodEndDate });
+  }
+  return held.sort((a, b) => a.periodStartDate.localeCompare(b.periodStartDate));
+}
+
+/**
  * Every cumulative self-employment summary held for a NINO and tax year, one per business
  * @param {string} nino - National Insurance number
  * @param {string} taxYear - Tax year, such as 2026-27

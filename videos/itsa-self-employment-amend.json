@@ -14,7 +14,7 @@
     "web/public/hmrc/itsa/selfEmploymentPeriodAmend.html"
   ],
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
-  "environments": ["ci"],
+  "environments": ["simulator"],
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -266,6 +266,7 @@
           "target": "#periodsTable",
           "dwellMs": 500
         },
+        { "action": "rest" },
         {
           "action": "still",
           "name": "self-employment-periods"
@@ -309,7 +310,7 @@
         {
           "action": "fill",
           "target": "#periodId",
-          "value": "2017-04-06_2017-07-04"
+          "value": "2024-04-06_2024-07-05"
         },
         {
           "action": "hold",
@@ -337,6 +338,7 @@
           "target": "#periodDetails",
           "dwellMs": 500
         },
+        { "action": "rest" },
         {
           "action": "still",
           "name": "self-employment-period-view"
@@ -385,7 +387,7 @@
         {
           "action": "fill",
           "target": "#periodId",
-          "value": "2017-04-06_2017-07-04"
+          "value": "2024-04-06_2024-07-05"
         },
         {
           "action": "hold",
@@ -448,7 +450,7 @@
         {
           "action": "point",
           "target": "#periodAmendResults h3",
-          "caption": "Amended. HMRC now holds the corrected total.",
+          "caption": "Amended. HMRC now holds the corrected figures.",
           "headline": "Amendment accepted",
           "keyWord": "accepted",
           "dwellMs": 600,
@@ -502,7 +504,7 @@
         {
           "action": "fill",
           "target": "#periodId",
-          "value": "2017-04-06_2017-07-04"
+          "value": "2024-04-06_2024-07-05"
         },
         {
           "action": "hold",
@@ -546,6 +548,7 @@
           "dwellMs": 600,
           "instruction": "Check the corrected income and expenses in the record below its heading."
         },
+        { "action": "rest" },
         {
           "action": "hold",
           "ms": 2500

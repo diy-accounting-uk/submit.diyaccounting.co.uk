@@ -10,6 +10,7 @@ import request from "supertest";
 import { apiEndpoint as periodEndpoint } from "@app/http-simulator/routes/itsa-self-employment-period.js";
 import { apiEndpoint as periodDetailEndpoint } from "@app/http-simulator/routes/itsa-self-employment-period-detail.js";
 import { apiEndpoint as cumulativeEndpoint } from "@app/http-simulator/routes/itsa-self-employment-cumulative.js";
+import { apiEndpoint as periodsEndpoint } from "@app/http-simulator/routes/itsa-self-employment-periods.js";
 import { reset as resetState } from "@app/http-simulator/state/store.js";
 
 const NINO = "AA123456A";
@@ -22,6 +23,7 @@ function buildApp() {
   periodEndpoint(app);
   periodDetailEndpoint(app);
   cumulativeEndpoint(app);
+  periodsEndpoint(app);
   return app;
 }
 
@@ -72,6 +74,38 @@ describe("http-simulator self-employment period summaries", () => {
     const read = await request(app).get(`${BASE}/period/2024-25/2017-04-06_2017-07-04`);
 
     expect(read.body.periodIncome.turnover).toBe(5000);
+  });
+
+  test("the list of a tax year's periods holds the quarters filed for the business in that year", async () => {
+    const quarter = (start, end) => ({
+      periodDates: { periodStartDate: start, periodEndDate: end },
+      periodIncome: { turnover: 1000, other: 0 },
+      periodExpenses: { costOfGoods: 150 },
+    });
+    await request(app).post(`${BASE}/period`).send(quarter("2024-07-06", "2024-10-05"));
+    await request(app).post(`${BASE}/period`).send(quarter("2024-04-06", "2024-07-05"));
+    await request(app).post(`${BASE}/period`).send(quarter("2025-04-06", "2025-07-05"));
+    await request(app)
+      .post(`/individuals/business/self-employment/${NINO}/XBIS00000000002/period`)
+      .send(quarter("2024-10-06", "2025-01-05"));
+    await request(app)
+      .put(`${BASE}/cumulative/2024-25`)
+      .send({ periodIncome: { turnover: 1 } });
+
+    const list = await request(app).get(`${BASE}/period/2024-25`);
+
+    expect(list.status).toBe(200);
+    expect(list.body.periods).toEqual([
+      { periodId: "2024-04-06_2024-07-05", periodStartDate: "2024-04-06", periodEndDate: "2024-07-05" },
+      { periodId: "2024-07-06_2024-10-05", periodStartDate: "2024-07-06", periodEndDate: "2024-10-05" },
+    ]);
+  });
+
+  test("the list of a tax year with no quarter filed is the canned list", async () => {
+    const list = await request(app).get(`${BASE}/period/2024-25`);
+
+    expect(list.body.periods.length).toBeGreaterThan(0);
+    expect(list.body.periods.every((period) => period.periodId && period.periodStartDate && period.periodEndDate)).toBe(true);
   });
 
   test("a cumulative read returns the running total the last PUT sent", async () => {

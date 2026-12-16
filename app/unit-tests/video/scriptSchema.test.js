@@ -340,10 +340,17 @@ describe("environments", () => {
     expect(() => validateScript(baseScript({ environments: ["staging"] }))).toThrow(/environments/);
   });
 
-  const ciOnlyScripts = ["itsa-business-details", "itsa-quarterly-update", "file-micro-entity-accounts"];
+  const ciOnlyScripts = ["itsa-business-details", "file-micro-entity-accounts"];
 
   test.each(ciOnlyScripts)("%s is recorded on a ci set only", (name) => {
     expect(readSceneScript(name).environments).toEqual(["ci"]);
+  });
+
+  // HMRC's sandbox answers a read of a filed quarter with a fixed example, so a script that reads its own filing back records on the simulator.
+  const simulatorOnlyScripts = ["itsa-quarterly-update", "itsa-self-employment-amend", "itsa-quarterly-from-books"];
+
+  test.each(simulatorOnlyScripts)("%s is recorded on the simulator only", (name) => {
+    expect(readSceneScript(name).environments).toEqual(["simulator"]);
   });
 
   const allScriptNames = fs

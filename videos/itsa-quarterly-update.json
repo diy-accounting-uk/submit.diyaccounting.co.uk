@@ -13,7 +13,7 @@
     "web/public/hmrc/itsa/selfEmploymentPeriod.html"
   ],
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
-  "environments": ["ci"],
+  "environments": ["simulator"],
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -345,13 +345,13 @@
           "instruction": "Check that the National Insurance number is the one you entered before."
         },
         {
-          "action": "fill",
+          "action": "point",
           "target": "#businessId",
-          "value": "XBIS12345678901",
-          "caption": "The business ID from a moment ago goes here.",
+          "dwellMs": 500,
+          "caption": "The business you picked carries over with its ID.",
           "headline": "Same business ID",
           "keyWord": "ID",
-          "instruction": "Enter the business ID that HMRC listed."
+          "instruction": "Check that Business ID is the business you picked from HMRC's list."
         },
         {
           "action": "select",
@@ -365,12 +365,12 @@
         {
           "action": "fill",
           "target": "#periodStartDate",
-          "value": "2024-04-06"
+          "value": "2024-07-06"
         },
         {
           "action": "fill",
           "target": "#periodEndDate",
-          "value": "2024-07-05"
+          "value": "2024-10-05"
         },
         {
           "action": "fill",
@@ -422,13 +422,24 @@
         },
         {
           "action": "point",
-          "target": "#selfEmploymentPeriodResults h3",
-          "caption": "Filed. HMRC's answer carries the period ID.",
-          "headline": "Quarterly update filed",
-          "keyWord": "filed",
+          "target": "#selfEmploymentPeriodResults .receipt-item strong:text-is(\"Period\")",
+          "caption": "The result shows the period and the HMRC reference.",
+          "headline": "The period and HMRC's reference",
+          "keyWord": "period",
           "dwellMs": 600,
-          "instruction": "Read the result for the period ID that HMRC returns, and note it."
+          "instruction": "Check the period and note the HMRC reference on the result."
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
+        {
+          "action": "point",
+          "target": "#selfEmploymentPeriodResults .receipt-item strong:text-is(\"HMRC reference\")",
+          "caption": "The result shows the period and the HMRC reference.",
+          "headline": "The period and HMRC's reference",
+          "keyWord": "reference",
+          "dwellMs": 600
+        },
+        { "action": "rest" },
         {
           "action": "hold",
           "ms": 2500
@@ -465,11 +476,6 @@
           "secret": true
         },
         {
-          "action": "fill",
-          "target": "#businessId",
-          "value": "XBIS12345678901"
-        },
-        {
           "action": "select",
           "target": "#taxYear",
           "value": "2024-25"
@@ -477,7 +483,7 @@
         {
           "action": "fill",
           "target": "#periodId",
-          "value": "2024-04-06_2024-07-05"
+          "value": "2024-07-06_2024-10-05"
         },
         {
           "action": "hold",
@@ -521,6 +527,7 @@
           "dwellMs": 600,
           "instruction": "Check the quarter's income and expenses in the record below its heading."
         },
+        { "action": "rest" },
         {
           "action": "hold",
           "ms": 2500
