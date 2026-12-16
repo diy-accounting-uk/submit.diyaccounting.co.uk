@@ -174,7 +174,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 48152055456,
+      "sourceRun": 49776952317,
       "sourceArtifact": "video-submit-return-prod",
       "videoFile": "target/videos/video-submit-return-prod/submit-return.mp4",
       "captionFile": "target/videos/video-submit-return-prod/submit-return.vtt",
@@ -183,14 +183,14 @@
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "submit VAT return", "VAT return online", "MTD VAT", "HMRC", "Making Tax Digital", "bridging software"],
       "categoryId": "27",
-      "videoId": "MR6N_sTIQHA",
+      "videoId": "9L9tq6XrrcM",
       "walkthrough": [
         {
           "scene": "obligations-form",
           "headline": "Ask HMRC",
           "caption": "Type the VAT registration number. Then the stretch of time to look at.",
           "instruction": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations.",
-          "startSeconds": 35,
+          "startSeconds": 25,
           "thumb": "videos/submit-return/obligations-form-thumb.webp",
           "full": "videos/submit-return/obligations-form.webp",
           "thumbWidth": 480,
@@ -203,7 +203,7 @@
           "headline": "The periods on file",
           "caption": "HMRC answers with every period it holds. An open period is still waiting for a return.",
           "instruction": "Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one.",
-          "startSeconds": 83,
+          "startSeconds": 65,
           "thumb": "videos/submit-return/results-thumb.webp",
           "full": "videos/submit-return/results.webp",
           "thumbWidth": 480,
@@ -217,13 +217,13 @@
           "headline": "Start the return",
           "caption": "Start a return for that open period.",
           "instruction": "Choose Submit return beside the open period.",
-          "startSeconds": 102,
+          "startSeconds": 82,
           "thumb": "videos/submit-return/submit-form-0-thumb.webp",
           "full": "videos/submit-return/submit-form-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 502,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1046
         },
         {
           "scene": "submit-form",
@@ -231,13 +231,13 @@
           "headline": "Box 1, VAT on sales",
           "caption": "Box 1 is the VAT due on your sales.",
           "instruction": "Enter box 1, the VAT due in the period on sales and other outputs.",
-          "startSeconds": 109,
+          "startSeconds": 90,
           "thumb": "videos/submit-return/submit-form-2-thumb.webp",
           "full": "videos/submit-return/submit-form-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 510,
+          "thumbHeight": 502,
           "fullWidth": 1000,
-          "fullHeight": 1062
+          "fullHeight": 1046
         },
         {
           "scene": "submit-form",
@@ -245,13 +245,13 @@
           "headline": "Box 2, usually zero",
           "caption": "Box 2 is VAT on EU acquisitions, usually zero now.",
           "instruction": "Enter box 2, the VAT due on acquisitions of goods made in Northern Ireland from EU member states. Enter 0 if you have none.",
-          "startSeconds": 116,
+          "startSeconds": 96,
           "thumb": "videos/submit-return/submit-form-3-thumb.webp",
           "full": "videos/submit-return/submit-form-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 510,
+          "thumbHeight": 502,
           "fullWidth": 1000,
-          "fullHeight": 1062
+          "fullHeight": 1046
         },
         {
           "scene": "submit-form",
@@ -259,13 +259,13 @@
           "headline": "Box 3 adds it up",
           "caption": "Box 3 adds boxes 1 and 2 for you.",
           "instruction": "Check box 3, the total VAT due. Submit adds boxes 1 and 2 for you.",
-          "startSeconds": 124,
+          "startSeconds": 104,
           "thumb": "videos/submit-return/submit-form-4-thumb.webp",
           "full": "videos/submit-return/submit-form-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 510,
+          "thumbHeight": 502,
           "fullWidth": 1000,
-          "fullHeight": 1062
+          "fullHeight": 1046
         },
         {
           "scene": "submit-form",
@@ -273,13 +273,13 @@
           "headline": "Box 4, VAT reclaimed",
           "caption": "Box 4 is VAT you can reclaim on purchases.",
           "instruction": "Enter box 4, the VAT you reclaim in the period on purchases and other inputs.",
-          "startSeconds": 130,
+          "startSeconds": 111,
           "thumb": "videos/submit-return/submit-form-5-thumb.webp",
           "full": "videos/submit-return/submit-form-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 510,
+          "thumbHeight": 502,
           "fullWidth": 1000,
-          "fullHeight": 1062
+          "fullHeight": 1046
         },
         {
           "scene": "submit-form",
@@ -287,7 +287,7 @@
           "headline": "Box 5, the net total",
           "caption": "Box 5 works out what you owe overall.",
           "instruction": "Check box 5, the net VAT to pay to HMRC or reclaim. Submit works it out from boxes 3 and 4.",
-          "startSeconds": 137,
+          "startSeconds": 118,
           "thumb": "videos/submit-return/submit-form-6-thumb.webp",
           "full": "videos/submit-return/submit-form-6.webp",
           "thumbWidth": 480,
@@ -301,7 +301,7 @@
           "headline": "Box 6, total sales",
           "caption": "Box 6 is your total sales, without VAT.",
           "instruction": "Enter box 6, the total value of your sales and other outputs, excluding VAT.",
-          "startSeconds": 143,
+          "startSeconds": 125,
           "thumb": "videos/submit-return/submit-form-7-thumb.webp",
           "full": "videos/submit-return/submit-form-7.webp",
           "thumbWidth": 480,
@@ -315,7 +315,7 @@
           "headline": "Box 7, total purchases",
           "caption": "Box 7 is your total purchases, without VAT.",
           "instruction": "Enter box 7, the total value of your purchases and other inputs, excluding VAT.",
-          "startSeconds": 150,
+          "startSeconds": 131,
           "thumb": "videos/submit-return/submit-form-8-thumb.webp",
           "full": "videos/submit-return/submit-form-8.webp",
           "thumbWidth": 480,
@@ -329,7 +329,7 @@
           "headline": "Boxes 8 and 9, EU trade",
           "caption": "Boxes 8 and 9 cover EU trade, usually zero now.",
           "instruction": "Enter boxes 8 and 9, the value of goods supplied to and acquired from EU member states, excluding VAT. Enter 0 if you have none.",
-          "startSeconds": 157,
+          "startSeconds": 138,
           "thumb": "videos/submit-return/submit-form-9-thumb.webp",
           "full": "videos/submit-return/submit-form-9.webp",
           "thumbWidth": 480,
@@ -343,7 +343,7 @@
           "headline": "Confirm the declaration",
           "caption": "Tick the declaration to confirm the return is accurate.",
           "instruction": "Tick the declaration that the information is true and complete.",
-          "startSeconds": 166,
+          "startSeconds": 148,
           "thumb": "videos/submit-return/submit-form-11-thumb.webp",
           "full": "videos/submit-return/submit-form-11.webp",
           "thumbWidth": 480,
@@ -356,26 +356,26 @@
           "headline": "Authorise again",
           "caption": "Submitting needs a wider grant, so HMRC asks once more. Sign in to HMRC and say yes again.",
           "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations.",
-          "startSeconds": 175,
+          "startSeconds": 157,
           "thumb": "videos/submit-return/authorise-submit-thumb.webp",
           "full": "videos/submit-return/authorise-submit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 290,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 606
+          "fullHeight": 1060
         },
         {
           "scene": "receipt",
           "headline": "Submitted",
           "caption": "Period: the quarter this return covers. Form bundle number: HMRC's reference for this return.",
           "instruction": "Check the period and note the form bundle number on the receipt.",
-          "startSeconds": 207,
+          "startSeconds": 186,
           "thumb": "videos/submit-return/receipt-thumb.webp",
           "full": "videos/submit-return/receipt.webp",
           "thumbWidth": 480,
-          "thumbHeight": 498,
+          "thumbHeight": 472,
           "fullWidth": 1000,
-          "fullHeight": 1038
+          "fullHeight": 986
         },
         {
           "scene": "record",
@@ -383,7 +383,7 @@
           "headline": "Read back what you filed",
           "caption": "Back to the activities, to read the return you filed.",
           "instruction": "Choose Activities to go back to the list of what you can do.",
-          "startSeconds": 229,
+          "startSeconds": 223,
           "thumb": "videos/submit-return/record-1-thumb.webp",
           "full": "videos/submit-return/record-1.webp",
           "thumbWidth": 480,
@@ -397,7 +397,7 @@
           "headline": "Open View VAT Return",
           "caption": "Open the return you have just sent.",
           "instruction": "Choose View VAT Return (HMRC).",
-          "startSeconds": 238,
+          "startSeconds": 232,
           "thumb": "videos/submit-return/record-3-thumb.webp",
           "full": "videos/submit-return/record-3.webp",
           "thumbWidth": 480,
@@ -411,7 +411,7 @@
           "headline": "Choose the period",
           "caption": "Then the period you filed.",
           "instruction": "Enter the start and end dates of the period you filed.",
-          "startSeconds": 245,
+          "startSeconds": 239,
           "thumb": "videos/submit-return/record-5-thumb.webp",
           "full": "videos/submit-return/record-5.webp",
           "thumbWidth": 480,
@@ -425,13 +425,13 @@
           "headline": "Ask HMRC for the record",
           "caption": "Ask HMRC for the return on file.",
           "instruction": "Choose View return to ask HMRC for the return on file.",
-          "startSeconds": 253,
+          "startSeconds": 247,
           "thumb": "videos/submit-return/record-8-thumb.webp",
           "full": "videos/submit-return/record-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 464,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 968
         },
         {
           "scene": "record",
@@ -439,7 +439,7 @@
           "headline": "HMRC sends the record",
           "caption": "HMRC sends back the return as it holds it.",
           "instruction": "Wait for HMRC to send back the return it holds.",
-          "startSeconds": 259,
+          "startSeconds": 254,
           "thumb": "videos/submit-return/record-9-thumb.webp",
           "full": "videos/submit-return/record-9.webp",
           "thumbWidth": 480,
@@ -453,13 +453,51 @@
           "headline": "Your record, as submitted",
           "caption": "This is your record: the totals and the declaration, as submitted.",
           "instruction": "Check the totals and the declaration in your copy against what you submitted.",
-          "startSeconds": 271,
+          "startSeconds": 267,
           "thumb": "videos/submit-return/record-12-thumb.webp",
           "full": "videos/submit-return/record-12.webp",
           "thumbWidth": 480,
           "thumbHeight": 518,
           "fullWidth": 1000,
           "fullHeight": 1080
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Sign in"
+        },
+        {
+          "startSeconds": 12,
+          "label": "Day pass"
+        },
+        {
+          "startSeconds": 25,
+          "label": "Ask HMRC"
+        },
+        {
+          "startSeconds": 48,
+          "label": "Authorise with HMRC"
+        },
+        {
+          "startSeconds": 65,
+          "label": "The periods on file"
+        },
+        {
+          "startSeconds": 82,
+          "label": "Fill in the return"
+        },
+        {
+          "startSeconds": 157,
+          "label": "Authorise again"
+        },
+        {
+          "startSeconds": 186,
+          "label": "Submitted"
+        },
+        {
+          "startSeconds": 223,
+          "label": "Your record"
         }
       ]
     },
