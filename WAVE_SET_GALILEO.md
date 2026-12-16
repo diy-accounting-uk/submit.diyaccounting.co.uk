@@ -43,7 +43,7 @@ Beside (no pull request; run at any time):
 | CWY1 | `.claude/**` only, which goes straight to `main` (the docs exception) |
 | FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
 | AL54 | a setting, on the operator's yes; no code change |
-| DGS13, SUB6, ECR1, OWB1, DLB1 | proofs and reviews of what is on prod already |
+| SUB6, ECR1, OWB1 | proofs and reviews of what is on prod already |
 | ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
 
 Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
