@@ -40,10 +40,10 @@ Beside (no pull request; run at any time):
 
 | Row | Why |
 |---|---|
-| CWY1 | `.claude/**` only, which goes straight to `main` (the docs exception) |
+| CWY1 | the rule and the hook are on `main`; its proof runs during the set |
 | FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
 | AL54 | a setting, on the operator's yes; no code change |
-| SUB6, ECR1, OWB1 | proofs and reviews of what is on prod already |
+| SUB6, ECR1 | proofs of what is on prod already |
 | ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
 
 Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
