@@ -1,0 +1,13 @@
+{
+  "month": "November 2026",
+  "status": "errors",
+  "checkedAt": "2026-12-16T19:20:47.639Z",
+  "emailDate": "2026-12-02 10:31",
+  "subject": "Fraud prevention header validation issues identified for DIY Accounting Submit",
+  "trafficCount": null,
+  "advisories": [],
+  "errors": [
+    "Fraud prevention headers are missing for November 2026. The detail is on the Developer Hub: the production application, \"Fraud prevention\"."
+  ],
+  "needsAction": true
+}
