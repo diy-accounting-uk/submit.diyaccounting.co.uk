@@ -15,9 +15,15 @@ import path from "path";
 export const HEADLINE_CARD_ATTRIBUTE = "data-svc-headline";
 export const CHAPTER_LABEL_ATTRIBUTE = "data-svc-chapter";
 export const POINTER_ATTRIBUTE = "data-svc-pointer";
+export const WAIT_TIMER_ATTRIBUTE = "data-svc-timer";
+export const HEARTBEAT_ATTRIBUTE = "data-svc-heartbeat";
 // The chapter label sits at the left of the viewport and a long chapter name runs into the content column.
 // The drawn pointer, its ring and its trail sit on the field a step names, and would cover the figure a caption reads.
-const OVERLAY_SELECTOR = `[${HEADLINE_CARD_ATTRIBUTE}], [${CHAPTER_LABEL_ATTRIBUTE}], [${POINTER_ATTRIBUTE}]`;
+// The wait timer fades out over the next step's start, so a still taken then catches it part-way.
+// The heartbeat pixel sits in the top-left corner, which a step still does not crop.
+const OVERLAY_SELECTOR = [HEADLINE_CARD_ATTRIBUTE, CHAPTER_LABEL_ATTRIBUTE, POINTER_ATTRIBUTE, WAIT_TIMER_ATTRIBUTE, HEARTBEAT_ATTRIBUTE]
+  .map((attribute) => `[${attribute}]`)
+  .join(", ");
 const HIDE_OVERLAY_TEXT = `${OVERLAY_SELECTOR} { visibility: hidden !important; }`;
 
 /**
@@ -38,7 +44,7 @@ export function stepStillName(sceneId, stepIndex) {
 }
 
 /**
- * Writes the page as it stands now, with the headline card, the chapter label and the drawn pointer hidden, as the step's still,
+ * Writes the page as it stands now, with the headline card, the chapter label, the drawn pointer, the wait timer and the heartbeat pixel hidden, as the step's still,
  * or only the clip's part of it when the step crops its still.
  * The cards are hidden by inline style on the elements, then restored, so a page whose content security
  * policy refuses an injected style sheet (the Collabora editor) still gives a card-free still.
