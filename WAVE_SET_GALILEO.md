@@ -42,7 +42,7 @@ Beside (no pull request; run at any time):
 |---|---|
 | CWY1 | `.claude/**` only, which goes straight to `main` (the docs exception) |
 | FPB1, ETA1, EVD1 | `.md` and `.claude/**` only, straight to `main` (operator, 2026-12-16); FPB1 and ETA1 land before galileo's first push, so the set runs under them |
-| AL54 | a diagnosis and a setting first; a code change, if one, joins submit W1 as its own batch |
+| AL54 | a setting, on the operator's yes; no code change |
 | DGS13, SUB6, ECR1, OWB1, DLB1 | proofs and reviews of what is on prod already |
 | ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
 
