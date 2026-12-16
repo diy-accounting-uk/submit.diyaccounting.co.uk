@@ -13,7 +13,7 @@
 
 ## Status
 
-approved 2026-12-16 (the operator's `/collab-loop galileo`); every wave is merged: spreadsheets on prod, submit's prod deploy running.
+approved 2026-12-16 (the operator's `/collab-loop galileo`); every wave is on prod in both repositories, with RCF1's videos (submit PR #962, prod-c3ae4e1). Open: ERA1's drill and AL54's alarm, both after 2026-12-17 02:20Z.
 
 ## The goal
 
@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: on prod as prod-f729139 (#961), 2026-12-16 10:06Z; the deploy run is green. Left: RCF1's last two videos, the site's new video ids and guide screenshots (`claude/galileo-videos`).
+State: on prod as prod-f729139 (#961), 2026-12-16 10:06Z; the deploy run is green. RCF1's videos and guide pictures followed in #962 (prod-c3ae4e1).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
