@@ -1,0 +1,132 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# WAVE SET GALILEO
+
+## Operator assertions (verbatim)
+
+> build build a /wave-set from the boarded tasks which are ready and include their chains of blocked tasks
+
+> "Wave set galileo: which scope?" Largest, with RCF1 (Recommended) (operator, 2026-12-16).
+
+## Status
+
+defined 2026-12-16.
+
+## The goal
+
+All the work that can run locally runs locally, in as many waves as it needs. Each repository then
+pays for one ci deployment, destroyed after its proofs, and one prod deployment, whose outgoing
+set is destroyed. More local waves are cheap; a second push is not.
+
+## The set
+
+| Repository | Rows | Count |
+|---|---|---|
+| submit | WAF4, ACT1, OFW1, RCF1 | 4 |
+| spreadsheets | MAN28, DGS23 | 2 |
+| www | DEP10 | 1 |
+
+Blocked chains: no blocked task on the board waits on a ready task, so none joins. SUB6b waits for
+LDG15 (held off the board); PAY7 waits for OPAY1 (HMRC); CHL1, PORT2, DEP9 and RTM1 wait for
+outside events.
+
+Proved by the set's own deploys: OECR2 (it needs a ci set from `main` carrying PR #948, which the
+submit ci deploy gives) and AL50 (it needs a prod deploy while two sets stand).
+
+Beside (no pull request; run at any time):
+
+| Row | Why |
+|---|---|
+| CWY1 | `.claude/**` only, which goes straight to `main` (the docs exception) |
+| AL54 | a diagnosis and a setting first; a code change, if one, joins submit W1 as its own batch |
+| DGS13, SUB6, ECR1, OWB1, DLB1 | proofs and reviews of what is on prod already |
+| ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
+
+Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
+for code; the human-driven rows; the blocked rows above.
+
+## Waves
+
+### Submit W1 (`claude/galileo-w01`, from `origin/main`)
+
+| Batch | Rows | Model | Files the batch owns |
+|---|---|---|---|
+| waf | WAF4 | Opus | `infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java` (`OversizedBodyOutsideBookWrite`), `infra/test/java/co/uk/diyaccounting/submit/stacks/EdgeStackTest.java`, `app/functions/mcp/mcpHttp.js` and its unit test |
+| billing | ACT1 | Sonnet | `app/functions/billing/billingWebhookPost.js`, `app/services/hmrcFraudPreventionFeedback.js`, their unit tests |
+| plugin | OFW1 | Sonnet | `mcp/test/plugin.test.js` |
+| results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
+
+State: pending.
+
+### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
+
+| Batch | Rows | Model | Files the batch owns |
+|---|---|---|---|
+| look | RCF1's Welsh strings (`npm run build:welsh`, `i18n/cy.toml`), the guide screenshots (`npm run video:walkthrough`), `visual-review` of the result panels, `ui-ux-pro-max` on the filing journeys | Sonnet | `i18n/cy.toml`, the generated Welsh pages, the guide screenshots |
+
+State: pending.
+
+### Spreadsheets W1 (`claude/galileo-w01` in `../spreadsheets.diyaccounting.co.uk`, from `origin/main`)
+
+| Batch | Rows | Model | Files the batch owns |
+|---|---|---|---|
+| manuals | MAN28 | Sonnet | `app/bin/build-manuals.js`, `app/test/help-page.test.js` or a new manual test, the rebuilt `web/spreadsheets.diyaccounting.co.uk/public/guides/{bst,se,ltd,taxi,payslip}.html` |
+| diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
+
+State: pending.
+
+### Spreadsheets W2 (from W1's gated tip): the look wave
+
+| Batch | Rows | Model | Files the batch owns |
+|---|---|---|---|
+| review | `visual-review` of the five manual pages and of diya-gl.co.uk at 1440, 390 and 320 | Sonnet | screenshots only; fixes go on W2 |
+
+State: pending.
+
+### www W1 (`claude/galileo-w01` in `../www.diyaccounting.co.uk`, from `origin/main`)
+
+| Batch | Rows | Model | Files the batch owns |
+|---|---|---|---|
+| deps | DEP10 | Sonnet | `package.json`, `package-lock.json` |
+
+State: pending.
+
+## Gates
+
+- Each submit wave branch: `scripts/batch-check.sh claude/galileo-w<nn>`; the simulator suites
+  the wave reaches, one at a time under the simulator lock: for RCF1 the VAT, Income Tax and
+  Companies House filing suites and the Company Tax Return suite; `./mvnw clean verify` for WAF4.
+- Spreadsheets: `npm test` (the router) on each wave branch.
+- www: `npm test`, `npm run seo:structured-data-prod` (DEP10's own check).
+- The set branch of each repository: the same gates again, then the push.
+
+## The push
+
+1. Submit: `claude/galileo-set` from W2's gated tip; one PR; `/watch`; the ci proofs; `/auto-merge`
+   with `--merge`; `main`'s prod deploy; the prod proofs.
+2. Spreadsheets and www: one PR each, after their gates; they follow no submit row.
+
+ci proofs (submit): WAF4 (`prepare_vat_return` with the L3 cheese shop's full first quarter, about
+33KB, answers its link through the hosted connector); ACT1 (a test user's checkout on ci records
+its Stripe calls with actor `test-user` in `v_integration_calls`); RCF1 (each result panel shows the
+period and the reference on the simulator and sandbox lanes); OECR2 (on the operator's allow, delete
+the ci set's app image; `ci-env-live-image-missing` fires and reaches Telegram).
+
+Prod proofs: WAF4 (the same call on prod); ACT1 (the next test-mode Stripe calls carry actor
+`test-user`); RCF1 (a filed result panel on prod); AL50 (each `prod-env-*` alarm change reaches
+Telegram once while two sets stand); MAN28 (each live manual page links its own video); DGS23 (the
+five items on https://diya-gl.co.uk); DEP10 (#155 reads fixed).
+
+## After the deploy
+
+- RCF1: record the 9 changed videos again from prod or the simulator lane as each script says,
+  `visual-review` their frames, and republish them in place of the old ids (the operator's yes of
+  2026-12-15 covers these uploads).
+- Destroy the ci sets after their proofs.
+
+## When the set branch fails
+
+Push a prefix: the last gated wave whose rows need nothing from the waves after it. Submit W1 alone
+can go without W2 only if RCF1 is left out of it, because RCF1's Welsh strings are in W2. The rest
+starts the next set, rebased on the new `main`.
