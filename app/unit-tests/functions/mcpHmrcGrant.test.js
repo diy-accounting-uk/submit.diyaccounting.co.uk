@@ -30,7 +30,6 @@ vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await imp
 const { ingestHandler } = await import("@app/functions/mcp/mcpHmrcGrant.js");
 const { resetRememberedActors } = await import("@app/lib/activityAlert.js");
 const { _clearOperatorsCache, warmOperators } = await import("@app/lib/operators.js");
-const { context } = await import("@app/lib/logger.js");
 const { openGrantFor } = await import("@app/lib/mcpHmrcGrantAccess.js");
 
 const ROUTE = "/api/v1/mcp/hmrc-grants";
@@ -338,8 +337,6 @@ describe("mcpHmrcGrant", () => {
 
     async function feedbackActor(starter, sub) {
       const grantId = await grantStartedBy(starter, sub);
-      // Each request is its own invocation, with nothing left in the request context by the last.
-      context.enterWith(new Map());
       recordedCalls.putIntegrationCall.mockClear();
       tokenEndpoint.mockResolvedValueOnce(tokenResponse(200, { specVersion: "3.3", errors: [], warnings: [] }));
       const { response } = await readFeedback(grantId, { validationFeedback: "vat-mtd" }, sub);
