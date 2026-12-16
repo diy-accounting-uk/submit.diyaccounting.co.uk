@@ -13,7 +13,7 @@
 
 ## Status
 
-defined 2026-12-16.
+approved 2026-12-16 (the operator's `/collab-loop galileo`); building wave 1.
 
 ## The goal
 
@@ -56,11 +56,11 @@ for code; the human-driven rows; the blocked rows above.
 | Batch | Rows | Model | Files the batch owns |
 |---|---|---|---|
 | waf | WAF4 | Opus | `infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java` (`OversizedBodyOutsideBookWrite`), `infra/test/java/co/uk/diyaccounting/submit/stacks/EdgeStackTest.java`, `app/functions/mcp/mcpHttp.js` and its unit test |
-| billing | ACT1 | Sonnet | `app/functions/billing/billingWebhookPost.js`, `app/services/hmrcFraudPreventionFeedback.js`, their unit tests |
+| billing | ACT1 | Sonnet | `app/functions/mcp/mcpHmrcGrant.js`, `app/services/hmrcFraudPreventionFeedback.js`, their unit tests |
 | plugin | OFW1 | Sonnet | `mcp/test/plugin.test.js` |
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 
-State: pending.
+State: building since 2026-12-16 01:20Z on the cloud workers: anvil WAF4, bugle ACT1, jasper OFW1, flint RCF1 (design, then the Income Tax pages); garnet integrates and gates. RCF1's Companies House, VAT, CT600 and caption parts go out when flint's design is pushed.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -77,7 +77,7 @@ State: pending.
 | manuals | MAN28 | Sonnet | `app/bin/build-manuals.js`, `app/test/help-page.test.js` or a new manual test, the rebuilt `web/spreadsheets.diyaccounting.co.uk/public/guides/{bst,se,ltd,taxi,payslip}.html` |
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 
-State: pending.
+State: building since 2026-12-16 01:20Z: fusion MAN28, husky DGS23.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
@@ -93,7 +93,7 @@ State: pending.
 |---|---|---|---|
 | deps | DEP10 | Sonnet | `package.json`, `package-lock.json` |
 
-State: pending.
+State: building since 2026-12-16 01:20Z: a local agent, because no worker holds the www repository.
 
 ## Gates
 
@@ -111,13 +111,13 @@ State: pending.
 2. Spreadsheets and www: one PR each, after their gates; they follow no submit row.
 
 ci proofs (submit): WAF4 (`prepare_vat_return` with the L3 cheese shop's full first quarter, about
-33KB, answers its link through the hosted connector); ACT1 (a test user's checkout on ci records
-its Stripe calls with actor `test-user` in `v_integration_calls`); RCF1 (each result panel shows the
+33KB, answers its link through the hosted connector); ACT1 (the connector's feedback call for a test user on ci records actor `test-user` in
+`v_integration_calls`); RCF1 (each result panel shows the
 period and the reference on the simulator and sandbox lanes); OECR2 (on the operator's allow, delete
 the ci set's app image; `ci-env-live-image-missing` fires and reaches Telegram).
 
-Prod proofs: WAF4 (the same call on prod); ACT1 (the next test-mode Stripe calls carry actor
-`test-user`); RCF1 (a filed result panel on prod); AL50 (each `prod-env-*` alarm change reaches
+Prod proofs: WAF4 (the same call on prod); ACT1 (the next feedback call and the next test-mode Stripe calls
+carry actor `test-user`); RCF1 (a filed result panel on prod); AL50 (each `prod-env-*` alarm change reaches
 Telegram once while two sets stand); MAN28 (each live manual page links its own video); DGS23 (the
 five items on https://diya-gl.co.uk); DEP10 (#155 reads fixed).
 
