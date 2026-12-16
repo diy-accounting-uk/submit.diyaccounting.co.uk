@@ -309,16 +309,6 @@
         { "action": "rest" },
         { "action": "hold", "ms": 2500 },
         {
-          "action": "point",
-          "target": "#selfEmploymentPeriodResults .receipt-item strong:text-is(\"HMRC reference\")",
-          "dwellMs": 600,
-          "caption": "The result shows the period and the HMRC reference.",
-          "headline": "The period and HMRC's reference",
-          "keyWord": "reference"
-        },
-        { "action": "rest" },
-        { "action": "hold", "ms": 2500 },
-        {
           "action": "still",
           "name": "quarterly-from-books-result"
         },

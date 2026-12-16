@@ -185,6 +185,15 @@ describe("every scene script in the repo", () => {
       }
     }
   });
+
+  test.each(names)("%s gives no two captioned steps in a row of one scene the same caption", (name) => {
+    for (const scene of readSceneScript(name).scenes) {
+      const captions = scene.steps.filter((step) => step.caption).map((step) => step.caption);
+      captions.slice(1).forEach((caption, index) => {
+        expect(caption, `${name} ${scene.id}: "${caption}" twice in a row`).not.toBe(captions[index]);
+      });
+    }
+  });
 });
 
 describe("auth", () => {
