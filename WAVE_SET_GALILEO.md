@@ -25,8 +25,8 @@ set is destroyed. More local waves are cheap; a second push is not.
 
 | Repository | Rows | Count |
 |---|---|---|
-| submit | WAF4, ACT1, OFW1, RCF1 | 4 |
-| spreadsheets | MAN28, DGS23 | 2 |
+| submit | WAF4, ACT1, OFW1, RCF1, SUB6, ERA1 | 6 |
+| spreadsheets | MAN28, DGS23, SUB6 | 3 |
 | www | DEP10 | 1 |
 
 Blocked chains: no blocked task on the board waits on a ready task, so none joins. SUB6b waits for
@@ -42,9 +42,8 @@ Beside (no pull request; run at any time):
 |---|---|
 | CWY1 | the rule and the hook are on `main`; its proof runs during the set |
 | FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
-| AL54 | a setting, on the operator's yes; no code change |
-| SUB6, ECR1 | proofs of what is on prod already |
-| ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
+| AL54 | closes alarm #957 after 2026-12-17 02:20Z |
+| ECR1 | a proof of what is on prod already |
 
 Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
 for code; the human-driven rows; the blocked rows above.
@@ -59,16 +58,17 @@ for code; the human-driven rows; the blocked rows above.
 | billing | ACT1 | Sonnet | `app/functions/mcp/mcpHmrcGrant.js`, `app/services/hmrcFraudPreventionFeedback.js`, their unit tests |
 | plugin | OFW1 | Sonnet | `mcp/test/plugin.test.js` |
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
+| sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01`: OFW1 ba88b3eb93, RCF1's shared panel and self-employment quarterly page. Building: anvil WAF4; bugle ACT1; flint RCF1 Income Tax pages (`rcf1-itsa`); harbour RCF1 Companies House, VAT and CT600 (`rcf1-ch`); cyclone RCF1 scene captions (`rcf1-videos`). RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
+State: built, W1 and W2 on one branch, `claude/galileo-w01` (77380ab0d3); every row has landed, with its Welsh, and the filing results passed `visual-review` and `ui-ux-pro-max`. In its one gate on garnet since 2026-12-16 04:17Z, in two tasks: `gate-a-9278ebc` (Java, the connector tests, the simulator suites that the last landing cannot reach), then `gate-b-77380ab` (npm test, the browser tests, the lint gates, the Companies House and Company Tax Return suites). Then `claude/galileo-set` from the gated tree, one push, one PR. ETA, read 04:45Z: the push about 06:30Z, the merge about 08:15Z, prod about 09:15Z (70 minutes for ci, 60 for prod).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
 | Batch | Rows | Model | Files the batch owns |
 |---|---|---|---|
-| look | RCF1's Welsh strings (`npm run build:welsh`, `i18n/cy.toml`), the guide screenshots (`npm run video:walkthrough`), `visual-review` of the result panels, `ui-ux-pro-max` on the filing journeys | Sonnet | `i18n/cy.toml`, the generated Welsh pages, the guide screenshots |
+| look | RCF1's Welsh strings (`npm run build:welsh`, `i18n/cy.toml`), `visual-review` of the result panels, `ui-ux-pro-max` on the filing journeys | Sonnet | `i18n/cy.toml`, the generated Welsh pages |
 
-State: pending.
+State: landed on `claude/galileo-w01`, so the set has no `claude/galileo-w02`.
 
 ### Spreadsheets W1 (`claude/galileo-w01` in `../spreadsheets.diyaccounting.co.uk`, from `origin/main`)
 
@@ -76,8 +76,9 @@ State: pending.
 |---|---|---|---|
 | manuals | MAN28 | Sonnet | `app/bin/build-manuals.js`, `app/test/help-page.test.js` or a new manual test, the rebuilt `web/spreadsheets.diyaccounting.co.uk/public/guides/{bst,se,ltd,taxi,payslip}.html` |
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
+| sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: building since 2026-12-16 01:20Z: fusion MAN28, husky DGS23.
+State: on spreadsheets #253 (`claude/galileo-set`, 9243306a6). Gated GREEN by husky on ebea207af; the three-label commit after it passed the four specs it reaches, and the pull request's CI runs the full tiers on it. FPB1's copy is on `main`.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
@@ -85,7 +86,7 @@ State: building since 2026-12-16 01:20Z: fusion MAN28, husky DGS23.
 |---|---|---|---|
 | review | `visual-review` of the five manual pages and of diya-gl.co.uk at 1440, 390 and 320 | Sonnet | screenshots only; fixes go on W2 |
 
-State: pending.
+State: passed at 1440, 390 and 320. Four older faults are DGS24 on the board, in no set.
 
 ### www W1 (`claude/galileo-w01` in `../www.diyaccounting.co.uk`, from `origin/main`)
 
@@ -93,7 +94,7 @@ State: pending.
 |---|---|---|---|
 | deps | DEP10 | Sonnet | `package.json`, `package-lock.json` |
 
-State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 passed); on prod as www PR #69, merged as 7023863, 2026-12-16; Dependabot #155 reads fixed.
+State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 passed); on prod as www PR #69, merged as 7023863, 2026-12-16.
 
 ## Gates
 
@@ -113,20 +114,21 @@ State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 pa
 ci proofs (submit): WAF4 (`prepare_vat_return` with the L3 cheese shop's full first quarter, about
 33KB, answers its link through the hosted connector); ACT1 (the connector's feedback call for a test user on ci records actor `test-user` in
 `v_integration_calls`); RCF1 (each result panel shows the
-period and the reference on the simulator and sandbox lanes); OECR2 (on the operator's allow, delete
+period and the reference on the simulator and sandbox lanes); OECR2 (approved by the operator on 2026-12-16: delete
 the ci set's app image; `ci-env-live-image-missing` fires and reaches Telegram).
 
 Prod proofs: WAF4 (the same call on prod); ACT1 (the next feedback call and the next test-mode Stripe calls
 carry actor `test-user`); RCF1 (a filed result panel on prod); AL50 (each `prod-env-*` alarm change reaches
 Telegram once while two sets stand); MAN28 (each live manual page links its own video); DGS23 (the
-five items on https://diya-gl.co.uk); DEP10 (#155 reads fixed).
+five items on https://diya-gl.co.uk); SUB6 (the button's link and a dropped sample file are refused); DEP10 (#155 reads fixed).
 
 ## After the deploy
 
-- RCF1: record the 9 changed videos again from prod or the simulator lane as each script says,
-  `visual-review` their frames, and republish them in place of the old ids (the operator's yes of
-  2026-12-15 covers these uploads).
-- Destroy the ci sets after their proofs.
+- RCF1: record the 10 changed videos again, each on the lane its script names (the board's RCF1
+  lists them; the three on ci before the ci set is destroyed), cut the guide screenshots from them
+  (`npm run video:walkthrough`), `visual-review` those frames, and republish the videos in place of
+  the old ids (the operator's yes of 2026-12-15 covers nine uploads, of 2026-12-16 the tenth).
+- OECR2 last on the ci set, because the set has no app image after it. Then destroy the ci sets.
 
 ## When the set branch fails
 
