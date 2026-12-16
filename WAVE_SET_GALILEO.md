@@ -45,7 +45,7 @@ Beside (no pull request; run at any time):
 | AL54 | closes alarm #957 after 2026-12-17 02:20Z |
 | ECR1 | a proof of what is on prod already |
 
-Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
+Left out: the waiting rows (AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
 for code; the human-driven rows; the blocked rows above.
 
 ## Waves
