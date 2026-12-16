@@ -1,0 +1,13 @@
+Fraud prevention header validation issues identified for DIY Accounting Submit
+Dear Developer
+Your application has missing fraud prevention headers.
+In production, in November 2026, DIY Accounting Submit does not meet the fraud prevention specification.
+What you need to do
+To find out how to fix issues with your headers, you need to follow these steps.
+Log in to Developer Hub.
+Go to 'View all applications'.
+Select your Production application.
+Select 'Fraud prevention'.
+You can now check your application at any time.
+You are required by law to submit header data for the VAT (Making Tax Digital) and Income Tax Self Assessment (MTD) APIs. This includes all associated APIs and endpoints.
+From HMRC Transaction Monitoring team

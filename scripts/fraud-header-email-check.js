@@ -5,7 +5,7 @@
 // scripts/fraud-header-email-check.js
 //
 // Reads HMRC's monthly fraud prevention header report out of the gyb mail mirror at the
-// workspace root, parses it with app/lib/fraudPreventionHeaderReport.js, and alerts the
+// workspace root, parses it with scripts/lib/fraudPreventionHeaderReport.js, and alerts the
 // operational Telegram chat through the shared activity bus when the month needs a look:
 // advisories, errors, zero traffic, or the report never turned up.
 //
@@ -36,14 +36,19 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { parseFraudPreventionHeaderReport } from "../app/lib/fraudPreventionHeaderReport.js";
+import { parseFraudPreventionHeaderReport } from "./lib/fraudPreventionHeaderReport.js";
 import { publishActivityEvent } from "../app/lib/activityAlert.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.join(__dirname, "..");
 
 const FRAUD_PREVENTION_FROM = "noreply@tax.service.gov.uk";
-const FRAUD_PREVENTION_SUBJECT = "fraud prevention headers for diy accounting submit";
+// HMRC's monthly report subjects: the correct, advisories and zero-traffic reports share the first;
+// the report of a month with missing or invalid headers carries the second.
+const FRAUD_PREVENTION_SUBJECTS = [
+  "fraud prevention headers for diy accounting submit",
+  "fraud prevention header validation issues identified for diy accounting submit",
+];
 const REPORT_DUE_DAY = 10;
 
 const MONTH_NAMES = [
@@ -103,13 +108,15 @@ export function readIndexRows(indexPath) {
 
 /**
  * True when an INDEX.tsv row is one of HMRC's fraud prevention header report emails for this
- * application (any of the three subject variants: correct, advisories, or zero traffic).
+ * application: the correct, advisories and zero-traffic subjects, or the validation issues subject
+ * of a month with missing or invalid headers.
  *
  * @param {ReturnType<typeof parseIndexLine>} row
  * @returns {boolean}
  */
 export function isFraudPreventionHeaderRow(row) {
-  return row.from.toLowerCase().includes(FRAUD_PREVENTION_FROM) && row.subject.toLowerCase().includes(FRAUD_PREVENTION_SUBJECT);
+  const subject = row.subject.toLowerCase();
+  return row.from.toLowerCase().includes(FRAUD_PREVENTION_FROM) && FRAUD_PREVENTION_SUBJECTS.some((variant) => subject.includes(variant));
 }
 
 /**

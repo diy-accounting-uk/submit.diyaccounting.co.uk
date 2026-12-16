@@ -5,21 +5,22 @@
 // - **Use when:** HMRC's monthly fraud-prevention header feedback email must be checked or tracked.
 // - **Does:** fraudPreventionHeaderReport.js parses HMRC's monthly fraud-prevention header feedback email for a reported month. scripts/fraud-header-email-check.js reads that email on a laptop launchd schedule and alerts Telegram when a month needs review. scripts/compliance-fraud-headers-rows.js turns the resulting decision records into compliance-dashboard rows.
 // - **Run:** `node scripts/fraud-header-email-check.js`; `node scripts/compliance-fraud-headers-rows.js <checkedAt> [directory]`
-// - **Entry:** `app/lib/fraudPreventionHeaderReport.js:parseFraudPreventionHeaderReport`; `scripts/fraud-header-email-check.js:checkFraudPreventionHeaders`; `scripts/compliance-fraud-headers-rows.js:toRow`
-// - **Files:** app/lib/fraudPreventionHeaderReport.js, app/unit-tests/lib/fraudPreventionHeaderReport.test.js, scripts/fraud-header-email-check.js, app/unit-tests/scripts/fraudHeaderEmailCheck.test.js, scripts/compliance-fraud-headers-rows.js, app/unit-tests/scripts/complianceFraudHeadersRows.test.js, hmrc-fraud-prevention.md
+// - **Entry:** `scripts/lib/fraudPreventionHeaderReport.js:parseFraudPreventionHeaderReport`; `scripts/fraud-header-email-check.js:checkFraudPreventionHeaders`; `scripts/compliance-fraud-headers-rows.js:toRow`
+// - **Files:** scripts/lib/fraudPreventionHeaderReport.js, app/unit-tests/scripts/fraudPreventionHeaderReport.test.js, scripts/fraud-header-email-check.js, app/unit-tests/scripts/fraudHeaderEmailCheck.test.js, scripts/compliance-fraud-headers-rows.js, app/unit-tests/scripts/complianceFraudHeadersRows.test.js, hmrc-fraud-prevention.md
 // - **Keywords:** fraud prevention compliance, monthly feedback email, launchd, telegram alert, compliance dashboard, gyb mail mirror
 // - **Related:** HMRC-25
 // @end-capability
 
-// app/lib/fraudPreventionHeaderReport.js
+// scripts/lib/fraudPreventionHeaderReport.js
 //
 // Parses HMRC's monthly fraud prevention header feedback email (from HMRC's Transaction
-// Monitoring team). Each email reports on the previous calendar month and carries exactly one
-// of three outcomes: the headers are correct, the headers have advisories to review, or the
-// application sent no requests at all that month. HMRC's own developer guide additionally names
-// "Missing", "Invalid" and "Errors" as header statuses shown on the Developer Hub dashboard
-// alongside "Advisories", so the errors sentence is matched using the same template as the
-// advisories one even though no error-status email has been seen yet.
+// Monitoring team). Each email reports on the previous calendar month and carries one of four
+// outcomes: the headers are correct, the headers have advisories to review, the application sent
+// no requests at all that month, or the headers have faults. The fault email ("Fraud prevention
+// header validation issues identified for ...") says "Your application has missing fraud
+// prevention headers" and "In production, in <month>, <app> does not meet the fraud prevention
+// specification"; it reads as errors that need action, and its detail is on the Developer Hub
+// under the production application's "Fraud prevention".
 
 const MONTH_YEAR_PATTERN = "([A-Za-z]+ \\d{4})";
 
@@ -27,6 +28,7 @@ const ZERO_TRAFFIC_RE = new RegExp(`has not sent any requests in\\s+${MONTH_YEAR
 const IN_PRODUCTION_MONTH_RE = new RegExp(`in production,\\s*in\\s+${MONTH_YEAR_PATTERN}`, "i");
 const ADVISORIES_RE = /has advisories that you need to review/i;
 const ERRORS_RE = /has errors that you need to (?:fix|review)/i;
+const MISSING_HEADERS_RE = /has missing fraud prevention headers|does not meet the fraud prevention specification/i;
 
 /**
  * Extract the report month (e.g. "April 2026") from an HMRC fraud prevention header email.
@@ -77,6 +79,11 @@ export function parseFraudPreventionHeaderReport(emailText) {
   const errors = [];
   if (ERRORS_RE.test(emailText)) {
     errors.push(`Fraud prevention headers have errors to fix for ${month}.`);
+  }
+  if (MISSING_HEADERS_RE.test(emailText)) {
+    errors.push(
+      `Fraud prevention headers are missing for ${month}. The detail is on the Developer Hub: the production application, "Fraud prevention".`,
+    );
   }
 
   const needsAction = advisories.length > 0 || errors.length > 0 || isZeroTraffic;

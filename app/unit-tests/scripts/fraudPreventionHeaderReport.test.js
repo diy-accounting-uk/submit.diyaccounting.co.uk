@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-// app/unit-tests/lib/fraudPreventionHeaderReport.test.js
+// app/unit-tests/scripts/fraudPreventionHeaderReport.test.js
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
-import { parseFraudPreventionHeaderReport } from "../../lib/fraudPreventionHeaderReport.js";
+import { parseFraudPreventionHeaderReport } from "../../../scripts/lib/fraudPreventionHeaderReport.js";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "fraudPreventionHeaderReport");
 
@@ -45,6 +45,19 @@ describe("parseFraudPreventionHeaderReport", () => {
     expect(result.trafficCount).toBe(0);
     expect(result.advisories).toEqual([]);
     expect(result.errors).toEqual([]);
+    expect(result.needsAction).toBe(true);
+  });
+
+  it("reads a month with missing headers as an error that needs action", () => {
+    const result = parseFraudPreventionHeaderReport(readFixture("missing-headers.txt"));
+
+    expect(result.month).toBe("November 2026");
+    expect(result.trafficCount).toBeNull();
+    expect(result.advisories).toEqual([]);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toContain("missing for November 2026");
+    expect(result.errors[0]).toContain("Developer Hub");
+    expect(result.errors[0]).toContain('"Fraud prevention"');
     expect(result.needsAction).toBe(true);
   });
 

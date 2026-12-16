@@ -4,7 +4,7 @@
 // app/unit-tests/scripts/fraudHeaderEmailCheck.test.js
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -77,6 +77,17 @@ describe("isFraudPreventionHeaderRow", () => {
     expect(isFraudPreventionHeaderRow({ ...base, subject: "Fraud prevention headers for DIY Accounting Submit" })).toBe(true);
     expect(isFraudPreventionHeaderRow({ ...base, subject: "Improve fraud prevention headers for DIY Accounting Submit" })).toBe(true);
     expect(isFraudPreventionHeaderRow({ ...base, subject: "Check fraud prevention headers for DIY Accounting Submit" })).toBe(true);
+  });
+
+  it("matches HMRC's subject for a month with missing or invalid headers", () => {
+    const base = { from: "HMRC fraud prevention <noreply@tax.service.gov.uk>", mailbox: "antony@diyaccounting.co.uk" };
+    expect(
+      isFraudPreventionHeaderRow({ ...base, subject: "Fraud prevention header validation issues identified for DIY Accounting Submit" }),
+    ).toBe(true);
+  });
+
+  it("rejects HMRC's payment confirmation from the same address", () => {
+    expect(isFraudPreventionHeaderRow({ from: "HMRC <noreply@tax.service.gov.uk>", subject: "HMRC payment confirmation" })).toBe(false);
   });
 
   it("rejects an unrelated email even from the same address", () => {
@@ -231,6 +242,37 @@ describe("checkFraudPreventionHeaders against the fixture mirror", () => {
     // September 2026 looked like finds nothing that matches, so it falls back to missing/pending.
     const { decision } = checkFraudPreventionHeaders({ mailDir, now: new Date("2026-10-15T00:00:00Z") });
     expect(decision.status).toBe("missing");
+  });
+
+  it("reads HMRC's fault email for a month with missing headers as errors, never missing", () => {
+    const faultMailDir = mkdtempSync(path.join(tmpdir(), "fraud-header-fault-"));
+    try {
+      const emlDir = path.join(faultMailDir, "antony@diyaccounting.co.uk", "2026", "12", "2");
+      mkdirSync(emlDir, { recursive: true });
+      const subject = "Fraud prevention header validation issues identified for DIY Accounting Submit";
+      const body = readFileSync(path.join(fixturesDir, "..", "fraudPreventionHeaderReport", "missing-headers.txt"), "utf8");
+      writeFileSync(
+        path.join(emlDir, "fault.eml"),
+        `From: HMRC <noreply@tax.service.gov.uk>\nSubject: ${subject}\nContent-Type: text/plain; charset=utf-8\n\n${body}`,
+      );
+      writeFileSync(
+        path.join(faultMailDir, "INDEX.tsv"),
+        [
+          "date\tmailbox\tfrom\tto\tsubject\tattachments\tpath",
+          `2026-12-02 10:31\tantony@diyaccounting.co.uk\tHMRC <noreply@tax.service.gov.uk>\tantony@diyaccounting.co.uk\t${subject}\t\tantony@diyaccounting.co.uk/2026/12/2/fault.eml`,
+          "",
+        ].join("\n"),
+      );
+
+      const { decision, expectedMonth } = checkFraudPreventionHeaders({ mailDir: faultMailDir, now: new Date("2026-12-12T09:00:00Z") });
+
+      expect(expectedMonth.label).toBe("November 2026");
+      expect(decision.status).toBe("errors");
+      expect(decision.needsAction).toBe(true);
+      expect(decision.subject).toBe(subject);
+    } finally {
+      rmSync(faultMailDir, { recursive: true, force: true });
+    }
   });
 
   it("is pending when the mirror has no fraud prevention rows at all and the month isn't overdue", () => {
