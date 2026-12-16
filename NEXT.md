@@ -47,7 +47,6 @@ The diya-gl.co.uk row (DGS24) uses `../private.diyaccounting.co.uk/engineering/s
 
 ## In flight
 
-- [ ] **VXL8. Delete the two old Income Tax videos.** The new videos are public (`xTA24rIopbQ`, `bIysN9ik-lo`), and prod, the playlists and the guide pictures use them since 2026-12-16 15:07Z. PR #963 (`claude/galileo-itsa-videos`) brings `main` level. Left, in order: (1) merge it with `--subject "skip: …"`, so that the merge starts no prod deploy; the nightly deploy at 04:11Z then brings prod level. (2) Check that no live page names an old id, then permanently delete `XT5KXfDZHHg` and `8o7J6SczyFM` (the operator approved this on 2026-12-16). Delete only after the merge, because a deploy of an older `main` would link the deleted videos again. No listing, private document or mail names either id (searched 2026-12-16 15:07Z). **Source**: cyclone's report for `books-video-lane`, 2026-12-16. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Repository**: submit.
 
 ## Machine-only
 
