@@ -10,6 +10,9 @@
  *
  * Usage:
  *   node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>] [--no-erasure-record]
+ *   node scripts/erasures-since.js <environment-name> --latest [--table <table-name>]
+ *
+ * --latest prints the time of the record's latest erasure, or nothing when it holds none.
  *
  * --table reads a copy of the record under another name, such as the one the disaster recovery
  * script restores from the backup account's vault.
@@ -40,6 +43,17 @@ export function erasuresAfter(records, recoveryPoint) {
   if (Number.isNaN(point)) throw new Error(`The recovery point ${recoveryPoint} is not a time`);
   const hashedSubs = records.filter((record) => Date.parse(record.erasedAt) > point).map((record) => record.hashedSub);
   return [...new Set(hashedSubs)];
+}
+
+/**
+ * The time of the latest erasure, as the record holds it, or null when the record holds none.
+ * @param {{hashedSub: string, erasedAt: string}[]} records
+ * @returns {string | null}
+ */
+export function latestErasure(records) {
+  const times = records.map((record) => record.erasedAt).filter((erasedAt) => !Number.isNaN(Date.parse(erasedAt)));
+  if (times.length === 0) return null;
+  return times.reduce((latest, erasedAt) => (Date.parse(erasedAt) > Date.parse(latest) ? erasedAt : latest));
 }
 
 /**
@@ -120,24 +134,32 @@ export async function readErasureRecord(docClient, tableName) {
  */
 export function parseArgs(args) {
   const withoutRecord = args.includes("--no-erasure-record");
-  const rest = args.filter((arg) => arg !== "--no-erasure-record");
+  const latest = args.includes("--latest");
+  const rest = args.filter((arg) => arg !== "--no-erasure-record" && arg !== "--latest");
   const tableAt = rest.indexOf("--table");
   const tableName = tableAt === -1 ? null : rest[tableAt + 1];
   if (tableAt !== -1 && !tableName) throw new Error("--table takes a table name");
   const positional = tableAt === -1 ? rest : rest.filter((unused, index) => index !== tableAt && index !== tableAt + 1);
   const [environmentName, recoveryPoint] = positional;
-  if (!environmentName || !recoveryPoint) {
+  if (!environmentName || (!recoveryPoint && !latest) || (recoveryPoint && latest)) {
     throw new Error(
-      "Usage: node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>] [--no-erasure-record]",
+      "Usage: node scripts/erasures-since.js <environment-name> <recovery-point ISO time> [--table <table-name>] [--no-erasure-record]\n" +
+        "       node scripts/erasures-since.js <environment-name> --latest [--table <table-name>]",
     );
   }
+  if (latest) return { environmentName, latest, tableName: tableName || `${environmentName}-env-erasures` };
   return { environmentName, recoveryPoint, tableName: tableName || `${environmentName}-env-erasures`, withoutRecord };
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  const { recoveryPoint, tableName, withoutRecord } = parseArgs(args);
+  const { recoveryPoint, tableName, withoutRecord, latest } = parseArgs(args);
   const dynamoClient = new DynamoDBClient({ region: process.env.AWS_REGION || "eu-west-2" });
+  if (latest) {
+    const time = latestErasure(await readErasureRecord(DynamoDBDocumentClient.from(dynamoClient), tableName));
+    if (time) console.log(time);
+    return;
+  }
   if (!args.includes("--table")) {
     const { readRecord, warning } = await recordCoverage(dynamoClient, tableName, recoveryPoint, { withoutRecord });
     if (warning) console.error(`WARNING: ${warning}`);

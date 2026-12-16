@@ -37,15 +37,40 @@ describe("restore-drill.yml", () => {
     expect(stepNamed("Set up the toolchain").uses).toBe("./.github/actions/setup-toolchain");
   });
 
-  it("copies and restores the erasure record with the critical tables", () => {
-    const copy = stepNamed("Copy each prod table's recovery point into ci's vault").run;
-    const restore = stepNamed("Restore each copied recovery point in ci").run;
-    expect(copy).toContain("for TABLE in receipts bundles hmrc-api-requests passes subscriptions erasures; do");
-    expect(restore).toContain("for TABLE in receipts bundles hmrc-api-requests passes subscriptions erasures; do");
+  it("restores and reads the erasure record before it chooses and copies the data tables' recovery points", () => {
+    const order = [
+      "Copy the erasure record's newest recovery point into ci's vault",
+      "Restore the erasure record and read its latest erasure",
+      "Configure AWS role via GitHub OIDC (backup account, data tables)",
+      "Copy each data table's recovery point into ci's vault",
+      "Configure AWS role via GitHub OIDC (ci, data tables)",
+      "Restore each copied data table in ci",
+    ].map(indexOfStep);
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(stepNamed("Copy the erasure record's newest recovery point into ci's vault").run).toContain(
+      "scripts/restore-drill.sh copy erasures",
+    );
+    expect(stepNamed("Restore the erasure record and read its latest erasure").run).toContain(
+      "node scripts/erasures-since.js prod --latest --table ci-restore-erasures",
+    );
+    expect(stepNamed("Copy each data table's recovery point into ci's vault").run).toContain(
+      'scripts/restore-drill.sh copy-before "${LATEST_ERASURE}" receipts bundles hmrc-api-requests passes subscriptions',
+    );
+    expect(stepNamed("Restore each copied data table in ci").run).toContain(
+      "scripts/restore-drill.sh restore receipts bundles hmrc-api-requests passes subscriptions",
+    );
+  });
+
+  it("states each table's recovery point and the latest erasure in the summary", () => {
+    const publish = stepNamed("Publish the result").run;
+    expect(publish).toContain("| Source table | Result | Recovery point | Point chosen |");
+    expect(publish).toContain('echo "Latest erasure in the restored record: ${LATEST_ERASURE}."');
+    expect(publish).toContain("each data table restored from its newest recovery point");
   });
 
   it("erases again after the restores and before the restored tables are deleted", () => {
-    expect(indexOfStep(ERASE_AGAIN)).toBeGreaterThan(indexOfStep("Restore each copied recovery point in ci"));
+    expect(indexOfStep(ERASE_AGAIN)).toBeGreaterThan(indexOfStep("Restore each copied data table in ci"));
     expect(indexOfStep(ERASE_AGAIN)).toBeLessThan(indexOfStep("Delete the tables this run created"));
     expect(stepNamed(ERASE_AGAIN).if).toBe("always()");
   });
@@ -55,6 +80,49 @@ describe("restore-drill.yml", () => {
     expect(publish.env.ERASED_AGAIN).toBe("${{ steps.erase-again.outputs.erased_again }}");
     expect(publish.run).toContain('echo "Subjects erased again: ${ERASED_AGAIN:--}"');
     expect(publish.run).toContain('if [ "${ERASURE_STATUS:-1}" != "0" ]; then');
+  });
+
+  describe("the choice of a data table's recovery point", () => {
+    let dir;
+    const POINTS = {
+      RecoveryPoints: [
+        { RecoveryPointArn: "rp-1", ResourceArn: "arn:table", Status: "COMPLETED", CreationDate: "2026-12-01T02:05:12.345000+00:00" },
+        { RecoveryPointArn: "rp-2", ResourceArn: "arn:table", Status: "COMPLETED", CreationDate: "2026-12-02T02:05:12.345000+00:00" },
+        { RecoveryPointArn: "rp-3", ResourceArn: "arn:table", Status: "COMPLETED", CreationDate: "2026-12-03T02:05:12.345000+00:00" },
+        { RecoveryPointArn: "rp-running", ResourceArn: "arn:table", Status: "RUNNING", CreationDate: "2026-12-02T12:00:00.000000+00:00" },
+        { RecoveryPointArn: "rp-other", ResourceArn: "arn:other", Status: "COMPLETED", CreationDate: "2026-12-02T09:00:00.000000+00:00" },
+      ],
+    };
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), "restore-drill-choice-"));
+      writeFileSync(join(dir, "aws"), `#!/bin/bash\ncat <<'JSON'\n${JSON.stringify(POINTS)}\nJSON\n`);
+      chmodSync(join(dir, "aws"), 0o755);
+    });
+
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    function choose(latestErasure) {
+      const run = spawnSync("bash", ["scripts/restore-drill.sh", "choose", latestErasure, "arn:table"], {
+        env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, AWS_REGION: "eu-west-2", CROSS_ACCOUNT_VAULT_NAME: "vault" },
+        encoding: "utf8",
+      });
+      expect(run.status, run.stderr).toBe(0);
+      const [point, reason] = run.stdout.trim().split("\t");
+      return { arn: JSON.parse(point).RecoveryPointArn, reason };
+    }
+
+    it("takes the newest completed point older than the latest erasure", () => {
+      expect(choose("2026-12-02T10:00:00.000Z")).toEqual({ arn: "rp-2", reason: "newest point before the latest erasure" });
+    });
+
+    it("takes the newest point, and says why, when the record holds no erasure or no point is older", () => {
+      expect(choose("")).toEqual({ arn: "rp-3", reason: "newest point: the erasure record holds no erasure" });
+      expect(choose("2026-11-01T00:00:00.000Z")).toEqual({
+        arn: "rp-3",
+        reason: "newest point: the vault holds no point older than the latest erasure",
+      });
+    });
   });
 
   describe("the second deletion", () => {
@@ -70,7 +138,7 @@ describe("restore-drill.yml", () => {
 
     const read = (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), "utf8") : "");
 
-    function runStep({ results, copies }) {
+    function runStep({ results, copies, latestErasure }) {
       writeFileSync(join(dir, "restore-drill-results.tsv"), results.map((row) => `${row}\n`).join(""));
       writeFileSync(join(dir, "restore-drill-copies.tsv"), copies.map((row) => `${row}\n`).join(""));
       const script = stepNamed(ERASE_AGAIN).run.replaceAll("/tmp/", `${dir}/`);
@@ -81,6 +149,7 @@ describe("restore-drill.yml", () => {
           NODE_LOG: join(dir, "node.log"),
           GITHUB_OUTPUT: join(dir, "output"),
           GITHUB_ENV: join(dir, "env"),
+          ...(latestErasure ? { LATEST_ERASURE: latestErasure } : {}),
         },
         encoding: "utf8",
       });
@@ -138,6 +207,30 @@ describe("restore-drill.yml", () => {
       expect(read("restore-drill-erased-again.tsv")).toContain(
         "record copy taken 2026-12-02T03:00:00Z, before this point: erasures in between are not named",
       );
+    });
+
+    it("fails the drill when the record holds an erasure after a table's point and nobody was erased again", () => {
+      const run = runStep({
+        results: ["prod-env-receipts\tpass\t3\t-\t2048\t60", "prod-env-erasures\tpass\t1\t-\t512\t60"],
+        copies: [copyRow("prod-env-receipts", "2026-12-02T03:00:00Z"), copyRow("prod-env-erasures", "2026-12-04T03:00:00Z")],
+        latestErasure: "2026-12-03T10:00:00.000Z",
+      });
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.stdout).toContain("none was erased again from ci-restore-receipts");
+      expect(read("env")).toContain("ERASURE_STATUS=1");
+      expect(read("restore-drill-erased-again.tsv")).toContain("ci-restore-receipts\t2026-12-02T03:00:00Z\tnone-erased (0)");
+    });
+
+    it("passes a table whose point is after the latest erasure with nobody to erase again", () => {
+      const run = runStep({
+        results: ["prod-env-receipts\tpass\t3\t-\t2048\t60", "prod-env-erasures\tpass\t1\t-\t512\t60"],
+        copies: [copyRow("prod-env-receipts", "2026-12-04T03:00:00Z"), copyRow("prod-env-erasures", "2026-12-04T03:00:00Z")],
+        latestErasure: "2026-12-03T10:00:00.000Z",
+      });
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(read("env")).toContain("ERASURE_STATUS=0");
     });
 
     it("fails the drill and erases nothing when the erasure record did not restore", () => {

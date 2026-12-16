@@ -7,7 +7,7 @@ import { describe, test, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { DescribeTableCommand } from "@aws-sdk/client-dynamodb";
-import { erasuresAfter, parseArgs, readErasureRecord, recordCoverage } from "../../../scripts/erasures-since.js";
+import { erasuresAfter, latestErasure, parseArgs, readErasureRecord, recordCoverage } from "../../../scripts/erasures-since.js";
 
 const RECOVERY_POINT = "2026-11-01T03:00:00.000Z";
 
@@ -116,6 +116,25 @@ describe("the erasures after a recovery point", () => {
     expect(parseArgs(["--table", "copy", "prod", RECOVERY_POINT])).toMatchObject({ environmentName: "prod", tableName: "copy" });
     expect(() => parseArgs(["prod"])).toThrow("Usage");
     expect(() => parseArgs(["prod", RECOVERY_POINT, "--table"])).toThrow("--table takes a table name");
+  });
+
+  test("--latest asks for the latest erasure and takes no recovery point", () => {
+    expect(parseArgs(["prod", "--latest", "--table", "ci-restore-erasures"])).toEqual({
+      environmentName: "prod",
+      latest: true,
+      tableName: "ci-restore-erasures",
+    });
+    expect(() => parseArgs(["prod", "--latest", RECOVERY_POINT])).toThrow("Usage");
+  });
+
+  test("the latest erasure is the latest time in the record, and null for an empty record", () => {
+    const records = [
+      { hashedSub: "a", erasedAt: "2026-11-02T00:00:00.000Z" },
+      { hashedSub: "b", erasedAt: "2026-11-20T10:00:00.000Z" },
+      { hashedSub: "c", erasedAt: "2026-11-05T00:00:00.000Z" },
+    ];
+    expect(latestErasure(records)).toBe("2026-11-20T10:00:00.000Z");
+    expect(latestErasure([])).toBeNull();
   });
 
   test("each restore script names --no-erasure-record in its usage text and passes it to the erasure read", () => {

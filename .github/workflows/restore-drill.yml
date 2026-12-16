@@ -9,15 +9,18 @@ run-name: "Restore drill: ${{ inputs.table-name || 'prod-env-receipts' }} from t
 # and deletes it again.
 #
 # The second proves the cross-account vault does more than receive copies: it can rebuild a
-# working replica of prod's data in a different AWS account. For each critical prod DynamoDB table:
-# finds its newest recovery point in submit-cross-account-vault, copies that recovery point
-# into ci's own vault, restores the copy into ci as ci-restore-<table>, checks the restored
+# working replica of prod's data in a different AWS account. It copies the erasure record's newest
+# recovery point from submit-cross-account-vault into ci's own vault, restores it into ci and reads
+# its latest erasure. Then, for each critical prod DynamoDB table, it copies the newest recovery
+# point older than that erasure (the newest point when the record holds none, or when the vault
+# holds no older point), restores the copy into ci as ci-restore-<table>, checks the restored
 # bundles table for the salt's own DynamoDB backup item so the salt is proven to come back
 # with it, compares each restored table's item count against its recovery point, deletes again
 # from each restored table the data of anyone the restored erasure record names as erased after
 # that table's recovery point (erasures-since.js, delete-user-data.js --restored-table, as the
 # restore scripts do), times each leg, then deletes every table and copied recovery point this
-# run created.
+# run created. scripts/restore-drill.sh holds the copy and restore legs. The vault keeps a daily
+# point for its retention, so the choice needs no age limit of its own.
 #
 # The copy and the restore run as two different identities, because they run in two
 # different accounts. AWS Backup resolves a copy job's source vault name against the
@@ -268,94 +271,14 @@ jobs:
           output-credentials: true
           retry-max-attempts: 3
 
-      - name: Copy each prod table's recovery point into ci's vault
+      # The erasure record is copied and restored first: its latest erasure decides which recovery
+      # point of each data table is restored.
+      - name: Copy the erasure record's newest recovery point into ci's vault
         run: |
           set -uo pipefail
           : > /tmp/restore-drill-copies.tsv
           : > /tmp/restore-drill-copied-recovery-points.txt
-
-          COPY_ROLE_ARN="arn:aws:iam::${BACKUP_ACCOUNT_ID}:role/backup-copy-role"
-          DESTINATION_VAULT_ARN="arn:aws:backup:${AWS_REGION}:${CI_ACCOUNT_ID}:backup-vault:${CI_PRIMARY_VAULT_NAME}"
-
-          copy_table() {
-            local SHORT_NAME="$1"
-            local SOURCE_TABLE="prod-env-${SHORT_NAME}"
-            local SOURCE_TABLE_ARN="arn:aws:dynamodb:${AWS_REGION}:${PROD_ACCOUNT_ID}:table/${SOURCE_TABLE}"
-            local START_TS
-            START_TS=$(date +%s)
-
-            echo "=== ${SOURCE_TABLE}: copying into ${CI_PRIMARY_VAULT_NAME} ==="
-
-            local RP
-            if ! RP=$(aws backup list-recovery-points-by-backup-vault \
-              --backup-vault-name "${CROSS_ACCOUNT_VAULT_NAME}" \
-              --region "${AWS_REGION}" \
-              --query "sort_by(RecoveryPoints[?Status=='COMPLETED' && ResourceArn=='${SOURCE_TABLE_ARN}'], &CompletionDate)[-1]" \
-              --output json 2>&1) || [ -z "$RP" ] || [ "$RP" = "null" ]; then
-              echo "FAIL: could not find a completed recovery point for ${SOURCE_TABLE} in ${CROSS_ACCOUNT_VAULT_NAME}."
-              echo "$RP"
-              printf '%s\tno-recovery-point\t-\t-\t%s\n' "$SOURCE_TABLE" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-copies.tsv
-              return 1
-            fi
-
-            local RP_ARN BACKUP_SIZE_BYTES RP_CREATED_AT
-            RP_ARN=$(echo "$RP" | jq -r '.RecoveryPointArn')
-            BACKUP_SIZE_BYTES=$(echo "$RP" | jq -r '.BackupSizeInBytes // 0')
-            RP_CREATED_AT=$(echo "$RP" | jq -r '.CreationDate')
-            echo "Recovery point: $RP_ARN ($BACKUP_SIZE_BYTES bytes, taken $RP_CREATED_AT)"
-
-            local COPY_JOB_ID
-            if ! COPY_JOB_ID=$(aws backup start-copy-job \
-              --recovery-point-arn "$RP_ARN" \
-              --source-backup-vault-name "${CROSS_ACCOUNT_VAULT_NAME}" \
-              --destination-backup-vault-arn "$DESTINATION_VAULT_ARN" \
-              --iam-role-arn "$COPY_ROLE_ARN" \
-              --region "${AWS_REGION}" \
-              --query CopyJobId --output text 2>&1); then
-              echo "FAIL: could not start the copy job for ${SOURCE_TABLE}."
-              echo "$COPY_JOB_ID"
-              printf '%s\tstart-copy-failed\t-\t%s\t%s\n' "$SOURCE_TABLE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-copies.tsv
-              return 1
-            fi
-            echo "Copy job: $COPY_JOB_ID"
-
-            local STATE="RUNNING"
-            local ATTEMPT=0
-            while [ "$ATTEMPT" -lt 40 ]; do
-              STATE=$(aws backup describe-copy-job --copy-job-id "$COPY_JOB_ID" \
-                --region "${AWS_REGION}" --query CopyJob.State --output text 2>/dev/null || echo "UNKNOWN")
-              echo "$(date -u +%H:%M:%S) copy job $COPY_JOB_ID: $STATE"
-              case "$STATE" in
-                COMPLETED) break ;;
-                FAILED|PARTIAL)
-                  aws backup describe-copy-job --copy-job-id "$COPY_JOB_ID" --region "${AWS_REGION}" --output json
-                  printf '%s\tcopy-%s\t-\t%s\t%s\n' "$SOURCE_TABLE" "$STATE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-copies.tsv
-                  return 1
-                  ;;
-              esac
-              sleep 30
-              ATTEMPT=$((ATTEMPT + 1))
-            done
-            if [ "$STATE" != "COMPLETED" ]; then
-              echo "FAIL: copy job $COPY_JOB_ID did not finish within 20 minutes."
-              printf '%s\ttimed-out\t-\t%s\t%s\n' "$SOURCE_TABLE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-copies.tsv
-              return 1
-            fi
-
-            local DEST_RP_ARN
-            DEST_RP_ARN=$(aws backup describe-copy-job --copy-job-id "$COPY_JOB_ID" \
-              --region "${AWS_REGION}" --query CopyJob.DestinationRecoveryPointArn --output text)
-            echo "Copied into ${DEST_RP_ARN}"
-            echo "$DEST_RP_ARN" >> /tmp/restore-drill-copied-recovery-points.txt
-
-            printf '%s\tcopied\t%s\t%s\t%s\t%s\n' "$SOURCE_TABLE" "$DEST_RP_ARN" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" "$RP_CREATED_AT" >> /tmp/restore-drill-copies.tsv
-            return 0
-          }
-
-          # The erasure record comes too: the restored tables are erased again from its copy.
-          for TABLE in receipts bundles hmrc-api-requests passes subscriptions erasures; do
-            copy_table "$TABLE" || true
-          done
+          scripts/restore-drill.sh copy erasures || true
 
       - name: Configure AWS role via GitHub OIDC (ci)
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
@@ -386,131 +309,83 @@ jobs:
           : > /tmp/restore-drill-created-tables.txt
           : > /tmp/restore-drill-results.tsv
 
-      # Each table copied above is restored in turn so that one table's failure does not
-      # stop the rest from being tried and reported on. A table whose copy leg failed has
-      # no row in the copies file and is reported as such without attempting a restore.
-      - name: Restore each copied recovery point in ci
+      - name: Restore the erasure record and read its latest erasure
         run: |
           set -uo pipefail
+          RESTORE_STATUS=0
+          scripts/restore-drill.sh restore erasures || RESTORE_STATUS=1
+          echo "RESTORE_STATUS=$RESTORE_STATUS" >> "$GITHUB_ENV"
+          if [ "$RESTORE_STATUS" != "0" ]; then
+            echo "FAIL: the erasure record did not restore, so no data table's recovery point can be chosen."
+            exit 1
+          fi
+          if ! LATEST_ERASURE=$(node scripts/erasures-since.js prod --latest --table ci-restore-erasures); then
+            echo "FAIL: could not read the latest erasure from ci-restore-erasures."
+            exit 1
+          fi
+          echo "LATEST_ERASURE=${LATEST_ERASURE}" >> "$GITHUB_ENV"
+          if [ -z "$LATEST_ERASURE" ]; then
+            echo "The erasure record holds no erasure: each data table restores from its newest recovery point."
+          else
+            echo "Latest erasure: ${LATEST_ERASURE}. Each data table restores from its newest recovery point before it."
+          fi
 
-          restore_table() {
-            local SHORT_NAME="$1"
-            local SOURCE_TABLE="prod-env-${SHORT_NAME}"
-            local TARGET_TABLE="ci-restore-${SHORT_NAME}"
-            local START_TS
-            START_TS=$(date +%s)
+      - name: Configure AWS role via GitHub OIDC (backup account, data tables)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        with:
+          role-to-assume: 'arn:aws:iam::${{ env.BACKUP_ACCOUNT_ID }}:role/backup-github-actions-role'
+          aws-region: ${{ env.AWS_REGION }}
+          role-chaining: false
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          output-credentials: true
+          retry-max-attempts: 3
 
-            echo "=== ${SOURCE_TABLE} -> ${TARGET_TABLE} ==="
+      - name: Assume backup account deployment role (data tables)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        with:
+          role-to-assume: 'arn:aws:iam::${{ env.BACKUP_ACCOUNT_ID }}:role/backup-deployment-role'
+          aws-region: ${{ env.AWS_REGION }}
+          role-chaining: true
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          output-credentials: true
+          retry-max-attempts: 3
 
-            local COPY_ROW
-            COPY_ROW=$(awk -F'\t' -v t="$SOURCE_TABLE" '$1 == t { print }' /tmp/restore-drill-copies.tsv | tail -1)
-            if [ -z "$COPY_ROW" ] || [ "$(echo "$COPY_ROW" | cut -f2)" != "copied" ]; then
-              echo "FAIL: no successful copy for ${SOURCE_TABLE}, skipping restore."
-              printf '%s\tno-copy\t-\t-\t-\t%s\n' "$SOURCE_TABLE" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-              return 1
-            fi
-            local RP_ARN BACKUP_SIZE_BYTES
-            RP_ARN=$(echo "$COPY_ROW" | cut -f3)
-            BACKUP_SIZE_BYTES=$(echo "$COPY_ROW" | cut -f4)
+      - name: Copy each data table's recovery point into ci's vault
+        run: |
+          set -uo pipefail
+          scripts/restore-drill.sh copy-before "${LATEST_ERASURE}" receipts bundles hmrc-api-requests passes subscriptions || true
 
-            local META
-            if ! META=$(aws backup get-recovery-point-restore-metadata \
-              --backup-vault-name "${CI_PRIMARY_VAULT_NAME}" \
-              --recovery-point-arn "$RP_ARN" \
-              --region "${AWS_REGION}" \
-              --query RestoreMetadata --output json 2>&1); then
-              echo "FAIL: could not read restore metadata for $RP_ARN."
-              echo "$META"
-              printf '%s\tmetadata-failed\t-\t-\t%s\t%s\n' "$SOURCE_TABLE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-              return 1
-            fi
-            META=$(echo "$META" | jq --arg t "$TARGET_TABLE" '.targetTableName = $t')
+      - name: Configure AWS role via GitHub OIDC (ci, data tables)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        with:
+          role-to-assume: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-chaining: false
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          output-credentials: true
+          retry-max-attempts: 3
 
-            local JOB_ID
-            if ! JOB_ID=$(aws backup start-restore-job \
-              --recovery-point-arn "$RP_ARN" \
-              --iam-role-arn "$RESTORE_ROLE_ARN" \
-              --resource-type DynamoDB \
-              --metadata "$META" \
-              --region "${AWS_REGION}" \
-              --query RestoreJobId --output text 2>&1); then
-              echo "FAIL: could not start the restore job for ${TARGET_TABLE}."
-              echo "$JOB_ID"
-              printf '%s\tstart-failed\t-\t-\t%s\t%s\n' "$SOURCE_TABLE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-              return 1
-            fi
-            echo "Restore job: $JOB_ID"
-            echo "$TARGET_TABLE" >> /tmp/restore-drill-created-tables.txt
+      - name: Assume ci deployment role (data tables)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
+        with:
+          role-to-assume: ${{ vars.SUBMIT_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-chaining: true
+          audience: sts.amazonaws.com
+          role-skip-session-tagging: true
+          output-credentials: true
+          retry-max-attempts: 3
 
-            local STATUS="RUNNING"
-            local ATTEMPT=0
-            while [ "$ATTEMPT" -lt 40 ]; do
-              STATUS=$(aws backup describe-restore-job --restore-job-id "$JOB_ID" \
-                --region "${AWS_REGION}" --query Status --output text 2>/dev/null || echo "UNKNOWN")
-              echo "$(date -u +%H:%M:%S) restore job $JOB_ID: $STATUS"
-              case "$STATUS" in
-                COMPLETED) break ;;
-                FAILED|ABORTED)
-                  aws backup describe-restore-job --restore-job-id "$JOB_ID" --region "${AWS_REGION}" --output json
-                  printf '%s\trestore-%s\t-\t-\t%s\t%s\n' "$SOURCE_TABLE" "$STATUS" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-                  return 1
-                  ;;
-              esac
-              sleep 30
-              ATTEMPT=$((ATTEMPT + 1))
-            done
-            if [ "$STATUS" != "COMPLETED" ]; then
-              echo "FAIL: restore job $JOB_ID did not finish within 20 minutes."
-              printf '%s\ttimed-out\t-\t-\t%s\t%s\n' "$SOURCE_TABLE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-              return 1
-            fi
-
-            local TABLE_STATE
-            TABLE_STATE=$(aws dynamodb describe-table --table-name "$TARGET_TABLE" \
-              --region "${AWS_REGION}" --query 'Table.TableStatus' --output text 2>/dev/null || echo "MISSING")
-            if [ "$TABLE_STATE" != "ACTIVE" ]; then
-              echo "FAIL: restored table ${TARGET_TABLE} is ${TABLE_STATE}, not ACTIVE."
-              printf '%s\ttable-%s\t-\t-\t%s\t%s\n' "$SOURCE_TABLE" "$TABLE_STATE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-              return 1
-            fi
-
-            local RESTORED_ITEMS
-            RESTORED_ITEMS=$(aws dynamodb scan --table-name "$TARGET_TABLE" --select COUNT \
-              --region "${AWS_REGION}" --query Count --output text | awk '{ total += $1 } END { print total + 0 }')
-            echo "Restored ${TARGET_TABLE}: ${RESTORED_ITEMS} items (recovery point held ${BACKUP_SIZE_BYTES} bytes)"
-
-            # DynamoDB recovery points carry a byte size, not an item count, so the check
-            # available here is: a recovery point that held real data must not restore empty.
-            if [ "$RESTORED_ITEMS" -eq 0 ] && [ "$BACKUP_SIZE_BYTES" -gt 0 ]; then
-              echo "FAIL: restored table is empty but its recovery point held ${BACKUP_SIZE_BYTES} bytes."
-              printf '%s\tempty-restore\t%s\t-\t%s\t%s\n' "$SOURCE_TABLE" "$RESTORED_ITEMS" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-              return 1
-            fi
-
-            local SALT_NOTE="-"
-            if [ "$SHORT_NAME" = "bundles" ]; then
-              local SALT_ITEM
-              SALT_ITEM=$(aws dynamodb get-item --table-name "$TARGET_TABLE" \
-                --key '{"hashedSub": {"S": "system#canary"}, "bundleId": {"S": "salt-health-check"}}' \
-                --region "${AWS_REGION}" --output json 2>/dev/null || echo "")
-              if [ -n "$SALT_ITEM" ] && echo "$SALT_ITEM" | jq -e '.Item' >/dev/null 2>&1; then
-                SALT_NOTE="salt backup item present"
-              else
-                SALT_NOTE="salt backup item not present"
-              fi
-              echo "Salt backup check (system#canary/salt-health-check): $SALT_NOTE"
-            fi
-
-            printf '%s\tpass\t%s\t%s\t%s\t%s\n' "$SOURCE_TABLE" "$RESTORED_ITEMS" "$SALT_NOTE" "$BACKUP_SIZE_BYTES" "$(( $(date +%s) - START_TS ))" >> /tmp/restore-drill-results.tsv
-            return 0
-          }
-
-          OVERALL_STATUS=0
-          for TABLE in receipts bundles hmrc-api-requests passes subscriptions erasures; do
-            restore_table "$TABLE" || OVERALL_STATUS=1
-          done
-
-          echo "RESTORE_STATUS=$OVERALL_STATUS" >> "$GITHUB_ENV"
+      # Each copied table is restored in turn, so that one table's failure does not stop the rest
+      # from being tried and reported on. A table whose copy failed is reported without a restore.
+      - name: Restore each copied data table in ci
+        run: |
+          set -uo pipefail
+          scripts/restore-drill.sh restore receipts bundles hmrc-api-requests passes subscriptions || RESTORE_STATUS=1
+          echo "RESTORE_STATUS=${RESTORE_STATUS}" >> "$GITHUB_ENV"
 
       # The restore scripts' second deletion, run on the restored tables: everyone the restored
       # erasure record names as erased after a table's recovery point has their data deleted again
@@ -561,6 +436,12 @@ jobs:
             COUNT=$(grep -c . "$ERASED_FILE" || true)
             echo "=== ${TARGET_TABLE}: ${COUNT} erased after ${POINT} ==="
             RESULT="erased-again"
+            # The record names an erasure after this point, so this table must erase at least one person again.
+            if [ -n "${LATEST_ERASURE:-}" ] && [ "$(date -d "$LATEST_ERASURE" +%s)" -gt "$(date -d "$POINT" +%s)" ] && [ "$COUNT" -eq 0 ]; then
+              echo "FAIL: the record holds an erasure at ${LATEST_ERASURE}, after ${POINT}, and none was erased again from ${TARGET_TABLE}."
+              RESULT="none-erased"
+              ERASURE_STATUS=1
+            fi
             while IFS= read -r HASHED_SUB; do
               [ -n "$HASHED_SUB" ] || continue
               echo "::add-mask::${HASHED_SUB}"
@@ -630,15 +511,23 @@ jobs:
           {
             echo "## Restore drill: prod into ci"
             echo ""
-            echo "| Source table | Result | Restored items | Salt / notes | Recovery point bytes | Duration |"
-            echo "|---|---|---|---|---|---|"
+            if [ -z "${LATEST_ERASURE:-}" ]; then
+              echo "The erasure record holds no erasure, or was not read: each data table restored from its newest recovery point."
+            else
+              echo "Latest erasure in the restored record: ${LATEST_ERASURE}."
+            fi
+            echo ""
+            echo "| Source table | Result | Recovery point | Point chosen | Restored items | Salt / notes | Recovery point bytes | Duration |"
+            echo "|---|---|---|---|---|---|---|---|"
             if [ -s /tmp/restore-drill-results.tsv ]; then
               while IFS=$'\t' read -r TABLE RESULT ITEMS NOTE BYTES DURATION_SECONDS; do
-                printf '| %s | %s | %s | %s | %s | %dm%02ds |\n' \
-                  "$TABLE" "$RESULT" "$ITEMS" "$NOTE" "$BYTES" "$((DURATION_SECONDS / 60))" "$((DURATION_SECONDS % 60))"
+                POINT=$(awk -F'\t' -v t="$TABLE" '$1 == t && $2 == "copied" { print $6 }' /tmp/restore-drill-copies.tsv 2>/dev/null | tail -1)
+                CHOICE=$(awk -F'\t' -v t="$TABLE" '$1 == t && $2 == "copied" { print $7 }' /tmp/restore-drill-copies.tsv 2>/dev/null | tail -1)
+                printf '| %s | %s | %s | %s | %s | %s | %s | %dm%02ds |\n' \
+                  "$TABLE" "$RESULT" "${POINT:--}" "${CHOICE:--}" "$ITEMS" "$NOTE" "$BYTES" "$((DURATION_SECONDS / 60))" "$((DURATION_SECONDS % 60))"
               done < /tmp/restore-drill-results.tsv
             else
-              echo "| (none) | no results recorded | - | - | - | - |"
+              echo "| (none) | no results recorded | - | - | - | - | - | - |"
             fi
             echo ""
             echo "### Erased again from the restored tables"
