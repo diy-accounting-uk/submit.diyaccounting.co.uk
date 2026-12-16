@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (9c8c099998): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, RCF1's shared panel, its phone layout, the Income Tax pages with their Welsh, the Companies House and VAT results, and the captions of 9 videos. Building: bugle `rcf1-ch-welsh` and flint `rcf1-ch-look`, both from ab937573d3. Next: RCF1's three small parts (the heading's focus outline, `short-submit-return`'s captions, `assistant-vat-handoff`'s capture) to cyclone; then W2's guide screenshots and `visual-review`; `main` merged in; garnet the one full gate; the push. The branch fails 5 Welsh tests until bugle's task lands. ETA, read 02:55Z: the push about 06:00Z, the merge about 07:45Z, prod about 08:45Z (a gate of 85 minutes, 70 for ci, 60 for prod).
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (b23704cb1c): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, and RCF1 but for two tasks. Building: cyclone `rcf1-small` (from 4833d5838e) and flint `rcf1-ch-look2` (from b23704cb1c, with the Welsh). Then, in order: W2's guide screenshots and `visual-review`; `main` merged in; garnet the one full gate; the push. One Welsh page test fails until flint's task lands. ETA, read 03:55Z: the push about 07:05Z, the merge about 08:50Z, prod about 09:50Z (a gate of 85 minutes, 70 for ci, 60 for prod).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -78,7 +78,7 @@ State: pending.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (d368f7e18): MAN28. FPB1's copy is on `main`. Building: fusion `sub6-handoff`; husky DGS23, then `dgs23-dates` (its last commit of screenshots under `docs-out/dgs23/` does not land). Then one router gate on the merged branch (64 minutes), W2's look review, and the pull request.
+State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (8d666f0b8): MAN28, SUB6's button and workbook marker. FPB1's copy is on `main`. Building: husky DGS23, on `dgs23` and then `dgs23-dates`, with one router gate on bc8584b32 for both, due about 04:55Z (`docs-out/dgs23/` does not land). Then `main` merged in, one router gate on the merged branch (64 to 75 minutes, so about 06:15Z), W2's look review, and the pull request.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
