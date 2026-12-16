@@ -236,6 +236,28 @@ describe("hmrcItsaFinalDeclarationPost ingestHandler", () => {
     expect(response.statusCode).toBe(200);
   });
 
+  test("answers the calculation declared, HMRC's X-CorrelationId and the stored receipt's id, for the page's result", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      headers: new Headers({ "X-CorrelationId": "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42" }),
+      json: () => Promise.reject(new Error("no body")),
+      text: () => Promise.resolve(""),
+    });
+
+    const response = await hmrcItsaFinalDeclarationPostHandler(buildDeclarationEvent({ headers: { "x-wait-time-ms": "30000" } }));
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body)).toMatchObject({
+      calculationId: VALID_CALCULATION_ID,
+      taxYear: VALID_TAX_YEAR,
+      calculationType: "final-declaration",
+      totalIncomeTaxAndNicsDue: 1900,
+      correlationId: "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42",
+      receiptId: expect.stringContaining(VALID_CALCULATION_ID),
+    });
+  });
+
   test("publishes the itsa-final-declaration-submitted event with the hashed sub, never the raw sub", async () => {
     mockHmrcSuccess(mockFetch, {});
 

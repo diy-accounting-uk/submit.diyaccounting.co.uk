@@ -1202,6 +1202,10 @@ test.describe("File small company accounts page - revising accounts from a recei
         return handleSubmitFiling();
       });
       await expect(page.locator("#filingResult")).toContainText("Companies House accepted the revised accounts.");
+      const panel = page.locator("#filingResult .filing-result");
+      await expect(panel).toContainText(/Period\s*\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/);
+      await expect(panel).toContainText("Net assets");
+      await expect(panel.getByText("Companies House submission number")).toBeVisible();
       const [sent] = await page.evaluate(() => window.sentAccounts);
       expect(sent.smallCompany.controllingParty).toEqual(notesCase.controllingParty);
       expect(sent.smallCompany.directorsAdvances).toEqual(notesCase.directorsAdvances);

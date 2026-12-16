@@ -147,7 +147,13 @@ for (const width of [1280, 390]) {
     await shoot(page, "review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Notice of a person with significant control");
+    await expect(panel).toContainText("Became a person with significant control");
+    await expect(panel).toContainText("28 October 2026");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings[0]).toEqual({
       companyNumber: "00000001",
       companyName: COMPANY.name,
@@ -220,7 +226,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       pscKind: "corporate-entity-person-with-significant-control",
       name: "TEIFI VALLEY HOLDINGS LIMITED",
@@ -253,7 +259,7 @@ test("an other registrable person's notice sends its legal form and governing la
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("An other registrable person");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({
     pscKind: "legal-person-person-with-significant-control",
     name: "Ceredigion County Council",
@@ -279,7 +285,7 @@ test("an individual with a service address and a home abroad sends both addresse
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("Unit 3, Aberystwyth, Wales");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].serviceAddress).toEqual({ address: { premise: "Unit 3", postTown: "Aberystwyth", country: "GB-WLS" } });
   expect(filings[0].residentialAddress.address).toMatchObject({ premise: "7", postTown: "Galway", otherForeignCountry: "Ireland" });
   expect(filings[0]).not.toHaveProperty("personalCode");
@@ -387,7 +393,7 @@ test("the home address and full date of birth are on no page once the filing is 
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("Heol y Bont");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   const held = await page.evaluate(() => ({
     html: document.body.innerHTML,
     values: [...document.querySelectorAll("input")].map((input) => input.value).join(" "),
@@ -433,7 +439,7 @@ for (const width of [1280, 390]) {
     expect(await noSideScroll(page)).toBe(true);
     await shootFirmTrust(page, "review");
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     expect(filings[0].naturesOfControl).toEqual([
       "OWNERSHIPOFSHARES_25TO50PERCENT_AS_FIRM",
       "RIGHTTOAPPOINTANDREMOVEDIRECTORS_AS_FIRM",
@@ -464,7 +470,7 @@ for (const width of [1280, 390]) {
     expect(await noSideScroll(page)).toBe(true);
     await shootFirmTrust(page, "review-cy");
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0].naturesOfControl).toEqual(["VOTINGRIGHTS_75TO100PERCENT_AS_TRUST"]);
   });
 }
@@ -492,7 +498,7 @@ test("significant influence through a firm or a trust may stand beside other con
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewView")).toBeVisible();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].naturesOfControl).toEqual([
     "RIGHTTOAPPOINTANDREMOVEDIRECTORS_AS_FIRM",
     "SIGINFLUENCECONTROL_AS_FIRM",
@@ -513,7 +519,7 @@ test("a personal code typed in its printed groups with spaces or a slash is take
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("ABCDE123456");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].personalCode).toBe("ABCDE123456");
 });
 
@@ -547,7 +553,7 @@ test("a personal code typed as PSC01 prints it, with a space either side of each
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("CWMPS832223");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].personalCode).toBe("CWMPS832223");
 });
 

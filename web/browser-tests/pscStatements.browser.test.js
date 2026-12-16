@@ -146,7 +146,12 @@ for (const width of [1280, 390]) {
     await shoot(page, "review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Relevant date");
+    await expect(panel).toContainText("1 November 2026");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings).toEqual([
       expect.objectContaining({
         kind: "psc-statement-notification",
@@ -187,7 +192,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       kind: "psc-statement-withdrawal",
       statement: "RESTRICTIONS_NOTICE_ISSUED_TO_PSC",
@@ -219,7 +224,7 @@ for (const [id, statement] of [
     await dateAndCode(page, "2026-11-01");
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number/, { timeout: 15000 });
     expect(filings[0]).toMatchObject({ kind: "psc-statement-notification", statement, relevantDate: "2026-11-01" });
     expect(filings[0]).not.toHaveProperty("surname");
   });
@@ -246,7 +251,7 @@ test("a statement that a PSC failed to comply with a section 790E notice names t
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("Eleanor Bramwell (Individual)");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({
     kind: "psc-statement-notification",
     statement: "PSC_HAS_FAILED_TO_CONFIRM_CHANGED_DETAILS",
@@ -283,7 +288,7 @@ test("two PSCs of one name are told apart by their month and year of birth, and 
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("Owen Prys, born June 1985 (Individual)");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({ surname: "Prys", dobMonth: 6, dobYear: 1985 });
 });
 
@@ -299,7 +304,7 @@ test("a withdrawal of a statement given before the present rules is sent with it
   await dateAndCode(page, "2026-11-05");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number/, { timeout: 15000 });
   expect(filings[0]).toEqual(
     expect.objectContaining({
       kind: "psc-statement-withdrawal",

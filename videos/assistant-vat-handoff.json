@@ -4,6 +4,7 @@
   "title": "A VAT return from an AI assistant",
   "description": "An assistant derives the VAT return from a saved book and hands the figures to the browser through a link. The person checks the nine boxes, makes the declaration and files the return in the browser, and the receipt shows. Sign-in, the day pass and HMRC's access grant run off camera.",
   "auth": "user",
+  "readerViewIgnore": ["#mcpClientConfig"],
   "pages": ["web/public/mcp.html", "web/public/auth/login.html", "web/public/bundles.html", "web/public/hmrc/vat/submitVat.html"],
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
   "environments": ["ci"],
@@ -223,16 +224,25 @@
         },
         {
           "action": "point",
-          "target": "#receiptDisplay",
+          "target": "#filedPeriodItem",
           "dwellMs": 600,
-          "caption": "The receipt is your record that it went through.",
-          "headline": "Keep your receipt",
-          "keyWord": "receipt"
+          "caption": "Period: the quarter this return covers.",
+          "headline": "The period",
+          "keyWord": "period"
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
         {
-          "action": "hold",
-          "ms": 2500
+          "action": "point",
+          "target": ".receipt-item:has(#formBundleNumber)",
+          "dwellMs": 600,
+          "caption": "Form bundle number: HMRC's reference for this return.",
+          "headline": "HMRC's reference",
+          "keyWord": "reference",
+          "instruction": "Check the period and note the form bundle number on the receipt."
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
         {
           "action": "still",
           "name": "vat-from-books-receipt"

@@ -39,15 +39,36 @@
     return p;
   }
 
-  // A link to an accepted filing's receipt, on the receipts page in the page's language.
-  function receiptLink(receiptId) {
-    const p = document.createElement("p");
-    const link = document.createElement("a");
-    const query = new URLSearchParams({ receipt: receiptId + ".json" });
-    link.href = `../hmrc/receipt/receipts.html?${query}`;
-    link.textContent = siteText("ch.form.receipt-link", "See the receipt for this filing");
-    p.appendChild(link);
-    return p;
+  // The address of an accepted filing's receipt, on the receipts page in the page's language.
+  function receiptHref(receiptId) {
+    return `../hmrc/receipt/receipts.html?${new URLSearchParams({ receipt: receiptId + ".json" })}`;
+  }
+
+  // The accepted filing in the shared result panel: the company, the change filed, its date or
+  // period, Companies House's submission number and the receipt.
+  async function showAccepted(result, outcome, filed) {
+    const { renderFilingResult } = await import("./filing-result-panel.js");
+    const { longDateText } = await import("./long-period.js");
+    const company = filed.company || {};
+    result.replaceChildren();
+    renderFilingResult(result, {
+      heading: siteText("ch.form.result-heading", "Filed with Companies House"),
+      filed: filed.filed,
+      period: filed.period,
+      business: [
+        { label: siteText("ch.form.result-company-name", "Company name"), value: company.companyName },
+        { label: siteText("ch.form.result-company-number", "Company number"), value: company.companyNumber },
+        ...(filed.date?.value ? [{ label: filed.date.label, value: longDateText(filed.date.value) }] : []),
+      ],
+      references: [
+        {
+          by: "Companies House",
+          label: siteText("ch.form.result-submission-number", "Companies House submission number"),
+          value: outcome.submissionNumber,
+        },
+      ],
+      receiptHref: outcome.receiptId ? receiptHref(outcome.receiptId) : "",
+    });
   }
 
   /**
@@ -110,11 +131,11 @@
   // Companies House has decided it, or the gateway asked for no more polls and Check again is not
   // offered, so a second filing cannot start while the first may still be pending. Resolves with the
   // settled outcome, or null.
-  async function pollAndShowOutcome({ kind, submission, result, headers, onSettled }) {
+  async function pollAndShowOutcome({ kind, submission, result, headers, filed, onSettled }) {
     const poll = window.companiesHouseGatewayPoll;
     const startAgainButton = document.getElementById("startAgainBtn");
     startAgainButton.style.display = "none";
-    const askAgain = () => pollAndShowOutcome({ kind, submission, result, headers, onSettled });
+    const askAgain = () => pollAndShowOutcome({ kind, submission, result, headers, filed, onSettled });
     let outcome;
     try {
       window.narrateStage(siteText("ct.narrate-waiting-ch", "Waiting for Companies House's answer..."));
@@ -151,20 +172,21 @@
       if (!poll.mayCheckAgain(submission)) startAgainButton.style.display = "";
       return null;
     }
-    const accepted = outcome.statusCode === "ACCEPT";
-    const lines = [
-      paragraph(
-        siteText("ch.form.outcome", "Submission {number} was {status}.", {
-          number: outcome.submissionNumber,
-          status: poll.statusWord(outcome.statusCode),
-        }),
-        accepted ? "outcome outcome--ok" : "outcome outcome--error",
-      ),
-      ...(outcome.rejections || []).map((rejection) => paragraph(window.companiesHouseRejections.rejectionText(rejection))),
-    ];
-    if (accepted && outcome.receiptId) lines.push(receiptLink(outcome.receiptId));
     document.getElementById("failureDetail")?.remove();
-    result.replaceChildren(...lines);
+    if (outcome.statusCode === "ACCEPT") {
+      await showAccepted(result, outcome, filed);
+    } else {
+      result.replaceChildren(
+        paragraph(
+          siteText("ch.form.outcome", "Submission {number} was {status}.", {
+            number: outcome.submissionNumber,
+            status: poll.statusWord(outcome.statusCode),
+          }),
+          "outcome outcome--error",
+        ),
+        ...(outcome.rejections || []).map((rejection) => paragraph(window.companiesHouseRejections.rejectionText(rejection))),
+      );
+    }
     startAgainButton.style.display = "";
     if (onSettled) await onSettled(outcome);
     return outcome;
@@ -177,6 +199,9 @@
    * @param {object} input.form - the company fields and the form's own fields
    * @param {HTMLElement} input.result - the element the outcome is written into
    * @param {object} [input.headers] - such as a developer-mode Gov-Test-Scenario, sent with every call
+   * @param {{company: {companyNumber: string, companyName: string}, filed: string,
+   *   date?: {label: string, value: string}, period?: {start?: string, end?: string}}} input.filed - what the
+   *   accepted panel says was filed: the company, the change, and its date (YYYY-MM-DD) or period
    * @param {(error: Error) => boolean} [input.onRefusal] - a form's own handling of a refused filing:
    *   answers true when it showed the refusal itself, and the error is then not written into result
    * @param {function(object): Promise<void>} [input.onPaymentRequired] - called with the route's 402
@@ -185,8 +210,9 @@
    *   House accepts or rejects the submission, after the first polls or after Check again
    * @returns {Promise<object|null>} the settled outcome, or null when it is still pending or failed
    */
-  async function fileAndShowOutcome({ kind, form, result, headers = {}, onRefusal, onPaymentRequired, onSettled }) {
+  async function fileAndShowOutcome({ kind, form, result, headers = {}, filed, onRefusal, onPaymentRequired, onSettled }) {
     result.replaceChildren();
+    result.classList.remove("receipt");
     // Without a pass the route refuses the form, so send nothing.
     if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
       window.EntitlementStatus.showPassNeeded("companiesHouse");
@@ -215,7 +241,7 @@
           window.pollCompaniesHouseForm(kind, submissionNumber, headers),
         );
         heldFiling.showHeldFiling(result, held, error, () =>
-          fileAndShowOutcome({ kind, form, result, headers, onRefusal, onPaymentRequired, onSettled }),
+          fileAndShowOutcome({ kind, form, result, headers, filed, onRefusal, onPaymentRequired, onSettled }),
         );
         return null;
       }
@@ -239,7 +265,7 @@
         }),
       ),
     );
-    return pollAndShowOutcome({ kind, submission, result, headers, onSettled });
+    return pollAndShowOutcome({ kind, submission, result, headers, filed, onSettled });
   }
 
   window.companiesHouseFormPage = { fileAndShowOutcome, errorText, registerMessages, todayInLondon };

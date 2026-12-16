@@ -180,6 +180,7 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
       let sent;
       window.adjustBsasUkProperty = async (adjustDetails) => {
         sent = adjustDetails;
+        return { correlationId: "corr-uk-1" };
       };
       document.getElementById("summaryContainer").style.display = "block";
       document.getElementById("adjustTotalRentsReceived").value = "100.5";
@@ -190,5 +191,13 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
 
     expect(sentAdjustDetails.income).toEqual({ totalRentsReceived: 100.5 });
     expect(sentAdjustDetails.expenses).toEqual({ repairsAndMaintenance: 25 });
+
+    const panel = page.locator("#adjustmentResults .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Adjustment submitted");
+    await expect(panel).toContainText("FiledUK property year-end summary, adjusted");
+    await expect(panel).toContainText("Total rents received£100.50");
+    await expect(panel).toContainText("Repairs and maintenance£25.00");
+    await expect(panel).toContainText("HMRC referencecorr-uk-1");
+    await expect(page.locator("#adjustmentResults")).not.toContainText("HMRC has accepted the adjustment");
   });
 });

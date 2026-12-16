@@ -123,6 +123,53 @@ test.describe("VAT return sent once", () => {
     await expect(page.locator("#failureDetail")).toHaveCount(0);
   });
 
+  test("the receipt names the period in words and the form bundle number, and links its stored receipt", async ({ page }) => {
+    const returnAnswer = { status: 200, body: { receipt: FILED.body, receiptId: "2026-11-27T12:00:01.000Z-123456789012" } };
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+    await fillReturn(page);
+
+    await page.locator("#submitBtn").click();
+
+    const receipt = page.locator("#receiptDisplay");
+    await expect(receipt).toBeVisible();
+    await expect(page.locator("#filedPeriod")).toHaveText("1 July 2026 to 30 September 2026");
+    await expect(page.locator("#formBundleNumber")).toHaveText("123456789012");
+    await expect(receipt).not.toContainText("Keep this receipt");
+    const link = receipt.getByRole("link", { name: "See this receipt" });
+    await expect(link).toHaveAttribute("href", "../receipt/receipts.html?receipt=2026-11-27T12%3A00%3A01.000Z-123456789012.json");
+  });
+
+  for (const width of [390, 320]) {
+    test(`at ${width} every receipt value sits at the right edge, and each figure on its label's first line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const returnAnswer = { status: 200, body: { receipt: FILED.body, receiptId: "2026-11-27T12:00:01.000Z-123456789012" } };
+      await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+      await fillReturn(page);
+      await page.locator("#submitBtn").click();
+      await expect(page.locator("#filedFigures .receipt-item").first()).toBeVisible();
+
+      const rows = await page.locator("#receiptDisplay .receipt-item:visible").evaluateAll((items) =>
+        items.map((item) => {
+          const [label, value] = item.children;
+          return {
+            text: item.textContent,
+            atRightEdge: Math.abs(item.getBoundingClientRect().right - value.getBoundingClientRect().right) <= 1,
+            alignedRight: getComputedStyle(value).textAlign === "right",
+            figureOnLabelLine:
+              !value.classList.contains("receipt-figure") || value.getBoundingClientRect().top < label.getBoundingClientRect().bottom,
+          };
+        }),
+      );
+      expect(rows.length).toBeGreaterThan(10);
+      for (const row of rows) {
+        expect(row.atRightEdge, row.text).toBe(true);
+        expect(row.alignedRight, row.text).toBe(true);
+        expect(row.figureOnLabelLine, row.text).toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
   test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);
@@ -148,6 +195,25 @@ test.describe("VAT return sent once", () => {
 
     await expect(page.locator("#receiptDisplay")).toBeVisible();
     expect(hmrcRequests.filter((request) => request === "POST /api/v1/hmrc/vat/return")).toHaveLength(1);
+  });
+
+  test("a second return on the page that names no stored receipt links all the receipts, not the first return's", async ({ page }) => {
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, session: grantSession() });
+    const filed = { vatNumber: "123456789", periodStart: "2026-07-01", periodEnd: "2026-09-30" };
+    const link = page.locator("#receiptLink");
+
+    await page.evaluate(
+      ({ receipt, filed }) => window.displayReceipt({ receipt, receiptId: "2026-11-27T12:00:01.000Z-123456789012" }, filed),
+      {
+        receipt: FILED.body,
+        filed,
+      },
+    );
+    await expect(link).toHaveText("See this receipt");
+    await page.evaluate(({ receipt, filed }) => window.displayReceipt({ receipt }, filed), { receipt: FILED.body, filed });
+
+    await expect(link).toHaveText("See your receipts");
+    await expect(link).toHaveAttribute("href", "../receipt/receipts.html");
   });
 
   test("the receipt takes the place of a refusal panel already on the page", async ({ page }) => {

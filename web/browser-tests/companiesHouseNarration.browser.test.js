@@ -38,7 +38,12 @@ for (const form of HELPER_FORMS) {
     await openPage(page, form);
     await page.evaluate(() => {
       window.submitCompaniesHouseForm = () => new Promise(() => {});
-      window.companiesHouseFormPage.fileAndShowOutcome({ kind: "form", form: {}, result: document.createElement("div") });
+      window.companiesHouseFormPage.fileAndShowOutcome({
+        kind: "form",
+        form: {},
+        result: document.createElement("div"),
+        filed: { company: { companyNumber: "00000001", companyName: "HARBOUR LANE JOINERY LIMITED" }, filed: "The change" },
+      });
     });
     await expect(page.locator("#statusMessagesContainer")).toContainText("Sending the form to Companies House...");
   });

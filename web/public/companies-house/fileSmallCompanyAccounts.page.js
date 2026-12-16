@@ -111,6 +111,8 @@ const INTANGIBLE_ASSET_FIELDS = [
 let company = null;
 // The revision this page is filing, or null for original accounts.
 let revision = null;
+// The accounts as last sent, which the accepted result names.
+let sentAccounts = null;
 
 function views() {
   return {
@@ -855,6 +857,23 @@ function renderRejections(rejections) {
   container.replaceChildren(...rejections.map((entry) => paragraph(window.companiesHouseRejections.rejectionText(entry))));
 }
 
+async function showAccepted(revisionHeadline, outcome) {
+  const { showAccountsAccepted } = await import("../lib/accounts-filing-result.js");
+  const balanceSheet = sentAccounts.smallCompany.balanceSheet.currentYear;
+  const profitAndLoss = sentAccounts.smallCompany.profitAndLoss.currentYear;
+  showAccountsAccepted(document.getElementById("filingResult"), {
+    heading: revisionHeadline || window.siteText("ch.accounts.accepted", "Companies House accepted the accounts."),
+    filed: window.siteText("ch.accounts.result-filed-small", "Small company accounts"),
+    accounts: sentAccounts,
+    figures: [
+      { label: window.siteText("ch.accounts.result-turnover", "Turnover"), amount: profitAndLoss.turnover },
+      { label: window.siteText("ch.accounts.result-profit", "Profit for the year"), amount: profitAndLoss.profit },
+      { label: window.siteText("ch.accounts.result-net-assets", "Net assets"), amount: netAssetsOf(balanceSheet) },
+    ],
+    outcome,
+  });
+}
+
 function showFilingCopyLink(outcome) {
   if (outcome.statusCode !== "ACCEPT" || !outcome.receiptId) return;
   const link = document.getElementById("filingCopyLink");
@@ -909,7 +928,7 @@ async function checkOutcome(submission, headers) {
   const result = document.getElementById("filingResult");
   let outcome;
   try {
-    outcome = await pollUntilSettled(submission, headers);
+    outcome = await pollUntilSettled(submission, headers).finally(() => window.endStage());
   } catch (error) {
     // The gateway took the submission, so a failed status check leaves its outcome unknown, not failed.
     console.error("Companies House accounts status check failed:", error);
@@ -929,20 +948,24 @@ async function checkOutcome(submission, headers) {
     return;
   }
   const notReceived = window.companiesHouseRejections.notReceivedHeadline(outcome);
-  result.replaceChildren(
-    notReceived
-      ? paragraphWithValues(`${notReceived.title} ${notReceived.detail}`, {})
-      : paragraphWithValues(
-          ...window.companiesHouseGatewayPoll.statusSentence(
-            window.siteText("ch.small.outcome", "Submission {number} was {status}."),
-            outcome.submissionNumber,
-            outcome.statusCode,
-          ),
-        ),
-  );
   const revisionHeadline = revision && !notReceived ? revisionOutcomeHeadline(outcome.statusCode) : null;
-  if (revisionHeadline) result.prepend(paragraphWithValues(revisionHeadline, {}));
-  result.className = outcome.statusCode === "ACCEPT" ? "outcome outcome--ok" : "outcome outcome--error";
+  if (outcome.statusCode === "ACCEPT" && !notReceived) {
+    await showAccepted(revisionHeadline, outcome);
+  } else {
+    result.replaceChildren(
+      notReceived
+        ? paragraphWithValues(`${notReceived.title} ${notReceived.detail}`, {})
+        : paragraphWithValues(
+            ...window.companiesHouseGatewayPoll.statusSentence(
+              window.siteText("ch.small.outcome", "Submission {number} was {status}."),
+              outcome.submissionNumber,
+              outcome.statusCode,
+            ),
+          ),
+    );
+    if (revisionHeadline) result.prepend(paragraphWithValues(revisionHeadline, {}));
+    result.className = outcome.statusCode === "ACCEPT" ? "outcome outcome--ok" : "outcome outcome--error";
+  }
   renderRejections(outcome.rejections);
   showFilingCopyLink(outcome);
   startAgainButton.style.display = "inline-block";
@@ -984,6 +1007,7 @@ async function handleSubmitFiling() {
   const govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
   try {
     const filedAccounts = buildAccountsPayload();
+    sentAccounts = filedAccounts;
     const accounts = { ...filedAccounts, companyAuthCode };
     window.narrateStage(window.siteText("ct.narrate-sending-accounts", "Sending the accounts to Companies House..."));
     const submission = await window.submitMicroEntityAccounts(accounts, { ...govTestScenarioHeaders, ...languageHeaders() });

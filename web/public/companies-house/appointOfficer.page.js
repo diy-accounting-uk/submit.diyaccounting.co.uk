@@ -367,6 +367,11 @@ async function handleFile() {
     await window.companiesHouseFormPage.fileAndShowOutcome({
       kind: FORM_KIND,
       form: filing.form,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.appoint-officer.result-filed", "Appointment of a director or secretary"),
+        date: { label: window.siteText("ch.appoint-officer.review-date", "Date of appointment"), value: filing.form.appointmentDate },
+      },
       result: document.getElementById("filingResult"),
       headers,
     });

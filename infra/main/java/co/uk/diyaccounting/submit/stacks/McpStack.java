@@ -176,6 +176,9 @@ public class McpStack extends Stack {
                 .with("DIYA_GL_BASE_URL", diyaGlBaseUrl)
                 .with("MCP_SESSIONS_DYNAMODB_TABLE_NAME", mcpSessionsTable.getTableName())
                 .with("MCP_PUBLIC_HOSTS", publicHostsCsv)
+                // A tool call's body carries attached records, which the WAF lets past its 8KB rule
+                // on POST /mcp; the handler caps the body at the size a stored DIYA-GL book may have.
+                .with("DIYA_GL_MAX_BYTES", DiyaGlStack.DIYA_GL_MAX_BYTES)
                 .with(
                         "MCP_ALLOWED_ORIGINS",
                         "https://claude.ai,https://claude.com,https://chatgpt.com," + baseUrlWithoutSlash)

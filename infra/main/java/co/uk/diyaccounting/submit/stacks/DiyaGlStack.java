@@ -53,6 +53,9 @@ import software.constructs.Construct;
  */
 public class DiyaGlStack extends Stack {
 
+    /** The most bytes a stored DIYA-GL book may hold, and one request body to the hosted MCP endpoint. */
+    public static final String DIYA_GL_MAX_BYTES = "2097152";
+
     public AbstractApiLambdaProps diyaGlListGetLambdaProps;
     public Function diyaGlListGetLambda;
     public ILogGroup diyaGlListGetLambdaLogGroup;
@@ -287,7 +290,7 @@ public class DiyaGlStack extends Stack {
                 .with("ENVIRONMENT_NAME", props.envName())
                 .with("DIYA_GL_ALLOWED_ORIGINS", props.booksAllowedOrigins())
                 .with("PRACTICE_CLIENTS_DYNAMODB_TABLE_NAME", practiceClientsTable.getTableName())
-                .with("DIYA_GL_MAX_BYTES", "2097152")
+                .with("DIYA_GL_MAX_BYTES", DIYA_GL_MAX_BYTES)
                 .with("DIYA_GL_MAX_PER_USER", "20")
                 .with("DIYA_GL_VERSIONS_KEPT", "30")
                 .with("DIYA_GL_RESIDENT_TIER", props.residentTierEnabled().toString())

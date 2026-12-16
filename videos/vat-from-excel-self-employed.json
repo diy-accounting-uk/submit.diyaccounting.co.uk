@@ -695,17 +695,25 @@
         },
         {
           "action": "point",
-          "target": "#receiptDisplay",
+          "target": "#filedPeriodItem",
           "dwellMs": 600,
-          "caption": "The receipt is your record that it went through.",
-          "headline": "Keep your receipt",
-          "keyWord": "receipt",
-          "instruction": "Read the receipt that HMRC returns, with its Form Bundle Number, and keep it as your record."
+          "caption": "Period: the quarter this return covers.",
+          "headline": "The period",
+          "keyWord": "period"
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
         {
-          "action": "hold",
-          "ms": 2500
+          "action": "point",
+          "target": ".receipt-item:has(#formBundleNumber)",
+          "dwellMs": 600,
+          "caption": "Form bundle number: HMRC's reference for this return.",
+          "headline": "HMRC's reference",
+          "keyWord": "reference",
+          "instruction": "Check the period and note the form bundle number on the receipt."
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
         {
           "action": "still",
           "name": "vat-from-excel-self-employed-receipt"

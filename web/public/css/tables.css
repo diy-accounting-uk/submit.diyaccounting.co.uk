@@ -314,6 +314,36 @@ caption {
   padding-bottom: 0;
 }
 
+/* A receipt's value sits at the right edge whether it shares the line with its label or not. A value too
+   wide to sit beside its label moves to its own line under the label, so an identifier such as a period ID
+   stays whole wherever one line can hold it. A money figure keeps its line and its label wraps instead, so
+   the figures stay in one column. */
+.receipt-item {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+.receipt-item > :first-child {
+  flex: 1 1 auto;
+}
+
+.receipt-item:has(> .receipt-figure) > :first-child {
+  flex-basis: 0;
+}
+
+.receipt-item > :last-child {
+  margin-left: auto;
+  max-width: 100%;
+  text-align: right;
+}
+
+/* The panel focuses its heading by script, so a screen reader reads the result; the heading is not a
+   control, so it draws no ring. The panel's link keeps the site's focus style. */
+.filing-result h3[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .receipt-label {
   color: var(--c-brand);
   cursor: pointer;

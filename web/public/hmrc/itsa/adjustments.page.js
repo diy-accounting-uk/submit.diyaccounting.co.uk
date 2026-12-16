@@ -127,6 +127,24 @@ async function submitAdjustment(adjustDetails, testScenario, runFraudPreventionH
   );
 }
 
+// The result states what HMRC accepted: the tax year, the figures adjusted and HMRC's references.
+async function displayResult(result, adjustDetails = {}) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("adjustmentResults"), {
+    heading: siteText("itsa.result-adjustment-submitted", "Adjustment submitted"),
+    filed: adjustDetails.zeroAdjustments
+      ? siteText("itsa.result-filed-se-confirmed", "Self-employment year-end summary, confirmed with no adjustments")
+      : siteText("itsa.result-filed-se-adjustment", "Self-employment year-end summary, adjusted"),
+    filing: adjustDetails,
+    result,
+    figures: [
+      { label: siteText("itsa.result-turnover", "Turnover"), amount: adjustDetails.income?.turnover },
+      { label: siteText("itsa.result-cost-of-goods", "Cost of goods"), amount: adjustDetails.expenses?.costOfGoods },
+    ],
+    idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
+  });
+}
+
 function displaySummary(bsas) {
   HmrcFieldTable.mountFieldTable(
     document.getElementById("summaryDetails"),
@@ -267,14 +285,14 @@ async function continueAfterOAuth() {
       sessionStorage.removeItem("pendingBsasTriggerRequest");
     } else if (pendingAdjust) {
       showLoading();
-      await submitAdjustment(
+      const result = await submitAdjustment(
         pendingAdjust.adjustDetails,
         pendingAdjust.testScenario,
         pendingAdjust.runFraudPreventionHeaderValidation,
         hmrcGrantId,
       );
       document.getElementById("summaryContainer").style.display = "none";
-      document.getElementById("adjustmentResults").style.display = "block";
+      await displayResult(result, pendingAdjust.adjustDetails);
       hideStatus();
       sessionStorage.removeItem("pendingBsasAdjustRequest");
     } else {
@@ -333,9 +351,9 @@ async function fileAdjustment(zeroAdjustments) {
       try {
         showLoading();
         hideStatus();
-        await submitAdjustment(adjustDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
+        const result = await submitAdjustment(adjustDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
         document.getElementById("summaryContainer").style.display = "none";
-        document.getElementById("adjustmentResults").style.display = "block";
+        await displayResult(result, adjustDetails);
         hideStatus();
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");

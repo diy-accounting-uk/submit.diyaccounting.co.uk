@@ -295,6 +295,14 @@ async function handleFile() {
     await window.companiesHouseFormPage.fileAndShowOutcome({
       kind: FORM_KIND,
       form: filing.form,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.remove-officer.result-filed", "Termination of a director's or secretary's appointment"),
+        date: {
+          label: window.siteText("ch.remove-officer.review-ended", "Date the appointment ended"),
+          value: filing.form.resignationDate,
+        },
+      },
       result: document.getElementById("filingResult"),
       headers,
     });

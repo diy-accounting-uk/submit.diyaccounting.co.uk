@@ -154,7 +154,13 @@ for (const width of [1280, 390]) {
     await shoot(page, "review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Notice that a person with significant control has ceased");
+    await expect(panel).toContainText("Date ceased to be a PSC");
+    await expect(panel).toContainText("1 November 2026");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings[0]).toMatchObject({
       companyNumber: "00000001",
       companyName: COMPANY.name,
@@ -191,7 +197,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({ pscKind: "corporate-entity-person-with-significant-control", name: CORPORATE_PSC });
     expect(filings[0]).not.toHaveProperty("surname");
     expect(await noSideScroll(page)).toBe(true);
@@ -219,7 +225,7 @@ test("a link from the company lookup chooses its PSC by the register's id, apart
   await page.locator("#companyAuthCode").fill("SIMCS01");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
 });
 
 test("a link naming a PSC whose name two current PSCs share chooses neither, so the reader chooses", async ({ page }) => {
@@ -354,7 +360,7 @@ test("an outcome Submit could not read says Companies House has the form, and an
   );
   await expect(panel).toHaveAttribute("data-kind", "submit-fault");
   await page.locator("#checkAgainBtn").click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   await expect(page.locator("#failureDetail")).toHaveCount(0);
 });
 
@@ -388,7 +394,7 @@ test("an accepted filing links to its receipt, which the receipts page opens", a
   });
   await page.getByRole("button", { name: "File with Companies House" }).click();
 
-  const link = page.getByRole("link", { name: "See the receipt for this filing" });
+  const link = page.getByRole("link", { name: "See the receipt" });
   await expect(link).toHaveAttribute("href", "../hmrc/receipt/receipts.html?receipt=2026-11-20T10%3A00%3A00.000Z-000123.json");
   await link.click();
 

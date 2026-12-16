@@ -37,6 +37,7 @@ vi.mock("@app/lib/customerEmailRequest.js", () => ({
 }));
 
 import { recordFiledReceipt, recordFiledReceiptForSubmission } from "@app/services/filedReceipt.js";
+import { filedAnswer } from "@app/services/filedAnswer.js";
 
 const filing = {
   userSub: "user-sub-1",
@@ -183,5 +184,21 @@ describe("recordFiledReceiptForSubmission", () => {
 
     await expect(recordFiledReceiptForSubmission(submission)).resolves.toMatchObject({ receiptId: newReceiptId });
     expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("filedAnswer", () => {
+  test("answers what HMRC accepted with HMRC's X-CorrelationId and the stored receipt's id", () => {
+    const result = { hmrcResponse: { headers: { "x-correlationid": "c-1" } }, receiptId: "2026-01-01T00:00:00Z-r" };
+    expect(filedAnswer({ model: "dated", submissionId: "s-1" }, result)).toEqual({
+      model: "dated",
+      submissionId: "s-1",
+      correlationId: "c-1",
+      receiptId: "2026-01-01T00:00:00Z-r",
+    });
+  });
+
+  test("answers a null correlationId and no receiptId when HMRC sent no reference and no receipt was stored", () => {
+    expect(filedAnswer(undefined, { hmrcResponse: { headers: {} } })).toEqual({ correlationId: null });
   });
 });

@@ -405,7 +405,7 @@
         },
         {
           "action": "await",
-          "until": "#filingRecord:has-text('Submission number')",
+          "until": "#filingRecord:has-text('Companies House submission number')",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "File the statement. Companies House checks it and reports the outcome.",

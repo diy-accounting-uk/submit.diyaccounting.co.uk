@@ -285,6 +285,84 @@ describe("mcpHttp ingestHandler", () => {
     expect(result.headers.Allow).toBe("POST, DELETE");
   });
 
+  describe("the request body limit", () => {
+    // Records attached to a tool call as book.toml and lines.jsonl text: about 33KB of body, past
+    // the 8KB the WAF lets through on other paths.
+    function recordsCall(lineCount) {
+      const bookToml =
+        '[documentInfo]\nperiodCoveredStart = 2025-04-01\nperiodCoveredEnd = 2026-03-31\n[entityInformation]\nname = "Cheese shop"\n';
+      const line = { date: "2025-04-02", journal: "sales", amount: 12.5, description: 'Cheddar "mature" 1kg', vatRate: "standard" };
+      const linesJsonl = Array.from({ length: lineCount }, (_, index) => JSON.stringify({ ...line, entryNumber: index + 1 })).join("\n");
+      return { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "prepare_vat_return", arguments: { bookToml, linesJsonl } } };
+    }
+
+    it("hands a tool call carrying about 33KB of records to the transport", async () => {
+      mockGetMcpSession.mockResolvedValue({ sessionId: "s-1", hashedSub: OWN_HASH(), client: "claude", cloud: null });
+      const event = mcpEvent({ headers: { "mcp-session-id": "s-1" }, body: recordsCall(280) });
+      expect(Buffer.byteLength(event.body)).toBeGreaterThan(32 * 1024);
+
+      const result = await ingestHandler(event);
+
+      expect(result.statusCode).toBe(200);
+      expect(mockHandleMcpRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it("refuses a body over DIYA_GL_MAX_BYTES with a JSON-RPC error that answers the request's id, before it reads the token", async () => {
+      process.env.DIYA_GL_MAX_BYTES = "20000";
+      try {
+        const result = await ingestHandler(mcpEvent({ body: recordsCall(280) }));
+
+        expect(result.statusCode).toBe(413);
+        expect(result.headers["Content-Type"]).toBe("application/json");
+        const body = JSON.parse(result.body);
+        expect(body).toMatchObject({ jsonrpc: "2.0", id: 7, error: { code: -32000 } });
+        expect(body.error.message).toContain(`https://${HOST}/hmrc/vat/submitVat.html`);
+        expect(mockVerify).not.toHaveBeenCalled();
+        expect(mockHandleMcpRequest).not.toHaveBeenCalled();
+      } finally {
+        process.env.DIYA_GL_MAX_BYTES = "2097152";
+      }
+    });
+
+    it("answers id null when the body over the limit is not one JSON-RPC message", async () => {
+      process.env.DIYA_GL_MAX_BYTES = "100";
+      try {
+        const event = mcpEvent();
+        event.body = "x".repeat(101);
+
+        const result = await ingestHandler(event);
+
+        expect(result.statusCode).toBe(413);
+        expect(JSON.parse(result.body).id).toBeNull();
+      } finally {
+        process.env.DIYA_GL_MAX_BYTES = "2097152";
+      }
+    });
+
+    it("takes a body of exactly DIYA_GL_MAX_BYTES", async () => {
+      const body = JSON.stringify(TOOLS_LIST);
+      process.env.DIYA_GL_MAX_BYTES = String(Buffer.byteLength(body));
+      try {
+        mockGetMcpSession.mockResolvedValue({ sessionId: "s-1", hashedSub: OWN_HASH(), client: "claude", cloud: null });
+        const result = await ingestHandler(mcpEvent({ headers: { "mcp-session-id": "s-1" }, body: TOOLS_LIST }));
+
+        expect(result.statusCode).toBe(200);
+      } finally {
+        process.env.DIYA_GL_MAX_BYTES = "2097152";
+      }
+    });
+
+    it("throws when DIYA_GL_MAX_BYTES is not set", async () => {
+      delete process.env.DIYA_GL_MAX_BYTES;
+      try {
+        await expect(ingestHandler(mcpEvent({ body: TOOLS_LIST }))).rejects.toThrow("DIYA_GL_MAX_BYTES");
+        expect(mockHandleMcpRequest).not.toHaveBeenCalled();
+      } finally {
+        process.env.DIYA_GL_MAX_BYTES = "2097152";
+      }
+    });
+  });
+
   it("creates a session on initialize and returns Mcp-Session-Id", async () => {
     mockCreateMcpSession.mockResolvedValue({ sessionId: "session-abc" });
     const result = await ingestHandler(mcpEvent({ body: INITIALIZE }));

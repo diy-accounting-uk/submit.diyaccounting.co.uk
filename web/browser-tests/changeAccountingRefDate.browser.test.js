@@ -151,7 +151,12 @@ for (const width of [1280, 390]) {
     await shoot(page, "review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Change of accounting reference date");
+    await expect(panel).toContainText(`1 May ${PREVIOUS_YEAR} to 31 March ${YEAR}`);
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     await expect(page.locator("#registerNow")).toContainText(
       `The register now shows the accounting period 1 May ${PREVIOUS_YEAR} to 31 March ${YEAR}, with its accounts due by 31 December ${YEAR}.`,
     );
@@ -192,7 +197,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     await expect(page.locator("#registerNow")).toContainText(
       `Mae’r gofrestr bellach yn dangos y cyfnod cyfrifyddu 1 Mai ${PREVIOUS_YEAR} i 30 Medi ${YEAR}`,
     );
@@ -283,7 +288,7 @@ test("a second extension in five years sends its ground, and the Secretary of St
   await shoot(page, "second-extension-review");
 
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({
     newPeriodEnd: `${YEAR}-09-30`,
     fiveYearExtensionReason: "secretary-of-state-approval",
@@ -317,7 +322,7 @@ test("a link from the company lookup chooses its period, and the previous period
   await page.locator("#companyAuthCode").fill("SIMCS01");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({ currentPeriodEnd: `${PREVIOUS_YEAR}-04-30`, newPeriodEnd: `${PREVIOUS_YEAR}-03-31` });
   await expect(page.locator("#registerNow")).toContainText("The register does not show the new date yet.");
 });

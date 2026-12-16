@@ -154,7 +154,13 @@ for (const width of [1280, 390]) {
     await shoot(page, "review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Change of a person with significant control's details");
+    await expect(panel).toContainText("Date of change");
+    await expect(panel).toContainText("1 November 2026");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings[0]).toMatchObject({
       companyNumber: "00000001",
       companyAuthCode: "SIMCS01",
@@ -204,7 +210,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       pscKind: "corporate-entity-person-with-significant-control",
       name: CORPORATE_PSC,
@@ -265,7 +271,7 @@ test("an address abroad is sent with its country named", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#reviewList")).toContainText("10, Geneva, Switzerland");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].address).toEqual({ premise: "10", postTown: "Geneva", otherForeignCountry: "Switzerland" });
 });
 

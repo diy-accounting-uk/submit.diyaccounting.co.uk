@@ -32,6 +32,7 @@ import { isValidNino, isValidTaxYear } from "../../lib/hmrcValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
 import { recordFiledReceipt } from "../../services/filedReceipt.js";
+import { filedAnswer } from "../../services/filedAnswer.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
@@ -535,7 +536,7 @@ export async function ingestHandler(event) {
     requestId,
     responseHeaders,
     // HMRC answers the save with no body, so the id the page shows rides beside whatever HMRC sent.
-    data: result ? { ...result.lossesAndClaims, correlationId: result.correlationId ?? null } : null,
+    data: result ? filedAnswer(result.lossesAndClaims, result) : null,
   });
 }
 

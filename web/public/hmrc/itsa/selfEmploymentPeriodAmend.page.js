@@ -366,14 +366,14 @@ async function continuePeriodAmend() {
     showLoading();
     hideStatus();
 
-    await amendPeriod(
+    const result = await amendPeriod(
       pendingRequest.amendData,
       pendingRequest.testScenario,
       pendingRequest.runFraudPreventionHeaderValidation,
       hmrcGrantId,
     );
 
-    document.getElementById("periodAmendResults").style.display = "block";
+    await displayResult(result, pendingRequest.amendData);
     hideStatus();
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
@@ -485,9 +485,9 @@ async function fileAmendment(event) {
       showLoading();
       hideStatus();
 
-      await amendPeriod(amendData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
+      const result = await amendPeriod(amendData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
 
-      document.getElementById("periodAmendResults").style.display = "block";
+      await displayResult(result, amendData);
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
     } catch (error) {
@@ -515,6 +515,28 @@ async function fileAmendment(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
+// The result states what HMRC accepted: the business, the period amended, the figures sent, HMRC's references
+// and the stored receipt. HMRC's cumulative model (2025-26 onwards) amends the year's running total.
+async function displayResult(result, amendData = {}) {
+  const { renderItsaFilingResult, sumOf } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("periodAmendResults"), {
+    heading: siteText("itsa.result-period-amended", "Period summary amended"),
+    filed: amendData.periodId
+      ? siteText("itsa.result-filed-se-amendment", "Self-employment period summary, amended")
+      : siteText("itsa.result-filed-year-so-far", "Self-employment figures for the tax year so far"),
+    filing: amendData,
+    result,
+    figures: [
+      { label: siteText("itsa.result-turnover", "Turnover"), amount: amendData.periodIncome?.turnover },
+      { label: siteText("itsa.result-other-income", "Other income"), amount: amendData.periodIncome?.other },
+      ...(amendData.periodExpenses
+        ? [{ label: siteText("itsa.result-expenses", "Expenses"), amount: sumOf(amendData.periodExpenses) }]
+        : []),
+    ],
+    idReference: { label: siteText("itsa.result-period-id", "HMRC period ID"), value: amendData.periodId },
+  });
+}
+
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
   showSearchCriteria();
 });
@@ -527,6 +549,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaSelfEmploymentPeriodAmendForm");
   const resultsContainer = document.getElementById("periodAmendResults");
   form.reset();
+  resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
   hideStatus();

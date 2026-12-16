@@ -162,7 +162,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "individual-review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       pscKind: "individual-person-with-significant-control",
       surname: "Bramwell",
@@ -211,7 +211,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "entity-review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       pscKind: "corporate-entity-person-with-significant-control",
       name: CORPORATE_PSC_NAME,
@@ -241,7 +241,7 @@ test("a home address the same as the service address is sent as that, with no ad
   await dates(page);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number/, { timeout: 15000 });
   expect(filings[0].residentialAddress).toEqual({ sameAsServiceAddress: true });
 });
 

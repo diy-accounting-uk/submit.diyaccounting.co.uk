@@ -99,12 +99,45 @@ function listFromEnv(name) {
     .filter(Boolean);
 }
 
-function jsonRpcError(statusCode, message, headers = {}) {
+function jsonRpcError(statusCode, message, headers = {}, id = null) {
   return {
     statusCode,
     headers: { "Content-Type": "application/json", ...headers },
-    body: JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message }, id: null }),
+    body: JSON.stringify({ jsonrpc: "2.0", error: { code: -32000, message }, id }),
   };
+}
+
+// The most bytes one request body may hold. The WAF lets a POST to /mcp past its 8KB body rule so
+// that a tool call can carry a person's records, and this is the cap in its place: the size a
+// stored DIYA-GL book may have.
+function requestBodyLimit() {
+  const limit = Number(process.env.DIYA_GL_MAX_BYTES);
+  if (!Number.isInteger(limit) || limit <= 0) throw new Error("DIYA_GL_MAX_BYTES must be a whole number of bytes above 0");
+  return limit;
+}
+
+// The id of a single JSON-RPC message, so a refusal answers the request it refuses; null for a
+// batch or a body that does not parse.
+function jsonRpcId(bodyText) {
+  try {
+    const message = JSON.parse(bodyText);
+    if (Array.isArray(message) || message === null || typeof message !== "object") return null;
+    return typeof message.id === "string" || typeof message.id === "number" ? message.id : null;
+  } catch {
+    return null;
+  }
+}
+
+function megabytes(bytes) {
+  return (bytes / (1024 * 1024)).toFixed(1);
+}
+
+function bodyTooLarge(host, bodyBytes, limit, bodyText) {
+  const message =
+    `This request is ${megabytes(bodyBytes)} MB, more than the ${megabytes(limit)} MB one call can carry. ` +
+    `Drop the file on the VAT return page (https://${host}/hmrc/vat/submitVat.html) or the accounts page ` +
+    `(https://${host}/companies-house/fileMicroEntityAccounts.html) instead.`;
+  return jsonRpcError(413, message, {}, jsonRpcId(bodyText));
 }
 
 function unauthorized(host, tokenWasPresent) {
@@ -241,6 +274,12 @@ export async function ingestHandler(event) {
   }
 
   const bodyText = decodedBody(event);
+  const limit = requestBodyLimit();
+  const bodyBytes = Buffer.byteLength(bodyText, "utf8");
+  if (bodyBytes > limit) {
+    logger.warn({ message: "MCP request body over the limit", bodyBytes, limit });
+    return bodyTooLarge(host, bodyBytes, limit, bodyText);
+  }
   const rpcMethod = httpMethod === "POST" ? jsonRpcMethod(bodyText) : null;
 
   const authorization = getHeader(event.headers, "authorization");

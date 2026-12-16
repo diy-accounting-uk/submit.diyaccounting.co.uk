@@ -352,7 +352,7 @@
       "steps": [
         {
           "action": "await",
-          "until": "#filingResult:has-text('Status:')",
+          "until": "#filingResult .filing-result",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
         },

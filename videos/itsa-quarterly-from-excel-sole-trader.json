@@ -558,17 +558,25 @@
         },
         {
           "action": "point",
-          "target": "#selfEmploymentPeriodResults h3",
+          "target": "#selfEmploymentPeriodResults .receipt-item strong:text-is(\"Period\")",
           "dwellMs": 600,
-          "caption": "The result is your record that it went through.",
-          "headline": "Keep the result",
-          "keyWord": "result",
-          "instruction": "Read the result and keep it as your record."
+          "caption": "The result shows the period and the HMRC reference.",
+          "headline": "The period and HMRC's reference",
+          "keyWord": "period",
+          "instruction": "Check the period and note the HMRC reference on the result."
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
         {
-          "action": "hold",
-          "ms": 2500
+          "action": "point",
+          "target": "#selfEmploymentPeriodResults .receipt-item strong:text-is(\"HMRC reference\")",
+          "dwellMs": 600,
+          "caption": "The result shows the period and the HMRC reference.",
+          "headline": "The period and HMRC's reference",
+          "keyWord": "reference"
         },
+        { "action": "rest" },
+        { "action": "hold", "ms": 2500 },
         {
           "action": "still",
           "name": "itsa-quarterly-from-excel-sole-trader-result"

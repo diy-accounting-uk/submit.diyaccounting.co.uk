@@ -321,6 +321,7 @@ export function extractRequest(event) {
   if (!context.getStore()) {
     context.enterWith(new Map());
   }
+  resetActorForNewEvent(event);
   // Extract correlation headers and set context explicitly to avoid leakage across invocations
   // PRIORITISE client-supplied headers over the AWS-generated requestId
   const requestId = getHeader(event.headers, "x-request-id") || event?.requestContext?.requestId || uuidv4();
@@ -384,14 +385,25 @@ export function setActorContextFromClaims(claims) {
   context.set("userSub", claims.sub);
   const signInName = claims["cognito:username"] || claims.username || "";
   const classifiableEmail = claims.email || (signInName.includes("@") ? signInName : "");
+  context.set("userEmail", classifiableEmail || null);
   if (classifiableEmail) {
-    context.set("userEmail", classifiableEmail);
     // Load the operator list now so it is ready when a submission is classified later
     warmOperators();
   }
 }
 
+// A warm container keeps one request context across invocations, so a request with no signed-in
+// user would otherwise classify as the previous caller. The reset is keyed on the event object, not
+// on the call, because one invocation can read its user and then call extractRequest again.
+function resetActorForNewEvent(event) {
+  if (!context.getStore() || context.get("actorEvent") === event) return;
+  context.set("actorEvent", event);
+  context.set("userSub", undefined);
+  context.set("userEmail", null);
+}
+
 export function extractUserFromAuthorizerContext(event) {
+  resetActorForNewEvent(event);
   // HTTP API JWT authorizer: claims at event.requestContext.authorizer.jwt.claims
   // Custom Lambda authorizer: claims at event.requestContext.authorizer.lambda
   const authz = event.requestContext?.authorizer;

@@ -171,6 +171,15 @@ class McpStackTest {
     }
 
     @Test
+    void theHttpFunctionCapsTheRequestBodyAtTheSizeOfAStoredBook() {
+        McpStack stack = synthMcpStack();
+        var variables = environmentVariables(Template.fromStack(stack), stack.mcpHttpLambdaProps.ingestFunctionName());
+
+        assertEquals("2097152", variables.get("DIYA_GL_MAX_BYTES"));
+        assertEquals(DiyaGlStack.DIYA_GL_MAX_BYTES, variables.get("DIYA_GL_MAX_BYTES"));
+    }
+
+    @Test
     void theHttpFunctionHasReservedConcurrencyOfTwentyFive() {
         McpStack stack = synthMcpStack();
 

@@ -267,4 +267,29 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
     const row = page.locator('#summaryDetails tr[data-hmrc-field="income.turnover"] td.field-amount');
     await expect(row).toHaveText("—");
   });
+
+  test("the result names the tax year, the figures adjusted, the calculation and HMRC's reference", async ({ page }) => {
+    await loadPage(page);
+    await page.evaluate(() =>
+      window.displayResult(
+        { correlationId: "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42" },
+        {
+          nino: "AA123456A",
+          calculationId: "717f3a7a-db8e-11e9-8a34-2a2ae2dbcce4",
+          taxYear: "2024-25",
+          zeroAdjustments: false,
+          income: { turnover: 1500.5 },
+        },
+      ),
+    );
+    const panel = page.locator("#adjustmentResults .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Adjustment submitted");
+    await expect(panel).toContainText("FiledSelf-employment year-end summary, adjusted");
+    await expect(panel).toContainText("Tax year6 April 2024 to 5 April 2025");
+    await expect(panel).toContainText("HMRC calculation ID717f3a7a-db8e-11e9-8a34-2a2ae2dbcce4");
+    await expect(panel).toContainText("HMRC referencec75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
+    await expect(panel).toContainText("Turnover£1,500.50");
+    await expect(panel).not.toContainText("Cost of goods");
+    await expect(page.locator("#adjustmentResults")).not.toContainText("HMRC has accepted the adjustment");
+  });
 });

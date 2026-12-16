@@ -292,7 +292,26 @@ async function displayBusinessesAndLossPositions(calculation, nino, taxYear, hmr
 // The declaration as made: the figures the customer confirmed, the calculation id, and the time
 // the receipt carries. After an HMRC sign-in redirect the page no longer holds the calculation,
 // so the copy then carries the total that was sent and the calculation id.
-function showDeclarationCopy(declarationDetails, result) {
+// The result states what HMRC accepted (the tax year, the calculation declared, the total due, HMRC's
+// references and the stored receipt) above the copy of the calculation.
+async function showDeclarationCopy(declarationDetails, result) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("finalDeclarationResults"), {
+    heading: siteText("itsa.result-final-declaration-filed", "Final declaration filed"),
+    filed:
+      declarationDetails.calculationType === "confirm-amendment"
+        ? siteText("itsa.result-filed-amended-return", "Amended Self Assessment return for the tax year")
+        : siteText("itsa.result-filed-return", "Self Assessment return for the tax year"),
+    filing: declarationDetails,
+    result,
+    figures: [
+      {
+        label: siteText("itsa.result-total-due", "Income Tax and National Insurance due"),
+        amount: declarationDetails.totalIncomeTaxAndNicsDue,
+      },
+    ],
+    idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: declarationDetails.calculationId },
+  });
   const held = retrievedCalculation?.calculation ? retrievedCalculation : null;
   const calculation = held || {
     metadata: { calculationId: declarationDetails.calculationId },
@@ -420,7 +439,7 @@ async function fileFinalDeclaration() {
           hmrcGrantId,
           siteText("itsa-final.failure-answers-page", "The calculation and your declaration are still on this page."),
         );
-        showDeclarationCopy(declarationDetails, result);
+        await showDeclarationCopy(declarationDetails, result);
         document.getElementById("declarationContainer").style.display = "none";
         document.getElementById("finalDeclarationResults").style.display = "block";
         hideStatus();
@@ -498,7 +517,7 @@ async function continueAfterOAuth() {
         hmrcGrantId,
         siteText("itsa-final.failure-answers-again", "Retrieve the calculation again and confirm the declaration again."),
       );
-      showDeclarationCopy(pendingSubmit.declarationDetails, result);
+      await showDeclarationCopy(pendingSubmit.declarationDetails, result);
       document.getElementById("declarationContainer").style.display = "none";
       document.getElementById("finalDeclarationResults").style.display = "block";
       hideStatus();

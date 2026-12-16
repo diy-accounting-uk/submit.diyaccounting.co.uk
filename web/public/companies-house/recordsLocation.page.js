@@ -261,6 +261,7 @@ async function handleFile() {
     await window.companiesHouseFormPage.fileAndShowOutcome({
       kind: filing.kind,
       form: filing.form,
+      filed: { company: { companyNumber: company.companyNumber, companyName: company.companyName }, filed: changeText(filing.change) },
       result: document.getElementById("filingResult"),
       headers,
     });

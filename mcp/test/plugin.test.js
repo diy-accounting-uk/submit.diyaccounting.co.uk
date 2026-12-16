@@ -63,6 +63,31 @@ const chatgptRead = (relativePath) => readFileSync(new URL(`../../plugins/diya-s
 const WEBSITE_QUERY = "?utm_source=chatgpt&utm_medium=directory&utm_campaign=plugin-listing";
 const siteFile = (url) => new URL(`../../web/public${new URL(url).pathname}`, import.meta.url);
 
+const OFFER_WORDS = ["bundle", "bundles", "pass", "passes", "token", "tokens", "price", "prices", "pricing", "plan", "plans"];
+OFFER_WORDS.push("subscribe", "subscription", "subscriptions", "free", "trial", "discount", "promotion", "checkout", "upgrade");
+// A tool name such as trial_balance holds an offer word but offers nothing, so whole tool names go first.
+const TOOL_NAME = new RegExp(`\\b(${[...hostedToolNames("ci"), ...Object.keys(LOCAL_DIYA_GL_TOOLS)].join("|")})\\b`, "g");
+
+function offerWordsIn(text) {
+  // HMRC calls its receipt reference a form bundle number, which offers nothing.
+  return text
+    .replaceAll(TOOL_NAME, "")
+    .replaceAll(/form bundle number/gi, "")
+    .toLowerCase()
+    .split(/[^a-z£]+/)
+    .filter((word) => OFFER_WORDS.includes(word));
+}
+
+describe("the offer-word check", () => {
+  it("passes a text that names the trial_balance tool", () => {
+    expect(offerWordsIn("Call `trial_balance` for the year's figures.")).toEqual([]);
+  });
+
+  it("fails a text that offers a free trial", () => {
+    expect(offerWordsIn("Start a free trial today.")).toEqual(["free", "trial"]);
+  });
+});
+
 describe("the diya-submit ChatGPT plugin package", () => {
   const manifest = JSON.parse(chatgptRead("plugin.json"));
   const listing = manifest.extensions["com.openai"].interface;
@@ -101,21 +126,11 @@ describe("the diya-submit ChatGPT plugin package", () => {
     expect(publication.countries).toEqual(["GB"]);
     expect(review.commerce).toBe(false);
     expect(review.commerce_description).toMatch(/does not sell products or process payments/);
-    const OFFER_WORDS = ["bundle", "bundles", "pass", "passes", "token", "tokens", "price", "prices", "pricing", "plan", "plans"];
-    OFFER_WORDS.push("subscribe", "subscription", "subscriptions", "free", "trial", "discount", "promotion", "checkout", "upgrade");
     const texts = { "plugin.json": JSON.stringify(manifest), "mcp.json": chatgptRead("mcp.json") };
     texts["SKILL.md"] = chatgptRead("skills/file-a-uk-vat-return/SKILL.md");
     texts["tutor-bookkeeping/SKILL.md"] = chatgptRead("skills/tutor-bookkeeping/SKILL.md");
     for (const [name, text] of Object.entries(texts)) {
-      // HMRC calls its receipt reference a form bundle number, which offers nothing.
-      const words = text
-        .replaceAll(/form bundle number/gi, "")
-        .toLowerCase()
-        .split(/[^a-z£]+/);
-      expect(
-        words.filter((word) => OFFER_WORDS.includes(word)),
-        name,
-      ).toEqual([]);
+      expect(offerWordsIn(text), name).toEqual([]);
       expect(text, name).not.toContain("£");
     }
     const links = JSON.stringify(manifest).match(/https:\/\/submit\.diyaccounting\.co\.uk[^"]*/g);

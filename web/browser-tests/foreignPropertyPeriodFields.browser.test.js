@@ -69,7 +69,7 @@ window.getForeignPropertyDetails = function(nino, businessId, taxYear){
 };
 window.postForeignPropertyPeriod = function(period){
   window.__sent.push({ call: "post", period: period });
-  return Promise.resolve({ submissionId: "2024-04-06_2024-07-05" });
+  return Promise.resolve({ submissionId: "2024-04-06_2024-07-05", correlationId: "c-fp-1", receiptId: "2024-07-20T10:00:00.000Z-fp" });
 };
 window.putForeignPropertyPeriod = function(period){
   window.__sent.push({ call: "put", period: period });
@@ -225,8 +225,13 @@ test.describe("foreign property quarterly update: countries", () => {
         { countryCode: "ESP", income: { rentIncome: { rentAmount: 300 } }, expenses: { consolidatedExpenses: 250.25 } },
       ],
     });
-    await expect(page.locator("#submissionIdLabel")).toHaveText("Reporting");
-    await expect(page.locator("#submissionIdResult")).toHaveText("Year to date");
+    const result = page.locator("#foreignPropertyPeriodResults");
+    await expect(result.locator("h3")).toHaveText("Quarterly update filed");
+    await expect(result).toContainText("FiledForeign property figures for the tax year so far");
+    await expect(result).toContainText("Tax year6 April 2025 to 5 April 2026");
+    await expect(result).toContainText("Expenses£930.25");
+    await expect(result).not.toContainText("HMRC submission ID");
+    await expect(result).not.toContainText("HMRC reference");
     expect(await page.evaluate(() => window.__writes)).toEqual([
       {
         sending: "Sending the foreign property update to HMRC...",
@@ -299,7 +304,16 @@ test.describe("foreign property quarterly update: countries", () => {
         { countryCode: "FRA", income: { rentIncome: { rentAmount: 750 }, foreignTaxCreditRelief: false }, expenses: {} },
       ],
     });
-    await expect(page.locator("#submissionIdResult")).toHaveText("2024-04-06_2024-07-05");
+    const result = page.locator("#foreignPropertyPeriodResults");
+    await expect(result).toContainText("Period6 April 2024 to 5 July 2024");
+    await expect(result).toContainText("HMRC submission ID2024-04-06_2024-07-05");
+    await expect(result).toContainText("HMRC referencec-fp-1");
+    await expect(result).toContainText("Rental income£950.22");
+    await expect(result).toContainText("Expenses£23.00");
+    await expect(result.locator("a.filing-result-receipt")).toHaveAttribute(
+      "href",
+      "../receipt/receipts.html?receipt=2024-07-20T10%3A00%3A00.000Z-fp.json",
+    );
   });
 
   test("sends the FHL total expenses alone when the total is chosen", async ({ page }) => {
@@ -453,6 +467,11 @@ test.describe("foreign property period amend", () => {
     expect(await page.evaluate(() => window.__writes.map((write) => write.sending))).toEqual([
       "Sending the amended foreign property figures to HMRC...",
     ]);
+    const result = page.locator("#periodAmendResults");
+    await expect(result).toContainText("FiledForeign property period summary, amended");
+    await expect(result).toContainText("HMRC submission ID2024-04-06_2024-07-05");
+    await expect(result).toContainText("Rental income£295.22");
+    await expect(result).toContainText("Expenses£80.00");
   });
 
   test("asks for the submission ID in a dated year and not in a cumulative year", async ({ page }) => {
@@ -469,7 +488,12 @@ test.describe("foreign property period amend", () => {
     const { period } = (await sentCalls(page, "put"))[0];
     expect(period.submissionId).toBeUndefined();
     expect(period.foreignProperty).toEqual([{ countryCode: "DEU", income: { rentIncome: { rentAmount: 10 } }, expenses: {} }]);
-    await expect(page.locator("#periodAmendResults")).toBeVisible();
+    const result = page.locator("#periodAmendResults");
+    await expect(result).toBeVisible();
+    await expect(result.locator("h3")).toHaveText("Period summary amended");
+    await expect(result).toContainText("Tax year6 April 2025 to 5 April 2026");
+    await expect(result).toContainText("Rental income£10.00");
+    await expect(result).not.toContainText("Expenses");
   });
 });
 

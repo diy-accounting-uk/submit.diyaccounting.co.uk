@@ -48,4 +48,9 @@ describe("withoutDebugScreenshots", () => {
     // Calling a method off the wrapper must still resolve `this` against the real page.
     expect(wrapped.url()).toBe("https://example.test/");
   });
+
+  test("carries the elements the scene script names for the reader-view check to skip", () => {
+    expect(withoutDebugScreenshots(fakePage(), ["#mcpClientConfig"]).readerViewIgnore).toEqual(["#mcpClientConfig"]);
+    expect(withoutDebugScreenshots(fakePage()).readerViewIgnore).toEqual([]);
+  });
 });

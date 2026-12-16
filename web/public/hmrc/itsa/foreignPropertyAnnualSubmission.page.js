@@ -372,7 +372,16 @@ function receiptEntries(annualDetails, names) {
   return result;
 }
 
-async function showSavedRecord(annualDetails, names, correlationId) {
+// The result states what HMRC accepted (the tax year, the business, HMRC's reference and the stored receipt)
+// above the copy of the figures sent.
+async function showSavedRecord(annualDetails, names, saved) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("annualSubmissionResults"), {
+    heading: siteText("itsa.result-annual-saved", "Annual submission saved"),
+    filed: siteText("itsa.result-filed-foreign-property-annual", "Foreign property annual submission"),
+    filing: annualDetails,
+    result: saved,
+  });
   const { annualCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
     document.getElementById("annualSubmissionCopy"),
@@ -382,7 +391,7 @@ async function showSavedRecord(annualDetails, names, correlationId) {
       businessId: annualDetails.businessId,
       taxYear: annualDetails.taxYear,
       savedAt: new Date().toISOString(),
-      correlationId,
+      correlationId: saved?.correlationId,
       sent: { entries: receiptEntries(annualDetails, names) },
       links: JOURNEY_LINKS,
     }),
@@ -397,7 +406,7 @@ async function saveAnnual(request, hmrcGrantId) {
   // The scenario on the load form exists for the retrieve, whose sandbox default is not-found.
   // Create and amend does not accept those values, so a save never forwards it.
   const saved = await window.putForeignPropertyAnnual(annualDetails, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation);
-  await showSavedRecord(annualDetails, names, saved?.correlationId);
+  await showSavedRecord(annualDetails, names, saved);
 }
 
 function initializePage() {

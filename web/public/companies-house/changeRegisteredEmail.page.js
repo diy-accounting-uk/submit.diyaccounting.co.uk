@@ -179,7 +179,7 @@ function renderFilingResult(transaction) {
     strong.textContent = window.siteText("ch.change.rejected", "Companies House rejected the change.");
     container.className = "outcome outcome--error";
   } else if (filings.length > 0 && filings.every((entry) => entry.status === "accepted")) {
-    strong.textContent = window.siteText("ch.change.accepted", "Companies House accepted the change.");
+    strong.textContent = window.siteText("ch.email.accepted", "Companies House accepted the new registered email address.");
     container.className = "outcome outcome--ok";
   } else {
     strong.textContent = window.siteText("ch.change.processing", "Companies House is still processing the change.");
@@ -194,9 +194,16 @@ function renderFilingResult(transaction) {
       );
     }
   });
-  paragraphs.push(
-    paragraph(window.siteText("ch.change.reference", "Reference: {reference}", { reference: transaction.transactionId }), "hint"),
-  );
+  if (!container.classList.contains("outcome--ok")) {
+    paragraphs.push(
+      paragraph(
+        window.siteText("ch.change.submission-number", "Companies House submission number: {number}", {
+          number: transaction.transactionId,
+        }),
+        "hint",
+      ),
+    );
+  }
   container.replaceChildren(...paragraphs);
 }
 

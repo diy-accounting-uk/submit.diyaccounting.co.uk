@@ -18,6 +18,8 @@ vi.mock("@app/lib/dynamoDbClient.js", () => ({
   getResourceName: () => "test-mcp-sessions",
 }));
 vi.mock("@app/data/dynamoDbHmrcApiRequestRepository.js", () => ({ putHmrcApiRequest: vi.fn() }));
+const recordedCalls = vi.hoisted(() => ({ putIntegrationCall: vi.fn(async () => {}) }));
+vi.mock("@app/data/dynamoDbIntegrationCallRepository.js", () => recordedCalls);
 const mockPublish = vi.fn().mockResolvedValue({ published: true });
 vi.mock("@app/lib/activityAlert.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -26,6 +28,8 @@ vi.mock("@app/lib/activityAlert.js", async (importOriginal) => ({
 vi.mock("@app/services/subHasher.js", async (importOriginal) => ({ ...(await importOriginal()), initializeSalt: async () => {} }));
 
 const { ingestHandler } = await import("@app/functions/mcp/mcpHmrcGrant.js");
+const { resetRememberedActors } = await import("@app/lib/activityAlert.js");
+const { _clearOperatorsCache, warmOperators } = await import("@app/lib/operators.js");
 const { openGrantFor } = await import("@app/lib/mcpHmrcGrantAccess.js");
 
 const ROUTE = "/api/v1/mcp/hmrc-grants";
@@ -308,6 +312,68 @@ describe("mcpHmrcGrant", () => {
 
       expect(response.statusCode).toBe(502);
       expect(table.items.has(`hmrc-grant:${grantId}`)).toBe(true);
+    });
+  });
+
+  describe("the class the feedback call records", () => {
+    const FEEDBACK_API = "GET /test/fraud-prevention-headers/vat-mtd/validation-feedback";
+
+    // The grant starts on a request that shows the account's class; the feedback read is a direct
+    // fetch whose access token holds only the sub, as the JWT authorizer passes it on.
+    async function grantStartedBy({ email, requestId }, sub) {
+      const claims = email ? { sub, email } : { sub };
+      const { body: grant } = await call(
+        buildLambdaEvent({
+          method: "POST",
+          path: ROUTE,
+          body: { hmrcAccount: "synthetic" },
+          headers: requestId ? { "x-request-id": requestId } : {},
+          authorizer: { authorizer: { jwt: { claims } } },
+        }),
+      );
+      await postCallback({ code: "auth-code-1", state: stateOf(grant.url) });
+      return grant.grantId;
+    }
+
+    async function feedbackActor(starter, sub) {
+      const grantId = await grantStartedBy(starter, sub);
+      recordedCalls.putIntegrationCall.mockClear();
+      tokenEndpoint.mockResolvedValueOnce(tokenResponse(200, { specVersion: "3.3", errors: [], warnings: [] }));
+      const { response } = await readFeedback(grantId, { validationFeedback: "vat-mtd" }, sub);
+      expect(response.statusCode).toBe(200);
+      const feedbackRecords = recordedCalls.putIntegrationCall.mock.calls.map(([item]) => item).filter((item) => item.org === "hmrc");
+      expect(feedbackRecords).toHaveLength(1);
+      expect(feedbackRecords[0].api).toBe(FEEDBACK_API);
+      return feedbackRecords[0].actor;
+    }
+
+    beforeEach(() => {
+      resetRememberedActors();
+      _clearOperatorsCache();
+      process.env.OPERATOR_EMAILS = "boss@example.com";
+    });
+
+    afterEach(() => {
+      delete process.env.OPERATOR_EMAILS;
+      _clearOperatorsCache();
+      resetRememberedActors();
+    });
+
+    test("a test user's grant records the feedback call as test-user", async () => {
+      expect(await feedbackActor({ email: "lane-1@test.diyaccounting.co.uk" }, "test-sub")).toBe("test-user");
+    });
+
+    test("a grant a test browser session started records the feedback call as test-user", async () => {
+      expect(await feedbackActor({ requestId: "test_session-1" }, "browser-test-sub")).toBe("test-user");
+    });
+
+    test("a real customer's grant records the feedback call as customer", async () => {
+      expect(await feedbackActor({ email: "alice@example.com" }, "customer-sub")).toBe("customer");
+    });
+
+    test("an operator's grant records the feedback call as operator", async () => {
+      await warmOperators();
+      expect(await feedbackActor({ email: "boss@example.com" }, "operator-sub")).toBe("operator");
     });
   });
 

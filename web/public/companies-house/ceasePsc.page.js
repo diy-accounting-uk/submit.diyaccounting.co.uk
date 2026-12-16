@@ -196,6 +196,11 @@ async function handleFile() {
     await window.companiesHouseFormPage.fileAndShowOutcome({
       kind: FORM_KIND,
       form: filing.form,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.cease.result-filed", "Notice that a person with significant control has ceased"),
+        date: { label: window.siteText("ch.cease.review-ceased", "Date ceased to be a PSC"), value: filing.form.cessationDate },
+      },
       result: document.getElementById("filingResult"),
       headers,
     });

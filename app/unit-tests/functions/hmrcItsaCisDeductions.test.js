@@ -270,6 +270,24 @@ describe("the CIS deductions routes", () => {
     expect(JSON.parse(response.body).submissionId).toBe(SUBMISSION_ID);
   });
 
+  test("a write answers HMRC's X-CorrelationId and the stored receipt's id, for the page's result", async () => {
+    mockFetch.mockImplementation((url) =>
+      Promise.resolve(
+        String(url).includes("/individuals/")
+          ? new Response(JSON.stringify({ submissionId: SUBMISSION_ID }), {
+              status: 200,
+              headers: { "content-type": "application/json", "X-CorrelationId": "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42" },
+            })
+          : new Response("203.0.113.1", { status: 200 }),
+      ),
+    );
+
+    const body = JSON.parse((await postHandler(writeEvent(cisBody()))).body);
+
+    expect(body.correlationId).toBe("c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
+    expect(body.receiptId).toMatch(/-itsa-cis-deductions-2025-26$/);
+  });
+
   test("the worker retries a temporary HMRC failure through the queue", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,

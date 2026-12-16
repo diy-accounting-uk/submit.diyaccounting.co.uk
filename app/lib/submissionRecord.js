@@ -149,7 +149,7 @@ ${references}<h2>${escapeRecordText(title)}</h2>
  *
  * @param {object} copy
  * @param {string} copy.title - e.g. "Your copy of the VAT return for July to September 2026"
- * @param {{label: string, value: string}} copy.reference - e.g. {label: "Form bundle number", value: "123456789012"}
+ * @param {{label: string, value: string}} [copy.reference] - e.g. {label: "Form bundle number", value: "123456789012"}
  * @param {{kind: "accepted"|"held"|"sent"|"pending"|"rejected", text: string}} copy.status - "held" is data the authority holds that a view retrieved, not a filing
  * @param {string} copy.date - the date as the customer reads it, e.g. "24 October 2026"
  * @param {{heading?: string, explanation?: string, warning?: string, recordHtml: string}[]} copy.sections
@@ -184,8 +184,7 @@ ${section.recordHtml}
 <p class="customer-copy-brand">DIY Accounting Submit</p>
 <h2 class="customer-copy-title">${escapeRecordText(title)}</h2>
 <dl class="customer-copy-submission">
-<div><dt>${escapeRecordText(reference.label)}</dt><dd>${escapeRecordText(reference.value)}</dd></div>
-<div><dt>${escapeRecordText(siteText("widget.record-status", "Status"))}</dt><dd class="customer-copy-status" data-status="${status.kind}">${escapeRecordText(status.text)}</dd></div>
+${reference ? `<div><dt>${escapeRecordText(reference.label)}</dt><dd>${escapeRecordText(reference.value)}</dd></div>\n` : ""}<div><dt>${escapeRecordText(siteText("widget.record-status", "Status"))}</dt><dd class="customer-copy-status" data-status="${status.kind}">${escapeRecordText(status.text)}</dd></div>
 <div><dt>${escapeRecordText(siteText("widget.record-date", "Date"))}</dt><dd>${escapeRecordText(date)}</dd></div>
 </dl>
 </header>

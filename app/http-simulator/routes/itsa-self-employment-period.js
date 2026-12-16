@@ -5,6 +5,7 @@
 // HMRC Self Employment Business endpoint
 // Handles: POST /individuals/business/self-employment/{nino}/{businessId}/period
 
+import { randomUUID } from "crypto";
 import { getSelfEmploymentPeriodErrorForScenario } from "../scenarios/itsa-self-employment-period.js";
 import { periodSummaryKey, storePeriodSummary } from "../state/store.js";
 
@@ -80,6 +81,7 @@ export function apiEndpoint(app) {
     storePeriodSummary(periodSummaryKey(nino, businessId, periodId), req.body);
 
     res.setHeader("Content-Type", "application/json");
+    res.setHeader("x-correlationid", randomUUID());
     res.status(200).json({ periodId });
   });
 }

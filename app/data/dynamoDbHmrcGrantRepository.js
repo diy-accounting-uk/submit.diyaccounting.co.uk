@@ -8,6 +8,9 @@
 // callback that carries its state (exchanging), then granted with the HMRC tokens sealed. A
 // granted item lives for 24 hours; the access token inside it is refreshed as it nears its own
 // expiry. A browser sign-in is written already granted, with origin "web".
+// Each grant keeps the actor class of the request that started it (the account's email, or the
+// test_ request id a test browser session sets on the page's requests). A later request that
+// reads the grant, such as a direct fetch with an access token, can carry neither.
 
 import { randomUUID } from "node:crypto";
 import { executeDynamoDbCommand, getResourceName } from "../lib/dynamoDbClient.js";
@@ -34,13 +37,13 @@ function isConditionFailure(error) {
 }
 
 /**
- * @param {{hashedSub: string, hmrcAccount: "synthetic"|"live", scope: string, stateHash: string}} grant
+ * @param {{hashedSub: string, actor: string, hmrcAccount: "synthetic"|"live", scope: string, stateHash: string}} grant
  * @returns {Promise<{grantId: string, state: "pending", ttl: number}>}
  */
-export async function createHmrcGrant({ hashedSub, hmrcAccount, scope, stateHash }) {
+export async function createHmrcGrant({ hashedSub, actor, hmrcAccount, scope, stateHash }) {
   const grantId = randomUUID();
   const ttl = calculateTtl(new Date(), PENDING_LIFETIME).ttl;
-  const item = { ...keyFor(grantId), hashedSub, hmrcAccount, scope, stateHash, state: "pending", ttl };
+  const item = { ...keyFor(grantId), hashedSub, actor, hmrcAccount, scope, stateHash, state: "pending", ttl };
   await executeDynamoDbCommand((module) => new module.PutCommand({ TableName: tableName(), Item: item }));
   return { grantId, state: "pending", ttl };
 }
@@ -179,15 +182,16 @@ export async function refreshHmrcGrant(grantId, { sealed, accessExpiresAt }) {
 /**
  * Writes a grant that is already granted: a browser sign-in whose code Submit has exchanged. The
  * seal is built from the new grant id, which authenticates it.
- * @param {{hashedSub: string, hmrcAccount: "synthetic"|"live", scope: string, accessExpiresAt: number, seal: (grantId: string) => Promise<string>}} granted
+ * @param {{hashedSub: string, actor: string, hmrcAccount: "synthetic"|"live", scope: string, accessExpiresAt: number, seal: (grantId: string) => Promise<string>}} granted
  * @returns {Promise<{grantId: string, ttl: number}>}
  */
-export async function createGrantedHmrcGrant({ hashedSub, hmrcAccount, scope, accessExpiresAt, seal }) {
+export async function createGrantedHmrcGrant({ hashedSub, actor, hmrcAccount, scope, accessExpiresAt, seal }) {
   const grantId = randomUUID();
   const ttl = calculateTtl(new Date(), GRANTED_LIFETIME).ttl;
   const item = {
     ...keyFor(grantId),
     hashedSub,
+    actor,
     hmrcAccount,
     scope,
     state: "granted",

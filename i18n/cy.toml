@@ -3201,10 +3201,6 @@ cy = '''<strong>Rhif cofrestru TAW</strong>'''
 hash = "35a97c1c2c80"
 cy = '''<strong>Cyfnod</strong>'''
 
-[strings."vat-submit.keep-this-receipt-for-your-records-a1fdec"]
-hash = "a1fdecc1dc99"
-cy = '''Cadwch y dderbynneb hon ar gyfer eich cofnodion.'''
-
 [strings."vat-submit.see-your-receipts-ab780d"]
 hash = "ab780dfb3ddb"
 cy = '''Gweld eich derbynebau'''
@@ -7279,18 +7275,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 hash = "18118f62ed82"
 cy = '''Cyflwyno’r diweddariad chwarterol'''
 
-[strings."itsa-se-period.quarterly-update-filed-e8e7f5"]
-hash = "e8e7f525a221"
-cy = '''Diweddariad chwarterol wedi’i gyflwyno'''
-
-[strings."itsa-se-period.hmrc-has-accepted-the-period-summary-fe0a48"]
-hash = "fe0a488d9f32"
-cy = '''Mae CThEF wedi derbyn y crynodeb o’r cyfnod.'''
-
-[strings."itsa-se-period.period-id-af71f5"]
-hash = "af71f50c376d"
-cy = '''ID y cyfnod'''
-
 [strings."itsa-se-period.file-another-03324c"]
 hash = "03324c3864fc"
 cy = '''Cyflwyno un arall'''
@@ -7586,14 +7570,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 [strings."itsa-se-amend.amend-period-summary-490fc2"]
 hash = "490fc2e23dcf"
 cy = '''Diwygio’r crynodeb o’r cyfnod'''
-
-[strings."itsa-se-amend.period-summary-amended-8c4ef7"]
-hash = "8c4ef7e6a7ea"
-cy = '''Crynodeb o’r cyfnod wedi’i ddiwygio'''
-
-[strings."itsa-se-amend.hmrc-has-accepted-the-amendment-7689df"]
-hash = "7689df135244"
-cy = '''Mae CThEF wedi derbyn y diwygiad.'''
 
 [strings."itsa-se-amend.amend-another-c0062f"]
 hash = "c0062f13b5da"
@@ -8379,18 +8355,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 hash = "18118f62ed82"
 cy = '''Cyflwyno’r diweddariad chwarterol'''
 
-[strings."itsa-uk-period.quarterly-update-filed-e8e7f5"]
-hash = "e8e7f525a221"
-cy = '''Diweddariad chwarterol wedi’i gyflwyno'''
-
-[strings."itsa-uk-period.hmrc-has-accepted-the-period-summary-fe0a48"]
-hash = "fe0a488d9f32"
-cy = '''Mae CThEF wedi derbyn y crynodeb o’r cyfnod.'''
-
-[strings."itsa-uk-period.submission-id-bac681"]
-hash = "bac6814e63b3"
-cy = '''ID y cyflwyniad'''
-
 [strings."itsa-uk-period.file-another-03324c"]
 hash = "03324c3864fc"
 cy = '''Cyflwyno un arall'''
@@ -8679,14 +8643,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 hash = "490fc2e23dcf"
 cy = '''Diwygio’r crynodeb o’r cyfnod'''
 
-[strings."itsa-uk-amend.period-summary-amended-8c4ef7"]
-hash = "8c4ef7e6a7ea"
-cy = '''Crynodeb o’r cyfnod wedi’i ddiwygio'''
-
-[strings."itsa-uk-amend.hmrc-has-accepted-the-amendment-7689df"]
-hash = "7689df135244"
-cy = '''Mae CThEF wedi derbyn y diwygiad.'''
-
 [strings."itsa-uk-amend.amend-another-c0062f"]
 hash = "c0062f13b5da"
 cy = '''Diwygio un arall'''
@@ -8950,14 +8906,6 @@ cy = '''Cyflwyno’r addasiad'''
 [strings."itsa-uk-adjustments.nothing-to-adjust-fafd77"]
 hash = "fafd776287e0"
 cy = '''Dim byd i’w addasu'''
-
-[strings."itsa-uk-adjustments.adjustment-submitted-f990ee"]
-hash = "f990ee47a7c6"
-cy = '''Addasiad wedi’i gyflwyno'''
-
-[strings."itsa-uk-adjustments.hmrc-has-accepted-the-adjustment-01ee22"]
-hash = "01ee228976ca"
-cy = '''Mae CThEF wedi derbyn yr addasiad.'''
 
 [strings."itsa-uk-adjustments.start-again-962e64"]
 hash = "962e64b76196"
@@ -9311,18 +9259,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 hash = "18118f62ed82"
 cy = '''Cyflwyno’r diweddariad chwarterol'''
 
-[strings."itsa-fp-period.quarterly-update-filed-e8e7f5"]
-hash = "e8e7f525a221"
-cy = '''Diweddariad chwarterol wedi’i gyflwyno'''
-
-[strings."itsa-fp-period.hmrc-has-accepted-the-period-summary-fe0a48"]
-hash = "fe0a488d9f32"
-cy = '''Mae CThEF wedi derbyn y crynodeb o’r cyfnod.'''
-
-[strings."itsa-fp-period.submission-id-bac681"]
-hash = "bac6814e63b3"
-cy = '''ID y cyflwyniad'''
-
 [strings."itsa-fp-period.file-another-03324c"]
 hash = "03324c3864fc"
 cy = '''Cyflwyno un arall'''
@@ -9599,14 +9535,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 hash = "490fc2e23dcf"
 cy = '''Diwygio’r crynodeb o’r cyfnod'''
 
-[strings."itsa-fp-amend.period-summary-amended-8c4ef7"]
-hash = "8c4ef7e6a7ea"
-cy = '''Crynodeb o’r cyfnod wedi’i ddiwygio'''
-
-[strings."itsa-fp-amend.hmrc-has-accepted-the-amendment-7689df"]
-hash = "7689df135244"
-cy = '''Mae CThEF wedi derbyn y diwygiad.'''
-
 [strings."itsa-fp-amend.amend-another-c0062f"]
 hash = "c0062f13b5da"
 cy = '''Diwygio un arall'''
@@ -9790,14 +9718,6 @@ cy = '''Cyflwyno’r addasiad'''
 [strings."itsa-fp-adjustments.nothing-to-adjust-fafd77"]
 hash = "fafd776287e0"
 cy = '''Dim byd i’w addasu'''
-
-[strings."itsa-fp-adjustments.adjustment-submitted-f990ee"]
-hash = "f990ee47a7c6"
-cy = '''Addasiad wedi’i gyflwyno'''
-
-[strings."itsa-fp-adjustments.hmrc-has-accepted-the-adjustment-01ee22"]
-hash = "01ee228976ca"
-cy = '''Mae CThEF wedi derbyn yr addasiad.'''
 
 [strings."itsa-fp-adjustments.start-again-962e64"]
 hash = "962e64b76196"
@@ -10186,14 +10106,6 @@ cy = '''Cyflwyno’r addasiad'''
 [strings."itsa-adjustments.nothing-to-adjust-fafd77"]
 hash = "fafd776287e0"
 cy = '''Dim byd i’w addasu'''
-
-[strings."itsa-adjustments.adjustment-submitted-f990ee"]
-hash = "f990ee47a7c6"
-cy = '''Addasiad wedi’i gyflwyno'''
-
-[strings."itsa-adjustments.hmrc-has-accepted-the-adjustment-01ee22"]
-hash = "01ee228976ca"
-cy = '''Mae CThEF wedi derbyn yr addasiad.'''
 
 [strings."itsa-adjustments.start-again-962e64"]
 hash = "962e64b76196"
@@ -10610,14 +10522,6 @@ cy = '''Cyflwyno’r datganiad terfynol'''
 [strings."itsa-final.request-a-fresh-calculation-c0ae94"]
 hash = "c0ae94b62bbf"
 cy = '''Gofyn am gyfrifiad newydd'''
-
-[strings."itsa-final.final-declaration-filed-c43d55"]
-hash = "c43d554e8e95"
-cy = '''Datganiad terfynol wedi’i gyflwyno'''
-
-[strings."itsa-final.hmrc-has-accepted-the-final-declaration-3918c5"]
-hash = "3918c5c5fa90"
-cy = '''Mae CThEF wedi derbyn y datganiad terfynol. Mae’ch Ffurflen Dreth Hunanasesiad ar gyfer y flwyddyn wedi’i chyflwyno.'''
 
 [strings."itsa-final.start-again-962e64"]
 hash = "962e64b76196"
@@ -13678,9 +13582,13 @@ cy = '''Cadarnhewch y datganiad cyfeiriad e-bost priodol o dan adran 88A(2)'''
 hash = "e27cc6bccb9a"
 cy = '''Gwrthododd Tŷ’r Cwmnïau y newid.'''
 
-[strings."ch.change.accepted"]
-hash = "c9c7ddda9c76"
-cy = '''Derbyniodd Tŷ’r Cwmnïau y newid.'''
+[strings."ch.office.accepted"]
+hash = "815449b1bf0f"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y cyfeiriad swyddfa gofrestredig newydd.'''
+
+[strings."ch.email.accepted"]
+hash = "e4214700888d"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y cyfeiriad e-bost cofrestredig newydd.'''
 
 [strings."ch.change.processing"]
 hash = "6d1d2934ad2d"
@@ -13690,9 +13598,9 @@ cy = '''Mae Tŷ’r Cwmnïau yn dal i brosesu’r newid.'''
 hash = "8508af95ac42"
 cy = '''Wedi’i wrthod: {reasons}'''
 
-[strings."ch.change.reference"]
-hash = "6c205d570cce"
-cy = '''Cyfeirnod: {reference}'''
+[strings."ch.change.submission-number"]
+hash = "a746bd027739"
+cy = '''Rhif cyflwyno Tŷ’r Cwmnïau: {number}'''
 
 [strings."ch.email.record-title"]
 hash = "e4cdda84203e"
@@ -13913,6 +13821,10 @@ cy = '''Cadarnhewch fod y cyfrifon yn dilyn y drefn cwmnïau bach'''
 [strings."ch.cs.fee-paid"]
 hash = "0fea1f92b0e8"
 cy = '''Dim ffi: mae’r cyfnod talu hwn wedi’i dalu eisoes.'''
+
+[strings."ch.cs.accepted-outcome"]
+hash = "23be6d62aff0"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y datganiad cadarnhau.'''
 
 [strings."ch.cs.fee-own-presenter"]
 hash = "de4c74c4dff5"
@@ -14242,10 +14154,6 @@ cy = '''Gwnaed y ffeilio hwn cyn i’r wefan gadw copi o’r ddogfen a ffeiliwyd
 hash = "ed07b46cb5cd"
 cy = '''Derbynneb Tŷ’r Cwmnïau'''
 
-[strings."ch.record.submission-number-line"]
-hash = "c5bc7b04d302"
-cy = '''Rhif cyflwyno {number}'''
-
 [strings."ch.record.receipt-title"]
 hash = "2a9a80f163d1"
 cy = '''Derbynneb gan Dŷ’r Cwmnïau'''
@@ -14253,10 +14161,6 @@ cy = '''Derbynneb gan Dŷ’r Cwmnïau'''
 [strings."ch.record.filed-on-line"]
 hash = "3b4a9fa1d264"
 cy = '''Ffeiliwyd {date}'''
-
-[strings."ch.record.submission-number"]
-hash = "7582a6dc98b1"
-cy = '''Rhif cyflwyno'''
 
 [strings."ch.record.company-number"]
 hash = "8b121bb59819"
@@ -15135,8 +15039,8 @@ hash = "6722c7ebe2ea"
 cy = '''Cadwch yr IRmark. Dyma gofnod CThEF o’r union beth a anfonwyd gennych.'''
 
 [strings."ch.ct.receipt-proof"]
-hash = "e4a407fa0a29"
-cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon. Cadwch hi gyda chofnodion y cwmni.'''
+hash = "2318fac664e4"
+cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon.'''
 
 [strings."ch.ct.hmrc-rejected-amended"]
 hash = "0f8a2812b5ad"
@@ -15423,8 +15327,8 @@ hash = "78570ddc87d1"
 cy = '''Cadwch yr IRmarks. Dyma gofnod CThEF o’r union beth a anfonwyd gennych.'''
 
 [strings."ch.ct.receipts-proof"]
-hash = "07b31f734b23"
-cy = '''Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn. Cadwch nhw gyda chofnodion y cwmni.'''
+hash = "df53b7a07ec0"
+cy = '''Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn.'''
 
 [strings."ch.ct.first-return-locked"]
 hash = "b1596e53bd24"
@@ -15486,10 +15390,6 @@ cy = '''Cyfeirnod treth {utr}'''
 hash = "0e8001a46645"
 cy = '''Derbynneb CThEF ar gyfer Ffurflen Dreth y Cwmni'''
 
-[strings."ch.ct.record-correlation-line"]
-hash = "72a5c1cb94d9"
-cy = '''ID cydberthynas {id}'''
-
 [strings."ch.ct.record-receipt-title"]
 hash = "e966d02a52a6"
 cy = '''Derbynneb gan CThEF'''
@@ -15547,8 +15447,8 @@ hash = "46558954ed7a"
 cy = '''Y cyfrifon fel y cawsant eu ffeilio gyda’r Ffurflen'''
 
 [strings."ch.ct.record-receipt-explanation"]
-hash = "e980aa28e91b"
-cy = '''Y dderbynneb hon yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen. Cadwch hi gyda chofnodion y cwmni. Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.'''
+hash = "0172d25d807a"
+cy = '''Y dderbynneb hon yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen. Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.'''
 
 [strings."ch.ct.record-accepted"]
 hash = "211880accc66"
@@ -27600,10 +27500,6 @@ cy = '''Blaenswm {number}'''
 hash = "de223fb9dd60"
 cy = '''Ni roddodd y gwasanaeth ateb y gall y dudalen hon ei ddarllen (statws {status}). Rhowch gynnig arall arni ymhen ychydig funudau.'''
 
-[strings."ch.form.receipt-link"]
-hash = "a73841a7f764"
-cy = '''Gweld y dderbynneb ar gyfer y ffeilio hwn'''
-
 [strings."ch.cease.future-cessation"]
 hash = "251db69d67d6"
 cy = '''Ni all y dyddiad peidio â bod yn PRhA fod ar ôl heddiw.'''
@@ -33205,10 +33101,6 @@ cy = '''Dileu eich misoedd'''
 hash = "beb55a1690bd"
 cy = '''Wrthi’n llwytho’r didyniadau CIS...'''
 
-[strings."itsa-cis.receipt"]
-hash = "0e5492ea1608"
-cy = '''Wedi’i gadw yn eich derbynebau fel {id}.'''
-
 [strings."itsa-cis.failure-answers-form"]
 hash = "cf0dbb37e799"
 cy = '''Mae eich ffigurau yn dal yn y ffurflen.'''
@@ -36618,3 +36510,351 @@ cy = '''Ychwanegu Resident Pro'''
 [strings."widget.books-handoff-sample"]
 hash = "bf66e9717168"
 cy = '''Daw’r ffigurau o {file} o lyfr DIYA-GL sampl, felly nid ydynt wedi’u llenwi: dim ond ym modd synthetig cyfrif prawf y mae llyfr sampl yn ffeilio. Dim wedi’i lenwi.'''
+
+[strings."ch.form.result-heading"]
+hash = "420a4bd77473"
+cy = '''Wedi’i ffeilio gyda Thŷ’r Cwmnïau'''
+
+[strings."ch.form.result-company-name"]
+hash = "6dfada13d2f4"
+cy = '''Enw’r cwmni'''
+
+[strings."ch.form.result-company-number"]
+hash = "8b121bb59819"
+cy = '''Rhif y cwmni'''
+
+[strings."ch.form.result-submission-number"]
+hash = "cccc871f836b"
+cy = '''Rhif cyflwyno Tŷ’r Cwmnïau'''
+
+[strings."ch.record.ch-submission-number"]
+hash = "cccc871f836b"
+cy = '''Rhif cyflwyno Tŷ’r Cwmnïau'''
+
+[strings."ch.record.see-receipt"]
+hash = "08571589f4a9"
+cy = '''Gweld y dderbynneb'''
+
+[strings."vat-submit.see-this-receipt"]
+hash = "5c78d6fcc360"
+cy = '''Gweld y dderbynneb hon'''
+
+[strings."ch.accounts.result-filed-micro"]
+hash = "b8156d93e1d2"
+cy = '''Cyfrifon micro-endid'''
+
+[strings."ch.accounts.result-filed-small"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."ch.accounts.result-fixed-assets"]
+hash = "959c37b4f9bd"
+cy = '''Asedau sefydlog'''
+
+[strings."ch.accounts.result-current-assets"]
+hash = "ccafff34606e"
+cy = '''Asedau cyfredol'''
+
+[strings."ch.accounts.result-net-assets"]
+hash = "c1a2137067c4"
+cy = '''Asedau net'''
+
+[strings."ch.accounts.result-turnover"]
+hash = "8ecaf1d78b2e"
+cy = '''Trosiant'''
+
+[strings."ch.accounts.result-profit"]
+hash = "2a3573977d6f"
+cy = '''Elw am y flwyddyn'''
+
+[strings."ch.allot.result-filed"]
+hash = "9d15f3e2ec01"
+cy = '''Dychwelyd cyfrannau a glustnodwyd'''
+
+[strings."ch.allot.result-date"]
+hash = "7bc5ae306449"
+cy = '''Dyddiad clustnodi'''
+
+[strings."ch.appoint-officer.result-filed"]
+hash = "df34a5edd94d"
+cy = '''Penodi cyfarwyddwr neu ysgrifennydd'''
+
+[strings."ch.change-officer.result-filed"]
+hash = "0d83efc018b1"
+cy = '''Newid manylion cyfarwyddwr neu ysgrifennydd'''
+
+[strings."ch.remove-officer.result-filed"]
+hash = "090d4873743f"
+cy = '''Tynnu cyfarwyddwr neu ysgrifennydd'''
+
+[strings."ch.ard.result-filed"]
+hash = "ff856d21c5cd"
+cy = '''Newid y dyddiad cyfeirnod cyfrifyddu'''
+
+[strings."ch.name.result-filed"]
+hash = "f03785ec5190"
+cy = '''Newid enw’r cwmni i {name}'''
+
+[strings."ch.notify-psc.result-filed"]
+hash = "60d0f0946404"
+cy = '''Hysbysiad am PRhA newydd'''
+
+[strings."ch.change-psc.result-filed"]
+hash = "e393c6f35379"
+cy = '''Newid manylion PRhA'''
+
+[strings."ch.cease.result-filed"]
+hash = "8cfc8790c9fc"
+cy = '''Hysbysiad fod PRhA wedi peidio â bod yn un'''
+
+[strings."ch.psc-statements.result-filed-notify"]
+hash = "a3afbd4f4562"
+cy = '''Rhoi datganiad PRhA'''
+
+[strings."ch.psc-statements.result-filed-withdraw"]
+hash = "bae3c47609cf"
+cy = '''Tynnu datganiad PRhA yn ôl'''
+
+[strings."itsa.result-filed-quarterly"]
+hash = "b45512633173"
+cy = '''Diweddariad chwarterol hunangyflogaeth'''
+
+[strings."itsa.result-filed-year-so-far"]
+hash = "604457a60bf4"
+cy = '''Ffigurau hunangyflogaeth ar gyfer y flwyddyn dreth hyd yn hyn'''
+
+[strings."itsa.result-filed-se-amendment"]
+hash = "02a3332ac0ff"
+cy = '''Crynodeb o’r cyfnod hunangyflogaeth, wedi’i ddiwygio'''
+
+[strings."itsa.result-filed-se-annual"]
+hash = "de528a27cec3"
+cy = '''Cyflwyniad blynyddol hunangyflogaeth'''
+
+[strings."itsa.result-filed-se-confirmed"]
+hash = "25644887cfba"
+cy = '''Crynodeb diwedd blwyddyn hunangyflogaeth, wedi’i gadarnhau heb addasiadau'''
+
+[strings."itsa.result-filed-se-adjustment"]
+hash = "db711fd4f671"
+cy = '''Crynodeb diwedd blwyddyn hunangyflogaeth, wedi’i addasu'''
+
+[strings."itsa.result-filed-uk-property-quarterly"]
+hash = "21427e0945f0"
+cy = '''Diweddariad chwarterol eiddo yn y DU'''
+
+[strings."itsa.result-filed-uk-property-year-so-far"]
+hash = "454946f00742"
+cy = '''Ffigurau eiddo yn y DU ar gyfer y flwyddyn dreth hyd yn hyn'''
+
+[strings."itsa.result-filed-uk-property-amendment"]
+hash = "0e9d439052ba"
+cy = '''Crynodeb o’r cyfnod eiddo yn y DU, wedi’i ddiwygio'''
+
+[strings."itsa.result-filed-uk-property-confirmed"]
+hash = "fe0e317d9f71"
+cy = '''Crynodeb diwedd blwyddyn eiddo yn y DU, wedi’i gadarnhau heb addasiadau'''
+
+[strings."itsa.result-filed-uk-property-adjustment"]
+hash = "7db6fa3febed"
+cy = '''Crynodeb diwedd blwyddyn eiddo yn y DU, wedi’i addasu'''
+
+[strings."itsa.result-filed-foreign-property-quarterly"]
+hash = "436ababab75a"
+cy = '''Diweddariad chwarterol eiddo tramor'''
+
+[strings."itsa.result-filed-foreign-property-year-so-far"]
+hash = "71b7a1bdcb98"
+cy = '''Ffigurau eiddo tramor ar gyfer y flwyddyn dreth hyd yn hyn'''
+
+[strings."itsa.result-filed-foreign-property-amendment"]
+hash = "ddab00b8d5fa"
+cy = '''Crynodeb o’r cyfnod eiddo tramor, wedi’i ddiwygio'''
+
+[strings."itsa.result-filed-foreign-property-confirmed"]
+hash = "3fc4e3944f19"
+cy = '''Crynodeb diwedd blwyddyn eiddo tramor, wedi’i gadarnhau heb addasiadau'''
+
+[strings."itsa.result-filed-foreign-property-adjustment"]
+hash = "503bf562a280"
+cy = '''Crynodeb diwedd blwyddyn eiddo tramor, wedi’i addasu'''
+
+[strings."itsa.result-filed-losses"]
+hash = "a0629bfeb2b4"
+cy = '''Colledion a hawliadau ar gyfer y flwyddyn dreth'''
+
+[strings."itsa.result-filed-carry-back"]
+hash = "29b976d0a0f2"
+cy = '''Cario colledion yn ôl i flwyddyn gynharach'''
+
+[strings."itsa.result-filed-return"]
+hash = "fc7c42b504e6"
+cy = '''Ffurflen Dreth Hunanasesiad ar gyfer y flwyddyn dreth'''
+
+[strings."itsa.result-filed-amended-return"]
+hash = "d07f423f3fc8"
+cy = '''Ffurflen Dreth Hunanasesiad ddiwygiedig ar gyfer y flwyddyn dreth'''
+
+[strings."itsa.result-annual-saved"]
+hash = "76a3854e640b"
+cy = '''Cyflwyniad blynyddol wedi’i gadw'''
+
+[strings."itsa.result-losses-saved"]
+hash = "c7f2ca06ddd0"
+cy = '''Colledion a hawliadau wedi’u cadw'''
+
+[strings."itsa.result-tax-liability-saved"]
+hash = "6c1b19645353"
+cy = '''Addasiad i’r rhwymedigaeth dreth wedi’i gadw'''
+
+[strings."itsa.result-period-id"]
+hash = "8ac892af0b77"
+cy = '''ID cyfnod CThEF'''
+
+[strings."itsa.result-submission-id"]
+hash = "29edfe3ce65c"
+cy = '''ID cyflwyniad CThEF'''
+
+[strings."itsa.result-calculation-id"]
+hash = "424983dd72cc"
+cy = '''ID cyfrifiad CThEF'''
+
+[strings."itsa-cis.result-filed"]
+hash = "458b9d821f0d"
+cy = '''Didyniadau CIS gan {name}'''
+
+[strings."itsa-cis.result-sent"]
+hash = "6f8f6e6cd2b1"
+cy = '''Didyniadau CIS wedi’u hanfon'''
+
+[strings."itsa-cis.result-changed"]
+hash = "ea2ab7984af2"
+cy = '''Didyniadau CIS wedi’u newid'''
+
+[strings."itsa-cis.result-deleted"]
+hash = "8fbded873ab3"
+cy = '''Didyniadau CIS wedi’u dileu'''
+
+[strings."itsa-cis.result-deductions"]
+hash = "383aab5b8b7b"
+cy = '''Didyniadau'''
+
+[strings."itsa-cis.result-gross-paid"]
+hash = "6dd954f50219"
+cy = '''Swm gros a dalwyd'''
+
+[strings."widget.result-period-to"]
+hash = "bc4b0aa6a30e"
+cy = '''Hyd at {end}'''
+
+[strings."widget.result-reference-hmrc"]
+hash = "8bf3cd54a4f2"
+cy = '''Cyfeirnod CThEF'''
+
+[strings."widget.result-reference-companies-house"]
+hash = "37981ed7f6d4"
+cy = '''Cyfeirnod Tŷ’r Cwmnïau'''
+
+[strings."widget.result-see-receipt"]
+hash = "08571589f4a9"
+cy = '''Gweld y dderbynneb'''
+
+[strings."itsa.result-quarterly-filed"]
+hash = "e8e7f525a221"
+cy = '''Diweddariad chwarterol wedi’i gyflwyno'''
+
+[strings."itsa.result-period-amended"]
+hash = "8c4ef7e6a7ea"
+cy = '''Crynodeb o’r cyfnod wedi’i ddiwygio'''
+
+[strings."itsa.result-turnover"]
+hash = "8ecaf1d78b2e"
+cy = '''Trosiant'''
+
+[strings."itsa.result-other-income"]
+hash = "fc7b7bd5e266"
+cy = '''Incwm arall'''
+
+[strings."itsa.result-expenses"]
+hash = "d311416fa3aa"
+cy = '''Treuliau'''
+
+[strings."itsa.result-disallowable"]
+hash = "b64ccc09c2ad"
+cy = '''Treuliau nas caniateir'''
+
+[strings."widget.result-tax-year-span"]
+hash = "c72e51fdcb01"
+cy = '''{start} hyd at {end}'''
+
+[strings."widget.result-period-span"]
+hash = "c72e51fdcb01"
+cy = '''{start} hyd at {end}'''
+
+[strings."widget.result-filed"]
+hash = "e7c1f91c1adb"
+cy = '''Wedi ffeilio'''
+
+[strings."widget.result-period"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
+
+[strings."widget.result-tax-year"]
+hash = "09a6de3cf95f"
+cy = '''Blwyddyn dreth'''
+
+[strings."widget.result-next-steps"]
+hash = "6164ad73de30"
+cy = '''Beth i’w wneud nesaf'''
+
+[strings."itsa.result-rental-income"]
+hash = "59e791fcf101"
+cy = '''Incwm rhent'''
+
+[strings."itsa.result-other-property-income"]
+hash = "308af5e56790"
+cy = '''Incwm eiddo arall'''
+
+[strings."itsa.result-nino"]
+hash = "21829e7b7b1b"
+cy = '''Rhif Yswiriant Gwladol'''
+
+[strings."itsa.result-business-id"]
+hash = "85b2113f9982"
+cy = '''ID y busnes'''
+
+[strings."itsa.result-adjustment-submitted"]
+hash = "f990ee47a7c6"
+cy = '''Addasiad wedi’i gyflwyno'''
+
+[strings."itsa.result-cost-of-goods"]
+hash = "762f53d2fe02"
+cy = '''Cost nwyddau'''
+
+[strings."itsa-cis.result-filed-unnamed"]
+hash = "fb4c69e2680c"
+cy = '''Didyniadau CIS'''
+
+[strings."itsa.result-final-declaration-filed"]
+hash = "c43d554e8e95"
+cy = '''Datganiad terfynol wedi’i gyflwyno'''
+
+[strings."itsa.result-total-due"]
+hash = "003df6ae26e1"
+cy = '''Treth Incwm ac Yswiriant Gwladol sy’n ddyledus'''
+
+[strings."itsa.result-filed-foreign-property-annual"]
+hash = "1ba26c3ac933"
+cy = '''Cyflwyniad blynyddol eiddo tramor'''
+
+[strings."itsa.result-total-rents"]
+hash = "f6fa8efa520f"
+cy = '''Cyfanswm y rhenti a gafwyd'''
+
+[strings."itsa.result-repairs"]
+hash = "f497737c4270"
+cy = '''Atgyweiriadau a chynnal a chadw'''
+
+[strings."itsa.result-filed-uk-property-annual"]
+hash = "eaa0d5832aa5"
+cy = '''Cyflwyniad blynyddol eiddo yn y DU'''

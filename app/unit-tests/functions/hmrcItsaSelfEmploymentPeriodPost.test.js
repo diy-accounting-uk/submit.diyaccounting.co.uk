@@ -289,7 +289,12 @@ describe("hmrcItsaSelfEmploymentPeriodPost ingestHandler", () => {
     });
     const response = await hmrcItsaSelfEmploymentPeriodPostHandler(event);
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "dated", periodId: "2024-04-06_2024-07-05" });
+    expect(JSON.parse(response.body)).toEqual({
+      model: "dated",
+      periodId: "2024-04-06_2024-07-05",
+      correlationId: null,
+      receiptId: expect.stringMatching(/-2024-04-06_2024-07-05$/),
+    });
     expect(mockRequestCustomerEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: "submission-receipt",
@@ -330,7 +335,30 @@ describe("hmrcItsaSelfEmploymentPeriodPost ingestHandler", () => {
       `/individuals/business/self-employment/${VALID_NINO}/${VALID_BUSINESS_ID}/cumulative/${VALID_CUMULATIVE_TAX_YEAR}`,
     );
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "cumulative" });
+    expect(JSON.parse(response.body)).toEqual({
+      model: "cumulative",
+      correlationId: null,
+      receiptId: expect.stringMatching(new RegExp(`-${VALID_CUMULATIVE_TAX_YEAR}$`)),
+    });
+  });
+
+  test("answers HMRC's X-CorrelationId as correlationId, for the page's result to name", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      headers: new Headers({ "X-CorrelationId": "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42" }),
+      json: () => Promise.resolve(undefined),
+      text: () => Promise.resolve(""),
+    });
+
+    const event = buildHmrcEvent({
+      body: buildPeriodBody({ taxYear: VALID_CUMULATIVE_TAX_YEAR }),
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcItsaSelfEmploymentPeriodPostHandler(event);
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body).correlationId).toBe("c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
   });
 
   test("cumulative year: taxTakenOffTradingIncome is sent in periodIncome", async () => {
@@ -588,7 +616,7 @@ describe("hmrcItsaSelfEmploymentPeriodPost ingestHandler", () => {
     });
     const response = await hmrcItsaSelfEmploymentPeriodPostHandler(event);
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "dated", periodId: "2024-04-06_2024-07-05" });
+    expect(JSON.parse(response.body)).toMatchObject({ model: "dated", periodId: "2024-04-06_2024-07-05", correlationId: null });
   });
 });
 

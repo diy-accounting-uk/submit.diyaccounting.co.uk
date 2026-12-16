@@ -151,7 +151,13 @@ for (const width of [1280, 390]) {
     await shoot(page, "en-review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("Appointment of a director or secretary");
+    await expect(panel).toContainText("Date of appointment");
+    await expect(panel).toContainText("3 November 2025");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings[0]).toMatchObject({
       companyNumber: "00000001",
       companyName: COMPANY.name,
@@ -218,7 +224,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "cy-review");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0]).toMatchObject({
       officerRole: "director",
       corporate: true,
@@ -248,7 +254,7 @@ test("a secretary who is a person is filed with a service address and no date of
   await finishAndReview(page, "Continue");
   await expect(page.locator("#reviewList")).toContainText("The Old Rectory, York, YO1 7HH, England");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({
     officerRole: "secretary",
     corporate: false,
@@ -285,7 +291,7 @@ test("a corporate secretary registered outside the UK is filed with its legal fo
   await finishAndReview(page, "Continue");
   await expect(page.locator("#reviewList")).toContainText("Besloten vennootschap");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({
     officerRole: "secretary",
     corporate: true,
@@ -364,7 +370,7 @@ test("an appointment made just after midnight in London during summer time is da
   await finishAndReview(page, "Continue");
   await expect(page.locator("#reviewView")).toBeVisible();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({ appointmentDate: "2026-06-16", dateSigned: "2026-06-16" });
 });
 

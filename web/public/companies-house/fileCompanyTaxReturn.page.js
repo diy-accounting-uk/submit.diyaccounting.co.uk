@@ -3140,10 +3140,7 @@ async function showOutcome(outcome) {
       create(
         "p",
         { id: "receiptProof" },
-        siteText(
-          "ch.ct.receipt-proof",
-          "The receipt below is the company's proof that it filed this return. Keep it with the company's records.",
-        ),
+        siteText("ch.ct.receipt-proof", "The receipt below is the company's proof that it filed this return."),
       ),
     );
     element("returnIrmark").style.display = "block";
@@ -4152,10 +4149,7 @@ function renderLongOutcome() {
       create(
         "p",
         { id: "receiptProof" },
-        siteText(
-          "ch.ct.receipts-proof",
-          "The receipts below are the company's proof that it filed these returns. Keep them with the company's records.",
-        ),
+        siteText("ch.ct.receipts-proof", "The receipts below are the company's proof that it filed these returns."),
       ),
     );
     element("returnIrmark").style.display = "block";

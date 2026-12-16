@@ -306,15 +306,26 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
       [390, 900],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate((figures) => {
+      await page.evaluate(async (figures) => {
         document.getElementById("retrieveForm").style.display = "none";
         document.getElementById("finalDeclarationResults").style.display = "block";
-        window.showDeclarationCopy(
+        await window.showDeclarationCopy(
           { nino: "AB123456C", taxYear: "2025-26", calculationId: "calc-done", totalIncomeTaxAndNicsDue: 7654.32 },
-          { receiptId: "2026-10-24T13:20:05.123Z-calc-done" },
+          { receiptId: "2026-10-24T13:20:05.123Z-calc-done", correlationId: "corr-final-1" },
         );
         return figures;
       }, calculation);
+      const panel = page.locator("#finalDeclarationResults .filing-result");
+      await expect(panel.locator("h3")).toHaveText("Final declaration filed");
+      await expect(panel).toContainText("FiledSelf Assessment return for the tax year");
+      await expect(panel).toContainText("Tax year6 April 2025 to 5 April 2026");
+      await expect(panel).toContainText("HMRC calculation IDcalc-done");
+      await expect(panel).toContainText("HMRC referencecorr-final-1");
+      await expect(panel).toContainText("Income Tax and National Insurance due£7,654.32");
+      await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(
+        "href",
+        "../receipt/receipts.html?receipt=2026-10-24T13%3A20%3A05.123Z-calc-done.json",
+      );
       const copy = page.locator("#declarationCopy");
       await expect(copy.locator(".customer-copy-status")).toHaveText("Accepted by HMRC");
       await expect(copy.locator(".customer-copy-submission")).toContainText("24 October 2026 at 14:20");

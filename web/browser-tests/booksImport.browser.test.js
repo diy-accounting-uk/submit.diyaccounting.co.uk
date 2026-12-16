@@ -16,7 +16,10 @@ import { readBookSource, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
-import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { loadTaxDataForBook, savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
+import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { deriveItsaQuarterlyUpdate, deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import {
@@ -129,10 +132,38 @@ async function serveRealSite(page, { synthetic = false } = {}) {
   });
 }
 
-async function openPage(page, url) {
-  await serveRealSite(page);
+async function openPage(page, url, { synthetic = false } = {}) {
+  await serveRealSite(page, { synthetic });
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await expect(page.locator("#booksImportFile")).toBeAttached();
+}
+
+// A sample DIYA-GL book as the engine makes it, as on asOf: book.toml carries the "diya-gl:sample" table.
+async function zippedSampleBook(scenario, asOf) {
+  const rateData = await loadTaxDataForBook(sampleBook(scenario, asOf).book);
+  const { book, lines } = sampleBook(scenario, asOf, rateData);
+  const zip = new JSZip();
+  zip.file("book.toml", canonicalBookToml(stampV4(book)));
+  zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV4(book)));
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
+const sampleRefusalFor = (file) =>
+  `The figures from ${file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test ` +
+  "account's synthetic mode. Nothing filled.";
+
+async function dropFile(page, name, buffer) {
+  await page.evaluate(
+    ({ name, base64 }) => {
+      const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([bytes], name, { type: "application/zip" }));
+      document
+        .getElementById("booksImportDrop")
+        .dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }));
+    },
+    { name, base64: buffer.toString("base64") },
+  );
 }
 
 async function chooseFile(page, name, buffer, mimeType = "application/zip") {
@@ -255,6 +286,119 @@ test.describe("books import on the VAT return page", () => {
 
     await expect(page.locator("#booksImportStatus")).toContainText("Could not import package.zip:");
     await expect(page.locator("#booksImportStatus")).toContainText("Vatreturns.xlsx");
+  });
+});
+
+test.describe("a sample DIYA-GL book chosen or dropped on the card", () => {
+  test("a chosen sample book is refused on the VAT return of an account outside synthetic mode", async ({ page }) => {
+    await openPage(page, VAT_URL);
+    await page.locator("#periodEnd").fill("2026-06-30");
+    await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2026-06-30"));
+
+    await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("marlow.diya-gl.zip"));
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await page.locator("#periodEnd").fill("2026-03-31");
+    await page.locator("#periodEnd").dispatchEvent("change");
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+  });
+
+  test("a chosen sample book fills the VAT return of a test account in synthetic mode", async ({ page }) => {
+    await openPage(page, VAT_URL, { synthetic: true });
+    await page.locator("#periodEnd").fill("2026-06-30");
+    await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2026-06-30"));
+
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "Filled the nine boxes from marlow.diya-gl.zip for the period 2026-04-01 to 2026-06-30.",
+    );
+    await expect(page.locator("#vatDueSales")).not.toHaveValue("");
+  });
+
+  test("a dropped sample book is refused on the VAT return outside synthetic mode", async ({ page }) => {
+    const sample = await zippedSampleBook("marlow-joinery", "2026-06-30");
+    await openPage(page, VAT_URL);
+    await page.locator("#periodEnd").fill("2026-06-30");
+    await dropFile(page, "marlow.diya-gl.zip", sample);
+    await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("marlow.diya-gl.zip"));
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+  });
+
+  test("a dropped sample book fills the VAT return in synthetic mode", async ({ page }) => {
+    await openPage(page, VAT_URL, { synthetic: true });
+    await page.locator("#periodEnd").fill("2026-06-30");
+    await dropFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2026-06-30"));
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes from marlow.diya-gl.zip");
+  });
+
+  test("a sample self-employed book is refused on the quarterly update outside synthetic mode and fills in it", async ({ browser }) => {
+    const sample = await zippedSampleBook("priya-shah-photography", "2026-07-05");
+    for (const synthetic of [false, true]) {
+      const page = await browser.newPage();
+      await openPage(page, QUARTERLY_URL, { synthetic });
+      await page.locator("#taxYear").selectOption("2026-27");
+      await page.locator("#periodEndDate").fill("2026-07-05");
+      await chooseFile(page, "priya.diya-gl.zip", sample);
+      if (synthetic) {
+        await expect(page.locator("#booksImportStatus")).toContainText("from priya.diya-gl.zip for the period ending 5 July 2026.");
+        await expect(page.locator("#turnover")).not.toHaveValue("0");
+      } else {
+        await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("priya.diya-gl.zip"));
+        await expect(page.locator("#turnover")).toHaveValue("0");
+      }
+      await page.close();
+    }
+  });
+});
+
+test.describe("a sample DIYA-GL book on the company forms and from Google Drive", () => {
+  test("a sample company book is refused on the micro-entity accounts form outside synthetic mode", async ({ page }) => {
+    await openAccountsPage(page, MICRO_URL, PRECISION.number);
+    await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2027-03-31"));
+    await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("marlow.diya-gl.zip"));
+    await expect(page.locator("#periodEnd")).toHaveValue("");
+  });
+
+  test("a sample company book fills the micro-entity accounts form in synthetic mode", async ({ page }) => {
+    await openAccountsPage(page, MICRO_URL, PRECISION.number, {}, { synthetic: true });
+    await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2027-03-31"));
+    await expect(page.locator("#booksImportStatus")).toContainText("from marlow.diya-gl.zip for the period 2026-04-01 to 2027-03-31.", {
+      timeout: 60_000,
+    });
+    await expect(page.locator("#periodEnd")).toHaveValue("2027-03-31");
+  });
+
+  test("a sample company book is refused on the Company Tax Return outside synthetic mode", async ({ page }) => {
+    await openAccountsPage(page, CT600_URL, PRECISION.number);
+    await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2027-03-31"));
+    await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("marlow.diya-gl.zip"));
+    await expect(page.locator("#periodEnd")).toHaveValue("");
+  });
+
+  test("a sample company book fills the Company Tax Return in synthetic mode", async ({ page }) => {
+    await openAccountsPage(page, CT600_URL, PRECISION.number, {}, { synthetic: true });
+    await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2027-03-31"));
+    await expect(page.locator("#booksImportStatus")).toContainText("from marlow.diya-gl.zip for the period 2026-04-01 to 2027-03-31.", {
+      timeout: 60_000,
+    });
+    await expect(page.locator("#periodEnd")).toHaveValue("2027-03-31");
+  });
+
+  test("a sample book picked from Google Drive is refused outside synthetic mode and fills in it", async ({ browser }) => {
+    const sample = await zippedSampleBook("marlow-joinery", "2026-06-30");
+    for (const synthetic of [false, true]) {
+      const page = await browser.newPage();
+      await withFakeGoogleIdentity(page);
+      await withFakeGooglePicker(page, { id: "picked-1", name: "marlow.diya-gl.zip", mimeType: "application/zip" });
+      await openPageWithDriveConfig(page, VAT_URL, DRIVE_ENV, sample, { synthetic });
+      await page.locator("#periodEnd").fill("2026-06-30");
+      await page.locator("#booksImportDrive").click();
+      if (synthetic) {
+        await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes from marlow.diya-gl.zip");
+      } else {
+        await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("marlow.diya-gl.zip"));
+        await expect(page.locator("#vatDueSales")).toHaveValue("");
+      }
+      await page.close();
+    }
   });
 });
 
@@ -949,8 +1093,8 @@ async function withFakeGooglePicker(page, pickedFile) {
   }, pickedFile);
 }
 
-async function openPageWithDriveConfig(page, url, driveEnv, download) {
-  await serveRealSite(page);
+async function openPageWithDriveConfig(page, url, driveEnv, download, { synthetic = false } = {}) {
+  await serveRealSite(page, { synthetic });
   await page.route("**/submit.env", async (route) => {
     const placeholder = fs.readFileSync(path.join(PUBLIC_ROOT, "submit.env"), "utf-8");
     await route.fulfill({ status: 200, contentType: "text/plain", body: `${placeholder}\n${driveEnv}\n` });
@@ -1070,8 +1214,8 @@ function profileName(companyNumber) {
   return (registerCompany(companyNumber) ?? PRECISION).name;
 }
 
-async function openAccountsPage(page, url, companyNumber, profile = {}) {
-  await openPage(page, url);
+async function openAccountsPage(page, url, companyNumber, profile = {}, { synthetic = false } = {}) {
+  await openPage(page, url, { synthetic });
   await page.route(`**/api/v1/companies-house/company/${companyNumber}`, (route) =>
     route.fulfill({
       status: 200,

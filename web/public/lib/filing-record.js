@@ -86,14 +86,11 @@ function missingDocumentRecord(name) {
 function accountsReceiptRecord(receipt, dateText) {
   const heading = recordHeading({
     nameHtml: escapeRecordText(siteText("ch.record.receipt-name", "Companies House receipt")),
-    referenceHtml: receipt.submissionNumber
-      ? [escapeRecordText(siteText("ch.record.submission-number-line", "Submission number {number}", { number: receipt.submissionNumber }))]
-      : [],
     title: siteText("ch.record.receipt-title", "Receipt from Companies House"),
     subtitleHtml: escapeRecordText(siteText("ch.record.filed-on-line", "Filed {date}", { date: dateText })),
   });
   const lines = [
-    textLine(siteText("ch.record.submission-number", "Submission number"), receipt.submissionNumber),
+    textLine(siteText("ch.record.ch-submission-number", "Companies House submission number"), receipt.submissionNumber),
     textLine(siteText("ch.record.company-number", "Company number"), receipt.companyNumber),
     textLine(
       siteText("ch.record.status", "Status"),
@@ -140,7 +137,10 @@ export function accountsFilingCopyHtml(receipt, { receiptName, linksTo = {} }) {
     title: receipt.amended
       ? siteText("ch.record.revised-accounts-copy-title", "Your copy of the revised accounts filed at Companies House")
       : siteText("ch.record.accounts-copy-title", "Your copy of the accounts filed at Companies House"),
-    reference: { label: siteText("ch.record.submission-number", "Submission number"), value: String(receipt.submissionNumber ?? ABSENT) },
+    reference: {
+      label: siteText("ch.record.ch-submission-number", "Companies House submission number"),
+      value: String(receipt.submissionNumber ?? ABSENT),
+    },
     status: { kind: "accepted", text: siteText("ch.record.accepted", "Accepted by Companies House") },
     date: dateText,
     sections,
@@ -270,15 +270,12 @@ function ct600Record(receipt, dateText) {
 export function ctReceiptRecord(receipt, dateText) {
   const heading = recordHeading({
     nameHtml: escapeRecordText(siteText("ch.ct.record-receipt-name", "HMRC receipt for a Company Tax Return")),
-    referenceHtml: receipt.correlationId
-      ? [escapeRecordText(siteText("ch.ct.record-correlation-line", "Correlation ID {id}", { id: receipt.correlationId }))]
-      : [],
     title: siteText("ch.ct.record-receipt-title", "Receipt from HMRC"),
     subtitleHtml: escapeRecordText(siteText("ch.record.filed-on-line", "Filed {date}", { date: dateText })),
   });
   const lines = [
     textLine(siteText("ch.ct.record-irmark-receipt", "IRmark receipt"), receipt.irmarkReceipt),
-    textLine(siteText("ch.ct.record-irmark-sent", "IRmark we sent"), receipt.irmark),
+    ...(receipt.irmark !== receipt.irmarkReceipt ? [textLine(siteText("ch.ct.record-irmark-sent", "IRmark we sent"), receipt.irmark)] : []),
     textLine(siteText("ch.ct.record-correlation", "Correlation ID"), receipt.correlationId),
     textLine(siteText("ch.ct.record-utr", "Tax reference"), receipt.utr),
     textLine(siteText("ch.ct.record-hmrc-message", "HMRC's message"), receipt.successMessage),
@@ -338,7 +335,7 @@ export function ctFilingCopyHtml(receipt, { receiptName, linksTo = {} }) {
       heading: siteText("ch.ct.record-receipt-title", "Receipt from HMRC"),
       explanation: siteText(
         "ch.ct.record-receipt-explanation",
-        "This receipt is the company's proof that it filed the return. Keep it with the company's records. The IRmark receipt shows HMRC received the return unchanged. The correlation ID is the reference to quote if you ask HMRC about this filing.",
+        "This receipt is the company's proof that it filed the return. The IRmark receipt shows HMRC received the return unchanged. The correlation ID is the reference to quote if you ask HMRC about this filing.",
       ),
       recordHtml: ctReceiptRecord(receipt, dateText),
     },

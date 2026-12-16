@@ -132,7 +132,12 @@ for (const width of [1280, 390]) {
     await shoot(page, "sail-address-review");
 
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
+    const panel = page.locator("#filingResult .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
+    await expect(panel).toContainText("The address of the inspection location (form AD02)");
+    await expect(panel).toContainText("Company number");
+    await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings).toHaveLength(1);
     expect(filings[0].route).toBe("sail-address");
     expect(filings[0].body).toMatchObject({
@@ -185,7 +190,7 @@ for (const width of [1280, 390]) {
     await shoot(page, "records-to-sail-review-cy");
 
     await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Statws cyflwyniad 000123:", { timeout: 15000 });
+    await expect(page.locator("#filingResult .filing-result")).toContainText("000123", { timeout: 15000 });
     expect(filings[0].route).toBe("record-location");
     expect(filings[0].body).toMatchObject({ destination: "sail", records: ["MEMBER", "DIRCONTRACT", "CHARGEEWNI"] });
     expect(filings[0].body).not.toHaveProperty("address");
@@ -213,7 +218,7 @@ test("one record moved back to the registered office is filed with that record a
   await expect(page.locator("#reviewList")).toContainText("Records are now kept at the registered office (form AD04)");
   await expect(page.locator("#reviewList")).toContainText("Register of debenture holders");
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0]).toMatchObject({ route: "record-location", body: { destination: "registered-office", records: ["DEB"] } });
 });
 
@@ -237,7 +242,7 @@ for (const width of [1280, 390]) {
     );
     await shoot(page, "records-to-office-remove-review");
     await page.getByRole("button", { name: "File with Companies House" }).click();
-    await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
     expect(filings[0].route).toBe("record-location");
     expect(filings[0].body).toMatchObject({ destination: "registered-office", removeSailAddress: true });
     expect(filings[0].body).not.toHaveProperty("records");
@@ -258,7 +263,7 @@ test("a company registered in Scotland is offered Scotland alone, and its charge
   await page.locator("#companyAuthCode").fill("SIMCS01");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File with Companies House" }).click();
-  await expect(page.locator("#filingResult")).toContainText("Submission 000123 was accepted.", { timeout: 15000 });
+  await expect(page.locator("#filingResult")).toContainText(/Companies House submission number\s*000123/, { timeout: 15000 });
   expect(filings[0].body).toMatchObject({ destination: "sail", records: ["CHARGESC"] });
 });
 

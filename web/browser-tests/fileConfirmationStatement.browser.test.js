@@ -1113,7 +1113,7 @@ test.describe("File Confirmation Statement page", () => {
     await delay(300);
 
     await expect(page.locator("#resultView")).toBeVisible();
-    await expect(page.locator("#filingResult")).toContainText("was accepted.");
+    await expect(page.locator("#filingResult")).toHaveText("Companies House accepted the confirmation statement.");
     await expect(page.locator("#pscFollowUp")).toBeVisible();
     await expect(page.locator('[data-psc-follow-up-row="0"]')).toContainText("Jane Doe");
     const submitCalls = await page.evaluate(() => window.__submitCalls);
@@ -1215,7 +1215,7 @@ test.describe("File Confirmation Statement page", () => {
       window.__pollStatuses = ["ACCEPT"];
     });
     await page.click("#checkAgainBtn");
-    await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 10_000 });
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the confirmation statement.", { timeout: 10_000 });
     await expect(page.locator("#checkAgainBtn")).toBeHidden();
     await expect(page.locator("#pscFollowUp")).toBeVisible();
   });
@@ -1228,7 +1228,7 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#checkAgainBtn")).toBeVisible({ timeout: 10_000 });
     await expect(page.locator("#filingResult")).toContainText("Companies House is checking submission ABC123.");
     await page.click("#checkAgainBtn");
-    await expect(page.locator("#filingResult")).toContainText("was accepted.", { timeout: 10_000 });
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the confirmation statement.", { timeout: 10_000 });
   });
 
   test("polls no more when the gateway's PollInterval is 0", async ({ page }) => {
@@ -1401,12 +1401,23 @@ test.describe("File Confirmation Statement page", () => {
     await page.fill("#directorPersonalCode-0", "CWMPS832223");
     await page.click("#previewBtn");
     await delay(200);
+    await page.evaluate(() => {
+      window.pollConfirmationStatement = (submissionNumber) =>
+        Promise.resolve({ submissionNumber, statusCode: "ACCEPT", rejections: [], receiptId: "2026-09-24T00:00:00.000Z-ABC123" });
+    });
     await page.click("#submitFilingBtn");
 
     const copy = page.locator("#filingRecord .customer-copy");
     await expect(copy).toBeVisible();
     await expect(copy.locator(".customer-copy-title")).toHaveText(`Your copy of the confirmation statement for ${COMPANY.name}`);
     await expect(copy.locator(".customer-copy-submission")).toContainText("ABC123");
+    await expect(copy.locator(".customer-copy-submission")).toContainText("Companies House submission number");
+    expect((await copy.textContent()).split("ABC123")).toHaveLength(3);
+    const receiptBox = copy.locator(".submission-record").last();
+    await expect(receiptBox.locator(".reference")).toHaveCount(0);
+    await expect(receiptBox.locator("tr").first()).toHaveText(/^Companies House submission number\s*ABC123$/);
+    await expect(copy).not.toContainText("Submission number");
+    await expect(page.locator("#filingResult")).not.toContainText("ABC123");
     await expect(copy.locator(".customer-copy-status")).toHaveText("Accepted by Companies House");
 
     const statement = copy.locator(".submission-record").first();
@@ -1427,7 +1438,11 @@ test.describe("File Confirmation Statement page", () => {
     await expect(pscs.locator("tr", { hasText: "Jane Doe" }).locator("td.text-value")).toContainText(
       "Ownership of shares 25 to 50 percent",
     );
-    await expect(copy.locator(".customer-copy-links a")).toHaveText(["Look up another company", "All your receipts"]);
+    await expect(copy.locator(".customer-copy-links a")).toHaveText(["See the receipt", "Look up another company", "All your receipts"]);
+    await expect(copy.getByRole("link", { name: "See the receipt" })).toHaveAttribute(
+      "href",
+      "../hmrc/receipt/receipts.html?receipt=2026-09-24T00%3A00%3A00.000Z-ABC123.json",
+    );
 
     const text = await page.locator("#filingRecord").innerText();
     expect(text).not.toContain("undefined");

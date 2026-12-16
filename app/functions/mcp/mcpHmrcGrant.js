@@ -50,7 +50,8 @@ import { prepareTokenExchangeRequest, exchangeOrFail } from "../hmrc/hmrcTokenPo
 import { ownCallbackRedirectUri } from "../../lib/oauthRedirectUri.js";
 import { openGrantFor, GRANT_ID_PATTERN } from "../../lib/mcpHmrcGrantAccess.js";
 import { getFraudPreventionHeadersFeedback } from "../../services/hmrcFraudPreventionFeedback.js";
-import { publishActivityEvent } from "../../lib/activityAlert.js";
+import { publishActivityEvent, resolveActorClass } from "../../lib/activityAlert.js";
+import { setCallActor } from "../../lib/integrationCalls.js";
 
 const logger = createLogger({ source: "app/functions/mcp/mcpHmrcGrant.js" });
 
@@ -129,7 +130,14 @@ async function requestGrant(event, request, responseHeaders) {
   const scope = [...new Set(services.flatMap((service) => SCOPES_BY_SERVICE[service]))].join(" ");
   const secret = randomBytes(32).toString("base64url");
   await initializeSalt();
-  const grant = await createHmrcGrant({ hashedSub: hashSub(user.sub), hmrcAccount, scope, stateHash: sha256Hex(secret) });
+  const hashedSub = hashSub(user.sub);
+  const grant = await createHmrcGrant({
+    hashedSub,
+    actor: resolveActorClass(undefined, hashedSub),
+    hmrcAccount,
+    scope,
+    stateHash: sha256Hex(secret),
+  });
   const state = `${STATE_PREFIX}.${grant.grantId}.${secret}`;
   return http201CreatedResponse({
     request,
@@ -166,6 +174,8 @@ async function callback(event, request, responseHeaders) {
   }
 
   await initializeSalt();
+  // The callback carries no signed-in user; the grant holds the class of the account that started it.
+  setCallActor(grant.actor);
   const exchangeRequest = await prepareTokenExchangeRequest(code, grant.hmrcAccount, ownCallbackRedirectUri(CALLBACK_PAGE_PATH));
   const exchanged = await exchangeOrFail(request, responseHeaders, exchangeRequest, `mcp-hmrc-grant:${parsed.grantId}`, grant.hmrcAccount);
   if (exchanged.failure) {
@@ -197,6 +207,8 @@ async function fraudPreventionFeedback(event, grant, api, user, request, respons
     return http404NotFoundResponse({ request, headers: responseHeaders, message: "Not found", error: {} });
   }
   const { requestId, traceparent, correlationId } = extractRequest(event);
+  // extractRequest clears the call actor that openGrantFor set from the grant.
+  setCallActor(grant.actor);
   const result = await getFraudPreventionHeadersFeedback(api, grant.accessToken, user.sub, requestId, traceparent, correlationId);
   return http200OkResponse({ request, headers: responseHeaders, data: result });
 }

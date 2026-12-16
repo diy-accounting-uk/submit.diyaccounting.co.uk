@@ -59,7 +59,7 @@ window.getForeignPropertyAnnual = function(nino, businessId, taxYear, token, hea
 };
 window.putForeignPropertyAnnual = function(details){
   window.__sent.push({ call: "put", details: details });
-  return Promise.resolve({ correlationId: "corr-1" });
+  return Promise.resolve({ correlationId: "corr-1", receiptId: "2025-05-01T09:00:00.000Z-fp-annual" });
 };
 `;
 
@@ -175,6 +175,14 @@ test.describe("foreign property annual submission: countries", () => {
       ],
     });
     await expect(page.locator("#annualSubmissionResults")).toBeVisible();
+    const panel = page.locator("#annualSubmissionResults .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Annual submission saved");
+    await expect(panel).toContainText("FiledForeign property annual submission");
+    await expect(panel).toContainText("HMRC referencecorr-1");
+    await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(
+      "href",
+      "../receipt/receipts.html?receipt=2025-05-01T09%3A00%3A00.000Z-fp-annual.json",
+    );
     await expect(page.locator("#annualSubmissionCopy")).toContainText("France: adjustments");
     await expect(page.locator("#annualSubmissionCopy")).toContainText("Spain: allowances");
     await expect(page.locator("#annual-1-allowances-structuredBuildingAllowance-Claim\\ 1-amount")).toBeVisible();

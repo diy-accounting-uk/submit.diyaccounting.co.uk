@@ -37,6 +37,8 @@ const OPTIONAL_BALANCE_SHEET_FIELDS = [
 let company = null;
 // The revision this page is filing, or null for original accounts.
 let revision = null;
+// The accounts as last sent, which the accepted result names.
+let sentAccounts = null;
 
 function views() {
   return {
@@ -473,6 +475,22 @@ function showFilingResult(headline, detail, tone = "") {
   }
 }
 
+async function showAccepted(heading, outcome) {
+  const { showAccountsAccepted } = await import("../lib/accounts-filing-result.js");
+  const currentYear = sentAccounts.balanceSheet.currentYear;
+  showAccountsAccepted(document.getElementById("filingResult"), {
+    heading,
+    filed: window.siteText("ch.accounts.result-filed-micro", "Micro-entity accounts"),
+    accounts: sentAccounts,
+    figures: [
+      { label: window.siteText("ch.accounts.result-fixed-assets", "Fixed assets"), amount: currentYear.fixedAssets },
+      { label: window.siteText("ch.accounts.result-current-assets", "Current assets"), amount: currentYear.currentAssets },
+      { label: window.siteText("ch.accounts.result-net-assets", "Net assets"), amount: netAssetsOf(currentYear) },
+    ],
+    outcome,
+  });
+}
+
 function showFilingCopyLink(outcome) {
   if (outcome.statusCode !== "ACCEPT" || !outcome.receiptId) return;
   const link = document.getElementById("filingCopyLink");
@@ -510,7 +528,7 @@ async function checkOutcome(submission, headers) {
   checkAgain.onclick = null;
   startAgainButton.style.display = "none";
   try {
-    const outcome = await pollUntilSettled(submission, headers);
+    const outcome = await pollUntilSettled(submission, headers).finally(() => window.endStage());
     const outcomeHeadlines = revision
       ? {
           ACCEPT: window.siteText("ch.revision.accepted", "Companies House accepted the revised accounts."),
@@ -536,6 +554,7 @@ async function checkOutcome(submission, headers) {
           : window.companiesHouseGatewayPoll.pendingNote(submission)),
       { ACCEPT: "ok", REJECT: "error" }[outcome.statusCode] || "",
     );
+    if (outcome.statusCode === "ACCEPT" && !notReceived) await showAccepted(outcomeHeadlines.ACCEPT, outcome);
     renderRejections(outcome.rejections);
     showFilingCopyLink(outcome);
     const mayCheckAgain = window.companiesHouseGatewayPoll.mayCheckAgain(submission);
@@ -635,7 +654,8 @@ async function handleSubmitFiling() {
   let submission;
   let govTestScenarioHeaders;
   try {
-    const accounts = { ...buildAccountsPayload(), companyAuthCode, ...(ownPresenter ? { ownPresenter } : {}) };
+    sentAccounts = buildAccountsPayload();
+    const accounts = { ...sentAccounts, companyAuthCode, ...(ownPresenter ? { ownPresenter } : {}) };
     const govTestScenario = document.getElementById("govTestScenario").value.trim();
     govTestScenarioHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
     window.narrateStage(window.siteText("ct.narrate-sending-accounts", "Sending the accounts to Companies House..."));

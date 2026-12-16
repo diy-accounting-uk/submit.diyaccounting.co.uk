@@ -1223,6 +1223,11 @@ public class EdgeStack extends Stack {
                 .build();
     }
 
+    /** Matches the hosted MCP endpoint's own path exactly, and no path under or beside it. */
+    private static CfnWebACL.StatementProperty mcpEndpointUriStatement() {
+        return uriPathExactlyStatement("/mcp");
+    }
+
     /** Matches the hosted MCP endpoint, its OAuth facade and the OAuth discovery documents. */
     private static CfnWebACL.StatementProperty mcpRouteUriPrefixStatement() {
         return CfnWebACL.StatementProperty.builder()
@@ -1659,7 +1664,8 @@ public class EdgeStack extends Stack {
                                         .sampledRequestsEnabled(true)
                                         .build())
                                 .build(),
-                        // Replaces SizeRestrictions_BODY everywhere except a DIYA-GL book write.
+                        // Replaces SizeRestrictions_BODY everywhere except a DIYA-GL book write, a CT600
+                        // and a hosted MCP call.
                         // oversizeHandling MATCH means "the body is larger than CloudFront let WAF
                         // see", which is the same 8KB the managed rule enforced, so no other route
                         // loses that protection. A PUT under /api/v1/diya-gl/* or its permanent
@@ -1670,6 +1676,11 @@ public class EdgeStack extends Stack {
                         // CT600 whose return, computations and accounts travel in the body, well past
                         // 8KB; it is authenticated before the handler reads it. Both paths match
                         // exactly, so no path under or beside them is exempt.
+                        // A POST to /mcp is a JSON-RPC message, and a tool call that attaches a
+                        // person's records (book.toml with lines.jsonl, or a file in base64) carries
+                        // them in its body, past 8KB for any real book. mcpHttp.js refuses a body over
+                        // DIYA_GL_MAX_BYTES before it verifies the token. The path matches exactly, so
+                        // /mcp/oauth/* and every other path keep the 8KB block.
                         CfnWebACL.RuleProperty.builder()
                                 .name("OversizedBodyOutsideBookWrite")
                                 .priority(5)
@@ -1731,6 +1742,23 @@ public class EdgeStack extends Stack {
                                                                                                         .statements(
                                                                                                                 List.of(
                                                                                                                         ct600ReturnRouteUriStatement(),
+                                                                                                                        methodStatement(
+                                                                                                                                "POST")))
+                                                                                                        .build())
+                                                                                        .build())
+                                                                        .build())
+                                                                .build(),
+                                                        CfnWebACL.StatementProperty.builder()
+                                                                .notStatement(CfnWebACL.NotStatementProperty.builder()
+                                                                        .statement(
+                                                                                CfnWebACL.StatementProperty.builder()
+                                                                                        .andStatement(
+                                                                                                CfnWebACL
+                                                                                                        .AndStatementProperty
+                                                                                                        .builder()
+                                                                                                        .statements(
+                                                                                                                List.of(
+                                                                                                                        mcpEndpointUriStatement(),
                                                                                                                         methodStatement(
                                                                                                                                 "POST")))
                                                                                                         .build())

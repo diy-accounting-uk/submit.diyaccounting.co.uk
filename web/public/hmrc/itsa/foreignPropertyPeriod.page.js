@@ -147,15 +147,21 @@ async function sendPeriod(request, hmrcGrantId) {
   return (await send(period, hmrcGrantId, govClientHeaders, criteria.runFraudPreventionHeaderValidation, criteria.testScenario)) || {};
 }
 
-function displayResult(result) {
-  // HMRC's cumulative model answers 204 with no submission ID: the year's running total is the one resource.
-  const hasSubmissionId = Boolean(result?.submissionId);
-  document.getElementById("submissionIdLabel").textContent = hasSubmissionId
-    ? siteText("itsa.submission-id", "Submission ID")
-    : siteText("itsa.record-reporting", "Reporting");
-  document.getElementById("submissionIdResult").textContent = hasSubmissionId
-    ? result.submissionId
-    : siteText("itsa.record-year-to-date", "Year to date");
+// The result states what HMRC accepted: the period, the business, the figures sent, HMRC's references and
+// the stored receipt. HMRC's cumulative model (2025-26 onwards) answers no submission ID.
+async function displayResult(result, period = {}) {
+  const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
+  const cumulative = Boolean(period.foreignProperty);
+  renderItsaFilingResult(document.getElementById("foreignPropertyPeriodResults"), {
+    heading: siteText("itsa.result-quarterly-filed", "Quarterly update filed"),
+    filed: cumulative
+      ? siteText("itsa.result-filed-foreign-property-year-so-far", "Foreign property figures for the tax year so far")
+      : siteText("itsa.result-filed-foreign-property-quarterly", "Foreign property quarterly update"),
+    filing: { ...period, periodStart: period.fromDate, periodEnd: period.toDate },
+    result,
+    figures: propertyFigures([period.foreignFhlEea, ...(period.foreignNonFhlProperty || []), ...(period.foreignProperty || [])]),
+    idReference: { label: siteText("itsa.result-submission-id", "HMRC submission ID"), value: result?.submissionId },
+  });
 }
 
 async function runRequest(request, hmrcGrantId) {
@@ -205,8 +211,7 @@ async function runRequest(request, hmrcGrantId) {
         },
         () => sendPeriod(request, hmrcGrantId),
       );
-      displayResult(result);
-      document.getElementById("foreignPropertyPeriodResults").style.display = "block";
+      await displayResult(result, request.period);
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -342,6 +347,7 @@ document.getElementById("cancelRequestBtn")?.addEventListener("click", () => {
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("itsaForeignPropertyPeriodForm").reset();
   figures.reset();
+  document.getElementById("foreignPropertyPeriodResults").querySelector(".filing-result")?.remove();
   document.getElementById("foreignPropertyPeriodResults").style.display = "none";
   updateSubmissionModelUI();
   showSearchCriteria();

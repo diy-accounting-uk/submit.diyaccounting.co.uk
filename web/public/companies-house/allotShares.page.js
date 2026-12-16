@@ -765,6 +765,13 @@ async function handleFile() {
       result: document.getElementById("filingResult"),
       headers,
       onRefusal: showCapitalWarning,
+      filed: {
+        company: { companyNumber: company.companyNumber, companyName: company.companyName },
+        filed: window.siteText("ch.allot.result-filed", "Return of allotment of shares"),
+        ...(form.endDate
+          ? { period: { start: form.startDate, end: form.endDate } }
+          : { date: { label: window.siteText("ch.allot.result-date", "Allotment date"), value: form.startDate } }),
+      },
     });
   } finally {
     hideLoading();

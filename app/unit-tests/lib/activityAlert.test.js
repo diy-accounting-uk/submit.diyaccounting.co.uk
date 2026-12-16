@@ -549,7 +549,7 @@ describe("lib/activityAlert", () => {
         await context.run(new Map(), async () => {
           context.set("requestId", "test_abc-123");
           extractUserFromAuthorizerContext(eventWithClaims({ sub: "s3", username: "Google_1234567890" }));
-          expect(context.get("userEmail")).toBeUndefined();
+          expect(context.get("userEmail")).toBeNull();
           expect(resolveActorClass()).toBe("test-user");
         });
       });
