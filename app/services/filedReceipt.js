@@ -106,21 +106,6 @@ export function receiptPeriodOf(start, end) {
   return start && start !== end ? { start, end } : { end };
 }
 
-/**
- * A filing route's answer to the page: what HMRC accepted, HMRC's reference for the call (its X-CorrelationId
- * response header) and the stored receipt's id, so the page's result can name the reference and link the receipt.
- * @param {object|undefined} accepted - the filed figures or HMRC's answer
- * @param {{hmrcResponse?: {headers?: object}, receiptId?: string}} result - the route's stored result
- * @returns {object}
- */
-export function filedAnswer(accepted, result) {
-  return {
-    ...accepted,
-    correlationId: result.hmrcResponse?.headers?.["x-correlationid"] ?? null,
-    ...(result.receiptId ? { receiptId: result.receiptId } : {}),
-  };
-}
-
 // The receipt keeps the kind of filing it records, and the period when it holds none of its own, so
 // the receipts list can name both.
 function withReceiptKind(receipt, receiptKind, receiptPeriod) {

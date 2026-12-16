@@ -32,7 +32,7 @@ import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidTaxYear } from "../../lib/hmrcValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { filedAnswer } from "../../services/filedReceipt.js";
+import { filedAnswer } from "../../services/filedAnswer.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";

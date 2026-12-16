@@ -36,7 +36,8 @@ vi.mock("@app/lib/customerEmailRequest.js", () => ({
   },
 }));
 
-import { filedAnswer, recordFiledReceipt, recordFiledReceiptForSubmission } from "@app/services/filedReceipt.js";
+import { recordFiledReceipt, recordFiledReceiptForSubmission } from "@app/services/filedReceipt.js";
+import { filedAnswer } from "@app/services/filedAnswer.js";
 
 const filing = {
   userSub: "user-sub-1",
