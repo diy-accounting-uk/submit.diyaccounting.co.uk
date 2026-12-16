@@ -36395,9 +36395,9 @@ cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL a’i ddogfennau</strong>: cyfeir
 hash = "3b96fcd87e43"
 cy = '''Llinellau cyfriflen banc wedi’u hychwanegu gan gynorthwyydd'''
 
-[strings."privacy.you-can-connect-an-ai-client-eb0a2d"]
-hash = "eb0a2d655db2"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw hanner cant a saith o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, a’r rheolau treth a’r tudalennau help, sy’n gyhoeddus:'''
+[strings."privacy.you-can-connect-an-ai-client-e1aa27"]
+hash = "e1aa2705980b"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw chwe deg o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, y rheolau treth a’r tudalennau help, sy’n gyhoeddus, a llyfrau DIYA-GL sampl y tiwtorialau, sy’n dal cofnodion busnes dychmygol:'''
 
 [strings."privacy.a-diya-gl-book-s-email-4b74c7"]
 hash = "4b74c7dfef25"

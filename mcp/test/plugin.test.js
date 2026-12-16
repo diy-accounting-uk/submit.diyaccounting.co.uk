@@ -14,7 +14,6 @@ import { buildPluginZip, packageEntries } from "../../scripts/build-chatgpt-plug
 const read = (relativePath) => readFileSync(new URL(`../../plugins/diya-submit/${relativePath}`, import.meta.url), "utf8");
 const serverJson = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
 const toolsCalledIn = (skill) => new Set([...skill.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((match) => match[1]));
-const TUTORIAL_TOOLS = ["start_tutorial", "tutorial_step", "check_tutorial_step"];
 
 describe("the diya-submit plugin", () => {
   it("names the plugin in lowercase words joined by hyphens and carries the directory's fields", () => {
@@ -37,7 +36,7 @@ describe("the diya-submit plugin", () => {
     for (const name of called) expect(prod, name).toContain(name);
   });
 
-  it("names its tutor skill after its folder and calls prod's tools, the tutorial tools and the local diya-gl MCP's", () => {
+  it("names its tutor skill after its folder and calls prod's tools and the local diya-gl MCP's", () => {
     const skill = read("skills/tutor-bookkeeping/SKILL.md");
     expect(skill).toMatch(/^---\nname: tutor-bookkeeping\ndescription: .+\n---\n/);
     const called = toolsCalledIn(skill);
@@ -45,11 +44,8 @@ describe("the diya-submit plugin", () => {
       expect(called, name).toContain(name);
     }
     const prod = hostedToolNames("prod");
-    const ci = hostedToolNames("ci");
     for (const name of called) {
-      if (prod.includes(name)) continue;
-      if (TUTORIAL_TOOLS.includes(name)) expect(ci, name).toContain(name);
-      else expect(Object.keys(LOCAL_DIYA_GL_TOOLS), name).toContain(name);
+      if (!prod.includes(name)) expect(Object.keys(LOCAL_DIYA_GL_TOOLS), name).toContain(name);
     }
   });
 

@@ -707,6 +707,36 @@
       "expected": "add_bank_lines"
     },
     {
+      "kind": "direct",
+      "prompt": "Start the Marlow Joinery bookkeeping tutorial",
+      "expected": "start_tutorial"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "I want to practise bookkeeping on a made-up business before I touch my own records",
+      "expected": "start_tutorial"
+    },
+    {
+      "kind": "direct",
+      "prompt": "What does the next step of the bookkeeping tutorial ask me to enter?",
+      "expected": "tutorial_step"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Remind me what this lesson wants me to type in",
+      "expected": "tutorial_step"
+    },
+    {
+      "kind": "direct",
+      "prompt": "Check my entries for this tutorial step",
+      "expected": "check_tutorial_step"
+    },
+    {
+      "kind": "indirect",
+      "prompt": "Did I get the practice entries right, and if not what should I change?",
+      "expected": "check_tutorial_step"
+    },
+    {
       "kind": "indirect",
       "prompt": "Here's a photo of this month's bank statement, can you put the transactions in my records?",
       "expected": "add_bank_lines"
