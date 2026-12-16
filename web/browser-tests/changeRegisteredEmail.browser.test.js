@@ -143,6 +143,13 @@ test.describe("Change Registered Email Address page", () => {
     await expect(record).toBeVisible();
     await expect(record.locator(".customer-copy-submission")).toContainText("test-transaction-id");
     await expect(record.locator(".customer-copy-submission")).toContainText("Companies House submission number");
+    expect((await record.textContent()).split("test-transaction-id")).toHaveLength(3);
+    const receiptBox = record.locator(".submission-record").last();
+    await expect(receiptBox.locator(".reference")).toHaveCount(0);
+    await expect(receiptBox.locator("tr").first()).toHaveText(/^Companies House submission number\s*test-transaction-id$/);
+    await expect(record).not.toContainText("Submission number");
+    await expect(page.locator("#filingResult")).not.toContainText("test-transaction-id");
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the new registered email address.");
     await expect(record.locator(".customer-copy-status")).toHaveText("Accepted by Companies House");
     await expect(record).toContainText(NEW_EMAIL);
     await expect(record).toContainText("00000001");

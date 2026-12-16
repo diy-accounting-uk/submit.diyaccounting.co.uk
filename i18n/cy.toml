@@ -13582,9 +13582,13 @@ cy = '''Cadarnhewch y datganiad cyfeiriad e-bost priodol o dan adran 88A(2)'''
 hash = "e27cc6bccb9a"
 cy = '''Gwrthododd Tŷ’r Cwmnïau y newid.'''
 
-[strings."ch.change.accepted"]
-hash = "c9c7ddda9c76"
-cy = '''Derbyniodd Tŷ’r Cwmnïau y newid.'''
+[strings."ch.office.accepted"]
+hash = "815449b1bf0f"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y cyfeiriad swyddfa gofrestredig newydd.'''
+
+[strings."ch.email.accepted"]
+hash = "e4214700888d"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y cyfeiriad e-bost cofrestredig newydd.'''
 
 [strings."ch.change.processing"]
 hash = "6d1d2934ad2d"
@@ -13594,9 +13598,9 @@ cy = '''Mae Tŷ’r Cwmnïau yn dal i brosesu’r newid.'''
 hash = "8508af95ac42"
 cy = '''Wedi’i wrthod: {reasons}'''
 
-[strings."ch.change.reference"]
-hash = "6c205d570cce"
-cy = '''Cyfeirnod: {reference}'''
+[strings."ch.change.submission-number"]
+hash = "a746bd027739"
+cy = '''Rhif cyflwyno Tŷ’r Cwmnïau: {number}'''
 
 [strings."ch.email.record-title"]
 hash = "e4cdda84203e"
@@ -13817,6 +13821,10 @@ cy = '''Cadarnhewch fod y cyfrifon yn dilyn y drefn cwmnïau bach'''
 [strings."ch.cs.fee-paid"]
 hash = "0fea1f92b0e8"
 cy = '''Dim ffi: mae’r cyfnod talu hwn wedi’i dalu eisoes.'''
+
+[strings."ch.cs.accepted-outcome"]
+hash = "23be6d62aff0"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y datganiad cadarnhau.'''
 
 [strings."ch.cs.fee-own-presenter"]
 hash = "de4c74c4dff5"
@@ -14146,10 +14154,6 @@ cy = '''Gwnaed y ffeilio hwn cyn i’r wefan gadw copi o’r ddogfen a ffeiliwyd
 hash = "ed07b46cb5cd"
 cy = '''Derbynneb Tŷ’r Cwmnïau'''
 
-[strings."ch.record.submission-number-line"]
-hash = "c5bc7b04d302"
-cy = '''Rhif cyflwyno {number}'''
-
 [strings."ch.record.receipt-title"]
 hash = "2a9a80f163d1"
 cy = '''Derbynneb gan Dŷ’r Cwmnïau'''
@@ -14157,10 +14161,6 @@ cy = '''Derbynneb gan Dŷ’r Cwmnïau'''
 [strings."ch.record.filed-on-line"]
 hash = "3b4a9fa1d264"
 cy = '''Ffeiliwyd {date}'''
-
-[strings."ch.record.submission-number"]
-hash = "7582a6dc98b1"
-cy = '''Rhif cyflwyno'''
 
 [strings."ch.record.company-number"]
 hash = "8b121bb59819"
@@ -15039,8 +15039,8 @@ hash = "6722c7ebe2ea"
 cy = '''Cadwch yr IRmark. Dyma gofnod CThEF o’r union beth a anfonwyd gennych.'''
 
 [strings."ch.ct.receipt-proof"]
-hash = "e4a407fa0a29"
-cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon. Cadwch hi gyda chofnodion y cwmni.'''
+hash = "2318fac664e4"
+cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon.'''
 
 [strings."ch.ct.hmrc-rejected-amended"]
 hash = "0f8a2812b5ad"
@@ -15327,8 +15327,8 @@ hash = "78570ddc87d1"
 cy = '''Cadwch yr IRmarks. Dyma gofnod CThEF o’r union beth a anfonwyd gennych.'''
 
 [strings."ch.ct.receipts-proof"]
-hash = "07b31f734b23"
-cy = '''Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn. Cadwch nhw gyda chofnodion y cwmni.'''
+hash = "df53b7a07ec0"
+cy = '''Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn.'''
 
 [strings."ch.ct.first-return-locked"]
 hash = "b1596e53bd24"
@@ -15390,10 +15390,6 @@ cy = '''Cyfeirnod treth {utr}'''
 hash = "0e8001a46645"
 cy = '''Derbynneb CThEF ar gyfer Ffurflen Dreth y Cwmni'''
 
-[strings."ch.ct.record-correlation-line"]
-hash = "72a5c1cb94d9"
-cy = '''ID cydberthynas {id}'''
-
 [strings."ch.ct.record-receipt-title"]
 hash = "e966d02a52a6"
 cy = '''Derbynneb gan CThEF'''
@@ -15451,8 +15447,8 @@ hash = "46558954ed7a"
 cy = '''Y cyfrifon fel y cawsant eu ffeilio gyda’r Ffurflen'''
 
 [strings."ch.ct.record-receipt-explanation"]
-hash = "e980aa28e91b"
-cy = '''Y dderbynneb hon yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen. Cadwch hi gyda chofnodion y cwmni. Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.'''
+hash = "0172d25d807a"
+cy = '''Y dderbynneb hon yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen. Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.'''
 
 [strings."ch.ct.record-accepted"]
 hash = "211880accc66"
@@ -36574,6 +36570,10 @@ cy = '''Elw am y flwyddyn'''
 [strings."ch.allot.result-filed"]
 hash = "9d15f3e2ec01"
 cy = '''Dychwelyd cyfrannau a glustnodwyd'''
+
+[strings."ch.allot.result-date"]
+hash = "7bc5ae306449"
+cy = '''Dyddiad clustnodi'''
 
 [strings."ch.appoint-officer.result-filed"]
 hash = "df34a5edd94d"

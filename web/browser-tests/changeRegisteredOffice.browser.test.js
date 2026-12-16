@@ -342,6 +342,13 @@ test.describe("Change Registered Office Address page", () => {
     await expect(record).toBeVisible();
     await expect(record.locator(".customer-copy-submission")).toContainText("test-transaction-id");
     await expect(record.locator(".customer-copy-submission")).toContainText("Companies House submission number");
+    expect((await record.textContent()).split("test-transaction-id")).toHaveLength(3);
+    const receiptBox = record.locator(".submission-record").last();
+    await expect(receiptBox.locator(".reference")).toHaveCount(0);
+    await expect(receiptBox.locator("tr").first()).toHaveText(/^Companies House submission number\s*test-transaction-id$/);
+    await expect(record).not.toContainText("Submission number");
+    await expect(page.locator("#filingResult")).not.toContainText("test-transaction-id");
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the new registered office address.");
     await expect(record.locator(".customer-copy-status")).toHaveText("Accepted by Companies House");
     await expect(record.locator(".customer-copy-submission")).toContainText(String(new Date().getFullYear()));
     await expect(record).toContainText("Bedford Road");
@@ -388,12 +395,13 @@ test.describe("Change Registered Office Address page", () => {
     await expect(result).toContainText("The change is still with Companies House. Choose Check again to ask for the outcome.", {
       timeout: 20000,
     });
+    await expect(result).toContainText(/Companies House submission number: \S+/);
     await expect(page.locator("#checkAgainBtn")).toBeVisible();
     await expect(page.locator("#startAgainBtn")).toBeHidden();
 
     await page.click("#checkAgainBtn");
 
-    await expect(result).toContainText("Companies House accepted the change.", { timeout: 15000 });
+    await expect(result).toContainText("Companies House accepted the new registered office address.", { timeout: 15000 });
     await expect(page.locator("#startAgainBtn")).toBeVisible();
     await expect(page.locator("#checkAgainBtn")).toBeHidden();
   });
@@ -487,7 +495,9 @@ test.describe("Change Registered Office Address page", () => {
 
     await page.click("#submitFilingBtn");
 
-    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the change.", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the new registered office address.", {
+      timeout: 15000,
+    });
     await expect(page.locator("#failureDetail")).toHaveCount(0);
     expect(await page.evaluate(() => window.__openTransactionCalls)).toHaveLength(1);
   });

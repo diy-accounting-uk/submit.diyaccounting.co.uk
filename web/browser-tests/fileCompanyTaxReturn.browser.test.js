@@ -814,7 +814,7 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#gatewayPassword").fill("gateway-password");
     await page.locator("#submitReturnBtn").click();
 
-    const receipt = page.locator(".customer-copy-submission dd").first();
+    const receipt = page.locator("#returnRecord .submission-record tr", { hasText: "IRmark receipt" }).locator("td.text-value");
     await expect(receipt).toHaveText(ACCEPTED_RETURN.irmarkReceipt, { timeout: 30_000 });
     const [copy, box] = [await page.locator(".customer-copy").boundingBox(), await receipt.boundingBox()];
     expect(box.x + box.width).toBeLessThanOrEqual(copy.x + copy.width + 0.5);
@@ -2726,7 +2726,11 @@ test.describe("File Company Tax Return entry form", () => {
       await expect(copy).toBeVisible({ timeout: 15_000 });
       await expect(copy.locator(".customer-copy-title")).toHaveText("Your copy of the Company Tax Return");
       await expect(copy.locator(".customer-copy-status")).toHaveText("Accepted by HMRC");
-      await expect(copy.locator(".customer-copy-submission")).toContainText("RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S");
+      await expect(copy.locator(".customer-copy-submission")).not.toContainText("RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S");
+      expect((await copy.textContent()).split("RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S")).toHaveLength(2);
+      await expect(copy).not.toContainText("Keep it with the company's records");
+      await expect(page.locator("#returnIrmark")).toContainText("IRmark: RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S");
+      await expect(page.locator("#receiptProof")).toHaveText("The receipt below is the company's proof that it filed this return.");
 
       const record = copy.locator(".submission-record").first();
       await expect(record.locator(".entity")).toHaveText("Precision Code Ltd");
@@ -2746,6 +2750,7 @@ test.describe("File Company Tax Return entry form", () => {
       await expect(payable).toHaveClass("total");
 
       const receipt = copy.locator(".submission-record").nth(1);
+      await expect(receipt.locator(".reference")).toHaveCount(0);
       await expect(receipt.locator("tr", { hasText: "IRmark receipt" }).locator("td.text-value")).toHaveText(
         "RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S",
       );
@@ -2758,7 +2763,7 @@ test.describe("File Company Tax Return entry form", () => {
         ),
       );
       expect(receiptValueLines["IRmark receipt"]).toBeLessThanOrEqual(2);
-      expect(receiptValueLines["IRmark we sent"]).toBeLessThanOrEqual(2);
+      expect(receiptValueLines).not.toHaveProperty("IRmark we sent");
       expect(receiptValueLines["Correlation ID"]).toBe(1);
       await expect(copy.locator(".customer-copy-links a").first()).toHaveAttribute(
         "href",

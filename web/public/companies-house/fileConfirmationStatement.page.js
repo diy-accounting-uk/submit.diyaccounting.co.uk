@@ -1316,6 +1316,8 @@ async function checkOutcome(submission, headers, payload) {
   const notReceived = window.companiesHouseRejections.notReceivedHeadline(outcome);
   if (notReceived) {
     showSubmissionProgress(`${notReceived.title} ${notReceived.detail}`, {});
+  } else if (outcome.statusCode === "ACCEPT") {
+    showSubmissionProgress(window.siteText("ch.cs.accepted-outcome", "Companies House accepted the confirmation statement."), {});
   } else {
     showSubmissionProgress(
       ...window.companiesHouseGatewayPoll.statusSentence(

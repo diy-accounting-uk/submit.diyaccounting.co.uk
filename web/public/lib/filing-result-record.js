@@ -230,10 +230,6 @@ export function ctResultCopyHtml({ company, utr, boxes, computation, outcome, da
   const receipt = { ...outcome, utr, successMessage: undefined };
   return customerCopyHtml({
     title: ctCopyTitle(testService, ofParts),
-    reference: {
-      label: siteText("ch.ct.record-irmark-receipt", "IRmark receipt"),
-      value: String(outcome.irmarkReceipt ?? outcome.irmark ?? ABSENT),
-    },
     status: { kind: "accepted", text: siteText("ch.ct.record-accepted", "Accepted by HMRC") },
     date: dateText,
     sections: [
@@ -249,7 +245,7 @@ export function ctResultCopyHtml({ company, utr, boxes, computation, outcome, da
         heading: siteText("ch.ct.record-receipt-title", "Receipt from HMRC"),
         explanation: siteText(
           "ch.ct.record-receipt-explanation",
-          "This receipt is the company's proof that it filed the return. Keep it with the company's records. The IRmark receipt shows HMRC received the return unchanged. The correlation ID is the reference to quote if you ask HMRC about this filing.",
+          "This receipt is the company's proof that it filed the return. The IRmark receipt shows HMRC received the return unchanged. The correlation ID is the reference to quote if you ask HMRC about this filing.",
         ),
         warning: outcome.irmarkReceiptMismatch ? IRMARK_MISMATCH_WARNING : undefined,
         recordHtml: ctReceiptRecord(receipt, dateText),
@@ -274,13 +270,10 @@ function receiptPage(submissionNumber, companyNumber, statusText, dateText) {
   return page(
     `${recordHeading({
       nameHtml: escapeRecordText(siteText("ch.record.receipt-name", "Companies House receipt")),
-      referenceHtml: [
-        escapeRecordText(siteText("ch.record.submission-number-line", "Submission number {number}", { number: submissionNumber })),
-      ],
       title: siteText("ch.record.receipt-title", "Receipt from Companies House"),
       subtitleHtml: escapeRecordText(siteText("ch.record.filed-on-line", "Filed {date}", { date: dateText })),
     })}${textTable([
-      [siteText("ch.record.submission-number", "Submission number"), submissionNumber],
+      [siteText("ch.record.ch-submission-number", "Companies House submission number"), submissionNumber],
       [siteText("ch.record.company-number", "Company number"), companyNumber],
       [siteText("ch.record.status", "Status"), statusText],
       [siteText("ch.record.filed-on", "Filed on"), dateText],

@@ -392,6 +392,7 @@ window.WELSH_TEXT = {
   "ch.allot.problem-unpaid":
     "Rhowch gyfanswm y swm agregedig heb ei dalu cyn y clustnodiad fel rhif. Rhowch 0 os yw’r cyfrannau wedi’u talu’n llawn.",
   "ch.allot.remove": "Tynnu",
+  "ch.allot.result-date": "Dyddiad clustnodi",
   "ch.allot.result-filed": "Dychwelyd cyfrannau a glustnodwyd",
   "ch.allot.review-allotment":
     "{number} o gyfrannau {name} o {currency} {nominal} yr un; {paid} wedi’i dalu a {unpaid} heb ei dalu ar bob cyfran",
@@ -644,7 +645,6 @@ window.WELSH_TEXT = {
   "ch.change-psc.review-psc": "Person â rheolaeth arwyddocaol",
   "ch.change-psc.shares": "Cyfranddaliadau: {band}",
   "ch.change-psc.votes": "Hawliau pleidleisio: {band}",
-  "ch.change.accepted": "Derbyniodd Tŷ’r Cwmnïau y newid.",
   "ch.change.check-failed":
     "Anfonwyd y newid i Dŷ’r Cwmnïau, ac nid yw ei ganlyniad yn hysbys eto: methodd y gwiriad statws ({message}). Dewiswch Gwirio eto i ofyn am y canlyniad.",
   "ch.change.failure-answers-kept": "Mae eich atebion yn dal ar y dudalen hon. Mae anfon eto yn parhau o’r man lle stopiodd y ffeilio.",
@@ -657,10 +657,10 @@ window.WELSH_TEXT = {
   "ch.change.file-failed": "Methwyd â ffeilio’r newid gyda Thŷ’r Cwmnïau.",
   "ch.change.invalid-value": "gwerth annilys",
   "ch.change.processing": "Mae Tŷ’r Cwmnïau yn dal i brosesu’r newid.",
-  "ch.change.reference": "Cyfeirnod: {reference}",
   "ch.change.rejected": "Gwrthododd Tŷ’r Cwmnïau y newid.",
   "ch.change.rejected-reasons": "Wedi’i wrthod: {reasons}",
   "ch.change.still-processing": "Mae’r newid yn dal gyda Thŷ’r Cwmnïau. Dewiswch Gwirio eto i ofyn am y canlyniad.",
+  "ch.change.submission-number": "Rhif cyflwyno Tŷ’r Cwmnïau: {number}",
   "ch.codes.client-code": "Cod dilysu’r cwmni ar gyfer {client}",
   "ch.codes.expired": "Mae’r ddolen codau hon wedi dod i ben neu nid yw’n bodoli. Gofynnwch am ddolen newydd yn eich sgwrs.",
   "ch.codes.expiry": "Mae’r ddolen hon yn gweithio tan {time}.",
@@ -676,6 +676,7 @@ window.WELSH_TEXT = {
   "ch.codes.use-each": "ffeilio pob cleient",
   "ch.codes.use-one": "y ffeilio hwn",
   "ch.cs.accepted": "Wedi’i dderbyn",
+  "ch.cs.accepted-outcome": "Derbyniodd Tŷ’r Cwmnïau y datganiad cadarnhau.",
   "ch.cs.add-joint-holder": "Ychwanegu cyd-ddeiliad",
   "ch.cs.add-transfer": "Ychwanegu trosglwyddiad",
   "ch.cs.aggregate-nominal-value": "Cyfanswm y gwerth nominal cyfanred",
@@ -1065,8 +1066,8 @@ window.WELSH_TEXT = {
   "ch.ct.rate-online-rules": "y gyfradd y mae rheolau ar-lein CThEF yn ei derbyn",
   "ch.ct.rate-tax-data": "o’r data treth ar gyfer blwyddyn dreth y benthyciad",
   "ch.ct.receipt-email": "Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd Tŷ’r Cwmnïau yn derbyn y cyfrifon.",
-  "ch.ct.receipt-proof": "Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon. Cadwch hi gyda chofnodion y cwmni.",
-  "ch.ct.receipts-proof": "Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn. Cadwch nhw gyda chofnodion y cwmni.",
+  "ch.ct.receipt-proof": "Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon.",
+  "ch.ct.receipts-proof": "Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn.",
   "ch.ct.record-accepted": "Derbyniwyd gan CThEF",
   "ch.ct.record-accounts-explanation":
     "Mae CThEF yn cymryd cyfrifon y cwmni gyda’r Ffurflen. Dyma’r un ffigurau a ffeiliwyd gennych yn Nhŷ’r Cwmnïau.",
@@ -1083,7 +1084,6 @@ window.WELSH_TEXT = {
   "ch.ct.record-copy-title-live": "Eich copi o Ffurflen Dreth y Cwmni{parts}",
   "ch.ct.record-copy-title-test": "Eich copi o Ffurflen Dreth y Cwmni (gwasanaeth prawf CThEF){parts}",
   "ch.ct.record-correlation": "ID cydberthynas",
-  "ch.ct.record-correlation-line": "ID cydberthynas {id}",
   "ch.ct.record-file-another": "Gweld tudalen y CT600 i ffeilio Ffurflen arall",
   "ch.ct.record-hmrc-message": "Neges CThEF",
   "ch.ct.record-irmark-mismatch":
@@ -1095,7 +1095,7 @@ window.WELSH_TEXT = {
   "ch.ct.record-period": "Y cyfnod y mae’r Ffurflen Dreth yn ei gwmpasu {start} i {end}",
   "ch.ct.record-period-column": "Cyfnod",
   "ch.ct.record-receipt-explanation":
-    "Y dderbynneb hon yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen. Cadwch hi gyda chofnodion y cwmni. Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.",
+    "Y dderbynneb hon yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen. Mae’r dderbynneb IRmark yn dangos bod CThEF wedi cael y Ffurflen heb newid. Yr ID cydberthynas yw’r cyfeirnod i’w ddyfynnu os byddwch yn holi CThEF am y ffeilio hwn.",
   "ch.ct.record-receipt-name": "Derbynneb CThEF ar gyfer Ffurflen Dreth y Cwmni",
   "ch.ct.record-receipt-title": "Derbynneb gan CThEF",
   "ch.ct.record-result-explanation":
@@ -1806,6 +1806,7 @@ window.WELSH_TEXT = {
   "ch.edit.source-auth-code": "Codau dilysu cwmni ar gyfer ffeilio ar lein",
   "ch.edit.source-confirmation-service": "Ffeilio’ch datganiad cadarnhau (ffurflen flynyddol) gyda Thŷ’r Cwmnïau",
   "ch.edit.status-elsewhere": "Nid yw’r wefan hon yn newid statws y cwmni. I gau’r cwmni, mae Tŷ’r Cwmnïau yn cymryd ffurflen DS01:",
+  "ch.email.accepted": "Derbyniodd Tŷ’r Cwmnïau y cyfeiriad e-bost cofrestredig newydd.",
   "ch.email.confirm-statement": "Cadarnhewch y datganiad cyfeiriad e-bost priodol o dan adran 88A(2)",
   "ch.email.eligibility-failed": "Methwyd â gwirio a yw’r cwmni’n gymwys i newid ei gyfeiriad e-bost cofrestredig.",
   "ch.email.enter-address": "Rhowch y cyfeiriad e-bost cofrestredig newydd",
@@ -2066,6 +2067,7 @@ window.WELSH_TEXT = {
   "ch.notify-psc.review-same": "Yr un fath â’r cyfeiriad gohebiaeth",
   "ch.notify-psc.review-service": "Cyfeiriad gohebiaeth",
   "ch.notify-psc.service-needed": "Rhowch enw neu rif adeilad y cyfeiriad gohebiaeth, ei dref bost a’i wlad.",
+  "ch.office.accepted": "Derbyniodd Tŷ’r Cwmnïau y cyfeiriad swyddfa gofrestredig newydd.",
   "ch.office.confirm-statement": "Cadarnhewch y datganiad cyfeiriad priodol o dan adran 86(2)",
   "ch.office.differs-from-register":
     "Mae cofrestr Tŷ’r Cwmnïau yn rhoi’r swyddfa gofrestredig heddiw fel {office}. Mae’r cyfrifon diwygiedig yn cadw’r swyddfa a nodir yn y cyfrifon a ffeiliwyd oni bai eich bod yn ei newid.",
@@ -2191,8 +2193,6 @@ window.WELSH_TEXT = {
   "ch.record.revised-accounts-copy-title": "Eich copi o’r cyfrifon diwygiedig a ffeiliwyd yn Nhŷ’r Cwmnïau",
   "ch.record.see-receipt": "Gweld y dderbynneb",
   "ch.record.status": "Statws",
-  "ch.record.submission-number": "Rhif cyflwyno",
-  "ch.record.submission-number-line": "Rhif cyflwyno {number}",
   "ch.record.submitted-line": "Cyflwynwyd {date}",
   "ch.records.choose-record": "Ticiwch o leiaf un cofnod sydd wedi symud.",
   "ch.records.legend-office": "Cofnodion sydd bellach yn cael eu cadw yn y swyddfa gofrestredig",
