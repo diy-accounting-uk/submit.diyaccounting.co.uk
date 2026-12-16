@@ -114,7 +114,7 @@ State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 pa
 ci proofs (submit): WAF4 (`prepare_vat_return` with the L3 cheese shop's full first quarter, about
 33KB, answers its link through the hosted connector); ACT1 (the connector's feedback call for a test user on ci records actor `test-user` in
 `v_integration_calls`); RCF1 (each result panel shows the
-period and the reference on the simulator and sandbox lanes); OECR2 (on the operator's allow, delete
+period and the reference on the simulator and sandbox lanes); OECR2 (approved by the operator on 2026-12-16: delete
 the ci set's app image; `ci-env-live-image-missing` fires and reaches Telegram).
 
 Prod proofs: WAF4 (the same call on prod); ACT1 (the next feedback call and the next test-mode Stripe calls
