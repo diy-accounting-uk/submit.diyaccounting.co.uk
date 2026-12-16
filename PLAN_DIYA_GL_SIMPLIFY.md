@@ -3,7 +3,7 @@
 
 # PLAN: simplify diya-gl.co.uk into the engine's data view
 
-Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1, DGS5, DGS8 to DGS12, DGS15 to DGS18, DGS20 and DGS21 are on prod with wave set dune (spreadsheets PR #243, 2026-12-13). DGS3, DGS13, DGS4, DGS6, DGS7, DGS14, DGS19 and DGS22 are held in `WAVE_SET_FENNEL.md` (operator, 2026-12-12). DGS3, DGS4, DGS6, DGS7, DGS13, DGS14, DGS19 and DGS22 are on prod with wave set fennel (spreadsheets PRs #248 and #250, 2026-12-15); DGS13's proof on https://diya-gl.co.uk is a row on `NEXT.md`; DGS23 holds DGS7's five items that need a design choice. Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks. DGS2 is on prod with wave set equinox (spreadsheets PR #245, 2026-12-14).
+Status: reviewed 2026-12-12 by `plan-review-loop` in three rounds; round 3 changed DGS17's scope, and the operator boarded it as the plan has it on 2026-12-12. DGS1, DGS5, DGS8 to DGS12, DGS15 to DGS18, DGS20 and DGS21 are on prod with wave set dune (spreadsheets PR #243, 2026-12-13). DGS3, DGS13, DGS4, DGS6, DGS7, DGS14, DGS19 and DGS22 are held in `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_FENNEL.md` (operator, 2026-12-12). DGS3, DGS4, DGS6, DGS7, DGS13, DGS14, DGS19 and DGS22 are on prod with wave set fennel (spreadsheets PRs #248 and #250, 2026-12-15); DGS13's proof on https://diya-gl.co.uk is a row on `NEXT.md`; DGS23 holds DGS7's five items that need a design choice. Repository: `../spreadsheets.diyaccounting.co.uk` for every task. Code paths without a repository are under `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/`. Screenshots are in `../private.diyaccounting.co.uk/engineering/diya-gl-product/simplify-2026-12-12/`. DGS8 to DGS12 are engine tasks. DGS2 is on prod with wave set equinox (spreadsheets PR #245, 2026-12-14).
 
 ## Operator assertions (verbatim)
 
@@ -238,7 +238,7 @@ The table keeps the 12 faults and row 15. The other 28 changes moved every repor
 
 Every page (`index.html` and the four product pages) opens here unless the address names a book (`?example=`, `?book=`, `#book=`, a company link). The index lists every product's examples; a product page lists its own first.
 
-```
+``
 +--------------------------------------------------------------------------------+
 | DIYA-GL  Open a DIYA-GL book                                   [theme]         |
 +--------------------------------------------------------------------------------+
@@ -263,7 +263,7 @@ Every page (`index.html` and the four product pages) opens here unless the addre
 +--------------------------------------------------------------------------------+
 | Spreadsheets . Submit . The DIYA-GL file format . licence . engine version     |
 +--------------------------------------------------------------------------------+
-```
+``
 
 - Two columns at 900 pixels and wider; one column below. The examples column replaces the blank rail.
 - The example list is grouped by product with a four-button switch. This replaces the product strip. A page loads one product's manifest (`index.html` loads Limited Company only), so an example of another product is a link to that product's page with `?example=<key>`.
@@ -274,7 +274,7 @@ Every page (`index.html` and the four product pages) opens here unless the addre
 
 ### A loaded book
 
-```
+``
 +--------------------------------------------------------------------------------+
 | DIYA-GL  BrickWork Pro Ltd                     [Undo]  [theme]                 |
 +--------------------------------------------------------------------------------+
@@ -284,7 +284,7 @@ Every page (`index.html` and the four product pages) opens here unless the addre
 |   the chosen view, full width                                                  |
 |                                                                                |
 +--------------------------------------------------------------------------------+
-```
+``
 
 - **Header.** The mark (a link to the start page), the business name, Undo when there is something to undo, and the theme control. Where the book is kept is said in the Book tab only. Sign in, Checks, New and Save leave the header.
 - **Tabs.** One `nav` of links, each `?view=<id>`, the current one with `aria-current="page"`. A click switches the view in the page with no reload, as the tab buttons do today, so an uploaded book stays open. Three book tabs come first, then a divider, then the product's views. Home goes; the shell prints each view's `sheets` (the manifest field Home listed) in one line under the view. Limited Company has 18 tabs. In sentence case without tracking they fit 1440 pixels; where they do not, the strip scrolls with its edge fades as today (`shell.js:944-949`).
@@ -324,7 +324,7 @@ The tab label carries the count that needs attention: "Checks (1)"; its accessib
 
 ### The trial balance: lines under the account
 
-```
+``
 | Account                                   | Debit        | Credit      |
 | > 1100  Stock                             |    £6,000.00 |             |
 | v 1200  Current account                   |  £181,215.43 |             |
@@ -336,7 +336,7 @@ The tab label carries the count that needs attention: "Checks (1)"; its accessib
 |   | [Close the lines for 1200]                                        | |
 |   +-------------------------------------------------------------------+ |
 | > 1210  Savings account                   |   £10,275.00 |             |
-```
+``
 
 - The account cell is the control: a button holding the code and the name, with a chevron and `aria-expanded`. The Lines column and its empty header go.
 - The lines open in a row inserted directly under the account, spanning the table. One account is open at a time, as today (`view.account`).

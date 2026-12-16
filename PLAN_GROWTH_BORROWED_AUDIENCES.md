@@ -35,7 +35,7 @@ Post a capability we built and gave away to a large community that is proud to s
   - **The video**: VXL1's recording cut to 60 to 90 seconds, captions burnt in (the feed plays muted), the Excel entry first, the nine boxes filled on Submit last; upload it natively to the post, not as a YouTube link.
   - **The first comment**: the links (the YouTube video, the free workbook download, Submit's VAT page, the diya-gl spec), each with `utm_source=linkedin&utm_medium=social&utm_campaign=excel-vba-group`.
   - **Before it goes out**: read the group's rules (the "i" on the group page) for self-promotion; a post against them is removed.
-  **Blocked on**: VXL1 in `WAVE_SET_FENNEL.md` (the public video). **Wave set**: fennel look wave. **Source**: operator, 2026-12-13. **Owner**: Claude Code drafts; the operator posts. **Model**: Opus. **Size**: 1 private file, 1 image, 1 video cut. **Repository**: private.
+  **Blocked on**: VXL1 in `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_FENNEL.md` (the public video). **Wave set**: fennel look wave. **Source**: operator, 2026-12-13. **Owner**: Claude Code drafts; the operator posts. **Model**: Opus. **Size**: 1 private file, 1 image, 1 video cut. **Repository**: private.
 
 ## Candidates (held off the board; the operator picks)
 
