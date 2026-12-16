@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (ab937573d3): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, RCF1's shared panel, its phone layout, the Income Tax pages with their Welsh, and the Companies House and VAT results. Building: cyclone `rcf1-videos`, from 8220023cc0, so it lands as `git diff 8220023cc0 <tip>` without `docs-out/`; bugle `rcf1-ch-welsh` and flint `rcf1-ch-look`, both from ab937573d3. Then, in order: W2's guide screenshots and `visual-review`; `main` merged in; garnet the one full gate; the push. The base fails 5 Welsh tests until bugle's task lands. ETA, read 02:55Z: the push about 06:00Z, the merge about 07:45Z, prod about 08:45Z (a gate of 85 minutes, 70 for ci, 60 for prod).
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (9c8c099998): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, RCF1's shared panel, its phone layout, the Income Tax pages with their Welsh, the Companies House and VAT results, and the captions of 9 videos. Building: bugle `rcf1-ch-welsh` and flint `rcf1-ch-look`, both from ab937573d3. Next: RCF1's three small parts (the heading's focus outline, `short-submit-return`'s captions, `assistant-vat-handoff`'s capture) to cyclone; then W2's guide screenshots and `visual-review`; `main` merged in; garnet the one full gate; the push. The branch fails 5 Welsh tests until bugle's task lands. ETA, read 02:55Z: the push about 06:00Z, the merge about 07:45Z, prod about 08:45Z (a gate of 85 minutes, 70 for ci, 60 for prod).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -94,7 +94,7 @@ State: pending.
 |---|---|---|---|
 | deps | DEP10 | Sonnet | `package.json`, `package-lock.json` |
 
-State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 passed); on prod as www PR #69, merged as 7023863, 2026-12-16; Dependabot #155 reads fixed.
+State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 passed); on prod as www PR #69, merged as 7023863, 2026-12-16.
 
 ## Gates
 
@@ -124,10 +124,10 @@ five items on https://diya-gl.co.uk); SUB6 (the button's link and a dropped samp
 
 ## After the deploy
 
-- RCF1: record the 9 changed videos again from prod or the simulator lane as each script says,
-  `visual-review` their frames, and republish them in place of the old ids (the operator's yes of
+- RCF1: record the 10 changed videos again, each on the lane its script names (the board's RCF1
+  lists them; the three on ci before the ci set is destroyed), `visual-review` their frames, and republish them in place of the old ids (the operator's yes of
   2026-12-15 covers these uploads).
-- Destroy the ci sets after their proofs.
+- OECR2 last on the ci set, because the set has no app image after it. Then destroy the ci sets.
 
 ## When the set branch fails
 
