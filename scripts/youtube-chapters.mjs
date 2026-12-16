@@ -10,6 +10,7 @@
 // writes the chapter lines into the descriptions.
 //
 // Usage: node scripts/youtube-chapters.mjs [--check]
+//        node scripts/youtube-chapters.mjs --help
 //   --check prints what would change and writes nothing.
 
 import fs from "fs";
@@ -54,8 +55,28 @@ function readIfPresent(filePath) {
   return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
 }
 
+export const CHAPTERS_USAGE = `Usage: node scripts/youtube-chapters.mjs [--check]
+       node scripts/youtube-chapters.mjs --help`;
+
+/**
+ * The options of a run, read from its arguments. An argument that names no option throws with the usage.
+ */
+export function parseChaptersArgs(argv) {
+  const options = { check: false, help: false };
+  for (const arg of argv) {
+    if (arg === "--check") options.check = true;
+    else if (arg === "--help") options.help = true;
+    else throw new Error(`Unknown option: ${arg}\n${CHAPTERS_USAGE}`);
+  }
+  return options;
+}
+
 export function main(argv = process.argv.slice(2)) {
-  const check = argv.includes("--check");
+  const { check, help } = parseChaptersArgs(argv);
+  if (help) {
+    console.log(CHAPTERS_USAGE);
+    return;
+  }
   const { list, changed, skipped } = withStoredChapters({
     list: loadPublishList(),
     readCaptionFile: (captionFile) => readIfPresent(captionFile),
@@ -73,5 +94,10 @@ export function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  main();
+  try {
+    main();
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
 }

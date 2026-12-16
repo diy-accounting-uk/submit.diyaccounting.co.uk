@@ -21,6 +21,8 @@
 //        node scripts/youtube-upload.js --sync-metadata [--apply]
 //        node scripts/youtube-upload.js --sync-channel [--apply]
 //        node scripts/youtube-upload.js --caption-only <id>[,<id>...]
+//        node scripts/youtube-upload.js --help
+// USAGE holds these lines; an option not among them stops the run before it reads a credential.
 //
 // Credentials come from an OAuth client of our own (type Desktop app), created once in the
 // Google Cloud console — see videos/PUBLISH.md. Google blocks gcloud's own OAuth client from
@@ -151,18 +153,65 @@ const UPLOAD_CAPTIONS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/c
 const PLAYLISTS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlists";
 const PLAYLIST_ITEMS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlistItems";
 
+export const USAGE = `Usage: node scripts/youtube-upload.js [--check] [--public] [--client-file <path>]
+       node scripts/youtube-upload.js --store-client <path>
+       node scripts/youtube-upload.js --sync-status [--apply]
+       node scripts/youtube-upload.js --sync-metadata [--apply]
+       node scripts/youtube-upload.js --sync-channel [--apply]
+       node scripts/youtube-upload.js --caption-only <id>[,<id>...]
+       node scripts/youtube-upload.js --help`;
+
+const SWITCHES = {
+  "--public": "publicVideo",
+  "--check": "check",
+  "--sync-status": "syncStatus",
+  "--sync-metadata": "syncMetadata",
+  "--sync-channel": "syncChannel",
+  "--apply": "apply",
+  "--help": "help",
+};
+
+const VALUED_OPTIONS = {
+  "--client-file": { key: "clientFile", needs: "a path argument" },
+  "--store-client": { key: "storeClient", needs: "a path argument" },
+  "--caption-only": { key: "captionOnly", needs: "a list of ids" },
+};
+
+/**
+ * The options of a run, read from its arguments without touching a credential or a service.
+ * An argument that names no option, or an option without the value it takes, throws with the usage.
+ */
 export function parseArgs(argv) {
-  return {
-    publicVideo: argv.includes("--public"),
-    check: argv.includes("--check"),
-    syncStatus: argv.includes("--sync-status"),
-    syncMetadata: argv.includes("--sync-metadata"),
-    syncChannel: argv.includes("--sync-channel"),
-    apply: argv.includes("--apply"),
-    clientFile: readFlagValue(argv, "--client-file"),
-    storeClient: readFlagValue(argv, "--store-client"),
-    captionOnly: parseIdList(readFlagValue(argv, "--caption-only")),
+  const options = {
+    publicVideo: false,
+    check: false,
+    syncStatus: false,
+    syncMetadata: false,
+    syncChannel: false,
+    apply: false,
+    help: false,
+    clientFile: undefined,
+    storeClient: undefined,
+    captionOnly: undefined,
   };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (SWITCHES[arg]) {
+      options[SWITCHES[arg]] = true;
+    } else if (VALUED_OPTIONS[arg]) {
+      const { key, needs } = VALUED_OPTIONS[arg];
+      const value = argv[index + 1];
+      if (!value || value.startsWith("--")) {
+        throw new Error(`${arg} requires ${needs}\n${USAGE}`);
+      }
+      options[key] = value;
+      index += 1;
+    } else {
+      throw new Error(`Unknown option: ${arg}\n${USAGE}`);
+    }
+  }
+  options.captionOnly = parseIdList(options.captionOnly);
+  return options;
 }
 
 function parseIdList(value) {
@@ -173,18 +222,6 @@ function parseIdList(value) {
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
-}
-
-function readFlagValue(argv, flag) {
-  const index = argv.indexOf(flag);
-  if (index === -1) {
-    return undefined;
-  }
-  const value = argv[index + 1];
-  if (!value) {
-    throw new Error(`${flag} requires a path argument`);
-  }
-  return value;
 }
 
 export function loadPublishList(filePath = PUBLISH_LIST_PATH) {
@@ -1224,9 +1261,14 @@ export async function runChannelSync({
 }
 
 export async function main() {
-  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, apply, clientFile, storeClient, captionOnly } = parseArgs(
+  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, apply, help, clientFile, storeClient, captionOnly } = parseArgs(
     process.argv.slice(2),
   );
+
+  if (help) {
+    console.log(USAGE);
+    return;
+  }
 
   if (storeClient) {
     await storeClientCredentials({ clientFile: storeClient });
