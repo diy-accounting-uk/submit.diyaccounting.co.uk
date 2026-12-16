@@ -73,8 +73,9 @@ the chain: CS-H2 unblocks CS-9, which unblocks CS-11 and CS-13b) ahead of fewer,
 clearing it is what lets the board move; then an alarm or a pipeline failure ahead of every
 other row; then the rows that can start run by the size of the change, fewest files first,
 read from `Size` (a row without a count follows the counted ones); equal sizes keep
-`NEXT.md`'s order. In the blocked group the same rule runs on the chain: a row whose blockers
-are closest to clearing comes first. Never group rows by plan.
+`NEXT.md`'s order. A `waiting` row stays in its class's group and follows the rows there
+that can start, the soonest point in time first. In the blocked group the same rule runs on the
+chain: a row whose blockers are closest to clearing comes first. Never group rows by plan.
 
 **Check the declared blockers before ordering.** Every "Blocked on …" names rows, dates or
 outside events. For each named row: is it still on `NEXT.md` or open in its plan? A
@@ -82,7 +83,8 @@ blocker that has closed (its row gone, its PR merged, its date passed) is stale;
 the board contradicts (the named row is itself described as done or unblocked elsewhere on
 the board, or a newer row supersedes it) is stale too. A row whose every blocker is stale
 moves to the section its class dictates; a row with some stale blockers keeps only the live
-ones. A date blocker counts as live until the date. An outside event (a reply, an email)
+ones. A date counts as live until the date; a row whose only wait is a date or a passive event is
+`waiting`, not `blocked`. An outside event (a reply, an email)
 stays live until something on the board or in the repository records it. List the stale
 blockers you removed after the lists, one line each, and write the corrected blocker lines
 back to `NEXT.md` with the rest of the write-back. A row that names another row as unblocked
@@ -96,14 +98,19 @@ by it says so in its `Status` (`unblocks CS-9`).
   cancelled or wrongly firing workflow, deploy, sweep or cron, or a set the sweep left
   standing) orders first whatever this column says.
 - `State`: exactly one word — `in-flight`, `ready` (nothing prevents starting it, whoever
-  the owner is), or `blocked` (waiting on a date, a prerequisite item, or a decision not yet
-  made). Operator-owned work that could start today is `ready`, not `blocked`.
+  the owner is), `waiting` (nothing to do until a future point in time: a date, a scheduled
+  run, the next nightly, or the next event that happens with no one acting, such as the next
+  customer filing or the next prod deploy), or `blocked` (waiting on a prerequisite item, a
+  decision not yet made, or an outside party's action, such as a reply or a review).
+  Operator-owned work that could start today is `ready`, not `blocked`. A `waiting` row's
+  `Status` names the point in time or the event (`the 16 Dec 07:00Z read`, `the next customer
+  accounts filing`).
 
   `in-flight` means evidence of work in motion, checked this render: an agent working the row
   now (a worktree with its branch), the row's change on a branch or an open pull request not
   yet on `main` (here or in a sibling repository), or a run the row waits on in progress (a
   deploy, a capture, a drill). A row whose change is on `main` and waits only for a passive
-  event (a scheduled run, the next nightly) is `ready` with that remainder, not in flight.
+  event (a scheduled run, the next nightly) is `waiting` with that remainder, not in flight.
   A branch absent from `git ls-remote --heads origin`, or whose pull request `gh pr list --state all
   --head <branch>` reports `MERGED`, is merged: the row is not in flight whatever its prose says.
 - `Where`: for an in-flight row, the branch, the pull request and any running run, in that
@@ -164,7 +171,7 @@ two fields:
 - B34c Accounts filing on prod [blocked, O34c]
 ```
 
-- Field 1, the state, exactly one of `ready` or `blocked`, by the same tests Part 1 uses
+- Field 1, the state, exactly one of `ready`, `waiting` or `blocked`, by the same tests Part 1 uses
   (nothing in flight belongs here: in-flight work has a board row).
 - Field 2, the blocker: the label, date or outside event the plan names, `—` when ready.
 
@@ -187,7 +194,7 @@ in Part 2c.
 
 **Part 2c — Plans with every open task on the board.** One line per plan: the plan's name, the
 count of its open tasks, then the count and the board labels for each `State` that Part 1 gives
-those tasks, in the order in-flight, ready, blocked. Leave out a state with no task.
+those tasks, in the order in-flight, ready, waiting, blocked. Leave out a state with no task.
 
 ```
 - PLAN_MANUALS_AND_TUTOR.md: 13 open, all boarded: in-flight 8 (MAN12 to MAN18, MAN22); blocked 5 (MAN20, MAN21, MAN23 to MAN25).
@@ -329,7 +336,8 @@ the end) gets a note in `Action`: rename before its next push.
   exactly as Part 1's rows do. Before rendering, move any item whose class, state or
   position no longer matches (a row whose branch merged leaves `## In flight` for its
   class's section with its remainder, or leaves the file; a row whose ask is answered
-  moves up to `## Machine-only`; a row that gained a blocker moves down to `## Blocked`; a
+  moves up to `## Machine-only`; a row that gained a blocker moves down to `## Blocked`, and a `waiting` row stays in its
+  class's section; a
   new alarm or pipeline item goes to the top of its section).
   That move is part of the write-back below.
 - **Every alarm family has a home on `NEXT.md`.** A family whose action is `close as stale`
