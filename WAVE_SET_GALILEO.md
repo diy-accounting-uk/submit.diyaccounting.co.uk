@@ -78,7 +78,7 @@ State: landed on `claude/galileo-w01`, so the set has no `claude/galileo-w02`.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: built on `claude/galileo-w01` (ebea207af): MAN28, SUB6's button and workbook marker, DGS23, and `main` at f1090e710 merged in. FPB1's copy is on `main`. husky's own run on bc8584b32 was red on 9 tests that expected a date in its stored form; they are fixed (e84064a64). In its one router gate on husky since 2026-12-16 04:50Z (`galileo-gate`, 60 to 75 minutes), with W2's look review in the same task. Then the pull request, about 06:25Z.
+State: on spreadsheets #253 (`claude/galileo-set`, 9243306a6). Gated GREEN by husky on ebea207af; the three-label commit after it passed the four specs it reaches, and the pull request's CI runs the full tiers on it. FPB1's copy is on `main`.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
@@ -86,7 +86,7 @@ State: built on `claude/galileo-w01` (ebea207af): MAN28, SUB6's button and workb
 |---|---|---|---|
 | review | `visual-review` of the five manual pages and of diya-gl.co.uk at 1440, 390 and 320 | Sonnet | screenshots only; fixes go on W2 |
 
-State: in husky's `galileo-gate` task.
+State: passed at 1440, 390 and 320. Four older faults are DGS24 on the board, in no set.
 
 ### www W1 (`claude/galileo-w01` in `../www.diyaccounting.co.uk`, from `origin/main`)
 
