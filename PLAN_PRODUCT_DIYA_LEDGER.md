@@ -56,7 +56,7 @@ From the operator's words above (2026-11-29 and 2026-11-30); the loop does not c
 - OLDG1 is done: `diy-accounting-uk/ledger.diyaccounting.co.uk` exists (created 2026-12-12, public, empty).
 - Held in wave set equinox (archived: `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_EQUINOX.md`) (operator, 2026-12-12): SBX1, which removes the free 35-day sandbox and makes the hosted MCP keep a book for Resident Pro only while the VAT and accounts tools also take records attached in the call.
 - The schemas are `diya-gl-book-v4.schema.json` and `diya-gl-lines-v4.schema.json` (`web/spreadsheets.diyaccounting.co.uk/public/schema/`).
-- diya-gl.co.uk is being simplified into the engine's raw data view (`PLAN_DIYA_GL_SIMPLIFY.md`, rows DGS1 to DGS22); Ledger is the owner-facing product.
+- diya-gl.co.uk is being simplified into the engine's raw data view (`../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_DIYA_GL_SIMPLIFY.md`, rows DGS1 to DGS22); Ledger is the owner-facing product.
 - The hand-off to Submit exists: `web/diya-gl.co.uk/public/submit-handoff.js` builds `#books=…`.
 - The Copilot publishing rows (CPL1, OCPL1) were boarded and then dropped by the operator (2026-11-30, submit commit 0ab280569d).
 

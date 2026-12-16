@@ -26,7 +26,7 @@ The AAT-style courses are published and unlinked. MAN23 (fennel) put one page pe
 - https://spreadsheets.diyaccounting.co.uk/courses/r-618-3580.html Financial Accounting: Preparing Financial Statements (R/618/3580), AAT Level 3
 - https://spreadsheets.diyaccounting.co.uk/courses/y-618-3581.html Tax Processes for Businesses (Y/618/3581), AAT Level 3
 
-The course design is item 6 of `PLAN_MANUALS_AND_TUTOR.md` (23 lessons, one per learning outcome, from AAT Level 2 to AATQB).
+The course design is item 6 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_MANUALS_AND_TUTOR.md` (23 lessons, one per learning outcome, from AAT Level 2 to AATQB).
 
 ## Design
 
