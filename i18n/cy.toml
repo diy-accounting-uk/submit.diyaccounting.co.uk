@@ -36515,6 +36515,106 @@ cy = '''Ychwanegu Resident Pro'''
 hash = "bf66e9717168"
 cy = '''Daw’r ffigurau o {file} o lyfr DIYA-GL sampl, felly nid ydynt wedi’u llenwi: dim ond ym modd synthetig cyfrif prawf y mae llyfr sampl yn ffeilio. Dim wedi’i lenwi.'''
 
+[strings."ch.form.result-heading"]
+hash = "420a4bd77473"
+cy = '''Wedi’i ffeilio gyda Thŷ’r Cwmnïau'''
+
+[strings."ch.form.result-company-name"]
+hash = "6dfada13d2f4"
+cy = '''Enw’r cwmni'''
+
+[strings."ch.form.result-company-number"]
+hash = "8b121bb59819"
+cy = '''Rhif y cwmni'''
+
+[strings."ch.form.result-submission-number"]
+hash = "cccc871f836b"
+cy = '''Rhif cyflwyno Tŷ’r Cwmnïau'''
+
+[strings."ch.record.ch-submission-number"]
+hash = "cccc871f836b"
+cy = '''Rhif cyflwyno Tŷ’r Cwmnïau'''
+
+[strings."ch.record.see-receipt"]
+hash = "08571589f4a9"
+cy = '''Gweld y dderbynneb'''
+
+[strings."vat-submit.see-this-receipt"]
+hash = "5c78d6fcc360"
+cy = '''Gweld y dderbynneb hon'''
+
+[strings."ch.accounts.result-filed-micro"]
+hash = "b8156d93e1d2"
+cy = '''Cyfrifon micro-endid'''
+
+[strings."ch.accounts.result-filed-small"]
+hash = "77ba8c1168e2"
+cy = '''Cyfrifon cwmni bach'''
+
+[strings."ch.accounts.result-fixed-assets"]
+hash = "959c37b4f9bd"
+cy = '''Asedau sefydlog'''
+
+[strings."ch.accounts.result-current-assets"]
+hash = "ccafff34606e"
+cy = '''Asedau cyfredol'''
+
+[strings."ch.accounts.result-net-assets"]
+hash = "c1a2137067c4"
+cy = '''Asedau net'''
+
+[strings."ch.accounts.result-turnover"]
+hash = "8ecaf1d78b2e"
+cy = '''Trosiant'''
+
+[strings."ch.accounts.result-profit"]
+hash = "2a3573977d6f"
+cy = '''Elw am y flwyddyn'''
+
+[strings."ch.allot.result-filed"]
+hash = "9d15f3e2ec01"
+cy = '''Dychwelyd cyfrannau a glustnodwyd'''
+
+[strings."ch.appoint-officer.result-filed"]
+hash = "df34a5edd94d"
+cy = '''Penodi cyfarwyddwr neu ysgrifennydd'''
+
+[strings."ch.change-officer.result-filed"]
+hash = "0d83efc018b1"
+cy = '''Newid manylion cyfarwyddwr neu ysgrifennydd'''
+
+[strings."ch.remove-officer.result-filed"]
+hash = "090d4873743f"
+cy = '''Tynnu cyfarwyddwr neu ysgrifennydd'''
+
+[strings."ch.ard.result-filed"]
+hash = "ff856d21c5cd"
+cy = '''Newid y dyddiad cyfeirnod cyfrifyddu'''
+
+[strings."ch.name.result-filed"]
+hash = "f03785ec5190"
+cy = '''Newid enw’r cwmni i {name}'''
+
+[strings."ch.notify-psc.result-filed"]
+hash = "60d0f0946404"
+cy = '''Hysbysiad am PRhA newydd'''
+
+[strings."ch.change-psc.result-filed"]
+hash = "e393c6f35379"
+cy = '''Newid manylion PRhA'''
+
+[strings."ch.cease.result-filed"]
+hash = "8cfc8790c9fc"
+cy = '''Hysbysiad fod PRhA wedi peidio â bod yn un'''
+
+[strings."ch.psc-statements.result-filed-notify"]
+hash = "a3afbd4f4562"
+cy = '''Rhoi datganiad PRhA'''
+
+[strings."ch.psc-statements.result-filed-withdraw"]
+hash = "bae3c47609cf"
+cy = '''Tynnu datganiad PRhA yn ôl'''
+
 [strings."itsa.result-filed-quarterly"]
 hash = "b45512633173"
 cy = '''Diweddariad chwarterol hunangyflogaeth'''
