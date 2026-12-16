@@ -18,7 +18,7 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-b0e041a** (`deploy.yml` of `main` at b0e041a903, PR #960, 2026-12-16). `destroy-prod.yml` removed prod-d624da8 (run 49679190972) and is removing prod-adf9db6, the partial set of the cancelled run 49668656661 (run 49683701841). The analytics buckets are in submit-lake (240256170924).
+**Prod runs deployment prod-b0e041a** (`deploy.yml` of `main` at b0e041a903, PR #960, 2026-12-16). It is the only prod set: `destroy-prod.yml` removed prod-d624da8 (run 49679190972) and prod-adf9db6 (run 49683701841). The analytics buckets are in submit-lake (240256170924).
 **ci**: no deployment set stands: `destroy-ci.yml` removed ci-set2 (run 49673350492) and ci-set1, ci's last known good, with `force-last-known-good` (run 49673355313), on the operator's word (2026-12-15). The next PR's deploy makes a new set.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
