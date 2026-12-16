@@ -31014,9 +31014,9 @@ cy = '''Dyma’r manylion mewngofnodi Porth y Llywodraeth ar gyfer Treth Gorffor
 hash = "8f2e1cc8fd25"
 cy = '''cynhyrchu (production) <span class="calendar-date">yn cyfrifo’r ffigurau ac yn cysylltu â’r ffurflen ar y we</span>'''
 
-[strings."mtd-calendar.web-form-guide-video-45a5ec"]
-hash = "45a5ec8de4e3"
-cy = '''<a href="hmrc/itsa/dashboard.html" data-activity="self-employed">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=XT5KXfDZHHg" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-bed877"]
+hash = "bed877807209"
+cy = '''<a href="hmrc/itsa/dashboard.html" data-activity="self-employed">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=xTA24rIopbQ" rel="noopener">Fideo</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.production-micro-entity-and-small-company-43562d"]
 hash = "43562d539ae8"
