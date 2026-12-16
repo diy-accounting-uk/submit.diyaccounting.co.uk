@@ -13,7 +13,7 @@
 
 ## Status
 
-approved 2026-12-16 (the operator's `/collab-loop galileo`); every wave is on prod in both repositories, with RCF1's videos (submit PR #962, prod-c3ae4e1). Open: ERA1's drill and AL54's alarm, both after 2026-12-17 02:20Z.
+approved 2026-12-16 (the operator's `/collab-loop galileo`); every wave is on prod in both repositories, with RCF1's videos (submit PR #962, prod-c3ae4e1). No row of the set is open. AL54's alarm and ERA1's drill left the set on 2026-12-16 (operator) and wait on `NEXT.md` as tasks of their own.
 
 ## The goal
 
@@ -25,7 +25,7 @@ set is destroyed. More local waves are cheap; a second push is not.
 
 | Repository | Rows | Count |
 |---|---|---|
-| submit | WAF4, ACT1, OFW1, RCF1, SUB6, ERA1 | 6 |
+| submit | WAF4, ACT1, OFW1, RCF1, SUB6, ERA1 (the drill change) | 6 |
 | spreadsheets | MAN28, DGS23, SUB6 | 3 |
 | www | DEP10 | 1 |
 
@@ -42,7 +42,6 @@ Beside (no pull request; run at any time):
 |---|---|
 | CWY1 | the rule and the hook are on `main`; its proof runs during the set |
 | FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
-| AL54 | closes alarm #957 after 2026-12-17 02:20Z |
 | ECR1 | a proof of what is on prod already |
 
 Left out: the waiting rows (AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
