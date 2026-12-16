@@ -256,6 +256,7 @@ describe("hmrcItsaUkPropertyAnnualPut ingestHandler", () => {
     const response = await hmrcItsaUkPropertyAnnualPutHandler(event);
     expect(response.statusCode).toBe(200);
     expect(parseResponseBody(response).correlationId).toBe(expected);
+    expect(parseResponseBody(response).receiptId).toEqual(expect.any(String));
   });
 
   test("returns 200 on success", async () => {

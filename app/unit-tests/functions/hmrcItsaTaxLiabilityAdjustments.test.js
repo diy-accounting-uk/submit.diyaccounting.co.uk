@@ -182,6 +182,21 @@ describe("hmrcItsaTaxLiabilityAdjustments handlers", () => {
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
+    test("answers HMRC's X-CorrelationId and the stored receipt's id, for the page's result", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        status: 204,
+        headers: new Headers({ "X-CorrelationId": "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42" }),
+        json: () => Promise.reject(new Error("no body")),
+        text: () => Promise.resolve(""),
+      });
+      const response = await hmrcItsaTaxLiabilityAdjustmentsPutHandler(buildAdjustmentsEvent());
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.correlationId).toBe("c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
+      expect(body.receiptId).toEqual(expect.any(String));
+    });
+
     test("returns 200 on success", async () => {
       mockHmrcSuccess(mockFetch, {});
       const event = buildAdjustmentsEvent();

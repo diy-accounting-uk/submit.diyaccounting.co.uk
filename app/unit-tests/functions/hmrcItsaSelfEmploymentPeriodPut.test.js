@@ -197,7 +197,7 @@ describe("hmrcItsaSelfEmploymentPeriodPut ingestHandler", () => {
     const event = buildAmendEvent();
     const response = await hmrcItsaSelfEmploymentPeriodPutHandler(event);
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual(periodSummary);
+    expect(JSON.parse(response.body)).toEqual({ ...periodSummary, correlationId: null, receiptId: expect.any(String) });
   });
 
   test("calls HMRC with PUT and the correct endpoint path", async () => {
@@ -286,7 +286,7 @@ describe("hmrcItsaSelfEmploymentPeriodPut ingestHandler", () => {
     const event = buildAmendEvent({ headers: { "x-wait-time-ms": "30000", "x-initial-request": "true" } });
     const response = await hmrcItsaSelfEmploymentPeriodPutHandler(event);
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual(periodSummary);
+    expect(JSON.parse(response.body)).toEqual({ ...periodSummary, correlationId: null, receiptId: expect.any(String) });
   });
 });
 
@@ -321,7 +321,7 @@ describe("hmrcItsaSelfEmploymentPeriodPut ingestHandler - cumulative tax year", 
       `/individuals/business/self-employment/${VALID_NINO}/${VALID_BUSINESS_ID}/cumulative/${VALID_CUMULATIVE_TAX_YEAR}`,
     );
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "cumulative" });
+    expect(JSON.parse(response.body)).toEqual({ model: "cumulative", correlationId: null, receiptId: expect.any(String) });
   });
 
   test("a zero the caller entered survives into the body, a field never answered is omitted", async () => {

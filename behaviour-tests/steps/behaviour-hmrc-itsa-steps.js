@@ -641,8 +641,10 @@ export async function verifyItsaUkPropertyPeriodResults(page, periodQuery, scree
     const resultsContainer = page.locator("#ukPropertyPeriodResults");
     await expect(resultsContainer).toBeVisible();
 
-    const submissionId = (await page.locator("#submissionIdResult").innerText()).trim();
-    expect(submissionId.length).toBeGreaterThan(0);
+    // HMRC's answers vary by environment, so the result is checked for the rows every filing has.
+    await expect(resultsContainer.locator(".filing-result h3")).toHaveText("Quarterly update filed");
+    await expect(resultsContainer).toContainText(/Period|Tax year/);
+    await expect(resultsContainer).toContainText(/HMRC (submission ID|reference)/);
   });
 }
 
@@ -752,6 +754,8 @@ export async function verifyItsaAnnualSaveResults(page, screenshotPath = default
       screenshotPath,
     });
     await expect(page.locator("#annualSubmissionResults")).toBeVisible();
+    await expect(page.locator("#annualSubmissionResults .filing-result h3")).toHaveText("Annual submission saved");
+    await expect(page.locator("#annualSubmissionResults .filing-result")).toContainText("Tax year");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-annual-saved.png`, readerView: true });
   });
 }
@@ -869,6 +873,8 @@ export async function verifyItsaUkPropertyAnnualSaveResults(page, screenshotPath
       screenshotPath,
     });
     await expect(page.locator("#annualSubmissionResults")).toBeVisible();
+    await expect(page.locator("#annualSubmissionResults .filing-result h3")).toHaveText("Annual submission saved");
+    await expect(page.locator("#annualSubmissionResults .filing-result")).toContainText("Tax year");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-uk-property-annual-saved.png`, readerView: true });
   });
 }
@@ -1006,6 +1012,8 @@ export async function verifyItsaFinalDeclarationResults(page, screenshotPath = d
       screenshotPath,
     });
     await expect(page.locator("#finalDeclarationResults")).toBeVisible();
+    await expect(page.locator("#finalDeclarationResults .filing-result h3")).toHaveText("Final declaration filed");
+    await expect(page.locator("#finalDeclarationResults .filing-result")).toContainText("HMRC calculation ID");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-final-declaration-filed.png`, readerView: true });
   });
 }
@@ -1115,6 +1123,8 @@ export async function verifyItsaLossesSaveResults(page, screenshotPath = default
       screenshotPath,
     });
     await expect(page.locator("#lossesResults")).toBeVisible();
+    await expect(page.locator("#lossesResults .filing-result h3")).toHaveText("Losses and claims saved");
+    await expect(page.locator("#lossesResults .filing-result")).toContainText("Tax year");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-losses-saved.png`, readerView: true });
   });
 }
@@ -1250,8 +1260,11 @@ export async function verifyItsaForeignPropertyPeriodResults(page, screenshotPat
       timeout: 450_000,
       screenshotPath,
     });
-    await expect(page.locator("#foreignPropertyPeriodResults")).toBeVisible();
-    await expect(page.locator("#submissionIdResult")).not.toHaveText("");
+    const resultsContainer = page.locator("#foreignPropertyPeriodResults");
+    await expect(resultsContainer).toBeVisible();
+    await expect(resultsContainer.locator(".filing-result h3")).toHaveText("Quarterly update filed");
+    await expect(resultsContainer).toContainText(/Period|Tax year/);
+    await expect(resultsContainer).toContainText(/HMRC (submission ID|reference)/);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-foreign-property-period-results.png`, readerView: true });
   });
 }
@@ -1384,6 +1397,8 @@ export async function verifyItsaForeignPropertyAnnualSaveResults(page, screensho
       screenshotPath,
     });
     await expect(page.locator("#annualSubmissionResults")).toBeVisible();
+    await expect(page.locator("#annualSubmissionResults .filing-result h3")).toHaveText("Annual submission saved");
+    await expect(page.locator("#annualSubmissionResults .filing-result")).toContainText("Tax year");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-foreign-property-annual-saved.png`, readerView: true });
   });
 }
@@ -1452,7 +1467,10 @@ export async function verifyItsaForeignPropertyPeriodAmendResults(page, screensh
       timeout: 450_000,
       screenshotPath,
     });
-    await expect(page.locator("#periodAmendResults")).toBeVisible();
+    const resultsContainer = page.locator("#periodAmendResults");
+    await expect(resultsContainer).toBeVisible();
+    await expect(resultsContainer.locator(".filing-result h3")).toHaveText("Period summary amended");
+    await expect(resultsContainer).toContainText("Tax year");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-foreign-property-period-amended.png`, readerView: true });
   });
 }
@@ -1708,6 +1726,8 @@ export async function verifyItsaForeignPropertyAdjustmentResults(page, screensho
       screenshotPath,
     });
     await expect(page.locator("#adjustmentResults")).toBeVisible();
+    await expect(page.locator("#adjustmentResults .filing-result h3")).toHaveText("Adjustment submitted");
+    await expect(page.locator("#adjustmentResults .filing-result")).toContainText(/HMRC (calculation ID|reference)/);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-foreign-property-adjustment-submitted.png`, readerView: true });
   });
 }

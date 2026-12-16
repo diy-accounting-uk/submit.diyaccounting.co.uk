@@ -22,7 +22,16 @@ const JOURNEY_LINKS = [
   { href: "obligations.html", text: siteText("itsa.link-obligations", "See your obligations") },
 ];
 
-async function showSavedRecord(lossesDetails, correlationId) {
+// The result states what HMRC accepted (the tax year, the business, HMRC's reference and the stored receipt)
+// above the copy of the losses and claims sent.
+async function showSavedRecord(lossesDetails, saved) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("lossesResults"), {
+    heading: siteText("itsa.result-losses-saved", "Losses and claims saved"),
+    filed: siteText("itsa.result-filed-losses", "Losses and claims for the tax year"),
+    filing: lossesDetails,
+    result: saved,
+  });
   const { lossesCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
     document.getElementById("lossesCopy"),
@@ -32,7 +41,7 @@ async function showSavedRecord(lossesDetails, correlationId) {
       businessId: lossesDetails.businessId,
       taxYear: lossesDetails.taxYear,
       savedAt: new Date().toISOString(),
-      correlationId,
+      correlationId: saved?.correlationId,
       sent: { losses: lossesDetails.losses, claims: lossesDetails.claims },
       links: JOURNEY_LINKS,
     }),
@@ -254,7 +263,7 @@ async function continueAfterOAuth() {
         hmrcGrantId,
         siteText("itsa-losses.failure-answers-again", "Your figures were not kept. Load the losses and claims and enter them again."),
       );
-      await showSavedRecord(pendingSave.lossesDetails, saved?.correlationId);
+      await showSavedRecord(pendingSave.lossesDetails, saved);
       hideStatus();
       sessionStorage.removeItem("pendingLossesSaveRequest");
     } else {
@@ -391,7 +400,7 @@ async function handleSaveClick() {
           hmrcGrantId,
           siteText("itsa-losses.failure-answers-form", "Your figures are still in the form."),
         );
-        await showSavedRecord(lossesDetails, saved?.correlationId);
+        await showSavedRecord(lossesDetails, saved);
         hideStatus();
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");

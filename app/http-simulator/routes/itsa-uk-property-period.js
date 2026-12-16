@@ -99,6 +99,7 @@ export function apiEndpoint(app) {
     // sandbox answers 201 with a generated submissionId, not the 200 and date-derived id the
     // self-employment period create answers.
     res.setHeader("Content-Type", "application/json");
+    res.setHeader("x-correlationid", randomUUID());
     res.status(201).json({ submissionId: randomUUID() });
   });
 }

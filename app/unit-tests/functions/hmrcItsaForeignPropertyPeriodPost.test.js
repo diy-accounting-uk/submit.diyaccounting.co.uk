@@ -291,7 +291,12 @@ describe("hmrcItsaForeignPropertyPeriodPost ingestHandler", () => {
     mockHmrcSuccess(mockFetch, { submissionId: "sub-1" });
     const response = await handler(postEvent(datedBody()));
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "dated", submissionId: "sub-1" });
+    expect(JSON.parse(response.body)).toEqual({
+      model: "dated",
+      submissionId: "sub-1",
+      correlationId: null,
+      receiptId: expect.any(String),
+    });
 
     const [calledUrl, calledInit] = mockFetch.mock.calls[0];
     expect(calledUrl).toContain(`/individuals/business/property/foreign/${VALID_NINO}/${VALID_BUSINESS_ID}/period/${DATED_TAX_YEAR}`);
@@ -306,7 +311,7 @@ describe("hmrcItsaForeignPropertyPeriodPost ingestHandler", () => {
     mockHmrcSuccess(mockFetch, undefined);
     const response = await handler(postEvent(cumulativeBody()));
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "cumulative" });
+    expect(JSON.parse(response.body)).toEqual({ model: "cumulative", correlationId: null, receiptId: expect.any(String) });
 
     const [calledUrl, calledInit] = mockFetch.mock.calls[0];
     expect(calledUrl).toContain(`/individuals/business/property/foreign/${VALID_NINO}/${VALID_BUSINESS_ID}/cumulative/${COUNTRY_TAX_YEAR}`);

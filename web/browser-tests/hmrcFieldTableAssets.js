@@ -238,6 +238,7 @@ async function standInForHmrcWriteHelper(page) {
 export async function serveFilingResultPanel(page) {
   await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js", "application/javascript");
   await serveFile(page, "**/lib/long-period.js", "lib/long-period.js", "application/javascript");
+  await serveFile(page, "**/lib/itsa-filing-result.js", "lib/itsa-filing-result.js", "application/javascript");
 }
 
 export async function serveItsaPageScripts(page) {

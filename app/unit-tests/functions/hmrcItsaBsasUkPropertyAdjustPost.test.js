@@ -180,6 +180,24 @@ describe("hmrcItsaBsasUkPropertyAdjustPost ingestHandler", () => {
     );
   });
 
+  test("answers HMRC's X-CorrelationId as correlationId, for the page's result to name", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "X-CorrelationId": "c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42" }),
+      json: () => Promise.resolve({}),
+      text: () => Promise.resolve("{}"),
+    });
+
+    const event = buildHmrcEvent({
+      body: buildAdjustBody(),
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcItsaBsasUkPropertyAdjustPostHandler(event);
+    expect(response.statusCode).toBe(200);
+    expect(parseResponseBody(response).correlationId).toBe("c75b2a3e-5d1f-4b8e-9e0c-2f3a9d7b1e42");
+  });
+
   test("returns 200 on success", async () => {
     mockHmrcSuccess(mockFetch, {});
 

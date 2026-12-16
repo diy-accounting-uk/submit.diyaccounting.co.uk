@@ -21,7 +21,16 @@ const JOURNEY_LINKS = [
   { href: "obligations.html", text: siteText("itsa.link-obligations", "See your obligations") },
 ];
 
-async function showSavedRecord(kind, annualDetails, correlationId) {
+// The result states what HMRC accepted (the tax year, the business, HMRC's reference and the stored receipt)
+// above the copy of the figures sent.
+async function showSavedRecord(kind, annualDetails, saved) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("annualSubmissionResults"), {
+    heading: siteText("itsa.result-annual-saved", "Annual submission saved"),
+    filed: siteText("itsa.result-filed-se-annual", "Self-employment annual submission"),
+    filing: annualDetails,
+    result: saved,
+  });
   const { annualCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
     document.getElementById("annualSubmissionCopy"),
@@ -31,7 +40,7 @@ async function showSavedRecord(kind, annualDetails, correlationId) {
       businessId: annualDetails.businessId,
       taxYear: annualDetails.taxYear,
       savedAt: new Date().toISOString(),
-      correlationId,
+      correlationId: saved?.correlationId,
       sent: { adjustments: annualDetails.adjustments, allowances: annualDetails.allowances, nonFinancials: annualDetails.nonFinancials },
       links: JOURNEY_LINKS,
     }),
@@ -273,7 +282,7 @@ async function continueAfterOAuth() {
         pendingSave.runFraudPreventionHeaderValidation,
         hmrcGrantId,
       );
-      await showSavedRecord("self-employment", pendingSave.annualDetails, saved?.correlationId);
+      await showSavedRecord("self-employment", pendingSave.annualDetails, saved);
       hideStatus();
       sessionStorage.removeItem("pendingAnnualSaveRequest");
     } else {
@@ -398,7 +407,7 @@ async function handleSaveClick() {
         showLoading();
         hideStatus();
         const saved = await saveAnnualSubmission(annualDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
-        await showSavedRecord("self-employment", annualDetails, saved?.correlationId);
+        await showSavedRecord("self-employment", annualDetails, saved);
         hideStatus();
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");

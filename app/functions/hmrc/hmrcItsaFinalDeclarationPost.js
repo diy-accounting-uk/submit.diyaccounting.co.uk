@@ -43,7 +43,7 @@ import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidTaxYear } from "../../lib/hmrcValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "../../services/filedReceipt.js";
+import { filedAnswer, recordFiledReceipt } from "../../services/filedReceipt.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
@@ -350,7 +350,7 @@ export async function ingestHandler(event) {
           headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
         };
 
-        const resultData = { finalDeclaration, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
+        const resultData = { finalDeclaration, declaration: receiptBody, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
 
         if (!hmrcResponse.ok) {
           return resultData;
@@ -438,7 +438,8 @@ export async function ingestHandler(event) {
     request,
     requestId,
     responseHeaders,
-    data: result ? result.finalDeclaration : null,
+    // HMRC answers the declaration with 204 and no body, so the answer names the calculation declared.
+    data: result ? filedAnswer({ ...result.finalDeclaration, ...result.declaration }, result) : null,
   });
 }
 
@@ -482,7 +483,7 @@ export async function workerHandler(event) {
         headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
       };
 
-      const result = { finalDeclaration, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
+      const result = { finalDeclaration, declaration: receiptBody, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
 
       if (!hmrcResponse.ok) {
         // Distinguish retryable errors (e.g. 429, 503, 504)

@@ -43,7 +43,7 @@ import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidIsoDate, isValidTaxYear, resolveItsaSubmissionModel } from "../../lib/hmrcValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "../../services/filedReceipt.js";
+import { filedAnswer, recordFiledReceipt } from "../../services/filedReceipt.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
@@ -557,18 +557,8 @@ export async function ingestHandler(event) {
     request,
     requestId,
     responseHeaders,
-    data: result ? filedPeriodAnswer(result) : null,
+    data: result ? filedAnswer(result.periodSummary, result) : null,
   });
-}
-
-// The page's result names HMRC's reference for the call (its X-CorrelationId response header) and links the
-// stored receipt.
-function filedPeriodAnswer(result) {
-  return {
-    ...result.periodSummary,
-    correlationId: result.hmrcResponse?.headers?.["x-correlationid"] ?? null,
-    ...(result.receiptId ? { receiptId: result.receiptId } : {}),
-  };
 }
 
 // SQS worker Lambda ingestHandler function

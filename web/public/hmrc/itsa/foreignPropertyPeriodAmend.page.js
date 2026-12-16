@@ -167,7 +167,7 @@ async function runRequest(request, hmrcGrantId) {
     } else {
       hideSearchCriteria();
       hideStatus();
-      await window.fileWithHmrc(
+      const result = await window.fileWithHmrc(
         {
           sending: siteText("itsa-fp-amend.narrate-sending", "Sending the amended foreign property figures to HMRC..."),
           notSent: siteText("itsa-fp-amend.failure-not-sent", "HMRC has not got the amended figures."),
@@ -175,7 +175,7 @@ async function runRequest(request, hmrcGrantId) {
         },
         () => sendPeriod(request, hmrcGrantId),
       );
-      document.getElementById("periodAmendResults").style.display = "block";
+      await displayResult(result, request.period);
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -285,6 +285,23 @@ async function fileAmendment(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
+// The result states what HMRC accepted: the business, the submission amended, the figures sent, HMRC's
+// references and the stored receipt. HMRC's cumulative model (2025-26 onwards) amends the year's running total.
+async function displayResult(result, period = {}) {
+  const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
+  const cumulative = Boolean(period.foreignProperty);
+  renderItsaFilingResult(document.getElementById("periodAmendResults"), {
+    heading: siteText("itsa.result-period-amended", "Period summary amended"),
+    filed: cumulative
+      ? siteText("itsa.result-filed-foreign-property-year-so-far", "Foreign property figures for the tax year so far")
+      : siteText("itsa.result-filed-foreign-property-amendment", "Foreign property period summary, amended"),
+    filing: period,
+    result,
+    figures: propertyFigures([period.foreignFhlEea, ...(period.foreignNonFhlProperty || []), ...(period.foreignProperty || [])]),
+    idReference: { label: siteText("itsa.result-submission-id", "HMRC submission ID"), value: period.submissionId },
+  });
+}
+
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", showSearchCriteria);
 
 document.getElementById("cancelRequestBtn")?.addEventListener("click", () => {
@@ -297,6 +314,7 @@ document.getElementById("cancelRequestBtn")?.addEventListener("click", () => {
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("itsaForeignPropertyPeriodAmendForm").reset();
   figures.reset();
+  document.getElementById("periodAmendResults").querySelector(".filing-result")?.remove();
   document.getElementById("periodAmendResults").style.display = "none";
   updateSubmissionModelUI();
   showSearchCriteria();

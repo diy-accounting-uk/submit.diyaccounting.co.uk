@@ -405,8 +405,7 @@ async function continuePeriodSubmission() {
       submitPeriod(pendingRequest.periodData, pendingRequest.testScenario, pendingRequest.runFraudPreventionHeaderValidation, hmrcGrantId),
     );
 
-    displayResult(result);
-    document.getElementById("ukPropertyPeriodResults").style.display = "block";
+    await displayResult(result, pendingRequest.periodData);
     hideRequestForm();
     hideStatus();
     window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -521,8 +520,7 @@ async function fileQuarterlyUpdate(event) {
         submitPeriod(periodData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId),
       );
 
-      displayResult(result);
-      document.getElementById("ukPropertyPeriodResults").style.display = "block";
+      await displayResult(result, periodData);
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -549,15 +547,23 @@ async function fileQuarterlyUpdate(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
-function displayResult(result) {
-  const submissionIdResult = document.getElementById("submissionIdResult");
-  // HMRC's cumulative model (2025-26 onwards) answers 204 with no submission ID: the year's running
-  // total is the one resource, so the result reads "Year to date" as the submission record does.
-  const hasSubmissionId = Boolean(result?.submissionId);
-  document.getElementById("submissionIdLabel").textContent = hasSubmissionId
-    ? siteText("itsa.submission-id", "Submission ID")
-    : siteText("itsa.record-reporting", "Reporting");
-  submissionIdResult.textContent = hasSubmissionId ? result.submissionId : siteText("itsa.record-year-to-date", "Year to date");
+// The result states what HMRC accepted: the period, the business, the figures sent, HMRC's references and
+// the stored receipt. HMRC's cumulative model (2025-26 onwards) answers no submission ID.
+async function displayResult(result, periodData = {}) {
+  const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
+  const cumulative = !periodData.ukFhlProperty && !periodData.ukNonFhlProperty;
+  renderItsaFilingResult(document.getElementById("ukPropertyPeriodResults"), {
+    heading: siteText("itsa.result-quarterly-filed", "Quarterly update filed"),
+    filed: cumulative
+      ? siteText("itsa.result-filed-uk-property-year-so-far", "UK property figures for the tax year so far")
+      : siteText("itsa.result-filed-uk-property-quarterly", "UK property quarterly update"),
+    filing: { ...periodData, periodStart: periodData.fromDate, periodEnd: periodData.toDate },
+    result,
+    figures: propertyFigures(
+      cumulative ? [{ income: periodData.income, expenses: periodData.expenses }] : [periodData.ukFhlProperty, periodData.ukNonFhlProperty],
+    ),
+    idReference: { label: siteText("itsa.result-submission-id", "HMRC submission ID"), value: result?.submissionId },
+  });
 }
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
@@ -572,6 +578,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaUkPropertyPeriodForm");
   const resultsContainer = document.getElementById("ukPropertyPeriodResults");
   form.reset();
+  resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
   hideStatus();

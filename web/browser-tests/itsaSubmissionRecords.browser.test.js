@@ -111,6 +111,8 @@ test.describe("ITSA annual submission saved as a record", () => {
         );
         const results = page.locator("#annualSubmissionResults");
         await expect(results).toBeVisible();
+        await expect(results.locator(".filing-result h3")).toHaveText("Annual submission saved");
+        await expect(results.locator(".filing-result")).toContainText("Tax year6 April 2024 to 5 April 2025");
         const head = page.locator(".customer-copy-header");
         await expect(head).toContainText(sent.businessId);
         await expect(head).toContainText("Accepted by HMRC");
@@ -126,6 +128,26 @@ test.describe("ITSA annual submission saved as a record", () => {
       await expect(page.locator("#newSearchBtn")).toBeVisible();
     });
   }
+
+  test("the result names HMRC's reference and links the stored receipt above the copy", async ({ page }) => {
+    await loadPage(page, "annualSubmission.html");
+    await page.evaluate(
+      (details) =>
+        window.showSavedRecord("self-employment", details, {
+          correlationId: "7a1c-0042",
+          receiptId: "2025-05-01T09:00:00.000Z-XAIS12345678910-2024-25",
+        }),
+      SE_SENT,
+    );
+    const panel = page.locator("#annualSubmissionResults .filing-result");
+    await expect(panel).toContainText("FiledSelf-employment annual submission");
+    await expect(panel).toContainText(`Business ID${SE_SENT.businessId}`);
+    await expect(panel).toContainText("HMRC reference7a1c-0042");
+    await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(
+      "href",
+      "../receipt/receipts.html?receipt=2025-05-01T09%3A00%3A00.000Z-XAIS12345678910-2024-25.json",
+    );
+  });
 
   test("figures print with pence and thousands separators and a deduction-free layout", async ({ page }) => {
     await loadPage(page, "annualSubmission.html");
@@ -321,12 +343,23 @@ test.describe("ITSA losses and claims saved as a record", () => {
       [390, 900],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate((details) => window.showSavedRecord(details, "7a1c-0042"), LOSSES_SENT);
+      await page.evaluate(
+        (details) => window.showSavedRecord(details, { correlationId: "7a1c-0042", receiptId: "2027-05-01T09:00:00.000Z-losses" }),
+        LOSSES_SENT,
+      );
       const results = page.locator("#lossesResults");
       await expect(results).toBeVisible();
       const head = page.locator(".customer-copy-header");
       await expect(head).toContainText("XBIS00000000001");
       await expect(results).toContainText("HMRC correlation ID 7a1c-0042");
+      const panel = results.locator(".filing-result");
+      await expect(panel.locator("h3")).toHaveText("Losses and claims saved");
+      await expect(panel).toContainText("Business IDXBIS00000000001");
+      await expect(panel).toContainText("HMRC reference7a1c-0042");
+      await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(
+        "href",
+        "../receipt/receipts.html?receipt=2027-05-01T09%3A00%3A00.000Z-losses.json",
+      );
       await expect(head).toContainText("Accepted by HMRC");
       await expect(head).toContainText(/\d{1,2} \w+ \d{4} at \d{2}:\d{2}/);
       const text = await results.innerText();
@@ -365,7 +398,7 @@ test.describe("ITSA tax liability adjustments saved as a record", () => {
       [390, 900],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate((details) => window.showSavedRecord(details, "9b2d-0007"), {
+      await page.evaluate((details) => window.showSavedRecord(details, { correlationId: "9b2d-0007" }), {
         nino: "AB123456C",
         taxYear: "2025-26",
         carryBackLossesDecrease: { incomeTax: 100, class4: 25.5 },
@@ -374,6 +407,11 @@ test.describe("ITSA tax liability adjustments saved as a record", () => {
       await expect(results).toBeVisible();
       const head = page.locator(".customer-copy-header");
       await expect(results).toContainText("HMRC correlation ID 9b2d-0007");
+      const panel = results.locator(".filing-result");
+      await expect(panel.locator("h3")).toHaveText("Tax liability adjustment saved");
+      await expect(panel).toContainText("Tax year6 April 2025 to 5 April 2026");
+      await expect(panel).toContainText("HMRC reference9b2d-0007");
+      await expect(panel.locator("a.filing-result-receipt")).toHaveCount(0);
       await expect(head).toContainText("Accepted by HMRC");
       const text = await results.innerText();
       for (const fragment of [

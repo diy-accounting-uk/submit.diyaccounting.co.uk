@@ -44,7 +44,7 @@ import { isValidNino, isValidIsoDate, isValidTaxYear, resolveItsaSubmissionModel
 import { buildForeignPropertyEntries, buildForeignFhlEeaSection, ForeignPropertyValidationError } from "../../lib/foreignPropertyBody.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "../../services/filedReceipt.js";
+import { filedAnswer, recordFiledReceipt } from "../../services/filedReceipt.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
@@ -586,7 +586,7 @@ export async function ingestHandler(event) {
     request,
     requestId,
     responseHeaders,
-    data: result ? result.periodSummary : null,
+    data: result ? filedAnswer(result.periodSummary, result) : null,
   });
 }
 

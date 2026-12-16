@@ -303,7 +303,12 @@ describe("hmrcItsaUkPropertyPeriodPost ingestHandler", () => {
     });
     const response = await hmrcItsaUkPropertyPeriodPostHandler(event);
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "dated", submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c" });
+    expect(JSON.parse(response.body)).toEqual({
+      model: "dated",
+      submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
+      correlationId: null,
+      receiptId: expect.any(String),
+    });
   });
 
   test("calls HMRC with the v6.0 Accept header at the typed uk-property path with taxYear", async () => {
@@ -435,7 +440,7 @@ describe("hmrcItsaUkPropertyPeriodPost ingestHandler - cumulative tax year", () 
       `/individuals/business/property/uk/${VALID_NINO}/${VALID_BUSINESS_ID}/cumulative/${VALID_CUMULATIVE_TAX_YEAR}`,
     );
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "cumulative" });
+    expect(JSON.parse(response.body)).toEqual({ model: "cumulative", correlationId: null, receiptId: expect.any(String) });
   });
 
   test("a zero the caller entered survives into the body, a field never answered is omitted", async () => {

@@ -375,11 +375,11 @@ async function continuePeriodAmend() {
     showLoading();
     hideStatus();
 
-    await window.fileWithHmrc(amendFilingWords(), () =>
+    const result = await window.fileWithHmrc(amendFilingWords(), () =>
       amendPeriod(pendingRequest.amendData, pendingRequest.testScenario, pendingRequest.runFraudPreventionHeaderValidation, hmrcGrantId),
     );
 
-    document.getElementById("periodAmendResults").style.display = "block";
+    await displayResult(result, pendingRequest.amendData);
     hideStatus();
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
@@ -484,11 +484,11 @@ async function fileAmendment(event) {
       showLoading();
       hideStatus();
 
-      await window.fileWithHmrc(amendFilingWords(), () =>
+      const result = await window.fileWithHmrc(amendFilingWords(), () =>
         amendPeriod(amendData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId),
       );
 
-      document.getElementById("periodAmendResults").style.display = "block";
+      await displayResult(result, amendData);
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
     } catch (error) {
@@ -513,6 +513,25 @@ async function fileAmendment(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
+// The result states what HMRC accepted: the business, the submission amended, the figures sent, HMRC's
+// references and the stored receipt. HMRC's cumulative model (2025-26 onwards) amends the year's running total.
+async function displayResult(result, amendData = {}) {
+  const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
+  const cumulative = !amendData.ukFhlProperty && !amendData.ukNonFhlProperty;
+  renderItsaFilingResult(document.getElementById("periodAmendResults"), {
+    heading: siteText("itsa.result-period-amended", "Period summary amended"),
+    filed: cumulative
+      ? siteText("itsa.result-filed-uk-property-year-so-far", "UK property figures for the tax year so far")
+      : siteText("itsa.result-filed-uk-property-amendment", "UK property period summary, amended"),
+    filing: amendData,
+    result,
+    figures: propertyFigures(
+      cumulative ? [{ income: amendData.income, expenses: amendData.expenses }] : [amendData.ukFhlProperty, amendData.ukNonFhlProperty],
+    ),
+    idReference: { label: siteText("itsa.result-submission-id", "HMRC submission ID"), value: amendData.submissionId },
+  });
+}
+
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
   showSearchCriteria();
 });
@@ -525,6 +544,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaUkPropertyPeriodAmendForm");
   const resultsContainer = document.getElementById("periodAmendResults");
   form.reset();
+  resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
   hideStatus();

@@ -579,27 +579,19 @@ async function fileQuarterlyUpdate(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
-function sumOf(figures) {
-  return Object.values(figures || {}).reduce((total, value) => total + (Number(value) || 0), 0);
-}
-
 // The result states what HMRC accepted: the period, the business, the figures sent, HMRC's references and
 // the stored receipt. HMRC's cumulative model (2025-26 onwards) answers no period ID.
 async function displayResult(result, periodData = {}) {
-  const { renderFilingResult } = await import("../../lib/filing-result-panel.js");
+  const { renderItsaFilingResult, sumOf } = await import("../../lib/itsa-filing-result.js");
   const disallowable = sumOf(periodData.periodDisallowableExpenses);
-  renderFilingResult(document.getElementById("selfEmploymentPeriodResults"), {
+  renderItsaFilingResult(document.getElementById("selfEmploymentPeriodResults"), {
     heading: siteText("itsa.result-quarterly-filed", "Quarterly update filed"),
     filed:
       result?.model === "cumulative"
         ? siteText("itsa.result-filed-year-so-far", "Self-employment figures for the tax year so far")
         : siteText("itsa.result-filed-quarterly", "Self-employment quarterly update"),
-    period: { start: periodData.periodStartDate, end: periodData.periodEndDate },
-    taxYear: periodData.taxYear,
-    business: [
-      { label: siteText("itsa.result-nino", "National Insurance number"), value: periodData.nino },
-      { label: siteText("itsa.result-business-id", "Business ID"), value: periodData.businessId },
-    ],
+    filing: { ...periodData, periodStart: periodData.periodStartDate, periodEnd: periodData.periodEndDate },
+    result,
     figures: [
       { label: siteText("itsa.result-turnover", "Turnover"), amount: periodData.periodIncome?.turnover },
       { label: siteText("itsa.result-other-income", "Other income"), amount: periodData.periodIncome?.other },
@@ -608,11 +600,7 @@ async function displayResult(result, periodData = {}) {
         : []),
       ...(disallowable ? [{ label: siteText("itsa.result-disallowable", "Disallowable expenses"), amount: disallowable }] : []),
     ],
-    references: [
-      { by: "HMRC", label: siteText("itsa.result-period-id", "HMRC period ID"), value: result?.periodId },
-      { by: "HMRC", value: result?.correlationId },
-    ],
-    receiptHref: result?.receiptId ? "../receipt/receipts.html?receipt=" + encodeURIComponent(result.receiptId + ".json") : "",
+    idReference: { label: siteText("itsa.result-period-id", "HMRC period ID"), value: result?.periodId },
   });
 }
 

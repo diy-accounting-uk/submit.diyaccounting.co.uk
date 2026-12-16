@@ -105,7 +105,7 @@ window.getGovClientHeaders = function(){ return Promise.resolve({}); };
 window.cisCalls = [];
 window.itsaAddOns = {
   getCisDeductions: (nino, taxYear) => { window.cisCalls.push({ call: "get", nino, taxYear }); return Promise.resolve(${JSON.stringify(position)}); },
-  createCisDeductions: (deductions) => { window.cisCalls.push({ call: "create", deductions }); return Promise.resolve({ submissionId: "new", receiptId: "R-1" }); },
+  createCisDeductions: (deductions) => { window.cisCalls.push({ call: "create", deductions }); return Promise.resolve({ submissionId: "new", receiptId: "R-1", correlationId: "corr-cis-1" }); },
   amendCisDeductions: (amendment) => { window.cisCalls.push({ call: "amend", amendment }); return Promise.resolve({ receiptId: "R-2" }); },
   deleteCisDeductions: (nino, taxYear, submissionId) => { window.cisCalls.push({ call: "delete", submissionId }); return Promise.resolve({ receiptId: "R-3" }); },
 };
@@ -170,6 +170,15 @@ test.describe("ITSA CIS deductions", () => {
 
     await expect(page.locator("#cisResults")).toBeVisible();
     await expect(page.locator("#cisCopy")).toContainText("HMRC has your deductions from Pennine Roofing.");
+    const panel = page.locator("#cisResults .filing-result");
+    await expect(panel.locator("h3")).toHaveText("CIS deductions sent");
+    await expect(panel).toContainText("FiledCIS deductions from Pennine Roofing");
+    await expect(panel).toContainText("Tax year6 April 2025 to 5 April 2026");
+    await expect(panel).toContainText("HMRC submission IDnew");
+    await expect(panel).toContainText("HMRC referencecorr-cis-1");
+    await expect(panel).toContainText("Deductions£60.00");
+    await expect(panel).toContainText("Gross amount paid£300.00");
+    await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute("href", "../receipt/receipts.html?receipt=R-1.json");
     const create = await page.evaluate(() => window.cisCalls.find((c) => c.call === "create").deductions);
     expect(create).toEqual({
       nino: "AA123456A",
@@ -191,6 +200,8 @@ test.describe("ITSA CIS deductions", () => {
     await page.locator("#saveBtn").click();
 
     await expect(page.locator("#cisCopy")).toContainText("HMRC has your changed deductions from Hartley Groundworks.");
+    await expect(page.locator("#cisResults .filing-result h3")).toHaveText("CIS deductions changed");
+    await expect(page.locator("#cisResults .filing-result")).toContainText("HMRC submission ID4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
     const amend = await page.evaluate(() => window.cisCalls.find((c) => c.call === "amend").amendment);
     expect(amend.submissionId).toBe("4557ecb5-fd32-48cc-81f5-e6acd1099f3c");
     expect(amend.periodData).toEqual([
@@ -225,6 +236,8 @@ test.describe("ITSA CIS deductions", () => {
     await page.getByRole("button", { name: "Yes, delete" }).click();
 
     await expect(page.locator("#cisCopy")).toContainText("HMRC no longer holds your deductions from Hartley Groundworks.");
+    await expect(page.locator("#cisResults .filing-result h3")).toHaveText("CIS deductions deleted");
+    await expect(page.locator("#cisResults .filing-result")).not.toContainText("Deductions£");
     expect(await page.evaluate(() => window.cisCalls.filter((c) => c.call === "delete"))).toEqual([
       { call: "delete", submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c" },
     ]);

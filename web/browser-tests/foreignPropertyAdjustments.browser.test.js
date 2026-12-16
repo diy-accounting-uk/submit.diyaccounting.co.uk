@@ -105,7 +105,7 @@ window.getBsasForeignProperty = function(nino, calculationId, taxYear, token, he
 };
 window.adjustBsasForeignProperty = function(details){
   window.__sent.push({ call: "adjust", details: details });
-  return Promise.resolve({});
+  return Promise.resolve({ correlationId: "corr-adjust-1" });
 };
 `;
 
@@ -217,6 +217,12 @@ test.describe("foreign property year-end adjustments", () => {
       ],
     });
     await expect(page.locator("#adjustmentResults")).toBeVisible();
+    const panel = page.locator("#adjustmentResults .filing-result");
+    await expect(panel.locator("h3")).toHaveText("Adjustment submitted");
+    await expect(panel).toContainText("FiledForeign property year-end summary, adjusted");
+    await expect(panel).toContainText("Tax year6 April 2025 to 5 April 2026");
+    await expect(panel).toContainText("HMRC calculation IDc1");
+    await expect(panel).toContainText("HMRC referencecorr-adjust-1");
     const figures = page.locator("#adjustedFigures tbody tr");
     await expect(figures).toHaveCount(3);
     await expect(figures.nth(0)).toContainText("France: Total rents received");
@@ -271,6 +277,9 @@ test.describe("foreign property year-end adjustments", () => {
     const [{ details }] = await sentCalls(page, "adjust");
     expect(details).toEqual({ nino: "QQ123456C", calculationId: "c1", taxYear: "2025-26", zeroAdjustments: true });
     await expect(page.locator("#adjustmentResults")).toContainText("No figure changed");
+    await expect(page.locator("#adjustmentResults .filing-result")).toContainText(
+      "FiledForeign property year-end summary, confirmed with no adjustments",
+    );
     await expect(page.locator("#adjustedTotals tbody tr").nth(2)).toContainText("£10,700.00");
   });
 

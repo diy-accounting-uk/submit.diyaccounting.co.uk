@@ -42,7 +42,7 @@ import { loadCatalogFromRoot, isActivityListedInEnvironment } from "./productCat
 import { isValidNino, isValidTaxYear } from "../lib/hmrcValidation.js";
 import * as asyncApiServices from "./asyncApiServices.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "./filedReceipt.js";
+import { filedAnswer, recordFiledReceipt } from "./filedReceipt.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../lib/buildFraudHeaders.js";
 import { initializeSalt } from "./subHasher.js";
 import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
@@ -174,7 +174,7 @@ export async function callAddOnApi(payload, { method, path, version, body, event
       receiptKind,
       synthetic: hmrcAccount === "synthetic",
     });
-    data = { ...data, receiptId };
+    data = filedAnswer(data, { hmrcResponse: answer, receiptId });
   }
   await publishActivityEvent({ event, summary: `${event} (${method})`, userSub });
   return { hmrcResponse: answer, data };

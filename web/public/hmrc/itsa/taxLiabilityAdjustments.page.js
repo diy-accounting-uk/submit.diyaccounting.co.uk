@@ -19,7 +19,16 @@ const JOURNEY_LINKS = [
   { href: "obligations.html", text: siteText("itsa.link-obligations", "See your obligations") },
 ];
 
-async function showSavedRecord(adjustmentsDetails, correlationId) {
+// The result states what HMRC accepted (the tax year, HMRC's reference and the stored receipt) above the copy
+// of the adjustment sent.
+async function showSavedRecord(adjustmentsDetails, saved) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("adjustmentsResults"), {
+    heading: siteText("itsa.result-tax-liability-saved", "Tax liability adjustment saved"),
+    filed: siteText("itsa.result-filed-carry-back", "Carry-back of losses to an earlier year"),
+    filing: adjustmentsDetails,
+    result: saved,
+  });
   const { adjustmentsCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
     document.getElementById("adjustmentsCopy"),
@@ -27,7 +36,7 @@ async function showSavedRecord(adjustmentsDetails, correlationId) {
       nino: adjustmentsDetails.nino,
       taxYear: adjustmentsDetails.taxYear,
       savedAt: new Date().toISOString(),
-      correlationId,
+      correlationId: saved?.correlationId,
       carryBackLossesDecrease: adjustmentsDetails.carryBackLossesDecrease,
       links: JOURNEY_LINKS,
     }),
@@ -173,7 +182,7 @@ async function continueAfterOAuth() {
         hmrcGrantId,
         answersToEnterAgain(),
       );
-      await showSavedRecord(pendingSave.adjustmentsDetails, saved?.correlationId);
+      await showSavedRecord(pendingSave.adjustmentsDetails, saved);
       hideStatus();
       sessionStorage.removeItem("pendingAdjustmentsSaveRequest");
     } else {
@@ -300,7 +309,7 @@ async function handleSaveClick() {
           hmrcGrantId,
           answersInForm(),
         );
-        await showSavedRecord(adjustmentsDetails, saved?.correlationId);
+        await showSavedRecord(adjustmentsDetails, saved);
         hideStatus();
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");

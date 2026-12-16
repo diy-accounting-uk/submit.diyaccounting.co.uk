@@ -250,7 +250,7 @@ describe("hmrcItsaUkPropertyPeriodPut ingestHandler - cumulative tax year", () =
       `/individuals/business/property/uk/${VALID_NINO}/${VALID_BUSINESS_ID}/cumulative/${VALID_CUMULATIVE_TAX_YEAR}`,
     );
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ model: "cumulative" });
+    expect(JSON.parse(response.body)).toEqual({ model: "cumulative", correlationId: null, receiptId: expect.any(String) });
   });
 
   test("a zero the caller entered survives into the body, a field never answered is omitted", async () => {

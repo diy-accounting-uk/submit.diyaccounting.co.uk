@@ -323,6 +323,20 @@ function totalsAfterAdjustment(calculation, adjustDetails) {
   ];
 }
 
+// The result states what HMRC accepted (the tax year and HMRC's references) above the figures adjusted.
+async function displayResult(result, adjustDetails = {}) {
+  const { renderItsaFilingResult } = await import("../../lib/itsa-filing-result.js");
+  renderItsaFilingResult(document.getElementById("adjustmentResults"), {
+    heading: siteText("itsa.result-adjustment-submitted", "Adjustment submitted"),
+    filed: adjustDetails.zeroAdjustments
+      ? siteText("itsa.result-filed-foreign-property-confirmed", "Foreign property year-end summary, confirmed with no adjustments")
+      : siteText("itsa.result-filed-foreign-property-adjustment", "Foreign property year-end summary, adjusted"),
+    filing: adjustDetails,
+    result,
+    idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
+  });
+}
+
 function showAdjustmentResult(adjustDetails) {
   const container = document.getElementById("adjustmentSummary");
   const columns = [
@@ -362,7 +376,14 @@ function showAdjustmentResult(adjustDetails) {
 async function sendAdjustment(request, hmrcGrantId) {
   const govClientHeaders = await getGovClientHeaders();
   const { adjustDetails, testScenario, runFraudPreventionHeaderValidation } = request;
-  await window.adjustBsasForeignProperty(adjustDetails, hmrcGrantId, govClientHeaders, runFraudPreventionHeaderValidation, testScenario);
+  const result = await window.adjustBsasForeignProperty(
+    adjustDetails,
+    hmrcGrantId,
+    govClientHeaders,
+    runFraudPreventionHeaderValidation,
+    testScenario,
+  );
+  await displayResult(result, adjustDetails);
   showAdjustmentResult(adjustDetails);
   document.getElementById("summaryContainer").style.display = "none";
   document.getElementById("adjustmentResults").style.display = "block";

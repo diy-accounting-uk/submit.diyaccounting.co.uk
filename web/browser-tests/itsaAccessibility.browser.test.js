@@ -155,9 +155,13 @@ test.describe("ITSA pages - WCAG 2.1 AA (populated state)", () => {
   test("selfEmploymentPeriod.html: a filed period result", async ({ page }) => {
     await loadItsaPage(page, "selfEmploymentPeriod.html");
     await showContainer(page, "selfEmploymentPeriodResults");
-    await page.evaluate(() => {
-      window.displayResult({ periodId: "2024-04-06_2024-07-05" });
-    });
+    await page.evaluate(() =>
+      window.displayResult(
+        { periodId: "2024-04-06_2024-07-05", correlationId: "c-1", receiptId: "r-1" },
+        { nino: "AA123456A", businessId: "XAIS12345678901", taxYear: "2024-25", periodIncome: { turnover: 100 } },
+      ),
+    );
+    await expect(page.locator("#selfEmploymentPeriodResults .filing-result")).toBeVisible();
     expectNoViolations(await runAxe(page), "selfEmploymentPeriod.html");
   });
 
@@ -380,11 +384,38 @@ test.describe("ITSA pages - WCAG 2.1 AA (populated state)", () => {
 
   test("ukPropertyPeriod.html: a filed period result", async ({ page }) => {
     await loadItsaPage(page, "ukPropertyPeriod.html");
-    await showContainer(page, "ukPropertyPeriodResults");
-    await page.evaluate(() => {
-      window.displayResult({ submissionId: "2024-04-06_2024-07-05" });
-    });
+    await page.evaluate(() =>
+      window.displayResult(
+        { submissionId: "2024-04-06_2024-07-05", correlationId: "c-1", receiptId: "r-1" },
+        { nino: "AA123456A", businessId: "XPIS12345678901", taxYear: "2024-25", ukNonFhlProperty: { income: { periodAmount: 100 } } },
+      ),
+    );
+    await expect(page.locator("#ukPropertyPeriodResults .filing-result")).toBeVisible();
     expectNoViolations(await runAxe(page), "ukPropertyPeriod.html");
+  });
+
+  test("selfEmploymentPeriodAmend.html: an amended period result", async ({ page }) => {
+    await loadItsaPage(page, "selfEmploymentPeriodAmend.html");
+    await page.evaluate(() =>
+      window.displayResult(
+        { correlationId: "c-1", receiptId: "r-1" },
+        { nino: "AA123456A", businessId: "XAIS12345678901", taxYear: "2024-25", periodId: "2024-04-06_2024-07-05" },
+      ),
+    );
+    await expect(page.locator("#periodAmendResults .filing-result")).toBeVisible();
+    expectNoViolations(await runAxe(page), "selfEmploymentPeriodAmend.html");
+  });
+
+  test("ukPropertyPeriodAmend.html: an amended period result", async ({ page }) => {
+    await loadItsaPage(page, "ukPropertyPeriodAmend.html");
+    await page.evaluate(() =>
+      window.displayResult(
+        { correlationId: "c-1", receiptId: "r-1" },
+        { nino: "AA123456A", businessId: "XPIS12345678901", taxYear: "2025-26", income: { periodAmount: 100 } },
+      ),
+    );
+    await expect(page.locator("#periodAmendResults .filing-result")).toBeVisible();
+    expectNoViolations(await runAxe(page), "ukPropertyPeriodAmend.html");
   });
 
   test("ukPropertyPeriodAmend.html: the current total loaded into the form", async ({ page }) => {

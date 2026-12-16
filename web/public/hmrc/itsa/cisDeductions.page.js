@@ -252,15 +252,29 @@ async function loadYear(hmrcGrantId) {
   hideStatus();
 }
 
-async function showSent(kindText, response) {
-  document
-    .getElementById("cisCopy")
-    .replaceChildren(
-      element("p", {}, kindText),
-      ...(response?.receiptId
-        ? [element("p", { class: "hint" }, siteText("itsa-cis.receipt", "Kept in your receipts as {id}.", { id: response.receiptId }))]
-        : []),
-    );
+// The result states what HMRC accepted: the tax year, the contractor, the deductions sent, HMRC's references
+// and the stored receipt, above what HMRC now holds.
+async function showSent(heading, kindText, response, sent = {}) {
+  const { renderItsaFilingResult, sumOf } = await import("../../lib/itsa-filing-result.js");
+  const months = Array.isArray(sent.periodData) ? sent.periodData : [];
+  const total = (field) => (months.some((month) => month[field] !== undefined) ? sumOf(months.map((month) => month[field])) : undefined);
+  document.getElementById("cisCopy").replaceChildren(element("p", {}, kindText));
+  renderItsaFilingResult(document.getElementById("cisResults"), {
+    heading,
+    filed: sent.contractorName
+      ? siteText("itsa-cis.result-filed", "CIS deductions from {name}", { name: sent.contractorName })
+      : siteText("itsa-cis.result-filed-unnamed", "CIS deductions"),
+    filing: { nino: loaded.nino, taxYear: loaded.taxYear },
+    result: response,
+    figures: [
+      { label: siteText("itsa-cis.result-deductions", "Deductions"), amount: total("deductionAmount") },
+      { label: siteText("itsa-cis.result-gross-paid", "Gross amount paid"), amount: total("grossAmountPaid") },
+    ],
+    idReference: {
+      label: siteText("itsa.result-submission-id", "HMRC submission ID"),
+      value: response?.submissionId || sent.submissionId,
+    },
+  });
   document.getElementById("cisYear").style.display = "none";
   document.getElementById("cisResults").style.display = "block";
 }
@@ -285,8 +299,10 @@ async function sendForm(hmrcGrantId, form) {
         ),
     );
     await showSent(
+      siteText("itsa-cis.result-changed", "CIS deductions changed"),
       siteText("itsa-cis.sent-amend", "HMRC has your changed deductions from {name}.", { name: form.contractorName }),
       response,
+      form,
     );
     return;
   }
@@ -305,7 +321,12 @@ async function sendForm(hmrcGrantId, form) {
         context,
       ),
   );
-  await showSent(siteText("itsa-cis.sent-create", "HMRC has your deductions from {name}.", { name: form.contractorName }), response);
+  await showSent(
+    siteText("itsa-cis.result-sent", "CIS deductions sent"),
+    siteText("itsa-cis.sent-create", "HMRC has your deductions from {name}.", { name: form.contractorName }),
+    response,
+    form,
+  );
 }
 
 async function deleteSubmission(hmrcGrantId, { submissionId, contractorName }) {
@@ -315,7 +336,12 @@ async function deleteSubmission(hmrcGrantId, { submissionId, contractorName }) {
     siteText("itsa-cis.failure-not-deleted", "HMRC still holds the deductions."),
     () => window.itsaAddOns.deleteCisDeductions(loaded.nino, loaded.taxYear, submissionId, context),
   );
-  await showSent(siteText("itsa-cis.sent-delete", "HMRC no longer holds your deductions from {name}.", { name: contractorName }), response);
+  await showSent(
+    siteText("itsa-cis.result-deleted", "CIS deductions deleted"),
+    siteText("itsa-cis.sent-delete", "HMRC no longer holds your deductions from {name}.", { name: contractorName }),
+    response,
+    { contractorName, submissionId },
+  );
 }
 
 const ACTIONS = { load: (grant) => loadYear(grant), send: sendForm, delete: deleteSubmission };
