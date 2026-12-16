@@ -17,7 +17,7 @@
 
 import { randomUUID } from "crypto";
 import { getBusinessDetailsForScenario } from "../scenarios/business-details.js";
-import { getTestSupportBusinesses } from "../state/store.js";
+import { getTestSupportBusinesses, rememberListedBusinesses } from "../state/store.js";
 
 /**
  * Validate National Insurance number format (two letters, six digits, one suffix letter).
@@ -50,6 +50,7 @@ export function apiEndpoint(app) {
       return res.status(result.status).json(result.body);
     }
 
+    rememberListedBusinesses(nino, result.listOfBusinesses);
     res.setHeader("Content-Type", "application/json");
     res.setHeader("x-correlationid", randomUUID());
     res.json({ listOfBusinesses: result.listOfBusinesses });

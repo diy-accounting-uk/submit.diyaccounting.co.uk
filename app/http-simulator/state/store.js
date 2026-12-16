@@ -15,6 +15,8 @@ const state = {
   testSupportBusinesses: new Map(),
   // HMRC Assist reports issued by this simulator, keyed by reportId
   assistReports: new Map(),
+  // The businesses the business list last answered for a NINO, keyed by normalised NINO
+  listedBusinesses: new Map(),
   // Self-employment period summaries held for a business, keyed by `${nino}:${businessId}:${periodId}`
   // for a dated period and `${nino}:${businessId}:${taxYear}` for a cumulative tax year
   periodSummaries: new Map(),
@@ -45,6 +47,7 @@ export function reset() {
   state.testSupportBusinesses.clear();
   state.assistReports.clear();
   state.periodSummaries.clear();
+  state.listedBusinesses.clear();
   state.foreignProperties.clear();
   state.foreignAnnualCountries.clear();
   state.itsaReliefsAndCharges.clear();
@@ -71,6 +74,24 @@ export function storePeriodSummary(key, summary) {
  */
 export function getPeriodSummary(key) {
   return state.periodSummaries.get(key);
+}
+
+/**
+ * Remember the businesses the business list answered for a NINO, so a later read can name the same ones
+ * @param {string} nino - National Insurance number
+ * @param {{typeOfBusiness: string, businessId: string}[]} businesses - The list as answered
+ */
+export function rememberListedBusinesses(nino, businesses) {
+  state.listedBusinesses.set(String(nino).replace(/\s+/g, "").toUpperCase(), businesses);
+}
+
+/**
+ * The businesses the business list last answered for a NINO, or an empty list before it has answered
+ * @param {string} nino - National Insurance number
+ * @returns {{typeOfBusiness: string, businessId: string}[]}
+ */
+export function getListedBusinesses(nino) {
+  return state.listedBusinesses.get(String(nino).replace(/\s+/g, "").toUpperCase()) ?? [];
 }
 
 /**
