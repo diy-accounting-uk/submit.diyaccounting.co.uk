@@ -33,7 +33,7 @@ import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import { initializeSalt, hashSub } from "../../services/subHasher.js";
 import { createGrantedHmrcGrant } from "../../data/dynamoDbHmrcGrantRepository.js";
 import { sealFor, HMRC_GRANT_PURPOSE } from "../../lib/codesSeal.js";
-import { publishActivityEvent, publishActivityFailureEvent } from "../../lib/activityAlert.js";
+import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
 import { resolveCallbackRedirectUri } from "../../lib/oauthRedirectUri.js";
 
 export const HMRC_CALLBACK_PATH = "activities/submitVatCallback.html";
@@ -144,8 +144,10 @@ export async function ingestHandler(event) {
   const { accessToken, responseBody } = exchanged;
   const grantAccount = hmrcAccount === "synthetic" ? "synthetic" : "live";
   const expiresIn = Number(responseBody.expires_in ?? 0);
+  const hashedSub = hashSub(userSub);
   const { grantId } = await createGrantedHmrcGrant({
-    hashedSub: hashSub(userSub),
+    hashedSub,
+    actor: resolveActorClass(undefined, hashedSub),
     hmrcAccount: grantAccount,
     scope: responseBody.scope ?? "",
     accessExpiresAt: Math.floor(Date.now() / 1000) + expiresIn,

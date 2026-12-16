@@ -13,6 +13,7 @@ import { initializeSalt, hashSub } from "../services/subHasher.js";
 import { getHmrcGrant, claimHmrcGrantRefresh, refreshHmrcGrant, deleteHmrcGrant } from "../data/dynamoDbHmrcGrantRepository.js";
 import { sealFor, openFor, HMRC_GRANT_PURPOSE } from "./codesSeal.js";
 import { prepareTokenRefreshRequest, performHmrcTokenExchange } from "../functions/hmrc/hmrcTokenPost.js";
+import { setCallActor } from "./integrationCalls.js";
 
 const logger = createLogger({ source: "app/lib/mcpHmrcGrantAccess.js" });
 
@@ -67,6 +68,7 @@ function grantedResult(grant, tokens, accessExpiresAt) {
     scope: grant.scope,
     hmrcAccount: grant.hmrcAccount,
     origin: grant.origin,
+    actor: grant.actor,
   };
 }
 
@@ -104,6 +106,9 @@ export async function openGrantFor(grantId, userSub) {
   const grant = await getHmrcGrant(grantId);
   if (!grant) return { status: "missing" };
   if (grant.hashedSub !== hashSub(userSub)) return { status: "forbidden" };
+  // An access token carries no email claim, so the HMRC calls below and the caller's later ones
+  // record the class the grant took from the request that started it.
+  setCallActor(grant.actor);
   if (grant.state !== "granted") return { status: "pending", hmrcAccount: grant.hmrcAccount };
 
   const tokens = await openFor(HMRC_GRANT_PURPOSE, grant.sealed, grantId);
