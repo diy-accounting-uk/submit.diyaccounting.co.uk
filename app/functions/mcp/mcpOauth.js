@@ -58,10 +58,10 @@ const REVIEWER_CODE_PURPOSE = "mcp-reviewer-code";
 const REVIEWER_REFUSED = "The user name or password is not right.";
 const METADATA_CACHE_CONTROL = "max-age=300";
 const NO_STORE = { "Cache-Control": "no-store", "Pragma": "no-cache" };
-// Chrome applies form-action to the redirect that answers a form POST, so the consent form's
-// answer, a redirect to the upstream authorize endpoint, needs that origin listed.
-// The reviewer form's answer is a redirect to the application's return address, so that origin
-// is listed too.
+// Chrome applies form-action to every redirect that follows a form POST, not only the first. The
+// Continue form's answer is a redirect to the upstream authorize endpoint, which redirects on to the
+// callback when the person already has an upstream session, and that redirects to the application's
+// return address. So the upstream origin and the application's origin are both listed.
 function pageHeaders(extraFormOrigin) {
   const upstreamOrigin = new URL(process.env.MCP_UPSTREAM_AUTHORIZE_URL).origin;
   const formOrigins = [upstreamOrigin, extraFormOrigin].filter(Boolean).join(" ");
@@ -208,12 +208,16 @@ function redirect(location, headers = {}) {
   return { statusCode: 302, headers: { "Location": location, "Cache-Control": "no-store", ...headers }, body: "" };
 }
 
-function redirectToClient(redirectUri, params) {
+function clientReturnUrl(redirectUri, params) {
   const url = new URL(redirectUri);
   for (const [name, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(name, value);
   }
-  return redirect(url.toString());
+  return url.toString();
+}
+
+function redirectToClient(redirectUri, params) {
+  return redirect(clientReturnUrl(redirectUri, params));
 }
 
 function escapeHtml(value) {
@@ -504,11 +508,20 @@ async function handleReviewerPost({ event, request, host }) {
     { typ: "code", ttlSeconds: CODE_TTL_SECONDS },
   );
   logOutcome({ ...base, outcome: "code_issued", usernameMatched, ...trace });
-  const response = redirectToClient(fields.redirectUri, { code: codeBlob, state: fields.state ?? undefined, iss: `https://${host}` });
-  return {
-    ...response,
-    headers: { ...response.headers, "Set-Cookie": `${CONSENT_COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0` },
-  };
+  return reviewerReturnPage(fields.redirectUri, { code: codeBlob, state: fields.state ?? undefined, iss: `https://${host}` });
+}
+
+// A 200 page with a refresh, not a 302: Chrome applies the consent page's form-action to every
+// redirect after the form POST, so a return address that redirects on to another origin is blocked.
+export function reviewerReturnPage(redirectUri, params) {
+  const returnUrl = escapeHtml(clientReturnUrl(redirectUri, params));
+  return htmlPage(
+    200,
+    "Signed in",
+    `<h1>Signed in</h1><p>Returning to the application.</p><p><a href="${returnUrl}">Continue to the application</a></p>` +
+      `<meta http-equiv="refresh" content="0;url=${returnUrl}">`,
+    { "Set-Cookie": `${CONSENT_COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0` },
+  );
 }
 
 async function handleCallback({ event, host }) {

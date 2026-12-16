@@ -88,7 +88,7 @@ function formEvent(path, fields, extra = {}) {
   });
 }
 
-async function consentPageFor() {
+async function consentPageFor(state = "client-state-123") {
   const page = await ingestHandler(
     event({
       path: "/mcp/oauth/authorize",
@@ -100,7 +100,7 @@ async function consentPageFor() {
         code_challenge_method: "S256",
         resource: `https://${HOST}/mcp`,
         scope: "openid email profile",
-        state: "client-state-123",
+        state,
       },
     }),
   );
@@ -113,6 +113,23 @@ async function consentPageFor() {
 
 const reviewerPost = ({ consent, nonce }, fields = { username: USERNAME, password: PASSWORD }) =>
   ingestHandler(formEvent("/mcp/oauth/reviewer", { consent, ...fields }, { cookies: [`__Host-mcp_consent=${nonce}`] }));
+
+const unescapeHtml = (value) =>
+  value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+
+const returnUrlOf = (result) => {
+  const refresh = /<meta http-equiv="refresh" content="0;url=([^"]*)">/.exec(result.body);
+  const link = /<a href="([^"]*)">/.exec(result.body);
+  expect(refresh).not.toBeNull();
+  expect(link).not.toBeNull();
+  expect(link[1]).toBe(refresh[1]);
+  return new URL(unescapeHtml(link[1]));
+};
 
 beforeEach(() => {
   for (const k of ENV_KEYS) savedEnv[k] = process.env[k];
@@ -165,12 +182,16 @@ describe("the consent page", () => {
 });
 
 describe("the reviewer sign-in", () => {
-  it("signs the configured user in and redirects with a code that holds no tokens", async () => {
+  it("signs the configured user in and answers a page that refreshes to the application with a code that holds no tokens", async () => {
     const asked = await consentPageFor();
     const result = await reviewerPost(asked);
-    expect(result.statusCode).toBe(302);
+    expect(result.statusCode).toBe(200);
+    expect(result.headers.Location).toBeUndefined();
+    expect(result.headers["Set-Cookie"]).toContain("__Host-mcp_consent=;");
     expect(result.headers["Set-Cookie"]).toContain("Max-Age=0");
-    const url = new URL(result.headers.Location);
+    expect(result.headers["Cache-Control"]).toBe("no-store");
+    expect(result.headers["Referrer-Policy"]).toBe("no-referrer");
+    const url = returnUrlOf(result);
     expect(`${url.origin}${url.pathname}`).toBe(REDIRECT);
     expect(url.searchParams.get("state")).toBe("client-state-123");
     expect(url.searchParams.get("iss")).toBe(`https://${HOST}`);
@@ -191,6 +212,18 @@ describe("the reviewer sign-in", () => {
       password: PASSWORD,
       viewer: { ipAddress: "198.51.100.7", serverName: HOST, serverPath: "/mcp/oauth/reviewer", userAgent: "reviewer-browser" },
     });
+  });
+
+  it("escapes a hostile state in the page and still returns it unchanged in the address", async () => {
+    const hostile = `"><script>alert(1)</script>';x=y`;
+    const asked = await consentPageFor(hostile);
+    const result = await reviewerPost(asked);
+    expect(result.statusCode).toBe(200);
+    expect(result.body).not.toContain("<script>");
+    expect(result.body).not.toContain(hostile);
+    const url = returnUrlOf(result);
+    expect(url.searchParams.get("state")).toBe(hostile);
+    expect(url.searchParams.get("iss")).toBe(`https://${HOST}`);
   });
 
   it.each([
@@ -252,7 +285,7 @@ describe("the reviewer sign-in", () => {
     const asked = await consentPageFor();
     loggedLines.length = 0;
     const result = await reviewerPost(asked);
-    const code = new URL(result.headers.Location).searchParams.get("code");
+    const code = returnUrlOf(result).searchParams.get("code");
     const lines = loggedLines.filter((l) => l.args[0].endpoint === "reviewer");
     expect(lines).toHaveLength(1);
     expect(lines[0].args[0]).toMatchObject({
@@ -280,7 +313,7 @@ describe("the token route for a reviewer code", () => {
         resource: `https://${HOST}/mcp`,
       }),
     );
-  const issue = async () => new URL((await reviewerPost(await consentPageFor())).headers.Location).searchParams.get("code");
+  const issue = async () => returnUrlOf(await reviewerPost(await consentPageFor())).searchParams.get("code");
 
   it("returns the sealed tokens once", async () => {
     const code = await issue();
