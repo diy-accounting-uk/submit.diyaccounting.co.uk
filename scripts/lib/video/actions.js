@@ -48,9 +48,11 @@ function behaviourSteps() {
 // Behaviour steps write debug screenshots (each with a `path`) that a capture never reads; on CI
 // they can hang against the running screencast, so they become no-ops. Methods bind to the real
 // page so Playwright's private fields resolve.
-export function withoutDebugScreenshots(page) {
+export function withoutDebugScreenshots(page, readerViewIgnore = []) {
   return new Proxy(page, {
     get(target, prop) {
+      // The elements the scene script names for the reader-view check to skip (takeScreenshot reads them).
+      if (prop === "readerViewIgnore") return readerViewIgnore;
       if (prop === "screenshot") {
         return async (options = {}) => (options && options.path ? undefined : target.screenshot(options));
       }
@@ -562,7 +564,7 @@ function requireJourney(step, ctx) {
 async function doLogin(page, step, ctx) {
   const steps = await behaviourSteps();
   const journey = requireJourney(step, ctx);
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const start = Date.now();
   // Entering credentials is on-camera content, a person filling in a form, not a wait. Only the
   // round trip back to the app once they are submitted has nothing to show on screen.
@@ -613,7 +615,7 @@ async function doHostedUiLogin(page, step, ctx) {
       },
     );
   }
-  const capturePage = withoutDebugScreenshots(formPage);
+  const capturePage = withoutDebugScreenshots(formPage, ctx.readerViewIgnore);
   await steps.fillInHostedUINativeAuth(capturePage, journey.authUsername, journey.authPassword, ctx.stepScreenshotDir);
   // The OAuth flow returns to the application that started it (MCP Inspector), which holds an
   // event stream open, so the steps settle on "load" and the wait for the way back is explicit.
@@ -638,7 +640,7 @@ async function doHostedUiLogin(page, step, ctx) {
 
 async function doConsent(page, step, ctx) {
   const steps = await behaviourSteps();
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const start = Date.now();
   await ctx.waitPhase(() => steps.consentToDataCollection(capturePage, ctx.stepScreenshotDir));
   return { waitMs: Date.now() - start, rect: null };
@@ -646,7 +648,7 @@ async function doConsent(page, step, ctx) {
 
 async function doEnsureBundle(page, step, ctx) {
   const steps = await behaviourSteps();
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const start = Date.now();
   // The whole call is the pass-granting round trip (create pass, redeem, poll for allocation) —
   // there is no on-camera interaction ahead of it to protect the pill from.
@@ -663,7 +665,7 @@ async function doEnsureBundle(page, step, ctx) {
 // can enter it in the pass box the way a person given a pass would. The pass is not redeemed.
 async function doCreatePass(page, step, ctx) {
   const steps = await behaviourSteps();
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const start = Date.now();
   const result = await ctx.waitPhase(() =>
     steps.createPassCode(capturePage, steps.resolveBundleId(step.bundle), { testPass: step.testPass === true }),
@@ -690,7 +692,7 @@ async function doCreatePass(page, step, ctx) {
 // on camera — a person signing in and granting access, not a wait.
 async function waitForHmrcRedirectAndAuthorise(page, step, ctx, journey, actionName, tokenDescription) {
   const steps = await behaviourSteps();
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const appOrigin = new URL(ctx.baseUrl).origin;
   try {
     await ctx.waitPhase(() => page.waitForURL((url) => new URL(url).origin !== appOrigin, { timeout: step.timeoutMs || ctx.timeoutMs }));
@@ -726,7 +728,7 @@ async function doHmrcAuthorise(page, step, ctx) {
 // authentication code, which a company-scoped request asks for after sign-in.
 async function doCompaniesHouseAuthorise(page, step, ctx) {
   const steps = await behaviourSteps();
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const start = Date.now();
   const appOrigin = new URL(ctx.baseUrl).origin;
   try {
@@ -788,7 +790,7 @@ const SUBMITTED_RETURN_BOXES = {
 async function doSubmitReturn(page, step, ctx) {
   const steps = await behaviourSteps();
   const journey = requireJourney(step, ctx);
-  const capturePage = withoutDebugScreenshots(page);
+  const capturePage = withoutDebugScreenshots(page, ctx.readerViewIgnore);
   const start = Date.now();
 
   await steps.goToHomePageUsingMainNav(capturePage, ctx.stepScreenshotDir);

@@ -337,6 +337,13 @@ caption {
   text-align: right;
 }
 
+/* The panel focuses its heading by script, so a screen reader reads the result; the heading is not a
+   control, so it draws no ring. The panel's link keeps the site's focus style. */
+.filing-result h3[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .receipt-label {
   color: var(--c-brand);
   cursor: pointer;

@@ -16,6 +16,12 @@
       "enum": ["none", "user"],
       "description": "\"user\" says the journey needs a signed-in account, and unlocks the login, hostedUiLogin, consent, ensureBundle and hmrcAuthorise actions. Which identity provider signs the account in comes from TEST_AUTH_PROVIDER at run time, never from the script, so one script proves locally against the simulator variant and records against a deployment through the Cognito Hosted UI."
     },
+    "readerViewIgnore": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "description": "Selectors of elements that the reader-view check of the journey steps skips, each one element on one page, such as a sample configuration a page shows as code."
+    },
     "pages": {
       "type": "array",
       "items": { "type": "string", "minLength": 1 },

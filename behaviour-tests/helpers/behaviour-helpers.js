@@ -585,7 +585,10 @@ export async function takeScreenshot(page, options) {
   await page.waitForLoadState("load");
   const { readerView, ...screenshotOptions } = options || {};
   if (readerView && isOwnPage(page.url())) {
-    await assertReaderView(page, readerView === true ? {} : readerView);
+    const readerViewOptions = readerView === true ? {} : readerView;
+    // A video capture's page names the elements its scene script asks the check to skip.
+    const ignoreSelectors = [...(readerViewOptions.ignoreSelectors ?? []), ...(page.readerViewIgnore ?? [])];
+    await assertReaderView(page, { ...readerViewOptions, ignoreSelectors });
   }
   return page.screenshot(screenshotOptions);
 }

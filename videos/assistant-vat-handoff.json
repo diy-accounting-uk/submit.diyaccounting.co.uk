@@ -4,6 +4,7 @@
   "title": "A VAT return from an AI assistant",
   "description": "An assistant derives the VAT return from a saved book and hands the figures to the browser through a link. The person checks the nine boxes, makes the declaration and files the return in the browser, and the receipt shows. Sign-in, the day pass and HMRC's access grant run off camera.",
   "auth": "user",
+  "readerViewIgnore": ["#mcpClientConfig"],
   "pages": ["web/public/mcp.html", "web/public/auth/login.html", "web/public/bundles.html", "web/public/hmrc/vat/submitVat.html"],
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
   "environments": ["ci"],

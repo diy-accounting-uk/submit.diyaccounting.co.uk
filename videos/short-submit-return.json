@@ -326,13 +326,23 @@
         },
         {
           "action": "point",
-          "target": "#receiptDisplay",
-          "caption": "HMRC's receipt is your record.",
-          "instruction": "Read the receipt that HMRC returns, with its Form Bundle Number, and keep it as your record.",
-          "headline": "Keep your receipt",
-          "keyWord": "receipt",
-          "dwellMs": 600
+          "target": "#filedPeriodItem",
+          "dwellMs": 600,
+          "caption": "Period: the quarter this return covers.",
+          "headline": "The period",
+          "keyWord": "period"
         },
+        { "action": "hold", "ms": 1500 },
+        {
+          "action": "point",
+          "target": ".receipt-item:has(#formBundleNumber)",
+          "dwellMs": 600,
+          "caption": "Form bundle number: HMRC's reference for this return.",
+          "headline": "HMRC's reference",
+          "keyWord": "reference",
+          "instruction": "Check the period and note the form bundle number on the receipt."
+        },
+        { "action": "rest" },
         {
           "action": "still",
           "name": "receipt"

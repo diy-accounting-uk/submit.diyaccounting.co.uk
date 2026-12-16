@@ -10602,8 +10602,8 @@
         {
           "scene": "receipt",
           "headline": "Submitted",
-          "caption": "HMRC's receipt is your record.",
-          "instruction": "Read the receipt that HMRC returns, with its Form Bundle Number, and keep it as your record.",
+          "caption": "Period: the quarter this return covers. Form bundle number: HMRC's reference for this return.",
+          "instruction": "Check the period and note the form bundle number on the receipt.",
           "startSeconds": 68,
           "thumb": "videos/short-submit-return/receipt-thumb.webp",
           "full": "videos/short-submit-return/receipt.webp",

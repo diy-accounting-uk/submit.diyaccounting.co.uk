@@ -595,6 +595,7 @@ async function main() {
           values,
           now,
           journey,
+          readerViewIgnore: script.readerViewIgnore ?? [],
           waitPhase: waitPhaseCtl.run,
           onTargetRect: null,
         };
