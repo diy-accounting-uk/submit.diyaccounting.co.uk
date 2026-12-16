@@ -3,7 +3,7 @@
 
 # PLAN: connector tools that need no sign-in
 
-Two tools of the hosted connector at `https://submit.diyaccounting.co.uk/mcp` answer a caller who has no Submit account: `company_filing_deadlines` and a new `mtd_start_date`. Every other tool keeps its sign-in. This plan is a proposal. Nothing is built until the operator accepts it.
+Two tools of the hosted connector at `https://submit.diyaccounting.co.uk/mcp` answer a caller who has no Submit account: `company_filing_deadlines` and a new `mtd_start_date`. Every other tool keeps its sign-in.
 
 **Status**: accepted (operator, 2026-12-15), with the recommended choice in each of section 11's three decisions. AMT1 to AMT7 are held off the board (operator, 2026-12-15); their board text is in "Held off the board" at the end, and they return to `NEXT.md` on the operator's word.
 

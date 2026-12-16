@@ -9,7 +9,7 @@ that follows them, including the joint accounts and CT600 filing on prod (CT38 f
 for the public). Companies House
 filing and the Companies House forms' unhide on prod (UH4) are live; their plan is `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_COMPANIES_HOUSE_APPROVAL.md`.
 
-Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); HMRC accepted its amended return on 2026-11-28. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (OCT7, CT25, CT26; CT34 to CT37 landed, CT36's screenshots in private 5572f48, CT37's release record in private `hmrc/ct/RELEASE_RECORD_2026-12-14.md`); OCT7, CT25 and CT26 are held off the board (operator, 2026-12-15), their board text in "Held off the board" at the end, and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28). OCT7, CT25 and CT26 are held off the board (operator, 2026-12-15); their board text is in "Held off the board" at the end, and they return to `NEXT.md` on the operator's word.
+Status (2026-11-27): the CT600 and the joint filing are open to the public on prod (UH7, wave set cobalt, PR #877). HMRC accepted DIY Accounting Limited's Company Tax Return for the period to 31 March 2026 on 2026-11-25 through Submit on prod (record `../private.diyaccounting.co.uk/hmrc/ct/own-filing-2026-03-31/README.md`); HMRC accepted its amended return on 2026-11-28. Companies House accepted the accounts the same night (submission 000001; record `../private.diyaccounting.co.uk/companies-house/own-filing-2026-03-31/README.md`). The open work is the recognition track (OCT7, CT25, CT26; CT34 to CT37 landed, CT36's screenshots in private 5572f48, CT37's release record in private `hmrc/ct/RELEASE_RECORD_2026-12-14.md`); OCT7, CT25 and CT26 are held off the board (operator, 2026-12-15), and this plan keeps the briefs. The CT600 (2027) changes are built against the final RIM V1.995 once HMRC publishes it, from `../private.diyaccounting.co.uk/hmrc/ct/forms-2027-draft/COMPARISON_CT600_2027.md`; until then the product builds against V1.994 and no row waits on V1.995 (operator, 2026-11-28). OCT7, CT25 and CT26 are held off the board (operator, 2026-12-15); their board text is in "Held off the board" at the end, and they return to `NEXT.md` on the operator's word.
 
 ## User assertions
 
@@ -17,13 +17,13 @@ Status (2026-11-27): the CT600 and the joint filing are open to the public on pr
 
 ## Board
 
-The rows below are this plan's open work, the recognition track, boarded on `NEXT.md` (operator, 2026-11-30). The briefs are in the section "Open tasks of the recognition track".
+The rows below are the recognition track. CT34 to CT37 are done; OCT7, CT25 and CT26 are held off the board (operator, 2026-12-15). The briefs are in the section "Open tasks of the recognition track".
 
 | Id | What | Files | Model | Blocked by |
 |---|---|---|---|---|
 | CT36 | The site says which Company Tax Returns Submit files and which it does not (conditions 1 and 3); the code is on `main` (PR #919); the three prod screenshots are in `../private.diyaccounting.co.uk/hmrc/ct/evidence/CT36-scope/` (private 5572f48, prod-d683bd2, 2026-12-13) Done: private 5572f48. | 0, and 3 screenshots in private | Haiku | — |
 | CT37 | One record of our own tests and of ETS on the release commit; `RELEASE_RECORD_<date>.md` (conditions 2 and 3) | 0, and 1 in private | Sonnet | CT36 |
-| OCT7 | The operator confirms to SDST that the product is ready and asks for the pack; every sentence has its evidence | 0 | Opus (email draft) | CT37 |
+| OCT7 | The operator confirms to SDST that the product is ready and asks for the pack; every sentence has its evidence | 0 | none (the operator's send) | — |
 | CT25 | Run every scenario in the pack on the test service it names; one checklist row per scenario (C69) | ~3 | Sonnet | SDST's pack, which follows OCT7 |
 | CT26 | Send SDST the scenario XML and the listing answers (C70); SDST's recognition and listing follow (C71) | 0 | Opus (email draft) | CT25 |
 
@@ -74,13 +74,13 @@ The briefs of CT34 to CT36 are in the section "Open tasks of the recognition tra
 
 - [x] **CT37. One record of our own tests and of ETS on the release commit.** Landed 2026-12-14: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_2026-12-14.md` (compliance 49297440133, ETS 49128501665 and 49128504841, the local runs on 0d201556e6). Evidence target: `../private.diyaccounting.co.uk/hmrc/ct/RELEASE_RECORD_<date>.md` with the commit and, for each suite (unit, system, browser, behaviour on the simulator and on ci, `compliance.yml`, CT34's matrix), the command or run id, the counts and the result. The operator approved the matrix's run on the release commit on 2026-11-23: the session runs it when the preconditions hold. Blocked on CT36. **Owner**: Claude Code. **Model**: Sonnet.
 
-- [ ] **OCT7. Confirm to SDST that the product is ready, and ask for the pack.** Email 2 of the draft, brought up to date from CT34 to CT37, stating that the CT600 is open to customers on prod; no sentence stays without its evidence. The operator chose on 2026-11-23 to send no reply to SDST until Email 2 is true. Blocked on CT37. **Owner**: Claude Code (draft), Operator (send). **Model**: Opus.
+- [ ] **OCT7. Confirm to SDST that the product is ready, and ask for the pack.** Email 2 of the draft, brought up to date from CT34 to CT37, stating that the CT600 is open to customers on prod; no sentence stays without its evidence. The operator chose on 2026-11-23 to send no reply to SDST until Email 2 is true; it is, since 2026-12-14. **Owner**: Operator (send). **Model**: Opus.
 
 - [ ] **CT25. Pass the recognition scenarios.** Each scenario in SDST's pack goes to the test service it names (`scripts/hmrc-tpvs-ct600.js`, with B34g1's `--ets` mode for ETS) and passes; the XML and the response of each go to `../private.diyaccounting.co.uk/hmrc/ct/recognition/`, and the checklist gains one row per scenario. A scenario that needs a page or box Submit refuses becomes its own build row. Checklist C69. **Source**: Basic guide for XML software developers, "Software recognition". The operator approved these test filings on 2026-11-23: the session runs each scenario on the test service it names when the preconditions hold. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~3 files. Blocked on SDST's pack, which follows OCT7.
 
 ## Open tasks of the recognition track
 
-CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); the briefs below are their source. Model, size and repository are in each entry. "Blocked by" lists the tasks not yet on `main`.
+CT34 to CT37 are done. OCT7, CT25 and CT26 are held off the board (operator, 2026-12-15); the briefs below are their source. Model, size and repository are in each entry. "Blocked by" lists the tasks not yet on `main`.
 
 **Facts the recognition tasks share (CT34 to CT37 and OCT7).** SDST answered the request for the new applicant's pack on 2026-11-23: recognition is optional, and an application waits until three conditions hold. (1) The technical specifications and the obligations on customers are fully researched, and the product meets them. (2) Testing is comprehensive: extensive use of HMRC's test services, which must include the External Test Service (ETS), and our own thorough product testing. (3) The commercial product is fully matured and ready for release to the market. SDST sends the pack when the operator confirms that the product is ready. SDST's words, the reply's draft, the evidence for each sentence and the review of both are in `../private.diyaccounting.co.uk/hmrc/ct/DRAFT_SDST_CT_RECOGNITION_READINESS_2026-11-23.md`. The ETS user ID, its password and the test UTR stay in the `ci` environment secrets (`HMRC_CT_ETS_SENDER_ID`, `HMRC_CT_ETS_PASSWORD`, `HMRC_CT_ETS_UTR`); no row writes them to a file, a log or a transcript. The release commit is the commit of `main` on which CT34, CT35 and CT36 are merged and no row that changes the Corporation Tax code is open. The CT600 files through HMRC's Transaction Engine XML channel (live `https://transaction-engine.tax.service.gov.uk/submission`, `app/services/hmrcTransactionEngine.js` line 25), authenticated per filing by the company's own Government Gateway user ID and password with Vendor ID 9873 in the URI; the MTD VAT production application's OAuth credentials (CMQAA-531) take no part in it.
 
@@ -89,8 +89,8 @@ CT34 to CT37, OCT7, CT25 and CT26 are rows on `NEXT.md` (operator, 2026-11-30); 
 | CT34 | machine-only | done | nothing | CT37 | submit, private |
 | CT35 | machine-only | done | nothing | CT37 | private, submit |
 | CT36 | machine-only | done (private 5572f48; CT38 on prod, prod-42ca648) | nothing | CT37 | submit, private |
-| CT37 | machine-only | ready (release commit 0d201556e6, prod-0d20155) | nothing | OCT7 | private |
-| OCT7 | machine-ask (draft), operator sends | blocked | CT37 | CT25 (through SDST's pack) | private |
+| CT37 | machine-only | done (`RELEASE_RECORD_2026-12-14.md`, release commit 0d201556e6) | nothing | OCT7 | private |
+| OCT7 | human-driven (the send; the draft is ready) | ready | nothing | CT25 (through SDST's pack) | private |
 | CT25 | machine-only | blocked | SDST's pack, which follows OCT7 | CT26 | submit, private |
 | CT26 | machine-ask (draft), operator sends | blocked | CT25 | SDST's recognition and listing (C71) | private |
 
@@ -138,9 +138,8 @@ flowchart LR
     end
 ```
 
-- CT34, CT35: landed; CT36: ready (CT38 on prod, prod-42ca648)
-- CT37: blocked by CT36 (the release commit)
-- OCT7: blocked by CT37
+- CT34 to CT37: landed
+- OCT7: ready, the operator sends Email 2
 - CT25: blocked by SDST's pack, which follows OCT7; CT26 by CT25
 
 ## Designs

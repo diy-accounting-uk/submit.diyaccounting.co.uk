@@ -3,7 +3,7 @@
 
 # PLAN_PRODUCT_INVESTMENTS_AND_CAPITAL_LOSSES
 
-Status: held off the board by the operator (2026-12-15). Planning only; no task is on `NEXT.md`. The customer's reply goes out separately with what Submit files today.
+Status: held off the board by the operator (2026-12-15). Planning only; no task is on `NEXT.md`. The customer's reply went out on 2026-12-15 with what Submit files today.
 
 ## Operator assertions (verbatim)
 
@@ -15,7 +15,7 @@ Status: held off the board by the operator (2026-12-15). Planning only; no task 
 
 ## The case
 
-A customer's company (support@, 2026-12-11 and 2026-12-14; reply draft `../private.diyaccounting.co.uk/support/DRAFT_SHARES_SOLD_AT_A_LOSS_BOND_COMMERCE_2026-12-15.md`) uses the Company package for the year to 28 February 2026. It bought shares in other companies, holds some at the year end and sold some in the year at a loss. The shares were recorded as a bank payment with code LDR (long-term debtor), as the reply of 2026-12-11 said.
+A customer's company (support@, 2026-12-11 and 2026-12-14; reply `../private.diyaccounting.co.uk/support/EMAIL_SHARES_SOLD_AT_A_LOSS_BOND_COMMERCE_2026-12-15.md`) uses the Company package for the year to 28 February 2026. It bought shares in other companies, holds some at the year end and sold some in the year at a loss. The shares were recorded as a bank payment with code LDR (long-term debtor), as the reply of 2026-12-11 said.
 
 ## What fails today
 
