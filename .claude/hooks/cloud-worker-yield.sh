@@ -7,7 +7,8 @@
 # spreadsheets-cloud-<codename>); in every other session it exits with no output. The same file is in the
 # submit and the spreadsheets repository.
 #
-#   PermissionRequest  denies the call that would show a prompt.
+#   PermissionRequest  allows the two approved Bash commands (approved_command) and denies every other
+#                      call that would show a prompt.
 #   PreToolUse         denies AskUserQuestion, EnterPlanMode and a WrapUp that carries a question.
 #   Stop               continues the turn when it ends on a question, or when a task of the queue
 #                      has no done or not-done push and nothing runs in the background.
@@ -40,6 +41,24 @@ continue_turn() {
   exit 0
 }
 
+# The two commands that the operator approved for a worker, each as the whole command: the program, plain
+# words, an output redirect to a file under /tmp, 2>&1 and a final &. Any other shell syntax (; && || |
+# backtick $( ) newline, a variable, a glob, a quote, an input redirect) makes it another command. dockerd
+# may not take an option that opens the daemon or changes who controls it, by flag or by a config file.
+approved_command() {
+  local command=$1 word='[A-Za-z0-9._/:=,-]+' arg
+  local ending="( +>>? *(/tmp/$word))?( +2>&1)?( +&)?"
+  local dockerd="^dockerd(( +$word)*)$ending\$"
+  local sheet_host="^node +scripts/collabora-sheet-host\.js( +$word)*$ending\$"
+  [[ $command != *..* ]] || return 1
+  [[ $command =~ $sheet_host ]] && return 0
+  [[ $command =~ $dockerd ]] || return 1
+  for arg in ${BASH_REMATCH[1]}; do
+    [[ $arg =~ ^-[A-Za-z]*[HG] || $arg =~ ^--(host|group|authorization-plugin|config-file)(=|$) ]] && return 1
+  done
+  return 0
+}
+
 # The tasks of .collab/<codename>.md on collab whose branch is missing or whose tip is not done or not-done.
 open_tasks() {
   local row tip
@@ -53,6 +72,10 @@ open_tasks() {
 
 case $(field .hook_event_name) in
   PermissionRequest)
+    if [ "$(field .tool_name)" = Bash ] && approved_command "$(field .tool_input.command)"; then
+      jq -n '{hookSpecificOutput:{hookEventName:"PermissionRequest",decision:{behavior:"allow"}}}'
+      exit 0
+    fi
     jq -n --arg m "No person answers prompts in this worker session. Do not retry this call, and do not get its result another way. When the task can go on without it, go on and name it in the report. When it cannot: $yield" \
       '{hookSpecificOutput:{hookEventName:"PermissionRequest",decision:{behavior:"deny",message:$m}}}'
     ;;

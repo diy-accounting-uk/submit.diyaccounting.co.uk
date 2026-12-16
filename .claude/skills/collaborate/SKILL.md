@@ -159,6 +159,10 @@ continues a turn that ends on a question, or that ends with nothing in the backg
 of the queue has no `done` or `not-done` push. Never repeat a denied call, and never get its result
 another way.
 
+The hook allows two commands with no prompt: `dockerd` and `node scripts/collabora-sheet-host.js`,
+each as its own Bash call with plain arguments, an optional redirect to a file under `/tmp`, `2>&1`
+and a final `&`. Wait for readiness in a separate Bash call.
+
 ## In a spreadsheets clone
 
 A `spreadsheets-cloud-<codename>` repository holds the spreadsheets repository. These rules
