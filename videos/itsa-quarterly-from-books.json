@@ -11,7 +11,7 @@
     "web/public/hmrc/itsa/selfEmploymentPeriod.html"
   ],
   "hmrcServices": ["mtd-vat", "mtd-income-tax"],
-  "environments": ["ci"],
+  "environments": ["simulator"],
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -401,6 +401,7 @@
           "dwellMs": 600,
           "instruction": "Check the income and expenses in the record against your book."
         },
+        { "action": "rest" },
         {
           "action": "hold",
           "ms": 2500
