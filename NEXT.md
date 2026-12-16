@@ -68,6 +68,7 @@ The diya-gl.co.uk row (DGS24) uses `../private.diyaccounting.co.uk/engineering/s
 
 ## Machine-ask
 
+- [ ] **VXL10. Three public Income Tax videos say one sentence twice.** `itsa-quarterly-from-books` (line 304), `itsa-quarterly-from-excel-sole-trader` (line 563) and `itsa-quarterly-from-excel-taxi` (line 528) in `videos/` each point at "Period" and then at "HMRC reference" on the result with the same caption, "The result shows the period and the HMRC reference.", so the narrator repeats it about 12 seconds later. `itsa-quarterly-update` had the same fault; its fix removed the second `point`, its `rest` and its `hold`. Do: make the same change in the three scripts, add a check to `app/unit-tests/video/scriptSchema.test.js` that no scene holds one caption on two steps in a row, record on the simulator, and republish. VXL9 records two of the three again, so do both tasks in one pass. Ask: the operator's yes to publish the three new videos and then permanently delete the three that they replace, after a search of listings, private documents and mail for the old ids. **Source**: the look pass of VXL8's recording, 2026-12-16. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit.
 
 ## Human-driven
 
