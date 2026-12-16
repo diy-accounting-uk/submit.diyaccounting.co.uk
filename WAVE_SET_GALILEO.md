@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (9278ebcecc): every row of W1 and the Welsh, but for flint's `rcf1-ch-look2` (from b23704cb1c, with its own Welsh), in work. Then, in order: `ui-ux-pro-max` on the filing results; `main` merged in; garnet the one full gate; the push. The label "Allotment date" has no Welsh until flint's task lands. ETA, read 04:10Z: the push about 06:25Z, the merge about 08:10Z, prod about 09:10Z (a gate of 85 minutes, 70 for ci, 60 for prod).
+State: built, W1 and W2 on one branch, `claude/galileo-w01` (77380ab0d3); every row has landed, with its Welsh, and the filing results passed `visual-review` and `ui-ux-pro-max`. In its one gate on garnet since 2026-12-16 04:17Z, in two tasks: `gate-a-9278ebc` (Java, the connector tests, the simulator suites that the last landing cannot reach), then `gate-b-77380ab` (npm test, the browser tests, the lint gates, the Companies House and Company Tax Return suites). Then `claude/galileo-set` from the gated tree, one push, one PR. ETA, read 04:45Z: the push about 06:30Z, the merge about 08:15Z, prod about 09:15Z (70 minutes for ci, 60 for prod).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -68,7 +68,7 @@ State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/
 |---|---|---|---|
 | look | RCF1's Welsh strings (`npm run build:welsh`, `i18n/cy.toml`), `visual-review` of the result panels, `ui-ux-pro-max` on the filing journeys | Sonnet | `i18n/cy.toml`, the generated Welsh pages |
 
-State: pending.
+State: landed on `claude/galileo-w01`, so the set has no `claude/galileo-w02`.
 
 ### Spreadsheets W1 (`claude/galileo-w01` in `../spreadsheets.diyaccounting.co.uk`, from `origin/main`)
 
