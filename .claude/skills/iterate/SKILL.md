@@ -176,9 +176,9 @@ every slot is held; `main` deploys to prod and takes no ci slot.
 `/watch` arms `scripts/watch-ci.sh` as a Monitor for 30 minutes; re-arm on every expiry notice
 while anything in scope is in flight. A red is diagnosed from the run's own jobs and logs
 (`gh api .../jobs/<id>/logs --allow-escape-sequences`, tee'd, then grep), the whole run's failures
-gathered before any fix, the layer named. The fix rides on the same batch branch as a second
-commit; never push while a deploy of that branch is in flight, and remember a redeploy of the same
-branch reuses its deployment name and the first set's self-destruct clock. A scheduled deploy of a
+gathered before any fix, the layer named. The round's fixes ride on the same batch branch in one
+push (`/watch`, "Push discipline"). A redeploy of the same branch reuses its deployment name and
+the first set's self-destruct clock. A scheduled deploy of a
 head the push deploy already covered is cancelled before its first stack job; a duplicate that has
 started a stack job is left to finish.
 
@@ -234,3 +234,17 @@ deployment with stacks standing, then dispatches `destroy-ci.yml` and prints the
 
 Each cycle ends with one line per PR merged (number, rows, merge commit), the live prod set, the
 open alarm issues, and what the next cycle starts with or why the loop stopped.
+
+Then one ETA line for each open PR or wave: its next step and its time on prod, in UTC
+(`galileo W2: gate running; prod 16:40Z`). Work the ETA out as follows:
+
+1. List the steps left to prod: each wave's gate, the set gate, the push deploy, the ci proofs,
+   the merge, `main`'s deploy, the prod proofs.
+2. Give each step the time the same step took in the last set. Read the deploy and test times
+   with `gh run list --workflow <file> --branch <branch> --json createdAt,updatedAt,conclusion`.
+   Read the gate times from the state lines of the last set's plan.
+3. Add the times to now. A step that runs now counts only its time left.
+
+Send a `PushNotification`, one line under 200 characters, on these events only: a PR merges, a set
+reaches prod, an ETA moves later by one hour or more. The notification when the loop stops
+("Pacing") is the one other.

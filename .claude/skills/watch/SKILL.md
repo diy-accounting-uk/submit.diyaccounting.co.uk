@@ -146,6 +146,11 @@ action. The repository is not the only variable.
 has more than one, so check each. Confirm by reading the runs, not by assuming elapsed time. A
 cancelled deploy mid-change leaves infrastructure part-applied, which costs more than the wait.
 
+**Push once per CI round on an open PR.** Each push of a PR branch starts `deploy.yml`, and the
+next push cancels it. When a round ends, gather every failure of that round and every finding of
+the ci proofs. Land all their fixes on the branch, run their blast radius locally, then push once.
+Then wait for the next round.
+
 Verification that mirrors the gate matters as much: a YAML parse is not what CI runs. The
 `validate workflow syntax` job runs actionlint with a specific ignore list, so run that same
 command before pushing a workflow change.

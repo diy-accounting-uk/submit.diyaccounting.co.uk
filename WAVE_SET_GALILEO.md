@@ -40,10 +40,10 @@ Beside (no pull request; run at any time):
 
 | Row | Why |
 |---|---|
-| CWY1 | `.claude/**` only, which goes straight to `main` (the docs exception) |
-| FPB1, ETA1, EVD1 | `.md` and `.claude/**` only, straight to `main` (operator, 2026-12-16); FPB1 and ETA1 land before galileo's first push, so the set runs under them |
-| AL54 | a diagnosis and a setting first; a code change, if one, joins submit W1 as its own batch |
-| DGS13, SUB6, ECR1, OWB1, DLB1 | proofs and reviews of what is on prod already |
+| CWY1 | the rule and the hook are on `main`; its proof runs during the set |
+| FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
+| AL54 | a setting, on the operator's yes; no code change |
+| SUB6, ECR1 | proofs of what is on prod already |
 | ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
 
 Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | plugin | OFW1 | Sonnet | `mcp/test/plugin.test.js` |
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 
-State: building since 2026-12-16 01:20Z on the cloud workers: anvil WAF4, bugle ACT1, jasper OFW1, flint RCF1 (design, then the Income Tax pages); garnet integrates and gates. RCF1's Companies House, VAT, CT600 and caption parts go out when flint's design is pushed.
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01`: OFW1 ba88b3eb93, RCF1's shared panel and self-employment quarterly page. Building: anvil WAF4; bugle ACT1; flint RCF1 Income Tax pages (`rcf1-itsa`); harbour RCF1 Companies House, VAT and CT600 (`rcf1-ch`); cyclone RCF1 scene captions (`rcf1-videos`). RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -93,7 +93,7 @@ State: pending.
 |---|---|---|---|
 | deps | DEP10 | Sonnet | `package.json`, `package-lock.json` |
 
-State: building since 2026-12-16 01:20Z: a local agent, because no worker holds the www repository.
+State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 passed); on prod as www PR #69, merged as 7023863, 2026-12-16; Dependabot #155 reads fixed.
 
 ## Gates
 

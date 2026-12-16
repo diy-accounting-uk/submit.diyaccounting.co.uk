@@ -126,7 +126,8 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
    The commit uses this session's own trailers, never the worker's `Claude-Session`. Then the
    content proof: `git diff <cloud-ref> <batch> -- <its files>` is empty. A `wip` tip is not
    landed. A `not-done` tip is read: give the cause to the next task, or move the row to the
-   laptop when the cause is in the laptop column.
+   laptop when the cause is in the laptop column. When a `not-done` tip holds a question, answer it in
+   that worker's next task, under a new task id, or ask the operator when the decision is theirs.
 4. **Re-sync.** After a landing, push the batch to every worker that will build on it next:
    `collab-loop.sh sync <codename> <batch>` (fast-forward only). When the worker's copy of the
    batch has moved, push the new head under a new name, `claude/<batch>-<sha7>`, and name that as
@@ -137,7 +138,8 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
    landed), take the next item in this order and send it as a task:
    1. a gate of a batch that is about to be pushed, only when the operator asked for the split
       gate (see "Gates in the cloud"); by default the integrator runs the gate;
-   2. a red CI job's fix on the batch;
+   2. the fixes for every red job of one CI round on the batch, as one task, so they ride one push
+      (`/watch`, "Push discipline");
    3. the next machine-only row of the wave in board order whose files no running task touches;
    4. a review of a landed row by a worker that did not build it.
    Send each task twice: `new-cloud-session.sh post <codename> <task-file>` (the record), then
@@ -158,6 +160,7 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
 8. **Push and merge.** As in `/iterate`: the batch gets one push after its gates pass in the
    cloud, then `/watch`, the ci proofs, `/auto-merge`, `/watch` over `main`, the prod proofs.
    The ci proofs run without asking: the set's start approves them, ci writes included.
+   After the PR is open, push once per CI round (`/watch`, "Push discipline").
 9. **Board.** When a wave lands or a PR merges, `/board` with its write-back, then `/unblock`,
    `/clear-ready` and `/compact-ready`.
 
@@ -360,4 +363,5 @@ commands take `--repo spreadsheets` for that pool:
 ## Report
 
 Each tick that changed something ends with one line per worker (code name, task, status), the
-batch head and its gate state, the laptop's load line, and what the next tick does.
+batch head and its gate state, the laptop's load line, and what the next tick does. The last
+lines are the ETA lines, and the notifications follow, both as in `/iterate` ("Report").
