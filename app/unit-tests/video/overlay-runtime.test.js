@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
+import { WAIT_TIMER_ATTRIBUTE } from "../../../scripts/lib/video/stepStill.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const runtimeSource = fs.readFileSync(path.join(__dirname, "../../../scripts/lib/video/overlay-runtime.js"), "utf8");
@@ -230,6 +231,17 @@ describe("overlay-runtime.js", () => {
     const word = findByText(globalThis.document.documentElement, "permission");
     expect(word).not.toBeNull();
     expect(word.style.color).toBe("#ffd166");
+  });
+
+  test("timerStart() shows the wait timer on the element the step still hides", () => {
+    const svc = loadRuntime();
+    svc.timerStart("Waiting for HMRC", 5000);
+
+    const label = findByText(globalThis.document.documentElement, "Waiting for HMRC");
+    expect(label).not.toBeNull();
+    const pill = label.parentNode;
+    expect(pill.attributes).toHaveProperty(WAIT_TIMER_ATTRIBUTE);
+    expect(pill.style.opacity).toBe("1");
   });
 
   test("rebuilds its elements once they have come loose from the document", () => {

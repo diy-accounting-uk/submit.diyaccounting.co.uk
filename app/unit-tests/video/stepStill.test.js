@@ -13,6 +13,8 @@ import {
   HEADLINE_CARD_ATTRIBUTE,
   CHAPTER_LABEL_ATTRIBUTE,
   POINTER_ATTRIBUTE,
+  WAIT_TIMER_ATTRIBUTE,
+  HEARTBEAT_ATTRIBUTE,
 } from "../../../scripts/lib/video/stepStill.js";
 import { seekArgs } from "../../../scripts/video-walkthrough.js";
 
@@ -63,6 +65,23 @@ describe("writeCardFreeStill", () => {
     expect(page.evaluate).toHaveBeenCalledTimes(2);
     expect(page.evaluate.mock.calls[0][1]).toContain(`[${HEADLINE_CARD_ATTRIBUTE}]`);
     expect(page.evaluate.mock.calls[0][1]).toContain(`[${POINTER_ATTRIBUTE}]`);
+  });
+
+  it("hides the wait timer in the still, in the screenshot style and on the element", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "step-still-"));
+    const page = { screenshot: vi.fn().mockResolvedValue(undefined), evaluate: vi.fn().mockResolvedValue(undefined) };
+    await writeCardFreeStill(page, path.join(dir, "stills"), "submit", 0);
+    expect(page.screenshot.mock.calls[0][0].style).toContain(`[${WAIT_TIMER_ATTRIBUTE}]`);
+    expect(page.evaluate.mock.calls[0][1]).toContain(`[${WAIT_TIMER_ATTRIBUTE}]`);
+    expect(page.evaluate.mock.calls[1][1]).toContain(`[${WAIT_TIMER_ATTRIBUTE}]`);
+  });
+
+  it("hides the heartbeat pixel in the still", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "step-still-"));
+    const page = { screenshot: vi.fn().mockResolvedValue(undefined), evaluate: vi.fn().mockResolvedValue(undefined) };
+    await writeCardFreeStill(page, path.join(dir, "stills"), "submit", 0);
+    expect(page.screenshot.mock.calls[0][0].style).toContain(`[${HEARTBEAT_ATTRIBUTE}]`);
+    expect(page.evaluate.mock.calls[0][1]).toContain(`[${HEARTBEAT_ATTRIBUTE}]`);
   });
 });
 

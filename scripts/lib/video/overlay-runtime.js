@@ -98,6 +98,7 @@
     root.appendChild(headlineBox);
 
     timerPill = document.createElement("div");
+    timerPill.setAttribute("data-svc-timer", "");
     timerPill.style.cssText =
       "position:absolute;padding:8px 14px;border-radius:20px;background:rgba(12,14,18,0.82);" +
       "border:1px solid rgba(255,255,255,0.25);font:16px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;" +
@@ -124,6 +125,7 @@
     root.appendChild(timerPill);
 
     heartbeatEl = document.createElement("div");
+    heartbeatEl.setAttribute("data-svc-heartbeat", "");
     heartbeatEl.style.cssText = "position:absolute;top:0;left:0;width:2px;height:2px;background:#000001;";
     root.appendChild(heartbeatEl);
 
