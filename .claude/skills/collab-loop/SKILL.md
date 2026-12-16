@@ -362,4 +362,5 @@ commands take `--repo spreadsheets` for that pool:
 ## Report
 
 Each tick that changed something ends with one line per worker (code name, task, status), the
-batch head and its gate state, the laptop's load line, and what the next tick does.
+batch head and its gate state, the laptop's load line, and what the next tick does. The last
+lines are the ETA lines, and the notifications follow, both as in `/iterate` ("Report").
