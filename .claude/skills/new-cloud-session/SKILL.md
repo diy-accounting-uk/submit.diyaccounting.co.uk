@@ -243,6 +243,10 @@ Facts behind the table, read on 2026-11-17:
   `.claude/settings.json`, in `ANTHROPIC_MODEL` or on the start link does not set a cloud session's
   model (mechanical-librarian's `new-cloud-session` skill, "The model", tried 2026-11-20). Without
   `--permission-mode auto` a CLI start shows "Accept edits" where a form start shows "Auto".
+- A cloud session reads the hooks and the `deny` and `ask` rules of the repository's
+  `.claude/settings.json`, and ignores its `allow` rules. In a worker session the hook
+  `.claude/hooks/cloud-worker-yield.sh` denies each call that would wait on a person (the
+  `collaborate` skill, "Never wait on a person").
 - The link of method b and the steps of method c set no model: in the new-session form choose
   **Opus 5.5** and **medium** before sending. In a session that has started, send
   `/model claude-opus-5-5`, confirm **Switch model**, then send `/effort medium`. The model and the

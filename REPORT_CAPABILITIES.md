@@ -6755,8 +6755,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** collaborate checks Node 24, JDK 25, node_modules, a Playwright browser and the timeout variables, and stops when one is missing. It makes an ssh-ed25519 key pair once per VM and pushes the public key to .collab/<codename>.pub on the collab branch, so the coordinator can hand it AWS credentials. On a task it branches claude/<codename>-<row> from the named base, builds the row, runs the named gates, and pushes to its own work repository. The last commit body carries the report and a Collab-Status trailer. The --loop form polls .collab/<codename>.md on the collab branch every 10 minutes.
 - **Run:** `/collaborate <codename>`; `/collaborate <codename> --loop`
 - **Entry:** `.claude/skills/collaborate/SKILL.md`
-- **Files:** .claude/skills/collaborate/SKILL.md
-- **Keywords:** collaborate, cloud worker, claude code on the web, work repository, submit-cloud, spreadsheets-cloud, npm test router, verdict, report-back contract, collab branch, poll loop, aws credentials, age, aws-handoff
+- **Files:** .claude/skills/collaborate/SKILL.md, .claude/hooks/cloud-worker-yield.sh
+- **Keywords:** collaborate, cloud worker, claude code on the web, work repository, submit-cloud, spreadsheets-cloud, npm test router, verdict, report-back contract, collab branch, poll loop, permission prompt, question, aws credentials, age, aws-handoff
 - **Related:** DEV-65
 
 #### DEV-67 Run the delivery loop with the cloud workers doing the compute
@@ -9533,6 +9533,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - period key hidden: [HMRC-28](#hmrc-28-format-and-match-hmrc-obligations)
 - period of account split: [SITE-36](#site-36-compute-due-dates-from-sourced-rules)
 - permission grant: [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants)
+- permission prompt: [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - perplexitybot: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - personal allowance: [SS-19](#ss-19-update-annual-hmrc-tax-rate-data)
 - personal code: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
@@ -9710,6 +9711,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - qr code: [SITE-19](#site-19-generate-qr-codes), [BILL-06](#bill-06-generate-a-token-charged-pass), [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow)
 - qualifier: [BILL-41](#bill-41-backfill-the-stripe-test-mode-qualifier)
 - quarterly update: [HMRC-10](#hmrc-10-retrieve-itsa-obligations), [HMRC-12](#hmrc-12-submit-and-manage-self-employment-periodic-updates), [HMRC-14](#hmrc-14-submit-and-manage-uk-property-periodic-updates), [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
+- question: [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - queue deploys: [OPS-11](#ops-11-queue-ci-branch-deploys-in-creation-order)
 - queue not cancel: [SS-36](#ss-36-deploy-the-spreadsheets-and-diya-gl-sites)
 - queue processing: [SITE-09](#site-09-track-and-poll-async-api-requests)

@@ -11,8 +11,8 @@ description: Run this Claude Code cloud session as a worker for the local coordi
 - **Does:** collaborate checks Node 24, JDK 25, node_modules, a Playwright browser and the timeout variables, and stops when one is missing. It makes an ssh-ed25519 key pair once per VM and pushes the public key to .collab/<codename>.pub on the collab branch, so the coordinator can hand it AWS credentials. On a task it branches claude/<codename>-<row> from the named base, builds the row, runs the named gates, and pushes to its own work repository. The last commit body carries the report and a Collab-Status trailer. The --loop form polls .collab/<codename>.md on the collab branch every 10 minutes.
 - **Run:** `/collaborate <codename>`; `/collaborate <codename> --loop`
 - **Entry:** `.claude/skills/collaborate/SKILL.md`
-- **Files:** .claude/skills/collaborate/SKILL.md
-- **Keywords:** collaborate, cloud worker, claude code on the web, work repository, submit-cloud, spreadsheets-cloud, npm test router, verdict, report-back contract, collab branch, poll loop, aws credentials, age, aws-handoff
+- **Files:** .claude/skills/collaborate/SKILL.md, .claude/hooks/cloud-worker-yield.sh
+- **Keywords:** collaborate, cloud worker, claude code on the web, work repository, submit-cloud, spreadsheets-cloud, npm test router, verdict, report-back contract, collab branch, poll loop, permission prompt, question, aws credentials, age, aws-handoff
 - **Related:** DEV-65
 @end-capability -->
 
@@ -141,6 +141,24 @@ gate that cannot run here),
 push the branch with one commit (`git commit --allow-empty` when nothing changed) whose body says
 why, with `Collab-Status: not-done`.
 
+## Never wait on a person
+
+No person watches this session. When you meet a decision that the brief does not give, a missing
+permission or an ambiguity:
+
+1. Push what you have with `Collab-Status: not-done` (or `wip`) and the question in the commit body,
+   on the `Question:` line of the report. Give the options and the one you would take.
+2. Send the relay line, then take the next task of your queue.
+
+Never ask in this session, and never end a turn on a question. The coordinator answers in the next
+task or asks the operator.
+
+`.claude/hooks/cloud-worker-yield.sh` enforces this in a worker session. It denies each call that
+would show a permission prompt, `AskUserQuestion`, `EnterPlanMode` and a `WrapUp` with an `ask`. It
+continues a turn that ends on a question, or that ends with nothing in the background while a task
+of the queue has no `done` or `not-done` push. Never repeat a denied call, and never get its result
+another way.
+
 ## In a spreadsheets clone
 
 A `spreadsheets-cloud-<codename>` repository holds the spreadsheets repository. These rules
@@ -238,6 +256,7 @@ or `age` fails, the task is `not-done` with the error in the body.
 
 Changed: <what changed and why>
 Not done: <what the brief asked for that this commit does not do, or "nothing">
+Question: <the decision or the permission you need, the options and your choice; leave the line out when there is none>
 Adjacent bugs: <path:line and the bug, one a line, or "none">
 Commands:
 - `<command>`: <counts, for example 412 passed, 0 failed>

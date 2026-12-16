@@ -126,7 +126,8 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
    The commit uses this session's own trailers, never the worker's `Claude-Session`. Then the
    content proof: `git diff <cloud-ref> <batch> -- <its files>` is empty. A `wip` tip is not
    landed. A `not-done` tip is read: give the cause to the next task, or move the row to the
-   laptop when the cause is in the laptop column.
+   laptop when the cause is in the laptop column. When a `not-done` tip holds a question, answer it in
+   that worker's next task, under a new task id, or ask the operator when the decision is theirs.
 4. **Re-sync.** After a landing, push the batch to every worker that will build on it next:
    `collab-loop.sh sync <codename> <batch>` (fast-forward only). When the worker's copy of the
    batch has moved, push the new head under a new name, `claude/<batch>-<sha7>`, and name that as

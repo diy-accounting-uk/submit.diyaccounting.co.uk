@@ -50,6 +50,38 @@
             "statusMessage": "Checking push target"
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion|EnterPlanMode|WrapUp",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-worker-yield.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-worker-yield.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-worker-yield.sh",
+            "timeout": 60
+          }
+        ]
       }
     ]
   }
