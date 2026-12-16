@@ -13,7 +13,7 @@
 
 ## Status
 
-approved 2026-12-16 (the operator's `/collab-loop galileo`); building wave 1.
+approved 2026-12-16 (the operator's `/collab-loop galileo`); every wave is built: spreadsheets merged, submit on #961.
 
 ## The goal
 
@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: built, W1 and W2 on one branch, `claude/galileo-w01` (77380ab0d3); every row has landed, with its Welsh, and the filing results passed `visual-review` and `ui-ux-pro-max`. In its one gate on garnet since 2026-12-16 04:17Z, in two tasks: `gate-a-9278ebc` (Java, the connector tests, the simulator suites that the last landing cannot reach), then `gate-b-77380ab` (npm test, the browser tests, the lint gates, the Companies House and Company Tax Return suites). Then `claude/galileo-set` from the gated tree, one push, one PR. ETA, read 04:45Z: the push about 06:30Z, the merge about 08:15Z, prod about 09:15Z (70 minutes for ci, 60 for prod).
+State: on submit #961 (`claude/galileo-set`, c520aed25b), opened 2026-12-16 07:38Z. Gated GREEN by garnet on a tree whose code equals that head. Left: the ci proofs, the merge, prod. ETA: the merge about 09:25Z, prod about 10:25Z.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -78,7 +78,7 @@ State: landed on `claude/galileo-w01`, so the set has no `claude/galileo-w02`.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: on spreadsheets #253 (`claude/galileo-set`, 9243306a6). Gated GREEN by husky on ebea207af; the three-label commit after it passed the four specs it reaches, and the pull request's CI runs the full tiers on it. FPB1's copy is on `main`.
+State: merged as 2c608c387 (#253), 2026-12-16 07:32Z. Left: prod, then MAN28's, DGS23's and SUB6's proofs. FPB1's copy is on `main`.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
