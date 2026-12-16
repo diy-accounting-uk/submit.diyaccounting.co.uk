@@ -10647,7 +10647,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 44455429671,
+      "sourceRun": 49779278758,
       "sourceArtifact": "video-short-submit-return-prod",
       "videoFile": "target/videos/video-short-submit-return-prod/short-submit-return.mp4",
       "captionFile": "target/videos/video-short-submit-return-prod/short-submit-return.vtt",
@@ -10656,7 +10656,7 @@
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "submit VAT return", "VAT return online", "MTD VAT", "HMRC"],
       "categoryId": "27",
-      "videoId": "Bql-v-1P2M0",
+      "videoId": "IoGNd7chYfg",
       "walkthrough": [
         {
           "scene": "home",
@@ -10666,9 +10666,9 @@
           "thumb": "videos/short-submit-return/home-thumb.webp",
           "full": "videos/short-submit-return/home.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1058
         },
         {
           "scene": "obligations-form",
@@ -10688,7 +10688,7 @@
           "headline": "The open period",
           "caption": "An open period needs a return.",
           "instruction": "Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one.",
-          "startSeconds": 21,
+          "startSeconds": 23,
           "thumb": "videos/short-submit-return/results-thumb.webp",
           "full": "videos/short-submit-return/results.webp",
           "thumbWidth": 480,
@@ -10701,13 +10701,13 @@
           "headline": "Fill in the return",
           "caption": "Type the nine boxes from your records. Tick the declaration.",
           "instruction": "Tick the declaration that the information is true and complete.",
-          "startSeconds": 31,
+          "startSeconds": 30,
           "thumb": "videos/short-submit-return/submit-form-thumb.webp",
           "full": "videos/short-submit-return/submit-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 398,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 830
         },
         {
           "scene": "submit",
@@ -10727,13 +10727,31 @@
           "headline": "Submitted",
           "caption": "Period: the quarter this return covers. Form bundle number: HMRC's reference for this return.",
           "instruction": "Check the period and note the form bundle number on the receipt.",
-          "startSeconds": 68,
+          "startSeconds": 71,
           "thumb": "videos/short-submit-return/receipt-thumb.webp",
           "full": "videos/short-submit-return/receipt.webp",
           "thumbWidth": 480,
           "thumbHeight": 518,
           "fullWidth": 1000,
           "fullHeight": 1080
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Ask HMRC"
+        },
+        {
+          "startSeconds": 24,
+          "label": "Fill in the return"
+        },
+        {
+          "startSeconds": 60,
+          "label": "Submit"
+        },
+        {
+          "startSeconds": 82,
+          "label": "Submitted"
         }
       ]
     },
