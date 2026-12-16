@@ -7,6 +7,7 @@
 
 import { randomUUID } from "crypto";
 import { getSelfEmploymentPeriodsForScenario } from "../scenarios/itsa-self-employment-periods.js";
+import { datedPeriodsFor } from "../state/store.js";
 
 /**
  * Validate National Insurance number format (two letters, six digits, one suffix letter).
@@ -53,6 +54,8 @@ export function apiEndpoint(app) {
 
     res.setHeader("Content-Type", "application/json");
     res.setHeader("x-correlationid", randomUUID());
-    res.json({ periods: result.periods });
+    // The quarters filed for this business in the tax year, once any is held; the canned list before then.
+    const held = datedPeriodsFor(nino, businessId, taxYear);
+    res.json({ periods: held.length > 0 ? held : result.periods });
   });
 }

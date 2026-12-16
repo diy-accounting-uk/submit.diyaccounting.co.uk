@@ -7,6 +7,18 @@
 
 import { randomUUID } from "crypto";
 import { getItsaObligationsForScenario } from "../scenarios/itsa-obligations.js";
+import { getListedBusinesses } from "../state/store.js";
+
+/**
+ * The default obligations with each business named as the business list last named the first business of its type,
+ * so a person who picked a business from that list sees its obligations. A type the list did not name keeps its fixed ID.
+ */
+function namedAsListed(obligations, listedBusinesses) {
+  return obligations.map((business) => {
+    const listed = listedBusinesses.find((candidate) => candidate.typeOfBusiness === business.typeOfBusiness);
+    return listed ? { ...business, businessId: listed.businessId } : business;
+  });
+}
 
 /**
  * Validate National Insurance number format (two letters, six digits, one suffix letter).
@@ -40,7 +52,7 @@ export function apiEndpoint(app) {
       return res.status(result.status).json(result.body);
     }
 
-    let obligations = result.obligations;
+    let obligations = govTestScenario ? result.obligations : namedAsListed(result.obligations, getListedBusinesses(nino));
     if (status) {
       obligations = obligations
         .map((business) => ({

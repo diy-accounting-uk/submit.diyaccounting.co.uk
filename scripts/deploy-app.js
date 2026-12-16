@@ -18,6 +18,11 @@
 //
 // Usage:
 //   node scripts/deploy-app.js [--deployment <name>] [--skip-docker] [--skip-lambdas] [--skip-web]
+//   GOOGLE_DRIVE_PICKER_API_KEY="$(gh variable get GOOGLE_DRIVE_PICKER_API_KEY -R diy-accounting-uk/submit.diyaccounting.co.uk)" npm run deploy:app-prod -- …
+//
+// The .env files leave GOOGLE_DRIVE_PICKER_API_KEY blank because the pipeline takes it from a GitHub
+// variable. Before it uploads anything, a run that syncs the web reads the submit.env the deployment
+// serves and stops when its own would blank a setting the live one holds; the second line supplies the key.
 //
 // Prerequisites:
 //   - AWS SSO profile of the environment: . ./scripts/aws-use-submit-profile.sh ci (or prod)
@@ -314,7 +319,7 @@ async function updateLambdas(config) {
 
 // --- Step 4: Sync web assets to S3 ---
 
-function syncWebAssets(config) {
+function syncWebAssets(config, submitEnv) {
   console.log("=== Step 4: Sync Web Assets to S3 ===\n");
 
   // Create temp directory for web assets
@@ -367,34 +372,7 @@ function syncWebAssets(config) {
       console.log(`  Injected RUM config into ${htmlFiles.length} HTML files`);
     }
 
-    // Generate submit.env
-    console.log("Generating submit.env...");
-    const cognitoClientId = resolveCognitoClientId(config);
-    const cognitoBaseUri = process.env.COGNITO_BASE_URI || `https://${config.environmentName}-auth.diyaccounting.co.uk`;
-    const submitEnv = [
-      `COGNITO_CLIENT_ID=${cognitoClientId}`,
-      `COGNITO_BASE_URI=${cognitoBaseUri}`,
-      "",
-      `HMRC_CLIENT_ID=${process.env.HMRC_CLIENT_ID || ""}`,
-      `HMRC_BASE_URI=${process.env.HMRC_BASE_URI || ""}`,
-      "",
-      `HMRC_SANDBOX_CLIENT_ID=${process.env.HMRC_SANDBOX_CLIENT_ID || ""}`,
-      `HMRC_SANDBOX_BASE_URI=${process.env.HMRC_SANDBOX_BASE_URI || ""}`,
-      "",
-      `COMPANIES_HOUSE_CLIENT_ID=${process.env.COMPANIES_HOUSE_CLIENT_ID || ""}`,
-      `COMPANIES_HOUSE_IDENTITY_BASE_URI=${process.env.COMPANIES_HOUSE_IDENTITY_BASE_URI || ""}`,
-      `COMPANIES_HOUSE_FILING_BASE_URI=${process.env.COMPANIES_HOUSE_FILING_BASE_URI || ""}`,
-      `COMPANIES_HOUSE_GATEWAY_TEST=${process.env.COMPANIES_HOUSE_GATEWAY_TEST || ""}`,
-      "",
-      `DIY_SUBMIT_BASE_URL=${process.env.DIY_SUBMIT_BASE_URL || ""}`,
-      `DIYA_GL_BASE_URL=${process.env.DIYA_GL_BASE_URL || ""}`,
-      `GA4_MEASUREMENT_ID=${process.env.GA4_MEASUREMENT_ID || ""}`,
-      `UET_TAG_ID=${process.env.UET_TAG_ID || ""}`,
-      "",
-      `GOOGLE_DRIVE_CLIENT_ID=${process.env.GOOGLE_DRIVE_CLIENT_ID || ""}`,
-      `GOOGLE_DRIVE_PICKER_API_KEY=${process.env.GOOGLE_DRIVE_PICKER_API_KEY || ""}`,
-      "",
-    ].join("\n");
+    console.log("Writing submit.env...");
     fs.writeFileSync(path.join(tmpWebDir, "submit.env"), submitEnv);
 
     publishExperiments(tmpWebDir);
@@ -440,6 +418,108 @@ function updatePageRouter(config, tmpDir) {
     silent: true,
   });
   console.log("  Page router published.\n");
+}
+
+// The submit.env the web step publishes, from this run's environment.
+function buildSubmitEnv(config) {
+  const cognitoClientId = resolveCognitoClientId(config);
+  const cognitoBaseUri = process.env.COGNITO_BASE_URI || `https://${config.environmentName}-auth.diyaccounting.co.uk`;
+  return [
+    `COGNITO_CLIENT_ID=${cognitoClientId}`,
+    `COGNITO_BASE_URI=${cognitoBaseUri}`,
+    "",
+    `HMRC_CLIENT_ID=${process.env.HMRC_CLIENT_ID || ""}`,
+    `HMRC_BASE_URI=${process.env.HMRC_BASE_URI || ""}`,
+    "",
+    `HMRC_SANDBOX_CLIENT_ID=${process.env.HMRC_SANDBOX_CLIENT_ID || ""}`,
+    `HMRC_SANDBOX_BASE_URI=${process.env.HMRC_SANDBOX_BASE_URI || ""}`,
+    "",
+    `COMPANIES_HOUSE_CLIENT_ID=${process.env.COMPANIES_HOUSE_CLIENT_ID || ""}`,
+    `COMPANIES_HOUSE_IDENTITY_BASE_URI=${process.env.COMPANIES_HOUSE_IDENTITY_BASE_URI || ""}`,
+    `COMPANIES_HOUSE_FILING_BASE_URI=${process.env.COMPANIES_HOUSE_FILING_BASE_URI || ""}`,
+    `COMPANIES_HOUSE_GATEWAY_TEST=${process.env.COMPANIES_HOUSE_GATEWAY_TEST || ""}`,
+    "",
+    `DIY_SUBMIT_BASE_URL=${process.env.DIY_SUBMIT_BASE_URL || ""}`,
+    `DIYA_GL_BASE_URL=${process.env.DIYA_GL_BASE_URL || ""}`,
+    `GA4_MEASUREMENT_ID=${process.env.GA4_MEASUREMENT_ID || ""}`,
+    `UET_TAG_ID=${process.env.UET_TAG_ID || ""}`,
+    "",
+    `GOOGLE_DRIVE_CLIENT_ID=${process.env.GOOGLE_DRIVE_CLIENT_ID || ""}`,
+    `GOOGLE_DRIVE_PICKER_API_KEY=${process.env.GOOGLE_DRIVE_PICKER_API_KEY || ""}`,
+    "",
+  ].join("\n");
+}
+
+// The settings of a submit.env text, by name. A line without "=" or one that starts with "#" holds none.
+export function parseEnvText(text) {
+  const settings = new Map();
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#") || !trimmed.includes("=")) continue;
+    const index = trimmed.indexOf("=");
+    settings.set(trimmed.slice(0, index).trim(), trimmed.slice(index + 1).trim());
+  }
+  return settings;
+}
+
+// The names of the settings the live submit.env holds that the new one would leave blank or drop.
+export function blankedSettings(newEnvText, liveEnvText) {
+  const next = parseEnvText(newEnvText);
+  const live = parseEnvText(liveEnvText);
+  return [...live].filter(([name, value]) => value !== "" && !next.get(name)).map(([name]) => name);
+}
+
+// The repository variable each setting the pipeline supplies comes from.
+const SETTING_VARIABLES = {
+  GOOGLE_DRIVE_PICKER_API_KEY: "GOOGLE_DRIVE_PICKER_API_KEY",
+};
+
+// The stop message: each blanked setting by name, never its value, and the command that supplies it where one does.
+export function blankedSettingsMessage(names, { environmentName, runArgs = [] }) {
+  const options = runArgs.length ? runArgs.join(" ") : "…";
+  const lines = [`This deploy's submit.env would blank settings that the live site holds: ${names.join(", ")}.`];
+  for (const name of names) {
+    const variable = SETTING_VARIABLES[name];
+    if (variable) {
+      lines.push(
+        `Supply ${name} and run again:`,
+        `  ${name}="$(gh variable get ${variable} -R diy-accounting-uk/submit.diyaccounting.co.uk)" npm run deploy:app-${environmentName} -- ${options}`,
+      );
+    } else {
+      lines.push(`Set ${name} in this run's environment and run again.`);
+    }
+  }
+  return lines.join("\n");
+}
+
+// The submit.env the deployment serves now, or null when it has none yet. Any other failure to read it stops the run.
+function readLiveSubmitEnv(config) {
+  try {
+    return execSync(`aws s3 cp s3://${config.originBucket}/submit.env - --region ${AWS_REGION_UE1}`, {
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (err) {
+    const stderr = String(err.stderr || "");
+    if (/\(404\)|NoSuchKey|Not Found/.test(stderr)) return null;
+    throw new Error(`Could not read the live submit.env of s3://${config.originBucket}/: ${stderr.trim() || err.message}`);
+  }
+}
+
+// Stops the run before anything is uploaded when the new submit.env would blank a live setting.
+function checkSubmitEnvAgainstLive(config, submitEnv) {
+  console.log("Comparing submit.env with the one the deployment serves...");
+  const live = readLiveSubmitEnv(config);
+  if (live === null) {
+    console.log("  The deployment serves no submit.env yet.\n");
+    return;
+  }
+  const names = blankedSettings(submitEnv, live);
+  if (names.length) {
+    console.error(blankedSettingsMessage(names, { environmentName: config.environmentName, runArgs: process.argv.slice(2) }));
+    process.exit(1);
+  }
+  console.log("  No live setting would be blanked.\n");
 }
 
 // The sign-in page builds its Cognito authorize URL from submit.env's COGNITO_CLIENT_ID, and the
@@ -512,6 +592,9 @@ async function main() {
   }
   const config = resolveDeployment(flags);
 
+  const submitEnv = flags.skipWeb ? null : buildSubmitEnv(config);
+  if (submitEnv !== null) checkSubmitEnvAgainstLive(config, submitEnv);
+
   // Step 2: Docker build & ECR push
   if (!flags.skipDocker) {
     dockerBuildAndPush(config);
@@ -528,7 +611,7 @@ async function main() {
 
   // Step 4: Sync web assets to S3
   if (!flags.skipWeb) {
-    syncWebAssets(config);
+    syncWebAssets(config, submitEnv);
   } else {
     console.log("=== Step 4: Sync Web Assets to S3 (SKIPPED) ===\n");
   }
@@ -549,7 +632,9 @@ async function main() {
   console.log("");
 }
 
-main().catch((err) => {
-  console.error("\nFATAL:", err.message || err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error("\nFATAL:", err.message || err);
+    process.exit(1);
+  });
+}

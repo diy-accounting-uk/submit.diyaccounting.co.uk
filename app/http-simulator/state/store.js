@@ -15,6 +15,8 @@ const state = {
   testSupportBusinesses: new Map(),
   // HMRC Assist reports issued by this simulator, keyed by reportId
   assistReports: new Map(),
+  // The businesses the business list last answered for a NINO, keyed by normalised NINO
+  listedBusinesses: new Map(),
   // Self-employment period summaries held for a business, keyed by `${nino}:${businessId}:${periodId}`
   // for a dated period and `${nino}:${businessId}:${taxYear}` for a cumulative tax year
   periodSummaries: new Map(),
@@ -45,6 +47,7 @@ export function reset() {
   state.testSupportBusinesses.clear();
   state.assistReports.clear();
   state.periodSummaries.clear();
+  state.listedBusinesses.clear();
   state.foreignProperties.clear();
   state.foreignAnnualCountries.clear();
   state.itsaReliefsAndCharges.clear();
@@ -71,6 +74,47 @@ export function storePeriodSummary(key, summary) {
  */
 export function getPeriodSummary(key) {
   return state.periodSummaries.get(key);
+}
+
+/**
+ * Remember the businesses the business list answered for a NINO, so a later read can name the same ones
+ * @param {string} nino - National Insurance number
+ * @param {{typeOfBusiness: string, businessId: string}[]} businesses - The list as answered
+ */
+export function rememberListedBusinesses(nino, businesses) {
+  state.listedBusinesses.set(String(nino).replace(/\s+/g, "").toUpperCase(), businesses);
+}
+
+/**
+ * The businesses the business list last answered for a NINO, or an empty list before it has answered
+ * @param {string} nino - National Insurance number
+ * @returns {{typeOfBusiness: string, businessId: string}[]}
+ */
+export function getListedBusinesses(nino) {
+  return state.listedBusinesses.get(String(nino).replace(/\s+/g, "").toUpperCase()) ?? [];
+}
+
+/**
+ * Every dated self-employment period held for a business whose start falls in a tax year, earliest first
+ * @param {string} nino - National Insurance number
+ * @param {string} businessId - Business ID
+ * @param {string} taxYear - Tax year, such as 2024-25, which runs from 6 April of its first year to 5 April of the next
+ * @returns {{periodId: string, periodStartDate: string, periodEndDate: string}[]}
+ */
+export function datedPeriodsFor(nino, businessId, taxYear) {
+  const prefix = `${String(nino).replace(/\s+/g, "").toUpperCase()}:${businessId}:`;
+  const firstYear = Number(String(taxYear).slice(0, 4));
+  const yearStart = `${firstYear}-04-06`;
+  const yearEnd = `${firstYear + 1}-04-05`;
+  const held = [];
+  for (const key of state.periodSummaries.keys()) {
+    if (!key.startsWith(prefix)) continue;
+    const periodId = key.slice(prefix.length);
+    const [periodStartDate, periodEndDate] = periodId.split("_");
+    if (!periodEndDate || periodStartDate < yearStart || periodStartDate > yearEnd) continue;
+    held.push({ periodId, periodStartDate, periodEndDate });
+  }
+  return held.sort((a, b) => a.periodStartDate.localeCompare(b.periodStartDate));
 }
 
 /**

@@ -1054,16 +1054,16 @@
       "group": "itsa",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/itsa-quarterly-update.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/itsa-quarterly-update.vtt",
+      "sourceRun": 49823915029,
+      "sourceArtifact": "video-itsa-quarterly-update-simulator",
+      "videoFile": "target/videos/video-itsa-quarterly-update-simulator/itsa-quarterly-update.mp4",
+      "captionFile": "target/videos/video-itsa-quarterly-update-simulator/itsa-quarterly-update.vtt",
       "activity": "self-employed",
       "title": "Send an MTD Income Tax quarterly update to HMRC, 2026-27 (sandbox)",
       "description": "DIY Accounting Submit files Self Assessment under Making Tax Digital for Income Tax for £3.99 a month on Resident Pro, with a free day pass to try the VAT side. This video shows signing in, taking out Resident Pro, asking HMRC which businesses and quarterly obligations sit against a National Insurance number, then opening the form a quarterly update is filed on. This is a sandbox example, recorded against a local simulator of HMRC's test environment, not a live filing. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Which businesses?\n01:40 What's due?\n02:49 File a quarterly update\n04:46 The record of the quarter",
       "tags": ["DIY Accounting", "MTD Income Tax", "quarterly update", "Making Tax Digital for Income Tax", "self-employed", "HMRC"],
       "categoryId": "27",
-      "videoId": "XT5KXfDZHHg",
+      "videoId": "xTA24rIopbQ",
       "walkthrough": [
         {
           "scene": "business-details",
@@ -1075,9 +1075,9 @@
           "thumb": "videos/itsa-quarterly-update/business-details-0-thumb.webp",
           "full": "videos/itsa-quarterly-update/business-details-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1068
         },
         {
           "scene": "business-details",
@@ -1085,13 +1085,10 @@
           "headline": "Already signed in",
           "caption": "You are already signed in. See the full sign-in walkthrough in our sign-in video.",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first.",
-          "startSeconds": 11,
-          "thumb": "videos/itsa-quarterly-update/business-details-1-thumb.webp",
-          "full": "videos/itsa-quarterly-update/business-details-1.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 518,
+          "startSeconds": 7,
+          "full": "videos/itsa-quarterly-update/business-details-0.webp",
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1068
         },
         {
           "scene": "business-details",
@@ -1099,13 +1096,13 @@
           "headline": "One dashboard for MTD",
           "caption": "Making Tax Digital for Income Tax starts from one dashboard.",
           "instruction": "Choose Self Assessment (HMRC, sandbox) on the Activities page.",
-          "startSeconds": 20,
+          "startSeconds": 14,
           "thumb": "videos/itsa-quarterly-update/business-details-2-thumb.webp",
           "full": "videos/itsa-quarterly-update/business-details-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 430,
+          "thumbHeight": 442,
           "fullWidth": 1000,
-          "fullHeight": 896
+          "fullHeight": 920
         },
         {
           "scene": "business-details",
@@ -1113,13 +1110,13 @@
           "headline": "Enter your NI number",
           "caption": "Type the National Insurance number HMRC asks for.",
           "instruction": "Enter your National Insurance number.",
-          "startSeconds": 34,
+          "startSeconds": 23,
           "thumb": "videos/itsa-quarterly-update/business-details-4-thumb.webp",
           "full": "videos/itsa-quarterly-update/business-details-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 430,
+          "thumbHeight": 442,
           "fullWidth": 1000,
-          "fullHeight": 896
+          "fullHeight": 920
         },
         {
           "scene": "business-details",
@@ -1127,13 +1124,13 @@
           "headline": "Ask HMRC for businesses",
           "caption": "Ask HMRC which businesses it holds against that number.",
           "instruction": "Choose Find my businesses to ask HMRC for the businesses behind that number.",
-          "startSeconds": 46,
+          "startSeconds": 31,
           "thumb": "videos/itsa-quarterly-update/business-details-5-thumb.webp",
           "full": "videos/itsa-quarterly-update/business-details-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 290,
+          "thumbHeight": 272,
           "fullWidth": 1000,
-          "fullHeight": 606
+          "fullHeight": 566
         },
         {
           "scene": "business-details",
@@ -1141,13 +1138,13 @@
           "headline": "HMRC lists your businesses",
           "caption": "HMRC answers with every business behind this Self Assessment.",
           "instruction": "Read the businesses that HMRC lists.",
-          "startSeconds": 69,
+          "startSeconds": 46,
           "thumb": "videos/itsa-quarterly-update/business-details-7-thumb.webp",
           "full": "videos/itsa-quarterly-update/business-details-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 500,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1042
         },
         {
           "scene": "business-details",
@@ -1155,13 +1152,13 @@
           "headline": "Note each business ID",
           "caption": "Each business carries an ID. Every later filing needs it.",
           "instruction": "Note the business ID beside each business; every later filing needs it.",
-          "startSeconds": 79,
+          "startSeconds": 53,
           "thumb": "videos/itsa-quarterly-update/business-details-8-thumb.webp",
           "full": "videos/itsa-quarterly-update/business-details-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 500,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1042
         },
         {
           "scene": "obligations",
@@ -1169,7 +1166,7 @@
           "headline": "See quarters by business",
           "caption": "Obligations groups the open and fulfilled quarters by business.",
           "instruction": "Choose Go to obligations.",
-          "startSeconds": 100,
+          "startSeconds": 64,
           "thumb": "videos/itsa-quarterly-update/obligations-0-thumb.webp",
           "full": "videos/itsa-quarterly-update/obligations-0.webp",
           "thumbWidth": 480,
@@ -1183,7 +1180,7 @@
           "headline": "Same NI number",
           "caption": "The same National Insurance number, every business.",
           "instruction": "Enter the same National Insurance number.",
-          "startSeconds": 113,
+          "startSeconds": 73,
           "thumb": "videos/itsa-quarterly-update/obligations-2-thumb.webp",
           "full": "videos/itsa-quarterly-update/obligations-2.webp",
           "thumbWidth": 480,
@@ -1197,13 +1194,13 @@
           "headline": "Same access still counts",
           "caption": "The read:self-assessment access from before still counts.",
           "instruction": "Choose Retrieve obligations; the permission you gave already covers it.",
-          "startSeconds": 125,
+          "startSeconds": 80,
           "thumb": "videos/itsa-quarterly-update/obligations-3-thumb.webp",
           "full": "videos/itsa-quarterly-update/obligations-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 326,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 680
+          "fullHeight": 1080
         },
         {
           "scene": "obligations",
@@ -1211,7 +1208,7 @@
           "headline": "Due dates and status",
           "caption": "HMRC answers with each quarter's due date and status.",
           "instruction": "Read each quarter's due date and status in the obligations table.",
-          "startSeconds": 137,
+          "startSeconds": 87,
           "thumb": "videos/itsa-quarterly-update/obligations-4-thumb.webp",
           "full": "videos/itsa-quarterly-update/obligations-4.webp",
           "thumbWidth": 480,
@@ -1225,11 +1222,8 @@
           "headline": "Open means still owed",
           "caption": "Open means a quarterly update is still owed.",
           "instruction": "Find the quarters with status Open; each is a quarterly update you still owe.",
-          "startSeconds": 149,
-          "thumb": "videos/itsa-quarterly-update/obligations-7-thumb.webp",
-          "full": "videos/itsa-quarterly-update/obligations-7.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 326,
+          "startSeconds": 97,
+          "full": "videos/itsa-quarterly-update/obligations-4.webp",
           "fullWidth": 1000,
           "fullHeight": 680
         },
@@ -1239,13 +1233,13 @@
           "headline": "Back to the dashboard",
           "caption": "Back to the dashboard to open the filing form.",
           "instruction": "Choose Go to file a quarterly update on the Self Assessment dashboard.",
-          "startSeconds": 169,
+          "startSeconds": 107,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-0-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 430,
+          "thumbHeight": 442,
           "fullWidth": 1000,
-          "fullHeight": 896
+          "fullHeight": 920
         },
         {
           "scene": "quarterly-update-form",
@@ -1253,13 +1247,13 @@
           "headline": "File the open quarter",
           "caption": "This is the form an open quarter is filed on.",
           "instruction": "Check that this is the form that files the open quarter.",
-          "startSeconds": 180,
+          "startSeconds": 113,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-1-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "quarterly-update-form",
@@ -1267,27 +1261,27 @@
           "headline": "NI number carries over",
           "caption": "The National Insurance number carries over.",
           "instruction": "Check that the National Insurance number is the one you entered before.",
-          "startSeconds": 193,
+          "startSeconds": 121,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-3-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "quarterly-update-form",
           "step": 4,
           "headline": "Same business ID",
-          "caption": "The business ID from a moment ago goes here.",
-          "instruction": "Enter the business ID that HMRC listed.",
-          "startSeconds": 204,
+          "caption": "The business you picked carries over with its ID.",
+          "instruction": "Check that Business ID is the business you picked from HMRC's list.",
+          "startSeconds": 128,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-4-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "quarterly-update-form",
@@ -1295,13 +1289,13 @@
           "headline": "Choose the tax year",
           "caption": "Then the tax year this quarter falls in.",
           "instruction": "Choose the Tax year of the quarter.",
-          "startSeconds": 214,
+          "startSeconds": 135,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-5-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "quarterly-update-form",
@@ -1309,13 +1303,13 @@
           "headline": "Income and expenses",
           "caption": "And the quarter's income and expenses.",
           "instruction": "Enter the quarter's Turnover and the expenses beside it.",
-          "startSeconds": 227,
+          "startSeconds": 144,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-8-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 502,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1048
         },
         {
           "scene": "quarterly-update-form",
@@ -1323,13 +1317,13 @@
           "headline": "File the quarter",
           "caption": "File the quarter with HMRC.",
           "instruction": "Choose File quarterly update.",
-          "startSeconds": 242,
+          "startSeconds": 154,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-12-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-12.webp",
           "thumbWidth": 480,
-          "thumbHeight": 278,
+          "thumbHeight": 390,
           "fullWidth": 1000,
-          "fullHeight": 580
+          "fullHeight": 812
         },
         {
           "scene": "quarterly-update-form",
@@ -1337,27 +1331,27 @@
           "headline": "HMRC accepts the quarter",
           "caption": "HMRC accepts the quarterly update.",
           "instruction": "Read the result to check that HMRC accepted the quarterly update.",
-          "startSeconds": 252,
+          "startSeconds": 160,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-13-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-13.webp",
           "thumbWidth": 480,
-          "thumbHeight": 278,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 580
+          "fullHeight": 1080
         },
         {
           "scene": "quarterly-update-form",
           "step": 16,
-          "headline": "Quarterly update filed",
-          "caption": "Filed. HMRC's answer carries the period ID.",
-          "instruction": "Read the result for the period ID that HMRC returns, and note it.",
-          "startSeconds": 263,
+          "headline": "The period and HMRC's reference",
+          "caption": "The result shows the period and the HMRC reference.",
+          "instruction": "Check the period and note the HMRC reference on the result.",
+          "startSeconds": 168,
           "thumb": "videos/itsa-quarterly-update/quarterly-update-form-16-thumb.webp",
           "full": "videos/itsa-quarterly-update/quarterly-update-form-16.webp",
           "thumbWidth": 480,
-          "thumbHeight": 278,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 580
+          "fullHeight": 1060
         },
         {
           "scene": "period-record",
@@ -1365,7 +1359,7 @@
           "headline": "Read the record back",
           "caption": "Open the quarter you filed to read its record.",
           "instruction": "Choose Go to view a period summary, then look up the quarter you filed.",
-          "startSeconds": 286,
+          "startSeconds": 182,
           "thumb": "videos/itsa-quarterly-update/period-record-0-thumb.webp",
           "full": "videos/itsa-quarterly-update/period-record-0.webp",
           "thumbWidth": 480,
@@ -1375,27 +1369,27 @@
         },
         {
           "scene": "period-record",
-          "step": 6,
+          "step": 5,
           "headline": "Retrieve the record",
           "caption": "Retrieve the period summary from HMRC.",
           "instruction": "Choose Retrieve period summary.",
-          "startSeconds": 308,
-          "thumb": "videos/itsa-quarterly-update/period-record-6-thumb.webp",
-          "full": "videos/itsa-quarterly-update/period-record-6.webp",
+          "startSeconds": 194,
+          "thumb": "videos/itsa-quarterly-update/period-record-5-thumb.webp",
+          "full": "videos/itsa-quarterly-update/period-record-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1068
         },
         {
           "scene": "period-record",
-          "step": 8,
+          "step": 7,
           "headline": "Number, status and date",
           "caption": "The record shows its period ID, its status and the date it was retrieved.",
           "instruction": "Read the period ID, status and date retrieved at the top of the record.",
-          "startSeconds": 319,
-          "thumb": "videos/itsa-quarterly-update/period-record-8-thumb.webp",
-          "full": "videos/itsa-quarterly-update/period-record-8.webp",
+          "startSeconds": 201,
+          "thumb": "videos/itsa-quarterly-update/period-record-7-thumb.webp",
+          "full": "videos/itsa-quarterly-update/period-record-7.webp",
           "thumbWidth": 480,
           "thumbHeight": 518,
           "fullWidth": 1000,
@@ -1403,17 +1397,35 @@
         },
         {
           "scene": "period-record",
-          "step": 10,
+          "step": 9,
           "headline": "The totals HMRC holds",
           "caption": "Below it, the income and expenses HMRC holds for the quarter.",
           "instruction": "Check the quarter's income and expenses in the record below its heading.",
-          "startSeconds": 334,
-          "thumb": "videos/itsa-quarterly-update/period-record-10-thumb.webp",
-          "full": "videos/itsa-quarterly-update/period-record-10.webp",
+          "startSeconds": 214,
+          "thumb": "videos/itsa-quarterly-update/period-record-9-thumb.webp",
+          "full": "videos/itsa-quarterly-update/period-record-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 516,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1074
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Which businesses?"
+        },
+        {
+          "startSeconds": 64,
+          "label": "What's due?"
+        },
+        {
+          "startSeconds": 107,
+          "label": "File a quarterly update"
+        },
+        {
+          "startSeconds": 182,
+          "label": "The record of the quarter"
         }
       ]
     },
@@ -5800,16 +5812,16 @@
       "group": "itsa",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/itsa-self-employment-amend.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/itsa-self-employment-amend.vtt",
+      "sourceRun": 49818099765,
+      "sourceArtifact": "video-itsa-self-employment-amend-simulator",
+      "videoFile": "target/videos/video-itsa-self-employment-amend-simulator/itsa-self-employment-amend.mp4",
+      "captionFile": "target/videos/video-itsa-self-employment-amend-simulator/itsa-self-employment-amend.vtt",
       "activity": "self-employed",
       "title": "Amend a self-employment quarterly update, MTD Income Tax (sandbox)",
       "description": "DIY Accounting Submit files Self Assessment under Making Tax Digital for Income Tax for £3.99 a month on Resident Pro, with a free day pass to try the VAT side. A signed-in walk through Making Tax Digital for Income Tax: see what a self-employment business has filed so far this tax year, open it, and correct a figure with HMRC. This is a sandbox example, recorded against a local simulator of HMRC's test environment, not a live filing. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Home\n00:02 Sign in\n00:08 Resident Pro\n00:16 What's filed so far\n00:58 Open it\n01:27 Correct it\n02:22 The amended record",
       "tags": ["DIY Accounting", "amend quarterly update", "MTD Income Tax", "self-employed", "HMRC"],
       "categoryId": "27",
-      "videoId": "8o7J6SczyFM",
+      "videoId": "bIysN9ik-lo",
       "walkthrough": [
         {
           "scene": "list-quarters",
@@ -5817,7 +5829,7 @@
           "headline": "What's filed so far",
           "caption": "Check what you've already told HMRC for this business.",
           "instruction": "Choose Go to period summaries to list the quarters filed for a business.",
-          "startSeconds": 16,
+          "startSeconds": 14,
           "thumb": "videos/itsa-self-employment-amend/list-quarters-0-thumb.webp",
           "full": "videos/itsa-self-employment-amend/list-quarters-0.webp",
           "thumbWidth": 480,
@@ -5831,7 +5843,7 @@
           "headline": "Your NI number",
           "caption": "Your National Insurance number.",
           "instruction": "Enter your National Insurance number.",
-          "startSeconds": 23,
+          "startSeconds": 21,
           "thumb": "videos/itsa-self-employment-amend/list-quarters-1-thumb.webp",
           "full": "videos/itsa-self-employment-amend/list-quarters-1.webp",
           "thumbWidth": 480,
@@ -5845,7 +5857,7 @@
           "headline": "The business ID",
           "caption": "The self-employment business's ID.",
           "instruction": "Enter the self-employment business ID in Business ID.",
-          "startSeconds": 29,
+          "startSeconds": 26,
           "thumb": "videos/itsa-self-employment-amend/list-quarters-2-thumb.webp",
           "full": "videos/itsa-self-employment-amend/list-quarters-2.webp",
           "thumbWidth": 480,
@@ -5859,7 +5871,7 @@
           "headline": "Choose the tax year",
           "caption": "The tax year this business filed quarters in.",
           "instruction": "Choose the Tax year to list.",
-          "startSeconds": 35,
+          "startSeconds": 32,
           "thumb": "videos/itsa-self-employment-amend/list-quarters-3-thumb.webp",
           "full": "videos/itsa-self-employment-amend/list-quarters-3.webp",
           "thumbWidth": 480,
@@ -5873,13 +5885,13 @@
           "headline": "Ask HMRC for the list",
           "caption": "Ask HMRC for the quarters on file.",
           "instruction": "Choose List period summaries to ask HMRC for the quarters it holds.",
-          "startSeconds": 41,
+          "startSeconds": 38,
           "thumb": "videos/itsa-self-employment-amend/list-quarters-5-thumb.webp",
           "full": "videos/itsa-self-employment-amend/list-quarters-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 510,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1064
         },
         {
           "scene": "list-quarters",
@@ -5887,20 +5899,20 @@
           "headline": "Each quarter and its ID",
           "caption": "HMRC answers with each quarter and its period ID.",
           "instruction": "Read each quarter and its period ID in the results table.",
-          "startSeconds": 48,
+          "startSeconds": 44,
           "thumb": "videos/itsa-self-employment-amend/list-quarters-6-thumb.webp",
           "full": "videos/itsa-self-employment-amend/list-quarters-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1060
         },
         {
           "scene": "view-quarter",
           "headline": "Open it",
           "caption": "Retrieve it from HMRC. Turnover, other income and cost of goods for that quarter.",
           "instruction": "Choose Retrieve period summary, then read the turnover, other income and cost of goods for the quarter.",
-          "startSeconds": 58,
+          "startSeconds": 55,
           "thumb": "videos/itsa-self-employment-amend/view-quarter-thumb.webp",
           "full": "videos/itsa-self-employment-amend/view-quarter.webp",
           "thumbWidth": 480,
@@ -5914,13 +5926,13 @@
           "headline": "Correct a filed figure",
           "caption": "Filed the wrong figure? Correct it here.",
           "instruction": "Choose Go to amend a period summary to correct a quarter you have filed.",
-          "startSeconds": 87,
+          "startSeconds": 84,
           "thumb": "videos/itsa-self-employment-amend/amend-quarter-0-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amend-quarter-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1068
         },
         {
           "scene": "amend-quarter",
@@ -5928,13 +5940,13 @@
           "headline": "The tax year",
           "caption": "The tax year the quarter was filed in.",
           "instruction": "Choose the Tax year in which you filed the quarter.",
-          "startSeconds": 98,
+          "startSeconds": 94,
           "thumb": "videos/itsa-self-employment-amend/amend-quarter-3-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amend-quarter-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1068
         },
         {
           "scene": "amend-quarter",
@@ -5942,13 +5954,13 @@
           "headline": "Enter the new figures",
           "caption": "Enter the corrected figures for that quarter.",
           "instruction": "Enter the corrected Turnover, Other income, Cost of goods and Other expenses.",
-          "startSeconds": 105,
+          "startSeconds": 101,
           "thumb": "videos/itsa-self-employment-amend/amend-quarter-6-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amend-quarter-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 504,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1048
         },
         {
           "scene": "amend-quarter",
@@ -5956,7 +5968,7 @@
           "headline": "Send the correction",
           "caption": "Send the correction to HMRC.",
           "instruction": "Choose Amend period summary.",
-          "startSeconds": 116,
+          "startSeconds": 112,
           "thumb": "videos/itsa-self-employment-amend/amend-quarter-11-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amend-quarter-11.webp",
           "thumbWidth": 480,
@@ -5970,27 +5982,27 @@
           "headline": "HMRC accepts it",
           "caption": "HMRC accepts the amendment.",
           "instruction": "Read the result to check that HMRC accepted the amendment.",
-          "startSeconds": 122,
+          "startSeconds": 117,
           "thumb": "videos/itsa-self-employment-amend/amend-quarter-12-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amend-quarter-12.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 448,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 934
         },
         {
           "scene": "amend-quarter",
           "step": 15,
           "headline": "Amendment accepted",
-          "caption": "Amended. HMRC now holds the corrected total.",
+          "caption": "Amended. HMRC now holds the corrected figures.",
           "instruction": "Read the result to check that HMRC accepted the amendment and holds the corrected figures.",
-          "startSeconds": 129,
+          "startSeconds": 124,
           "thumb": "videos/itsa-self-employment-amend/amend-quarter-15-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amend-quarter-15.webp",
           "thumbWidth": 480,
-          "thumbHeight": 506,
+          "thumbHeight": 488,
           "fullWidth": 1000,
-          "fullHeight": 1056
+          "fullHeight": 1016
         },
         {
           "scene": "amended-record",
@@ -5998,7 +6010,7 @@
           "headline": "Read the amended record",
           "caption": "Open the quarter again to read the amended record.",
           "instruction": "Choose Go to view a period summary, then look up the quarter you amended.",
-          "startSeconds": 142,
+          "startSeconds": 136,
           "thumb": "videos/itsa-self-employment-amend/amended-record-0-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amended-record-0.webp",
           "thumbWidth": 480,
@@ -6012,13 +6024,13 @@
           "headline": "Retrieve the record",
           "caption": "Retrieve the quarter from HMRC.",
           "instruction": "Choose Retrieve period summary.",
-          "startSeconds": 155,
+          "startSeconds": 150,
           "thumb": "videos/itsa-self-employment-amend/amended-record-6-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amended-record-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1068
         },
         {
           "scene": "amended-record",
@@ -6026,7 +6038,7 @@
           "headline": "Number, status and date",
           "caption": "The record shows its period ID, its status and the date it was retrieved.",
           "instruction": "Read the period ID, status and date retrieved at the top of the record.",
-          "startSeconds": 161,
+          "startSeconds": 156,
           "thumb": "videos/itsa-self-employment-amend/amended-record-8-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amended-record-8.webp",
           "thumbWidth": 480,
@@ -6040,13 +6052,35 @@
           "headline": "The corrected totals",
           "caption": "Below it, the corrected income and expenses HMRC now holds.",
           "instruction": "Check the corrected income and expenses in the record below its heading.",
-          "startSeconds": 173,
+          "startSeconds": 168,
           "thumb": "videos/itsa-self-employment-amend/amended-record-10-thumb.webp",
           "full": "videos/itsa-self-employment-amend/amended-record-10.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 516,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1074
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Resident Pro"
+        },
+        {
+          "startSeconds": 14,
+          "label": "What's filed so far"
+        },
+        {
+          "startSeconds": 55,
+          "label": "Open it"
+        },
+        {
+          "startSeconds": 84,
+          "label": "Correct it"
+        },
+        {
+          "startSeconds": 136,
+          "label": "The amended record"
         }
       ]
     },

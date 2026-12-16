@@ -15,6 +15,7 @@ import {
   CHANNEL_HANDLE,
   parseConfig,
   parseArgs,
+  USAGE,
   loadPublishList,
   savePublishList,
   selectPendingUploads,
@@ -80,6 +81,7 @@ describe("parseArgs", () => {
       syncMetadata: false,
       syncChannel: false,
       apply: false,
+      help: false,
       clientFile: undefined,
       storeClient: undefined,
       captionOnly: undefined,
@@ -114,6 +116,48 @@ describe("parseArgs", () => {
   });
   test("fails when --store-client has no path argument", () => {
     expect(() => parseArgs(["--store-client"])).toThrow(/--store-client requires a path argument/);
+  });
+  test("reads --sync-channel", () => {
+    expect(parseArgs(["--sync-channel"]).syncChannel).toBe(true);
+  });
+  test("reads --help", () => {
+    expect(parseArgs(["--help"]).help).toBe(true);
+  });
+  test("reads several options with their values together", () => {
+    expect(parseArgs(["--check", "--client-file", "/tmp/client.json", "--public"])).toMatchObject({
+      check: true,
+      publicVideo: true,
+      clientFile: "/tmp/client.json",
+    });
+  });
+  test("refuses an option it does not know, naming it, with the usage", () => {
+    expect(() => parseArgs(["--publik"])).toThrow(/^Unknown option: --publik\n/);
+    expect(() => parseArgs(["--publik"])).toThrow(USAGE);
+  });
+  test("refuses an argument that is not an option", () => {
+    expect(() => parseArgs(["upload"])).toThrow(/^Unknown option: upload\n/);
+  });
+  test("fails when --caption-only has no ids", () => {
+    expect(() => parseArgs(["--caption-only"])).toThrow(/--caption-only requires a list of ids/);
+  });
+  test("fails when an option stands where a value is due", () => {
+    expect(() => parseArgs(["--client-file", "--check"])).toThrow(/--client-file requires a path argument/);
+  });
+  test("the usage names every option the parser reads", () => {
+    for (const option of [
+      "--check",
+      "--public",
+      "--client-file",
+      "--store-client",
+      "--sync-status",
+      "--sync-metadata",
+      "--sync-channel",
+      "--apply",
+      "--caption-only",
+      "--help",
+    ]) {
+      expect(USAGE).toContain(option);
+    }
   });
 });
 

@@ -39,8 +39,8 @@ const errorScenarios = {
 
 /**
  * Get the list-period-summaries response for a Gov-Test-Scenario header. STATEFUL falls
- * through to the default set: this simulator has no per-user mutable state to reflect
- * submitted periods back into a list.
+ * through to the default set; the route answers the quarters filed for the business in
+ * place of the default set once any is held.
  * @param {string|undefined} scenario - Gov-Test-Scenario header value
  * @returns {{periods: object[]}|{status: number, body: object}}
  */
