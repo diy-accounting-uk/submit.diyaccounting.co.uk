@@ -61,7 +61,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (13fffdc957): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, RCF1's shared panel and Income Tax pages with their Welsh. Building: harbour `rcf1-ch`; cyclone `rcf1-videos`; flint `rcf1-phone`. Then bugle the Welsh of harbour's strings. RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (d2d231dcf0): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, RCF1's shared panel, its phone layout and the Income Tax pages with their Welsh. Building since 01:40Z: harbour `rcf1-ch` and cyclone `rcf1-videos`, both from 8220023cc0 (`claude/galileo-rcf1-design`), so each lands as `git diff 8220023cc0 <tip>` without `docs-out/`. Then, in order: bugle the Welsh of harbour's strings; W2's guide screenshots and `visual-review`; `main` merged in; garnet the one full gate; the push. No ETA until harbour lands; then the gate, about 70 minutes for ci and 60 for prod (fennel's runs). RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -79,7 +79,7 @@ State: pending.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (d368f7e18): MAN28. FPB1's copy is on `main`. Building: fusion `sub6-handoff`; husky DGS23, then `dgs23-dates`.
+State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (d368f7e18): MAN28. FPB1's copy is on `main`. Building: fusion `sub6-handoff`; husky DGS23, then `dgs23-dates` (its last commit of screenshots under `docs-out/dgs23/` does not land). Then one router gate on the merged branch (64 minutes), W2's look review, and the pull request.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
