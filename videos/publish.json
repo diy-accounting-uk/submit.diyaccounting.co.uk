@@ -6918,16 +6918,16 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-yukon/vat-from-books/vat-from-books.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-yukon/vat-from-books/vat-from-books.vtt",
+      "sourceRun": 49765101069,
+      "sourceArtifact": "video-vat-from-books-ci",
+      "videoFile": "target/videos/video-vat-from-books-ci/vat-from-books.mp4",
+      "captionFile": "target/videos/video-vat-from-books-ci/vat-from-books.vtt",
       "title": "Fill in a VAT return from your records, a DIYA-GL book, Making Tax Digital (sandbox)",
       "description": "DIY Accounting Submit sends VAT returns to HMRC under Making Tax Digital for 99p a month, with a free day pass to try it. This video drops a diya-gl book on the VAT return form instead of typing the figures, checks the nine boxes it fills, submits the return to HMRC's test service and shows the receipt. This is a sandbox recording against HMRC's test environment, not a live filing. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "VAT return from records", "MTD VAT", "DIYA-GL", "bookkeeping software", "HMRC"],
       "categoryId": "27",
-      "videoId": "wSCE8uCZBOA",
+      "videoId": "f511LiHQ_9s",
       "walkthrough": [
         {
           "scene": "vat-form",
@@ -7150,6 +7150,36 @@
           "fullWidth": 1000,
           "fullHeight": 1080
         }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Sign in"
+        },
+        {
+          "startSeconds": 24,
+          "label": "Day pass"
+        },
+        {
+          "startSeconds": 39,
+          "label": "Choose the period"
+        },
+        {
+          "startSeconds": 59,
+          "label": "Fill from a DIYA-GL book"
+        },
+        {
+          "startSeconds": 104,
+          "label": "Submit to HMRC"
+        },
+        {
+          "startSeconds": 143,
+          "label": "Submitted"
+        },
+        {
+          "startSeconds": 184,
+          "label": "Your record"
+        }
       ]
     },
     {
@@ -7158,17 +7188,17 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 40134535914,
+      "sourceRun": 49773708422,
       "sourceArtifact": "video-vat-hmrc-assist-simulator",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/vat-hmrc-assist.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/vat-hmrc-assist.vtt",
+      "videoFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.mp4",
+      "captionFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.vtt",
       "activity": "vat-assist-check",
       "title": "Check a VAT return before you submit it, HMRC Assist (preview)",
       "description": "DIY Accounting Submit sends VAT returns to HMRC under Making Tax Digital for 99p a month, with a free day pass to try it. This video fills in the nine boxes of a VAT return for an open period, asks HMRC Assist to check them, reads its messages and then submits the return. HMRC Assist's reply in this video is simulated from the three illustrative messages HMRC has published, because HMRC's VAT Assist (MTD) API is not yet available, and no live filing is made. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "check VAT return", "HMRC Assist", "MTD VAT", "VAT errors"],
       "categoryId": "27",
-      "videoId": "iiUaHLyfLIc",
+      "videoId": "iiDd5Pm-9fo",
       "walkthrough": [
         {
           "scene": "vat-form",
@@ -7390,6 +7420,36 @@
           "fullWidth": 1000,
           "fullHeight": 1080
         }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Day pass"
+        },
+        {
+          "startSeconds": 17,
+          "label": "Open the VAT return"
+        },
+        {
+          "startSeconds": 32,
+          "label": "Fill in the return"
+        },
+        {
+          "startSeconds": 87,
+          "label": "Check with HMRC Assist"
+        },
+        {
+          "startSeconds": 110,
+          "label": "Submit the return"
+        },
+        {
+          "startSeconds": 125,
+          "label": "Submitted"
+        },
+        {
+          "startSeconds": 160,
+          "label": "Your record"
+        }
       ]
     },
     {
@@ -7398,16 +7458,16 @@
       "group": "itsa",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/itsa-quarterly-from-books.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/videos-sq1i/itsa-quarterly-from-books.vtt",
+      "sourceRun": 49775503336,
+      "sourceArtifact": "video-itsa-quarterly-from-books-simulator",
+      "videoFile": "target/videos/video-itsa-quarterly-from-books-simulator/itsa-quarterly-from-books.mp4",
+      "captionFile": "target/videos/video-itsa-quarterly-from-books-simulator/itsa-quarterly-from-books.vtt",
       "activity": "self-employed",
       "title": "Fill in an MTD quarterly update from your records, a DIYA-GL book (sandbox)",
       "description": "DIY Accounting Submit files Self Assessment under Making Tax Digital for Income Tax for £3.99 a month on Resident Pro, with a free day pass to try the VAT side. This video drops a diya-gl book on the quarterly update form instead of typing the figures, checks the quarter's figures it fills, and submits the update to HMRC's test service. This is a sandbox example, recorded against a local simulator of HMRC's test environment, not a live filing. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n",
       "tags": ["DIY Accounting", "quarterly update", "MTD Income Tax", "DIYA-GL", "bookkeeping software", "HMRC"],
       "categoryId": "27",
-      "videoId": "1-Lhk95HpfI",
+      "videoId": null,
       "walkthrough": [
         {
           "scene": "quarter-form",
@@ -7660,6 +7720,28 @@
           "thumbHeight": 518,
           "fullWidth": 1000,
           "fullHeight": 1080
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Resident Pro"
+        },
+        {
+          "startSeconds": 13,
+          "label": "Choose the quarter"
+        },
+        {
+          "startSeconds": 36,
+          "label": "Fill from a DIYA-GL book"
+        },
+        {
+          "startSeconds": 72,
+          "label": "Submit to HMRC"
+        },
+        {
+          "startSeconds": 123,
+          "label": "The record of the quarter"
         }
       ]
     },
@@ -10457,7 +10539,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 43556372373,
+      "sourceRun": 49752996625,
       "sourceArtifact": "video-assistant-vat-handoff-ci",
       "videoFile": "target/videos/video-assistant-vat-handoff-ci/assistant-vat-handoff.mp4",
       "captionFile": "target/videos/video-assistant-vat-handoff-ci/assistant-vat-handoff.vtt",
@@ -10466,7 +10548,7 @@
       "landingPath": "/mcp.html",
       "tags": ["DIY Accounting", "AI VAT return", "MCP", "Claude", "ChatGPT", "MTD VAT", "HMRC"],
       "categoryId": "27",
-      "videoId": "0tBQzkjmNgM",
+      "videoId": "tJ-70fdiYGY",
       "walkthrough": [
         {
           "scene": "connector",
@@ -10515,6 +10597,20 @@
           "thumbHeight": 518,
           "fullWidth": 1000,
           "fullHeight": 1080
+        }
+      ],
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "The assistant"
+        },
+        {
+          "startSeconds": 13,
+          "label": "The hand-off"
+        },
+        {
+          "startSeconds": 42,
+          "label": "Submitted"
         }
       ]
     },
@@ -11611,10 +11707,10 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49591826729,
+      "sourceRun": 49771194155,
       "sourceArtifact": "video-vat-from-excel-self-employed-simulator",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/vxl-videos/49591826729/video-vat-from-excel-self-employed-simulator/vat-from-excel-self-employed.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/vxl-videos/49591826729/video-vat-from-excel-self-employed-simulator/vat-from-excel-self-employed.vtt",
+      "videoFile": "target/videos/video-vat-from-excel-self-employed-simulator/vat-from-excel-self-employed.mp4",
+      "captionFile": "target/videos/video-vat-from-excel-self-employed-simulator/vat-from-excel-self-employed.vtt",
       "title": "File a VAT return from an Excel spreadsheet, self employed, MTD (sandbox) | DIY Accounting",
       "description": "A self-employed builder enters two sales, a purchase and two bank lines in the Self Employed Excel package, saves it, drops the saved package on Submit's VAT return form, checks the nine boxes it fills and files the return with HMRC's test service. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The spreadsheet is the real download, opened in Collabora Online, and the filing runs against the simulator of HMRC's sandbox. It is a real recording, not a mockup. Submit: https://submit.diyaccounting.co.uk/",
       "tags": ["DIY Accounting", "VAT return", "Making Tax Digital", "Excel", "self employed", "HMRC"],
@@ -11634,11 +11730,11 @@
           "label": "Bank"
         },
         {
-          "startSeconds": 160,
+          "startSeconds": 159,
           "label": "Day pass"
         },
         {
-          "startSeconds": 175,
+          "startSeconds": 174,
           "label": "The VAT return"
         },
         {
@@ -11646,15 +11742,15 @@
           "label": "Fill from your spreadsheet"
         },
         {
-          "startSeconds": 236,
+          "startSeconds": 235,
           "label": "Submit to HMRC"
         },
         {
-          "startSeconds": 255,
+          "startSeconds": 254,
           "label": "Submitted"
         }
       ],
-      "videoId": "YND_-9d0vLs",
+      "videoId": "Hh5cqhoh0t0",
       "walkthrough": [
         {
           "scene": "sales",
@@ -12020,10 +12116,10 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49594871582,
+      "sourceRun": 49769198936,
       "sourceArtifact": "video-vat-from-excel-company-simulator",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/vxl-videos/49594871582/video-vat-from-excel-company-simulator/vat-from-excel-company.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/target/vxl-videos/49594871582/video-vat-from-excel-company-simulator/vat-from-excel-company.vtt",
+      "videoFile": "target/videos/video-vat-from-excel-company-simulator/vat-from-excel-company.mp4",
+      "captionFile": "target/videos/video-vat-from-excel-company-simulator/vat-from-excel-company.vtt",
       "title": "File a company VAT return from an Excel spreadsheet, MTD (sandbox) | DIY Accounting",
       "description": "A limited company enters two sales, a purchase and two bank lines in the Company Excel package, saves it, drops the saved package on Submit's VAT return form, checks the nine boxes it fills and files the return with HMRC's test service. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The spreadsheet is the real download, opened in Collabora Online, and the filing runs against the simulator of HMRC's sandbox. It is a real recording, not a mockup. Submit: https://submit.diyaccounting.co.uk/",
       "tags": ["DIY Accounting", "VAT return", "Making Tax Digital", "Excel", "limited company", "HMRC"],
@@ -12035,35 +12131,35 @@
           "label": "Sales"
         },
         {
-          "startSeconds": 70,
+          "startSeconds": 67,
           "label": "Purchases"
         },
         {
-          "startSeconds": 106,
+          "startSeconds": 101,
           "label": "Bank"
         },
         {
-          "startSeconds": 158,
+          "startSeconds": 150,
           "label": "Day pass"
         },
         {
-          "startSeconds": 173,
+          "startSeconds": 163,
           "label": "The VAT return"
         },
         {
-          "startSeconds": 192,
+          "startSeconds": 181,
           "label": "Fill from your spreadsheet"
         },
         {
-          "startSeconds": 237,
+          "startSeconds": 224,
           "label": "Submit to HMRC"
         },
         {
-          "startSeconds": 256,
+          "startSeconds": 241,
           "label": "Submitted"
         }
       ],
-      "videoId": "ImBTvr1h1o8",
+      "videoId": "mo_btKvDGzo",
       "walkthrough": [
         {
           "scene": "sales",
@@ -12429,10 +12525,10 @@
       "group": "itsa",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49634922206,
+      "sourceRun": 49765514048,
       "sourceArtifact": "video-itsa-quarterly-from-excel-sole-trader-simulator",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/fennel-submit2/target/vxl-videos/49634922206/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/fennel-submit2/target/vxl-videos/49634922206/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.vtt",
+      "videoFile": "target/videos/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.mp4",
+      "captionFile": "target/videos/video-itsa-quarterly-from-excel-sole-trader-simulator/itsa-quarterly-from-excel-sole-trader.vtt",
       "title": "Send an MTD Income Tax quarterly update from an Excel spreadsheet (sandbox)",
       "description": "A sole trader enters two sales and two purchases in April and May in the Basic Sole Trader Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is shown in Collabora Online, which runs the real .xlsx. The spreadsheet is the real download, opened in Collabora Online, and the filing runs against the simulator of HMRC's sandbox. It is a real recording, not a mockup. Submit: https://submit.diyaccounting.co.uk/",
       "tags": ["DIY Accounting", "Making Tax Digital", "Income Tax", "quarterly update", "Excel", "sole trader"],
@@ -12754,37 +12850,37 @@
           "label": "April"
         },
         {
-          "startSeconds": 67,
+          "startSeconds": 65,
           "label": "May"
         },
         {
-          "startSeconds": 112,
+          "startSeconds": 109,
           "label": "Resident Pro"
         },
         {
-          "startSeconds": 127,
+          "startSeconds": 123,
           "label": "Choose the quarter"
         },
         {
-          "startSeconds": 153,
+          "startSeconds": 148,
           "label": "Fill from your spreadsheet"
         },
         {
-          "startSeconds": 188,
+          "startSeconds": 183,
           "label": "Submit to HMRC"
         }
       ],
-      "videoId": "EgCaKtiCrmY"
+      "videoId": "FEs-ByMZZoQ"
     },
     {
       "id": "itsa-quarterly-from-excel-taxi",
       "group": "itsa",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49627738059,
+      "sourceRun": 49767406490,
       "sourceArtifact": "video-itsa-quarterly-from-excel-taxi-simulator",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/fennel-submit2/target/vxl-videos/49627738059/video-itsa-quarterly-from-excel-taxi-simulator/itsa-quarterly-from-excel-taxi.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/fennel-submit2/target/vxl-videos/49627738059/video-itsa-quarterly-from-excel-taxi-simulator/itsa-quarterly-from-excel-taxi.vtt",
+      "videoFile": "target/videos/video-itsa-quarterly-from-excel-taxi-simulator/itsa-quarterly-from-excel-taxi.mp4",
+      "captionFile": "target/videos/video-itsa-quarterly-from-excel-taxi-simulator/itsa-quarterly-from-excel-taxi.vtt",
       "title": "Send an MTD Income Tax quarterly update from a taxi driver's Excel spreadsheet (sandbox)",
       "description": "A taxi driver enters three days' takings, a fuel receipt and a service bill in the Taxi Driver Excel workbook, saves it, drops the saved package on Submit's quarterly update form, checks the figures it fills and sends the update to HMRC's test service. The workbook is the real download, opened in Collabora Online, which runs the real .xlsx, and the filing runs against the simulator of HMRC's sandbox. It is a real recording, not a mockup. Submit: https://submit.diyaccounting.co.uk/",
       "tags": ["DIY Accounting", "Making Tax Digital", "Income Tax", "quarterly update", "Excel", "taxi driver"],
@@ -12797,27 +12893,27 @@
           "label": "Takings"
         },
         {
-          "startSeconds": 39,
+          "startSeconds": 38,
           "label": "Fuel and running costs"
         },
         {
-          "startSeconds": 106,
+          "startSeconds": 104,
           "label": "Resident Pro"
         },
         {
-          "startSeconds": 120,
+          "startSeconds": 118,
           "label": "Choose the quarter"
         },
         {
-          "startSeconds": 146,
+          "startSeconds": 142,
           "label": "Fill from your spreadsheet"
         },
         {
-          "startSeconds": 183,
+          "startSeconds": 178,
           "label": "Submit to HMRC"
         }
       ],
-      "videoId": "RMx2BmnrC4I",
+      "videoId": "Cy_wdXUEQ0I",
       "walkthrough": [
         {
           "scene": "takings",
