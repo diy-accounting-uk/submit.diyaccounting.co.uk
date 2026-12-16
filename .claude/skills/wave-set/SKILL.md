@@ -212,7 +212,7 @@ suites; the proxy suites inside an SSO window when the plan says so). All pass b
 **Push once.** Read the ci slots, push the set branch, open one pull request whose body lists the
 rows by wave, and hand over to `/watch`. Run the ci proof list against the one ci set inside its
 self-destruct delay. A candidate fix goes to the standing set by a lean deploy (`fast-deploy`), is
-proven there, and then rides one fix push. `/auto-merge` merges with `--merge`. `main`'s deploy is
+proven there, and then rides the round's one fix push (`/watch`, "Push discipline"). `/auto-merge` merges with `--merge`. `main`'s deploy is
 the one prod deploy, and `deploy-finish.yml` destroys the outgoing set. Run the prod proof list.
 A sibling repository's pull request merges after any row it follows is live.
 

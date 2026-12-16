@@ -176,9 +176,9 @@ every slot is held; `main` deploys to prod and takes no ci slot.
 `/watch` arms `scripts/watch-ci.sh` as a Monitor for 30 minutes; re-arm on every expiry notice
 while anything in scope is in flight. A red is diagnosed from the run's own jobs and logs
 (`gh api .../jobs/<id>/logs --allow-escape-sequences`, tee'd, then grep), the whole run's failures
-gathered before any fix, the layer named. The fix rides on the same batch branch as a second
-commit; never push while a deploy of that branch is in flight, and remember a redeploy of the same
-branch reuses its deployment name and the first set's self-destruct clock. A scheduled deploy of a
+gathered before any fix, the layer named. The round's fixes ride on the same batch branch in one
+push (`/watch`, "Push discipline"). A redeploy of the same branch reuses its deployment name and
+the first set's self-destruct clock. A scheduled deploy of a
 head the push deploy already covered is cancelled before its first stack job; a duplicate that has
 started a stack job is left to finish.
 
