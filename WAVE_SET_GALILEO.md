@@ -60,13 +60,13 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (b23704cb1c): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, and RCF1 but for two tasks. Building: cyclone `rcf1-small` (from 4833d5838e) and flint `rcf1-ch-look2` (from b23704cb1c, with the Welsh). Then, in order: W2's guide screenshots and `visual-review`; `main` merged in; garnet the one full gate; the push. One Welsh page test fails until flint's task lands. ETA, read 03:55Z: the push about 07:05Z, the merge about 08:50Z, prod about 09:50Z (a gate of 85 minutes, 70 for ci, 60 for prod).
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (9278ebcecc): every row of W1 and the Welsh, but for flint's `rcf1-ch-look2` (from b23704cb1c, with its own Welsh), in work. Then, in order: `ui-ux-pro-max` on the filing results; `main` merged in; garnet the one full gate; the push. The label "Allotment date" has no Welsh until flint's task lands. ETA, read 04:10Z: the push about 06:25Z, the merge about 08:10Z, prod about 09:10Z (a gate of 85 minutes, 70 for ci, 60 for prod).
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
 | Batch | Rows | Model | Files the batch owns |
 |---|---|---|---|
-| look | RCF1's Welsh strings (`npm run build:welsh`, `i18n/cy.toml`), the guide screenshots (`npm run video:walkthrough`), `visual-review` of the result panels, `ui-ux-pro-max` on the filing journeys | Sonnet | `i18n/cy.toml`, the generated Welsh pages, the guide screenshots |
+| look | RCF1's Welsh strings (`npm run build:welsh`, `i18n/cy.toml`), `visual-review` of the result panels, `ui-ux-pro-max` on the filing journeys | Sonnet | `i18n/cy.toml`, the generated Welsh pages |
 
 State: pending.
 
@@ -125,8 +125,9 @@ five items on https://diya-gl.co.uk); SUB6 (the button's link and a dropped samp
 ## After the deploy
 
 - RCF1: record the 10 changed videos again, each on the lane its script names (the board's RCF1
-  lists them; the three on ci before the ci set is destroyed), `visual-review` their frames, and republish them in place of the old ids (the operator's yes of
-  2026-12-15 covers these uploads).
+  lists them; the three on ci before the ci set is destroyed), cut the guide screenshots from them
+  (`npm run video:walkthrough`), `visual-review` those frames, and republish the videos in place of
+  the old ids (the operator's yes of 2026-12-15 covers nine uploads, of 2026-12-16 the tenth).
 - OECR2 last on the ci set, because the set has no app image after it. Then destroy the ci sets.
 
 ## When the set branch fails
