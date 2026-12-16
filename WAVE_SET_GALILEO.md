@@ -112,7 +112,8 @@ State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 pa
 2. Spreadsheets and www: one PR each, after their gates; they follow no submit row.
 
 ci proofs (submit): WAF4 (`prepare_vat_return` with the L3 cheese shop's full first quarter, about
-33KB, answers its link through the hosted connector); ACT1 (the connector's feedback call for a test user on ci records actor `test-user` in
+33KB, answers its link through the hosted connector; a ci set has no web ACL, so the changed rule
+itself is proved on prod, and AWS's `check-capacity` accepts it); ACT1 (the connector's feedback call for a test user on ci records actor `test-user` in
 `v_integration_calls`); RCF1 (each result panel shows the
 period and the reference on the simulator and sandbox lanes); OECR2 (approved by the operator on 2026-12-16: delete
 the ci set's app image; `ci-env-live-image-missing` fires and reaches Telegram).
