@@ -60,7 +60,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: on submit #961 (`claude/galileo-set`, c520aed25b), opened 2026-12-16 07:38Z. Gated GREEN by garnet on a tree whose code equals that head. Left: the ci proofs, the merge, prod. ETA: the merge about 09:25Z, prod about 10:25Z.
+State: on submit #961 (`claude/galileo-set`, 64df3c9fbe). The first CI round (c520aed25b) had one red browser test: the small company page showed an old sentence for a moment before the result panel; 64df3c9fbe fixes the page and the test. ci proofs done on ci-set1: WAF4's handler, ACT1, RCF1 (the VAT result on HMRC's sandbox). Left: the green round, two ci recordings, OECR2, the merge, prod. ETA: the merge about 10:00Z, prod about 11:00Z.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
