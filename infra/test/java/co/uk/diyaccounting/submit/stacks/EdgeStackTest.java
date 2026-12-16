@@ -191,6 +191,57 @@ class EdgeStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void oversizedBodyRuleExemptsAPostToTheMcpPathExactlyAndNothingUnderIt() {
+        Template template = Template.fromStack(synthEdgeStack("prod"));
+        var webAcl = (Map<String, Object>) template.findResources("AWS::WAFv2::WebACL").values().stream()
+                .findFirst()
+                .orElseThrow();
+        var rules = (List<Map<String, Object>>) ((Map<String, Object>) webAcl.get("Properties")).get("Rules");
+        var oversizedBody = rules.stream()
+                .filter(rule -> "OversizedBodyOutsideBookWrite".equals(rule.get("Name")))
+                .findFirst()
+                .orElseThrow();
+        var conditions = (List<Map<String, Object>>)
+                ((Map<String, Object>) ((Map<String, Object>) oversizedBody.get("Statement")).get("AndStatement"))
+                        .get("Statements");
+
+        var sizeConstraint = (Map<String, Object>) conditions.get(0).get("SizeConstraintStatement");
+        assertEquals("GT", sizeConstraint.get("ComparisonOperator"));
+        assertEquals(8192, ((Number) sizeConstraint.get("Size")).intValue());
+        var exemptions = conditions.stream()
+                .map(condition -> (Map<String, Object>) condition.get("NotStatement"))
+                .filter(notStatement -> notStatement != null)
+                .map(notStatement -> (List<Map<String, Object>>) ((Map<String, Object>)
+                                ((Map<String, Object>) notStatement.get("Statement")).get("AndStatement"))
+                        .get("Statements"))
+                .toList();
+        assertEquals(3, exemptions.size());
+
+        var mcpExemption = exemptions.stream()
+                .filter(parts -> parts.get(0).get("ByteMatchStatement") != null
+                        && "/mcp"
+                                .equals(((Map<String, Object>) parts.get(0).get("ByteMatchStatement"))
+                                        .get("SearchString")))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("expected a NOT exemption for POST /mcp"));
+        assertEquals(2, mcpExemption.size());
+        var uriMatch = (Map<String, Object>) mcpExemption.get(0).get("ByteMatchStatement");
+        assertEquals("EXACTLY", uriMatch.get("PositionalConstraint"));
+        assertTrue(((Map<String, Object>) uriMatch.get("FieldToMatch")).containsKey("UriPath"));
+        assertEquals(
+                List.of("URL_DECODE", "LOWERCASE"),
+                ((List<Map<String, Object>>) uriMatch.get("TextTransformations"))
+                        .stream()
+                                .map(transformation -> transformation.get("Type"))
+                                .toList());
+        var methodMatch = (Map<String, Object>) mcpExemption.get(1).get("ByteMatchStatement");
+        assertTrue(((Map<String, Object>) methodMatch.get("FieldToMatch")).containsKey("Method"));
+        assertEquals("EXACTLY", methodMatch.get("PositionalConstraint"));
+        assertEquals("POST", methodMatch.get("SearchString"));
+    }
+
+    @Test
     void wafBlockAlarmsWatchTheMetricDimensionsCloudFrontScopeWebAclsPublish() {
         Template template = Template.fromStack(synthEdgeStack("prod"));
         String webAcl = SubmitSharedNames.forDocs().appResourceNamePrefix + "-waf";

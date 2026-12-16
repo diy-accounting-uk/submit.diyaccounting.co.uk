@@ -74,7 +74,7 @@ final class SubmitApplicationCdkSupport {
         var conditions = (List<Map<String, Object>>)
                 ((Map<String, Object>) ((Map<String, Object>) oversizedBody.get("Statement")).get("AndStatement"))
                         .get("Statements");
-        org.junit.jupiter.api.Assertions.assertEquals(3, conditions.size());
+        org.junit.jupiter.api.Assertions.assertEquals(4, conditions.size());
 
         var sizeConstraint = (Map<String, Object>) conditions.get(0).get("SizeConstraintStatement");
         org.junit.jupiter.api.Assertions.assertEquals("GT", sizeConstraint.get("ComparisonOperator"));
