@@ -7467,7 +7467,7 @@
       "description": "DIY Accounting Submit files Self Assessment under Making Tax Digital for Income Tax for £3.99 a month on Resident Pro, with a free day pass to try the VAT side. This video drops a diya-gl book on the quarterly update form instead of typing the figures, checks the quarter's figures it fills, and submits the update to HMRC's test service. This is a sandbox example, recorded against a local simulator of HMRC's test environment, not a live filing. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n",
       "tags": ["DIY Accounting", "quarterly update", "MTD Income Tax", "DIYA-GL", "bookkeeping software", "HMRC"],
       "categoryId": "27",
-      "videoId": null,
+      "videoId": "XWsXAkfo46g",
       "walkthrough": [
         {
           "scene": "quarter-form",
