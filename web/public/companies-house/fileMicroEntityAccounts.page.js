@@ -528,7 +528,7 @@ async function checkOutcome(submission, headers) {
   checkAgain.onclick = null;
   startAgainButton.style.display = "none";
   try {
-    const outcome = await pollUntilSettled(submission, headers);
+    const outcome = await pollUntilSettled(submission, headers).finally(() => window.endStage());
     const outcomeHeadlines = revision
       ? {
           ACCEPT: window.siteText("ch.revision.accepted", "Companies House accepted the revised accounts."),

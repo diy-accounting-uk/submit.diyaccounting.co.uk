@@ -180,8 +180,8 @@ for (const width of [1280, 390]) {
     const panel = page.locator("#filingResult .filing-result");
     await expect(panel.locator("h3")).toHaveText("Filed with Companies House");
     await expect(panel).toContainText("Return of allotment of shares");
-    await expect(panel).toContainText("Allotment dates");
-    await expect(panel).toContainText("2 November 2026");
+    await expect(panel).toContainText(/Allotment date\s*2 November 2026/);
+    await expect(panel).not.toContainText("Allotment dates");
     await expect(panel.getByText("Companies House submission number")).toBeVisible();
     expect(filings).toHaveLength(1);
     expect(filings[0]).toMatchObject({

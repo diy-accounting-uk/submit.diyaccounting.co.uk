@@ -202,6 +202,7 @@ test.describe("A submission Companies House has not yet indexed", () => {
 
     await expect(page.locator("#filingResult")).toHaveText("Submission 000001 was accepted.", { timeout: 15000 });
     await expect(page.locator("#startAgainBtn")).toBeVisible();
+    await expect(page.locator("#statusMessagesContainer")).not.toContainText("Waiting for Companies House's answer");
   });
 
   test("the micro-entity page offers Check again after a failed status check and not Start a new filing", async ({ page }) => {

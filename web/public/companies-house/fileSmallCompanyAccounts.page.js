@@ -928,7 +928,7 @@ async function checkOutcome(submission, headers) {
   const result = document.getElementById("filingResult");
   let outcome;
   try {
-    outcome = await pollUntilSettled(submission, headers);
+    outcome = await pollUntilSettled(submission, headers).finally(() => window.endStage());
   } catch (error) {
     // The gateway took the submission, so a failed status check leaves its outcome unknown, not failed.
     console.error("Companies House accounts status check failed:", error);

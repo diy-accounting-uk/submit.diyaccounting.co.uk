@@ -314,19 +314,24 @@ caption {
   padding-bottom: 0;
 }
 
-/* A filing result's value sits at the right edge whether it shares the line with its label or not. A value
-   too wide to sit beside its label moves to its own line under the label, so an identifier such as a period
-   ID stays whole wherever one line can hold it. */
-.filing-result .receipt-item {
+/* A receipt's value sits at the right edge whether it shares the line with its label or not. A value too
+   wide to sit beside its label moves to its own line under the label, so an identifier such as a period ID
+   stays whole wherever one line can hold it. A money figure keeps its line and its label wraps instead, so
+   the figures stay in one column. */
+.receipt-item {
   flex-wrap: wrap;
   row-gap: var(--space-1);
 }
 
-.filing-result .receipt-item > :first-child {
+.receipt-item > :first-child {
   flex: 1 1 auto;
 }
 
-.filing-result .receipt-item > :last-child {
+.receipt-item:has(> .receipt-figure) > :first-child {
+  flex-basis: 0;
+}
+
+.receipt-item > :last-child {
   margin-left: auto;
   max-width: 100%;
   text-align: right;

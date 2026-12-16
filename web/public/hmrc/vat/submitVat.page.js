@@ -685,7 +685,15 @@ function showFiledReturn(filed) {
 // The link below the receipt opens the stored receipt of this return when the answer names it.
 function showReceiptLink(receiptId) {
   const link = document.getElementById("receiptLink");
-  if (!link || !receiptId) return;
+  if (!link) return;
+  // A later return on the same page that names no stored receipt links all the receipts again.
+  link.dataset.allReceiptsHref ??= link.getAttribute("href");
+  link.dataset.allReceiptsText ??= link.textContent;
+  if (!receiptId) {
+    link.href = link.dataset.allReceiptsHref;
+    link.textContent = link.dataset.allReceiptsText;
+    return;
+  }
   link.href = `../receipt/receipts.html?${new URLSearchParams({ receipt: receiptId + ".json" })}`;
   link.textContent = siteText("vat-submit.see-this-receipt", "See this receipt");
 }
