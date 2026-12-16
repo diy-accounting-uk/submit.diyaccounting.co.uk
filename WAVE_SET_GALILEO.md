@@ -25,8 +25,8 @@ set is destroyed. More local waves are cheap; a second push is not.
 
 | Repository | Rows | Count |
 |---|---|---|
-| submit | WAF4, ACT1, OFW1, RCF1 | 4 |
-| spreadsheets | MAN28, DGS23 | 2 |
+| submit | WAF4, ACT1, OFW1, RCF1, SUB6, ERA1 | 6 |
+| spreadsheets | MAN28, DGS23, SUB6 | 3 |
 | www | DEP10 | 1 |
 
 Blocked chains: no blocked task on the board waits on a ready task, so none joins. SUB6b waits for
@@ -43,8 +43,8 @@ Beside (no pull request; run at any time):
 | CWY1 | the rule and the hook are on `main`; its proof runs during the set |
 | FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
 | AL54 | a setting, on the operator's yes; no code change |
-| SUB6, ECR1 | proofs of what is on prod already |
-| ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
+| ECR1 | a proof of what is on prod already |
+| CNX1 | the operator sends one chat message in claude.ai: Claude in Chrome cannot open its settings |
 
 Left out: the waiting rows (TEV1, AL48, DSH2, AL51, CHP1, RCP1, CPA2) wait for prod events, not
 for code; the human-driven rows; the blocked rows above.
@@ -59,8 +59,9 @@ for code; the human-driven rows; the blocked rows above.
 | billing | ACT1 | Sonnet | `app/functions/mcp/mcpHmrcGrant.js`, `app/services/hmrcFraudPreventionFeedback.js`, their unit tests |
 | plugin | OFW1 | Sonnet | `mcp/test/plugin.test.js` |
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
+| sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01`: OFW1 ba88b3eb93, RCF1's shared panel and self-employment quarterly page. Building: anvil WAF4; bugle ACT1; flint RCF1 Income Tax pages (`rcf1-itsa`); harbour RCF1 Companies House, VAT and CT600 (`rcf1-ch`); cyclone RCF1 scene captions (`rcf1-videos`). RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01`: OFW1, RCF1's shared panel and self-employment quarterly page, ACT1, the request context fix, the worker hook's test; `main` merged as 77526bb522. Building: anvil WAF4; flint `rcf1-itsa`; harbour `rcf1-ch`; cyclone `rcf1-videos`; jasper `sub6-file`, `era1-drill`. RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -76,8 +77,9 @@ State: pending.
 |---|---|---|---|
 | manuals | MAN28 | Sonnet | `app/bin/build-manuals.js`, `app/test/help-page.test.js` or a new manual test, the rebuilt `web/spreadsheets.diyaccounting.co.uk/public/guides/{bst,se,ltd,taxi,payslip}.html` |
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
+| sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: building since 2026-12-16 01:20Z: fusion MAN28, husky DGS23.
+State: building since 2026-12-16 01:20Z: fusion MAN28, `fpb1-ss` and `sub6-handoff`; husky DGS23.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
@@ -119,7 +121,7 @@ the ci set's app image; `ci-env-live-image-missing` fires and reaches Telegram).
 Prod proofs: WAF4 (the same call on prod); ACT1 (the next feedback call and the next test-mode Stripe calls
 carry actor `test-user`); RCF1 (a filed result panel on prod); AL50 (each `prod-env-*` alarm change reaches
 Telegram once while two sets stand); MAN28 (each live manual page links its own video); DGS23 (the
-five items on https://diya-gl.co.uk); DEP10 (#155 reads fixed).
+five items on https://diya-gl.co.uk); SUB6 (the button's link and a dropped sample file are refused); DEP10 (#155 reads fixed).
 
 ## After the deploy
 
