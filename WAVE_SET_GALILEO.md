@@ -42,7 +42,7 @@ Beside (no pull request; run at any time):
 |---|---|
 | CWY1 | the rule and the hook are on `main`; its proof runs during the set |
 | FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
-| AL54 | a setting, on the operator's yes; no code change |
+| AL54 | closes alarm #957 after 2026-12-17 02:20Z |
 | ECR1 | a proof of what is on prod already |
 | CNX1 | the operator sends one chat message in claude.ai: Claude in Chrome cannot open its settings |
 
