@@ -557,8 +557,18 @@ export async function ingestHandler(event) {
     request,
     requestId,
     responseHeaders,
-    data: result ? result.periodSummary : null,
+    data: result ? filedPeriodAnswer(result) : null,
   });
+}
+
+// The page's result names HMRC's reference for the call (its X-CorrelationId response header) and links the
+// stored receipt.
+function filedPeriodAnswer(result) {
+  return {
+    ...result.periodSummary,
+    correlationId: result.hmrcResponse?.headers?.["x-correlationid"] ?? null,
+    ...(result.receiptId ? { receiptId: result.receiptId } : {}),
+  };
 }
 
 // SQS worker Lambda ingestHandler function

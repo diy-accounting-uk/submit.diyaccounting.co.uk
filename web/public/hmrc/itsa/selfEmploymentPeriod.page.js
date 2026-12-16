@@ -419,8 +419,7 @@ async function continuePeriodSubmission() {
       hmrcGrantId,
     );
 
-    displayResult(result);
-    document.getElementById("selfEmploymentPeriodResults").style.display = "block";
+    await displayResult(result, pendingRequest.periodData);
     hideRequestForm();
     hideStatus();
     window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -550,8 +549,7 @@ async function fileQuarterlyUpdate(event) {
 
       const result = await submitPeriod(periodData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
 
-      displayResult(result);
-      document.getElementById("selfEmploymentPeriodResults").style.display = "block";
+      await displayResult(result, periodData);
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -581,15 +579,41 @@ async function fileQuarterlyUpdate(event) {
 // One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
 const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
-function displayResult(result) {
-  const periodIdResult = document.getElementById("periodIdResult");
-  // HMRC's cumulative model (2025-26 onwards) answers 204 with no period ID: the year's running
-  // total is the one resource, so the result reads "Year to date" as the submission record does.
-  const hasPeriodId = Boolean(result?.periodId);
-  document.getElementById("periodIdLabel").textContent = hasPeriodId
-    ? siteText("itsa.period-id", "Period ID")
-    : siteText("itsa.record-reporting", "Reporting");
-  periodIdResult.textContent = hasPeriodId ? result.periodId : siteText("itsa.record-year-to-date", "Year to date");
+function sumOf(figures) {
+  return Object.values(figures || {}).reduce((total, value) => total + (Number(value) || 0), 0);
+}
+
+// The result states what HMRC accepted: the period, the business, the figures sent, HMRC's references and
+// the stored receipt. HMRC's cumulative model (2025-26 onwards) answers no period ID.
+async function displayResult(result, periodData = {}) {
+  const { renderFilingResult } = await import("../../lib/filing-result-panel.js");
+  const disallowable = sumOf(periodData.periodDisallowableExpenses);
+  renderFilingResult(document.getElementById("selfEmploymentPeriodResults"), {
+    heading: siteText("itsa.result-quarterly-filed", "Quarterly update filed"),
+    filed:
+      result?.model === "cumulative"
+        ? siteText("itsa.result-filed-year-so-far", "Self-employment figures for the tax year so far")
+        : siteText("itsa.result-filed-quarterly", "Self-employment quarterly update"),
+    period: { start: periodData.periodStartDate, end: periodData.periodEndDate },
+    taxYear: periodData.taxYear,
+    business: [
+      { label: siteText("itsa.result-nino", "National Insurance number"), value: periodData.nino },
+      { label: siteText("itsa.result-business-id", "Business ID"), value: periodData.businessId },
+    ],
+    figures: [
+      { label: siteText("itsa.result-turnover", "Turnover"), amount: periodData.periodIncome?.turnover },
+      { label: siteText("itsa.result-other-income", "Other income"), amount: periodData.periodIncome?.other },
+      ...(periodData.periodExpenses
+        ? [{ label: siteText("itsa.result-expenses", "Expenses"), amount: sumOf(periodData.periodExpenses) }]
+        : []),
+      ...(disallowable ? [{ label: siteText("itsa.result-disallowable", "Disallowable expenses"), amount: disallowable }] : []),
+    ],
+    references: [
+      { by: "HMRC", label: siteText("itsa.result-period-id", "HMRC period ID"), value: result?.periodId },
+      { by: "HMRC", value: result?.correlationId },
+    ],
+    receiptHref: result?.receiptId ? "../receipt/receipts.html?receipt=" + encodeURIComponent(result.receiptId + ".json") : "",
+  });
 }
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
@@ -604,6 +628,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaSelfEmploymentPeriodForm");
   const resultsContainer = document.getElementById("selfEmploymentPeriodResults");
   form.reset();
+  resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
   hideStatus();

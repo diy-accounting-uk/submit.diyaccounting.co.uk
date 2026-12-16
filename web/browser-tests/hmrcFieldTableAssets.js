@@ -234,6 +234,12 @@ async function standInForHmrcWriteHelper(page) {
   });
 }
 
+// The result panel a filing page draws once a filing is accepted, and the dates it writes in words.
+export async function serveFilingResultPanel(page) {
+  await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js", "application/javascript");
+  await serveFile(page, "**/lib/long-period.js", "lib/long-period.js", "application/javascript");
+}
+
 export async function serveItsaPageScripts(page) {
   await page.route("**/lib/hmrc-scope-check.js", async (route) => {
     await route.fulfill({
@@ -265,6 +271,7 @@ export async function serveItsaPageScripts(page) {
   await serveFile(page, "**/lib/review-links.js", "lib/review-links.js", "application/javascript");
   await serveFile(page, "**/lib/itsa-calculation-record.js", "lib/itsa-calculation-record.js", "application/javascript");
   await serveFile(page, "**/lib/itsa-submission-record.js", "lib/itsa-submission-record.js", "application/javascript");
+  await serveFilingResultPanel(page);
   await serveSelfEmploymentExpenses(page);
   await serveUkPropertyPeriodFields(page);
   await serveItsaSubmissionModel(page);

@@ -490,8 +490,9 @@ export async function verifyItsaSelfEmploymentPeriodResults(page, periodQuery, s
     const resultsContainer = page.locator("#selfEmploymentPeriodResults");
     await expect(resultsContainer).toBeVisible();
 
-    const periodId = (await page.locator("#periodIdResult").innerText()).trim();
-    expect(periodId.length).toBeGreaterThan(0);
+    await expect(resultsContainer.locator("h3")).toHaveText("Quarterly update filed");
+    await expect(resultsContainer).toContainText(/Period|Tax year/);
+    await expect(resultsContainer).toContainText(/HMRC (period ID|reference)/);
   });
 }
 

@@ -7279,18 +7279,6 @@ cy = '''Dilysu’r penawdau atal twyll'''
 hash = "18118f62ed82"
 cy = '''Cyflwyno’r diweddariad chwarterol'''
 
-[strings."itsa-se-period.quarterly-update-filed-e8e7f5"]
-hash = "e8e7f525a221"
-cy = '''Diweddariad chwarterol wedi’i gyflwyno'''
-
-[strings."itsa-se-period.hmrc-has-accepted-the-period-summary-fe0a48"]
-hash = "fe0a488d9f32"
-cy = '''Mae CThEF wedi derbyn y crynodeb o’r cyfnod.'''
-
-[strings."itsa-se-period.period-id-af71f5"]
-hash = "af71f50c376d"
-cy = '''ID y cyfnod'''
-
 [strings."itsa-se-period.file-another-03324c"]
 hash = "03324c3864fc"
 cy = '''Cyflwyno un arall'''
