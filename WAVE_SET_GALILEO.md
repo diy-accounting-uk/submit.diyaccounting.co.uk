@@ -78,7 +78,7 @@ State: landed on `claude/galileo-w01`, so the set has no `claude/galileo-w02`.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (8d666f0b8): MAN28, SUB6's button and workbook marker. FPB1's copy is on `main`. Building: husky DGS23, on `dgs23` and then `dgs23-dates`, with one router gate on bc8584b32 for both, due about 04:55Z (`docs-out/dgs23/` does not land). Then `main` merged in, one router gate on the merged branch (64 to 75 minutes, so about 06:15Z), W2's look review, and the pull request.
+State: built on `claude/galileo-w01` (ebea207af): MAN28, SUB6's button and workbook marker, DGS23, and `main` at f1090e710 merged in. FPB1's copy is on `main`. husky's own run on bc8584b32 was red on 9 tests that expected a date in its stored form; they are fixed (e84064a64). In its one router gate on husky since 2026-12-16 04:50Z (`galileo-gate`, 60 to 75 minutes), with W2's look review in the same task. Then the pull request, about 06:25Z.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
@@ -86,7 +86,7 @@ State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (8d666f0
 |---|---|---|---|
 | review | `visual-review` of the five manual pages and of diya-gl.co.uk at 1440, 390 and 320 | Sonnet | screenshots only; fixes go on W2 |
 
-State: pending.
+State: in husky's `galileo-gate` task.
 
 ### www W1 (`claude/galileo-w01` in `../www.diyaccounting.co.uk`, from `origin/main`)
 
