@@ -124,6 +124,10 @@ script's target — prefer a role or text target (`{"role": "link", "name": "...
 `{"text": "..."}`) over a CSS selector, since those survive a markup refactor — then rerun
 with `--scene <id>` to check just that scene.
 
+A still that a `NEXT.md` row, a plan or a report cites goes to
+`../private.diyaccounting.co.uk/engineering/submit/evidence/<row>/`, committed there. Never cite a
+path under `target/videos/`.
+
 The tour is unauthenticated, so a bare static server is enough: the only backend call is the
 bundles catalogue fetch, served from the static `submit.catalogue.toml` file. A script whose
 `auth` is `user` needs a real site behind it. Prove it on the simulator variant instead, which

@@ -68,6 +68,9 @@ wrong, in one line.
 - Write the results as a table: screenshot, the failed criteria, the one-line reason.
 - Fix a fail in the same change when the change caused it.
 - A fail under criterion 2 that the change did not cause is a bug: add a `NEXT.md` row for it,
-  with the screenshot paths, what a user sees, and the page and file that show it.
+  with the screenshot paths, what a user sees, and the page and file that show it. Copy each
+  screenshot that the row cites to
+  `../private.diyaccounting.co.uk/engineering/submit/evidence/<row>/`, commit it there, and cite
+  that path. Never cite a path under `target/`.
 - Any other fail that the change did not cause goes on the row that owns that screenshot set
   (the guide, the site screenshots or the video), or on a new row.

@@ -41,7 +41,7 @@ Beside (no pull request; run at any time):
 | Row | Why |
 |---|---|
 | CWY1 | `.claude/**` only, which goes straight to `main` (the docs exception) |
-| FPB1, ETA1, EVD1 | `.md` and `.claude/**` only, straight to `main` (operator, 2026-12-16); FPB1 and ETA1 land before galileo's first push, so the set runs under them |
+| FPB1, ETA1 | the rules are on `main`; their proofs run during the set |
 | AL54 | a setting, on the operator's yes; no code change |
 | DGS13, SUB6, ECR1, OWB1, DLB1 | proofs and reviews of what is on prod already |
 | ERA1, CNX1 | machine-ask: the operator's go for the prod erasure and the claude.ai chat |
@@ -93,7 +93,7 @@ State: pending.
 |---|---|---|---|
 | deps | DEP10 | Sonnet | `package.json`, `package-lock.json` |
 
-State: building since 2026-12-16 01:20Z: a local agent, because no worker holds the www repository.
+State: gated 5aea76c (`npm audit` 0, `npm test` 103 passed, structured data 3 passed); pushed as www PR #69, 2026-12-16.
 
 ## Gates
 

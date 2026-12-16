@@ -72,6 +72,8 @@ A change to anything a person sees (a page, `web/public/submit.css` or a shared 
 4. The `visual-review` skill judges the new screenshots, and the `ui-ux-pro-max` skill reviews the guide's screenshots for the journeys that the change reaches.
 5. Every fail is fixed in the change, or is a `NEXT.md` row with its screenshots.
 
+A screenshot, recording still or log that a `NEXT.md` row, a plan or a report cites is committed under `../private.diyaccounting.co.uk/` in the folder of its topic (such as `engineering/submit/evidence/<set or row>/`); `target/` holds only output that a build makes again.
+
 A copy change or a small fix inside one component needs step 1 only.
 
 A change that alters what a business can file, or through which channel, or whether a feature is production, sandbox or preview, also updates the availability table and the dates on `web/public/mtd-calendar.html` in the same change.
