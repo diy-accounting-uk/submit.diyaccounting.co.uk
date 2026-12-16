@@ -948,21 +948,24 @@ async function checkOutcome(submission, headers) {
     return;
   }
   const notReceived = window.companiesHouseRejections.notReceivedHeadline(outcome);
-  result.replaceChildren(
-    notReceived
-      ? paragraphWithValues(`${notReceived.title} ${notReceived.detail}`, {})
-      : paragraphWithValues(
-          ...window.companiesHouseGatewayPoll.statusSentence(
-            window.siteText("ch.small.outcome", "Submission {number} was {status}."),
-            outcome.submissionNumber,
-            outcome.statusCode,
-          ),
-        ),
-  );
   const revisionHeadline = revision && !notReceived ? revisionOutcomeHeadline(outcome.statusCode) : null;
-  if (revisionHeadline) result.prepend(paragraphWithValues(revisionHeadline, {}));
-  result.className = outcome.statusCode === "ACCEPT" ? "outcome outcome--ok" : "outcome outcome--error";
-  if (outcome.statusCode === "ACCEPT" && !notReceived) await showAccepted(revisionHeadline, outcome);
+  if (outcome.statusCode === "ACCEPT" && !notReceived) {
+    await showAccepted(revisionHeadline, outcome);
+  } else {
+    result.replaceChildren(
+      notReceived
+        ? paragraphWithValues(`${notReceived.title} ${notReceived.detail}`, {})
+        : paragraphWithValues(
+            ...window.companiesHouseGatewayPoll.statusSentence(
+              window.siteText("ch.small.outcome", "Submission {number} was {status}."),
+              outcome.submissionNumber,
+              outcome.statusCode,
+            ),
+          ),
+    );
+    if (revisionHeadline) result.prepend(paragraphWithValues(revisionHeadline, {}));
+    result.className = outcome.statusCode === "ACCEPT" ? "outcome outcome--ok" : "outcome outcome--error";
+  }
   renderRejections(outcome.rejections);
   showFilingCopyLink(outcome);
   startAgainButton.style.display = "inline-block";

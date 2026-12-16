@@ -198,9 +198,17 @@ test.describe("A submission Companies House has not yet indexed", () => {
     await page.locator("#checkAgainBtn").click();
     await page.waitForFunction(() => typeof window.releasePoll === "function");
     await expect(page.locator("#startAgainBtn")).toBeHidden();
-    await page.evaluate(() => window.releasePoll());
+    await page.evaluate(() => {
+      window.resultTexts = [];
+      const result = document.getElementById("filingResult");
+      new MutationObserver(() => window.resultTexts.push(result.textContent)).observe(result, { childList: true });
+      window.releasePoll();
+    });
 
-    await expect(page.locator("#filingResult")).toHaveText("Submission 000001 was accepted.", { timeout: 15000 });
+    const result = page.locator("#filingResult");
+    await expect(result).toContainText("Companies House accepted the accounts.", { timeout: 15000 });
+    await expect(result).toContainText(/Companies House submission number\s*000001/);
+    expect(await page.evaluate(() => window.resultTexts.filter((text) => text.includes("was accepted")))).toEqual([]);
     await expect(page.locator("#startAgainBtn")).toBeVisible();
     await expect(page.locator("#statusMessagesContainer")).not.toContainText("Waiting for Companies House's answer");
   });
