@@ -61,7 +61,7 @@ for code; the human-driven rows; the blocked rows above.
 | results | RCF1 (Opus audit and panel design, then Sonnet page edits, on one worktree) | Opus, then Sonnet | the filing result panels under `web/public/hmrc/vat/`, `web/public/hmrc/itsa/`, `web/public/companies-house/` and the CT600 page; the simulator responses; the 9 scene scripts under `videos/`; the browser tests that assert each panel |
 | sample | SUB6 (submit part), ERA1's drill change, ACT1's request context fix | Opus | `web/public/widgets/books-import.js` and its tests; `.github/workflows/restore-drill.yml`; `app/lib/httpResponseHelper.js` |
 
-State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01`: OFW1, RCF1's shared panel and self-employment quarterly page, ACT1, the request context fix, the worker hook's test; `main` merged as 77526bb522. Building: anvil WAF4; flint `rcf1-itsa`; harbour `rcf1-ch`; cyclone `rcf1-videos`; jasper `sub6-file`, `era1-drill`. RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
+State: building on the cloud workers since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (13fffdc957): OFW1, ACT1 and the request context fix, WAF4, SUB6's submit part, ERA1's drill change, the worker hook's test, RCF1's shared panel and Income Tax pages with their Welsh. Building: harbour `rcf1-ch`; cyclone `rcf1-videos`; flint `rcf1-phone`. Then bugle the Welsh of harbour's strings. RCF1's English changes fail 5 Welsh tests until W2, so one gate runs after W2's Welsh strings, on garnet.
 
 ### Submit W2 (`claude/galileo-w02`, from W1's gated tip): the derived work
 
@@ -79,7 +79,7 @@ State: pending.
 | diyagl | DGS23 | Sonnet | `web/diya-gl.co.uk/public/` (`shell.js`, `diya-gl.css`, `products/*.js` for the Admin names, the toast), `web/browser-tests/diya-gl-*.browser.test.js` |
 | sample | SUB6 (the button's link), FPB1's spreadsheets copy | Opus | `web/diya-gl.co.uk/public/submit-handoff.js` and its tests |
 
-State: building since 2026-12-16 01:20Z: fusion MAN28, `fpb1-ss` and `sub6-handoff`; husky DGS23.
+State: building since 2026-12-16 01:20Z. Landed on `claude/galileo-w01` (d368f7e18): MAN28. FPB1's copy is on `main`. Building: fusion `sub6-handoff`; husky DGS23, then `dgs23-dates`.
 
 ### Spreadsheets W2 (from W1's gated tip): the look wave
 
