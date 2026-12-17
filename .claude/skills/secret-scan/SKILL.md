@@ -8,7 +8,7 @@ description: Scan every workspace repository for committed and uncommitted secre
 
 <!-- @capability OPS-210 Scan every repository and branch for secrets
 - **Use when:** the operator asks for a secret scan, or a key may sit in the history, an unpushed branch, an uncommitted file or the private repository.
-- **Does:** secret-scan.mjs runs gitleaks over the full history of all local and origin branches of the six workspace repositories, gitleaks over each worktree's uncommitted files, and trufflehog without verification as a second detector. It reduces every record to rule, place, entropy and fingerprint before anything is written, honours each repository's .gitleaksignore, and refuses a report path outside the private security folder.
+- **Does:** secret-scan.mjs runs gitleaks over the full history of all local and origin branches of the nine workspace repositories, gitleaks over each worktree's uncommitted files, and trufflehog without verification as a second detector. It reduces every record to rule, place, entropy and fingerprint before anything is written, honours each repository's .gitleaksignore, and refuses a report path outside the private security folder.
 - **Run:** `/secret-scan`; `node scripts/secret-scan.mjs --workspace /Users/antony/projects/diy-accounting-limited --report ../private.diyaccounting.co.uk/security/SECRET_SCAN_<date>.md [--classes <json>]`
 - **Entry:** `.claude/skills/secret-scan/SKILL.md`; `scripts/secret-scan.mjs:main`; `scripts/lib/secret-scan-report.mjs:shapeGitleaks`
 - **Files:** .claude/skills/secret-scan/SKILL.md, scripts/secret-scan.mjs, scripts/lib/secret-scan-report.mjs, app/unit-tests/scripts/secretScan.test.js
@@ -33,7 +33,9 @@ Prerequisites: `gitleaks` and `trufflehog` at `/usr/local/bin`.
 
 ## Steps
 
-1. Run the scan in the background. It scans six repositories and takes several minutes.
+1. Run `git fetch origin` in each repository, because the scan reads the local refs. Then run the
+   scan in the background. It scans nine repositories (`WORKSPACE_REPOSITORIES` in the script) and
+   takes several minutes.
 
    ```bash
    node scripts/secret-scan.mjs \

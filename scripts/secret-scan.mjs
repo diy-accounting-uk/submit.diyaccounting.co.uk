@@ -39,8 +39,11 @@ export const WORKSPACE_REPOSITORIES = [
   "spreadsheets.diyaccounting.co.uk",
   "www.diyaccounting.co.uk",
   "root.diyaccounting.co.uk",
+  "ledger.diyaccounting.co.uk",
   "diy-accounting-archive",
   "private.diyaccounting.co.uk",
+  "homebrew-diya-gl",
+  "diya-submit-plugin",
 ];
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
