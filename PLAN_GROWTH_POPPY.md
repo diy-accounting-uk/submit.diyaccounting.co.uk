@@ -13,7 +13,7 @@
 
 ## Status
 
-The operator chose option 2, the small file, on 2026-12-17: POP2 and POP3 are on `NEXT.md`, and diyaccounting.co.uk serves the file since 2026-12-17 (www PR #70). Option 3 (POP5) is held off the board and waits for AMT1 to AMT6. The facts are from the official specification 1.0 (https://personalagentprotocol.org/docs/1.0/spec, its repository at 0827536 of 2026-12-16) and from our live sites, read on 2026-12-17.
+The operator chose option 2, the small file, on 2026-12-17: POP3 is on `NEXT.md`. diyaccounting.co.uk (www PR #70) and Submit (PR #967) serve the file since 2026-12-17, and both pass https://papchecker.com/ with no problem. Option 3 (POP5) is held off the board and waits for AMT1 to AMT6. The facts are from the official specification 1.0 (https://personalagentprotocol.org/docs/1.0/spec, its repository at 0827536 of 2026-12-16) and from our live sites, read on 2026-12-17.
 
 ## What Poppy is
 
@@ -34,7 +34,7 @@ A person's own AI agent reads `https://<domain>/.well-known/poppy.json` to learn
 
 | Site | `poppy.json` | Protected resource metadata | What stops an agent |
 |---|---|---|---|
-| submit.diyaccounting.co.uk | 404 | `resource` is `https://submit.diyaccounting.co.uk/mcp` at both addresses (`protectedResourceMetadata`, `app/functions/mcp/mcpOauth.js` line 293) | The root address must name the domain, and `authorizationServerMetadata` (line 303) has no `protected_resources` |
+| submit.diyaccounting.co.uk | 200, with the tasks that a person does | 200, names the domain | nothing |
 | spreadsheets, diya-gl.co.uk | 403 | 403 | 403 is an error status, where the rule needs a 404 or valid metadata |
 | diyaccounting.co.uk | 200 | 200, no sign-in named | nothing |
 
@@ -94,11 +94,9 @@ The other three sites serve the same file with their own name and domain, and no
 
 | Task | Option | Repository | What | Follows | Model | Size |
 |---|---|---|---|---|---|---|
-| POP2 | 2 | submit | The file, the excluded tasks and the metadata | — | Sonnet | ~6 |
 | POP3 | 2 | spreadsheets | The file on spreadsheets and diya-gl.co.uk | — | Sonnet | ~5 |
-| POP5 | 3 | submit | The connector in `apis` | AMT1 to AMT6, POP2 | Sonnet | ~2 |
+| POP5 | 3 | submit | The connector in `apis` | AMT1 to AMT6 | Sonnet | ~2 |
 
-- **POP2.** (1) The two files above; the excluded tasks come from the filing activities that `submit.catalogue.toml` lists for prod, and a test holds the two together, so a new filing cannot be missed. (2) `protectedResourceMetadata` answers `https://<host>` as `resource` at the root address and `https://<host>/mcp` at `/mcp`; `mcpOauth.test.js` line 151 holds both bodies byte for byte. (3) `authorizationServerMetadata` gains `protected_resources` with both addresses. (4) `robots.txt` and the sitemap stay as they are. Proof: the unit tests; on ci, the connector still signs in from Claude and from ChatGPT's scanner path (`mcpHosted` system and behaviour tests); on prod, https://papchecker.com/, which runs the official validator, reports no problem for the site, as it did for diyaccounting.co.uk on 2026-12-17.
 - **POP3.** (1) `public/.well-known/poppy.json`. (2) `public/.well-known/oauth-protected-resource` with `{"resource":"https://<domain>"}`, served as `application/json`, because the address answers 403 today and the rule needs a 404 or valid metadata. Check that the deploy sets the content type of a file with no extension. Proof: a browser test reads both files; each address answers 200 with `application/json` on prod.
 - **POP5.** Blocked on AMT1 to AMT6 on prod. One `apis` entry, `type` `mcp`, `url` `https://submit.diyaccounting.co.uk/mcp`, with a description that names the two lookups. Proof: a signed-out call with a `Poppy-Session` header answers both tools.
 
