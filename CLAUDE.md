@@ -208,13 +208,14 @@ Each subdirectory is its own git repository in the `diy-accounting-uk` GitHub or
 - `root.diyaccounting.co.uk/`: the root AWS account: Route53 DNS and the holding page.
 - `diy-accounting-archive/`: the pre-migration spreadsheets repository, kept as history; do not develop there.
 - `private.diyaccounting.co.uk/`: private documents (correspondence, evidence, strategy, finance, engineering notes); no build or workflows. A document that gives too much away (correspondence, identifiers, strategy, finance, security findings) goes here, never into a public repository or loose at the workspace root.
-- `diy-accounting-uk/homebrew-diya-gl`, not checked out: the Homebrew tap for `diya-gl`; `Formula/diya-gl.rb` is generated from the npm registry. Read it with `gh api`.
+- `homebrew-diya-gl/`: the Homebrew tap for `diya-gl`; `Formula/diya-gl.rb` is generated from the npm registry. The checkout can be behind, so read `origin/main`.
+- `diya-submit-plugin/`: the public copy of submit's `plugins/diya-submit/`, written by submit's `sync-plugin-repo.yml`. Change the plugin in submit.
 
 Read a repository's `CLAUDE.md` before you work in it. Never search or read `node_modules/`, `target/` or generated package output. To find a document under `drive/`, look in `drive/MANIFEST.md` or use corpus search first. The workspace root's `.claude/skills/` holds the maintenance skills `repo-sync`, `gitlab-sync`, `drive-sync`, `mail-sync` and `reindex`.
 
 ### Corpus search
 
-The `corpus-loom` MCP tools (`search`, `get_document`, `related_entities`) query one hybrid BM25 and semantic index of the business: the six repositories (tracked files at main and the full commit logs; the archive by its commits only), the Google Drive mirror, and the Gmail backups of antony@ and support@ since 2012. `related_entities` links a person or an organisation across mail, documents and commits. The source names for filters are `drive`, `mail-antony`, `mail-support`, `submit`, `spreadsheets`, `www`, `root` and `archive`. Drive `finance/` and `personnel/` are lexical only, so use exact tokens there. Search the corpus before you search a sibling or ask the operator for history.
+The `corpus-loom` MCP tools (`search`, `get_document`, `related_entities`) query one hybrid BM25 and semantic index of the business: five repositories (submit, spreadsheets, www, root and private: tracked files at main and the full commit logs), the Google Drive mirror, and the Gmail backups of antony@ and support@ since 2012. `related_entities` links a person or an organisation across mail, documents and commits. The source names for filters are `drive`, `mail-antony`, `mail-support`, `submit`, `spreadsheets`, `www`, `root` and `private`. Drive `finance/` and `personnel/` are lexical only, so use exact tokens there. Search the corpus before you search a sibling or ask the operator for history.
 
 ### AWS accounts and access
 

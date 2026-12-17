@@ -23,7 +23,7 @@ audits the tracked tooling itself. It never touches state that `/clean` owns.
 
 ## Scope
 
-Three item classes, in six repositories under `/Users/antony/projects/diy-accounting-limited/`:
+Three item classes, in seven repositories under `/Users/antony/projects/diy-accounting-limited/`:
 
 1. **Workflows**: `.github/workflows/*.yml` and the composite actions in `.github/actions/*/`.
 2. **Scripts**: every tracked file under `scripts/`.
@@ -37,11 +37,13 @@ Three item classes, in six repositories under `/Users/antony/projects/diy-accoun
 | `spreadsheets.diyaccounting.co.uk` | 15 | 30 | 97 | |
 | `www.diyaccounting.co.uk` | 3 | 14 | 60 | |
 | `root.diyaccounting.co.uk` | 4 | 7 | 15 | Ruleset disabled |
+| `ledger.diyaccounting.co.uk` | 0 | 0 | none | Has items once the plan's LDG1 lands |
 | `homebrew-diya-gl` | 1 | 1 | none | Read with `gh api`; the local checkout can be behind |
 | `diy-accounting-archive` | 3 | 13 | 68 | Archived by convention: report, propose lightly |
 
-`private.diyaccounting.co.uk` has none of the three classes. Search it as a referrer only: its
-live runbooks name operator workflows and scripts.
+`private.diyaccounting.co.uk` and `diya-submit-plugin` have none of the three classes. Search them
+as referrers only: the private repository's live runbooks name operator workflows and scripts, and
+the plugin is a copy of `plugins/diya-submit/` in submit.
 
 ## The two findings
 
@@ -66,7 +68,7 @@ live runbooks name operator workflows and scripts.
 ## 1. Build the reference index
 
 A name search per item is slow and misses cross-repository callers. Build one token index over
-the tracked files of all seven repositories, then look each item up. Write this to the scratchpad
+the tracked files of all nine repositories, then look each item up. Write this to the scratchpad
 as `refs.cjs` and run `node refs.cjs <repository-directory>`:
 
 ```js
@@ -74,7 +76,8 @@ as `refs.cjs` and run `node refs.cjs <repository-directory>`:
 const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
 const ROOT = "/Users/antony/projects/diy-accounting-limited";
 const REPOS = ["submit.diyaccounting.co.uk", "spreadsheets.diyaccounting.co.uk", "www.diyaccounting.co.uk",
-  "root.diyaccounting.co.uk", "homebrew-diya-gl", "diy-accounting-archive", "private.diyaccounting.co.uk"];
+  "root.diyaccounting.co.uk", "ledger.diyaccounting.co.uk", "homebrew-diya-gl", "diya-submit-plugin",
+  "diy-accounting-archive", "private.diyaccounting.co.uk"];
 const target = process.argv[2];
 const SKIP = /(^|\/)(node_modules|target|packages|dist|cdk\.out)\/|package-lock\.json$|REPORT_CAPABILITIES\.md$|\.(png|jpe?g|gif|webp|mp4|pdf|xlsx?|zip|ico|woff2?|ttf|od[ts]|docx|gz|jar)$/i;
 const index = new Map();

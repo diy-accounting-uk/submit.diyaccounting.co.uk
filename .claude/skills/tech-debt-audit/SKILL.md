@@ -1,13 +1,13 @@
 ---
 name: tech-debt-audit
-description: Audit the technical debt of the workspace repositories (submit, spreadsheets, www, root, private documents, archive references) with six published methods (Fowler quadrant, SQALE cost, Tornhill hotspots, ISO/IEC 25010, DORA, dependency and supply-chain debt). Every figure comes from a command. The output is one ranked report under ../private.diyaccounting.co.uk/engineering/, with a trend against the last audit and proposed TD board rows. Invoke when the operator asks for a tech-debt audit, a repository hygiene report, a debt report, or "how much tech debt do we have".
+description: Audit the technical debt of the workspace repositories (submit, spreadsheets, www, root, ledger, homebrew-diya-gl, diya-submit-plugin, private documents, archive references) with six published methods (Fowler quadrant, SQALE cost, Tornhill hotspots, ISO/IEC 25010, DORA, dependency and supply-chain debt). Every figure comes from a command. The output is one ranked report under ../private.diyaccounting.co.uk/engineering/, with a trend against the last audit and proposed TD board rows. Invoke when the operator asks for a tech-debt audit, a repository hygiene report, a debt report, or "how much tech debt do we have".
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
 <!-- @capability DEV-56 Audit the workspace's technical debt
 - **Use when:** the operator asks for a tech-debt audit, a repository hygiene report, or how much debt the repositories carry.
-- **Does:** The tech-debt-audit skill measures the five workspace repositories with six published methods and a set of hygiene checks. It ranks the findings by value against cost, compares them with the previous audit, and writes one report to the private repository. The report holds proposed TD rows for NEXT.md.
+- **Does:** The tech-debt-audit skill measures the nine workspace repositories with six published methods and a set of hygiene checks. It ranks the findings by value against cost, compares them with the previous audit, and writes one report to the private repository. The report holds proposed TD rows for NEXT.md.
 - **Run:** `/tech-debt-audit`
 - **Entry:** `.claude/skills/tech-debt-audit/SKILL.md`
 - **Files:** .claude/skills/tech-debt-audit/SKILL.md
@@ -40,8 +40,11 @@ AWS or any service. All GitHub and AWS calls are reads.
 | `spreadsheets.diyaccounting.co.uk` | code, tests, workflows, docs |
 | `www.diyaccounting.co.uk` | code, tests, workflows, docs |
 | `root.diyaccounting.co.uk` | code, tests, workflows, docs |
+| `ledger.diyaccounting.co.uk` | code, tests, workflows, docs; only docs and skills until the plan's LDG1 lands |
+| `homebrew-diya-gl` | the formula, its script and its workflow, from `origin/main` (the local checkout can be behind) |
+| `diya-submit-plugin` | only that it equals `plugins/diya-submit/` in submit, which `sync-plugin-repo.yml` copies to it; a finding in its content belongs to submit |
 | `private.diyaccounting.co.uk` | documents only: structure, drafts, names, working tree |
-| `diy-accounting-archive` | only the live references to it from the other five |
+| `diy-accounting-archive` | only the live references to it from the other eight |
 
 Read tracked files only (`git -C <repo> ls-files`). Never read `node_modules/`, `target/`,
 `cdk.out/`, `packages/` or `.claude/worktrees/`. A count over the file system instead of

@@ -1,6 +1,6 @@
 ---
 name: security-overview
-description: Build one ranked security report across the six workspace repositories in place of GitHub's paid security overview. Reads the open Dependabot, code-scanning and secret-scanning alerts, runs the local secret scan, gathers /clean's state, runs /security-review on open branches and runs /exposure-check, then proposes a board row for each finding with none. Invoke when the operator asks for a security overview, the security state of the estate, or an all-alerts read.
+description: Build one ranked security report across the nine workspace repositories in place of GitHub's paid security overview. Reads the open Dependabot, code-scanning and secret-scanning alerts, runs the local secret scan, gathers /clean's state, runs /security-review on open branches and runs /exposure-check, then proposes a board row for each finding with none. Invoke when the operator asks for a security overview, the security state of the estate, or an all-alerts read.
 ---
 
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
@@ -8,7 +8,7 @@ description: Build one ranked security report across the six workspace repositor
 
 <!-- @capability OPS-211 Report the security state of every repository in one ranked report
 - **Use when:** the operator asks for the security state of the estate, an all-alerts read, or a security overview.
-- **Does:** the skill reads the open Dependabot, code-scanning and secret-scanning alerts of all six repositories, runs the secret-scan skill, gathers the clean skill's state, runs security-review over each repository's open branches and runs the exposure-check skill. It ranks the findings most severe first, puts an open secret-scanning or exposure finding at the top, and proposes a NEXT.md row for each finding with no row.
+- **Does:** the skill reads the open Dependabot, code-scanning and secret-scanning alerts of all nine repositories, runs the secret-scan skill, gathers the clean skill's state, runs security-review over each repository's open branches and runs the exposure-check skill. It ranks the findings most severe first, puts an open secret-scanning or exposure finding at the top, and proposes a NEXT.md row for each finding with no row.
 - **Run:** `/security-overview`
 - **Entry:** `.claude/skills/security-overview/SKILL.md`
 - **Files:** .claude/skills/security-overview/SKILL.md
@@ -22,9 +22,10 @@ Findings stay in the private repository, by the rules of `.claude/skills/exposur
 no secret value reaches stdout, a log, a file or a report. The report is
 `../private.diyaccounting.co.uk/security/SECURITY_OVERVIEW_<date>.md`.
 
-The six repositories are `submit.diyaccounting.co.uk`, `spreadsheets.diyaccounting.co.uk`,
-`www.diyaccounting.co.uk`, `root.diyaccounting.co.uk`, `diy-accounting-archive` and
-`private.diyaccounting.co.uk`, all in the `diy-accounting-uk` organisation.
+The nine repositories are `submit.diyaccounting.co.uk`, `spreadsheets.diyaccounting.co.uk`,
+`www.diyaccounting.co.uk`, `root.diyaccounting.co.uk`, `ledger.diyaccounting.co.uk`,
+`diy-accounting-archive`, `private.diyaccounting.co.uk`, `homebrew-diya-gl` and
+`diya-submit-plugin`, all in the `diy-accounting-uk` organisation.
 
 ## Steps
 

@@ -39,8 +39,11 @@ The workspace root is `/Users/antony/projects/diy-accounting-limited`. The repos
 | `spreadsheets.diyaccounting.co.uk` | `diy-accounting-uk/spreadsheets.diyaccounting.co.uk` | no |
 | `www.diyaccounting.co.uk` | `diy-accounting-uk/www.diyaccounting.co.uk` | no |
 | `root.diyaccounting.co.uk` | `diy-accounting-uk/root.diyaccounting.co.uk` | no |
+| `ledger.diyaccounting.co.uk` | `diy-accounting-uk/ledger.diyaccounting.co.uk` | no |
 | `diy-accounting-archive` | `diy-accounting-uk/diy-accounting-archive` | no (archived: report only) |
 | `private.diyaccounting.co.uk` | `diy-accounting-uk/private.diyaccounting.co.uk` | no |
+| `homebrew-diya-gl` | `diy-accounting-uk/homebrew-diya-gl` | no (its workflow writes `main`; the checkout only follows it) |
+| `diya-submit-plugin` | `diy-accounting-uk/diya-submit-plugin` | no (submit's `sync-plugin-repo.yml` writes `main`; the checkout only follows it) |
 
 Every command runs with `git -C <repo>` or an explicit `cd <repo> &&`; a worktree is never the
 working directory for this skill. Run every loop under `bash` (the session shell is zsh, which

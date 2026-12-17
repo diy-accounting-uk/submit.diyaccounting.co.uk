@@ -51,6 +51,7 @@ aws --profile diya-management route53 list-hosted-zones
 | `diya-submit-prod` | 972912397388 | Submit prod deployments |
 | `diya-submit-lake` | 240256170924 | Analytics lake buckets (prod) |
 | `diya-submit-backup` | 914216784828 | Cross-account backup vault |
+| `diya-ledger` | 066689324381 | DIYA Ledger product site |
 
 The SSO session lasts as long as the user interactive session setting of IAM Identity Center (Settings, Authentication, Session duration). When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry the command that failed. It opens the operator's browser and finishes there without a sign-in while the browser session is live. Never ask for a login because of a token's `expiresAt`: the CLI renews its one-hour access token without a sign-in.
 

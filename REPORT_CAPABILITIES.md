@@ -4014,7 +4014,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-211 Report the security state of every repository in one ranked report
 
 - **Use when:** the operator asks for the security state of the estate, an all-alerts read, or a security overview.
-- **Does:** the skill reads the open Dependabot, code-scanning and secret-scanning alerts of all six repositories, runs the secret-scan skill, gathers the clean skill's state, runs security-review over each repository's open branches and runs the exposure-check skill. It ranks the findings most severe first, puts an open secret-scanning or exposure finding at the top, and proposes a NEXT.md row for each finding with no row.
+- **Does:** the skill reads the open Dependabot, code-scanning and secret-scanning alerts of all nine repositories, runs the secret-scan skill, gathers the clean skill's state, runs security-review over each repository's open branches and runs the exposure-check skill. It ranks the findings most severe first, puts an open secret-scanning or exposure finding at the top, and proposes a NEXT.md row for each finding with no row.
 - **Run:** `/security-overview`
 - **Entry:** `.claude/skills/security-overview/SKILL.md`
 - **Files:** .claude/skills/security-overview/SKILL.md
@@ -6662,7 +6662,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DEV-56 Audit the workspace's technical debt
 
 - **Use when:** the operator asks for a tech-debt audit, a repository hygiene report, or how much debt the repositories carry.
-- **Does:** The tech-debt-audit skill measures the five workspace repositories with six published methods and a set of hygiene checks. It ranks the findings by value against cost, compares them with the previous audit, and writes one report to the private repository. The report holds proposed TD rows for NEXT.md.
+- **Does:** The tech-debt-audit skill measures the nine workspace repositories with six published methods and a set of hygiene checks. It ranks the findings by value against cost, compares them with the previous audit, and writes one report to the private repository. The report holds proposed TD rows for NEXT.md.
 - **Run:** `/tech-debt-audit`
 - **Entry:** `.claude/skills/tech-debt-audit/SKILL.md`
 - **Files:** .claude/skills/tech-debt-audit/SKILL.md

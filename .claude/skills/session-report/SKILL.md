@@ -58,7 +58,9 @@ git diff --shortstat <main at session start>..<main now>
 Board rows closed: the rows that left `NEXT.md` between the session's first and last `/board`
 render (`git log -p --since=<start> -- NEXT.md` shows each `- [ ] **<label>.` line removed).
 Sibling-repository PRs the session opened (`spreadsheets.diyaccounting.co.uk`,
-`homebrew-diya-gl`) count separately; they are not this repository's output.
+`www.diyaccounting.co.uk`, `root.diyaccounting.co.uk`, `ledger.diyaccounting.co.uk`,
+`diy-accounting-archive`, `homebrew-diya-gl`) count separately; they are not this repository's
+output.
 
 **Elapsed.** Session start is the first tool call's timestamp; batch dispatch to prod is the first
 agent dispatch to the prod deploy that promoted the batch (`finish / set last known good deployment`
@@ -156,8 +158,9 @@ new search finds nothing current is left as it is, and the report names it as st
 reading the page over the search summary, and set `read: page` when you do. Commit the changed
 anchor files with the report.
 
-The same folder, with the same files and rule, lives in both `submit.diyaccounting.co.uk` and
-`spreadsheets.diyaccounting.co.uk`; a refresh in one is copied to the other in the same session.
+The same folder, with the same files and rule, lives in `submit.diyaccounting.co.uk`,
+`spreadsheets.diyaccounting.co.uk` and `ledger.diyaccounting.co.uk`; a refresh in one is copied to
+the other two in the same session.
 
 ## The suggested improvements
 
