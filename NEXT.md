@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod runs deployment prod-1564577** (PR #967, run 50075940020, 2026-12-17). The analytics buckets are in submit-lake (240256170924).
-**ci**: ci-set1 is live, the set of PR #967. It is protected for 12 hours from 2026-12-17 14:19Z, so its self-destruct timer takes it at 05:43Z on 2026-12-18.
+**ci**: no deployment set stands. The next branch deploy makes one.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
