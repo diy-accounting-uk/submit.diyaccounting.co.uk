@@ -237,7 +237,7 @@ A filing does not come back to the records yet. diya-gl.co.uk reads `#filing=`, 
 - A page shows an account's name and never its number or code. The cost kinds (LD7) stand for the purchase accounts.
 - Ledger's code names no account. It takes each one from the engine (the book's chart, `costKindAccount`, `bankLayout`), and keeps accounts only in the DIYA-GL book: no list, rule or setting of its own holds one.
 - JNL1 reaches Ledger through the spreadsheet package that it downloads, with no change of its own.
-- JNL2 reaches Ledger when its pinned diya-gl version moves. Ledger takes JNL2's migration release before any release that drops the old numbers, because a browser copy or a Drive file can be a year old.
+- JNL2 reaches Ledger when its pinned diya-gl version moves. Ledger pins that plan's release A or later before its release C reaches prod, because release C saves books that an older engine refuses. Ledger's browser copy of a book goes through `migrateToV5` when it loads, because a browser copy or a Drive file can be a year old.
 - GLP13's entries and GLP14's mapping name accounts. If JNL2 lands first they use its long codes; if it lands after, JNL2 converts them with the other fixtures.
 
 ## Decisions
