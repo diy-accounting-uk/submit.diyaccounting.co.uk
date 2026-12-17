@@ -443,6 +443,100 @@ describe("the hosted write tools", () => {
     expect(inputOf("set_partners").safeParse({ partners: [{ ...PARTNERS[0], capitalClass: "loan" }] }).success).toBe(false);
   });
 
+  describe("set_partners and the partners' personal tax details", () => {
+    const STORED = [
+      { partnerID: "P1", name: "Alex Mason", profitShare: 50, utr: "1234567890", nino: "AB123456C" },
+      { partnerID: "P2", name: "Sam Mason", profitShare: 30, utr: "2345678901" },
+      { partnerID: "P3", name: "Kit Mason", profitShare: 20, nino: "CE234567A" },
+    ];
+
+    async function openWithStoredPartners() {
+      const session = await openSavedPartnershipBook();
+      session.book.partners = structuredClone(STORED);
+      return session;
+    }
+
+    const byId = (session, id) => session.book.partners.find((partner) => partner.partnerID === id);
+
+    it("lists no utr or nino input", () => {
+      const partner = HOSTED_WRITE_OVERRIDES.set_partners.inputSchema.partners.element.shape;
+      expect(Object.keys(partner)).not.toContain("utr");
+      expect(Object.keys(partner)).not.toContain("nino");
+      expect(HOSTED_WRITE_OVERRIDES.set_partners.description).not.toMatch(/utr|nino|national insurance|taxpayer reference/i);
+    });
+
+    it("keeps a kept partner's stored values", async () => {
+      const session = await openWithStoredPartners();
+      await HOSTED_WRITE_OVERRIDES.set_partners.handler(session, {
+        partners: [
+          { partnerID: "P1", name: "Alex Mason", profitShare: 70 },
+          { partnerID: "P2", name: "Sam Mason", profitShare: 30 },
+        ],
+      });
+      expect(byId(session, "P1")).toMatchObject({ profitShare: 70, utr: "1234567890", nino: "AB123456C" });
+      expect(byId(session, "P2")).toMatchObject({ utr: "2345678901" });
+      expect(byId(session, "P2").nino).toBeUndefined();
+    });
+
+    it("keeps the stored values of a partner renamed under the same id", async () => {
+      const session = await openWithStoredPartners();
+      await HOSTED_WRITE_OVERRIDES.set_partners.handler(session, {
+        partners: [
+          { partnerID: "P1", name: "Alexandra Mason", profitShare: 50 },
+          { partnerID: "P2", name: "Sam Mason", profitShare: 30 },
+          { partnerID: "P3", name: "Kit Mason", profitShare: 20 },
+        ],
+      });
+      expect(byId(session, "P1")).toMatchObject({ name: "Alexandra Mason", utr: "1234567890", nino: "AB123456C" });
+      expect(byId(session, "P3")).toMatchObject({ nino: "CE234567A" });
+    });
+
+    it("gives an added partner no utr or nino, and drops a removed partner's values", async () => {
+      const session = await openWithStoredPartners();
+      await HOSTED_WRITE_OVERRIDES.set_partners.handler(session, {
+        partners: [
+          { partnerID: "P1", name: "Alex Mason", profitShare: 60 },
+          { partnerID: "P4", name: "Robin Mason", profitShare: 40 },
+        ],
+      });
+      expect(session.book.partners.map((partner) => partner.partnerID)).toEqual(["P1", "P4"]);
+      expect(byId(session, "P4").utr).toBeUndefined();
+      expect(byId(session, "P4").nino).toBeUndefined();
+      expect(JSON.stringify(session.book.partners)).not.toMatch(/2345678901|CE234567A/);
+    });
+
+    it("ignores a utr or nino that the caller sends: the stored value stays, and an added partner gets none", async () => {
+      const session = await openWithStoredPartners();
+      await HOSTED_WRITE_OVERRIDES.set_partners.handler(session, {
+        partners: [
+          { partnerID: "P1", name: "Alex Mason", profitShare: 60, utr: "9999999999", nino: "ZZ999999Z" },
+          { partnerID: "P4", name: "Robin Mason", profitShare: 40, utr: "8888888888", nino: "YY888888Y" },
+        ],
+      });
+      expect(byId(session, "P1")).toMatchObject({ utr: "1234567890", nino: "AB123456C" });
+      expect(byId(session, "P4").utr).toBeUndefined();
+      expect(byId(session, "P4").nino).toBeUndefined();
+      expect(JSON.stringify(session.book.partners)).not.toMatch(/9999999999|ZZ999999Z|8888888888|YY888888Y/);
+    });
+
+    it("strips a utr or nino that the caller sends before the handler runs", () => {
+      const parsed = inputOf("set_partners").parse({
+        partners: [{ partnerID: "P1", name: "Alex Mason", profitShare: 100, utr: "9999999999", nino: "ZZ999999Z" }],
+      });
+      expect(parsed.partners[0]).not.toHaveProperty("utr");
+      expect(parsed.partners[0]).not.toHaveProperty("nino");
+    });
+
+    it("answers without printing a utr or nino, also when a partner with both is removed", async () => {
+      const session = await openWithStoredPartners();
+      const answer = await HOSTED_WRITE_OVERRIDES.set_partners.handler(session, {
+        partners: [{ partnerID: "P2", name: "Sam Mason", profitShare: 100 }],
+      });
+      expect(answer.movedFigures.length).toBeGreaterThan(0);
+      expect(JSON.stringify(answer)).not.toMatch(/1234567890|2345678901|AB123456C|CE234567A|utr|nino/i);
+    });
+  });
+
   it("reverse_entry reverses every line of a journal entry with the other debit or credit, keeps the entry, and saves under its own name", async () => {
     const session = await openSavedBookWithAccrualsAccount();
     await HOSTED_WRITE_OVERRIDES.add_journal_entry.handler(session, ACCRUAL);

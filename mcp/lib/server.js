@@ -1000,7 +1000,7 @@ export const TOOLS = {
     handler: getFiledAccounts,
   },
   new_book_from_companies_house: {
-    title: "Start a company's DIYA-GL book from Companies House",
+    title: "Start a company's DIYA-GL book from its filed accounts",
     annotations: READS_OUTSIDE,
     description:
       "Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, " +

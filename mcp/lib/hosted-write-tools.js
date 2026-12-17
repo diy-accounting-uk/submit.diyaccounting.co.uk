@@ -287,8 +287,49 @@ async function addJournalEntry(session, { documentReference, reason, entryType, 
 }
 
 // A tool that applies one named edit with its typed parameters.
-function editTool({ edit, tool, title, annotations = CHANGES_OUTSIDE_UNDOABLE, description, inputSchema }) {
-  return { title, annotations, description, inputSchema, handler: (session, params = {}) => applyEdits(session, tool, [{ edit, params }]) };
+function editTool({
+  edit,
+  tool,
+  title,
+  annotations = CHANGES_OUTSIDE_UNDOABLE,
+  description,
+  inputSchema,
+  paramsOf = (_session, params) => params,
+  answerOf = (answer) => answer,
+}) {
+  return {
+    title,
+    annotations,
+    description,
+    inputSchema,
+    handler: async (session, params = {}) => answerOf(await applyEdits(session, tool, [{ edit, params: paramsOf(session, params) }])),
+  };
+}
+
+// A removed partner's utr and nino reach the moved figures as cells of the Partnership Statement; the
+// answer leaves them out, because the tool takes and shows no personal tax detail.
+function isTaxDetailFigure(key) {
+  const statementCell = key.match(/^cell\/[^!]*!Partnership Statement![^:]*:(\d+)$/);
+  if (statementCell) return statementCell[1] === "8" || statementCell[1] === "10";
+  const section = key.split("/").pop().replace(/#\d+$/, "");
+  return section === "box-8-utr" || section === "box-10-national-insurance-number";
+}
+
+function withoutTaxDetailFigures(answer) {
+  return { ...answer, movedFigures: answer.movedFigures.filter(({ key }) => !isTaxDetailFigure(key)) };
+}
+
+// The engine's setPartners replaces the whole register, and the tool takes no personal tax detail, so
+// each partner keeps the utr and nino the book already holds under the same partnerID; a partner
+// the book does not hold has none, and any value the caller sent for either is dropped.
+function keepStoredTaxDetails(session, params) {
+  const stored = new Map((session.book?.partners ?? []).map((partner) => [partner.partnerID, partner]));
+  const partners = (params.partners ?? []).map((given) => {
+    const rest = Object.fromEntries(Object.entries(given).filter(([name]) => name !== "utr" && name !== "nino"));
+    const { utr, nino } = stored.get(given.partnerID) ?? {};
+    return { ...rest, ...(utr === undefined ? {} : { utr }), ...(nino === undefined ? {} : { nino }) };
+  });
+  return { ...params, partners };
 }
 
 const LINE_EDIT_TOOLS = {
@@ -507,8 +548,11 @@ const LINE_EDIT_TOOLS = {
     description:
       "Replaces the partners register in the open DIYA-GL book of a partnership or an LLP: each partner's or member's " +
       "profit share, salary, interest on capital and opening capital and current accounts. A partner a line names must " +
-      "stay on it. Use this when the person records who the partners are or how they share the profit. " +
+      "stay on it. A partner's personal tax details in the book stay as they are; the person enters them outside the " +
+      "chat. Use this when the person records who the partners are or how they share the profit. " +
       SAVED_AS_NEXT_VERSION,
+    paramsOf: keepStoredTaxDetails,
+    answerOf: withoutTaxDetailFigures,
     inputSchema: {
       partners: z
         .array(
@@ -533,8 +577,6 @@ const LINE_EDIT_TOOLS = {
               .describe("The current account at the start of the period, in pounds; negative when the partner owes the business"),
             appointedDate: z.string().optional().describe("The day the partner joined, when inside the period, YYYY-MM-DD"),
             ceasedDate: z.string().optional().describe("The day the partner left, when inside the period, YYYY-MM-DD"),
-            utr: z.string().optional().describe("The partner's own ten-digit Unique Taxpayer Reference"),
-            nino: z.string().optional().describe("The partner's National Insurance number, like AB123456C"),
             addressLine: z.string().optional().describe("The partner's address, for the Partnership Statement"),
             postcode: z.string().optional().describe("The partner's postcode, for the Partnership Statement"),
             designatedMember: z.boolean().optional().describe("Whether the member is an LLP's designated member"),

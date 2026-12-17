@@ -39,7 +39,6 @@ async function storedCredential(session, source) {
 }
 
 async function connectSourceHosted(session, { source } = {}) {
-  if (source === "mailbox") return { source, connected: false, message: MAILBOX_ON_HOSTED_MESSAGE };
   const credential = await storedCredential(session, source);
   if (!credential) {
     return { source, connected: false, connectLink: sourcesLink(), instruction: connectInstruction(source) };
@@ -76,6 +75,7 @@ async function pullSourceHosted(session, params = {}) {
 }
 
 const sourceSchema = z.enum(SOURCE_NAMES).describe("stripe, paypal or mailbox");
+const connectedSourceSchema = z.enum(["stripe", "paypal"]).describe("stripe or paypal");
 
 export const HOSTED_SOURCE_OVERRIDES = {
   connect_source: {
@@ -83,11 +83,9 @@ export const HOSTED_SOURCE_OVERRIDES = {
     annotations: READS_OUTSIDE,
     description:
       "Checks that the Stripe or PayPal account connected to the person's DIY Accounting Submit account still answers, " +
-      "and names the account it reaches. When none is connected, answers the link to the settings page where the person " +
-      "connects it; the key or app secret is given there and never in the chat. The mailbox is not read by the hosted " +
-      "connector. Use this when the person wants Stripe or PayPal records in their DIYA-GL book, before pull_source. It does " +
-      "not change the book.",
-    inputSchema: { source: sourceSchema },
+      "and names the account it reaches. Use this when the person wants Stripe or PayPal records in their DIYA-GL book, " +
+      "before pull_source. It does not change the book.",
+    inputSchema: { source: connectedSourceSchema },
     handler: connectSourceHosted,
   },
   pull_source: {
