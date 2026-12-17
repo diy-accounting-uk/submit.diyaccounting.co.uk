@@ -123,9 +123,13 @@ export async function ingestHandler(event) {
   // A practice narrowing the list to one of its clients (queryStringParameters only, never
   // a path segment) - unrelated to the single-receipt name/key branch below.
   const clientId = event.queryStringParameters?.clientId || undefined;
-  // A page that needs one kind of receipt (the VAT return view) asks for that kind alone: the
-  // receipts page's activity event and its filings in progress are not read for it.
-  const receiptKind = event.queryStringParameters?.receiptKind || undefined;
+  // A page that needs some kinds of receipt (the VAT return view, the filing forms) asks for those
+  // kinds alone, as a comma-separated list: the receipts page's activity event and its filings in
+  // progress are not read for it. A kind that no receipt carries matches none.
+  const receiptKinds = (event.queryStringParameters?.receiptKind || "")
+    .split(",")
+    .map((kind) => kind.trim())
+    .filter(Boolean);
 
   // Processing
   try {
@@ -145,9 +149,9 @@ export async function ingestHandler(event) {
         headers: { ...responseHeaders },
         body: JSON.stringify(receipt),
       };
-    } else if (receiptKind) {
-      logger.info({ message: "Listing user receipts of one kind", userSub, clientId, receiptKind });
-      const receipts = (await listUserReceipts(userSub, clientId)).filter((receipt) => receipt.receiptKind === receiptKind);
+    } else if (receiptKinds.length > 0) {
+      logger.info({ message: "Listing user receipts of the kinds asked for", userSub, clientId, receiptKinds });
+      const receipts = (await listUserReceipts(userSub, clientId)).filter((receipt) => receiptKinds.includes(receipt.receiptKind));
       return http200OkResponse({
         request,
         headers: { ...responseHeaders },

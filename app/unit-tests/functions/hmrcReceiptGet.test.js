@@ -189,6 +189,33 @@ describe("hmrcReceiptGet ingestHandler", () => {
     expect(listCompanyTaxReturnsInProgress).not.toHaveBeenCalled();
   });
 
+  test("a comma-separated list of kinds answers those kinds, with no activity event, and an unknown kind matches none", async () => {
+    listUserReceipts.mockResolvedValue([
+      { receiptId: "r1", receiptKind: "company-tax-return" },
+      { receiptId: "r2", receiptKind: "micro-entity-accounts" },
+      { receiptId: "r3", receiptKind: "vat-return" },
+      { receiptId: "r4", receiptKind: "small-company-accounts" },
+    ]);
+    const event = buildAuthenticatedEvent({ sub: "filer-sub" });
+    event.queryStringParameters = { receiptKind: "company-tax-return,micro-entity-accounts,not-a-kind" };
+
+    const response = await hmrcReceiptGetHandler(event);
+
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body)).toEqual({
+      receipts: [
+        { receiptId: "r1", receiptKind: "company-tax-return" },
+        { receiptId: "r2", receiptKind: "micro-entity-accounts" },
+      ],
+    });
+    expect(publishActivityEvent).not.toHaveBeenCalled();
+    expect(listFilingsInProgress).not.toHaveBeenCalled();
+
+    event.queryStringParameters = { receiptKind: "not-a-kind" };
+    const none = await hmrcReceiptGetHandler(event);
+    expect(JSON.parse(none.body)).toEqual({ receipts: [] });
+  });
+
   test("a practice's list of one kind for one client checks the client and narrows to it", async () => {
     getClient.mockResolvedValue({ clientId: "client-1" });
     const event = buildAuthenticatedEvent({ clientId: "client-1" });

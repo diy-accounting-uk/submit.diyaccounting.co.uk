@@ -1558,15 +1558,12 @@ async function startFromLastYear(listed) {
 }
 
 // After the company lookup: when Submit filed the company's last Company Tax Return, the form can
-// start from it.
-async function offerLastYear() {
+// start from it. The filings come from the card's list for the company, so a look-up asks once.
+async function offerLastYear(filedReceipts) {
   const panel = element("lastYearPanel");
   panel.hidden = true;
   panel.replaceChildren();
-  const url = agentClient?.clientId ? `/api/v1/hmrc/receipt?clientId=${encodeURIComponent(agentClient.clientId)}` : "/api/v1/hmrc/receipt";
-  const response = await window.fetchWithIdToken(url, {}).catch(() => null);
-  if (!response?.ok) return;
-  const listed = lastFiledReturn((await response.json()).receipts, company?.companyNumber);
+  const listed = lastFiledReturn(filedReceipts, company?.companyNumber);
   if (!listed) return;
   const button = create(
     "button",
@@ -2540,8 +2537,8 @@ async function handleCompanySubmit(event) {
     await ensureBundle();
     applyClientToForm();
     renderDraftPanel();
-    window.booksImport.showFilingsFor(company.companyNumber, agentClient?.clientId);
-    await offerLastYear();
+    const filedReceipts = await window.booksImport.showFilingsFor(company.companyNumber, agentClient?.clientId);
+    await offerLastYear(filedReceipts);
     window.booksImport.applyPendingHandoff();
   } catch (error) {
     const { showCompanyLookupFailure } = await import("../lib/company-lookup-failure.js");
@@ -4471,7 +4468,7 @@ function refuseAmendment(text) {
 // An amendment of a long period compares each return with the boxes HMRC holds for it, so it reads the
 // latest accepted receipt of both returns of the filing.
 async function loadFiledLongReturns(receipt) {
-  const list = await window.fetchWithIdToken("/api/v1/hmrc/receipt", {});
+  const list = await window.fetchWithIdToken("/api/v1/hmrc/receipt?receiptKind=company-tax-return", {});
   const { receipts = [] } = list.ok ? await list.json() : {};
   const filed = [null, null];
   for (const part of [1, 2]) {

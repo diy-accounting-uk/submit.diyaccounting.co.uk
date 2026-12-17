@@ -125,6 +125,7 @@ test.describe("File micro-entity accounts page - fill from a filing you made", (
     await expect(page.locator("#filedReceiptsSelect option")).toHaveText([
       "Accounts filed at Companies House, 1 April 2025 to 31 March 2026, filed 24 October 2026",
     ]);
+    expect(requestedUrls.filter((requested) => requested === "/api/v1/hmrc/receipt")).toHaveLength(1);
 
     await page.locator("#filedReceiptsUse").click();
 

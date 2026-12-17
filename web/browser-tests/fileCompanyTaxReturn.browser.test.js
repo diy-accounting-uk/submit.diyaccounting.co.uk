@@ -299,6 +299,7 @@ test.describe("File Company Tax Return entry form", () => {
         return;
       }
       if (url.pathname === "/api/v1/hmrc/receipt" && submission.receiptList) {
+        submission.receiptListSearches = [...(submission.receiptListSearches ?? []), url.search];
         await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ receipts: submission.receiptList }) });
         return;
       }
@@ -3686,6 +3687,10 @@ test.describe("File Company Tax Return entry form", () => {
     await openForm(page, [], submission);
     const panel = page.locator("#lastYearPanel");
     await expect(panel).toContainText("Submit filed this company's Company Tax Return for 1 April 2025 to 31 March 2026.");
+    await page.waitForLoadState("networkidle");
+    expect(submission.receiptListSearches).toEqual([
+      "?receiptKind=company-tax-return,micro-entity-accounts,small-company-accounts,accounts",
+    ]);
 
     await page.getByRole("button", { name: "Start from last year's return" }).click();
 
