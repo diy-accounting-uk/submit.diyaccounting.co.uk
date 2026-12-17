@@ -52,7 +52,9 @@ const CHECKOUT_REPOSITORIES = [
   "spreadsheets.diyaccounting.co.uk",
   "www.diyaccounting.co.uk",
   "root.diyaccounting.co.uk",
+  "ledger.diyaccounting.co.uk",
   "diy-accounting-archive",
+  "diya-submit-plugin",
 ];
 const API_ONLY_REPOSITORIES = ["homebrew-diya-gl"];
 const SITES = [
