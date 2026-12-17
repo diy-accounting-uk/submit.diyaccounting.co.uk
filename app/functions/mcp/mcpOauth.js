@@ -290,9 +290,9 @@ function consentPage({ redirectUri, clientName, consentBlob, cookieNonce, status
 // Endpoints
 // ---------------------------------------------------------------------------------------------
 
-export function protectedResourceMetadata(host) {
+export function protectedResourceMetadata(host, resourcePath) {
   return {
-    resource: `https://${host}/mcp`,
+    resource: `https://${host}${resourcePath}`,
     authorization_servers: [`https://${host}`],
     scopes_supported: SCOPES,
     bearer_methods_supported: ["header"],
@@ -304,6 +304,7 @@ export function authorizationServerMetadata(host) {
   const base = `https://${host}`;
   return {
     issuer: base,
+    protected_resources: [base, `${base}/mcp`],
     authorization_endpoint: `${base}/mcp/oauth/authorize`,
     token_endpoint: `${base}/mcp/oauth/token`,
     registration_endpoint: `${base}/mcp/oauth/register`,
@@ -763,8 +764,10 @@ async function handleRevoke({ event, request }) {
 }
 
 const ROUTES = {
-  "/.well-known/oauth-protected-resource": { GET: ({ request, host }) => metadataResponse(request, protectedResourceMetadata(host)) },
-  "/.well-known/oauth-protected-resource/mcp": { GET: ({ request, host }) => metadataResponse(request, protectedResourceMetadata(host)) },
+  "/.well-known/oauth-protected-resource": { GET: ({ request, host }) => metadataResponse(request, protectedResourceMetadata(host, "")) },
+  "/.well-known/oauth-protected-resource/mcp": {
+    GET: ({ request, host }) => metadataResponse(request, protectedResourceMetadata(host, "/mcp")),
+  },
   "/.well-known/oauth-authorization-server": { GET: ({ request, host }) => metadataResponse(request, authorizationServerMetadata(host)) },
   "/mcp/oauth/register": { POST: handleRegister },
   "/mcp/oauth/authorize": { GET: handleAuthorizeGet, POST: handleAuthorizePost },

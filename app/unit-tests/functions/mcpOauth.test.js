@@ -148,18 +148,18 @@ afterEach(() => {
 });
 
 describe("mcpOauth metadata", () => {
-  it.each(["/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource"])(
-    "serves the protected resource metadata at %s byte for byte",
-    async (path) => {
-      const result = await ingestHandler(event({ path }));
-      expect(result.statusCode).toBe(200);
-      expect(result.headers["Cache-Control"]).toBe("max-age=300");
-      expect(result.body).toBe(
-        '{"resource":"https://submit.diyaccounting.co.uk/mcp","authorization_servers":["https://submit.diyaccounting.co.uk"],' +
-          '"scopes_supported":["openid","email","profile"],"bearer_methods_supported":["header"],"resource_name":"DIY Accounting Submit"}',
-      );
-    },
-  );
+  it.each([
+    ["/.well-known/oauth-protected-resource/mcp", "https://submit.diyaccounting.co.uk/mcp"],
+    ["/.well-known/oauth-protected-resource", "https://submit.diyaccounting.co.uk"],
+  ])("serves the protected resource metadata at %s byte for byte", async (path, resource) => {
+    const result = await ingestHandler(event({ path }));
+    expect(result.statusCode).toBe(200);
+    expect(result.headers["Cache-Control"]).toBe("max-age=300");
+    expect(result.body).toBe(
+      `{"resource":"${resource}","authorization_servers":["https://submit.diyaccounting.co.uk"],` +
+        '"scopes_supported":["openid","email","profile"],"bearer_methods_supported":["header"],"resource_name":"DIY Accounting Submit"}',
+    );
+  });
 
   it("serves the authorization server metadata byte for byte", async () => {
     const result = await ingestHandler(event({ path: "/.well-known/oauth-authorization-server" }));
@@ -167,7 +167,7 @@ describe("mcpOauth metadata", () => {
     expect(result.headers["Cache-Control"]).toBe("max-age=300");
     const b = "https://submit.diyaccounting.co.uk";
     expect(result.body).toBe(
-      `{"issuer":"${b}","authorization_endpoint":"${b}/mcp/oauth/authorize","token_endpoint":"${b}/mcp/oauth/token",` +
+      `{"issuer":"${b}","protected_resources":["${b}","${b}/mcp"],"authorization_endpoint":"${b}/mcp/oauth/authorize","token_endpoint":"${b}/mcp/oauth/token",` +
         `"registration_endpoint":"${b}/mcp/oauth/register","revocation_endpoint":"${b}/mcp/oauth/revoke",` +
         `"response_types_supported":["code"],"grant_types_supported":["authorization_code","refresh_token"],` +
         `"code_challenge_methods_supported":["S256"],` +
