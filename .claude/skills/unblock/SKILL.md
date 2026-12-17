@@ -71,8 +71,12 @@ only for a command that the session's policy denies or that needs the operator's
 
 ## 3. Sort what the operator can move
 
-Ask the operator everything that an answer can move (operator, 2026-11-22). From the rows that stay
-open, make three lists, ordered by how many rows each item unblocks:
+Ask the operator everything that an answer can move (operator, 2026-11-22). A question comes only
+from a `NEXT.md` task under `## Machine-ask`, `## Human-driven` or `## Blocked`, and names that task.
+Never ask whether to start a ready task or a task held in a plan, also when this session wrote the
+task: both wait for the operator's word with no reminder (operator, 2026-12-17). With no such
+question, print none. From those rows, make three lists, ordered by how many rows each item
+unblocks:
 
 - **Decisions**: a choice between named alternatives that only the operator can make. The question
   gives the context and a recommendation.

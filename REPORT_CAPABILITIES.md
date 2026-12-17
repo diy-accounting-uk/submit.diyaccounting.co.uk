@@ -6368,8 +6368,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** board renders a table for NEXT.md items, then one list per PLAN_*.md of the open tasks not yet on the board. It also renders open alarm issues by family, live ci and prod deployments, and a branch audit. It reads NEXT.md and the PLAN_*.md documents fresh every time, never from memory.
 - **Run:** `/board`
 - **Entry:** `.claude/skills/board/SKILL.md`
-- **Files:** .claude/skills/board/SKILL.md
-- **Keywords:** board, open work, next.md, backlog, alarm issues, ci deployments, branch audit, in flight
+- **Files:** .claude/skills/board/SKILL.md, .claude/hooks/board-questions.mjs, .claude/hooks/board-questions.test.mjs
+- **Keywords:** board, open work, next.md, backlog, alarm issues, ci deployments, branch audit, in flight, stop hook, board questions
 - **Related:** DEV-33, DEV-28
 
 #### DEV-28 Work NEXT.md as dispatched sub-agents
@@ -7790,6 +7790,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - board: [DEV-27](#dev-27-render-the-open-work-board)
 - board do-next watch auto-merge: [DEV-30](#dev-30-run-the-delivery-cycle-unattended)
 - board headings: [DEV-21](#dev-21-verify-module-wiring-and-repository-shape)
+- board questions: [DEV-27](#dev-27-render-the-open-work-board)
 - board readiness: [SS-48](#ss-48-refine-nextmd-before-a-wave)
 - board row per loss: [SS-56](#ss-56-write-the-session-report)
 - board skill: [SS-46](#ss-46-render-the-spreadsheets-work-board)
@@ -10230,6 +10231,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - step definitions: [HMRC-36](#hmrc-36-provide-itsa-behaviour-test-step-helpers)
 - step functions: [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow)
 - stop agents: [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows)
+- stop hook: [DEV-27](#dev-27-render-the-open-work-board)
 - stop rule: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
 - storage state: [DEV-48](#dev-48-browse-the-deployed-site-with-a-headless-browser-mcp-server), [DEV-49](#dev-49-mint-the-signed-in-browser-state-for-the-mcp-server)
 - storage tiering: [OPS-128](#ops-128-generate-s3-lifecycle-rules-for-storage-tiering)

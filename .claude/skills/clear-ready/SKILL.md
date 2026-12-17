@@ -122,7 +122,8 @@ The handover file is `../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md
 rewritten in place. It lives in the private repository because it holds ids and paths. Commit it
 and push it there after each rewrite.
 
-It holds only what is live now. It has these sections, in this order:
+It holds only what is live now. Keep only what the operator asked for or decided, and the facts of the work. Never list a question or a suggestion that the session raised itself.
+It has these sections, in this order:
 
 1. **Running.** One entry for each background command, Monitor, sub-agent and wakeup: the label,
    the task or agent id, the start time in UTC, the log, the done-marker, what to do at its end,

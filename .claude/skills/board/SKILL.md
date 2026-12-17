@@ -11,8 +11,8 @@ description: Render the open-work board — one table for NEXT.md items, then on
 - **Does:** board renders a table for NEXT.md items, then one list per PLAN_*.md of the open tasks not yet on the board. It also renders open alarm issues by family, live ci and prod deployments, and a branch audit. It reads NEXT.md and the PLAN_*.md documents fresh every time, never from memory.
 - **Run:** `/board`
 - **Entry:** `.claude/skills/board/SKILL.md`
-- **Files:** .claude/skills/board/SKILL.md
-- **Keywords:** board, open work, next.md, backlog, alarm issues, ci deployments, branch audit, in flight
+- **Files:** .claude/skills/board/SKILL.md, .claude/hooks/board-questions.mjs, .claude/hooks/board-questions.test.mjs
+- **Keywords:** board, open work, next.md, backlog, alarm issues, ci deployments, branch audit, in flight, stop hook, board questions
 - **Related:** DEV-33, DEV-28
 @end-capability -->
 
@@ -379,6 +379,11 @@ the end) gets a note in `Action`: rename before its next push.
   stayed unticked in `PLAN_PRODUCT_ITSA_APPROVAL.md` after a render saw that they had landed). Pulling a
   held task onto the board and archiving a plan stay the operator's decisions; the render names
   them and does not do them.
+
+- **A task that this render creates is a fact, not an offer.** Report it once, in the sentence for its
+  fix, with the plan or the section that holds it. Never offer to start it, and never ask about it
+  (operator, 2026-12-17). `.claude/hooks/board-questions.mjs` reads each board reply when the turn
+  ends, and continues the turn when a question names no Machine-ask, Human-driven or Blocked task.
 
 ## Then `/unblock`
 

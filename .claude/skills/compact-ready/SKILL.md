@@ -76,5 +76,9 @@ Then the list the summary must keep, because it lives only in this conversation:
 3. Operator decisions from this session not yet in a file.
 4. Operator commands handed over and not yet run, in full with the `!` prefix.
 
+Keep only what the operator asked for or decided, and the facts of the work. Never list a question or
+a suggestion that the session raised itself: the next context reads it as a decision that
+the operator owes.
+
 Only when the answer is `yes`, print one line, `/compact ` followed by the list, in a fenced block,
 so the operator runs it as typed; the built-in `/compact` is the operator's to run.
