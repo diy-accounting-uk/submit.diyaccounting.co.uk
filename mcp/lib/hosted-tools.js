@@ -19,7 +19,6 @@ import { openBook } from "./book-tools.js";
 import { deriveItsaAnnualSubmission } from "./itsa-tools.js";
 import { CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
 import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
-import { ACCOUNTS_FILING_SENTENCE, COMPANY_TAX_RETURN_FILING_SENTENCE, VAT_FILING_SENTENCE } from "./handoff-tools.js";
 import { HOSTED_WRITE_OVERRIDES, LINE_EDIT_TOOL_NAMES } from "./hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
@@ -176,91 +175,20 @@ export function hostedToolNames(environmentName, groups = []) {
   return prod || groups.includes(REVIEWER_GROUP) ? PROD_HOSTED_TOOL_NAMES : HOSTED_TOOL_NAMES;
 }
 
-// When an assistant reaches for the reports, the month-end check, imports, documents, connected sources, the
-// saved versions, the packs, the partners register and the accounts Companies House holds, kept as one paragraph so each
-// new tool's sentence joins it here.
-const RECORDS_GUIDANCE =
-  "When the person asks how the business is doing, who owes them or what they owe, use ledger's reports before " +
-  "reading lines one by one. Before a month or a VAT quarter closes, call month_end_status. Each bank statement or file read " +
-  "into the book is kept in its import log, with how many rows were new and whether the balances agree. A bank line " +
-  "the book expects after the last statement is provisional and reaches no figure; say so when a figure leaves it " +
-  "out. Invoices, receipts and statements are kept beside the book in documents/ and listed on their lines. " +
-  "A connected Stripe or PayPal account is read with pull_source, and each pull is logged as an " +
-  "import. The person can download the book's saved versions from the Submit records page to keep on their " +
-  "computer. pack builds the packs a business hands to others, such as the records behind a VAT return. When a " +
-  "partnership's or LLP's partners or profit shares change, set_partners records them. ledger's aged report answers " +
-  "who is late paying, project what a grant or R&D project cost, cashFlow how long the cash will last, keyFigures a " +
-  "company's margin and debtor and creditor days, and budget whether it is on budget. When a company has filed " +
-  "accounts before, get_filed_accounts reads what Companies House holds and new_book_from_companies_house starts " +
-  "next year's DIYA-GL book from them. find_help with source book-format finds the section that explains each, and " +
-  "book_format gives their fields. ";
-
-// What an assistant connected to prod's tool set needs to know beyond each tool's description: what
-// the connector cannot do, how a return gets filed, and what to show from a derived return.
+// What an assistant connected to prod's tool set needs to know that no tool's own description says:
+// what a book is, who files, and what to say after a figure, a link or a change. Directories review
+// this text whole, and some assistants cut a long one short, so a tool's own use stays in its description.
 const PROD_HOSTED_INSTRUCTIONS =
   "A book is one DIYA-GL file: one business's sales, purchases and bank lines for a year. " +
-  'Say "your DIYA-GL book" or "your records" to the person, never "your books". ' +
-  "This connector keeps and reads the person's records and works out figures: it opens a DIYA-GL book and derives " +
-  "from it a VAT return, a company's micro-entity or small company accounts and a Company Tax Return; it prepares the " +
-  "links that open the VAT return, accounts and Company Tax Return forms with the figures filled in; it looks up a " +
-  "company's filing deadlines on the Companies House register; and it reads stored VAT receipts and accounts filings. " +
-  "Keeping a DIYA-GL book in the account comes with Resident Pro: without it, a tool that would save a book answers with " +
-  "the subscriptions page and saves nothing. To file without keeping a book, attach the records to derive_vat_return, " +
-  "prepare_vat_return, prepare_micro_entity_accounts or prepare_small_company_accounts (bookToml with linesJsonl, or a " +
-  "DIYA-GL book zip, a package zip or a workbook as base64): they are worked out in memory and nothing is saved. " +
-  "No tool files a return or accounts, or pays HMRC or anyone else. When asked to pay, say that this connector cannot " +
-  "do it. To file a VAT return, call prepare_vat_return, give the person its link and " +
-  `tell them: "${VAT_FILING_SENTENCE}" After derive_vat_return, show the nine boxes and the largest lines behind ` +
-  "boxes 1 and 4. When list_books answers no DIYA-GL book, say that no DIYA-GL book is saved in the account and give " +
-  "the link https://submit.diyaccounting.co.uk/mcp.html#what-you-need. " +
-  "report gives the book's profit and loss account, balance sheet, tax and VAT figures, each with the label the " +
-  "spreadsheet prints. trial_balance gives a company's trial balance for the year, a month, a VAT quarter or a date " +
-  "range. Both take asAt for the book as it stood on a past day, with its provisional lines marked. checks gives every book check with its verdict and the lines that fail it. lines reads the book's lines, " +
-  "filtered and grouped, to answer who the best customer is or what was spent on something. chart gives the chart of " +
-  "accounts and where each account lands in the accounts. book gives the book's period, business, tax settings and " +
-  "registers. ledger gives one ledger report: an account's nominal ledger with its running balance, a day book (the " +
-  "bank day book is the cash book), a customer's or supplier's statement, every customer's or supplier's statement, " +
-  "the top customers or suppliers, spend by account, aged debtors or creditors in buckets of days past due, what " +
-  "each project in the book's register cost for a grant or an R&D claim, the cash flow by month with the cash runway, " +
-  "a company's key figures (gross margin, overheads, debtor and creditor days), or a company's budget or forecast " +
-  "against what was posted. directors_loan gives a company's directors' loan account " +
-  "statement with its s455 charge, bed and breakfasting and beneficial loan flags. dividend_reserves sets each " +
-  "dividend against the distributable reserves on the day it was declared. month_end_status says whether the book is " +
-  "ready to close a month, bank account by bank account, and what is in the way. pack builds a pack the business " +
-  "hands on: compliance (each VAT and CT600 box traced to its entries and documents), accountant (the year-end " +
-  "handover), lender, insurer or dueDiligence. add_sale_line, add_purchase_line, add_bank_line and add_payroll_line record a line; add_journal_entry " +
-  "records a journal entry, and one marked as an accrual or a prepayment reverses on the day after the period end; " +
-  "change_line and change_payroll_line correct one; remove_line removes one with a reason; reverse_entry reverses one with a reason " +
-  "and keeps it; set_statement_balance records a bank statement's balance; import_statement reads a bank statement " +
-  "file (CSV, OFX, QIF, MT940, camt.053 or Excel) into the book as proposed lines when its balances agree, logging " +
-  "each import; add_bank_lines adds the lines of a statement read from a screenshot or a page, as plain fields with " +
-  "its opening and closing balances, only when the balances agree and no line is already in the book; set_dividend, set_members and set_charges set a company's " +
-  "dividend and registers; set_partners sets a partnership's or LLP's partners and profit shares. Each saves the book as its next version; say what changed, and use undo_book_change when " +
-  "the person says a change was wrong. new_book starts an empty " +
-  "DIYA-GL book for a new business. roll_forward starts next year's DIYA-GL book from the open one. " +
-  "new_book_from_register starts a company's next DIYA-GL book from the Companies House register and its last filed " +
-  "accounts. get_filed_accounts lists the sets of accounts Companies House holds for a company, newest first, with " +
-  "the figures of one set. new_book_from_companies_house starts a company's next DIYA-GL book from the figures of its " +
-  "last accounts filed at Companies House and gives the link that opens it. upload_book_link gives the link where " +
-  "the person uploads a spreadsheet or package zip as a DIYA-GL book. " +
-  "download_book_link gives the link that downloads the open book as a spreadsheet or a file. When the person asks " +
-  "to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl, which opens the book in the " +
-  "DIYA-GL app for fifteen minutes; open_book loads a book for this conversation's tools and answers the same openUrl, " +
-  "which you give the person first. connect_source checks the Stripe or " +
-  "PayPal account the person connected on the Submit settings page. pull_source reads its records for a period into the open DIYA-GL book. " +
-  RECORDS_GUIDANCE +
-  "book_inbox_address gives the open book's own email address, where forwarded bills and receipts land beside the " +
-  "book; attach_document attaches one of them, or a document given as base64, to a line. look_up_rule answers a tax " +
-  "rule, rate or deadline with its gov.uk source; quote the source and send the person to HMRC or Companies House for " +
-  "a ruling. find_help finds the Submit guide, the MCP page or the knowledge base article that answers a question; " +
-  "give its link. book_format describes the DIYA-GL book's files and fields, or the CT600 box map. " +
-  "When the person wants to learn or practise bookkeeping, start a tutorial with start_tutorial, read its steps with " +
-  "tutorial_step and check each step with check_tutorial_step. A tutorial's sample DIYA-GL book holds a made-up " +
-  "business's records and files nothing live. Without Resident Pro, start_tutorial saves nothing and answers the " +
-  "records as bookToml and linesJsonl, which are attached to the next call. " +
-  "prepare_micro_entity_accounts and prepare_small_company_accounts give the link to the accounts form with the " +
-  `figures filled in; tell the person: "${ACCOUNTS_FILING_SENTENCE}" prepare_company_tax_return gives the link to the ` +
-  `Company Tax Return form with the figures filled in; tell the person: "${COMPANY_TAX_RETURN_FILING_SENTENCE}"`;
+  'Call it "your DIYA-GL book" or "your records". ' +
+  "This connector keeps and reads the person's records, works out figures from them, and answers links to the forms on " +
+  "submit.diyaccounting.co.uk with the figures filled in. No tool files a return or accounts, or pays HMRC or anyone " +
+  "else: the person checks the figures and files in their browser, so after a form link, say that nothing has been " +
+  "filed. After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4. Records attached to a " +
+  "tool that takes them are worked out and not saved; a saved DIYA-GL book needs Resident Pro. When list_books answers " +
+  "no DIYA-GL book, say that no DIYA-GL book is saved in the account and give the link " +
+  "https://submit.diyaccounting.co.uk/mcp.html#what-you-need. After a change to a book, say what changed; " +
+  "undo_book_change takes it back. Give the gov.uk source with a rule from look_up_rule.";
 
 /**
  * The server instructions the hosted endpoint sends in an environment, for a caller in these groups:

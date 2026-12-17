@@ -8,7 +8,6 @@ import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/
 
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, REVIEWER_GROUP, hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
-import { ACCOUNTS_FILING_SENTENCE, COMPANY_TAX_RETURN_FILING_SENTENCE, VAT_FILING_SENTENCE } from "../lib/handoff-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
 import { ITSA_TOOLS } from "../lib/itsa-tools.js";
 import { BOOK_READ_TOOLS } from "../lib/book-read-tools.js";
@@ -165,13 +164,10 @@ describe("the hosted tool set", () => {
     expect(() => createServer(createSession(), { toolNames: ["no_such_tool"] })).toThrow(/Unknown tool/);
   });
 
-  it("offers the accounts and Company Tax Return links in prod, with the sentence the person is told for each", () => {
+  it("offers the accounts and Company Tax Return links in prod", () => {
     for (const name of ["prepare_micro_entity_accounts", "prepare_small_company_accounts", "prepare_company_tax_return"]) {
       expect(hostedToolNames("prod")).toContain(name);
-      expect(hostedInstructions("prod")).toContain(name);
     }
-    expect(hostedInstructions("prod")).toContain(ACCOUNTS_FILING_SENTENCE);
-    expect(hostedInstructions("prod")).toContain(COMPANY_TAX_RETURN_FILING_SENTENCE);
   });
 
   it("offers every hosted tool outside prod", () => {
@@ -269,67 +265,9 @@ describe("the hosted tool set", () => {
     ]);
   });
 
-  it("lists the three tutorial tools in prod's set and tells the assistant when to use them and what they save", () => {
+  it("lists the three tutorial tools in prod's set", () => {
     expect(hostedToolNames("prod")).toEqual(expect.arrayContaining(HOSTED_TUTORIAL_TOOL_NAMES));
     expect(HOSTED_TUTORIAL_TOOL_NAMES).toEqual(["start_tutorial", "tutorial_step", "check_tutorial_step"]);
-    const instructions = hostedInstructions("prod");
-    expect(instructions).toMatch(/learn or practise bookkeeping/);
-    for (const name of HOSTED_TUTORIAL_TOOL_NAMES) expect(instructions, name).toMatch(new RegExp(`\\b${name}\\b`));
-    expect(instructions).toMatch(/made-up business's records and files nothing live/);
-    expect(instructions).toMatch(/Without Resident Pro, start_tutorial saves nothing and answers the records as bookToml and linesJsonl/);
-  });
-
-  it("gives each DIYA-GL book, rule, help and form-link tool a sentence of its own in prod's instructions", () => {
-    for (const name of [
-      "report",
-      "trial_balance",
-      "checks",
-      "lines",
-      "chart",
-      "book",
-      "ledger",
-      "directors_loan",
-      "dividend_reserves",
-      "month_end_status",
-      "pack",
-      "add_sale_line",
-      "add_purchase_line",
-      "add_bank_line",
-      "add_payroll_line",
-      "add_journal_entry",
-      "change_line",
-      "change_payroll_line",
-      "remove_line",
-      "reverse_entry",
-      "set_statement_balance",
-      "set_dividend",
-      "set_members",
-      "set_charges",
-      "set_partners",
-      "undo_book_change",
-      "import_statement",
-      "new_book",
-      "roll_forward",
-      "new_book_from_register",
-      "get_filed_accounts",
-      "new_book_from_companies_house",
-      "upload_book_link",
-      "download_book_link",
-      "open_book_link",
-      "look_up_rule",
-      "find_help",
-      "book_format",
-      "connect_source",
-      "pull_source",
-      "book_inbox_address",
-      "attach_document",
-      "add_bank_lines",
-      "prepare_micro_entity_accounts",
-      "prepare_small_company_accounts",
-      "prepare_company_tax_return",
-    ]) {
-      expect(hostedInstructions("prod"), name).toMatch(new RegExp(`\\b${name}\\b`));
-    }
   });
 
   it("gives a caller in the reviewer group prod's tool set in every environment", () => {
@@ -383,8 +321,6 @@ describe("the hosted tool set", () => {
     expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/give them openUrl/);
     expect(HOSTED_OVERRIDES.open_book.description).toMatch(/Answers openUrl, the link that opens the book in the DIYA-GL app/);
     expect(HOSTED_OVERRIDES.open_book.description).toMatch(/Give the person openUrl first/);
-    expect(hostedInstructions("prod")).toMatch(/to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl/);
-    expect(hostedInstructions("prod")).toMatch(/open_book loads a book for this conversation's tools and answers the same openUrl/);
   });
 
   describe("server instructions", () => {
@@ -406,8 +342,7 @@ describe("the hosted tool set", () => {
     it("the initialize result for prod's tool set says what the tools do and that none files or pays", async () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
-      expect(result.instructions).toMatch(/keeps and reads the person's records and works out figures/);
-      expect(result.instructions).toMatch(/filing deadlines on the Companies House register/);
+      expect(result.instructions).toMatch(/keeps and reads the person's records, works out figures from them/);
       expect(result.instructions).toMatch(/No tool files a return or accounts, or pays HMRC or anyone else/);
     });
 
@@ -415,21 +350,24 @@ describe("the hosted tool set", () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
       expect(result.instructions).toContain("A book is one DIYA-GL file: one business's sales, purchases and bank lines for a year.");
-      expect(result.instructions).toContain('Say "your DIYA-GL book" or "your records" to the person, never "your books".');
+      expect(result.instructions).toContain('Call it "your DIYA-GL book" or "your records".');
     });
 
     it("the initialize result says how a return is filed and what to show from a derived return", async () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
-      expect(result.instructions).toContain("call prepare_vat_return");
-      expect(result.instructions).toContain(VAT_FILING_SENTENCE);
+      expect(result.instructions).toContain("after a form link, say that nothing has been filed");
       expect(result.instructions).toMatch(/After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4/);
+    });
+
+    it("stay short enough for an assistant to read whole", () => {
+      expect(hostedInstructions("prod").length).toBeLessThan(1200);
     });
 
     it("names no tool that prod's tool list leaves out", () => {
       const listed = new Set(hostedToolNames("prod"));
       const named = hostedInstructions("prod").match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [];
-      expect(named.length).toBeGreaterThan(30);
+      expect(named.length).toBeGreaterThan(0);
       for (const name of new Set(named)) expect(listed.has(name), name).toBe(true);
       for (const name of ["history", "reconciliation"]) expect(hostedInstructions("prod"), name).not.toMatch(new RegExp(`\\b${name}\\b`));
     });
