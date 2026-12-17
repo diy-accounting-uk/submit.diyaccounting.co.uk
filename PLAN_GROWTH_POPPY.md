@@ -13,7 +13,7 @@
 
 ## Status
 
-The operator chose option 2, the small file, on 2026-12-17: POP3 is on `NEXT.md`. diyaccounting.co.uk (www PR #70) and Submit (PR #967) serve the file since 2026-12-17, and both pass https://papchecker.com/ with no problem. Option 3 (POP5) is held off the board and waits for AMT1 to AMT6. The facts are from the official specification 1.0 (https://personalagentprotocol.org/docs/1.0/spec, its repository at 0827536 of 2026-12-16) and from our live sites, read on 2026-12-17.
+The operator chose option 2, the small file, on 2026-12-17. It is on prod since that day: Submit (PR #967), spreadsheets and diya-gl.co.uk (spreadsheets PR #256) and diyaccounting.co.uk (www PR #70) serve the file, and all four pass https://papchecker.com/ with no problem. Option 3 (POP5) is held off the board and waits for AMT1 to AMT6. The facts are from the official specification 1.0 (https://personalagentprotocol.org/docs/1.0/spec, its repository at 0827536 of 2026-12-16) and from our live sites, read on 2026-12-17.
 
 ## What Poppy is
 
@@ -35,7 +35,7 @@ A person's own AI agent reads `https://<domain>/.well-known/poppy.json` to learn
 | Site | `poppy.json` | Protected resource metadata | What stops an agent |
 |---|---|---|---|
 | submit.diyaccounting.co.uk | 200, with the tasks that a person does | 200, names the domain | nothing |
-| spreadsheets, diya-gl.co.uk | 403 | 403 | 403 is an error status, where the rule needs a 404 or valid metadata |
+| spreadsheets, diya-gl.co.uk | 200 | 200, no sign-in named | nothing |
 | diyaccounting.co.uk | 200 | 200, no sign-in named | nothing |
 
 - **Demand.** `cloudfront_requests` holds one request for `poppy.json` on Submit from 2026-11-01 to 2026-12-17, and it was ours. The lake does not hold the other three sites. Agents do come: `Claude-User` made 3,444 requests from 2026-11-13, and `ChatGPT-User` about 120. Crawlers asked for `agent-card.json` 119 times and `agent.json` 98 times in December; those files belong to other protocols.
@@ -48,7 +48,7 @@ A person checks the figures, ticks the declaration and files in their own browse
 
 ## What we build
 
-**Option 2, the small file (on the board).** Each of the four sites serves `poppy.json` with `web` and no sign-in. Submit also serves the excluded tasks, and its root metadata names the domain, which RFC 9728 asks for as well.
+**Option 2, the small file (on prod).** Each of the four sites serves `poppy.json` with `web` and no sign-in. Submit also serves the excluded tasks, and its root metadata names the domain, which RFC 9728 asks for as well.
 
 **Option 3, the file and the free lookups (held).** `apis` lists Submit's connector for the two tools that need no sign-in: `company_filing_deadlines` and `mtd_start_date`. It depends on AMT1 to AMT6 of `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md`, accepted on 2026-12-15 and held off the board. Before AMT3, every tool call answers 401, so the entry would send an agent to tools that it cannot use.
 
@@ -94,10 +94,8 @@ The other three sites serve the same file with their own name and domain, and no
 
 | Task | Option | Repository | What | Follows | Model | Size |
 |---|---|---|---|---|---|---|
-| POP3 | 2 | spreadsheets | The file on spreadsheets and diya-gl.co.uk | — | Sonnet | ~5 |
 | POP5 | 3 | submit | The connector in `apis` | AMT1 to AMT6 | Sonnet | ~2 |
 
-- **POP3.** (1) `public/.well-known/poppy.json`. (2) `public/.well-known/oauth-protected-resource` with `{"resource":"https://<domain>"}`, served as `application/json`, because the address answers 403 today and the rule needs a 404 or valid metadata. Check that the deploy sets the content type of a file with no extension. Proof: a browser test reads both files; each address answers 200 with `application/json` on prod.
 - **POP5.** Blocked on AMT1 to AMT6 on prod. One `apis` entry, `type` `mcp`, `url` `https://submit.diyaccounting.co.uk/mcp`, with a description that names the two lookups. Proof: a signed-out call with a `Poppy-Session` header answers both tools.
 
 **Owner** of every task: Claude Code. **Source**: operator, 2026-12-17.

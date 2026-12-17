@@ -177,7 +177,7 @@ One page per ladder step, `guides/ladder/l1.html` to `l8.html`: the Curdwell Che
 |---|---|---|---|
 | BMN11 | spreadsheets | HMRC's bank details and the other text of the VAT return tabs (finding 1). First, because a reader pays HMRC from this text | — |
 | BMN2 | spreadsheets | "Help" in the menu; link the courses and the guides from the home page; a Courses section on the help page, `courses/index.html`, the guides in the sitemap and `llms.txt`; a course lesson opens its step on diya-gl.co.uk (items 1.4, 1.7; the product landing page links come with BMN4) | — |
-| BMN14 | spreadsheets | The guide at the download: the download page, the page after a download, and diya-gl.co.uk (items 1.7, 1.8) | BMN2; DLB2 on `NEXT.md` edits the same pages |
+| BMN14 | spreadsheets | The guide at the download: the download page, the page after a download, and diya-gl.co.uk (items 1.7, 1.8) | BMN2 |
 | BMN13 | spreadsheets | The manuals' text: file VAT from the workbook, close the year, start next year's workbook (findings 4, 5) | — |
 | BMN17 | submit | The VAT page shows how to drop a workbook; Submit's pages link the manuals (findings 3, 4) | — |
 | BMN12 | spreadsheets | The eight ladder steps as filled workbooks to download, and the manuals' worked example text (finding 2) | LDF1 |
