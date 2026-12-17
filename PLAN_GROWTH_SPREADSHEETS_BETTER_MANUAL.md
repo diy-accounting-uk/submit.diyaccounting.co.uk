@@ -3,7 +3,7 @@
 
 # PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL
 
-Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN11 is on `NEXT.md` (operator, 2026-12-17) and starts on the operator's word; no other task of this plan goes there until the operator says so. BMN2's board text is in "Held off the board" at the end. The review of 2026-12-17 is in "Review"; the questions it leaves are in "Open questions for the operator".
+Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN11 is on `NEXT.md` (operator, 2026-12-17); no other task of this plan goes there until the operator says so. BMN2's board text is in "Held off the board" at the end. The review of 2026-12-17 is in "Review"; the questions it leaves are in "Open questions for the operator".
 
 ## Operator assertions (verbatim)
 
