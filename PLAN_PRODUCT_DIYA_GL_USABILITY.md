@@ -22,7 +22,7 @@ Decisions that this plan keeps:
 
 ## How the review was done
 
-The live site was used in a Playwright browser as a visitor, on 2026-12-17, at 1440 and 390 wide, in the light and dark schemes. Three people did their jobs: a sole trader (Harriet Vale Gardening), a taxi driver (Sam Okoro Taxi) and a company director (Alder Joinery Ltd). All data was made up. The source was read after the jobs, to find each cause. Each defect below was seen at least twice, or once with its cause read in the source. No one signed in, so the account views behind Resident Pro are not covered.
+The live site was used in a Playwright browser as a visitor, on 2026-12-17, at 1440 and 390 wide, in the light and dark schemes. Three people did their jobs: a sole trader (Harriet Vale Gardening), a taxi driver (Sam Okoro Taxi) and a company director (Alder Joinery Ltd). All book data was made up; the company look-up was tried with this company's own public name. The source was read after the jobs, to find each cause. Each defect below was seen at least twice, or once with its cause read in the source. No one signed in, so the account views behind Resident Pro are not covered.
 
 ## What works and stays
 
@@ -44,6 +44,7 @@ The live site was used in a Playwright browser as a visitor, on 2026-12-17, at 1
 | Add one sale | 6 fields and one press | Enter does nothing; focus is lost after `Add` (F5) |
 | Correct the words or the invoice number of a line | Not finished | The boxes exist only in the add row (F6) |
 | Paste three lines from a spreadsheet | Not finished | All three lines land in the date box (F8) |
+| Sort, filter or search the lines | Not finished | No control exists (F8) |
 | Add a bank line (company) | Done | The balance is wrong after a cash transfer (F3) |
 | Add an asset | Done as a purchase line | Nothing on Fixed assets says so (F13) |
 | Add a payroll line in a new book | Not finished | The form has no account and no employee to choose (F13) |
@@ -115,12 +116,12 @@ The live site was used in a Playwright browser as a visitor, on 2026-12-17, at 1
 - **Convention**: a ledger line on a phone shows the date, the name and the amount. [`touch-target-size`, `mobile-first`; WCAG 1.4.10]
 - **Cause**: `table.entries-table` has `min-width: 34rem` (`public/diya-gl.css:984`), and the phone layout reuses it inside the month card. The Summary's overflow is the hidden chart table (`public/headlines.js:390`, class `visually-hidden` on a `table`, which ignores `width: 1px`).
 
-### F8. Lines from a spreadsheet cannot be pasted. Design.
+### F8. Lines cannot be pasted, sorted or searched. Design.
 
-- **Job**: move three rows from Excel.
-- **What happened**: the rows went into the date box as one line of text. Nothing warned.
-- **Convention**: tab-separated rows fill the rows below (Excel, Google Sheets, Airtable). People who arrive here keep spreadsheets.
-- **Cause**: no paste handler exists in `shell.js`.
+- **Job**: move three rows from Excel; find one customer's lines.
+- **What happened**: the rows went into the date box as one line of text. Nothing warned. No list of lines can be sorted, filtered or searched, and a person opens one month at a time to look for a line.
+- **Convention**: tab-separated rows fill the rows below, and a column heading sorts (Excel, Google Sheets, Airtable). [`sortable-table`] People who arrive here keep spreadsheets.
+- **Cause**: no paste, sort or search handler exists in `shell.js`.
 
 ### F9. The Back button leaves the book. Defect.
 
@@ -242,7 +243,7 @@ Every task is in the **spreadsheets** repository unless it says submit. **Owner*
 | 5 | DGU5 | The add row works from the keyboard | — | Sonnet | ~6 |
 | 6 | DGU6 | Every part of a line can be corrected; redo | DGU5 | Opus | ~8 |
 | 7 | DGU7 | The phone shows and takes an amount | DGU6 | Sonnet | ~5 |
-| 8 | DGU8 | Paste rows from a spreadsheet | DGU5 | Opus | ~5 |
+| 8 | DGU8 | Paste, sort and search lines | DGU5 | Opus | ~7 |
 | 9 | DGU9 | Back, forward and reload keep the view | DGU1 | Sonnet | ~4 |
 | 10 | DGU10 | Figures print in their own unit | — | Sonnet | ~9 |
 | 11 | DGU11 | A figure and a failed check open their lines | DGU9 | Opus | ~10 |
@@ -267,7 +268,7 @@ DGU1 to DGU4 come first, because they lose work or print a wrong figure. DGU1, D
 - **DGU5. The add row** (F5). Each control sits in its own column, under its heading. Enter in any box adds the line; focus goes to the date of the next line, which keeps the last date. The first date is the first day of the month that is inside the period. Dates also take `13/4/25`, `13-4-2025` and `13 Apr`. A wrong date, a wrong amount or a date outside the period shows under its own box with `aria-invalid` and `aria-describedby`, and the line is not added; a date outside the period offers the same day in the right year. An amount with part of a penny is refused in the same way. In a VAT-registered book the heading reads "Amount including VAT", and the net and the VAT show as the person types. **Paths**: `shell.js:2492-2513`, `:2768-2945`, `:3340-3490`, `:1811-1842`; `diya-gl.css:980-1340`. **Proof**: `diya-gl-row-editing` adds five sales with the keyboard alone and asserts focus after each; one test per message.
 - **DGU6. Correct a whole line** (F6). The name, the reference, the paid state, the VAT rate, and a bank line's direction and code can be edited where they stand, and each is visible on the saved line. A commit keeps focus on the box that the key moves to. Add redo: a button beside Undo, Cmd+Shift+Z and Ctrl+Y. Locked lines (a filed period) stay read-only. **Paths**: `shell.js:2517-2600`, `:3100-3240`, `:1900-1950`, `:4017`; `public/edits.js`; `public/data.js:117`. **Proof**: `diya-gl-row-editing` and each product's `-edits` test; an undo and a redo of each kind of change; a filed line refuses.
 - **DGU7. The phone** (F7). At 390 and 320 each line shows its date, name and amount with no sideways scroll. A press opens the line in a sheet with every field at 44 pixels high. A fixed `Add` button opens an empty sheet. The toast and the sticky total leave a focused box in view. The Summary stops its sideways scroll: put the hidden table inside a hidden `div`. **Paths**: `shell.js:2947-3032`, `diya-gl.css:950-1030`, `headlines.js:385-400`. **Proof**: `diya-gl-layouts` asserts that the amount of every line is inside the viewport at 390 and 320, and that no view of any product is wider than the screen.
-- **DGU8. Paste rows** (F8). Rows pasted into the add row open a preview: the rows, the column that each part goes to, and any row that does not read, with its reason. `Add 12 lines` adds them as one undo step. The column order follows the row order of the entries grid, and a heading row is matched by name. No file is read; a bank statement file belongs to DIYA Ledger. **Paths**: `shell.js` (a new `public/paste-lines.js`), `public/edits.js`. **Proof**: a new `diya-gl-paste` test with rows as Excel, Google Sheets and Numbers put them on the clipboard, with a wrong date and a wrong amount.
+- **DGU8. Paste, sort and search** (F8). Rows pasted into the add row open a preview: the rows, the column that each part goes to, and any row that does not read, with its reason. `Add 12 lines` adds them as one undo step. The column order follows the row order of the entries grid, and a heading row is matched by name. No file is read; a bank statement file belongs to DIYA Ledger. The date, name and amount headings sort the lines, with `aria-sort`. A search box above the months lists every line of the year that matches a name, a reference, an account or an amount, and a press opens the line in its month. **Paths**: `shell.js` (a new `public/paste-lines.js`), `public/edits.js`. **Proof**: a new `diya-gl-paste` test with rows as Excel, Google Sheets and Numbers put them on the clipboard, with a wrong date and a wrong amount; a search that finds a line in a closed month; a sort by keyboard.
 - **DGU9. Back, forward and reload** (F9). Each change of view or open month adds a step to the history. Back and Forward move through them. An own book has its id in the address, so a reload opens it again at the same view with no `Continue` press. **Paths**: `shell.js:498-537`, `:100-135`, a `popstate` handler. **Proof**: `diya-gl-deep-links`: Back from the third view goes to the second; a reload of an edited own book opens the same view.
 - **DGU10. Figures in their own unit** (F11). A cell that the workbook rounds to whole pounds prints with no pence, and a note on the view says that the sheet rounds. Engine checks print their expected and actual values in the check's unit: money, days, a rate, or a count. Class 2 prints as "£3.50 a week". A line that is outside the period has a row of its own under the months, "Dated outside the year", with a link to the check. The sole trader's basis text follows the answer to open question 1. **Paths**: `shell.js:548-566`, `:3711-3724`, `:2205-2240`; `public/data.js:186`; `public/products/bst.js:60-120`, `public/products/taxi*.js`; `app/products/bst.js:360`, `app/products/taxi.js:437`, `app/products/ltd/checks/admin-filing.js:61`. **Proof**: a test that each week of a taxi month and the month agree or carry the note; one that no check about days prints "£".
 - **DGU11. Open the lines** (F10). Every P&L line, VAT box and tax figure that comes from lines is a button that opens the lines below it, as the Trial balance does, for all four products. Each line in a failed check links to its row, opens its month and puts focus on the box at fault. The Summary legend does the same. A figure that no line makes says where it comes from. **Paths**: move the lines panel of `public/products/ltd-ledger.js` to a shared file; `shell.js` (`kvRows`, the checks list); `public/products/*-forms.js`. **Proof**: for each example, the lines behind a P&L figure add up to that figure; `diya-gl-warnings` follows a check to its row.
