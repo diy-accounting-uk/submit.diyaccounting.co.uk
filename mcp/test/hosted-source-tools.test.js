@@ -96,13 +96,19 @@ describe("the hosted source tools", () => {
     expect(JSON.stringify(answer)).not.toContain(STRIPE_KEY);
   });
 
-  it("connect_source and pull_source leave the mailbox to the local connector", async () => {
+  it("connect_source takes stripe or paypal only, and pull_source keeps the three choices", async () => {
+    const connect = z.object(HOSTED_SOURCE_OVERRIDES.connect_source.inputSchema);
+    expect(connect.safeParse({ source: "stripe" }).success).toBe(true);
+    expect(connect.safeParse({ source: "paypal" }).success).toBe(true);
+    expect(connect.safeParse({ source: "mailbox" }).success).toBe(false);
+    const pull = z.object(HOSTED_SOURCE_OVERRIDES.pull_source.inputSchema);
+    for (const source of ["stripe", "paypal", "mailbox"]) {
+      expect(pull.safeParse({ source, from: "2025-06-01", to: "2025-06-30" }).success, source).toBe(true);
+    }
+  });
+
+  it("pull_source leaves the mailbox to the local connector", async () => {
     const session = await openSavedBook(store, {});
-    expect(await HOSTED_SOURCE_OVERRIDES.connect_source.handler(session, { source: "mailbox" })).toEqual({
-      source: "mailbox",
-      connected: false,
-      message: MAILBOX_ON_HOSTED_MESSAGE,
-    });
     await expect(
       HOSTED_SOURCE_OVERRIDES.pull_source.handler(session, { source: "mailbox", from: "2025-06-01", to: "2025-06-30" }),
     ).rejects.toThrow(MAILBOX_ON_HOSTED_MESSAGE);

@@ -1,0 +1,88 @@
+{
+  "excluded_tasks": [
+    {
+      "task": "File a VAT return with HMRC",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the figures, ticks the declaration and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/hmrc/vat/submitVat.html"
+          }
+        ]
+      }
+    },
+    {
+      "task": "File micro-entity accounts with Companies House",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the figures, ticks the statements and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/companies-house/fileMicroEntityAccounts.html"
+          }
+        ]
+      }
+    },
+    {
+      "task": "File small company accounts with Companies House",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the figures, ticks the statements and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/companies-house/fileSmallCompanyAccounts.html"
+          }
+        ]
+      }
+    },
+    {
+      "task": "File a Company Tax Return with HMRC",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the figures, ticks the declaration and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/companies-house/fileCompanyTaxReturn.html"
+          }
+        ]
+      }
+    },
+    {
+      "task": "File a confirmation statement with Companies House",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the company details, ticks the statements and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/companies-house/fileConfirmationStatement.html"
+          }
+        ]
+      }
+    },
+    {
+      "task": "Change a company's registered office address with Companies House",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the new address, ticks the statement and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/companies-house/changeRegisteredOffice.html"
+          }
+        ]
+      }
+    },
+    {
+      "task": "Change a company's registered email address with Companies House",
+      "alternative": {
+        "instructions": "The person opens this page in their own browser, checks the new email address, ticks the statement and files.",
+        "references": [
+          {
+            "type": "web",
+            "url": "https://submit.diyaccounting.co.uk/companies-house/changeRegisteredEmail.html"
+          }
+        ]
+      }
+    }
+  ]
+}

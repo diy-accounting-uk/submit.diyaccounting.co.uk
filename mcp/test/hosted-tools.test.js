@@ -362,6 +362,22 @@ describe("the hosted tool set", () => {
     }
   });
 
+  it("gives every tool in prod's list a title of its own", async () => {
+    const listed = await handleMcpRequest(
+      new Request("https://submit.diyaccounting.co.uk/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json", "accept": "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      }),
+      { session: createSession(), toolNames: hostedToolNames("prod") },
+    ).then((response) => response.json());
+    const titles = listed.result.tools.map((tool) => tool.title ?? tool.annotations?.title);
+    expect(titles).toHaveLength(hostedToolNames("prod").length);
+    expect(titles.filter((title) => !title)).toEqual([]);
+    const repeated = titles.filter((title, index) => titles.indexOf(title) !== index);
+    expect(repeated).toEqual([]);
+  });
+
   it("sends a person who asks to open or see a DIYA-GL book to openUrl, from open_book_link or from open_book", () => {
     expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/when the person asks to open, see or show a DIYA-GL book/);
     expect(HOSTED_OVERRIDES.open_book_link.description).toMatch(/give them openUrl/);
@@ -408,6 +424,14 @@ describe("the hosted tool set", () => {
       expect(result.instructions).toContain("call prepare_vat_return");
       expect(result.instructions).toContain(VAT_FILING_SENTENCE);
       expect(result.instructions).toMatch(/After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4/);
+    });
+
+    it("names no tool that prod's tool list leaves out", () => {
+      const listed = new Set(hostedToolNames("prod"));
+      const named = hostedInstructions("prod").match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [];
+      expect(named.length).toBeGreaterThan(30);
+      for (const name of new Set(named)) expect(listed.has(name), name).toBe(true);
+      for (const name of ["history", "reconciliation"]) expect(hostedInstructions("prod"), name).not.toMatch(new RegExp(`\\b${name}\\b`));
     });
 
     it("the reviewer gets prod's instructions in every environment, and the wider tool set gets none", () => {

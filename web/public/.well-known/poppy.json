@@ -1,0 +1,11 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "DIY Accounting Submit",
+    "domain": "submit.diyaccounting.co.uk",
+    "logo_uri": "https://submit.diyaccounting.co.uk/images/connector-icon.png"
+  },
+  "auth": { "disabled": true },
+  "web": {},
+  "tasks": { "endpoint": "https://submit.diyaccounting.co.uk/.well-known/poppy-tasks.json" }
+}

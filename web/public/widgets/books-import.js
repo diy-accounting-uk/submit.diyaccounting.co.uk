@@ -81,6 +81,8 @@
   const IXBRL_FILE_NAME = /\.(xhtml|html|htm|xml)$/i;
   const ZIP_FILE_NAME = /\.zip$/i;
   const PERIOD_PROBE_END = "1900-01-01";
+  // The receiptKind of each stored receipt that can fill a form: Company Tax Returns and the three kinds of accounts.
+  const FILLING_RECEIPT_KIND_LIST = "company-tax-return,micro-entity-accounts,small-company-accounts,accounts";
   const MAX_UNMAPPED_SHOWN = 12;
 
   let bundlePromise = null;
@@ -1835,14 +1837,15 @@
       filedReceipts.hidden = true;
       filedReceiptsSelect.replaceChildren();
       filedReceiptsListed = [];
-      if (!takesIxbrl(kind) || !companyNumber) return;
+      if (!takesIxbrl(kind) || !companyNumber) return null;
       try {
-        const url = clientId ? `/api/v1/hmrc/receipt?clientId=${encodeURIComponent(clientId)}` : "/api/v1/hmrc/receipt";
+        const clientQuery = clientId ? `clientId=${encodeURIComponent(clientId)}&` : "";
+        const url = `/api/v1/hmrc/receipt?${clientQuery}receiptKind=${FILLING_RECEIPT_KIND_LIST}`;
         const response = await window.fetchWithIdToken(url, {});
-        if (request !== filedReceiptsRequest || !response.ok) return;
+        if (request !== filedReceiptsRequest || !response.ok) return null;
         const body = await response.json();
         const { receiptsForForm } = await import("../lib/filed-receipts.js");
-        if (request !== filedReceiptsRequest) return;
+        if (request !== filedReceiptsRequest) return null;
         filedReceiptsListed = receiptsForForm(body.receipts, {
           companyNumber,
           periodStart: fieldValue("periodStart"),
@@ -1852,8 +1855,10 @@
           filedReceiptsSelect.append(element("option", { value: receipt.name }, filedReceiptLabel(receipt)));
         }
         filedReceipts.hidden = filedReceiptsListed.length === 0;
+        return body.receipts;
       } catch (error) {
         console.warn("Could not list the filings for this company:", error);
+        return null;
       }
     }
 
@@ -2001,7 +2006,7 @@
   // The pages call this once they know the company, so the card lists the filings made for it.
   function showFilingsFor(companyNumber, clientId) {
     if (mountedCard) return mountedCard.listFiledReceipts(companyNumber, clientId);
-    return undefined;
+    return null;
   }
 
   function showSavedBooksFor(clientId) {

@@ -11939,9 +11939,9 @@
           "thumb": "videos/vat-from-excel-self-employed/sales-17-thumb.webp",
           "full": "videos/vat-from-excel-self-employed/sales-17.webp",
           "thumbWidth": 480,
-          "thumbHeight": 104,
+          "thumbHeight": 84,
           "fullWidth": 1600,
-          "fullHeight": 346
+          "fullHeight": 280
         },
         {
           "scene": "purchases",
@@ -12348,9 +12348,9 @@
           "thumb": "videos/vat-from-excel-company/sales-15-thumb.webp",
           "full": "videos/vat-from-excel-company/sales-15.webp",
           "thumbWidth": 480,
-          "thumbHeight": 104,
+          "thumbHeight": 84,
           "fullWidth": 1600,
-          "fullHeight": 348
+          "fullHeight": 282
         },
         {
           "scene": "purchases",
@@ -12403,9 +12403,9 @@
           "thumb": "videos/vat-from-excel-company/purchases-7-thumb.webp",
           "full": "videos/vat-from-excel-company/purchases-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 104,
+          "thumbHeight": 90,
           "fullWidth": 1600,
-          "fullHeight": 348
+          "fullHeight": 300
         },
         {
           "scene": "bank",
@@ -12736,9 +12736,9 @@
           "thumb": "videos/itsa-quarterly-from-excel-sole-trader/may-thumb.webp",
           "full": "videos/itsa-quarterly-from-excel-sole-trader/may.webp",
           "thumbWidth": 480,
-          "thumbHeight": 100,
+          "thumbHeight": 80,
           "fullWidth": 1600,
-          "fullHeight": 332
+          "fullHeight": 264
         },
         {
           "scene": "quarter-form",

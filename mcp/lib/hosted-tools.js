@@ -177,18 +177,16 @@ export function hostedToolNames(environmentName, groups = []) {
 }
 
 // When an assistant reaches for the reports, the month-end check, imports, documents, connected sources, the
-// history, the packs, the partners register and the accounts Companies House holds, kept as one paragraph so each
+// saved versions, the packs, the partners register and the accounts Companies House holds, kept as one paragraph so each
 // new tool's sentence joins it here.
 const RECORDS_GUIDANCE =
   "When the person asks how the business is doing, who owes them or what they owe, use ledger's reports before " +
-  "reading lines one by one. Before a month or a VAT quarter closes, call month_end_status; when it names a " +
-  "difference, reconciliation sets the book's bank balance against the statement. Each bank statement or file read " +
+  "reading lines one by one. Before a month or a VAT quarter closes, call month_end_status. Each bank statement or file read " +
   "into the book is kept in its import log, with how many rows were new and whether the balances agree. A bank line " +
   "the book expects after the last statement is provisional and reaches no figure; say so when a figure leaves it " +
   "out. Invoices, receipts and statements are kept beside the book in documents/ and listed on their lines. " +
   "A connected Stripe or PayPal account is read with pull_source, and each pull is logged as an " +
-  "import. Every change to the book is in its history with who made it, when and why: history answers what " +
-  "changed, and the person can download the book's saved versions from the Submit records page to keep on their " +
+  "import. The person can download the book's saved versions from the Submit records page to keep on their " +
   "computer. pack builds the packs a business hands to others, such as the records behind a VAT return. When a " +
   "partnership's or LLP's partners or profit shares change, set_partners records them. ledger's aged report answers " +
   "who is late paying, project what a grant or R&D project cost, cashFlow how long the cash will last, keyFigures a " +
@@ -249,8 +247,7 @@ const PROD_HOSTED_INSTRUCTIONS =
   "to open, see or show a DIYA-GL book, call open_book_link and give them its openUrl, which opens the book in the " +
   "DIYA-GL app for fifteen minutes; open_book loads a book for this conversation's tools and answers the same openUrl, " +
   "which you give the person first. connect_source checks the Stripe or " +
-  "PayPal account the person connected on the Submit settings page, or gives the link where they connect it; never ask " +
-  "for a key in the chat. pull_source reads its records for a period into the open DIYA-GL book. " +
+  "PayPal account the person connected on the Submit settings page. pull_source reads its records for a period into the open DIYA-GL book. " +
   RECORDS_GUIDANCE +
   "book_inbox_address gives the open book's own email address, where forwarded bills and receipts land beside the " +
   "book; attach_document attaches one of them, or a document given as base64, to a line. look_up_rule answers a tax " +
