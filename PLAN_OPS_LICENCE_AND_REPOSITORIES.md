@@ -38,7 +38,7 @@ Submit's history: GPL-3.0 from 2025-07-13, AGPL-3.0 from 2026-01-05, PolyForm In
 | LIC3 | Stale and historical documents | machine-only | Sonnet | A removal list for the operator; nothing removed without his word |
 | LIC4 | New repositories with consistent names and clean history | machine-ask | Opus | New repositories; the operator approves names and each creation |
 
-LIC4 follows LIC1, LIC2 and LIC3, so that the first commit of each new repository holds only files whose licence is right. It also follows the BNI1 decisions, so that code moved to a closed package never enters a new public history.
+LIC4 follows LIC1, LIC2 and LIC3, so that the first commit of each new repository holds only files whose licence is right. It also follows BNI1, so that the fraud prevention header strip never enters a new public history.
 
 ## Decisions for the operator (LIC4)
 

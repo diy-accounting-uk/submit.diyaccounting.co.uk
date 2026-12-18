@@ -15,7 +15,7 @@
 
 ## Status
 
-Planning, started 2026-12-18. BNI1 is on `NEXT.md` and does not start until the operator says so.
+Planning, started 2026-12-18. Every decision is made. BNI1 is on `NEXT.md` and does not start until the operator says so.
 
 Scope decided (operator, 2026-12-18): one vertical strip closes, the fraud prevention headers from CloudFront to HMRC, with their tests and the simulator's header validator. The iXBRL builders, the CT600 and Companies House filing, the HMRC client and the other simulators stay public; IXL1 (`PLAN_GROWTH_IXBRL_LIBRARY.md`) proposes the iXBRL library. A public clone must run `git clone`, `npm ci` and the tests with the strip absent.
 
@@ -50,6 +50,6 @@ Scope decided (operator, 2026-12-18): one vertical strip closes, the fraud preve
 - A ci deploy and a prod deploy run with the package; the Developer Hub shows the prod headers "Correct" for the month after.
 - `main` of the public repository holds no copy of the strip.
 
-## Decisions for the operator
+## Licence text (operator, 2026-12-18)
 
-1. **The licence text.** Submit's `LICENSE` and `LICENSING.md` get a sentence that the fraud prevention header modules of the deployed service are not in the repository.
+Submit's `LICENSE` and `LICENSING.md` get the sentence: "The fraud prevention header modules of the deployed service are not in this repository."
