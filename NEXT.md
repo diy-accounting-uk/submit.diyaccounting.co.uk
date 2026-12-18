@@ -45,7 +45,7 @@ The diya-gl.co.uk task (DGS25) uses `../private.diyaccounting.co.uk/engineering/
 
 ## In flight
 
-- [ ] **CMP1 to CMP5. The compliance report's five findings of 17 December.** On `claude/ops-compliance-fixes` (worktree `../submit-worktrees/cmp`), one commit per task, no PR yet. CMP1 fixes the two ESLint security errors; CMP2 puts the Income Tax pages' status label inside the main landmark; CMP3 adds `base-uri 'self'` to the CSP in `EdgeStack.java`; CMP4 (no subresource integrity on our own `page-chrome.js`) and CMP5 (DOMPurify 3.4.17 in the API docs' Swagger UI) are recorded as accepted risks with their reasons. Next: the gates, then a PR, then `main`'s deploy takes CMP3 to prod. **Source**: `PLAN_OPS_COMPLIANCE_FINDINGS.md`; operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit.
+- [ ] **CMP1 to CMP5. The compliance report's five findings of 17 December.** `claude/ops-compliance-fixes`, PR #969 (worktree `../submit-worktrees/cmp`), one commit per task; its local gates pass. CMP1 fixes the two ESLint security errors; CMP2 puts the Income Tax pages' status label inside the main landmark; CMP3 adds `base-uri 'self'` to the CSP in `EdgeStack.java`; CMP4 (no subresource integrity on our own `page-chrome.js`) and CMP5 (DOMPurify 3.4.17 in the API docs' Swagger UI) are recorded as accepted risks with their reasons. Next: PR #969's checks, then `/auto-merge`; `main`'s deploy takes CMP3 to prod. **Source**: `PLAN_OPS_COMPLIANCE_FINDINGS.md`; operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~10 files. **Repository**: submit.
 
 ## Machine-only
 
