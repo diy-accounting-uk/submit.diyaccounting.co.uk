@@ -262,7 +262,7 @@ describe("the live image check", () => {
     const result = await check({ lambdaClient, ecrClient: fakeEcr([]) }, emptyRegion(), [
       { id: "EHOLD", aliases: [APEX], originFor: HOLDING },
     ]);
-    expect(result).toEqual({ deployments: [], problems: [] });
+    expect(result).toEqual({ deployments: [], problems: [], throttled: [] });
     expect(lambdaClient.sent).toEqual([]);
   });
 });
@@ -324,8 +324,22 @@ describe("the alarm and the metric", () => {
           Unit: "Count",
           Timestamp: timestamp,
         },
+        {
+          MetricName: "LiveImageCheckThrottled",
+          Dimensions: [{ Name: "EnvironmentName", Value: "ci" }],
+          Value: 0,
+          Unit: "Count",
+          Timestamp: timestamp,
+        },
       ],
     });
+  });
+
+  test("the count of throttled reads goes to LiveImageCheckThrottled, apart from LiveImageMissing", async () => {
+    const cloudWatchClient = fakeClient(() => ({}));
+    await publishMissing({ cloudWatchClient, environmentName: "prod", count: 0, throttledCount: 1 });
+    const values = Object.fromEntries(cloudWatchClient.sent[0].input.MetricData.map((m) => [m.MetricName, m.Value]));
+    expect(values).toEqual({ LiveImageMissing: 0, LiveImageCheckThrottled: 1 });
   });
 });
 
@@ -386,9 +400,10 @@ describe("AWS throttling", () => {
     },
   );
 
-  test("a region whose reads stay throttled is one problem line naming the region and the call", async () => {
+  test("a region whose reads stay throttled is one throttled line naming the region and the call, and no image problem", async () => {
     const result = await check(oneCleanFunction(), { lambdaClient: throttling(), ecrClient: fakeEcr([]) });
-    expect(result.problems).toEqual([
+    expect(result.problems).toEqual([]);
+    expect(result.throttled).toEqual([
       {
         deploymentName: "ci-set1",
         servedOn: [APEX, SET1],
@@ -396,16 +411,12 @@ describe("AWS throttling", () => {
         problem: "throttled in us-east-1: ListFunctions (TooManyRequestsException)",
       },
     ]);
-    expect(alarmReason(result.problems).reason).toBe(
-      "1 live image problem on ci-set1: ci-set1 throttled in us-east-1: ListFunctions (TooManyRequestsException)",
-    );
   });
 
   test("an ECR read that stays throttled names DescribeImages", async () => {
     const result = await check({ lambdaClient: oneCleanFunction().lambdaClient, ecrClient: throttling() });
-    expect(result.problems.map((problem) => problem.problem)).toEqual([
-      "throttled in eu-west-2: DescribeImages (TooManyRequestsException)",
-    ]);
+    expect(result.problems).toEqual([]);
+    expect(result.throttled.map((line) => line.problem)).toEqual(["throttled in eu-west-2: DescribeImages (TooManyRequestsException)"]);
   });
 
   test("a CloudFront read that stays throttled is one problem line and checks no deployment", async () => {
@@ -420,7 +431,8 @@ describe("AWS throttling", () => {
     });
     expect(result).toEqual({
       deployments: [],
-      problems: [
+      problems: [],
+      throttled: [
         { host: HOSTS.join(","), region: "us-east-1", problem: "throttled in us-east-1: ListDistributions (TooManyRequestsException)" },
       ],
     });
