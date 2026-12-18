@@ -3,7 +3,7 @@
 
 // @capability OPS-220 Alarm when the image of the live deployment is gone
 // - **Use when:** an environment's live deployment may have lost its container image (an ECR lifecycle expiry or a delete) before its functions go cold.
-// - **Does:** liveImageCheck.js runs hourly. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it lists the image functions in eu-west-2 and us-east-1 and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. Its AWS clients use the adaptive retry mode with eight attempts, and a read still throttled after them is a problem line naming the region and the call. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
+// - **Does:** liveImageCheck.js runs hourly. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it lists the image functions in eu-west-2 and us-east-1 and checks for $LATEST and the pc alias that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. Its AWS clients use the adaptive retry mode with eight attempts, and a read still throttled after them is a throttled line naming the region and the call: the run logs it and publishes it as LiveImageCheckThrottled in Submit/Ops, and it never counts as a missing image. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
 // - **Run:** no command; the schedule invokes it
 // - **Entry:** `app/functions/infra/liveImageCheck.js:ingestHandler`
 // - **Files:** app/functions/infra/liveImageCheck.js, app/unit-tests/functions/liveImageCheck.test.js, app/unit-tests/functions/liveImageCheckHandler.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java
@@ -17,6 +17,7 @@ const logger = createLogger({ source: "app/functions/infra/liveImageCheck.js" })
 
 export const METRICS_NAMESPACE = "Submit/Ops";
 export const METRIC_NAME = "LiveImageMissing";
+export const THROTTLED_METRIC_NAME = "LiveImageCheckThrottled";
 export const REGIONS = ["eu-west-2", "us-east-1"];
 const CLOUDFRONT_REGION = "us-east-1";
 const PROVISIONED_CONCURRENCY_ALIAS = "pc";
@@ -34,8 +35,9 @@ export function isThrottle(error) {
   return THROTTLE_ERROR_NAMES.includes(error?.name) || error?.$metadata?.httpStatusCode === 429;
 }
 
-// A read still throttled after the client's retries. The check reports it as a problem in that
-// region, so the hourly run ends with a report and is not counted as a Lambda error.
+// A read still throttled after the client's retries. The check reports it as a throttled read in
+// that region, apart from the image problems, so the hourly run ends with a report and is not
+// counted as a Lambda error. A throttled read proves no image missing.
 export class ThrottledRead extends Error {
   constructor(region, call, cause) {
     super(`${call} in ${region} was still throttled after ${AWS_CLIENT_RETRY.maxAttempts} attempts`);
@@ -55,7 +57,7 @@ async function sendRead(client, command, { region, call }) {
   }
 }
 
-const throttleProblem = (error, context) => ({
+const throttledLine = (error, context) => ({
   ...context,
   region: error.region,
   problem: `throttled in ${error.region}: ${error.call} (${error.cause?.name ?? "throttled"})`,
@@ -196,32 +198,33 @@ export async function checkLiveImages({ clientsFor, cloudFrontClient, hosts, hol
     served = await liveDeployments({ cloudFrontClient, hosts, holdingDomain, accountId });
   } catch (error) {
     if (!(error instanceof ThrottledRead)) throw error;
-    return { deployments: [], problems: [throttleProblem(error, { host: hosts.join(",") })] };
+    return { deployments: [], problems: [], throttled: [throttledLine(error, { host: hosts.join(",") })] };
   }
   const deployments = [];
   const problems = [...served.problems];
+  const throttled = [];
   for (const { deploymentName, servedOn } of served.deployments) {
     const regions = [];
-    let throttled = false;
+    let regionThrottled = false;
     for (const region of REGIONS) {
       const { lambdaClient, ecrClient } = await clientsFor(region);
       try {
         regions.push(await checkRegion({ region, lambdaClient, ecrClient, deploymentName }));
       } catch (error) {
         if (!(error instanceof ThrottledRead)) throw error;
-        throttled = true;
-        problems.push(throttleProblem(error, { deploymentName, servedOn }));
+        regionThrottled = true;
+        throttled.push(throttledLine(error, { deploymentName, servedOn }));
       }
     }
     // A label that names no functions is not a clean deployment: nothing could be checked. A
     // throttled region was not read, so its count says nothing.
-    if (!throttled && regions.every((result) => result.functionCount === 0)) {
+    if (!regionThrottled && regions.every((result) => result.functionCount === 0)) {
       problems.push({ deploymentName, servedOn, problem: "no image functions" });
     }
     problems.push(...regions.flatMap((result) => result.problems));
     deployments.push({ deploymentName, servedOn, regions });
   }
-  return { deployments, problems };
+  return { deployments, problems, throttled };
 }
 
 // The issue reads the alarm's reason and, for the deployment, its reasonData; the metric alone
@@ -253,7 +256,7 @@ export function alarmReason(problems) {
   return { reason, reasonData };
 }
 
-export async function publishMissing({ cloudWatchClient, environmentName, count, timestamp }) {
+export async function publishMissing({ cloudWatchClient, environmentName, count, throttledCount = 0, timestamp }) {
   const { PutMetricDataCommand } = await import("@aws-sdk/client-cloudwatch");
   await cloudWatchClient.send(
     new PutMetricDataCommand({
@@ -263,6 +266,13 @@ export async function publishMissing({ cloudWatchClient, environmentName, count,
           MetricName: METRIC_NAME,
           Dimensions: [{ Name: "EnvironmentName", Value: environmentName }],
           Value: count,
+          Unit: "Count",
+          ...(timestamp ? { Timestamp: timestamp } : {}),
+        },
+        {
+          MetricName: THROTTLED_METRIC_NAME,
+          Dimensions: [{ Name: "EnvironmentName", Value: environmentName }],
+          Value: throttledCount,
           Unit: "Count",
           ...(timestamp ? { Timestamp: timestamp } : {}),
         },
@@ -314,17 +324,25 @@ export async function ingestHandler(event, context) {
     accountId,
   });
   for (const problem of result.problems) logger.error({ message: "A live image problem", ...problem });
+  for (const line of result.throttled) logger.warn({ message: "A live image read stayed throttled", ...line });
   const cloudWatchClient = new CloudWatchClient({ region: process.env.AWS_REGION || "eu-west-2", ...AWS_CLIENT_RETRY });
   // The schedule's own time puts each hour's datapoint in that hour's period, so the alarm sees one
   // point an hour however long a run takes.
   const timestamp = event?.time ? new Date(event.time) : undefined;
-  await publishMissing({ cloudWatchClient, environmentName, count: result.problems.length, timestamp });
+  await publishMissing({
+    cloudWatchClient,
+    environmentName,
+    count: result.problems.length,
+    throttledCount: result.throttled.length,
+    timestamp,
+  });
   if (result.problems.length > 0) await raiseAlarm({ cloudWatchClient, alarmName, problems: result.problems });
   logger.info({
     message: "Checked the live images",
     environmentName,
     deployments: result.deployments.map((d) => d.deploymentName),
     problemCount: result.problems.length,
+    throttledCount: result.throttled.length,
   });
   return result;
 }
