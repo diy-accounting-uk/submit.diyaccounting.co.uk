@@ -35,7 +35,7 @@ const board = (ending) =>
   `## Part 1: the board\n\n| # | Item |\n|---|---|\n| RDY1 | Is this ready? |\n\n## Part 5: branch audit\n\nnone\n\n${ending}`;
 
 function runHook(message, extra = {}) {
-  const result = spawnSync("node", [HOOK], {
+  const result = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify({ hook_event_name: "Stop", stop_hook_active: false, last_assistant_message: message, ...extra }),
     encoding: "utf8",
     env: { ...process.env, CLAUDE_PROJECT_DIR: project },
