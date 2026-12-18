@@ -11,6 +11,8 @@
 
 > ixrbl is fine to be in the open (it's been out a while) so actually let's use that as marketing and create a task to work out how we can publish a seperate ixrbl library to attract interest. Simulators... yes valuable but a knock off rival would run as is and skip tests so we may as well keep them but remove a vertical strip of CloudFront-HMRC fph, it's tests, and the simulator evaluate and propose that back to me and we need the basic: git clone... npm ci... to all work. Behaviour tests too with an environment switch for fph applied (default off) but in local runs, ci, prod we set it to true and all the libs  and test libs etc.. pulled from the private repo are present. (operator, 2026-12-18)
 
+> I would like the private repo to publish into aws in the ci and prod account. when a private repo branch is merged. Local builds or deployments can access the aws environment for the private components.  with DIYA_FRAUD_PREVENTION_HEADERS set to true the build would need the private parts accessed using aws credentials or it would fail. We'll always have the value true, we don't need to try the scenario without. the setting will be in our not committed .env and an environment variable in cloud sessions. (operator, 2026-12-18)
+
 ## Status
 
 Planning, started 2026-12-18. BNI1 is on `NEXT.md` and does not start until the operator says so.
@@ -30,24 +32,24 @@ Scope decided (operator, 2026-12-18): one vertical strip closes, the fraud preve
 
 **The interface the callers use:** `buildFraudHeaders(event, options)` returns `{ govClientHeaders, govClientErrorMessages }` (56 HMRC Lambdas, 3 practice, 3 MCP, `server.js`, `customAuthorizer.js`); `detectVendorPublicIp()`; `forwardedIpsOf`, `firstPublicIp`, `signHostedClientAddress`, `readHostedClientAddress`; `checkFraudPreventionHeaderRules`, `FRAUD_PREVENTION_SPEC_VERSION`; `syntheticFraudPreventionHeaders`.
 
-## Proposed design
+## Design (operator, 2026-12-18)
 
-1. **The switch.** `DIYA_FRAUD_PREVENTION_HEADERS`, values `on` or `off`, default `off` in code. `.env.proxy`, `.env.simulator`, `.env.ci`, `.env.prod` and the ci and prod deploys set `on`; `.env.test` and a fresh clone leave it `off`.
-2. **The public contract.** `app/lib/fraudPrevention.js` exports the interface above. With `off` it returns no Gov- headers (`govClientHeaders = {}`), and the rules check reports "not applied". With `on` it imports the closed implementation, and a missing implementation stops the process at start with a message that names the folder and the access needed. A prod deploy with `off` fails at synth.
-3. **Where the closed code lives.** A folder `closed/fraud-prevention/` in Submit, listed in `.gitignore`. On the laptop, `npm run closed:link` makes it a link to `../private.diyaccounting.co.uk/closed/fraud-prevention/`. In GitHub Actions, a step checks out the private repository's folder into it, with a read-only deploy key held as a secret. The cloud worker repositories get the same key. No package registry.
-4. **Tests.** The closed unit tests sit in the closed folder; `vitest.config.js` includes `closed/**/*.test.js`, so they run when the folder is present and are absent in a public clone. Public unit tests run with `off`. Behaviour tests read the switch: with `off` they skip the header assertions and the header suite; with `on` they run all of them.
-5. **The simulator.** Its header validator route loads from the closed folder when the switch is `on`. With `off` the simulator answers HMRC's validate endpoint with "not applied".
-6. **The Docker image.** The build copies `closed/` into the image when the switch is `on`; the deploy workflow checks that it did.
+1. **The package.** The strip lives in the private repository as one npm package, `@diya-closed/fraud-prevention`, with its unit tests, the simulator's header validator and the behaviour-test header lists.
+2. **Publishing.** A workflow in the private repository runs when a branch merges to `main`. It tests the package and publishes the version to AWS CodeArtifact in two accounts: submit-ci (367191799875) and submit-prod (972912397388). It reaches each account through a GitHub OIDC role that trusts only `repo:diy-accounting-uk/private.diyaccounting.co.uk:ref:refs/heads/main` and may only publish to that repository. The CodeArtifact domain and repository, and the role, are CDK in Submit: the role in `IdentityStack.java` beside the spreadsheets role (line 508 pattern), the domain and repository in an env stack. This is the private repository's first workflow.
+3. **The switch.** `DIYA_FRAUD_PREVENTION_HEADERS`, `true` or `false`, default `false` in the code. Our value is always `true`: in the operator's uncommitted `.env`, as an environment variable in the cloud sessions, and in the ci and prod workflows and deploys. The scenario with `false` is not tested.
+4. **Install.** The package is not in `package.json`, so `npm ci` from a public clone needs no access. With `true`, an install step (`npm run closed:install`, also run from the `prepare` hook) gets a CodeArtifact token with the caller's AWS credentials (the ci or prod account by the environment), installs the version pinned in a committed file, and fails with a message that names the missing credential when it cannot. Laptop builds and deploys use the SSO profiles or `scripts/aws-session.sh`; GitHub Actions use the deploy OIDC roles, which get read access to the CodeArtifact repository of their own account.
+5. **The public contract.** `app/lib/fraudPrevention.js` exports the functions the callers use. With `true` it imports the package, and the process stops at start if the package is absent. With `false` it sends no Gov- headers. A ci or prod deploy with `false` fails at synth.
+6. **Tests.** The package's own tests run in the private workflow before each publish, and in Submit when the package is installed. Behaviour tests run the header assertions and the header suite with `true`.
+7. **The Docker image.** The build stage installs the package with a CodeArtifact token passed as a build secret (`RUN --mount=type=secret`), so the token is not stored in a layer.
 
 ## Checks that prove it
 
-- A fresh clone, no credentials: `git clone`, `npm ci`, `npm test` and `npm run test:submitVatBehaviour-simulator` pass with `off`.
-- With the private folder and `on`: the full unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass, and HMRC's sandbox validator answers `VALID_HEADERS`.
-- With `off`, the HMRC sandbox accepts VAT calls without Gov- headers. Prove this before the design is final.
-- A ci deploy and a prod deploy run `on`; the Developer Hub shows December's and January's prod headers "Correct".
+- The private workflow publishes a version to both accounts on a merge.
+- `npm ci` with `true` and no AWS credentials fails with the message; with credentials it installs the package.
+- The full unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass, and HMRC's sandbox validator answers `VALID_HEADERS`.
+- A ci deploy and a prod deploy run with the package; the Developer Hub shows the prod headers "Correct" for the month after.
 - `main` of the public repository holds no copy of the strip.
 
 ## Decisions for the operator
 
-1. **The design above.** The other choice for step 3 is a private npm package in AWS CodeArtifact, listed as an optional dependency: closer to a normal build, but it needs a registry, and it needs proof that `npm ci` skips an optional package it cannot read.
-2. **The licence text.** Submit's `LICENSE` and `LICENSING.md` get a sentence that the fraud prevention header modules of the deployed service are not in the repository.
+1. **The licence text.** Submit's `LICENSE` and `LICENSING.md` get a sentence that the fraud prevention header modules of the deployed service are not in the repository.
