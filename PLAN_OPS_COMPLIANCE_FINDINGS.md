@@ -13,7 +13,7 @@
 
 ## Status
 
-Started 2026-12-18. CMP1 to CMP5 merged by PR #969 (`1ec3df60`); CMP6 waits for that deploy to reach prod. The reports are for the reply to HMRC on Initiate payment (OPAY2). The fraud prevention header status report is `../private.diyaccounting.co.uk/hmrc/vat/FPH_STATUS_2026-12-18.md`.
+Started 2026-12-18. CMP1 to CMP5 merged by PR #969 (`1ec3df60`); Both runs read PASS on prod on 2026-12-18; CMP6's PR #971 publishes them. The reports are for the reply to HMRC on Initiate payment (OPAY2). The fraud prevention header status report is `../private.diyaccounting.co.uk/hmrc/vat/FPH_STATUS_2026-12-18.md`.
 
 ## The runs
 
