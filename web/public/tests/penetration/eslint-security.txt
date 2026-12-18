@@ -1,16 +1,332 @@
 
-Oops! Something went wrong! :(
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/.claude/hooks/board-questions.mjs
+  46:16  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
 
-ESLint: 9.39.5
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/.claude/hooks/board-questions.test.mjs
+  18:1  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
 
-TypeError: Cannot read properties of undefined (reading 'Intrinsic')
-    at Object.<anonymous> (/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/node_modules/ts-api-utils/lib/index.cjs:787:57)
-    at Module._compile (node:internal/modules/cjs/loader:1804:14)
-    at Object..js (node:internal/modules/cjs/loader:1936:10)
-    at Module.load (node:internal/modules/cjs/loader:1525:32)
-    at Module._load (node:internal/modules/cjs/loader:1327:12)
-    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
-    at Module.require (node:internal/modules/cjs/loader:1548:12)
-    at require (node:internal/modules/helpers:152:16)
-    at Object.<anonymous> (/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/node_modules/eslint-plugin-sonarjs/cjs/S6759/rule.js:62:24)
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/.githooks/install.mjs
+  8:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/.github/actions/claim-ci-slot/claim-ci-slot.mjs
+  158:3  warning  Found appendFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/.github/actions/claim-ci-slot/hold-ci-slot.mjs
+  109:3  warning  Found appendFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/.github/actions/wait-for-main-deploy/wait-for-main-deploy.mjs
+  152:5  warning  Found appendFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/bin/server.js
+  444:56  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  738:23  warning  Found existsSync from package "fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  741:22  warning  Found existsSync from package "fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  745:13  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  746:12  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/data/s3BookDocumentsRepository.js
+  211:3  warning  Potential timing attack, right side: true  security/detect-possible-timing-attacks
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/account/bundlePost.js
+  287:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/cognitive-complexity')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/analytics/adsCostPull.js
+  72:29  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/analytics/fxRatePull.js
+  48:32  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/analytics/stripeReconcile.js
+  93:15  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/edge/pageRouter.js
+  57:1  warning  Unused eslint-disable directive (no problems were reported from 'no-unused-vars')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/edge/pageRouterCode.js
+  31:23  warning  Found readdirSync from package "fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  92:15  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  94:19  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/hmrc/hmrcVatReturnGet.js
+  130:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/cognitive-complexity')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/hmrc/hmrcVatReturnPost.js
+  183:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/cognitive-complexity')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/functions/security/securityLakeNightly.js
+  382:15  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  538:15  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/http-simulator/gatewayFormSchema.js
+  26:59  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  29:19  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  45:59  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  58:43  warning  Found non-literal argument to RegExp Constructor                                security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/companyReports/wording.js
+  92:33  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/dataMasking.js
+  288:10  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/dmarcReport.js
+  62:17  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/env.js
+  19:8   warning  Found existsSync from package "fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  27:31  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/integrationApiGroups.js
+  65:10  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/logger.js
+  146:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/duplicates-in-character-class')
+  156:7  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/regex-complexity')
+  176:5  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/regex-complexity')
+  284:5  warning  Found mkdirSync from package "fs" with non literal argument at index 0                                    security/detect-non-literal-fs-filename
+  302:5  warning  Found mkdirSync from package "fs" with non literal argument at index 0                                    security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/operatorSnapshot/dataSection.js
+  261:62  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  268:29  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  292:7   warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/previewFeatures.js
+  29:34  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/lib/productVersion.js
+  10:70  warning  Found readFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/accountsIxbrlCommon.js
+   34:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+   36:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+   38:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+   40:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+   42:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+   44:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+   49:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+  456:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/bundleManagement.js
+  284:19  warning  Found non-literal argument to RegExp Constructor                                                  security/detect-non-literal-regexp
+  319:11  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-nested-conditional')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/companiesHouseErrorText.js
+  40:27  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/companiesHouseXmlGateway.js
+  77:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/hashing')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/ct600Xml.js
+   21:1   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+  144:9   warning  Found existsSync from package "node:fs" with non literal argument at index 0                        security/detect-non-literal-fs-filename
+  144:57  warning  Found readFileSync from package "node:fs" with non literal argument at index 0                      security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/ctComputationsIxbrl.js
+  29:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+  31:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+  36:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/hmrcApi.js
+  533:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-nested-template-literals')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/app/services/hmrcTransactionEngine.js
+  48:1  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-clear-text-protocols')
+  91:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/hashing')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/cdk-typescript/scripts/diff-templates.mjs
+   38:8   warning  Found existsSync from package "fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+   41:21  warning  Found readFileSync from package "fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  127:3   warning  Found writeFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  128:3   warning  Found writeFileSync from package "fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/bing/webmaster-report.js
+  303:5  warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  304:5  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/companies-house/companies-house-assert.js
+  188:8   warning  Found existsSync from package "node:fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  192:31  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/github/github-sync.js
+  372:3   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  378:3   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  393:3   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  445:8   warning  Found existsSync from package "node:fs" with non literal argument at index 0                        security/detect-non-literal-fs-filename
+  446:35  warning  Found readFileSync from package "node:fs" with non literal argument at index 0                      security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/ads/ads-conversions-upload.js
+   65:28  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  290:45  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/ads/ads-inventory.js
+  357:5  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/ads/ads-sync.js
+  603:22  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/ga4/ga4-bigquery-sync.js
+  118:10  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/ga4/ga4-sync.js
+  681:5  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  698:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/gcp/gcp-identity-sync.js
+  653:5  warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  654:5  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/gcp/google-api-keys.js
+  195:3  warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/google/searchconsole/searchconsole-report.js
+  294:5  warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  295:5  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/microsoft/ads/msads-conversions-upload.js
+   49:28  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  178:18  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/microsoft/ads/msads.js
+  348:58  warning  Found readFileSync from package "node:fs" with non literal argument at index 0                      security/detect-non-literal-fs-filename
+  545:5   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/stripe/stripe-sync.js
+  412:19  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  414:5   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/infra/telegram/telegram-assert.js
+  153:8   warning  Found existsSync from package "node:fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  156:31  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/accounts-tools.js
+  72:5  warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  73:5  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/auth.js
+   74:8   warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+   75:21  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+   80:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+   82:3   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+   85:3   warning  Found chmodSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+   86:3   warning  Found chmodSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  354:7   warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  354:25  warning  Found unlinkSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/book-tools.js
+  312:8   warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  317:7   warning  Found statSync from package "node:fs" with non literal argument at index 0       security/detect-non-literal-fs-filename
+  319:12  warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  526:5   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  529:5   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  530:5   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  552:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  553:3   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/client-headers.js
+  28:32  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  48:12  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  69:18  warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  69:37  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  72:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  73:3   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/finance/package-writer.js
+  27:8   warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  28:7   warning  Found statSync from package "node:fs" with non literal argument at index 0       security/detect-non-literal-fs-filename
+  30:12  warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  60:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  62:5   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/help-tools.js
+  42:24  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/hosted-write-tools.js
+  31:3  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/itsa-tools.js
+  72:5  warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  73:5  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/lib/rules-tools.js
+  11:26  warning  Found readFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/scripts/accounts-test-service-proof.js
+   64:16  warning  Found createWriteStream from package "node:fs" with non literal argument at index 0                 security/detect-non-literal-fs-filename
+   79:3   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  109:3   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0                     security/detect-non-literal-fs-filename
+  120:3   warning  Found chmodSync from package "node:fs" with non literal argument at index 0                         security/detect-non-literal-fs-filename
+  208:5   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  237:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0                         security/detect-non-literal-fs-filename
+  369:41  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0                     security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/scripts/stage-package.js
+  21:10  warning  Found readdirSync from package "node:fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  23:9   warning  Found statSync from package "node:fs" with non literal argument at index 0       security/detect-non-literal-fs-filename
+  47:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  62:10  warning  Found existsSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  65:18  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  66:5   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0      security/detect-non-literal-fs-filename
+  67:5   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+  84:20  warning  Found readFileSync from package "node:fs" with non literal argument at index 0   security/detect-non-literal-fs-filename
+  95:31  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/mcp/scripts/vat-sandbox-proof.js
+   49:16  warning  Found createWriteStream from package "node:fs" with non literal argument at index 0                 security/detect-non-literal-fs-filename
+   64:3   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+   94:3   warning  Found writeFileSync from package "node:fs" with non literal argument at index 0                     security/detect-non-literal-fs-filename
+  105:3   warning  Found chmodSync from package "node:fs" with non literal argument at index 0                         security/detect-non-literal-fs-filename
+  149:5   warning  Unused eslint-disable directive (no problems were reported from 'sonarjs/no-os-command-from-path')
+  178:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0                         security/detect-non-literal-fs-filename
+  289:41  warning  Found writeFileSync from package "node:fs" with non literal argument at index 0                     security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/videos/fixtures/ladder/write-ladder-workbooks.mjs
+  34:7   warning  Found existsSync from package "node:fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  34:37  warning  Found existsSync from package "node:fs" with non literal argument at index 0    security/detect-non-literal-fs-filename
+  38:3   warning  Found mkdirSync from package "node:fs" with non literal argument at index 0     security/detect-non-literal-fs-filename
+  41:3   warning  Found renameSync from package "node:fs" with non literal argument at index 0,1  security/detect-non-literal-fs-filename
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/marketing/marketing-lib.js
+  18:10  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/lib/accounts-revision.js
+   63:32  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  173:18  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  195:17  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  410:19  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  423:19  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  455:24  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  480:19  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  487:16  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  507:25  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  542:24  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  620:19  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  687:20  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  701:21  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  712:21  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  732:39  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  744:37  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/lib/companies-house-company-name.js
+  33:35  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/lib/field-detail.js
+  73:34  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/lib/hmrc-scope-check.js
+  43:27  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/lib/qrcode.min.js
+  379:15  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  381:14  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+  384:16  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/widgets/entitlement-status.js
+  150:21  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+/Users/antony/projects/diy-accounting-limited/submit-worktrees/compliance/web/public/widgets/submission-cost.js
+  72:21  warning  Found non-literal argument to RegExp Constructor  security/detect-non-literal-regexp
+
+✖ 184 problems (0 errors, 184 warnings)
+  0 errors and 37 warnings potentially fixable with the `--fix` option.
+
