@@ -45,8 +45,6 @@ The diya-gl.co.uk task (DGS25) uses `../private.diyaccounting.co.uk/engineering/
 
 ## In flight
 
-- [ ] **CMP6. Publish the passing compliance report.** Both runs against prod read PASS on 2026-12-18 (`compliance.yml` run 50220754749 and the local `npm run compliance:prod-report-md`); the reports are in `../private.diyaccounting.co.uk/hmrc/questionnaires/2026-12-initiate-payment/compliance-2026-12-18/`. Next: PR #971 (`claude/ops-compliance-refresh`) publishes them under `web/public/tests/`; `/auto-merge` when green. **Source**: `PLAN_OPS_COMPLIANCE_FINDINGS.md`; operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files. **Repository**: submit.
-
 ## Machine-only
 
 - [ ] **CIS1. One browser test shard sets the length of every test round.** The shards of `npm-browser-test-shard` (`.github/workflows/test-unit.yml` line 169) are weighted by `PWTEST_SHARD_WEIGHTS` (line 211), and `'26:28:46'` gave 29, 29 and 44 minutes (run 50066700104). On that run's own times, the cuts that make the three equal fall in `fileCompanyTaxReturn` (12.5 minutes) and `itsaHmrcAccount` (11.4). Do: set `'30:29:41'`, about 35 minutes each. The file is in `deploy.yml`'s paths, so a push of it deploys: it goes on the branch of the next submit change. Proof: in one round of that pull request, the slowest shard ends within 15 minutes of the fastest and before 40. **Source**: PR #965's rounds, 2026-12-16. **Owner**: Claude Code. **Model**: Haiku. **Size**: ~1 file. **Repository**: submit.
