@@ -58,7 +58,8 @@ export function startStatusBubble() {
 
   const stack = document.createElement("div");
   stack.className = "status-bubbles";
-  document.body.appendChild(stack);
+  // Inside the main landmark, so that no content sits outside a landmark.
+  container.closest("main").appendChild(stack);
 
   let workingBubble = null;
   let bubble = null;

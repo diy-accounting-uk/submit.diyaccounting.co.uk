@@ -19,10 +19,10 @@
 
 # Accepted with a reason
 120002	WARN	(Information Disclosure - JWT in Browser Storage)	JWT in localStorage accepted (ZAP3, 2026-11-11): Cognito access and ID tokens (60 min) as bearer headers; CSP script-src has no 'unsafe-inline'; HMRC and Companies House tokens held server-side (FPH5, API3)
+90003	WARN	(Sub Resource Integrity Attribute Missing)	SRI on /widgets/page-chrome.js accepted (CMP4, 2026-12-18): our own script, same origin, loaded by relative path on 196 pages; SRI protects third-party resources, and no static cross-origin script or style exists; swagger-ui is vendored under /docs/api/vendor/ (XQ2a)
 
 # Rules that always fail
 10098	FAIL	(Cross-Domain Misconfiguration)	the API and the edge echo only the environment's own origin (SEC8)
-90003	FAIL	(Sub Resource Integrity Attribute Missing)	no static cross-origin script or style; swagger-ui vendored under /docs/api/vendor/ (XQ2a)
 
 # Informational and low-value rules
 10020	WARN	(Anti-clickjacking Header)

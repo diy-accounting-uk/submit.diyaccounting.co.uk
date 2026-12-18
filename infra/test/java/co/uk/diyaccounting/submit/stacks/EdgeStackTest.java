@@ -815,10 +815,11 @@ class EdgeStackTest {
                 "SecurityHeadersConfig",
                 Match.objectLike(Map.of(
                         "ContentSecurityPolicy",
-                        Match.objectLike(Map.of(
-                                "ContentSecurityPolicy",
-                                Match.stringLikeRegexp(
-                                        "^default-src 'self'; .*frame-ancestors \\*; form-action 'self';$"))),
+                        Match.objectLike(
+                                Map.of(
+                                        "ContentSecurityPolicy",
+                                        Match.stringLikeRegexp(
+                                                "^default-src 'self'; .*base-uri 'self'; frame-ancestors \\*; form-action 'self';$"))),
                         "StrictTransportSecurity",
                         Match.anyValue(),
                         "ContentTypeOptions",
@@ -841,7 +842,8 @@ class EdgeStackTest {
                 Match.objectLike(Map.of(
                         "ContentSecurityPolicy",
                         Match.objectLike(Map.of(
-                                "ContentSecurityPolicy", Match.stringLikeRegexp(".*frame-ancestors 'none'; .*"))),
+                                "ContentSecurityPolicy",
+                                Match.stringLikeRegexp(".*base-uri 'self'; frame-ancestors 'none'; .*"))),
                         "FrameOptions",
                         Match.objectLike(Map.of("FrameOption", "DENY")))));
         template.hasResourceProperties(
@@ -868,7 +870,8 @@ class EdgeStackTest {
                 Match.objectLike(Map.of(
                         "ContentSecurityPolicy",
                         Match.objectLike(Map.of(
-                                "ContentSecurityPolicy", Match.stringLikeRegexp(".*frame-ancestors 'none'; .*"))),
+                                "ContentSecurityPolicy",
+                                Match.stringLikeRegexp(".*base-uri 'self'; frame-ancestors 'none'; .*"))),
                         "StrictTransportSecurity",
                         Match.anyValue())));
         template.hasResourceProperties(

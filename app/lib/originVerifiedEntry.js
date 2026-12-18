@@ -93,11 +93,24 @@ export async function refusalForUnverifiedOrigin(event) {
   return jsonRefusal(403, "Forbidden");
 }
 
-async function loadTargetHandler(handlerCommand) {
+const HANDLER_COMMAND_PATTERN = /^app\/[A-Za-z0-9_/-]+\.[A-Za-z][A-Za-z0-9]*$/;
+
+// The only place that turns a handler command into an import specifier: the command must be a path under app/ with no dot segments, so the URL stays inside the repository.
+export function verifiedHandlerModuleUrl(handlerCommand) {
+  if (typeof handlerCommand !== "string" || !HANDLER_COMMAND_PATTERN.test(handlerCommand)) {
+    throw new Error(`ORIGIN_VERIFY_TARGET_HANDLER is not an app/ handler command: ${handlerCommand}`);
+  }
   const exportSeparator = handlerCommand.lastIndexOf(".");
   const moduleUrl = new URL(`${handlerCommand.slice(0, exportSeparator)}.js`, REPOSITORY_ROOT);
-  const handlerModule = await import(moduleUrl.href);
-  return handlerModule[handlerCommand.slice(exportSeparator + 1)];
+  if (!moduleUrl.href.startsWith(new URL("app/", REPOSITORY_ROOT).href)) {
+    throw new Error(`ORIGIN_VERIFY_TARGET_HANDLER leaves app/: ${handlerCommand}`);
+  }
+  return moduleUrl.href;
+}
+
+async function loadTargetHandler(handlerCommand) {
+  const handlerModule = await import(verifiedHandlerModuleUrl(handlerCommand));
+  return handlerModule[handlerCommand.slice(handlerCommand.lastIndexOf(".") + 1)];
 }
 
 const targetHandler = await loadTargetHandler(process.env.ORIGIN_VERIFY_TARGET_HANDLER);

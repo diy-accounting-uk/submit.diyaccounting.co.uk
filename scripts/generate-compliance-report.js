@@ -314,6 +314,8 @@ function parseTextSpacingResults(textSpacingJson) {
 const SUPPRESSED_ZAP_ALERTS = {
   "CSP: style-src unsafe-inline":
     "Accepted: 259 style attributes in 43 pages, and no HTML sink passes the no-unsanitized ratchet; img-src, font-src and connect-src close CSS exfiltration. script-src carries no unsafe-inline. Documented in privacy policy.",
+  "Sub Resource Integrity Attribute Missing":
+    "Accepted: /widgets/page-chrome.js is our own script, same origin, loaded by a relative path on 196 pages. SRI protects third-party resources, and the site loads no static cross-origin script or style. swagger-ui is vendored under /docs/api/vendor/.",
 };
 
 function parseZapResults(zapJson) {

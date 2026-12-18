@@ -459,6 +459,7 @@ public class EdgeStack extends Stack {
         ResponseSecurityHeadersBehavior webSecurityHeaders = ResponseSecurityHeadersBehavior.builder()
                 .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
                         .contentSecurityPolicy(webContentSecurityPolicyUntilFrameAncestors
+                                + "base-uri 'self'; "
                                 + "frame-ancestors 'none'; "
                                 + "form-action 'self';")
                         .override(true)
@@ -529,6 +530,7 @@ public class EdgeStack extends Stack {
                                 + "img-src 'self' data: https://avatars.githubusercontent.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://*.googleusercontent.com https://ssl.gstatic.com https://www.gstatic.com https://i.ytimg.com https://bat.bing.com https://bat.bing.net; "
                                 + "style-src 'self' 'unsafe-inline' https://www.gstatic.com; "
                                 + "frame-src 'self' https://www.youtube-nocookie.com https://accounts.google.com https://apis.google.com https://docs.google.com; "
+                                + "base-uri 'self'; "
                                 + "frame-ancestors 'none'; "
                                 + "form-action 'self';")
                         .override(true)
@@ -637,6 +639,7 @@ public class EdgeStack extends Stack {
                                         + "img-src 'self' data: https://avatars.githubusercontent.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://*.googleusercontent.com https://ssl.gstatic.com https://www.gstatic.com https://i.ytimg.com https://bat.bing.com https://bat.bing.net; "
                                         + "style-src 'self' 'unsafe-inline' https://www.gstatic.com; "
                                         + "frame-src 'self' https://www.youtube-nocookie.com https://accounts.google.com https://apis.google.com https://docs.google.com; "
+                                        + "base-uri 'self'; "
                                         + "frame-ancestors 'none'; "
                                         + "form-action 'self';")
                                 .override(false)
@@ -703,7 +706,7 @@ public class EdgeStack extends Stack {
                 .comment("Security headers and noindex for the Markdown copies of the pages")
                 .securityHeadersBehavior(ResponseSecurityHeadersBehavior.builder()
                         .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
-                                .contentSecurityPolicy("default-src 'none'; frame-ancestors 'none'")
+                                .contentSecurityPolicy("default-src 'none'; base-uri 'self'; frame-ancestors 'none'")
                                 .override(true)
                                 .build())
                         .strictTransportSecurity(ResponseHeadersStrictTransportSecurity.builder()
@@ -766,6 +769,7 @@ public class EdgeStack extends Stack {
                 .securityHeadersBehavior(ResponseSecurityHeadersBehavior.builder()
                         .contentSecurityPolicy(ResponseHeadersContentSecurityPolicy.builder()
                                 .contentSecurityPolicy(webContentSecurityPolicyUntilFrameAncestors
+                                        + "base-uri 'self'; "
                                         + "frame-ancestors *; "
                                         + "form-action 'self';")
                                 .override(true)
