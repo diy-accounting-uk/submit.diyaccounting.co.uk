@@ -349,6 +349,7 @@ test.describe("The working bubble while the page works", () => {
     await expect(working).toBeInViewport();
     await expect(working.locator(".status-working-label")).toHaveText("Working");
     await expect(working).not.toHaveAttribute("role");
+    await expect(page.locator("main .status-bubbles .status-working-bubble")).toHaveCount(1);
     await expect(page.locator("#loadingSpinner")).toBeVisible();
 
     answer();
