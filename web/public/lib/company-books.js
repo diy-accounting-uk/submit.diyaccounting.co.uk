@@ -115,6 +115,9 @@ async function newestFiledDocument(companyNumber, { getFiledAccounts, getFiledAc
 
 const wholePounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
 const poundsAndPence = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 2 });
+const ISO_DATE_IN_TEXT = /(\d{4}-\d{2}-\d{2})/;
+const WHOLE_NUMBER = /-?\d+/g;
+const FRACTION_AT_START = /^\.\d+/;
 const pounds = (amount) => (Number.isInteger(amount) ? wholePounds : poundsAndPence).format(amount);
 
 /**
@@ -124,10 +127,24 @@ const pounds = (amount) => (Number.isInteger(amount) ? wholePounds : poundsAndPe
  * @param {(iso: string) => string} formatDate
  */
 export function differenceText({ code, text }, formatDate) {
-  return text.replace(/(\d{4}-\d{2}-\d{2})|(-?\d+(?:\.\d+)?)/g, (whole, date, figure) => {
-    if (date) return formatDate(date);
-    return code === "filed-accounts" ? pounds(Number(figure)) : whole;
-  });
+  const writeFigure = code === "filed-accounts" ? (figure) => pounds(Number(figure)) : (figure) => figure;
+  const writeNumbers = (segment) => {
+    let written = "";
+    let consumed = 0;
+    for (const { 0: integer, index } of segment.matchAll(WHOLE_NUMBER)) {
+      if (index < consumed) continue;
+      let end = index + integer.length;
+      const fraction = FRACTION_AT_START.exec(segment.slice(end));
+      if (fraction) end += fraction[0].length;
+      written += segment.slice(consumed, index) + writeFigure(segment.slice(index, end));
+      consumed = end;
+    }
+    return written + segment.slice(consumed);
+  };
+  return text
+    .split(ISO_DATE_IN_TEXT)
+    .map((part, position) => (position % 2 === 1 ? formatDate(part) : writeNumbers(part)))
+    .join("");
 }
 
 async function renderBooks(holder, { profile, diyaGlBaseUrl, formatDate }, books) {

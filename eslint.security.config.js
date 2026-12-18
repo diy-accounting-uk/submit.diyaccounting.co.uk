@@ -33,7 +33,7 @@ export default [
       "sonarjs/no-parameter-reassignment": "off",
       "sonarjs/no-os-command-from-path": "off",
       "no-unsanitized/property": "error",
-      "no-unsanitized/method": "error",
+      "no-unsanitized/method": ["error", { escape: { methods: ["verifiedHandlerModuleUrl"] } }],
       ...security.configs.recommended.rules,
       // Disabled: generates too many false positives for intentional obj[key] patterns.
       // Real object injection risks are mitigated by input validation at API boundaries.

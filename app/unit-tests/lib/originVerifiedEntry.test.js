@@ -164,3 +164,23 @@ describe("originVerifiedEntry", () => {
     expect(send).not.toHaveBeenCalled();
   });
 });
+
+describe("verifiedHandlerModuleUrl", () => {
+  test("resolves an app/ handler command to a file URL inside app/", async () => {
+    const { verifiedHandlerModuleUrl } = await loadEntry({ enforce: false });
+    expect(verifiedHandlerModuleUrl("app/functions/billing/billingWebhookPost.ingestHandler")).toMatch(
+      /\/app\/functions\/billing\/billingWebhookPost\.js$/,
+    );
+  });
+
+  test.each([
+    "app/../package.ingestHandler",
+    "web/public/x.handler",
+    "app/functions/a b.handler",
+    "file:///etc/passwd.x",
+    "app/functions/x",
+  ])("refuses %s", async (command) => {
+    const { verifiedHandlerModuleUrl } = await loadEntry({ enforce: false });
+    expect(() => verifiedHandlerModuleUrl(command)).toThrow();
+  });
+});
