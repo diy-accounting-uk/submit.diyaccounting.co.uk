@@ -67,7 +67,7 @@ function pageHeaders(extraFormOrigin) {
   const formOrigins = [upstreamOrigin, extraFormOrigin].filter(Boolean).join(" ");
   return {
     "Content-Type": "text/html; charset=utf-8",
-    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${formOrigins}; frame-ancestors 'none'`,
+    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; base-uri 'self'; form-action 'self' ${formOrigins}; frame-ancestors 'none'`,
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",

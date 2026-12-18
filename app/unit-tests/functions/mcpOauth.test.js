@@ -353,7 +353,7 @@ describe("mcpOauth authorize GET", () => {
     expect(result.statusCode).toBe(200);
     expect(result.headers["Content-Type"]).toBe("text/html; charset=utf-8");
     expect(result.headers["Content-Security-Policy"]).toBe(
-      `default-src 'none'; style-src 'unsafe-inline'; form-action 'self' ${new URL(UPSTREAM).origin}; frame-ancestors 'none'`,
+      `default-src 'none'; style-src 'unsafe-inline'; base-uri 'self'; form-action 'self' ${new URL(UPSTREAM).origin}; frame-ancestors 'none'`,
     );
     expect(result.headers["X-Frame-Options"]).toBe("DENY");
     expect(result.headers["Cache-Control"]).toBe("no-store");
