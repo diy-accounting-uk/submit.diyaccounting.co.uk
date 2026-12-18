@@ -9,52 +9,45 @@
 
 > It's ok for spreadsheets stuff to be out there, that increases the people who could use submit, the party I want to protect is the submission process that I had to go through with ch and hmrc, and yes the specs are available but how we map cloud front headers to the specs is not. (operator, 2026-12-18)
 
+> ixrbl is fine to be in the open (it's been out a while) so actually let's use that as marketing and create a task to work out how we can publish a seperate ixrbl library to attract interest. Simulators... yes valuable but a knock off rival would run as is and skip tests so we may as well keep them but remove a vertical strip of CloudFront-HMRC fph, it's tests, and the simulator evaluate and propose that back to me and we need the basic: git clone... npm ci... to all work. Behaviour tests too with an environment switch for fph applied (default off) but in local runs, ci, prod we set it to true and all the libs  and test libs etc.. pulled from the private repo are present. (operator, 2026-12-18)
+
 ## Status
 
 Planning, started 2026-12-18. BNI1 is on `NEXT.md` and does not start until the operator says so.
 
-Scope decided (operator, 2026-12-18): the closed part is Submit's submission process to HMRC and Companies House, the work that went through their reviews. Spreadsheets, the diya-gl engine and format, the MCP client and plugin, and the web pages stay public.
+Scope decided (operator, 2026-12-18): one vertical strip closes, the fraud prevention headers from CloudFront to HMRC, with their tests and the simulator's header validator. The iXBRL builders, the CT600 and Companies House filing, the HMRC client and the other simulators stay public; IXL1 (`PLAN_GROWTH_IXBRL_LIBRARY.md`) proposes the iXBRL library. A public clone must run `git clone`, `npm ci` and the tests with the strip absent.
 
-## What closes
+## The strip
 
-| Group | Modules | Lines |
+| Part | Files | Lines |
 |---|---|---|
-| Fraud prevention headers: how a request through CloudFront becomes HMRC's header set | `app/lib/buildFraudHeaders.js`, `hostedClientAddress.js`, `fraudPreventionHeaderRules.js`, `fraudPreventionHeaderShape.js`, `fraudPreventionHeaderCheckQueue.js`; `app/services/hmrcFraudPreventionFeedback.js` | ~1,120 |
-| HMRC API client | `app/services/hmrcApi.js` | ~1,030 |
-| Corporation Tax filing (Transaction Engine) | `ct600Xml.js`, `ct600Figures.js`, `ct600LongPeriod.js`, `ct600Scope.js`, `ctComputationsIxbrl.js`, `hmrcTransactionEngine.js`, `hmrcCtSubmissionStatus.js`, `hmrcReceiptSignature.js`; `app/lib/xmlCanonical.js` (IRmark) | ~3,750 |
-| Companies House accounts and forms | `accountsIxbrlCommon.js`, `microEntityAccountsIxbrl.js`, `smallCompanyAccountsIxbrl.js`, `companiesHouseXmlGateway.js`, `companiesHouseFormFiling.js`, `companiesHouseFilingApi.js`; `app/lib/ixbrlStructure.js`, `companiesHouseGatewayErrors.js` | ~5,830 |
-| The regulator simulators | `app/http-simulator/routes/` for HMRC and Companies House (`fraud-headers.js`, `hmrc-transaction-engine.js`, `companies-house-xmlgw.js`, the others): they encode what the regulators accept | to measure |
-| Their tests | the unit tests of the modules above (~36 files) and the behaviour tests that file to the sandboxes | to measure |
+| CloudFront request to HMRC header set | `app/lib/buildFraudHeaders.js` (`buildFraudHeaders`, `detectVendorPublicIp`), `app/lib/hostedClientAddress.js` (the MCP client address, signed) | ~400 |
+| Our header rules and test header sets | `app/lib/fraudPreventionHeaderRules.js`, `app/lib/fraudPreventionHeaderShape.js` | ~510 |
+| The simulator's header validator | `app/http-simulator/routes/fraud-headers.js` | ~110 |
+| Their tests | the 5 unit tests under `app/unit-tests/lib/` for these modules; the expected-header lists in `behaviour-tests/helpers/dynamodb-assertions.js`; the suite `postVatReturnFraudPreventionHeadersBehaviour` | to measure |
 
-Together about 11,700 lines in 24 modules. 76 files outside the tests import them; those callers stay public and import the closed package.
+**Stays public:** the browser code that collects the client's data (served to every visitor), the CloudFront origin request policy in `EdgeStack.java` (a list of header names), `fraudPreventionHeaderCheckQueue.js` and `hmrcFraudPreventionFeedback.js` (HMRC's published feedback API), `mcp/lib/client-headers.js`, and every caller.
 
-**Stays public:** the Lambda handlers as thin callers, the API contract, the browser code that collects the client's data (`web/public/lib/services/hmrc-service.js`, served to every visitor), the stdio MCP client (`mcp/lib/client-headers.js` sends data, builds no headers), the hosted MCP tool descriptions, and all of spreadsheets.
+**The interface the callers use:** `buildFraudHeaders(event, options)` returns `{ govClientHeaders, govClientErrorMessages }` (56 HMRC Lambdas, 3 practice, 3 MCP, `server.js`, `customAuthorizer.js`); `detectVendorPublicIp()`; `forwardedIpsOf`, `firstPublicIp`, `signHostedClientAddress`, `readHostedClientAddress`; `checkFraudPreventionHeaderRules`, `FRAUD_PREVENTION_SPEC_VERSION`; `syntheticFraudPreventionHeaders`.
 
-**To decide in BNI1:** the CloudFront origin request policy in `EdgeStack.java` (`fraudPreventionHeadersPolicy`) lists the viewer headers that reach the API. It shows which headers are forwarded, not how they map to HMRC's set. It can stay public, or its header list can come from the closed package at synth time.
+## Proposed design
 
-## The work
+1. **The switch.** `DIYA_FRAUD_PREVENTION_HEADERS`, values `on` or `off`, default `off` in code. `.env.proxy`, `.env.simulator`, `.env.ci`, `.env.prod` and the ci and prod deploys set `on`; `.env.test` and a fresh clone leave it `off`.
+2. **The public contract.** `app/lib/fraudPrevention.js` exports the interface above. With `off` it returns no Gov- headers (`govClientHeaders = {}`), and the rules check reports "not applied". With `on` it imports the closed implementation, and a missing implementation stops the process at start with a message that names the folder and the access needed. A prod deploy with `off` fails at synth.
+3. **Where the closed code lives.** A folder `closed/fraud-prevention/` in Submit, listed in `.gitignore`. On the laptop, `npm run closed:link` makes it a link to `../private.diyaccounting.co.uk/closed/fraud-prevention/`. In GitHub Actions, a step checks out the private repository's folder into it, with a read-only deploy key held as a secret. The cloud worker repositories get the same key. No package registry.
+4. **Tests.** The closed unit tests sit in the closed folder; `vitest.config.js` includes `closed/**/*.test.js`, so they run when the folder is present and are absent in a public clone. Public unit tests run with `off`. Behaviour tests read the switch: with `off` they skip the header assertions and the header suite; with `on` they run all of them.
+5. **The simulator.** Its header validator route loads from the closed folder when the switch is `on`. With `off` the simulator answers HMRC's validate endpoint with "not applied".
+6. **The Docker image.** The build copies `closed/` into the image when the switch is `on`; the deploy workflow checks that it did.
 
-1. **The package.** The closed modules, their tests and the simulators move to the private side, which tests them and publishes versions.
-2. **The build.** Submit depends on the package by version. The workflows that run `npm ci`, the `Dockerfile` (credential as a build secret, `RUN --mount=type=secret`), `scripts/deploy-app.js`, the local proxy and simulator runs, and the cloud worker repositories get read access.
-3. **The public side.** Submit keeps a typed contract of the closed functions with its own tests. The 76 callers import the package.
-4. **The proofs.**
-   - The unit tests and the behaviour suites pass with the package.
-   - The sandbox header proof (`npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy`) answers `VALID_HEADERS`.
-   - A Companies House test submission and a CT600 Transaction Engine test submission pass.
-   - A clean clone with no credential fails `npm ci` with a message that names the missing package.
-5. **History.** Earlier versions stay in the public history until LIC4 starts new repositories from one commit.
+## Checks that prove it
+
+- A fresh clone, no credentials: `git clone`, `npm ci`, `npm test` and `npm run test:submitVatBehaviour-simulator` pass with `off`.
+- With the private folder and `on`: the full unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass, and HMRC's sandbox validator answers `VALID_HEADERS`.
+- With `off`, the HMRC sandbox accepts VAT calls without Gov- headers. Prove this before the design is final.
+- A ci deploy and a prod deploy run `on`; the Developer Hub shows December's and January's prod headers "Correct".
+- `main` of the public repository holds no copy of the strip.
 
 ## Decisions for the operator
 
-1. **How the code is closed.**
-   - Recommendation: a private package, built from the private repository and published to AWS CodeArtifact in the submit-ci account under a scope of its own (`@diya-closed`). GitHub Actions reach it through the OIDC roles they have; the laptop through `aws codeartifact login`.
-   - Other choice: Submit's own repository becomes private, and a workflow copies the public folders to a public repository on each merge, as `sync-plugin-repo.yml` does for the plugin. One repository to work in and no registry; the public copy takes no pull requests.
-2. **What a clean clone does.** Recommendation: `npm ci` fails with a message that names the package and how to get access. Other choice: a public stand-in with the same interface that refuses every filing, so that outside readers can run the tests.
-3. **The CloudFront header list** (above). Recommendation: it stays public; it names headers, not the mapping.
-4. **The licence text.** Submit's `LICENSE` and `LICENSING.md` get a sentence that the submission modules of the deployed service are not in the repository.
-
-## Verification
-
-- A deploy from `main` builds and runs with the package, and the prod FPH on the Developer Hub stay "Correct" for the month after.
-- The public repository holds no copy of the moved code at `main`.
-- The image in ECR holds the package; npmjs.com and the public repository do not.
+1. **The design above.** The other choice for step 3 is a private npm package in AWS CodeArtifact, listed as an optional dependency: closer to a normal build, but it needs a registry, and it needs proof that `npm ci` skips an optional package it cannot read.
+2. **The licence text.** Submit's `LICENSE` and `LICENSING.md` get a sentence that the fraud prevention header modules of the deployed service are not in the repository.
