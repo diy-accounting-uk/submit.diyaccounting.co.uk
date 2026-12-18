@@ -3,15 +3,9 @@
 
 # Gov-Vendor-License-IDs
 
-The Submit service is a web application delivered as a SaaS. Its source is
-available under the PolyForm Internal Use License 1.0.0. It does not install
-licensed software on the client device, and it does not use per-device or
-per-user vendor license keys.
+Sent when the customer has an active bundle in the product catalogue and the hashing salt is loaded: one `diyaccounting=<hash>` pair per bundle ID, with the ID hashed as the other identifiers are (`app/lib/buildFraudHeaders.js`, step 8). A customer with no bundle gets no header.
 
-In accordance with HMRC Fraud Prevention guidance, this header is omitted
-because the data does not exist.
-
-HMRC confirmed: "Please omit the header" (4 Feb 2026 review).
+HMRC's FPH team first asked us to omit the header (6 Feb 2026). We supplied it from the entitlement system instead (our email of 10 Feb 2026), and the FPH team signed off the headers on 11 Mar 2026.
 
 # Gov-Client-Public-Port
 
