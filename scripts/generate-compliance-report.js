@@ -420,7 +420,10 @@ function generateReport(sourceFiles) {
   const statusText = (pass) => (pass ? "PASS" : "FAIL");
 
   // Generate markdown
-  let report = `# Compliance Report
+  let report = `<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
+# Compliance Report
 
 **Application**: DIY Accounting Submit
 **Version**: ${version}
