@@ -23,6 +23,8 @@
 
 > change ixrbl in the plan so that it is pulled out to a new repository. Then review both spreadsheets and submit to see what other opertunities are there to pull a substantial chunk of code into a new repo and open source it. This can include infrastructure, build and pipeline libraries as well as app libraries. (operator, 2026-12-19)
 
+> Keep these in the plan: OSS1, OSS3, OSS5, OSS6, OSS9, OSS12, (operator, 2026-12-19)
+
 > Here the value would reduced duplicated code and it would need to reduce the maintainance overhead on the respositories it is pulled out of: ```- Not worth it: the CI scripts copied across four repositories, the Java CDK kit and the test router. Each brings nobody back to the products.``` (operator, 2026-12-19)
 
 ## Status
@@ -276,50 +278,35 @@ LIC1 and LIC3 run in wave 1 over the trees as they are, and LIC1 checks again th
 4. **Cut-over.** The deploy workflows, OIDC trust policies (scoped to repository names), GitHub variables and secrets, branch rulesets, the CodeQL and Dependabot settings, the sync workflow to `diya-submit-plugin`, and every link to `github.com/diy-accounting-uk/<name>` move in one planned window per repository.
 5. **The iXBRL library's repository.** Decided (operator, 2026-12-19): `diya-ixbrl`, created in IXL2 before LIC4. LIC4 only checks that its name fits the scheme of decision 1.
 
-## Part D: other code to open source (OSS1 to OSS14)
+## Part D: other code to open source (OSS1, OSS3, OSS5, OSS6, OSS9, OSS12)
 
-The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2026-12-19: submit at `main`, and spreadsheets at `6c6438067`. Line counts are `wc -l` of tracked files; "est." marks an estimate. Each new repository starts from one Apache-2.0 commit, as `diya-ixbrl` does. Nothing starts until the operator chooses (OOSS1).
+The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2026-12-19: submit at `main`, and spreadsheets at `6c6438067`. Line counts are `wc -l` of tracked files; "est." marks an estimate. Each new repository starts from one Apache-2.0 commit, as `diya-ixbrl` does. The operator kept six candidates on 2026-12-19; the others are out of the plan. Nothing starts until the operator says go (OOSS1).
 
 ### Ranked
 
 | Task | Repository | From | Lines | Verdict |
 |---|---|---|---|---|
 | OSS1 | `diya-ixbrl`: add the reader | spreadsheets | 2,402 | strong |
-| OSS2 | `diya-submit-mcp` | submit | ~5,400 (est.) | strong |
 | OSS3 | `diya-gl` as a mirror repository | spreadsheets | 77,734 (engine closure) | strong |
-| OSS4 | `diya-ct600` | submit | ~2,800 (est.) | strong; a decision |
 | OSS5 | `diya-uk-tax` | spreadsheets | 2,240 + 6,711 form maps | strong |
 | OSS6 | `diya-bank-statements` | spreadsheets, submit | 1,854 + 2,451 | strong |
-| OSS7 | `diya-chxml` | submit | ~2,600 (est.) | possible; a decision |
-| OSS8 | `diya-xlsx` | spreadsheets | 4,250 | possible |
 | OSS9 | `diya-cdk` (Java) | submit, spreadsheets, www, root | 3,532 in 14 files | strong (shared kit) |
-| OSS10 | `diya-demo-video` | submit | 8,195 | possible |
-| OSS11 | `diya-cymraeg` (data) | submit | 36,860 data + 1,182 | possible |
 | OSS12 | `diya-agent-loop` | submit | ~9,800 (est.) | possible |
-| OSS13 | DIYA-GL web app | spreadsheets | 25,894 | possible; a decision |
-| OSS14 | `diya-estate-kit` (CI and site scripts) | submit, spreadsheets, www, root | ~3,260 in 25 files | strong (shared kit) |
 
 ### What each one is
 
 | Task | What it does | Who uses it | Way back to the products | Effort (est.) |
 |---|---|---|---|---|
 | OSS1 | Reads iXBRL and XBRL accounts (FRS 102, FRS 105 and old UK GAAP names) into balance sheet and P&L figures for two years. One copy of the FRC concept lists and their generator | UK accounting and company-data developers; Arelle and `ixbrlparse` are Python | Read last year's filed accounts into a DIYA-GL book, then file with Submit | ~25 files new, ~20 in the two repositories, after IXL2 |
-| OSS2 | The stdio MCP server `@diy-accounting-uk/diya-submit` (today PolyForm, v0.1.9) without the hosted server code | Assistant users; MCP registries; the register-lookup MCP servers prepare no return | Each filing tool answers with a Submit form link; a saved book needs Resident Pro | ~4 tasks, ~60 files |
 | OSS3 | A workflow writes the Apache engine closure, README, `LICENSE` and `NOTICE` to `diya-gl` on each publish, as `sync-plugin-repo.yml` writes `diya-submit-plugin` | Developers who search GitHub; registries that need a repository URL; hledger and beancount users | The CLI and the MCP output point to Submit | ~3 files and an operator step |
-| OSS4 | The CT600 XML, the GovTalk envelope, the IRmark, and the Transaction Engine submit, poll and delete protocol | CT600 and self-filing developers; `npm search govtalk` and `irmark` return nothing | Pairs with `diya-ixbrl` as "accounts plus CT600"; README and `NOTICE` | ~5 tasks, ~55 files |
 | OSS5 | UK rates and thresholds 2020 to 2028, each with its gov.uk source; corporation tax with marginal relief, writing-down allowances, income tax, Class 2 and 4 NI, mileage | Payroll, fintech and bookkeeping developers; the npm packages cover one year or income tax only | Release notes name the spreadsheets and Submit, which use the same figures | ~30 files |
 | OSS6 | Reads bank statement exports (CSV, XLSX, OFX, QIF, CAMT.053, MT940, PDF text and OCR) into one line format and checks the balances; presets for 9 UK banks. Submit's `mcp/lib/finance` NatWest parser joins it | Importer authors (Actual Budget, Firefly III), UK fintech; each npm parser reads one format | The README imports into a DIYA-GL book and Submit | ~15 files |
-| OSS7 | Builds and parses the XML of the Companies House XML Gateway forms (confirmation statement, PSC, officers, name, allotment, ARD, SAIL) | Company secretarial developers; no npm package found | README and `NOTICE` | ~4 tasks, ~40 files |
-| OSS8 | Fills an xlsx template in place with correct cached formula values, refreshes link caches, repairs `calcChain.xml`, runs LibreOffice headless | Developers who fill xlsx on a server; SheetJS CE and ExcelJS do not calculate | A README credit only | ~20 files |
 | OSS9 | Adopt-or-create helpers (`KindCdk`), the cross-account Route53 alias upsert and the self-destruct stack; four drifted copies become one | Java CDK users with "already exists" failures | README only; the gain is the removal of the copies | ~5 tasks in 4 repositories; Maven Central namespace check |
-| OSS10 | Records a product demo from a JSON scene script with Playwright: overlays, narration, timing checks, redaction, re-record of changed scenes, YouTube publish | Teams that make product videos; four new 2026 packages do part of this | A "made with" credit | ~6 tasks, ~70 files |
-| OSS11 | Welsh text for UK tax screens with HMRC's Welsh glossary, under CC-BY-4.0, and the build that marks an entry stale by the hash of its English text | Welsh-language public-service software | An attribution line | ~2 tasks; a fluent reader reviews first |
 | OSS12 | Coordinator and cloud-worker delivery with Claude Code: board, waves, relay, merge gate, capability index | Developers who run agent fleets | None to customers | ~8 tasks; every skill rewritten |
-| OSS13 | The DIYA-GL books app in the browser | People who keep their own records | The cloud save signs in to Submit | a licence change; others could host a renamed copy |
 
-### Shared kits: the value is less duplicated code and less upkeep (operator, 2026-12-19)
+### Shared kit: the value is less duplicated code and less upkeep (operator, 2026-12-19)
 
-For OSS9 and OSS14 the way back to the products does not count. They count only if each source repository keeps less code and does less work after the move. Measured on 2026-12-19; "90 days" counts commits since 2026-09-19.
+For OSS9 the way back to the products does not count. It counts only if each source repository keeps less code and does less work after the move. Measured on 2026-12-19; "90 days" counts commits since 2026-09-19.
 
 | Copied code | Copies (lines) | 90-day commits | State |
 |---|---|---|---|
@@ -327,45 +314,31 @@ For OSS9 and OSS14 the way back to the products does not count. They count only 
 | `Kind.java` | 74, 60, 63, 62 | 1 in submit | drifted |
 | `HoldingStack.java` | submit 378, spreadsheets 312 | 2 in submit | drifted |
 | `ResourceNameUtils.java`, `Route53AliasUpsert.java` | submit 127 and 315, root 115 and 179 | 2 and 2 in submit | drifted |
-| `.githooks/secret-scan.sh` | 74 in each of the 4 | 2 in each | byte-identical: 8 commits for 2 changes |
-| `scripts/check-action-pins.mjs` | 59, 59, 59, root 64 | 1 in each | identical in 3, root drifted: 4 commits for 1 change |
-| `scripts/validate-workflows.sh` | 132, 175, 121, 119 | 2, 2, 1, 1 | drifted |
-| `scripts/text-spacing-test.js` | 277, 210, 210 | 3 in submit | drifted |
-| `scripts/indexnow-submit.mjs` | 99, 95, 63 | 1 in each | drifted |
-| The llms.txt builders | spreadsheets 262 + 49, www 178, with tests 190 and 74 | 2, 1, 2 | different code for one job |
-| The `redirects.toml` to CloudFront Function builders | spreadsheets 233, www 250 | 1, 3 | different code for one job |
-| `scripts/watch-ci.sh` | submit 142, spreadsheets 102 | 3, 0 | drifted |
 
-The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit. The scripts total about 3,260 lines in 25 files, about 2,300 of them second or later copies.
+The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit.
 
-**How a kit lowers the upkeep.** The kit holds the one copy and its tests. Each repository deletes its copy, and the tests of that copy, and takes the kit at a pinned version. Dependabot opens the version bump in each repository, and the bump merges when that repository's CI is green. A fix is then one pull request in the kit and four Dependabot bumps, where today it is four hand edits, and one copy is often missed (root's `check-action-pins.mjs`; every CDK copy outside Submit). The work moves from writing the same change four times to merging bumps, so the kit pays only when Dependabot bumps merge without a hand edit. Each consumer keeps only its configuration: the product list, the hub file, the redirects TOML, the account ids and role ARNs as props.
+**How a kit lowers the upkeep.** The kit holds the one copy and its tests. Each repository deletes its copy, and the tests of that copy, and takes the kit at a pinned version. Dependabot opens the version bump in each repository, and the bump merges when that repository's CI is green. A fix is then one pull request in the kit and four Dependabot bumps, where today it is four hand edits, and copies are missed (every CDK copy outside Submit). The work moves from writing the same change four times to merging bumps, so the kit pays only when Dependabot bumps merge without a hand edit. Each consumer keeps only its configuration: the account ids and role ARNs as props.
 
 | Kit | Form | How each repository takes it | Repository cost |
 |---|---|---|---|
 | OSS9 `diya-cdk` | A Java library of `KindCdk`, `Kind`, `ResourceNameUtils`, `Route53AliasUpsert`, the holding stack and the self-destruct stack with its Lambda | Maven from a public GitHub repository through JitPack (no read authentication), or Maven Central after the `co.uk.diyaccounting` namespace check; GitHub Packages needs authentication even to read | one Maven `<dependency>` and the deleted copies; `FphCheckAccess.java` stays in Submit |
-| OSS14 `diya-estate-kit` | An npm package with bins (`diya-secret-scan`, `diya-check-action-pins`, `diya-validate-workflows`, `diya-text-spacing`, `diya-indexnow`, `diya-llms-txt`, `diya-redirects`, `diya-watch-ci`) and, where a workflow step is copied, a composite action | `devDependency` at a pinned version; the hooks and workflows call the bins | one `devDependency`, the deleted copies and their tests |
 
 **The test router is not a shared kit.** `scripts/test-scope.mjs` (1,324 lines, 12 commits in 90 days) is in spreadsheets only, and about 40% of it is spreadsheets' own route table. No second copy exists, so a move adds a repository and removes no duplicate. It stays in spreadsheets until a second repository takes it up.
-
-**Order.** OSS14 first: its copies are small, mostly identical, and need no Java publishing. OSS9 next, in the window of LIC4's cut-over, because it changes four infra trees and LIC4 changes their OIDC trust and package names at the same time.
 
 ### Couplings and risks
 
 - OSS1: `ixbrl-summary-book.js` stays in spreadsheets and takes its two fixed-asset constants; the reader uses `@xmldom/xmldom` where IXL1 chose `happy-dom`, so one DOM library is chosen; Submit's 17 imports through `diya-gl/dist/app/lib/` move to `diya-ixbrl`. The `register/` and `adp-*` fixtures are real filings from the public register: LIC1 checks their terms.
-- OSS2: `mcp/lib` imports the accounts services (from `diya-ixbrl`), `ct600Figures.js` (from OSS4, or a copy) and `paypalTransactions.js` (behind the API). The `hosted-*.js` files stay in Submit. `client-headers.js` is the client-side collection that Part A keeps public; nothing in `mcp/` imports `buildFraudHeaders`.
 - OSS3: a source move is not worth it today. `generator.js`, the cell maps and layouts change with the templates, and Submit imports more than 30 `dist/app/lib/` paths, so the mirror keeps the source in spreadsheets.
-- OSS4 and OSS7: Part B keeps the GovTalk envelope, `ct600Xml.js` and the XML Gateway client in Submit. The presenter credentials, the vendor id and the async tables stay in Submit in every case. Neither sends Gov-Client headers.
 - OSS5: the updater calls Bedrock through `SPREADSHEETS_ACTIONS_ROLE_ARN` and stays in spreadsheets, opening pull requests on the new repository. HMRC data needs the OGL v3 attribution. A wrong figure in another product brings issues; the README carries a disclaimer.
 - OSS9: `FphCheckAccess.java` stays out. Account ids and role ARNs become props. The stacks themselves (`SpreadsheetsStack.java`, `DiyaGlSiteStack.java`, Submit's application stacks) stay in their repositories.
-- OSS10 and OSS12: the journeys, scene scripts and pool files stay; OSS12 leaves out `aws-access`, the credential handoff and the pool files.
-- OSS13: `LICENSING.md` forbids running the site as a service today; `TRADEMARKS.md` protects only the name.
+- OSS12: the skills are rewritten in general terms; it leaves out `aws-access`, the credential handoff to workers and the pool files.
 
 ### Not worth a repository, and rejected
 
 | What | Why |
 |---|---|
 | `diya-actions` (ci slot leasing), `diya-lake` (Athena tables) | Submit only, so no duplicate to remove, and no way back to the products |
-| `diya-test-scope` (the npm test router) | Spreadsheets only, so no duplicate to remove (see "Shared kits") |
+| `diya-test-scope` (the npm test router) | Spreadsheets only, so no duplicate to remove (see "Shared kit") |
 | `diya-ads-config`, `diya-alarm-triage` | The config holds our ids and strategy; the triage filter patterns help an attacker if public |
 | HMRC MTD API client, HMRC sandbox tools | They import the fraud prevention header strip (Part A) |
 | The simulators | The operator keeps them in Submit |
@@ -375,10 +348,9 @@ The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit
 ### Order
 
 1. `diya-ixbrl` (IXL2) with OSS1, in one series.
-2. OSS4 takes `xmlDom` from `diya-ixbrl`.
-3. OSS2 imports `diya-ixbrl` and OSS4.
-4. OSS3, OSS5, OSS6 and OSS8 depend on nothing new; OSS6 and OSS8 cut their imports from `diya-gl` first.
-5. OSS14, then OSS9 in LIC4's cut-over window ("Shared kits").
+2. OSS3, OSS5 and OSS6 depend on nothing new; OSS6 cuts its imports from `diya-gl` first.
+3. OSS9 in LIC4's cut-over window, because it changes four infra trees and LIC4 changes their OIDC trust and package names at the same time.
+4. OSS12 depends on nothing in the others.
 
 Fact for LIC2: spreadsheets' `LICENSING.md` gives 9 engine entry points, "79 of the 86 modules" and 7 PolyForm `app/lib` modules; `engine-closure.mjs` lists 14 entry points and a closure of 182 files, and 26 `app/lib` modules are outside it.
 
@@ -391,7 +363,7 @@ The operator's steps, split from the machine tasks:
 - [ ] **OIXL1.** The operator chooses from IXL1's proposal in Part B (the modules, the name, the licence). Unblocks IXL2.
 - [ ] **OLIC3.** The operator marks which documents of LIC3's list go. The removals land before LIC4.
 - [ ] **OLIC4.** The operator answers the five decisions of Part C and approves each repository that LIC4 creates.
-- [ ] **OOSS1.** The operator chooses which of Part D's OSS1 to OSS14 go ahead, and answers the decisions on OSS4, OSS7 and OSS13. Unblocks the chosen tasks.
+- [ ] **OOSS1.** The operator says go for each of Part D's OSS1, OSS3, OSS5, OSS6, OSS9 and OSS12. Unblocks that task.
 
 - [ ] **LIC1. A review of every file in every repository for copyright, disputed material and licence terms.** Cover submit, spreadsheets, www, root, ledger, diy-accounting-archive, diya-submit-plugin and homebrew-diya-gl, current files and dependencies. Find: text, images, fonts, icons, videos, spreadsheets and data copied from a third party (HMRC and Companies House samples, gov.uk text, other vendors' examples, stock media); code copied from a source with a licence we do not meet; dependencies whose licence the use breaks (`ffmpeg-static` is GPL-3.0-or-later; check where it ships); trade marks used outside fair reference. Write the findings to `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_MATERIAL_<date>.md`, one row per finding with file, source, licence, risk and proposed fix. Apply the clear fixes (an attribution, a `NOTICE` line, a replaced asset) by PR per repository; flag to the operator each finding that needs his decision. Wave 1; before LIC2 starts, check again the files that BNI1b and IXL2 add. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the review and fixes), Operator (the flags). **Model**: Opus. **Size**: ~1 report and ~20 files. **Repository**: all public repositories.
 - [ ] **LIC3. A list of stale and historical documents to remove.** In every repository, read each Markdown and text document outside generated output: plans, reports, runbooks, READMEs, context and setup notes (spreadsheets' `CONTEXT_*.md`, `GITHUB_SETUP.md`, `AWS_RESOURCES.md` are examples to check). Mark each one current, stale (names gone files, settings or workflows), or historical (records past work that git and the PR record hold). Write the list to `../private.diyaccounting.co.uk/engineering/licensing/REVIEW_DOCUMENTS_<date>.md` with a one-line reason each and a removal command block. Remove nothing until the operator says which. Wave 1; the removals the operator chooses land before LIC4. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the list), Operator (the choice). **Model**: Sonnet. **Size**: 1 report. **Repository**: all.
