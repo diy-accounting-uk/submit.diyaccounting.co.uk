@@ -255,7 +255,9 @@ Every task is in the **spreadsheets** repository unless it says submit. **Owner*
 | 17 | DGU17 | The filing step on diya-gl.co.uk | — | Sonnet | ~5 |
 | 18 | DGU18 | Submit names the figures it received (submit) | — | Sonnet | ~6 |
 | 19 | DGU19 | File accounts and the Company Tax Return from their views | GLP14, DGU17 | Sonnet | ~5 |
-| 20 | DGU20 | Look pass and guide screenshots | all above | Sonnet | screenshots |
+| 20 | DGU21 | A cash-basis sole trader's figures count money when it arrives | — | Opus | ~8 and the packages |
+| 21 | DGU22 | Opening balances, journals and bank statement files | DGU5, DGU8 | Opus | ~10 |
+| 22 | DGU20 | Look pass and guide screenshots | all above | Sonnet | screenshots |
 
 DGU1 to DGU4 come first, because they lose work or print a wrong figure. DGU1, DGU4 to DGU7, DGU9, DGU11, DGU13 and DGU14 all change `public/shell.js`, so they run one after another. DGU2, DGU3, DGU12 and DGU18 can run beside them.
 
@@ -290,7 +292,7 @@ DGU1 to DGU4 come first, because they lose work or print a wrong figure. DGU1, D
 4. **Entry: all on diya-gl.co.uk.** **The rule for diya-gl.co.uk and DIYA Ledger** (operator, 2026-12-19): diya-gl.co.uk fully exposes the features of the diya-gl JavaScript library in a browser, with immediate access to the data in entry grids, and generally a data-oriented view like the DIY Accounting spreadsheets. DIYA Ledger is a modern browser-based accounting product with a user-journey approach, backed by the same diya-gl library. So every kind of entry the library takes (lines, corrections, paste, payroll, opening balances, journals and bank statement files) is on diya-gl.co.uk. Opening balances, journals and bank statement files are DGU22.
 5. **Product pages: they stay.** `bst.html`, `se.html`, `taxi.html` and `ltd.html` open the same start page with their kind of business chosen (DGU4).
 
-### Tasks added by the decisions
+### Briefs added by the decisions
 
 - **DGU21. A cash-basis sole trader's figures count money when it arrives** (open question 1). Today a sole trader's book says "cash" and counts unpaid invoices in turnover. Do: in the engine, leave a sale or purchase line out of turnover, expenses and the tax figures until it is paid, for a book on the cash basis; make the Self Employed and Basic Sole Trader workbooks give the same figures; say on the view which basis the book uses. Gates: the reconciliation of every sole trader package, and a property test that a paid line counts once and an unpaid one not at all. **Model**: Opus. **Size**: ~8 files and the generated packages.
 - **DGU22. Opening balances, journals and bank statement files on diya-gl.co.uk** (open question 4). Do: an opening balance form for each product, a journal form (two or more lines that balance), and a bank statement file import (CSV and OFX, read in the browser, never uploaded) with a preview as DGU8's paste has, each through the library's own edits (AIP4's `setOpeningBalances` when it is released). **After**: DGU5, DGU8. **Model**: Opus. **Size**: ~10 files.
