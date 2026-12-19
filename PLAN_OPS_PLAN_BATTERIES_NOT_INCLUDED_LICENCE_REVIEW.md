@@ -92,29 +92,146 @@ Submit's `LICENSE` and `LICENSING.md` get the sentence: "The fraud prevention he
 
 | Module | Lines | What it does |
 |---|---|---|
-| `app/services/accountsIxbrlCommon.js` | ~1,870 | Shared iXBRL for accounts filed at Companies House (FRS 102 and FRS 105) |
-| `app/services/microEntityAccountsIxbrl.js` | ~500 | Micro-entity accounts |
-| `app/services/smallCompanyAccountsIxbrl.js` | ~1,500 | Small company accounts |
-| `app/services/ctComputationsIxbrl.js` | ~380 | Corporation Tax computations for the CT600 |
-| `app/lib/ixbrlStructure.js` | ~150 | Structure checks |
+| `app/services/accountsIxbrlCommon.js` | 1,872 | Shared iXBRL for accounts filed at Companies House (FRS 102 and FRS 105) |
+| `app/services/microEntityAccountsIxbrl.js` | 500 | Micro-entity accounts |
+| `app/services/smallCompanyAccountsIxbrl.js` | 1,502 | Small company accounts |
+| `app/services/ctComputationsIxbrl.js` | 377 | Corporation Tax computations for the CT600 |
+| `app/lib/ixbrlStructure.js` | 146 | Structure checks |
+| Total | 4,397 | |
 
-10 files outside the tests import them. The output passed Companies House's XML Gateway review and HMRC's Transaction Engine.
+9 files outside the tests import them (2026-12-19); `app/services/ct600Xml.js` and `scripts/generate-frc-taxonomy-concepts.js` name them only in comments. 38 test files name them. The output passed Companies House's XML Gateway review and HMRC's Transaction Engine.
+
+| Caller | Imports |
+|---|---|
+| `app/functions/companies-house/companiesHouseAccountsPost.js` | micro, small, common |
+| `app/services/smallCompanyAccountsRequest.js` | small, common (the input readers) |
+| `app/services/hmrcCtReturnRequest.js` | CT computations, micro (the P&L lines) |
+| `app/http-simulator/scenarios/filing-history.js` | micro, small |
+| `app/test-helpers/accountsDocumentCases.js` | micro, small, CT computations |
+| `scripts/validate-accounts-ixbrl.js` | micro, small |
+| `scripts/hmrc-tpvs-ct600.js` | micro, small, CT computations |
+| `scripts/companies-house-review.mjs` | structure |
+| `scripts/lib/companiesHouseReviewCriteria.js` | common (`registeredOfficeLine`) |
 
 ### IXL1: the proposal
 
-A written proposal for the operator, in this plan, that answers:
+Proposal only (2026-12-19). Nothing is extracted or published until the operator chooses (OIXL1).
 
-1. **What the library is.** Which modules go in. The input it takes: a figures object, a DIYA-GL book, or both. What stays in Submit: the filing, the gateway and the Transaction Engine.
-2. **Name and home.** An npm package and a repository, for example `@diy-accounting-uk/ixbrl` or a new name under `diya-`, matching LIC4's naming. The licence: Apache-2.0 like diya-gl, or PolyForm.
-3. **Who it attracts.** Developers of bookkeeping software, accountants who build their own tools, people who file their own accounts and ask an assistant how, and assistants themselves. Where each finds it: npm, GitHub, the diya-gl site, MCP registries, search.
-4. **What makes it worth using.** Taxonomy versions covered, a validator, examples that pass Companies House's test gateway, a CLI and an MCP tool (`render_accounts_ixbrl`), and a page that renders a sample.
-5. **The way back to Submit.** Each output, README and tool answer says where to file it: Submit.
-6. **The cost.** Files and effort to extract it with Submit importing the library, the release workflow, and the work to keep it current with each taxonomy year.
-7. **Risks.** A competitor saves the iXBRL work. The operator has accepted that this code is already public.
+#### 1. What the library is
+
+| Goes in | Lines | Note |
+|---|---|---|
+| The five modules above | 4,397 | |
+| `app/lib/xmlDom.js` | 135 | Its `logger.js` import becomes an optional `log` callback |
+| `app/services/accountsLanguage.js` | 387 | Welsh-language accounts |
+| `app/lib/submissionRecord.js`, `submissionRecordStyle.js` | 257 | The house style of the rendered document; `reviewLinks.js` stays in Submit |
+| The figure limits and findings of `web/public/lib/accounts-notes-check.js` | 277 | The browser forms use them too: Submit bundles them from the library, as `scripts/build-books-bundle.mjs` does for diya-gl |
+| `fixtures/frc-taxonomy/`, `fixtures/hmrc-ct-comp/` | 512 KB | Concept lists the builders check every tag against |
+| `scripts/generate-frc-taxonomy-concepts.js` | | Makes the FRC concept list again for a new suite |
+| `daysInclusive` from `ct600Figures.js` | 1 function | Copied in; the other 1,300 lines stay |
+
+The input is the figures object the builders take now. A DIYA-GL book reaches the library through Submit's derive step or diya-gl, so the library has no diya-gl dependency. The one runtime dependency is `happy-dom`.
+
+**The public API.**
+
+| Export | Returns |
+|---|---|
+| `buildMicroEntityAccounts(input)` | FRS 105 micro-entity accounts, one iXBRL document |
+| `buildSmallCompanyAccounts(request)` | FRS 102 section 1A accounts, full or filleted, P&L Format 1 or 2 |
+| `buildCtComputations(input)` | CT computations iXBRL for a CT600 |
+| `ixbrlStructureProblems(xhtml)` | The structural problems, with no taxonomy |
+| `readGoingConcern`, `readCommitments`, `readDirectorsAdvances`, `readDirectorsGuarantees` | Input readers that list each problem in a field |
+| `MICRO_PROFIT_AND_LOSS_LINES`, `microProfitAndLossProblems`, `profitAndLossProblemsOf`, `balanceSheetBreakdownProblems` | Line lists and figure checks for a form |
+| `loadFrcTaxonomyConcepts`, `loadCtCompTaxonomyConcepts` | The concept lists |
+
+Each builder takes a new `software: { name, version }` option for the `NameProductionSoftware` and `VersionProductionSoftware` facts. Today `PRODUCTION_SOFTWARE_NAME` is "DIY Accounting Submit" and `packageVersion()` reads Submit's `package.json`. The other `accountsIxbrlCommon.js` exports become internal.
+
+**Stays in Submit.** The XML Gateway client and the presenter credentials (`companiesHouseXmlGateway.js`), the GovTalk envelope and the CT600 XML (`ct600Xml.js`, `ct600Figures.js`), the Transaction Engine path, the request handlers and the forms, the revisions register, the simulators, the review and judge skills (`companies-house-review`, `companies-house-judge`), and the fraud prevention headers (Part A).
+
+#### 2. Name, home and licence
+
+| Item | Proposal | Other choices |
+|---|---|---|
+| npm name | `@diy-accounting-uk/diya-ixbrl`: the scope of `@diy-accounting-uk/diya-gl` and the `diya-` prefix of LIC4 | `@diy-accounting-uk/ixbrl`; unscoped `diya-ixbrl`. All three were free on npm on 2026-12-19 |
+| Folder | `packages/ixbrl/` in Submit (IXL2) | |
+| Repository | `diya-ixbrl`, made in LIC4 from that folder | |
+| Licence | Apache-2.0 | MIT; PolyForm Internal Use 1.0.0, the licence the modules have now |
+| CLI | `diya-ixbrl render <input.json>` and `diya-ixbrl check <file.xhtml>` | |
+
+Apache-2.0 matches the diya-gl engine (spreadsheets' `LICENSING.md`) and gives a patent grant. PolyForm Internal Use stops a bookkeeping vendor from putting the library in a product that it distributes, so the people the library is for cannot use it. The Apache layer goes in Submit's `LICENSING.md` (IXL2); `TRADEMARKS.md` still covers the name. LIC1 checks the licence terms of the FRC taxonomy and HMRC's CT computations taxonomy for the two concept lists before IXL2 ships them.
+
+#### 3. Who it attracts and where they find it
+
+From April 2028 every UK company files its accounts in iXBRL with commercial software (Companies House news, retrieved 2026-11-24). On 2026-12-19, `npm search ixbrl` showed viewers, readers, converters and MCP data servers, and no generator of FRS 105 or FRS 102 accounts.
+
+| Who | What they take | Where they find it |
+|---|---|---|
+| Developers of bookkeeping software who must file in iXBRL by April 2028 | The builders | npm search (`ixbrl`, `xbrl`, `companies-house`, `frs-102`, `frs-105`); GitHub topics; the Companies House developer forum; XBRL UK |
+| CT600 software developers | `buildCtComputations` | npm; HMRC's software developer community |
+| Accountants who build their own tools | The CLI | GitHub; the diya-gl site; web search |
+| People who file their own accounts and ask an assistant how | An MCP tool `render_accounts_ixbrl` | MCP registries; `diya-submit-plugin` |
+| Assistants | The tool answer and the README | MCP registries; npm |
+
+#### 4. What makes it worth using
+
+| Point | Evidence now |
+|---|---|
+| Taxonomy | FRC suite 2026-01-01 (the FRS 102 entry point, which also carries FRS 105); HMRC CT computations 2025-01-01 |
+| Coverage | Micro-entity, dormant, first accounts, revised accounts (section 454), small full and filleted, P&L Format 1 and 2, Welsh-language documents, directors' advances and guarantees, commitments, going concern, CT computations |
+| Tests | 260 `test` and `it` blocks in the 7 files of the builders, the structure check, the round trip, Welsh and arithmetic; 547 lines of shared cases; a browser test that opens each case as XHTML |
+| Every tag checked | Each concept is checked against the concept list of the suite |
+| Validator | `scripts/validate-accounts-ixbrl.js` posts each sample to the Companies House test validator; it becomes `npm run validate` in the library |
+| Accepted output | Companies House's XML Gateway review; HMRC's Transaction Engine |
+| A sample | A page that renders a sample from the CLI's examples, on the diya-gl site or Submit |
+
+#### 5. The way back to Submit
+
+| Place | What it says |
+|---|---|
+| README | "File these accounts at Companies House and the CT600 at HMRC with DIY Accounting Submit", with the link |
+| `NOTICE` | The same line. Apache-2.0 section 4(d) requires each distributed copy to keep the `NOTICE` text |
+| The document | With no `software` option, the production software facts name `diya-ixbrl` and its version; Submit passes "DIY Accounting Submit" |
+| CLI output and the MCP tool answer | The last line gives the Submit link to file the document |
+| The sample page | A "File these accounts" link to Submit |
+
+#### 6. The cost
+
+| Task | Work | Size | Model |
+|---|---|---|---|
+| IXL2a | Remove the Submit couplings in place: the `software` option, the optional logger, `daysInclusive` copied in, the browser bundle of the notes checks. No change to the output | ~15 files | Opus |
+| IXL2b | `packages/ixbrl/`: move the modules, fixtures, tests and cases; `package.json` with `files` and `exports`; README, `NOTICE`, Apache-2.0 headers on the moved files; the 9 callers import the package; the `LICENSING.md` layer | ~60 files, most of them moves | Opus |
+| IXL2c | The CLI and its examples | ~6 files | Sonnet |
+| IXL2d | The publish workflow: test, then publish to npmjs.com with provenance on merge to `main` | ~2 files | Sonnet |
+| OIXL2 | The operator sets up npm trusted publishing for the package, or an npm token as a GitHub secret | operator | |
+| IXL3 | The MCP tool `render_accounts_ixbrl` and the sample page | ~8 files | Sonnet |
+
+Upkeep: one release for each new FRC suite (each year) and each HMRC CT computations release. Submit already does this work for its own filings; the library adds a release, a changelog line and its issues.
+
+#### 7. Risks
+
+| Risk | Effect | Control |
+|---|---|---|
+| A competitor saves the iXBRL work | The code is public now under PolyForm; Apache-2.0 also allows a commercial product with it | The operator accepts this (2026-12-18). The filing, the gateway, the Transaction Engine path and the header strip stay out |
+| Support load | Issues and questions from other developers | Issue templates; the README says the library comes as is and that filing help is in Submit |
+| Taxonomy upkeep | The FRC publishes a new suite each year, and a filing must use a suite that Companies House accepts | One supported suite at a time, named in the README; the release follows Submit's own update |
+| A library defect reaches Submit | A bad release changes Submit's filings | Submit pins the exact version; its tests and the Companies House review run before each bump |
+| A wrong filing by another user | A claim against DIY Accounting | The Apache-2.0 warranty disclaimer; the README says the user checks the figures |
+| The concept lists come from the FRC and HMRC taxonomies | Their terms can limit how we pass them on | LIC1 checks them before IXL2b |
+
+#### 8. The choices
+
+| Choice | Options | Recommendation |
+|---|---|---|
+| Go | IXL2 starts; hold | IXL2 starts after BNI1b merges (`package.json`) |
+| Licence | Apache-2.0; MIT; PolyForm Internal Use | Apache-2.0 |
+| npm name | `@diy-accounting-uk/diya-ixbrl`; `@diy-accounting-uk/ixbrl`; `diya-ixbrl` | `@diy-accounting-uk/diya-ixbrl` |
+| First release | Accounts and structure check; also CT computations | All five modules |
+| Extras | Library only; with the CLI; with the MCP tool and the sample page | Library and CLI in IXL2; IXL3 next |
+| Publish | npm trusted publishing; an npm token | Trusted publishing |
 
 ### IXL2: extract and publish, in the old repositories
 
-After the operator chooses from IXL1's proposal: the library moves into its own folder in Submit (`packages/ixbrl/`), with its tests and examples; a workflow in Submit publishes it to npmjs.com on merge; Submit's 10 callers import the published version. LIC4 then gives the library a repository of its own, by the naming scheme, from the same tree. Size and model come from IXL1's proposal; the estimate is ~30 files, Opus.
+After the operator chooses from IXL1's proposal: IXL2a to IXL2d of the proposal's cost table, and OIXL2. The library moves into its own folder in Submit (`packages/ixbrl/`), with its tests and examples; a workflow in Submit publishes it to npmjs.com on merge; Submit's 9 callers import the published version. LIC4 then gives the library a repository of its own, by the naming scheme, from the same tree.
 
 ## Part C: licences, material and repositories (LIC1 to LIC4)
 
@@ -168,7 +285,7 @@ The operator's steps, split from the machine tasks:
 - [ ] **IXL1. A proposal for a separate, public iXBRL library that attracts interest to Submit.** Write the proposal into Part B of `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`. It covers the modules (`accountsIxbrlCommon.js`, `microEntityAccountsIxbrl.js`, `smallCompanyAccountsIxbrl.js`, `ctComputationsIxbrl.js`, `ixbrlStructure.js`, ~4,400 lines, 10 callers), the name and licence, who it attracts and where they find it, what makes it worth using, the way back to Submit, the cost and the risks. Wave 1; unblocks IXL2. Proposal only: nothing is extracted or published until the operator chooses. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the proposal), Operator (the choice). **Model**: Opus. **Size**: 1 file. **Repository**: submit. **Wave set**: kestrel beside.
 - [ ] **BNI1a. The private package `@diya-private/fraud-prevention` and its publishing to CodeArtifact in ci and prod.** In the private repository: the package with the fraud prevention header strip (`buildFraudHeaders.js`, `hostedClientAddress.js`, `fraudPreventionHeaderRules.js`, `fraudPreventionHeaderShape.js`), its unit tests, the simulator's header validator (`app/http-simulator/routes/fraud-headers.js`) and the behaviour-test header lists; the private repository's first workflow, which tests and publishes the package on each merge to `main`. In Submit's CDK: the CodeArtifact domain and repository in submit-ci and submit-prod, a publish role in `IdentityStack.java` that trusts only the private repository's `main` (as the spreadsheets role at line 508 does), and read access for the deploy roles. Wave 1; unblocks BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~25 files. **Repository**: private, submit.
 - [ ] **BNI1b. Submit builds with the private header package and the strip leaves the public repository.** The switch `DIYA_FRAUD_PREVENTION_HEADERS` (default `false` in code; `true` in the operator's uncommitted `.env`, the cloud session variable, the ci and prod workflows and deploys); `npm run closed:install` from the `prepare` hook, which gets a CodeArtifact token with the caller's AWS credentials, installs the pinned version, and fails with a message without them; `app/lib/fraudPrevention.js` as the contract; the 67 importers moved to it (listed in Part A); AMT3 of `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` changes `mcpHttp.js` too, so the second to start lands on the first; the Docker build secret; the strip deleted; the sentence "The fraud prevention header modules of the deployed service are not in this repository." in `LICENSE` and `LICENSING.md`. Shares `package.json` with IXL2. Blocked on BNI1a. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~75 files. **Repository**: submit.
-- [ ] **IXL2. Extract the iXBRL library and publish it from the old Submit repository.** After the operator chooses from IXL1's proposal: the builders move to `packages/ixbrl/` in Submit with their tests and examples; a Submit workflow publishes the library to npmjs.com on merge; the 10 callers import the published version; the library's licence layer is added to `LICENSING.md`. Shares `package.json` with BNI1b. Blocked on OIXL1. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~30 files, from IXL1. **Repository**: submit.
+- [ ] **IXL2. Extract the iXBRL library and publish it from the old Submit repository.** After the operator chooses from IXL1's proposal: the builders move to `packages/ixbrl/` in Submit with their tests and examples; a Submit workflow publishes the library to npmjs.com on merge; the 9 callers import the published version; the library's licence layer is added to `LICENSING.md`. Shares `package.json` with BNI1b. Blocked on OIXL1. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~30 files, from IXL1. **Repository**: submit.
 - [ ] **BNI1c. The proofs of the private header package.** The private workflow publishes to both accounts; `npm ci` with the switch and no credentials fails with its message; the unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass and HMRC's sandbox validator answers `VALID_HEADERS`; ci and prod deploy with the package. Then, waiting on its own, the Developer Hub shows the prod headers "Correct" for the month after the prod deploy. Blocked on BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Repository**: submit, private.
 - [ ] **LIC2. Every licensing artefact matches the top-level licence of its repository.** In each public repository, check `LICENSE`, `LICENSING.md`, `NOTICE`, `TRADEMARKS.md`, the `package.json` and `pom.xml` licence fields, the SPDX header of each source file, the licence lines on web pages, the npm and Docker package metadata, and any leftover GPL or AGPL text from before 2026-09-09. Spreadsheets has three layers (`LICENSING.md`: PolyForm, Apache-2.0 for diya-gl, CC-BY-4.0 for the format text); check each file against its layer. `licenceHeaders.test.js` in submit is the existing header check; extend the same check to the other repositories where they have none. Correct by PR per repository. Runs over the final trees: blocked on BNI1b, IXL2 and LIC1's fixes. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~30 files. **Repository**: all public repositories.
 - [ ] **LIC4. New repositories with consistent names, whose declared licences match every file and every version of it.** Create one new repository per product and per cloud worker, named by the scheme the operator picks in `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md` (recommendation `diya-<product>` and `diya-<product>-cloud-<codename>`). Each starts from one commit of the corrected tree, so that no earlier version under GPL or AGPL, or with a file LIC1 removes, is in its history. Move the deploy workflows, OIDC trust policies, variables, secrets, rulesets, the plugin sync and every link in one window per repository; archive the old repository as private. The operator approves the names and each creation. Blocked on LIC1, LIC2, LIC3's removals, BNI1b and IXL2 merged and live, BNI1c's deploy proofs, and the five decisions in the plan, so that every new history starts from the final trees. The iXBRL library gets its own repository here. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the work), Operator (the decisions and the go). **Model**: Opus. **Size**: ~40 repositories and ~60 files. **Repository**: all.
