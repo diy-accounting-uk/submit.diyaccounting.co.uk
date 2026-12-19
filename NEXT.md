@@ -48,8 +48,6 @@ The diya-gl.co.uk tasks (the DGU tasks of `PLAN_PRODUCT_DIYA_GL_USABILITY.md`) f
 
 ## In flight
 
-- [ ] **VMK1. A plan of options and risks for the VAT form's manual keying.** A sub-agent (the manual-keying agent, Opus, started 2026-12-19) writes `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md` at this root: the scope and enforcement of HMRC's no-manual-keying rule, other packages' practice, and fleshed-out options with a risk analysis. Questionnaire 1 v2.0.0 answers No on manual keying (OPAY2's draft), and boxes 1, 2, 4 and 6 to 9 of `web/public/hmrc/vat/submitVat.html` still take typed figures. Done when the plan is on `main`; the plan is held off the board. **Source**: operator, 2026-12-19. **Owner**: Claude Code. **Model**: Opus. **Size**: 1 file. **Repository**: submit.
-
 
 ## Machine-only
 
@@ -74,7 +72,7 @@ The diya-gl.co.uk tasks (the DGU tasks of `PLAN_PRODUCT_DIYA_GL_USABILITY.md`) f
 
 ## Machine-ask
 
-- [ ] **OPAY2. Send the reply to HMRC on the Initiate payment request (2026-MYK468).** The operator chose to send everything now and refer to the January approval. The draft is complete: `../private.diyaccounting.co.uk/hmrc/correspondence/DRAFT_EMAIL_INITIATE_PAYMENT_MYK468_2026-12-17.md`, a reply on HMRC's email of 2026-12-17 13:02Z, Cc SDSTeam@hmrc.gov.uk, with four attachments in `../private.diyaccounting.co.uk/hmrc/questionnaires/2026-12-initiate-payment/`: both questionnaires v2.0.0, the compliance report PDF (PASS on prod, 2026-12-18) and the ZAP scan. The operator read December's Developer Hub row (Correct, 100%, 111 requests) and confirmed the telephone number on 2026-12-19. Questionnaire 1 answers No on manual keying: the VAT form tells the customer that HMRC does not permit manual keying (live on prod and on `main` since 2026-12-19, PR #975). When sent: rename the draft to `EMAIL_`, add `Sent:`, close this task. Unblocks OPAY1 and then PAY7, both held in the plan. **Source**: `PLAN_PRODUCT_HMRC_PAYMENTS_APPROVAL.md`; operator, 2026-12-17. **Owner**: Operator. **Model**: operator. **Size**: 0 files. **Repository**: none.
+- [ ] **OPAY2. Send the reply to HMRC on the Initiate payment request (2026-MYK468).** The operator chose to send everything now and refer to the January approval. The draft is complete: `../private.diyaccounting.co.uk/hmrc/correspondence/DRAFT_EMAIL_INITIATE_PAYMENT_MYK468_2026-12-17.md`, a reply on HMRC's email of 2026-12-17 13:02Z, Cc SDSTeam@hmrc.gov.uk, with four attachments in `../private.diyaccounting.co.uk/hmrc/questionnaires/2026-12-initiate-payment/`: both questionnaires v2.0.0, the compliance report PDF (PASS on prod, 2026-12-18) and the ZAP scan. The operator read December's Developer Hub row (Correct, 100%, 111 requests) and confirmed the telephone number on 2026-12-19. Questionnaire 1 answers No on manual keying: the VAT form tells the customer that HMRC does not permit manual keying (live on prod and on `main` since 2026-12-19, PR #975). Before it goes: Questionnaire 1's evidence lines point at the boxes that still take typed figures; `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md` decision 1 recommends holding the reply until NMK4 (read-only boxes) is on prod. When sent: rename the draft to `EMAIL_`, add `Sent:`, close this task. Unblocks OPAY1 and then PAY7, both held in the plan. **Source**: `PLAN_PRODUCT_HMRC_PAYMENTS_APPROVAL.md`; operator, 2026-12-17. **Owner**: Operator. **Model**: operator. **Size**: 0 files. **Repository**: none.
 
 ## Human-driven
 
