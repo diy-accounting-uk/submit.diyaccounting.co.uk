@@ -3,7 +3,7 @@
 
 # PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL
 
-Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN11 is on `NEXT.md` (operator, 2026-12-17); no other task of this plan goes there until the operator says so. BMN2's board text is in "Held off the board" at the end. The review of 2026-12-17 is in "Review"; the questions it leaves are in "Open questions for the operator".
+Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN11 is done (2026-12-19: spreadsheets PR #257 474ae362d and PR #258 a61c09ce, submit PR #976 c6d5e89b20; every generated VAT workbook holds account 11963155 and none holds 52055000); no other task of this plan goes there until the operator says so. BMN2's board text is in "Held off the board" at the end. The review of 2026-12-17 is in "Review"; the questions it leaves are in "Open questions for the operator".
 
 ## Operator assertions (verbatim)
 
