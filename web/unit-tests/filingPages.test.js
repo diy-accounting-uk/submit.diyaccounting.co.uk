@@ -88,10 +88,20 @@ describe("filing pages", () => {
     expect(read("web/public/confirmation-statement.html")).toContain("£61.35");
   });
 
-  test("the VAT page says its pictures use HMRC's test periods and the other pages do not", () => {
-    const note = "These pictures come from HMRC's test service, which uses periods from 2017. Your screen shows your own periods.";
+  test("the VAT page says its pictures come from a practice run with made-up records and the other pages do not", () => {
+    const note = "These pictures come from a practice run with made-up records. Your screen shows your own periods and figures.";
     expect(read("web/public/vat-return-from-a-spreadsheet.html")).toContain(note);
-    expect(read("web/public/micro-entity-accounts.html")).not.toContain("test service");
+    expect(read("web/public/micro-entity-accounts.html")).not.toContain("practice run");
+  });
+
+  test("the VAT page leads with the import of the customer's records file and gives no step that types a box", () => {
+    const html = read("web/public/vat-return-from-a-spreadsheet.html").replace(/\s+/g, " ");
+    expect(html).toContain(
+      "On the VAT form you choose that file, Submit takes the nine figures from it, and you check them before you file.",
+    );
+    expect(html).toContain('<h3 class="guide-step-title">Drop your spreadsheet</h3>');
+    expect(html).not.toMatch(/guide-caption">\s*Enter box/);
+    expect(html).not.toMatch(/work out the boxes|enter the figures/i);
   });
 
   test("each accounts page says how to correct accounts already filed and links the FAQ entry, and the other pages do not", () => {

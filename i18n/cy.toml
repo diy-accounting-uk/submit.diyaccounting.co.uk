@@ -389,8 +389,8 @@ hash = "4404ef66dc30"
 cy = '''Beth mae Submit yn ei wneud'''
 
 [strings."get-started.what-1"]
-hash = "71d604d7efc8"
-cy = '''Mae DIY Accounting Submit yn anfon eich Ffurflen TAW i CThEF o dan y cynllun Troi Treth yn Ddigidol. Meddalwedd bontio yw hi: rydych yn cadw’ch cofnodion mewn taenlen neu mewn meddalwedd arall, ac yna’n rhoi’r ffigurau ar gyfer y naw blwch yma a’u cyflwyno.'''
+hash = "c46a9fd9510f"
+cy = '''Mae DIY Accounting Submit yn anfon eich Ffurflen TAW i CThEF o dan y cynllun Troi Treth yn Ddigidol. Meddalwedd bontio yw hi: rydych yn cadw’ch cofnodion mewn taenlen DIY Accounting neu mewn llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes). Rydych yn dewis y ffeil honno ar y ffurflen TAW, mae Submit yn cymryd y naw ffigur ohoni, ac rydych yn eu gwirio ac yn eu cyflwyno.'''
 
 [strings."get-started.what-2"]
 hash = "3b8d08b8024d"
@@ -433,8 +433,8 @@ hash = "6e41c0fcee4a"
 cy = '''Dewiswch Submit VAT, ac yna rhowch eich rhif cofrestru TAW a dyddiadau’r cyfnod TAW.'''
 
 [strings."get-started.vat-4"]
-hash = "2efa2e8065ad"
-cy = '''Rhowch y ffigurau ar gyfer y blychau. Mae Submit yn cyfrifo blychau 3 a 5 i chi.'''
+hash = "401cc38ae5ff"
+cy = '''Dewiswch eich taenlen DIY Accounting, eich zip pecyn neu eich llyfr DIYA-GL. Mae Submit yn llenwi’r naw blwch ohono. Gwiriwch bob ffigur.'''
 
 [strings."get-started.vat-5"]
 hash = "47db8349289e"
@@ -22043,9 +22043,9 @@ cy = '''Agorwch <strong>Rhwymedigaethau TAW (CThEF)</strong> i weld pa gyfnodau 
 hash = "e8368303b263"
 cy = '''Cliciwch <strong>Cyflwyno TAW (CThEF)</strong> ar yr hafan.'''
 
-[strings."help.enter-your-figures-in-boxes-1-2b2d70"]
-hash = "2b2d702cd95f"
-cy = '''Rhowch eich ffigurau ym Mlychau 1 i 9. Mae Blychau 3 a 5 yn cael eu cyfrifo ar eich rhan.'''
+[strings."help.choose-your-diy-accounting-spreadsheet-package-1123df"]
+hash = "1123dfd51c65"
+cy = '''Dewiswch eich taenlen DIY Accounting, eich zip pecyn neu eich llyfr DIYA-GL. Mae Submit yn llenwi Blychau 1 i 9 ohono. Gwiriwch bob ffigur.'''
 
 [strings."help.tick-the-declaration-that-the-information-079d3d"]
 hash = "079d3d71c777"
@@ -22371,9 +22371,9 @@ cy = '''Cyfanswm gwerth y cyflenwadau i’r UE heb gynnwys TAW (fel arfer £0 er
 hash = "d21e3196b9c9"
 cy = '''Cyfanswm gwerth y caffaeliadau o’r UE heb gynnwys TAW (fel arfer £0 ers Brexit)'''
 
-[strings."help.you-enter-boxes-1-2-4-7be65d"]
-hash = "7be65d07d28f"
-cy = '''Chi sy’n llenwi Blychau 1, 2, 4, 6, 7, 8 a 9. Mae Blychau 3 a 5 yn cael eu cyfrifo ar eich rhan.'''
+[strings."help.when-you-choose-your-records-file-8fb470"]
+hash = "8fb470ea8008"
+cy = '''Pan fyddwch yn dewis eich ffeil cofnodion, mae Submit yn cymryd Blychau 1, 2, 4, 6, 7, 8 a 9 ohoni. Mae Blychau 3 a 5 bob amser yn cael eu cyfrifo ar eich rhan.'''
 
 [strings."help.what-format-should-my-vat-registration-537cc7"]
 hash = "537cc76c65b6"
