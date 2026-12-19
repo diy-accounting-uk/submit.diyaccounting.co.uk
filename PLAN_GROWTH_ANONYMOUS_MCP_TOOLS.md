@@ -7,7 +7,7 @@ Two tools of the hosted connector at `https://submit.diyaccounting.co.uk/mcp` an
 
 **Status**: accepted (operator, 2026-12-15), with the recommended choice in each of section 11's three decisions. AMT1 to AMT7 are held off the board (operator, 2026-12-15); their board text is in "Held off the board" at the end, and they return to `NEXT.md` on the operator's word.
 
-Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds AMT1 to AMT6; AMT7 follows its deploy.
+Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds AMT1 to AMT6; `WAVE_SET_MAKO.md` builds AMT7.
 
 ## Source (verbatim, the DSC11 row of `NEXT.md`)
 

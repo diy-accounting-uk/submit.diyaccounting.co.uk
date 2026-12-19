@@ -13,7 +13,7 @@
 
 Held off the board by the operator (2026-12-17): TD43 to TD54 live in this plan only. No task starts or goes on `NEXT.md` until the operator says so. The evidence is `../private.diyaccounting.co.uk/engineering/REPORT_TECH_DEBT_AUDIT_2026-12-17.md`. The hours are estimates for one engineer, 111.5 in all.
 
-Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds TD45 and TD50; TD44 follows its deploy.
+`WAVE_SET_MAKO.md` builds TD45 and `WAVE_SET_NARWHAL.md` builds TD50 (operator, 2026-12-19); TD44 follows the last set.
 
 ## Tasks
 
