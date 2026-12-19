@@ -11,7 +11,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-17): SEC12 to SEC16 live in this plan only. No task starts or goes on `NEXT.md` until the operator says so. The findings are in `../private.diyaccounting.co.uk/security/SECURITY_OVERVIEW_2026-12-17.md`, which is private, so each task names its finding there. SO-2's fix is TD43 in `PLAN_OPS_TECH_DEBT.md`, and SO-1's is DEP9 in `PLAN_OPS_DEPS.md`.
+Held off the board by the operator (2026-12-17): SEC12 to SEC16 live in this plan only (SEC16 done 2026-12-19; SEC14 waits for its proof scan). No task starts or goes on `NEXT.md` until the operator says so. The findings are in `../private.diyaccounting.co.uk/security/SECURITY_OVERVIEW_2026-12-17.md`, which is private, so each task names its finding there. SO-2's fix is TD43 in `PLAN_OPS_TECH_DEBT.md`, and SO-1's is DEP9 in `PLAN_OPS_DEPS.md`.
 
 ## Tasks
 
