@@ -25,6 +25,25 @@ const PUBLIC_JSON_FIELD =
 
 const PLACEHOLDER_BODY = /x{5,}|\.{3}|example|placeholder|dummy|fake|your|redacted|changeme|sample|0{6,}|1{6,}|123456|abcdef|abcabc/i;
 
+/**
+ * True when a salt-shaped run of words starts as a stack name does: `<env>-env-` for an environment
+ * stack, or `<env>-<deployment>-app-` for an application stack.
+ */
+export function startsWithStackPrefix(text, environments) {
+  return environments.some((env) => text.startsWith(`${env}-env-`) || new RegExp(`^${env}-[a-z0-9]+-app-`).test(text));
+}
+
+/** The first day still retained, and the middle day of the retention period, as YYYY-MM-DD. */
+export function retentionDates(now, retainedDays) {
+  const day = (daysBack) => new Date(now - daysBack * 86400000).toISOString().slice(0, 10);
+  return { oldestRetained: day(retainedDays - 2), middle: day(Math.floor(retainedDays / 2)) };
+}
+
+/** The page that holds the oldest runs of a listing, within the API's first 1,000 results. */
+export function oldestRunsPage(totalCount, perPage) {
+  return Math.min(Math.ceil(totalCount / perPage), Math.floor(1000 / perPage));
+}
+
 /** One-way digest of a value under a key that exists only for this run. */
 export function digest(runKey, value) {
   return createHmac("sha256", runKey).update(value).digest("hex");

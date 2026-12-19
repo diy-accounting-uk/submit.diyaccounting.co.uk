@@ -56,6 +56,7 @@ function runCli(diffText, extraArgs = []) {
 
 describe("key formats of the rotation set", () => {
   const random40 = "q7Zt1Lm9Xc3Vb8Nw2Rk5q7Zt1Lm9Xc3Vb8Nw2Rk5";
+  const hex32 = "3f9a0c7e5b2d4" + "1806e9f7a3c5b0d2e4f";
   const cases = [
     ["stripe-secret-key", "sk_" + "live_" + random40],
     ["stripe-secret-key", "rk_" + "test_" + random40],
@@ -67,10 +68,17 @@ describe("key formats of the rotation set", () => {
     ["google-oauth-client-secret", "GOC" + "SPX-" + random40.slice(0, 28)],
     ["google-refresh-token", "token=1/" + "/" + random40],
     ["telegram-bot-token", "123456789:" + "AA" + random40.slice(0, 33)],
+    ["hmrc-oauth-token", '"access' + '_token":"' + hex32 + '"'],
+    ["hmrc-oauth-token", "refresh" + "Token = '" + hex32 + "'"],
   ];
 
   test.each(cases)("finds a %s", (label, text) => {
     expect(scanDiff(diffAdding("docs/notes.md", text), []).map((hit) => hit.label)).toContain(label);
+  });
+
+  test("finds no HMRC token in hex with no token field name, or in hex longer than 32 characters", () => {
+    const text = 'token: "' + hex32 + '" and access' + "_token=" + hex32 + "ab";
+    expect(scanDiff(diffAdding("docs/notes.md", text), [])).toEqual([]);
   });
 
   test("finds no refresh token in a URL path or a short key prefix", () => {

@@ -11,8 +11,11 @@ import {
   assessFormatMatch,
   digest,
   needleVariants,
+  oldestRunsPage,
   readZipEntries,
+  retentionDates,
   secretLeaves,
+  startsWithStackPrefix,
 } from "../../../scripts/lib/exposure-matcher.mjs";
 import { SECRET_PATTERNS, findHits } from "../../../scripts/content-scan.mjs";
 
@@ -166,5 +169,70 @@ describe("Companies House presenter id", () => {
 
   test("the format scan has no pattern for a presenter id, which has no recognisable format", () => {
     expect(findHits(presenterXml, SECRET_PATTERNS)).toEqual([]);
+  });
+});
+
+describe("token labels", () => {
+  const header = "ey" + "JhbGciOiJSUzI1NiJ9";
+  const part = "QWxwaGFCcmF2b0NoYXJsaWU";
+  const tag = "ZGVsdGFFY2hvRm94dHJvdA";
+
+  test("labels a three-part token a jwt", () => {
+    expect(findHits([header, part, tag].join("."), SECRET_PATTERNS).map((hit) => hit.label)).toEqual(["jwt"]);
+  });
+
+  test("labels a five-part token a jwe, and not a jwt", () => {
+    expect(findHits([header, part, tag, part, tag].join("."), SECRET_PATTERNS).map((hit) => hit.label)).toEqual(["jwe"]);
+  });
+
+  test("labels a five-part token with an empty encrypted key a jwe", () => {
+    expect(findHits([header, "", tag, part, tag].join("."), SECRET_PATTERNS).map((hit) => hit.label)).toEqual(["jwe"]);
+  });
+
+  test("matches only the 32 hex characters of an HMRC token, so its digest is the value's", () => {
+    const value = "9c41e07b2a5f" + "83d6c0e1f4a7b29d5e86";
+    const [hit] = findHits('{"refresh' + '_token": "' + value + '"}', SECRET_PATTERNS);
+    expect(hit).toEqual({ label: "hmrc-oauth-token", matchedText: value });
+  });
+});
+
+describe("startsWithStackPrefix", () => {
+  const environments = ["ci", "prod"];
+
+  test("is true for an environment stack and an application stack", () => {
+    expect(startsWithStackPrefix("prod-env-ops-alarm-topic-north-west-queue", environments)).toBe(true);
+    expect(startsWithStackPrefix("prod-cleanlogin-app-auth-stack-user-pool-domain", environments)).toBe(true);
+    expect(startsWithStackPrefix("ci-env-data-stack-bundles-table-west-two", environments)).toBe(true);
+  });
+
+  test("is false for a salt-shaped run of words that names no stack", () => {
+    expect(startsWithStackPrefix("orbit-candle-maple-thorn-river-glass-amber-quill", environments)).toBe(false);
+    expect(startsWithStackPrefix("product-env-maple-thorn-river-glass-amber-quill", environments)).toBe(false);
+    expect(startsWithStackPrefix("staging-env-maple-thorn-river-glass-amber-quill", environments)).toBe(false);
+  });
+});
+
+describe("retentionDates", () => {
+  const now = Date.parse("2026-06-30T12:00:00Z");
+
+  test("gives the oldest retained day two days inside the period, and its middle day", () => {
+    expect(retentionDates(now, 90)).toEqual({ oldestRetained: "2026-04-03", middle: "2026-05-16" });
+  });
+
+  test("puts the middle day between the oldest retained day and today", () => {
+    const { oldestRetained, middle } = retentionDates(now, 30);
+    expect(oldestRetained < middle && middle < "2026-06-30").toBe(true);
+  });
+});
+
+describe("oldestRunsPage", () => {
+  test("is the last page of the listing", () => {
+    expect(oldestRunsPage(9, 2)).toBe(5);
+    expect(oldestRunsPage(10, 2)).toBe(5);
+  });
+
+  test("stays within the first 1,000 results the API serves", () => {
+    expect(oldestRunsPage(5000, 2)).toBe(500);
+    expect(oldestRunsPage(5000, 3)).toBe(333);
   });
 });

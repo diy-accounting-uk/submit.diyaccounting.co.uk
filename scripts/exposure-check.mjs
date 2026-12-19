@@ -35,8 +35,11 @@ import {
   isZip,
   looksBinary,
   needleVariants,
+  oldestRunsPage,
   readZipEntries,
+  retentionDates,
   secretLeaves,
+  startsWithStackPrefix,
 } from "./lib/exposure-matcher.mjs";
 
 const run = promisify(execFile);
@@ -47,6 +50,7 @@ const ENVIRONMENTS = [
   { env: "ci", profile: "diya-submit-ci" },
   { env: "prod", profile: "diya-submit-prod" },
 ];
+const ENVIRONMENT_NAMES = ENVIRONMENTS.map(({ env }) => env);
 const CHECKOUT_REPOSITORIES = [
   "submit.diyaccounting.co.uk",
   "spreadsheets.diyaccounting.co.uk",
@@ -87,7 +91,11 @@ const LANE_SEEDS = /\/submit\/test\//;
 const LOOSE_PATTERNS = [
   { label: "private-key-header-only", re: /-----BEGIN[A-Z ]*PRIVATE KEY-----/g },
   { label: "hash-registry-shape", re: /\{\s*"current"\s*:\s*"v\d+"\s*,\s*"versions"\s*:\s*\{/g },
-  { label: "salt-v2-shape", re: /(?<![a-z-])[a-z]{3,}(?:-[a-z]{3,}){7}(?![a-z-])/g },
+  {
+    label: "salt-v2-shape",
+    re: /(?<![a-z-])[a-z]{3,}(?:-[a-z]{3,}){7}(?![a-z-])/g,
+    isValid: (m) => !startsWithStackPrefix(m[0], ENVIRONMENT_NAMES),
+  },
   { label: "salt-v1-shape", re: /(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{43}=(?![A-Za-z0-9+/=])/g },
 ];
 // The bare header sits in many TLS libraries, so a private key counts only with a key body after it.
@@ -563,13 +571,13 @@ async function scanGitHubRecords(repository, gh, scanner, findings, options) {
 
 async function runsToScan(repository, gh, options, findings) {
   const base = `repos/${ORG}/${repository}/actions`;
-  let retentionDays = 90;
+  let retainedDays = 90;
   try {
-    retentionDays = (await gh.json(`${base}/permissions/artifact-and-log-retention`)).days ?? retentionDays;
+    retainedDays = (await gh.json(`${base}/permissions/artifact-and-log-retention`)).days ?? retainedDays;
   } catch {
     findings.note(`${repository}: the retention setting was not readable; the check used 90 days`);
   }
-  const oldestRetained = new Date(Date.now() - (retentionDays - 2) * 86400000).toISOString().slice(0, 10);
+  const { oldestRetained, middle } = retentionDates(Date.now(), retainedDays);
   const selected = new Map();
   for await (const workflow of gh.pages(`${base}/workflows`, (page) => page.workflows)) {
     const fileName = workflow.path.split("/").at(-1);
@@ -581,15 +589,16 @@ async function runsToScan(repository, gh, options, findings) {
     const newest = await gh.json(`${runsPath}?per_page=${options.logsPerWorkflow}`);
     newest.workflow_runs.forEach((run) => selected.set(run.id, { run, fileName, whole: false }));
     if (options.oldestPerWorkflow === 0 || newest.total_count <= options.logsPerWorkflow) continue;
+    const middleRuns = await gh.json(`${runsPath}?created=%3C%3D${middle}&per_page=${options.oldestPerWorkflow}`);
+    middleRuns.workflow_runs.forEach((run) => selected.set(run.id, { run, fileName, whole: false }));
     const retainedPath = `${runsPath}?created=%3E%3D${oldestRetained}&per_page=${options.oldestPerWorkflow}`;
     const retained = await gh.json(retainedPath);
     if (retained.total_count > options.oldestPerWorkflow) {
-      const lastPage = Math.min(Math.ceil(retained.total_count / options.oldestPerWorkflow), Math.floor(1000 / options.oldestPerWorkflow));
-      const oldest = await gh.json(`${retainedPath}&page=${lastPage}`);
+      const oldest = await gh.json(`${retainedPath}&page=${oldestRunsPage(retained.total_count, options.oldestPerWorkflow)}`);
       oldest.workflow_runs.forEach((run) => selected.set(run.id, { run, fileName, whole: false }));
     }
   }
-  findings.count(`logs:${repository}`, "retentionDays", retentionDays);
+  findings.count(`logs:${repository}`, "retentionDays", retainedDays);
   return capped([...selected.values()], options.limit);
 }
 
@@ -839,7 +848,7 @@ function renderRawResults(findings, options, state) {
         .join(", "),
     ]);
   return [
-    `State: ${state}. Options: surfaces ${options.surfaces.join(",")}; hash keys ${options.withHashKeys}; values ${!options.noValues}; logs per workflow ${options.logsPerWorkflow}+${options.oldestPerWorkflow}; artifact budget ${options.artifactBudgetMb} MB; limit ${options.limit}.`,
+    `State: ${state}. Options: surfaces ${options.surfaces.join(",")}; hash keys ${options.withHashKeys}; values ${!options.noValues}; logs per workflow ${options.logsPerWorkflow} newest, ${options.oldestPerWorkflow} from the middle and ${options.oldestPerWorkflow} oldest; artifact budget ${options.artifactBudgetMb} MB; limit ${options.limit}.`,
     `## Live value hits (${live.length})`,
     live.length > 0
       ? table(
