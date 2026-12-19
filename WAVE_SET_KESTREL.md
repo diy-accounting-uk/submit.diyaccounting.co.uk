@@ -19,7 +19,7 @@ The operator's words take tasks from held plans into this set, so the `wave-set`
 
 ## Status
 
-approved 2026-12-19 (/collab-loop kestrel). Building W1 in submit and spreadsheets; homebrew W1 and the beside tasks dispatched.
+approved 2026-12-19 (/collab-loop kestrel). Building W1 in submit and spreadsheets. homebrew W1: PR diy-accounting-uk/homebrew-diya-gl#4, checks green. Beside: TD48 3f8a2ba1be and IXL1 d27a0859d8 on main; LIC3, LKD1 and SEC14's private line in the private repository; TD47 running.
 
 ## The goal
 
@@ -61,7 +61,7 @@ Left out, with the reason:
 | size | TD49 | Sonnet | `scripts/check-file-sizes.mjs`, `.file-size-baseline.json`, `scripts/batch-check.sh`, `.github/workflows/test.yml`, its unit test |
 | marketing | MKT2 | Sonnet | `web/marketing/brand/tokens.css` and the generated `diya-gl-*` social images |
 
-State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Integrator: anvil, from the first landing.
+State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Landed on `claude/kestrel-w01`: SEC14 daf59e1269, MKT2 8aed0f6ee2, CIS1 714210618c, TD46 1f5f4c4f6c and 187ce5389c (restore-drill.sh's own `date -d`; 13 of 13 pass on macOS). Rows land on the laptop while they share no file; no integrator.
 
 **W2 (look wave)**
 
@@ -69,7 +69,7 @@ State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: wor
 |---|---|---|---|
 | look | LOOK2, AA17, AA33 | Sonnet | `web/public/videos/**` frames, `web/public/videos/publish.json`, `web/public/guide.html` (by `npm run build:static-content`) |
 
-The look batch also runs the `visual-review` skill on MKT2's new social images. State: pending.
+The look batch also runs the `visual-review` skill on MKT2's new social images. State: building 2026-12-19, local agent (the capture artifacts download with the laptop's `gh`), worktree `.claude/worktrees/kestrel-look` from W1 8aed0f6ee2; it touches no W1 file.
 
 ### spreadsheets
 
