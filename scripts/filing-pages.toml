@@ -9,18 +9,18 @@
 [[page]]
 file = "vat-return-from-a-spreadsheet.html"
 activity = "submit-vat"
-video = "submit-return"
+video = "vat-from-excel-self-employed"
 title = "VAT return from a spreadsheet - DIY Accounting Submit"
 heading = "How to file a VAT return from a spreadsheet"
 subtitle = "Send the nine boxes from your spreadsheet to HMRC under Making Tax Digital"
 description = "How to file a VAT return from a spreadsheet with HMRC under Making Tax Digital: what you need, the steps with screenshots, the price and the free pass."
-summary = "Submit sends the nine boxes of your VAT return to HMRC. You keep your records in your own spreadsheet, work out the boxes there, and enter the figures here. HMRC sends back a receipt with a Form Bundle Number."
+summary = "Submit sends the nine boxes of your VAT return to HMRC. You keep your records in a DIY Accounting spreadsheet or a DIYA-GL book: one business's sales, purchases and bank lines. On the VAT form you choose that file, Submit takes the nine figures from it, and you check them before you file. HMRC sends back a receipt with a Form Bundle Number."
 action = { label = "File a VAT return", href = "hmrc/vat/submitVat.html" }
 compared_in = "mtd-vat-bridging-software-compared.html"
-pictures_note = "These pictures come from HMRC's test service, which uses periods from 2017. Your screen shows your own periods."
+pictures_note = "These pictures come from a practice run with made-up records. Your screen shows your own periods and figures."
 before = [
   "Your VAT registration number.",
-  "The figures for the nine boxes of the period, worked out in your spreadsheet.",
+  "Your records for the period, saved in a DIY Accounting spreadsheet, a package zip or a DIYA-GL book.",
   "A Government Gateway user ID and password, to give Submit permission to send your returns to HMRC.",
   "A Google or Microsoft account to sign in to Submit.",
 ]

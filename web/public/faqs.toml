@@ -13,7 +13,7 @@ answer = """
 1. Sign in with your Google or Microsoft account.
 2. Open **Check VAT obligations** to see which periods need a return.
 3. Click **Submit VAT Return** on the home page.
-4. Enter your figures in Boxes 1 to 9. Boxes 3 and 5 calculate for you.
+4. Choose your DIY Accounting spreadsheet, package zip or DIYA-GL book. Submit fills Boxes 1 to 9 from it. Check each figure.
 5. Tick the declaration that the information is true and complete.
 6. Click **Submit**. HMRC asks you to authorise the submission.
 7. Save your receipt. It shows the HMRC Form Bundle Number.
@@ -54,7 +54,7 @@ answer = """
 | 8 | Total value of supplies to EU excluding VAT (usually £0 post-Brexit) |
 | 9 | Total value of acquisitions from EU excluding VAT (usually £0 post-Brexit) |
 
-You enter Boxes 1, 2, 4, 6, 7, 8 and 9. Boxes 3 and 5 are calculated for you.
+When you choose your records file, Submit takes Boxes 1, 2, 4, 6, 7, 8 and 9 from it. Boxes 3 and 5 are always calculated for you.
 """
 keywords = ["box", "boxes", "box 1", "box 2", "box 3", "box 4", "box 5", "box 6", "box 7", "box 8", "box 9", "what goes", "which box", "vat return", "fields"]
 priority = 3
