@@ -407,6 +407,10 @@ jobs:
           point_of() {
             awk -F'\t' -v t="$1" '$1 == t && $2 == "copied" { print $6 }' /tmp/restore-drill-copies.tsv | tail -1
           }
+          # Seconds since the epoch of an ISO time. BSD date has no -d, so node reads the time.
+          epoch_of() {
+            node -e 'const t = Date.parse(process.argv[1]); if (Number.isNaN(t)) process.exit(1); console.log(Math.floor(t / 1000));' "$1"
+          }
 
           if [ "$(result_of prod-env-erasures)" != "pass" ]; then
             echo "FAIL: the erasure record did not restore into ${RECORD_COPY_TABLE}, so nobody can be erased again."
@@ -422,7 +426,7 @@ jobs:
             [ "$(result_of "$SOURCE_TABLE")" = "pass" ] || continue
             POINT=$(point_of "$SOURCE_TABLE")
             NOTE="-"
-            if [ "$(date -d "$RECORD_POINT" +%s)" -lt "$(date -d "$POINT" +%s)" ]; then
+            if [ "$(epoch_of "$RECORD_POINT")" -lt "$(epoch_of "$POINT")" ]; then
               NOTE="record copy taken ${RECORD_POINT}, before this point: erasures in between are not named"
             fi
 
@@ -437,7 +441,7 @@ jobs:
             echo "=== ${TARGET_TABLE}: ${COUNT} erased after ${POINT} ==="
             RESULT="erased-again"
             # The record names an erasure after this point, so this table must erase at least one person again.
-            if [ -n "${LATEST_ERASURE:-}" ] && [ "$(date -d "$LATEST_ERASURE" +%s)" -gt "$(date -d "$POINT" +%s)" ] && [ "$COUNT" -eq 0 ]; then
+            if [ -n "${LATEST_ERASURE:-}" ] && [ "$(epoch_of "$LATEST_ERASURE")" -gt "$(epoch_of "$POINT")" ] && [ "$COUNT" -eq 0 ]; then
               echo "FAIL: the record holds an erasure at ${LATEST_ERASURE}, after ${POINT}, and none was erased again from ${TARGET_TABLE}."
               RESULT="none-erased"
               ERASURE_STATUS=1
