@@ -251,11 +251,27 @@ for the one that is live (the apex and the probes point at it). One row per depl
 
 | Env | Deployment | Stacks | Created (UTC) | Live | Goes when | Follow-up |
 
-- ci sets self-destruct on their own: `SelfDestructStack` fires on the schedule
-  `selfDestructDelayHours` hours after creation (`deploy.yml`'s default is 4; the
-  `cdk.json` value applies only to a local synth), and
-  `destroy-ci.yml` sweeps leftovers on its cron (`34 2,4,6,8,10,12 * * *` UTC). `Goes when` is
-  creation plus the delay, or the next sweep if that has passed.
+- ci sets self-destruct on their own, by two mechanisms with different rules. Work out
+  `Goes when` from both:
+  - **The self-destruct.** `SelfDestructStack`'s rule `<set>-app-sd-schedule` fires at fixed
+    times: first `selfDestructDelayHours` after creation (`deploy.yml`'s default is 4; the
+    `cdk.json` value applies only to a local synth), then every `selfDestructDelayHours` at the
+    same minute (`aws --profile diya-submit-ci events list-rules --name-prefix <set>-app-sd`
+    gives the cron, such as `cron(59 2/4 * * ? *)`). At each firing it skips the set when the
+    set is the live ci set (`/submit/ci/last-known-good-deployment`) and that pointer was set
+    less than 12 hours ago (`LAST_KNOWN_GOOD_PROTECTION_HOURS`, `SelfDestructStack.java`), or
+    when a deploy's claim younger than 3 hours holds `/submit/ci/slots/<set>`. Read the
+    pointer's time with `aws --profile diya-submit-ci ssm get-parameter --name
+    /submit/ci/last-known-good-deployment --query Parameter.LastModifiedDate`.
+  - **The sweep.** `destroy-ci.yml` sweeps on its cron (`34 2,4,6,8,10,12 * * *` UTC) and
+    removes a set at least 8 hours old (`SELF_DESTRUCT_SWEEP_MIN_AGE_HOURS`), but never the
+    live ci set, however old.
+  - So `Goes when` for a set that is not the live ci set is the first self-destruct firing at
+    or after creation plus the delay, or the first sweep after it is 8 hours old if that is
+    sooner. For the live ci set it is the first self-destruct firing at or after the pointer's
+    time plus 12 hours; the sweep never takes it. A set that a deploy still builds is not yet
+    the live ci set, but becomes it when that deploy promotes it, so give both times when the
+    deploy's outcome is open. Name the firing time, not an interval.
 - A prod deploy removes the set it replaced: `deploy-finish.yml` dispatches `destroy-prod.yml`
   for the previous set when the new one is live. List only the sets the `list-stacks` read of
   this render returns, and read `gh run list --workflow destroy-prod.yml --limit 3` before a
