@@ -19,7 +19,7 @@ The operator's words take tasks from held plans into this set, so the `wave-set`
 
 ## Status
 
-approved 2026-12-19 (/collab-loop kestrel). Submit: PR #973 merged 14:40Z (a92cc744eb); TD49, SEC16 and TD46 proved; CIS1's proof failed, and its remainder is on `NEXT.md`. Spreadsheets: PR #257 merged (474ae362d); its generators and the deploy 50522621573 passed; the pinned SE example merged as PR #258 (a61c09ce). homebrew: PR #4 merged (ff2b46179), proof green (update-formula.yml 50497960299). Beside: VSP1 (PR #974) and the VAT form notice (PR #975) merged; TD47, TD48, IXL1, LIC3 and LKD1 done. Left: BMN11 part 8 on submit PR #976; SEC14's proof scan (running); DEP11's proof (the next spreadsheets nightly `update` green).
+approved 2026-12-19 (/collab-loop kestrel). Submit: PR #973 merged 14:40Z (a92cc744eb); TD49, SEC16 and TD46 proved; CIS1's proof failed, and its remainder is on `NEXT.md`. Spreadsheets: PR #257 merged (474ae362d); its generators and the deploy 50522621573 passed; the pinned SE example merged as PR #258 (a61c09ce). homebrew: PR #4 merged (ff2b46179), proof green (update-formula.yml 50497960299). Beside: VSP1 (PR #974) and the VAT form notice (PR #975) merged; TD47, TD48, IXL1, LIC3 and LKD1 done. SEC14 proved: the secret scan of 2026-12-19 lists none of the 9 accepted matches. Left: BMN11 part 8 on submit PR #976; DEP11's proof (the next spreadsheets nightly `update` green).
 
 ## The goal
 
