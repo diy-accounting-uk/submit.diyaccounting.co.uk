@@ -342,6 +342,9 @@ jobs:
       - name: Check external actions are pinned to a commit SHA
         run: node scripts/check-action-pins.mjs
 
+      - name: Check tracked code files are within the size limit
+        run: node scripts/check-file-sizes.mjs
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
