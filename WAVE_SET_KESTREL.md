@@ -61,7 +61,7 @@ Left out, with the reason:
 | size | TD49 | Sonnet | `scripts/check-file-sizes.mjs`, `.file-size-baseline.json`, `scripts/batch-check.sh`, `.github/workflows/test.yml`, its unit test |
 | marketing | MKT2 | Sonnet | `web/marketing/brand/tokens.css` and the generated `diya-gl-*` social images |
 
-State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Landed on `claude/kestrel-w01`: SEC14 daf59e1269, MKT2 8aed0f6ee2, CIS1 714210618c, TD46 1f5f4c4f6c and 187ce5389c (restore-drill.sh's own `date -d`; 13 of 13 pass on macOS). Rows land on the laptop while they share no file; no integrator.
+State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Landed on `claude/kestrel-w01`: SEC14 daf59e1269, MKT2 8aed0f6ee2, CIS1 714210618c, TD46 1f5f4c4f6c and 187ce5389c (restore-drill.sh's own `date -d`; 13 of 13 pass on macOS). TD49 6b1b48564a, SEC16 f21c4adc63, capabilities f6be9e0af1. Rows land on the laptop while they share no file; no integrator. Gate: worker bugle, `scripts/batch-check.sh claude/kestrel-w01` at f6be9e0af1, started 11:28Z.
 
 **W2 (look wave)**
 
