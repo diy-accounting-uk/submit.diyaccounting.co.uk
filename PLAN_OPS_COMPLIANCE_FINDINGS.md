@@ -13,7 +13,7 @@
 
 ## Status
 
-Started 2026-12-18. CMP1 to CMP5 merged by PR #969 (`1ec3df60`); Both runs read PASS on prod on 2026-12-18; PR #971 published them. CMP1 to CMP6 are done; CMP4F and CMP5F stay held for the operator's word. The reports are for the reply to HMRC on Initiate payment (OPAY2). The fraud prevention header status report is `../private.diyaccounting.co.uk/hmrc/vat/FPH_STATUS_2026-12-18.md`.
+Started 2026-12-18. CMP1 to CMP6 are merged (PR #969 `1ec3df60`, PR #971), and both runs read PASS on prod on 2026-12-18. CMP4F and CMP5F are the open tasks, held for the operator's word. The reports are for the reply to HMRC on Initiate payment (OPAY2). The fraud prevention header status report is `../private.diyaccounting.co.uk/hmrc/vat/FPH_STATUS_2026-12-18.md`.
 
 ## The runs
 
@@ -21,14 +21,7 @@ Started 2026-12-18. CMP1 to CMP5 merged by PR #969 (`1ec3df60`); Both runs read 
 
 ## Tasks
 
-| Task | Finding | Action |
-|---|---|---|
-| CMP1 | ESLint security: 2 errors (`app/lib/originVerifiedEntry.js:99`, `web/public/lib/company-books.js:127`) | Fix |
-| CMP2 | axe best-practice "region" on 19 Income Tax pages (`.status-working-label`, `web/public/lib/utils/status-bubble.js`) | Fix |
-| CMP3 | ZAP medium: no `base-uri` in the CSP (`EdgeStack.java`) | Fix; needs a full deploy |
-| CMP4 | ZAP medium: no subresource integrity on `/widgets/page-chrome.js` | Accepted risk in `.zap-rules.tsv`: our own script on our own origin |
-| CMP5 | retire.js high and medium: DOMPurify 3.4.17 in the API docs' Swagger UI bundle | Accepted risk in `.retireignore.json`: the page renders only our own API specification |
-| CMP6 | Both compliance runs again after CMP1 to CMP5 are on prod; publish the reports under `web/public/tests/` | After the deploy |
+CMP1 to CMP6 (the fixes of the ESLint, axe and ZAP base-uri findings, the two accepted risks in `.zap-rules.tsv` and `.retireignore.json`, and the published reports) are merged. The open tasks are the two below.
 
 ## Held off the board
 
