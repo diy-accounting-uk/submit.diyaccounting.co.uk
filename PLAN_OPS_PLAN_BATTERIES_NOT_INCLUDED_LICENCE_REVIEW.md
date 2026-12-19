@@ -31,7 +31,7 @@
 
 ## Status
 
-Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC1 and LIC3 are also on `NEXT.md` (operator, 2026-12-18). None starts until the operator says which.
+Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC1 is also on `NEXT.md` (operator, 2026-12-18); LIC3's list is done, and OLIC3, the operator's marks on it, is held here. None starts until the operator says which.
 
 ## The rule that orders the work
 

@@ -19,7 +19,7 @@ The operator's words take tasks from held plans into this set, so the `wave-set`
 
 ## Status
 
-approved 2026-12-19 (/collab-loop kestrel). Submit: PR #973 merged 2026-12-19 14:40Z as a92cc744eb; ci proofs TD49 and SEC16 passed, TD46 running (restore drill 50498044941), CIS1 failed (its remainder goes to the next set); prod proofs after `main`'s deploy. Spreadsheets: `claude/kestrel-set` 284a3177d gated GREEN on jetty (npm test VERDICT GREEN, 861 browser tests) and pushed as PR #257. homebrew: PR #4 merged (ff2b46179), proof green (update-formula.yml 50497960299). Beside: TD48 3f8a2ba1be and IXL1 d27a0859d8 on main; LIC3, LKD1 and SEC14's private line in the private repository; TD47 running.
+approved 2026-12-19 (/collab-loop kestrel). Submit: PR #973 merged 14:40Z (a92cc744eb); TD49, SEC16 and TD46 proved; CIS1's proof failed, and its remainder is on `NEXT.md`. Spreadsheets: PR #257 merged (474ae362d); its generators and the deploy 50522621573 passed; the pinned SE example merged as PR #258 (a61c09ce). homebrew: PR #4 merged (ff2b46179), proof green (update-formula.yml 50497960299). Beside: VSP1 (PR #974) and the VAT form notice (PR #975) merged; TD47, TD48, IXL1, LIC3 and LKD1 done. Left: BMN11 part 8 on submit PR #976; SEC14's proof scan (running); DEP11's proof (the next spreadsheets nightly `update` green).
 
 ## The goal
 
