@@ -48,6 +48,8 @@ The diya-gl.co.uk tasks (the DGU tasks of `PLAN_PRODUCT_DIYA_GL_USABILITY.md`) f
 
 ## In flight
 
+- [ ] **VMK3. Product design pages for `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`.** A sub-agent (the keying design agent, Opus, started 2026-12-19) makes round 1 as the DIYA Ledger rounds were made: static pages for each screen of the VAT and Income Tax journeys on Submit and diya-gl.co.uk, rendered at 1440, 390 and 320 wide with axe-core, an index, a brief and notes, in `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/round1/`. Then two zero-context reviews (`ui-ux-pro-max`, `frontend-design`) and a design canvas page. Done when the pages, the reviews and the canvas link are in the plan's "The design" section. **Source**: operator, 2026-12-19. **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 private pages. **Repository**: private.
+
 - [ ] **VMK2. `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md` covers Income Tax and the journeys closest to today's.** A sub-agent (the Income Tax keying agent, Opus, started 2026-12-19) extends the plan: Income Tax's submissions, a one-page summary entry on diya-gl.co.uk by business category with a saved copy in the browser, a sparse DIYA-GL book for a new user with box figures only, a picture of the spreadsheet beside the load button, and the videos and help for three routes. Done when the extended plan is on `main`; the plan stays held off the board. **Source**: operator, 2026-12-19. **Owner**: Claude Code. **Model**: Opus. **Size**: 1 file. **Repository**: submit.
 
 
