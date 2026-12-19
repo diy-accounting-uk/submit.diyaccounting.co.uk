@@ -132,22 +132,22 @@ Recordings run one at a time under the simulator lock. `visual-review` also judg
 | Batch | Tasks, in order | Model | Files the batch owns |
 |---|---|---|---|
 | shell | DGU1, DGU4 | Sonnet | `web/diya-gl.co.uk/public/shell.js`, `public/autosave.js`, `public/index.html`, `public/company-book.js`, the `newBook` and `emptyState` parts of `public/products/*.js` |
-| reader | AIP1, AIP2 | Sonnet | `app/lib/xlsx-exporter.js`, `app/lib/book-checks.js`, `app/lib/book-checks/se.js`, `app/lib/anchors/ltd.js`, `app/lib/diya-gl-schema.js` |
-| cache | AIP3 | Opus | `app/lib/cached-values.js`, the `write-workbook` command |
-| mcpb | AIP7 | Sonnet | `.github/workflows/publish-diya-gl.yml`, the `.mcpb` build script and `manifest.json`, the file's address on the site |
+| reader | AIP1, AIP2 | Sonnet | `app/lib/xlsx-exporter.js`, `app/lib/book-checks.js`, `app/lib/book-checks/se.js`, `app/lib/anchors/ltd.js`, `app/lib/diya-gl-schema.js`, `app/lib/mcp/diya-gl-tools.js` (`extract_book`), `app/bin/export.js` |
+| cache | AIP3 | Opus | `app/lib/cached-values.js`, `app/bin/write-workbook.js` |
+| mcpb | AIP7 | Sonnet | `.github/workflows/publish-diya-gl.yml`, the `.mcpb` build script and its `manifest.json` (the tool descriptions in the customer's words go there, not in `diya-gl-tools.js`), the file's address on the site |
 | templates | DGC1 | Sonnet | `app/lib/app-resources.js` and its test |
 | export | OWB1 (the writer's part) | Opus | `app/lib/diya-gl-loader.js` when the writer is the cause |
 | embeds | YT11 (the download pages) | Sonnet | the download pages of the spreadsheets site |
 | workflows | TD45 (spreadsheets' clusters) | Sonnet | the workflow files of each failing cluster |
 
-The diya-gl bundle is generated: on a conflict take either side and run `node scripts/build-diya-gl-bundle.mjs`. State: pending.
+AIP1's answer on diya-gl.co.uk comes from the library through the bundle; a `shell.js` change it needs rides the shell batch as its own commit. A TD45 fix in `publish-diya-gl.yml` rides the mcpb batch. The diya-gl bundle is generated: on a conflict take either side and run `node scripts/build-diya-gl-bundle.mjs`. State: pending.
 
 **W2**
 
 | Batch | Tasks, in order | Model | Files the batch owns |
 |---|---|---|---|
 | shell | DGU5, DGU9 | Sonnet | `shell.js`, `diya-gl.css` |
-| edits | AIP4 | Sonnet | the library's list of named edits, the history and undo, `diya-gl edit` |
+| edits | AIP4 | Sonnet | the library's list of named edits, the history and undo, `app/bin/edit.js`, `app/lib/mcp/diya-gl-tools.js` (`edit_lines`) |
 | checks | DGU3 | Opus | `app/lib/book-checks.js`, `public/products/ltd-ledger.js`, `public/products/se.js`, the two settlement-helper tests |
 | licence | LIC1 (spreadsheets' fixes) | Sonnet | the files that LIC1's report names, never `calc-chain.js` or `diya-gl-loader.js` |
 
@@ -159,8 +159,8 @@ State: pending.
 |---|---|---|---|
 | shell | DGU6, DGU8 | Opus | `shell.js`, `public/edits.js`, `public/data.js`, the new `public/paste-lines.js` |
 | checks | AIP5 | Sonnet | `app/lib/book-checks.js`, `app/lib/book-checks/ltd.js` |
-| save | AIP6 | Opus | `cell_changes`, `save_workbook` and `set_cells` in the library and its MCP server |
-| cash | DGU21 | Opus | `app/lib/book-checks/se.js`, `app/lib/diya-gl-new-book.js`, `app/lib/calculators/se.js`, `se-derivations.js`, `bst.js`, `app/templates/se/`, `app/templates/bst/` |
+| save | AIP6 | Opus | `cell_changes`, `save_workbook` and `set_cells` in the library, `app/lib/mcp/diya-gl-tools.js`, `app/lib/mcp/server.js` |
+| cash | DGU21 | Opus | `app/lib/book-checks/se.js`, `app/lib/diya-gl-new-book.js`, `app/lib/calculators/se.js`, `app/lib/calculators/se-derivations.js`, `app/lib/calculators/bst.js`, `app/templates/se/`, `app/templates/bst/` |
 
 State: pending.
 
