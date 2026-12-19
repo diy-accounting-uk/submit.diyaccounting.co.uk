@@ -21,6 +21,8 @@
 
 > Also pull all the tasks from those plans from the board (operator, 2026-12-18)
 
+> change ixrbl in the plan so that it is pulled out to a new repository. Then review both spreadsheets and submit to see what other opertunities are there to pull a substantial chunk of code into a new repo and open source it. This can include infrastructure, build and pipeline libraries as well as app libraries. (operator, 2026-12-19)
+
 ## Status
 
 Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC1 and LIC3 are also on `NEXT.md` (operator, 2026-12-18). None starts until the operator says which.
@@ -30,7 +32,7 @@ Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, 
 LIC4 starts the new repositories from one commit of each old repository's tree. So every change that the new histories must show is made in the old repositories first, and is on `main` and live, before LIC4 starts:
 
 - the fraud prevention header strip is out of Submit, published from the private repository, and prod runs with it (BNI1a, BNI1b, BNI1c);
-- the iXBRL library is extracted and published from the old Submit repository, and Submit uses the published version (IXL1, IXL2);
+- the iXBRL library is in its own repository, `diya-ixbrl`, published to npm from there, and Submit uses the published version (IXL1, IXL2);
 - every material and licence correction is merged (LIC1), the stale documents that the operator chose are removed (LIC3), and the licensing files match the final trees (LIC2).
 
 ## Order
@@ -38,8 +40,8 @@ LIC4 starts the new repositories from one commit of each old repository's tree. 
 | Wave | Tasks | Runs after | Why this order |
 |---|---|---|---|
 | 1 | LIC1, LIC3, IXL1, BNI1a | nothing | Reviews, a proposal and the private package: none changes a file the others change |
-| 2 | BNI1b; IXL2; LIC3's removals | BNI1a for BNI1b; IXL1 and the operator's choice for IXL2; the operator's choice for the removals | BNI1b and IXL2 both change Submit: different modules and callers, one wave set or two PRs merged in turn |
-| 3 | BNI1c; LIC2 | BNI1b on prod; BNI1b, IXL2 and LIC1's fixes merged | LIC2 checks the licensing files of the final trees, including the new Apache-2.0 layer of the iXBRL library and BNI1b's licence sentence |
+| 2 | BNI1b; IXL2; LIC3's removals | BNI1a for BNI1b; IXL1, the operator's go and the `diya-ixbrl` repository for IXL2; the operator's choice for the removals | BNI1b and IXL2 both change Submit: different modules and callers, one wave set or two PRs merged in turn. IXL2's first release from `diya-ixbrl` goes before its Submit pull request |
+| 3 | BNI1c; LIC2 | BNI1b on prod; BNI1b, IXL2 and LIC1's fixes merged | LIC2 checks the licensing files of the final trees, including `diya-ixbrl`'s licence files and BNI1b's licence sentence |
 | 4 | LIC4 | LIC1, LIC2, LIC3 removals, BNI1b and IXL2 merged and live; BNI1c's deploy proofs; the four LIC4 decisions | The first commit of each new repository holds the final trees |
 
 BNI1c's Developer Hub reading ("Correct" for the month after the prod deploy) waits on its own and does not hold LIC4.
@@ -48,7 +50,7 @@ BNI1c's Developer Hub reading ("Correct" for the month after the prod deploy) wa
 
 | File | Changed by | Rule |
 |---|---|---|
-| Submit `LICENSE`, `LICENSING.md`, `NOTICE` | BNI1b (the licence sentence), IXL2 (the library's licence layer), LIC1 (attributions), LIC2 (the check) | LIC2 runs last and checks them all |
+| Submit `LICENSE`, `LICENSING.md`, `NOTICE` | BNI1b (the licence sentence), IXL2 (the iXBRL modules leave Submit; `NOTICE` names the dependency), LIC1 (attributions), LIC2 (the check) | LIC2 runs last and checks them all |
 | Submit `package.json` | BNI1b (`closed:install`, the `prepare` hook), IXL2 (the library dependency) | Merge one before the other is branched, or carry both in one wave set |
 | `IdentityStack.java` | BNI1a (the publish role for the private repository), LIC4 (every OIDC trust policy names a repository) | LIC4's cut-over renames the private repository's role subject with the rest |
 | The private repository | BNI1a (its first workflow and `packages/`), LIC3 (removals), LIC4 (its new name) | LIC4 moves the publish workflow with the repository |
@@ -153,12 +155,11 @@ Each builder takes a new `software: { name, version }` option for the `NameProdu
 | Item | Proposal | Other choices |
 |---|---|---|
 | npm name | `@diy-accounting-uk/diya-ixbrl`: the scope of `@diy-accounting-uk/diya-gl` and the `diya-` prefix of LIC4 | `@diy-accounting-uk/ixbrl`; unscoped `diya-ixbrl`. All three were free on npm on 2026-12-19 |
-| Folder | `packages/ixbrl/` in Submit (IXL2) | |
-| Repository | `diya-ixbrl`, made in LIC4 from that folder | |
+| Repository | `diy-accounting-uk/diya-ixbrl`, public, made in IXL2 from one commit of the extracted tree | `packages/ixbrl/` in Submit first, and a repository in LIC4 |
 | Licence | Apache-2.0 | MIT; PolyForm Internal Use 1.0.0, the licence the modules have now |
 | CLI | `diya-ixbrl render <input.json>` and `diya-ixbrl check <file.xhtml>` | |
 
-Apache-2.0 matches the diya-gl engine (spreadsheets' `LICENSING.md`) and gives a patent grant. PolyForm Internal Use stops a bookkeeping vendor from putting the library in a product that it distributes, so the people the library is for cannot use it. The Apache layer goes in Submit's `LICENSING.md` (IXL2); `TRADEMARKS.md` still covers the name. LIC1 checks the licence terms of the FRC taxonomy and HMRC's CT computations taxonomy for the two concept lists before IXL2 ships them.
+Apache-2.0 matches the diya-gl engine (spreadsheets' `LICENSING.md`) and gives a patent grant. PolyForm Internal Use stops a bookkeeping vendor from putting the library in a product that it distributes, so the people the library is for cannot use it. The new repository holds only Apache-2.0 files from its first commit, so its declared licence matches every version of every file, as LIC4 requires; the PolyForm history stays in Submit. A copy of `TRADEMARKS.md` covers the name. LIC1 checks the licence terms of the FRC taxonomy and HMRC's CT computations taxonomy for the two concept lists before IXL2 ships them.
 
 #### 3. Who it attracts and where they find it
 
@@ -199,13 +200,14 @@ From April 2028 every UK company files its accounts in iXBRL with commercial sof
 | Task | Work | Size | Model |
 |---|---|---|---|
 | IXL2a | Remove the Submit couplings in place: the `software` option, the optional logger, `daysInclusive` copied in, the browser bundle of the notes checks. No change to the output | ~15 files | Opus |
-| IXL2b | `packages/ixbrl/`: move the modules, fixtures, tests and cases; `package.json` with `files` and `exports`; README, `NOTICE`, Apache-2.0 headers on the moved files; the 9 callers import the package; the `LICENSING.md` layer | ~60 files, most of them moves | Opus |
+| IXL2b | Create `diya-ixbrl` (the operator approves the creation): its first commit holds the modules, fixtures, tests and cases; `package.json` with `files` and `exports`; README, `LICENSE`, `NOTICE`, `TRADEMARKS.md`, Apache-2.0 headers; its own CI (tests, Prettier, ESLint, the structure check), Dependabot and a ruleset like Submit's | ~50 files in the new repository | Opus |
+| IXL2e | Submit takes the published package at an exact version: the 9 callers import it, the moved files and their tests leave Submit, the browser bundle of the notes checks reads the package, and the Companies House review and the filing tests run against it | ~45 files, most of them removals | Opus |
 | IXL2c | The CLI and its examples | ~6 files | Sonnet |
-| IXL2d | The publish workflow: test, then publish to npmjs.com with provenance on merge to `main` | ~2 files | Sonnet |
-| OIXL2 | The operator sets up npm trusted publishing for the package, or an npm token as a GitHub secret | operator | |
+| IXL2d | The publish workflow in `diya-ixbrl`: test, then publish to npmjs.com with provenance on a version tag | ~2 files | Sonnet |
+| OIXL2 | The operator approves the creation of `diya-ixbrl` and sets up npm trusted publishing for it, or an npm token as its GitHub secret | operator | |
 | IXL3 | The MCP tool `render_accounts_ixbrl` and the sample page | ~8 files | Sonnet |
 
-Upkeep: one release for each new FRC suite (each year) and each HMRC CT computations release. Submit already does this work for its own filings; the library adds a release, a changelog line and its issues.
+Upkeep: one release for each new FRC suite (each year) and each HMRC CT computations release, then a pull request in Submit that moves its pin. A change that a Submit form needs is two pull requests in order: the library release, then Submit. The repository has no cloud worker pool, so its tasks run on the laptop until one is made.
 
 #### 7. Risks
 
@@ -231,9 +233,9 @@ Upkeep: one release for each new FRC suite (each year) and each HMRC CT computat
 
 **The operator's answers (2026-12-19):** Go: hold. Licence: Apache-2.0. npm name: `@diy-accounting-uk/diya-ixbrl`. First release: all five modules. Extras and Publish are open until IXL2 starts.
 
-### IXL2: extract and publish, in the old repositories
+### IXL2: extract into a new repository and publish
 
-Held by the operator (2026-12-19) until the operator says go. When it starts: IXL2a to IXL2d of the proposal's cost table, and OIXL2. The library moves into its own folder in Submit (`packages/ixbrl/`), with its tests and examples; a workflow in Submit publishes it to npmjs.com on merge; Submit's 9 callers import the published version. LIC4 then gives the library a repository of its own, by the naming scheme, from the same tree.
+Held by the operator (2026-12-19) until the operator says go. When it starts: OIXL2, then IXL2a in Submit (the couplings removed in place, output unchanged), IXL2b and IXL2c in the new repository `diya-ixbrl`, IXL2d its publish workflow and the first release, then IXL2e in Submit, which takes the published version and removes the moved files. The repository is named by the scheme of LIC4's decision 1, so LIC4 does not create it again.
 
 ## Part C: licences, material and repositories (LIC1 to LIC4)
 
@@ -270,7 +272,7 @@ LIC1 and LIC3 run in wave 1 over the trees as they are, and LIC1 checks again th
 2. **History.** Recommendation: each new repository starts from one commit of the corrected tree; the old repository becomes private and archived, and keeps the history. The other choice rewrites history with `git filter-repo`, which keeps the commits but changes every hash.
 3. **The cloud repositories.** Recommendation: re-create them from the new repositories by `/new-cloud-session`, not by copy.
 4. **Cut-over.** The deploy workflows, OIDC trust policies (scoped to repository names), GitHub variables and secrets, branch rulesets, the CodeQL and Dependabot settings, the sync workflow to `diya-submit-plugin`, and every link to `github.com/diy-accounting-uk/<name>` move in one planned window per repository.
-5. **The iXBRL library's repository.** Recommendation: a repository of its own, named by the scheme in decision 1 (`diya-ixbrl`), created in LIC4 from IXL2's folder.
+5. **The iXBRL library's repository.** Decided (operator, 2026-12-19): `diya-ixbrl`, created in IXL2 before LIC4. LIC4 only checks that its name fits the scheme of decision 1.
 
 ## Tasks (held off the board)
 
@@ -287,7 +289,7 @@ The operator's steps, split from the machine tasks:
 - [ ] **IXL1. A proposal for a separate, public iXBRL library that attracts interest to Submit.** Write the proposal into Part B of `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`. It covers the modules (`accountsIxbrlCommon.js`, `microEntityAccountsIxbrl.js`, `smallCompanyAccountsIxbrl.js`, `ctComputationsIxbrl.js`, `ixbrlStructure.js`, ~4,400 lines, 10 callers), the name and licence, who it attracts and where they find it, what makes it worth using, the way back to Submit, the cost and the risks. Wave 1; unblocks IXL2. Proposal only: nothing is extracted or published until the operator chooses. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the proposal), Operator (the choice). **Model**: Opus. **Size**: 1 file. **Repository**: submit. **Wave set**: kestrel beside.
 - [ ] **BNI1a. The private package `@diya-private/fraud-prevention` and its publishing to CodeArtifact in ci and prod.** In the private repository: the package with the fraud prevention header strip (`buildFraudHeaders.js`, `hostedClientAddress.js`, `fraudPreventionHeaderRules.js`, `fraudPreventionHeaderShape.js`), its unit tests, the simulator's header validator (`app/http-simulator/routes/fraud-headers.js`) and the behaviour-test header lists; the private repository's first workflow, which tests and publishes the package on each merge to `main`. In Submit's CDK: the CodeArtifact domain and repository in submit-ci and submit-prod, a publish role in `IdentityStack.java` that trusts only the private repository's `main` (as the spreadsheets role at line 508 does), and read access for the deploy roles. Wave 1; unblocks BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~25 files. **Repository**: private, submit.
 - [ ] **BNI1b. Submit builds with the private header package and the strip leaves the public repository.** The switch `DIYA_FRAUD_PREVENTION_HEADERS` (default `false` in code; `true` in the operator's uncommitted `.env`, the cloud session variable, the ci and prod workflows and deploys); `npm run closed:install` from the `prepare` hook, which gets a CodeArtifact token with the caller's AWS credentials, installs the pinned version, and fails with a message without them; `app/lib/fraudPrevention.js` as the contract; the 67 importers moved to it (listed in Part A); AMT3 of `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` changes `mcpHttp.js` too, so the second to start lands on the first; the Docker build secret; the strip deleted; the sentence "The fraud prevention header modules of the deployed service are not in this repository." in `LICENSE` and `LICENSING.md`. Shares `package.json` with IXL2. Blocked on BNI1a. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~75 files. **Repository**: submit.
-- [ ] **IXL2. Extract the iXBRL library and publish it from the old Submit repository.** After the operator chooses from IXL1's proposal: the builders move to `packages/ixbrl/` in Submit with their tests and examples; a Submit workflow publishes the library to npmjs.com on merge; the 9 callers import the published version; the library's licence layer is added to `LICENSING.md`. Shares `package.json` with BNI1b. Blocked on OIXL1. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~30 files, from IXL1. **Repository**: submit.
+- [ ] **IXL2. Extract the iXBRL library into the new repository `diya-ixbrl` and publish it from there.** Held by the operator (2026-12-19). IXL2a to IXL2e of Part B's cost table: the couplings removed in Submit; `diya-ixbrl` created (OIXL2) with one Apache-2.0 first commit of the modules, tests and cases, its own CI and publish workflow; the first release on npmjs.com; Submit's 9 callers import the published version at an exact pin and the moved files leave Submit. Shares `package.json` with BNI1b. Blocked on the operator's go and OIXL2. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Opus. **Size**: ~50 files in `diya-ixbrl`, ~45 in Submit, from IXL1. **Repository**: submit, diya-ixbrl (new).
 - [ ] **BNI1c. The proofs of the private header package.** The private workflow publishes to both accounts; `npm ci` with the switch and no credentials fails with its message; the unit suite and `npm run test:postVatReturnFraudPreventionHeadersBehaviour-proxy` pass and HMRC's sandbox validator answers `VALID_HEADERS`; ci and prod deploy with the package. Then, waiting on its own, the Developer Hub shows the prod headers "Correct" for the month after the prod deploy. Blocked on BNI1b. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: 0 files. **Repository**: submit, private.
 - [ ] **LIC2. Every licensing artefact matches the top-level licence of its repository.** In each public repository, check `LICENSE`, `LICENSING.md`, `NOTICE`, `TRADEMARKS.md`, the `package.json` and `pom.xml` licence fields, the SPDX header of each source file, the licence lines on web pages, the npm and Docker package metadata, and any leftover GPL or AGPL text from before 2026-09-09. Spreadsheets has three layers (`LICENSING.md`: PolyForm, Apache-2.0 for diya-gl, CC-BY-4.0 for the format text); check each file against its layer. `licenceHeaders.test.js` in submit is the existing header check; extend the same check to the other repositories where they have none. Correct by PR per repository. Runs over the final trees: blocked on BNI1b, IXL2 and LIC1's fixes. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~30 files. **Repository**: all public repositories.
 - [ ] **LIC4. New repositories with consistent names, whose declared licences match every file and every version of it.** Create one new repository per product and per cloud worker, named by the scheme the operator picks in `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md` (recommendation `diya-<product>` and `diya-<product>-cloud-<codename>`). Each starts from one commit of the corrected tree, so that no earlier version under GPL or AGPL, or with a file LIC1 removes, is in its history. Move the deploy workflows, OIDC trust policies, variables, secrets, rulesets, the plugin sync and every link in one window per repository; archive the old repository as private. The operator approves the names and each creation. Blocked on LIC1, LIC2, LIC3's removals, BNI1b and IXL2 merged and live, BNI1c's deploy proofs, and the five decisions in the plan, so that every new history starts from the final trees. The iXBRL library gets its own repository here. **Source**: `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`, operator, 2026-12-18. **Owner**: Claude Code (the work), Operator (the decisions and the go). **Model**: Opus. **Size**: ~40 repositories and ~60 files. **Repository**: all.
