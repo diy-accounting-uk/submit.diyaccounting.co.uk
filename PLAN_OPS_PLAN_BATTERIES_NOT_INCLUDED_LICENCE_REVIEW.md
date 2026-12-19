@@ -229,9 +229,11 @@ Upkeep: one release for each new FRC suite (each year) and each HMRC CT computat
 | Extras | Library only; with the CLI; with the MCP tool and the sample page | Library and CLI in IXL2; IXL3 next |
 | Publish | npm trusted publishing; an npm token | Trusted publishing |
 
+**The operator's answers (2026-12-19):** Go: hold. Licence: Apache-2.0. npm name: `@diy-accounting-uk/diya-ixbrl`. First release: all five modules. Extras and Publish are open until IXL2 starts.
+
 ### IXL2: extract and publish, in the old repositories
 
-After the operator chooses from IXL1's proposal: IXL2a to IXL2d of the proposal's cost table, and OIXL2. The library moves into its own folder in Submit (`packages/ixbrl/`), with its tests and examples; a workflow in Submit publishes it to npmjs.com on merge; Submit's 9 callers import the published version. LIC4 then gives the library a repository of its own, by the naming scheme, from the same tree.
+Held by the operator (2026-12-19) until the operator says go. When it starts: IXL2a to IXL2d of the proposal's cost table, and OIXL2. The library moves into its own folder in Submit (`packages/ixbrl/`), with its tests and examples; a workflow in Submit publishes it to npmjs.com on merge; Submit's 9 callers import the published version. LIC4 then gives the library a repository of its own, by the naming scheme, from the same tree.
 
 ## Part C: licences, material and repositories (LIC1 to LIC4)
 
