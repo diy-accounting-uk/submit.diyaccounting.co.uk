@@ -41,7 +41,7 @@ Sources: the YouTube Data API `videos.list` statistics (the stored token has `yo
 | YT3 | New Companies House videos: confirmation statement variants, accounts against the deadline, dormant accounts | new `videos/*.json`, the video registry entries | machine |
 | YT4 | The shorts recorded portrait so YouTube shows them as Shorts | `videos/short-*.json`, `scripts/site-video-capture.js`, `videos/scene-script.schema.json` | machine |
 | YT6 | A pinned comment with the tagged task link, and end screens and cards to the next video, the family playlist and Subscribe, on the top videos and the micro-entity video. An end-screen or card link to a website needs the YouTube Partner Programme (500 subscribers, 3,000 watch hours; https://support.google.com/youtube/answer/6388789), so website links stay in the description and the pinned comment | YouTube Studio, through Claude in Chrome (operator, 2026-12-14) | machine-ask: the operator's browser and sign-in; a yes for each save |
-| YT7 | `yt-analytics.readonly` on the YouTube token, so traffic sources, watch time and card and end-screen clicks are measurable. The scope is in the code on prod (PR #954); left: the operator's re-consent and the token write to prod. | `OAUTH_SCOPES` in `scripts/youtube-upload.js:86`, then `scripts/google-reconsent.js --token youtube` | code: machine; the consent: the operator; the new token in Secrets Manager: a prod write on the operator's yes; the old token is never revoked |
+| YT7 | `yt-analytics.readonly` on the YouTube token, so traffic sources, watch time and card and end-screen clicks are measurable. The scope is in the code on prod (PR #954); left: the operator's re-consent and the token write to prod. | `OAUTH_SCOPES` in `scripts/youtube-upload.js:94` (it already holds `yt-analytics.readonly`), then `scripts/google-reconsent.js --token youtube` | code: machine; the consent: the operator; the new token in Secrets Manager: a prod write on the operator's yes; the old token is never revoked |
 | YT8 | Chapters on the 16 videos whose capture artifacts expired, when each is recorded again (the titles, descriptions, tags and the other chapters are applied, PR #954 and #958) | `videos/publish.json`, `scripts/youtube-upload.js` | machine; the sync on the operator's yes |
 | YT10 | A custom thumbnail per video (`thumbnails.set`; 16:9 JPG or PNG, at least 640 pixels wide, under 50 MB) | `scripts/youtube-upload.js`, the images | machine; intermediate and advanced features are Enabled in YouTube Studio's Feature eligibility (operator's screenshot, 2026-12-14) |
 | YT11 | The matching video embedded on each task page (`confirmation-statement.html`, the accounts pages, `company-filing-deadlines.html`, `mtd-calendar.html`) and on the spreadsheets download pages (BMN14 of `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md` changes the download page: one agent, or land one on the other) | `web/public/*.html`, `web/public/widgets/video-walkthrough.js`, the spreadsheets site | machine; visual-review |
@@ -57,6 +57,32 @@ Sources: the YouTube Data API `videos.list` statistics (the stored token has `yo
 | YT22 | The bookkeeping course as a video series: one video per lesson of MAN22 on the cheese shop ladder (L1 to L8), each ending on the live filing of that transaction in Submit (the VAT return on L3 and L6, the accounts and the Company Tax Return on L5 to L7); the series is "mapped to AAT learning outcomes", with no AAT logo and no claim of AAT's approval | new `videos/*.json`, a playlist per level | machine |
 | YT23 | "How to <task> in the UK, from scratch, with DIY Accounting": the records typed into a DIYA-GL book in the browser (no account), then the filing in Submit with the pass or bundle it needs; one video per task (a VAT return, a confirmation statement, micro-entity accounts, a Company Tax Return, a Self Assessment), each chaptered and cut into Shorts | new `videos/*.json`, `videos/publish.json` | machine; the filing steps on the simulator, the live filing only as the operator's own |
 | YT24 | Titles and descriptions in the languages of the site's non-UK visitors, through the Data API's `localizations`. The mechanism is on prod (PR #954); left: the lake read (`v_campaign_channels_daily`, CloudFront country) and the translated text. | `videos/publish.json`, `scripts/youtube-upload.js` | machine; the sync on the operator's yes |
+
+### Refinement (2026-12-19, submit `3b8eafaefc`)
+
+Model and size for each task, the human step split out, and the order. Facts the tasks share: the scene scripts are `videos/*.json` against `videos/scene-script.schema.json` (`npx vitest run app/unit-tests/video/scriptSchema.test.js`); there are 5 `videos/short-*.json`; recordings run on the simulator lane (`environment-name=simulator`) by `video-capture.yml`; `web/public/videos/publish.json` holds each video's id, chapters and activity; `node scripts/youtube-upload.js --sync-metadata` applies titles, tags and chapters as a dry run first, and the apply is the operator's yes. Only `web/public/mtd-calendar.html` of YT11's task pages embeds a video today. A Studio step through Claude in Chrome runs only in a session the operator starts for it, with a yes for each save.
+
+| Task | Model | Size | Human step | Order |
+|---|---|---|---|---|
+| YT3 | Sonnet | ~3 scene scripts and their recordings | — | first; YT13 rides it |
+| YT4 | Sonnet | ~8 files (the 5 short scripts, the capture script, the schema) | — | before YT12 |
+| YT6 | Opus (drives Studio) | Studio only | the operator's sign-in and a yes per save | after YT21's end cards; website links only in the description and the pinned comment until 500 subscribers |
+| YT7 | — | 0 files (the code is on prod) | **OYT7**: the operator runs `node scripts/google-reconsent.js --token youtube` and says yes to the token's write to prod | any time |
+| YT8 | Haiku | `videos/publish.json` | the sync's yes | as each video is recorded again |
+| YT10 | Sonnet | ~2 files and the images | the sync's yes | before YT18 |
+| YT11 | Sonnet | ~6 pages and the widget | — | with BMN14 (one agent, or the second lands on the first) |
+| YT12 | Opus (drives Studio) | Studio only | a yes per save | after YT4 |
+| YT13 | Sonnet | ~3 scene scripts | — | with YT3 |
+| YT14 | Haiku | 0 committed files (a read-only Keyword Planner call, the result in private) | — | before YT8's next titles |
+| YT16 | Sonnet | private drafts | **OYT16**: the operator posts each answer | weekly |
+| YT17 | — | 0 files | **OYT17**: the operator adds the walkthrough to TrustRadius after its profile exists | after the LinkedIn company page |
+| YT18 | Opus (drives Studio) | Studio only | a yes per save | after YT10 |
+| YT19 | Sonnet | ~5 files (the caption step, `publish.json`, the `/go/<id>` redirects) | — | before the next recordings, so they carry it |
+| YT20 | Sonnet | the scene scripts | the watermark in Studio, a yes | with YT19 |
+| YT21 | Sonnet | the scene scripts, `infra/google/gcp/youtube.toml` | end screens in Studio, a yes per save | with YT19 |
+| YT22 | Opus | ~8 scene scripts and a playlist | — | after YT19 to YT21, so the series carries them |
+| YT23 | Opus | ~5 scene scripts | the live filing, only as the operator's own | after YT19 to YT21 |
+| YT24 | Sonnet | `videos/publish.json` | the sync's yes | after a lake read of `v_campaign_channels_daily` by CloudFront country |
 
 Delivery: YT22 uses the course pages and the ladder workbooks, which are live. YT17's remainder is in the listings sitting (`LISTINGS_SITTING.md` names each video field). YT1 and YT2 are applied, so YT6's end screens and pinned comment can carry the tagged task links.
 
