@@ -18,7 +18,7 @@ name, then the wave and the batch that build the row, or `beside` for a row with
 with no such field is in no set. Anything touching code goes through a `claude/*` branch and PR;
 the operator merges.
 
-**Prod runs deployment prod-1108381** (PR #974, run 50516955522, 2026-12-19), with the VAT form notice of PR #975 deployed to it by the lean static deploy; prod-3a48f07 is building from PR #975 (run 50528981114). The analytics buckets are in submit-lake (240256170924).
+**Prod runs deployment prod-3a48f07** (PR #975, run 50528981114, live since 2026-12-19 19:57Z; prod-1108381 destroyed). The analytics buckets are in submit-lake (240256170924).
 **ci**: ci-set1 stands (created 2026-12-19 13:38Z) and is the live ci set (pointer set 18:49Z).
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
