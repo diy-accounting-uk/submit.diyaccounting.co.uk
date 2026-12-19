@@ -5,6 +5,8 @@
 
 **Status**: held off the board (operator, 2026-12-12 and 2026-12-16): no task of this plan is on `NEXT.md`, and each starts on the operator's word. The design is settled: the round 4 pages (`../private.diyaccounting.co.uk/engineering/diya-gl-product/round4/`) and the design canvas (section "The design") are the design of record, and where a page and a decision (LD1 to LD16) differ, the decision wins. The facts here are from diya-gl 1.2.119 (the npm release, which Submit pins), spreadsheets `main` at 76bf8a473 and submit `main` at 3cbb0b3974, read on 2026-12-17. The tasks changed on 2026-12-17 need a `/plan-review-loop` round before they go on the board.
 
+**The rule for diya-gl.co.uk and DIYA Ledger** (operator, 2026-12-19): diya-gl.co.uk fully exposes the features of the diya-gl JavaScript library in a browser, with immediate access to the data in entry grids, and generally a data-oriented view like the DIY Accounting spreadsheets. DIYA Ledger is a modern browser-based accounting product with a user-journey approach, backed by the same diya-gl library. So every kind of entry the library takes (lines, corrections, paste, payroll, opening balances, journals and bank statement files) is on diya-gl.co.uk. (Recorded from `PLAN_PRODUCT_DIYA_GL_USABILITY.md`, decision 4.)
+
 Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`.
 
 ## Operator assertions (verbatim)
