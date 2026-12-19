@@ -140,7 +140,9 @@ the batch check ends, I push", no wakeup and three expired Monitors: the loop st
       gate (see "Gates in the cloud"); by default the integrator runs the gate;
    2. the fixes for every red job of one CI round on the batch, as one task, so they ride one push
       (`/watch`, "Push discipline");
-   3. the next machine-only row of the wave in board order whose files no running task touches;
+   3. the next machine-only task of the wave in board order whose files no running task touches. A
+      task that has no `NEXT.md` row yet (a plan task of the set) gets its row in the same tick, in
+      `## In flight`, with its worker named ("When a task goes on the board", under Rules);
    4. a review of a landed row by a worker that did not build it.
    Send each task twice: `new-cloud-session.sh post <codename> <task-file>` (the record), then
    `SendMessage` to the worker's peer name with a short wake that names the file (`git show
@@ -347,6 +349,8 @@ commands take `--repo spreadsheets` for that pool:
   `pool-spreadsheets.txt` and `spreadsheets-cloud-$c` in place of `pool.txt` and `submit-cloud-$c`.
 
 ## Rules
+
+- **When a task goes on the board** (operator, 2026-12-19). A task gets a `NEXT.md` row only when one of these holds: (1) it starts: it is assigned to a cloud session, a sub-agent or a background process, and its row is written in the same commit or tick as that dispatch; (2) it is a machine-ask or human-driven step that must be resolved to unblock a task that is about to start. Every other task stays in its `PLAN_*.md` or `WAVE_SET_*.md`, whatever its readiness. Never board the tasks of a plan or a set ahead of their dispatch. A worker's task that is a gate, a fix round or a review is part of its batch's row and needs no row of its own. A human step goes on the board only when the next task to dispatch waits on it.
 
 - `/iterate`'s rules hold, and so do the `CLAUDE.md` rules on merges, removals, AWS writes and
   prose.

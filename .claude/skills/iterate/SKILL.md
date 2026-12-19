@@ -110,7 +110,8 @@ rows since the last pass (its four passes correct the references, complete the b
 facts between rows and split the human steps out). Then `/board`, in full, with its write-back. The write-back is a docs commit pushed straight to `main`
 (the docs exception, which the Admin bypass on ruleset 16057564 allows); commit first, then push
 as its own command. Read the Part 1 rows whose State is `ready` and Needs is `machine-only`: that
-is the wave's input, in board order. Rows whose remainder is a scheduled run, a nightly, or a date
+is the wave's input, in board order. In a wave set, the wave's input also holds the set's plan tasks;
+each gets its `NEXT.md` row when its batch is dispatched, and not before. **When a task goes on the board** (operator, 2026-12-19). A task gets a `NEXT.md` row only when one of these holds: (1) it starts: it is assigned to a cloud session, a sub-agent or a background process, and its row is written in the same commit or tick as that dispatch; (2) it is a machine-ask or human-driven step that must be resolved to unblock a task that is about to start. Every other task stays in its `PLAN_*.md` or `WAVE_SET_*.md`, whatever its readiness. Never board the tasks of a plan or a set ahead of their dispatch. Rows whose remainder is a scheduled run, a nightly, or a date
 are not startable; leave them.
 
 ### 2. Wave

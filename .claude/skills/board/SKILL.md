@@ -175,8 +175,9 @@ two fields:
   (nothing in flight belongs here: in-flight work has a board row).
 - Field 2, the blocker: the label, date or outside event the plan names, `—` when ready.
 
-These lists are the board's intake: a `ready` task here is what `/refine` pulls onto `NEXT.md`
-next. Pulling is not part of a render.
+These lists are the board's intake. A task here goes onto `NEXT.md` only by the rule in
+`/collab-loop`'s Rules ("When a task goes on the board"): when it is dispatched, or when it is a
+human step that a task about to start waits on. Pulling is not part of a render.
 
 **Part 2b — Wave sets.** One entry per `WAVE_SET_<NAME>.md`: its Status, then one indented
 line per repository the set changes, saying where that repository's part is (branch, PR, gate

@@ -53,9 +53,13 @@ the same names in its own checkout.
 
 ## 1. Read the board, and only the board
 
-Read `NEXT.md` in full. The candidates are the rows under `## Machine-only`. **Never take a task
-from a `PLAN_*.md` that has no row on `NEXT.md`**: the operator decides what is boarded, and a task
-held in a plan is held on purpose. Read the plans only for the facts a boarded row cites.
+Read `NEXT.md` in full. The candidates are the rows under `## Machine-only`, and the tasks of a
+`PLAN_*.md` that the operator names for the set. **Never take any other task from a `PLAN_*.md`**:
+a task held in a plan is held on purpose. Read the plans for the facts each candidate cites.
+
+**When a task goes on the board** (operator, 2026-12-19). A task gets a `NEXT.md` row only when one of these holds: (1) it starts: it is assigned to a cloud session, a sub-agent or a background process, and its row is written in the same commit or tick as that dispatch; (2) it is a machine-ask or human-driven step that must be resolved to unblock a task that is about to start. Every other task stays in its `PLAN_*.md` or `WAVE_SET_*.md`, whatever its readiness. Never board the tasks of a plan or a set ahead of their dispatch. Defining a set boards nothing: a plan task of the set stays in its plan, and the
+set's plan names it by its label and its plan. `/collab-loop` or `/iterate` writes its row when its
+batch is dispatched.
 
 Run the AWS credentials check of the other skills before any AWS read.
 
@@ -150,8 +154,8 @@ is on `main`, as always; the plan is archived when its last row has left.
 
 ## 7. Label the rows
 
-Each row of the set gets one field at the end of its tag line: `**Wave set**: <name> W<n>
-<batch>.` (for example `**Wave set**: ridge W2 home.`). A row that runs beside gets `**Wave set**:
+Each row of the set that is already on `NEXT.md` gets one field at the end of its tag line: `**Wave set**: <name> W<n>
+<batch>.` A plan task of the set gets no row here; it gets its row, with the label, when its batch is dispatched. (for example `**Wave set**: ridge W2 home.`). A row that runs beside gets `**Wave set**:
 <name> beside.` A machine-only row with no label is not in the set. Add one sentence to the shared
 facts of `NEXT.md` that names the set, its plan and its branches. Run
 `npx vitest run app/unit-tests/nextShape.test.js`, commit `NEXT.md` and the plan together, and push
@@ -224,7 +228,7 @@ it start the next set, rebased on the new `main`.
 ## What applying it has taught
 
 - 2026-11-17, set `ridge`: the operator stopped a question about a plan task that he had said he
-  would board himself. The candidates are the board's rows and nothing else (step 1).
+  would board himself. The candidates are the board's rows and the plan tasks the operator names for the set, nothing else (step 1).
 - A row that reviews prod after the other rows are live cannot ride in the same set (test 1:
   DASH45). A row with no pull request runs beside (test 2: OS16d).
 - Welsh copies went after every English copy row, and the screenshots after everything. Putting
