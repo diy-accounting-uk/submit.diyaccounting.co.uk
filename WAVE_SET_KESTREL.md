@@ -19,7 +19,7 @@ The operator's words take tasks from held plans into this set, so the `wave-set`
 
 ## Status
 
-defined 2026-12-19.
+approved 2026-12-19 (/collab-loop kestrel). Building W1 in submit and spreadsheets; homebrew W1 and the beside tasks dispatched.
 
 ## The goal
 
@@ -61,7 +61,7 @@ Left out, with the reason:
 | size | TD49 | Sonnet | `scripts/check-file-sizes.mjs`, `.file-size-baseline.json`, `scripts/batch-check.sh`, `.github/workflows/test.yml`, its unit test |
 | marketing | MKT2 | Sonnet | `web/marketing/brand/tokens.css` and the generated `diya-gl-*` social images |
 
-State: pending.
+State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Integrator: anvil, from the first landing.
 
 **W2 (look wave)**
 
@@ -82,7 +82,7 @@ The look batch also runs the `visual-review` skill on MKT2's new social images. 
 | vat | BMN11 | Sonnet | `app/templates/se/Vat.xlsx`, `app/templates/ltd/Vatreturns.xlsx` |
 | manual | LKS1 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/spreadsheets.css`, `app/lib/guide.js`, the built manuals |
 
-DEP11's `package.json` change is its own; no other batch of the wave edits `package.json`. State: pending.
+DEP11's `package.json` change is its own; no other batch of the wave edits `package.json`. State: building 2026-12-19, branch `claude/kestrel-w01` from 6c6438067. deps: worker jetty (DEP11). engine: worker linden (DGS25, then DGU2). vat: worker mistral (BMN11 parts 1, 2, 4, 5, 6). manual: worker kelp (LKS1, then BMN2 of W2 on its own branch).
 
 **W2**
 
@@ -102,7 +102,7 @@ State: pending.
 
 ### homebrew-diya-gl
 
-**W1**: batch `pins`, TD43, Haiku: `.github/workflows/update-formula.yml`, `.github/dependabot.yml`. State: pending.
+**W1**: batch `pins`, TD43, Haiku: `.github/workflows/update-formula.yml`, `.github/dependabot.yml`. State: building 2026-12-19, local agent, branch `claude/ops-pins`.
 
 ## Gates
 
