@@ -25,6 +25,8 @@
 
 > Keep these in the plan: OSS1, OSS3, OSS5, OSS6, OSS9, OSS12, (operator, 2026-12-19)
 
+> And In reject these: OSS2, OSS4, OSS7, OSS8, OSS10, OSS11 and roll OSS14 into OSS9 (operator, 2026-12-19)
+
 > Here the value would reduced duplicated code and it would need to reduce the maintainance overhead on the respositories it is pulled out of: ```- Not worth it: the CI scripts copied across four repositories, the Java CDK kit and the test router. Each brings nobody back to the products.``` (operator, 2026-12-19)
 
 ## Status
@@ -280,7 +282,7 @@ LIC1 and LIC3 run in wave 1 over the trees as they are, and LIC1 checks again th
 
 ## Part D: other code to open source (OSS1, OSS3, OSS5, OSS6, OSS9, OSS12)
 
-The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2026-12-19: submit at `main`, and spreadsheets at `6c6438067`. Line counts are `wc -l` of tracked files; "est." marks an estimate. Each new repository starts from one Apache-2.0 commit, as `diya-ixbrl` does. The operator kept six candidates on 2026-12-19; the others are out of the plan. Nothing starts until the operator says go (OOSS1).
+The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2026-12-19: submit at `main`, and spreadsheets at `6c6438067`. Line counts are `wc -l` of tracked files; "est." marks an estimate. Each new repository starts from one Apache-2.0 commit, as `diya-ixbrl` does. The operator kept six candidates and rejected six on 2026-12-19, and rolled the CI and site scripts into OSS9. Nothing starts until the operator says go (OOSS1).
 
 ### Ranked
 
@@ -290,7 +292,7 @@ The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2
 | OSS3 | `diya-gl` as a mirror repository | spreadsheets | 77,734 (engine closure) | strong |
 | OSS5 | `diya-uk-tax` | spreadsheets | 2,240 + 6,711 form maps | strong |
 | OSS6 | `diya-bank-statements` | spreadsheets, submit | 1,854 + 2,451 | strong |
-| OSS9 | `diya-cdk` (Java) | submit, spreadsheets, www, root | 3,532 in 14 files | strong (shared kit) |
+| OSS9 | `diya-estate-kit`: the Java CDK kit and the CI and site scripts | submit, spreadsheets, www, root | 3,532 in 14 files + ~3,260 in 25 files | strong (shared kit) |
 | OSS12 | `diya-agent-loop` | submit | ~9,800 (est.) | possible |
 
 ### What each one is
@@ -301,12 +303,12 @@ The operator asked for this review on 2026-12-19. Two read-only reviews ran on 2
 | OSS3 | A workflow writes the Apache engine closure, README, `LICENSE` and `NOTICE` to `diya-gl` on each publish, as `sync-plugin-repo.yml` writes `diya-submit-plugin` | Developers who search GitHub; registries that need a repository URL; hledger and beancount users | The CLI and the MCP output point to Submit | ~3 files and an operator step |
 | OSS5 | UK rates and thresholds 2020 to 2028, each with its gov.uk source; corporation tax with marginal relief, writing-down allowances, income tax, Class 2 and 4 NI, mileage | Payroll, fintech and bookkeeping developers; the npm packages cover one year or income tax only | Release notes name the spreadsheets and Submit, which use the same figures | ~30 files |
 | OSS6 | Reads bank statement exports (CSV, XLSX, OFX, QIF, CAMT.053, MT940, PDF text and OCR) into one line format and checks the balances; presets for 9 UK banks. Submit's `mcp/lib/finance` NatWest parser joins it | Importer authors (Actual Budget, Firefly III), UK fintech; each npm parser reads one format | The README imports into a DIYA-GL book and Submit | ~15 files |
-| OSS9 | Adopt-or-create helpers (`KindCdk`), the cross-account Route53 alias upsert and the self-destruct stack; four drifted copies become one | Java CDK users with "already exists" failures | README only; the gain is the removal of the copies | ~5 tasks in 4 repositories; Maven Central namespace check |
+| OSS9 | One kit in place of the copies in four repositories: the Java CDK adopt-or-create helpers (`KindCdk`), the cross-account Route53 alias upsert, the holding and self-destruct stacks; and the secret scan, action pin check, workflow validation, text spacing test, IndexNow submit, llms.txt and redirects builders, and the CI watcher | Our own four repositories; Java CDK users with "already exists" failures | None; the gain is the removed copies | ~6 tasks in 4 repositories |
 | OSS12 | Coordinator and cloud-worker delivery with Claude Code: board, waves, relay, merge gate, capability index | Developers who run agent fleets | None to customers | ~8 tasks; every skill rewritten |
 
 ### Shared kit: the value is less duplicated code and less upkeep (operator, 2026-12-19)
 
-For OSS9 the way back to the products does not count. It counts only if each source repository keeps less code and does less work after the move. Measured on 2026-12-19; "90 days" counts commits since 2026-09-19.
+For OSS9 (with OSS14 rolled in, operator 2026-12-19) the way back to the products does not count. It counts only if each source repository keeps less code and does less work after the move. Measured on 2026-12-19; "90 days" counts commits since 2026-09-19.
 
 | Copied code | Copies (lines) | 90-day commits | State |
 |---|---|---|---|
@@ -314,14 +316,23 @@ For OSS9 the way back to the products does not count. It counts only if each sou
 | `Kind.java` | 74, 60, 63, 62 | 1 in submit | drifted |
 | `HoldingStack.java` | submit 378, spreadsheets 312 | 2 in submit | drifted |
 | `ResourceNameUtils.java`, `Route53AliasUpsert.java` | submit 127 and 315, root 115 and 179 | 2 and 2 in submit | drifted |
+| `.githooks/secret-scan.sh` | 74 in each of the 4 | 2 in each | byte-identical: 8 commits for 2 changes |
+| `scripts/check-action-pins.mjs` | 59, 59, 59, root 64 | 1 in each | identical in 3, root drifted: 4 commits for 1 change |
+| `scripts/validate-workflows.sh` | 132, 175, 121, 119 | 2, 2, 1, 1 | drifted |
+| `scripts/text-spacing-test.js` | 277, 210, 210 | 3 in submit | drifted |
+| `scripts/indexnow-submit.mjs` | 99, 95, 63 | 1 in each | drifted |
+| The llms.txt builders | spreadsheets 262 + 49, www 178, with tests 190 and 74 | 2, 1, 2 | different code for one job |
+| The `redirects.toml` to CloudFront Function builders | spreadsheets 233, www 250 | 1, 3 | different code for one job |
+| `scripts/watch-ci.sh` | submit 142, spreadsheets 102 | 3, 0 | drifted |
 
-The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit.
+The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit. The scripts total about 3,260 lines in 25 files, about 2,300 of them second or later copies.
 
-**How a kit lowers the upkeep.** The kit holds the one copy and its tests. Each repository deletes its copy, and the tests of that copy, and takes the kit at a pinned version. Dependabot opens the version bump in each repository, and the bump merges when that repository's CI is green. A fix is then one pull request in the kit and four Dependabot bumps, where today it is four hand edits, and copies are missed (every CDK copy outside Submit). The work moves from writing the same change four times to merging bumps, so the kit pays only when Dependabot bumps merge without a hand edit. Each consumer keeps only its configuration: the account ids and role ARNs as props.
+**How a kit lowers the upkeep.** The kit holds the one copy and its tests. Each repository deletes its copy, and the tests of that copy, and takes the kit at a pinned version. Dependabot opens the version bump in each repository, and the bump merges when that repository's CI is green. A fix is then one pull request in the kit and four Dependabot bumps, where today it is four hand edits, and copies are missed (root's `check-action-pins.mjs`; every CDK copy outside Submit). The work moves from writing the same change four times to merging bumps, so the kit pays only when Dependabot bumps merge without a hand edit. Each consumer keeps only its configuration: the product list, the redirects TOML, the account ids and role ARNs as props.
 
 | Kit | Form | How each repository takes it | Repository cost |
 |---|---|---|---|
-| OSS9 `diya-cdk` | A Java library of `KindCdk`, `Kind`, `ResourceNameUtils`, `Route53AliasUpsert`, the holding stack and the self-destruct stack with its Lambda | Maven from a public GitHub repository through JitPack (no read authentication), or Maven Central after the `co.uk.diyaccounting` namespace check; GitHub Packages needs authentication even to read | one Maven `<dependency>` and the deleted copies; `FphCheckAccess.java` stays in Submit |
+| OSS9 `diya-estate-kit`, Java | A Java library of `KindCdk`, `Kind`, `ResourceNameUtils`, `Route53AliasUpsert`, the holding stack and the self-destruct stack with its Lambda | Maven from a public GitHub repository through JitPack (no read authentication), or Maven Central after the `co.uk.diyaccounting` namespace check; GitHub Packages needs authentication even to read | one Maven `<dependency>` and the deleted copies; `FphCheckAccess.java` stays in Submit |
+| OSS9 `diya-estate-kit`, npm | An npm package with bins (`diya-secret-scan`, `diya-check-action-pins`, `diya-validate-workflows`, `diya-text-spacing`, `diya-indexnow`, `diya-llms-txt`, `diya-redirects`, `diya-watch-ci`) and, where a workflow step is copied, a composite action | `devDependency` at a pinned version; the hooks and workflows call the bins | one `devDependency`, the deleted copies and their tests |
 
 **The test router is not a shared kit.** `scripts/test-scope.mjs` (1,324 lines, 12 commits in 90 days) is in spreadsheets only, and about 40% of it is spreadsheets' own route table. No second copy exists, so a move adds a repository and removes no duplicate. It stays in spreadsheets until a second repository takes it up.
 
@@ -330,13 +341,19 @@ The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit
 - OSS1: `ixbrl-summary-book.js` stays in spreadsheets and takes its two fixed-asset constants; the reader uses `@xmldom/xmldom` where IXL1 chose `happy-dom`, so one DOM library is chosen; Submit's 17 imports through `diya-gl/dist/app/lib/` move to `diya-ixbrl`. The `register/` and `adp-*` fixtures are real filings from the public register: LIC1 checks their terms.
 - OSS3: a source move is not worth it today. `generator.js`, the cell maps and layouts change with the templates, and Submit imports more than 30 `dist/app/lib/` paths, so the mirror keeps the source in spreadsheets.
 - OSS5: the updater calls Bedrock through `SPREADSHEETS_ACTIONS_ROLE_ARN` and stays in spreadsheets, opening pull requests on the new repository. HMRC data needs the OGL v3 attribution. A wrong figure in another product brings issues; the README carries a disclaimer.
-- OSS9: `FphCheckAccess.java` stays out. Account ids and role ARNs become props. The stacks themselves (`SpreadsheetsStack.java`, `DiyaGlSiteStack.java`, Submit's application stacks) stay in their repositories.
+- OSS9: one repository with two published packages, the Java library and the npm package. `FphCheckAccess.java` stays out. Account ids and role ARNs become props. The stacks themselves (`SpreadsheetsStack.java`, `DiyaGlSiteStack.java`, Submit's application stacks) stay in their repositories.
 - OSS12: the skills are rewritten in general terms; it leaves out `aws-access`, the credential handoff to workers and the pool files.
 
 ### Not worth a repository, and rejected
 
 | What | Why |
 |---|---|
+| OSS2 `diya-submit-mcp` (the MCP server) | Rejected by the operator, 2026-12-19 |
+| OSS4 `diya-ct600` (CT600, GovTalk, IRmark, Transaction Engine) | Rejected by the operator, 2026-12-19 |
+| OSS7 `diya-chxml` (Companies House XML Gateway forms) | Rejected by the operator, 2026-12-19 |
+| OSS8 `diya-xlsx` (xlsx filling with cached values) | Rejected by the operator, 2026-12-19 |
+| OSS10 `diya-demo-video` (the Playwright demo recorder) | Rejected by the operator, 2026-12-19 |
+| OSS11 `diya-cymraeg` (Welsh tax text) | Rejected by the operator, 2026-12-19 |
 | `diya-actions` (ci slot leasing), `diya-lake` (Athena tables) | Submit only, so no duplicate to remove, and no way back to the products |
 | `diya-test-scope` (the npm test router) | Spreadsheets only, so no duplicate to remove (see "Shared kit") |
 | `diya-ads-config`, `diya-alarm-triage` | The config holds our ids and strategy; the triage filter patterns help an attacker if public |
@@ -349,7 +366,7 @@ The CDK copies total 3,532 lines in 14 files, about 1,700 of them outside Submit
 
 1. `diya-ixbrl` (IXL2) with OSS1, in one series.
 2. OSS3, OSS5 and OSS6 depend on nothing new; OSS6 cuts its imports from `diya-gl` first.
-3. OSS9 in LIC4's cut-over window, because it changes four infra trees and LIC4 changes their OIDC trust and package names at the same time.
+3. OSS9: the npm scripts first, because their copies are small and mostly identical; the Java kit in LIC4's cut-over window, because it changes four infra trees and LIC4 changes their OIDC trust and package names at the same time.
 4. OSS12 depends on nothing in the others.
 
 Fact for LIC2: spreadsheets' `LICENSING.md` gives 9 engine entry points, "79 of the 86 modules" and 7 PolyForm `app/lib` modules; `engine-closure.mjs` lists 14 entry points and a closure of 182 files, and 26 `app/lib` modules are outside it.
