@@ -11,7 +11,7 @@
 
 ## Status
 
-Started 2026-12-17. This plan holds ideas. No KBA task is on `NEXT.md`, and none starts until the operator picks it. The tools that the first customer case needed are AIP1 to AIP10 and OAIP1, held in this plan under "Tool tasks". None is on `NEXT.md`, and none starts until the operator says which.
+Started 2026-12-17. Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds AIP1 to AIP8, KBA6, KBA11, KBA12 and the privacy-notice sentence of decision 2; KBA19 runs beside it; KBA1, AIP9, OAIP1 and AIP10 follow its deploy. This plan holds ideas. No KBA task is on `NEXT.md`, and none starts until the operator picks it. The tools that the first customer case needed are AIP1 to AIP10 and OAIP1, held in this plan under "Tool tasks". None is on `NEXT.md`, and none starts until the operator says which.
 
 ## The goal
 
@@ -140,7 +140,7 @@ AIP9 waits for AIP1 to AIP6. OAIP1 waits for AIP7 and AIP8 to be live. AIP10 wai
 
 Refined 2026-12-19 against submit `3b8eafaefc` and spreadsheets `a61c09ce1`. The articles are `web/spreadsheets.diyaccounting.co.uk/public/articles/*.html` (259 files, 126 articles with their Markdown copies) in spreadsheets; `npm run build:knowledge-base` (`app/bin/build-knowledge-base.js`) writes `public/knowledge-base.toml` from them and `app/data/knowledge-base-search.toml`; `npm run build:sitemaps`, `build:llms-txt` and `build:feed` follow any new page. The support mail is the local mirror `../mail/support@diyaccounting.co.uk/<year>/` with `../mail/INDEX.tsv`, and the `corpus-loom` index (source `mail-support`). Every brief keeps the anonymity rules above.
 
-- [ ] **OKBA1. The operator answers the four decisions above** (licence of the cases, use of the support mail, the address, accountant review). Each answer goes under its decision. KBA1 needs decision 2; KBA11 needs decisions 1, 3 and 4. **Owner**: Operator.
+- [x] **OKBA1. The operator answers the four decisions above** (licence of the cases, use of the support mail, the address, accountant review). Each answer goes under its decision. KBA1 needs decision 2; KBA11 needs decisions 1, 3 and 4. **Owner**: Operator.
 - [ ] **KBA19. A baseline of how assistants answer 50 questions.** Write the 50 questions to `../private.diyaccounting.co.uk/strategy/marketing/KB_QUESTIONS.md`, from the topic counts above (Self Assessment and self-employment first). Put each to Claude, ChatGPT, Gemini and Copilot through their public web chats, signed out where they allow it; record for each answer whether it names a DIY Accounting page or tool, and whether it is right, in `KB_BASELINE_<date>.md` beside it. A chat that needs a sign-in is the operator's to run: the brief lists those questions in the file for the operator to answer. **Model**: Sonnet. **Size**: 2 private files. **Repository**: private.
 - [ ] **KBA1. A count of the problems in the support mail.** Needs OKBA1's decision 2. Sort a sample of 500 support threads (`../mail/support@diyaccounting.co.uk/`, 2012 to today, by `INDEX.tsv`) by topic, product and year; check 50 of the sorts by hand; then count all 13,390 incoming messages by the checked rules. Write the counts and the rules to `../private.diyaccounting.co.uk/strategy/marketing/KB_PROBLEM_COUNT.md`, with no name, address, company or figure from a message. **Model**: Sonnet. **Size**: 1 private file and the sorting script. **Repository**: private.
 - [ ] **KBA6. The case source: a schema and the first three cases.** In spreadsheets, a folder `app/data/cases/` of Markdown files with TOML front matter (`id`, `symptom`, `products`, `cause`, `cells`, `tool`, `sources`), a JSON Schema `app/data/cases/case.schema.json`, and a test that every case passes the schema and names cells that exist in its product's template (`app/templates/<product>/`). The three cases: the overdrawn bank, the date typed as text, the journal with one half missing (AIP1, AIP2, AIP5). **After**: KBA1 for the order of the next cases, not for these three. **Model**: Sonnet. **Size**: ~6 files. **Repository**: spreadsheets.
@@ -157,6 +157,8 @@ The other KBA ideas stay one line each until the operator picks them.
 5. The rest, by what KBA19 and the search reports show.
 
 ## Decisions for the operator
+
+Answered by the operator, 2026-12-19: "All four recommended". 1 CC BY 4.0; 2 topic counts only, the work private, and a sentence in Submit's privacy notice (`web/public/privacy.html`) live before KBA1 starts; 3 `spreadsheets.diyaccounting.co.uk/cases/`; 4 a case quotes its gov.uk source and gives no advice.
 
 1. **The licence of the cases.** The site's articles are under PolyForm Internal Use. Recommendation: CC BY 4.0 for the cases, the licence that the DIYA-GL format text has, so that others may copy them with our name on them. The other choice keeps today's licence, and limits who may copy them.
 2. **The use of support mail.** The privacy notice says that a support request is used to answer it; it does not name this use. Recommendation: count topics only, keep the work private, and add a sentence to the notice before KBA1 starts. The other choice leaves the mail out, and takes cases from the tools, the articles and invented faults.

@@ -3,7 +3,7 @@
 
 # PLAN: diya-gl.co.uk usability
 
-**Status**: held off the board by the operator (2026-12-17); no task starts or goes on `NEXT.md` until the operator says so. Not yet reviewed by `plan-review-loop`.
+**Status**: held off the board by the operator (2026-12-17); no task starts or goes on `NEXT.md` until the operator says so. Not yet reviewed by `plan-review-loop`. Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds DGU1, DGU3 to DGU18 and DGU20 to DGU22; DGU19 waits on GLP14.
 
 Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. `public/` is `web/diya-gl.co.uk/public/`. Line numbers are at spreadsheets `a61c09ce1` (checked 2026-12-19; of the files the tasks name, only `public/products/ltd.js` moved since `6c6438067`). Screenshots are in `../private.diyaccounting.co.uk/engineering/submit/evidence/diya-gl-usability/`, named by their number (E01 to E21).
 

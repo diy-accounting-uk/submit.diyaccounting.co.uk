@@ -7,6 +7,8 @@ Two tools of the hosted connector at `https://submit.diyaccounting.co.uk/mcp` an
 
 **Status**: accepted (operator, 2026-12-15), with the recommended choice in each of section 11's three decisions. AMT1 to AMT7 are held off the board (operator, 2026-12-15); their board text is in "Held off the board" at the end, and they return to `NEXT.md` on the operator's word.
 
+Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds AMT1 to AMT6; AMT7 follows its deploy.
+
 ## Source (verbatim, the DSC11 row of `NEXT.md`)
 
 > **DSC11. Design: two connector tools that need no sign-in.** A directory visitor has no Submit account, and every tool of the hosted connector needs one. ChatGPT reads a `securitySchemes` entry per tool, where "`noauth`: The tool is callable anonymously", and Claude has the setting "Required when the server asks". Candidates: `company_filing_deadlines` (on prod since DSC6, `mcp/lib/hosted-tools.js`) and a new `mtd_start_date` (from an income figure and a business type, the date MTD for Income Tax applies, from `.claude/skills/tax-sources/sources`; the answer is a date and a link to `mtd-calendar.html`, and it claims no Income Tax filing). The second lets the listings hold "Making Tax Digital for Income Tax", "sole trader" and "landlord" as a date check before prod lists the filing; the sweep of 2026-12-13 finds 0 Claude connectors for each. The design answers: the rate limit and the web ACL rule for anonymous `/mcp` calls, the Companies House key's quota, what is logged and counted in the lake, how an anonymous call leads to a sign-in, and whether a date tool passes OpenAI's rule 1.1 a (function "not natively supported").
