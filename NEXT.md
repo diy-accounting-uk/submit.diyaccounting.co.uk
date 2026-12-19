@@ -48,6 +48,8 @@ The diya-gl.co.uk tasks (the DGU tasks of `PLAN_PRODUCT_DIYA_GL_USABILITY.md`) f
 
 ## In flight
 
+- [ ] **VMK1. A plan of options and risks for the VAT form's manual keying.** A sub-agent (the manual-keying agent, Opus, started 2026-12-19) writes `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md` at this root: the scope and enforcement of HMRC's no-manual-keying rule, other packages' practice, and fleshed-out options with a risk analysis. Questionnaire 1 v2.0.0 answers No on manual keying (OPAY2's draft), and boxes 1, 2, 4 and 6 to 9 of `web/public/hmrc/vat/submitVat.html` still take typed figures. Done when the plan is on `main`; the plan is held off the board. **Source**: operator, 2026-12-19. **Owner**: Claude Code. **Model**: Opus. **Size**: 1 file. **Repository**: submit.
+
 
 ## Machine-only
 
