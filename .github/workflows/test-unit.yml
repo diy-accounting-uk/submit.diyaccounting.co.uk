@@ -208,7 +208,7 @@ jobs:
       # Playwright shards by these weights; equal counts put the slowest files in shard 1.
       - run: npm run test:browser -- --shard=${{ matrix.shard }}/3
         env:
-          PWTEST_SHARD_WEIGHTS: '26:28:46'
+          PWTEST_SHARD_WEIGHTS: '30:29:41'
 
       # A failed shard keeps its screenshots and traces, so an intermittent failure can be read.
       - name: Save the browser test results of a failed shard
