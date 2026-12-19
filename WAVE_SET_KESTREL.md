@@ -69,7 +69,7 @@ State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: wor
 |---|---|---|---|
 | look | LOOK2, AA17, AA33 | Sonnet | `web/public/videos/**` frames, `web/public/videos/publish.json`, `web/public/guide.html` (by `npm run build:static-content`) |
 
-The look batch also runs the `visual-review` skill on MKT2's new social images. State: building 2026-12-19, local agent (the capture artifacts download with the laptop's `gh`), worktree `.claude/worktrees/kestrel-look` from W1 8aed0f6ee2; it touches no W1 file.
+The look batch also runs the `visual-review` skill on MKT2's new social images. State: landed 2026-12-19 on `claude/kestrel-w02` (from W1 f6be9e0af1): LOOK2 53288ddab0, 25 of 68 videos rebuilt. AA17 and AA33 have no recording on disk (`sourceRun: null`), so their frames were judged as they are. 53 of about 60 frames pass; the 7 fails are LOOK3 and MKT3 on `NEXT.md`, for the next set. Evidence: `../private.diyaccounting.co.uk/engineering/submit/evidence/kestrel/LOOK.md`.
 
 ### spreadsheets
 
