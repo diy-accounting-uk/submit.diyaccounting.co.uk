@@ -19,7 +19,7 @@ The operator's words take tasks from held plans into this set, so the `wave-set`
 
 ## Status
 
-approved 2026-12-19 (/collab-loop kestrel). Building W1 in submit and spreadsheets. homebrew W1: PR diy-accounting-uk/homebrew-diya-gl#4, checks green. Beside: TD48 3f8a2ba1be and IXL1 d27a0859d8 on main; LIC3, LKD1 and SEC14's private line in the private repository; TD47 running.
+approved 2026-12-19 (/collab-loop kestrel). Submit: `claude/kestrel-set` gated at 53288ddab0 (dusk, 13:43Z: every gate PASS) and pushed as PR #973 at 13:50Z; deploy run 50492142978. Building W1 in submit and spreadsheets. homebrew W1: PR diy-accounting-uk/homebrew-diya-gl#4, checks green. Beside: TD48 3f8a2ba1be and IXL1 d27a0859d8 on main; LIC3, LKD1 and SEC14's private line in the private repository; TD47 running.
 
 ## The goal
 
