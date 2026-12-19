@@ -61,7 +61,7 @@ Left out, with the reason:
 | size | TD49 | Sonnet | `scripts/check-file-sizes.mjs`, `.file-size-baseline.json`, `scripts/batch-check.sh`, `.github/workflows/test.yml`, its unit test |
 | marketing | MKT2 | Sonnet | `web/marketing/brand/tokens.css` and the generated `diya-gl-*` social images |
 
-State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Landed on `claude/kestrel-w01`: SEC14 daf59e1269, MKT2 8aed0f6ee2, CIS1 714210618c, TD46 1f5f4c4f6c and 187ce5389c (restore-drill.sh's own `date -d`; 13 of 13 pass on macOS). TD49 6b1b48564a, SEC16 f21c4adc63, capabilities f6be9e0af1. Rows land on the laptop while they share no file; no integrator. Gate: worker bugle, `scripts/batch-check.sh claude/kestrel-w01` at f6be9e0af1, started 11:28Z.
+State: building 2026-12-19, branch `claude/kestrel-w01` from 605c09e88c. ci: worker bugle (CIS1, then TD46). exposure: worker cyclone (SEC16). size: worker dusk (TD49). scan: local agent, worktree `.claude/worktrees/kestrel-scan` (SEC14). marketing: local agent, worktree `.claude/worktrees/kestrel-marketing` (MKT2). Landed on `claude/kestrel-w01`: SEC14 daf59e1269, MKT2 8aed0f6ee2, CIS1 714210618c, TD46 1f5f4c4f6c and 187ce5389c (restore-drill.sh's own `date -d`; 13 of 13 pass on macOS). TD49 6b1b48564a, SEC16 f21c4adc63, capabilities f6be9e0af1. Rows land on the laptop while they share no file; no integrator. gated f6be9e0af1 (bugle, 12:43Z): every gate PASS; npm test 19533, mcp 885, browser 3448 passed; maven verify (774 tests) and spotless pass with a VM mirror of Maven Central, which answers 429 to the workers.
 
 **W2 (look wave)**
 
@@ -82,7 +82,7 @@ The look batch also runs the `visual-review` skill on MKT2's new social images. 
 | vat | BMN11 | Sonnet | `app/templates/se/Vat.xlsx`, `app/templates/ltd/Vatreturns.xlsx` |
 | manual | LKS1 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/spreadsheets.css`, `app/lib/guide.js`, the built manuals |
 
-DEP11's `package.json` change is its own; no other batch of the wave edits `package.json`. State: building 2026-12-19, branch `claude/kestrel-w01` from 6c6438067. deps: worker jetty (DEP11). engine: worker linden (DGS25, then DGU2). vat: worker mistral (BMN11 parts 1, 2, 4, 5, 6). manual: worker kelp (LKS1, then BMN2 of W2 on its own branch).
+DEP11's `package.json` change is its own; no other batch of the wave edits `package.json`. State: building 2026-12-19, branch `claude/kestrel-w01` from 6c6438067. deps: worker jetty (DEP11). engine: worker linden (DGS25, then DGU2). vat: worker mistral (BMN11 parts 1, 2, 4, 5, 6). manual: worker kelp (LKS1, then BMN2 of W2 on its own branch). Landed on `claude/kestrel-w01`: DGS25 8a3f8a540, LKS1 6ebc81627, DGU2 7ef28c983, DEP11 c02c7cf3f. BMN11 building.
 
 **W2**
 
@@ -90,7 +90,7 @@ DEP11's `package.json` change is its own; no other batch of the wave edits `pack
 |---|---|---|---|
 | nav | BMN2 | Sonnet | `app/lib/help-page.js`, `manual.js`, `course-pages.js`, `product-pages.js`, the article template, the home page, `app/lib/sitemap-builder.js`, `app/lib/llms-txt.js`, the new `courses/index.html` |
 
-BMN2 follows LKS1 because both build the manual pages. Its menu adds "Help" as an eighth entry (the operator's answer). State: pending.
+BMN2 follows LKS1 because both build the manual pages. Its menu adds "Help" as an eighth entry (the operator's answer). State: building on worker kelp, from its LKS1 branch.
 
 **W3 (look wave)**
 
