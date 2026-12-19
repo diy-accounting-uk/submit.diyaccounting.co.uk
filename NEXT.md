@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod runs deployment prod-eab5203** (PR #972, run 50412590351, 2026-12-19). The analytics buckets are in submit-lake (240256170924).
-**ci**: ci-set1 (created 2026-12-18 23:08Z by PR #972's deploy, the live ci set) is being removed by `destroy-ci.yml` run 50469828738 with `force-last-known-good=true` (operator, 2026-12-19).
+**ci**: no ci set stands. `/submit/ci/last-known-good-deployment` is None since `destroy-ci.yml` run 50469828738 removed ci-set1 (2026-12-19).
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
