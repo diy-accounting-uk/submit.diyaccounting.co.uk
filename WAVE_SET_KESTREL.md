@@ -90,7 +90,7 @@ DEP11's `package.json` change is its own; no other batch of the wave edits `pack
 |---|---|---|---|
 | nav | BMN2 | Sonnet | `app/lib/help-page.js`, `manual.js`, `course-pages.js`, `product-pages.js`, the article template, the home page, `app/lib/sitemap-builder.js`, `app/lib/llms-txt.js`, the new `courses/index.html` |
 
-BMN2 follows LKS1 because both build the manual pages. Its menu adds "Help" as an eighth entry (the operator's answer). State: building on worker kelp, from its LKS1 branch.
+BMN2 follows LKS1 because both build the manual pages. Its menu adds "Help" as an eighth entry (the operator's answer). State: landed on `claude/kestrel-w02` (from W1 7ef28c983 plus DEP11) as 0f1d66c73; 855 browser tests pass.
 
 **W3 (look wave)**
 
@@ -98,7 +98,7 @@ BMN2 follows LKS1 because both build the manual pages. Its menu adds "Help" as a
 |---|---|---|---|
 | look | the screenshots and the `visual-review` skill for LKS1, BMN2, DGS25 and DGU2 at 1440, 768, 390 and 320 wide | Sonnet | screenshots only |
 
-State: pending.
+State: passed 2026-12-19 on `claude/kestrel-w02` 0f1d66c73: 36 screenshots, 36 pass. Evidence: `../private.diyaccounting.co.uk/engineering/submit/evidence/kestrel/spreadsheets/LOOK.md`.
 
 ### homebrew-diya-gl
 
