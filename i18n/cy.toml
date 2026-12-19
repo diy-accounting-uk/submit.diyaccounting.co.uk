@@ -3077,6 +3077,10 @@ cy = '''Diwedd y cyfnod'''
 hash = "a7d1b059db04"
 cy = '''Manylion y Ffurflen TAW'''
 
+[strings."vat-submit.the-nine-figures-must-come-from-7f48f7"]
+hash = "7f48f7743c63"
+cy = '''Rhaid i’r naw ffigur ddod o’ch cofnodion digidol, fel eich taenlen DIY Accounting. <a href="https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat#para3-2-1" rel="noopener">Nid yw CThEF yn caniatáu mewnbynnu â llaw</a>.'''
+
 [strings."vat-submit.box-512fd3"]
 hash = "512fd3c6042c"
 cy = '''Blwch'''
