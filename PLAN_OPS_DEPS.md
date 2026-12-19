@@ -19,7 +19,7 @@ Held off the board by the operator (2026-12-17): DEP9 and RTM1 live in this plan
 |---|---|---|
 | DEP9 | glob 7 in the archive repository's dev dependencies (Dependabot #172) | Releases of `exceljs` or `archiver`, and of `pa11y-ci`, that ask for `glob` 14.0.6 or later |
 | RTM1 | The Synthetics canaries leave Node.js 22 | An AWS Synthetics runtime on a Node.js after 22 |
-| DEP11 | The spreadsheets tests import fast-check 5 | Nothing |
+| DEP11 | The spreadsheets tests import fast-check 5 | The next spreadsheets nightly `update` (on `NEXT.md`) |
 
 ## Held off the board
 
