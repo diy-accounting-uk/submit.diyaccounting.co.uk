@@ -19,7 +19,7 @@ The operator's words take tasks from held plans into this set, so the `wave-set`
 
 ## Status
 
-approved 2026-12-19 (/collab-loop kestrel). Submit: `claude/kestrel-set` gated at 53288ddab0 (dusk, 13:16Z: every gate PASS) and pushed as PR #973 at 13:18Z; deploy run 50492142978. Building W1 in submit and spreadsheets. homebrew W1: PR diy-accounting-uk/homebrew-diya-gl#4, checks green. Beside: TD48 3f8a2ba1be and IXL1 d27a0859d8 on main; LIC3, LKD1 and SEC14's private line in the private repository; TD47 running.
+approved 2026-12-19 (/collab-loop kestrel). Submit: PR #973 merged 2026-12-19 14:40Z as a92cc744eb; ci proofs TD49 and SEC16 passed, TD46 running (restore drill 50498044941), CIS1 failed (its remainder goes to the next set); prod proofs after `main`'s deploy. Spreadsheets: BMN11 done on mistral (ff88c9d53); worker jetty integrates it onto W1, merges W1 into W2 and gates the set. homebrew: PR #4 merged (ff2b46179), proof green (update-formula.yml 50497960299). Beside: TD48 3f8a2ba1be and IXL1 d27a0859d8 on main; LIC3, LKD1 and SEC14's private line in the private repository; TD47 running.
 
 ## The goal
 
@@ -82,7 +82,7 @@ The look batch also runs the `visual-review` skill on MKT2's new social images. 
 | vat | BMN11 | Sonnet | `app/templates/se/Vat.xlsx`, `app/templates/ltd/Vatreturns.xlsx` |
 | manual | LKS1 | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/spreadsheets.css`, `app/lib/guide.js`, the built manuals |
 
-DEP11's `package.json` change is its own; no other batch of the wave edits `package.json`. State: building 2026-12-19, branch `claude/kestrel-w01` from 6c6438067. deps: worker jetty (DEP11). engine: worker linden (DGS25, then DGU2). vat: worker mistral (BMN11 parts 1, 2, 4, 5, 6). manual: worker kelp (LKS1, then BMN2 of W2 on its own branch). Landed on `claude/kestrel-w01`: DGS25 8a3f8a540, LKS1 6ebc81627, DGU2 7ef28c983, DEP11 c02c7cf3f. BMN11 building.
+DEP11's `package.json` change is its own; no other batch of the wave edits `package.json`. State: building 2026-12-19, branch `claude/kestrel-w01` from 6c6438067. deps: worker jetty (DEP11). engine: worker linden (DGS25, then DGU2). vat: worker mistral (BMN11 parts 1, 2, 4, 5, 6). manual: worker kelp (LKS1, then BMN2 of W2 on its own branch). Landed on `claude/kestrel-w01`: DGS25 8a3f8a540, LKS1 6ebc81627, DGU2 7ef28c983, DEP11 c02c7cf3f. BMN11 done on mistral (ff88c9d53; router RED on infra only, Maven Central, retry green); its manuals conflict with LKS1's builder output, so worker jetty integrates it (integrate-bmn11, integrate-wave-1, gate-set).
 
 **W2**
 
@@ -102,7 +102,7 @@ State: passed 2026-12-19 on `claude/kestrel-w02` 0f1d66c73: 36 screenshots, 36 p
 
 ### homebrew-diya-gl
 
-**W1**: batch `pins`, TD43, Haiku: `.github/workflows/update-formula.yml`, `.github/dependabot.yml`. State: building 2026-12-19, local agent, branch `claude/ops-pins`.
+**W1**: batch `pins`, TD43, Haiku: `.github/workflows/update-formula.yml`, `.github/dependabot.yml`. State: merged 2026-12-19 as ff2b46179 (PR #4); proof: `update-formula.yml` run 50497960299 green.
 
 ## Gates
 
