@@ -107,7 +107,13 @@ function isQualifyingPublicIPv4(match, text) {
 /** Checked in every file. Each label is self-descriptive; no per-pattern comment needed. */
 export const SECRET_PATTERNS = [
   { label: "aws-access-key-id", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
-  { label: "jwt", re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
+  // A JWE (five parts, its encrypted key part empty under direct encryption) is a Cognito refresh
+  // token, which lives 30 days; a three-part JWT is a short-lived ID or access token.
+  {
+    label: "jwe",
+    re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}(?![A-Za-z0-9_-])/g,
+  },
+  { label: "jwt", re: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}(?![A-Za-z0-9_-]|\.[A-Za-z0-9_-]*\.)/g },
   { label: "private-key-block", re: /-----BEGIN[A-Z ]*PRIVATE KEY-----/g },
   {
     label: "bearer-token",
@@ -122,6 +128,11 @@ export const SECRET_PATTERNS = [
   { label: "google-api-key", re: /\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/g },
   { label: "google-oauth-client-secret", re: /\bGOCSPX-[0-9A-Za-z_-]{28}(?![0-9A-Za-z_-])/g },
   { label: "google-refresh-token", re: /(?<![\w/:.+])1\/\/[0-9A-Za-z_-]{30,}/g },
+  // HMRC's OAuth tokens are 32 lowercase hex characters with no prefix, so only the field name marks one.
+  {
+    label: "hmrc-oauth-token",
+    re: /(?<=\b(?:access_token|refresh_token|accessToken|refreshToken)["']?\s*[:=]\s*["']?)[0-9a-fA-F]{32}(?![0-9A-Za-z])/g,
+  },
   { label: "telegram-bot-token", re: /\b\d{9,12}:AA[0-9A-Za-z_-]{30,}(?![0-9A-Za-z_-])/g },
 ];
 

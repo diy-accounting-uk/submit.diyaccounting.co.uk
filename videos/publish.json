@@ -741,9 +741,9 @@
           "thumb": "videos/view-liabilities/liabilities-form-0-thumb.webp",
           "full": "videos/view-liabilities/liabilities-form-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "liabilities-form",
@@ -752,12 +752,9 @@
           "caption": "You are already signed in. See the full sign-in walkthrough in our sign-in video.",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first.",
           "startSeconds": 5,
-          "thumb": "videos/view-liabilities/liabilities-form-1-thumb.webp",
-          "full": "videos/view-liabilities/liabilities-form-1.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 518,
+          "full": "videos/view-liabilities/liabilities-form-0.webp",
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "liabilities-form",
@@ -857,9 +854,9 @@
           "thumb": "videos/view-payments/payments-form-0-thumb.webp",
           "full": "videos/view-payments/payments-form-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "payments-form",
@@ -868,12 +865,9 @@
           "caption": "You are already signed in. See the full sign-in walkthrough in our sign-in video.",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first.",
           "startSeconds": 5,
-          "thumb": "videos/view-payments/payments-form-1-thumb.webp",
-          "full": "videos/view-payments/payments-form-1.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 518,
+          "full": "videos/view-payments/payments-form-0.webp",
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "payments-form",
@@ -973,9 +967,9 @@
           "thumb": "videos/view-penalties/penalties-form-0-thumb.webp",
           "full": "videos/view-penalties/penalties-form-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "penalties-form",
@@ -984,12 +978,9 @@
           "caption": "You are already signed in. See the full sign-in walkthrough in our sign-in video.",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first.",
           "startSeconds": 6,
-          "thumb": "videos/view-penalties/penalties-form-1-thumb.webp",
-          "full": "videos/view-penalties/penalties-form-1.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 518,
+          "full": "videos/view-penalties/penalties-form-0.webp",
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "penalties-form",
@@ -3932,9 +3923,9 @@
           "thumb": "videos/file-micro-entity-accounts/accounts-form-8-thumb.webp",
           "full": "videos/file-micro-entity-accounts/accounts-form-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 494,
+          "thumbHeight": 468,
           "fullWidth": 1000,
-          "fullHeight": 1030
+          "fullHeight": 976
         },
         {
           "scene": "accounts-form",
@@ -3946,9 +3937,9 @@
           "thumb": "videos/file-micro-entity-accounts/accounts-form-17-thumb.webp",
           "full": "videos/file-micro-entity-accounts/accounts-form-17.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "accounts-form",
@@ -4042,9 +4033,9 @@
           "thumb": "videos/file-micro-entity-accounts/result-7-thumb.webp",
           "full": "videos/file-micro-entity-accounts/result-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 514,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1072
+          "fullHeight": 1068
         },
         {
           "scene": "result",
@@ -7385,9 +7376,9 @@
           "thumb": "videos/vat-hmrc-assist/submit-thumb.webp",
           "full": "videos/vat-hmrc-assist/submit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 306,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 638
+          "fullHeight": 1080
         },
         {
           "scene": "receipt",
@@ -8835,9 +8826,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-38-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-38.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "accounts-form",
@@ -8849,9 +8840,9 @@
           "thumb": "videos/file-small-company-accounts/accounts-form-39-thumb.webp",
           "full": "videos/file-small-company-accounts/accounts-form-39.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 514,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1072
         },
         {
           "scene": "accounts-form",
@@ -8956,10 +8947,7 @@
           "caption": "Your copy stays on your receipts page.",
           "instruction": "Find your copy of the filing on the Receipts page whenever you need it.",
           "startSeconds": 269,
-          "thumb": "videos/file-small-company-accounts/result-9-thumb.webp",
-          "full": "videos/file-small-company-accounts/result-9.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 514,
+          "full": "videos/file-small-company-accounts/result-6.webp",
           "fullWidth": 1000,
           "fullHeight": 1070
         }
@@ -10842,9 +10830,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/director-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/director.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 506,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1054
         },
         {
           "scene": "statements",
@@ -10894,9 +10882,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/result-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 514,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1072
+          "fullHeight": 1068
         }
       ],
       "sections": {
@@ -11081,9 +11069,9 @@
           "thumb": "videos/short-file-small-company-accounts/balance-sheet-thumb.webp",
           "full": "videos/short-file-small-company-accounts/balance-sheet.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1058
         },
         {
           "scene": "preview",
@@ -11939,9 +11927,9 @@
           "thumb": "videos/vat-from-excel-self-employed/sales-17-thumb.webp",
           "full": "videos/vat-from-excel-self-employed/sales-17.webp",
           "thumbWidth": 480,
-          "thumbHeight": 84,
+          "thumbHeight": 104,
           "fullWidth": 1600,
-          "fullHeight": 280
+          "fullHeight": 346
         },
         {
           "scene": "purchases",
@@ -12348,9 +12336,9 @@
           "thumb": "videos/vat-from-excel-company/sales-15-thumb.webp",
           "full": "videos/vat-from-excel-company/sales-15.webp",
           "thumbWidth": 480,
-          "thumbHeight": 84,
+          "thumbHeight": 104,
           "fullWidth": 1600,
-          "fullHeight": 282
+          "fullHeight": 348
         },
         {
           "scene": "purchases",
@@ -12403,9 +12391,9 @@
           "thumb": "videos/vat-from-excel-company/purchases-7-thumb.webp",
           "full": "videos/vat-from-excel-company/purchases-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 90,
+          "thumbHeight": 104,
           "fullWidth": 1600,
-          "fullHeight": 300
+          "fullHeight": 348
         },
         {
           "scene": "bank",

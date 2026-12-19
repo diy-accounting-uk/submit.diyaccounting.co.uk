@@ -44,7 +44,8 @@ choose_point() {
     return 0
   fi
   local LATEST_EPOCH
-  LATEST_EPOCH=$(date -d "$LATEST" +%s) || return 1
+  # BSD date has no -d, so jq reads the time by the same rule as the points' CreationDate.
+  LATEST_EPOCH=$(jq -rn --arg t "$LATEST" "$JQ_EPOCH"' $t | epoch') || return 1
   BEFORE=$(jq -c --arg arn "$SOURCE_TABLE_ARN" --argjson latest "$LATEST_EPOCH" "$JQ_EPOCH"'
     [.RecoveryPoints[] | select(.Status == "COMPLETED" and .ResourceArn == $arn and (.CreationDate | epoch) < $latest)]
     | sort_by(.CreationDate) | last // empty' <<<"$POINTS")

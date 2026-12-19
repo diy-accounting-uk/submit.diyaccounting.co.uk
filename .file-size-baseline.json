@@ -1,0 +1,21 @@
+{
+  "app/functions/analytics/operatorSnapshotPublish.js": 4203,
+  "app/unit-tests/analytics/operatorSnapshotPublish.test.js": 3992,
+  "app/unit-tests/functions/billingWebhookPost.test.js": 2932,
+  "app/unit-tests/functions/companiesHouseAccountsPost.test.js": 2045,
+  "behaviour-tests/steps/behaviour-hmrc-vat-steps.js": 2072,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/AccountStack.java": 3134,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java": 3807,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/DataStack.java": 2658,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/EdgeStack.java": 2192,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcItsaStack.java": 3077,
+  "infra/main/java/co/uk/diyaccounting/submit/stacks/HmrcStack.java": 2906,
+  "web/browser-tests/booksImport.browser.test.js": 2377,
+  "web/browser-tests/fileCompanyTaxReturn.browser.test.js": 4005,
+  "web/browser-tests/operatorDashboard.browser.test.js": 2461,
+  "web/public/companies-house/companySearch.page.js": 2163,
+  "web/public/companies-house/fileCompanyTaxReturn.page.js": 4640,
+  "web/public/lib/ct600-fields.js": 3995,
+  "web/public/lib/services/hmrc-service.js": 2156,
+  "web/public/widgets/books-import.js": 2028
+}

@@ -189,6 +189,7 @@
   --caution-tint: #fff7ed;
 
   --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --scroll-edge: rgba(0, 0, 0, 0.28);
   --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.1);
   --focus-ring: 0 0 0 3px rgba(21, 132, 132, 0.3);
 
@@ -199,8 +200,6 @@
   --radius-lg: 8px;
   --topbar-h: 3.25rem;
   --tabstrip-h: 2.5rem;
-  --mobile-tabbar-h: 2.6rem;
-  --mobile-action-bar-h: 3.4rem;
 
   color-scheme: light;
 }
@@ -224,6 +223,7 @@
   --caution-text: #f0a868;
   --caution-tint: #2a1e0e;
   --shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  --scroll-edge: rgba(0, 0, 0, 0.75);
   --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.45);
   --focus-ring: 0 0 0 3px rgba(41, 192, 192, 0.35);
   color-scheme: dark;

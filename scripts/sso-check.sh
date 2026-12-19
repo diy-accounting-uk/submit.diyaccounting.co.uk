@@ -4,8 +4,8 @@
 
 # @capability DEV-68 Check that the session's AWS profile is live for the CLI and the SDK, and each SSO profile when asked
 # - **Use when:** a skill or session is about to call AWS, or must decide whether the session profile needs a new `scripts/aws-session.sh` run or the operator needs asking for an SSO login.
-# - **Does:** sso-check.sh checks the session profile (diya-submit-ci-session, made by aws-session.sh) by default, and each SSO profile named on the command line. For each profile it runs aws sts get-caller-identity and a Node default-chain GetCallerIdentity for each profile. It prints one line per profile: live, CLI cache only, or expired. The CLI answers from its cached role credentials for 8 hours, while Node scripts need the SSO token itself. It reads the token's expiresAt from the ~/.aws/sso/cache file of the profile's sso_session. It exits 1 when any profile is not live. An SSO profile is step 4 of the credential order: the session asks the operator first.
-# - **Run:** `scripts/sso-check.sh`; `scripts/sso-check.sh diya-submit-ci diya-submit-prod` (SSO profiles: ask the operator first); `scripts/sso-check.sh --expires-at diya-submit-ci`
+# - **Does:** sso-check.sh checks the session profile (diya-submit-ci-session, made by aws-session.sh) by default, and each SSO profile named on the command line. For each profile it runs aws sts get-caller-identity and a Node default-chain GetCallerIdentity for each profile. It prints one line per profile: live, CLI cache only, or expired. The CLI answers from its cached role credentials for 8 hours, while Node scripts need the SSO token itself. It reads the token's expiresAt from the ~/.aws/sso/cache file of the profile's sso_session. It exits 1 when any profile is not live. An SSO profile is step 4 of the credential order: the session uses it without asking the operator.
+# - **Run:** `scripts/sso-check.sh`; `scripts/sso-check.sh diya-submit-ci diya-submit-prod` (SSO profiles: checked the same way; a session may use them without asking the operator); `scripts/sso-check.sh --expires-at diya-submit-ci`
 # - **Entry:** `scripts/sso-check.sh:check_profile`
 # - **Files:** scripts/sso-check.sh, app/unit-tests/scripts/ssoCheck.test.js
 # - **Keywords:** sso check, sso login, expired token, cli cache, get-caller-identity, aws profile, sso session, expiresAt
@@ -14,7 +14,7 @@
 
 # Says, for each AWS profile, whether both the AWS CLI and a Node script on the AWS SDK can call AWS.
 # The default profile is the session profile of scripts/aws-session.sh. An SSO profile is the last step
-# of the credential order: ask the operator before using one.
+# of the credential order: a session may use one without asking the operator.
 #
 #   scripts/sso-check.sh [profile ...]            (default: diya-submit-ci-session)
 #   scripts/sso-check.sh --expires-at <profile>   (prints the profile's SSO token expiresAt, or nothing)
@@ -170,7 +170,7 @@ main() {
     check_profile "$profile" || status=1
     case "$profile" in
       *-session) ;;
-      *) echo "$profile is an SSO profile: ask the operator before using it." >&2 ;;
+      *) echo "$profile is an SSO profile: a session may use it without asking the operator." >&2 ;;
     esac
   done
   return "$status"

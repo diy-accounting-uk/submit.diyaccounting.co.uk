@@ -20,8 +20,10 @@ const indexOfStep = (name) => drillSteps.findIndex((step) => step.name === name)
 const ERASE_AGAIN = "Erase again from the restored tables";
 
 // Logs every script call; erasures-since.js names one person erased after the receipts point and
-// two after the bundles point, one of them the same person.
+// two after the bundles point, one of them the same person. The step's own node -e time reads go
+// to the real node.
 const NODE_STAND_IN = `#!/bin/bash
+[ "$1" = "-e" ] && exec "$REAL_NODE" "$@"
 echo "$*" >> "$NODE_LOG"
 case "$*" in
   *"erasures-since.js prod 2026-12-01T03:00:00.000000+00:00 --table ci-restore-erasures"*) echo "hashed-sub-a" ;;
@@ -147,6 +149,7 @@ describe("restore-drill.yml", () => {
           ...process.env,
           PATH: `${dir}:${process.env.PATH}`,
           NODE_LOG: join(dir, "node.log"),
+          REAL_NODE: process.execPath,
           GITHUB_OUTPUT: join(dir, "output"),
           GITHUB_ENV: join(dir, "env"),
           ...(latestErasure ? { LATEST_ERASURE: latestErasure } : {}),
