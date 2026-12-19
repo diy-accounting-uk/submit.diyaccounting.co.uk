@@ -257,3 +257,12 @@ aab1370eadfcbe50a72756f084a18a6e579de191:mcp/test/hosted-source-tools.test.js:st
 aab1370eadfcbe50a72756f084a18a6e579de191:app/unit-tests/functions/sourceConsent.test.js:generic-api-key:106
 aab1370eadfcbe50a72756f084a18a6e579de191:app/unit-tests/functions/sourceConsent.test.js:stripe-access-token:26
 aab1370eadfcbe50a72756f084a18a6e579de191:app/unit-tests/functions/sourceConsent.test.js:stripe-access-token:99
+# accepted matches from the secret scan of 2026-12-17: test fixtures and false positives
+3daf25d8a828a48149a9b0c456b7b8543e958898:app/unit-tests/functions/sourceConsent.test.js:stripe-access-token:26
+3daf25d8a828a48149a9b0c456b7b8543e958898:app/unit-tests/functions/sourceConsent.test.js:stripe-access-token:96
+3daf25d8a828a48149a9b0c456b7b8543e958898:app/unit-tests/functions/sourceConsent.test.js:generic-api-key:103
+3daf25d8a828a48149a9b0c456b7b8543e958898:mcp/test/hosted-source-tools.test.js:stripe-access-token:18
+37cf71a73286d259d0b87da3d5b2e9600783b901:app/unit-tests/httpResponseHelperTokenExchange.test.js:generic-api-key:8
+c97d93903ab9d995dc2b231936eee4e70c12247b:scripts/gcp-key-rotate.js:generic-api-key:165
+c2dd1bd43814ca453a21c50b440bf8199c433f4a:programmers/hmrc-test-api-user.env:generic-api-key:3
+723d879bc0cd7fc0e755e1a441b838e1f43952cd:.env.github:generic-api-key:15
