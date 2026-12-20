@@ -117,9 +117,9 @@ test.describe("the VAT statement for each route", () => {
     test(`the spreadsheet card's heading is one line at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await openVatPage(page);
-      const heading = page.locator(".vat-route-card #booksImport h2");
+      const heading = page.locator("#booksImportHeading");
       await expect(heading).toHaveText("Your DIY Accounting spreadsheet");
-      expect(await headingLines(page, ".vat-route-card #booksImport h2")).toBe(1);
+      expect(await headingLines(page, "#booksImportHeading")).toBe(1);
     });
   }
 

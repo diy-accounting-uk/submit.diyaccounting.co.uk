@@ -37116,3 +37116,39 @@ cy = '''Mae’r naw blwch TAW yn llenwi o’ch cofnodion yn unig, fel taenlen DI
 [strings."guide.vat-records-note-link"]
 hash = "26c4cbbc8307"
 cy = '''Darllenwch Hysbysiad TAW 700/22, adran 3.2.1 (yn agor tudalen Saesneg)'''
+
+[strings."vat.picture-product-se"]
+hash = "32f074477f7f"
+cy = '''Hunangyflogedig'''
+
+[strings."vat.picture-product-ltd"]
+hash = "de4743c87973"
+cy = '''Cwmni'''
+
+[strings."vat.picture-alt-se"]
+hash = "2a5bb438036a"
+cy = '''Tab {sheet} yn {workbook} ym mhecyn Hunangyflogedig DIY Accounting. Mae blychau 1 i 7 y Ffurflen TAW wedi’u marcio.'''
+
+[strings."vat.picture-alt-ltd"]
+hash = "47b8d114815d"
+cy = '''Tab {sheet} yn {workbook} ym mhecyn Cwmni DIY Accounting. Mae naw blwch y Ffurflen TAW wedi’u marcio.'''
+
+[strings."vat.picture-switch"]
+hash = "be73cdba434b"
+cy = '''Eich taenlen'''
+
+[strings."vat.picture-close"]
+hash = "7d9eb7acb13e"
+cy = '''Cau'''
+
+[strings."vat.picture-open"]
+hash = "962e748b51af"
+cy = '''Agor tab {sheet} yn {workbook} yn ei faint llawn'''
+
+[strings."vat.picture-dialog-heading"]
+hash = "6b3024ab89a1"
+cy = '''Tab {sheet} yn {workbook}'''
+
+[strings."vat.picture-caption"]
+hash = "aef0ff345106"
+cy = '''Gollyngwch y zip pecyn, neu {workbook} gyda’r gweithlyfrau eraill o’r un ffolder. Ni chaiff {workbook} ar ei ben ei hun ei ddarllen.'''

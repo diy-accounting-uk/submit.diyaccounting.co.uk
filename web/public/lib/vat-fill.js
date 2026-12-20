@@ -59,7 +59,7 @@ function filledMessage(file, start, end) {
 
 /**
  * Fills the boxes from a book the card read, for the period end on the form.
- * @returns {Promise<{message: string, fillSource: object}>}
+ * @returns {Promise<{message: string, fillSource: object, product?: string}>} product: the book's DIYA-GL product name
  */
 export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, page) {
   const periodEnd = page.fieldValue("periodEnd");
@@ -95,7 +95,8 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
     periodEnd: derived.periodEnd,
     bookId,
   });
-  return { message: filledMessage(fileName, derived.periodStart, derived.periodEnd), fillSource };
+  const product = source.book.entityInformation?.["diya-gl:product"];
+  return { message: filledMessage(fileName, derived.periodStart, derived.periodEnd), fillSource, product };
 }
 
 /**

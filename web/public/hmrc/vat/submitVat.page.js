@@ -670,6 +670,8 @@ const STATEMENT_BOX_FIELDS = [
   "totalAcquisitionsExVAT",
 ];
 let filledCells = {};
+// The picture of the workbook's quarter tab under the load button (lib/vat-workbook-picture.js); null until it mounts.
+let workbookPicture = Promise.resolve(null);
 
 function showStatement(fillSource, cells) {
   filledCells = cells;
@@ -1199,7 +1201,10 @@ onDOMReady(async function () {
   vatFormContainer = document.getElementById("vatForm");
 
   const periodInputs = ["periodStart", "periodEnd"].map((id) => document.getElementById(id));
-  const showPeriod = () => vatStatement().then((statement) => statement.showPeriod(...periodInputs.map((input) => input.value)));
+  const showPeriod = () => {
+    workbookPicture.then((picture) => picture?.showPeriod(periodInputs[1].value));
+    return vatStatement().then((statement) => statement.showPeriod(...periodInputs.map((input) => input.value)));
+  };
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
   periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
@@ -1420,13 +1425,14 @@ console.log("JS block finished loading.");
 
 // The card fills boxes 1, 2 and 4 as it mounts when figures were sent to this page. Boxes 3 and 5
 // follow from the input listeners, so the card mounts after the handler above attaches them.
-onDOMReady(() =>
+onDOMReady(() => {
   window.booksImport.mount(document.getElementById("booksImport"), {
     kind: "vat",
     heading: siteText("vat.statement-spreadsheet-heading", "Your DIY Accounting spreadsheet"),
     chooseLabel: siteText("vat.statement-choose-spreadsheet", "Choose your spreadsheet"),
     chooseClass: "btn",
-    onVatFill: (fillSource, cells) => {
+    onVatFill: (fillSource, cells, product) => {
+      if (fillSource.route === "spreadsheet" && product) workbookPicture.then((picture) => picture?.showProductOf(product));
       for (const id of ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"]) {
         const box = document.getElementById(id);
         if (box.value !== "") box.value = Number(box.value).toFixed(2);
@@ -1436,8 +1442,18 @@ onDOMReady(() =>
       document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
       window.saveFormDraft?.();
     },
-  }),
-);
+  });
+  workbookPicture = import("../../lib/vat-workbook-picture.js")
+    .then((picture) =>
+      picture.mountVatWorkbookPicture(document.getElementById("booksImportDrop"), {
+        periodEnd: document.getElementById("periodEnd").value,
+      }),
+    )
+    .catch((error) => {
+      console.error("The workbook picture did not load", error);
+      return null;
+    });
+});
 
 document.getElementById("addTestDataLink").addEventListener("click", (event) => {
   event.preventDefault();

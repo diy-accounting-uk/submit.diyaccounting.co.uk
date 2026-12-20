@@ -4887,6 +4887,17 @@ window.WELSH_TEXT = {
   "vat.own-summary": "Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.",
   "vat.period-label": "{start} hyd at {end}",
   "vat.period-label-due": "{start} hyd at {end}, dyddiad cau {due}",
+  "vat.picture-alt-ltd": "Tab {sheet} yn {workbook} ym mhecyn Cwmni DIY Accounting. Mae naw blwch y Ffurflen TAW wedi’u marcio.",
+  "vat.picture-alt-se":
+    "Tab {sheet} yn {workbook} ym mhecyn Hunangyflogedig DIY Accounting. Mae blychau 1 i 7 y Ffurflen TAW wedi’u marcio.",
+  "vat.picture-caption":
+    "Gollyngwch y zip pecyn, neu {workbook} gyda’r gweithlyfrau eraill o’r un ffolder. Ni chaiff {workbook} ar ei ben ei hun ei ddarllen.",
+  "vat.picture-close": "Cau",
+  "vat.picture-dialog-heading": "Tab {sheet} yn {workbook}",
+  "vat.picture-open": "Agor tab {sheet} yn {workbook} yn ei faint llawn",
+  "vat.picture-product-ltd": "Cwmni",
+  "vat.picture-product-se": "Hunangyflogedig",
+  "vat.picture-switch": "Eich taenlen",
   "vat.record-name": "Ffurflen TAW",
   "vat.record-period": "Cyfnod: {period}",
   "vat.record-title": "Ffurflen Treth ar Werth",
