@@ -211,8 +211,8 @@ class SubmitEnvironmentCdkResourceTest {
         // HmrcFraudHeaderViolationAlarm, HmrcFraudHeaderRuleFailureAlarm, IntegrationCallRecordFailedAlarm,
         // CustomerEmailFailureAlarm and HmrcFphCheckFailedAlarm, that's 16 alarms, and the trusted
         // event function's Errors alarm and the stack error alarm make 18; the live image check's
-        // missing-image, errors and check-failed alarms make 21.
-        observability.resourceCountIs("AWS::CloudWatch::Alarm", 21);
+        // missing-image, errors, check-failed and check-stale alarms make 22.
+        observability.resourceCountIs("AWS::CloudWatch::Alarm", 22);
         observability.resourceCountIs("AWS::CloudWatch::CompositeAlarm", 0);
         observability.resourceCountIs("AWS::Lambda::Function", 4);
         observability.resourceCountIs("AWS::IAM::Role", 8);

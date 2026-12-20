@@ -3,7 +3,7 @@
 
 // @capability OPS-220 Alarm when the image of the live deployment is gone
 // - **Use when:** an environment's live deployment may have lost its container image (an ECR lifecycle expiry or a delete) before its functions go cold.
-// - **Does:** liveImageCheck.js runs each quarter hour and checks once an hour. A run waits for a later quarter while a CloudFormation stack of the environment is in progress or changed in the last 10 minutes (it publishes LiveImageCheckDeferred), because a deploy fills the account's Lambda read quotas. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it finds the functions in eu-west-2 and us-east-1 by their DeploymentName tag through the Tagging API, reads GetFunction at 10 a second for $LATEST and for the alias the ServedAlias tag names, and checks that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. Its AWS clients use the adaptive retry mode with eight attempts, and a read still throttled after them is a throttled line naming the region and the call: the run logs it and publishes it as LiveImageCheckThrottled in Submit/Ops, and it never counts as a missing image. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
+// - **Does:** liveImageCheck.js runs each quarter hour and checks once an hour. A run waits for a later quarter while a CloudFormation stack of the environment is in progress or changed in the last 10 minutes (it publishes LiveImageCheckDeferred), because a deploy fills the account's Lambda read quotas. It finds each deployment CloudFront serves on the environment's live hosts (the apex, and on ci the two set hosts): the distribution holding each alias, by its OriginFor tag, as set-origins reads it. For each such deployment it finds the functions in eu-west-2 and us-east-1 by their DeploymentName tag through the Tagging API, reads GetFunction at 10 a second for $LATEST and for the alias the ServedAlias tag names, and checks that the digest in ResolvedImageUri still exists in its repository and that no function reads StateReasonCode ImageDeleted. A served deployment with no image functions, or a holder with no OriginFor tag, is a problem too. Its AWS clients use the adaptive retry mode with eight attempts, and a read still throttled after them is a throttled line naming the region and the call: the run logs it and publishes it as LiveImageCheckThrottled in Submit/Ops, and it never counts as a missing image. It publishes LiveImageMissing in Submit/Ops, which the <env>-env-live-image-missing alarm watches, and LiveImageCheckCompleted 1 for each completed check, whose absence for 3 hours raises <env>-env-live-image-check-stale, and on a problem sets that alarm with a reason naming the deployment and each function, so the issue names the set.
 // - **Run:** no command; the schedule invokes it
 // - **Entry:** `app/functions/infra/liveImageCheck.js:ingestHandler`
 // - **Files:** app/functions/infra/liveImageCheck.js, app/unit-tests/functions/liveImageCheck.test.js, app/unit-tests/functions/liveImageCheckHandler.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/ObservabilityStack.java
@@ -19,6 +19,8 @@ export const METRICS_NAMESPACE = "Submit/Ops";
 export const METRIC_NAME = "LiveImageMissing";
 export const THROTTLED_METRIC_NAME = "LiveImageCheckThrottled";
 export const DEFERRED_METRIC_NAME = "LiveImageCheckDeferred";
+// 1 for each check that read the served deployments; the check-stale alarm reads its absence.
+export const COMPLETED_METRIC_NAME = "LiveImageCheckCompleted";
 export const REGIONS = ["eu-west-2", "us-east-1"];
 const CLOUDFRONT_REGION = "us-east-1";
 export const SERVED_ALIAS_TAG = "ServedAlias";
@@ -456,7 +458,7 @@ export async function ingestHandler(event, context) {
     await publishCounts({
       cloudWatchClient,
       environmentName,
-      counts: { [THROTTLED_METRIC_NAME]: gateThrottled.length, [DEFERRED_METRIC_NAME]: 1 },
+      counts: { [THROTTLED_METRIC_NAME]: gateThrottled.length, [DEFERRED_METRIC_NAME]: 1, [COMPLETED_METRIC_NAME]: 0 },
       timestamp,
     });
     logger.info({
@@ -485,6 +487,7 @@ export async function ingestHandler(event, context) {
       [METRIC_NAME]: result.problems.length,
       [THROTTLED_METRIC_NAME]: result.throttled.length,
       [DEFERRED_METRIC_NAME]: 0,
+      [COMPLETED_METRIC_NAME]: 1,
     },
     timestamp,
   });

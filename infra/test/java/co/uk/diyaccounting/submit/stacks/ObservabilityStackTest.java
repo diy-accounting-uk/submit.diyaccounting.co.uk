@@ -480,6 +480,22 @@ class ObservabilityStackTest {
                         1,
                         "TreatMissingData",
                         "notBreaching")));
+        template.hasResourceProperties(
+                "AWS::CloudWatch::Alarm",
+                Match.objectLike(Map.ofEntries(
+                        Map.entry("AlarmName", "docs-env-live-image-check-stale"),
+                        Map.entry("Namespace", "Submit/Ops"),
+                        Map.entry("MetricName", "LiveImageCheckCompleted"),
+                        Map.entry("Dimensions", List.of(Map.of("Name", "EnvironmentName", "Value", "docs"))),
+                        Map.entry("Statistic", "Sum"),
+                        Map.entry("Period", 3600),
+                        Map.entry("Threshold", 1),
+                        Map.entry("EvaluationPeriods", 3),
+                        Map.entry("ComparisonOperator", "LessThanThreshold"),
+                        Map.entry("TreatMissingData", "breaching"))));
+        var staleAlarm = template.findResources(
+                "AWS::CloudWatch::Alarm", Map.of("Properties", Map.of("AlarmName", "docs-env-live-image-check-stale")));
+        assertFalse(staleAlarm.toString().contains("AlarmActions"), staleAlarm.toString());
         var missingImageAlarm = template.findResources(
                 "AWS::CloudWatch::Alarm", Map.of("Properties", Map.of("AlarmName", "docs-env-live-image-missing")));
         assertFalse(missingImageAlarm.toString().contains("DatapointsToAlarm"), missingImageAlarm.toString());

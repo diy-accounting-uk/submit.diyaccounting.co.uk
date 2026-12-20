@@ -173,7 +173,12 @@ describe("ingestHandler", () => {
     const puts = putsOf();
     expect(puts).toHaveLength(1);
     expect(puts[0].input.MetricData[0]).toMatchObject({ MetricName: "LiveImageMissing", Value: 0, Timestamp: new Date(SCHEDULED.time) });
-    expect(metricsOf(puts[0])).toEqual({ LiveImageMissing: 0, LiveImageCheckThrottled: 0, LiveImageCheckDeferred: 0 });
+    expect(metricsOf(puts[0])).toEqual({
+      LiveImageMissing: 0,
+      LiveImageCheckThrottled: 0,
+      LiveImageCheckDeferred: 0,
+      LiveImageCheckCompleted: 1,
+    });
     expect(commandsOf("cloudwatch").filter((command) => command.input.AlarmName)).toEqual([]);
   });
 
@@ -181,6 +186,7 @@ describe("ingestHandler", () => {
     state.checkedSamples = 1;
     const result = await ingestHandler(SCHEDULED, CONTEXT);
     expect(result).toEqual({ checkedThisHour: true });
+    expect(putsOf()).toEqual([]);
     expect(sent.map((entry) => entry.command.constructor.commandName)).toEqual(["GetMetricStatisticsCommand"]);
     expect(commandsOf("cloudwatch")[0].input).toMatchObject({
       MetricName: "LiveImageMissing",
@@ -198,7 +204,7 @@ describe("ingestHandler", () => {
     expect(lambdaOrTaggingReads()).toEqual([]);
     const puts = putsOf();
     expect(puts).toHaveLength(1);
-    expect(metricsOf(puts[0])).toEqual({ LiveImageCheckThrottled: 0, LiveImageCheckDeferred: 1 });
+    expect(metricsOf(puts[0])).toEqual({ LiveImageCheckThrottled: 0, LiveImageCheckDeferred: 1, LiveImageCheckCompleted: 0 });
   });
 
   test("a stack in progress in us-east-1 defers the run too", async () => {
@@ -247,14 +253,14 @@ describe("ingestHandler", () => {
     const result = await ingestHandler(SCHEDULED, CONTEXT);
     expect(result.throttled.map((line) => line.problem)).toEqual(["throttled in eu-west-2: ListStacks (Throttling)"]);
     expect(lambdaOrTaggingReads()).toEqual([]);
-    expect(metricsOf(putsOf()[0])).toEqual({ LiveImageCheckThrottled: 1, LiveImageCheckDeferred: 1 });
+    expect(metricsOf(putsOf()[0])).toEqual({ LiveImageCheckThrottled: 1, LiveImageCheckDeferred: 1, LiveImageCheckCompleted: 0 });
   });
 
   test("a missing digest publishes the count and sets the alarm naming the deployment", async () => {
     state.digests = [];
     await ingestHandler(SCHEDULED, CONTEXT);
     const [, metric, alarm] = commandsOf("cloudwatch");
-    expect(metricsOf(metric).LiveImageMissing).toBe(1);
+    expect(metricsOf(metric)).toMatchObject({ LiveImageMissing: 1, LiveImageCheckCompleted: 1 });
     expect(alarm.input).toMatchObject({ AlarmName: "ci-env-live-image-missing", StateValue: "ALARM" });
     expect(alarm.input.StateReason).toContain("ci-set1-app-bundle-get");
     expect(JSON.parse(alarm.input.StateReasonData).deployment).toBe("ci-set1");

@@ -1921,5 +1921,28 @@ public class ObservabilityStack extends Stack {
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
                 .treatMissingData(TreatMissingData.NOT_BREACHING)
                 .build();
+
+        // A run that defers publishes no LiveImageMissing, so a deploy that never settles, or a
+        // check that always defers, would hide a missing image. Each completed check publishes
+        // LiveImageCheckCompleted 1; three hours without one raise this alarm, and an hour with
+        // no point at all counts as one without a check.
+        Alarm.Builder.create(this, prefix + "-LiveImageCheckStaleAlarm")
+                .alarmName(functionName + "-stale")
+                .alarmDescription("The live image check has completed no check for 3 hours, so a missing live image"
+                        + " would go unseen. A run waits while a stack of the " + props.envName()
+                        + " environment is in progress or changed in the last 10 minutes: look for a stack stuck"
+                        + " in an _IN_PROGRESS state, then read the check's log.")
+                .metric(Metric.Builder.create()
+                        .namespace("Submit/Ops")
+                        .metricName("LiveImageCheckCompleted")
+                        .dimensionsMap(Map.of("EnvironmentName", props.envName()))
+                        .statistic("Sum")
+                        .period(Duration.hours(1))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(3)
+                .comparisonOperator(ComparisonOperator.LESS_THAN_THRESHOLD)
+                .treatMissingData(TreatMissingData.BREACHING)
+                .build();
     }
 }
