@@ -140,7 +140,7 @@ A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. S
 |---|---|---|---|
 | look | the screenshots of diya-gl.co.uk after DGU1, NMK3, NMK6 and NMK16 at 1440, 390 and 320 wide in both schemes, NMK7's WebP at 480 and 980, and `visual-review` | Sonnet | screenshots only |
 
-State: building. Landed: jetty's `look-ss` (410a215ab, 2026-12-20 17:30Z): 114 screenshots, 8 fixes, 114 pass. Building: jetty `look-ss-b` (the read-only fields' accessible names; box 7's help under the Flat Rate Scheme); mistral `nmk3d` (box 7 G23 under the Flat Rate Scheme, wip).
+State: landed at 03cdaf441 (2026-12-20 20:05Z): jetty's `look-ss` (410a215ab, 114 screenshots, 8 fixes), mistral's `nmk3d` (6d9ebecf9: box 7 under the Flat Rate Scheme; packages regenerated, the Company pin 2028-02-29) and jetty's `look-ss-b` (03cdaf441: the read-only fields' accessible names, box 7's note). The set gate runs on kelp (`gate-set-03cdaf4`, the router on the combined head).
 
 ## Gates
 
