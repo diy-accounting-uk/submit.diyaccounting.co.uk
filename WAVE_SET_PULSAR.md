@@ -67,7 +67,7 @@ Each wave branch of a repository branches from the gated tip of the wave before 
 | books-lapse | RPP2 | Sonnet | `app/functions/diyaGl/diyaGlBundleLapse.js`, `app/services/diyaGlLapse.js`, `app/functions/billing/billingWebhookPost.js`, `BillingWebhookStack.java`, their tests |
 | vat-sources | NMK1, NMK2 | Sonnet | `web/public/widgets/books-import.js`, `web/public/hmrc/vat/submitVat.page.js`, `app/functions/hmrc/hmrcVatReturnPost.js`, `web/public/hmrc/receipt/receipts.page.js`, `i18n/cy.toml`, `web/unit-tests/vat-return-record.test.js`, `web/browser-tests/booksImport.browser.test.js` |
 
-CIS1 sets its weights from each test file's own time in the Playwright report of the last round, as its row says. State: landed; gate running (2026-12-20 06:20Z): dusk, `gate-w01-35ffd3c`, batch-check.sh and the VAT, pass-redemption and DIYA-GL books simulator suites on 35ffd3cc2d. Wave branch `claude/pulsar-w01` at 7e34609762. Landed: CIS1 (1d2c0445e1), MKT3 (7272b4ca64), DSH3 (7e34609762), W2's NMK9 (8ed16caa12), AL196 (f016546aed, its stale-check alarm 57b6860ed5), NMK1 (3b5663b8b7), NMK2 (aeb0e7659f), RPP2 (2d5c83a076, f16a044311, 35ffd3cc2d), W2's DGU18 (7314dd3759), W3's NMK5 (dfb6255f24, 1e32a05c85). Built ahead: anvil W3's NMK5 first half from 7e34609762. ci lantern (CIS1), marketing anvil (MKT3), dash flint (DSH3), image-check garnet (AL196), books-lapse maple (RPP2), vat-sources cyclone (NMK1, then NMK2); anvil, flint, garnet and maple run a setup task first. Integrator: dusk. Beside: jasper (LIC1 submit inventory). ETA on prod 2026-12-21 02:00Z.
+CIS1 sets its weights from each test file's own time in the Playwright report of the last round, as its row says. State: gated 4218ceaf97 (2026-12-20 09:05Z). dusk's gate on 35ffd3cc2d passed every gate of batch-check.sh and 15 simulator suites (diyaGl skips on the local server by design); four files over their size baseline were split (4218ceaf97); the docker build passed on the laptop. Landed: CIS1 (1d2c0445e1), MKT3 (7272b4ca64), DSH3 (7e34609762), AL196 (f016546aed, 57b6860ed5), NMK1 (3b5663b8b7), NMK2 (aeb0e7659f), NMK5 (dfb6255f24, 1e32a05c85), NMK9 (8ed16caa12), RPP2 (2d5c83a076, f16a044311, 35ffd3cc2d). The waves share the branch `claude/pulsar-w01`.
 
 **W2**
 
@@ -76,7 +76,7 @@ CIS1 sets its weights from each test file's own time in the Playwright report of
 | handoff | DGU18 | Sonnet | `books-import.js`, `web/public/lib/auth-url-builder.js`, the hand-off parts of the filing pages under `web/public/hmrc/` and `web/public/companies-house/`, `i18n/cy.toml`, the hand-off browser tests |
 | calendar | NMK9 (Submit's part) | Sonnet | `scripts/build-mtd-calendar.mjs` (`AVAILABILITY`), the generated `web/public/mtd-calendar.html`, the guide's VAT page |
 
-The calendar batch gives its Welsh strings to the handoff batch. State: pending.
+The calendar batch gives its Welsh strings to the handoff batch. State: landed on `claude/pulsar-w01`: DGU18 (7314dd3759), NMK9 (in W1, 8ed16caa12). Gate running (2026-12-20 09:08Z): dusk, `gate-w02-4218cea`, batch-check.sh and the VAT, Income Tax, Corporation Tax, accounts and pass-redemption simulator suites on 4218ceaf97.
 
 **W3**
 
