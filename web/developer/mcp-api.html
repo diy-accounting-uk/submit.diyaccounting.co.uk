@@ -3511,11 +3511,11 @@
       </details>
       <details class="tool" id="tool-run_for_clients">
         <summary><code>run_for_clients</code></summary>
-        <p>Runs one client-scoped tool once per client in the practice's own list (list_clients), passing each client's clientId in turn. Returns one row per client -- {clientId, displayName, ok, result or error} -- plus a summary count; one client's failure never stops the rest. tool is one of list_vat_obligations, submit_vat_return, get_vat_receipt, submit_micro_entity_accounts_sandbox, submit_small_company_accounts_sandbox, open_book, save_book. For the two accounts tools, put in args a codesEntryId that request_companies_house_codes answered for these clients' clientIds; each client's call takes its own codes from it.</p>
+        <p>Runs one client-scoped tool once per client in the practice's own list (list_clients), passing each client's clientId in turn. Returns one row per client -- {clientId, displayName, ok, result or error} -- plus a summary count; one client's failure never stops the rest. tool is one of list_vat_obligations, get_vat_receipt, submit_micro_entity_accounts_sandbox, submit_small_company_accounts_sandbox, open_book, save_book. For the two accounts tools, put in args a codesEntryId that request_companies_house_codes answered for these clients' clientIds; each client's call takes its own codes from it.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
-            <tr><td><code>tool</code></td><td>&quot;list_vat_obligations&quot; | &quot;submit_vat_return&quot; | &quot;get_vat_receipt&quot; | &quot;submit_micro_entity_accounts_sandbox&quot; | &quot;submit_small_company_accounts_sandbox&quot; | &quot;open_book&quot; | &quot;save_book&quot;</td><td>yes</td><td>The client-scoped tool to run for every client</td></tr>
+            <tr><td><code>tool</code></td><td>&quot;list_vat_obligations&quot; | &quot;get_vat_receipt&quot; | &quot;submit_micro_entity_accounts_sandbox&quot; | &quot;submit_small_company_accounts_sandbox&quot; | &quot;open_book&quot; | &quot;save_book&quot;</td><td>yes</td><td>The client-scoped tool to run for every client</td></tr>
             <tr><td><code>args</code></td><td>object</td><td>no</td><td>That tool's other arguments; clientId is added per client and overrides any given here</td></tr>
           </tbody>
         </table>
@@ -3528,7 +3528,6 @@
       &quot;type&quot;: &quot;string&quot;,
       &quot;enum&quot;: [
         &quot;list_vat_obligations&quot;,
-        &quot;submit_vat_return&quot;,
         &quot;get_vat_receipt&quot;,
         &quot;submit_micro_entity_accounts_sandbox&quot;,
         &quot;submit_small_company_accounts_sandbox&quot;,
@@ -5737,21 +5736,14 @@
       </details>
       <details class="tool" id="tool-submit_vat_return">
         <summary><code>submit_vat_return</code></summary>
-        <p>Files the nine VAT boxes the user has confirmed (derive_vat_return's hmrc fields) over the deployed API, for vatNumber or, when clientId is given instead, for that practice client's own VRN. Boxes 3 and 5 are HMRC's own totals and are not sent; the route derives them. Uses the session's HMRC authorisation: call request_hmrc_authorisation first if this tool says none is held.</p>
+        <p>Files the VAT return for the quarter ending on periodEnd over the deployed API, for vatNumber or, when clientId is given instead, for that practice client's own VRN. The nine boxes come from the open DIYA-GL book, worked out as derive_vat_return works them out: HMRC does not permit typed figures, so this tool takes no box. Show the person derive_vat_return's boxes and file only once they confirm. With no book open it files nothing and says to call open_book. Boxes 3 and 5 are HMRC's own totals; the route derives them. Uses the session's HMRC authorisation: call request_hmrc_authorisation first if this tool says none is held.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>vatNumber</code></td><td>string</td><td>no</td><td>VAT registration number, 9 digits; required unless clientId is given</td></tr>
             <tr><td><code>clientId</code></td><td>string</td><td>no</td><td>A practice client's id, to resolve vatNumber from the client row instead</td></tr>
-            <tr><td><code>periodStart</code></td><td>string</td><td>yes</td><td>The obligation's period start, YYYY-MM-DD</td></tr>
-            <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD</td></tr>
-            <tr><td><code>vatDueSales</code></td><td>number</td><td>yes</td><td>Box 1</td></tr>
-            <tr><td><code>vatDueAcquisitions</code></td><td>number</td><td>yes</td><td>Box 2</td></tr>
-            <tr><td><code>vatReclaimedCurrPeriod</code></td><td>number</td><td>yes</td><td>Box 4</td></tr>
-            <tr><td><code>totalValueSalesExVAT</code></td><td>number</td><td>yes</td><td>Box 6</td></tr>
-            <tr><td><code>totalValuePurchasesExVAT</code></td><td>number</td><td>yes</td><td>Box 7</td></tr>
-            <tr><td><code>totalValueGoodsSuppliedExVAT</code></td><td>number</td><td>yes</td><td>Box 8</td></tr>
-            <tr><td><code>totalAcquisitionsExVAT</code></td><td>number</td><td>yes</td><td>Box 9</td></tr>
+            <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; the boxes are the open book's for this quarter</td></tr>
+            <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD, when the quarter is not the three months to periodEnd</td></tr>
             <tr><td><code>hmrcAccount</code></td><td>&quot;synthetic&quot; | &quot;live&quot;</td><td>no</td><td>Which HMRC environment to call; defaults to the session's HMRC authorisation's own</td></tr>
             <tr><td><code>govTestScenario</code></td><td>string</td><td>no</td><td>HMRC sandbox test scenario</td></tr>
             <tr><td><code>runFraudPreventionHeaderValidation</code></td><td>boolean</td><td>no</td><td></td></tr>
@@ -5771,41 +5763,13 @@
       &quot;description&quot;: &quot;A practice client's id, to resolve vatNumber from the client row instead&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
-    &quot;periodStart&quot;: {
-      &quot;type&quot;: &quot;string&quot;,
-      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD&quot;
-    },
     &quot;periodEnd&quot;: {
       &quot;type&quot;: &quot;string&quot;,
-      &quot;description&quot;: &quot;The obligation's period end, YYYY-MM-DD&quot;
+      &quot;description&quot;: &quot;The obligation's period end, YYYY-MM-DD; the boxes are the open book's for this quarter&quot;
     },
-    &quot;vatDueSales&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 1&quot;
-    },
-    &quot;vatDueAcquisitions&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 2&quot;
-    },
-    &quot;vatReclaimedCurrPeriod&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 4&quot;
-    },
-    &quot;totalValueSalesExVAT&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 6&quot;
-    },
-    &quot;totalValuePurchasesExVAT&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 7&quot;
-    },
-    &quot;totalValueGoodsSuppliedExVAT&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 8&quot;
-    },
-    &quot;totalAcquisitionsExVAT&quot;: {
-      &quot;type&quot;: &quot;number&quot;,
-      &quot;description&quot;: &quot;Box 9&quot;
+    &quot;periodStart&quot;: {
+      &quot;description&quot;: &quot;The obligation's period start, YYYY-MM-DD, when the quarter is not the three months to periodEnd&quot;,
+      &quot;type&quot;: &quot;string&quot;
     },
     &quot;hmrcAccount&quot;: {
       &quot;description&quot;: &quot;Which HMRC environment to call; defaults to the session's HMRC authorisation's own&quot;,
@@ -5828,15 +5792,7 @@
     }
   },
   &quot;required&quot;: [
-    &quot;periodStart&quot;,
-    &quot;periodEnd&quot;,
-    &quot;vatDueSales&quot;,
-    &quot;vatDueAcquisitions&quot;,
-    &quot;vatReclaimedCurrPeriod&quot;,
-    &quot;totalValueSalesExVAT&quot;,
-    &quot;totalValuePurchasesExVAT&quot;,
-    &quot;totalValueGoodsSuppliedExVAT&quot;,
-    &quot;totalAcquisitionsExVAT&quot;
+    &quot;periodEnd&quot;
   ],
   &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
 }</code></pre>

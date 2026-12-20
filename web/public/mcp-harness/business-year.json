@@ -68,13 +68,6 @@
         "vatNumber": "${derived.vatRegistrationNumber}",
         "periodStart": "${derived.periodStart}",
         "periodEnd": "${derived.periodEnd}",
-        "vatDueSales": "${derived.hmrc.vatDueSales}",
-        "vatDueAcquisitions": "${derived.hmrc.vatDueAcquisitions}",
-        "vatReclaimedCurrPeriod": "${derived.hmrc.vatReclaimedCurrPeriod}",
-        "totalValueSalesExVAT": "${derived.hmrc.totalValueSalesExVAT}",
-        "totalValuePurchasesExVAT": "${derived.hmrc.totalValuePurchasesExVAT}",
-        "totalValueGoodsSuppliedExVAT": "${derived.hmrc.totalValueGoodsSuppliedExVAT}",
-        "totalAcquisitionsExVAT": "${derived.hmrc.totalAcquisitionsExVAT}",
         "allowSyntheticObligations": true
       }
     },

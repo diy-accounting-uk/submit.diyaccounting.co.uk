@@ -107,11 +107,14 @@ describe("run_for_clients", () => {
     );
   });
 
+  it("leaves out submit_vat_return, which files the one open DIYA-GL book's boxes", () => {
+    expect(RUN_FOR_CLIENTS_TOOLS).not.toContain("submit_vat_return");
+  });
+
   it("lists exactly the client-scoped tools", () => {
     expect(RUN_FOR_CLIENTS_TOOLS.sort()).toEqual(
       [
         "list_vat_obligations",
-        "submit_vat_return",
         "get_vat_receipt",
         "submit_micro_entity_accounts_sandbox",
         "submit_small_company_accounts_sandbox",

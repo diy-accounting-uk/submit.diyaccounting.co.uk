@@ -256,13 +256,6 @@ async function main() {
       periodEnd: open.end,
       hmrcAccount: "synthetic",
       allowSyntheticObligations: true,
-      vatDueSales: derived.hmrc.vatDueSales,
-      vatDueAcquisitions: derived.hmrc.vatDueAcquisitions,
-      vatReclaimedCurrPeriod: derived.hmrc.vatReclaimedCurrPeriod,
-      totalValueSalesExVAT: derived.hmrc.totalValueSalesExVAT,
-      totalValuePurchasesExVAT: derived.hmrc.totalValuePurchasesExVAT,
-      totalValueGoodsSuppliedExVAT: derived.hmrc.totalValueGoodsSuppliedExVAT,
-      totalAcquisitionsExVAT: derived.hmrc.totalAcquisitionsExVAT,
     });
     say(`submit_vat_return: periodKey ${submitted.periodKey}, receiptId ${submitted.receiptId}`);
     say(`HMRC receipt: ${JSON.stringify(submitted.receipt)}`);

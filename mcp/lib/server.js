@@ -907,22 +907,20 @@ export const TOOLS = {
     title: "Submit a VAT return",
     annotations: CHANGES_OUTSIDE,
     description:
-      "Files the nine VAT boxes the user has confirmed (derive_vat_return's hmrc fields) over the deployed API, for " +
-      "vatNumber or, when clientId is given instead, for that practice client's own VRN. Boxes 3 and 5 are HMRC's own " +
-      "totals and are not sent; the route derives them. Uses the session's HMRC authorisation: call " +
-      "request_hmrc_authorisation first if this tool says none is held.",
+      "Files the VAT return for the quarter ending on periodEnd over the deployed API, for vatNumber or, when clientId " +
+      "is given instead, for that practice client's own VRN. The nine boxes come from the open DIYA-GL book, worked out " +
+      "as derive_vat_return works them out: HMRC does not permit typed figures, so this tool takes no box. Show the " +
+      "person derive_vat_return's boxes and file only once they confirm. With no book open it files nothing and says " +
+      "to call open_book. Boxes 3 and 5 are HMRC's own totals; the route derives them. Uses the session's HMRC " +
+      "authorisation: call request_hmrc_authorisation first if this tool says none is held.",
     inputSchema: {
       vatNumber: z.string().optional().describe("VAT registration number, 9 digits; required unless clientId is given"),
       clientId: z.string().optional().describe("A practice client's id, to resolve vatNumber from the client row instead"),
-      periodStart: z.string().describe("The obligation's period start, YYYY-MM-DD"),
-      periodEnd: z.string().describe("The obligation's period end, YYYY-MM-DD"),
-      vatDueSales: z.number().describe("Box 1"),
-      vatDueAcquisitions: z.number().describe("Box 2"),
-      vatReclaimedCurrPeriod: z.number().describe("Box 4"),
-      totalValueSalesExVAT: z.number().describe("Box 6"),
-      totalValuePurchasesExVAT: z.number().describe("Box 7"),
-      totalValueGoodsSuppliedExVAT: z.number().describe("Box 8"),
-      totalAcquisitionsExVAT: z.number().describe("Box 9"),
+      periodEnd: z.string().describe("The obligation's period end, YYYY-MM-DD; the boxes are the open book's for this quarter"),
+      periodStart: z
+        .string()
+        .optional()
+        .describe("The obligation's period start, YYYY-MM-DD, when the quarter is not the three months to periodEnd"),
       hmrcAccount: z
         .enum(HMRC_ACCOUNTS)
         .optional()
@@ -1264,7 +1262,7 @@ export const TOOLS = {
     description:
       "Runs one client-scoped tool once per client in the practice's own list (list_clients), passing each client's " +
       "clientId in turn. Returns one row per client -- {clientId, displayName, ok, result or error} -- plus a summary " +
-      "count; one client's failure never stops the rest. tool is one of list_vat_obligations, submit_vat_return, " +
+      "count; one client's failure never stops the rest. tool is one of list_vat_obligations, " +
       "get_vat_receipt, submit_micro_entity_accounts_sandbox, submit_small_company_accounts_sandbox, open_book, save_book. For the two accounts tools, " +
       "put in args a codesEntryId that request_companies_house_codes answered for these clients' clientIds; each client's call " +
       "takes its own codes from it.",
