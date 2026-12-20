@@ -115,7 +115,7 @@ Recordings run one at a time under the simulator lock. State: pending.
 | export | OWB1 (the writer's part) | Opus | `app/lib/diya-gl-loader.js` when the writer is the cause |
 | picture | NMK7 (the spreadsheets part) | Sonnet | `app/bin/build-workbook-screenshots.js`, the VAT tab text (E3 and B25) of `app/templates/ltd/` `Vatreturns.xlsx` and of `app/templates/se/` `Vat.xlsx`, the generated WebP |
 
-The picture batch's template change regenerates the Self Employed and Company packages; no other batch of pulsar regenerates them. State: building (2026-12-20 03:55Z). Wave branch `claude/pulsar-w01` at a6bbfe185. Landed: DGC1 (0412edf1b, a6bbfe185), NMK7 (081ca6e75; mistral labels Company boxes 8 and 9). shell jetty (DGU1), templates linden (DGC1), picture mistral (NMK7), export the OWB1 agent on the laptop (`claude/pulsar-w01-export`, with private `claude/ops-owb1`). Integrator: kelp. Beside: apex (LIC1 spreadsheets inventory), the AL197 agent and the LIC1 inventory agent on the laptop.
+The picture batch's template change regenerates the Self Employed and Company packages; no other batch of pulsar regenerates them. State: building (2026-12-20 03:55Z). Wave branch `claude/pulsar-w01` at a6bbfe185. Landed: DGC1 (0412edf1b, a6bbfe185), NMK7 (081ca6e75; mistral labels Company boxes 8 and 9), DGU1 (775ca43e5). jetty builds W2's NMK3 from 775ca43e5. shell jetty (DGU1), templates linden (DGC1), picture mistral (NMK7), export the OWB1 agent on the laptop (`claude/pulsar-w01-export`, with private `claude/ops-owb1`). Integrator: kelp. Beside: apex (LIC1 spreadsheets inventory), the AL197 agent and the LIC1 inventory agent on the laptop.
 
 **W2**
 
