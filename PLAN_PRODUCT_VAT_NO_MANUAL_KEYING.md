@@ -565,7 +565,7 @@ Two zero-context reviews read round 1: `round1/reviews/ui-ux-pro-max.md` and `ro
 | The workbook picture readable at card and phone width, with figures of the named period; redrawn with the person's figures after a load | both | It shows "30 April 2027" against a Mar26 caption, and cannot be read at card width |
 | Colour by meaning on both sites: teal your records, blue HMRC and filing, green HMRC accepted, amber needs attention | frontend | "Not saved" is the same teal as "Saved" |
 
-The templates tell customers to type by hand: `Vatreturns.xlsx` E3 "Copy values in boxes to your Vat return" and B25, and the Self Employed `Vat.xlsx` VATQtr1. The Basic Sole Trader quarter summary's S1 reads "VitalTax summary", another vendor's product name. Decision 8 below asks where that change goes.
+The templates tell customers to type by hand: `Vatreturns.xlsx` E3 "Copy values in boxes to your Vat return" and B25, and the Self Employed `Vat.xlsx` VATQtr1. The Basic Sole Trader quarter summary's S1 reads "VitalTax summary": it stays, because DIY Accounting has an integration with VitalTax, until Submit covers every filing (operator, 2026-12-20).
 
 ## Decisions for the operator
 
