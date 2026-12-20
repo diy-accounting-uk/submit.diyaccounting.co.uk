@@ -3,7 +3,7 @@
 
 # PLAN: wave set `lemur`
 
-This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. Lemur is the first of four sets: lemur, then `WAVE_SET_MAKO.md`, `WAVE_SET_NARWHAL.md` and `WAVE_SET_OLIVE.md`.
+This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. Lemur is the second of five sets: `WAVE_SET_PULSAR.md`, lemur, `WAVE_SET_MAKO.md`, `WAVE_SET_NARWHAL.md` and `WAVE_SET_OLIVE.md`. Pulsar (2026-12-20) took CIS1, MKT3, LOOK3 and LIC1's inventory from lemur.
 
 ## Operator assertions (verbatim, 2026-12-19)
 
@@ -27,18 +27,19 @@ The operator's words take the tasks of the named plans into the four sets. Those
 
 ## Status
 
-defined 2026-12-19.
+defined 2026-12-19. Starts in a repository when pulsar is on that repository's `main`.
 
 ## The goal
 
 Do all the work that can be done locally, in as many waves as it needs. Then pay for one ci deployment, destroyed after its proofs, and one prod deployment, which destroys the outgoing prod set, for each repository. More waves cost nothing. A second push costs a ci set. Each of the four sets aims at 18 hours from its start to prod, with the cloud workers of `/collab-loop` doing the builds and gates. Lemur carries the growth tasks.
 
-## The four sets
+## The five sets
 
 | Set | Theme | Submit | Spreadsheets | Other repositories |
 |---|---|---|---|---|
-| lemur | growth: the anonymous connector tools, YouTube, the knowledge base tools | 21 tasks, W1 to W4 | 12 tasks, W1 to W4 | none |
-| mako | growth remainder, then ops and the first DIYA-GL usability waves | 13 tasks, W1 to W3 | 11 tasks, W1 to W4 | root: TD45 |
+| pulsar | VAT boxes fill only from records, for OPAY2 | 15 tasks, W1 to W5 | 7 tasks, W1 to W4 | none |
+| lemur | growth: the anonymous connector tools, YouTube, the knowledge base tools | 18 tasks, W1 to W4 | 12 tasks, W1 to W4 | none |
+| mako | growth remainder, then ops and the first DIYA-GL usability waves | 9 tasks, W1 to W3 | 8 tasks, W1 to W4 | root: TD45 |
 | narwhal | DIYA-GL usability, dead code, licences | TD50, LIC2 | 9 tasks, W1 to W4 | root, www, ledger, archive, homebrew: LIC1's fixes and LIC2 |
 | olive | the last DIYA-GL usability task and the licence check | none | DGU22, LIC2, DGU20 | none |
 
@@ -46,9 +47,9 @@ A set starts in a repository when the set before it is on that repository's `mai
 
 ## The set
 
-- **submit: 21 tasks.** Board: CIS1, MKT3, LOOK3. `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md`: AMT1 to AMT6. `PLAN_GROWTH_YOUTUBE.md`: YT3, YT4, YT8, YT10, YT11, YT13, YT19, YT20, YT21, YT24, VMF1. `PLAN_GROWTH_KNOWLEDGE_BASE.md`: the privacy-notice sentence of OKBA1 decision 2.
+- **submit: 18 tasks.** `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md`: AMT1 to AMT6. `PLAN_GROWTH_YOUTUBE.md`: YT3, YT4, YT8, YT10, YT11, YT13, YT19, YT20, YT21, YT24, VMF1. `PLAN_GROWTH_KNOWLEDGE_BASE.md`: the privacy-notice sentence of OKBA1 decision 2.
 - **spreadsheets: 12 tasks.** `PLAN_GROWTH_KNOWLEDGE_BASE.md`: AIP1 to AIP8, KBA6, KBA11, KBA12. `PLAN_GROWTH_YOUTUBE.md`: YT11 (the download pages).
-- **Beside the set (no pull request):** LIC1's inventory and report (`../private.diyaccounting.co.uk/engineering/licensing/REVIEW_MATERIAL_<date>.md`; mako and narwhal apply its fixes), LIC4's runbook (`../private.diyaccounting.co.uk/engineering/licensing/RUNBOOK_REPOSITORY_CUTOVER.md`, after LIC1's report), SEC12 (rulesets on `main` of root, ledger, private and diya-submit-plugin by `gh api`), KBA19 (the baseline, before KBA11's pages go live), YT14 (the Keyword Planner read), YT16 (the first weekly sweep of draft answers).
+- **Beside the set (no pull request):** LIC4's runbook (`../private.diyaccounting.co.uk/engineering/licensing/RUNBOOK_REPOSITORY_CUTOVER.md`, after LIC1's report), SEC12 (rulesets on `main` of root, ledger, private and diya-submit-plugin by `gh api`), KBA19 (the baseline, before KBA11's pages go live), YT14 (the Keyword Planner read), YT16 (the first weekly sweep of draft answers).
 - **Operator steps:** OLIC3 (mark LIC3's list), OLIC4 (approve LIC4's runbook when it is written), OYT7, OYT16, OYT17, OLKD1, OBA1, OBA2, OBA6. `PLAN_GROWTH_BORROWED_AUDIENCES.md` has no build task: its open tasks are these posts.
 
 The decisions recorded: OKBA1's four answers in `PLAN_GROWTH_KNOWLEDGE_BASE.md`; OSEC12's answer in SEC12 of `PLAN_OPS_SECURITY.md`; LIC2's run over today's submit tree in `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`.
@@ -59,7 +60,7 @@ Left out of lemur, with the reason:
 |---|---|
 | YT22, YT23 | about 13 new videos and their recordings; mako, to keep lemur at 18 hours |
 | AMT7, AIP9, KBA1, OAIP1, AIP10 | each needs a change of lemur live first (test 1); mako, or after it |
-| DSH3, AL196, RPP2, SEC13, SEC15, TD45, DGC1, OWB1, DGU1 to DGU22, TD50, LIC1's fixes, LIC2 | not growth; mako, narwhal and olive |
+| SEC13, SEC15, TD45, DGU3 to DGU22, TD50, LIC1's fixes, LIC2 | not growth; mako, narwhal and olive |
 | YT6, YT12, YT18, YTQ1's remainder | YouTube Studio through Claude in Chrome in a session the operator starts, after the uploads |
 | DGU19 | blocked on GLP14 of `PLAN_PRODUCT_DIYA_LEDGER.md`, which is in no set |
 | KBA2 to KBA5, KBA7 to KBA10, KBA13 to KBA18, KBA20; BA3 to BA13 | one-line ideas; the operator's answer keeps them held |
@@ -76,11 +77,9 @@ Each wave branch of a repository branches from the gated tip of the wave before 
 
 | Batch | Tasks, in order | Model | Files the batch owns |
 |---|---|---|---|
-| ci | CIS1 | Haiku | `.github/workflows/test-unit.yml` |
 | lookup | AMT1, AMT2 | Sonnet | the new deadlines service under `app/services/`, `companiesHousePublicDeadlinesGet.js`, `app/services/companiesHouseLookupLimit.js`, `mcp/lib/submit-tools.js`, `McpStack.java`, their tests |
 | mtd-date | AMT4 | Opus | the new tax-source files, the rules generator under `scripts/`, the generated module and the tool under `mcp/lib/`, the tool's entry in `mcp/lib/server.js` |
 | waf | AMT5 | Sonnet | `EdgeStack.java`, `EdgeStackTest.java` |
-| marketing | MKT3 | Sonnet | `scripts/build-marketing-site.mjs`, the generated images under `web/marketing/images/` |
 | shorts | YT4 | Sonnet | `videos/short-*.json`, `scripts/site-video-capture.js`, `videos/scene-script.schema.json`, `app/unit-tests/video/scriptSchema.test.js` |
 | thumbs | YT10 | Sonnet | `scripts/youtube-upload.js` and its test, the thumbnail images |
 | embeds | YT11 | Sonnet | the task pages (`confirmation-statement.html`, the accounts pages under `web/public/companies-house/`, `company-filing-deadlines.html`), `scripts/build-mtd-calendar.mjs`, `web/public/widgets/video-walkthrough.js`; in spreadsheets, the download pages |
@@ -105,15 +104,15 @@ State: pending.
 | counts | AMT6 | Sonnet | `mcpHttp.js`, `app/lib/requestSource.js`, `app/data/dynamoDbMcpSessionRepository.js`, the new view under `infra/main/resources/analytics/views/`, `BusinessViews.java`, `app/functions/analytics/operatorSnapshotPublish.js`, the count tests (`SubmitEnvironmentCdkResourceTest.java`, `AnalyticsStackTest.java`, `BusinessViewsTest.java`) |
 | ch-videos | YT3, YT13 | Sonnet | the new Companies House and VAT `videos/*.json` |
 
-DSH3 (mako) lands on AMT6's `operatorSnapshotPublish.js`. New scripts get their `guide.page.js` and `publish.json` entries in the look wave. State: pending.
+AMT6 lands on pulsar's DSH3 in `operatorSnapshotPublish.js`. New scripts get their `guide.page.js` and `publish.json` entries in the look wave. State: pending.
 
 **W4 (look wave)**
 
 | Batch | Tasks, in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | LOOK3 (`amend-company-accounts`, `start-company-books`), the recordings of YT3, YT13, YT4's portrait shorts and VMF1's videos on the simulator lane, YT8's chapters, YT24's translated text, the guide entries, the walkthrough frames, the guide and site screenshots, `visual-review` and `ui-ux-pro-max` | Sonnet | `web/public/videos/**`, `web/public/videos/publish.json`, `web/public/guide.page.js`, `web/public/guide.html` |
+| look | the recordings of YT3, YT13, YT4's portrait shorts and VMF1's videos on the simulator lane, YT8's chapters, YT24's translated text, the guide entries, the walkthrough frames, the guide and site screenshots, `visual-review` and `ui-ux-pro-max` | Sonnet | `web/public/videos/**`, `web/public/videos/publish.json`, `web/public/guide.page.js`, `web/public/guide.html` |
 
-Recordings run one at a time under the simulator lock. `visual-review` also judges MKT3's images and YT11's pages. YT24's text follows a lake read of `v_campaign_channels_daily` by CloudFront country. State: pending.
+Recordings run one at a time under the simulator lock. `visual-review` also judges YT11's pages. YT24's text follows a lake read of `v_campaign_channels_daily` by CloudFront country. State: pending.
 
 ### spreadsheets
 
@@ -164,8 +163,8 @@ A chain of two agents on one worktree. State: pending.
 ## The push
 
 1. Submit: assemble `claude/lemur-set` from the tip of W4. Run the generators that the waves touched (`npm run build:static-content`, `build:mtd-calendar`, `build:welsh`, `marketing:build`, `capabilities:generate`, `scripts:table`), then gate it.
-2. Push submit's set branch, open one pull request with the tasks by wave, and hand over to `/watch`. **ci proofs**: CIS1 (in that pull request's round, the slowest shard ends within 15 minutes of the fastest and before 40); AMT3 (`tools/call` with no `Authorization` header answers for both tools and gives 401 for `report`, on the ci host); AMT6 (the view runs as `SELECT * FROM (<view sql>) LIMIT 0` in `ci-env-analytics`).
-3. Merge through `/auto-merge`. **prod proofs**: AMT1 and AMT5 (70 `company_filing_deadlines` calls in 5 minutes through the hosted connector all answer); AMT6 (the lake view shows the calls the next day); MKT3 and YT11 (the pages and images are live); the privacy-notice sentence is live; LOOK3 (`AWS_PROFILE=diya-submit-prod npm run video:embed-check`).
+2. Push submit's set branch, open one pull request with the tasks by wave, and hand over to `/watch`. **ci proofs**: AMT3 (`tools/call` with no `Authorization` header answers for both tools and gives 401 for `report`, on the ci host); AMT6 (the view runs as `SELECT * FROM (<view sql>) LIMIT 0` in `ci-env-analytics`).
+3. Merge through `/auto-merge`. **prod proofs**: AMT1 and AMT5 (70 `company_filing_deadlines` calls in 5 minutes through the hosted connector all answer); AMT6 (the lake view shows the calls the next day); YT11 (the pages are live); the privacy-notice sentence is live; the new frames (`AWS_PROFILE=diya-submit-prod npm run video:embed-check`).
 4. Spreadsheets: assemble from the tip of W4, gate, push `claude/lemur-set`, one pull request, `/watch`, `/auto-merge`. **Proofs**: the merge starts the four package generators; `publish-diya-gl.yml` releases diya-gl; AIP7's and AIP8's files answer at their fixed addresses; KBA11 and KBA12 (the case pages, `cases.json`, `llms.txt` and the sitemap are live).
 
 ## After the deploy
@@ -173,7 +172,7 @@ A chain of two agents on one worktree. State: pending.
 - Mako carries AMT7 (after AMT3 on prod), AIP9 (after lemur's diya-gl release) and YT22 and YT23.
 - KBA1 runs beside mako, after the privacy-notice sentence is live on prod.
 - OAIP1 (the operator installs AIP7's and AIP8's files), then AIP10.
-- The videos: `video-capture.yml` for the scripts that record on ci, then the `video-publish` skill for every new and re-recorded video, then `node scripts/youtube-upload.js --sync-metadata` and YT10's thumbnails as dry runs, applied on the operator's yes. LOOK3's `submit-return` frames come from a new prod recording, as RCF1's did.
+- The videos: `video-capture.yml` for the scripts that record on ci, then the `video-publish` skill for every new and re-recorded video, then `node scripts/youtube-upload.js --sync-metadata` and YT10's thumbnails as dry runs, applied on the operator's yes.
 - YT6, YT12, YT18 and YTQ1's remainder in YouTube Studio, in a session the operator starts, a yes for each save.
 
 ## When the set branch fails

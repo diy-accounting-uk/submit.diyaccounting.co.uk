@@ -3,7 +3,7 @@
 
 # PLAN: wave set `narwhal`
 
-This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. Narwhal is the third of four sets: `WAVE_SET_LEMUR.md`, `WAVE_SET_MAKO.md`, narwhal, `WAVE_SET_OLIVE.md`. The operator's assertions and answers that define all four are in `WAVE_SET_LEMUR.md`.
+This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. Narwhal is the fourth of five sets: `WAVE_SET_PULSAR.md`, `WAVE_SET_LEMUR.md`, `WAVE_SET_MAKO.md`, narwhal, `WAVE_SET_OLIVE.md`. The operator's assertions and answers that define all four are in `WAVE_SET_LEMUR.md`.
 
 ## Status
 
