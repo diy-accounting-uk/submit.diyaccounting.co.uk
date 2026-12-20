@@ -149,9 +149,9 @@
         },
         {
           "action": "await",
-          "until": "#companyProfile dd",
-          "label": "Waiting for the profile",
-          "timeoutMs": 30000
+          "until": "#companyBooks #companyBooksStartNextYear",
+          "label": "Waiting for the profile and the DIYA-GL books",
+          "timeoutMs": 60000
         },
         {
           "action": "hold",
@@ -197,6 +197,7 @@
         {
           "action": "point",
           "target": "#companyBooksReview",
+          "scrollTo": "#companyBooksReview",
           "caption": "Check the dates of the next year and what the book asks you to check.",
           "headline": "Review the book",
           "keyWord": "Review",
@@ -229,6 +230,7 @@
         {
           "action": "point",
           "target": "#companyBooksAuthCode",
+          "scrollTo": "#companyBooksCapitalForm",
           "caption": "The authentication code adds the shareholders and capital. It is optional and used once.",
           "headline": "Shareholders, if you like",
           "keyWord": "optional",
@@ -249,6 +251,7 @@
         {
           "action": "point",
           "target": "#companyBooksStartNextYear",
+          "scrollTo": "#companyBooksActions",
           "caption": "Start the next year in the DIYA-GL app. Nothing is filed or stored.",
           "headline": "Open it in DIYA-GL",
           "keyWord": "DIYA-GL",

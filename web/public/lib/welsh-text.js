@@ -2674,6 +2674,8 @@ window.WELSH_TEXT = {
   "ch.revision.status-sandbox":
     "Mae’r cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i wasanaeth prawf Tŷ’r Cwmnïau ac nid ydynt yn ffeilio dim byd go iawn.",
   "ch.revision.status-sandbox-label": "Statws: amgylchedd prawf (sandbox).",
+  "ch.revision.status-simulator":
+    "Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd Tŷ’r Cwmnïau. Nid oes dim yn cyrraedd Tŷ’r Cwmnïau.",
   "ch.revision.type-dormant": "Cwmni segur",
   "ch.revision.type-full": "Llawn",
   "ch.revision.type-micro-entity": "Micro-endid",

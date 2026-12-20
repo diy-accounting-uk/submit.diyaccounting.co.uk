@@ -324,8 +324,9 @@
           "target": "#submitFilingBtn"
         },
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#filingResult:has-text('Companies House accepted the accounts')",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
         }
@@ -587,8 +588,9 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#filingResult:has-text('Companies House accepted the revised accounts.')",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "Companies House accepted the revised accounts.",
@@ -603,16 +605,16 @@
         {
           "action": "click",
           "target": "#filingCopyLink",
-          "expectsNavigation": true,
-          "caption": "Open your copy of the revised accounts.",
-          "instruction": "Choose See your copy of this filing.",
-          "headline": "Open your copy",
-          "keyWord": "copy"
+          "expectsNavigation": true
         },
         {
           "action": "await",
           "until": "#filingContent iframe.filed-document",
-          "label": "Loading your copy"
+          "label": "Loading your copy",
+          "caption": "Open your copy of the revised accounts.",
+          "instruction": "Choose See your copy of this filing.",
+          "headline": "Open your copy",
+          "keyWord": "copy"
         },
         {
           "action": "scroll",

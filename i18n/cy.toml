@@ -37236,3 +37236,7 @@ cy = '''Cadwch eich llyfrau DIYA-GL yn eich cyfrif gyda Resident Pro'''
 [strings."receipt.book-heading"]
 hash = "d92220d49e8b"
 cy = '''Eich llyfr DIYA-GL ar gyfer y ffurflen hon'''
+
+[strings."ch.revision.status-simulator"]
+hash = "604e785d9451"
+cy = '''Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd Tŷ’r Cwmnïau. Nid oes dim yn cyrraedd Tŷ’r Cwmnïau.'''
