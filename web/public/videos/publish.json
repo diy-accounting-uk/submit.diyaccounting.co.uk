@@ -3408,8 +3408,8 @@
         {
           "scene": "book",
           "headline": "The book",
-          "caption": "Start the next year in the DIYA-GL app. Nothing is filed or stored. Or download the next year as a spreadsheet package.",
-          "instruction": "Or choose Download the next year as a spreadsheet package; the DIYA-GL app writes the package.",
+          "caption": "Or download the next year as a spreadsheet package. The DIYA-GL app opens the next year's book in a new tab.",
+          "instruction": "Choose Start the next year in DIYA-GL. The DIYA-GL app opens the book in a new tab.",
           "startSeconds": 69,
           "thumb": "videos/start-company-books/book-thumb.webp",
           "full": "videos/start-company-books/book.webp",

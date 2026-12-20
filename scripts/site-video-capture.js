@@ -53,6 +53,7 @@ import { executeAction, formSectionOf, SceneStepError } from "./lib/video/action
 import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
 import { isFastForward } from "./lib/video/fastForward.js";
 import { createCapture } from "./lib/video/capture.js";
+import { clickOpeningTab, openFollowedTab, returnFromTab } from "./lib/video/newTab.js";
 import { writeManifest, resolveFfmpegBinary, encodeVideo, buildContactSheet, mixNarrationTrack, muxNarration } from "./lib/video/encode.js";
 import { writeVtt, writeTranscript, writeTimeline, captionTextForStep } from "./lib/video/captions.js";
 import { substituteValues } from "./lib/video/values.js";
@@ -469,7 +470,10 @@ async function main() {
     return route.continue();
   });
 
-  const page = await context.newPage();
+  // The page the steps act on: the first page, or for the rest of a scene the tab a step followed (newTab.js).
+  let page = await context.newPage();
+  let opener = null;
+  let openerEventCount = 0;
   // Raises the default action timeout (Playwright's own default is 30000ms) for this
   // capture-only page alone — playwright.config.js's timeout for the real behaviour-test and
   // probe suites is untouched. deviceScaleFactor 2 makes every page.screenshot() call in the
@@ -483,6 +487,11 @@ async function main() {
   const overlayConfig = captureOverlayConfig(script, catalogue, journey ? journey.signedInAddress : null);
   await installOverlay(page, overlayConfig);
   if (installCredentialFieldMask) await installCredentialFieldMask(page, args.baseUrl);
+  const prepareFollowedTab = async (tab) => {
+    tab.setDefaultTimeout(60000);
+    if (addOnPageLogging) addOnPageLogging(tab);
+    await installOverlay(tab, overlayConfig);
+  };
 
   const captureEnabled = !args.stillsOnly;
   const encodeEnabled = !args.stillsOnly && !args.noEncode;
@@ -549,6 +558,14 @@ async function main() {
     for (let sceneIndex = 0; sceneIndex < script.scenes.length; sceneIndex++) {
       const scene = script.scenes[sceneIndex];
       const offCamera = scene.offCamera === true;
+      // A tab a step followed belongs to that step's scene: this scene starts back on the opener.
+      if (opener) {
+        await collectNewOverlayEvents();
+        page = await returnFromTab(page, opener);
+        opener = null;
+        lastReadEventCount = openerEventCount;
+        if (capture) await capture.follow(page);
+      }
       // A script can mark a scene fastForward: true so it always runs sped up on every
       // recording (a repeated preamble such as sign-in and day pass) — the same zero-pacing
       // treatment --scene gives an unselected scene, but never turned off by omitting --scene.
@@ -679,7 +696,19 @@ async function main() {
             await new Promise((resolve) => setTimeout(resolve, pauseForGroup(3, pacing)));
           }
           const urlBeforeAction = page.url();
-          const result = await executeAction(page, step, ctx);
+          let result;
+          if (step.opensTab) {
+            const clicked = page;
+            const followed = await clickOpeningTab(context, () => executeAction(clicked, step, ctx), { timeoutMs: step.timeoutMs });
+            result = followed.result;
+            await collectNewOverlayEvents();
+            opener = clicked;
+            openerEventCount = lastReadEventCount;
+            page = await openFollowedTab(context, followed.url, prepareFollowedTab, currentViewport);
+            if (capture) await capture.follow(page);
+          } else {
+            result = await executeAction(page, step, ctx);
+          }
           waitMs = result.waitMs;
           timerShown = waitPhaseCtl.shown;
           // The document is judged by whether the URL moved, not by the action's name — a goto

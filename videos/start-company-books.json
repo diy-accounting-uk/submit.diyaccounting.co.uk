@@ -278,6 +278,38 @@
         {
           "action": "hold",
           "ms": 1500
+        },
+        {
+          "action": "click",
+          "target": "#companyBooksStartNextYear",
+          "opensTab": true
+        },
+        {
+          "action": "await",
+          "until": "text=Year total",
+          "label": "Opening the book in DIYA-GL",
+          "timeoutMs": 60000,
+          "caption": "The DIYA-GL app opens the next year's book in a new tab.",
+          "headline": "The book, open",
+          "keyWord": "open",
+          "instruction": "Choose Start the next year in DIYA-GL. The DIYA-GL app opens the book in a new tab."
+        },
+        {
+          "action": "point",
+          "target": "text=Year total",
+          "dwellMs": 800
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "still",
+          "name": "start-company-books-book-open"
+        },
+        {
+          "action": "hold",
+          "ms": 2000
         }
       ]
     }
