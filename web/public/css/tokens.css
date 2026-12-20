@@ -33,6 +33,8 @@
   --c-unavailable-tint: #e4e7ec;
   --c-info: #1d4f91;
   --c-info-tint: #e8f0fa;
+  --c-records: #0f6b66; /* 6.3:1, figures that come from the customer's records */
+  --c-records-tint: #e6f4f2;
   --c-focus: #ffdd00;
   --c-focus-ink: #0b0c0c;
   --c-scrim: rgb(11 12 12 / 0.6);
@@ -118,6 +120,8 @@
     --c-unavailable-tint: #2b323d;
     --c-info: #8fb4ec;
     --c-info-tint: #1e2c40;
+    --c-records: #5fd0c6; /* 8.9:1 */
+    --c-records-tint: #12302d;
     --c-scrim: rgb(0 0 0 / 0.72);
     --shadow-card: none;
 
@@ -156,6 +160,8 @@
   --c-unavailable-tint: #2b323d;
   --c-info: #8fb4ec;
   --c-info-tint: #1e2c40;
+  --c-records: #5fd0c6; /* 8.9:1 */
+  --c-records-tint: #12302d;
   --c-scrim: rgb(0 0 0 / 0.72);
   --shadow-card: none;
 }

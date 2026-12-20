@@ -5411,6 +5411,66 @@ cy = '''Nid oedd modd defnyddio’r ffigurau a anfonwyd o’ch llyfr DIYA-GL: {r
 hash = "18044f42ff77"
 cy = '''Mewngofnodwch a bydd y ffigurau o {file} yn llenwi’r ffurflen hon.'''
 
+[strings."widget.arrival-period"]
+hash = "c72e51fdcb01"
+cy = '''{start} hyd at {end}'''
+
+[strings."widget.arrival-company"]
+hash = "288b035410b3"
+cy = ''', cwmni {number}'''
+
+[strings."widget.arrival-vat-pay"]
+hash = "e5eb234a165e"
+cy = '''Ffurflen TAW ar gyfer {period}, {amount} i’w dalu.'''
+
+[strings."widget.arrival-vat-reclaim"]
+hash = "e0c760da601a"
+cy = '''Ffurflen TAW ar gyfer {period}, {amount} i’w adhawlio.'''
+
+[strings."widget.arrival-vat-nil"]
+hash = "9765f99ca79e"
+cy = '''Ffurflen TAW ar gyfer {period}, dim i’w dalu na’i adhawlio.'''
+
+[strings."widget.arrival-quarterly"]
+hash = "d93020d38da1"
+cy = '''Diweddariad chwarterol Treth Incwm ar gyfer {period}: incwm {income}, treuliau {expenses}.'''
+
+[strings."widget.arrival-annual"]
+hash = "36874954187c"
+cy = '''Ffigurau blynyddol Treth Incwm ar gyfer blwyddyn dreth {year}.'''
+
+[strings."widget.arrival-ct600"]
+hash = "c4acfdd8504e"
+cy = '''Ffurflen Dreth y Cwmni ar gyfer {period}{company}.'''
+
+[strings."widget.arrival-micro"]
+hash = "a3ff9acfe773"
+cy = '''Cyfrifon micro-endid ar gyfer {period}{company}.'''
+
+[strings."widget.arrival-small"]
+hash = "f20b97ff277e"
+cy = '''Cyfrifon cwmni bach ar gyfer {period}{company}.'''
+
+[strings."widget.arrival-sign-in-them"]
+hash = "9c17642eea2c"
+cy = '''Mewngofnodwch i’w gwirio a’u ffeilio.'''
+
+[strings."widget.arrival-sign-in-it"]
+hash = "52638a526af3"
+cy = '''Mewngofnodwch i’w gwirio a’i ffeilio.'''
+
+[strings."widget.arrival-check-them"]
+hash = "a126de421744"
+cy = '''Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.'''
+
+[strings."widget.arrival-check-it"]
+hash = "812a5bff419d"
+cy = '''Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.'''
+
+[strings."widget.arrival-label"]
+hash = "f2fca623a62a"
+cy = '''Ffigurau o’ch cofnodion'''
+
 [strings."widget.books-saved-option"]
 hash = "7926f2fb025f"
 cy = '''{title} (fersiwn {version})'''

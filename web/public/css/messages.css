@@ -281,3 +281,25 @@
     transform: rotate(360deg);
   }
 }
+
+/* The figures a page received from the customer's records, named before sign-in and above the form */
+.handoff-arrival {
+  background: var(--c-records-tint);
+  border-left: 4px solid var(--c-records);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.handoff-arrival p {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.handoff-arrival .handoff-arrival-summary {
+  font-weight: 600;
+}
+
+.handoff-arrival .handoff-arrival-next {
+  margin-top: var(--space-2);
+}

@@ -1345,6 +1345,17 @@
     };
   }
 
+  // The figures kept for this page, parsed, or null when none are kept or they cannot be used.
+  function storedHandoff() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
+      return kept?.text ? parseHandoff(kept.text) : null;
+    } catch (error) {
+      if (error instanceof HandoffProblem || error instanceof SyntaxError) return null;
+      throw error;
+    }
+  }
+
   // Only a test account's synthetic mode files from a sample DIYA-GL book. A page without
   // developer-mode.js has no account to ask, so it is not in synthetic mode.
   async function inSyntheticMode() {
@@ -1896,6 +1907,8 @@
     }
 
     mountedCard = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
+    const arrived = storedHandoff();
+    if (arrived) window.handoffArrival.show(kind, arrived);
     applyPendingHandoff();
 
     // The Drive button exists only where the page's environment carries the Drive configuration.
