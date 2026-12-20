@@ -42,6 +42,7 @@ Left out of pulsar, with the reason:
 | Task | Reason |
 |---|---|
 | NMK8 | needs NMK4 on prod (test 1); its recordings run on prod. The set after pulsar, with LOOK3's `submit-return` frames |
+| NMK7's Income Tax forms' picture and the profit and loss crop | low value for OPAY2 and about 3 hours on the critical path; it goes with NMK10 to NMK15, which change those forms (operator, 2026-12-20) |
 | NMK10 to NMK15 | decision 7: the set after pulsar. NMK10 uses AIP4 (`PLAN_GROWTH_KNOWLEDGE_BASE.md`) and DGU22 |
 | DGU3 to DGU17, DGU20 to DGU22 | the operator's scope answer; they stay in `PLAN_PRODUCT_DIYA_GL_USABILITY.md` |
 | DGU19 | blocked on GLP14 of `PLAN_PRODUCT_DIYA_LEDGER.md` |
@@ -102,7 +103,7 @@ The picture batch takes the WebP files that spreadsheets W1's picture batch writ
 |---|---|---|---|
 | look | LOOK3 (`amend-company-accounts`, `start-company-books`) on the simulator lane, their walkthrough frames, the guide and site screenshots, `visual-review` (the VAT form in each state, DGU18's arrivals, NMK7's picture, NMK16's receipt and list, DSH3's chart, MKT3's images) and `ui-ux-pro-max` | Sonnet | `web/public/videos/**`, `web/public/videos/publish.json`, `web/public/guide.page.js`, `web/public/guide.html` |
 
-Recordings run one at a time under the simulator lock. State: building. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894); garnet's `look-submit` (274e4cbcb, 2026-12-20 17:30Z): 539 screenshots judged, 10 fixes, 529 pass. Its 10 fails are the `submit-return` guide frames, which show the typed nine-box form; they and the ui-ux-pro-max review of that guide ride NMK8's new recording. Left: the Income Tax forms' picture, after mistral's crop (nmk7e). ETA on prod: 2026-12-21 03:00Z.
+Recordings run one at a time under the simulator lock. State: building. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894); garnet's `look-submit` (274e4cbcb, 2026-12-20 17:30Z): 539 screenshots judged, 10 fixes, 529 pass. Its 10 fails are the `submit-return` guide frames, which show the typed nine-box form; they and the ui-ux-pro-max review of that guide ride NMK8's new recording. The Income Tax forms' picture and mistral's crop leave pulsar for the set with NMK10 to NMK15 (operator, 2026-12-20). Left: dusk's W5 gate on 274e4cbcb; the docker gate passed on the laptop (2026-12-20 18:33Z). ETA on prod: 2026-12-21 00:00Z.
 
 ### spreadsheets
 
@@ -139,20 +140,20 @@ A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. S
 |---|---|---|---|
 | look | the screenshots of diya-gl.co.uk after DGU1, NMK3, NMK6 and NMK16 at 1440, 390 and 320 wide in both schemes, NMK7's WebP at 480 and 980, and `visual-review` | Sonnet | screenshots only |
 
-State: building. Landed: jetty's `look-ss` (410a215ab, 2026-12-20 17:30Z): 114 screenshots, 8 fixes, 114 pass. Building: jetty `look-ss-b` (the read-only fields' accessible names; box 7's help under the Flat Rate Scheme); mistral `nmk3d` (box 7 G23 under the Flat Rate Scheme, wip), then `nmk7e` (the profit and loss crop and the shots).
+State: building. Landed: jetty's `look-ss` (410a215ab, 2026-12-20 17:30Z): 114 screenshots, 8 fixes, 114 pass. Building: jetty `look-ss-b` (the read-only fields' accessible names; box 7's help under the Flat Rate Scheme); mistral `nmk3d` (box 7 G23 under the Flat Rate Scheme, wip).
 
 ## Gates
 
 - Each submit wave branch: `scripts/batch-check.sh claude/pulsar-w<nn>`, then the simulator suites that the wave reaches, one at a time under `/tmp/submit-simulator.lock`. W1: `./mvnw clean verify` (AL196, RPP2) and the VAT suites (NMK1). W2: every VAT, Companies House and Income Tax filing suite (DGU18). W3: every VAT suite, and a summary DIYA-GL book from spreadsheets W2 read through Submit's pinned diya-gl. W4: the receipts browser tests and the calendar unit tests.
 - Each spreadsheets wave branch: `npm test` through the router (orient with `orient-spreadsheets`), the browser tests that each task names with axe-core, the reconciliation of the Self Employed and Company packages (NMK7), and `../private.diyaccounting.co.uk/tools/plugin/skills/verify-snapshot/scripts/excel.sh --sweep` for NMK7's templates.
-- The set branches: the same, once, on `claude/pulsar-set` in each repository. Submit's also runs every simulator suite, then the VAT, Companies House and Income Tax proxy suites inside one SSO window (`npm run test:submitVatBehaviour-proxy` is NMK5's proof).
+- The set branches: the same, once, on `claude/pulsar-set` in each repository. Submit's runs the VAT, Companies House and Income Tax proxy suites inside one SSO window; every simulator suite runs again only when the set branch differs from W5's gated tip (operator, 2026-12-20) (`npm run test:submitVatBehaviour-proxy` is NMK5's proof).
 
 ## The push
 
 NMK4 sends a person to NMK3's summary entry, so spreadsheets merges first and submit merges when NMK3 is live on diya-gl.co.uk.
 
 1. Spreadsheets: assemble `claude/pulsar-set` from the tip of W4, gate, push, one pull request, `/watch`, `/auto-merge`. **Proofs**: the merge starts the package generators for the Self Employed and Company packages (NMK7's wording); `publish-diya-gl.yml` releases diya-gl; DGC1 (a run with a cached old template takes the new one); the DGU1, NMK3, NMK6 and NMK16 browser tests pass on the deployed diya-gl.co.uk.
-2. Submit: assemble `claude/pulsar-set` from the tip of W5. When the W3 gate needed the new library, move both diya-gl pins (`package.json`, `mcp/package.json`) to step 1's release on the set branch. Run the generators that the waves touched (`npm run build:static-content`, `build:mtd-calendar`, `build:welsh`, `marketing:build`, `capabilities:generate`, `scripts:table`), then gate it.
+2. Submit: assemble `claude/pulsar-set` from the tip of W5. The W3 and W4 gates passed on diya-gl 1.2.119, so the pins stay; when a gate needs the new library, move both diya-gl pins (`package.json`, `mcp/package.json`) to step 1's release on the set branch. Run the generators that the waves touched (`npm run build:static-content`, `build:mtd-calendar`, `build:welsh`, `marketing:build`, `capabilities:generate`, `scripts:table`), then gate it.
 3. Push submit's set branch, open one pull request with the tasks by wave, and hand over to `/watch`. **ci proofs**: CIS1 (in that pull request's round, the slowest shard ends within 15 minutes of the fastest and before 40); RPP2 (a `resident-pro-test-pass` on an account with a `sandbox` book makes its tags `resident`, and its removal makes them `sandbox`); DGU18 (a signed-out arrival with figures shows them above the sign-in on the ci host); NMK4 (typing into a box is refused on the ci host, and the API refuses a filing with no provenance); NMK1 and NMK16 (`npm run test:submitVatBehaviour-ci`: the receipt shows the fill route and links the DIYA-GL book).
 4. Merge through `/auto-merge`. **prod proofs**: DSH3 (the dashboard opens "Conversion to paid" on Contribution and "14 days, by day"); AL196 (`LiveImageCheckThrottled` 0 in the deploy's hour); MKT3 (the images are live); NMK4 and NMK7 (the prod VAT form shows read-only boxes and the workbook picture, read with no filing); NMK9 (the calendar's VAT row is live); LOOK3 (`AWS_PROFILE=diya-submit-prod npm run video:embed-check`).
 
