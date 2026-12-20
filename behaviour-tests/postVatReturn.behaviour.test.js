@@ -600,12 +600,12 @@ test("Click through: Submit a VAT return filled from a dropped book", async ({ p
   await dropBookOnForm(
     page,
     bookFile,
-    "Filled the nine boxes from brickwork-pro-ltd-vat.json for the period 2025-07-01 to 2025-09-30",
+    "Filled the nine boxes from brickwork-pro-ltd-vat.json for the period 1 July 2025 to 30 September 2025",
     screenshotPath,
   );
 
-  await expect(page.locator("#vatDueSales")).toHaveValue("5580");
-  await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("5364");
+  await expect(page.locator("#vatDueSales")).toHaveValue("5580.00");
+  await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("5364.00");
   await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("27900");
   await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("26820");
   await expect(page.locator("#periodStart")).toHaveValue("2025-07-01");

@@ -7,8 +7,12 @@
 // the receipt stands alone: no refusal panel beside it.
 
 import { test, expect } from "@playwright/test";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { openVatFormFromFixtureBook } from "../../behaviour-tests/helpers/vat-fixture-book.js";
 import fs from "fs";
 import path from "path";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
@@ -92,17 +96,13 @@ async function openSubmitVat(page, { bundles = [], obligation, returnAnswer, ses
 
 const grantSession = (extra = {}) => ({ hmrcGrantId: GRANT_ID, hmrcTokenScope: "write:vat read:vat", ...extra });
 
+// The nine boxes come from a DIYA-GL book through its hand-off link, as a person brings them.
 async function fillReturn(page) {
+  const { periodStart, periodEnd } = STORED_RETURN;
+  await openVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes: STORED_RETURN });
   await page.fill("#vatNumber", STORED_RETURN.vatNumber);
-  await page.fill("#periodStart", STORED_RETURN.periodStart);
-  await page.fill("#periodEnd", STORED_RETURN.periodEnd);
-  await page.fill("#vatDueSales", "100");
-  await page.fill("#vatDueAcquisitions", "0");
-  await page.fill("#vatReclaimedCurrPeriod", "20");
-  await page.fill("#totalValueSalesExVAT", "500");
-  await page.fill("#totalValuePurchasesExVAT", "100");
-  await page.fill("#totalValueGoodsSuppliedExVAT", "0");
-  await page.fill("#totalAcquisitionsExVAT", "0");
+  await expect(page.locator("#periodStart")).toHaveValue(periodStart);
+  await expect(page.locator("#periodEnd")).toHaveValue(periodEnd);
   await page.check("#declaration");
 }
 
@@ -169,6 +169,25 @@ test.describe("VAT return sent once", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });
   }
+
+  test("the row naming the records the figures came from is ruled off from box 9", async ({ page }) => {
+    const returnAnswer = { status: 200, body: { receipt: FILED.body, receiptId: "2026-11-27T12:00:01.000Z-123456789012" } };
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+    await fillReturn(page);
+    await page.locator("#submitBtn").click();
+    const source = page.locator("#filedFillSourceItem");
+    await expect(source).toBeVisible();
+    const gap = await source.evaluate((item) => {
+      const style = getComputedStyle(item);
+      const lastBox = document.querySelector("#filedFigures .receipt-item:last-child");
+      return {
+        rule: style.borderTopStyle,
+        space: item.getBoundingClientRect().top - lastBox.getBoundingClientRect().bottom,
+      };
+    });
+    expect(gap.rule).toBe("solid");
+    expect(gap.space).toBeGreaterThanOrEqual(8);
+  });
 
   test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });

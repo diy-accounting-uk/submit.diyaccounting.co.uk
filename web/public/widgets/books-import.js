@@ -80,7 +80,6 @@
   const ACCEPTED_ACCOUNTS_FILES = `${ACCEPTED_FILES},.xhtml,.html,.htm,.xml,application/xhtml+xml,text/html,text/xml,application/xml`;
   const IXBRL_FILE_NAME = /\.(xhtml|html|htm|xml)$/i;
   const ZIP_FILE_NAME = /\.zip$/i;
-  const PERIOD_PROBE_END = "1900-01-01";
   // The receiptKind of each stored receipt that can fill a form: Company Tax Returns and the three kinds of accounts.
   const FILLING_RECEIPT_KIND_LIST = "company-tax-return,micro-entity-accounts,small-company-accounts,accounts";
   const MAX_UNMAPPED_SHOWN = 12;
@@ -208,23 +207,6 @@
     return names.length > MAX_UNMAPPED_SHOWN ? `${shown} and ${names.length - MAX_UNMAPPED_SHOWN} more` : shown;
   }
 
-  function coveredSentence(covered) {
-    return covered ? " " + siteText("widget.books-covers", "This book covers {covered}.", { covered }) : "";
-  }
-
-  // The periods a company book answers, in the words of the package's own refusal for an end date
-  // the book does not carry. Empty when the book cannot say, for example because it is not VAT
-  // registered.
-  async function vatPeriodsCovered(bundle, book, lines) {
-    try {
-      await bundle.deriveVatReturn(book, lines, { periodEnd: PERIOD_PROBE_END });
-    } catch (error) {
-      const match = /it answers (periods ending .*)$/.exec(error.message);
-      return match ? match[1] : "";
-    }
-    return "";
-  }
-
   // Boxes 3 and 5 are computed by the page from the boxes it is given.
   const VAT_BOX_FIELDS = [
     "vatDueSales",
@@ -236,36 +218,27 @@
     "totalAcquisitionsExVAT",
   ];
 
-  async function fillVat({ bundle, source, fileName }) {
-    const periodEnd = fieldValue("periodEnd");
-    const periodStart = fieldValue("periodStart");
-    if (!periodEnd) {
-      const covered = await vatPeriodsCovered(bundle, source.book, source.lines);
-      throw new Refusal(
-        siteText("vat.books-choose-period", "Choose the VAT period first and the boxes fill from {file}.", { file: fileName }) +
-          coveredSentence(covered),
-      );
-    }
-    let derived;
-    try {
-      derived = await bundle.deriveVatReturn(source.book, source.lines, { periodEnd, ...(periodStart ? { periodStart } : {}) });
-    } catch (error) {
-      const covered = error.message.includes("it answers periods ending") ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
-      throw new Refusal(
-        `${withoutFinalStop(error.message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
-      );
-    }
-    VAT_BOX_FIELDS.forEach((id) => setField(id, figureText(derived.hmrc[id])));
-    if (!periodStart) setField("periodStart", derived.periodStart);
-    const vatNumberField = document.getElementById("vatNumber");
-    if (vatNumberField && !vatNumberField.value.trim() && /^\d{9}$/.test(derived.vatRegistrationNumber || "")) {
-      setField("vatNumber", derived.vatRegistrationNumber);
-    }
-    return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
-      file: fileName,
-      start: derived.periodStart,
-      end: derived.periodEnd,
-    });
+  // How the read-only boxes were filled, sent with the return; "typed" until a fill, which the API refuses.
+  const TYPED_FILL = Object.freeze({ route: "typed" });
+  let vatFill = TYPED_FILL;
+  let onVatFill = () => {};
+  function recordVatFill(fillSource, cells = {}, product) {
+    vatFill = fillSource;
+    onVatFill(fillSource, cells, product);
+  }
+  const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
+  const loadVatFill = () => import("../lib/vat-fill.js");
+
+  async function fillVat(loadedFile) {
+    const filled = await (await loadVatFill()).fillVat(loadedFile, VAT_PAGE);
+    recordVatFill(filled.fillSource, {}, filled.product);
+    return filled.message;
+  }
+
+  async function applyVatHandoff(handoff) {
+    const filled = await (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
+    recordVatFill(filled.fillSource);
+    return filled.message;
   }
 
   function figuresTheFormLacks(period) {
@@ -414,8 +387,8 @@
       {
         figures: figureCount(filled),
         file: fileName,
-        start: periodStartDate,
-        end: periodEndDate,
+        start: dayText(periodStartDate),
+        end: dayText(periodEndDate),
       },
     );
     return `${filledText}${lackingText}${warningText}`;
@@ -514,7 +487,7 @@
     return siteText(
       "ch.books-filled-ct-book",
       "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the statements and the declaration, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: figures.periodStart, end: figures.periodEnd },
+      { fields: fieldCount(filled), file: fileName, start: dayText(figures.periodStart), end: dayText(figures.periodEnd) },
     );
   }
 
@@ -529,7 +502,7 @@
     return siteText(
       "ch.books-filled-ct-figures",
       "Filled {fields} from {file} for the period {start} to {end}. The file carries the profit and loss account only: fill the balance sheet and the rest of the accounts, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: parsed.figures.periodStart, end: parsed.figures.periodEnd },
+      { fields: fieldCount(filled), file: fileName, start: dayText(parsed.figures.periodStart), end: dayText(parsed.figures.periodEnd) },
     );
   }
 
@@ -551,7 +524,7 @@
     const revisedEnd = fieldValue("periodEnd");
     if (periodStart !== revisedStart || periodEnd !== revisedEnd) {
       throw new Refusal(
-        `${siteText("widget.books-other-period", "{file} is for the period {from} to {to}; the accounts being revised are for {start} to {end}.", { file: fileName, from: periodStart, to: periodEnd, start: revisedStart, end: revisedEnd })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
+        `${siteText("widget.books-other-period", "{file} is for the period {from} to {to}; the accounts being revised are for {start} to {end}.", { file: fileName, from: dayText(periodStart), to: dayText(periodEnd), start: dayText(revisedStart), end: dayText(revisedEnd) })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
       );
     }
   }
@@ -711,8 +684,8 @@
           fields: fieldCount(filled),
           file: fileName,
           taxonomy: taxonomyText(mapped.suite),
-          start: mapped.period.start,
-          end: mapped.period.end,
+          start: dayText(mapped.period.start),
+          end: dayText(mapped.period.end),
         }) + `${leftOut.text} ${advice}`,
       unplaced: leftOut.unplaced,
     };
@@ -848,8 +821,8 @@
     const filledText = siteText("ch.books-filled-micro", "Filled {fields} from {file} for the period {start} to {end}.", {
       fields: fieldCount(filled),
       file: fileName,
-      start: accounts.periodStart,
-      end: accounts.periodEnd,
+      start: dayText(accounts.periodStart),
+      end: dayText(accounts.periodEnd),
     });
     const priorSentences = [
       bookPriorYearSentence(accounts.priorYearSource),
@@ -1094,8 +1067,8 @@
       siteText("widget.books-small-filled", "Filled {count} fields from {file} for the period {start} to {end}.", {
         count: filled,
         file: fileName,
-        start: accounts.periodStart,
-        end: accounts.periodEnd,
+        start: dayText(accounts.periodStart),
+        end: dayText(accounts.periodEnd),
       }),
       prior.sentence,
       siteText(
@@ -1343,6 +1316,16 @@
   // The forms that name a company: figures sent to one fill once the company is looked up.
   const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
 
+  // The fill route a hand-off names: an assistant's form link says "mcp-link", diya-gl.co.uk's summary
+  // entry "summary-entry"; a hand-off from a DIYA-GL book page names none.
+  const HANDOFF_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
+  function handoffRoute(route) {
+    if (route === undefined) return "diya-gl-book";
+    if (!HANDOFF_ROUTES.includes(route))
+      throw new HandoffProblem(`the route ${JSON.stringify(String(route).slice(0, 40))} is not one this site knows`);
+    return route;
+  }
+
   // The figures a DIYA-GL page sent, validated: known kind, dates and tax years in their forms,
   // only numbers, only names the form has. Throws a HandoffProblem naming the first fault.
   function parseHandoff(text) {
@@ -1361,9 +1344,22 @@
       kind: parsed.kind,
       sourceFileName: requireText(parsed.sourceFileName, "the source file name"),
       packageVersion: requireText(parsed.packageVersion, "the package version"),
+      route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
+      carried: { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated },
       ...parser(parsed.period, parsed.figures),
     };
+  }
+
+  // The figures kept for this page, parsed, or null when none are kept or they cannot be used.
+  function storedHandoff() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
+      return kept?.text ? parseHandoff(kept.text) : null;
+    } catch (error) {
+      if (error instanceof HandoffProblem || error instanceof SyntaxError) return null;
+      throw error;
+    }
   }
 
   // Only a test account's synthetic mode files from a sample DIYA-GL book. A page without
@@ -1379,17 +1375,6 @@
       "The figures from {file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test account's synthetic mode. Nothing filled.",
       { file: fileName },
     );
-  }
-
-  function applyVatHandoff(handoff) {
-    VAT_BOX_FIELDS.forEach((id) => setField(id, figureText(handoff.figures[id])));
-    setField("periodStart", handoff.period.periodStart);
-    setField("periodEnd", handoff.period.periodEnd);
-    return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
-      file: handoff.sourceFileName,
-      start: handoff.period.periodStart,
-      end: handoff.period.periodEnd,
-    });
   }
 
   function applyQuarterlyHandoff(handoff) {
@@ -1448,14 +1433,7 @@
   };
 
   function dayText(isoDate) {
-    if (!isoDate) return "";
-    const welsh = window.siteLanguage?.chrome?.() === "cy";
-    return new Date(`${String(isoDate).slice(0, 10)}T00:00:00Z`).toLocaleDateString(welsh ? "cy-GB" : "en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
+    return window.longDate.dayText(isoDate);
   }
 
   function filedReceiptLabel(receipt) {
@@ -1486,8 +1464,13 @@
     const { kind } = options;
     const filler = FILLERS[kind];
     if (!container || !filler) throw new Error(`booksImport.mount: unknown kind ${kind}`);
+    if (options.onVatFill) onVatFill = options.onVatFill;
 
-    const heading = element("h2", { id: "booksImportHeading" }, siteText("widget.books-heading", "Fill from your records"));
+    const heading = element(
+      "h2",
+      { id: "booksImportHeading" },
+      options.heading ?? siteText("widget.books-heading", "Fill from your records"),
+    );
     const hint = element(
       "p",
       { id: "booksImportHint", class: "hint" },
@@ -1512,8 +1495,8 @@
     const dropZone = element("div", { "id": "booksImportDrop", "class": "books-import-drop", "aria-describedby": "booksImportHint" });
     const chooseButton = element(
       "button",
-      { type: "button", id: "booksImportChoose", class: "secondary-button" },
-      siteText("widget.books-choose", "Choose a file"),
+      { type: "button", id: "booksImportChoose", class: options.chooseClass ?? "secondary-button" },
+      options.chooseLabel ?? siteText("widget.books-choose", "Choose a file"),
     );
     const dropText = element("span", {}, siteText("widget.books-drop", "Drop a file here"));
     dropZone.append(dropText, chooseButton);
@@ -1571,6 +1554,12 @@
     );
     section.append(heading, hint, dropZone, savedBooks, filedReceipts, fileInput, statusLine, unplacedFacts);
     container.replaceChildren(section);
+    if (kind === "vat") {
+      const ownPage = { setField, figureText, loadBundle, recordFill: recordVatFill };
+      import("../lib/vat-own-spreadsheet.js")
+        .then((own) => own.mountOwnSpreadsheet(section, ownPage))
+        .catch((error) => console.error("The own spreadsheet reader did not load", error));
+    }
 
     let loaded = null;
     let working = false;
@@ -1593,7 +1582,7 @@
         throw new Refusal(sampleBookRefusal(fileName));
       }
       const bundle = await loadBundle();
-      return filler.fill({ bundle, source: loaded.source, fileName: loaded.fileName, hooks: options });
+      return filler.fill({ bundle, ...loaded, hooks: options });
     }
 
     async function refill() {
@@ -1682,7 +1671,7 @@
         } else if (read.ct600Figures) {
           say(await applyCt600Figures(read.ct600Figures, file.name, options));
         } else {
-          loaded = { source: read.source, fileName: file.name };
+          loaded = { source: read.source, fileName: file.name, fileSha256: await (await loadVatFill()).sha256OfOne(files) };
           say(await fillFromLoaded());
         }
       } catch (error) {
@@ -1811,7 +1800,8 @@
         const bytes = Uint8Array.from(atob(zipBase64), (character) => character.charCodeAt(0));
         const bundle = await loadBundle();
         const fileName = `${bookId}.zip`;
-        loaded = { source: await bundle.readBookSource(bytes, fileName), fileName };
+        const fileSha256 = await (await loadVatFill()).sha256Hex(bytes);
+        loaded = { source: await bundle.readBookSource(bytes, fileName), fileName, fileSha256, bookId };
         say(await fillFromLoaded());
       } catch (error) {
         say(
@@ -1915,6 +1905,9 @@
     }
 
     mountedCard = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
+    const arrived = storedHandoff();
+    // A sample DIYA-GL book files only in a test account's synthetic mode; the panel says so before the fill does
+    if (arrived) (async () => window.handoffArrival.show(kind, arrived, { sampleRefused: arrived.sample && !(await inSyntheticMode()) }))();
     applyPendingHandoff();
 
     // The Drive button exists only where the page's environment carries the Drive configuration.
@@ -2016,6 +2009,8 @@
 
   window.booksImport = {
     mount,
+    vatFillSource: () => ({ ...vatFill }),
+    restoreVatFill: recordVatFill,
     parseHandoff,
     applyPendingHandoff,
     showSavedBooksFor,

@@ -91,7 +91,6 @@
         data-i18n-data-sign-in-title="vat-submit.sign-in-to-submit-a-vat-57f235"
         data-i18n-data-sign-in-text="vat-submit.sign-in-to-submit-your-vat-5ea85e"
       >
-        <div id="booksImport"></div>
         <form id="vatSubmissionForm" novalidate>
           <div class="form-group">
             <label data-i18n="vat-submit.vat-registration-number-873ba7" for="vatNumber">Rhif cofrestru TAW</label>
@@ -153,9 +152,9 @@
             <input type="hidden" id="periodKey" name="periodKey" value="" />
           </div>
 
-          <section class="form-section">
+          <section id="vatBoxes" class="form-section vat-boxes vat-boxes--empty">
             <h3 data-i18n="vat-submit.vat-return-details-a7d1b0">Manylion y Ffurflen TAW</h3>
-            <p data-i18n="vat-submit.the-nine-figures-must-come-from-7f48f7" class="hint">
+            <p data-i18n="vat-submit.the-nine-figures-must-come-from-7f48f7" class="hint vat-hmrc-notice">
               Rhaid i’r naw ffigur ddod o’ch cofnodion digidol, fel eich taenlen DIY Accounting.
               <a
                 href="https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat#para3-2-1"
@@ -163,6 +162,39 @@
                 >Nid yw CThEF yn caniatáu mewnbynnu â llaw</a
               >.
             </p>
+            <p data-i18n="vat-submit.until-now-you-could-type-the-ed441d" class="hint" id="vatNoTypingNote">
+              Hyd yn hyn gallech deipio’r naw blwch yma. Nid yw CThEF yn caniatáu ffigurau wedi’u teipio, felly maen nhw bellach yn llenwi
+              o’ch cofnodion yn unig.
+            </p>
+            <div class="vat-routes">
+              <section
+                class="vat-route-card vat-route-card--records"
+                aria-label="Eich taenlen DIY Accounting"
+                data-i18n-aria-label="vat-submit.your-diy-accounting-spreadsheet-0fc466"
+              >
+                <div id="booksImport"></div>
+              </section>
+              <section class="vat-route-card vat-route-card--records" aria-labelledby="vatQuickEntryHeading">
+                <h4 data-i18n="vat-submit.no-spreadsheet-enter-this-quarter-s-c1887c" id="vatQuickEntryHeading">
+                  Dim taenlen? Rhowch ffigurau’r chwarter hwn ar diya-gl.co.uk
+                </h4>
+                <p data-i18n="vat-submit.enter-your-figures-f53caf">
+                  <a id="vatQuickEntryLink" class="btn vat-route-button" href="https://diya-gl.co.uk/se.html?summary=vat" rel="noopener"
+                    >Rhowch eich ffigurau</a
+                  >
+                </p>
+                <p data-i18n="vat-submit.a-limited-company-enter-them-on-0befa7" class="hint">
+                  Cwmni cyfyngedig?
+                  <a id="vatQuickEntryCompanyLink" href="https://diya-gl.co.uk/ltd.html?summary=vat" rel="noopener"
+                    >Rhowch nhw ar dudalen y cwmni</a
+                  >.
+                </p>
+                <p data-i18n="vat-submit.already-keep-a-diya-gl-book-eda236" class="hint">
+                  Yn cadw llyfr DIYA-GL yn barod?
+                  <a id="vatOpenBookLink" href="https://diya-gl.co.uk/" rel="noopener">Agorwch ef ar diya-gl.co.uk</a>.
+                </p>
+              </section>
+            </div>
             <table class="ledger ledger--one-year">
               <thead>
                 <tr>
@@ -176,8 +208,8 @@
                     <label data-i18n="vat-submit.vat-due-in-the-period-on-e6272f" for="vatDueSales"
                       >TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill (blwch 1)</label
                     >
-                    <p data-i18n="vat-submit.enter-an-amount-with-up-to-1be124" id="vatDueSales-hint" class="hint">
-                      Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54
+                    <p data-i18n="vat-submit.pounds-and-pence-from-your-records-9e2fda" id="vatDueSales-hint" class="hint">
+                      Punnoedd a cheiniogau, o’ch cofnodion.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -191,6 +223,7 @@
                         value=""
                         inputmode="decimal"
                         aria-describedby="vatDueSales-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -202,8 +235,8 @@
                       >TAW sy’n ddyledus yn y cyfnod ar gaffael nwyddau a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE (blwch
                       2)</label
                     >
-                    <p data-i18n="vat-submit.enter-an-amount-with-up-to-c102eb" id="vatDueAcquisitions-hint" class="hint">
-                      Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54. Fel arfer 0 ers Brexit.
+                    <p data-i18n="vat-submit.pounds-and-pence-from-your-records-a5246d" id="vatDueAcquisitions-hint" class="hint">
+                      Punnoedd a cheiniogau, o’ch cofnodion. Fel arfer 0 ers Brexit.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -217,6 +250,7 @@
                         value="0"
                         inputmode="decimal"
                         aria-describedby="vatDueAcquisitions-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -254,8 +288,8 @@
                       >TAW a adhawliwyd yn y cyfnod ar bryniannau a mewnbynnau eraill (gan gynnwys caffaeliadau yng Ngogledd Iwerddon o
                       Aelod-wladwriaethau’r UE) (blwch 4)</label
                     >
-                    <p data-i18n="vat-submit.enter-an-amount-with-up-to-1be124" id="vatReclaimedCurrPeriod-hint" class="hint">
-                      Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54
+                    <p data-i18n="vat-submit.pounds-and-pence-from-your-records-9e2fda" id="vatReclaimedCurrPeriod-hint" class="hint">
+                      Punnoedd a cheiniogau, o’ch cofnodion.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -269,6 +303,7 @@
                         value=""
                         inputmode="decimal"
                         aria-describedby="vatReclaimedCurrPeriod-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -305,8 +340,8 @@
                     <label data-i18n="vat-submit.total-value-of-sales-and-all-f78600" for="totalValueSalesExVAT"
                       >Cyfanswm gwerth y gwerthiannau a chyflenwadau eraill, ac eithrio TAW (blwch 6)</label
                     >
-                    <p data-i18n="vat-submit.enter-a-whole-number-without-pence-c5339d" id="totalValueSalesExVAT-hint" class="hint">
-                      Nodwch rif cyfan heb geiniogau, er enghraifft £15000
+                    <p data-i18n="vat-submit.whole-pounds-from-your-records-c46a66" id="totalValueSalesExVAT-hint" class="hint">
+                      Punnoedd cyfan, o’ch cofnodion.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -320,6 +355,7 @@
                         value=""
                         inputmode="numeric"
                         aria-describedby="totalValueSalesExVAT-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -330,8 +366,8 @@
                     <label data-i18n="vat-submit.total-value-of-purchases-and-all-7e0d9f" for="totalValuePurchasesExVAT"
                       >Cyfanswm gwerth y pryniannau a’r holl fewnbynnau eraill, heb gynnwys TAW (blwch 7)</label
                     >
-                    <p data-i18n="vat-submit.enter-a-whole-number-without-pence-c5339d" id="totalValuePurchasesExVAT-hint" class="hint">
-                      Nodwch rif cyfan heb geiniogau, er enghraifft £15000
+                    <p data-i18n="vat-submit.whole-pounds-from-your-records-c46a66" id="totalValuePurchasesExVAT-hint" class="hint">
+                      Punnoedd cyfan, o’ch cofnodion.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -345,6 +381,7 @@
                         value=""
                         inputmode="numeric"
                         aria-describedby="totalValuePurchasesExVAT-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -356,8 +393,12 @@
                       >Cyfanswm gwerth anfon y nwyddau a’r costau cysylltiedig (ac eithrio TAW) o Ogledd Iwerddon i Aelod-wladwriaethau’r UE
                       (blwch 8)</label
                     >
-                    <p data-i18n="vat-submit.enter-a-whole-number-without-pence-fb06e5" id="totalValueGoodsSuppliedExVAT-hint" class="hint">
-                      Nodwch rif cyfan heb geiniogau. Fel arfer 0 ers Brexit.
+                    <p
+                      data-i18n="vat-submit.whole-pounds-from-your-records-usually-f627c1"
+                      id="totalValueGoodsSuppliedExVAT-hint"
+                      class="hint"
+                    >
+                      Punnoedd cyfan, o’ch cofnodion. Fel arfer 0 ers Brexit.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -371,6 +412,7 @@
                         value="0"
                         inputmode="numeric"
                         aria-describedby="totalValueGoodsSuppliedExVAT-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -382,8 +424,8 @@
                       >Cyfanswm gwerth caffael y nwyddau a’r costau cysylltiedig (ac eithrio TAW) a wneir yng Ngogledd Iwerddon o
                       Aelod-wladwriaethau’r UE (blwch 9)</label
                     >
-                    <p data-i18n="vat-submit.enter-a-whole-number-without-pence-fb06e5" id="totalAcquisitionsExVAT-hint" class="hint">
-                      Nodwch rif cyfan heb geiniogau. Fel arfer 0 ers Brexit.
+                    <p data-i18n="vat-submit.whole-pounds-from-your-records-usually-f627c1" id="totalAcquisitionsExVAT-hint" class="hint">
+                      Punnoedd cyfan, o’ch cofnodion. Fel arfer 0 ers Brexit.
                     </p>
                   </th>
                   <td class="ledger__figure">
@@ -397,6 +439,7 @@
                         value="0"
                         inputmode="numeric"
                         aria-describedby="totalAcquisitionsExVAT-hint"
+                        readonly
                         autocomplete="off"
                       />
                     </div>
@@ -404,6 +447,7 @@
                 </tr>
               </tbody>
             </table>
+            <div id="vatFillSourceDetail" class="vat-source" hidden></div>
           </section>
 
           <!-- Legal Declaration -->
@@ -519,6 +563,17 @@
             <span id="filedPeriod"></span>
           </div>
           <div id="filedFigures"></div>
+          <div class="receipt-item" id="filedFillSourceItem" style="display: none">
+            <span data-i18n="vat-submit.figures-from-24b363"><strong>Ffigurau o</strong></span>
+            <span id="filedFillSource"></span>
+          </div>
+          <nav
+            id="filedRecordsLinks"
+            class="vat-records-links"
+            aria-label="Eich cofnodion ar gyfer y Ffurflen hon"
+            hidden
+            data-i18n-aria-label="vat-submit.your-records-for-this-return-ebb085"
+          ></nav>
         </div>
         <nav class="next-steps" aria-label="Beth i’w wneud nesaf" data-i18n-aria-label="vat-submit.what-to-do-next-6164ad">
           <a data-i18n="vat-submit.see-your-receipts-ab780d" id="receiptLink" href="../receipt/receipts.html">Gweld eich derbynebau</a>
@@ -574,7 +629,9 @@
     <script src="../../../widgets/status-messages.js"></script>
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../widgets/pass-redeemer.js"></script>
+    <script src="../../../lib/long-date.js"></script>
     <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../lib/money-format.js"></script>
     <script src="../../../lib/hmrc-display-format.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>

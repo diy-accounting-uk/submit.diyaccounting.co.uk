@@ -5,13 +5,22 @@
 
 package co.uk.diyaccounting.submit.stacks;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import software.amazon.awscdk.App;
 import software.amazon.awscdk.CfnElement;
@@ -51,7 +60,7 @@ class BillingWebhookStackTest {
     }
 
     @Test
-    void theBundleLapseFunctionReadsTheBundlesStreamFilteredToAnActiveSubscriptionEnding() {
+    void theBundleLapseFunctionReadsTheBundlesStreamFilteredToTheResidentBundleIds() {
         BillingWebhookStack stack = synthBillingWebhookStack();
         Template template = Template.fromStack(stack);
         String functionName = SubmitSharedNames.forDocs().billing.envDiyaGlBundleLapseLambdaFunctionName;
@@ -80,6 +89,66 @@ class BillingWebhookStackTest {
                         Map.of(
                                 "Filters",
                                 List.of(Map.of("Pattern", BillingWebhookStack.BUNDLE_LAPSE_FILTER_PATTERN))))));
+    }
+
+    @Test
+    void theStreamFilterPassesEveryChangeOfAResidentBundleByItsKey() {
+        assertEquals(
+                "{\"eventName\":[\"INSERT\",\"MODIFY\",\"REMOVE\"],"
+                        + "\"dynamodb\":{\"Keys\":{\"bundleId\":{\"S\":"
+                        + "[\"resident-pro\",\"resident-tax-agent\",\"resident-pro-comp\"]}}}}",
+                BillingWebhookStack.BUNDLE_LAPSE_FILTER_PATTERN);
+    }
+
+    @Test
+    void theStreamFilterBundleIdsAreTheCatalogueBundlesThatIncludeResidentPro() throws IOException {
+        assertEquals(
+                bundleIdsIncluding(Path.of("web/public/submit.catalogue.toml"), "resident-pro"),
+                Set.copyOf(BillingWebhookStack.DIYA_GL_RESIDENT_BUNDLE_IDS));
+    }
+
+    // The catalogue's bundle ids that are the given id or include it, directly or through another
+    // bundle: what bundleIdsIncluding in web/public/lib/services/catalogue-aggregates.js answers.
+    private static Set<String> bundleIdsIncluding(Path catalogue, String bundleId) throws IOException {
+        Map<String, List<String>> includesById = new HashMap<>();
+        Pattern idLine = Pattern.compile("^id\\s*=\\s*\"([^\"]+)\"");
+        Pattern includesLine = Pattern.compile("^includes\\s*=\\s*\\[([^\\]]*)\\]");
+        Pattern quoted = Pattern.compile("\"([^\"]+)\"");
+        String section = "";
+        String currentId = null;
+        for (String line : Files.readAllLines(catalogue)) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("[")) {
+                section = trimmed;
+                if (!section.equals("[[bundles]]")) currentId = null;
+                continue;
+            }
+            if (!section.equals("[[bundles]]")) continue;
+            Matcher id = idLine.matcher(trimmed);
+            if (id.find()) {
+                currentId = id.group(1);
+                includesById.put(currentId, new ArrayList<>());
+                continue;
+            }
+            Matcher includes = includesLine.matcher(trimmed);
+            if (currentId != null && includes.find()) {
+                Matcher each = quoted.matcher(includes.group(1));
+                while (each.find()) includesById.get(currentId).add(each.group(1));
+            }
+        }
+        Set<String> including = new HashSet<>(Set.of(bundleId));
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (var entry : includesById.entrySet()) {
+                if (!including.contains(entry.getKey())
+                        && entry.getValue().stream().anyMatch(including::contains)) {
+                    including.add(entry.getKey());
+                    grew = true;
+                }
+            }
+        }
+        return including;
     }
 
     @Test

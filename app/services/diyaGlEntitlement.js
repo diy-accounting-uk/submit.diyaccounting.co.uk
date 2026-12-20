@@ -35,13 +35,19 @@ import { bundleIdsIncluding } from "../../web/public/lib/services/catalogue-aggr
 
 const logger = createLogger({ source: "app/services/diyaGlEntitlement.js" });
 
-// The one bundle that grants a practice the resident tier for its clients' books.
-export const PRACTICE_BUNDLE_ID = "resident-tax-agent";
+// The bundle that grants a practice the resident tier for its clients' books.
+const PRACTICE_BUNDLE_ID = "resident-tax-agent";
 
 // The bundles that grant the resident tier for a caller's own books: resident-pro and every
 // bundle that includes it.
 export function personalBundleIds() {
   return bundleIdsIncluding(loadCatalogFromRoot(), "resident-pro");
+}
+
+// The bundles that grant the resident tier for a practice's clients' books: resident-tax-agent and
+// every bundle that includes it, such as resident-pro-comp.
+export function practiceBundleIds() {
+  return bundleIdsIncluding(loadCatalogFromRoot(), PRACTICE_BUNDLE_ID);
 }
 
 // How long a book stays visible after the billing webhook moves a lapsed Resident Pro (or
@@ -72,16 +78,21 @@ export function refusalUnlessResident(entitlement, clientId) {
   return { code: "records-need-resident-pro", message, subscribeUrl: SUBSCRIBE_PATH };
 }
 
+// The first active, unexpired bundle in the list that grants the practice tier, or undefined.
+function activePracticeBundle(bundles) {
+  const bundleIds = practiceBundleIds();
+  return bundles.find((bundle) => bundleIds.includes(bundle.bundleId) && isActiveAndUnexpired(bundle));
+}
+
 /**
- * Whether the given bundle list carries an active, unexpired resident-tax-agent subscription: the
- * one rule that decides a practice's own entitlement for client-scoped requests.
+ * Whether the given bundle list carries an active, unexpired resident-tax-agent bundle, or one that
+ * includes it: the one rule that decides a practice's own entitlement for client-scoped requests.
  *
- * @param {object[]} bundles - as returned by `getUserBundles`
+ * @param {object[]} bundles - as returned by `getUserBundles` or `getBundlesByHashedSub`
  * @returns {boolean}
  */
 export function hasActivePracticeSubscription(bundles) {
-  const practiceBundle = bundles.find((bundle) => bundle.bundleId === PRACTICE_BUNDLE_ID);
-  return Boolean(practiceBundle && isActiveAndUnexpired(practiceBundle));
+  return Boolean(activePracticeBundle(bundles));
 }
 
 /**
@@ -104,7 +115,7 @@ export function hasActivePersonalSubscription(bundles) {
  * @returns {boolean}
  */
 export function grantsResidentTier(bundleId) {
-  return bundleId === PRACTICE_BUNDLE_ID || personalBundleIds().includes(bundleId);
+  return practiceBundleIds().includes(bundleId) || personalBundleIds().includes(bundleId);
 }
 
 // A bundle from a pass or a complimentary grant carries no Stripe subscription status; only a
@@ -196,8 +207,9 @@ export async function entitlementFor(sub, clientId) {
  * @returns {Promise<object>} the same shape `entitlementFor` returns
  */
 async function entitlementForClient(sub, clientId, bundles, checkedAt) {
-  if (!hasActivePracticeSubscription(bundles)) {
-    logger.info({ message: "Client-scoped request refused: no active resident-tax-agent subscription", clientId });
+  const practiceBundle = activePracticeBundle(bundles);
+  if (!practiceBundle) {
+    logger.info({ message: "Client-scoped request refused: no active resident-tax-agent bundle", clientId });
     return { retention: "sandbox", reason: "no-practice-subscription", residentTier: true, bundleId: null, expiry: null, checkedAt };
   }
 
@@ -207,12 +219,11 @@ async function entitlementForClient(sub, clientId, bundles, checkedAt) {
     return { retention: "sandbox", reason: "client-not-found", residentTier: true, bundleId: null, expiry: null, checkedAt };
   }
 
-  const practiceBundle = bundles.find((bundle) => bundle.bundleId === PRACTICE_BUNDLE_ID);
   return {
     retention: "resident",
     reason: "active-subscription",
     residentTier: true,
-    bundleId: PRACTICE_BUNDLE_ID,
+    bundleId: practiceBundle.bundleId,
     expiry: practiceBundle.expiry || null,
     checkedAt,
   };

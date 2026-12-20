@@ -205,7 +205,8 @@ describe("test-data-generator", () => {
       mockElements = {
         vatNumber: { value: "" },
         periodKey: { value: "" },
-        vatDue: { value: "" },
+        periodStart: { value: "" },
+        periodEnd: { value: "" },
       };
 
       // Create a mock document with getElementById
@@ -213,7 +214,8 @@ describe("test-data-generator", () => {
         getElementById: vi.fn((id) => {
           if (id === "vatNumber") return mockElements.vatNumber;
           if (id === "periodKey") return mockElements.periodKey;
-          if (id === "vatDue") return mockElements.vatDue;
+          if (id === "periodStart") return mockElements.periodStart;
+          if (id === "periodEnd") return mockElements.periodEnd;
           return null;
         }),
       };
@@ -233,9 +235,40 @@ describe("test-data-generator", () => {
       expect(/^\d{2}[A-Z][A-Z0-9]$/.test(mockElements.periodKey.value)).toBe(true);
     });
 
-    test("populates VAT due field", () => {
+    test("sets the period to the last full quarter", () => {
       localTestDataGenerator.populateSubmitVatForm();
-      expect(/^\d+\.\d{2}$/.test(mockElements.vatDue.value)).toBe(true);
+      expect(mockElements.periodStart.value).toBe(localTestDataGenerator.lastFullQuarter(new Date()).periodStart);
+      expect(mockElements.periodEnd.value).toBe(localTestDataGenerator.lastFullQuarter(new Date()).periodEnd);
+    });
+  });
+
+  describe("lastFullQuarter", () => {
+    test.each([
+      ["2026-12-20", "2026-07-01", "2026-09-30"],
+      ["2026-10-01", "2026-07-01", "2026-09-30"],
+      ["2026-02-14", "2025-10-01", "2025-12-31"],
+      ["2026-06-30", "2026-01-01", "2026-03-31"],
+    ])("on %s is %s to %s", (today, periodStart, periodEnd) => {
+      expect(testDataGenerator.lastFullQuarter(new Date(`${today}T12:00:00Z`))).toEqual({ periodStart, periodEnd });
+    });
+  });
+
+  describe("generateTestVatBook", () => {
+    test("is a sample DIYA-GL book of a VAT-registered sole trader with a sale and a purchase in the period", () => {
+      const parsed = JSON.parse(testDataGenerator.generateTestVatBook({ periodStart: "2026-07-01", periodEnd: "2026-09-30" }));
+      expect(parsed).toMatchObject({ format: "diya-gl", version: 1, product: "se" });
+      expect(parsed.book.documentInfo).toMatchObject({
+        "periodCoveredStart": "2025-10-01",
+        "periodCoveredEnd": "2026-09-30",
+        "diya-gl:formatVersion": "diya-gl/4",
+      });
+      expect(parsed.book.entityInformation["diya-gl:vatRegistered"]).toBe(true);
+      expect(parsed.book["diya-gl:sample"]).toEqual({ scenario: "developer-test-data", asOf: "2026-09-30" });
+      expect(parsed.lines.map((line) => [line.sourceJournalID, line.postingDate, line.taxRate])).toEqual([
+        ["sales", "2026-07-01", 0.2],
+        ["purchases", "2026-07-01", 0.2],
+      ]);
+      expect(parsed.lines[0].amount).toBeGreaterThan(parsed.lines[1].amount);
     });
 
     test("handles missing elements gracefully", () => {

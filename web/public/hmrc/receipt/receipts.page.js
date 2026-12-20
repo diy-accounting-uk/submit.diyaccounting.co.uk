@@ -80,6 +80,8 @@ async function fetchReceipts() {
   }
   empty.style.display = "none";
   table.style.display = "table";
+  // The sentence that a browser can delete its copy of a book shows once, above the table.
+  document.getElementById("receiptsBookNote").hidden = !items.some((it) => it.book);
   exportControls.style.display = items.length ? "block" : "none";
   // A filing Companies House has not accepted, or a Company Tax Return HMRC has not answered
   // finally, is a row of its own, beside the receipts by date.
@@ -300,6 +302,14 @@ function receiptEntry(it, inJointFiling) {
 
   entry.appendChild(receiptLabel);
   entry.appendChild(downloadIcon);
+  if (it.book) {
+    const bookLink = document.createElement("a");
+    bookLink.className = "receipt-book-link";
+    bookLink.href = `https://diya-gl.co.uk/${it.book.product}.html?${new URLSearchParams({ open: it.book.bookId })}`;
+    bookLink.rel = "noopener";
+    bookLink.textContent = siteText("receipts.book-link", "DIYA-GL book");
+    entry.appendChild(bookLink);
+  }
   const detailText = receiptDetail(it);
   if (detailText) {
     const detail = document.createElement("span");
@@ -507,7 +517,11 @@ async function mountVatReceiptCopy(container, data) {
       {
         heading: siteText("receipt.from-hmrc", "Receipt from HMRC"),
         explanation: receiptCopyExplanation(data),
-        recordHtml: vatReceiptRecordHtml({ ...data, processingDateText }),
+        recordHtml: vatReceiptRecordHtml({
+          ...data,
+          processingDateText,
+          dateText: (isoDate) => HmrcDisplayFormat.dateText(new Date(`${isoDate}T00:00:00Z`), { utc: true }),
+        }),
       },
     ],
     links: [
@@ -555,6 +569,9 @@ async function displayReceiptTable(data, name) {
   document.getElementById("receiptHeading").hidden = showCopy;
   if (showCopy) {
     await mountVatReceiptCopy(receiptContent, data);
+    const { filedBook, receiptBookSection } = await import("../../lib/receipt-book.js");
+    const book = filedBook(data.fillSource);
+    if (book) receiptContent.append(await receiptBookSection(book));
   } else {
     HmrcFieldTable.mountFieldTable(receiptContent, rows, { caption: siteText("receipts.details", "Receipt details") });
   }

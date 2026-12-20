@@ -172,6 +172,7 @@ export default [
       "web/public/settings.page.js",
       "web/public/settings-sources.page.js",
       "web/public/records.page.js",
+      "web/public/diya-gl-book.page.js",
       "web/public/companies-house/fileCompanyTaxReturn.page.js",
       "web/public/hmrc/itsa/taxCalculation.page.js",
       "web/public/hmrc/itsa/finalDeclaration.page.js",

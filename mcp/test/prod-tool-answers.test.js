@@ -424,6 +424,7 @@ const LINK_FRAGMENT_FIELDS = [
   "packageVersion",
   "period.periodEnd",
   "period.periodStart",
+  "route",
   "sourceFileName",
 ];
 

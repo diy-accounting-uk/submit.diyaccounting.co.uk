@@ -149,9 +149,9 @@
         },
         {
           "action": "await",
-          "until": "#companyProfile dd",
-          "label": "Waiting for the profile",
-          "timeoutMs": 30000
+          "until": "#companyBooks #companyBooksStartNextYear",
+          "label": "Waiting for the profile and the DIYA-GL books",
+          "timeoutMs": 60000
         },
         {
           "action": "hold",
@@ -197,6 +197,7 @@
         {
           "action": "point",
           "target": "#companyBooksReview",
+          "scrollTo": "#companyBooksReview",
           "caption": "Check the dates of the next year and what the book asks you to check.",
           "headline": "Review the book",
           "keyWord": "Review",
@@ -229,6 +230,7 @@
         {
           "action": "point",
           "target": "#companyBooksAuthCode",
+          "scrollTo": "#companyBooksCapitalForm",
           "caption": "The authentication code adds the shareholders and capital. It is optional and used once.",
           "headline": "Shareholders, if you like",
           "keyWord": "optional",
@@ -249,6 +251,7 @@
         {
           "action": "point",
           "target": "#companyBooksStartNextYear",
+          "scrollTo": "#companyBooksActions",
           "caption": "Start the next year in the DIYA-GL app. Nothing is filed or stored.",
           "headline": "Open it in DIYA-GL",
           "keyWord": "DIYA-GL",
@@ -275,6 +278,38 @@
         {
           "action": "hold",
           "ms": 1500
+        },
+        {
+          "action": "click",
+          "target": "#companyBooksStartNextYear",
+          "opensTab": true
+        },
+        {
+          "action": "await",
+          "until": "text=Year total",
+          "label": "Opening the book in DIYA-GL",
+          "timeoutMs": 60000,
+          "caption": "The DIYA-GL app opens the next year's book in a new tab.",
+          "headline": "The book, open",
+          "keyWord": "open",
+          "instruction": "Choose Start the next year in DIYA-GL. The DIYA-GL app opens the book in a new tab."
+        },
+        {
+          "action": "point",
+          "target": "text=Year total",
+          "dwellMs": 800
+        },
+        {
+          "action": "hold",
+          "ms": 1500
+        },
+        {
+          "action": "still",
+          "name": "start-company-books-book-open"
+        },
+        {
+          "action": "hold",
+          "ms": 2000
         }
       ]
     }

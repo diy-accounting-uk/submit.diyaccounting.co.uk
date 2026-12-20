@@ -34,8 +34,10 @@
 // side, and the tools that call HMRC read the access token back by the grant id for each call.
 // No tool takes the token as an argument, and none answers the grant id or a token to the chat.
 
+import { basename } from "node:path";
 import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { deriveVatReturn } from "./vat-tools.js";
 
 function baseUrl() {
   const value = process.env.DIYA_SUBMIT_BASE_URL;
@@ -321,20 +323,34 @@ const VAT_RETURN_BOX_FIELDS = [
 ];
 
 /**
- * submit_vat_return: files the nine boxes the user has confirmed (seven filed fields; boxes 3 and
- * 5 are HMRC's own totals and the route derives them itself), for vatNumber or, when clientId is
- * given instead, for that practice client's own VRN (hmrcVatReturnPost.js resolves it from the
- * client row and ignores vatNumber; a client that is not this practice's own answers 403
- * client-not-authorised). Returns {receipt, hmrcResponse, hmrcResponseBody, periodKey, receiptId}
- * — the filed receipt sits under `receipt` (also duplicated at `hmrcResponseBody`), `periodKey` is
- * the obligation period this route resolved from periodStart/periodEnd, and `receiptId` is the
- * receipt's file name without its .json suffix (get_vat_receipt takes `${receiptId}.json`). The
- * HMRC access token is the session's HMRC grant's.
+ * The name a filing gives the open DIYA-GL book: its file's name, or the business's name for a book
+ * read from the person's account.
  * @param {Object} session
- * @param {{vatNumber?: string, clientId?: string, periodStart: string, periodEnd: string,
- *   vatDueSales: number, vatDueAcquisitions: number,
- *   vatReclaimedCurrPeriod: number, totalValueSalesExVAT: number, totalValuePurchasesExVAT: number,
- *   totalValueGoodsSuppliedExVAT: number, totalAcquisitionsExVAT: number,
+ * @returns {string}
+ */
+export function bookSourceName(session) {
+  return session.sourcePath ? basename(session.sourcePath) : session.book.entityInformation?.organizationDescription || "book";
+}
+
+// The fillSource fields are bounded by the API (app/services/vatFillSource.js).
+const FILL_FILE_NAME_LIMIT = 255;
+
+export const NO_OPEN_BOOK_SENTENCE =
+  "submit_vat_return files the nine boxes from the open DIYA-GL book, and no book is open. Call list_books, then " +
+  "open_book with the bookId of the business's book (or open_book with the book's file), and ask again. Nothing was filed.";
+
+/**
+ * submit_vat_return: derives the nine boxes for the quarter ending on periodEnd from the session's
+ * open DIYA-GL book, the way derive_vat_return does, and files the seven filed fields (boxes 3 and
+ * 5 are HMRC's own totals and the route derives them) with a fillSource of route diya-gl-book and
+ * the book's id. HMRC does not permit typed figures, so the tool takes no box from the assistant.
+ * It files for vatNumber or, when clientId is given instead, for that practice client's own VRN
+ * (hmrcVatReturnPost.js resolves it from the client row and ignores vatNumber; a client that is
+ * not this practice's own answers 403 client-not-authorised). Returns {receipt, hmrcResponse,
+ * hmrcResponseBody, periodKey, receiptId}; get_vat_receipt takes `${receiptId}.json`. The HMRC
+ * access token is the session's HMRC grant's.
+ * @param {Object} session
+ * @param {{vatNumber?: string, clientId?: string, periodEnd: string, periodStart?: string,
  *   hmrcAccount?: string, govTestScenario?: string, runFraudPreventionHeaderValidation?: boolean,
  *   allowSyntheticObligations?: boolean}} params
  */
@@ -343,11 +359,28 @@ export async function submitVatReturn(session, params = {}) {
   if (!vatNumber && !clientId) {
     throw new Error("submit_vat_return requires vatNumber, or clientId to resolve it from the client row");
   }
-  const periodStart = requireField("submit_vat_return", params, "periodStart");
   const periodEnd = requireField("submit_vat_return", params, "periodEnd");
+  if (!session.book || !session.lines) throw new Error(NO_OPEN_BOOK_SENTENCE);
+  const bookClientId = session.cloud?.clientId ?? null;
+  if (clientId && bookClientId && bookClientId !== clientId) {
+    throw new Error(
+      `submit_vat_return: the open DIYA-GL book is client ${bookClientId}'s, not client ${clientId}'s. Open that client's ` +
+        "book with open_book and ask again. Nothing was filed.",
+    );
+  }
+  let derived;
+  try {
+    derived = await deriveVatReturn(session, { periodEnd, ...(params.periodStart ? { periodStart: params.periodStart } : {}) });
+  } catch (error) {
+    throw new Error(`submit_vat_return: ${error.message.replace(/\.$/, "")}. Nothing was filed.`, { cause: error });
+  }
   const boxes = {};
   for (const field of VAT_RETURN_BOX_FIELDS) {
-    boxes[field] = requireField("submit_vat_return", params, field);
+    const value = derived.hmrc?.[field];
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new Error(`submit_vat_return: the open DIYA-GL book gives no number for ${field}. Nothing was filed.`);
+    }
+    boxes[field] = value;
   }
   const { govTestScenario, runFraudPreventionHeaderValidation, allowSyntheticObligations } = params;
   const { grantHeaders, hmrcAccount } = await hmrcGrantFor(session, "submit_vat_return", params.hmrcAccount);
@@ -355,6 +388,13 @@ export async function submitVatReturn(session, params = {}) {
 
   const headers = { ...grantHeaders };
   if (govTestScenario) headers["Gov-Test-Scenario"] = govTestScenario;
+  const fillSource = {
+    route: "diya-gl-book",
+    fileName: bookSourceName(session).slice(0, FILL_FILE_NAME_LIMIT),
+    periodStart: derived.periodStart,
+    periodEnd: derived.periodEnd,
+    ...(session.cloud?.bookId ? { bookId: session.cloud.bookId } : {}),
+  };
 
   return callSubmitApi(session, "/api/v1/hmrc/vat/return", {
     method: "POST",
@@ -363,9 +403,10 @@ export async function submitVatReturn(session, params = {}) {
     body: {
       ...(vatNumber ? { vatNumber } : {}),
       ...(clientId ? { clientId } : {}),
-      periodStart,
-      periodEnd,
+      periodStart: derived.periodStart,
+      periodEnd: derived.periodEnd,
       ...boxes,
+      fillSource,
       ...(runFraudPreventionHeaderValidation !== undefined ? { runFraudPreventionHeaderValidation } : {}),
       ...(allowSyntheticObligations !== undefined ? { allowSyntheticObligations } : {}),
     },

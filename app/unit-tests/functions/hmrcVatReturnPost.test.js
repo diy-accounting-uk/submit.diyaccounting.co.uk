@@ -100,6 +100,8 @@ const mockFetch = setupFetchMock();
 // Standard test period dates (matches simulator default open obligation)
 const TEST_PERIOD_START = "2017-04-01";
 const TEST_PERIOD_END = "2017-06-30";
+// The VAT form fills the boxes from records and sends how; the route refuses a return that names none.
+const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodEnd: TEST_PERIOD_END };
 const TEST_PERIOD_KEY = "18A2";
 
 // Helper to set up mock obligations response
@@ -160,7 +162,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
   test("returns 400 when vatNumber is missing", async () => {
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("token"),
-      body: { periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -171,7 +173,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
   test("returns 400 when periodStart is missing", async () => {
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("token"),
-      body: { vatNumber: "111222333", periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -182,7 +184,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
   test("returns 400 when periodEnd is missing", async () => {
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -201,7 +203,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
   test("returns 400 when accessToken is missing", async () => {
     const event = buildHmrcEvent({
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -210,7 +212,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
   test("returns 400 when vatNumber has invalid format", async () => {
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("token"),
-      body: { vatNumber: "12345678", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 }, // 8 digits instead of 9
+      body: { vatNumber: "12345678", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL }, // 8 digits instead of 9
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -222,7 +224,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
   test("returns 400 when periodStart has invalid format", async () => {
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("token"),
-      body: { vatNumber: "111222333", periodStart: "invalid-date", periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: "invalid-date", periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -234,7 +236,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
   test("returns 400 when periodEnd has invalid format", async () => {
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: "invalid-date", vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: "invalid-date", vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -248,7 +250,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(504);
@@ -263,7 +265,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -276,7 +278,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -294,7 +296,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -313,7 +315,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
 
@@ -345,6 +347,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: "2017-04-02",
         periodEnd: "2017-07-01",
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -359,7 +362,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -372,7 +375,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(403);
@@ -389,7 +392,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
     const response = await hmrcVatReturnPostHandler(event);
     expect(response.statusCode).toBe(400);
@@ -413,6 +416,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -441,6 +445,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     expect(receiptItem.receipt).toEqual({
       ...receipt,
       vrn: "111222333",
+      fillSource: RECORDS_FILL,
       receiptKind: "vat-return",
       receiptPeriod: { start: TEST_PERIOD_START, end: TEST_PERIOD_END },
     });
@@ -460,7 +465,14 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     const filingEvent = (body = {}) =>
       buildHmrcEvent({
         headers: hmrcGrantHeader("test-token"),
-        body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, ...body },
+        body: {
+          vatNumber: "111222333",
+          periodStart: TEST_PERIOD_START,
+          periodEnd: TEST_PERIOD_END,
+          vatDue: 100,
+          fillSource: RECORDS_FILL,
+          ...body,
+        },
       });
 
     async function storedReceipts() {
@@ -534,6 +546,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -551,6 +564,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -608,6 +622,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: "2026-02-01",
         periodEnd: "2026-04-30",
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
 
@@ -671,6 +686,7 @@ describe("hmrcVatReturnPost client-scoped requests", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -696,6 +712,7 @@ describe("hmrcVatReturnPost client-scoped requests", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -716,6 +733,7 @@ describe("hmrcVatReturnPost client-scoped requests", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -745,6 +763,7 @@ describe("hmrcVatReturnPost client-scoped requests", () => {
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -756,12 +775,56 @@ describe("hmrcVatReturnPost client-scoped requests", () => {
 });
 
 describe("hmrcVatReturnPost extractAndValidateParameters language", () => {
-  const body = { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 };
+  const body = {
+    vatNumber: "111222333",
+    periodStart: TEST_PERIOD_START,
+    periodEnd: TEST_PERIOD_END,
+    vatDue: 100,
+    fillSource: RECORDS_FILL,
+  };
 
   test("reads a Welsh reader's choice and takes English for anything else", () => {
     expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, language: "cy" } }), []).language).toBe("cy");
     expect(extractAndValidateParameters(buildHmrcEvent({ body }), []).language).toBe("en");
     expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, language: "fr" } }), []).language).toBe("en");
+  });
+});
+
+describe("hmrcVatReturnPost extractAndValidateParameters fillSource", () => {
+  const body = {
+    vatNumber: "111222333",
+    periodStart: TEST_PERIOD_START,
+    periodEnd: TEST_PERIOD_END,
+    vatDue: 100,
+    fillSource: RECORDS_FILL,
+  };
+
+  test("passes on the form's fill source", () => {
+    const fillSource = { route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: "b".repeat(64) };
+    expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, fillSource } }), []).fillSource).toEqual(fillSource);
+  });
+
+  for (const [name, fillSource, reason] of [
+    ["no fill source", undefined, "The return does not say which records the nine boxes came from"],
+    ["a typed fill source", { route: "typed" }, "The nine boxes were typed. HMRC does not permit typed figures"],
+  ]) {
+    test(`a return with ${name} is a 400 that names the reason, and nothing reaches HMRC`, async () => {
+      Object.assign(process.env, setupTestEnv());
+      const { fillSource: _dropped, ...withoutFill } = body;
+      const event = buildHmrcEvent({ headers: hmrcGrantHeader("token"), body: { ...withoutFill, ...(fillSource ? { fillSource } : {}) } });
+      const response = await hmrcVatReturnPostHandler(event);
+      expect(response.statusCode).toBe(400);
+      expect(parseResponseBody(response).message).toContain(reason);
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+  }
+
+  test("an unknown fill route is a 400 that names the field", async () => {
+    Object.assign(process.env, setupTestEnv());
+    const event = buildHmrcEvent({ headers: hmrcGrantHeader("token"), body: { ...body, fillSource: { route: "pasted" } } });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("fillSource.route");
   });
 });
 
@@ -774,6 +837,7 @@ describe("hmrcVatReturnPost extractAndValidateParameters allowSyntheticObligatio
         periodStart: TEST_PERIOD_START,
         periodEnd: TEST_PERIOD_END,
         vatDue: 100,
+        fillSource: RECORDS_FILL,
         ...(allowSyntheticObligations === undefined ? {} : { allowSyntheticObligations }),
       },
     });
@@ -833,7 +897,7 @@ describe("hmrcVatReturnPost one filing per VAT number and period", () => {
   function submission(requestId) {
     return buildHmrcEvent({
       headers: { ...hmrcGrantHeader("test-token"), "x-request-id": requestId, "x-initial-request": "true" },
-      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 },
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
     });
   }
 
@@ -994,5 +1058,73 @@ describe("hmrcVatReturnPost one filing per VAT number and period", () => {
     expect(later.statusCode).toBe(409);
     expect(parseResponseBody(later)).toMatchObject({ reason: "submission_in_progress", requestId: "req-filed" });
     expect(hmrcReturnPosts()).toHaveLength(1);
+  });
+});
+
+describe("hmrcVatReturnPost extractAndValidateParameters nine-box figures", () => {
+  const nineBox = {
+    vatNumber: "111222333",
+    periodStart: TEST_PERIOD_START,
+    periodEnd: TEST_PERIOD_END,
+    vatDueSales: 1000,
+    vatDueAcquisitions: 200,
+    vatReclaimedCurrPeriod: 300,
+    totalValueSalesExVAT: 5000,
+    totalValuePurchasesExVAT: 1500,
+    totalValueGoodsSuppliedExVAT: 0,
+    totalAcquisitionsExVAT: 0,
+    fillSource: RECORDS_FILL,
+  };
+  const validated = (body) => {
+    const errorMessages = [];
+    const parameters = extractAndValidateParameters(buildHmrcEvent({ body }), errorMessages);
+    return { errorMessages, vatReturnData: parameters.vatReturnData };
+  };
+
+  test("box 3 sent to HMRC is box 1 plus box 2, whatever total the body carries", () => {
+    const { errorMessages, vatReturnData } = validated({ ...nineBox, totalVatDue: 5 });
+    expect(errorMessages).toEqual([]);
+    expect(vatReturnData.totalVatDue).toBe(1200);
+  });
+
+  test("box 5 sent to HMRC is never negative when box 4 is more than box 3", () => {
+    const { errorMessages, vatReturnData } = validated({
+      ...nineBox,
+      vatDueSales: 100,
+      vatDueAcquisitions: 0,
+      vatReclaimedCurrPeriod: 500,
+    });
+    expect(errorMessages).toEqual([]);
+    expect(vatReturnData.netVatDue).toBe(400);
+  });
+
+  test.each(["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"])(
+    "%s with pence goes to HMRC in whole pounds",
+    (box) => {
+      const { errorMessages, vatReturnData } = validated({ ...nineBox, [box]: 5000.5 });
+      expect(errorMessages).toEqual([]);
+      expect(vatReturnData[box]).toBe(5001);
+    },
+  );
+
+  test.each([
+    ["totalValueSalesExVAT", "Box 6"],
+    ["totalValuePurchasesExVAT", "Box 7"],
+    ["totalValueGoodsSuppliedExVAT", "Box 8"],
+    ["totalAcquisitionsExVAT", "Box 9"],
+  ])("%s that is not a number is refused, naming %s", (box, label) => {
+    const { errorMessages, vatReturnData } = validated({ ...nineBox, [box]: "5000x" });
+    expect(errorMessages).toContain(`Invalid ${box} (${label}) - must be a whole number`);
+    expect(vatReturnData).toBeNull();
+  });
+
+  test.each([
+    ["vatDueSales", "Box 1"],
+    ["vatDueAcquisitions", "Box 2"],
+    ["vatReclaimedCurrPeriod", "Box 4"],
+  ])("%s with more than two decimal places is refused, naming %s", (box, label) => {
+    const { errorMessages, vatReturnData } = validated({ ...nineBox, [box]: 100.125 });
+    expect(errorMessages).toContain(`Invalid ${box} (${label}) - must be a valid monetary amount with max 2 decimal places`);
+    expect(vatReturnData).toBeNull();
   });
 });

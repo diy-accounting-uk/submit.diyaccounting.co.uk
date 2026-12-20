@@ -633,6 +633,41 @@ function chargeSentence(reference, welsh) {
   return `Quote charge reference ${reference} when you pay.`;
 }
 
+// A VAT return filled from a DIYA-GL book links the book: on diya-gl.co.uk by its id, Submit's copy of it
+// (which a browser can delete, so the email says so before the links), and Resident Pro, which keeps it.
+function receiptBookParts(receipt, baseUrl, language = "en") {
+  const { bookId, product } = receipt?.fillSource ?? {};
+  if (typeof bookId !== "string" || typeof product !== "string") return { section: null, actions: [] };
+  const welsh = language === "cy";
+  const query = new URLSearchParams({ bookId, product });
+  return {
+    section: {
+      heading: welsh ? "Eich llyfr DIYA-GL" : "Your DIYA-GL book",
+      paragraphs: [
+        welsh
+          ? "Gall y porwr ddileu copi o’ch llyfr DIYA-GL a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan."
+          : "A copy of your DIYA-GL book kept only in your browser can be deleted by the browser: Safari deletes a site's stored data after 7 days with no visit, and any browser deletes it when you clear its site data.",
+      ],
+    },
+    actions: [
+      {
+        href: `https://diya-gl.co.uk/${encodeURIComponent(product)}.html?${new URLSearchParams({ open: bookId })}`,
+        text: welsh ? "Agorwch ef yn eich llyfr DIYA-GL" : "Open it in your DIYA-GL book",
+      },
+      {
+        href: `${siteUrl(baseUrl, welsh ? "cy/diya-gl-book.html" : "diya-gl-book.html")}?${query}`,
+        text: welsh ? "Lawrlwythwch y llyfr DIYA-GL" : "Download the DIYA-GL book",
+      },
+      {
+        href: siteUrl(baseUrl, welsh ? "cy/bundles.html" : "bundles.html"),
+        text: welsh
+          ? "Cadwch eich llyfrau DIYA-GL yn eich cyfrif gyda Resident Pro"
+          : "Keep your DIYA-GL books in your account with Resident Pro",
+      },
+    ],
+  };
+}
+
 function receiptNotes(receipt, language = "en") {
   const isVat = !receipt?.kind && Boolean(receipt?.formBundleNumber) && Boolean(receipt?.processingDate);
   if (!isVat) return [];
@@ -703,14 +738,16 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
     case "submission-receipt": {
       if (data.language === "cy") {
         const welshTitle = WELSH_RECEIPT_KIND_TITLES[data.receiptKind] || "Cyflwyniad";
+        const welshBook = receiptBookParts(receipt, baseUrl, "cy");
         return {
           ...renderEmail({
             subject: `Eich derbynneb: ${welshTitle}`,
             preheader: `Eich derbynneb ar gyfer: ${welshTitle}.`,
             heading: `Eich derbynneb: ${welshTitle}`,
             intro: "Dyma gopi o’r dderbynneb ar gyfer eich cyflwyniad. Mae’r copi llawn ar y wefan.",
+            section: welshBook.section,
             rows: receiptRows(receipt, "cy"),
-            actions: [{ href: siteUrl(baseUrl, "cy/hmrc/receipt/receipts.html"), text: "Gweld eich derbynebau" }],
+            actions: [{ href: siteUrl(baseUrl, "cy/hmrc/receipt/receipts.html"), text: "Gweld eich derbynebau" }, ...welshBook.actions],
             notes: receiptNotes(receipt, "cy"),
             reason: WELSH_REASON,
             language: "cy",
@@ -719,14 +756,16 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
         };
       }
       const title = RECEIPT_KIND_TITLES[data.receiptKind] || "Submission";
+      const book = receiptBookParts(receipt, baseUrl);
       return {
         ...renderEmail({
           subject: `Your receipt: ${title}`,
           preheader: `Your receipt for the ${title}.`,
           heading: `Your receipt: ${title}`,
           intro: "This is a copy of the receipt for your submission. The full copy is on the site.",
+          section: book.section,
           rows: receiptRows(receipt),
-          actions: [{ href: siteUrl(baseUrl, "hmrc/receipt/receipts.html"), text: "See your receipts" }],
+          actions: [{ href: siteUrl(baseUrl, "hmrc/receipt/receipts.html"), text: "See your receipts" }, ...book.actions],
           notes: receiptNotes(receipt),
           reason,
         }),

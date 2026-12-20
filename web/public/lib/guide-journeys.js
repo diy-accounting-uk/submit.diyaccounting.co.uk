@@ -10,10 +10,28 @@ export const TEST_PERIODS_NOTE =
 
 // A journey whose frames show a VAT period has `showsPeriods: true` and gets TEST_PERIODS_NOTE above its steps.
 
+const siteText = (id, english) => (typeof window !== "undefined" && window.siteText ? window.siteText(id, english) : english);
+
+export const VAT_NOTICE_DIGITAL_LINKS_URL =
+  "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat#para3-2-1";
+
+// Read at render time, so the text follows the reader's language choice.
+export function vatRecordsNote() {
+  return {
+    text: siteText(
+      "guide.vat-records-note",
+      "The nine VAT boxes fill only from your records, such as a DIY Accounting spreadsheet or a DIYA-GL book. HMRC does not accept figures typed or copied into the return, because they must reach it from your records by a digital link.",
+    ),
+    linkText: siteText("guide.vat-records-note-link", "Read VAT Notice 700/22, section 3.2.1"),
+    href: VAT_NOTICE_DIGITAL_LINKS_URL,
+  };
+}
+
 export const GROUPS = [
   {
     title: "VAT",
     intro: "Check what is due, file the return and look up what HMRC holds.",
+    recordsNote: vatRecordsNote,
     journeys: [
       { video: "hmrc-authorise" },
       { video: "view-obligations", showsPeriods: true },

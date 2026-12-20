@@ -86,6 +86,8 @@ const mockFetch = setupFetchMock();
 
 const TEST_PERIOD_START = "2017-04-01";
 const TEST_PERIOD_END = "2017-06-30";
+// The VAT form fills the boxes from records and sends how; the route refuses a return that names none.
+const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodEnd: TEST_PERIOD_END };
 const TEST_VRN = "111222333";
 
 function mockObligationsSuccess(periodKey = "18A2") {
@@ -104,6 +106,7 @@ function buildSubmissionEvent(headers = {}, authorizer) {
       periodStart: TEST_PERIOD_START,
       periodEnd: TEST_PERIOD_END,
       vatDue: 100,
+      fillSource: RECORDS_FILL,
     },
   });
 }
@@ -144,6 +147,26 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
     mockObligationsSuccess();
     mockHasTokensForActivity.mockResolvedValue({ available: true, cost: 1 });
     mockChargeTokenOnSuccess.mockResolvedValue({ consumed: true, tokensRemaining: 2, cost: 1 });
+  });
+
+  test("a successful submission's event and receipt carry the route its boxes were filled by", async () => {
+    mockHmrcSuccess(mockFetch, { formBundleNumber: "123456789012", processingDate: "2023-01-01T12:00:00.000Z" });
+    const fillSource = { route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: "c".repeat(64), periodEnd: TEST_PERIOD_END };
+    const event = buildHmrcEvent({
+      headers: hmrcGrantHeader("test-token"),
+      body: { vatNumber: TEST_VRN, periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource },
+    });
+
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(200);
+
+    expect(mockPublishActivityEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "vat-return-submitted", detail: { fillSource: "spreadsheet" } }),
+    );
+    const receiptPuts = mockSend.mock.calls
+      .map(([command]) => command)
+      .filter((command) => command instanceof MockPutCommand && command.input?.Item?.receipt?.formBundleNumber === "123456789012");
+    expect(receiptPuts.map((command) => command.input.Item.receipt.fillSource)).toContainEqual(fillSource);
   });
 
   test("a successful submission emits a success metric alongside the success event", async () => {

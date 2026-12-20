@@ -140,7 +140,7 @@ export const AVAILABILITY = [
     activity: "submit-vat",
     videoEntry: "submit-return",
     cells: [
-      ["production"],
+      ["production", "fills from your records"],
       ["production"],
       ["production"],
       NOT_OFFERED,

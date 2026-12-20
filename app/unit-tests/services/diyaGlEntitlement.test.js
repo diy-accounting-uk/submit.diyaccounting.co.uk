@@ -159,6 +159,18 @@ describe("diyaGlEntitlement", () => {
     expect(getClient).toHaveBeenCalledWith("practice-sub", "client-1");
   });
 
+  test("gives resident retention for a client's books to a holder of resident-pro-comp, which includes resident-tax-agent", async () => {
+    process.env.DIYA_GL_RESIDENT_TIER = "true";
+    getUserBundles.mockResolvedValue([{ bundleId: "resident-pro-comp" }]);
+    getClient.mockResolvedValue({ hashedSub: "practice-hash", clientId: "client-1", displayName: "A Client" });
+
+    const result = await entitlementFor("practice-sub", "client-1");
+
+    expect(result.retention).toBe("resident");
+    expect(result.reason).toBe("active-subscription");
+    expect(result.bundleId).toBe("resident-pro-comp");
+  });
+
   test("refuses a resident-tax-agent practice reading a client id that does not belong to it", async () => {
     process.env.DIYA_GL_RESIDENT_TIER = "true";
     const future = new Date(Date.now() + 60_000).toISOString();
@@ -283,6 +295,19 @@ describe("hasActivePracticeSubscription", () => {
   test("is true for a resident-tax-agent bundle from a pass, which carries no subscription status", () => {
     const future = new Date(Date.now() + 60_000).toISOString();
     expect(hasActivePracticeSubscription([{ bundleId: "resident-tax-agent", expiry: future }])).toBe(true);
+  });
+
+  test("is true for an active resident-pro-comp bundle, which includes resident-tax-agent", () => {
+    expect(hasActivePracticeSubscription([{ bundleId: "resident-pro-comp" }])).toBe(true);
+  });
+
+  test("is true when an inactive resident-tax-agent is held beside an active resident-pro-comp", () => {
+    expect(
+      hasActivePracticeSubscription([
+        { bundleId: "resident-tax-agent", subscriptionStatus: "canceled" },
+        { bundleId: "resident-pro-comp" },
+      ]),
+    ).toBe(true);
   });
 
   test("is false when resident-tax-agent is held but not active", () => {

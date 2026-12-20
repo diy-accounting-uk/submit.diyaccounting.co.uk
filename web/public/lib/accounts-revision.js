@@ -1493,6 +1493,13 @@ const REVISION_STATUS_TEXT = {
   ],
   // activityStatus answers null for an activity that is not listed on prod and whose name carries no
   // sandbox or preview word.
+  "simulator": () => [
+    siteText("ch.lane.status-simulator", "Status: simulator."),
+    siteText(
+      "ch.revision.status-simulator",
+      "Revised accounts you file here go to a Companies House simulator. Nothing reaches Companies House.",
+    ),
+  ],
   "not-production": () => [
     siteText("ch.revision.status-not-production-label", "Status: not yet in production."),
     siteText(
@@ -1512,8 +1519,11 @@ export async function showRevisionStatus(statusLine) {
   const pageLine = statusLine.cloneNode(true);
   const service = await import("/lib/services/catalog-service.js");
   const catalog = service.parseCatalogueText(await service.fetchCatalogText());
-  const status =
-    service.activityStatus(catalog.activities?.find((activity) => activity.id === "file-revised-accounts")) ?? "not-production";
+  // The lane banner (companies-house-lane.js) knows a deployment whose Companies House is the simulator.
+  const simulated = (await window.companiesHouseSimulated?.()) === true;
+  const status = simulated
+    ? "simulator"
+    : (service.activityStatus(catalog.activities?.find((activity) => activity.id === "file-revised-accounts")) ?? "not-production");
   const [label, sentence] = REVISION_STATUS_TEXT[status]();
   const strong = document.createElement("strong");
   strong.textContent = label;

@@ -123,22 +123,42 @@ body {
 .card--tall .card-headline {
   font-size: calc(var(--u) * 10);
 }
+/* tower: a column one ad wide; the headline fills the middle, the subline and the host sit at the foot */
 .card--tower {
-  padding: calc(var(--u) * 8) calc(var(--u) * 10) calc(var(--u) * 8) calc(var(--u) * 14);
+  padding: calc(var(--u) * 9) calc(var(--u) * 7) calc(var(--u) * 9) calc(var(--u) * 10);
 }
 .card--tower .card-wordmark {
   font-size: calc(var(--u) * 12);
 }
 .card--tower .card-headline {
-  font-size: calc(var(--u) * 17);
-  align-items: flex-start;
-  padding-top: calc(var(--u) * 10);
+  font-size: calc(var(--u) * 24);
+  line-height: 1.1;
+  align-items: center;
 }
 .card--tower .card-subline {
   font-size: calc(var(--u) * 11);
+  padding-bottom: calc(var(--u) * 8);
 }
 .card--tower .card-host {
   font-size: calc(var(--u) * 9);
+}
+
+/* compact: a display ad of a few hundred pixels */
+.card--compact {
+  padding: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 8);
+}
+.card--compact .card-wordmark {
+  font-size: calc(var(--u) * 6);
+}
+.card--compact .card-headline {
+  font-size: calc(var(--u) * 13);
+}
+.card--compact .card-subline {
+  font-size: calc(var(--u) * 7);
+  padding-bottom: calc(var(--u) * 3);
+}
+.card--compact .card-host {
+  font-size: calc(var(--u) * 6);
 }
 
 /* banner: one row, headline first, host and subline only where they fit */

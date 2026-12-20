@@ -19,6 +19,7 @@ import {
   listVatPenalties,
   getVatReturn,
   submitVatReturn,
+  NO_OPEN_BOOK_SENTENCE,
   getVatReceipt,
   listVatReceipts,
   listAccountsReceipts,
@@ -32,12 +33,15 @@ import {
   submitConfirmationStatement,
   requestCompaniesHouseCodes,
 } from "../lib/submit-tools.js";
-import { createSession } from "../lib/book-tools.js";
+import { createSession, openBook } from "../lib/book-tools.js";
+import { deriveVatReturn } from "../lib/vat-tools.js";
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { buildMicroEntityAccounts } from "../../app/services/microEntityAccountsIxbrl.js";
 import { buildSmallCompanyAccounts } from "../../app/services/smallCompanyAccountsIxbrl.js";
 import { SMALL_COMPANY_CASE_INPUT } from "../../app/test-helpers/accountsDocumentCases.js";
 import { TOOLS } from "../lib/server.js";
+import { validatedVatFillSource } from "../../app/services/vatFillSource.js";
 
 const GRANT_ID = "11111111-2222-4333-8444-555555555555";
 const session = createSession({
@@ -363,29 +367,41 @@ describe("submit-tools", () => {
   });
 
   describe("submit_vat_return", () => {
-    const NINE_BOX_FIELDS = {
-      vatDueSales: 2400.5,
-      vatDueAcquisitions: 0,
-      vatReclaimedCurrPeriod: 100.25,
-      totalValueSalesExVAT: 12000,
-      totalValuePurchasesExVAT: 500,
-      totalValueGoodsSuppliedExVAT: 0,
-      totalAcquisitionsExVAT: 0,
-    };
+    const FILED_BOX_FIELDS = [
+      "vatDueSales",
+      "vatDueAcquisitions",
+      "vatReclaimedCurrPeriod",
+      "totalValueSalesExVAT",
+      "totalValuePurchasesExVAT",
+      "totalValueGoodsSuppliedExVAT",
+      "totalAcquisitionsExVAT",
+    ];
+    const BOOK_PERIOD_END = "2025-06-30";
 
-    it("posts the seven filed boxes with the grant id in a header and no HMRC token, and returns the receipt nested under receipt/periodKey/receiptId", async () => {
+    async function bookSession({ granted = true } = {}) {
+      const opened = createSession({ credentials: session.credentials });
+      if (granted) opened.hmrcGrant = session.hmrcGrant;
+      await openBook(opened, { path: join(dirname(fileURLToPath(import.meta.url)), "fixtures", "brickwork-pro-ltd-vat") });
+      return opened;
+    }
+
+    async function sampleSession() {
+      const sampled = createSession({ credentials: session.credentials });
+      sampled.hmrcGrant = session.hmrcGrant;
+      const rateData = await loadTaxDataForBook(sampleBook("marlow-joinery", "2026-06-30").book);
+      Object.assign(sampled, sampleBook("marlow-joinery", "2026-06-30", rateData));
+      return sampled;
+    }
+
+    it("files the open book's boxes for the quarter, with the grant id in a header and no HMRC token, and returns the receipt nested under receipt/periodKey/receiptId", async () => {
       const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
       vi.stubGlobal("fetch", withGrant(mockFetch));
+      const opened = await bookSession();
+      const derived = await deriveVatReturn(opened, { periodEnd: BOOK_PERIOD_END });
 
-      const result = await submitVatReturn(session, {
-        vatNumber: VRN,
-        periodStart: "2025-01-01",
-        periodEnd: "2025-03-31",
-        ...NINE_BOX_FIELDS,
-      });
+      const result = await submitVatReturn(opened, { vatNumber: VRN, periodEnd: BOOK_PERIOD_END });
 
       expect(result).toEqual(SUBMIT_VAT_RETURN_RESPONSE);
-      expect(result.receipt.formBundleNumber).toBe(SUBMIT_VAT_RETURN_RESPONSE.receipt.formBundleNumber);
       expect(result.receiptId).toBe(SUBMIT_VAT_RETURN_RESPONSE.receiptId);
       const [url, init] = mockFetch.mock.calls[0];
       expect(url).toBe("https://submit.diyaccounting.co.uk/api/v1/hmrc/vat/return");
@@ -393,43 +409,100 @@ describe("submit-tools", () => {
       expect(init.headers["X-Authorization"]).toBe("Bearer session-access-token");
       expect(init.headers["Authorization"]).toBeUndefined();
       expect(init.headers["X-Id-Token"]).toBe("session-id-token");
-      const body = JSON.parse(init.body);
       expect(init.headers["x-mcp-hmrc-grant"]).toBe(GRANT_ID);
+      const body = JSON.parse(init.body);
       expect(body.accessToken).toBeUndefined();
       expect(body.vatNumber).toBe(VRN);
-      expect(body.periodStart).toBe("2025-01-01");
-      expect(body.vatDueSales).toBe(2400.5);
-      expect(body.totalAcquisitionsExVAT).toBe(0);
+      expect(body.periodStart).toBe(derived.periodStart);
+      expect(body.periodEnd).toBe(derived.periodEnd);
+      for (const field of FILED_BOX_FIELDS) expect(body[field]).toBe(derived.hmrc[field]);
+      expect(body.totalVatDue).toBeUndefined();
+      expect(body.netVatDue).toBeUndefined();
     });
 
-    it("requires every one of the seven boxes", async () => {
-      const rest = Object.fromEntries(Object.entries(NINE_BOX_FIELDS).filter(([key]) => key !== "vatDueSales"));
-      await expect(
-        submitVatReturn(session, {
-          vatNumber: VRN,
-          periodStart: "2025-01-01",
-          periodEnd: "2025-03-31",
-          ...rest,
-        }),
-      ).rejects.toThrow("vatDueSales");
+    it("sends a diya-gl-book fillSource that the API accepts, with the saved book's id", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      const opened = await bookSession();
+      opened.cloud = { bookId: "book-01HZX7", clientId: null, etag: "e1" };
+
+      await submitVatReturn(opened, { vatNumber: VRN, periodEnd: BOOK_PERIOD_END });
+
+      const { fillSource } = JSON.parse(mockFetch.mock.calls[0][1].body);
+      expect(fillSource).toEqual({
+        route: "diya-gl-book",
+        fileName: "brickwork-pro-ltd-vat",
+        periodStart: "2025-04-01",
+        periodEnd: "2025-06-30",
+        bookId: "book-01HZX7",
+      });
+      const errors = [];
+      expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+      expect(errors).toEqual([]);
+    });
+
+    it("sends no bookId for a book opened from a file", async () => {
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      await submitVatReturn(await bookSession(), { vatNumber: VRN, periodEnd: BOOK_PERIOD_END });
+      const { fillSource } = JSON.parse(mockFetch.mock.calls[0][1].body);
+      expect(fillSource.route).toBe("diya-gl-book");
+      expect("bookId" in fillSource).toBe(false);
+    });
+
+    it("takes no box from the assistant: the schema has no box field, and a box given is not what is filed", async () => {
+      for (const field of FILED_BOX_FIELDS) expect(Object.keys(TOOLS.submit_vat_return.inputSchema)).not.toContain(field);
+      expect(TOOLS.submit_vat_return.description).toMatch(/open DIYA-GL book/);
+      const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      const opened = await bookSession();
+      const derived = await deriveVatReturn(opened, { periodEnd: BOOK_PERIOD_END });
+      await submitVatReturn(opened, { vatNumber: VRN, periodEnd: BOOK_PERIOD_END, vatDueSales: 1 });
+      expect(JSON.parse(mockFetch.mock.calls[0][1].body).vatDueSales).toBe(derived.hmrc.vatDueSales);
+    });
+
+    it("with no book open says what to open and files nothing", async () => {
+      const mockFetch = vi.fn();
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      await expect(submitVatReturn(session, { vatNumber: VRN, periodEnd: BOOK_PERIOD_END })).rejects.toThrow(NO_OPEN_BOOK_SENTENCE);
+      expect(NO_OPEN_BOOK_SENTENCE).toMatch(/open_book/);
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("a quarter the open book does not cover files nothing", async () => {
+      const mockFetch = vi.fn();
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      await expect(submitVatReturn(await bookSession(), { vatNumber: VRN, periodEnd: "2019-03-31" })).rejects.toThrow(
+        /Nothing was filed\.$/,
+      );
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("refuses a clientId whose book is not the one open, posting nothing", async () => {
+      const mockFetch = vi.fn();
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      const opened = await bookSession();
+      opened.cloud = { bookId: "book-01HZX7", clientId: "client-a", etag: "e1" };
+      await expect(submitVatReturn(opened, { clientId: "client-b", periodEnd: BOOK_PERIOD_END })).rejects.toThrow(
+        "the open DIYA-GL book is client client-a's, not client client-b's",
+      );
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("requires periodEnd", async () => {
+      await expect(submitVatReturn(await bookSession(), { vatNumber: VRN })).rejects.toThrow("periodEnd");
     });
 
     it("names request_hmrc_authorisation when the session holds no HMRC grant", async () => {
-      const ungranted = createSession({ credentials: session.credentials });
-      await expect(
-        submitVatReturn(ungranted, { vatNumber: VRN, periodStart: "2025-01-01", periodEnd: "2025-03-31", ...NINE_BOX_FIELDS }),
-      ).rejects.toThrow("request_hmrc_authorisation");
+      await expect(submitVatReturn(await bookSession({ granted: false }), { vatNumber: VRN, periodEnd: BOOK_PERIOD_END })).rejects.toThrow(
+        "request_hmrc_authorisation",
+      );
     });
 
     it("refuses a sample DIYA-GL book's return under a live HMRC authorisation, posting nothing", async () => {
       const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
       vi.stubGlobal("fetch", withGrant(mockFetch));
-      const sampled = createSession({ credentials: session.credentials });
-      sampled.hmrcGrant = session.hmrcGrant;
-      sampled.book = sampleBook("marlow-joinery", "2026-06-30").book;
-      await expect(
-        submitVatReturn(sampled, { vatNumber: VRN, periodStart: "2026-04-01", periodEnd: "2026-06-30", ...NINE_BOX_FIELDS }),
-      ).rejects.toThrow(
+      await expect(submitVatReturn(await sampleSession(), { vatNumber: VRN, periodEnd: "2026-06-30" })).rejects.toThrow(
         "submit_vat_return: the open DIYA-GL book is a sample book (marlow-joinery as on 2026-06-30), so it files only to HMRC's sandbox.",
       );
       expect(mockFetch).not.toHaveBeenCalled();
@@ -438,33 +511,19 @@ describe("submit-tools", () => {
     it("files a sample DIYA-GL book's return to HMRC's sandbox", async () => {
       const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
       vi.stubGlobal("fetch", withGrant(mockFetch, "synthetic"));
-      const sampled = createSession({ credentials: session.credentials });
-      sampled.hmrcGrant = session.hmrcGrant;
-      sampled.book = sampleBook("marlow-joinery", "2026-06-30").book;
-      await submitVatReturn(sampled, { vatNumber: VRN, periodStart: "2026-04-01", periodEnd: "2026-06-30", ...NINE_BOX_FIELDS });
+      await submitVatReturn(await sampleSession(), { vatNumber: VRN, periodEnd: "2026-06-30" });
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
     it("requires vatNumber, or clientId", async () => {
-      await expect(
-        submitVatReturn(session, {
-          periodStart: "2025-01-01",
-          periodEnd: "2025-03-31",
-          ...NINE_BOX_FIELDS,
-        }),
-      ).rejects.toThrow("vatNumber");
+      await expect(submitVatReturn(await bookSession(), { periodEnd: BOOK_PERIOD_END })).rejects.toThrow("vatNumber");
     });
 
     it("sends clientId instead of vatNumber when given, resolved by the route from the client row", async () => {
       const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
       vi.stubGlobal("fetch", withGrant(mockFetch));
 
-      await submitVatReturn(session, {
-        clientId: "01ARZ3NDEKTSV4RRFFQ69G5FAV",
-        periodStart: "2025-01-01",
-        periodEnd: "2025-03-31",
-        ...NINE_BOX_FIELDS,
-      });
+      await submitVatReturn(await bookSession(), { clientId: "01ARZ3NDEKTSV4RRFFQ69G5FAV", periodEnd: BOOK_PERIOD_END });
 
       const body = JSON.parse(mockFetch.mock.calls[0][1].body);
       expect(body.clientId).toBe("01ARZ3NDEKTSV4RRFFQ69G5FAV");
@@ -472,6 +531,7 @@ describe("submit-tools", () => {
     });
 
     it("polls a 202 to completion before returning the receipt", async () => {
+      const opened = await bookSession();
       vi.useFakeTimers();
       const mockFetch = vi
         .fn()
@@ -479,12 +539,7 @@ describe("submit-tools", () => {
         .mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
       vi.stubGlobal("fetch", withGrant(mockFetch));
 
-      const promise = submitVatReturn(session, {
-        vatNumber: VRN,
-        periodStart: "2025-01-01",
-        periodEnd: "2025-03-31",
-        ...NINE_BOX_FIELDS,
-      });
+      const promise = submitVatReturn(opened, { vatNumber: VRN, periodEnd: BOOK_PERIOD_END });
       await vi.runAllTimersAsync();
       const result = await promise;
 
@@ -493,16 +548,12 @@ describe("submit-tools", () => {
     });
 
     it("throws with the poll URL after the poll never leaves 202", async () => {
+      const opened = await bookSession();
       vi.useFakeTimers();
       const mockFetch = vi.fn().mockResolvedValue(acceptedResponse());
       vi.stubGlobal("fetch", withGrant(mockFetch));
 
-      const promise = submitVatReturn(session, {
-        vatNumber: VRN,
-        periodStart: "2025-01-01",
-        periodEnd: "2025-03-31",
-        ...NINE_BOX_FIELDS,
-      });
+      const promise = submitVatReturn(opened, { vatNumber: VRN, periodEnd: BOOK_PERIOD_END });
       const assertion = expect(promise).rejects.toThrow(ASYNC_ACCEPTED.headers.Location);
       await vi.runAllTimersAsync();
       await assertion;

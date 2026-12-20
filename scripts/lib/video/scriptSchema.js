@@ -180,6 +180,12 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     if ("name" in step && (typeof step.name !== "string" || step.name.length === 0)) fail(`${path}.name`, "must be a non-empty string");
   }
   if ("fastForward" in step && typeof step.fastForward !== "boolean") fail(`${path}.fastForward`, "must be a boolean");
+  if ("opensTab" in step) {
+    if (step.action !== "click") fail(`${path}.opensTab`, `only a click opens a tab, not a "${step.action}" step`);
+    if (step.opensTab !== true) fail(`${path}.opensTab`, "must be true, or left out");
+    if (step.expectsNavigation === true)
+      fail(`${path}.opensTab`, "a click that opens a tab leaves its own page where it is: drop expectsNavigation");
+  }
   if ("crop" in step) {
     const { crop } = step;
     const isSelector = typeof crop === "string" && crop.length > 0;

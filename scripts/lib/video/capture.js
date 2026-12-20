@@ -77,9 +77,25 @@ export class CdpScreencastCapture {
 
   async start() {
     fs.mkdirSync(this.framesDir, { recursive: true });
-    this.session = await this.page.context().newCDPSession(this.page);
     this.t0 = performance.now();
-    this.session.on("Page.screencastFrame", async ({ data, sessionId }) => {
+    await this.attach();
+  }
+
+  // Records another page from here on (a tab a step followed, or the page it came back to). The
+  // frames keep one numbering and one clock across the switch.
+  async follow(page) {
+    if (this.session) {
+      await this.session.send("Page.stopScreencast").catch(() => {});
+      await this.session.detach().catch(() => {});
+    }
+    this.page = page;
+    await this.attach();
+  }
+
+  async attach() {
+    const session = await this.page.context().newCDPSession(this.page);
+    this.session = session;
+    session.on("Page.screencastFrame", async ({ data, sessionId }) => {
       if (!this.paused && this.gate.shouldWrite()) {
         this.writeIndex += 1;
         const filePath = path.join(this.framesDir, frameFileName(this.writeIndex));
@@ -87,9 +103,9 @@ export class CdpScreencastCapture {
         this.frames.push({ index: this.writeIndex, tMs: performance.now() - this.t0 - this.pausedTotalMs });
       }
       // The screencast stream stalls without the ack, whether or not this frame was written.
-      await this.session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+      await session.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
     });
-    await this.session.send("Page.startScreencast", {
+    await session.send("Page.startScreencast", {
       format: "jpeg",
       quality: this.quality,
       maxWidth: this.maxWidth,
@@ -166,6 +182,11 @@ export class ScreenshotCadenceCapture {
       this.timer = setTimeout(tick, this.intervalMs);
     };
     this.timer = setTimeout(tick, this.intervalMs);
+  }
+
+  // A screenshot of the page being recorded is the frame, so following a page is only naming it.
+  async follow(page) {
+    this.page = page;
   }
 
   async stop() {

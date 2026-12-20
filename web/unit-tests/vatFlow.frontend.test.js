@@ -179,11 +179,21 @@ describe("VAT Flow Frontend JavaScript", () => {
     // eslint-disable-next-line no-new-func
     new Function("window", "document", formErrorsSource)(window, window.document);
 
-    // Execute the page script to define page-specific functions; the books import widget is not under test here
-    window.booksImport = { mount() {} };
+    // Execute the page script to define page-specific functions; the books import widget is not under test here,
+    // so its stand-in answers that the boxes filled from a DIYA-GL book
+    window.booksImport = {
+      mount() {},
+      restoreVatFill() {},
+      vatFillSource: () => ({ route: "diya-gl-book", fileName: "book.diya-gl.zip" }),
+    };
     // developer-mode.js, which settles the HMRC account from the bundles, is not loaded here
     window.readHmrcAccount = () => Promise.resolve(sessionStorage.getItem("hmrcAccount"));
-    eval(submitVatPageSource);
+    // eval'd code has no module loader, so the page's import() of the boxes' statement, which the browser
+    // tests cover, answers a stand-in
+    const statement = { showEmpty() {}, showFilled() {}, showPeriod() {}, showFiledRecords() {} };
+    const source = submitVatPageSource.replace('import("../../lib/vat-statement.js")', "Promise.resolve(statement)");
+    expect(source).not.toBe(submitVatPageSource);
+    eval(source);
   });
 
   afterEach(async () => {

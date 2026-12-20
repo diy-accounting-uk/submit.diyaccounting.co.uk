@@ -364,6 +364,87 @@
     if (!root) return log("chapter-skipped-not-ready", { text });
     chapterLabel.textContent = text;
     chapterLabel.style.opacity = text ? "1" : "0";
+    if (text) placeChapter();
+  }
+
+  // The chapter label takes the first of these places whose box covers none of the page's own
+  // text, images or controls: the submit site's empty left margin first, then the middle of a
+  // header strip, then the other corners. When every place covers something, the one covering least.
+  const CHAPTER_INSET = 24;
+  function chapterPlaces(size, viewport) {
+    const right = viewport.width - size.width - CHAPTER_INSET;
+    const bottom = viewport.height - size.height - CHAPTER_INSET;
+    return [
+      { name: "top-left", left: CHAPTER_INSET, top: CHAPTER_INSET },
+      { name: "top-center", left: Math.round((viewport.width - size.width) / 2), top: 7 },
+      { name: "top-right", left: right, top: CHAPTER_INSET },
+      { name: "bottom-left", left: CHAPTER_INSET, top: bottom },
+      { name: "bottom-right", left: right, top: bottom },
+    ];
+  }
+
+  function overlapArea(box, rect) {
+    const width = Math.min(box.left + box.width, rect.right) - Math.max(box.left, rect.left);
+    const height = Math.min(box.top + box.height, rect.bottom) - Math.max(box.top, rect.top);
+    return width > 0 && height > 0 ? width * height : 0;
+  }
+
+  /**
+   * The place for a label of this size: the first place that covers no obstacle, else the one that covers least.
+   * @param {{width: number, height: number}} size
+   * @param {{width: number, height: number}} viewport
+   * @param {Array<{left: number, top: number, right: number, bottom: number}>} obstacles
+   */
+  function pickChapterPlace(size, viewport, obstacles) {
+    let least = null;
+    for (const place of chapterPlaces(size, viewport)) {
+      const box = { left: place.left, top: place.top, width: size.width, height: size.height };
+      const covered = obstacles.reduce((sum, rect) => sum + overlapArea(box, rect), 0);
+      if (covered === 0) return place;
+      if (!least || covered < least.covered) least = { ...place, covered };
+    }
+    return least;
+  }
+
+  // The boxes of the page's own visible text, images and controls, outside the overlay.
+  function pageObstacles() {
+    const rects = [];
+    const keep = (rect) => {
+      if (rect.width > 0 && rect.height > 0) rects.push(rect);
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.nodeValue.trim() || root.contains(node)) continue;
+      range.selectNodeContents(node);
+      Array.from(range.getClientRects()).forEach(keep);
+    }
+    document.querySelectorAll("img,svg,canvas,video,input,select,textarea,button").forEach((element) => {
+      if (!root.contains(element)) keep(element.getBoundingClientRect());
+    });
+    return rects;
+  }
+
+  let chapterPlaceTimer = null;
+  function placeChapter() {
+    const config = window.__svcConfig;
+    if (config && config.chapterPosition === "top-center") return;
+    if (!chapterLabel || chapterLabel.style.opacity !== "1") return;
+    if (typeof document.createTreeWalker !== "function" || typeof chapterLabel.getBoundingClientRect !== "function") return;
+    const labelRect = chapterLabel.getBoundingClientRect();
+    const size = { width: labelRect.width, height: labelRect.height };
+    const place = pickChapterPlace(size, { width: window.innerWidth, height: window.innerHeight }, pageObstacles());
+    if (chapterLabel.style.left === `${place.left}px` && chapterLabel.style.top === `${place.top}px`) return;
+    chapterLabel.style.left = `${place.left}px`;
+    chapterLabel.style.top = `${place.top}px`;
+    log("chapter-place", { name: place.name, covered: place.covered || 0 });
+  }
+
+  // A page that fills in after it loads (an app opening a book) or scrolls can bring its own
+  // content under the label, so the place is checked again once the page settles.
+  function placeChapterSoon() {
+    clearTimeout(chapterPlaceTimer);
+    chapterPlaceTimer = setTimeout(placeChapter, 250);
   }
 
   let timerRaf = null;
@@ -523,6 +604,15 @@
   }
 
   ready(applyConfig);
+  ready(() => {
+    window.addEventListener("scroll", placeChapterSoon, { passive: true });
+    window.addEventListener("resize", placeChapterSoon);
+    if (typeof MutationObserver === "function" && document.body) {
+      new MutationObserver((records) => {
+        if (records.some((record) => !root || !root.contains(record.target))) placeChapterSoon();
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  });
 
   window.__svc = {
     pointTo,
@@ -537,6 +627,7 @@
     scrollTo,
     suppress,
     mark,
+    pickChapterPlace,
     events,
   };
 })();

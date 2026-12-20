@@ -285,6 +285,10 @@
                 "type": "boolean",
                 "description": "Set when the click's own handler navigates via window.location.href rather than a real <a href> — races the click against the URL changing so a dropped or delayed navigation fails here, named, instead of a later await step timing out with no clue why."
               },
+              "opensTab": {
+                "const": true,
+                "description": "Set when the click opens a new tab (a link with target=\"_blank\"). The recorder opens the tab's address in a page of its own with the overlay, records it, and runs the scene's later steps on it; the next scene starts back on the page the click was made on."
+              },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "caption": { "type": "string" },
               "instruction": {

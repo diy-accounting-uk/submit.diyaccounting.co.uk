@@ -61,6 +61,59 @@ export async function initSubmitVat(page, screenshotPath = defaultScreenshotPath
   });
 }
 
+/**
+ * Fill the VAT form from a DIYA-GL book that gives the wanted figures, through the same #books= link
+ * an assistant's prepare_vat_return answers, then read each box back.
+ * @param {object} page - Playwright page object, signed in, on the VAT form or any page of the site
+ * @param {string} hmrcVatNumber - VAT registration number
+ * @param {{ periodStart: string, periodEnd: string }} periodDates - the period of the obligation the test reads
+ * @param {object} boxes - boxes 1, 2, 4, 6, 7, 8 and 9 by field id
+ * @param {string} screenshotPath - Path for screenshots
+ */
+export async function fillVatBoxesFromFixtureBook(page, hmrcVatNumber, periodDates, boxes, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user opens a link from their DIYA-GL book and the form fills the nine boxes", async () => {
+    const { periodStart, periodEnd } = periodDates;
+    // Imported here: the MCP modules read their own files from disk, and the steps also load in browser-like unit tests
+    const { openVatFormFromFixtureBook } = await import("../helpers/vat-fixture-book.js");
+    console.log(`Opening the VAT form from a DIYA-GL book for ${periodStart} to ${periodEnd}`);
+    const prepared = await openVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes });
+    await expect(page.locator("#vatSubmissionForm")).toBeVisible({ timeout: 30000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-fill-from-book-filled.png`, readerView: true });
+
+    if ((await page.locator("#vatNumber").inputValue()) !== hmrcVatNumber) {
+      await loggedFill(page, "#vatNumber", hmrcVatNumber, "Entering VAT number", { screenshotPath });
+    }
+    // Entering the number can bind HMRC's open periods to the dates, so the dates are set again to the period read
+    await page.evaluate(
+      ({ startDate, endDate }) => {
+        const startInput = document.getElementById("periodStart");
+        const endInput = document.getElementById("periodEnd");
+        if (startInput && startInput.value !== startDate) {
+          startInput.value = startDate;
+          startInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (endInput && endInput.value !== endDate) {
+          endInput.value = endDate;
+          endInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      },
+      { startDate: periodStart, endDate: periodEnd },
+    );
+    await expect(page.locator("#periodStart")).toHaveValue(periodStart);
+    await expect(page.locator("#periodEnd")).toHaveValue(periodEnd);
+    for (const [boxId, wanted] of Object.entries(prepared.figures)) {
+      expect(Number(await page.locator(`#${boxId}`).inputValue()), `${boxId} after the VAT number`).toBe(wanted);
+    }
+
+    const declarationCheckbox = page.locator("#declaration");
+    if (!(await declarationCheckbox.isChecked())) {
+      await declarationCheckbox.check();
+      console.log("Checked declaration checkbox");
+    }
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-fill-from-book-complete.png`, readerView: true });
+  });
+}
+
 // Default period dates for Q1 2017 (matches simulator and HMRC sandbox)
 const DEFAULT_SUBMIT_PERIOD_START = "2017-01-01";
 const DEFAULT_SUBMIT_PERIOD_END = "2017-03-31";
@@ -76,93 +129,18 @@ export async function fillInVat(
   allowSyntheticObligations = false,
 ) {
   await test.step("The user completes the VAT form with valid values and sees the Submit button", async () => {
-    // Check if we're in synthetic mode and can use test data link
-    const testDataLink = page.locator("#testDataLink.visible");
-    const isTestDataLinkVisible = await testDataLink.isVisible().catch(() => false);
-
-    let testDataUsed = false;
-    if (isSyntheticMode() && isTestDataLinkVisible) {
-      // Use the "add test data" link in synthetic mode
-      await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-fill-in-vat-click-test-data.png`, readerView: true });
-      await loggedClick(page, "#testDataLink a", "Clicking add test data link", { screenshotPath });
-      await page.waitForTimeout(200);
-      await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-fill-in-vat-test-data-added.png`, readerView: true });
-
-      // Verify fields are populated - check for 9-box form first
-      await expect(page.locator("#vatNumber")).not.toHaveValue("");
-      // Check if 9-box form is present
-      const has9BoxForm = (await page.locator("#vatDueSales").count()) > 0;
-      if (has9BoxForm) {
-        await expect(page.locator("#vatDueSales")).not.toHaveValue("");
-        await expect(page.locator("#declaration")).toBeChecked();
-      } else {
-        await expect(page.locator("#vatDue")).not.toHaveValue("");
-      }
-      testDataUsed = true;
-    }
-
-    // Fill out the VAT form manually using the correct field IDs from submitVat.html
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-fill-in-vat-submission.png`, readerView: true });
-    await page.waitForTimeout(100);
-    await loggedFill(page, "#vatNumber", hmrcVatNumber, "Entering VAT number", { screenshotPath });
-    await page.waitForTimeout(100);
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-fill-in-vat-filled.png`, readerView: true });
-
-    const { periodStart, periodEnd } = periodDates;
-
-    // Set date inputs using evaluate for reliability with type="date" inputs
-    await page.evaluate(
-      ({ startDate, endDate }) => {
-        const startInput = document.getElementById("periodStart");
-        const endInput = document.getElementById("periodEnd");
-        if (startInput) startInput.value = startDate;
-        if (endInput) endInput.value = endDate;
-        // Trigger change events so any listeners fire
-        startInput?.dispatchEvent(new Event("change", { bubbles: true }));
-        endInput?.dispatchEvent(new Event("change", { bubbles: true }));
-      },
-      { startDate: periodStart, endDate: periodEnd },
-    );
-    console.log(`Set period dates: ${periodStart} to ${periodEnd}`);
-    await page.waitForTimeout(50);
-
-    await page.waitForTimeout(100);
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-05-fill-in-vat-filled.png`, readerView: true });
-
-    // Check if 9-box form is present and fill accordingly
-    const has9BoxForm = (await page.locator("#vatDueSales").count()) > 0;
-    if (has9BoxForm) {
-      // Fill 9-box form with derived values from the single vatDueAmount (for backward compatibility)
-      const vatDue = parseFloat(hmrcVatDueAmount) || 1000;
-      await loggedFill(page, "#vatDueSales", String(vatDue.toFixed(2)), "Entering VAT due on sales (Box 1)", { screenshotPath });
-      await page.waitForTimeout(50);
-      await loggedFill(page, "#vatDueAcquisitions", "0.00", "Entering VAT due on acquisitions (Box 2)", { screenshotPath });
-      await page.waitForTimeout(50);
-      // Box 3 (totalVatDue) auto-calculates
-      await loggedFill(page, "#vatReclaimedCurrPeriod", "0.00", "Entering VAT reclaimed (Box 4)", { screenshotPath });
-      await page.waitForTimeout(50);
-      // Box 5 (netVatDue) auto-calculates
-      await loggedFill(page, "#totalValueSalesExVAT", String(Math.round(vatDue * 5)), "Entering total sales ex VAT (Box 6)", {
-        screenshotPath,
-      });
-      await page.waitForTimeout(50);
-      await loggedFill(page, "#totalValuePurchasesExVAT", "0", "Entering total purchases ex VAT (Box 7)", { screenshotPath });
-      await page.waitForTimeout(50);
-      await loggedFill(page, "#totalValueGoodsSuppliedExVAT", "0", "Entering goods supplied to EU (Box 8)", { screenshotPath });
-      await page.waitForTimeout(50);
-      await loggedFill(page, "#totalAcquisitionsExVAT", "0", "Entering acquisitions from EU (Box 9)", { screenshotPath });
-      await page.waitForTimeout(50);
-
-      // Check the declaration checkbox
-      const declarationCheckbox = page.locator("#declaration");
-      if (!(await declarationCheckbox.isChecked())) {
-        await declarationCheckbox.check();
-        console.log("Checked declaration checkbox");
-      }
-    } else {
-      // Legacy single-field form
-      await loggedFill(page, "#vatDue", hmrcVatDueAmount, "Entering VAT due amount", { screenshotPath });
-    }
+    // The nine boxes come from a DIYA-GL book with sales of five times the VAT due, as a customer's link brings them
+    const vatDue = parseFloat(hmrcVatDueAmount) || 1000;
+    const boxes = {
+      vatDueSales: vatDue,
+      vatDueAcquisitions: 0,
+      vatReclaimedCurrPeriod: 0,
+      totalValueSalesExVAT: Math.round(vatDue * 5),
+      totalValuePurchasesExVAT: 0,
+      totalValueGoodsSuppliedExVAT: 0,
+      totalAcquisitionsExVAT: 0,
+    };
+    await fillVatBoxesFromFixtureBook(page, hmrcVatNumber, periodDates, boxes, screenshotPath);
     await page.waitForTimeout(100);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-06-fill-in-vat-filled.png`, readerView: true });
 
@@ -245,84 +223,12 @@ export async function fillInVat9Box(
   allowSyntheticObligations = false,
 ) {
   await test.step("The user completes the 9-box VAT form with valid values and sees the Submit button", async () => {
-    // Fill out the VAT form manually
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-fill-in-vat-9box.png`, readerView: true });
-    await page.waitForTimeout(100);
-    await loggedFill(page, "#vatNumber", hmrcVatNumber, "Entering VAT number", { screenshotPath });
-    await page.waitForTimeout(100);
-
-    const { periodStart, periodEnd } = periodDates;
-
-    // Set date inputs using evaluate for reliability with type="date" inputs
-    await page.evaluate(
-      ({ startDate, endDate }) => {
-        const startInput = document.getElementById("periodStart");
-        const endInput = document.getElementById("periodEnd");
-        if (startInput) startInput.value = startDate;
-        if (endInput) endInput.value = endDate;
-        startInput?.dispatchEvent(new Event("change", { bubbles: true }));
-        endInput?.dispatchEvent(new Event("change", { bubbles: true }));
-      },
-      { startDate: periodStart, endDate: periodEnd },
-    );
-    console.log(`Set period dates: ${periodStart} to ${periodEnd}`);
-    await page.waitForTimeout(100);
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-fill-in-vat-9box-vrn.png`, readerView: true });
-
-    // Fill all 9 boxes
-    await loggedFill(page, "#vatDueSales", String(vatBoxData.vatDueSales), "Entering VAT due on sales (Box 1)", { screenshotPath });
-    await page.waitForTimeout(50);
-    await loggedFill(page, "#vatDueAcquisitions", String(vatBoxData.vatDueAcquisitions), "Entering VAT due on acquisitions (Box 2)", {
-      screenshotPath,
-    });
-    await page.waitForTimeout(50);
-    // Box 3 (totalVatDue) auto-calculates, but we can verify or set it
-    if (vatBoxData.totalVatDue !== undefined) {
-      const box3Value = await page.locator("#totalVatDue").inputValue();
-      console.log(`Box 3 (totalVatDue) auto-calculated to: ${box3Value}, expected: ${vatBoxData.totalVatDue}`);
-    }
-    await loggedFill(page, "#vatReclaimedCurrPeriod", String(vatBoxData.vatReclaimedCurrPeriod), "Entering VAT reclaimed (Box 4)", {
-      screenshotPath,
-    });
-    await page.waitForTimeout(50);
-    // Box 5 (netVatDue) auto-calculates
-    if (vatBoxData.netVatDue !== undefined) {
-      const box5Value = await page.locator("#netVatDue").inputValue();
-      console.log(`Box 5 (netVatDue) auto-calculated to: ${box5Value}, expected: ${vatBoxData.netVatDue}`);
-    }
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-fill-in-vat-9box-monetary.png`, readerView: true });
-
-    await loggedFill(page, "#totalValueSalesExVAT", String(vatBoxData.totalValueSalesExVAT), "Entering total sales ex VAT (Box 6)", {
-      screenshotPath,
-    });
-    await page.waitForTimeout(50);
-    await loggedFill(
-      page,
-      "#totalValuePurchasesExVAT",
-      String(vatBoxData.totalValuePurchasesExVAT),
-      "Entering total purchases ex VAT (Box 7)",
-      { screenshotPath },
-    );
-    await page.waitForTimeout(50);
-    await loggedFill(
-      page,
-      "#totalValueGoodsSuppliedExVAT",
-      String(vatBoxData.totalValueGoodsSuppliedExVAT),
-      "Entering goods supplied to EU (Box 8)",
-      { screenshotPath },
-    );
-    await page.waitForTimeout(50);
-    await loggedFill(page, "#totalAcquisitionsExVAT", String(vatBoxData.totalAcquisitionsExVAT), "Entering acquisitions from EU (Box 9)", {
-      screenshotPath,
-    });
-    await page.waitForTimeout(50);
-    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-fill-in-vat-9box-whole.png`, readerView: true });
-
-    // Check the declaration checkbox
-    const declarationCheckbox = page.locator("#declaration");
-    if (!(await declarationCheckbox.isChecked())) {
-      await declarationCheckbox.check();
-      console.log("Checked declaration checkbox");
+    await fillVatBoxesFromFixtureBook(page, hmrcVatNumber, periodDates, vatBoxData, screenshotPath);
+    for (const [boxId, wanted] of [
+      ["totalVatDue", vatBoxData.totalVatDue],
+      ["netVatDue", vatBoxData.netVatDue],
+    ]) {
+      if (wanted !== undefined) await expect.poll(async () => Number(await page.locator(`#${boxId}`).inputValue())).toBe(Number(wanted));
     }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-05-fill-in-vat-9box-declaration.png`, readerView: true });
 

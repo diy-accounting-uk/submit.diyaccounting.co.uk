@@ -8,8 +8,12 @@
 // A return stored before the HMRC sign-in whose dates match none of HMRC's open periods is not sent.
 
 import { test, expect } from "@playwright/test";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { openVatFormFromFixtureBook } from "../../behaviour-tests/helpers/vat-fixture-book.js";
 import fs from "fs";
 import path from "path";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
@@ -92,17 +96,13 @@ async function openSubmitVat(page, { bundles = [], obligation, returnAnswer, ses
 
 const grantSession = (extra = {}) => ({ hmrcGrantId: GRANT_ID, hmrcTokenScope: "write:vat read:vat", ...extra });
 
+// The nine boxes come from a DIYA-GL book through its hand-off link, as a person brings them.
 async function fillReturn(page) {
+  const { periodStart, periodEnd } = STORED_RETURN;
+  await openVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes: STORED_RETURN });
   await page.fill("#vatNumber", STORED_RETURN.vatNumber);
-  await page.fill("#periodStart", STORED_RETURN.periodStart);
-  await page.fill("#periodEnd", STORED_RETURN.periodEnd);
-  await page.fill("#vatDueSales", "100");
-  await page.fill("#vatDueAcquisitions", "0");
-  await page.fill("#vatReclaimedCurrPeriod", "20");
-  await page.fill("#totalValueSalesExVAT", "500");
-  await page.fill("#totalValuePurchasesExVAT", "100");
-  await page.fill("#totalValueGoodsSuppliedExVAT", "0");
-  await page.fill("#totalAcquisitionsExVAT", "0");
+  await expect(page.locator("#periodStart")).toHaveValue(periodStart);
+  await expect(page.locator("#periodEnd")).toHaveValue(periodEnd);
   await page.check("#declaration");
 }
 
@@ -161,6 +161,24 @@ test.describe("VAT return period check after the HMRC sign-in", () => {
     await expect.poll(() => hmrcRequests).toContain("POST /api/v1/hmrc/vat/return");
   });
 
+  test("a synthetic-obligations return whose dates match no open period is sent for the server to file", async ({ page }) => {
+    const hmrcRequests = await openSubmitVat(page, {
+      bundles: HELD_DAY_PASS,
+      obligation: { status: 200, body: { obligations: [ONE_DAY_PERIOD] } },
+      returnAnswer: { status: 403, body: ENTITLEMENT_REFUSAL },
+      session: grantSession({
+        submission_data: JSON.stringify({ ...STORED_RETURN, allowSyntheticObligations: true }),
+        vat_form_draft: JSON.stringify({
+          vatNumber: STORED_RETURN.vatNumber,
+          periodStart: STORED_RETURN.periodStart,
+          periodEnd: STORED_RETURN.periodEnd,
+        }),
+      }),
+    });
+
+    await expect.poll(() => hmrcRequests).toContain("POST /api/v1/hmrc/vat/return");
+  });
+
   test("stored dates older than the dates HMRC was asked about are sent for the server to match", async ({ page }) => {
     const olderReturn = { ...STORED_RETURN, periodStart: "2025-04-01", periodEnd: "2025-06-30" };
     const hmrcRequests = await openSubmitVat(page, {
@@ -184,7 +202,8 @@ test.describe("VAT return pass check", () => {
     await page.locator("#submitBtn").click();
 
     await expectPassNeeded(page);
-    expect(page.url()).toBe("http://localhost:3000/hmrc/vat/submitVat.html");
+    const { origin, pathname } = new URL(page.url());
+    expect(`${origin}${pathname}`).toBe("http://localhost:3000/hmrc/vat/submitVat.html");
     expect(hmrcRequests).toEqual([]);
     expect(await page.evaluate(() => sessionStorage.getItem("submission_data"))).toBeNull();
   });

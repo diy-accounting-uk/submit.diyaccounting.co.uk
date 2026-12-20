@@ -296,4 +296,40 @@ describe("overlay-runtime.js", () => {
 
     expect(globalThis.document.head.children.find((node) => node.id === "__svc-suppress")).toBeUndefined();
   });
+
+  describe("the chapter label's place", () => {
+    const LABEL = { width: 160, height: 44 };
+    const VIEWPORT = { width: 1920, height: 1080 };
+    const box = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
+
+    test("sits in the top left corner when the page has nothing there, as the submit site's margin", () => {
+      const contentColumn = box(560, 0, 800, 1080);
+      expect(loadRuntime().pickChapterPlace(LABEL, VIEWPORT, [contentColumn])).toEqual({ name: "top-left", left: 24, top: 24 });
+    });
+
+    test("moves to the middle of the header strip when a logo and title fill the top left corner", () => {
+      const logo = box(10, 15, 60, 20);
+      const title = box(65, 15, 250, 20);
+      const toggle = box(1860, 4, 52, 52);
+      const tabs = box(12, 60, 1280, 30);
+      expect(loadRuntime().pickChapterPlace(LABEL, VIEWPORT, [logo, title, toggle, tabs])).toEqual({
+        name: "top-center",
+        left: 880,
+        top: 7,
+      });
+    });
+
+    test("takes the place covering least when every place covers something", () => {
+      const everywhere = box(0, 0, 1920, 1080);
+      const smallInTheLeftCorner = box(24, 24, 10, 10);
+      const svc = loadRuntime();
+      expect(svc.pickChapterPlace(LABEL, VIEWPORT, [everywhere])).toMatchObject({ name: "top-left", covered: LABEL.width * LABEL.height });
+      expect(svc.pickChapterPlace(LABEL, VIEWPORT, [everywhere, smallInTheLeftCorner]).name).toBe("top-center");
+    });
+
+    test("a box that only touches the label's edge is not covered", () => {
+      const besideTheLabel = box(24 + LABEL.width, 24, 100, 44);
+      expect(loadRuntime().pickChapterPlace(LABEL, VIEWPORT, [besideTheLabel]).name).toBe("top-left");
+    });
+  });
 });

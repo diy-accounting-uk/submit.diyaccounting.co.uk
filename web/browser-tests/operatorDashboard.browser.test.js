@@ -5,12 +5,7 @@
 // Browser tests for the operator dashboard entry point
 
 import { test, expect } from "@playwright/test";
-import fs from "fs";
-import path from "path";
-import { setTimeout as delay } from "timers/promises";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { servePageScripts } from "./hmrcFieldTableAssets.js";
-import { readSubmitCss } from "./submitCss.js";
 import {
   FIXTURE_SNAPSHOT,
   FIXTURE_SNAPSHOT_NO_ACTIVITIES,
@@ -27,25 +22,18 @@ import {
   FIXTURE_DATA,
   FIXTURE_AFFILIATE_SECTIONS,
   fullShapeSnapshot,
-  PIXEL_PNG,
   FIXTURE_CONSOLE_INDEX,
   FORBIDDEN_BODY,
 } from "./operatorDashboardFixtures.js";
-import { PEOPLE } from "@app/http-simulator/fixtures/register.js";
+import { DASHBOARD_TABS, loadDashboard, openTab, readDashboardAssets, routeDashboard } from "./operatorDashboardPage.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 test.describe("Operator Dashboard", () => {
-  let dashboardHtmlContent;
-  let pageChromeJsContent;
-  let authStatusJsContent;
-  let submitCssContent;
+  let assets;
 
-  test.beforeAll(async () => {
-    dashboardHtmlContent = fs.readFileSync(path.join(process.cwd(), "web/public/operator/dashboard.html"), "utf-8");
-    pageChromeJsContent = fs.readFileSync(path.join(process.cwd(), "web/public/widgets/page-chrome.js"), "utf-8");
-    authStatusJsContent = fs.readFileSync(path.join(process.cwd(), "web/public/widgets/auth-status.js"), "utf-8");
-    submitCssContent = readSubmitCss();
+  test.beforeAll(() => {
+    assets = readDashboardAssets();
   });
 
   let consoleImageRequests;
@@ -56,105 +44,7 @@ test.describe("Operator Dashboard", () => {
     snapshotRequests = [];
   });
 
-  async function setupRoutes(page, { snapshotStatus = 200, snapshotBody = FIXTURE_SNAPSHOT } = {}) {
-    await page.route("**/dashboard.html*", async (route) => {
-      await route.fulfill({ status: 200, contentType: "text/html", body: dashboardHtmlContent });
-    });
-    await page.route("**/api/v1/pass/held*", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          passes: [
-            {
-              code: "tiger-happy-mountain-silver",
-              issuedBy: "9f2c4e7a1b3d",
-              useCount: 1000,
-              reviewLimit: 1000,
-              heldAt: "2026-10-30T09:15:00.000Z",
-            },
-          ],
-        }),
-      });
-    });
-    await page.route("**/api/v1/operator/snapshot*", async (route) => {
-      const headers = route.request().headers();
-      snapshotRequests.push({ authorization: headers["authorization"], xAuthorization: headers["x-authorization"] });
-      await route.fulfill({
-        status: snapshotStatus,
-        contentType: "application/json",
-        body: JSON.stringify(snapshotBody),
-      });
-    });
-    await page.route("**/auth/login.html*", async (route) => {
-      await route.fulfill({ status: 200, contentType: "text/html", body: "<html><body>login stub</body></html>" });
-    });
-    await page.route("**/api/v1/operator/console-image*", async (route) => {
-      const headers = route.request().headers();
-      consoleImageRequests.push({
-        url: route.request().url(),
-        authorization: headers["authorization"],
-        xAuthorization: headers["x-authorization"],
-      });
-      await route.fulfill({ status: 200, contentType: "image/png", body: PIXEL_PNG });
-    });
-    // Catch-all for every other script (submit.js, developer-mode.js, request-cache.js,
-    // toml-parser.js, entitlement-status.js, status-messages.js, view-source-link.js): none of
-    // it is exercised by these tests. Registered before the two widgets below so those more
-    // specific routes - registered after - take precedence over this one, per Playwright's
-    // last-registered-wins routing order.
-    await page.route("**/*.js", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
-    });
-    await servePageScripts(page);
-    await page.route("**/dashboard.charts.js*", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/javascript",
-        body: fs.readFileSync(path.join(process.cwd(), "web/public/operator/dashboard.charts.js"), "utf-8"),
-      });
-    });
-    await page.route("**/dashboard.awslinks.js*", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/javascript",
-        body: fs.readFileSync(path.join(process.cwd(), "web/public/operator/dashboard.awslinks.js"), "utf-8"),
-      });
-    });
-    await page.route("**/widgets/page-chrome.js*", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/javascript", body: pageChromeJsContent });
-    });
-    await page.route("**/submit.css*", async (route) => {
-      await route.fulfill({ status: 200, contentType: "text/css", body: submitCssContent });
-    });
-    await page.route("**/widgets/auth-status.js*", async (route) => {
-      await route.fulfill({ status: 200, contentType: "application/javascript", body: authStatusJsContent });
-    });
-  }
-
-  async function loadDashboard(page, { loggedIn = false } = {}) {
-    if (loggedIn) {
-      await page.addInitScript((email) => {
-        window.localStorage.setItem("userInfo", JSON.stringify({ given_name: "Operator", email, sub: "op-sub" }));
-        window.localStorage.setItem("cognitoIdToken", "test-id-token");
-        window.localStorage.setItem("cognitoAccessToken", "test-access-token");
-        // The submit bundle's authorizedFetch, which these tests serve empty: the access token in X-Authorization.
-        window.authorizedFetch = (input, init = {}) =>
-          window.fetch(input, {
-            ...init,
-            headers: { ...(init.headers || {}), "X-Authorization": "Bearer " + window.localStorage.getItem("cognitoAccessToken") },
-          });
-      }, PEOPLE.priyaHaldane.email);
-    }
-    await page.goto("http://localhost:3000/operator/dashboard.html", { waitUntil: "domcontentloaded" });
-    await delay(200);
-  }
-
-  const DASHBOARD_TABS = ["main", "adoption", "behaviour", "integrations", "ops", "affiliates", "aws-prod", "aws-ci"];
-
-  async function openTab(page, tabId) {
-    await page.locator(`.dashboard-tab[data-tab-id="${tabId}"]`).click();
-  }
+  const setupRoutes = (page, options = {}) => routeDashboard(page, { ...options, assets, snapshotRequests, consoleImageRequests });
 
   test("lists AWS console links for the figures the page does not chart, naming each account", async ({ page }) => {
     await setupRoutes(page);
@@ -1898,6 +1788,46 @@ test.describe("Operator Dashboard", () => {
       await paid.locator('.chart-mode[data-mode-id="ads-ctr-idle"]').click();
       await paid.locator('.chart-range-option[data-range="hourly"]').click();
       await expect(paid.locator('.chart-legend-item[data-series-id="campaign-1"]')).toBeVisible();
+    });
+
+    test("a chart opens on its defaultMode and defaultRange, and a chart without them opens on its first mode and 90 days", async ({
+      page,
+    }) => {
+      const days = FIXTURE_DAILY_CHARTS.days.length;
+      const contribution = {
+        id: "contribution",
+        label: "Contribution",
+        series: [{ id: "contribution", label: "Contribution", values: Array.from({ length: days }, (_, index) => index - 20) }],
+      };
+      const charts = FIXTURE_DAILY_CHARTS.charts.map((chart) =>
+        chart.id === "conversion-to-paid"
+          ? { ...chart, defaultMode: "contribution", defaultRange: "hourly", modes: [...chart.modes, contribution] }
+          : chart,
+      );
+      await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, dailyCharts: { ...FIXTURE_DAILY_CHARTS, charts } } });
+      await loadDashboard(page);
+
+      const paid = page.locator('.chart-card[data-chart-id="conversion-to-paid"]');
+      await expect(paid.locator('.chart-mode[data-mode-id="contribution"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(paid.locator('.chart-mode[data-mode-id="revenue"]')).toHaveAttribute("aria-pressed", "false");
+      const shortRange = paid.locator('.chart-range-option[data-range="hourly"]');
+      await expect(shortRange).toHaveAttribute("aria-pressed", "true");
+      await expect(shortRange).toHaveText("14 days, by day");
+      await expect(paid.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(paid.locator("svg")).toHaveAttribute("aria-label", /daily over the last 14 days/);
+      const points = await paid.locator("polyline.chart-line").first().getAttribute("points");
+      expect(points.trim().split(" ")).toHaveLength(14);
+      await paid.screenshot({ path: "target/screenshots/operator-dashboard-conversion-to-paid-1280.png" });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await paid.screenshot({ path: "target/screenshots/operator-dashboard-conversion-to-paid-390.png" });
+      await page.setViewportSize({ width: 1280, height: 900 });
+
+      const costs = page.locator('.chart-card[data-chart-id="low-running-cost"]');
+      await expect(costs.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(costs.locator("svg")).toHaveAttribute("aria-label", /daily over the last 90 days/);
+      const activities = page.locator('.chart-card[data-chart-id="activity-started-and-completed"]');
+      await expect(activities.locator(".chart-mode").first()).toHaveAttribute("aria-pressed", "true");
+      await expect(activities.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "true");
     });
 
     test("shows the range switch on every graph and keeps its state when the tab changes", async ({ page }) => {

@@ -126,6 +126,44 @@ describe("lib/customerEmailTemplates", () => {
     expect(itsa.text).toContain("6 April 2026 to 5 July 2026");
   });
 
+  test("the receipt email of a VAT return filled from a DIYA-GL book says a browser copy can go, then links the book", () => {
+    const receipt = {
+      formBundleNumber: "FB1",
+      processingDate: "2026-11-05T09:30:00.000Z",
+      fillSource: { route: "diya-gl-book", bookId: "kept_Book-01", product: "ltd" },
+    };
+    const m = buildCustomerEmail({ kind: "submission-receipt", data: { receiptKind: "vat-return" }, baseUrl, catalog, receipt });
+    const sentence =
+      "A copy of your DIYA-GL book kept only in your browser can be deleted by the browser: Safari deletes a site's stored data after 7 days with no visit, and any browser deletes it when you clear its site data.";
+    expect(m.text).toContain(sentence);
+    expect(m.text).toContain("Open it in your DIYA-GL book: https://diya-gl.co.uk/ltd.html?open=kept_Book-01");
+    expect(m.text).toContain("Download the DIYA-GL book: https://submit.example.test/diya-gl-book.html?bookId=kept_Book-01&product=ltd");
+    expect(m.text).toContain("Keep your DIYA-GL books in your account with Resident Pro: https://submit.example.test/bundles.html");
+    expect(m.text.indexOf(sentence)).toBeLessThan(m.text.indexOf("Open it in your DIYA-GL book"));
+    expect(m.html).toContain("https://diya-gl.co.uk/ltd.html?open=kept_Book-01");
+
+    const welsh = buildCustomerEmail({
+      kind: "submission-receipt",
+      data: { receiptKind: "vat-return", language: "cy" },
+      baseUrl,
+      catalog,
+      receipt,
+    });
+    expect(welsh.text).toContain("Gall y porwr ddileu copi o’ch llyfr DIYA-GL");
+    expect(welsh.text).toContain(
+      "Lawrlwythwch y llyfr DIYA-GL: https://submit.example.test/cy/diya-gl-book.html?bookId=kept_Book-01&product=ltd",
+    );
+
+    const spreadsheetNoBook = buildCustomerEmail({
+      kind: "submission-receipt",
+      data: { receiptKind: "vat-return" },
+      baseUrl,
+      catalog,
+      receipt: { formBundleNumber: "FB1", processingDate: "2026-11-05", fillSource: { route: "spreadsheet" } },
+    });
+    expect(spreadsheetNoBook.text).not.toContain("DIYA-GL book");
+  });
+
   test("the receipt email of a VAT return reads in Welsh for a reader whose choice is Welsh, with HMRC's data as returned", () => {
     const m = buildCustomerEmail({
       kind: "submission-receipt",

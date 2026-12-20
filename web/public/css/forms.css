@@ -586,3 +586,229 @@ details.form-fold > summary > h4.form-fold__title {
   line-height: 1;
   cursor: pointer;
 }
+
+/* ============================================
+   The VAT form's nine boxes as a statement of the person's records
+
+   Before a fill each box says "Fills from your records" and no field shows,
+   so no row looks typeable. After a fill the figures read as a statement:
+   no field frame, box 5 large with its pay-by date, and the source line
+   and links back to the records in the records colour (teal).
+   ============================================ */
+
+.vat-routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.vat-route-card {
+  background: var(--c-paper);
+  border: 1px solid var(--c-rule-subtle);
+  border-top: 4px solid var(--c-records);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+/* Both cards' headings match; the quick-entry card's h4 sits inside a .form-section, whose h4 rule
+   comes later in the cascade, so the card rule names the section too. */
+.vat-route-card h2,
+.form-section .vat-route-card h4 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-1);
+  color: var(--c-ink);
+}
+
+.vat-route-card .books-import {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.vat-hmrc-notice {
+  border-left: 4px solid var(--c-info);
+  padding-left: var(--space-3);
+}
+
+.vat-boxes--empty .input-prefix {
+  display: none;
+}
+
+.vat-box-pending {
+  color: var(--c-ink-muted);
+  font-style: italic;
+}
+
+/* A filled box is a statement line: its figure ends at the right edge, under box 5's pay-by line. */
+.vat-boxes--filled .input-prefix--amount {
+  max-width: none;
+}
+
+.vat-boxes--filled .input-prefix .prefix {
+  background: none;
+  border: 0;
+  padding-right: 0;
+  min-width: 0;
+}
+
+.vat-boxes--filled .input-prefix input[readonly],
+.vat-boxes--filled .calculated-field input[readonly] {
+  background: none;
+  border: 0;
+  padding-right: 0;
+  cursor: default;
+  color: var(--c-ink);
+}
+
+.vat-boxes--filled #netVatDue,
+.vat-boxes--filled .calculated-field:has(#netVatDue) .prefix {
+  font-size: var(--step-3);
+  font-weight: var(--weight-strong);
+}
+
+.vat-boxes .field-source {
+  display: none;
+}
+
+.vat-boxes[data-fill-route="spreadsheet"] .field-source {
+  display: block;
+}
+
+.vat-box-cell {
+  display: block;
+  width: 100%;
+  text-align: right;
+  color: var(--c-records);
+  font-size: 0.875rem;
+}
+
+.vat-pay-by {
+  width: 100%;
+  margin: var(--space-1) 0 0;
+  text-align: right;
+  color: var(--c-info);
+  font-weight: var(--weight-strong);
+}
+
+.vat-source {
+  background: var(--c-records-tint);
+  border-left: 4px solid var(--c-records);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.vat-source-line {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.vat-records-links-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.vat-records-links-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.vat-records-links {
+  margin-top: var(--space-4);
+}
+
+.vat-records-heading {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+/* ============================================
+   The picture of the VAT workbook's quarter tab under the load button
+
+   Two buttons switch between the Self Employed and the Company workbook.
+   The picture is a button: a press opens it at 980 pixels in a dialog,
+   which scrolls sideways on a phone so its labels stay readable.
+   ============================================ */
+
+.workbook-picture {
+  margin: var(--space-3) 0 0;
+}
+
+.workbook-picture__switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.workbook-picture__product {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.workbook-picture__product[aria-pressed="true"] {
+  border-color: var(--c-records);
+  background: var(--c-records-tint);
+  color: var(--c-ink);
+  font-weight: var(--weight-strong);
+}
+
+.workbook-picture__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--c-rule-subtle);
+  border-radius: var(--radius-card);
+  background: none;
+  cursor: zoom-in;
+}
+
+.workbook-picture__open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+.workbook-picture figcaption {
+  margin-top: var(--space-2);
+}
+
+.workbook-picture__dialog {
+  margin: auto;
+  max-width: min(100vw, calc(980px + 2 * var(--space-4)));
+  max-height: 100vh;
+  padding: var(--space-4);
+  border: 0;
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.workbook-picture__dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.workbook-picture__dialog-heading {
+  margin-top: 0;
+  font-size: var(--step-1);
+}
+
+.workbook-picture__scroll {
+  overflow-x: auto;
+  margin-bottom: var(--space-3);
+}
+
+.workbook-picture__scroll img {
+  display: block;
+  max-width: none;
+}

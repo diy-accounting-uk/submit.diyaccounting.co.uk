@@ -7,8 +7,12 @@
 // sign-in does not hold and says how to put it right, where the customer reads the failure.
 
 import { test, expect } from "@playwright/test";
+import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { openVatFormFromFixtureBook } from "../../behaviour-tests/helpers/vat-fixture-book.js";
 import fs from "fs";
 import path from "path";
+
+dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
@@ -86,17 +90,13 @@ async function openVatPage(page, pagePath, { bundles = [], obligation, returnAns
 
 const grantSession = (extra = {}) => ({ hmrcGrantId: GRANT_ID, hmrcTokenScope: "write:vat read:vat", ...extra });
 
+// The nine boxes come from a DIYA-GL book through its hand-off link, as a person brings them.
 async function fillReturn(page) {
+  const { periodStart, periodEnd } = STORED_RETURN;
+  await openVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes: STORED_RETURN });
   await page.fill("#vatNumber", STORED_RETURN.vatNumber);
-  await page.fill("#periodStart", STORED_RETURN.periodStart);
-  await page.fill("#periodEnd", STORED_RETURN.periodEnd);
-  await page.fill("#vatDueSales", "100");
-  await page.fill("#vatDueAcquisitions", "0");
-  await page.fill("#vatReclaimedCurrPeriod", "20");
-  await page.fill("#totalValueSalesExVAT", "500");
-  await page.fill("#totalValuePurchasesExVAT", "100");
-  await page.fill("#totalValueGoodsSuppliedExVAT", "0");
-  await page.fill("#totalAcquisitionsExVAT", "0");
+  await expect(page.locator("#periodStart")).toHaveValue(periodStart);
+  await expect(page.locator("#periodEnd")).toHaveValue(periodEnd);
   await page.check("#declaration");
 }
 

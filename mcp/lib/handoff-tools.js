@@ -16,13 +16,11 @@
 // decodes the fragment in web/public/lib/auth-url-builder.js and fills the form in
 // web/public/widgets/books-import.js; this module writes what those two read.
 
-import { basename } from "node:path";
-
 import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-version.js";
 import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 
 import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
-import { sampleMarkerOf } from "./submit-tools.js";
+import { bookSourceName, sampleMarkerOf } from "./submit-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "./vat-payment-links.js";
 
@@ -82,10 +80,6 @@ function instructionFor(session, sentence) {
 }
 
 // The name the page shows for where the figures came from: the opened file, or the business.
-function sourceNameOf(session) {
-  return session.sourcePath ? basename(session.sourcePath) : session.book.entityInformation?.organizationDescription || "book";
-}
-
 // What the person does with the link: the plugin files nothing, so the return is filed in the browser.
 export const VAT_FILING_SENTENCE =
   "Open this link, check the figures on the page, tick the declaration and file the return there in your browser. Nothing has been filed.";
@@ -109,7 +103,14 @@ export async function prepareVatReturn(session, params = {}) {
   const period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
   const link = handoffLink(
     VAT_FORM_PATH,
-    sampleMarked(session, { kind: "vat", sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures }),
+    sampleMarked(session, {
+      kind: "vat",
+      route: "mcp-link",
+      sourceFileName: bookSourceName(session),
+      packageVersion: await packageVersion(),
+      period,
+      figures,
+    }),
     session.client,
   );
   return {
@@ -236,7 +237,7 @@ async function accountsHandoff(session, { kind, formPath, accounts, names }) {
   const period = { periodStart: accounts.periodStart, periodEnd: accounts.periodEnd };
   const link = handoffLink(
     formPath,
-    sampleMarked(session, { kind, sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures }),
+    sampleMarked(session, { kind, sourceFileName: bookSourceName(session), packageVersion: await packageVersion(), period, figures }),
     session.client,
   );
   return { link, period, companyNumber: accounts.companyNumber, instruction: instructionFor(session, ACCOUNTS_FILING_SENTENCE) };

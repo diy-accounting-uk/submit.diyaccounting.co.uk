@@ -14,28 +14,23 @@
 // batch-tools.js -- run_for_clients: one client-scoped tool, run once per client in the
 // practice's own list (practice-tools.js's listClients), collecting one result row per client.
 // The allow-list is exactly the tools that take a clientId to act on one client at a time --
-// the four submission tools (submit-tools.js) and the two book tools (book-tools.js) -- not
+// three submission tools (submit-tools.js) and the two book tools (book-tools.js) -- not
 // practice-tools.js's own client-management tools (list_clients has no clientId to loop over;
 // add_client creates a client rather than acting on an existing one; invite_client and
 // client_authorisation_status already take one clientId per call by design, so looping them
 // over every client would invite an authorisation request or a status check nobody asked for).
+// submit_vat_return is left out too: it files the boxes of the one open DIYA-GL book, which is
+// one client's.
 //
 // A failure for one client is carried in that client's row, never thrown; run_for_clients throws
 // only when the client list itself cannot be read, since without it there is nothing to loop over.
 
 import { openBook, saveBook } from "./book-tools.js";
 import { listClients } from "./practice-tools.js";
-import {
-  listVatObligations,
-  submitVatReturn,
-  getVatReceipt,
-  submitMicroEntityAccounts,
-  submitSmallCompanyAccounts,
-} from "./submit-tools.js";
+import { listVatObligations, getVatReceipt, submitMicroEntityAccounts, submitSmallCompanyAccounts } from "./submit-tools.js";
 
 const HANDLERS = {
   list_vat_obligations: listVatObligations,
-  submit_vat_return: submitVatReturn,
   get_vat_receipt: getVatReceipt,
   submit_micro_entity_accounts_sandbox: submitMicroEntityAccounts,
   submit_small_company_accounts_sandbox: submitSmallCompanyAccounts,

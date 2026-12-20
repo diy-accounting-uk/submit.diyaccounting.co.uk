@@ -88,13 +88,14 @@ async function openAmend(
     profileFails = false,
     revisedStatus = "preview",
     welsh = false,
+    companiesHouseBaseUri = "",
   } = {},
 ) {
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(
-    ({ receiptBody, outcomeCode, companyJurisdiction, lookupFails, profile, diyaGlBaseUrl }) => {
+    ({ receiptBody, outcomeCode, companyJurisdiction, lookupFails, profile, diyaGlBaseUrl, chBaseUri }) => {
       window.__submitReady__ = true;
-      window.envReady = Promise.resolve({ DIYA_GL_BASE_URL: diyaGlBaseUrl });
+      window.envReady = Promise.resolve({ DIYA_GL_BASE_URL: diyaGlBaseUrl, COMPANIES_HOUSE_BASE_URI: chBaseUri });
       window.profileFails = lookupFails;
       localStorage.setItem("cognitoIdToken", "token");
       window.sentAccounts = [];
@@ -132,6 +133,7 @@ async function openAmend(
     {
       receiptBody: receipt,
       diyaGlBaseUrl: DIYA_GL_BASE_URL,
+      chBaseUri: companiesHouseBaseUri,
       outcomeCode: outcome,
       companyJurisdiction: jurisdiction,
       lookupFails: profileFails,
@@ -161,6 +163,7 @@ async function openAmend(
   await serveFile(page, "**/lib/accounts-filing-result.js", "lib/accounts-filing-result.js");
   await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js");
   await serveFile(page, "**/lib/long-period.js", "lib/long-period.js");
+  await serveFile(page, "**/lib/companies-house-lane.js", "lib/companies-house-lane.js");
   await page.route("**/lib/companies-house-gateway-poll.js", (route) =>
     route.fulfill({
       status: 200,
@@ -581,6 +584,17 @@ test.describe("File micro-entity accounts page - revising accounts from a receip
       await expect(page.locator("[data-feature-status]")).toHaveText(line);
     });
   }
+
+  test("states the simulator while revising on a deployment whose Companies House is the simulator", async ({ page }) => {
+    await openAmend(page, accountsReceipt(microDocument()), {
+      revisedStatus: "production",
+      companiesHouseBaseUri: "http://localhost:9100",
+    });
+    await expect(page.locator("#formView")).toBeVisible();
+    await expect(page.locator("[data-feature-status]")).toHaveText(
+      "Status: simulator. Revised accounts you file here go to a Companies House simulator. Nothing reaches Companies House.",
+    );
+  });
 
   test("opens accounts that state prepayments and accrued income with that heading filled as filed", async ({ page }) => {
     const filedSheet = microInputFromTestServiceCase(MICRO_TEST_CASE).balanceSheet;

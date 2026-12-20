@@ -6,6 +6,7 @@
 import { expect, test } from "@playwright/test";
 import { loggedClick, loggedFill, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
 import { fillInHmrcAuth, goToHmrcAuth, grantPermissionHmrcAuth, initHmrcAuth, submitHmrcAuth } from "./behaviour-hmrc-steps.js";
+import { fillVatBoxesFromFixtureBook } from "./behaviour-hmrc-vat-steps.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-hmrc-assist-steps";
 
@@ -82,17 +83,21 @@ export async function connectToHmrcFromVatForm(page, { vrn, username, password }
 }
 
 /**
- * Choose the first open period and fill the nine boxes, leaving the period dates to the choice.
+ * Choose the first open period and fill the nine boxes from a DIYA-GL book for that period.
  */
 export async function fillInVatBoxesForOpenPeriod(page, boxes = VAT_ASSIST_BOXES, screenshotPath = defaultScreenshotPath) {
   await test.step("The user chooses an open period and fills in the nine boxes", async () => {
     await expect(page.locator("#obligationChoice")).toBeVisible({ timeout: 30000 });
     await page.locator("#obligationChoice").selectOption({ index: 0 });
-    for (const [id, value] of Object.entries(boxes)) {
-      await loggedFill(page, `#${id}`, value, `Entering ${id}`, { screenshotPath });
-    }
-    const declaration = page.locator("#declaration");
-    if (!(await declaration.isChecked())) await declaration.check();
+    const vrn = await page.locator("#vatNumber").inputValue();
+    const periodStart = await page.locator("#periodStart").inputValue();
+    const periodEnd = await page.locator("#periodEnd").inputValue();
+    const chosenPeriod = await page.locator("#obligationChoice").evaluate((select) => select.options[select.selectedIndex].textContent);
+    await fillVatBoxesFromFixtureBook(page, vrn, { periodStart, periodEnd }, boxes, screenshotPath);
+    await expect(page.locator("#obligationChoice")).toBeVisible({ timeout: 30000 });
+    await expect
+      .poll(() => page.locator("#obligationChoice").evaluate((select) => select.options[select.selectedIndex]?.textContent))
+      .toBe(chosenPeriod);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-boxes-filled.png`, readerView: true });
   });
 }

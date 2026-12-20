@@ -24,8 +24,17 @@ async function openVatPage(page, htmlName, htmlContent, testDataGeneratorContent
   await page.route("**/lib/test-data-generator.js", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/javascript", body: testDataGeneratorContent });
   });
+  // A card with only its file input, which keeps the book the test data link hands it.
   await page.addInitScript(() => {
-    window.booksImport = { mount() {} };
+    window.booksImport = {
+      mount(container) {
+        const input = Object.assign(document.createElement("input"), { type: "file", id: "booksImportFile" });
+        input.addEventListener("change", async () => {
+          window.__handedBook = { name: input.files[0].name, text: await input.files[0].text() };
+        });
+        container?.append(input);
+      },
+    };
   });
   await page.route(url, async (route) => {
     await route.fulfill({ status: 200, contentType: "text/html", body: htmlContent });
@@ -116,9 +125,16 @@ test.describe("Test Data Link Browser Tests", () => {
       expect(vrnValue).toBe("983238295");
       expect(periodKeyValue).toMatch(/^\d{2}[A-Z][A-Z0-9]$/); // YYXZ format (last char can be digit or letter)
 
-      // Check 9-box fields are populated
-      const vatDueSalesValue = await page.locator("#vatDueSales").inputValue();
-      expect(vatDueSalesValue).toMatch(/^\d+\.\d{2}$/); // Decimal with 2 places
+      // The boxes take no typing: the link hands the card a sample DIYA-GL book for the form's period.
+      await expect(page.locator("#vatDueSales")).toHaveValue("");
+      await expect.poll(() => page.evaluate(() => window.__handedBook?.name)).toBe("developer-test-data.diya-gl.json");
+      const handed = JSON.parse(await page.evaluate(() => window.__handedBook.text));
+      expect(handed.book["diya-gl:sample"].scenario).toBe("developer-test-data");
+      expect(handed.book.entityInformation["diya-gl:vatRegistered"]).toBe(true);
+      const periodStart = await page.locator("#periodStart").inputValue();
+      const periodEnd = await page.locator("#periodEnd").inputValue();
+      expect(handed.book.documentInfo.periodCoveredEnd).toBe(periodEnd);
+      expect(handed.lines.map((line) => line.postingDate)).toEqual([periodStart, periodStart]);
 
       // Check declaration is checked
       const declarationChecked = await page.locator("#declaration").isChecked();

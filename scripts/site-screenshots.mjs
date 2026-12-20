@@ -85,6 +85,8 @@ export async function loadAllImages(page, { timeoutMs = 15000 } = {}) {
     for (const image of document.querySelectorAll('img[loading="lazy"]')) image.loading = "eager";
   });
   await page.waitForFunction(() => [...document.images].every((image) => image.complete), null, { timeout: timeoutMs }).catch(() => {});
+  // An image with decoding="async" can be complete and still unpainted when the capture runs.
+  await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => {}))));
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 

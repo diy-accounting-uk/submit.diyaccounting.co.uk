@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Your DIYA-GL book - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/diya-gl-book.html" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/diya-gl-book.html" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/diya-gl-book.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/diya-gl-book.html" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="submit.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="./lib/analytics.js"></script>
+    <script src="./lib/session-beacon.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="./">DIY Accounting Submit</a></p>
+      <h1>Your DIYA-GL book</h1>
+      <p class="subtitle">The copy DIY Accounting Submit kept in this browser</p>
+    </header>
+
+    <main id="mainContent">
+      <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
+
+      <div class="form-container">
+        <section class="settings-group" id="bookKept" aria-labelledby="bookKeptHeading" hidden>
+          <h2 id="bookKeptHeading">DIY Accounting Submit has a copy of this DIYA-GL book</h2>
+          <p>
+            DIY Accounting Submit kept this copy in this browser when you filed from the DIYA-GL book. Open it on diya-gl.co.uk, or download
+            it.
+          </p>
+          <p class="hint">
+            A copy kept only in this browser can be deleted by the browser: Safari deletes a site's stored data after 7 days with no visit,
+            and any browser deletes it when you clear its site data.
+          </p>
+          <div id="bookKeptLinks"></div>
+        </section>
+
+        <section class="settings-group" id="bookMissing" aria-labelledby="bookMissingHeading" hidden>
+          <h2 id="bookMissingHeading">DIY Accounting Submit holds no copy of this DIYA-GL book in this browser</h2>
+          <p>
+            This browser deleted its copy, or you filed from another browser. Use the DIYA-GL book you downloaded: open it on diya-gl.co.uk
+            with "Open a DIYA-GL book file".
+          </p>
+          <p><a id="bookMissingOpenFile" href="https://diya-gl.co.uk/" rel="noopener">Open a DIYA-GL book file on diya-gl.co.uk</a></p>
+          <p>
+            With Resident Pro, your DIYA-GL books are kept in your account, so a browser that deletes its copy loses nothing.
+            <a id="bookMissingResidentPro" href="bundles.html">Resident Pro</a>
+          </p>
+        </section>
+
+        <section class="settings-group" id="bookNotNamed" aria-labelledby="bookNotNamedHeading" hidden>
+          <h2 id="bookNotNamedHeading">This link names no DIYA-GL book</h2>
+          <p>Open the DIYA-GL book from the receipt of the return you filed. <a href="hmrc/receipt/receipts.html">Your receipts</a></p>
+        </section>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="widgets/page-chrome.js"></script>
+    <script src="lib/env-loader.js"></script>
+    <script type="module" src="submit.js"></script>
+    <script src="developer-mode.js"></script>
+    <script src="widgets/auth-status.js"></script>
+    <script src="widgets/status-messages.js"></script>
+    <script type="module" src="widgets/view-source-link.js"></script>
+    <script type="module" src="diya-gl-book.page.js"></script>
+  </body>
+</html>

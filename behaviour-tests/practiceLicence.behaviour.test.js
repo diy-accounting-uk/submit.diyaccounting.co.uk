@@ -21,7 +21,8 @@
 
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "./helpers/playwrightTestWithout.js";
 import { cancelLaneTestSubscriptions } from "./helpers/stripeTestTeardown.js";
 import { expect } from "@playwright/test";
@@ -45,9 +46,8 @@ import { ensureBundleViaCheckout, goToBundlesPage } from "./steps/behaviour-bund
 import { connectPracticeToHmrcInBrowser, grantMcpHmrcAccessInBrowser } from "./steps/behaviour-mcp-hmrc-grant-steps.js";
 import { callHarnessTool } from "../mcp/lib/harness.js";
 import { addClient, clientAuthorisationStatus, inviteClient } from "../mcp/lib/practice-tools.js";
-import { runForClients } from "../mcp/lib/batch-tools.js";
-import { callSubmitApi, hmrcGrantFor } from "../mcp/lib/submit-tools.js";
-import { createSession } from "../mcp/lib/book-tools.js";
+import { callSubmitApi, hmrcGrantFor, submitVatReturn } from "../mcp/lib/submit-tools.js";
+import { createSession, openBook } from "../mcp/lib/book-tools.js";
 
 dotenvConfigIfNotBlank({ path: ".env" });
 
@@ -86,7 +86,8 @@ const SIMULATOR_KNOWN_FACT = "2015-01-01";
 // The simulator's default obligations (app/http-simulator/scenarios/obligations.js) always carry
 // one open period at these dates; the earlier Jan-Mar period is already fulfilled, so filing
 // against it 409s.
-const OPEN_OBLIGATION_PERIOD = { periodStart: "2017-04-01", periodEnd: "2017-06-30" };
+const MCP_FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "..", "mcp", "test", "fixtures");
+const BOOK_VAT_PERIOD_END = "2025-06-30";
 
 let mockOAuth2Process;
 let serverProcess;
@@ -295,33 +296,26 @@ test("A practice adds two clients and submits a VAT return for each through run_
   expect(statusA.status).toBe(grantedStatus);
   expect(statusB.status).toBe(grantedStatus);
 
-  /* ******************************************************************* */
-  /*  RUN_FOR_CLIENTS: one submit_vat_return call per client in the list  */
-  /* ******************************************************************* */
-  const result = await runForClients(session, {
-    tool: "submit_vat_return",
-    args: {
-      ...OPEN_OBLIGATION_PERIOD,
+  /* ********************************************************************* */
+  /*  ONE submit_vat_return PER CLIENT, FROM THE OPEN DIYA-GL BOOK'S BOXES  */
+  /* ********************************************************************* */
+  // submit_vat_return files the boxes of the one open book, so it is not a run_for_clients tool.
+  // HMRC's sandbox files under any open obligation of a client's VRN when the dates do not match.
+  await openBook(session, { path: join(MCP_FIXTURES, "brickwork-pro-ltd-vat") });
+  const rows = [];
+  for (const client of [clientA, clientB]) {
+    const filed = await submitVatReturn(session, {
+      clientId: client.client.clientId,
+      periodEnd: BOOK_VAT_PERIOD_END,
       hmrcAccount: "synthetic",
       allowSyntheticObligations: true,
-      vatDueSales: 1000,
-      vatDueAcquisitions: 0,
-      vatReclaimedCurrPeriod: 0,
-      totalValueSalesExVAT: 1000,
-      totalValuePurchasesExVAT: 0,
-      totalValueGoodsSuppliedExVAT: 0,
-      totalAcquisitionsExVAT: 0,
-    },
-  });
-
-  expect(result.tool).toBe("submit_vat_return");
+    });
+    rows.push({ clientId: client.client.clientId, result: filed });
+  }
+  const result = { rows };
   const rowClientIds = result.rows.map((row) => row.clientId).sort();
   expect(rowClientIds).toEqual([clientA.client.clientId, clientB.client.clientId].sort());
-  expect(result.summary).toEqual({ total: 2, ok: 2, failed: 0 });
-  for (const row of result.rows) {
-    expect(row.ok, `client ${row.clientId} failed: ${row.error}`).toBe(true);
-    expect(row.result.receiptId).toBeTruthy();
-  }
+  for (const row of result.rows) expect(row.result.receiptId).toBeTruthy();
 
   /* ****************************************************************** */
   /*  EACH CLIENT'S RECEIPT SHOWS UP ON THAT CLIENT'S OWN RECEIPT LIST  */

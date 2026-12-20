@@ -1793,7 +1793,9 @@ public class ObservabilityStack extends Stack {
                                 .tagOrDigest(props.baseImageTag())
                                 .cmd(List.of("app/functions/infra/liveImageCheck.ingestHandler"))
                                 .build()))
-                .timeout(Duration.minutes(5))
+                // GetFunction is paced at 10 a second, so three served deployments at twice today's
+                // function count take about six minutes; a run ends before the next quarter starts.
+                .timeout(Duration.minutes(12))
                 .memorySize(256)
                 .architecture(Architecture.ARM_64)
                 .environment(new PopulatedMap<String, String>()
@@ -1805,12 +1807,19 @@ public class ObservabilityStack extends Stack {
                 .build();
         liveImageCheckFunction.getNode().addDependency(logGroup.ensureResource());
 
-        // The two list calls take no resource scoping. The reads are narrowed to this account's
-        // distributions, this environment's deployment functions in either region, and this
-        // environment's two repositories.
+        // ListDistributions, the Tagging API's GetResources, CloudFormation's ListStacks and
+        // CloudWatch's GetMetricStatistics take no resource ARN, so their statement is on every
+        // resource. The other reads are narrowed to this account's distributions, this
+        // environment's deployment functions in either region, and this environment's two
+        // repositories. The check finds functions through the Tagging API, off the Lambda quota
+        // that a deploy fills.
         liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
                 .effect(Effect.ALLOW)
-                .actions(List.of("cloudfront:ListDistributions", "lambda:ListFunctions"))
+                .actions(List.of(
+                        "cloudfront:ListDistributions",
+                        "tag:GetResources",
+                        "cloudformation:ListStacks",
+                        "cloudwatch:GetMetricStatistics"))
                 .resources(List.of("*"))
                 .build());
         liveImageCheckFunction.addToRolePolicy(PolicyStatement.Builder.create()
@@ -1844,11 +1853,14 @@ public class ObservabilityStack extends Stack {
                 .conditions(Map.of("StringEquals", Map.of("cloudwatch:namespace", "Submit/Ops")))
                 .build());
 
+        // Each quarter hour: a run waits while a stack of the environment changes, and the first
+        // run of the hour that does not wait checks the images; the later runs find the hour done.
         var scheduleRuleName = functionName + "-schedule";
         Rule.Builder.create(this, prefix + "-LiveImageCheckSchedule")
                 .ruleName(scheduleRuleName)
-                .description("Check hourly that the live deployment's functions still have their image")
-                .schedule(Schedule.rate(Duration.hours(1)))
+                .description("Check once an hour, outside a deploy, that the live deployment's functions still have"
+                        + " their image")
+                .schedule(Schedule.expression("cron(0/15 * * * ? *)"))
                 .targets(List.of(
                         LambdaFunction.Builder.create(liveImageCheckFunction).build()))
                 .build();
@@ -1908,6 +1920,29 @@ public class ObservabilityStack extends Stack {
                 .evaluationPeriods(1)
                 .comparisonOperator(ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD)
                 .treatMissingData(TreatMissingData.NOT_BREACHING)
+                .build();
+
+        // A run that defers publishes no LiveImageMissing, so a deploy that never settles, or a
+        // check that always defers, would hide a missing image. Each completed check publishes
+        // LiveImageCheckCompleted 1; three hours without one raise this alarm, and an hour with
+        // no point at all counts as one without a check.
+        Alarm.Builder.create(this, prefix + "-LiveImageCheckStaleAlarm")
+                .alarmName(functionName + "-stale")
+                .alarmDescription("The live image check has completed no check for 3 hours, so a missing live image"
+                        + " would go unseen. A run waits while a stack of the " + props.envName()
+                        + " environment is in progress or changed in the last 10 minutes: look for a stack stuck"
+                        + " in an _IN_PROGRESS state, then read the check's log.")
+                .metric(Metric.Builder.create()
+                        .namespace("Submit/Ops")
+                        .metricName("LiveImageCheckCompleted")
+                        .dimensionsMap(Map.of("EnvironmentName", props.envName()))
+                        .statistic("Sum")
+                        .period(Duration.hours(1))
+                        .build())
+                .threshold(1)
+                .evaluationPeriods(3)
+                .comparisonOperator(ComparisonOperator.LESS_THAN_THRESHOLD)
+                .treatMissingData(TreatMissingData.BREACHING)
                 .build();
     }
 }

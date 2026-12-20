@@ -336,9 +336,23 @@ async function validateAndSubmitForm(event) {
     if (!filled) errors.push({ input, message: message(), passes: () => input.value !== "" });
   }
 
+  // The boxes are read-only and fill only from records, so a form with no fill asks for one.
+  const unfilled = window.booksImport.vatFillSource().route === "typed";
+  if (unfilled) {
+    const chooseButton = document.getElementById("booksImportChoose");
+    errors.push({
+      input: chooseButton,
+      message: siteText(
+        "vat.statement-fill-first",
+        "Fill the nine boxes from your records: choose your spreadsheet, or enter your figures on diya-gl.co.uk",
+      ),
+      passes: () => window.booksImport.vatFillSource().route !== "typed",
+    });
+  }
+
   errorSink = errors;
   try {
-    validateAll9BoxFields();
+    if (!unfilled) validateAll9BoxFields();
   } finally {
     errorSink = null;
   }
@@ -373,6 +387,7 @@ async function validateAndSubmitForm(event) {
     periodStart,
     periodEnd,
     ...vatBoxData,
+    fillSource: window.booksImport.vatFillSource(),
     testScenario,
     runFraudPreventionHeaderValidation,
     allowSyntheticObligations,
@@ -514,8 +529,10 @@ async function sendPendingReturn() {
     }
 
     // The list holds only the periods inside the dates HMRC was asked about; an older period can
-    // still be open, so only dates inside them are checked against the list.
+    // still be open, so only dates inside them are checked against the list. A synthetic-obligations
+    // return files under whatever period the sandbox has open, so its dates are not checked.
     const insideSearchedDates =
+      !submissionData.allowSyntheticObligations &&
       obligationsSearchWindow &&
       submissionData.periodStart >= obligationsSearchWindow.from &&
       submissionData.periodEnd <= obligationsSearchWindow.to;
@@ -639,10 +656,42 @@ const RECEIPT_FIGURES = [
   ["totalAcquisitionsExVAT", siteText("vat-submit.receipt-box-9", "Box 9: Acquisitions from the EU"), false],
 ];
 
+// The nine boxes as a statement of the person's records (lib/vat-statement.js).
+// One load of the module, so its calls run in the order the page makes them.
+let vatStatementLoad;
+const vatStatement = () => (vatStatementLoad ??= import("../../lib/vat-statement.js"));
+const STATEMENT_BOX_FIELDS = [
+  "vatDueSales",
+  "vatDueAcquisitions",
+  "vatReclaimedCurrPeriod",
+  "totalValueSalesExVAT",
+  "totalValuePurchasesExVAT",
+  "totalValueGoodsSuppliedExVAT",
+  "totalAcquisitionsExVAT",
+];
+let filledCells = {};
+// The picture of the workbook's quarter tab under the load button (lib/vat-workbook-picture.js); null until it mounts.
+let workbookPicture = Promise.resolve(null);
+
+function showStatement(fillSource, cells) {
+  filledCells = cells;
+  const periodEnd = document.getElementById("periodEnd").value;
+  vatStatement().then((statement) => statement.showFilled(fillSource, cells, { periodEnd, dateText: formatReceiptDate }));
+}
+
 function formatReceiptDate(isoDate) {
   const parsed = new Date(`${isoDate}T00:00:00Z`);
   if (!isoDate || Number.isNaN(parsed.getTime())) return isoDate || "";
   return HmrcDisplayFormat.dateText(parsed, { utc: true });
+}
+
+// Where the figures came from, as the return was sent: the same line the receipts page shows.
+async function showFillSource(fillSource) {
+  (await vatStatement()).showFiledRecords(fillSource);
+  const { vatFillSourceText } = await import("../../lib/vat-return-record.js");
+  const text = vatFillSourceText(fillSource, formatReceiptDate);
+  document.getElementById("filedFillSource").textContent = text;
+  document.getElementById("filedFillSourceItem").style.display = text ? "" : "none";
 }
 
 // The period and the figures filed, from what the customer submitted, so the receipt answers
@@ -660,6 +709,7 @@ function showFiledReturn(filed) {
   document.getElementById("filedPeriod").textContent = period;
   document.getElementById("filedPeriodItem").style.display = period ? "" : "none";
   document.getElementById("filedVrn").textContent = filed.vatNumber || "";
+  showFillSource(filed.fillSource);
   const rows = document.getElementById("filedFigures");
   rows.replaceChildren();
   for (const [key, label, isMoney] of RECEIPT_FIGURES) {
@@ -754,6 +804,7 @@ function displayReceipt(response, filed) {
   if (typeof gtag === "function") {
     gtag("event", "submit_vat_return", {
       transaction_id: receipt.formBundleNumber || "",
+      fill_source: filed?.fillSource?.route || "typed",
       value: 0,
       currency: "GBP",
       items: [
@@ -1149,6 +1200,15 @@ onDOMReady(async function () {
   receiptDisplay = document.getElementById("receiptDisplay");
   vatFormContainer = document.getElementById("vatForm");
 
+  const periodInputs = ["periodStart", "periodEnd"].map((id) => document.getElementById(id));
+  const showPeriod = () => {
+    workbookPicture.then((picture) => picture?.showPeriod(periodInputs[1].value));
+    return vatStatement().then((statement) => statement.showPeriod(...periodInputs.map((input) => input.value)));
+  };
+  vatStatement().then((statement) => statement.showEmpty());
+  showPeriod();
+  periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
+
   // Event listeners
   if (form) {
     form.addEventListener("submit", handleFormSubmission);
@@ -1274,6 +1334,8 @@ onDOMReady(async function () {
         draft[fieldId] = field.value;
       }
     }
+    const fill = window.booksImport.vatFillSource();
+    if (fill.route !== "typed") draft._fill = { source: fill, cells: filledCells };
     if (Object.keys(draft).length > 0) {
       draft._savedAt = new Date().toISOString();
       sessionStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(draft));
@@ -1287,8 +1349,11 @@ onDOMReady(async function () {
 
     try {
       const draft = JSON.parse(draftJson);
+      // A box is restored only with the fill it came from: the boxes take no typing.
+      const fill = draft._fill?.source?.route && draft._fill.source.route !== "typed" ? draft._fill : null;
       let restored = false;
       for (const fieldId of persistableFields) {
+        if (!fill && STATEMENT_BOX_FIELDS.includes(fieldId)) continue;
         if (draft[fieldId]) {
           const field = document.getElementById(fieldId);
           // Only restore if field is empty (don't override URL params)
@@ -1301,6 +1366,10 @@ onDOMReady(async function () {
       if (restored) {
         // Trigger recalculation of auto-calculated fields
         calculateTotalVatDue();
+        if (fill && window.booksImport.vatFillSource().route === "typed") {
+          window.booksImport.restoreVatFill(fill.source, fill.cells ?? {});
+          showStatement(fill.source, fill.cells ?? {});
+        }
         console.log("Restored form draft from", draft._savedAt);
       }
       return restored;
@@ -1356,7 +1425,35 @@ console.log("JS block finished loading.");
 
 // The card fills boxes 1, 2 and 4 as it mounts when figures were sent to this page. Boxes 3 and 5
 // follow from the input listeners, so the card mounts after the handler above attaches them.
-onDOMReady(() => window.booksImport.mount(document.getElementById("booksImport"), { kind: "vat" }));
+onDOMReady(() => {
+  window.booksImport.mount(document.getElementById("booksImport"), {
+    kind: "vat",
+    heading: siteText("vat.statement-spreadsheet-heading", "Your DIY Accounting spreadsheet"),
+    chooseLabel: siteText("vat.statement-choose-spreadsheet", "Choose your spreadsheet"),
+    chooseClass: "btn",
+    onVatFill: (fillSource, cells, product) => {
+      if (fillSource.route === "spreadsheet" && product) workbookPicture.then((picture) => picture?.showProductOf(product));
+      for (const id of ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"]) {
+        const box = document.getElementById(id);
+        if (box.value !== "") box.value = Number(box.value).toFixed(2);
+      }
+      showStatement(fillSource, cells);
+      // The error summary clears a line on its field's change event; a fill is the change for the choose button.
+      document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
+      window.saveFormDraft?.();
+    },
+  });
+  workbookPicture = import("../../lib/vat-workbook-picture.js")
+    .then((picture) =>
+      picture.mountVatWorkbookPicture(document.getElementById("booksImportDrop"), {
+        periodEnd: document.getElementById("periodEnd").value,
+      }),
+    )
+    .catch((error) => {
+      console.error("The workbook picture did not load", error);
+      return null;
+    });
+});
 
 document.getElementById("addTestDataLink").addEventListener("click", (event) => {
   event.preventDefault();

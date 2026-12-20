@@ -3,8 +3,9 @@
 
 // web/public/hmrc/vat/submitVat.detail.js
 // What the VAT return form says about each box and about a failure: each box's note links to its
-// section of VAT Notice 700/12 and is followed by the "In DIY Accounting's spreadsheets"
-// disclosure; a failed return or Assist check shows the failure panel under the status messages.
+// section of VAT Notice 700/12; a box the workbook holds is followed by the "In DIY Accounting's
+// spreadsheets" disclosure, which forms.css shows only after a fill from that spreadsheet; a failed
+// return or Assist check shows the failure panel under the status messages.
 // submitVat.page.js calls window.vatFilingFailure.
 
 import { VAT_BOX_FIELDS, noticeUrl } from "../../lib/vat-fields.js";
@@ -28,7 +29,7 @@ function noticeLink(doc, box) {
   return link;
 }
 
-/** Add each box's notice link to its note, and its spreadsheet disclosure after the note. */
+/** Add each box's notice link to its note, and, where the workbook holds the box, its spreadsheet disclosure after the note. */
 export function addBoxDetail(doc) {
   const welsh = globalThis.siteLanguage?.chrome?.() === "cy";
   for (const field of VAT_BOX_FIELDS) {
@@ -38,17 +39,16 @@ export function addBoxDetail(doc) {
     const inEnglish = welsh ? [" ", Object.assign(doc.createElement("span"), { className: "lang-mark", textContent: "(yn Saesneg)" })] : [];
     hint.append(text && !/[.!?]$/.test(text) ? ". " : " ", noticeLink(doc, field.box), ...inEnglish, ".");
 
+    if (!field.source) continue;
     // The register entry without its box, so the disclosure reads this table's cell and no other.
     const details = sourceDisclosure(
       { id: field.id, source: field.source },
-      field.source ? { rows: [{ title: siteText("vat.source-first-quarter", "First quarter"), value: field.source.thisYear }] } : {},
+      { rows: [{ title: siteText("vat.source-first-quarter", "First quarter"), value: field.source.thisYear }] },
     );
-    if (field.source) {
-      const later = doc.createElement("p");
-      later.className = "field-source__note";
-      later.textContent = siteText("vat.source-later-quarters", "Sheets VATQtr2 to VATQtr5 hold the same cell for the later quarters.");
-      details.append(later);
-    }
+    const later = doc.createElement("p");
+    later.className = "field-source__note";
+    later.textContent = siteText("vat.source-later-quarters", "Sheets VATQtr2 to VATQtr5 hold the same cell for the later quarters.");
+    details.append(later);
     hint.after(details);
   }
 }

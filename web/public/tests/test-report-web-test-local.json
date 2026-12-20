@@ -900,7 +900,6 @@
     "screenshots": [
       "fill-in-submission-pagedown.png",
       "complete-vat-receipt.png",
-      "submit-hmrc-auth.png",
       "view-vat-return-results.png",
       "submit-mock.png"
     ],
@@ -919,12 +918,6 @@
         "order": 2,
         "description": "Successful VAT return submission confirmation showing receipt details from HMRC",
         "caption": "31 17 50 47 184474740 02 Complete Vat Receipt"
-      },
-      {
-        "filename": "submit-hmrc-auth.png",
-        "order": 3,
-        "description": "HMRC authorization page where user authenticates with HMRC",
-        "caption": "31 17 50 22 732008426 01 Submit Hmrc Auth"
       },
       {
         "filename": "view-vat-return-results.png",

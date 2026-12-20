@@ -3093,17 +3093,9 @@ cy = '''Swm (£)'''
 hash = "e6272fd3a313"
 cy = '''TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill (blwch 1)'''
 
-[strings."vat-submit.enter-an-amount-with-up-to-1be124"]
-hash = "1be12402cfe1"
-cy = '''Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54'''
-
 [strings."vat-submit.vat-due-in-the-period-on-e90317"]
 hash = "e90317440f85"
 cy = '''TAW sy’n ddyledus yn y cyfnod ar gaffael nwyddau a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE (blwch 2)'''
-
-[strings."vat-submit.enter-an-amount-with-up-to-c102eb"]
-hash = "c102eb6fb8e3"
-cy = '''Nodwch swm gyda hyd at 2 le degol, er enghraifft £600 neu £193.54. Fel arfer 0 ers Brexit.'''
 
 [strings."vat-submit.total-vat-due-box-3-67c11a"]
 hash = "67c11a74b297"
@@ -3129,10 +3121,6 @@ cy = '''Wedi’i gyfrifo: y gwahaniaeth rhwng blychau 3 a 4, bob amser yn swm po
 hash = "f786002202c9"
 cy = '''Cyfanswm gwerth y gwerthiannau a chyflenwadau eraill, ac eithrio TAW (blwch 6)'''
 
-[strings."vat-submit.enter-a-whole-number-without-pence-c5339d"]
-hash = "c5339dc4b897"
-cy = '''Nodwch rif cyfan heb geiniogau, er enghraifft £15000'''
-
 [strings."vat-submit.total-value-of-purchases-and-all-7e0d9f"]
 hash = "7e0d9f1c5049"
 cy = '''Cyfanswm gwerth y pryniannau a’r holl fewnbynnau eraill, heb gynnwys TAW (blwch 7)'''
@@ -3141,13 +3129,101 @@ cy = '''Cyfanswm gwerth y pryniannau a’r holl fewnbynnau eraill, heb gynnwys T
 hash = "1a2ad16b392a"
 cy = '''Cyfanswm gwerth anfon y nwyddau a’r costau cysylltiedig (ac eithrio TAW) o Ogledd Iwerddon i Aelod-wladwriaethau’r UE (blwch 8)'''
 
-[strings."vat-submit.enter-a-whole-number-without-pence-fb06e5"]
-hash = "fb06e570710b"
-cy = '''Nodwch rif cyfan heb geiniogau. Fel arfer 0 ers Brexit.'''
-
 [strings."vat-submit.total-value-of-all-acquisitions-of-1d4b25"]
 hash = "1d4b254ce0d3"
 cy = '''Cyfanswm gwerth caffael y nwyddau a’r costau cysylltiedig (ac eithrio TAW) a wneir yng Ngogledd Iwerddon o Aelod-wladwriaethau’r UE (blwch 9)'''
+
+[strings."vat-submit.pounds-and-pence-from-your-records-9e2fda"]
+hash = "9e2fda9fd82c"
+cy = '''Punnoedd a cheiniogau, o’ch cofnodion.'''
+
+[strings."vat-submit.pounds-and-pence-from-your-records-a5246d"]
+hash = "a5246d031c9f"
+cy = '''Punnoedd a cheiniogau, o’ch cofnodion. Fel arfer 0 ers Brexit.'''
+
+[strings."vat-submit.whole-pounds-from-your-records-c46a66"]
+hash = "c46a6601215e"
+cy = '''Punnoedd cyfan, o’ch cofnodion.'''
+
+[strings."vat-submit.whole-pounds-from-your-records-usually-f627c1"]
+hash = "f627c18f9f71"
+cy = '''Punnoedd cyfan, o’ch cofnodion. Fel arfer 0 ers Brexit.'''
+
+[strings."vat-submit.until-now-you-could-type-the-ed441d"]
+hash = "ed441de3ee68"
+cy = '''Hyd yn hyn gallech deipio’r naw blwch yma. Nid yw CThEF yn caniatáu ffigurau wedi’u teipio, felly maen nhw bellach yn llenwi o’ch cofnodion yn unig.'''
+
+[strings."vat-submit.your-diy-accounting-spreadsheet-0fc466"]
+hash = "0fc46619f7ba"
+cy = '''Eich taenlen DIY Accounting'''
+
+[strings."vat-submit.no-spreadsheet-enter-this-quarter-s-c1887c"]
+hash = "c1887cdfdd62"
+cy = '''Dim taenlen? Rhowch ffigurau’r chwarter hwn ar diya-gl.co.uk'''
+
+[strings."vat-submit.enter-your-figures-f53caf"]
+hash = "f53caf023a77"
+cy = '''<a id="vatQuickEntryLink" class="btn vat-route-button" href="https://diya-gl.co.uk/se.html?summary=vat" rel="noopener">Rhowch eich ffigurau</a>'''
+
+[strings."vat-submit.a-limited-company-enter-them-on-0befa7"]
+hash = "0befa73aca79"
+cy = '''Cwmni cyfyngedig? <a id="vatQuickEntryCompanyLink" href="https://diya-gl.co.uk/ltd.html?summary=vat" rel="noopener">Rhowch nhw ar dudalen y cwmni</a>.'''
+
+[strings."vat-submit.already-keep-a-diya-gl-book-eda236"]
+hash = "eda23619cb7a"
+cy = '''Yn cadw llyfr DIYA-GL yn barod? <a id="vatOpenBookLink" href="https://diya-gl.co.uk/" rel="noopener">Agorwch ef ar diya-gl.co.uk</a>.'''
+
+[strings."vat-submit.your-records-for-this-return-ebb085"]
+hash = "ebb085f8905e"
+cy = '''Eich cofnodion ar gyfer y Ffurflen hon'''
+
+[strings."vat.statement-fill-first"]
+hash = "33175e137bd1"
+cy = '''Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau ar diya-gl.co.uk'''
+
+[strings."vat.statement-spreadsheet-heading"]
+hash = "0fc46619f7ba"
+cy = '''Eich taenlen DIY Accounting'''
+
+[strings."vat.statement-choose-spreadsheet"]
+hash = "216f610065af"
+cy = '''Dewiswch eich taenlen'''
+
+[strings."vat.statement-correct-spreadsheet"]
+hash = "095fa936cf14"
+cy = '''Cywirwch ef yn eich taenlen a’i llwytho eto'''
+
+[strings."vat.statement-open-book"]
+hash = "61c9669e1dfa"
+cy = '''Agorwch ef yn eich llyfr DIYA-GL'''
+
+[strings."vat.statement-download-book"]
+hash = "de1297253ca9"
+cy = '''Lawrlwythwch y llyfr DIYA-GL'''
+
+[strings."vat.statement-pay-by"]
+hash = "eb9d5f0845f3"
+cy = '''Talwch CThEF erbyn {date}'''
+
+[strings."vat.statement-repay"]
+hash = "ce02668a4745"
+cy = '''Mae CThEF yn ad-dalu hwn i chi'''
+
+[strings."vat.statement-nothing-due"]
+hash = "6ad895f75c58"
+cy = '''Dim i’w dalu na’i adhawlio'''
+
+[strings."vat.statement-pending"]
+hash = "965f82b95fe6"
+cy = '''Yn llenwi o’ch cofnodion'''
+
+[strings."vat.statement-cell"]
+hash = "c1fbe6ef0ecd"
+cy = '''Cell {cell}'''
+
+[strings."vat.statement-records-heading"]
+hash = "ebb085f8905e"
+cy = '''Eich cofnodion ar gyfer y Ffurflen hon'''
 
 [strings."vat-submit.declaration-760934"]
 hash = "7609342dc466"
@@ -3200,6 +3276,10 @@ cy = '''<strong>Cyfeirnod y tâl</strong>'''
 [strings."vat-submit.vat-registration-number-fc811f"]
 hash = "fc811ff3ff0a"
 cy = '''<strong>Rhif cofrestru TAW</strong>'''
+
+[strings."vat-submit.figures-from-24b363"]
+hash = "24b3630804b5"
+cy = '''<strong>Ffigurau o</strong>'''
 
 [strings."vat-submit.period-35a97c"]
 hash = "35a97c1c2c80"
@@ -3954,6 +4034,106 @@ cy = '''Rhif bwndel y ffurflen (Form bundle number)'''
 [strings."receipt.charge-reference"]
 hash = "ffed0300255d"
 cy = '''Cyfeirnod y tâl'''
+
+[strings."receipt.figures-from"]
+hash = "c0ff2c15e4ef"
+cy = '''Ffigurau o'''
+
+[strings."receipt.file-sha256"]
+hash = "db8fed45d433"
+cy = '''SHA-256 y ffeil'''
+
+[strings."vat.fill-source-spreadsheet"]
+hash = "17fb740ee96d"
+cy = '''O’ch taenlen {file}'''
+
+[strings."vat.fill-source-book"]
+hash = "9532a67fcf18"
+cy = '''O’ch llyfr DIYA-GL {file}'''
+
+[strings."vat.fill-source-summary"]
+hash = "de6d5e933e1e"
+cy = '''O’r ffigurau a roesoch ar diya-gl.co.uk'''
+
+[strings."vat.fill-source-mcp"]
+hash = "c7127ac44be4"
+cy = '''O’ch llyfr DIYA-GL {file}, drwy ddolen ffurflen eich cynorthwyydd'''
+
+[strings."vat.fill-source-own"]
+hash = "bac5b05e27d5"
+cy = '''O’ch taenlen eich hun {file}'''
+
+[strings."vat.fill-source-typed"]
+hash = "8c48d9fe2f51"
+cy = '''Wedi’u teipio ar y ffurflen.'''
+
+[strings."vat.own-cell-empty"]
+hash = "af15b6397e91"
+cy = '''Mae cell {cell} yn wag, nid yn rhif. Dim wedi’i lenwi.'''
+
+[strings."vat.own-cell-not-number"]
+hash = "c4593927f8f6"
+cy = '''Mae cell {cell} yn dal “{value}”, nid rhif. Dim wedi’i lenwi.'''
+
+[strings."vat.own-no-sheet"]
+hash = "f66b2b0b09d6"
+cy = '''Nid oes gan y gweithlyfr ddalen {sheet}. Dim wedi’i lenwi.'''
+
+[strings."vat.own-bad-cell"]
+hash = "c46360f2d01f"
+cy = '''Nid yw “{cell}” yn gell. Ysgrifennwch y gell sy’n dal blwch 1, er enghraifft C10. Dim wedi’i lenwi.'''
+
+[strings."vat.own-csv-shape"]
+hash = "fdb4deefe2a4"
+cy = '''Mae gan y CSV {count} rhes gyda ffigurau. Mae angen naw llinell arno, un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Dim wedi’i lenwi.'''
+
+[strings."vat.own-box3"]
+hash = "dd32a822ac3e"
+cy = '''Blwch 3 yn {cell} yw {value}, ond mae blychau 1 a 2 yn adio i {sum}. Dim wedi’i lenwi.'''
+
+[strings."vat.own-box5"]
+hash = "315e79b1a460"
+cy = '''Blwch 5 yn {cell} yw {value}, ond y gwahaniaeth rhwng blychau 3 a 4 yw {sum}. Dim wedi’i lenwi.'''
+
+[strings."vat.own-summary"]
+hash = "59682edf9b21"
+cy = '''Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.'''
+
+[strings."vat.own-hint"]
+hash = "8c26db988254"
+cy = '''Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.'''
+
+[strings."vat.own-file"]
+hash = "666d35970ed1"
+cy = '''Taenlen (.xlsx) neu CSV'''
+
+[strings."vat.own-sheet"]
+hash = "54bf0ebbfb3e"
+cy = '''Dalen'''
+
+[strings."vat.own-cell"]
+hash = "e70bbacc48a4"
+cy = '''Y gell sy’n dal blwch 1'''
+
+[strings."vat.own-fill"]
+hash = "14bdd4db530a"
+cy = '''Llenwi’r blychau'''
+
+[strings."vat.own-box-cell"]
+hash = "35ccbef634a0"
+cy = '''Blwch {box} o {cell}: {value}'''
+
+[strings."vat.own-filled"]
+hash = "0e025cc1c401"
+cy = '''Wedi llenwi’r naw blwch o {file}. Gwiriwch bob un yn erbyn ei gell, yna cyflwynwch.'''
+
+[strings."vat.own-not-workbook"]
+hash = "0199d107f5ad"
+cy = '''Nid yw {file} yn weithlyfr .xlsx nac yn CSV. Dim wedi’i lenwi.'''
+
+[strings."vat.own-choose-cell"]
+hash = "bf9ac35b4aa1"
+cy = '''Dewiswch y ddalen a’r gell sy’n dal blwch 1, yna Llenwi’r blychau.'''
 
 [strings."receipts.field-period-id"]
 hash = "af71f50c376d"
@@ -5306,6 +5486,70 @@ cy = '''Nid oedd modd defnyddio’r ffigurau a anfonwyd o’ch llyfr DIYA-GL: {r
 [strings."widget.books-handoff-sign-in"]
 hash = "18044f42ff77"
 cy = '''Mewngofnodwch a bydd y ffigurau o {file} yn llenwi’r ffurflen hon.'''
+
+[strings."widget.arrival-period"]
+hash = "c72e51fdcb01"
+cy = '''{start} hyd at {end}'''
+
+[strings."widget.arrival-company"]
+hash = "288b035410b3"
+cy = ''', cwmni {number}'''
+
+[strings."widget.arrival-vat-pay"]
+hash = "e5eb234a165e"
+cy = '''Ffurflen TAW ar gyfer {period}, {amount} i’w dalu.'''
+
+[strings."widget.arrival-vat-reclaim"]
+hash = "e0c760da601a"
+cy = '''Ffurflen TAW ar gyfer {period}, {amount} i’w adhawlio.'''
+
+[strings."widget.arrival-vat-nil"]
+hash = "9765f99ca79e"
+cy = '''Ffurflen TAW ar gyfer {period}, dim i’w dalu na’i adhawlio.'''
+
+[strings."widget.arrival-quarterly"]
+hash = "d93020d38da1"
+cy = '''Diweddariad chwarterol Treth Incwm ar gyfer {period}: incwm {income}, treuliau {expenses}.'''
+
+[strings."widget.arrival-annual"]
+hash = "36874954187c"
+cy = '''Ffigurau blynyddol Treth Incwm ar gyfer blwyddyn dreth {year}.'''
+
+[strings."widget.arrival-ct600"]
+hash = "c4acfdd8504e"
+cy = '''Ffurflen Dreth y Cwmni ar gyfer {period}{company}.'''
+
+[strings."widget.arrival-micro"]
+hash = "a3ff9acfe773"
+cy = '''Cyfrifon micro-endid ar gyfer {period}{company}.'''
+
+[strings."widget.arrival-small"]
+hash = "f20b97ff277e"
+cy = '''Cyfrifon cwmni bach ar gyfer {period}{company}.'''
+
+[strings."widget.arrival-sign-in-them"]
+hash = "9c17642eea2c"
+cy = '''Mewngofnodwch i’w gwirio a’u ffeilio.'''
+
+[strings."widget.arrival-sign-in-it"]
+hash = "52638a526af3"
+cy = '''Mewngofnodwch i’w gwirio a’i ffeilio.'''
+
+[strings."widget.arrival-sample"]
+hash = "af88cf9df49c"
+cy = '''Sampl yw hwn, felly ni ellir ei ffeilio.'''
+
+[strings."widget.arrival-check-them"]
+hash = "a126de421744"
+cy = '''Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.'''
+
+[strings."widget.arrival-check-it"]
+hash = "812a5bff419d"
+cy = '''Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.'''
+
+[strings."widget.arrival-label"]
+hash = "f2fca623a62a"
+cy = '''Ffigurau o’ch cofnodion'''
 
 [strings."widget.books-saved-option"]
 hash = "7926f2fb025f"
@@ -31018,6 +31262,10 @@ cy = '''Dyma’r manylion mewngofnodi Porth y Llywodraeth ar gyfer Treth Gorffor
 hash = "8f2e1cc8fd25"
 cy = '''cynhyrchu (production) <span class="calendar-date">yn cyfrifo’r ffigurau ac yn cysylltu â’r ffurflen ar y we</span>'''
 
+[strings."mtd-calendar.production-fills-from-your-records-6a887d"]
+hash = "6a887d366e01"
+cy = '''cynhyrchu (production) <span class="calendar-date">yn llenwi o’ch cofnodion</span>'''
+
 [strings."mtd-calendar.web-form-guide-video-bed877"]
 hash = "bed877807209"
 cy = '''<a href="hmrc/itsa/dashboard.html" data-activity="self-employed">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=xTA24rIopbQ" rel="noopener">Fideo</a> (yn Saesneg)'''
@@ -36862,3 +37110,133 @@ cy = '''Atgyweiriadau a chynnal a chadw'''
 [strings."itsa.result-filed-uk-property-annual"]
 hash = "eaa0d5832aa5"
 cy = '''Cyflwyniad blynyddol eiddo yn y DU'''
+
+# == The guide's VAT group: why the boxes fill only from records; ids guide.vat-records-note* ==
+
+[strings."guide.vat-records-note"]
+hash = "138bf1991b68"
+cy = '''Mae’r naw blwch TAW yn llenwi o’ch cofnodion yn unig, fel taenlen DIY Accounting neu lyfr DIYA-GL. Nid yw CThEF yn derbyn ffigurau sy’n cael eu teipio neu eu copïo i’r Ffurflen, oherwydd rhaid iddynt ei chyrraedd o’ch cofnodion drwy gysylltiad digidol.'''
+
+[strings."guide.vat-records-note-link"]
+hash = "26c4cbbc8307"
+cy = '''Darllenwch Hysbysiad TAW 700/22, adran 3.2.1 (yn agor tudalen Saesneg)'''
+
+[strings."vat.picture-product-se"]
+hash = "32f074477f7f"
+cy = '''Hunangyflogedig'''
+
+[strings."vat.picture-product-ltd"]
+hash = "de4743c87973"
+cy = '''Cwmni'''
+
+[strings."vat.picture-alt-se"]
+hash = "2a5bb438036a"
+cy = '''Tab {sheet} yn {workbook} ym mhecyn Hunangyflogedig DIY Accounting. Mae blychau 1 i 7 y Ffurflen TAW wedi’u marcio.'''
+
+[strings."vat.picture-alt-ltd"]
+hash = "47b8d114815d"
+cy = '''Tab {sheet} yn {workbook} ym mhecyn Cwmni DIY Accounting. Mae naw blwch y Ffurflen TAW wedi’u marcio.'''
+
+[strings."vat.picture-switch"]
+hash = "be73cdba434b"
+cy = '''Eich taenlen'''
+
+[strings."vat.picture-close"]
+hash = "7d9eb7acb13e"
+cy = '''Cau'''
+
+[strings."vat.picture-open"]
+hash = "962e748b51af"
+cy = '''Agor tab {sheet} yn {workbook} yn ei faint llawn'''
+
+[strings."vat.picture-dialog-heading"]
+hash = "6b3024ab89a1"
+cy = '''Tab {sheet} yn {workbook}'''
+
+[strings."vat.picture-caption"]
+hash = "aef0ff345106"
+cy = '''Gollyngwch y zip pecyn, neu {workbook} gyda’r gweithlyfrau eraill o’r un ffolder. Ni chaiff {workbook} ar ei ben ei hun ei ddarllen.'''
+
+[strings."diya-gl-book.title"]
+hash = "a75437b72983"
+cy = '''Eich llyfr DIYA-GL - DIY Accounting Submit'''
+
+[strings."diya-gl-book.your-diya-gl-book-39ae57"]
+hash = "39ae572ed4d2"
+cy = '''Eich llyfr DIYA-GL'''
+
+[strings."diya-gl-book.the-copy-diy-accounting-submit-kept-1cc6c1"]
+hash = "1cc6c1c2402a"
+cy = '''Y copi a gadwodd DIY Accounting Submit yn y porwr hwn'''
+
+[strings."diya-gl-book.diy-accounting-submit-has-a-copy-986995"]
+hash = "9869951b4777"
+cy = '''Mae gan DIY Accounting Submit gopi o’r llyfr DIYA-GL hwn'''
+
+[strings."diya-gl-book.diy-accounting-submit-kept-this-copy-78d22b"]
+hash = "78d22b715790"
+cy = '''Cadwodd DIY Accounting Submit y copi hwn yn y porwr hwn pan wnaethoch ffeilio o’r llyfr DIYA-GL. Agorwch ef ar diya-gl.co.uk, neu lawrlwythwch ef.'''
+
+[strings."diya-gl-book.a-copy-kept-only-in-this-0a5c4b"]
+hash = "0a5c4b36cae3"
+cy = '''Gall y porwr ddileu copi a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan.'''
+
+[strings."diya-gl-book.diy-accounting-submit-holds-no-copy-526cb8"]
+hash = "526cb8cc4eed"
+cy = '''Nid oes gan DIY Accounting Submit gopi o’r llyfr DIYA-GL hwn yn y porwr hwn'''
+
+[strings."diya-gl-book.this-browser-deleted-its-copy-or-647ea6"]
+hash = "647ea6493a02"
+cy = '''Dileodd y porwr hwn ei gopi, neu fe wnaethoch ffeilio o borwr arall. Defnyddiwch y llyfr DIYA-GL a lawrlwythwyd gennych: agorwch ef ar diya-gl.co.uk gydag "Agor ffeil llyfr DIYA-GL".'''
+
+[strings."diya-gl-book.open-a-diya-gl-book-file-f563d9"]
+hash = "f563d9b3faaf"
+cy = '''<a id="bookMissingOpenFile" href="https://diya-gl.co.uk/" rel="noopener">Agor ffeil llyfr DIYA-GL ar diya-gl.co.uk</a>'''
+
+[strings."diya-gl-book.with-resident-pro-your-diya-gl-21a771"]
+hash = "21a7719d91cc"
+cy = '''Gyda Resident Pro, cedwir eich llyfrau DIYA-GL yn eich cyfrif, felly nid oes dim yn cael ei golli pan fydd porwr yn dileu ei gopi. <a id="bookMissingResidentPro" href="bundles.html">Resident Pro</a>'''
+
+[strings."diya-gl-book.this-link-names-no-diya-gl-c47577"]
+hash = "c47577f561cc"
+cy = '''Nid yw’r ddolen hon yn enwi llyfr DIYA-GL'''
+
+[strings."diya-gl-book.open-the-diya-gl-book-from-6d6625"]
+hash = "6d6625e26eb0"
+cy = '''Agorwch y llyfr DIYA-GL o dderbynneb y ffurflen a ffeiliwyd gennych. <a href="hmrc/receipt/receipts.html">Eich derbynebau</a>'''
+
+[strings."receipts.a-copy-of-your-diya-gl-f0adf0"]
+hash = "f0adf00c060b"
+cy = '''Gall y porwr ddileu copi o’ch llyfr DIYA-GL a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan. Mae pob ffurflen TAW a lenwyd o lyfr DIYA-GL yn cysylltu ag ef.'''
+
+[strings."receipts.book-link"]
+hash = "1e9ee27dca2c"
+cy = '''Llyfr DIYA-GL'''
+
+[strings."receipt.book-browser-copy"]
+hash = "2b8ee4acdca9"
+cy = '''Gall y porwr ddileu copi o’ch llyfr DIYA-GL a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan.'''
+
+[strings."receipt.book-open"]
+hash = "61c9669e1dfa"
+cy = '''Agorwch ef yn eich llyfr DIYA-GL'''
+
+[strings."receipt.book-download"]
+hash = "de1297253ca9"
+cy = '''Lawrlwythwch y llyfr DIYA-GL'''
+
+[strings."receipt.book-spreadsheet"]
+hash = "ef6ad9b5fe74"
+cy = '''Lawrlwythwch eich taenlen eto'''
+
+[strings."receipt.book-resident-pro"]
+hash = "04af2e37677e"
+cy = '''Cadwch eich llyfrau DIYA-GL yn eich cyfrif gyda Resident Pro'''
+
+[strings."receipt.book-heading"]
+hash = "d92220d49e8b"
+cy = '''Eich llyfr DIYA-GL ar gyfer y ffurflen hon'''
+
+[strings."ch.revision.status-simulator"]
+hash = "604e785d9451"
+cy = '''Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd Tŷ’r Cwmnïau. Nid oes dim yn cyrraedd Tŷ’r Cwmnïau.'''
