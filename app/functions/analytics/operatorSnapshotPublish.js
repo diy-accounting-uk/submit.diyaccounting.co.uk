@@ -1722,7 +1722,9 @@ export function retentionCohortTable({ rows }) {
  * The charts the dashboard draws. A mode is one set of lines; a chart with two modes (activities:
  * started and completed) shows one at a time. `total` names the sum-of-components line, or is
  * null where the components are steps or measures that do not add up. `maxComponents` folds the
- * smallest components into "Other", apart from the ids `neverFolded` lists.
+ * smallest components into "Other", apart from the ids `neverFolded` lists. `defaultMode` names the
+ * mode a chart opens on and `defaultRange` the range ("daily" or "hourly"); without them it opens on
+ * its first mode and on 90 days by day.
  */
 export function buildDailyChartDefinitions() {
   const labels = activityLabels();
@@ -2016,6 +2018,8 @@ export function buildDailyChartDefinitions() {
       objectiveId: "conversion-to-paid",
       title: "Conversion to paid",
       unit: "gbp",
+      defaultMode: "contribution",
+      defaultRange: "hourly",
       note: "Revenue per day in pounds, by where the money came from; Passes issued is a count of passes per day. Each day is a UTC day.",
       modes: [
         {
@@ -3160,12 +3164,14 @@ export async function buildDailyCharts({
 
   const charts = definitions
     .filter((definition) => !failedChartIds.has(definition.id))
-    .map(({ id, objectiveId, title, unit, note }) => ({
+    .map(({ id, objectiveId, title, unit, note, defaultMode, defaultRange }) => ({
       id,
       objectiveId,
       title,
       unit,
       ...(note ? { note } : {}),
+      ...(defaultMode ? { defaultMode } : {}),
+      ...(defaultRange ? { defaultRange } : {}),
       modes: modeResults.filter((result) => result && result.chartId === id).map((result) => result.mode),
     }));
 

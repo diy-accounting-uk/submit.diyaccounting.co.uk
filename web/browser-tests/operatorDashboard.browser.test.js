@@ -1900,6 +1900,42 @@ test.describe("Operator Dashboard", () => {
       await expect(paid.locator('.chart-legend-item[data-series-id="campaign-1"]')).toBeVisible();
     });
 
+    test("a chart opens on its defaultMode and defaultRange, and a chart without them opens on its first mode and 90 days", async ({
+      page,
+    }) => {
+      const days = FIXTURE_DAILY_CHARTS.days.length;
+      const contribution = {
+        id: "contribution",
+        label: "Contribution",
+        series: [{ id: "contribution", label: "Contribution", values: Array.from({ length: days }, (_, index) => index - 20) }],
+      };
+      const charts = FIXTURE_DAILY_CHARTS.charts.map((chart) =>
+        chart.id === "conversion-to-paid"
+          ? { ...chart, defaultMode: "contribution", defaultRange: "hourly", modes: [...chart.modes, contribution] }
+          : chart,
+      );
+      await setupRoutes(page, { snapshotBody: { ...FIXTURE_SNAPSHOT_WITH_CHARTS, dailyCharts: { ...FIXTURE_DAILY_CHARTS, charts } } });
+      await loadDashboard(page);
+
+      const paid = page.locator('.chart-card[data-chart-id="conversion-to-paid"]');
+      await expect(paid.locator('.chart-mode[data-mode-id="contribution"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(paid.locator('.chart-mode[data-mode-id="revenue"]')).toHaveAttribute("aria-pressed", "false");
+      const shortRange = paid.locator('.chart-range-option[data-range="hourly"]');
+      await expect(shortRange).toHaveAttribute("aria-pressed", "true");
+      await expect(shortRange).toHaveText("14 days, by day");
+      await expect(paid.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "false");
+      await expect(paid.locator("svg")).toHaveAttribute("aria-label", /daily over the last 14 days/);
+      const points = await paid.locator("polyline.chart-line").first().getAttribute("points");
+      expect(points.trim().split(" ")).toHaveLength(14);
+
+      const costs = page.locator('.chart-card[data-chart-id="low-running-cost"]');
+      await expect(costs.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "true");
+      await expect(costs.locator("svg")).toHaveAttribute("aria-label", /daily over the last 90 days/);
+      const activities = page.locator('.chart-card[data-chart-id="activity-started-and-completed"]');
+      await expect(activities.locator(".chart-mode").first()).toHaveAttribute("aria-pressed", "true");
+      await expect(activities.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "true");
+    });
+
     test("shows the range switch on every graph and keeps its state when the tab changes", async ({ page }) => {
       await setupRoutes(page, { snapshotBody: FIXTURE_SNAPSHOT_WITH_CHARTS });
       await loadDashboard(page);

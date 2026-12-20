@@ -1958,6 +1958,32 @@ describe("operatorSnapshotPublish", () => {
       expect(queries.find((sql) => sql.includes("FROM   v_retention_cohorts_monthly"))).toContain("actor_class = 'customer'");
     });
 
+    test("the Conversion to paid chart publishes its opening mode and range, and the other charts publish neither", async () => {
+      mockAthenaSend.mockImplementation((command) => {
+        switch (command.constructor.name) {
+          case "StartQueryExecutionCommand":
+            return Promise.resolve({ QueryExecutionId: "q" });
+          case "GetQueryExecutionCommand":
+            return Promise.resolve({ QueryExecution: { Status: { State: "SUCCEEDED" } } });
+          default:
+            return Promise.resolve({ ResultSet: resultSetOfRows(["day", "component", "value"], [[END_DAY, "x", "1"]]) });
+        }
+      });
+
+      const { dailyCharts } = await buildDailyCharts({ workGroup: "wg", database: "db", endDay: END_DAY });
+
+      const paid = dailyCharts.charts.find((chart) => chart.id === "conversion-to-paid");
+      expect(paid.defaultMode).toBe("contribution");
+      expect(paid.defaultRange).toBe("hourly");
+      expect(paid.modes.map((mode) => mode.id)).toContain("contribution");
+      const others = dailyCharts.charts.filter((chart) => chart.id !== "conversion-to-paid");
+      expect(others.length).toBeGreaterThan(0);
+      for (const chart of others) {
+        expect(chart, chart.id).not.toHaveProperty("defaultMode");
+        expect(chart, chart.id).not.toHaveProperty("defaultRange");
+      }
+    });
+
     test("the Retention table and graph read the same rolling definition of returning submitters", () => {
       const retention = OBJECTIVE_DEFINITIONS.find((objective) => objective.id === "retention");
       const returning = retention.observations.find((observation) => observation.id === "returning-submitters");

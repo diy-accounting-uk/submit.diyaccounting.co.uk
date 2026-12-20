@@ -596,7 +596,8 @@ function renderChartCard(chart, days, hours) {
     0,
     chart.modes.findIndex((mode) => mode.id === chart.defaultMode),
   );
-  const state = { chart, days, hours, range: "daily", modeIndex: openingMode, hidden: initiallyHidden(chart, openingMode), card };
+  const openingRange = RANGES.some(([range]) => range === chart.defaultRange) ? chart.defaultRange : "daily";
+  const state = { chart, days, hours, range: openingRange, modeIndex: openingMode, hidden: initiallyHidden(chart, openingMode), card };
 
   if (chart.modes.length > 1) {
     const tabs = document.createElement("div");
