@@ -218,12 +218,12 @@ Order:
 | PRA2 | NMK11, UK property fields read-only | same | Rent-a-room rents move to "from records" after PRA2. The brought-forward finance cost stays typed (decision 6) |
 | PRA3 | NMK13, foreign property from a DIYA-GL book | same | PRA3 is NMK13's library half (decision 4). NMK13 keeps the Submit pages, the hand-off kind and the property details lookup |
 | PRA6, PRA7 | NMK12, NMK14 | same | Income Tax property tests and videos use PRA7's example |
-| PRA5 | DGU1, a saved record per DIYA-GL book | `PLAN_PRODUCT_DIYA_GL_USABILITY.md` (mako) | PRA5 runs after DGU1 |
+| PRA5 | DGU1, a saved record per DIYA-GL book | `PLAN_PRODUCT_DIYA_GL_USABILITY.md` | PRA5 runs after DGU1 |
 | PRA5 | DGU4, kind of business first | same | The property question is one more field of DGU4's form |
-| PRA5 | DGU14, names; DGU15, no dead forms | same (narwhal) | Property names follow DGU14; the Property view shows only when the book has property accounts |
-| PRA5 | DGU17, the filing step | same (narwhal) | The Property view's button opens DGU17's step with the period chosen |
+| PRA5 | DGU14, names; DGU15, no dead forms | same | Property names follow DGU14; the Property view shows only when the book has property accounts |
+| PRA5 | DGU17, the filing step | same | The Property view's button opens DGU17's step with the period chosen |
 | PRA2 | DGU21, the cash basis | same | PRA2 checks the property cash basis beside DGU21's change |
-| PRA2 | DGU22, journals | same (olive) | The private use adjustment and the balancing charge go in as DGU22 journals on 4106 and 4107 |
+| PRA2 | DGU22, journals | same | The private use adjustment and the balancing charge go in as DGU22 journals on 4106 and 4107 |
 | PRA4 | `PLAN_PRODUCT_SPREADSHEETS_SPRUCE_UP.md` | — | A property tab in the templates goes there if decision 3 is (b) |
 
 ## Decisions for the operator

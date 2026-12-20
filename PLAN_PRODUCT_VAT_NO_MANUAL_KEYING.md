@@ -518,14 +518,14 @@ Order:
 | NMK | Overlapping task | Plan | Wave set and wave | What to do |
 |---|---|---|---|---|
 | NMK3, NMK6 | DGU1, a saved record per DIYA-GL book | `PLAN_PRODUCT_DIYA_GL_USABILITY.md` | pulsar, spreadsheets W1 shell | NMK3 saves each summary book as its own record, so it runs after DGU1 |
-| NMK3 | DGU13, the File menu and "Saved on this device" | same | narwhal, shell wave | Screen 3 uses DGU13's save status when it is on `main`; until then the view shows its own status line |
-| NMK3 | DGU16, the Resident Pro price from the generated config | same | narwhal, shell wave | The upsell reads the same config; if NMK3 lands first, it adds the generator that DGU16 then reuses |
-| NMK3, NMK10 | DGU17, the filing step on diya-gl.co.uk | same | narwhal, shell wave | One filing dialog: route 3's "File with DIY Accounting Submit" opens DGU17's step with the period already chosen |
+| NMK3 | DGU13, the File menu and "Saved on this device" | same | none | Screen 3 uses DGU13's save status when it is on `main`; until then the view shows its own status line |
+| NMK3 | DGU16, the Resident Pro price from the generated config | same | none | The upsell reads the same config; if NMK3 lands first, it adds the generator that DGU16 then reuses |
+| NMK3, NMK10 | DGU17, the filing step on diya-gl.co.uk | same | none | One filing dialog: route 3's "File with DIY Accounting Submit" opens DGU17's step with the period already chosen |
 | NMK4, NMK6, NMK11 | DGU18, Submit names the figures it received | same | pulsar, W2 handoff | Same files (`books-import.js`, `auth-url-builder.js`); NMK6's book and id ride in DGU18's sign-in carry |
-| NMK10, NMK11 | DGU22, opening balances and the journal form | same | olive, shell wave | Year-end adjustments and BSAS lines are DGU22 journals |
-| NMK10 | AIP4, `setOpeningBalances` | `PLAN_GROWTH_KNOWLEDGE_BASE.md` | lemur, edits wave | The sparse book's later opening balances use this edit |
-| NMK8, NMK14 | YT19 to YT21, the call to action, the end ask and the end card | `PLAN_GROWTH_YOUTUBE.md` | lemur, engage wave | The re-recorded scripts carry YT19 to YT21's steps |
-| NMK8, NMK14 | YT22 and YT23, the course and "from scratch" videos | same | mako, course and from-scratch waves | YT23's VAT and Self Assessment videos are route 3; `submit-return` and `itsa-quarterly-update` become them or link to them |
+| NMK10, NMK11 | DGU22, opening balances and the journal form | same | none | Year-end adjustments and BSAS lines are DGU22 journals |
+| NMK10 | AIP4, `setOpeningBalances` | `PLAN_GROWTH_KNOWLEDGE_BASE.md` | none | The sparse book's later opening balances use this edit |
+| NMK8, NMK14 | YT19 to YT21, the call to action, the end ask and the end card | `PLAN_GROWTH_YOUTUBE.md` | none | The re-recorded scripts carry YT19 to YT21's steps |
+| NMK8, NMK14 | YT22 and YT23, the course and "from scratch" videos | same | none | YT23's VAT and Self Assessment videos are route 3; `submit-return` and `itsa-quarterly-update` become them or link to them |
 
 ### Task entries
 

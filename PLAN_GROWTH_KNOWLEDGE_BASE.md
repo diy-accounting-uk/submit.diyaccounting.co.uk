@@ -11,7 +11,7 @@
 
 ## Status
 
-Started 2026-12-17. Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds AIP1 to AIP8, KBA6, KBA11, KBA12 and the privacy-notice sentence of decision 2, and KBA19 runs beside it; `WAVE_SET_MAKO.md` builds AIP9, and KBA1 runs beside mako; OAIP1 and AIP10 follow. This plan holds ideas. No KBA task is on `NEXT.md`, and none starts until the operator picks it. The tools that the first customer case needed are AIP1 to AIP10 and OAIP1, held in this plan under "Tool tasks". None is on `NEXT.md`, and none starts until the operator says which.
+Started 2026-12-17. No wave set carries its tasks (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped). This plan holds ideas. No KBA task is on `NEXT.md`, and none starts until the operator picks it. The tools that the first customer case needed are AIP1 to AIP10 and OAIP1, held in this plan under "Tool tasks". None is on `NEXT.md`, and none starts until the operator says which.
 
 ## The goal
 

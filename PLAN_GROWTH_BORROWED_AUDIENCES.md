@@ -21,7 +21,7 @@
 
 Opened 2026-12-13. LKD1, BA1, BA2 and BA6 are drafted (in `../private.diyaccounting.co.uk/strategy/marketing/`); OLKD1, OBA1, OBA2 and OBA6, the operator's posts, are held off the board (operator, 2026-12-15). Each can go out now: BA2's two help-text fixes shipped in diya-gl 1.2.116 (2026-12-14, recorded in the draft); OBA1 needs a new posting time, OBA2 the operator's own words, OBA6 a Welsh reader. Keep the posts on different days, in "Held off the board" at the end; VXL1 is public (https://youtu.be/Hh5cqhoh0t0). BA2 (Show HN), BA1 (r/ClaudeAI) and BA6 (Cymraeg on Bluesky and Mastodon) are the next three posts, chosen to differ on topic, currency and platform from LKD1 and from each other (operator, 2026-12-13). The other candidates from the strategy, held off the board until the operator picks them. Each candidate is one cell of topic × currency × platform; the strategy's "The cube" names the venues by platform. The strategy, its reasoning and the table of audiences are in `../private.diyaccounting.co.uk/strategy/marketing/STRATEGY_BORROWED_AUDIENCES.md`.
 
-Wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19) builds none of its tasks: OLKD1, OBA1, OBA2 and OBA6 are the operator's posts, and BA3 to BA13 stay held (operator, 2026-12-19).
+No wave set carries its tasks (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped). OLKD1, OBA1, OBA2 and OBA6 are the operator's posts, and BA3 to BA13 stay held (operator, 2026-12-19).
 
 ## The form
 

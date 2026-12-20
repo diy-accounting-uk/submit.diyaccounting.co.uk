@@ -13,7 +13,7 @@
 
 Held off the board by the operator (2026-12-17): SEC12 to SEC16 live in this plan only (SEC14 and SEC16 done 2026-12-19). No task starts or goes on `NEXT.md` until the operator says so. The findings are in `../private.diyaccounting.co.uk/security/SECURITY_OVERVIEW_2026-12-17.md`, which is private, so each task names its finding there. SO-2's fix is TD43 in `PLAN_OPS_TECH_DEBT.md`, and SO-1's is DEP9 on `NEXT.md`.
 
-SEC12 runs beside wave set `lemur` (`WAVE_SET_LEMUR.md`, operator 2026-12-19); `WAVE_SET_MAKO.md` builds SEC13 and SEC15.
+No wave set carries SEC12, SEC13 or SEC15 (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped).
 
 ## Tasks
 

@@ -3,7 +3,7 @@
 
 # PLAN: wave set `pulsar`
 
-This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. The operator's order is pulsar, then `WAVE_SET_LEMUR.md`. `WAVE_SET_MAKO.md`, `WAVE_SET_NARWHAL.md` and `WAVE_SET_OLIVE.md` are defined too. Each of the four is held and starts only when the operator says start.
+This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. After pulsar the operator plans the next wave sets (operator, 2026-12-20).
 
 ## Operator assertions (verbatim, 2026-12-20)
 
@@ -13,7 +13,7 @@ The answers to the set's questions:
 
 > "Pulsar first (Recommended)"
 
-> "OPAY2 path only": DGU1 and DGU18 with the VAT tasks of the no-manual-keying plan and the eight board tasks. The other DGU tasks stay in mako, narwhal and olive.
+> "OPAY2 path only": DGU1 and DGU18 with the VAT tasks of the no-manual-keying plan and the eight board tasks. The other DGU tasks stay in their plan.
 
 > "AL197 beside, LIC1 inventory beside" (DEP11 stays out of the set).
 
@@ -33,7 +33,7 @@ All the work that can be done locally, then one ci deployment and one prod deplo
 
 - **submit: 15 tasks.** Board: CIS1, MKT3, DSH3, AL196, RPP2, LOOK3 (`amend-company-accounts`, `start-company-books`). `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`: NMK1, NMK2, NMK4, NMK5, NMK6 (Submit's part), NMK7 (Submit's part), NMK9 (Submit's part), NMK16 (Submit's part). `PLAN_PRODUCT_DIYA_GL_USABILITY.md`: DGU18.
 - **spreadsheets: 7 tasks.** Board: DGC1, OWB1 (the writer's part). `PLAN_PRODUCT_DIYA_GL_USABILITY.md`: DGU1. `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`: NMK3, NMK6 (the spreadsheets part), NMK7 (the screenshots and the VAT tab wording of decision 8), NMK16 (the page for a book that the browser no longer holds).
-- **Beside the set (no pull request):** AL197 (the trails and the trust policies, into `../private.diyaccounting.co.uk/security/AL197_OIDC_ATTEMPTS_2026-12-20.md`); LIC1's inventory and report (moved from lemur; mako and narwhal apply its fixes); OWB1's private parts (`findings.py`, `tools/books/lib/open-year.mjs`, the DIYA book's directors and prior year); NMK9's private part (Q1's comment cites NMK4's lines, after the submit set branch is gated).
+- **Beside the set (no pull request):** AL197 (the trails and the trust policies, into `../private.diyaccounting.co.uk/security/AL197_OIDC_ATTEMPTS_2026-12-20.md`); LIC1's inventory and report (its fixes stay in `PLAN_OPS_PLAN_BATTERIES_NOT_INCLUDED_LICENCE_REVIEW.md`); OWB1's private parts (`findings.py`, `tools/books/lib/open-year.mjs`, the DIYA book's directors and prior year); NMK9's private part (Q1's comment cites NMK4's lines, after the submit set branch is gated).
 
 Decisions 10 and 11 of the no-manual-keying plan apply to NMK3, NMK4 and NMK16: diya-gl.co.uk says "Saved in this browser"; a book route's receipt offers "Download as a spreadsheet package"; the receipts list says the browser-deletion sentence once above the table; the spreadsheet route corrects a line in place; a book that the browser no longer holds opens Submit's own copy from the same browser, then the download and Resident Pro.
 
@@ -42,8 +42,8 @@ Left out of pulsar, with the reason:
 | Task | Reason |
 |---|---|
 | NMK8 | needs NMK4 on prod (test 1); its recordings run on prod. The set after pulsar, with LOOK3's `submit-return` frames |
-| NMK10 to NMK15 | decision 7: the set after pulsar. NMK10 uses lemur's AIP4 and olive's DGU22 |
-| DGU3 to DGU17, DGU20 to DGU22 | the operator's scope answer; they stay in mako, narwhal and olive |
+| NMK10 to NMK15 | decision 7: the set after pulsar. NMK10 uses AIP4 (`PLAN_GROWTH_KNOWLEDGE_BASE.md`) and DGU22 |
+| DGU3 to DGU17, DGU20 to DGU22 | the operator's scope answer; they stay in `PLAN_PRODUCT_DIYA_GL_USABILITY.md` |
 | DGU19 | blocked on GLP14 of `PLAN_PRODUCT_DIYA_LEDGER.md` |
 | DEP11 | the operator's answer; in no set |
 | RCP1, AL48, CHP1, DSH2, CPA2, AL51 | each waits on a customer event on prod, with no file to change |
