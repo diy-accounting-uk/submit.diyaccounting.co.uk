@@ -39,3 +39,27 @@ test("lazy images far below the first screen have loaded after loadAllImages", a
   }));
   expect(states).toEqual({ loaded: 12, scrollY: 0 });
 });
+
+test("loadAllImages waits for each image to decode, so an async-decoded picture is painted in the capture", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.decoded = [];
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () {
+      return decode.call(this).then(() => window.decoded.push(this.alt));
+    };
+  });
+  await page.route("http://localhost:3000/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith(".png")) {
+      await route.fulfill({ status: 200, contentType: "image/png", body: IMAGE });
+      return;
+    }
+    const body = `<!doctype html><html><body><img decoding="async" loading="lazy" src="/tab.png" alt="the Q3 tab" width="192" height="192"></body></html>`;
+    await route.fulfill({ status: 200, contentType: "text/html", body });
+  });
+  await page.goto("http://localhost:3000/picture.html", { waitUntil: "load" });
+
+  await loadAllImages(page);
+
+  expect(await page.evaluate(() => window.decoded)).toEqual(["the Q3 tab"]);
+});

@@ -150,6 +150,25 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     await expect(bookLinks).toHaveAttribute("href", `https://diya-gl.co.uk/ltd.html?open=${BOOK_ID}`);
   });
 
+  for (const width of [1440, 320]) {
+    test(`at ${width} px the book link stands apart from the download arrow and keeps its words on one line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSite(page);
+      await page.goto(`${SITE}/hmrc/receipt/receipts.html`, { waitUntil: "domcontentloaded" });
+      const link = page.locator("#receiptsTable .receipt-book-link");
+      await expect(link).toBeVisible();
+      const placed = await link.evaluate((bookLink) => {
+        const arrow = bookLink.previousElementSibling.getBoundingClientRect();
+        const box = bookLink.getBoundingClientRect();
+        const lineHeight = parseFloat(getComputedStyle(bookLink).lineHeight);
+        const sameLine = Math.abs(box.top - arrow.top) < 4;
+        return { gap: sameLine ? box.left - arrow.right : null, lines: Math.round(box.height / lineHeight) };
+      });
+      if (placed.gap !== null) expect(placed.gap).toBeGreaterThanOrEqual(8);
+      expect(placed.lines).toBe(1);
+    });
+  }
+
   test("a list with no book shows no sentence", async ({ page }) => {
     await serveSite(page, { receipts: [LISTED[1]] });
     await page.goto(`${SITE}/hmrc/receipt/receipts.html`, { waitUntil: "domcontentloaded" });

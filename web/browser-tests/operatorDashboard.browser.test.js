@@ -1817,6 +1817,10 @@ test.describe("Operator Dashboard", () => {
       await expect(paid.locator("svg")).toHaveAttribute("aria-label", /daily over the last 14 days/);
       const points = await paid.locator("polyline.chart-line").first().getAttribute("points");
       expect(points.trim().split(" ")).toHaveLength(14);
+      await paid.screenshot({ path: "target/screenshots/operator-dashboard-conversion-to-paid-1280.png" });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await paid.screenshot({ path: "target/screenshots/operator-dashboard-conversion-to-paid-390.png" });
+      await page.setViewportSize({ width: 1280, height: 900 });
 
       const costs = page.locator('.chart-card[data-chart-id="low-running-cost"]');
       await expect(costs.locator('.chart-range-option[data-range="daily"]')).toHaveAttribute("aria-pressed", "true");

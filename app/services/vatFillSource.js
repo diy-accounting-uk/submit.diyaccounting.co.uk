@@ -8,6 +8,12 @@
 
 export const VAT_FILL_ROUTES = ["spreadsheet", "diya-gl-book", "summary-entry", "mcp-link", "own-spreadsheet"];
 
+// The two refusals a person can read on the VAT form, so they name the boxes and the records.
+export const MISSING_FILL_SOURCE =
+  "The return does not say which records the nine boxes came from. HMRC does not permit typed figures: fill the boxes from your records and send the return again";
+export const TYPED_FILL_SOURCE =
+  "The nine boxes were typed. HMRC does not permit typed figures in a VAT return: fill the boxes from your records and send the return again";
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FIELD_CHECKS = {
   route: (value) => VAT_FILL_ROUTES.includes(value),
@@ -28,7 +34,7 @@ const FIELD_CHECKS = {
  */
 export function validatedVatFillSource(fillSource, errorMessages) {
   if (fillSource === undefined || fillSource === null) {
-    errorMessages.push("Missing fillSource - the nine boxes fill only from your records, because HMRC does not permit typed figures");
+    errorMessages.push(MISSING_FILL_SOURCE);
     return null;
   }
   if (typeof fillSource !== "object" || Array.isArray(fillSource)) {
@@ -37,7 +43,7 @@ export function validatedVatFillSource(fillSource, errorMessages) {
   }
   const faults = [];
   if (!("route" in fillSource)) faults.push("Missing fillSource.route");
-  if (fillSource.route === "typed") faults.push("A typed fillSource is refused - HMRC does not permit typed figures in a VAT return");
+  if (fillSource.route === "typed") faults.push(TYPED_FILL_SOURCE);
   for (const [field, value] of Object.entries(fillSource)) {
     const check = FIELD_CHECKS[field];
     if (!check) faults.push(`Unknown fillSource field '${String(field).slice(0, 40)}'`);

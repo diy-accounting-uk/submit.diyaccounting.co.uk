@@ -612,10 +612,13 @@ details.form-fold > summary > h4.form-fold__title {
   min-width: 0;
 }
 
+/* Both cards' headings match; the quick-entry card's h4 sits inside a .form-section, whose h4 rule
+   comes later in the cascade, so the card rule names the section too. */
 .vat-route-card h2,
-.vat-route-card h4 {
-  margin-top: 0;
+.form-section .vat-route-card h4 {
+  margin: 0 0 var(--space-3);
   font-size: var(--step-1);
+  color: var(--c-ink);
 }
 
 .vat-route-card .books-import {
@@ -637,6 +640,11 @@ details.form-fold > summary > h4.form-fold__title {
 .vat-box-pending {
   color: var(--c-ink-muted);
   font-style: italic;
+}
+
+/* A filled box is a statement line: its figure ends at the right edge, under box 5's pay-by line. */
+.vat-boxes--filled .input-prefix--amount {
+  max-width: none;
 }
 
 .vat-boxes--filled .input-prefix .prefix {

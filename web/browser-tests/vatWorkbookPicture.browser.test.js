@@ -68,7 +68,13 @@ async function openVatPage(page, options) {
   await expect(page.locator("#vatWorkbookPictureImage")).toBeVisible();
 }
 
+// decode() settles for the image's current source, so a check made just after a product switch waits
+// for the new picture and not the one it replaces.
 async function expectPictureLoaded(image) {
+  await image.evaluate((img) => {
+    img.loading = "eager";
+    return img.decode().catch(() => {});
+  });
   await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
 }
 

@@ -29,15 +29,22 @@ const body = document.body;
 body.className = `brand-${section.brand} card card--${shape}${compact ? " card--compact" : ""}`;
 body.style.setProperty("--u", `${Math.min(size.width, size.height) / 100}px`);
 
+// A non-breaking hyphen keeps a product name such as DIYA-GL whole at any width.
+const unbroken = (text) => text.replace(/DIYA-GL/g, "DIYA\u2011GL");
 const markName = section.id === "limited" ? section.name : `${section.name}™`;
-document.getElementById("cardWordmark").textContent = markName;
-document.getElementById("cardHeadline").textContent = set.image.headline;
+const wordmark = document.getElementById("cardWordmark");
+wordmark.textContent = unbroken(markName);
+document.getElementById("cardHeadline").textContent = unbroken(set.image.headline);
+// A brand's own card has the brand name as its headline: the wordmark above it would say it twice.
+if (set.image.headline.replace("™", "") === section.name) wordmark.style.visibility = "hidden";
 document.getElementById("cardSubline").textContent = set.image.subline;
 document.getElementById("cardHost").textContent = new URL(section.site).hostname;
 
 await document.fonts.ready;
 
 const headline = document.getElementById("cardHeadline");
+// The headline breaks only between words, so a word too wide for the card shrinks the headline.
+headline.style.overflowWrap = "normal";
 let fontPx = parseFloat(getComputedStyle(headline).fontSize);
 const overflows = () => headline.scrollHeight > headline.clientHeight + 1 || headline.scrollWidth > headline.clientWidth + 1;
 while (overflows() && fontPx > 4) {

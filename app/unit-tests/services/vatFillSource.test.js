@@ -3,7 +3,7 @@
 
 import { describe, test, expect } from "vitest";
 
-import { VAT_FILL_ROUTES, validatedVatFillSource } from "@app/services/vatFillSource.js";
+import { MISSING_FILL_SOURCE, TYPED_FILL_SOURCE, VAT_FILL_ROUTES, validatedVatFillSource } from "@app/services/vatFillSource.js";
 
 const SHA = "a".repeat(64);
 
@@ -43,13 +43,11 @@ describe("validatedVatFillSource", () => {
     for (const absent of [undefined, null]) {
       const errors = [];
       expect(validatedVatFillSource(absent, errors)).toBeNull();
-      expect(errors).toEqual([
-        "Missing fillSource - the nine boxes fill only from your records, because HMRC does not permit typed figures",
-      ]);
+      expect(errors).toEqual([MISSING_FILL_SOURCE]);
     }
     const errors = [];
     expect(validatedVatFillSource({ route: "typed" }, errors)).toBeNull();
-    expect(errors).toEqual(["A typed fillSource is refused - HMRC does not permit typed figures in a VAT return"]);
+    expect(errors).toEqual([TYPED_FILL_SOURCE]);
     expect(VAT_FILL_ROUTES).not.toContain("typed");
   });
 
@@ -59,7 +57,7 @@ describe("validatedVatFillSource", () => {
       [{ route: "spreadsheet", sheet: "VATQtr1" }, "Unknown fillSource field 'sheet'"],
       [{ route: "spreadsheet", fileSha256: "XYZ" }, "Invalid fillSource.fileSha256"],
       [{ fileName: "a.xlsx" }, "Missing fillSource.route"],
-      [{ route: "typed", fileName: "a.xlsx" }, "A typed fillSource is refused - HMRC does not permit typed figures in a VAT return"],
+      [{ route: "typed", fileName: "a.xlsx" }, TYPED_FILL_SOURCE],
       [{ route: "spreadsheet", periodEnd: "31/03/2026" }, "Invalid fillSource.periodEnd"],
       [{ route: "diya-gl-book", product: "partnership" }, "Invalid fillSource.product"],
       ["spreadsheet", "Invalid fillSource - must be an object"],

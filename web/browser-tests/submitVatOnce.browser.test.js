@@ -170,6 +170,25 @@ test.describe("VAT return sent once", () => {
     });
   }
 
+  test("the row naming the records the figures came from is ruled off from box 9", async ({ page }) => {
+    const returnAnswer = { status: 200, body: { receipt: FILED.body, receiptId: "2026-11-27T12:00:01.000Z-123456789012" } };
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+    await fillReturn(page);
+    await page.locator("#submitBtn").click();
+    const source = page.locator("#filedFillSourceItem");
+    await expect(source).toBeVisible();
+    const gap = await source.evaluate((item) => {
+      const style = getComputedStyle(item);
+      const lastBox = document.querySelector("#filedFigures .receipt-item:last-child");
+      return {
+        rule: style.borderTopStyle,
+        space: item.getBoundingClientRect().top - lastBox.getBoundingClientRect().bottom,
+      };
+    });
+    expect(gap.rule).toBe("solid");
+    expect(gap.space).toBeGreaterThanOrEqual(8);
+  });
+
   test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);

@@ -73,7 +73,10 @@
         expenses: money(sumOf(figures.periodExpenses)),
       }),
     "itsa-annual": ({ period }) =>
-      siteText("widget.arrival-annual", "Income Tax annual figures for the {year} tax year.", { year: period.taxYear }),
+      // A non-breaking hyphen keeps a tax year such as 2025-26 on one line.
+      siteText("widget.arrival-annual", "Income Tax annual figures for the {year} tax year.", {
+        year: String(period.taxYear).replace("-", "\u2011"),
+      }),
     "ct600": ({ period, figures }) =>
       siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),

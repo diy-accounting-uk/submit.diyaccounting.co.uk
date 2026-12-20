@@ -112,6 +112,19 @@ test.describe("the nine boxes fill from the records", () => {
         await expect(page.locator("#vatQuickEntryLink")).toBeVisible();
         expect(await axeViolations(page, [".vat-routes", "#vatBoxes"])).toEqual([]);
         await expectNoSidewaysScroll(page);
+        const headings = await page.evaluate(() =>
+          ["#booksImportHeading", "#vatQuickEntryHeading"].map((selector) => {
+            const heading = document.querySelector(selector);
+            const card = heading.closest(".vat-route-card");
+            const style = getComputedStyle(heading);
+            return {
+              fontSize: style.fontSize,
+              color: style.color,
+              offset: Math.round(heading.getBoundingClientRect().top - card.getBoundingClientRect().top),
+            };
+          }),
+        );
+        expect(headings[1]).toEqual(headings[0]);
         await page.locator(".vat-routes").screenshot({ path: `${SCREENSHOT_DIR}/routes-${width}-${scheme}.png` });
         await page.locator("#vatBoxes").screenshot({ path: `${SCREENSHOT_DIR}/empty-${width}-${scheme}.png` });
 
@@ -123,6 +136,11 @@ test.describe("the nine boxes fill from the records", () => {
         await expect(page.locator("#vatFillSourceLine")).toContainText("harbour-cafe.diya-gl.zip");
         expect(await axeViolations(page, ["#vatBoxes", "#vatFillSourceDetail"])).toEqual([]);
         await expectNoSidewaysScroll(page);
+        const edges = await page.evaluate(() => ({
+          payBy: document.getElementById("vatPayBy").getBoundingClientRect().right,
+          figures: [...document.querySelectorAll("#vatBoxes .input-prefix input")].map((input) => input.getBoundingClientRect().right),
+        }));
+        for (const right of edges.figures) expect(Math.abs(right - edges.payBy)).toBeLessThanOrEqual(2);
         await page.locator("#vatBoxes").screenshot({ path: `${SCREENSHOT_DIR}/filled-${width}-${scheme}.png` });
       });
     }

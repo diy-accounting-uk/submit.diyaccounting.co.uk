@@ -118,6 +118,12 @@ caption {
   margin-left: var(--space-3);
 }
 
+/* The book link stands apart from the download arrow before it, and its two words stay together. */
+.results-table td.receipt-cell .receipt-book-link {
+  margin-left: var(--space-3);
+  white-space: nowrap;
+}
+
 .results-table td.action-column {
   display: flex;
   flex-wrap: wrap;
@@ -312,6 +318,13 @@ caption {
   border-bottom: none;
   margin-bottom: 0;
   padding-bottom: 0;
+}
+
+/* The last filed box drops its rule as the last item of its list, so a row after the list draws it. */
+#filedFigures + .receipt-item {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--c-rule-subtle);
 }
 
 /* A receipt's value sits at the right edge whether it shares the line with its label or not. A value too

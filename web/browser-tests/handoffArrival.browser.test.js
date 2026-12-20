@@ -73,7 +73,7 @@ const KINDS = [
     name: "Income Tax annual figures",
     page: "/hmrc/itsa/annualSubmission.html",
     handoff: handoffOf("itsa-annual", { taxYear: "2025-26" }, { allowances: { annualInvestmentAllowance: 1500 }, adjustments: {} }),
-    summary: "Income Tax annual figures for the 2025-26 tax year.",
+    summary: "Income Tax annual figures for the 2025\u201126 tax year.",
     signedOut: "Sign in to check and file it.",
     signedIn: "Check it in the form below, then file it.",
   },

@@ -805,8 +805,8 @@ describe("hmrcVatReturnPost extractAndValidateParameters fillSource", () => {
   });
 
   for (const [name, fillSource, reason] of [
-    ["no fill source", undefined, "Missing fillSource - the nine boxes fill only from your records"],
-    ["a typed fill source", { route: "typed" }, "A typed fillSource is refused - HMRC does not permit typed figures"],
+    ["no fill source", undefined, "The return does not say which records the nine boxes came from"],
+    ["a typed fill source", { route: "typed" }, "The nine boxes were typed. HMRC does not permit typed figures"],
   ]) {
     test(`a return with ${name} is a 400 that names the reason, and nothing reaches HMRC`, async () => {
       Object.assign(process.env, setupTestEnv());
