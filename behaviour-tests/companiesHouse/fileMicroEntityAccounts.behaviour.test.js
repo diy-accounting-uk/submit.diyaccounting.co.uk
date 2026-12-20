@@ -11,6 +11,7 @@ import {
   addOnPageLogging,
   getEnvVarAndLog,
   isSyntheticMode,
+  longDateText,
   runLocalDynamoDb,
   runLocalHttpServer,
   runLocalOAuth2Server,
@@ -606,7 +607,7 @@ test("Click through: amend micro-entity accounts from the receipt, download them
   await dropCorrectedBookOnTheRevision(
     page,
     changedBook,
-    `for the period ${accounts.periodStart} to ${accounts.periodEnd}.`,
+    `for the period ${longDateText(accounts.periodStart)} to ${longDateText(accounts.periodEnd)}.`,
     screenshotPath,
   );
   await describeTheRevision(
@@ -647,7 +648,7 @@ test("Click through: file micro-entity accounts from a book, amend them from a c
   await fillAccountsFormFromBook(
     page,
     bookZipFile,
-    "for the period 2025-04-01 to 2026-03-31.",
+    "for the period 1 April 2025 to 31 March 2026.",
     { currentFixedAssets: "208990" },
     screenshotPath,
   );
@@ -657,7 +658,7 @@ test("Click through: file micro-entity accounts from a book, amend them from a c
   await verifyFilingAccepted(page, screenshotPath);
   await openFilingCustomerCopy(page, screenshotPath);
   await amendFiledAccountsFromCopy(page, screenshotPath);
-  await dropCorrectedBookOnTheRevision(page, correctedBookZipFile, "for the period 2025-04-01 to 2026-03-31.", screenshotPath);
+  await dropCorrectedBookOnTheRevision(page, correctedBookZipFile, "for the period 1 April 2025 to 31 March 2026.", screenshotPath);
   await describeTheRevision(
     page,
     {
@@ -688,7 +689,7 @@ test("Click through: file micro-entity accounts from a book and see the filing a
   await fillAccountsFormFromBook(
     page,
     bookZipFile,
-    "for the period 2025-04-01 to 2026-03-31.",
+    "for the period 1 April 2025 to 31 March 2026.",
     {
       periodStart: "2025-04-01",
       periodEnd: "2026-03-31",
@@ -728,7 +729,7 @@ test("Click through: file micro-entity accounts from a book with a year-end accr
   await fillAccountsFormFromBook(
     page,
     bookZipFile,
-    "for the period 2025-04-01 to 2026-03-31.",
+    "for the period 1 April 2025 to 31 March 2026.",
     {
       periodStart: "2025-04-01",
       periodEnd: "2026-03-31",
@@ -769,7 +770,7 @@ test("Click through: file micro-entity accounts from an iXBRL accounts document 
   await fillAccountsFormFromBook(
     page,
     ixbrlFile,
-    "(FRS 102 2026 taxonomy) for the period 2025-04-01 to 2026-03-31.",
+    "(FRS 102 2026 taxonomy) for the period 1 April 2025 to 31 March 2026.",
     {
       periodStart: "2025-04-01",
       periodEnd: "2026-03-31",
@@ -828,7 +829,7 @@ test("Click through: file small company accounts from a book and see the filing 
   await fillAccountsFormFromBook(
     page,
     bookZipFile,
-    "for the period 2025-04-01 to 2026-03-31.",
+    "for the period 1 April 2025 to 31 March 2026.",
     {
       periodStart: "2025-04-01",
       periodEnd: "2026-03-31",
@@ -876,7 +877,7 @@ test("Click through: file small company accounts from a book with a provision, a
   await fillAccountsFormFromBook(
     page,
     bookZipFile,
-    "for the period 2025-04-01 to 2026-03-31.",
+    "for the period 1 April 2025 to 31 March 2026.",
     {
       currentFixedAssets: "213790",
       priorFixedAssets: "188302",
@@ -950,7 +951,7 @@ test("Click through: file small company accounts from a rolled book, with last y
   await fillAccountsFormFromBook(
     page,
     bookZipFile,
-    "for the period 2025-04-01 to 2026-03-31.",
+    "for the period 1 April 2025 to 31 March 2026.",
     {
       periodStart: "2025-04-01",
       periodEnd: "2026-03-31",

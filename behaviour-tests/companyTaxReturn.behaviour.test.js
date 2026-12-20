@@ -296,7 +296,7 @@ test("Click through: file a micro-entity's Company Tax Return from an iXBRL acco
     page,
     {
       ixbrlFile,
-      expectedStatus: "(FRS 102 2026 taxonomy) for the period 2025-04-01 to 2026-03-31.",
+      expectedStatus: "(FRS 102 2026 taxonomy) for the period 1 April 2025 to 31 March 2026.",
       utr: FIXTURE_UTR,
       declarantName: "Antony Christopher Cartwright",
     },

@@ -20,6 +20,7 @@ import {
   addOnPageLogging,
   createHmrcTestUser,
   getEnvVarAndLog,
+  longDateText,
   runLocalDynamoDb,
   runLocalHttpServer,
   runLocalOAuth2Server,
@@ -153,7 +154,7 @@ test("the assistant derives a VAT return, hands the figures to the browser, and 
   await test.step("The user opens the link and the form shows the figures", async () => {
     await page.goto(prepared.link);
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `for the period ${prepared.period.periodStart} to ${prepared.period.periodEnd}`,
+      `for the period ${longDateText(prepared.period.periodStart)} to ${longDateText(prepared.period.periodEnd)}`,
       {
         timeout: 30_000,
       },

@@ -5531,6 +5531,10 @@ cy = '''Mewngofnodwch i’w gwirio a’u ffeilio.'''
 hash = "52638a526af3"
 cy = '''Mewngofnodwch i’w gwirio a’i ffeilio.'''
 
+[strings."widget.arrival-sample"]
+hash = "af88cf9df49c"
+cy = '''Sampl yw hwn, felly ni ellir ei ffeilio.'''
+
 [strings."widget.arrival-check-them"]
 hash = "a126de421744"
 cy = '''Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.'''

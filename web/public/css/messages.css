@@ -303,3 +303,9 @@
 .handoff-arrival .handoff-arrival-next {
   margin-top: var(--space-2);
 }
+
+/* A sample DIYA-GL book's figures, which this account cannot file */
+.handoff-arrival--sample {
+  background: var(--c-warn-tint);
+  border-left-color: var(--c-warn);
+}

@@ -4932,6 +4932,7 @@ window.WELSH_TEXT = {
   "widget.arrival-micro": "Cyfrifon micro-endid ar gyfer {period}{company}.",
   "widget.arrival-period": "{start} hyd at {end}",
   "widget.arrival-quarterly": "Diweddariad chwarterol Treth Incwm ar gyfer {period}: incwm {income}, treuliau {expenses}.",
+  "widget.arrival-sample": "Sampl yw hwn, felly ni ellir ei ffeilio.",
   "widget.arrival-sign-in-it": "Mewngofnodwch i’w gwirio a’i ffeilio.",
   "widget.arrival-sign-in-them": "Mewngofnodwch i’w gwirio a’u ffeilio.",
   "widget.arrival-small": "Cyfrifon cwmni bach ar gyfer {period}{company}.",

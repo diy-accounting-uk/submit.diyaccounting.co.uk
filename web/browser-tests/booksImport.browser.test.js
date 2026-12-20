@@ -22,7 +22,7 @@ import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-
 import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { deriveItsaQuarterlyUpdate, deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { FILLED_BOXES as VAT_BOX_IDS, vatBoxText } from "./vatBoxesFromRecords.js";
+import { FILLED_BOXES as VAT_BOX_IDS, longDateText, vatBoxText } from "./vatBoxesFromRecords.js";
 import {
   SMALL_COMPANY_BANK_LINES_CASE_INPUT,
   SMALL_COMPANY_FORMAT_2_CASE_INPUT,
@@ -187,7 +187,7 @@ test.describe("books import on the VAT return page", () => {
     }, bytes);
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Filled the nine boxes from brickwork.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+      "Filled the nine boxes from brickwork.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
     await expect(page.locator("#vatDueAcquisitions")).toHaveValue("0.00");
@@ -216,7 +216,7 @@ test.describe("books import on the VAT return page", () => {
     }, bytes);
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+      "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
       { timeout: 60_000 },
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
@@ -262,7 +262,7 @@ test.describe("books import on the VAT return page", () => {
     await chooseFile(page, "se.diya-gl.zip", bytes);
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Filled the nine boxes from se.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+      "Filled the nine boxes from se.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
     await expectVatBoxesEqualDerivation(page, source, "2026-03-31");
   });
@@ -309,7 +309,7 @@ test.describe("a sample DIYA-GL book chosen or dropped on the card", () => {
     await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2026-06-30"));
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Filled the nine boxes from marlow.diya-gl.zip for the period 2026-04-01 to 2026-06-30.",
+      "Filled the nine boxes from marlow.diya-gl.zip for the period 1 April 2026 to 30 June 2026.",
     );
     await expect(page.locator("#vatDueSales")).not.toHaveValue("");
   });
@@ -361,9 +361,10 @@ test.describe("a sample DIYA-GL book on the company forms and from Google Drive"
   test("a sample company book fills the micro-entity accounts form in synthetic mode", async ({ page }) => {
     await openAccountsPage(page, MICRO_URL, PRECISION.number, {}, { synthetic: true });
     await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2027-03-31"));
-    await expect(page.locator("#booksImportStatus")).toContainText("from marlow.diya-gl.zip for the period 2026-04-01 to 2027-03-31.", {
-      timeout: 60_000,
-    });
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "from marlow.diya-gl.zip for the period 1 April 2026 to 31 March 2027.",
+      { timeout: 60_000 },
+    );
     await expect(page.locator("#periodEnd")).toHaveValue("2027-03-31");
   });
 
@@ -377,9 +378,10 @@ test.describe("a sample DIYA-GL book on the company forms and from Google Drive"
   test("a sample company book fills the Company Tax Return in synthetic mode", async ({ page }) => {
     await openAccountsPage(page, CT600_URL, PRECISION.number, {}, { synthetic: true });
     await chooseFile(page, "marlow.diya-gl.zip", await zippedSampleBook("marlow-joinery", "2027-03-31"));
-    await expect(page.locator("#booksImportStatus")).toContainText("from marlow.diya-gl.zip for the period 2026-04-01 to 2027-03-31.", {
-      timeout: 60_000,
-    });
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "from marlow.diya-gl.zip for the period 1 April 2026 to 31 March 2027.",
+      { timeout: 60_000 },
+    );
     await expect(page.locator("#periodEnd")).toHaveValue("2027-03-31");
   });
 
@@ -582,7 +584,7 @@ test.describe("books import on the UK property period page", () => {
     await chooseFile(page, "landlord.diya-gl.zip", await zippedBook("landlord-uk-property"));
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "Filled 6 figures from landlord.diya-gl.zip for the period 2025-04-06 to 2025-07-05. Check them, then submit.",
+      "Filled 6 figures from landlord.diya-gl.zip for the period 6 April 2025 to 5 July 2025. Check them, then submit.",
     );
     await expect(page.locator("#premiumsOfLeaseGrant")).toHaveValue("500");
     await expect(page.locator("#professionalFees")).toHaveValue("120");
@@ -600,7 +602,7 @@ test.describe("books import on the UK property period page", () => {
     await chooseFile(page, "landlord.diya-gl.zip", await zippedBook("landlord-uk-property-period-all-fields"));
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "Filled 13 figures from landlord.diya-gl.zip for the period 2025-04-06 to 2025-07-05. Check them, then submit.",
+      "Filled 13 figures from landlord.diya-gl.zip for the period 6 April 2025 to 5 July 2025. Check them, then submit.",
     );
     const expected = {
       periodAmount: "100",
@@ -895,7 +897,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await page.goto(VAT_URL, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
+      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${longDateText(derived.periodStart)} to ${longDateText(derived.periodEnd)}.`,
     );
     for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
     await expect(page.locator("#periodStart")).toHaveValue(derived.periodStart);
@@ -919,7 +921,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await page.goto(VAT_URL + campaign, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
+      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${longDateText(derived.periodStart)} to ${longDateText(derived.periodEnd)}.`,
     );
     for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
   });
@@ -981,8 +983,9 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
 
     await page.goto(VAT_URL + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE }), { waitUntil: "domcontentloaded" });
 
+    await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText("Check it in the form below, then file it.");
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
+      `Filled the nine boxes from brickwork.diya-gl.zip for the period ${longDateText(derived.periodStart)} to ${longDateText(derived.periodEnd)}.`,
     );
     for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
   });
@@ -1147,7 +1150,7 @@ test.describe("books import from Google Drive", () => {
     await page.locator("#booksImportDrive").click();
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "Filled the nine boxes from brickwork.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
+      "Filled the nine boxes from brickwork.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
     expect(downloads).toEqual([
@@ -1225,7 +1228,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     await chooseFile(page, "precision-code.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "from precision-code.diya-gl.zip for the period 2025-04-01 to 2026-03-31.",
+      "from precision-code.diya-gl.zip for the period 1 April 2025 to 31 March 2026.",
       { timeout: 60_000 },
     );
     await expect(page.locator("#periodStart")).toHaveValue("2025-04-01");
@@ -1264,7 +1267,7 @@ test.describe("books import on the micro-entity accounts page", () => {
     const status = page.locator("#booksImportStatus");
     await expect(status).toContainText("rolled forward.", { timeout: 60_000 });
     expect((await status.innerText()).trim()).toMatch(
-      /^Filled .+ for the period 2026-04-01 to 2027-03-31\. The book's previous year is last year's, rolled forward\. Check them, add the date approved and the statements, then preview\.$/,
+      /^Filled .+ for the period 1 April 2026 to 31 March 2027\. The book's previous year is last year's, rolled forward\. Check them, add the date approved and the statements, then preview\.$/,
     );
   });
 
@@ -1299,7 +1302,7 @@ test.describe("books import on the small company accounts page", () => {
     await chooseFile(page, "precision-code.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "from precision-code.diya-gl.zip for the period 2025-04-01 to 2026-03-31.",
+      "from precision-code.diya-gl.zip for the period 1 April 2025 to 31 March 2026.",
       { timeout: 60_000 },
     );
     await expect(page.locator("#currentTurnover")).toHaveValue("339200");
@@ -1534,7 +1537,7 @@ test.describe("books import of an iXBRL accounts document", () => {
     await chooseFile(page, "accounts.xhtml", builtAccountsDocument("micro-entity-accounts"), "application/xhtml+xml");
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "from accounts.xhtml (FRS 102 2026 taxonomy) for the period 2025-04-01 to 2026-03-31.",
+      "from accounts.xhtml (FRS 102 2026 taxonomy) for the period 1 April 2025 to 31 March 2026.",
       { timeout: 60_000 },
     );
     await expect(page.locator("#periodStart")).toHaveValue("2025-04-01");
@@ -1646,9 +1649,10 @@ test.describe("books import of an iXBRL accounts document", () => {
       await chooseFile(page, "accounts.xhtml", builtAccountsDocument(caseName), "application/xhtml+xml");
 
       const status = page.locator("#booksImportStatus");
-      await expect(status).toContainText("o accounts.xhtml (tacsonomeg FRS 102 2026) ar gyfer y cyfnod 2025-04-01 hyd at 2026-03-31.", {
-        timeout: 60_000,
-      });
+      await expect(status).toContainText(
+        "o accounts.xhtml (tacsonomeg FRS 102 2026) ar gyfer y cyfnod 1 Ebrill 2025 hyd at 31 Mawrth 2026.",
+        { timeout: 60_000 },
+      );
       await expect(status).toContainText(/^Llenwyd \d+ maes o accounts\.xhtml/);
       await expect(status).toContainText(advice);
       await expect(status).not.toContainText(/Filled|Check the|Check them|taxonomy\)/);
@@ -1881,7 +1885,7 @@ test.describe("books import of a Company book's package on the accounts forms", 
     const { buffer, filename } = await packageZipOfFixtureBook("precision-code-ltd");
     await chooseFile(page, filename, buffer);
 
-    await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
+    await expect(page.locator("#booksImportStatus")).toContainText("for the period 1 April 2025 to 31 March 2026.", { timeout: 120_000 });
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
     await expect(page.locator("#currentCapitalAndReserves")).toHaveValue("307760");
   });
@@ -1891,7 +1895,7 @@ test.describe("books import of a Company book's package on the accounts forms", 
     const { buffer, filename } = await packageZipOfFixtureBook("precision-code-ltd");
     await chooseFile(page, filename, buffer);
 
-    await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
+    await expect(page.locator("#booksImportStatus")).toContainText("for the period 1 April 2025 to 31 March 2026.", { timeout: 120_000 });
     await expect(page.locator("#currentTurnover")).toHaveValue("339200");
     await expect(page.locator("#currentOtherOperatingIncome")).toHaveValue("2083");
     await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
@@ -1937,7 +1941,7 @@ test.describe("books import on an accounts form that revises filed accounts", ()
       const { buffer, filename } = await packageZipOfFixtureBook("precision-code-ltd");
       await chooseFile(page, filename, buffer);
 
-      await expect(page.locator("#booksImportStatus")).toContainText("for the period 2025-04-01 to 2026-03-31.", { timeout: 120_000 });
+      await expect(page.locator("#booksImportStatus")).toContainText("for the period 1 April 2025 to 31 March 2026.", { timeout: 120_000 });
       await expect(page.locator("#currentFixedAssets")).toHaveValue("208990");
       await expectRevisionKept(page, { originalDate, companyNumber: PRECISION.number });
       await screenshotAtBothWidths(page, `books-amend-package-zip-${form.replace(" ", "-")}`);
@@ -1981,7 +1985,7 @@ test.describe("books import on an accounts form that revises filed accounts", ()
       await chooseFile(page, "precision-code.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
 
       await expect(page.locator("#booksImportStatus")).toContainText(
-        "precision-code.diya-gl.zip is for the period 2025-04-01 to 2026-03-31; the accounts being revised are for 2024-04-01 to 2025-03-31. Nothing filled.",
+        "precision-code.diya-gl.zip is for the period 1 April 2025 to 31 March 2026; the accounts being revised are for 1 April 2024 to 31 March 2025. Nothing filled.",
         { timeout: 60_000 },
       );
       await expect(page.locator("#currentFixedAssets")).toHaveValue(filedFixedAssets);
@@ -2000,7 +2004,7 @@ test.describe("books import on an accounts form that revises filed accounts", ()
       await chooseFile(page, "earlier.xhtml", builtAccountsDocument(caseName, earlierYear), "application/xhtml+xml");
 
       await expect(page.locator("#booksImportStatus")).toContainText(
-        "Mae earlier.xhtml ar gyfer y cyfnod 2024-04-01 i 2025-03-31; mae’r cyfrifon sy’n cael eu diwygio ar gyfer 2025-04-01 i 2026-03-31.",
+        "Mae earlier.xhtml ar gyfer y cyfnod 1 Ebrill 2024 i 31 Mawrth 2025; mae’r cyfrifon sy’n cael eu diwygio ar gyfer 1 Ebrill 2025 i 31 Mawrth 2026.",
         { timeout: 60_000 },
       );
     });
@@ -2016,7 +2020,7 @@ test.describe("books import on an accounts form that revises filed accounts", ()
       await chooseFile(page, "earlier.xhtml", builtAccountsDocument(caseName, earlierYear), "application/xhtml+xml");
 
       await expect(page.locator("#booksImportStatus")).toContainText(
-        "earlier.xhtml is for the period 2024-04-01 to 2025-03-31; the accounts being revised are for 2025-04-01 to 2026-03-31. Nothing filled.",
+        "earlier.xhtml is for the period 1 April 2024 to 31 March 2025; the accounts being revised are for 1 April 2025 to 31 March 2026. Nothing filled.",
         { timeout: 60_000 },
       );
       await expect(page.locator("#currentFixedAssets")).toHaveValue(filedFixedAssets);
@@ -2253,7 +2257,7 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await expect(page.locator("#formView")).toBeVisible();
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `from ${LINKED_BOOK} for the period ${figures.periodStart} to ${figures.periodEnd}.`,
+      `from ${LINKED_BOOK} for the period ${longDateText(figures.periodStart)} to ${longDateText(figures.periodEnd)}.`,
       { timeout: 60_000 },
     );
     await expect(page.locator("#periodStart")).toHaveValue(figures.periodStart);
@@ -2277,7 +2281,7 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await lookUpCompany(page, answer.companyNumber);
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `from ${LINKED_BOOK} for the period ${figures.periodStart} to ${figures.periodEnd}.`,
+      `from ${LINKED_BOOK} for the period ${longDateText(figures.periodStart)} to ${longDateText(figures.periodEnd)}.`,
       { timeout: 60_000 },
     );
     await expect(page.locator("#currentTurnover")).toHaveValue(String(figures.profitAndLoss.currentYear.turnover));
@@ -2295,7 +2299,7 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await lookUpCompany(page, PRECISION.number);
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      `from ${LINKED_BOOK} for the period ${figures.periodStart} to ${figures.periodEnd}.`,
+      `from ${LINKED_BOOK} for the period ${longDateText(figures.periodStart)} to ${longDateText(figures.periodEnd)}.`,
       { timeout: 60_000 },
     );
     await expect(page.locator("#periodStart")).toHaveValue(figures.periodStart);

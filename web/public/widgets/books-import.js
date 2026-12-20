@@ -387,8 +387,8 @@
       {
         figures: figureCount(filled),
         file: fileName,
-        start: periodStartDate,
-        end: periodEndDate,
+        start: dayText(periodStartDate),
+        end: dayText(periodEndDate),
       },
     );
     return `${filledText}${lackingText}${warningText}`;
@@ -487,7 +487,7 @@
     return siteText(
       "ch.books-filled-ct-book",
       "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the statements and the declaration, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: figures.periodStart, end: figures.periodEnd },
+      { fields: fieldCount(filled), file: fileName, start: dayText(figures.periodStart), end: dayText(figures.periodEnd) },
     );
   }
 
@@ -502,7 +502,7 @@
     return siteText(
       "ch.books-filled-ct-figures",
       "Filled {fields} from {file} for the period {start} to {end}. The file carries the profit and loss account only: fill the balance sheet and the rest of the accounts, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: parsed.figures.periodStart, end: parsed.figures.periodEnd },
+      { fields: fieldCount(filled), file: fileName, start: dayText(parsed.figures.periodStart), end: dayText(parsed.figures.periodEnd) },
     );
   }
 
@@ -524,7 +524,7 @@
     const revisedEnd = fieldValue("periodEnd");
     if (periodStart !== revisedStart || periodEnd !== revisedEnd) {
       throw new Refusal(
-        `${siteText("widget.books-other-period", "{file} is for the period {from} to {to}; the accounts being revised are for {start} to {end}.", { file: fileName, from: periodStart, to: periodEnd, start: revisedStart, end: revisedEnd })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
+        `${siteText("widget.books-other-period", "{file} is for the period {from} to {to}; the accounts being revised are for {start} to {end}.", { file: fileName, from: dayText(periodStart), to: dayText(periodEnd), start: dayText(revisedStart), end: dayText(revisedEnd) })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
       );
     }
   }
@@ -684,8 +684,8 @@
           fields: fieldCount(filled),
           file: fileName,
           taxonomy: taxonomyText(mapped.suite),
-          start: mapped.period.start,
-          end: mapped.period.end,
+          start: dayText(mapped.period.start),
+          end: dayText(mapped.period.end),
         }) + `${leftOut.text} ${advice}`,
       unplaced: leftOut.unplaced,
     };
@@ -821,8 +821,8 @@
     const filledText = siteText("ch.books-filled-micro", "Filled {fields} from {file} for the period {start} to {end}.", {
       fields: fieldCount(filled),
       file: fileName,
-      start: accounts.periodStart,
-      end: accounts.periodEnd,
+      start: dayText(accounts.periodStart),
+      end: dayText(accounts.periodEnd),
     });
     const priorSentences = [
       bookPriorYearSentence(accounts.priorYearSource),
@@ -1067,8 +1067,8 @@
       siteText("widget.books-small-filled", "Filled {count} fields from {file} for the period {start} to {end}.", {
         count: filled,
         file: fileName,
-        start: accounts.periodStart,
-        end: accounts.periodEnd,
+        start: dayText(accounts.periodStart),
+        end: dayText(accounts.periodEnd),
       }),
       prior.sentence,
       siteText(
@@ -1432,14 +1432,7 @@
   };
 
   function dayText(isoDate) {
-    if (!isoDate) return "";
-    const welsh = window.siteLanguage?.chrome?.() === "cy";
-    return new Date(`${String(isoDate).slice(0, 10)}T00:00:00Z`).toLocaleDateString(welsh ? "cy-GB" : "en-GB", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
+    return window.longDate.dayText(isoDate);
   }
 
   function filedReceiptLabel(receipt) {
@@ -1912,7 +1905,8 @@
 
     mountedCard = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
     const arrived = storedHandoff();
-    if (arrived) window.handoffArrival.show(kind, arrived);
+    // A sample DIYA-GL book files only in a test account's synthetic mode; the panel says so before the fill does
+    if (arrived) (async () => window.handoffArrival.show(kind, arrived, { sampleRefused: arrived.sample && !(await inSyntheticMode()) }))();
     applyPendingHandoff();
 
     // The Drive button exists only where the page's environment carries the Drive configuration.

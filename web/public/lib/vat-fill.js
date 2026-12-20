@@ -52,8 +52,8 @@ async function vatPeriodsCovered(bundle, book, lines) {
 function filledMessage(file, start, end) {
   return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
     file,
-    start,
-    end,
+    start: globalThis.longDate.dayText(start),
+    end: globalThis.longDate.dayText(end),
   });
 }
 

@@ -600,7 +600,7 @@ test("Click through: Submit a VAT return filled from a dropped book", async ({ p
   await dropBookOnForm(
     page,
     bookFile,
-    "Filled the nine boxes from brickwork-pro-ltd-vat.json for the period 2025-07-01 to 2025-09-30",
+    "Filled the nine boxes from brickwork-pro-ltd-vat.json for the period 1 July 2025 to 30 September 2025",
     screenshotPath,
   );
 

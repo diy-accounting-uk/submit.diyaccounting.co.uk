@@ -3989,7 +3989,7 @@ test.describe("File Company Tax Return entry form", () => {
       await expect(page.locator("#formView")).toBeVisible();
       await page.locator("#savedBooksUse").click();
       if (synthetic) {
-        await expect(page.locator("#booksImportStatus")).toContainText("from book-1.zip for the period 2026-04-01 to 2027-03-31.", {
+        await expect(page.locator("#booksImportStatus")).toContainText("from book-1.zip for the period 1 April 2026 to 31 March 2027.", {
           timeout: 60_000,
         });
       } else {

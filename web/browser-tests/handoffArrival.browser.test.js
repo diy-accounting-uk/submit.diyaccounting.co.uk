@@ -194,6 +194,28 @@ test.describe("the figures a page received, named at the top", () => {
     });
   }
 
+  test("a sample DIYA-GL book's figures say they cannot be filed, before sign-in and after it, and fill nothing", async ({ page }) => {
+    const vat = KINDS[0];
+    const sample = { ...vat.handoff, "diya-gl:sample": { scenario: "marlow-joinery", asOf: "2026-06-30" } };
+    await serveSite(page);
+    await page.goto(SITE + vat.page + fragmentOf(sample), { waitUntil: "domcontentloaded" });
+
+    const panel = page.locator("#handoffArrival");
+    await expect(panel.locator(".handoff-arrival-summary")).toHaveText(vat.summary);
+    await expect(panel.locator(".handoff-arrival-next")).toHaveText("This is a sample, so it cannot be filed.");
+    await expect(panel).toHaveClass(/handoff-arrival--sample/);
+    expect(await axeViolationsOfPanel(page)).toEqual([]);
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/vat-sample-signed-out.png`, fullPage: false });
+
+    await signIn(page);
+    await page.goto(SITE + vat.page, { waitUntil: "domcontentloaded" });
+
+    await expect(panel.locator(".handoff-arrival-next")).toHaveText("This is a sample, so it cannot be filed.");
+    await expect(page.locator("#booksImportStatus")).toContainText("come from a sample DIYA-GL book, so they are not filled");
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    await page.screenshot({ path: `${SCREENSHOT_DIR}/vat-sample-signed-in.png`, fullPage: false });
+  });
+
   test("after sign-in the VAT boxes fill from the same figures the panel names", async ({ page }) => {
     const vat = KINDS[0];
     await serveSite(page);

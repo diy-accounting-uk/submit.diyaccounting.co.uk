@@ -50,3 +50,11 @@ export async function fillVatBoxesFromRecords(page, boxes, period, route = "diya
 export function vatBoxText(id, value) {
   return ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"].includes(id) ? value.toFixed(2) : String(value);
 }
+
+/**
+ * A date as the pages print it in English: "2026-03-31" becomes "31 March 2026".
+ * @param {string} isoDate
+ */
+export function longDateText(isoDate) {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
