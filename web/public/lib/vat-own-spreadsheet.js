@@ -181,7 +181,7 @@ function element(tag, attributes = {}, text) {
 /**
  * The "own spreadsheet" part of the VAT card.
  * @param {HTMLElement} container
- * @param {{setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object) => void}} page
+ * @param {{setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void}} page - recordFill takes the cell of each box by field id
  */
 export function mountOwnSpreadsheet(container, page) {
   const section = element("details", { id: "ownSpreadsheet", class: "own-spreadsheet" });
@@ -233,7 +233,10 @@ export function mountOwnSpreadsheet(container, page) {
     boxes.forEach((entry, index) => {
       if (!CALCULATED_BOXES.has(entry.box)) page.setField(BOX_FIELDS[index], page.figureText(entry.value));
     });
-    page.recordFill({ route: "own-spreadsheet", fileName: file.name, fileSha256: file.sha256 });
+    page.recordFill(
+      { route: "own-spreadsheet", fileName: file.name, fileSha256: file.sha256 },
+      Object.fromEntries(boxes.map((entry, index) => [BOX_FIELDS[index], entry.cell])),
+    );
     cells.replaceChildren(
       ...boxes.map((entry) =>
         element(

@@ -86,6 +86,8 @@ const mockFetch = setupFetchMock();
 
 const TEST_PERIOD_START = "2017-04-01";
 const TEST_PERIOD_END = "2017-06-30";
+// The VAT form fills the boxes from records and sends how; the route refuses a return that names none.
+const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodEnd: TEST_PERIOD_END };
 const TEST_VRN = "111222333";
 
 function mockObligationsSuccess(periodKey = "18A2") {
@@ -104,6 +106,7 @@ function buildSubmissionEvent(headers = {}, authorizer) {
       periodStart: TEST_PERIOD_START,
       periodEnd: TEST_PERIOD_END,
       vatDue: 100,
+      fillSource: RECORDS_FILL,
     },
   });
 }

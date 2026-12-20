@@ -118,9 +118,7 @@ test.describe("VAT return box detail", () => {
         `https://www.gov.uk/guidance/how-to-fill-in-and-submit-your-vat-return-vat-notice-70012#filling-in-box-${box}`,
       );
     }
-    await expect(page.locator("#vatDueSales-hint")).toHaveText(
-      "Enter an amount with up to 2 decimal places, for example £600 or £193.54. VAT Notice 700/12, box 1.",
-    );
+    await expect(page.locator("#vatDueSales-hint")).toHaveText("Pounds and pence, from your records. VAT Notice 700/12, box 1.");
   });
 
   test("a box's disclosure names the workbook cell, its label and a picture of it", async ({ page }) => {
@@ -146,7 +144,7 @@ test.describe("VAT return box detail", () => {
     await expect(box8).toContainText("The spreadsheets have no cell for this.");
 
     fs.mkdirSync(SCREENSHOTS, { recursive: true });
-    await page.locator("#vatDueSales").scrollIntoViewIfNeeded();
+    await page.locator("#vatDueSales-hint").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${SCREENSHOTS}/boxes-1-to-3-1280.png` });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#vatDueSales-source").scrollIntoViewIfNeeded();

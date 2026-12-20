@@ -212,9 +212,11 @@ async function formPeriod(page) {
   return { periodStart: servedObligations[0].start, periodEnd: servedObligations[0].end };
 }
 
-// The nine boxes come from a DIYA-GL book through the #books= hand-off, for the period on the form.
-async function fillBoxes(page, boxes = BOXES) {
-  await refillVatFormFromFixtureBook(page, { ...(await formPeriod(page)), boxes });
+// The nine boxes are read-only and come from a DIYA-GL book through the #books= hand-off, for the
+// period on the form or for the period given.
+async function fillBoxes(page, changed = {}, givenPeriod = null) {
+  const period = givenPeriod ?? (await formPeriod(page));
+  await refillVatFormFromFixtureBook(page, { ...period, boxes: { ...BOXES, ...changed } });
 }
 
 // The acknowledgement waits for the last message to be in view, so a test that expects it scrolls there.
@@ -342,7 +344,7 @@ test.describe("HMRC Assist check on the VAT return, in English and Welsh", () =>
     await page.locator("#hmrcAssistLanguage-cy").click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("siteLanguage"))).toBe("cy");
 
-    await fillBoxes(page, { ...BOXES, vatDueSales: "101.00" });
+    await fillBoxes(page, { vatDueSales: "101.00" });
     await page.locator("#hmrcAssistCheckBtn").click();
     await expect(page.locator("#hmrcAssistLanguage-cy")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#hmrcAssistMessages > li .hmrc-assist-message-title").first()).toHaveText(welshMessages()[0].title);
@@ -625,7 +627,7 @@ test.describe("HMRC Assist check on the VAT return", () => {
     await expect(page.locator("#hmrcAssistMessages > li")).toHaveCount(2);
     await expect(page.locator("#submitBtn")).toBeDisabled();
 
-    await fillBoxes(page, { ...BOXES, vatDueSales: "150.00" });
+    await fillBoxes(page, { vatDueSales: "150.00" });
     await expect(page.locator("#hmrcAssistFeedback")).toBeHidden();
     await expect(page.locator("#hmrcAssistHold")).toBeHidden();
     await expect(page.locator("#submitBtn")).toBeEnabled();
@@ -676,7 +678,7 @@ test.describe("HMRC Assist check on the VAT return", () => {
     await scrollToLastMessage(page);
     await expect.poll(() => acknowledgeRequests.length).toBe(1);
 
-    await fillBoxes(page, { ...BOXES, vatDueSales: "150.00" });
+    await fillBoxes(page, { vatDueSales: "150.00" });
 
     await expect(page.locator("#hmrcAssistFeedback")).toBeHidden();
     await expect(page.locator("#vatDueSales")).not.toHaveClass(/hmrc-assist-highlight/);
@@ -689,7 +691,7 @@ test.describe("HMRC Assist check on the VAT return", () => {
     expect(acknowledgeRequests.map((request) => request.receiptId)).toEqual(["receipt-1", "receipt-2"]);
   });
 
-  test("keeps the control disabled until the nine boxes are filled", async ({ page }) => {
+  test("keeps the control disabled until the nine boxes fill from the records", async ({ page }) => {
     await openForm(page);
     await expect(page.locator("#hmrcAssistCheckBtn")).toBeDisabled();
     await expect(page.locator("#vatDueSales-error")).toHaveCount(0);
@@ -750,8 +752,8 @@ test.describe("HMRC Assist check on the VAT return", () => {
 
   test("shows no control when the obligation is fulfilled", async ({ page }) => {
     await openForm(page, { obligations: [obligation("F")] });
-    await fillBoxes(page);
     await expect(page.locator("#obligationStatus")).toContainText("no open VAT periods");
+    await fillBoxes(page, {}, { periodStart: "2017-01-01", periodEnd: "2017-03-31" });
     await expect(page.locator("#hmrcAssistCheckBtn")).toBeHidden();
     await expect(page.locator("#submitBtn")).toBeEnabled();
   });

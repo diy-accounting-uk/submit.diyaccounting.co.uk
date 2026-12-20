@@ -3,9 +3,10 @@
 
 // How the nine boxes of a VAT return were filled on the form: the route, and the file, engine version,
 // period and DIYA-GL book id where the route has them. The VAT form sends it with the return; the
-// receipt and the activity event keep it.
+// receipt and the activity event keep it. The boxes fill only from records: HMRC's VAT Notice 700/22
+// para 3.2.1 does not permit typed figures, so a return that names no route, or names "typed", is refused.
 
-export const VAT_FILL_ROUTES = ["spreadsheet", "diya-gl-book", "summary-entry", "mcp-link", "own-spreadsheet", "typed"];
+export const VAT_FILL_ROUTES = ["spreadsheet", "diya-gl-book", "summary-entry", "mcp-link", "own-spreadsheet"];
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FIELD_CHECKS = {
@@ -19,26 +20,28 @@ const FIELD_CHECKS = {
 };
 
 /**
- * The fill source of a VAT return request, checked. A request with none is recorded as typed: no
- * fill on the form vouches for its figures.
+ * The fill source of a VAT return request, checked. Each fault goes to errorMessages and the answer is null.
  * @param {unknown} fillSource - the request body's fillSource
  * @param {string[]} errorMessages - each fault is pushed here
- * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string}}
+ * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string} | null}
  */
 export function validatedVatFillSource(fillSource, errorMessages) {
-  if (fillSource === undefined || fillSource === null) return { route: "typed" };
+  if (fillSource === undefined || fillSource === null) {
+    errorMessages.push("Missing fillSource - the nine boxes fill only from your records, because HMRC does not permit typed figures");
+    return null;
+  }
   if (typeof fillSource !== "object" || Array.isArray(fillSource)) {
     errorMessages.push("Invalid fillSource - must be an object");
-    return { route: "typed" };
+    return null;
   }
   const faults = [];
   if (!("route" in fillSource)) faults.push("Missing fillSource.route");
+  if (fillSource.route === "typed") faults.push("A typed fillSource is refused - HMRC does not permit typed figures in a VAT return");
   for (const [field, value] of Object.entries(fillSource)) {
     const check = FIELD_CHECKS[field];
     if (!check) faults.push(`Unknown fillSource field '${String(field).slice(0, 40)}'`);
-    else if (!check(value)) faults.push(`Invalid fillSource.${field}`);
+    else if (!check(value) && !(field === "route" && value === "typed")) faults.push(`Invalid fillSource.${field}`);
   }
-  if (fillSource.route === "typed" && Object.keys(fillSource).length > 1) faults.push("A typed fillSource carries no file");
   errorMessages.push(...faults);
-  return faults.length === 0 ? { ...fillSource } : { route: "typed" };
+  return faults.length === 0 ? { ...fillSource } : null;
 }

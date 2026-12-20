@@ -30,10 +30,18 @@ describe("validatedVatFillSource", () => {
     }
   });
 
-  test("records a request with no fill source as typed", () => {
+  test("refuses a request with no fill source, and one whose route is typed, naming the reason", () => {
+    for (const absent of [undefined, null]) {
+      const errors = [];
+      expect(validatedVatFillSource(absent, errors)).toBeNull();
+      expect(errors).toEqual([
+        "Missing fillSource - the nine boxes fill only from your records, because HMRC does not permit typed figures",
+      ]);
+    }
     const errors = [];
-    expect(validatedVatFillSource(undefined, errors)).toEqual({ route: "typed" });
-    expect(errors).toEqual([]);
+    expect(validatedVatFillSource({ route: "typed" }, errors)).toBeNull();
+    expect(errors).toEqual(["A typed fillSource is refused - HMRC does not permit typed figures in a VAT return"]);
+    expect(VAT_FILL_ROUTES).not.toContain("typed");
   });
 
   test("refuses an unknown route, an unknown field, a bad hash, a missing route and a typed fill with a file", () => {
@@ -42,13 +50,13 @@ describe("validatedVatFillSource", () => {
       [{ route: "spreadsheet", sheet: "VATQtr1" }, "Unknown fillSource field 'sheet'"],
       [{ route: "spreadsheet", fileSha256: "XYZ" }, "Invalid fillSource.fileSha256"],
       [{ fileName: "a.xlsx" }, "Missing fillSource.route"],
-      [{ route: "typed", fileName: "a.xlsx" }, "A typed fillSource carries no file"],
+      [{ route: "typed", fileName: "a.xlsx" }, "A typed fillSource is refused - HMRC does not permit typed figures in a VAT return"],
       [{ route: "spreadsheet", periodEnd: "31/03/2026" }, "Invalid fillSource.periodEnd"],
       ["spreadsheet", "Invalid fillSource - must be an object"],
     ];
     for (const [fillSource, message] of cases) {
       const errors = [];
-      expect(validatedVatFillSource(fillSource, errors)).toEqual({ route: "typed" });
+      expect(validatedVatFillSource(fillSource, errors)).toBeNull();
       expect(errors, JSON.stringify(fillSource)).toContain(message);
     }
   });

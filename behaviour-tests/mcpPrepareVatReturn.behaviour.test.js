@@ -160,8 +160,10 @@ test("the assistant derives a VAT return, hands the figures to the browser, and 
     );
     await expect(page.locator("#periodStart")).toHaveValue(prepared.period.periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(prepared.period.periodEnd);
+    // Boxes 1, 2 and 4 show pounds and pence; boxes 6 to 9 show whole pounds
+    const penceBoxes = ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"];
     for (const [field, figure] of Object.entries(prepared.figures)) {
-      await expect(page.locator(`#${field}`)).toHaveValue(String(figure));
+      await expect(page.locator(`#${field}`)).toHaveValue(penceBoxes.includes(field) ? figure.toFixed(2) : String(figure));
     }
     await expect(page.locator("#totalVatDue")).toHaveValue(derived.hmrc.totalVatDue.toFixed(2));
     await expect(page.locator("#netVatDue")).toHaveValue(derived.hmrc.netVatDue.toFixed(2));

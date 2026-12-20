@@ -259,6 +259,7 @@ describe("System Journey: HMRC VAT Submission End-to-End", () => {
         periodStart: "2017-04-01",
         periodEnd: "2017-06-30",
         vatDue: 1500.5,
+        fillSource: { route: "diya-gl-book", fileName: "book.diya-gl.zip" },
       },
       headers: {
         ...buildGovClientHeaders(),
@@ -312,7 +313,7 @@ describe("System Journey: HMRC VAT Submission End-to-End", () => {
     expect(receiptGetBody).toEqual({
       ...submitBody.receipt,
       vrn: "123456789",
-      fillSource: { route: "typed" },
+      fillSource: { route: "diya-gl-book", fileName: "book.diya-gl.zip" },
       receiptKind: "vat-return",
       receiptPeriod: expect.any(Object),
     });

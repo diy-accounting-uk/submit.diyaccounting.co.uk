@@ -82,8 +82,22 @@ test.afterAll(async () => {
   } catch {}
 });
 
-// A VAT number in the form HMRC takes; these tests file nothing.
-const VAT_NUMBER = "193054661";
+/**
+ * Helper to generate valid 9-box data for testing
+ */
+function generateValid9BoxData() {
+  return {
+    vatDueSales: 1200.0,
+    vatDueAcquisitions: 0.0,
+    totalVatDue: 1200.0,
+    vatReclaimedCurrPeriod: 300.0,
+    netVatDue: 900.0,
+    totalValueSalesExVAT: 5000,
+    totalValuePurchasesExVAT: 1500,
+    totalValueGoodsSuppliedExVAT: 0,
+    totalAcquisitionsExVAT: 0,
+  };
+}
 
 // The submit form sits behind the signed-out panel until the visitor is logged in.
 async function signIn(page, screenshotPath) {
@@ -93,74 +107,76 @@ async function signIn(page, screenshotPath) {
   await verifyLoggedInStatus(page, screenshotPath);
 }
 
-// The boxes come from a DIYA-GL book through its hand-off link. What HMRC refuses in a figure no
-// book gives (pence in boxes 6 to 9, a figure in box 2) the server's validation refuses or rounds.
+const VALIDATION_PERIOD = { periodStart: "2017-01-01", periodEnd: "2017-03-31" };
+const BOX_FIELDS = [
+  "vatDueSales",
+  "vatDueAcquisitions",
+  "totalVatDue",
+  "vatReclaimedCurrPeriod",
+  "netVatDue",
+  "totalValueSalesExVAT",
+  "totalValuePurchasesExVAT",
+  "totalValueGoodsSuppliedExVAT",
+  "totalAcquisitionsExVAT",
+];
+
+// The nine boxes fill only from the person's records, so each test fills them from a DIYA-GL book.
+async function openFormFilledFromBook(page, boxes) {
+  await signIn(page, screenshotPath);
+  await page.goto(`${baseUrl}hmrc/vat/submitVat.html`);
+  await page.waitForLoadState("networkidle");
+  // The boxes' arithmetic needs no VAT number or declaration, so the form opens from the book's link alone
+  const { linkOnOrigin, prepareFixtureVatHandoff } = await import("./helpers/vat-fixture-book.js");
+  const prepared = await prepareFixtureVatHandoff({ ...VALIDATION_PERIOD, boxes });
+  await page.goto(linkOnOrigin(prepared.link, page.url()), { waitUntil: "domcontentloaded" });
+  if (new URL(page.url()).hash.startsWith("#books=")) await page.reload({ waitUntil: "domcontentloaded" });
+  for (const [boxId, wanted] of Object.entries(prepared.figures)) {
+    await expect.poll(async () => Number(await page.locator(`#${boxId}`).inputValue()), { message: `${boxId} from the book` }).toBe(wanted);
+  }
+}
+
 test.describe("9-Box VAT Validation Error Tests", () => {
-  test("INVALID_WHOLE_AMOUNT: Box 6-9 hold whole pounds", async ({ page }, testInfo) => {
+  test("INVALID_WHOLE_AMOUNT: boxes 6 to 9 fill as whole pounds and take no typing", async ({ page }, testInfo) => {
     addOnPageLogging(page);
     fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
-    await signIn(page, screenshotPath);
-    await fillInVat9Box(page, VAT_NUMBER, undefined, {
-      vatDueSales: 1000.1,
-      vatDueAcquisitions: 0,
-      vatReclaimedCurrPeriod: 300.3,
-      totalValueSalesExVAT: 5000,
-      totalValuePurchasesExVAT: 1500,
-      totalValueGoodsSuppliedExVAT: 0,
-      totalAcquisitionsExVAT: 0,
-    });
+    await openFormFilledFromBook(page, generateValid9BoxData());
 
     for (const id of ["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"]) {
-      const box = page.locator(`#${id}`);
-      expect(Number.isInteger(Number(await box.inputValue())), `${id} in whole pounds`).toBe(true);
-      expect(await box.evaluate((input) => input.checkValidity()), `${id} valid`).toBe(true);
+      const value = await page.locator(`#${id}`).inputValue();
+      expect(Number.isInteger(Number(value)), `${id} holds ${value}`).toBe(true);
+      expect(await page.locator(`#${id}`).evaluate((input) => input.checkValidity()), `${id} valid`).toBe(true);
     }
+    const readOnly = await page.evaluate((ids) => ids.map((id) => document.getElementById(id).readOnly), BOX_FIELDS);
+    expect(readOnly).toEqual(BOX_FIELDS.map(() => true));
 
-    await takeScreenshot(page, { path: `${screenshotPath}/validation-box6-whole.png`, readerView: true });
+    await takeScreenshot(page, { path: `${screenshotPath}/validation-box6-whole-pounds.png`, readerView: true });
   });
 
-  test("INVALID_NET_VAT_DUE: Box 5 cannot be negative", async ({ page }, testInfo) => {
+  test("INVALID_NET_VAT_DUE: box 5 is not negative when box 4 is more than box 3", async ({ page }, testInfo) => {
     addOnPageLogging(page);
     fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
-    // HMRC's minimum for box 5 is 0.00: a book with more VAT reclaimed than due shows the difference
-    await signIn(page, screenshotPath);
-    await fillInVat9Box(page, VAT_NUMBER, undefined, {
-      vatDueSales: 100,
-      vatDueAcquisitions: 0,
-      vatReclaimedCurrPeriod: 500,
-      totalValueSalesExVAT: 500,
-      totalValuePurchasesExVAT: 2500,
-      totalValueGoodsSuppliedExVAT: 0,
-      totalAcquisitionsExVAT: 0,
-      totalVatDue: 100,
-      netVatDue: 400,
+    await openFormFilledFromBook(page, {
+      ...generateValid9BoxData(),
+      vatDueSales: 100.0,
+      vatDueAcquisitions: 0.0,
+      totalVatDue: 100.0,
+      vatReclaimedCurrPeriod: 500.0,
+      netVatDue: 400.0,
     });
 
-    expect(Number(await page.locator("#netVatDue").inputValue())).toBe(400);
+    await expect.poll(async () => Number(await page.locator("#netVatDue").inputValue())).toBe(400);
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box5-nonnegative.png`, readerView: true });
   });
 
-  test("INVALID_TOTAL_VAT_DUE: Box 3 must equal Box 1 + Box 2", async ({ page }) => {
+  test("INVALID_TOTAL_VAT_DUE: box 3 is box 1 plus box 2", async ({ page }) => {
     addOnPageLogging(page);
 
-    await signIn(page, screenshotPath);
-    await fillInVat9Box(page, VAT_NUMBER, undefined, {
-      vatDueSales: 1000,
-      vatDueAcquisitions: 0,
-      vatReclaimedCurrPeriod: 0,
-      totalValueSalesExVAT: 5000,
-      totalValuePurchasesExVAT: 0,
-      totalValueGoodsSuppliedExVAT: 0,
-      totalAcquisitionsExVAT: 0,
-    });
+    await openFormFilledFromBook(page, generateValid9BoxData());
 
-    const box1 = Number(await page.locator("#vatDueSales").inputValue());
-    const box2 = Number(await page.locator("#vatDueAcquisitions").inputValue());
-    expect(Number(await page.locator("#totalVatDue").inputValue())).toBe(box1 + box2);
-    // getAttribute returns "" for a boolean attribute such as readonly
+    await expect.poll(async () => Number(await page.locator("#totalVatDue").inputValue())).toBe(1200);
     expect(await page.locator("#totalVatDue").getAttribute("readonly")).not.toBeNull();
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box3-calculation.png`, readerView: true });

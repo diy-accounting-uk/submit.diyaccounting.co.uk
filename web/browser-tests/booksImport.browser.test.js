@@ -22,6 +22,7 @@ import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-
 import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { deriveItsaQuarterlyUpdate, deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { FILLED_BOXES as VAT_BOX_IDS, vatBoxText } from "./vatBoxesFromRecords.js";
 import {
   SMALL_COMPANY_BANK_LINES_CASE_INPUT,
   SMALL_COMPANY_FORMAT_2_CASE_INPUT,
@@ -188,10 +189,10 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       "Filled the nine boxes from brickwork.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760");
-    await expect(page.locator("#vatDueAcquisitions")).toHaveValue("0");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
+    await expect(page.locator("#vatDueAcquisitions")).toHaveValue("0.00");
     await expect(page.locator("#totalVatDue")).toHaveValue("5760.00");
-    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679.00");
     await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
     await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
     await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
@@ -218,8 +219,8 @@ test.describe("books import on the VAT return page", () => {
       "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
       { timeout: 60_000 },
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760");
-    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679.00");
     await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
     await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
     await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
@@ -708,23 +709,13 @@ test.describe("books import on the UK property annual submission page", () => {
   });
 });
 
-const VAT_BOX_IDS = [
-  "vatDueSales",
-  "vatDueAcquisitions",
-  "vatReclaimedCurrPeriod",
-  "totalValueSalesExVAT",
-  "totalValuePurchasesExVAT",
-  "totalValueGoodsSuppliedExVAT",
-  "totalAcquisitionsExVAT",
-];
-
 async function readInTestProcess(fileName, bytes) {
   return readBookSource(new Uint8Array(bytes), fileName, { products: PRODUCTS });
 }
 
 async function expectVatBoxesEqualDerivation(page, source, periodEnd) {
   const derived = await deriveVatReturn(source.book, source.lines, { periodEnd });
-  for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(String(derived.hmrc[id]));
+  for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
   await expect(page.locator("#periodStart")).toHaveValue(derived.periodStart);
 }
 
@@ -906,7 +897,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
     );
-    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(String(derived.hmrc[id]));
+    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
     await expect(page.locator("#periodStart")).toHaveValue(derived.periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(derived.periodEnd);
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
@@ -930,7 +921,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
     );
-    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(String(derived.hmrc[id]));
+    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
   });
 
   test("a signed-in customer has the quarterly figures filled on arrival and a reload does not fill again", async ({ page }) => {
@@ -993,7 +984,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       `Filled the nine boxes from brickwork.diya-gl.zip for the period ${derived.periodStart} to ${derived.periodEnd}.`,
     );
-    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(String(derived.hmrc[id]));
+    for (const id of VAT_BOX_IDS) await expect(page.locator(`#${id}`)).toHaveValue(vatBoxText(id, derived.hmrc[id]));
   });
 
   test("a fragment that is not valid base64url is refused and cleared", async ({ page }) => {
@@ -1158,7 +1149,7 @@ test.describe("books import from Google Drive", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       "Filled the nine boxes from brickwork.diya-gl.zip for the period 2026-01-01 to 2026-03-31.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
     expect(downloads).toEqual([
       { url: "https://www.googleapis.com/drive/v3/files/picked-1?alt=media", authorization: "Bearer fake-drive-token" },
     ]);

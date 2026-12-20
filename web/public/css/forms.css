@@ -586,3 +586,126 @@ details.form-fold > summary > h4.form-fold__title {
   line-height: 1;
   cursor: pointer;
 }
+
+/* ============================================
+   The VAT form's nine boxes as a statement of the person's records
+
+   Before a fill each box says "Fills from your records" and no field shows,
+   so no row looks typeable. After a fill the figures read as a statement:
+   no field frame, box 5 large with its pay-by date, and the source line
+   and links back to the records in the records colour (teal).
+   ============================================ */
+
+.vat-routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+.vat-route-card {
+  background: var(--c-paper);
+  border: 1px solid var(--c-rule-subtle);
+  border-top: 4px solid var(--c-records);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+.vat-route-card h2,
+.vat-route-card h4 {
+  margin-top: 0;
+  font-size: var(--step-1);
+}
+
+.vat-route-card .books-import {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.vat-hmrc-notice {
+  border-left: 4px solid var(--c-info);
+  padding-left: var(--space-3);
+}
+
+.vat-boxes--empty .input-prefix {
+  display: none;
+}
+
+.vat-box-pending {
+  color: var(--c-ink-muted);
+  font-style: italic;
+}
+
+.vat-boxes--filled .input-prefix .prefix {
+  background: none;
+  border: 0;
+  padding-right: 0;
+  min-width: 0;
+}
+
+.vat-boxes--filled .input-prefix input[readonly],
+.vat-boxes--filled .calculated-field input[readonly] {
+  background: none;
+  border: 0;
+  padding-right: 0;
+  cursor: default;
+  color: var(--c-ink);
+}
+
+.vat-boxes--filled #netVatDue,
+.vat-boxes--filled .calculated-field:has(#netVatDue) .prefix {
+  font-size: var(--step-3);
+  font-weight: var(--weight-strong);
+}
+
+.vat-box-cell {
+  display: block;
+  width: 100%;
+  text-align: right;
+  color: var(--c-records);
+  font-size: 0.875rem;
+}
+
+.vat-pay-by {
+  width: 100%;
+  margin: var(--space-1) 0 0;
+  text-align: right;
+  color: var(--c-info);
+  font-weight: var(--weight-strong);
+}
+
+.vat-source {
+  background: var(--c-records-tint);
+  border-left: 4px solid var(--c-records);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.vat-source-line {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.vat-records-links-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.vat-records-links-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.vat-records-links {
+  margin-top: var(--space-4);
+}
+
+.vat-records-heading {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-strong);
+}

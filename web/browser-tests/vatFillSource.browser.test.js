@@ -86,6 +86,14 @@ async function vatHandoffFor(directory, periodEnd) {
 }
 
 // The real site signed in with an HMRC grant and a pass, the API answered here; answers the bodies of the returns sent.
+// A fill takes the boxes out of their empty state, adds the pay-by date to box 5 and names the source under the table.
+async function expectStatementFilled(page, sourceText) {
+  await expect(page.locator("#vatBoxes")).toHaveClass(/vat-boxes--filled/);
+  await expect(page.locator("#vatBoxes .vat-box-pending")).toHaveCount(0);
+  await expect(page.locator("#vatPayBy")).toBeVisible();
+  await expect(page.locator("#vatFillSourceLine")).toContainText(sourceText);
+}
+
 async function serveSite(page) {
   const sent = [];
   await page.route("**/*", async (route) => {
@@ -126,7 +134,9 @@ async function serveSite(page) {
 }
 
 test.describe("the route figures sent in the URL fragment record", () => {
-  test("the VAT figures record their route: a DIYA-GL book page names none, an assistant's link names mcp-link", async ({ page }) => {
+  test("the VAT figures record their route and fill the statement: a DIYA-GL book, an assistant's link and a summary entry", async ({
+    page,
+  }) => {
     const { handoff } = await vatHandoffFor("brickwork-pro-ltd-vat", "2026-03-31");
     await serveSite(page);
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
@@ -136,11 +146,19 @@ test.describe("the route figures sent in the URL fragment record", () => {
       fileName: "brickwork.diya-gl.zip",
       periodEnd: "2026-03-31",
     });
+    await expectStatementFilled(page, "brickwork.diya-gl.zip");
 
     await page.goto("about:blank");
     await page.goto(VAT_URL + toFragment({ ...handoff, route: "mcp-link" }), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("mcp-link");
+    await expectStatementFilled(page, "brickwork.diya-gl.zip");
+
+    await page.goto("about:blank");
+    await page.goto(VAT_URL + toFragment({ ...handoff, route: "summary-entry" }), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
+    expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("summary-entry");
+    await expectStatementFilled(page, "From the figures you entered on diya-gl.co.uk");
   });
 
   test("a fragment naming a route this site does not know is refused and nothing fills", async ({ page }) => {
@@ -172,6 +190,7 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
 
     await chooseFile(page, filename, Buffer.from(zip));
     await expect(page.locator("#booksImportStatus")).toContainText(`Filled the nine boxes from ${filename}`, { timeout: 120000 });
+    await expectStatementFilled(page, filename);
     await page.check("#declaration");
     await page.locator("#submitBtn").click();
 
@@ -188,21 +207,30 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
     await expect(page.locator("#filedFillSource")).not.toContainText("DIYA-GL");
   });
 
-  test("a box the person changes after a fill sends the return as typed", async ({ page }) => {
+  test("the boxes refuse typing before and after a fill, and the return goes with the fill's route", async ({ page }) => {
     const sent = await openFilingPage(page);
     await page.fill("#vatNumber", "123456789");
     await page.fill("#periodEnd", "2026-03-31");
+    for (const id of ["vatDueSales", "vatReclaimedCurrPeriod", "totalValueSalesExVAT", "totalAcquisitionsExVAT"]) {
+      await expect(page.locator(`#${id}`)).not.toBeEditable();
+      await expect(page.locator(`#${id}`)).toBeHidden();
+    }
+    await expect(page.locator("#vatBoxes .vat-box-pending")).toHaveCount(9);
+    await expect(page.locator("#vatBoxes .vat-box-pending").first()).toHaveText("Fills from your records");
+
     await chooseFile(page, "brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
-    expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("diya-gl-book");
+    const filled = await page.locator("#vatDueSales").inputValue();
+    await expect(page.locator("#vatDueSales")).not.toBeEditable();
+    await page.locator("#vatDueSales").click();
+    await page.keyboard.type("999");
+    await expect(page.locator("#vatDueSales")).toHaveValue(filled);
 
-    await page.fill("#vatDueSales", "1");
     await page.check("#declaration");
     await page.locator("#submitBtn").click();
-
     await expect(page.locator("#receiptDisplay")).toBeVisible();
-    expect(sent[0].fillSource).toEqual({ route: "typed" });
-    await expect(page.locator("#filedFillSource")).toHaveText("Typed on the form.");
+    expect(sent[0].fillSource.route).toBe("diya-gl-book");
+    expect(sent[0].vatDueSales).toBe(Number(filled));
   });
 
   test("the stored receipt shows where the figures came from, in English and in Welsh", async ({ browser }) => {
@@ -286,7 +314,7 @@ async function ownWorkbook(boxes) {
 const OWN_BOXES = [1200.5, 0, 1200.5, 300.25, 900.25, 6000, 1500, 0, 0];
 const FILLED_IDS = {
   vatDueSales: "1200.50",
-  vatDueAcquisitions: "0",
+  vatDueAcquisitions: "0.00",
   vatReclaimedCurrPeriod: "300.25",
   totalValueSalesExVAT: "6000",
   totalValuePurchasesExVAT: "1500",
@@ -322,6 +350,7 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
     await expect(page.locator("#netVatDue")).toHaveValue("900.25");
     await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from My VAT!C4: 1200.50");
     await expect(page.locator("#ownSpreadsheetCells li").last()).toHaveText("Box 9 from My VAT!C12: 0");
+    await expectStatementFilled(page, "my-vat.xlsx");
 
     await page.fill("#vatNumber", "123456789");
     await page.fill("#periodStart", "2026-01-01");
@@ -365,7 +394,7 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
     await expect(page.locator("#ownSpreadsheetStatus")).toHaveText(
       "Filled the nine boxes from row.csv. Check each one against its cell, then submit.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("500");
+    await expect(page.locator("#vatDueSales")).toHaveValue("500.00");
     await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from A2: 500");
   });
 });

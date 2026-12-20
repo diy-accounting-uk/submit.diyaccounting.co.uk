@@ -218,21 +218,26 @@
     "totalAcquisitionsExVAT",
   ];
 
-  // How the nine boxes were filled, sent with the return: a box the person changes makes it typed.
+  // How the read-only boxes were filled, sent with the return; "typed" until a fill, which the API refuses.
   const TYPED_FILL = Object.freeze({ route: "typed" });
   let vatFill = TYPED_FILL;
+  let onVatFill = () => {};
+  function recordVatFill(fillSource, cells = {}) {
+    vatFill = fillSource;
+    onVatFill(fillSource, cells);
+  }
   const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
   const loadVatFill = () => import("../lib/vat-fill.js");
 
   async function fillVat(loadedFile) {
     const filled = await (await loadVatFill()).fillVat(loadedFile, VAT_PAGE);
-    vatFill = filled.fillSource;
+    recordVatFill(filled.fillSource);
     return filled.message;
   }
 
   async function applyVatHandoff(handoff) {
     const filled = (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
-    vatFill = filled.fillSource;
+    recordVatFill(filled.fillSource);
     return filled.message;
   }
 
@@ -1465,14 +1470,13 @@
     const { kind } = options;
     const filler = FILLERS[kind];
     if (!container || !filler) throw new Error(`booksImport.mount: unknown kind ${kind}`);
-    if (kind === "vat") {
-      const typed = (event) => {
-        if (event.isTrusted) vatFill = TYPED_FILL;
-      };
-      VAT_BOX_FIELDS.forEach((id) => document.getElementById(id)?.addEventListener("input", typed));
-    }
+    if (options.onVatFill) onVatFill = options.onVatFill;
 
-    const heading = element("h2", { id: "booksImportHeading" }, siteText("widget.books-heading", "Fill from your records"));
+    const heading = element(
+      "h2",
+      { id: "booksImportHeading" },
+      options.heading ?? siteText("widget.books-heading", "Fill from your records"),
+    );
     const hint = element(
       "p",
       { id: "booksImportHint", class: "hint" },
@@ -1497,8 +1501,8 @@
     const dropZone = element("div", { "id": "booksImportDrop", "class": "books-import-drop", "aria-describedby": "booksImportHint" });
     const chooseButton = element(
       "button",
-      { type: "button", id: "booksImportChoose", class: "secondary-button" },
-      siteText("widget.books-choose", "Choose a file"),
+      { type: "button", id: "booksImportChoose", class: options.chooseClass ?? "secondary-button" },
+      options.chooseLabel ?? siteText("widget.books-choose", "Choose a file"),
     );
     const dropText = element("span", {}, siteText("widget.books-drop", "Drop a file here"));
     dropZone.append(dropText, chooseButton);
@@ -1557,7 +1561,7 @@
     section.append(heading, hint, dropZone, savedBooks, filedReceipts, fileInput, statusLine, unplacedFacts);
     container.replaceChildren(section);
     if (kind === "vat") {
-      const ownPage = { setField, figureText, loadBundle, recordFill: (fillSource) => (vatFill = fillSource) };
+      const ownPage = { setField, figureText, loadBundle, recordFill: recordVatFill };
       import("../lib/vat-own-spreadsheet.js")
         .then((own) => own.mountOwnSpreadsheet(section, ownPage))
         .catch((error) => console.error("The own spreadsheet reader did not load", error));
@@ -2011,6 +2015,7 @@
   window.booksImport = {
     mount,
     vatFillSource: () => ({ ...vatFill }),
+    restoreVatFill: recordVatFill,
     parseHandoff,
     applyPendingHandoff,
     showSavedBooksFor,

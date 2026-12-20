@@ -7,6 +7,7 @@
 // line names, and its going is announced.
 
 import { test, expect } from "@playwright/test";
+import { fillVatBoxesFromRecords } from "./vatBoxesFromRecords.js";
 import fs from "fs";
 import path from "path";
 
@@ -75,12 +76,15 @@ test.describe("VAT return error summary", () => {
     await expect(page.locator("#form-error-announcer")).toHaveText("Fixed: The VAT registration number must be 9 numbers");
   });
 
-  test("a box line stays while the box has pence and goes at whole pounds", async ({ page }) => {
-    const line = page.locator('#form-error-summary a[href="#totalValueSalesExVAT"]');
-    await expect(line).toContainText("whole number without pence");
-    await page.fill("#totalValueSalesExVAT", "12.5");
-    await expect(line).toHaveCount(1);
-    await page.fill("#totalValueSalesExVAT", "12");
+  test("a form with no fill asks for the records, and the line goes once the boxes fill from them", async ({ page }) => {
+    const line = page.locator('#form-error-summary a[href="#booksImportChoose"]');
+    await expect(line).toHaveText("Fill the nine boxes from your records: choose your spreadsheet, or enter your figures on diya-gl.co.uk");
+    await expect(page.locator('#form-error-summary a[href="#totalValueSalesExVAT"]')).toHaveCount(0);
+    await fillVatBoxesFromRecords(
+      page,
+      { vatDueSales: 100, totalValueSalesExVAT: 500 },
+      { periodStart: "2025-04-01", periodEnd: "2025-06-30" },
+    );
     await expect(line).toHaveCount(0);
   });
 
