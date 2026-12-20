@@ -131,7 +131,7 @@ NMK3's four rows and their box rules follow decision 4 (VAT Notice 700/12 and th
 |---|---|---|---|
 | shell | NMK6 (the spreadsheets part, Opus), then NMK16 (the spreadsheets part, Sonnet) | Opus, then Sonnet | `public/submit-handoff.js`, `shell.js`, `autosave.js`, `cloud.js`, their browser tests |
 
-A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. State: pending.
+A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. State: landed on `claude/pulsar-w01` at 57091bbdc: NMK3 (3bc92319a, a182d4e0d, 2ac894e10), NMK6 (87b6d4f4f, 63b82499a), NMK16 (57091bbdc). Building: jetty, the W4 look; mistral, the profit and loss shots, then box 7 under the Flat Rate Scheme.
 
 **W4 (look wave)**
 
