@@ -50,8 +50,6 @@ The diya-gl.co.uk tasks (the DGU tasks of `PLAN_PRODUCT_DIYA_GL_USABILITY.md`) f
 
 - [ ] **VMK4. Walkthrough pages for the no-manual-keying journeys.** A sub-agent (the walkthrough agent, Opus, started 2026-12-20) builds step-by-step walkthroughs from design round 1 and the operator's answers of 2026-12-20, for VAT and Income Tax on three routes each: a DIY Accounting spreadsheet, an existing DIYA-GL book on diya-gl.co.uk, and a fresh book by quick entry. Output: `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/walkthroughs/`, then a Walkthroughs page on the design canvas. **Source**: operator, 2026-12-20. **Owner**: Claude Code. **Model**: Opus. **Size**: ~20 private pages. **Repository**: private.
 
-- [ ] **VMK5. `PLAN_PRODUCT_SPREADSHEETS_SPRUCE_UP.md`.** A sub-agent (the spruce-up agent, Opus, started 2026-12-20) writes the plan: every VAT filing in every spreadsheet package points at DIY Accounting Submit, the other look-alike tax forms, a Help tab in each product, references to DIY filing on Business details, and the form pages' look moved towards Submit's forms. Done when the plan is on `main`, held off the board. **Source**: operator, 2026-12-20. **Owner**: Claude Code. **Model**: Opus. **Size**: 1 file. **Repository**: submit.
-
 
 ## Machine-only
 
