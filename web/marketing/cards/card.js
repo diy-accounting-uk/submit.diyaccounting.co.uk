@@ -19,8 +19,14 @@ function shapeOf({ width, height }) {
   return "wide";
 }
 
+// A display ad of a few hundred pixels: --u is too small there for the wordmark, the subline and
+// the host to read, so they take a larger share of the card.
+const COMPACT_MAX_SIDE = 400;
+const shape = shapeOf(size);
+const compact = (shape === "square" || shape === "tall" || shape === "wide") && Math.min(size.width, size.height) < COMPACT_MAX_SIDE;
+
 const body = document.body;
-body.className = `brand-${section.brand} card card--${shapeOf(size)}`;
+body.className = `brand-${section.brand} card card--${shape}${compact ? " card--compact" : ""}`;
 body.style.setProperty("--u", `${Math.min(size.width, size.height) / 100}px`);
 
 const markName = section.id === "limited" ? section.name : `${section.name}™`;
@@ -37,6 +43,24 @@ const overflows = () => headline.scrollHeight > headline.clientHeight + 1 || hea
 while (overflows() && fontPx > 4) {
   fontPx *= 0.96;
   headline.style.fontSize = `${fontPx}px`;
+}
+
+// In a narrow ad the host may break after its first label (spreadsheets. / diyaccounting.co.uk),
+// and the wordmark and the host shrink until their longest word fits the width, since a cut name
+// or address cannot be read or typed.
+function shrinkToWidth(element) {
+  let px = parseFloat(getComputedStyle(element).fontSize);
+  while (element.scrollWidth > element.clientWidth + 1 && px > 4) {
+    px *= 0.96;
+    element.style.fontSize = `${px}px`;
+  }
+}
+if (shape === "tower" || compact) {
+  const host = document.getElementById("cardHost");
+  const [first, ...rest] = host.textContent.split(".");
+  if (rest.length > 1) host.replaceChildren(`${first}.`, document.createElement("wbr"), rest.join("."));
+  shrinkToWidth(document.getElementById("cardWordmark"));
+  shrinkToWidth(host);
 }
 
 body.dataset.ready = "true";
