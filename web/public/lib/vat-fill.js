@@ -132,7 +132,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
  * @returns {Promise<{message: string, fillSource: object}>}
  */
 export async function applyVatHandoff(handoff, page) {
-  const { bookId, product, book } = validBookFields(handoff.carried);
+  const { bookId, product, book } = await validBookFields(handoff.carried);
   const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
   page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
   page.setField("periodStart", handoff.period.periodStart);

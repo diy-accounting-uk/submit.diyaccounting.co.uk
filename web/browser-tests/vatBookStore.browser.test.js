@@ -5,11 +5,14 @@
 // The DIYA-GL book travels with the VAT figures: each book the VAT form reads or receives is kept in
 // this browser under its bookId, the fill record carries the bookId and the product, and the link back
 // opens the book whole on diya-gl.co.uk through "#book=", or offers it as a download when it is too long.
+// The book travels compressed with deflate-raw both ways: "bookDeflated" in the hand-off, the whole "#book=" JSON back.
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
+import { randomBytes } from "node:crypto";
 import { readBookSource, writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
@@ -45,17 +48,14 @@ const CONTENT_TYPES = {
   ".webp": "image/webp",
 };
 
-// A company book as its DIYA-GL zip, the whole year or only the lines of one quarter.
-async function bookZip(directory, { quarterOnly = false } = {}) {
-  const linesText = fs.readFileSync(path.join(BOOKS_DIR, directory, "lines.jsonl"), "utf8");
-  const kept = linesText
+// A company book's year as its DIYA-GL zip. Noisy comments are random text, which does not compress,
+// so the book stays over the link's cap.
+async function bookZip(directory, { noisyComments = false } = {}) {
+  const kept = fs
+    .readFileSync(path.join(BOOKS_DIR, directory, "lines.jsonl"), "utf8")
     .split("\n")
     .filter((line) => line.trim())
-    .filter((line) => {
-      if (!quarterOnly) return true;
-      const date = JSON.parse(line).postingDate;
-      return !date || (date >= QUARTER.periodStart && date <= QUARTER.periodEnd);
-    });
+    .map((line) => (noisyComments ? JSON.stringify({ ...JSON.parse(line), lineItemComment: randomBytes(200).toString("hex") }) : line));
   const zip = new JSZip();
   zip.file("book.toml", fs.readFileSync(path.join(BOOKS_DIR, directory, "book.toml")));
   zip.file("lines.jsonl", `${kept.join("\n")}\n`);
@@ -66,9 +66,13 @@ async function readInTestProcess(fileName, bytes) {
   return readBookSource(new Uint8Array(bytes), fileName, { products: PRODUCTS });
 }
 
-// The figures a DIYA-GL page sends, with the book it carries as the diya-gl download writes it.
-async function quarterHandoff(extra = {}) {
-  const source = await readInTestProcess("brickwork.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat", { quarterOnly: true }));
+function deflated(value) {
+  return deflateRawSync(Buffer.from(JSON.stringify(value), "utf8")).toString("base64url");
+}
+
+// The figures a DIYA-GL page sends for a quarter, with the whole year's book as the diya-gl download writes it, compressed.
+async function yearHandoff(extra = {}) {
+  const source = await readInTestProcess("brickwork.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat"));
   const derived = await deriveVatReturn(source.book, source.lines, { periodEnd: QUARTER.periodEnd });
   return {
     source,
@@ -80,7 +84,7 @@ async function quarterHandoff(extra = {}) {
       figures: Object.fromEntries(FILLED_BOXES.map((id) => [id, derived.hmrc[id]])),
       bookId: "brickwork_Book-01",
       product: "ltd",
-      book: JSON.parse(writeBookJson(source.book, source.lines)),
+      bookDeflated: deflated(JSON.parse(writeBookJson(source.book, source.lines))),
       ...extra,
     },
   };
@@ -90,10 +94,15 @@ function toFragment(handoff) {
   return "#books=" + Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url");
 }
 
-// The JSON a "#book=" address carries.
+// The JSON a "#book=" address carries, inflated.
 function carriedBook(href) {
   const [, payload] = href.split("#book=");
-  return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  expect(payload.length).toBeLessThanOrEqual(32768);
+  return JSON.parse(inflateRawSync(Buffer.from(payload, "base64url")).toString("utf8"));
+}
+
+function bookOf(handoff) {
+  return JSON.parse(inflateRawSync(Buffer.from(handoff.bookDeflated, "base64url")).toString("utf8"));
 }
 
 function keptBooks(page) {
@@ -166,7 +175,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
 
   test("a package dropped on the VAT form is kept with a new bookId, and its link opens it whole on diya-gl.co.uk", async ({ page }) => {
     test.setTimeout(180_000);
-    const source = await readInTestProcess("brickwork.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat", { quarterOnly: true }));
+    const source = await readInTestProcess("brickwork.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat"));
     const { zip, filename } = await savePackageZip(source.book, source.lines, {});
     const sent = await openForm(page);
 
@@ -190,24 +199,30 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(await page.locator("#filedOpenBookLink").getAttribute("href")).toBe(href);
   });
 
-  test("a hand-off with a bookId and a book keeps one record, and a second with the same bookId replaces it", async ({ page }) => {
-    const { handoff } = await quarterHandoff();
+  test("a hand-off with a bookId and a whole year's book keeps one record that round-trips, and a second with the same bookId replaces it", async ({
+    page,
+  }) => {
+    const { handoff, source } = await yearHandoff();
+    expect(toFragment(handoff).length).toBeLessThanOrEqual(32768 + "#books=".length);
     const sent = await serveSite(page);
 
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     let books = await keptBooks(page);
     expect(books).toHaveLength(1);
-    expect(books[0]).toMatchObject({ bookId: "brickwork_Book-01", product: "ltd", source: "handoff", book: handoff.book });
+    expect(books[0]).toMatchObject({ bookId: "brickwork_Book-01", product: "ltd", source: "handoff", book: bookOf(handoff) });
     const href = await page.locator("#vatOpenFilledBookLink").getAttribute("href");
-    expect(carriedBook(href)).toEqual({ bookId: "brickwork_Book-01", product: "ltd", book: handoff.book });
+    const carried = carriedBook(href);
+    expect(carried).toEqual({ bookId: "brickwork_Book-01", product: "ltd", book: bookOf(handoff) });
+    expect(`${JSON.stringify(carried.book, null, 2)}\n`).toBe(writeBookJson(source.book, source.lines));
 
+    const bookSent = bookOf(handoff);
     const renamed = {
-      ...handoff.book,
-      book: { ...handoff.book.book, entityInformation: { ...handoff.book.book.entityInformation, name: "Brickwork Renamed Ltd" } },
+      ...bookSent,
+      book: { ...bookSent.book, entityInformation: { ...bookSent.book.entityInformation, name: "Brickwork Renamed Ltd" } },
     };
     await page.goto("about:blank");
-    await page.goto(VAT_URL + toFragment({ ...handoff, book: renamed }), { waitUntil: "domcontentloaded" });
+    await page.goto(VAT_URL + toFragment({ ...handoff, bookDeflated: deflated(renamed) }), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     books = await keptBooks(page);
     expect(books).toHaveLength(1);
@@ -218,7 +233,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
   });
 
   test("a hand-off with a bookId and a product but no book links to the book diya-gl.co.uk saved", async ({ page }) => {
-    const { handoff } = await quarterHandoff({ book: undefined });
+    const { handoff } = await yearHandoff({ bookDeflated: undefined });
     await serveSite(page);
 
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
@@ -229,7 +244,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
   });
 
   test("each book field that fails its check is left out, and the figures still fill", async ({ page }) => {
-    const { handoff } = await quarterHandoff({ bookId: "not an id!", product: "partnership", book: { format: "zip" } });
+    const { handoff } = await yearHandoff({ bookId: "not an id!", product: "partnership", bookDeflated: "not-deflated-text" });
     const sent = await serveSite(page);
 
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
@@ -243,7 +258,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(fillSource).not.toHaveProperty("bookId");
     expect(fillSource).not.toHaveProperty("product");
 
-    const { handoff: partly } = await quarterHandoff({ product: "partnership" });
+    const { handoff: partly } = await yearHandoff({ product: "partnership" });
     await page.goto("about:blank");
     await page.goto(VAT_URL + toFragment(partly), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
@@ -251,10 +266,10 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(await page.evaluate(() => window.booksImport.vatFillSource())).not.toHaveProperty("product");
   });
 
-  test("a book too long for a link is offered as a download of the DIYA-GL book", async ({ page }) => {
+  test("a book still too long for a link after compression is offered as a download of the DIYA-GL book", async ({ page }) => {
     await openForm(page);
 
-    await dropFile(page, "brickwork-year.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat"));
+    await dropFile(page, "brickwork-year.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat", { noisyComments: true }));
 
     const [kept] = await keptBooks(page);
     expect(kept).toMatchObject({ product: "ltd", source: "book-file" });
@@ -268,7 +283,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
   for (const width of [1440, 390, 320]) {
     test(`the link back to the book passes axe and fits the page at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      const { handoff } = await quarterHandoff();
+      const { handoff } = await yearHandoff();
       await serveSite(page);
 
       await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });

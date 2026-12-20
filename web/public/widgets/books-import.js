@@ -1346,7 +1346,7 @@
       packageVersion: requireText(parsed.packageVersion, "the package version"),
       route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
-      carried: { bookId: parsed.bookId, product: parsed.product, book: parsed.book },
+      carried: { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated },
       ...parser(parsed.period, parsed.figures),
     };
   }

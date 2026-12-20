@@ -5,9 +5,11 @@
 // The DIYA-GL books this browser read or received, kept in IndexedDB so a fill can link back to its book
 // on diya-gl.co.uk. One record per bookId in the store "books":
 //   { bookId, product, book, receivedAt, source: "handoff" | "package" | "book-file" }
-// where book is the one-file DIYA-GL book the diya-gl download writes ({ format: "diya-gl", version,
+// where book is the document the diya-gl download writes ({ format: "diya-gl", version,
 // product, book, lines }). A second record with the same bookId replaces the first. The books stay in
 // this browser: nothing here reaches a server.
+
+import { inflatedJson } from "./diya-gl-link.js";
 
 const DATABASE = "diya-gl-books";
 const STORE = "books";
@@ -30,15 +32,16 @@ export function newBookId() {
 
 /**
  * The book fields a hand-off carries, each kept only when it is valid: a field that fails is left out
- * and the rest of the hand-off still fills.
- * @param {{bookId?: unknown, product?: unknown, book?: unknown}} carried
- * @returns {{bookId?: string, product?: string, book?: object}}
+ * and the rest of the hand-off still fills. The book travels as "bookDeflated", its JSON compressed with
+ * deflate-raw as base64url.
+ * @param {{bookId?: unknown, product?: unknown, bookDeflated?: unknown}} carried
+ * @returns {Promise<{bookId?: string, product?: string, book?: object}>}
  */
-export function validBookFields(carried = {}) {
+export async function validBookFields(carried = {}) {
   const fields = {};
   if (typeof carried.bookId === "string" && BOOK_ID.test(carried.bookId)) fields.bookId = carried.bookId;
   if (BOOK_PRODUCTS.includes(carried.product)) fields.product = carried.product;
-  const book = carried.book;
+  const book = carried.bookDeflated === undefined ? undefined : await inflatedJson(carried.bookDeflated).catch(() => undefined);
   if (isPlainObject(book) && book.format === "diya-gl" && isPlainObject(book.book) && Array.isArray(book.lines)) fields.book = book;
   return fields;
 }

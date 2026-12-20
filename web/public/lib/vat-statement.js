@@ -92,7 +92,7 @@ export async function bookLink(fillSource, { afterFiling = false } = {}) {
   const openText = siteText("vat.statement-open-book", "Open it in your DIYA-GL book");
   const kept = await readBook(fillSource.bookId).catch(() => undefined);
   if (kept) {
-    const href = keptBookAddress(DIYA_GL_ORIGIN, kept);
+    const href = await keptBookAddress(DIYA_GL_ORIGIN, kept);
     if (href) return { id, href, text: openText, external: true };
     const file = new Blob([`${JSON.stringify(kept.book, null, 2)}\n`], { type: "application/json" });
     const text = siteText("vat.statement-download-book", "Download the DIYA-GL book");
