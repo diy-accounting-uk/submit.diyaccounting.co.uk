@@ -45,6 +45,11 @@ const CONTENT_TYPES = {
   ".ico": "image/x-icon",
 };
 
+async function sha256Hex(buffer) {
+  const { createHash } = await import("node:crypto");
+  return createHash("sha256").update(buffer).digest("hex");
+}
+
 async function zippedBook(directory) {
   const zip = new JSZip();
   zip.file("book.toml", fs.readFileSync(path.join(BOOKS_DIR, directory, "book.toml")));
@@ -157,11 +162,6 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
     return sent;
   }
 
-  async function sha256Of(buffer) {
-    const { createHash } = await import("node:crypto");
-    return createHash("sha256").update(buffer).digest("hex");
-  }
-
   test("a return filled from a spreadsheet package is sent with its source and shows it on the receipt", async ({ page }) => {
     test.setTimeout(180000);
     const source = await readInTestProcess("brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
@@ -180,7 +180,7 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
     expect(sent[0].fillSource).toMatchObject({
       route: "spreadsheet",
       fileName: filename,
-      fileSha256: await sha256Of(Buffer.from(zip)),
+      fileSha256: await sha256Hex(Buffer.from(zip)),
       periodEnd: "2026-03-31",
     });
     expect(sent[0].fillSource.diyaGlVersion).toMatch(/^\d+\.\d+\.\d+/);
@@ -246,5 +246,126 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
       await expect(page.locator("#receiptContent"), language).toContainText("e".repeat(64));
       await context.close();
     }
+  });
+});
+
+// A workbook made by hand, not from a DIY Accounting template: a notes sheet, then a sheet whose
+// column C holds the nine boxes from C4 down, with their labels in column B.
+async function ownWorkbook(boxes) {
+  const zip = new JSZip();
+  zip.file(
+    "[Content_Types].xml",
+    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/></Types>',
+  );
+  zip.file(
+    "xl/workbook.xml",
+    '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Notes" sheetId="1" r:id="rId1"/><sheet name="My VAT" sheetId="2" r:id="rId2"/></sheets></workbook>',
+  );
+  zip.file(
+    "xl/_rels/workbook.xml.rels",
+    '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>',
+  );
+  zip.file(
+    "xl/worksheets/sheet1.xml",
+    '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Quarter to March</t></is></c></row></sheetData></worksheet>',
+  );
+  const rows = boxes
+    .map(
+      (value, index) =>
+        `<row r="${index + 4}"><c r="B${index + 4}" t="inlineStr"><is><t>Box ${index + 1}</t></is></c>` +
+        (typeof value === "number"
+          ? `<c r="C${index + 4}"><v>${value}</v></c>`
+          : `<c r="C${index + 4}" t="inlineStr"><is><t>${value}</t></is></c>`) +
+        "</row>",
+    )
+    .join("");
+  zip.file("xl/worksheets/sheet2.xml", `<worksheet><sheetData>${rows}</sheetData></worksheet>`);
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
+const OWN_BOXES = [1200.5, 0, 1200.5, 300.25, 900.25, 6000, 1500, 0, 0];
+const FILLED_IDS = {
+  vatDueSales: "1200.50",
+  vatDueAcquisitions: "0",
+  vatReclaimedCurrPeriod: "300.25",
+  totalValueSalesExVAT: "6000",
+  totalValuePurchasesExVAT: "1500",
+  totalValueGoodsSuppliedExVAT: "0",
+  totalAcquisitionsExVAT: "0",
+};
+
+test.describe("the person's own spreadsheet on the VAT card", () => {
+  async function openCard(page) {
+    const sent = await serveSite(page);
+    await page.goto(VAT_URL, { waitUntil: "load" });
+    await expect(page.locator("#ownSpreadsheet")).toBeAttached();
+    await page.locator("#ownSpreadsheet summary").click();
+    return sent;
+  }
+
+  test("a workbook that is not a DIY Accounting one fills the boxes from the chosen sheet and cell, and the return carries its source", async ({
+    page,
+  }) => {
+    const sent = await openCard(page);
+    const bytes = await ownWorkbook(OWN_BOXES);
+    await page.locator("#ownSpreadsheetFile").setInputFiles({ name: "my-vat.xlsx", mimeType: "application/octet-stream", buffer: bytes });
+    await expect(page.locator("#ownSpreadsheetSheet option")).toHaveText(["Notes", "My VAT"]);
+    await page.locator("#ownSpreadsheetSheet").selectOption("My VAT");
+    await page.locator("#ownSpreadsheetCell").fill("C4");
+    await page.locator("#ownSpreadsheetFill").click();
+
+    await expect(page.locator("#ownSpreadsheetStatus")).toHaveText(
+      "Filled the nine boxes from my-vat.xlsx. Check each one against its cell, then submit.",
+    );
+    for (const [id, value] of Object.entries(FILLED_IDS)) await expect(page.locator(`#${id}`)).toHaveValue(value);
+    await expect(page.locator("#totalVatDue")).toHaveValue("1200.50");
+    await expect(page.locator("#netVatDue")).toHaveValue("900.25");
+    await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from My VAT!C4: 1200.50");
+    await expect(page.locator("#ownSpreadsheetCells li").last()).toHaveText("Box 9 from My VAT!C12: 0");
+
+    await page.fill("#vatNumber", "123456789");
+    await page.fill("#periodStart", "2026-01-01");
+    await page.fill("#periodEnd", "2026-03-31");
+    await page.check("#declaration");
+    await page.locator("#submitBtn").click();
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    expect(sent[0].fillSource).toEqual({ route: "own-spreadsheet", fileName: "my-vat.xlsx", fileSha256: await sha256Hex(bytes) });
+    await expect(page.locator("#filedFillSource")).toHaveText("From your own spreadsheet my-vat.xlsx.");
+  });
+
+  test("a cell that is not a number fills nothing and names the cell", async ({ page }) => {
+    await openCard(page);
+    const boxes = [...OWN_BOXES];
+    boxes[3] = "see notes";
+    await page
+      .locator("#ownSpreadsheetFile")
+      .setInputFiles({ name: "my-vat.xlsx", mimeType: "application/octet-stream", buffer: await ownWorkbook(boxes) });
+    await page.locator("#ownSpreadsheetSheet").selectOption("My VAT");
+    await page.locator("#ownSpreadsheetCell").fill("C4");
+    await page.locator("#ownSpreadsheetFill").click();
+
+    await expect(page.locator("#ownSpreadsheetStatus")).toHaveText("Cell My VAT!C7 holds “see notes”, not a number. Nothing filled.");
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+    expect(await page.evaluate(() => window.booksImport.vatFillSource())).toEqual({ route: "typed" });
+  });
+
+  test("a nine-box CSV fills the boxes, one box a line or a header row and a row of values", async ({ page }) => {
+    await openCard(page);
+    const oneALine = OWN_BOXES.map((value, index) => `Box ${index + 1},${value}`).join("\n");
+    await page.locator("#ownSpreadsheetFile").setInputFiles({ name: "boxes.csv", mimeType: "text/csv", buffer: Buffer.from(oneALine) });
+    await expect(page.locator("#ownSpreadsheetStatus")).toHaveText(
+      "Filled the nine boxes from boxes.csv. Check each one against its cell, then submit.",
+    );
+    for (const [id, value] of Object.entries(FILLED_IDS)) await expect(page.locator(`#${id}`)).toHaveValue(value);
+    await expect(page.locator("#ownSpreadsheetCells li").nth(3)).toHaveText("Box 4 from B4: 300.25");
+    expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("own-spreadsheet");
+
+    const headed = `Box 1,Box 2,Box 3,Box 4,Box 5,Box 6,Box 7,Box 8,Box 9\n${[500, 0, 500, 100, 400, 2500, 500, 0, 0].join(",")}\n`;
+    await page.locator("#ownSpreadsheetFile").setInputFiles({ name: "row.csv", mimeType: "text/csv", buffer: Buffer.from(headed) });
+    await expect(page.locator("#ownSpreadsheetStatus")).toHaveText(
+      "Filled the nine boxes from row.csv. Check each one against its cell, then submit.",
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("500");
+    await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from A2: 500");
   });
 });

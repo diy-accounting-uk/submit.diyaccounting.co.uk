@@ -277,6 +277,19 @@ export { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/a
 export { buildFileReportDocument } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 export { productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 export { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
+import JSZip from "jszip";
+import { buildSheetMap, loadSharedStrings, readCellValue } from "@diy-accounting-uk/diya-gl/dist/app/lib/xlsx-parts.js";
+export async function readWorkbookCells(bytes) {
+  const zip = await JSZip.loadAsync(bytes);
+  const sheetPaths = await buildSheetMap(zip);
+  const sharedStrings = await loadSharedStrings(zip);
+  const sheets = new Map();
+  for (const [name, sheetPath] of sheetPaths) {
+    const part = zip.file(sheetPath);
+    if (part) sheets.set(name, await part.async("string"));
+  }
+  return { sheetNames: [...sheets.keys()], cell: (sheet, ref) => readCellValue(sheets.get(sheet), ref, sharedStrings) };
+}
 export { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
 export { buildBookFromRegister, RegisterBookError } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-register-book.js";
 export { annualInvestmentAllowanceMaximum, deriveCt600FromFigures, validateCt600Figures, section455RateChangeDate } from "./app/services/ct600Figures.js";

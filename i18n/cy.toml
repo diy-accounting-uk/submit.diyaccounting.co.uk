@@ -3991,6 +3991,74 @@ cy = '''O’ch taenlen eich hun {file}'''
 hash = "8c48d9fe2f51"
 cy = '''Wedi’u teipio ar y ffurflen.'''
 
+[strings."vat.own-cell-empty"]
+hash = "af15b6397e91"
+cy = '''Mae cell {cell} yn wag, nid yn rhif. Dim wedi’i lenwi.'''
+
+[strings."vat.own-cell-not-number"]
+hash = "c4593927f8f6"
+cy = '''Mae cell {cell} yn dal “{value}”, nid rhif. Dim wedi’i lenwi.'''
+
+[strings."vat.own-no-sheet"]
+hash = "f66b2b0b09d6"
+cy = '''Nid oes gan y gweithlyfr ddalen {sheet}. Dim wedi’i lenwi.'''
+
+[strings."vat.own-bad-cell"]
+hash = "c46360f2d01f"
+cy = '''Nid yw “{cell}” yn gell. Ysgrifennwch y gell sy’n dal blwch 1, er enghraifft C10. Dim wedi’i lenwi.'''
+
+[strings."vat.own-csv-shape"]
+hash = "fdb4deefe2a4"
+cy = '''Mae gan y CSV {count} rhes gyda ffigurau. Mae angen naw llinell arno, un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Dim wedi’i lenwi.'''
+
+[strings."vat.own-box3"]
+hash = "dd32a822ac3e"
+cy = '''Blwch 3 yn {cell} yw {value}, ond mae blychau 1 a 2 yn adio i {sum}. Dim wedi’i lenwi.'''
+
+[strings."vat.own-box5"]
+hash = "315e79b1a460"
+cy = '''Blwch 5 yn {cell} yw {value}, ond y gwahaniaeth rhwng blychau 3 a 4 yw {sum}. Dim wedi’i lenwi.'''
+
+[strings."vat.own-summary"]
+hash = "59682edf9b21"
+cy = '''Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.'''
+
+[strings."vat.own-hint"]
+hash = "8c26db988254"
+cy = '''Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.'''
+
+[strings."vat.own-file"]
+hash = "666d35970ed1"
+cy = '''Taenlen (.xlsx) neu CSV'''
+
+[strings."vat.own-sheet"]
+hash = "54bf0ebbfb3e"
+cy = '''Dalen'''
+
+[strings."vat.own-cell"]
+hash = "e70bbacc48a4"
+cy = '''Y gell sy’n dal blwch 1'''
+
+[strings."vat.own-fill"]
+hash = "14bdd4db530a"
+cy = '''Llenwi’r blychau'''
+
+[strings."vat.own-box-cell"]
+hash = "35ccbef634a0"
+cy = '''Blwch {box} o {cell}: {value}'''
+
+[strings."vat.own-filled"]
+hash = "0e025cc1c401"
+cy = '''Wedi llenwi’r naw blwch o {file}. Gwiriwch bob un yn erbyn ei gell, yna cyflwynwch.'''
+
+[strings."vat.own-not-workbook"]
+hash = "0199d107f5ad"
+cy = '''Nid yw {file} yn weithlyfr .xlsx nac yn CSV. Dim wedi’i lenwi.'''
+
+[strings."vat.own-choose-cell"]
+hash = "bf9ac35b4aa1"
+cy = '''Dewiswch y ddalen a’r gell sy’n dal blwch 1, yna Llenwi’r blychau.'''
+
 [strings."receipts.field-period-id"]
 hash = "af71f50c376d"
 cy = '''ID y cyfnod'''

@@ -1545,6 +1545,12 @@
     );
     section.append(heading, hint, dropZone, savedBooks, filedReceipts, fileInput, statusLine, unplacedFacts);
     container.replaceChildren(section);
+    if (kind === "vat") {
+      const ownPage = { setField, figureText, loadBundle, recordFill: (fillSource) => (vatFill = fillSource) };
+      import("../lib/vat-own-spreadsheet.js")
+        .then((own) => own.mountOwnSpreadsheet(section, ownPage))
+        .catch((error) => console.error("The own spreadsheet reader did not load", error));
+    }
 
     let loaded = null;
     let working = false;

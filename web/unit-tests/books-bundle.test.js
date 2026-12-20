@@ -18,7 +18,7 @@ describe("books-bundle.js", () => {
     expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(pinned);
   });
 
-  it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model and the two accounts derivations", async () => {
+  it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations and the workbook cell reader", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
       "RegisterBookError",
@@ -42,6 +42,7 @@ describe("books-bundle.js", () => {
       "productModule",
       "readBookSource",
       "readBookSources",
+      "readWorkbookCells",
       "section455RateChangeDate",
       "smallCompanyAccountsFromBook",
       "splitLongPeriodFigures",
@@ -83,6 +84,23 @@ describe("books-bundle.js", () => {
     const jsonl = bundle.canonicalLinesJsonl(lines, stamped);
     expect(toml).toContain("[entityInformation]");
     expect(jsonl.trim().split("\n")).toHaveLength(lines.length);
+  });
+
+  it("reads the cells of any workbook: its sheet names, and a number or text by reference", async () => {
+    const bundle = await import(bundleUrl);
+    const { default: JSZip } = await import("jszip");
+    const zip = new JSZip();
+    zip.file("xl/workbook.xml", '<workbook xmlns:r="r"><sheets><sheet name="A &amp; B" sheetId="1" r:id="rId1"/></sheets></workbook>');
+    zip.file("xl/_rels/workbook.xml.rels", '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>');
+    zip.file(
+      "xl/worksheets/sheet1.xml",
+      '<worksheet><sheetData><row r="2"><c r="C2"><v>12.5</v></c><c r="D2" t="inlineStr"><is><t>note</t></is></c></row></sheetData></worksheet>',
+    );
+    const workbook = await bundle.readWorkbookCells(await zip.generateAsync({ type: "uint8array" }));
+    expect(workbook.sheetNames).toEqual(["A & B"]);
+    expect(workbook.cell("A & B", "C2")).toBe(12.5);
+    expect(workbook.cell("A & B", "D2")).toBe("note");
+    expect(workbook.cell("A & B", "E2")).toBeNull();
   });
 
   it("rejects bytes that are not a book with the reader's own error", async () => {
