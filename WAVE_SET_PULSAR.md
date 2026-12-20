@@ -94,7 +94,7 @@ One Opus agent builds NMK6 in both repositories, one commit in each: this wave's
 | receipts | NMK16 (Submit's part) | Sonnet | `receipts.page.js`, the receipts list page, the receipt email in `hmrcVatReturnPost.js`, the "no longer in this browser" page, their tests |
 | picture | NMK7 (Submit's part) | Sonnet | `web/public/images/spreadsheets/*.webp`, `submitVat.html`, `web/public/hmrc/itsa/selfEmploymentPeriod.html`, `annualSubmission.html`, `i18n/cy.toml` |
 
-The picture batch takes the WebP files that spreadsheets W1's picture batch writes, and the receipts batch gives its Welsh strings to the picture batch. State: landed on `claude/pulsar-w01` at e83fdd1a06: NMK16 (e83fdd1a06), NMK7's VAT picture (9b3fcf8e06), with NMK6's compression (8a582adbc4) and LIC1's S1 and S2 (fa77c9273e). Left: NMK7's Income Tax picture, after mistral's profit and loss shots. Gate running (2026-12-20 12:55Z): dusk, `gate-w04-e83fdd1`, batch-check.sh and every simulator suite.
+The picture batch takes the WebP files that spreadsheets W1's picture batch writes, and the receipts batch gives its Welsh strings to the picture batch. State: landed on `claude/pulsar-w01` at e83fdd1a06: NMK16 (e83fdd1a06), NMK7's VAT picture (9b3fcf8e06), with NMK6's compression (8a582adbc4) and LIC1's S1 and S2 (fa77c9273e). Left: NMK7's Income Tax picture, after mistral's profit and loss shots. State: gated 24d618159e (2026-12-20 16:05Z): dusk's gate on e83fdd1a06 passed batch-check.sh but docker (passed on the laptop) and all 48 simulator suites; its one fix serves the receipt modules to the receipts browser tests (24d618159e).
 
 **W5 (look wave)**
 
@@ -102,7 +102,7 @@ The picture batch takes the WebP files that spreadsheets W1's picture batch writ
 |---|---|---|---|
 | look | LOOK3 (`amend-company-accounts`, `start-company-books`) on the simulator lane, their walkthrough frames, the guide and site screenshots, `visual-review` (the VAT form in each state, DGU18's arrivals, NMK7's picture, NMK16's receipt and list, DSH3's chart, MKT3's images) and `ui-ux-pro-max` | Sonnet | `web/public/videos/**`, `web/public/videos/publish.json`, `web/public/guide.page.js`, `web/public/guide.html` |
 
-Recordings run one at a time under the simulator lock. State: pending.
+Recordings run one at a time under the simulator lock. State: building. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894). Building: garnet, `look-submit`, the visual review, the guide and site screenshots and ui-ux-pro-max, without the Income Tax forms; their picture follows mistral's crop.
 
 ### spreadsheets
 
