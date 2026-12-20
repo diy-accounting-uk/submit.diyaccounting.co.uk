@@ -529,8 +529,10 @@ async function sendPendingReturn() {
     }
 
     // The list holds only the periods inside the dates HMRC was asked about; an older period can
-    // still be open, so only dates inside them are checked against the list.
+    // still be open, so only dates inside them are checked against the list. A synthetic-obligations
+    // return files under whatever period the sandbox has open, so its dates are not checked.
     const insideSearchedDates =
+      !submissionData.allowSyntheticObligations &&
       obligationsSearchWindow &&
       submissionData.periodStart >= obligationsSearchWindow.from &&
       submissionData.periodEnd <= obligationsSearchWindow.to;
@@ -1421,7 +1423,7 @@ console.log("JS block finished loading.");
 onDOMReady(() =>
   window.booksImport.mount(document.getElementById("booksImport"), {
     kind: "vat",
-    heading: siteText("vat.statement-spreadsheet-heading", "Load your DIY Accounting spreadsheet"),
+    heading: siteText("vat.statement-spreadsheet-heading", "Your DIY Accounting spreadsheet"),
     chooseLabel: siteText("vat.statement-choose-spreadsheet", "Choose your spreadsheet"),
     chooseClass: "btn",
     onVatFill: (fillSource, cells) => {

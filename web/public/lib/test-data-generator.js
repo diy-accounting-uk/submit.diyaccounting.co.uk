@@ -53,39 +53,6 @@ function generateTestVatAmount() {
 }
 
 /**
- * Generate a complete 9-box VAT return test data
- * Box 3 = Box 1 + Box 2 (calculated)
- * Box 5 = |Box 3 - Box 4| (calculated, always positive)
- * @returns {object} Object with all 9 VAT box values
- */
-function generateTest9BoxData() {
-  // Generate realistic values for a small business
-  const vatDueSales = Math.floor(Math.random() * 5000) + 500; // £500 - £5500
-  const vatDueAcquisitions = Math.random() < 0.3 ? Math.floor(Math.random() * 200) : 0; // 30% chance of EU acquisitions
-  const totalVatDue = vatDueSales + vatDueAcquisitions;
-  const vatReclaimedCurrPeriod = Math.floor(Math.random() * Math.min(totalVatDue * 0.8, 3000)); // Up to 80% of total or £3000
-  const netVatDue = Math.abs(totalVatDue - vatReclaimedCurrPeriod);
-
-  const totalValueSalesExVAT = Math.floor((vatDueSales / 0.2) * (1 + Math.random() * 0.2)); // Approximate sales value
-  const totalValuePurchasesExVAT = Math.floor((vatReclaimedCurrPeriod / 0.2) * (1 + Math.random() * 0.2)); // Approximate purchase value
-  const totalValueGoodsSuppliedExVAT = Math.random() < 0.2 ? Math.floor(Math.random() * 1000) : 0; // 20% chance
-
-  const totalAcquisitionsExVAT = vatDueAcquisitions > 0 ? Math.floor(vatDueAcquisitions / 0.2) : 0;
-
-  return {
-    vatDueSales: vatDueSales.toFixed(2),
-    vatDueAcquisitions: vatDueAcquisitions.toFixed(2),
-    totalVatDue: totalVatDue.toFixed(2),
-    vatReclaimedCurrPeriod: vatReclaimedCurrPeriod.toFixed(2),
-    netVatDue: netVatDue.toFixed(2),
-    totalValueSalesExVAT: String(totalValueSalesExVAT),
-    totalValuePurchasesExVAT: String(totalValuePurchasesExVAT),
-    totalValueGoodsSuppliedExVAT: String(totalValueGoodsSuppliedExVAT),
-    totalAcquisitionsExVAT: String(totalAcquisitionsExVAT),
-  };
-}
-
-/**
  * Generate a valid ISO date string for a date within the current calendar year
  * @returns {string} Date in YYYY-MM-DD format
  */
@@ -109,6 +76,80 @@ function generateTestDateRange() {
   return { from, to };
 }
 
+const TEST_VAT_BOOK_FILE_NAME = "developer-test-data.diya-gl.json";
+
+function isoDay(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The last calendar quarter that ended before the day given.
+ * @param {Date} today
+ * @returns {{periodStart: string, periodEnd: string}}
+ */
+function lastFullQuarter(today) {
+  const thisQuarterStartMonth = Math.floor(today.getUTCMonth() / 3) * 3;
+  const start = new Date(Date.UTC(today.getUTCFullYear(), thisQuarterStartMonth - 3, 1));
+  const end = new Date(Date.UTC(today.getUTCFullYear(), thisQuarterStartMonth, 0));
+  return { periodStart: isoDay(start), periodEnd: isoDay(end) };
+}
+
+/**
+ * A sample DIYA-GL book as diya-gl JSON: a VAT-registered sole trader with one standard-rated sale
+ * and one purchase in the period. Its "diya-gl:sample" marker lets it fill only in synthetic mode.
+ * @param {{periodStart: string, periodEnd: string}} period
+ * @returns {string}
+ */
+function generateTestVatBook({ periodStart, periodEnd }) {
+  const end = new Date(`${periodEnd}T00:00:00Z`);
+  const yearStart = isoDay(new Date(Date.UTC(end.getUTCFullYear() - 1, end.getUTCMonth() + 1, 1)));
+  const salesExVat = (Math.floor(Math.random() * 250) + 25) * 100;
+  const purchasesExVat = Math.floor(salesExVat * (0.1 + Math.random() * 0.5));
+  const line = (entryNumber, journal, account, exVat, reference, comment) => ({
+    entryNumber,
+    sourceJournalID: journal,
+    postingDate: periodStart,
+    accountMainID: account,
+    amount: Math.round(exVat * 1.2 * 100) / 100,
+    documentType: "invoice",
+    documentReference: reference,
+    detailComment: comment,
+    taxCode: "S",
+    taxRate: 0.2,
+  });
+  return JSON.stringify({
+    format: "diya-gl",
+    version: 1,
+    product: "se",
+    book: {
+      "documentInfo": {
+        "entriesType": "journal",
+        "language": "en",
+        "creationDate": periodEnd,
+        "periodCoveredStart": yearStart,
+        "periodCoveredEnd": periodEnd,
+        "defaultCurrency": "GBP",
+        "diya-gl:formatVersion": "diya-gl/4",
+      },
+      "entityInformation": {
+        "organizationIdentifier": "Developer Test Trading",
+        "organizationDescription": "Developer Test Trading",
+        "diya-gl:product": "SelfEmployed",
+        "diya-gl:vatRegistered": true,
+      },
+      "accounts": {
+        sales: { 4000: { "accountMainDescription": "Sales", "diya-gl:column": "O" } },
+        purchases: { 5000: { "accountMainDescription": "Purchases", "diya-gl:column": "O" } },
+      },
+      "diya-gl:sample": { scenario: "developer-test-data", asOf: periodEnd },
+    },
+    lines: [
+      line("S1", "sales", "4000", salesExVat, "INV-1", "Test customer"),
+      line("P1", "purchases", "5000", purchasesExVat, "PUR-1", "Test supplier"),
+    ],
+  });
+}
+
 /**
  * Populate the VAT submission form with test data
  * Used in submitVat.html - now supports 9-box VAT return
@@ -126,12 +167,11 @@ function populateSubmitVatForm() {
   if (vrnInput) vrnInput.value = testVrn;
   if (periodKeyInput) periodKeyInput.value = testPeriodKey;
 
-  // Set default period dates based on the simulator's default open obligation
-  // Both the simulator and HMRC sandbox use Q1 2017 (2017-01-01 to 2017-03-31) as the default open period
-  // Note: allowSyntheticObligations is also enabled so the backend will use whatever
-  // open obligation is available if these dates don't match exactly
-  if (periodStartInput) periodStartInput.value = "2017-01-01";
-  if (periodEndInput) periodEndInput.value = "2017-03-31";
+  // The books bundle carries tax data for recent years only, so the period is the last full
+  // quarter. allowSyntheticObligations, checked below, files it against whatever obligation is open.
+  const period = lastFullQuarter(new Date());
+  if (periodStartInput) periodStartInput.value = period.periodStart;
+  if (periodEndInput) periodEndInput.value = period.periodEnd;
 
   // Also populate the obligation dropdown with a test option if it exists
   if (obligationSelect) {
@@ -144,34 +184,18 @@ function populateSubmitVatForm() {
     obligationSelect.appendChild(testOption);
   }
 
-  // Check if we're using the new 9-box form or legacy single-field form
-  const vatDueSalesInput = document.getElementById("vatDueSales");
-
-  if (vatDueSalesInput) {
-    // New 9-box form
-    const boxData = generateTest9BoxData();
-
-    document.getElementById("vatDueSales").value = boxData.vatDueSales;
-    document.getElementById("vatDueAcquisitions").value = boxData.vatDueAcquisitions;
-    document.getElementById("totalVatDue").value = boxData.totalVatDue;
-    document.getElementById("vatReclaimedCurrPeriod").value = boxData.vatReclaimedCurrPeriod;
-    document.getElementById("netVatDue").value = boxData.netVatDue;
-    document.getElementById("totalValueSalesExVAT").value = boxData.totalValueSalesExVAT;
-    document.getElementById("totalValuePurchasesExVAT").value = boxData.totalValuePurchasesExVAT;
-    document.getElementById("totalValueGoodsSuppliedExVAT").value = boxData.totalValueGoodsSuppliedExVAT;
-    document.getElementById("totalAcquisitionsExVAT").value = boxData.totalAcquisitionsExVAT;
-
-    // Check the declaration checkbox
-    const declarationCheckbox = document.getElementById("declaration");
-    if (declarationCheckbox) declarationCheckbox.checked = true;
-
-    console.log("[Test Data] Populated 9-box VAT submission form with test data:", boxData);
-  } else {
-    // Legacy single-field form (backward compatibility)
-    const vatDueInput = document.getElementById("vatDue");
-    if (vatDueInput) vatDueInput.value = generateTestVatAmount();
-    console.log("[Test Data] Populated legacy VAT submission form with test data");
+  // The boxes take no typing, so they fill from a sample DIYA-GL book through the card, as a chosen book does.
+  const bookInput = document.getElementById("booksImportFile");
+  if (bookInput) {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([generateTestVatBook(period)], TEST_VAT_BOOK_FILE_NAME, { type: "application/json" }));
+    bookInput.files = transfer.files;
+    bookInput.dispatchEvent(new Event("change", { bubbles: true }));
   }
+
+  const declarationCheckbox = document.getElementById("declaration");
+  if (declarationCheckbox) declarationCheckbox.checked = true;
+  console.log("[Test Data] Handed a sample DIYA-GL book to the VAT form for", period);
 
   // Auto-check allowSyntheticObligations in synthetic mode - this allows the backend
   // to use any available open obligation if the test dates don't match HMRC's actual obligations
@@ -385,7 +409,8 @@ if (typeof window !== "undefined") {
     generateTestNino,
     generateTestPeriodKey,
     generateTestVatAmount,
-    generateTest9BoxData,
+    generateTestVatBook,
+    lastFullQuarter,
     generateTestDate,
     generateTestDateRange,
     populateSubmitVatForm,

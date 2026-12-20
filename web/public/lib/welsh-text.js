@@ -4913,7 +4913,7 @@ window.WELSH_TEXT = {
   "vat.statement-pending": "Yn llenwi o’ch cofnodion",
   "vat.statement-records-heading": "Eich cofnodion ar gyfer y Ffurflen hon",
   "vat.statement-repay": "Mae CThEF yn ad-dalu hwn i chi",
-  "vat.statement-spreadsheet-heading": "Llwythwch eich taenlen DIY Accounting",
+  "vat.statement-spreadsheet-heading": "Eich taenlen DIY Accounting",
   "vat.status-accepted": "Derbyniwyd gan CThEF",
   "vat.status-undecided": "Statws: wrthi’n gwirio’ch cyfrif.",
   "vat.status-undecided-text":

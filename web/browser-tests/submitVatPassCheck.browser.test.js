@@ -161,6 +161,24 @@ test.describe("VAT return period check after the HMRC sign-in", () => {
     await expect.poll(() => hmrcRequests).toContain("POST /api/v1/hmrc/vat/return");
   });
 
+  test("a synthetic-obligations return whose dates match no open period is sent for the server to file", async ({ page }) => {
+    const hmrcRequests = await openSubmitVat(page, {
+      bundles: HELD_DAY_PASS,
+      obligation: { status: 200, body: { obligations: [ONE_DAY_PERIOD] } },
+      returnAnswer: { status: 403, body: ENTITLEMENT_REFUSAL },
+      session: grantSession({
+        submission_data: JSON.stringify({ ...STORED_RETURN, allowSyntheticObligations: true }),
+        vat_form_draft: JSON.stringify({
+          vatNumber: STORED_RETURN.vatNumber,
+          periodStart: STORED_RETURN.periodStart,
+          periodEnd: STORED_RETURN.periodEnd,
+        }),
+      }),
+    });
+
+    await expect.poll(() => hmrcRequests).toContain("POST /api/v1/hmrc/vat/return");
+  });
+
   test("stored dates older than the dates HMRC was asked about are sent for the server to match", async ({ page }) => {
     const olderReturn = { ...STORED_RETURN, periodStart: "2025-04-01", periodEnd: "2025-06-30" };
     const hmrcRequests = await openSubmitVat(page, {

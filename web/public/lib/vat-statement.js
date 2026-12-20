@@ -4,8 +4,8 @@
 // web/public/lib/vat-statement.js
 // The nine boxes of the VAT form as a statement of the person's records. Before a fill each box says
 // "Fills from your records" and no box looks typeable; after one the boxes show the figures, box 5
-// large with its pay-by date, one line that names where they came from, the cell of each box where
-// the route knows it, and the links back to the records. The quick entry links carry the period.
+// large with its pay-by date, one line that names where they came from, the cell of each box for a
+// spreadsheet route, and the links back to the records. The quick entry links carry the period.
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
 import { vatFillSourceText } from "./vat-return-record.js";
@@ -125,6 +125,7 @@ export function showEmpty() {
   const section = document.getElementById("vatBoxes");
   section.classList.add("vat-boxes--empty");
   section.classList.remove("vat-boxes--filled");
+  delete section.dataset.fillRoute;
   STATEMENT_BOXES.forEach((id) => {
     const cell = figureCell(id);
     cell.querySelector(".vat-box-cell")?.remove();
@@ -141,18 +142,21 @@ export function showEmpty() {
 /**
  * Shows the boxes after a fill, as a statement.
  * @param {object} fillSource - the fill record books-import.js keeps
- * @param {Object<string, string>} cells - the cell each box came from, by field id, where the route knows it
+ * @param {Object<string, string>} cells - the cell each box came from, by field id, where a spreadsheet route knows it
  * @param {{periodEnd: string, dateText: (isoDate: string) => string}} page
  */
 export function showFilled(fillSource, cells, { periodEnd, dateText }) {
   const section = document.getElementById("vatBoxes");
   section.classList.remove("vat-boxes--empty");
   section.classList.add("vat-boxes--filled");
+  // forms.css shows the "In DIY Accounting's spreadsheets" disclosures for the spreadsheet route only.
+  section.dataset.fillRoute = fillSource.route;
+  const showsCells = SPREADSHEET_ROUTES.has(fillSource.route);
   STATEMENT_BOXES.forEach((id) => {
     const cell = figureCell(id);
     cell.querySelector(".vat-box-pending")?.remove();
     cell.querySelector(".vat-box-cell")?.remove();
-    if (cells[id])
+    if (showsCells && cells[id])
       cell.append(element("span", { class: "vat-box-cell" }, siteText("vat.statement-cell", "Cell {cell}", { cell: cells[id] })));
   });
   document.getElementById("vatPayBy")?.remove();

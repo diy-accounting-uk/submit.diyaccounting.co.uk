@@ -3182,8 +3182,8 @@ hash = "33175e137bd1"
 cy = '''Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau ar diya-gl.co.uk'''
 
 [strings."vat.statement-spreadsheet-heading"]
-hash = "d779d1030d2c"
-cy = '''Llwythwch eich taenlen DIY Accounting'''
+hash = "0fc46619f7ba"
+cy = '''Eich taenlen DIY Accounting'''
 
 [strings."vat.statement-choose-spreadsheet"]
 hash = "216f610065af"

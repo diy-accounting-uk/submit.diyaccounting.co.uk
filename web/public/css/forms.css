@@ -661,6 +661,14 @@ details.form-fold > summary > h4.form-fold__title {
   font-weight: var(--weight-strong);
 }
 
+.vat-boxes .field-source {
+  display: none;
+}
+
+.vat-boxes[data-fill-route="spreadsheet"] .field-source {
+  display: block;
+}
+
 .vat-box-cell {
   display: block;
   width: 100%;

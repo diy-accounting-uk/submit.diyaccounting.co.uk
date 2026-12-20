@@ -121,8 +121,22 @@ test.describe("VAT return box detail", () => {
     await expect(page.locator("#vatDueSales-hint")).toHaveText("Pounds and pence, from your records. VAT Notice 700/12, box 1.");
   });
 
+  test("before a fill, and after a DIYA-GL book fill, no box shows a spreadsheet disclosure", async ({ page }) => {
+    await openSubmitVat(page);
+    await expect(page.locator("#vatDueSales-source")).toBeAttached();
+    await expect(page.locator("#vatBoxes .field-source:visible")).toHaveCount(0);
+    await page.evaluate(() => window.booksImport.restoreVatFill({ route: "diya-gl-book", fileName: "harbour-cafe.diya-gl.zip" }, {}));
+    await expect(page.locator("#vatBoxes")).toHaveAttribute("data-fill-route", "diya-gl-book");
+    await expect(page.locator("#vatBoxes .field-source:visible")).toHaveCount(0);
+    await expect(page.locator("#vatBoxes .vat-box-cell")).toHaveCount(0);
+  });
+
   test("a box's disclosure names the workbook cell, its label and a picture of it", async ({ page }) => {
     await openSubmitVat(page);
+    await page.evaluate(() => window.booksImport.restoreVatFill({ route: "spreadsheet", fileName: "Vat.xlsx" }, {}));
+    await expect(page.locator("#vatBoxes")).toHaveAttribute("data-fill-route", "spreadsheet");
+    // Boxes 8 and 9 have no cell in the workbook, so seven boxes carry a disclosure, one each.
+    await expect(page.locator("#vatBoxes .field-source:visible")).toHaveCount(7);
     const box1 = page.locator("#vatDueSales-source");
     await expect(box1.locator("summary")).toHaveText("In DIY Accounting's spreadsheets");
     await box1.locator("summary").click();
@@ -139,9 +153,7 @@ test.describe("VAT return box detail", () => {
     await box3.locator("summary").click();
     await expect(box3).toContainText("The spreadsheet labels box 3 with the words of box 1.");
 
-    const box8 = page.locator("#totalValueGoodsSuppliedExVAT-source");
-    await box8.locator("summary").click();
-    await expect(box8).toContainText("The spreadsheets have no cell for this.");
+    await expect(page.locator("#totalValueGoodsSuppliedExVAT-source")).toHaveCount(0);
 
     fs.mkdirSync(SCREENSHOTS, { recursive: true });
     await page.locator("#vatDueSales-hint").scrollIntoViewIfNeeded();
