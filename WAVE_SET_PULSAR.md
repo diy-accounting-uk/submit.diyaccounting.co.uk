@@ -140,7 +140,7 @@ A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. S
 |---|---|---|---|
 | look | the screenshots of diya-gl.co.uk after DGU1, NMK3, NMK6 and NMK16 at 1440, 390 and 320 wide in both schemes, NMK7's WebP at 480 and 980, and `visual-review` | Sonnet | screenshots only |
 
-State: landed at 03cdaf441 (2026-12-20 20:05Z): jetty's `look-ss` (410a215ab, 114 screenshots, 8 fixes), mistral's `nmk3d` (6d9ebecf9: box 7 under the Flat Rate Scheme; packages regenerated, the Company pin 2028-02-29) and jetty's `look-ss-b` (03cdaf441: the read-only fields' accessible names, box 7's note). The set gate runs on kelp (`gate-set-03cdaf4`, the router on the combined head).
+State: landed at 03cdaf441 (2026-12-20 20:05Z): jetty's `look-ss` (410a215ab, 114 screenshots, 8 fixes), mistral's `nmk3d` (6d9ebecf9: box 7 under the Flat Rate Scheme; packages regenerated, the Company pin 2028-02-29) and jetty's `look-ss-b` (03cdaf441: the read-only fields' accessible names, box 7's note). kelp's set gate (`gate-set-03cdaf4`) passed every tier of the router on 03cdaf441 (one Maven Central transfer failed in the full run's infra tier and passed alone). The set branch `claude/pulsar-set` is `03cdaf441`, pushed 2026-12-20 21:45Z as spreadsheets PR #259; it merges first.
 
 ## Gates
 
