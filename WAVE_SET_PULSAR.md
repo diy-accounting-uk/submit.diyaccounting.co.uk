@@ -23,7 +23,7 @@ Decision 7 of the no-manual-keying plan puts NMK10 to NMK15 in the set after thi
 
 ## Status
 
-defined 2026-12-20. approved 2026-12-20 (`/collab-loop pulsar`). building wave 1.
+defined 2026-12-20. approved 2026-12-20 (`/collab-loop pulsar`). Every wave landed in both repositories; the set gates run (submit: the proxy suites on `274e4cbcb`; spreadsheets: kelp on `03cdaf441`).
 
 ## The goal
 
@@ -86,7 +86,7 @@ The calendar batch gives its Welsh strings to the handoff batch. State: landed o
 | keying | NMK4, then NMK6 (Submit's part) | Opus | `web/public/hmrc/vat/submitVat.html`, `submitVat.page.js`, `books-import.js`, `web/public/submit.css`, `hmrcVatReturnPost.js`, `web/public/lib/diya-gl-link.js`, the new `web/public/lib/book-store.js`, `auth-url-builder.js`, `i18n/cy.toml`, NMK4's new browser test |
 | vat-tests | NMK5 (two agents: the three step files and the seven behaviour tests, then the browser tests that name `vatDueSales`) | Sonnet | `behaviour-tests/steps/behaviour-hmrc-vat-steps.js`, `behaviour-tests/steps/behaviour-hmrc-assist-steps.js`, the VAT behaviour tests, the browser tests that set box values, the fixture DIYA-GL books |
 
-One Opus agent builds NMK6 in both repositories, one commit in each: this wave's keying batch and spreadsheets W3's shell batch. It defines the `#book=` address and the hand-off's `bookId` and `product` fields once. The vat-tests batch fills through today's `#books=` hand-off, and its gate runs on the wave branch after the keying batch lands. State: building on `claude/pulsar-w01` at 505adbc4d7. Landed: NMK4 (e5f145bec6, 649ace22ac, 505adbc4d7), NMK5 (in W1). Building: flint, NMK6 after DGU18's fixes.
+One Opus agent builds NMK6 in both repositories, one commit in each: this wave's keying batch and spreadsheets W3's shell batch. It defines the `#book=` address and the hand-off's `bookId` and `product` fields once. The vat-tests batch fills through today's `#books=` hand-off, and its gate runs on the wave branch after the keying batch lands. State: landed on `claude/pulsar-w01`: NMK4 (e5f145bec6, 649ace22ac, 505adbc4d7), NMK5 (in W1), NMK6 (3a45e0bc4d); gated with W4 at 24d618159e.
 
 **W4**
 
@@ -95,7 +95,7 @@ One Opus agent builds NMK6 in both repositories, one commit in each: this wave's
 | receipts | NMK16 (Submit's part) | Sonnet | `receipts.page.js`, the receipts list page, the receipt email in `hmrcVatReturnPost.js`, the "no longer in this browser" page, their tests |
 | picture | NMK7 (Submit's part) | Sonnet | `web/public/images/spreadsheets/*.webp`, `submitVat.html`, `web/public/hmrc/itsa/selfEmploymentPeriod.html`, `annualSubmission.html`, `i18n/cy.toml` |
 
-The picture batch takes the WebP files that spreadsheets W1's picture batch writes, and the receipts batch gives its Welsh strings to the picture batch. State: landed on `claude/pulsar-w01` at e83fdd1a06: NMK16 (e83fdd1a06), NMK7's VAT picture (9b3fcf8e06), with NMK6's compression (8a582adbc4) and LIC1's S1 and S2 (fa77c9273e). Left: NMK7's Income Tax picture, after mistral's profit and loss shots. State: gated 24d618159e (2026-12-20 16:05Z): dusk's gate on e83fdd1a06 passed batch-check.sh but docker (passed on the laptop) and all 48 simulator suites; its one fix serves the receipt modules to the receipts browser tests (24d618159e).
+The picture batch takes the WebP files that spreadsheets W1's picture batch writes, and the receipts batch gives its Welsh strings to the picture batch. State: landed on `claude/pulsar-w01` at e83fdd1a06: NMK16 (e83fdd1a06), NMK7's VAT picture (9b3fcf8e06), with NMK6's compression (8a582adbc4) and LIC1's S1 and S2 (fa77c9273e). State: gated 24d618159e (2026-12-20 16:05Z): dusk's gate on e83fdd1a06 passed batch-check.sh but docker (passed on the laptop) and all 48 simulator suites; its one fix serves the receipt modules to the receipts browser tests (24d618159e).
 
 **W5 (look wave)**
 
@@ -103,7 +103,7 @@ The picture batch takes the WebP files that spreadsheets W1's picture batch writ
 |---|---|---|---|
 | look | LOOK3 (`amend-company-accounts`, `start-company-books`) on the simulator lane, their walkthrough frames, the guide and site screenshots, `visual-review` (the VAT form in each state, DGU18's arrivals, NMK7's picture, NMK16's receipt and list, DSH3's chart, MKT3's images) and `ui-ux-pro-max` | Sonnet | `web/public/videos/**`, `web/public/videos/publish.json`, `web/public/guide.page.js`, `web/public/guide.html` |
 
-Recordings run one at a time under the simulator lock. State: building. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894); garnet's `look-submit` (274e4cbcb, 2026-12-20 17:30Z): 539 screenshots judged, 10 fixes, 529 pass. Its 10 fails are the `submit-return` guide frames, which show the typed nine-box form; they and the ui-ux-pro-max review of that guide ride NMK8's new recording. The Income Tax forms' picture and mistral's crop leave pulsar for the set with NMK10 to NMK15 (operator, 2026-12-20). W5 gated 274e4cbcb (2026-12-20 19:57Z): dusk's gate passed with no fix commit (batch-check but docker, npm test 19656, mcp 892, browser 3546; 48 of 48 simulator suites, 118 passed, 10 skipped by design); docker passed on the laptop (18:33Z). The set gate, 13 proxy suites one at a time on the laptop, started 20:20Z (log `/private/tmp/claude-501/s/483978544250/scratchpad/proxy-gate/summary.txt`). ETA on prod: 2026-12-21 00:00Z.
+Recordings run one at a time under the simulator lock. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894); garnet's `look-submit` (274e4cbcb, 2026-12-20 17:30Z): 539 screenshots judged, 10 fixes, 529 pass. Its 10 fails are the `submit-return` guide frames, which show the typed nine-box form; they and the ui-ux-pro-max review of that guide ride NMK8's new recording. The Income Tax forms' picture and mistral's crop leave pulsar for the set with NMK10 to NMK15 (operator, 2026-12-20). W5 gated 274e4cbcb (2026-12-20 19:57Z): dusk's gate passed with no fix commit (batch-check but docker, npm test 19656, mcp 892, browser 3546; 48 of 48 simulator suites, 118 passed, 10 skipped by design); docker passed on the laptop (18:33Z). The set gate, 13 proxy suites one at a time on the laptop, started 20:20Z (log `/private/tmp/claude-501/s/483978544250/scratchpad/proxy-gate/summary.txt`). ETA on prod: 2026-12-21 00:00Z.
 
 ### spreadsheets
 
@@ -116,7 +116,7 @@ Recordings run one at a time under the simulator lock. State: building. Landed: 
 | export | OWB1 (the writer's part) | Opus | `app/lib/diya-gl-loader.js` when the writer is the cause |
 | picture | NMK7 (the spreadsheets part) | Sonnet | `app/bin/build-workbook-screenshots.js`, the VAT tab text (E3 and B25) of `app/templates/ltd/` `Vatreturns.xlsx` and of `app/templates/se/` `Vat.xlsx`, the generated WebP |
 
-The picture batch's template change regenerates the Self Employed and Company packages; no other batch of pulsar regenerates them. State: building (2026-12-20 03:55Z). Wave branch `claude/pulsar-w01` at a6bbfe185. Landed: DGC1 (0412edf1b, a6bbfe185), NMK7 (081ca6e75, c126ae57c, 55fd5cc6d), DGU1 (775ca43e5), NMK3 (3bc92319a, W2), OWB1's writer part (22e5dfdf4; its private part is private PR #172). jetty builds W2's NMK3 from 775ca43e5. shell jetty (DGU1), templates linden (DGC1), picture mistral (NMK7), export the OWB1 agent on the laptop (`claude/pulsar-w01-export`, with private `claude/ops-owb1`). Integrator: kelp. Beside: apex (LIC1 spreadsheets inventory), the AL197 agent and the LIC1 inventory agent on the laptop.
+The picture batch's template change regenerates the Self Employed and Company packages; W4's `nmk3d` regenerates them again for box 7. State: landed. Landed: DGC1 (0412edf1b, a6bbfe185), NMK7 (081ca6e75, c126ae57c, 55fd5cc6d), DGU1 (775ca43e5), NMK3 (3bc92319a, W2), OWB1's writer part (22e5dfdf4; its private part is private PR #172). Integrator: kelp.
 
 **W2**
 
@@ -124,7 +124,7 @@ The picture batch's template change regenerates the Self Employed and Company pa
 |---|---|---|---|
 | shell | NMK3 | Opus | `shell.js`, the new `public/summary-entry.js`, `public/products/se.js`, `public/products/ltd.js`, `autosave.js`, `app/lib/book-checks.js`, `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-lines-v4.schema.json`, `public/cloud.js`, the new `diya-gl-summary-entry` browser test |
 
-NMK3's four rows and their box rules follow decision 4 (VAT Notice 700/12 and the postponed VAT accounting guidance, read again at the build). State: pending.
+NMK3's four rows and their box rules follow decision 4 (VAT Notice 700/12 and the postponed VAT accounting guidance, read again at the build). State: landed (3bc92319a, a182d4e0d, 2ac894e10).
 
 **W3**
 
@@ -132,7 +132,7 @@ NMK3's four rows and their box rules follow decision 4 (VAT Notice 700/12 and th
 |---|---|---|---|
 | shell | NMK6 (the spreadsheets part, Opus), then NMK16 (the spreadsheets part, Sonnet) | Opus, then Sonnet | `public/submit-handoff.js`, `shell.js`, `autosave.js`, `cloud.js`, their browser tests |
 
-A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. State: landed on `claude/pulsar-w01` at 57091bbdc: NMK3 (3bc92319a, a182d4e0d, 2ac894e10), NMK6 (87b6d4f4f, 63b82499a), NMK16 (57091bbdc). Building: jetty, the W4 look; mistral, the profit and loss shots, then box 7 under the Flat Rate Scheme.
+A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. State: landed on `claude/pulsar-w01` at 57091bbdc: NMK3 (3bc92319a, a182d4e0d, 2ac894e10), NMK6 (87b6d4f4f, 63b82499a), NMK16 (57091bbdc).
 
 **W4 (look wave)**
 
@@ -152,7 +152,7 @@ State: landed at 03cdaf441 (2026-12-20 20:05Z): jetty's `look-ss` (410a215ab, 11
 
 NMK4 sends a person to NMK3's summary entry, so spreadsheets merges first and submit merges when NMK3 is live on diya-gl.co.uk.
 
-1. Spreadsheets: assemble `claude/pulsar-set` from the tip of W4, gate, push, one pull request, `/watch`, `/auto-merge`. **Proofs**: the merge starts the package generators for the Self Employed and Company packages (NMK7's wording); `publish-diya-gl.yml` releases diya-gl; DGC1 (a run with a cached old template takes the new one); the DGU1, NMK3, NMK6 and NMK16 browser tests pass on the deployed diya-gl.co.uk.
+1. Spreadsheets: assemble `claude/pulsar-set` from the tip of W4, gate, push, one pull request, `/watch`, `/auto-merge`. **Proofs**: the merge starts the package generators for the Self Employed and Company packages (NMK7's wording); `publish-diya-gl.yml` releases diya-gl; DGC1 (a run with a cached old template takes the new one); the DGU1, NMK3, NMK6 and NMK16 browser tests pass in the pull request's `test.yml`; after the merge, `deploy.yml`'s spreadsheets behaviour tests pass against https://diya-gl.co.uk, and the live site serves `summary-entry.js` (NMK3 live, which submit's merge waits on).
 2. Submit: assemble `claude/pulsar-set` from the tip of W5. The W3 and W4 gates passed on diya-gl 1.2.119, so the pins stay; when a gate needs the new library, move both diya-gl pins (`package.json`, `mcp/package.json`) to step 1's release on the set branch. Run the generators that the waves touched (`npm run build:static-content`, `build:mtd-calendar`, `build:welsh`, `marketing:build`, `capabilities:generate`, `scripts:table`), then gate it.
 3. Push submit's set branch, open one pull request with the tasks by wave, and hand over to `/watch`. **ci proofs**: CIS1 (in that pull request's round, the slowest shard ends within 15 minutes of the fastest and before 40); RPP2 (a `resident-pro-test-pass` on an account with a `sandbox` book makes its tags `resident`, and its removal makes them `sandbox`); DGU18 (a signed-out arrival with figures shows them above the sign-in on the ci host); NMK4 (typing into a box is refused on the ci host, and the API refuses a filing with no provenance); NMK1 and NMK16 (`npm run test:submitVatBehaviour-ci`: the receipt shows the fill route and links the DIYA-GL book).
 4. Merge through `/auto-merge`. **prod proofs**: DSH3 (the dashboard opens "Conversion to paid" on Contribution and "14 days, by day"); AL196 (`LiveImageCheckThrottled` 0 in the deploy's hour); MKT3 (the images are live); NMK4 and NMK7 (the prod VAT form shows read-only boxes and the workbook picture, read with no filing); NMK9 (the calendar's VAT row is live); LOOK3 (`AWS_PROFILE=diya-submit-prod npm run video:embed-check`).
