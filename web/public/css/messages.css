@@ -304,8 +304,30 @@
   margin-top: var(--space-2);
 }
 
-/* A sample DIYA-GL book's figures, which this account cannot file */
+/* A sample DIYA-GL book's figures, which this account cannot file. The sandbox status line above
+   the panel is amber, so the panel stays in the records colour, boxed all round, and the sample
+   line carries the warning triangle in amber with the text in ink. */
 .handoff-arrival--sample {
-  background: var(--c-warn-tint);
-  border-left-color: var(--c-warn);
+  border: 1px solid var(--c-records);
+  border-left-width: 4px;
+}
+
+.handoff-arrival--sample .handoff-arrival-next {
+  position: relative;
+  padding-left: calc(20px + var(--space-2));
+  font-weight: var(--weight-strong);
+}
+
+.handoff-arrival--sample .handoff-arrival-next::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: 20px;
+  height: 20px;
+  background-color: var(--c-warn);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2z'/%3E%3Cpath d='M12 10v5'/%3E%3Cpath d='M12 18v.5'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2z'/%3E%3Cpath d='M12 10v5'/%3E%3Cpath d='M12 18v.5'/%3E%3C/svg%3E")
+    no-repeat center / contain;
 }

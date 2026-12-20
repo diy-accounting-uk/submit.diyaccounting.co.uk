@@ -118,8 +118,11 @@ function fragmentOf(handoff) {
   return "#books=" + Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url");
 }
 
+// The environment of a site whose HMRC calls go to HMRC's test service, so the status line reads sandbox.
+const SANDBOX_ENV = "HMRC_BASE_URI=https://test-api.service.hmrc.gov.uk\nHMRC_SANDBOX_BASE_URI=https://test-api.service.hmrc.gov.uk\n";
+
 // The site from web/public, with every API call answered empty; a stored token marks a signed-in visitor.
-async function serveSite(page) {
+async function serveSite(page, { env } = {}) {
   await page.addInitScript(() => localStorage.setItem("consent.analytics", "declined"));
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -130,6 +133,10 @@ async function serveSite(page) {
     if (url.pathname.startsWith("/api/")) {
       const body = url.pathname === "/api/v1/bundle" ? { bundles: [], tokensRemaining: 0 } : {};
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      return;
+    }
+    if (env && url.pathname === "/submit.env") {
+      await route.fulfill({ status: 200, contentType: "text/plain", body: env });
       return;
     }
     const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
@@ -301,6 +308,84 @@ test.describe("the figures a page received, named at the top", () => {
         expect(await axeViolationsOfPanel(page)).toEqual([]);
         await page.screenshot({ path: `${SCREENSHOT_DIR}/vat-signed-in-${width}-${scheme}.png`, fullPage: false });
       });
+    }
+  }
+
+  // The sample panel and the sandbox status line above it must read as two things: the line is
+  // amber, so the panel keeps the records colour and carries an amber warning triangle.
+  const SAMPLE_MARK = { "diya-gl:sample": { scenario: "marlow-joinery", asOf: "2026-06-30" } };
+  const SANDBOX_SAMPLE_KINDS = [
+    { label: "vat", kind: KINDS[0] },
+    { label: "itsa", kind: KINDS[1] },
+  ];
+
+  async function panelAgainstStatusLine(page) {
+    return page.evaluate(() => {
+      const panel = document.getElementById("handoffArrival");
+      const line = document.querySelector("p.hint[data-feature-status]");
+      const style = getComputedStyle(panel);
+      const icon = getComputedStyle(panel.querySelector(".handoff-arrival-next"), "::before");
+      const probe = (token) => {
+        const element = document.createElement("span");
+        element.style.color = `var(${token})`;
+        document.body.append(element);
+        const colour = getComputedStyle(element).color;
+        element.remove();
+        return colour;
+      };
+      return {
+        status: line?.getAttribute("data-feature-status"),
+        lineShown: Boolean(line && !line.hidden),
+        lineRule: line ? getComputedStyle(line).borderLeftColor : null,
+        panelRule: style.borderLeftColor,
+        panelTop: style.borderTopColor,
+        records: probe("--c-records"),
+        warn: probe("--c-warn"),
+        iconColour: icon.backgroundColor,
+        iconWidth: icon.width,
+      };
+    });
+  }
+
+  for (const { label, kind } of SANDBOX_SAMPLE_KINDS) {
+    for (const width of [1440, 390, 320]) {
+      for (const scheme of ["light", "dark"]) {
+        test(`a sample ${kind.name} on a sandbox page is told apart from the sandbox line at ${width} px in ${scheme}`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.emulateMedia({ colorScheme: scheme });
+          await serveSite(page, { env: SANDBOX_ENV });
+          await page.goto(SITE + kind.page + fragmentOf({ ...kind.handoff, ...SAMPLE_MARK }), { waitUntil: "domcontentloaded" });
+
+          for (const signedIn of [false, true]) {
+            if (signedIn) {
+              await signIn(page);
+              await page.goto(SITE + kind.page, { waitUntil: "domcontentloaded" });
+            }
+            const panel = page.locator("#handoffArrival");
+            await expect(panel).toHaveClass(/handoff-arrival--sample/);
+            await expect(panel.locator(".handoff-arrival-next")).toHaveText("This is a sample, so it cannot be filed.");
+            await expect(page.locator('p.hint[data-feature-status="sandbox"]')).toBeVisible();
+
+            const seen = await panelAgainstStatusLine(page);
+            expect(seen.panelRule).toBe(seen.records);
+            expect(seen.panelTop).toBe(seen.records);
+            expect(seen.panelRule).not.toBe(seen.lineRule);
+            expect(seen.lineRule).toBe(seen.warn);
+            expect(seen.iconColour).toBe(seen.warn);
+            expect(seen.iconWidth).toBe("20px");
+
+            expect(await axeViolationsOfPanel(page)).toEqual([]);
+            const box = await panel.boundingBox();
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(width);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+            const state = signedIn ? "signed-in" : "signed-out";
+            await page.screenshot({ path: `${SCREENSHOT_DIR}/${label}-sample-sandbox-${state}-${width}-${scheme}.png`, fullPage: false });
+          }
+        });
+      }
     }
   }
 });
