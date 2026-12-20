@@ -544,6 +544,27 @@ Order:
 - **NMK14. Income Tax videos and help.** The ten Income Tax scripts take their routes from the table in "Videos and help"; the four Income Tax from-records scripts record again, and `itsa-year-from-excel-self-employed` loses its clear steps. The Income Tax row of the calendar's video links and the form hints follow. **Proof:** `visual-review` and `ui-ux-pro-max` on the new screenshots.
 - **NMK15. The Income Tax availability row and the ITSA questionnaire pass.** The "HMRC Income Tax (MTD)" row of `AVAILABILITY` in `scripts/build-mtd-calendar.mjs` says the forms fill from records. The ITSA pass's manual-keying row (private repository, line 22) answers No for the period and annual figures and names the typed claims with the gov.uk sources. **Proof:** the calendar unit tests pass.
 
+## The design
+
+Round 1 (2026-12-20) draws the recommended design: 14 pages at 1440, 390 and 320 wide, with no horizontal scroll, no network request and no axe-core violation in all 42 renders. The pages, `brief.md` and `notes.md` are in `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/round1/` (private PR #169 until it merges). The design canvas, every screen at 1440 and 390 wide on the pages Overview, VAT and Income Tax: https://claude.ai/artifact/HZhjQ69vW8i4heu1pJkejZ. The examples are invented: Marlow Joinery Ltd (VAT, 1 January to 31 March 2026, box 5 £2,955.32) and Priya Shah Photography (Income Tax, 6 April to 5 July 2026, profit £11,707.03).
+
+Two zero-context reviews read round 1: `round1/reviews/ui-ux-pro-max.md` and `round1/reviews/frontend-design.md`. Both find goal 3, keep the spreadsheet subscribers, at risk or not met. The changes for round 2:
+
+| Change | From | Why |
+|---|---|---|
+| "Choose your spreadsheet" is the primary button under its card's heading; "Correct it in your spreadsheet and load it again" is the first way to change a figure, the DIYA-GL book the second | both | The only filled button on `vat-start` leads to diya-gl.co.uk, and a change moves a subscriber out of the spreadsheet |
+| The spreadsheet route's source line and receipt name the spreadsheet, not a DIYA-GL book; its notices are blue, not amber | ui-ux | A subscriber reads "from your DIYA-GL book" for a book they never made |
+| An arrival panel at the top of Submit when the figures come back from diya-gl.co.uk; one amount typeface, one set of box labels and the sign-in carried across both sites | frontend | The first filled box is about 900 px down; the two sites differ in colour, type and labels |
+| The boxes show as a statement after a fill, box 5 large with its pay-by date; no empty field rows before a fill | both | Empty dashed boxes with a £ still look typeable; 17 empty Income Tax fields before a load |
+| The new person goes from Bundles straight to the form; the box-totals help shows open; diya-gl.co.uk has a row for each VAT rate and for boxes 2, 8 and 9 | ui-ux | Today the person returns to Activities, and boxes 2, 8 and 9 have no source |
+| An Income Tax check page with the filled figures, their sources and the declaration, before the receipt | ui-ux | Both Income Tax routes go straight to the receipt |
+| The save status at every width, "Not saved" in the warning colour; `scroll-padding-top` under diya-gl.co.uk's sticky bar | ui-ux | WCAG 4.1.3 and 2.4.11 risks |
+| diya-gl.co.uk's small teal links to 4.5:1 and its footer targets to 24 px at 320 | ui-ux | WCAG 1.4.3 (4.29:1) and 2.5.8 fail |
+| The workbook picture readable at card and phone width, with figures of the named period; redrawn with the person's figures after a load | both | It shows "30 April 2027" against a Mar26 caption, and cannot be read at card width |
+| Colour by meaning on both sites: teal your records, blue HMRC and filing, green HMRC accepted, amber needs attention | frontend | "Not saved" is the same teal as "Saved" |
+
+The templates tell customers to type by hand: `Vatreturns.xlsx` E3 "Copy values in boxes to your Vat return" and B25, and the Self Employed `Vat.xlsx` VATQtr1. The Basic Sole Trader quarter summary's S1 reads "VitalTax summary", another vendor's product name. Decision 8 below asks where that change goes.
+
 ## Decisions for the operator
 
 1. **When OPAY2 goes.** Answered: (a), hold OPAY2 until NMK4 is on prod (operator, 2026-12-19).
@@ -553,3 +574,5 @@ Order:
 5. **Where a landlord's records live.** (a) Tagged property accounts on the Self Employed and Basic Sole Trader books, as the test landlord book has (recommended: no new spreadsheet package). (b) A new Landlord product on diya-gl.co.uk, with its own chart and, later, its own package.
 6. **Which wave set carries NMK1 to NMK9.** OPAY2 waits on NMK4. (a) A set of their own that starts after mako's shell wave, so NMK3 follows DGU1. (b) Into mako, which then runs over its 18 hours. (c) After olive.
 7. **Income Tax timing.** NMK10 to NMK15 straight after the VAT tasks, or before the 2027-28 production application, whichever comes first. HMRC publishes the 2027-28 timing by early 2027 (`PLAN_PRODUCT_ITSA_APPROVAL.md`).
+8. **The template wording.** The VAT tabs' "Copy values in boxes to your Vat return" (E3), the B25 note and the Basic Sole Trader "VitalTax summary" (S1): (a) a spreadsheets task of its own; (b) part of NMK7, the picture beside the load button.
+9. **Round 1's design choices** (`round1/notes.md`): the workbook picture above the drop zone or the cards stacked at every width; the example's VATQtr1 or the chosen quarter's tab; one source line or one per box; the Resident Pro offer on the receipt too, or on diya-gl.co.uk only; Income Tax below £90,000 as two rows or HMRC's categories.
