@@ -3201,6 +3201,10 @@ cy = '''<strong>Cyfeirnod y tâl</strong>'''
 hash = "fc811ff3ff0a"
 cy = '''<strong>Rhif cofrestru TAW</strong>'''
 
+[strings."vat-submit.figures-from-24b363"]
+hash = "24b3630804b5"
+cy = '''<strong>Ffigurau o</strong>'''
+
 [strings."vat-submit.period-35a97c"]
 hash = "35a97c1c2c80"
 cy = '''<strong>Cyfnod</strong>'''
@@ -3954,6 +3958,38 @@ cy = '''Rhif bwndel y ffurflen (Form bundle number)'''
 [strings."receipt.charge-reference"]
 hash = "ffed0300255d"
 cy = '''Cyfeirnod y tâl'''
+
+[strings."receipt.figures-from"]
+hash = "c0ff2c15e4ef"
+cy = '''Ffigurau o'''
+
+[strings."receipt.file-sha256"]
+hash = "db8fed45d433"
+cy = '''SHA-256 y ffeil'''
+
+[strings."vat.fill-source-spreadsheet"]
+hash = "17fb740ee96d"
+cy = '''O’ch taenlen {file}'''
+
+[strings."vat.fill-source-book"]
+hash = "9532a67fcf18"
+cy = '''O’ch llyfr DIYA-GL {file}'''
+
+[strings."vat.fill-source-summary"]
+hash = "de6d5e933e1e"
+cy = '''O’r ffigurau a roesoch ar diya-gl.co.uk'''
+
+[strings."vat.fill-source-mcp"]
+hash = "c7127ac44be4"
+cy = '''O’ch llyfr DIYA-GL {file}, drwy ddolen ffurflen eich cynorthwyydd'''
+
+[strings."vat.fill-source-own"]
+hash = "bac5b05e27d5"
+cy = '''O’ch taenlen eich hun {file}'''
+
+[strings."vat.fill-source-typed"]
+hash = "8c48d9fe2f51"
+cy = '''Wedi’u teipio ar y ffurflen.'''
 
 [strings."receipts.field-period-id"]
 hash = "af71f50c376d"

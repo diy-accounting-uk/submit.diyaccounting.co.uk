@@ -71,6 +71,7 @@ import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../../lib/activityAlert.js";
+import { validatedVatFillSource } from "../../services/vatFillSource.js";
 import { warmOperators } from "../../lib/operators.js";
 import { emitMetric } from "../../lib/emfMetrics.js";
 import { isClientAuthorisedForService } from "../../lib/hmrcAgentAuthorisation.js";
@@ -208,6 +209,8 @@ export function extractAndValidateParameters(event, errorMessages) {
     declarationConfirmed,
     // The reader's language choice ("cy" or "en"); the receipt email follows it
     language,
+    // How the form's boxes were filled: a file, a hand-off or typing
+    fillSource,
   } = parsedBody || {};
 
   // Detect request format (9-box or legacy)
@@ -340,6 +343,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     allowSyntheticObligations: allowSyntheticObligationsBool,
     declarationConfirmed,
     language: language === "cy" ? "cy" : "en",
+    fillSource: validatedVatFillSource(fillSource, errorMessages),
   };
 }
 
@@ -558,6 +562,7 @@ async function submitAndRecordVatReturn(payload) {
     payload.traceparent,
     payload.correlationId,
     payload.clientId,
+    payload.fillSource,
   );
 
   const serializableHmrcResponse = {
@@ -586,7 +591,7 @@ async function submitAndRecordVatReturn(payload) {
     await recordFiledReceipt({
       userSub: payload.userSub,
       receiptId,
-      receipt: { ...receipt, vrn: payload.vatNumber },
+      receipt: { ...receipt, vrn: payload.vatNumber, fillSource: payload.fillSource },
       actor: resolveActorClass(),
       clientId: payload.clientId,
       receiptKind: "vat-return",
@@ -721,6 +726,7 @@ export async function ingestHandler(event) {
     runFraudPreventionHeaderValidation,
     allowSyntheticObligations,
     language,
+    fillSource,
   } = extractAndValidateParameters(event, errorMessages);
   // A request names its HMRC grant in the x-mcp-hmrc-grant header, or as a grant id bearer.
   const hmrcAccessToken = await grantAccessTokenFromEvent(event);
@@ -862,6 +868,7 @@ export async function ingestHandler(event) {
     govTestScenarioHeader,
     runFraudPreventionHeaderValidation,
     language,
+    fillSource,
     requestId,
     traceparent,
     correlationId,
@@ -988,6 +995,7 @@ export async function workerHandler(event) {
         payload.traceparent,
         payload.correlationId,
         payload.clientId,
+        payload.fillSource,
       );
 
       const serializableHmrcResponse = {
@@ -1029,7 +1037,7 @@ export async function workerHandler(event) {
         await recordFiledReceipt({
           userSub,
           receiptId,
-          receipt: { ...receipt, vrn: payload.vatNumber },
+          receipt: { ...receipt, vrn: payload.vatNumber, fillSource: payload.fillSource },
           actor: resolveActorClass(),
           clientId: payload.clientId,
           receiptKind: "vat-return",
@@ -1087,6 +1095,7 @@ export async function submitVat(
   traceparent = undefined,
   correlationId = undefined,
   clientId = undefined,
+  fillSource = undefined,
 ) {
   // Validate fraud prevention headers for synthetic accounts
   if (hmrcAccount === "synthetic" && runFraudPreventionHeaderValidation) {
@@ -1161,6 +1170,7 @@ export async function submitVat(
       actor,
       userSub: auditForUserSub,
       clientId,
+      detail: { fillSource: fillSource?.route },
     });
     const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
     await chargeTokenOnSuccess(auditForUserSub, "submit-vat");

@@ -95,6 +95,15 @@ export function vatReturnRecordSections({ data, boxes, vatNumber, periodHtml, de
   };
 }
 
+// The figures' source, kept by Submit with the receipt: none for a receipt from before it was kept.
+function fillSourceLines(fillSource, dateText) {
+  const text = vatFillSourceText(fillSource, dateText);
+  if (!text) return [];
+  const lines = [receiptLine(siteText("receipt.figures-from", "Figures from"), text)];
+  if (fillSource.fileSha256) lines.push(receiptLine(siteText("receipt.file-sha256", "SHA-256 of the file"), fillSource.fileSha256));
+  return lines;
+}
+
 function receiptLine(label, value) {
   const text =
     value === undefined || value === null || String(value).trim() === ""
@@ -104,15 +113,55 @@ function receiptLine(label, value) {
 }
 
 /**
+ * The line that says where the boxes of a filed VAT return came from. The spreadsheet route names
+ * the spreadsheet, never a DIYA-GL book: its person may never have made one.
+ * @param {object} fillSource - the route, and the file and period where the route has them
+ * @param {(isoDate: string) => string} [dateText] - writes a date as the reader reads it
+ * @returns {string} plain text, or "" when the receipt keeps no fill source
+ */
+export function vatFillSourceText(fillSource, dateText = (isoDate) => isoDate) {
+  if (!fillSource || typeof fillSource.route !== "string") return "";
+  const values = {
+    file: fillSource.fileName || "",
+    period:
+      fillSource.periodStart && fillSource.periodEnd
+        ? siteText("widget.date-range", "{start} to {end}", {
+            start: dateText(fillSource.periodStart),
+            end: dateText(fillSource.periodEnd),
+          })
+        : "",
+  };
+  const withPeriod = (text) => (values.period ? `${text}, ${values.period}.` : `${text}.`);
+  switch (fillSource.route) {
+    case "spreadsheet":
+      return withPeriod(siteText("vat.fill-source-spreadsheet", "From your spreadsheet {file}", values));
+    case "diya-gl-book":
+      return withPeriod(siteText("vat.fill-source-book", "From your DIYA-GL book {file}", values));
+    case "summary-entry":
+      return withPeriod(siteText("vat.fill-source-summary", "From the figures you entered on diya-gl.co.uk"));
+    case "mcp-link":
+      return withPeriod(siteText("vat.fill-source-mcp", "From your DIYA-GL book {file}, by your assistant's form link", values));
+    case "own-spreadsheet":
+      return withPeriod(siteText("vat.fill-source-own", "From your own spreadsheet {file}", values));
+    case "typed":
+      return siteText("vat.fill-source-typed", "Typed on the form.");
+    default:
+      return "";
+  }
+}
+
+/**
  * The record of the receipt HMRC returned for a VAT return, as HMRC returned it.
  * @param {object} receipt
  * @param {string} receipt.processingDateText - the processing date as the customer reads it
  * @param {string} [receipt.formBundleNumber]
  * @param {string} [receipt.paymentIndicator]
  * @param {string} [receipt.chargeRefNumber]
+ * @param {object} [receipt.fillSource] - where the boxes came from, as Submit kept it
+ * @param {(isoDate: string) => string} [receipt.dateText]
  * @returns {string}
  */
-export function vatReceiptRecordHtml({ processingDateText, formBundleNumber, paymentIndicator, chargeRefNumber }) {
+export function vatReceiptRecordHtml({ processingDateText, formBundleNumber, paymentIndicator, chargeRefNumber, fillSource, dateText }) {
   const heading = recordHeading({
     nameHtml: siteText("receipt.vat-name", "VAT return receipt"),
     referenceHtml: formBundleNumber
@@ -126,6 +175,7 @@ export function vatReceiptRecordHtml({ processingDateText, formBundleNumber, pay
     receiptLine(siteText("receipt.form-bundle-number", "Form bundle number"), formBundleNumber),
     receiptLine(siteText("receipt.payment-indicator", "Payment indicator"), paymentIndicator),
     receiptLine(siteText("receipt.charge-reference", "Charge reference number"), chargeRefNumber),
+    ...fillSourceLines(fillSource, dateText),
   ].join("\n");
   return page(`${heading}<table class="statement">\n<tbody>\n${lines}\n</tbody>\n</table>`);
 }

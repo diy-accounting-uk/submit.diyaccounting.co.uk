@@ -382,7 +382,6 @@ export async function submitVat(
     vatNumber,
     periodStart: vatData.periodStart,
     periodEnd: vatData.periodEnd,
-    // Include all 9-box fields
     vatDueSales: vatData.vatDueSales,
     vatDueAcquisitions: vatData.vatDueAcquisitions,
     totalVatDue: vatData.totalVatDue,
@@ -393,6 +392,7 @@ export async function submitVat(
     totalValueGoodsSuppliedExVAT: vatData.totalValueGoodsSuppliedExVAT,
     totalAcquisitionsExVAT: vatData.totalAcquisitionsExVAT,
     finalised: vatData.finalised,
+    fillSource: vatData.fillSource,
     runFraudPreventionHeaderValidation,
     allowSyntheticObligations,
     // The reader's language choice: HMRC gets the same request either way; the receipt email follows it.

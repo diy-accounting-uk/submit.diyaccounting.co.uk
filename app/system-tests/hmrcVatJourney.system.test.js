@@ -312,6 +312,7 @@ describe("System Journey: HMRC VAT Submission End-to-End", () => {
     expect(receiptGetBody).toEqual({
       ...submitBody.receipt,
       vrn: "123456789",
+      fillSource: { route: "typed" },
       receiptKind: "vat-return",
       receiptPeriod: expect.any(Object),
     });

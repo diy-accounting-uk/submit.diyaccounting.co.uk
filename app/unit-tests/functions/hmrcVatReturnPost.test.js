@@ -441,6 +441,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     expect(receiptItem.receipt).toEqual({
       ...receipt,
       vrn: "111222333",
+      fillSource: { route: "typed" },
       receiptKind: "vat-return",
       receiptPeriod: { start: TEST_PERIOD_START, end: TEST_PERIOD_END },
     });
@@ -762,6 +763,24 @@ describe("hmrcVatReturnPost extractAndValidateParameters language", () => {
     expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, language: "cy" } }), []).language).toBe("cy");
     expect(extractAndValidateParameters(buildHmrcEvent({ body }), []).language).toBe("en");
     expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, language: "fr" } }), []).language).toBe("en");
+  });
+});
+
+describe("hmrcVatReturnPost extractAndValidateParameters fillSource", () => {
+  const body = { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100 };
+
+  test("passes on the form's fill source and records a return with none as typed", () => {
+    const fillSource = { route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: "b".repeat(64) };
+    expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, fillSource } }), []).fillSource).toEqual(fillSource);
+    expect(extractAndValidateParameters(buildHmrcEvent({ body }), []).fillSource).toEqual({ route: "typed" });
+  });
+
+  test("an unknown fill route is a 400 that names the field", async () => {
+    Object.assign(process.env, setupTestEnv());
+    const event = buildHmrcEvent({ headers: hmrcGrantHeader("token"), body: { ...body, fillSource: { route: "pasted" } } });
+    const response = await hmrcVatReturnPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response).message).toContain("fillSource.route");
   });
 });
 

@@ -109,7 +109,14 @@ export async function prepareVatReturn(session, params = {}) {
   const period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
   const link = handoffLink(
     VAT_FORM_PATH,
-    sampleMarked(session, { kind: "vat", sourceFileName: sourceNameOf(session), packageVersion: await packageVersion(), period, figures }),
+    sampleMarked(session, {
+      kind: "vat",
+      route: "mcp-link",
+      sourceFileName: sourceNameOf(session),
+      packageVersion: await packageVersion(),
+      period,
+      figures,
+    }),
     session.client,
   );
   return {

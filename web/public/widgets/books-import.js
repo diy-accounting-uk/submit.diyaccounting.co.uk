@@ -80,7 +80,6 @@
   const ACCEPTED_ACCOUNTS_FILES = `${ACCEPTED_FILES},.xhtml,.html,.htm,.xml,application/xhtml+xml,text/html,text/xml,application/xml`;
   const IXBRL_FILE_NAME = /\.(xhtml|html|htm|xml)$/i;
   const ZIP_FILE_NAME = /\.zip$/i;
-  const PERIOD_PROBE_END = "1900-01-01";
   // The receiptKind of each stored receipt that can fill a form: Company Tax Returns and the three kinds of accounts.
   const FILLING_RECEIPT_KIND_LIST = "company-tax-return,micro-entity-accounts,small-company-accounts,accounts";
   const MAX_UNMAPPED_SHOWN = 12;
@@ -208,23 +207,6 @@
     return names.length > MAX_UNMAPPED_SHOWN ? `${shown} and ${names.length - MAX_UNMAPPED_SHOWN} more` : shown;
   }
 
-  function coveredSentence(covered) {
-    return covered ? " " + siteText("widget.books-covers", "This book covers {covered}.", { covered }) : "";
-  }
-
-  // The periods a company book answers, in the words of the package's own refusal for an end date
-  // the book does not carry. Empty when the book cannot say, for example because it is not VAT
-  // registered.
-  async function vatPeriodsCovered(bundle, book, lines) {
-    try {
-      await bundle.deriveVatReturn(book, lines, { periodEnd: PERIOD_PROBE_END });
-    } catch (error) {
-      const match = /it answers (periods ending .*)$/.exec(error.message);
-      return match ? match[1] : "";
-    }
-    return "";
-  }
-
   // Boxes 3 and 5 are computed by the page from the boxes it is given.
   const VAT_BOX_FIELDS = [
     "vatDueSales",
@@ -236,36 +218,22 @@
     "totalAcquisitionsExVAT",
   ];
 
-  async function fillVat({ bundle, source, fileName }) {
-    const periodEnd = fieldValue("periodEnd");
-    const periodStart = fieldValue("periodStart");
-    if (!periodEnd) {
-      const covered = await vatPeriodsCovered(bundle, source.book, source.lines);
-      throw new Refusal(
-        siteText("vat.books-choose-period", "Choose the VAT period first and the boxes fill from {file}.", { file: fileName }) +
-          coveredSentence(covered),
-      );
-    }
-    let derived;
-    try {
-      derived = await bundle.deriveVatReturn(source.book, source.lines, { periodEnd, ...(periodStart ? { periodStart } : {}) });
-    } catch (error) {
-      const covered = error.message.includes("it answers periods ending") ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
-      throw new Refusal(
-        `${withoutFinalStop(error.message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
-      );
-    }
-    VAT_BOX_FIELDS.forEach((id) => setField(id, figureText(derived.hmrc[id])));
-    if (!periodStart) setField("periodStart", derived.periodStart);
-    const vatNumberField = document.getElementById("vatNumber");
-    if (vatNumberField && !vatNumberField.value.trim() && /^\d{9}$/.test(derived.vatRegistrationNumber || "")) {
-      setField("vatNumber", derived.vatRegistrationNumber);
-    }
-    return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
-      file: fileName,
-      start: derived.periodStart,
-      end: derived.periodEnd,
-    });
+  // How the nine boxes were filled, sent with the return: a box the person changes makes it typed.
+  const TYPED_FILL = Object.freeze({ route: "typed" });
+  let vatFill = TYPED_FILL;
+  const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
+  const loadVatFill = () => import("../lib/vat-fill.js");
+
+  async function fillVat(loadedFile) {
+    const filled = await (await loadVatFill()).fillVat(loadedFile, VAT_PAGE);
+    vatFill = filled.fillSource;
+    return filled.message;
+  }
+
+  async function applyVatHandoff(handoff) {
+    const filled = (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
+    vatFill = filled.fillSource;
+    return filled.message;
   }
 
   function figuresTheFormLacks(period) {
@@ -1343,6 +1311,16 @@
   // The forms that name a company: figures sent to one fill once the company is looked up.
   const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
 
+  // The fill route a hand-off names: an assistant's form link says "mcp-link", diya-gl.co.uk's summary
+  // entry "summary-entry"; a hand-off from a DIYA-GL book page names none.
+  const HANDOFF_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
+  function handoffRoute(route) {
+    if (route === undefined) return "diya-gl-book";
+    if (!HANDOFF_ROUTES.includes(route))
+      throw new HandoffProblem(`the route ${JSON.stringify(String(route).slice(0, 40))} is not one this site knows`);
+    return route;
+  }
+
   // The figures a DIYA-GL page sent, validated: known kind, dates and tax years in their forms,
   // only numbers, only names the form has. Throws a HandoffProblem naming the first fault.
   function parseHandoff(text) {
@@ -1361,6 +1339,7 @@
       kind: parsed.kind,
       sourceFileName: requireText(parsed.sourceFileName, "the source file name"),
       packageVersion: requireText(parsed.packageVersion, "the package version"),
+      route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
       ...parser(parsed.period, parsed.figures),
     };
@@ -1379,17 +1358,6 @@
       "The figures from {file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test account's synthetic mode. Nothing filled.",
       { file: fileName },
     );
-  }
-
-  function applyVatHandoff(handoff) {
-    VAT_BOX_FIELDS.forEach((id) => setField(id, figureText(handoff.figures[id])));
-    setField("periodStart", handoff.period.periodStart);
-    setField("periodEnd", handoff.period.periodEnd);
-    return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
-      file: handoff.sourceFileName,
-      start: handoff.period.periodStart,
-      end: handoff.period.periodEnd,
-    });
   }
 
   function applyQuarterlyHandoff(handoff) {
@@ -1486,6 +1454,12 @@
     const { kind } = options;
     const filler = FILLERS[kind];
     if (!container || !filler) throw new Error(`booksImport.mount: unknown kind ${kind}`);
+    if (kind === "vat") {
+      const typed = (event) => {
+        if (event.isTrusted) vatFill = TYPED_FILL;
+      };
+      VAT_BOX_FIELDS.forEach((id) => document.getElementById(id)?.addEventListener("input", typed));
+    }
 
     const heading = element("h2", { id: "booksImportHeading" }, siteText("widget.books-heading", "Fill from your records"));
     const hint = element(
@@ -1593,7 +1567,7 @@
         throw new Refusal(sampleBookRefusal(fileName));
       }
       const bundle = await loadBundle();
-      return filler.fill({ bundle, source: loaded.source, fileName: loaded.fileName, hooks: options });
+      return filler.fill({ bundle, ...loaded, hooks: options });
     }
 
     async function refill() {
@@ -1682,7 +1656,7 @@
         } else if (read.ct600Figures) {
           say(await applyCt600Figures(read.ct600Figures, file.name, options));
         } else {
-          loaded = { source: read.source, fileName: file.name };
+          loaded = { source: read.source, fileName: file.name, fileSha256: await (await loadVatFill()).sha256OfOne(files) };
           say(await fillFromLoaded());
         }
       } catch (error) {
@@ -1811,7 +1785,8 @@
         const bytes = Uint8Array.from(atob(zipBase64), (character) => character.charCodeAt(0));
         const bundle = await loadBundle();
         const fileName = `${bookId}.zip`;
-        loaded = { source: await bundle.readBookSource(bytes, fileName), fileName };
+        const fileSha256 = await (await loadVatFill()).sha256Hex(bytes);
+        loaded = { source: await bundle.readBookSource(bytes, fileName), fileName, fileSha256, bookId };
         say(await fillFromLoaded());
       } catch (error) {
         say(
@@ -2016,6 +1991,7 @@
 
   window.booksImport = {
     mount,
+    vatFillSource: () => ({ ...vatFill }),
     parseHandoff,
     applyPendingHandoff,
     showSavedBooksFor,

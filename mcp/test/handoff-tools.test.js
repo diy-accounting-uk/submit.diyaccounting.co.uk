@@ -71,8 +71,9 @@ describe("prepare_vat_return", () => {
       expect(answer.link.startsWith(`${SITE}/hmrc/vat/submitVat.html?utm_source=unknown&utm_medium=mcp#books=`)).toBe(true);
       expect(new URL(answer.link).origin).toBe(SITE);
       const decoded = decodeFragment(answer.link);
-      expect(Object.keys(decoded).sort()).toEqual(["figures", "kind", "packageVersion", "period", "sourceFileName"]);
+      expect(Object.keys(decoded).sort()).toEqual(["figures", "kind", "packageVersion", "period", "route", "sourceFileName"]);
       expect(decoded.kind).toBe("vat");
+      expect(decoded.route).toBe("mcp-link");
       expect(decoded.sourceFileName).toBe("brickwork-pro-ltd-vat");
       expect(decoded.packageVersion).toMatch(/\S/);
       expect(decoded.period).toEqual({ periodStart: "2025-04-01", periodEnd: "2025-06-30" });

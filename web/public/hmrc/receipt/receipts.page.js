@@ -507,7 +507,11 @@ async function mountVatReceiptCopy(container, data) {
       {
         heading: siteText("receipt.from-hmrc", "Receipt from HMRC"),
         explanation: receiptCopyExplanation(data),
-        recordHtml: vatReceiptRecordHtml({ ...data, processingDateText }),
+        recordHtml: vatReceiptRecordHtml({
+          ...data,
+          processingDateText,
+          dateText: (isoDate) => HmrcDisplayFormat.dateText(new Date(`${isoDate}T00:00:00Z`), { utc: true }),
+        }),
       },
     ],
     links: [

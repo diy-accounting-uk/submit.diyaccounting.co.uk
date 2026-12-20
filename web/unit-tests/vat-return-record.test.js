@@ -95,6 +95,56 @@ describe("vat-return-record", () => {
     expect(html).toContain("A&amp;B");
   });
 
+  describe("vatFillSourceText", () => {
+    const period = { periodStart: "2026-01-01", periodEnd: "2026-03-31" };
+
+    it("names the spreadsheet for the spreadsheet route, never a DIYA-GL book", () => {
+      const text = record.vatFillSourceText({ route: "spreadsheet", fileName: "Vatreturns.xlsx", ...period });
+      expect(text).toBe("From your spreadsheet Vatreturns.xlsx, 2026-01-01 to 2026-03-31.");
+      expect(text).not.toContain("DIYA-GL");
+    });
+
+    it("names the DIYA-GL book, the summary entry, the assistant's link, the person's own spreadsheet and typing", () => {
+      expect(record.vatFillSourceText({ route: "diya-gl-book", fileName: "kestrel.zip", ...period })).toBe(
+        "From your DIYA-GL book kestrel.zip, 2026-01-01 to 2026-03-31.",
+      );
+      expect(record.vatFillSourceText({ route: "summary-entry", ...period })).toBe(
+        "From the figures you entered on diya-gl.co.uk, 2026-01-01 to 2026-03-31.",
+      );
+      expect(record.vatFillSourceText({ route: "mcp-link", fileName: "kestrel.zip" })).toBe(
+        "From your DIYA-GL book kestrel.zip, by your assistant's form link.",
+      );
+      expect(record.vatFillSourceText({ route: "own-spreadsheet", fileName: "my-vat.xlsx" })).toBe(
+        "From your own spreadsheet my-vat.xlsx.",
+      );
+      expect(record.vatFillSourceText({ route: "typed" })).toBe("Typed on the form.");
+    });
+
+    it("writes the period with the reader's date format", () => {
+      const text = record.vatFillSourceText({ route: "spreadsheet", fileName: "a.xlsx", ...period }, (iso) => `[${iso}]`);
+      expect(text).toBe("From your spreadsheet a.xlsx, [2026-01-01] to [2026-03-31].");
+    });
+
+    it("says nothing for a receipt kept before the source was, or an unknown route", () => {
+      expect(record.vatFillSourceText(undefined)).toBe("");
+      expect(record.vatFillSourceText({ route: "pasted" })).toBe("");
+    });
+
+    it("puts the source and the file's SHA-256 on the receipt record, and nothing for a receipt without them", () => {
+      const sha = "d".repeat(64);
+      const html = record.vatReceiptRecordHtml({
+        processingDateText: "x",
+        formBundleNumber: "1",
+        fillSource: { route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: sha },
+      });
+      expect(html).toContain('<td class="label text-value">From your spreadsheet Vatreturns.xlsx.</td>');
+      expect(html).toContain(`<td class="label text-value">${sha}</td>`);
+      const without = record.vatReceiptRecordHtml({ processingDateText: "x", formBundleNumber: "1" });
+      expect(without).not.toContain("Figures from");
+      expect(without).not.toContain("SHA-256");
+    });
+  });
+
   describe("vatReturnReceiptFor", () => {
     const VRN = "176540158";
     const receipt = { receiptKind: "vat-return", vrn: VRN, periodStart: "2026-07-01", periodEnd: "2026-09-30", formBundleNumber: "1" };

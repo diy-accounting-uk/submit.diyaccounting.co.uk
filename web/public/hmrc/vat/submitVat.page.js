@@ -373,6 +373,7 @@ async function validateAndSubmitForm(event) {
     periodStart,
     periodEnd,
     ...vatBoxData,
+    fillSource: window.booksImport.vatFillSource(),
     testScenario,
     runFraudPreventionHeaderValidation,
     allowSyntheticObligations,
@@ -645,6 +646,14 @@ function formatReceiptDate(isoDate) {
   return HmrcDisplayFormat.dateText(parsed, { utc: true });
 }
 
+// Where the figures came from, as the return was sent: the same line the receipts page shows.
+async function showFillSource(fillSource) {
+  const { vatFillSourceText } = await import("../../lib/vat-return-record.js");
+  const text = vatFillSourceText(fillSource, formatReceiptDate);
+  document.getElementById("filedFillSource").textContent = text;
+  document.getElementById("filedFillSourceItem").style.display = text ? "" : "none";
+}
+
 // The period and the figures filed, from what the customer submitted, so the receipt answers
 // "which return did I just file" without opening the form again.
 function showFiledReturn(filed) {
@@ -660,6 +669,7 @@ function showFiledReturn(filed) {
   document.getElementById("filedPeriod").textContent = period;
   document.getElementById("filedPeriodItem").style.display = period ? "" : "none";
   document.getElementById("filedVrn").textContent = filed.vatNumber || "";
+  showFillSource(filed.fillSource);
   const rows = document.getElementById("filedFigures");
   rows.replaceChildren();
   for (const [key, label, isMoney] of RECEIPT_FIGURES) {
@@ -754,6 +764,7 @@ function displayReceipt(response, filed) {
   if (typeof gtag === "function") {
     gtag("event", "submit_vat_return", {
       transaction_id: receipt.formBundleNumber || "",
+      fill_source: filed?.fillSource?.route || "typed",
       value: 0,
       currency: "GBP",
       items: [

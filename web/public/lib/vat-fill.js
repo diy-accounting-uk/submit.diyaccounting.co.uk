@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/public/lib/vat-fill.js
+// The VAT form's fill from records, for widgets/books-import.js: the nine boxes from a book the card
+// read or from figures a DIYA-GL page or an assistant's link sent, and the record of the fill that
+// the return carries (the route, the file, its SHA-256, the engine version and the period).
+// The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal }.
+
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+function siteText(id, english, values) {
+  if (globalThis.siteText) return globalThis.siteText(id, english, values);
+  return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
+}
+
+const PERIOD_PROBE_END = "1900-01-01";
+
+// A workbook or a package zip is the person's spreadsheet; a DIYA-GL zip or a book as JSON is a DIYA-GL book.
+const SPREADSHEET_SOURCE_KINDS = new Set(["workbook", "package-zip", "package-set"]);
+
+export async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** The SHA-256 of the one file read; none for a set of files read together. */
+export async function sha256OfOne(files) {
+  return files.length === 1 ? sha256Hex(await files[0].arrayBuffer()) : undefined;
+}
+
+function withoutEmptyFields(record) {
+  return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined && value !== null && value !== ""));
+}
+
+function coveredSentence(covered) {
+  return covered ? " " + siteText("widget.books-covers", "This book covers {covered}.", { covered }) : "";
+}
+
+// The periods a company book answers, in the words of the package's own refusal for an end date
+// the book does not carry. Empty when the book cannot say, for example because it is not VAT
+// registered.
+async function vatPeriodsCovered(bundle, book, lines) {
+  try {
+    await bundle.deriveVatReturn(book, lines, { periodEnd: PERIOD_PROBE_END });
+  } catch (error) {
+    const match = /it answers (periods ending .*)$/.exec(error.message);
+    return match ? match[1] : "";
+  }
+  return "";
+}
+
+function filledMessage(file, start, end) {
+  return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
+    file,
+    start,
+    end,
+  });
+}
+
+/**
+ * Fills the boxes from a book the card read, for the period end on the form.
+ * @returns {Promise<{message: string, fillSource: object}>}
+ */
+export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, page) {
+  const periodEnd = page.fieldValue("periodEnd");
+  const periodStart = page.fieldValue("periodStart");
+  if (!periodEnd) {
+    const covered = await vatPeriodsCovered(bundle, source.book, source.lines);
+    throw page.refusal(
+      siteText("vat.books-choose-period", "Choose the VAT period first and the boxes fill from {file}.", { file: fileName }) +
+        coveredSentence(covered),
+    );
+  }
+  let derived;
+  try {
+    derived = await bundle.deriveVatReturn(source.book, source.lines, { periodEnd, ...(periodStart ? { periodStart } : {}) });
+  } catch (error) {
+    const covered = error.message.includes("it answers periods ending") ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
+    throw page.refusal(
+      `${page.withoutFinalStop(error.message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
+    );
+  }
+  page.boxes.forEach((id) => page.setField(id, page.figureText(derived.hmrc[id])));
+  if (!periodStart) page.setField("periodStart", derived.periodStart);
+  const vatNumberField = document.getElementById("vatNumber");
+  if (vatNumberField && !vatNumberField.value.trim() && /^\d{9}$/.test(derived.vatRegistrationNumber || "")) {
+    page.setField("vatNumber", derived.vatRegistrationNumber);
+  }
+  const fillSource = withoutEmptyFields({
+    route: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? "spreadsheet" : "diya-gl-book",
+    fileName,
+    fileSha256,
+    diyaGlVersion: bundle.stampBook(source.book).documentInfo?.["diya-gl:engineVersion"],
+    periodStart: derived.periodStart,
+    periodEnd: derived.periodEnd,
+    bookId,
+  });
+  return { message: filledMessage(fileName, derived.periodStart, derived.periodEnd), fillSource };
+}
+
+/**
+ * Fills the boxes and the period from figures a DIYA-GL page or an assistant's link sent.
+ * @returns {{message: string, fillSource: object}}
+ */
+export function applyVatHandoff(handoff, page) {
+  page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
+  page.setField("periodStart", handoff.period.periodStart);
+  page.setField("periodEnd", handoff.period.periodEnd);
+  const fillSource = withoutEmptyFields({
+    route: handoff.route,
+    fileName: handoff.sourceFileName,
+    diyaGlVersion: handoff.packageVersion,
+    periodStart: handoff.period.periodStart,
+    periodEnd: handoff.period.periodEnd,
+  });
+  return { message: filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd), fillSource };
+}
