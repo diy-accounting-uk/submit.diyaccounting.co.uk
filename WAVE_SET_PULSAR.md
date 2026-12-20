@@ -162,6 +162,7 @@ NMK4 sends a person to NMK3's summary entry, so spreadsheets merges first and su
 - NMK9's private part: Q1's comment cites NMK4's lines on `main`.
 - Decision 2(c): NMK1's count of typed filings, then the `email-draft` skill drafts the operator's email to the subscribers who typed their boxes.
 - OWB1's proof: move the `tools/books` pin to pulsar's diya-gl release, export again, and read `FIXED` for every finding with `diff.py` empty.
+- LOOK3: `gh workflow run video-capture.yml -f script=amend-company-accounts -f environment-name=simulator`, and the same for `start-company-books`, on `main`, so `publish.json` gets a `sourceRun`; then the video-publish skill puts both on YouTube.
 - NMK8, and LOOK3's `submit-return` frames from a new prod recording, go to the set after pulsar.
 
 ## When the set branch fails
