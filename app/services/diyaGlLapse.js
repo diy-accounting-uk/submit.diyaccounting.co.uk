@@ -7,7 +7,8 @@
 // however it ends: Stripe's subscription.deleted (billingWebhookPost.js), a bundle removed, its
 // status no longer active, or its expiry passed (diyaGlBundleLapse.js). The books stay visible for
 // SANDBOX_RETENTION_MS, and the bucket's expire-sandbox rule deletes them 37 days on, unless a
-// resubscribe restores them first.
+// resubscribe restores them first: a checkout (billingWebhookPost.js), or a bundle that starts
+// granting the tier, such as a redeemed pass (diyaGlBundleLapse.js).
 
 import { createLogger } from "../lib/logger.js";
 import { setOwnerBooksRetention } from "../data/s3DiyaGlRepository.js";
@@ -84,6 +85,40 @@ export async function lapsePracticeClientBooks(hashedSub) {
     if (changed.length > 0) {
       logger.info({
         message: "Practice client's resident books moved to sandbox tier after resident-tax-agent lapse",
+        hashedSub,
+        clientId: client.clientId,
+        bookCount: changed.length,
+      });
+    }
+  });
+}
+
+/**
+ * Restores the owner's currently visible sandbox books to the resident tier (clearing `expiresAt`):
+ * inside the sandbox lifecycle window this reclaims a book a lapse moved there, and a book saved on
+ * the sandbox tier before storage needed Resident Pro is reclaimed the same way.
+ *
+ * @param {string} hashedSub
+ */
+export async function restoreResidentBooks(hashedSub) {
+  const changed = await setOwnerBooksRetention(hashedSub, "resident");
+  if (changed.length > 0) {
+    logger.info({ message: "Sandbox books restored to resident tier", hashedSub, bookCount: changed.length });
+  }
+}
+
+/**
+ * Restores every one of a practice's clients' currently visible sandbox books to the resident tier.
+ *
+ * @param {string} hashedSub - the practice's hashed sub
+ */
+export async function restorePracticeClientBooks(hashedSub) {
+  const clients = await listClientsByHashedSub(hashedSub);
+  await mapWithConcurrency(clients, CLIENT_BOOK_RETENTION_CONCURRENCY, async (client) => {
+    const changed = await setOwnerBooksRetention(`${hashedSub}/clients/${client.clientId}`, "resident");
+    if (changed.length > 0) {
+      logger.info({
+        message: "Practice client's sandbox books restored to resident tier",
         hashedSub,
         clientId: client.clientId,
         bookCount: changed.length,

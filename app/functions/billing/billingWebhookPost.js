@@ -3,9 +3,9 @@
 
 // @capability BILL-21 Expire lapsed diya-gl books by S3 lifecycle
 // - **Use when:** a subscriber's resident bundle lapses or returns, and their diya-gl books must change retention tier.
-// - **Does:** The billingWebhookPost.js handler moves a lapsed owner's resident books to the sandbox tier on customer.subscription.deleted, and every client's books for a practice. diyaGlBundleLapse.js does the same when a resident bundle ends any other way: removed, no longer active, or past its expiry. It calls setOwnerBooksRetention, which retags each book object and rewrites its retention and expiresAt metadata. The retag restarts the clock of the diya-gl bucket's expire-sandbox lifecycle rule, which expires a sandbox book after 37 days. A checkout that activates the bundle again restores the sandbox books to resident. A replayed event changes nothing.
+// - **Does:** The billingWebhookPost.js handler moves a lapsed owner's resident books to the sandbox tier on customer.subscription.deleted, and every client's books for a practice. diyaGlBundleLapse.js does the same when a resident bundle ends any other way: removed, no longer active, or past its expiry. It calls setOwnerBooksRetention, which retags each book object and rewrites its retention and expiresAt metadata. The retag restarts the clock of the diya-gl bucket's expire-sandbox lifecycle rule, which expires a sandbox book after 37 days. A checkout that activates the bundle again, or a bundle that starts granting the tier such as a redeemed pass, restores the sandbox books to resident. A replayed event changes nothing.
 // - **Run:** no command; see Does and Entry
-// - **Entry:** `app/services/diyaGlLapse.js:lapseResidentBooks`; `app/services/diyaGlLapse.js:lapsePracticeClientBooks`; `app/functions/diyaGl/diyaGlBundleLapse.js:ingestHandler`; `app/data/s3DiyaGlRepository.js:setOwnerBooksRetention`
+// - **Entry:** `app/services/diyaGlLapse.js:lapseResidentBooks`; `app/services/diyaGlLapse.js:lapsePracticeClientBooks`; `app/services/diyaGlLapse.js:restoreResidentBooks`; `app/functions/diyaGl/diyaGlBundleLapse.js:ingestHandler`; `app/data/s3DiyaGlRepository.js:setOwnerBooksRetention`
 // - **Files:** app/functions/billing/billingWebhookPost.js, app/services/diyaGlLapse.js, app/functions/diyaGl/diyaGlBundleLapse.js, app/unit-tests/functions/diyaGlBundleLapse.test.js, app/data/s3DiyaGlRepository.js, app/unit-tests/functions/billingWebhookPost.test.js, app/unit-tests/data/s3DiyaGlRepository.test.js, behaviour-tests/diyaGlSubscription.behaviour.test.js, behaviour-tests/steps/behaviour-diya-gl-subscription-steps.js
 // - **Keywords:** diya-gl, lapse, s3 lifecycle, expire-sandbox, sandbox tier, resident tier, retag, setOwnerBooksRetention, subscription deleted
 // - **Related:** BILL-18, BILL-22
@@ -67,13 +67,11 @@ import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
 import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
 import {
-  CLIENT_BOOK_RETENTION_CONCURRENCY,
   lapsePracticeClientBooks,
   lapseResidentBooks,
-  mapWithConcurrency,
+  restorePracticeClientBooks,
+  restoreResidentBooks,
 } from "../../services/diyaGlLapse.js";
-import { setOwnerBooksRetention } from "../../data/s3DiyaGlRepository.js";
-import { listClientsByHashedSub } from "../../data/dynamoDbPracticeClientRepository.js";
 import { acquisitionFromStripeMetadata } from "../../lib/acquisition.js";
 import { accrueCommission, reverseCommissionForCharge } from "../../services/commissionLedger.js";
 
@@ -85,42 +83,6 @@ function diyaGlPersonalBundleIds() {
   return bundleIdsIncluding(loadCatalogFromRoot(), "resident-pro");
 }
 const DIYA_GL_PRACTICE_BUNDLE_ID = "resident-tax-agent";
-
-/**
- * On a checkout that activates the personal Resident bundle, restores the owner's currently
- * visible sandbox books to the resident tier (clearing `expiresAt`) - inside the sandbox
- * lifecycle window this reclaims a book a lapse moved there, and a book saved on the sandbox tier
- * before storage needed Resident Pro is reclaimed the same way.
- *
- * @param {string} hashedSub
- */
-async function restoreResidentBooks(hashedSub) {
-  const changed = await setOwnerBooksRetention(hashedSub, "resident");
-  if (changed.length > 0) {
-    logger.info({ message: "Sandbox books restored to resident tier on subscription", hashedSub, bookCount: changed.length });
-  }
-}
-
-/**
- * On a checkout that activates a practice's resident-tax-agent bundle, restores every one of the
- * practice's clients' currently visible sandbox books to the resident tier.
- *
- * @param {string} hashedSub - the practice's hashed sub
- */
-async function restorePracticeClientBooks(hashedSub) {
-  const clients = await listClientsByHashedSub(hashedSub);
-  await mapWithConcurrency(clients, CLIENT_BOOK_RETENTION_CONCURRENCY, async (client) => {
-    const changed = await setOwnerBooksRetention(`${hashedSub}/clients/${client.clientId}`, "resident");
-    if (changed.length > 0) {
-      logger.info({
-        message: "Practice client's sandbox books restored to resident tier on resident-tax-agent subscription",
-        hashedSub,
-        clientId: client.clientId,
-        bookCount: changed.length,
-      });
-    }
-  });
-}
 
 /* v8 ignore start */
 export function apiEndpoint(app) {

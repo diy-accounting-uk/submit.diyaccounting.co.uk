@@ -30,6 +30,7 @@ import co.uk.diyaccounting.submit.utils.Route53AliasUpsert;
 import co.uk.diyaccounting.submit.utils.SubHashSaltHelper;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.immutables.value.Value;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
@@ -76,9 +77,18 @@ import software.constructs.Construct;
  */
 public class BillingWebhookStack extends Stack {
 
-    // A MODIFY or REMOVE of a bundle whose old image was an active subscription.
-    public static final String BUNDLE_LAPSE_FILTER_PATTERN = "{\"eventName\":[\"MODIFY\",\"REMOVE\"],"
-            + "\"dynamodb\":{\"OldImage\":{\"subscriptionStatus\":{\"S\":[\"active\"]}}}}";
+    // The bundles that grant the DIYA-GL resident tier: resident-pro and every bundle that includes
+    // it, as personalBundleIds() in app/services/diyaGlEntitlement.js reads them from the catalogue.
+    public static final List<String> DIYA_GL_RESIDENT_BUNDLE_IDS =
+            List.of("resident-pro", "resident-tax-agent", "resident-pro-comp");
+
+    // An INSERT, MODIFY or REMOVE of a bundle that grants the resident tier. The record's key
+    // carries the bundle id whatever the change, so a redeemed pass (no old image) and a removed
+    // bundle with no subscription status both reach the function.
+    public static final String BUNDLE_LAPSE_FILTER_PATTERN = "{\"eventName\":[\"INSERT\",\"MODIFY\",\"REMOVE\"],"
+            + "\"dynamodb\":{\"Keys\":{\"bundleId\":{\"S\":["
+            + DIYA_GL_RESIDENT_BUNDLE_IDS.stream().map(id -> "\"" + id + "\"").collect(Collectors.joining(","))
+            + "]}}}}";
 
     public Function diyaGlBundleLapseFunction;
     public CfnEventSourceMapping diyaGlBundleLapseStreamMapping;
