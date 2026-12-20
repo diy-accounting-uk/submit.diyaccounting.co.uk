@@ -74,19 +74,10 @@ export async function fillVatBoxesFromFixtureBook(page, hmrcVatNumber, periodDat
   await test.step("The user opens a link from their DIYA-GL book and the form fills the nine boxes", async () => {
     const { periodStart, periodEnd } = periodDates;
     // Imported here: the MCP modules read their own files from disk, and the steps also load in browser-like unit tests
-    const { linkOnOrigin, prepareFixtureVatHandoff } = await import("../helpers/vat-fixture-book.js");
-    const prepared = await prepareFixtureVatHandoff({ periodStart, periodEnd, boxes });
-    const link = linkOnOrigin(prepared.link, page.url());
+    const { openVatFormFromFixtureBook } = await import("../helpers/vat-fixture-book.js");
     console.log(`Opening the VAT form from a DIYA-GL book for ${periodStart} to ${periodEnd}`);
-    await page.goto(link, { waitUntil: "domcontentloaded" });
-    // A link that differs from the open page only in its fragment does not load the page again
-    if (new URL(page.url()).hash.startsWith("#books=")) await page.reload({ waitUntil: "domcontentloaded" });
+    const prepared = await openVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes });
     await expect(page.locator("#vatSubmissionForm")).toBeVisible({ timeout: 30000 });
-    for (const [boxId, wanted] of Object.entries(prepared.figures)) {
-      await expect
-        .poll(async () => Number(await page.locator(`#${boxId}`).inputValue()), { message: `${boxId} filled from the book` })
-        .toBe(wanted);
-    }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-fill-from-book-filled.png`, readerView: true });
 
     if ((await page.locator("#vatNumber").inputValue()) !== hmrcVatNumber) {

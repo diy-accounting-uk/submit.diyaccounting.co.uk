@@ -1015,3 +1015,70 @@ describe("hmrcVatReturnPost one filing per VAT number and period", () => {
     expect(hmrcReturnPosts()).toHaveLength(1);
   });
 });
+
+describe("hmrcVatReturnPost extractAndValidateParameters nine-box figures", () => {
+  const nineBox = {
+    vatNumber: "111222333",
+    periodStart: TEST_PERIOD_START,
+    periodEnd: TEST_PERIOD_END,
+    vatDueSales: 1000,
+    vatDueAcquisitions: 200,
+    vatReclaimedCurrPeriod: 300,
+    totalValueSalesExVAT: 5000,
+    totalValuePurchasesExVAT: 1500,
+    totalValueGoodsSuppliedExVAT: 0,
+    totalAcquisitionsExVAT: 0,
+  };
+  const validated = (body) => {
+    const errorMessages = [];
+    const parameters = extractAndValidateParameters(buildHmrcEvent({ body }), errorMessages);
+    return { errorMessages, vatReturnData: parameters.vatReturnData };
+  };
+
+  test("box 3 sent to HMRC is box 1 plus box 2, whatever total the body carries", () => {
+    const { errorMessages, vatReturnData } = validated({ ...nineBox, totalVatDue: 5 });
+    expect(errorMessages).toEqual([]);
+    expect(vatReturnData.totalVatDue).toBe(1200);
+  });
+
+  test("box 5 sent to HMRC is never negative when box 4 is more than box 3", () => {
+    const { errorMessages, vatReturnData } = validated({
+      ...nineBox,
+      vatDueSales: 100,
+      vatDueAcquisitions: 0,
+      vatReclaimedCurrPeriod: 500,
+    });
+    expect(errorMessages).toEqual([]);
+    expect(vatReturnData.netVatDue).toBe(400);
+  });
+
+  test.each(["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"])(
+    "%s with pence goes to HMRC in whole pounds",
+    (box) => {
+      const { errorMessages, vatReturnData } = validated({ ...nineBox, [box]: 5000.5 });
+      expect(errorMessages).toEqual([]);
+      expect(vatReturnData[box]).toBe(5001);
+    },
+  );
+
+  test.each([
+    ["totalValueSalesExVAT", "Box 6"],
+    ["totalValuePurchasesExVAT", "Box 7"],
+    ["totalValueGoodsSuppliedExVAT", "Box 8"],
+    ["totalAcquisitionsExVAT", "Box 9"],
+  ])("%s that is not a number is refused, naming %s", (box, label) => {
+    const { errorMessages, vatReturnData } = validated({ ...nineBox, [box]: "5000x" });
+    expect(errorMessages).toContain(`Invalid ${box} (${label}) - must be a whole number`);
+    expect(vatReturnData).toBeNull();
+  });
+
+  test.each([
+    ["vatDueSales", "Box 1"],
+    ["vatDueAcquisitions", "Box 2"],
+    ["vatReclaimedCurrPeriod", "Box 4"],
+  ])("%s with more than two decimal places is refused, naming %s", (box, label) => {
+    const { errorMessages, vatReturnData } = validated({ ...nineBox, [box]: 100.125 });
+    expect(errorMessages).toContain(`Invalid ${box} (${label}) - must be a valid monetary amount with max 2 decimal places`);
+    expect(vatReturnData).toBeNull();
+  });
+});

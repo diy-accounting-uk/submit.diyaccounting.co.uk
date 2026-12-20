@@ -82,22 +82,8 @@ test.afterAll(async () => {
   } catch {}
 });
 
-/**
- * Helper to generate valid 9-box data for testing
- */
-function generateValid9BoxData() {
-  return {
-    vatDueSales: 1000.0,
-    vatDueAcquisitions: 200.0,
-    totalVatDue: 1200.0,
-    vatReclaimedCurrPeriod: 300.0,
-    netVatDue: 900.0,
-    totalValueSalesExVAT: 5000,
-    totalValuePurchasesExVAT: 1500,
-    totalValueGoodsSuppliedExVAT: 0,
-    totalAcquisitionsExVAT: 0,
-  };
-}
+// A VAT number in the form HMRC takes; these tests file nothing.
+const VAT_NUMBER = "193054661";
 
 // The submit form sits behind the signed-out panel until the visitor is logged in.
 async function signIn(page, screenshotPath) {
@@ -107,110 +93,75 @@ async function signIn(page, screenshotPath) {
   await verifyLoggedInStatus(page, screenshotPath);
 }
 
+// The boxes come from a DIYA-GL book through its hand-off link. What HMRC refuses in a figure no
+// book gives (pence in boxes 6 to 9, a figure in box 2) the server's validation refuses or rounds.
 test.describe("9-Box VAT Validation Error Tests", () => {
-  test("INVALID_WHOLE_AMOUNT: Box 6-9 with decimal values rejected", async ({ page }, testInfo) => {
-    const testUrl = baseUrl;
-
+  test("INVALID_WHOLE_AMOUNT: Box 6-9 hold whole pounds", async ({ page }, testInfo) => {
     addOnPageLogging(page);
-    const outputDir = testInfo.outputPath("");
-    fs.mkdirSync(outputDir, { recursive: true });
-
-    // This test verifies Q8 compliance: Box 6-9 must be whole numbers
-    // Per HMRC spec, these fields cannot contain decimal values
-    // The form uses step="1" HTML5 validation to enforce this
+    fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
     await signIn(page, screenshotPath);
-    await page.goto(`${testUrl}hmrc/vat/submitVat.html`);
-    await page.waitForLoadState("networkidle");
+    await fillInVat9Box(page, VAT_NUMBER, undefined, {
+      vatDueSales: 1000.1,
+      vatDueAcquisitions: 0,
+      vatReclaimedCurrPeriod: 300.3,
+      totalValueSalesExVAT: 5000,
+      totalValuePurchasesExVAT: 1500,
+      totalValueGoodsSuppliedExVAT: 0,
+      totalAcquisitionsExVAT: 0,
+    });
 
-    // Fill Box 6 with a decimal value (invalid)
-    await page.fill("#totalValueSalesExVAT", "5000.5");
-
-    // Check HTML5 validation BEFORE clicking submit
-    const box6Input = page.locator("#totalValueSalesExVAT");
-    const isValid = await box6Input.evaluate((el) => el.checkValidity());
-    const validationMessage = await box6Input.evaluate((el) => el.validationMessage);
-    console.log(`Box 6 value "5000.5" - valid: ${isValid}, message: ${validationMessage}`);
-
-    // The field should be invalid due to step="1" constraint
-    // Note: The form also uses Math.round() as a fallback, so we test that too
-    const roundedValue = await box6Input.evaluate((el) => Math.round(parseFloat(el.value) || 0));
-    console.log(`Box 6 rounded value: ${roundedValue} (original: 5000.5)`);
-
-    // Verify the validation or rounding behavior
-    // Either the field is invalid (browser enforces step="1")
-    // OR the value gets rounded (form's fallback behavior)
-    if (!isValid) {
-      console.log("HTML5 validation correctly rejects decimal value in Box 6");
-    } else {
-      console.log("Browser accepts decimal but form will round to:", roundedValue);
-      // The form rounds decimals, so 5000.5 becomes 5001
-      expect(roundedValue).toBe(5001);
+    for (const id of ["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"]) {
+      const box = page.locator(`#${id}`);
+      expect(Number.isInteger(Number(await box.inputValue())), `${id} in whole pounds`).toBe(true);
+      expect(await box.evaluate((input) => input.checkValidity()), `${id} valid`).toBe(true);
     }
 
-    await takeScreenshot(page, { path: `${screenshotPath}/validation-box6-decimal.png`, readerView: true });
+    await takeScreenshot(page, { path: `${screenshotPath}/validation-box6-whole.png`, readerView: true });
   });
 
   test("INVALID_NET_VAT_DUE: Box 5 cannot be negative", async ({ page }, testInfo) => {
-    const testUrl = baseUrl;
-
     addOnPageLogging(page);
-    const outputDir = testInfo.outputPath("");
-    fs.mkdirSync(outputDir, { recursive: true });
+    fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
-    // This test verifies Q7 compliance: Box 5 cannot contain negative amount
-    // Per HMRC spec, minimum value is 0.00
-
-    // The frontend auto-calculates Box 5 as |Box 3 - Box 4|
-    // which is always non-negative due to Math.abs()
-    // This test verifies the calculation behavior
-
+    // HMRC's minimum for box 5 is 0.00: a book with more VAT reclaimed than due shows the difference
     await signIn(page, screenshotPath);
-    await page.goto(`${testUrl}hmrc/vat/submitVat.html`);
-    await page.waitForLoadState("networkidle");
+    await fillInVat9Box(page, VAT_NUMBER, undefined, {
+      vatDueSales: 100,
+      vatDueAcquisitions: 0,
+      vatReclaimedCurrPeriod: 500,
+      totalValueSalesExVAT: 500,
+      totalValuePurchasesExVAT: 2500,
+      totalValueGoodsSuppliedExVAT: 0,
+      totalAcquisitionsExVAT: 0,
+      totalVatDue: 100,
+      netVatDue: 400,
+    });
 
-    // Fill values where Box 4 > Box 3
-    await page.fill("#vatDueSales", "100.00");
-    await page.fill("#vatDueAcquisitions", "0.00");
-    await page.fill("#vatReclaimedCurrPeriod", "500.00");
-
-    // Wait for auto-calculation
-    await page.waitForTimeout(200);
-
-    // Box 5 should be absolute value: |100 - 500| = 400
-    const box5Value = await page.locator("#netVatDue").inputValue();
-    expect(parseFloat(box5Value)).toBeGreaterThanOrEqual(0);
-    console.log(`Box 5 calculated as: ${box5Value} (should be non-negative)`);
+    expect(Number(await page.locator("#netVatDue").inputValue())).toBe(400);
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box5-nonnegative.png`, readerView: true });
   });
 
-  test("INVALID_TOTAL_VAT_DUE: Box 3 must equal Box 1 + Box 2", async ({ page }, testInfo) => {
-    const testUrl = baseUrl;
-
+  test("INVALID_TOTAL_VAT_DUE: Box 3 must equal Box 1 + Box 2", async ({ page }) => {
     addOnPageLogging(page);
 
     await signIn(page, screenshotPath);
-    await page.goto(`${testUrl}hmrc/vat/submitVat.html`);
-    await page.waitForLoadState("networkidle");
+    await fillInVat9Box(page, VAT_NUMBER, undefined, {
+      vatDueSales: 1000,
+      vatDueAcquisitions: 0,
+      vatReclaimedCurrPeriod: 0,
+      totalValueSalesExVAT: 5000,
+      totalValuePurchasesExVAT: 0,
+      totalValueGoodsSuppliedExVAT: 0,
+      totalAcquisitionsExVAT: 0,
+    });
 
-    // Fill Box 1 and Box 2
-    await page.fill("#vatDueSales", "1000.00");
-    await page.fill("#vatDueAcquisitions", "200.00");
-
-    // Wait for auto-calculation
-    await page.waitForTimeout(200);
-
-    // Verify Box 3 is auto-calculated correctly
-    const box3Value = await page.locator("#totalVatDue").inputValue();
-    expect(parseFloat(box3Value)).toBe(1200.0);
-    console.log(`Box 3 auto-calculated as: ${box3Value} (expected 1200.00)`);
-
-    // Box 3 is read-only, so user cannot manually enter wrong value
-    // Note: getAttribute returns "" for boolean attributes like readonly, so check not null
-    const isReadOnly = await page.locator("#totalVatDue").getAttribute("readonly");
-    expect(isReadOnly).not.toBeNull();
-    console.log("Box 3 is read-only - user cannot enter incorrect calculation");
+    const box1 = Number(await page.locator("#vatDueSales").inputValue());
+    const box2 = Number(await page.locator("#vatDueAcquisitions").inputValue());
+    expect(Number(await page.locator("#totalVatDue").inputValue())).toBe(box1 + box2);
+    // getAttribute returns "" for a boolean attribute such as readonly
+    expect(await page.locator("#totalVatDue").getAttribute("readonly")).not.toBeNull();
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box3-calculation.png`, readerView: true });
   });

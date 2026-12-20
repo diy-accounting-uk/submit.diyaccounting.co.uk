@@ -209,3 +209,77 @@ export function linkOnOrigin(link, pageUrl) {
   const answered = new URL(link);
   return new URL(`${answered.pathname}${answered.search}${answered.hash}`, pageUrl).toString();
 }
+
+const BOX_WAIT_MS = 15000;
+
+/**
+ * Waits until each box on the page holds its figure, and throws naming each box that does not.
+ * @param {object} page - Playwright page object
+ * @param {Record<string, number>} figures - the wanted figure by field id
+ */
+export async function waitForVatBoxes(page, figures) {
+  try {
+    await page.waitForFunction(
+      (wanted) => Object.entries(wanted).every(([id, figure]) => Number(document.getElementById(id)?.value) === figure),
+      figures,
+      { timeout: BOX_WAIT_MS },
+    );
+  } catch {
+    const shown = await page.evaluate(
+      (ids) => Object.fromEntries(ids.map((id) => [id, document.getElementById(id)?.value])),
+      Object.keys(figures),
+    );
+    const differences = Object.entries(figures)
+      .filter(([id, figure]) => Number(shown[id]) !== figure)
+      .map(([id, figure]) => `${id} shows "${shown[id]}", wanted ${figure}`);
+    throw new Error(`The VAT form does not show the figures from the DIYA-GL book: ${differences.join("; ")}`);
+  }
+}
+
+/**
+ * Opens the VAT form through the hand-off link of a fixture book, as a person opens an assistant's
+ * link, and waits for the nine boxes to fill. The page must be signed in.
+ * @param {object} page - Playwright page object on any page of the site under test
+ * @param {{periodStart: string, periodEnd: string, boxes: Record<string, string|number>}} request
+ * @returns {Promise<{link: string, period: object, figures: Record<string, number>}>}
+ */
+export async function openVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes }) {
+  const prepared = await prepareFixtureVatHandoff({ periodStart, periodEnd, boxes });
+  await page.goto(linkOnOrigin(prepared.link, page.url()), { waitUntil: "domcontentloaded" });
+  // A link that differs from the open page only in its fragment does not load the page again
+  if (new URL(page.url()).hash.startsWith("#books=")) await page.reload({ waitUntil: "domcontentloaded" });
+  await waitForVatBoxes(page, prepared.figures);
+  await answerConsentForCampaignVisit(page);
+  return prepared;
+}
+
+// The link names the assistant as the campaign source, and a campaign visit with no cookie choice
+// asks for one in a dialog that covers the form; the person answers it, here with Reject.
+async function answerConsentForCampaignVisit(page) {
+  const choiceStored = await page.evaluate(
+    () => localStorage.getItem("consent.rum") !== null || localStorage.getItem("consent.analytics") !== null,
+  );
+  if (choiceStored) return;
+  const decline = page.locator("#consent-dialog #consent-decline");
+  await decline.waitFor({ state: "visible", timeout: BOX_WAIT_MS });
+  await decline.click();
+  await page.locator("#consent-dialog").waitFor({ state: "detached", timeout: BOX_WAIT_MS });
+}
+
+/**
+ * Brings new figures from a fixture book into the open VAT form without loading it again: the
+ * fragment goes through the page's own capture and fill, as it does after a sign-in.
+ * @param {object} page - Playwright page object on the VAT form
+ * @param {{periodStart: string, periodEnd: string, boxes: Record<string, string|number>}} request
+ * @returns {Promise<{link: string, period: object, figures: Record<string, number>}>}
+ */
+export async function refillVatFormFromFixtureBook(page, { periodStart, periodEnd, boxes }) {
+  const prepared = await prepareFixtureVatHandoff({ periodStart, periodEnd, boxes });
+  await page.evaluate(async (hash) => {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
+    window.authUrlBuilder.captureBooksFragment();
+    await window.booksImport.applyPendingHandoff();
+  }, new URL(prepared.link).hash);
+  await waitForVatBoxes(page, prepared.figures);
+  return prepared;
+}
