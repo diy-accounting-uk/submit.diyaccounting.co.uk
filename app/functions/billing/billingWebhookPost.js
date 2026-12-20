@@ -40,7 +40,6 @@ import {
 import { initializeSalt } from "../../services/subHasher.js";
 import { putSubscription, getSubscription, updateSubscription } from "../../data/dynamoDbSubscriptionRepository.js";
 import { loadCatalogFromRoot, isUnlimitedTokenGrant } from "../../services/productCatalog.js";
-import { bundleIdsIncluding } from "../../../web/public/lib/services/catalogue-aggregates.js";
 import { parseIsoDurationToDate } from "../../lib/dateUtils.js";
 import {
   recordPaidChargeByHashedSub,
@@ -67,17 +66,11 @@ import { warmOperators, isOperatorEmail } from "../../lib/operators.js";
 import { requestCustomerEmail } from "../../lib/customerEmailRequest.js";
 import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
 import { lapseBooksUnlessEntitled, restorePracticeClientBooks, restoreResidentBooks } from "../../services/diyaGlLapse.js";
+import { personalBundleIds, practiceBundleIds } from "../../services/diyaGlEntitlement.js";
 import { acquisitionFromStripeMetadata } from "../../lib/acquisition.js";
 import { accrueCommission, reverseCommissionForCharge } from "../../services/commissionLedger.js";
 
 const logger = createLogger({ source: "app/functions/billing/billingWebhookPost.js" });
-
-// The bundles that grant the personal DIYA-GL resident tier, and the one that grants it for a
-// practice's clients' books.
-function diyaGlPersonalBundleIds() {
-  return bundleIdsIncluding(loadCatalogFromRoot(), "resident-pro");
-}
-const DIYA_GL_PRACTICE_BUNDLE_ID = "resident-tax-agent";
 
 /* v8 ignore start */
 export function apiEndpoint(app) {
@@ -254,10 +247,10 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
 
   // A checkout is how a lapsed subscriber resubscribes (Stripe issues a new subscription id
   // rather than reviving the deleted one), so this is also where a sandboxed book gets restored.
-  if (diyaGlPersonalBundleIds().includes(bundleId)) {
+  if (personalBundleIds().includes(bundleId)) {
     await restoreResidentBooks(hashedSub);
   }
-  if (bundleId === DIYA_GL_PRACTICE_BUNDLE_ID) {
+  if (practiceBundleIds().includes(bundleId)) {
     await restorePracticeClientBooks(hashedSub);
   }
 

@@ -187,6 +187,33 @@ describe("diyaGlBundleLapse", () => {
     expectLapsed(`${HASHED_SUB}/clients/client-1`);
   });
 
+  test("lapses the holder's own books and every client's books when a resident-pro-comp bundle is removed", async () => {
+    listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);
+
+    await ingestHandler({ Records: [streamRecord("REMOVE", passBundle({ bundleId: "resident-pro-comp" }), null)] });
+
+    expectLapsed(HASHED_SUB);
+    expectLapsed(`${HASHED_SUB}/clients/client-1`);
+  });
+
+  test("keeps every book when a resident-pro-comp bundle is removed and a Resident Tax Agent bundle remains", async () => {
+    getBundlesByHashedSub.mockResolvedValue([bundle({ bundleId: "resident-tax-agent" })]);
+    listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);
+
+    await ingestHandler({ Records: [streamRecord("REMOVE", passBundle({ bundleId: "resident-pro-comp" }), null)] });
+
+    expect(setOwnerBooksRetention).not.toHaveBeenCalled();
+  });
+
+  test("a granted resident-pro-comp bundle restores the holder's own books and every client's books", async () => {
+    listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);
+
+    await ingestHandler({ Records: [streamRecord("INSERT", null, passBundle({ bundleId: "resident-pro-comp" }))] });
+
+    expect(setOwnerBooksRetention).toHaveBeenCalledWith(HASHED_SUB, "resident");
+    expect(setOwnerBooksRetention).toHaveBeenCalledWith(`${HASHED_SUB}/clients/client-1`, "resident");
+  });
+
   test("a holder who still has Resident Pro keeps their own books resident when Resident Tax Agent is removed", async () => {
     getBundlesByHashedSub.mockResolvedValue([bundle({ bundleId: "resident-pro" })]);
     listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);

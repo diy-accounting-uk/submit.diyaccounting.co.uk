@@ -13,7 +13,7 @@
 import { unmarshall } from "@aws-sdk/util-dynamodb";
 import { createLogger, withLambdaRequestId } from "../../lib/logger.js";
 import { listHoldersExpiredBetween } from "../../data/dynamoDbBundleRepository.js";
-import { grantsResidentTier, isActiveAndUnexpired, personalBundleIds, PRACTICE_BUNDLE_ID } from "../../services/diyaGlEntitlement.js";
+import { grantsResidentTier, isActiveAndUnexpired, personalBundleIds, practiceBundleIds } from "../../services/diyaGlEntitlement.js";
 import { lapseBooksUnlessEntitled, restorePracticeClientBooks, restoreResidentBooks } from "../../services/diyaGlLapse.js";
 
 const logger = createLogger({ source: "app/functions/diyaGl/diyaGlBundleLapse.js" });
@@ -55,10 +55,10 @@ export function startedResidentBundle(record) {
 }
 
 // The same restores a checkout makes (billingWebhookPost.js): the holder's own books for a bundle
-// that includes resident-pro, and every client's books for resident-tax-agent.
+// that includes resident-pro, and every client's books for a bundle that includes resident-tax-agent.
 async function restoreBooksForBundle(hashedSub, bundleId) {
   if (personalBundleIds().includes(bundleId)) await restoreResidentBooks(hashedSub);
-  if (bundleId === PRACTICE_BUNDLE_ID) await restorePracticeClientBooks(hashedSub);
+  if (practiceBundleIds().includes(bundleId)) await restorePracticeClientBooks(hashedSub);
 }
 
 async function moveBooksForStreamRecord(record) {
@@ -103,7 +103,7 @@ export async function sweepExpiredBundles(now) {
   const toIso = now.toISOString();
   const fromIso = new Date(now.getTime() - SWEEP_LOOKBACK_MS).toISOString();
   const outcomes = [];
-  for (const bundleId of [...personalBundleIds(), PRACTICE_BUNDLE_ID]) {
+  for (const bundleId of new Set([...personalBundleIds(), ...practiceBundleIds()])) {
     for (const holder of await listHoldersExpiredBetween(bundleId, fromIso, toIso)) {
       const outcome = await lapseBooksUnlessEntitled(holder.hashedSub, holder.bundleId);
       outcomes.push({ ...holder, outcome });

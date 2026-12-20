@@ -16,11 +16,11 @@ import { listClientsByHashedSub } from "../data/dynamoDbPracticeClientRepository
 import { getBundlesByHashedSub } from "../data/dynamoDbBundleRepository.js";
 import {
   SANDBOX_RETENTION_MS,
-  PRACTICE_BUNDLE_ID,
   grantsResidentTier,
   hasActivePersonalSubscription,
   hasActivePracticeSubscription,
   personalBundleIds,
+  practiceBundleIds,
 } from "./diyaGlEntitlement.js";
 
 const logger = createLogger({ source: "app/services/diyaGlLapse.js" });
@@ -132,7 +132,7 @@ export async function restorePracticeClientBooks(hashedSub) {
  * After a bundle that grants the resident tier stops granting it, lapses each book set it kept
  * unless the holder still holds another bundle that keeps that set: the holder's own books for a
  * bundle that includes resident-pro (resident-tax-agent among them), and every client's books for
- * resident-tax-agent. Stripe's subscription.deleted and the bundles stream both call this. A set
+ * resident-tax-agent or a bundle that includes it. Stripe's subscription.deleted and the bundles stream both call this. A set
  * already on the sandbox tier is left as it is, so a repeat changes nothing.
  *
  * @param {string} hashedSub - the holder's hashed sub
@@ -147,7 +147,7 @@ export async function lapseBooksUnlessEntitled(hashedSub, bundleId) {
     await lapseResidentBooks(hashedSub);
     lapsed = true;
   }
-  if (bundleId === PRACTICE_BUNDLE_ID && !hasActivePracticeSubscription(bundles)) {
+  if (practiceBundleIds().includes(bundleId) && !hasActivePracticeSubscription(bundles)) {
     await lapsePracticeClientBooks(hashedSub);
     lapsed = true;
   }
