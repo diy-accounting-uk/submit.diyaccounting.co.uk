@@ -9,8 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import co.uk.diyaccounting.submit.constructs.Lambda;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import software.amazon.awscdk.App;
@@ -83,6 +86,47 @@ class AsyncApiLambdaTest {
                     variables.get("SQS_MAX_RECEIVE_COUNT"),
                     "the worker of queue " + queueId + " carries its queue's maxReceiveCount");
         }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void eachFunctionWithAnAliasNamesThatAliasInItsServedAliasTagAndNothingElseCarriesTheTag() {
+        Map<String, Map<String, Object>> resources =
+                (Map<String, Map<String, Object>>) TEMPLATE.toJSON().get("Resources");
+        var aliases = resources.values().stream()
+                .filter(resource -> "AWS::Lambda::Alias".equals(resource.get("Type")))
+                .map(resource -> (Map<String, Object>) resource.get("Properties"))
+                .toList();
+        assertFalse(aliases.isEmpty(), "the stack builds no alias");
+        var aliasNames = aliases.stream().map(alias -> alias.get("Name")).collect(Collectors.toSet());
+        assertEquals(Set.of("pc", "zero"), aliasNames);
+
+        for (var alias : aliases) {
+            var function = functionBehind(resources, alias.get("FunctionName"));
+            assertEquals(
+                    alias.get("Name"),
+                    servedAliasTag(function),
+                    "the function behind alias " + alias.get("Name") + " names it in " + Lambda.SERVED_ALIAS_TAG);
+        }
+        var taggedElsewhere = resources.entrySet().stream()
+                .filter(entry ->
+                        !"AWS::Lambda::Function".equals(entry.getValue().get("Type")))
+                .filter(entry -> entry.getValue().get("Properties") instanceof Map<?, ?> properties
+                        && servedAliasTag((Map<String, Object>) properties) != null)
+                .map(Map.Entry::getKey)
+                .toList();
+        assertEquals(List.of(), taggedElsewhere);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Object servedAliasTag(Map<String, Object> properties) {
+        if (!(properties.get("Tags") instanceof List<?> tags)) return null;
+        return tags.stream()
+                .map(tag -> (Map<String, Object>) tag)
+                .filter(tag -> Lambda.SERVED_ALIAS_TAG.equals(tag.get("Key")))
+                .map(tag -> tag.get("Value"))
+                .findFirst()
+                .orElse(null);
     }
 
     // The function an event source invokes. Its FunctionName names an alias (inside a Fn::Join that

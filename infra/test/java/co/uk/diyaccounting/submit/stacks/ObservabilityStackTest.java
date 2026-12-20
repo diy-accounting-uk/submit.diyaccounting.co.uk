@@ -422,8 +422,11 @@ class ObservabilityStackTest {
                                         "docs-env-live-image-missing"))))));
         template.hasResourceProperties(
                 "AWS::Events::Rule",
-                Match.objectLike(
-                        Map.of("Name", "docs-env-live-image-check-schedule", "ScheduleExpression", "rate(1 hour)")));
+                Match.objectLike(Map.of(
+                        "Name", "docs-env-live-image-check-schedule", "ScheduleExpression", "cron(0/15 * * * ? *)")));
+        template.hasResourceProperties(
+                "AWS::Lambda::Function",
+                Match.objectLike(Map.of("FunctionName", "docs-env-live-image-check", "Timeout", 720)));
         template.hasResourceProperties(
                 "AWS::CloudWatch::Alarm",
                 Match.objectLike(Map.of(
@@ -506,6 +509,24 @@ class ObservabilityStackTest {
         assertTrue(resources.contains(":function:docs-*-app-*"), resources);
         assertTrue(resources.contains(":distribution/*"), resources);
         assertTrue(resources.contains(":alarm:docs-env-live-image-missing"), resources);
+
+        var unscoped = statements.stream()
+                .filter(statement ->
+                        statement.get("Action") instanceof List<?> actions && actions.contains("tag:GetResources"))
+                .toList();
+        assertEquals(1, unscoped.size(), unscoped.toString());
+        assertEquals("*", unscoped.get(0).get("Resource"));
+        assertEquals(
+                List.of(
+                        "cloudfront:ListDistributions",
+                        "tag:GetResources",
+                        "cloudformation:ListStacks",
+                        "cloudwatch:GetMetricStatistics"),
+                unscoped.get(0).get("Action"));
+        var listFunctions = statements.stream()
+                .filter(statement -> String.valueOf(statement.get("Action")).contains("lambda:ListFunctions"))
+                .toList();
+        assertEquals(List.of(), listFunctions);
     }
 
     @Test

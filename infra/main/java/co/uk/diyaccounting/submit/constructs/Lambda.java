@@ -27,6 +27,8 @@ import java.util.List;
 import java.util.Optional;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.RemovalPolicy;
+import software.amazon.awscdk.TagProps;
+import software.amazon.awscdk.Tags;
 import software.amazon.awscdk.services.cloudwatch.Alarm;
 import software.amazon.awscdk.services.cloudwatch.ComparisonOperator;
 import software.amazon.awscdk.services.cloudwatch.IAlarm;
@@ -51,6 +53,20 @@ import software.amazon.awscdk.services.logs.MetricFilter;
 import software.constructs.Construct;
 
 public class Lambda {
+
+    /** The tag naming the alias that serves a function's traffic; the live image check reads that alias. */
+    public static final String SERVED_ALIAS_TAG = "ServedAlias";
+
+    /** Tags the function alone, so its role and log group do not carry the alias name. */
+    static void tagServedAlias(Function function, String aliasName) {
+        Tags.of(function)
+                .add(
+                        SERVED_ALIAS_TAG,
+                        aliasName,
+                        TagProps.builder()
+                                .includeResourceTypes(List.of("AWS::Lambda::Function"))
+                                .build());
+    }
 
     /** A stack's error metric and alarm are named {@code <prefix>-<stack>-stack-errors}. */
     public static final String STACK_ERRORS_SUFFIX = "-stack-errors";
@@ -163,6 +179,7 @@ public class Lambda {
                 .build();
         this.ingestLambdaAliasArn =
                 "%s:%s".formatted(this.ingestLambda.getFunctionArn(), this.ingestLambdaAlias.getAliasName());
+        tagServedAlias(this.ingestLambda, this.ingestLambdaAlias.getAliasName());
         infof(
                 "Created ingest Lambda alias %s for version %s with arn %s",
                 this.ingestLambdaAlias.getAliasName(),

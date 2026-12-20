@@ -104,6 +104,7 @@ public class AsyncApiLambda extends ApiLambda {
                 .build();
         this.workerLambdaAliasArn =
                 "%s:%s".formatted(this.workerLambda.getFunctionArn(), this.workerLambdaAlias.getAliasName());
+        Lambda.tagServedAlias(this.workerLambda, this.workerLambdaAlias.getAliasName());
         infof(
                 "Created worker Lambda alias %s for version %s with arn %s",
                 this.workerLambdaAlias.getAliasName(),
