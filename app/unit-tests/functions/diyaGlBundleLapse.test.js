@@ -167,14 +167,34 @@ describe("diyaGlBundleLapse", () => {
     expect(setOwnerBooksRetention).not.toHaveBeenCalled();
   });
 
-  test("lapses every client's books when a practice's Resident Tax Agent bundle is removed", async () => {
+  test("lapses the holder's own books and every client's books when a practice's Resident Tax Agent bundle is removed", async () => {
     listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }, { clientId: "client-2" }]);
 
     await ingestHandler({ Records: [streamRecord("REMOVE", bundle({ bundleId: "resident-tax-agent" }), null)] });
 
+    expectLapsed(HASHED_SUB);
     expectLapsed(`${HASHED_SUB}/clients/client-1`);
     expectLapsed(`${HASHED_SUB}/clients/client-2`);
+  });
+
+  test("lapses the holder's own books and every client's books when a Resident Tax Agent pass is removed", async () => {
+    listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);
+
+    const result = await ingestHandler({ Records: [streamRecord("REMOVE", passBundle({ bundleId: "resident-tax-agent" }), null)] });
+
+    expect(result).toEqual({ batchItemFailures: [] });
+    expectLapsed(HASHED_SUB);
+    expectLapsed(`${HASHED_SUB}/clients/client-1`);
+  });
+
+  test("a holder who still has Resident Pro keeps their own books resident when Resident Tax Agent is removed", async () => {
+    getBundlesByHashedSub.mockResolvedValue([bundle({ bundleId: "resident-pro" })]);
+    listClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);
+
+    await ingestHandler({ Records: [streamRecord("REMOVE", passBundle({ bundleId: "resident-tax-agent" }), null)] });
+
     expect(setOwnerBooksRetention).not.toHaveBeenCalledWith(HASHED_SUB, expect.anything(), expect.anything());
+    expectLapsed(`${HASHED_SUB}/clients/client-1`);
   });
 
   test("reports the record that failed, so the stream retries it", async () => {

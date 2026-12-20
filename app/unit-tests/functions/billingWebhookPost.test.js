@@ -1200,6 +1200,36 @@ describe("billingWebhookPost", () => {
     }
   });
 
+  test("customer.subscription.deleted for resident-tax-agent keeps the books of a holder who still has Resident Pro", async () => {
+    mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-tax-agent" });
+    mockGetBundlesByHashedSub.mockResolvedValue([
+      { hashedSub: "hashed_sub_value", bundleId: "resident-tax-agent", subscriptionStatus: "canceled" },
+      { hashedSub: "hashed_sub_value", bundleId: "resident-pro", subscriptionStatus: "active" },
+    ]);
+    mockListClientsByHashedSub.mockResolvedValue([{ clientId: "client-1" }]);
+    const payload = buildSubscriptionDeletedPayload();
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+
+    const result = await ingestHandler(buildWebhookEvent(payload));
+
+    expect(result.statusCode).toBe(200);
+    expect(mockSetOwnerBooksRetention.mock.calls.map((call) => call[0])).toEqual(["hashed_sub_value/clients/client-1"]);
+  });
+
+  test("customer.subscription.deleted for Resident Pro keeps the books of a holder who still has Resident Tax Agent", async () => {
+    mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-pro" });
+    mockGetBundlesByHashedSub.mockResolvedValue([
+      { hashedSub: "hashed_sub_value", bundleId: "resident-tax-agent", subscriptionStatus: "active" },
+    ]);
+    const payload = buildSubscriptionDeletedPayload();
+    mockWebhooksConstructEvent.mockReturnValue(payload);
+
+    const result = await ingestHandler(buildWebhookEvent(payload));
+
+    expect(result.statusCode).toBe(200);
+    expect(mockSetOwnerBooksRetention).not.toHaveBeenCalled();
+  });
+
   test("a replayed customer.subscription.deleted moves nothing further once every book is already sandboxed", async () => {
     mockGetSubscription.mockResolvedValue({ pk: "stripe#sub_test_456", hashedSub: "hashed_sub_value", bundleId: "resident-pro" });
     // setOwnerBooksRetention itself already answers [] once nothing is left to move - the

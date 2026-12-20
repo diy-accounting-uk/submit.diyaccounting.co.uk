@@ -20,6 +20,7 @@ import {
   grantsResidentTier,
   hasActivePersonalSubscription,
   hasActivePracticeSubscription,
+  personalBundleIds,
 } from "./diyaGlEntitlement.js";
 
 const logger = createLogger({ source: "app/services/diyaGlLapse.js" });
@@ -64,7 +65,7 @@ async function moveBooksToSandboxTier(ownerPrefix) {
  *
  * @param {string} hashedSub
  */
-export async function lapseResidentBooks(hashedSub) {
+async function lapseResidentBooks(hashedSub) {
   const changed = await moveBooksToSandboxTier(hashedSub);
   if (changed.length > 0) {
     logger.info({ message: "Resident books moved to sandbox tier after subscription lapse", hashedSub, bookCount: changed.length });
@@ -78,7 +79,7 @@ export async function lapseResidentBooks(hashedSub) {
  *
  * @param {string} hashedSub - the practice's hashed sub
  */
-export async function lapsePracticeClientBooks(hashedSub) {
+async function lapsePracticeClientBooks(hashedSub) {
   const clients = await listClientsByHashedSub(hashedSub);
   await mapWithConcurrency(clients, CLIENT_BOOK_RETENTION_CONCURRENCY, async (client) => {
     const changed = await moveBooksToSandboxTier(`${hashedSub}/clients/${client.clientId}`);
@@ -128,23 +129,27 @@ export async function restorePracticeClientBooks(hashedSub) {
 }
 
 /**
- * After a bundle that grants the resident tier stops granting it, lapses the book set it kept
- * unless the holder still holds another bundle that keeps that set. A set already on the sandbox
- * tier is left as it is, so a repeat changes nothing.
+ * After a bundle that grants the resident tier stops granting it, lapses each book set it kept
+ * unless the holder still holds another bundle that keeps that set: the holder's own books for a
+ * bundle that includes resident-pro (resident-tax-agent among them), and every client's books for
+ * resident-tax-agent. Stripe's subscription.deleted and the bundles stream both call this. A set
+ * already on the sandbox tier is left as it is, so a repeat changes nothing.
  *
  * @param {string} hashedSub - the holder's hashed sub
  * @param {string} bundleId - the bundle that ended
- * @returns {Promise<"lapsed"|"still-entitled"|"not-a-resident-bundle">}
+ * @returns {Promise<"lapsed"|"still-entitled"|"not-a-resident-bundle">} "lapsed" when any set lapsed
  */
 export async function lapseBooksUnlessEntitled(hashedSub, bundleId) {
   if (!grantsResidentTier(bundleId)) return "not-a-resident-bundle";
   const bundles = await getBundlesByHashedSub(hashedSub);
-  if (bundleId === PRACTICE_BUNDLE_ID) {
-    if (hasActivePracticeSubscription(bundles)) return "still-entitled";
-    await lapsePracticeClientBooks(hashedSub);
-    return "lapsed";
+  let lapsed = false;
+  if (personalBundleIds().includes(bundleId) && !hasActivePersonalSubscription(bundles)) {
+    await lapseResidentBooks(hashedSub);
+    lapsed = true;
   }
-  if (hasActivePersonalSubscription(bundles)) return "still-entitled";
-  await lapseResidentBooks(hashedSub);
-  return "lapsed";
+  if (bundleId === PRACTICE_BUNDLE_ID && !hasActivePracticeSubscription(bundles)) {
+    await lapsePracticeClientBooks(hashedSub);
+    lapsed = true;
+  }
+  return lapsed ? "lapsed" : "still-entitled";
 }
