@@ -61,7 +61,7 @@ Each wave branch of a repository branches from the gated tip of the wave before 
 | Batch | Tasks, in order | Model | Files the batch owns |
 |---|---|---|---|
 | ci | CIS1 | Haiku | `.github/workflows/test-unit.yml` |
-| marketing | MKT3 | Sonnet | `scripts/build-marketing-site.mjs`, the generated images under `web/marketing/images/` |
+| marketing | MKT3 | Sonnet | `web/marketing/cards/card.css`, `web/marketing/cards/card.js`, the generated images under `web/marketing/images/` |
 | dash | DSH3 | Sonnet | `app/functions/analytics/operatorSnapshotPublish.js`, `web/public/operator/dashboard.charts.js`, `web/browser-tests/operatorDashboard.browser.test.js`, the snapshot test |
 | image-check | AL196 | Opus | `app/functions/infra/liveImageCheck.js`, `ObservabilityStack.java`, their tests |
 | books-lapse | RPP2 | Sonnet | `app/functions/diyaGl/diyaGlBundleLapse.js`, `app/services/diyaGlLapse.js`, `app/functions/billing/billingWebhookPost.js`, `BillingWebhookStack.java`, their tests |
