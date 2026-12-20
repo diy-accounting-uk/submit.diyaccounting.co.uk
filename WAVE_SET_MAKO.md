@@ -7,7 +7,7 @@ This plan tracks the tasks of the set and their state. Each task's brief is its 
 
 ## Status
 
-defined 2026-12-19. Starts in a repository when lemur is on that repository's `main`.
+defined 2026-12-19. Held: it starts only when the operator says start.
 
 ## The goal
 

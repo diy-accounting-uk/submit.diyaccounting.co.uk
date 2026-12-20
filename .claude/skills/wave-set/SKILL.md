@@ -137,6 +137,10 @@ them in the plan.
 1. **Operator assertions (verbatim)**: the operator's own words that define the set.
 2. **Status**: one line. `defined <date>`, then `approved <date>` (the operator's `/iterate` on a
    defined set is the approval), `building wave <n>`, `set branch gated`, `pushed`, `on main`.
+   A defined set is held until the operator starts it. Never write a start condition such as
+   "starts when <set> is on `main`". An order of sets that the operator gives is an order, not a
+   trigger. A question about the order of sets asks only the order, and no option of it starts a
+   set (operator, 2026-12-20: lemur's plan said it starts when pulsar is on `main`).
 3. **The goal**: the paragraph above, in short, so a session that reads only the plan has it.
 4. **The set**: the count of rows for each repository, the rows left out with the test that
    removed each, and the rows that run beside.

@@ -3,7 +3,7 @@
 
 # PLAN: wave set `pulsar`
 
-This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. Pulsar is the first of five sets: pulsar, then `WAVE_SET_LEMUR.md`, `WAVE_SET_MAKO.md`, `WAVE_SET_NARWHAL.md` and `WAVE_SET_OLIVE.md`.
+This plan tracks the tasks of the set and their state. Each task's brief is its row on `NEXT.md`, or its entry in the plan that this plan names. The `wave-set` skill, section "How a set is delivered", says how the set is built. The operator's order is pulsar, then `WAVE_SET_LEMUR.md`. `WAVE_SET_MAKO.md`, `WAVE_SET_NARWHAL.md` and `WAVE_SET_OLIVE.md` are defined too. Each of the four is held and starts only when the operator says start.
 
 ## Operator assertions (verbatim, 2026-12-20)
 
@@ -11,7 +11,7 @@ This plan tracks the tasks of the set and their state. Each task's brief is its 
 
 The answers to the set's questions:
 
-> "Pulsar first (Recommended)": pulsar starts now; lemur starts when pulsar is on `main`.
+> "Pulsar first (Recommended)"
 
 > "OPAY2 path only": DGU1 and DGU18 with the VAT tasks of the no-manual-keying plan and the eight board tasks. The other DGU tasks stay in mako, narwhal and olive.
 

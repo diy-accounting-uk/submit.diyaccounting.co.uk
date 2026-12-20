@@ -27,7 +27,7 @@ The operator's words take the tasks of the named plans into the four sets. Those
 
 ## Status
 
-defined 2026-12-19. Starts in a repository when pulsar is on that repository's `main`.
+defined 2026-12-19. Held: it starts only when the operator says start.
 
 ## The goal
 
