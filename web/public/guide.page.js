@@ -119,6 +119,15 @@ function render(container, videos, isListed) {
   for (const group of GROUPS) {
     const section = el("section", "guide-group");
     section.append(el("h2", "", group.title), el("p", "guide-group-intro", group.intro));
+    if (group.recordsNote) {
+      const { text, linkText, href } = group.recordsNote();
+      const note = el("p", "guide-group-intro", `${text} `);
+      const link = el("a", "", linkText);
+      link.href = href;
+      link.rel = "noopener";
+      note.append(link);
+      section.append(note);
+    }
     const jumpList = el("ul", "guide-jump");
     const nav = el("nav", "guide-jump-nav");
     nav.setAttribute("aria-label", `Journeys: ${group.title}`);

@@ -31018,6 +31018,10 @@ cy = '''Dyma’r manylion mewngofnodi Porth y Llywodraeth ar gyfer Treth Gorffor
 hash = "8f2e1cc8fd25"
 cy = '''cynhyrchu (production) <span class="calendar-date">yn cyfrifo’r ffigurau ac yn cysylltu â’r ffurflen ar y we</span>'''
 
+[strings."mtd-calendar.production-fills-from-your-records-6a887d"]
+hash = "6a887d366e01"
+cy = '''cynhyrchu (production) <span class="calendar-date">yn llenwi o’ch cofnodion</span>'''
+
 [strings."mtd-calendar.web-form-guide-video-bed877"]
 hash = "bed877807209"
 cy = '''<a href="hmrc/itsa/dashboard.html" data-activity="self-employed">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=xTA24rIopbQ" rel="noopener">Fideo</a> (yn Saesneg)'''
@@ -36862,3 +36866,13 @@ cy = '''Atgyweiriadau a chynnal a chadw'''
 [strings."itsa.result-filed-uk-property-annual"]
 hash = "eaa0d5832aa5"
 cy = '''Cyflwyniad blynyddol eiddo yn y DU'''
+
+# == The guide's VAT group: why the boxes fill only from records; ids guide.vat-records-note* ==
+
+[strings."guide.vat-records-note"]
+hash = "138bf1991b68"
+cy = '''Mae’r naw blwch TAW yn llenwi o’ch cofnodion yn unig, fel taenlen DIY Accounting neu lyfr DIYA-GL. Nid yw CThEF yn derbyn ffigurau sy’n cael eu teipio neu eu copïo i’r Ffurflen, oherwydd rhaid iddynt ei chyrraedd o’ch cofnodion drwy gysylltiad digidol.'''
+
+[strings."guide.vat-records-note-link"]
+hash = "26c4cbbc8307"
+cy = '''Darllenwch Hysbysiad TAW 700/22, adran 3.2.1 (yn agor tudalen Saesneg)'''

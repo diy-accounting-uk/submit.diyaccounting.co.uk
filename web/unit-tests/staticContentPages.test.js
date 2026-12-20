@@ -68,6 +68,16 @@ describe("the guide page", () => {
     expect(html).toContain("Check what is due, file the return and look up what HMRC holds.");
   });
 
+  test("the VAT group says the boxes fill only from records and links VAT Notice 700/22 section 3.2.1", () => {
+    const html = readFileSync(GUIDE_PAGE_PATH, "utf8");
+    const vat = html.slice(html.indexOf("<h2>VAT</h2>")).split('<nav class="guide-jump-nav"')[0];
+    expect(vat).toContain("The nine VAT boxes fill only from your records");
+    expect(vat).toContain(
+      'href="https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat#para3-2-1"',
+    );
+    expect(vat).not.toMatch(/your books/i);
+  });
+
   test("a journey title drops the site name that the video title carries for its channel", () => {
     expect(splitTitle("How to submit a VAT return under MTD | DIY Accounting Submit").title).toBe("How to submit a VAT return under MTD");
     const html = readFileSync(GUIDE_PAGE_PATH, "utf8");

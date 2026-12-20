@@ -85,6 +85,12 @@ function guideTextStepHtml([headline, caption], stepId) {
   return guideStepHtml({ headline, caption }, stepId);
 }
 
+function recordsNoteHtml(group) {
+  if (!group.recordsNote) return "";
+  const { text, linkText, href } = group.recordsNote();
+  return `<p class="guide-group-intro">${escapeHtml(text)} <a href="${escapeHtml(href)}" rel="noopener">${escapeHtml(linkText)}</a></p>`;
+}
+
 function guideJourneyHtml(id, title, note, stepsHtml, leadText = "") {
   const noteHtml = note ? `<span class="guide-journey-note">${escapeHtml(note)}</span>` : "";
   const leadHtml = leadText ? `<p class="guide-test-note">${escapeHtml(leadText)}</p>` : "";
@@ -115,7 +121,7 @@ export function renderGuideJourneys(manifest, catalog) {
     }
     if (journeys.length === 0) return "";
     const jumps = journeys.map((journey) => `<li><a href="#${escapeHtml(journey.id)}">${escapeHtml(journey.title)}</a></li>`).join("");
-    return `<section class="guide-group"><h2>${escapeHtml(group.title)}</h2><p class="guide-group-intro">${escapeHtml(group.intro)}</p><nav class="guide-jump-nav" aria-label="Journeys: ${escapeHtml(group.title)}"><ul class="guide-jump">${jumps}</ul></nav>${journeys.map((journey) => journey.html).join("")}</section>`;
+    return `<section class="guide-group"><h2>${escapeHtml(group.title)}</h2><p class="guide-group-intro">${escapeHtml(group.intro)}</p>${recordsNoteHtml(group)}<nav class="guide-jump-nav" aria-label="Journeys: ${escapeHtml(group.title)}"><ul class="guide-jump">${jumps}</ul></nav>${journeys.map((journey) => journey.html).join("")}</section>`;
   }).join("");
 }
 

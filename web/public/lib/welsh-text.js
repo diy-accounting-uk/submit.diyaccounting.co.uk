@@ -3086,6 +3086,9 @@ window.WELSH_TEXT = {
   "field.source-this-year": "Eleni",
   "field.source-workbook-label": "Label y daenlen",
   "field.source-workbook-label-cell": "(yng nghell {cell})",
+  "guide.vat-records-note":
+    "Mae’r naw blwch TAW yn llenwi o’ch cofnodion yn unig, fel taenlen DIY Accounting neu lyfr DIYA-GL. Nid yw CThEF yn derbyn ffigurau sy’n cael eu teipio neu eu copïo i’r Ffurflen, oherwydd rhaid iddynt ei chyrraedd o’ch cofnodion drwy gysylltiad digidol.",
+  "guide.vat-records-note-link": "Darllenwch Hysbysiad TAW 700/22, adran 3.2.1 (yn agor tudalen Saesneg)",
   "help.also-email": "{error} Gallwch hefyd e-bostio support@diyaccounting.co.uk.",
   "help.hint-every-question": "Yn dangos pob cwestiwn",
   "help.hint-no-match": "Nid oes cwestiynau’n cyfateb i’ch chwiliad",
