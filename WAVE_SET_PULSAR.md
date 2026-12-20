@@ -23,7 +23,7 @@ Decision 7 of the no-manual-keying plan puts NMK10 to NMK15 in the set after thi
 
 ## Status
 
-defined 2026-12-20.
+defined 2026-12-20. approved 2026-12-20 (`/collab-loop pulsar`). building wave 1.
 
 ## The goal
 
@@ -67,7 +67,7 @@ Each wave branch of a repository branches from the gated tip of the wave before 
 | books-lapse | RPP2 | Sonnet | `app/functions/diyaGl/diyaGlBundleLapse.js`, `app/services/diyaGlLapse.js`, `app/functions/billing/billingWebhookPost.js`, `BillingWebhookStack.java`, their tests |
 | vat-sources | NMK1, NMK2 | Sonnet | `web/public/widgets/books-import.js`, `web/public/hmrc/vat/submitVat.page.js`, `app/functions/hmrc/hmrcVatReturnPost.js`, `web/public/hmrc/receipt/receipts.page.js`, `i18n/cy.toml`, `web/unit-tests/vat-return-record.test.js`, `web/browser-tests/booksImport.browser.test.js` |
 
-CIS1 sets its weights from each test file's own time in the Playwright report of the last round, as its row says. State: pending.
+CIS1 sets its weights from each test file's own time in the Playwright report of the last round, as its row says. State: building (2026-12-20 03:55Z). Wave branch `claude/pulsar-w01` at 581cce5f6f. ci lantern (CIS1), marketing anvil (MKT3), dash flint (DSH3), image-check garnet (AL196), books-lapse maple (RPP2), vat-sources cyclone (NMK1, then NMK2); anvil, flint, garnet and maple run a setup task first. Integrator: dusk. Beside: jasper (LIC1 submit inventory). ETA on prod 2026-12-21 02:00Z.
 
 **W2**
 
@@ -115,7 +115,7 @@ Recordings run one at a time under the simulator lock. State: pending.
 | export | OWB1 (the writer's part) | Opus | `app/lib/diya-gl-loader.js` when the writer is the cause |
 | picture | NMK7 (the spreadsheets part) | Sonnet | `app/bin/build-workbook-screenshots.js`, the VAT tab text (E3 and B25) of `app/templates/ltd/` `Vatreturns.xlsx` and of `app/templates/se/` `Vat.xlsx`, the generated WebP |
 
-The picture batch's template change regenerates the Self Employed and Company packages; no other batch of pulsar regenerates them. State: pending.
+The picture batch's template change regenerates the Self Employed and Company packages; no other batch of pulsar regenerates them. State: building (2026-12-20 03:55Z). Wave branch `claude/pulsar-w01` at a61c09ce1. shell jetty (DGU1), templates linden (DGC1), picture mistral (NMK7), export the OWB1 agent on the laptop (`claude/pulsar-w01-export`, with private `claude/ops-owb1`). Integrator: kelp. Beside: apex (LIC1 spreadsheets inventory), the AL197 agent and the LIC1 inventory agent on the laptop.
 
 **W2**
 
