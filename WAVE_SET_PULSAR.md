@@ -94,7 +94,7 @@ One Opus agent builds NMK6 in both repositories, one commit in each: this wave's
 | receipts | NMK16 (Submit's part) | Sonnet | `receipts.page.js`, the receipts list page, the receipt email in `hmrcVatReturnPost.js`, the "no longer in this browser" page, their tests |
 | picture | NMK7 (Submit's part) | Sonnet | `web/public/images/spreadsheets/*.webp`, `submitVat.html`, `web/public/hmrc/itsa/selfEmploymentPeriod.html`, `annualSubmission.html`, `i18n/cy.toml` |
 
-The picture batch takes the WebP files that spreadsheets W1's picture batch writes, and the receipts batch gives its Welsh strings to the picture batch. State: pending.
+The picture batch takes the WebP files that spreadsheets W1's picture batch writes, and the receipts batch gives its Welsh strings to the picture batch. State: landed on `claude/pulsar-w01` at e83fdd1a06: NMK16 (e83fdd1a06), NMK7's VAT picture (9b3fcf8e06), with NMK6's compression (8a582adbc4) and LIC1's S1 and S2 (fa77c9273e). Left: NMK7's Income Tax picture, after mistral's profit and loss shots. Gate running (2026-12-20 12:55Z): dusk, `gate-w04-e83fdd1`, batch-check.sh and every simulator suite.
 
 **W5 (look wave)**
 
