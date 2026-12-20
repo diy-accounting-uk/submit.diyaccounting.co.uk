@@ -85,7 +85,7 @@ The calendar batch gives its Welsh strings to the handoff batch. State: landed o
 | keying | NMK4, then NMK6 (Submit's part) | Opus | `web/public/hmrc/vat/submitVat.html`, `submitVat.page.js`, `books-import.js`, `web/public/submit.css`, `hmrcVatReturnPost.js`, `web/public/lib/diya-gl-link.js`, the new `web/public/lib/book-store.js`, `auth-url-builder.js`, `i18n/cy.toml`, NMK4's new browser test |
 | vat-tests | NMK5 (two agents: the three step files and the seven behaviour tests, then the browser tests that name `vatDueSales`) | Sonnet | `behaviour-tests/steps/behaviour-hmrc-vat-steps.js`, `behaviour-tests/steps/behaviour-hmrc-assist-steps.js`, the VAT behaviour tests, the browser tests that set box values, the fixture DIYA-GL books |
 
-One Opus agent builds NMK6 in both repositories, one commit in each: this wave's keying batch and spreadsheets W3's shell batch. It defines the `#book=` address and the hand-off's `bookId` and `product` fields once. The vat-tests batch fills through today's `#books=` hand-off, and its gate runs on the wave branch after the keying batch lands. State: pending.
+One Opus agent builds NMK6 in both repositories, one commit in each: this wave's keying batch and spreadsheets W3's shell batch. It defines the `#book=` address and the hand-off's `bookId` and `product` fields once. The vat-tests batch fills through today's `#books=` hand-off, and its gate runs on the wave branch after the keying batch lands. State: building on `claude/pulsar-w01` at 505adbc4d7. Landed: NMK4 (e5f145bec6, 649ace22ac, 505adbc4d7), NMK5 (in W1). Building: flint, NMK6 after DGU18's fixes.
 
 **W4**
 
