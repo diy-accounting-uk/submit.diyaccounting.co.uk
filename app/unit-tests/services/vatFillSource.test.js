@@ -22,6 +22,15 @@ describe("validatedVatFillSource", () => {
     expect(errors).toEqual([]);
   });
 
+  test("keeps a DIYA-GL book fill with its book id and product", () => {
+    for (const product of ["se", "ltd", "bst", "taxi"]) {
+      const errors = [];
+      const fillSource = { route: "diya-gl-book", fileName: "book.diya-gl.zip", bookId: "kept_Book-01", product };
+      expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+      expect(errors, product).toEqual([]);
+    }
+  });
+
   test("keeps every route the form can send", () => {
     for (const route of VAT_FILL_ROUTES) {
       const errors = [];
@@ -52,6 +61,7 @@ describe("validatedVatFillSource", () => {
       [{ fileName: "a.xlsx" }, "Missing fillSource.route"],
       [{ route: "typed", fileName: "a.xlsx" }, "A typed fillSource is refused - HMRC does not permit typed figures in a VAT return"],
       [{ route: "spreadsheet", periodEnd: "31/03/2026" }, "Invalid fillSource.periodEnd"],
+      [{ route: "diya-gl-book", product: "partnership" }, "Invalid fillSource.product"],
       ["spreadsheet", "Invalid fillSource - must be an object"],
     ];
     for (const [fillSource, message] of cases) {

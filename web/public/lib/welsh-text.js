@@ -4917,6 +4917,7 @@ window.WELSH_TEXT = {
   "vat.statement-cell": "Cell {cell}",
   "vat.statement-choose-spreadsheet": "Dewiswch eich taenlen",
   "vat.statement-correct-spreadsheet": "Cywirwch ef yn eich taenlen a’i llwytho eto",
+  "vat.statement-download-book": "Lawrlwythwch y llyfr DIYA-GL",
   "vat.statement-fill-first": "Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau ar diya-gl.co.uk",
   "vat.statement-nothing-due": "Dim i’w dalu na’i adhawlio",
   "vat.statement-open-book": "Agorwch ef yn eich llyfr DIYA-GL",

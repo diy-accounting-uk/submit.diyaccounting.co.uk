@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/public/lib/book-store.js
+// The DIYA-GL books this browser read or received, kept in IndexedDB so a fill can link back to its book
+// on diya-gl.co.uk. One record per bookId in the store "books":
+//   { bookId, product, book, receivedAt, source: "handoff" | "package" | "book-file" }
+// where book is the one-file DIYA-GL book the diya-gl download writes ({ format: "diya-gl", version,
+// product, book, lines }). A second record with the same bookId replaces the first. The books stay in
+// this browser: nothing here reaches a server.
+
+const DATABASE = "diya-gl-books";
+const STORE = "books";
+export const BOOK_PRODUCTS = ["se", "ltd", "bst", "taxi"];
+const BOOK_ID = /^[A-Za-z0-9_-]{8,64}$/;
+const BOOK_SOURCES = ["handoff", "package", "book-file"];
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** A new id for a book that arrives with none, in the form diya-gl.co.uk gives its saved books. */
+export function newBookId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=/g, "");
+}
+
+/**
+ * The book fields a hand-off carries, each kept only when it is valid: a field that fails is left out
+ * and the rest of the hand-off still fills.
+ * @param {{bookId?: unknown, product?: unknown, book?: unknown}} carried
+ * @returns {{bookId?: string, product?: string, book?: object}}
+ */
+export function validBookFields(carried = {}) {
+  const fields = {};
+  if (typeof carried.bookId === "string" && BOOK_ID.test(carried.bookId)) fields.bookId = carried.bookId;
+  if (BOOK_PRODUCTS.includes(carried.product)) fields.product = carried.product;
+  const book = carried.book;
+  if (isPlainObject(book) && book.format === "diya-gl" && isPlainObject(book.book) && Array.isArray(book.lines)) fields.book = book;
+  return fields;
+}
+
+let opened;
+function database() {
+  opened ??= new Promise((resolve, reject) => {
+    const request = indexedDB.open(DATABASE, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: "bookId" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  return opened;
+}
+
+async function inStore(mode, act) {
+  const transaction = (await database()).transaction(STORE, mode);
+  const request = act(transaction.objectStore(STORE));
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+// Each read waits for the writes before it, so a link drawn just after a fill finds the book.
+let lastWrite = Promise.resolve();
+
+/**
+ * Keeps a book, replacing any record with the same bookId.
+ * @param {{bookId: string, product: string, book: object, source: string}} record
+ * @returns {Promise<void>}
+ */
+export function saveBook({ bookId, product, book, source }) {
+  if (!BOOK_ID.test(bookId) || !BOOK_PRODUCTS.includes(product) || !BOOK_SOURCES.includes(source)) {
+    return Promise.reject(new Error(`A book record needs a bookId, a product and a source: ${bookId}, ${product}, ${source}`));
+  }
+  const record = { bookId, product, book, receivedAt: new Date().toISOString(), source };
+  lastWrite = lastWrite.catch(() => {}).then(() => inStore("readwrite", (store) => store.put(record)));
+  return lastWrite;
+}
+
+/**
+ * The book kept under bookId, or undefined.
+ * @param {string} bookId
+ * @returns {Promise<object|undefined>}
+ */
+export async function readBook(bookId) {
+  await lastWrite.catch(() => {});
+  return inStore("readonly", (store) => store.get(bookId));
+}
+
+/** Every book kept in this browser. */
+export async function listBooks() {
+  await lastWrite.catch(() => {});
+  return inStore("readonly", (store) => store.getAll());
+}

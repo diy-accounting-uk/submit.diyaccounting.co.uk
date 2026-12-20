@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // How the nine boxes of a VAT return were filled on the form: the route, and the file, engine version,
-// period and DIYA-GL book id where the route has them. The VAT form sends it with the return; the
+// period, and DIYA-GL book id and product where the route has them. The VAT form sends it with the return; the
 // receipt and the activity event keep it. The boxes fill only from records: HMRC's VAT Notice 700/22
 // para 3.2.1 does not permit typed figures, so a return that names no route, or names "typed", is refused.
 
@@ -17,13 +17,14 @@ const FIELD_CHECKS = {
   periodStart: (value) => typeof value === "string" && ISO_DATE.test(value),
   periodEnd: (value) => typeof value === "string" && ISO_DATE.test(value),
   bookId: (value) => typeof value === "string" && /^[A-Za-z0-9._-]{1,128}$/.test(value),
+  product: (value) => ["se", "ltd", "bst", "taxi"].includes(value),
 };
 
 /**
  * The fill source of a VAT return request, checked. Each fault goes to errorMessages and the answer is null.
  * @param {unknown} fillSource - the request body's fillSource
  * @param {string[]} errorMessages - each fault is pushed here
- * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string} | null}
+ * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string, product?: string} | null}
  */
 export function validatedVatFillSource(fillSource, errorMessages) {
   if (fillSource === undefined || fillSource === null) {

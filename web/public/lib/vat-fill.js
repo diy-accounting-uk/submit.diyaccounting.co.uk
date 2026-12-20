@@ -4,8 +4,11 @@
 // web/public/lib/vat-fill.js
 // The VAT form's fill from records, for widgets/books-import.js: the nine boxes from a book the card
 // read or from figures a DIYA-GL page or an assistant's link sent, and the record of the fill that
-// the return carries (the route, the file, its SHA-256, the engine version and the period).
+// the return carries (the route, the file, its SHA-256, the engine version, the period, and the DIYA-GL
+// book's id and product). Each book read or received is kept in lib/book-store.js, so the fill links back to it.
 // The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal }.
+
+import { BOOK_PRODUCTS, newBookId, saveBook, validBookFields } from "./book-store.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -30,6 +33,29 @@ export async function sha256OfOne(files) {
 
 function withoutEmptyFields(record) {
   return Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined && value !== null && value !== ""));
+}
+
+// A book kept in this browser is a convenience for the link back to it: a browser that keeps nothing
+// (storage turned off) still fills, with no book link.
+async function keep(record) {
+  try {
+    await saveBook(record);
+    return record.bookId;
+  } catch (error) {
+    console.warn("The DIYA-GL book could not be kept in this browser:", error);
+    return undefined;
+  }
+}
+
+// Keeps a book the card read under its saved id, or a new one, and answers the id it is kept under.
+async function keepReadBook(bundle, source, savedBookId) {
+  if (!BOOK_PRODUCTS.includes(source.product)) return savedBookId;
+  return keep({
+    bookId: savedBookId ?? newBookId(),
+    product: source.product,
+    book: JSON.parse(bundle.writeBookJson(source.book, source.lines)),
+    source: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? "package" : "book-file",
+  });
 }
 
 function coveredSentence(covered) {
@@ -93,17 +119,21 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
     diyaGlVersion: bundle.stampBook(source.book).documentInfo?.["diya-gl:engineVersion"],
     periodStart: derived.periodStart,
     periodEnd: derived.periodEnd,
-    bookId,
+    bookId: await keepReadBook(bundle, source, bookId),
+    product: BOOK_PRODUCTS.includes(source.product) ? source.product : undefined,
   });
   const product = source.book.entityInformation?.["diya-gl:product"];
   return { message: filledMessage(fileName, derived.periodStart, derived.periodEnd), fillSource, product };
 }
 
 /**
- * Fills the boxes and the period from figures a DIYA-GL page or an assistant's link sent.
- * @returns {{message: string, fillSource: object}}
+ * Fills the boxes and the period from figures a DIYA-GL page or an assistant's link sent, and keeps
+ * the book the hand-off carries.
+ * @returns {Promise<{message: string, fillSource: object}>}
  */
-export function applyVatHandoff(handoff, page) {
+export async function applyVatHandoff(handoff, page) {
+  const { bookId, product, book } = validBookFields(handoff.carried);
+  const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
   page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
   page.setField("periodStart", handoff.period.periodStart);
   page.setField("periodEnd", handoff.period.periodEnd);
@@ -113,6 +143,8 @@ export function applyVatHandoff(handoff, page) {
     diyaGlVersion: handoff.packageVersion,
     periodStart: handoff.period.periodStart,
     periodEnd: handoff.period.periodEnd,
+    bookId: keptBookId,
+    product,
   });
   return { message: filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd), fillSource };
 }

@@ -9,6 +9,8 @@
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
 import { vatFillSourceText } from "./vat-return-record.js";
+import { readBook } from "./book-store.js";
+import { keptBookAddress, savedBookAddress } from "./diya-gl-link.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -69,13 +71,39 @@ export function quickEntryHref(product, periodStart, periodEnd) {
   return `${DIYA_GL_ORIGIN}/${product}.html?${query}`;
 }
 
-/** The DIYA-GL book a fill came from on diya-gl.co.uk, by its id when the fill carries one. */
-export function bookHref(fillSource) {
-  return fillSource?.bookId ? `${DIYA_GL_ORIGIN}/?${new URLSearchParams({ open: fillSource.bookId })}` : `${DIYA_GL_ORIGIN}/`;
+function downloadName(fileName) {
+  const stem = String(fileName ?? "")
+    .replace(/\.[^.]+$/, "")
+    .replace(/\.diya-gl$/, "");
+  return `${stem || "book"}.diya-gl.json`;
+}
+
+/**
+ * The link back to the DIYA-GL book a fill came from, or null when the fill names none. A book kept in
+ * this browser opens whole on diya-gl.co.uk through "#book="; one over the link's cap is offered as a
+ * download; a book only diya-gl.co.uk saved opens there by its id.
+ * @param {object} fillSource
+ * @param {{afterFiling?: boolean}} [options]
+ * @returns {Promise<{id: string, href: string, text: string, external?: boolean, download?: string}|null>}
+ */
+export async function bookLink(fillSource, { afterFiling = false } = {}) {
+  if (!fillSource?.bookId) return null;
+  const id = afterFiling ? "filedOpenBookLink" : "vatOpenFilledBookLink";
+  const openText = siteText("vat.statement-open-book", "Open it in your DIYA-GL book");
+  const kept = await readBook(fillSource.bookId).catch(() => undefined);
+  if (kept) {
+    const href = keptBookAddress(DIYA_GL_ORIGIN, kept);
+    if (href) return { id, href, text: openText, external: true };
+    const file = new Blob([`${JSON.stringify(kept.book, null, 2)}\n`], { type: "application/json" });
+    const text = siteText("vat.statement-download-book", "Download the DIYA-GL book");
+    return { id, href: URL.createObjectURL(file), text, download: downloadName(fillSource.fileName) };
+  }
+  if (!fillSource.product) return null;
+  return { id, href: savedBookAddress(DIYA_GL_ORIGIN, fillSource.product, fillSource.bookId), text: openText, external: true };
 }
 
 /** The links back from a fill to the records: the spreadsheet first for a spreadsheet route, then the DIYA-GL book. */
-export function recordsLinks(fillSource, { afterFiling = false } = {}) {
+export function recordsLinks(fillSource, { afterFiling = false, book = null } = {}) {
   const links = [];
   if (!afterFiling && SPREADSHEET_ROUTES.has(fillSource.route)) {
     links.push({
@@ -84,19 +112,15 @@ export function recordsLinks(fillSource, { afterFiling = false } = {}) {
       text: siteText("vat.statement-correct-spreadsheet", "Correct it in your spreadsheet and load it again"),
     });
   }
-  links.push({
-    id: afterFiling ? "filedOpenBookLink" : "vatOpenFilledBookLink",
-    href: bookHref(fillSource),
-    text: siteText("vat.statement-open-book", "Open it in your DIYA-GL book"),
-    external: true,
-  });
+  if (book) links.push(book);
   return links;
 }
 
 function linkList(links) {
   const list = element("ul", { class: "vat-records-links-list" });
   links.forEach((link) => {
-    const anchor = element("a", { id: link.id, href: link.href, ...(link.external ? { rel: "noopener" } : {}) }, link.text);
+    const attributes = { id: link.id, href: link.href, ...(link.external ? { rel: "noopener" } : {}) };
+    const anchor = element("a", { ...attributes, ...(link.download ? { download: link.download } : {}) }, link.text);
     if (link.href === "#booksImport") {
       anchor.addEventListener("click", (event) => {
         event.preventDefault();
@@ -118,10 +142,14 @@ function payByLine(periodEnd, dateText) {
   return siteText("vat.statement-nothing-due", "Nothing to pay or reclaim");
 }
 
+// Counts the fills and empties drawn, so a book link that arrives late lands only on its own fill.
+let fillsShown = 0;
+
 /**
  * Shows the boxes before a fill: each says "Fills from your records", with no field showing.
  */
 export function showEmpty() {
+  fillsShown += 1;
   const section = document.getElementById("vatBoxes");
   section.classList.add("vat-boxes--empty");
   section.classList.remove("vat-boxes--filled");
@@ -145,7 +173,9 @@ export function showEmpty() {
  * @param {Object<string, string>} cells - the cell each box came from, by field id, where a spreadsheet route knows it
  * @param {{periodEnd: string, dateText: (isoDate: string) => string}} page
  */
-export function showFilled(fillSource, cells, { periodEnd, dateText }) {
+export async function showFilled(fillSource, cells, { periodEnd, dateText }) {
+  fillsShown += 1;
+  const thisFill = fillsShown;
   const section = document.getElementById("vatBoxes");
   section.classList.remove("vat-boxes--empty");
   section.classList.add("vat-boxes--filled");
@@ -170,6 +200,10 @@ export function showFilled(fillSource, cells, { periodEnd, dateText }) {
     linkList(recordsLinks(fillSource)),
   );
   detail.hidden = false;
+  // The book link waits for the book store; a later fill or an emptied form drops it.
+  const book = await bookLink(fillSource);
+  if (!book || thisFill !== fillsShown) return;
+  detail.querySelector(".vat-records-links-list").replaceWith(linkList(recordsLinks(fillSource, { book })));
 }
 
 /** Points the quick entry links at the period the form names. */
@@ -179,16 +213,17 @@ export function showPeriod(periodStart, periodEnd) {
 }
 
 /** The confirmation's links to the records the return was filed from. */
-export function showFiledRecords(fillSource) {
+export async function showFiledRecords(fillSource) {
   const nav = document.getElementById("filedRecordsLinks");
-  if (!fillSource || fillSource.route === "typed") {
+  const links = fillSource ? recordsLinks(fillSource, { afterFiling: true, book: await bookLink(fillSource, { afterFiling: true }) }) : [];
+  if (links.length === 0) {
     nav.replaceChildren();
     nav.hidden = true;
     return;
   }
   nav.replaceChildren(
     element("p", { class: "vat-records-heading" }, siteText("vat.statement-records-heading", "Your records for this return")),
-    linkList(recordsLinks(fillSource, { afterFiling: true })),
+    linkList(links),
   );
   nav.hidden = false;
 }

@@ -236,7 +236,7 @@
   }
 
   async function applyVatHandoff(handoff) {
-    const filled = (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
+    const filled = await (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
     recordVatFill(filled.fillSource);
     return filled.message;
   }
@@ -1346,6 +1346,7 @@
       packageVersion: requireText(parsed.packageVersion, "the package version"),
       route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
+      carried: { bookId: parsed.bookId, product: parsed.product, book: parsed.book },
       ...parser(parsed.period, parsed.figures),
     };
   }
