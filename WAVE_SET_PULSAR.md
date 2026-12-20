@@ -102,7 +102,7 @@ The picture batch takes the WebP files that spreadsheets W1's picture batch writ
 |---|---|---|---|
 | look | LOOK3 (`amend-company-accounts`, `start-company-books`) on the simulator lane, their walkthrough frames, the guide and site screenshots, `visual-review` (the VAT form in each state, DGU18's arrivals, NMK7's picture, NMK16's receipt and list, DSH3's chart, MKT3's images) and `ui-ux-pro-max` | Sonnet | `web/public/videos/**`, `web/public/videos/publish.json`, `web/public/guide.page.js`, `web/public/guide.html` |
 
-Recordings run one at a time under the simulator lock. State: building. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894). Building: garnet, `look-submit`, the visual review, the guide and site screenshots and ui-ux-pro-max, without the Income Tax forms; their picture follows mistral's crop.
+Recordings run one at a time under the simulator lock. State: building. Landed: LOOK3 (e4970f9b5c, 4c41a67041, 6676424894); garnet's `look-submit` (274e4cbcb, 2026-12-20 17:30Z): 539 screenshots judged, 10 fixes, 529 pass. Its 10 fails are the `submit-return` guide frames, which show the typed nine-box form; they and the ui-ux-pro-max review of that guide ride NMK8's new recording. Left: the Income Tax forms' picture, after mistral's crop (nmk7e). ETA on prod: 2026-12-21 03:00Z.
 
 ### spreadsheets
 
@@ -139,7 +139,7 @@ A chain of two agents on one worktree; the NMK6 agent is the one of submit W3. S
 |---|---|---|---|
 | look | the screenshots of diya-gl.co.uk after DGU1, NMK3, NMK6 and NMK16 at 1440, 390 and 320 wide in both schemes, NMK7's WebP at 480 and 980, and `visual-review` | Sonnet | screenshots only |
 
-State: pending.
+State: building. Landed: jetty's `look-ss` (410a215ab, 2026-12-20 17:30Z): 114 screenshots, 8 fixes, 114 pass. Building: jetty `look-ss-b` (the read-only fields' accessible names; box 7's help under the Flat Rate Scheme); mistral `nmk3d` (box 7 G23 under the Flat Rate Scheme, wip), then `nmk7e` (the profit and loss crop and the shots).
 
 ## Gates
 
@@ -163,7 +163,7 @@ NMK4 sends a person to NMK3's summary entry, so spreadsheets merges first and su
 - Decision 2(c): NMK1's count of typed filings, then the `email-draft` skill drafts the operator's email to the subscribers who typed their boxes.
 - OWB1's proof: move the `tools/books` pin to pulsar's diya-gl release, export again, and read `FIXED` for every finding with `diff.py` empty.
 - LOOK3: `gh workflow run video-capture.yml -f script=amend-company-accounts -f environment-name=simulator`, and the same for `start-company-books`, on `main`, so `publish.json` gets a `sourceRun`; then the video-publish skill puts both on YouTube.
-- NMK8, and LOOK3's `submit-return` frames from a new prod recording, go to the set after pulsar.
+- NMK8, LOOK3's `submit-return` frames from a new prod recording, and the ui-ux-pro-max review of that guide go to the set after pulsar.
 
 ## When the set branch fails
 
