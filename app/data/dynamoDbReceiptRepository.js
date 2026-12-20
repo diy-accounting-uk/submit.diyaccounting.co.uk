@@ -347,6 +347,12 @@ function filedAccountsPeriodOf(receipt) {
   return latest ? { periodStart: latest[1], periodEnd: latest[2] } : {};
 }
 
+// The DIYA-GL book a VAT return was filled from, as its fill record names it, so the receipts list links it.
+function filedBookOf(receipt) {
+  const { bookId, product } = receipt?.fillSource ?? {};
+  return typeof bookId === "string" && typeof product === "string" ? { book: { bookId, product } } : {};
+}
+
 function filedCompanyAndPeriod(receipt) {
   const boxes = receipt?.filed?.boxes;
   const request = receipt?.formRequest;
@@ -450,6 +456,7 @@ export async function listUserReceipts(userSub, clientId) {
           jointFilingId: item.receipt?.jointFilingId || null,
           longPeriod: item.receipt?.longPeriod || null,
           amended: item.receipt?.amended === true,
+          ...filedBookOf(item.receipt),
           ...filedCompanyAndPeriod(item.receipt),
           size: Buffer.byteLength(JSON.stringify(item.receipt ?? {})),
         };

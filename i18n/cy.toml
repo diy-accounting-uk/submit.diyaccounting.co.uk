@@ -37156,3 +37156,83 @@ cy = '''Tab {sheet} yn {workbook}'''
 [strings."vat.picture-caption"]
 hash = "aef0ff345106"
 cy = '''Gollyngwch y zip pecyn, neu {workbook} gyda’r gweithlyfrau eraill o’r un ffolder. Ni chaiff {workbook} ar ei ben ei hun ei ddarllen.'''
+
+[strings."diya-gl-book.title"]
+hash = "a75437b72983"
+cy = '''Eich llyfr DIYA-GL - DIY Accounting Submit'''
+
+[strings."diya-gl-book.your-diya-gl-book-39ae57"]
+hash = "39ae572ed4d2"
+cy = '''Eich llyfr DIYA-GL'''
+
+[strings."diya-gl-book.the-copy-diy-accounting-submit-kept-1cc6c1"]
+hash = "1cc6c1c2402a"
+cy = '''Y copi a gadwodd DIY Accounting Submit yn y porwr hwn'''
+
+[strings."diya-gl-book.diy-accounting-submit-has-a-copy-986995"]
+hash = "9869951b4777"
+cy = '''Mae gan DIY Accounting Submit gopi o’r llyfr DIYA-GL hwn'''
+
+[strings."diya-gl-book.diy-accounting-submit-kept-this-copy-78d22b"]
+hash = "78d22b715790"
+cy = '''Cadwodd DIY Accounting Submit y copi hwn yn y porwr hwn pan wnaethoch ffeilio o’r llyfr DIYA-GL. Agorwch ef ar diya-gl.co.uk, neu lawrlwythwch ef.'''
+
+[strings."diya-gl-book.a-copy-kept-only-in-this-0a5c4b"]
+hash = "0a5c4b36cae3"
+cy = '''Gall y porwr ddileu copi a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan.'''
+
+[strings."diya-gl-book.diy-accounting-submit-holds-no-copy-526cb8"]
+hash = "526cb8cc4eed"
+cy = '''Nid oes gan DIY Accounting Submit gopi o’r llyfr DIYA-GL hwn yn y porwr hwn'''
+
+[strings."diya-gl-book.this-browser-deleted-its-copy-or-647ea6"]
+hash = "647ea6493a02"
+cy = '''Dileodd y porwr hwn ei gopi, neu fe wnaethoch ffeilio o borwr arall. Defnyddiwch y llyfr DIYA-GL a lawrlwythwyd gennych: agorwch ef ar diya-gl.co.uk gydag "Agor ffeil llyfr DIYA-GL".'''
+
+[strings."diya-gl-book.open-a-diya-gl-book-file-f563d9"]
+hash = "f563d9b3faaf"
+cy = '''<a id="bookMissingOpenFile" href="https://diya-gl.co.uk/" rel="noopener">Agor ffeil llyfr DIYA-GL ar diya-gl.co.uk</a>'''
+
+[strings."diya-gl-book.with-resident-pro-your-diya-gl-21a771"]
+hash = "21a7719d91cc"
+cy = '''Gyda Resident Pro, cedwir eich llyfrau DIYA-GL yn eich cyfrif, felly nid oes dim yn cael ei golli pan fydd porwr yn dileu ei gopi. <a id="bookMissingResidentPro" href="bundles.html">Resident Pro</a>'''
+
+[strings."diya-gl-book.this-link-names-no-diya-gl-c47577"]
+hash = "c47577f561cc"
+cy = '''Nid yw’r ddolen hon yn enwi llyfr DIYA-GL'''
+
+[strings."diya-gl-book.open-the-diya-gl-book-from-6d6625"]
+hash = "6d6625e26eb0"
+cy = '''Agorwch y llyfr DIYA-GL o dderbynneb y ffurflen a ffeiliwyd gennych. <a href="hmrc/receipt/receipts.html">Eich derbynebau</a>'''
+
+[strings."receipts.a-copy-of-your-diya-gl-f0adf0"]
+hash = "f0adf00c060b"
+cy = '''Gall y porwr ddileu copi o’ch llyfr DIYA-GL a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan. Mae pob ffurflen TAW a lenwyd o lyfr DIYA-GL yn cysylltu ag ef.'''
+
+[strings."receipts.book-link"]
+hash = "1e9ee27dca2c"
+cy = '''Llyfr DIYA-GL'''
+
+[strings."receipt.book-browser-copy"]
+hash = "2b8ee4acdca9"
+cy = '''Gall y porwr ddileu copi o’ch llyfr DIYA-GL a gedwir yn y porwr hwn yn unig: mae Safari yn dileu data a storiwyd gan wefan ar ôl 7 diwrnod heb ymweliad, ac mae unrhyw borwr yn ei ddileu pan fyddwch yn clirio data’r wefan.'''
+
+[strings."receipt.book-open"]
+hash = "61c9669e1dfa"
+cy = '''Agorwch ef yn eich llyfr DIYA-GL'''
+
+[strings."receipt.book-download"]
+hash = "de1297253ca9"
+cy = '''Lawrlwythwch y llyfr DIYA-GL'''
+
+[strings."receipt.book-spreadsheet"]
+hash = "ef6ad9b5fe74"
+cy = '''Lawrlwythwch eich taenlen eto'''
+
+[strings."receipt.book-resident-pro"]
+hash = "04af2e37677e"
+cy = '''Cadwch eich llyfrau DIYA-GL yn eich cyfrif gyda Resident Pro'''
+
+[strings."receipt.book-heading"]
+hash = "d92220d49e8b"
+cy = '''Eich llyfr DIYA-GL ar gyfer y ffurflen hon'''

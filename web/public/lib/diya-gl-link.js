@@ -96,15 +96,18 @@ function siteBase(baseUrl) {
 }
 
 /**
- * The address that opens a kept book on diya-gl.co.uk, or null when the book is over the cap.
+ * The address that opens a kept book on diya-gl.co.uk, or with download "package" writes it as its
+ * spreadsheet package there; null when the book is over the cap.
  * @param {string} baseUrl - the DIYA-GL site
  * @param {{bookId: string, product: string, book: object}} record - a record of lib/book-store.js
+ * @param {{download?: "package"}} [options]
  * @returns {Promise<string|null>}
  */
-export async function keptBookAddress(baseUrl, { bookId, product, book }) {
+export async function keptBookAddress(baseUrl, { bookId, product, book }, { download } = {}) {
   const payload = await deflatedJson({ bookId, product, book });
   if (payload.length > BOOK_FRAGMENT_MAX_LENGTH) return null;
-  return `${siteBase(baseUrl)}${product}.html#${FRAGMENT_KEY}=${payload}`;
+  const query = download ? `?download=${encodeURIComponent(download)}` : "";
+  return `${siteBase(baseUrl)}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
 }
 
 /**
