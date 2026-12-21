@@ -1154,6 +1154,13 @@ function directorNameProblem(director) {
   return null;
 }
 
+// The row's Submit PSC verification statement button. Once Companies House gives the row a submission
+// number it stays disabled, so a second press cannot file a second statement; only a rejection, or a
+// send that never reached the gateway, lets the person correct the code and file again.
+function pscSubmitButtonOf(resultContainer) {
+  return resultContainer.closest("[data-psc-follow-up-row]").querySelector("[data-psc-verify-index]");
+}
+
 // A settled row shows Companies House's answer and carries its status code. A pending row says so and,
 // unless the gateway asked for no more polls, offers its own Check again, which polls once per press.
 function showPscOutcome(resultContainer, submission, outcome) {
@@ -1162,6 +1169,7 @@ function showPscOutcome(resultContainer, submission, outcome) {
     showPscPending(resultContainer, submission, buildParagraph([poll.pendingNote(submission)]));
     return;
   }
+  pscSubmitButtonOf(resultContainer).disabled = outcome.statusCode !== "REJECT";
   resultContainer.dataset.statusCode = outcome.statusCode;
   resultContainer.replaceChildren(
     buildParagraph(
@@ -1242,6 +1250,9 @@ async function handlePscVerificationSubmit(index, matches) {
     resultContainer.replaceChildren(buildParagraph([nameProblem], "error"));
     return;
   }
+  const submitButton = pscSubmitButtonOf(resultContainer);
+  submitButton.disabled = true;
+  let submission = null;
   showLoading();
   try {
     const { director, psc } = entry;
@@ -1259,7 +1270,7 @@ async function handlePscVerificationSubmit(index, matches) {
       personalCode,
     };
     window.narrateStage(window.siteText("ch.narrate-sending-verification", "Sending the verification statement to Companies House..."));
-    const submission = await window.submitPscVerificationStatement(ownPresenter ? { ...payload, ownPresenter } : payload);
+    submission = await window.submitPscVerificationStatement(ownPresenter ? { ...payload, ownPresenter } : payload);
     resultContainer.replaceChildren(
       buildParagraph(
         valueParts(
@@ -1273,6 +1284,17 @@ async function handlePscVerificationSubmit(index, matches) {
     const outcome = await pollPscVerificationUntilSettled(submission);
     showPscOutcome(resultContainer, submission, outcome);
   } catch (error) {
+    if (submission) {
+      // The gateway took the statement, so a failed status check leaves its outcome unknown, not failed.
+      console.error("Companies House PSC verification statement status check failed:", error);
+      showPscPending(
+        resultContainer,
+        submission,
+        buildParagraph([window.companiesHouseGatewayPoll.checkFailedNote(submission.submissionNumber, error.message)]),
+      );
+      return;
+    }
+    submitButton.disabled = false;
     console.error("PSC verification statement filing failed:", error);
     resultContainer.replaceChildren(
       buildParagraph(

@@ -1175,12 +1175,19 @@ test.describe("File Confirmation Statement page", () => {
       const rowBox = await row.boundingBox();
       expect(rowBox.y - (submitBox.y + submitBox.height), "the answer stands clear of the button").toBeGreaterThanOrEqual(12);
       await page.locator('[data-psc-follow-up-row="0"]').screenshot({ path: recordScreenshotPath("psc-row-pending", width) });
+      const submit = page.locator('[data-psc-verify-index="0"]');
+      await expect(submit, "a pending submission cannot be filed again").toBeDisabled();
+      await submit.click({ force: true });
+      expect(await page.evaluate(() => window.__pscVerificationSubmitCalls.length)).toBe(1);
 
       await checkAgain.click();
       await expect(row).toHaveAttribute("data-status-code", "ACCEPT");
       await expect(row).toContainText("was accepted.");
       await expect(checkAgain).toHaveCount(0);
       expect(await page.evaluate(() => window.__pscPollCalls)).toBe(2);
+      await expect(submit, "an accepted submission cannot be filed again").toBeDisabled();
+      await submit.click({ force: true });
+      expect(await page.evaluate(() => window.__pscVerificationSubmitCalls.length)).toBe(1);
       await page.locator('[data-psc-follow-up-row="0"]').screenshot({ path: recordScreenshotPath("psc-row-accepted", width) });
     });
   }
@@ -1459,6 +1466,32 @@ test.describe("File Confirmation Statement page", () => {
     await expect(panel.locator("[data-part=kind]")).toContainText("Companies House did not accept the company authentication code.");
     await expect(page.locator("#pscVerifyResult-0 .error")).toBeVisible();
     await expect(page.locator("#pscVerifyResult-0")).not.toHaveAttribute("data-status-code");
+    await expect(page.locator('[data-psc-verify-index="0"]'), "a send the gateway refused can be corrected and sent again").toBeEnabled();
+  });
+
+  test("a PSC verification statement Companies House rejected leaves its Submit enabled, so a corrected code files again", async ({
+    page,
+  }) => {
+    setupPage(page);
+    await setupRoutes(page);
+    await loadPage(page);
+    await reachPreview(page);
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#pscFollowUp")).toBeVisible();
+
+    await page.evaluate(() => {
+      window.__pscPollStatuses = ["REJECT"];
+    });
+    await page.fill("#pscPersonalCode-0", "CWMPS832223");
+    const submit = page.locator('[data-psc-verify-index="0"]');
+    await submit.click();
+    await expect(page.locator("#pscVerifyResult-0")).toHaveAttribute("data-status-code", "REJECT");
+    await expect(submit).toBeEnabled();
+
+    await submit.click();
+    await expect(page.locator("#pscVerifyResult-0")).toHaveAttribute("data-status-code", "ACCEPT");
+    expect(await page.evaluate(() => window.__pscVerificationSubmitCalls.length)).toBe(2);
+    await expect(submit).toBeDisabled();
   });
 
   test("shows the filed statement as a record in a customer copy with the submission number, status and date", async ({ page }) => {
