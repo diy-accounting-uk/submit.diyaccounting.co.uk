@@ -48,7 +48,9 @@ function columnLetters(index) {
 // A figure as a spreadsheet saves it in a CSV: "1,234.56", "£1234.56" or "-20" read as numbers.
 function numberFromText(text) {
   const plain = String(text).trim().replace(/^£/, "").replace(/,/g, "");
-  return /^-?\d+(?:\.\d{1,2})?$/.test(plain) ? Number(plain) : null;
+  const [pounds, pence, extra] = plain.split(".");
+  const isFigure = extra === undefined && /^-?\d+$/.test(pounds) && (pence === undefined || /^\d\d?$/.test(pence));
+  return isFigure ? Number(plain) : null;
 }
 
 /** The number a cell holds, or a refusal that names the cell and what it holds. */
