@@ -97,6 +97,26 @@ async function assertFullContents(page) {
   }
 }
 
+test.describe("a video waiting for its recording", () => {
+  test("its walkthrough lists the scene script's steps as text, with no screenshot and no share action", async ({ page }) => {
+    const video = MANIFEST.videos.find((candidate) => candidate.id === "submit-return");
+    expect(video.awaitingRecording).toBe(true);
+    await serveRealSite(page);
+    await page.goto(`http://localhost:3000/${AREA_PAGES[video.group]}`, { waitUntil: "domcontentloaded" });
+    const walkthrough = page.locator(`details#${video.id}-walkthrough`);
+    await expect(walkthrough.locator("summary")).toHaveText(`Walkthrough: ${video.walkthrough.length} steps`);
+    await walkthrough.locator("summary").click();
+    const items = walkthrough.locator("li.walkthrough-item");
+    await expect(items).toHaveCount(video.walkthrough.length);
+    await expect(walkthrough.locator(".walkthrough-headline")).toHaveText(video.walkthrough.map((scene) => scene.headline));
+    await expect(walkthrough.locator(".walkthrough-caption")).toHaveText(
+      video.walkthrough.map((scene) => scene.instruction ?? scene.caption),
+    );
+    await expect(walkthrough.locator("img")).toHaveCount(0);
+    await expect(walkthrough.locator(".walkthrough-share")).toHaveCount(0);
+  });
+});
+
 test.describe("videos.html (index)", () => {
   test("shows only the four featured videos, each with an embed, a resolving link and a share button", async ({ page }) => {
     await serveRealSite(page);

@@ -2,9 +2,9 @@
   "$schema": "./scene-script.schema.json",
   "name": "vat-hmrc-assist",
   "title": "Check a VAT return with HMRC Assist before you submit",
-  "description": "A signed-in walk through HMRC Assist on the VAT return: fill in the nine boxes for an open period, ask HMRC Assist to check them, read its messages, then submit the return.",
+  "description": "A signed-in walk through HMRC Assist on the VAT return: file a DIYA-GL book from diya-gl.co.uk so the nine read-only boxes fill, ask HMRC Assist to check them, read its messages, then submit the return.",
   "auth": "user",
-  "environments": ["simulator"],
+  "environments": ["prod"],
   "pages": [
     "web/public/index.html",
     "web/public/auth/login.html",
@@ -164,12 +164,22 @@
           "target": "button:has-text('Submit VAT (HMRC)')",
           "caption": "Start a VAT return from the activities page.",
           "headline": "Start a VAT return",
-          "keyWord": "Start"
+          "keyWord": "Start",
+          "instruction": "Choose Submit VAT (HMRC)."
         },
         {
           "action": "await",
           "until": "#vatSubmissionForm",
           "label": "Opening the submission form"
+        },
+        {
+          "action": "point",
+          "target": ".vat-hmrc-notice",
+          "caption": "The nine boxes fill from your records. HMRC does not let you type them in.",
+          "headline": "The boxes fill from your records",
+          "keyWord": "records",
+          "dwellMs": 800,
+          "instruction": "Read the notice: the nine boxes fill only from your records, because HMRC's VAT Notice 700/22 section 3.2.1 does not permit typed figures."
         },
         {
           "action": "type",
@@ -179,7 +189,7 @@
           "caption": "Type the VAT registration number.",
           "headline": "Enter your VAT number",
           "keyWord": "number",
-          "instruction": "Choose Submit VAT (HMRC), then enter your VAT registration number."
+          "instruction": "Enter your VAT registration number."
         },
         {
           "action": "hold",
@@ -221,76 +231,171 @@
       ]
     },
     {
-      "id": "fill-boxes",
-      "chapter": "Fill in the return",
+      "id": "open-period",
+      "chapter": "The open period",
       "still": true,
       "steps": [
         {
           "action": "point",
           "target": "#obligationChoice",
           "caption": "HMRC supplies the open period to file for.",
-          "headline": "Choose the open period",
+          "headline": "The open period",
           "keyWord": "period",
           "dwellMs": 500,
           "instruction": "Choose the open period in the VAT period to submit list."
         },
         {
+          "action": "notePeriod"
+        },
+        {
+          "action": "point",
+          "target": "#vatOpenBookLink",
+          "caption": "Already keep a DIYA-GL book? File from it on diya-gl.co.uk.",
+          "headline": "Your DIYA-GL book",
+          "keyWord": "book",
+          "dwellMs": 500,
+          "instruction": "If you keep a DIYA-GL book, open it on diya-gl.co.uk."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "chapter": "File from your DIYA-GL book",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "https://diya-gl.co.uk/se.html",
+          "waitFor": "label[for='file-picker']",
+          "caption": "On diya-gl.co.uk, open your DIYA-GL book: one business's sales, purchases and bank lines.",
+          "headline": "Open your DIYA-GL book",
+          "keyWord": "book",
+          "instruction": "Go to diya-gl.co.uk and open your DIYA-GL book."
+        },
+        {
+          "action": "dropFile",
+          "target": "label[for='file-picker']",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json",
+          "instruction": "Choose a file and pick your DIYA-GL book."
+        },
+        {
+          "action": "await",
+          "until": "a.tab-btn[data-view='book']",
+          "label": "Opening the DIYA-GL book"
+        },
+        {
+          "action": "click",
+          "target": "a.tab-btn[data-view='book']",
+          "caption": "The Book tab sends the book's figures to Submit.",
+          "headline": "The Book tab",
+          "keyWord": "Book",
+          "instruction": "Choose the Book tab."
+        },
+        {
+          "action": "await",
+          "until": "[data-submit-kind='vat']",
+          "label": "Opening the Book tab"
+        },
+        {
+          "action": "click",
+          "target": "[data-submit-kind='vat']",
+          "caption": "File with DIY Accounting Submit: VAT return.",
+          "headline": "File the VAT return",
+          "keyWord": "File",
+          "instruction": "Under Send to Submit, choose File with DIY Accounting Submit: VAT return."
+        },
+        {
+          "action": "await",
+          "until": "#submit-handoff-go",
+          "label": "Opening the filing choice"
+        },
+        {
+          "action": "fill",
+          "target": "#submit-handoff-period-date",
+          "value": "{{submittedPeriodEnd}}",
+          "caption": "Give the last day of the open period. The book works out its nine boxes in this browser.",
+          "headline": "Choose the period",
+          "keyWord": "period",
+          "instruction": "Enter the last day of the open period that HMRC listed on the VAT form."
+        },
+        {
+          "action": "click",
+          "target": "#submit-handoff-go",
+          "opensTab": true,
+          "staysOnTab": true,
+          "caption": "Submit opens with the figures from the book.",
+          "headline": "Open Submit",
+          "keyWord": "Submit",
+          "instruction": "Choose the button to open Submit. The VAT form opens in a new tab with the nine boxes filled."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('for the period')",
+          "label": "Filling the nine boxes"
+        }
+      ]
+    },
+    {
+      "id": "filled",
+      "chapter": "The boxes from your book",
+      "still": true,
+      "steps": [
+        {
+          "action": "scroll",
+          "target": "#vatBoxes"
+        },
+        {
+          "action": "point",
+          "target": "#vatFillSourceLine",
+          "caption": "The boxes are read-only. This line names the DIYA-GL book they came from.",
+          "headline": "From your DIYA-GL book",
+          "keyWord": "book",
+          "dwellMs": 800,
+          "instruction": "Check the nine boxes and the line under them that names your DIYA-GL book. To change a figure, change the book on diya-gl.co.uk."
+        },
+        {
           "action": "type",
-          "target": "#vatDueSales",
-          "text": "1500.00",
+          "target": "#vatNumber",
+          "text": "{{hmrcVatNumber}}",
           "clear": true,
-          "caption": "Box 1 is the VAT due on your sales.",
-          "headline": "Box 1, VAT on sales",
-          "keyWord": "sales",
-          "instruction": "Enter box 1, the VAT due in the period on sales and other outputs."
+          "caption": "Type the VAT registration number again in this tab.",
+          "headline": "Your VAT number",
+          "keyWord": "number",
+          "instruction": "Enter your VAT registration number on the form that opened."
         },
         {
-          "action": "type",
-          "target": "#vatDueAcquisitions",
-          "text": "0.00",
-          "clear": true
+          "action": "hold",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "authorise-again",
+      "chapter": "HMRC access in this tab",
+      "still": true,
+      "fastForward": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#connectHmrcBtn",
+          "expectsNavigation": true,
+          "caption": "The new tab asks HMRC for access once more.",
+          "headline": "Ask HMRC again",
+          "keyWord": "again"
         },
         {
-          "action": "type",
-          "target": "#vatReclaimedCurrPeriod",
-          "text": "300.00",
-          "clear": true,
-          "caption": "Box 4 is the VAT you reclaim on purchases.",
-          "headline": "Box 4, VAT reclaimed",
-          "keyWord": "reclaimed",
-          "instruction": "Enter box 4, the VAT you reclaim in the period on purchases and other inputs."
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000
         },
         {
-          "action": "type",
-          "target": "#totalValueSalesExVAT",
-          "text": "7500",
-          "clear": true,
-          "caption": "Box 6 is your total sales, without VAT.",
-          "headline": "Box 6, total sales",
-          "keyWord": "sales",
-          "instruction": "Enter box 6, the total value of your sales and other outputs, excluding VAT."
-        },
-        {
-          "action": "type",
-          "target": "#totalValuePurchasesExVAT",
-          "text": "1500",
-          "clear": true,
-          "caption": "Box 7 is your total purchases, without VAT.",
-          "headline": "Box 7, total purchases",
-          "keyWord": "purchases",
-          "instruction": "Enter box 7, the total value of your purchases and other inputs, excluding VAT."
-        },
-        {
-          "action": "type",
-          "target": "#totalValueGoodsSuppliedExVAT",
-          "text": "0",
-          "clear": true
-        },
-        {
-          "action": "type",
-          "target": "#totalAcquisitionsExVAT",
-          "text": "0",
-          "clear": true
+          "action": "await",
+          "until": "#vatFillSourceLine",
+          "label": "Back on the VAT form",
+          "timeoutMs": 60000
         },
         {
           "action": "click",

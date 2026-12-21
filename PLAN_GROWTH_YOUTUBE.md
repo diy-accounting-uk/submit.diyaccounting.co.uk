@@ -19,9 +19,9 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-15): no task of this plan is on `NEXT.md`, and none returns there until the operator says so.
+Held off the board by the operator (2026-12-15): no task returns to `NEXT.md` until the operator says so, except the tasks of wave set quartz (operator, 2026-12-21). On `NEXT.md` now: YT11 (cloud workers maple and kelp) and YT19 to YT21 (cloud worker flint).
 
-Wave set quartz (`WAVE_SET_QUARTZ.md`, defined 2026-12-21, held) carries YT19, YT20, YT21, YT11, YT4, YT3, YT13, YT10 and YT24, with YT7 and YT14 beside it. YT7's token holds `yt-analytics.readonly` since 2026-12-21; PR #982 enables the YouTube Analytics API on `diyaccounting-ga4`. YT6, YT12, YT18 and YTQ1's remainder follow the uploads.
+Wave set quartz (`WAVE_SET_QUARTZ.md`, started 2026-12-21) carries YT19, YT20, YT21, YT11, YT4, YT3, YT13, YT10 and YT24, with YT7 and YT14 beside it. YT7 is done (2026-12-21): PR #982 enabled the YouTube Analytics API on `diyaccounting-ga4`, and the first report is the baseline in `../private.diyaccounting.co.uk/strategy/marketing/YT7_ANALYTICS_BASELINE_2026-12-21.md`. YT6, YT12, YT18 and YTQ1's remainder follow the uploads. YT14 is done (2026-12-21): the volumes are in `../private.diyaccounting.co.uk/strategy/marketing/YT14_KEYWORD_VOLUMES_2026-12-21.md`.
 
 Opened 2026-12-14. The quick wins YT1, YT2, YT5, YT8, YT24's mechanism and YT7's code are on prod (submit PR #954) and applied to the channel (2026-12-15). YTQ1's YouTube Studio steps (YT20's watermark, the end screens YT6 and YT21, the pinned comments) and the video polish tasks are in "Video quality" below, off the board (operator, 2026-12-15). YT9's caption tracks are on 56 of the 57 videos already. No paid promotion (operator, 2026-12-14). The other tasks wait on the operator's word.
 

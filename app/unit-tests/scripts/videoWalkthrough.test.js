@@ -18,6 +18,8 @@ import {
   untimedTimeline,
   withFrameSizes,
   walkthroughWithScriptText,
+  textWalkthrough,
+  recordingLane,
   SETTLE_BACK_MS,
 } from "../../../scripts/video-walkthrough.js";
 import { GROUPS } from "../../../web/public/lib/guide-journeys.js";
@@ -459,6 +461,54 @@ describe("a step's instruction", () => {
     const entry = { id: "v", walkthrough: [{ scene: "form" }, { scene: "gone" }] };
     expect(() => walkthroughWithScriptText(entry, instructed)).toThrow(/record it again/);
   });
+  const recorded = {
+    id: "v",
+    walkthrough: [
+      { scene: "form", headline: "Old", caption: "Old.", startSeconds: 4, thumb: "t", full: "f" },
+      { scene: "gone", headline: "Old", caption: "Old.", startSeconds: 9, thumb: "t2", full: "f2" },
+    ],
+  };
+
+  it("a script records on the first lane it lists, or on prod when it lists none", () => {
+    expect(recordingLane({ environments: ["ci", "prod"] })).toBe("ci");
+    expect(recordingLane({ environments: ["prod"] })).toBe("prod");
+    expect(recordingLane({})).toBe("prod");
+  });
+
+  it("text mode marks a prod entry whose script plans other frames and holds the script's steps as text, with no frame", () => {
+    const { walkthrough, awaitingRecording } = textWalkthrough(recorded, { ...instructed, environments: ["prod"] });
+    expect(awaitingRecording).toBe(true);
+    expect(walkthrough).toEqual([
+      { scene: "form", headline: "The form", caption: "Type the number. Then the dates.", instruction: "Enter the dates, then choose Go." },
+      { scene: "one", headline: expect.any(String), caption: "Open it.", instruction: "Choose Open." },
+      { scene: "plain", headline: expect.any(String), caption: "Plain." },
+    ]);
+  });
+
+  it("text mode keeps a marked entry marked, with the script's text, until a recording writes its frames", () => {
+    const marked = { id: "v", awaitingRecording: true, walkthrough: [{ scene: "form", headline: "Old", caption: "Old." }] };
+    const { walkthrough, awaitingRecording } = textWalkthrough(marked, instructed);
+    expect(awaitingRecording).toBe(true);
+    expect(walkthrough.map((item) => item.instruction)).toEqual(["Enter the dates, then choose Go.", "Choose Open.", undefined]);
+  });
+
+  it("text mode still fails a script on another lane that plans other frames", () => {
+    expect(() => textWalkthrough(recorded, { ...instructed, environments: ["ci"] })).toThrow(/record it again/);
+  });
+
+  it("text mode leaves an entry whose frames match unmarked", () => {
+    const entry = {
+      id: "v",
+      walkthrough: [
+        { scene: "form", headline: "Old", caption: "Old.", startSeconds: 4, thumb: "t", full: "f" },
+        { scene: "one", headline: "Old", caption: "Old.", startSeconds: 9, thumb: "t2", full: "f2" },
+        { scene: "plain", headline: "Old", caption: "Old.", startSeconds: 12, thumb: "t3", full: "f3" },
+      ],
+    };
+    const { walkthrough, awaitingRecording } = textWalkthrough(entry, { ...instructed, environments: ["prod"] });
+    expect(awaitingRecording).toBe(false);
+    expect(walkthrough[1]).toMatchObject({ instruction: "Choose Open.", startSeconds: 9, thumb: "t2" });
+  });
 });
 
 describe("the instructions of every scene file that the guide shows", () => {
@@ -472,11 +522,26 @@ describe("the instructions of every scene file that the guide shows", () => {
   for (const id of ids) {
     const scriptOfId = JSON.parse(fs.readFileSync(path.resolve("videos", `${id}.json`), "utf8"));
     const manifest = JSON.parse(fs.readFileSync(path.resolve("videos/publish.json"), "utf8"));
-    const walkthrough = manifest.videos.find((video) => video.id === id).walkthrough;
+    const entry = manifest.videos.find((video) => video.id === id);
+    const walkthrough = entry.walkthrough;
     const plan = planWalkthrough({ script: scriptOfId, timeline: untimedTimeline(scriptOfId) });
+    // An entry waiting for its recording holds the plan as text; any other entry holds the plan's frames.
+    const held = entry.awaitingRecording ? plan : plannedFramesHeld(plan, walkthrough);
+
+    if (entry.awaitingRecording) {
+      it(`${id}: waiting for its recording on prod, it holds the scene file's steps as text, with no frame`, () => {
+        expect(recordingLane(scriptOfId)).toBe("prod");
+        expect(walkthrough.map(frameKey)).toEqual(plan.map(frameKey));
+        for (const step of walkthrough) {
+          expect(step).not.toHaveProperty("thumb");
+          expect(step).not.toHaveProperty("full");
+          expect(step).not.toHaveProperty("startSeconds");
+        }
+      });
+    }
 
     it(`${id}: every step has one sentence that starts with a verb and is not its heading`, () => {
-      expect(plannedFramesHeld(plan, walkthrough)).not.toBeNull();
+      expect(held).not.toBeNull();
       for (const item of plan) {
         const label = `${item.scene} ${item.step ?? ""}`;
         expect(item.instruction, label).toBeTruthy();
@@ -488,7 +553,7 @@ describe("the instructions of every scene file that the guide shows", () => {
     });
 
     it(`${id}: publish.json holds the instructions of the scene file`, () => {
-      expect(walkthrough.map((entry) => entry.instruction)).toEqual(plannedFramesHeld(plan, walkthrough).map((item) => item.instruction));
+      expect(walkthrough.map((step) => step.instruction)).toEqual(held.map((item) => item.instruction));
     });
   }
 });

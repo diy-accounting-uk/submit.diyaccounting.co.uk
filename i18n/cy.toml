@@ -19405,9 +19405,17 @@ cy = '''<strong>Rhestr lawrlwythiadau taenlenni</strong>: gyda Resident Pro, pob
 hash = "2191696fbf6d"
 cy = '''Data cyflwyniad TAW'''
 
-[strings."privacy.vat-return-data-the-figures-you-ae26de"]
-hash = "ae26deed90db"
-cy = '''<strong>Data Ffurflen TAW</strong>: Y ffigurau rydych yn eu nodi i’w cyflwyno (maent yn cael eu prosesu ond nid ydynt yn cael eu storio ar ôl y cais)'''
+[strings."privacy.vat-return-data-the-nine-figures-dff7da"]
+hash = "dff7da80c021"
+cy = '''<strong>Data Ffurflen TAW</strong>: Y naw ffigur o’ch cofnodion, a anfonir i CThEF (maent yn cael eu prosesu ond nid ydynt yn cael eu storio ar ôl y cais)'''
+
+[strings."privacy.your-records-for-a-vat-return-3e7b0d"]
+hash = "3e7b0dfd8fe3"
+cy = '''<strong>Eich cofnodion ar gyfer Ffurflen TAW</strong>: Mae taenlen neu lyfr DIYA-GL rydych yn ei lwytho ar y ffurflen TAW yn cael ei ddarllen yn eich porwr, ac nid yw byth yn cael ei uwchlwytho. Mae Submit yn cadw’r llyfr DIYA-GL y mae’n ei wneud ohono yn storfa’r porwr hwn, fel y gallwch ei agor neu ei lawrlwytho eto. Mae clirio data gwefan y porwr yn ei ddileu.'''
+
+[strings."privacy.where-the-figures-came-from-the-37e3cb"]
+hash = "37e3cbaf52ed"
+cy = '''<strong>O ble daeth y ffigurau</strong>: Mae’r dderbynneb yn cofnodi ffynhonnell y naw ffigur, fel enw ffeil y daenlen neu enw’r llyfr DIYA-GL, a’r cyfnod'''
 
 [strings."privacy.hmrc-submission-receipts-confirmation-receipts-from-4a8e3e"]
 hash = "4a8e3e5e8014"
@@ -22419,9 +22427,13 @@ cy = '''Agorwch y ffurflen TAW.'''
 hash = "079620158d29"
 cy = '''Rhowch rif cofrestru TAW y busnes.'''
 
-[strings."help.submit-your-figures-hmrc-asks-you-4a4f09"]
-hash = "4a4f09966e54"
-cy = '''Cyflwynwch eich ffigurau. Mae CThEF yn gofyn i chi awdurdodi gyda Dynodydd Defnyddiwr (ID) a chyfrinair Porth y Llywodraeth y busnes hwnnw.'''
+[strings."help.load-that-business-s-records-the-376159"]
+hash = "376159a654ab"
+cy = '''Llwythwch gofnodion y busnes hwnnw. Mae’r naw blwch yn cael eu llenwi ohonynt.'''
+
+[strings."help.submit-the-return-hmrc-asks-you-a4a603"]
+hash = "a4a603cb84b9"
+cy = '''Cyflwynwch y Ffurflen. Mae CThEF yn gofyn i chi awdurdodi gyda Dynodydd Defnyddiwr (ID) a chyfrinair Porth y Llywodraeth y busnes hwnnw.'''
 
 [strings."help.i-entered-the-wrong-vat-registration-240f26"]
 hash = "240f26617221"
@@ -22655,9 +22667,9 @@ cy = '''12345678, sydd ag 8 digid.'''
 hash = "3eea0f1a3124"
 cy = '''Rwyf ar y Cynllun Cyfradd Unffurf. A allaf ddefnyddio’r ap hwn?'''
 
-[strings."help.yes-the-flat-rate-scheme-changes-2d82aa"]
-hash = "2d82aa20ab60"
-cy = '''Gallwch. Mae’r Cynllun Cyfradd Unffurf yn newid sut rydych yn cyfrifo eich TAW, nid sut rydych yn ei chyflwyno. Rhowch y ffigurau hyn:'''
+[strings."help.yes-the-flat-rate-scheme-changes-d121ae"]
+hash = "d121aeb05b62"
+cy = '''Gallwch. Mae’r Cynllun Cyfradd Unffurf yn newid sut rydych yn cyfrifo eich TAW, nid sut rydych yn ei chyflwyno. Mae’r naw blwch yn cael eu llenwi o’ch cofnodion. Ar dudalen cyfansymiau’r chwarter ar diya-gl.co.uk, ticiwch “I use the Flat Rate Scheme” a rhowch eich canran cyfradd unffurf. Yna mae’r blychau’n dal y ffigurau hyn:'''
 
 [strings."help.box-1-is-your-flat-rate-9f8959"]
 hash = "9f8959a58a61"
@@ -22795,9 +22807,9 @@ cy = '''Gweler ein <a href="https://submit.diyaccounting.co.uk/cy/privacy.html" 
 hash = "a76f5ca5505b"
 cy = '''A allaf ddefnyddio hwn ar fy ffôn neu fy llechen?'''
 
-[strings."help.yes-diy-accounting-submit-works-in-0b3fc5"]
-hash = "0b3fc5ba4bea"
-cy = '''Gallwch. Mae DIY Accounting Submit yn gweithio mewn porwr ar gyfrifiadur, llechen neu ffôn. Defnyddiwch Chrome, Firefox, Safari neu Edge. Mae’r dudalen yn addasu i faint eich sgrin, ac mae sgrin fwy yn haws ar gyfer rhoi ffigurau TAW.'''
+[strings."help.yes-diy-accounting-submit-works-in-327fe0"]
+hash = "327fe002a3ca"
+cy = '''Gallwch. Mae DIY Accounting Submit yn gweithio mewn porwr ar gyfrifiadur, llechen neu ffôn. Defnyddiwch Chrome, Firefox, Safari neu Edge. Mae’r dudalen yn addasu i faint eich sgrin, ac mae sgrin fwy yn haws ar gyfer gwirio ffigurau TAW.'''
 
 [strings."help.hmrc-s-authorisation-page-opens-in-44680f"]
 hash = "44680f194c7a"
@@ -22923,9 +22935,13 @@ cy = '''Gofynnwch am docyn diwrnod neu dewiswch Bundle ar y dudalen <a href="bun
 hash = "8c118775f33c"
 cy = '''Gwiriwch eich rhwymedigaethau i weld ar gyfer pa gyfnodau TAW y mae CThEF yn disgwyl Ffurflenni TAW.'''
 
-[strings."help.enter-your-9-digit-vat-registration-473204"]
-hash = "473204984848"
-cy = '''Rhowch eich rhif cofrestru TAW 9 digid a’ch ffigurau ar y ffurflen TAW.'''
+[strings."help.enter-your-9-digit-vat-registration-b1d262"]
+hash = "b1d262d2ab72"
+cy = '''Rhowch eich rhif cofrestru TAW 9 digid ar y ffurflen TAW.'''
+
+[strings."help.fill-the-nine-boxes-from-your-f7d071"]
+hash = "f7d071244b99"
+cy = '''Llenwch y naw blwch o’ch cofnodion: llwythwch eich taenlen DIY Accounting, neu rhowch gyfansymiau’r chwarter ar diya-gl.co.uk. Nid yw CThEF yn gadael i chi deipio’r blychau.'''
 
 [strings."help.submit-your-return-d5d1db"]
 hash = "d5d1db6b559d"

@@ -530,6 +530,8 @@
     if (config && config.chapterPosition === "top-center") return;
     if (!chapterLabel || chapterLabel.style.opacity !== "1") return;
     if (typeof document.createTreeWalker !== "function" || typeof chapterLabel.getBoundingClientRect !== "function") return;
+    // A document between a redirect and its own markup has no body yet, so no page content to avoid.
+    if (!document.body) return;
     const labelRect = chapterLabel.getBoundingClientRect();
     const size = { width: labelRect.width, height: labelRect.height };
     const place = pickChapterPlace(size, { width: window.innerWidth, height: window.innerHeight }, pageObstacles());

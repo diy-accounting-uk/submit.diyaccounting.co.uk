@@ -225,6 +225,24 @@ describe("overlay-runtime.js", () => {
     expect(label.isConnected).toBe(true);
   });
 
+  test("chapter() shows its label on a document that has no body yet", () => {
+    globalThis.document.createTreeWalker = (root) => {
+      if (!root) throw new TypeError("Failed to execute 'createTreeWalker' on 'Document': parameter 1 is not of type 'Node'.");
+      return { nextNode: () => null };
+    };
+    globalThis.document.body = null;
+    const createElement = globalThis.document.createElement;
+    globalThis.document.createElement = (tag) => {
+      const node = createElement(tag);
+      node.getBoundingClientRect = () => ({ left: 0, top: 0, right: 160, bottom: 44, width: 160, height: 44 });
+      return node;
+    };
+    const svc = loadRuntime();
+
+    expect(() => svc.chapter("Sign in")).not.toThrow();
+    expect(findByText(globalThis.document.documentElement, "Sign in")).not.toBeNull();
+  });
+
   test("headline() builds its element on demand and renders each word as its own node", () => {
     const svc = loadRuntime();
     expect(() => svc.headline("Give permission", "permission", { centerX: 960, top: 200, maxWidth: 400 })).not.toThrow();

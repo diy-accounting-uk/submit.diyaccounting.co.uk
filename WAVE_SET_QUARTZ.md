@@ -27,9 +27,15 @@ The answers to the set's questions:
 
 > "Leave it out (Recommended)" (YT13's PSC verification video waits until prod lists that filing)
 
+> "ask me questions and give me options for starting quartz"
+
+> "Now; NMK8 records at once" (NMK8 records as soon as its pull request is on prod; its videos do not wait for quartz's caption, ask and end card)
+
+> "Integrator alone (Recommended)" (one integrator worker runs each wave's gate; the gate is not split)
+
 ## Status
 
-defined 2026-12-21. Held until the operator starts it.
+defined 2026-12-21; approved 2026-12-21 (the operator's start); building wave 1.
 
 ## The goal
 
@@ -39,7 +45,7 @@ All the work that can be done locally or on the cloud workers of `/collab-loop`,
 
 - **submit: 9 tasks of `PLAN_GROWTH_YOUTUBE.md`.** YT19, YT20 (the scene scripts; the watermark stays in Studio), YT21 (the scene scripts and `youtube.toml`; the end screens stay in Studio), YT11 (Submit's pages), YT4, YT3, YT13 (without the PSC verification video), YT10, YT24.
 - **spreadsheets: 1 task.** YT11's part: the video on the download page.
-- **Beside the set (no pull request):** YT7, done but for PR #982 (the token holds `yt-analytics.readonly` since 2026-12-21; `youtubeanalytics.googleapis.com` is enabled on `diyaccounting-ga4` when PR #982 merges). YT14: the read-only Keyword Planner call (`npm run ads:forecast`, `infra/google/ads/ads-forecast.js`) for 30 Companies House and VAT terms, its result in `../private.diyaccounting.co.uk/strategy/marketing/`; it runs first, because its volumes choose the titles of the YT3 and YT13 videos.
+- **Beside the set (no pull request):** YT14 done 2026-12-21 (`../private.diyaccounting.co.uk/strategy/marketing/YT14_KEYWORD_VOLUMES_2026-12-21.md`, private eb21c8c): the YT3 and YT13 titles take its volumes. YT7 done 2026-12-21 (PR #982; the baseline is `../private.diyaccounting.co.uk/strategy/marketing/YT7_ANALYTICS_BASELINE_2026-12-21.md`, private 019fbc1). YT14: the read-only Keyword Planner call (`npm run ads:forecast`, `infra/google/ads/ads-forecast.js`) for 30 Companies House and VAT terms, its result in `../private.diyaccounting.co.uk/strategy/marketing/`; it runs first, because its volumes choose the titles of the YT3 and YT13 videos.
 
 Left out of quartz, with the reason:
 
@@ -68,7 +74,7 @@ Each wave branch of a repository branches from the gated tip of the wave before 
 
 YT19's `/go/<id>` target is the task page of each video, with the video's `utm_campaign` (YT1's tag). YT20's ask follows the filed result and lasts 3 to 5 seconds. YT21's end card is 10 to 20 seconds with the slots of a YouTube end screen left clear, and one "Next: <video>" line at the last chapter.
 
-State: pending.
+State: landed 2026-12-21 on `claude/quartz-w01` e529db024 (yt11 21d50efa6, engage b37435048, yt11-look e529db024; signed from anvil's merges 3300edec0, 47519903e, 597468fff, content proofs empty). Gate running: anvil on 597468fff (content-scan, file-sizes, bundle, npm-test, mcp-test, browser-tests, prettier, eslint, helpBehaviour-simulator; passed on 3300edec0); maven-verify and spotless on the laptop (Maven Central answers the worker VM with HTTP 429), log scratchpad w01-mvn.log. ETA on prod about 15:00Z. NMK8's eight scene scripts (`assistant-vat-handoff`, `short-submit-return`, `submit-return`, `vat-from-books`, `vat-from-excel-company`, `vat-from-excel-self-employed`, `vat-hmrc-assist`, `view-return`) are left out of engage, and the integrator adds the steps to them after NMK8 is on `main`. ETA on prod: about 2026-12-21 13:00Z.
 
 **W2**
 
@@ -80,7 +86,7 @@ State: pending.
 
 Each new or changed script carries W1's caption, ask and end card. `videos/short-submit-return.json` follows NMK8 when NMK8 is on `main` first.
 
-State: pending.
+State: building. Dispatched 2026-12-21 from `claude/quartz-w01` e529db024, before W1's gate ends (a gate fix reaches each batch as a diff before it lands): shorts to flint (`yt4-shorts`), new-videos to maple (`yt3-yt13-new-videos`), thumbs to dusk (`yt10-thumbs`). Integrator: anvil, after its W1 gate.
 
 **W3**
 
@@ -99,7 +105,7 @@ State: pending.
 |---|---|---|---|
 | download-video | YT11 (the download page) | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/download.html` and the product-to-video map beside `SUBMIT_STEPS_BY_PRODUCT`; BMN14 of `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md` changes the same page and is not in quartz |
 
-State: pending.
+State: landed 2026-12-21 on spreadsheets `claude/quartz-w01` 3699e1c82 (`yt11-download` ffde0c0b0, `yt11-download-look` 3699e1c82; kelp's `npm test` GREEN on each; the look passed at 1440, 390 and 320). The gate is the set PR's CI.
 
 ## Gates
 

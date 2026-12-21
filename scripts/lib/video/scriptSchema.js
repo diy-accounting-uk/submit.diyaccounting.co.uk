@@ -218,6 +218,10 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     if (step.expectsNavigation === true)
       fail(`${path}.opensTab`, "a click that opens a tab leaves its own page where it is: drop expectsNavigation");
   }
+  if ("staysOnTab" in step) {
+    if (step.staysOnTab !== true) fail(`${path}.staysOnTab`, "must be true, or left out");
+    if (step.opensTab !== true) fail(`${path}.staysOnTab`, "only a click that opens a tab stays on it: add opensTab");
+  }
   if ("crop" in step) {
     const { crop } = step;
     const isSelector = typeof crop === "string" && crop.length > 0;
