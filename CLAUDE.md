@@ -12,7 +12,7 @@ The shared conventions at the end of this file apply as well: plan authority, su
 1. Read all `PLAN_*.md` and `WAVE_SET_*.md` files in the project root. They are the active goals.
 2. Run `TaskList` to see the tracked tasks and their status.
 3. Do not start new work before you check these.
-4. Run `/handover` when `../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md` exists. On a new `claude` and after `/clear`, the SessionStart hook (`.claude/hooks/session-handover.sh`) checks the file and asks for it.
+4. The operator runs `/handover` by hand at the start of a session; no hook runs it or asks for it (operator, 2026-12-21).
 
 **During work:**
 

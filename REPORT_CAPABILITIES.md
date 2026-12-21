@@ -601,7 +601,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [DEV-59](#dev-59-check-blockers-and-ask-the-operator-what-moves-the-board) Check blockers and ask the operator what moves the board: use when the operator asks what is needed from them, or a board render or an iterate cycle reaches its end.
     - [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks) Optimise the sites from the two webmaster tools and local checks: use when a Search Console or Bing Webmaster Tools email names a site, or the operator asks how the sites do in search, what to fix first, or whether a crawl setting, coverage drop or sitemap error is real.
     - [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now) Say whether a /clear or a restart is safe now: use when the operator asks whether a /clear or a restart of Claude Code is safe, and at the end of every /board render.
-    - [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file: use when a session starts with `claude` or after `/clear`, and the SessionStart hook reports a handover file; or the operator says take over, resume, or read the handover.
+    - [DEV-70](#dev-70-take-over-the-session-handover-file) Take over the session handover file: use when the operator runs `/handover`, or says take over, resume, or read the handover.
     - [DEV-64](#dev-64-define-a-wave-set-for-local-delivery) Define a wave set for local delivery: use when the operator wants the board delivered as one pull request per repository, built and tested locally first.
     - [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session) Lease a cloud work repository and start a worker session: use when the coordinator needs a Claude Code cloud session as a worker, or a pool repository must be leased, re-synced, released or watched.
     - [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator) Work rows as a cloud worker for the coordinator: use when a Claude Code cloud session on a submit-cloud-<codename> or spreadsheets-cloud-<codename> work repository starts, or a task message from the coordinator arrives in it.
@@ -6733,12 +6733,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### DEV-70 Take over the session handover file
 
-- **Use when:** a session starts with `claude` or after `/clear`, and the SessionStart hook reports a handover file; or the operator says take over, resume, or read the handover.
-- **Does:** handover reads the handover file and the hook's report, checks each item in the file against evidence, corrects or removes the stale ones, does the file's first actions, and deletes each part it has taken over, in one commit in the private repository.
+- **Use when:** the operator runs `/handover`, or says take over, resume, or read the handover.
+- **Does:** handover reads the handover file and the report of `.claude/hooks/session-handover.sh`, checks each item in the file against evidence, corrects or removes the stale ones, does the file's first actions, and deletes each part it has taken over, in one commit in the private repository.
 - **Run:** `/handover`
 - **Entry:** `.claude/skills/handover/SKILL.md`
-- **Files:** .claude/skills/handover/SKILL.md, .claude/hooks/session-handover.sh, .claude/settings.json
-- **Keywords:** handover, session start, sessionstart hook, clear, resume, staleness, take over, first actions
+- **Files:** .claude/skills/handover/SKILL.md, .claude/hooks/session-handover.sh
+- **Keywords:** handover, session start, clear, resume, staleness, take over, first actions
 - **Related:** DEV-62
 
 #### DEV-64 Define a wave set for local delivery
@@ -10100,7 +10100,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - session storage: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
 - session-report skill: [SS-56](#ss-56-write-the-session-report)
 - sessions by host source: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
-- sessionstart hook: [DEV-70](#dev-70-take-over-the-session-handover-file)
 - set branch: [DEV-64](#dev-64-define-a-wave-set-for-local-delivery)
 - set origins: [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain)
 - setownerbooksretention: [BILL-21](#bill-21-expire-lapsed-diya-gl-books-by-s3-lifecycle)
