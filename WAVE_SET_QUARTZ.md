@@ -105,7 +105,7 @@ State: pending.
 |---|---|---|---|
 | download-video | YT11 (the download page) | Sonnet | `web/spreadsheets.diyaccounting.co.uk/public/download.html` and the product-to-video map beside `SUBMIT_STEPS_BY_PRODUCT`; BMN14 of `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md` changes the same page and is not in quartz |
 
-State: building. Dispatched 2026-12-21 to kelp (`yt11-download`, `yt11-download-look`), base spreadsheets `claude/quartz-w01` 6ae49bf7b.
+State: landed 2026-12-21 on spreadsheets `claude/quartz-w01` 3699e1c82 (`yt11-download` ffde0c0b0, `yt11-download-look` 3699e1c82; kelp's `npm test` GREEN on each; the look passed at 1440, 390 and 320). The gate is the set PR's CI.
 
 ## Gates
 
