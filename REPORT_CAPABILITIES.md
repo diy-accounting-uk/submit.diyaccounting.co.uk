@@ -6316,11 +6316,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DEV-26 Enforce Claude Code conventions via rules and hooks
 
 - **Use when:** a Claude session writes Lambda, CDK or test code, or pushes to main.
-- **Does:** lambda-functions.md, cdk-infrastructure.md and testing.md document the handler, stack and test-naming patterns Claude sessions follow. guard-main-push.sh is a PreToolUse hook that blocks a git push to main unless every file changed is Markdown or PR-reviewed. add-references.md is a slash command that adds inline citation references to spreadsheets-site articles, sourced from GOV.UK pages via references.toml.
-- **Run:** `/add-references`
-- **Entry:** `app/http-simulator/index.js:startSimulator`; `.claude/hooks/guard-main-push.sh`; `.claude/commands/add-references.md`
-- **Files:** .claude/rules/lambda-functions.md, .claude/rules/cdk-infrastructure.md, .claude/rules/testing.md, .claude/hooks/guard-main-push.sh, .claude/commands/add-references.md
-- **Keywords:** claude rules, pretooluse hook, guard main push, lambda naming, cdk naming, test naming, add-references command, citation references
+- **Does:** lambda-functions.md, cdk-infrastructure.md and testing.md document the handler, stack and test-naming patterns Claude sessions follow. guard-main-push.sh is a PreToolUse hook that blocks a git push to main unless every file changed is Markdown or PR-reviewed.
+- **Run:** the hook runs on each `git push`; the rules load with the files that they name
+- **Entry:** `app/http-simulator/index.js:startSimulator`; `.claude/hooks/guard-main-push.sh`
+- **Files:** .claude/rules/lambda-functions.md, .claude/rules/cdk-infrastructure.md, .claude/rules/testing.md, .claude/hooks/guard-main-push.sh
+- **Keywords:** claude rules, pretooluse hook, guard main push, lambda naming, cdk naming, test naming
 - **Related:** DEV-27
 
 ### Claude Code delivery-cycle skills (DEV)
@@ -7572,7 +7572,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - add-bundle: [BILL-01](#bill-01-grant-a-bundle-to-a-user)
 - add-on: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
 - add-ons: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
-- add-references command: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - add_client: [MCP-08](#mcp-08-manage-practice-clients-and-hmrc-agent-authorisation)
 - addinitscript: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
 - addsaleline: [SS-04](#ss-04-apply-book-edits-and-derivations)
@@ -7988,7 +7987,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cis: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - cis benchmark: [OPS-121](#ops-121-provision-the-security-baseline-stack)
 - cis deductions: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
-- citation references: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - claim check: [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks)
 - claim slot: [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot)
 - class 4 nic: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments)

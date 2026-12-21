@@ -13,11 +13,11 @@
 
 // @capability DEV-26 Enforce Claude Code conventions via rules and hooks
 // - **Use when:** a Claude session writes Lambda, CDK or test code, or pushes to main.
-// - **Does:** lambda-functions.md, cdk-infrastructure.md and testing.md document the handler, stack and test-naming patterns Claude sessions follow. guard-main-push.sh is a PreToolUse hook that blocks a git push to main unless every file changed is Markdown or PR-reviewed. add-references.md is a slash command that adds inline citation references to spreadsheets-site articles, sourced from GOV.UK pages via references.toml.
-// - **Run:** `/add-references`
-// - **Entry:** `app/http-simulator/index.js:startSimulator`; `.claude/hooks/guard-main-push.sh`; `.claude/commands/add-references.md`
-// - **Files:** .claude/rules/lambda-functions.md, .claude/rules/cdk-infrastructure.md, .claude/rules/testing.md, .claude/hooks/guard-main-push.sh, .claude/commands/add-references.md
-// - **Keywords:** claude rules, pretooluse hook, guard main push, lambda naming, cdk naming, test naming, add-references command, citation references
+// - **Does:** lambda-functions.md, cdk-infrastructure.md and testing.md document the handler, stack and test-naming patterns Claude sessions follow. guard-main-push.sh is a PreToolUse hook that blocks a git push to main unless every file changed is Markdown or PR-reviewed.
+// - **Run:** the hook runs on each `git push`; the rules load with the files that they name
+// - **Entry:** `app/http-simulator/index.js:startSimulator`; `.claude/hooks/guard-main-push.sh`
+// - **Files:** .claude/rules/lambda-functions.md, .claude/rules/cdk-infrastructure.md, .claude/rules/testing.md, .claude/hooks/guard-main-push.sh
+// - **Keywords:** claude rules, pretooluse hook, guard main push, lambda naming, cdk naming, test naming
 // - **Related:** DEV-27
 // @end-capability
 
