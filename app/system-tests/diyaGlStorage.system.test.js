@@ -211,7 +211,15 @@ describe("System: DIYA-GL storage end to end", () => {
     // 2. List: the new book shows up.
     const listResult = await diyaGlListGet(buildEvent({ method: "GET", path: "/api/v1/books" }));
     expect(listResult.statusCode).toBe(200);
-    expect(JSON.parse(listResult.body).books.map((b) => b.bookId)).toContain(BOOK_ID);
+    expect(JSON.parse(listResult.body).books).toEqual([
+      expect.objectContaining({
+        bookId: BOOK_ID,
+        periodCoveredStart: "2025-04-01",
+        periodCoveredEnd: "2026-03-31",
+        companyName: null,
+        savedFrom: null,
+      }),
+    ]);
 
     // 3. Read latest: bytes round-trip.
     const readResult = await diyaGlVersionGet(

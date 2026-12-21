@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-import { describe, test, expect, beforeEach, vi } from "vitest";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { buildJwtAuthorizerContext, buildLambdaEvent } from "../../test-helpers/eventBuilders.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -255,6 +257,85 @@ describe("diyaGlPut", () => {
         detail: expect.objectContaining({ product: "ltd", retention: "resident", version: 1 }),
       }),
     );
+  });
+
+  describe("the company, the period and the saving place", () => {
+    const PRECISION_CODE = loadDiyaGlData(path.join(__dirname, "../../../fixtures/diya-gl/precision-code-ltd"));
+
+    async function savedBookZip(change = (book) => book) {
+      const book = change(structuredClone(PRECISION_CODE.book));
+      return Buffer.from(await writeDiyaGlZip({ book, lines: PRECISION_CODE.lines, report: {} })).toString("base64");
+    }
+
+    beforeEach(() => {
+      const clientIds = {
+        "/submit/ci/submit-app-client-id": "submit-client-id",
+        "/submit/ci/spreadsheets-diya-gl-app-client-id": "books-client-id",
+        "/submit/ci/mcp-app-client-id": "mcp-client-id",
+      };
+      mockSsmSend.mockImplementation(async (command) => ({ Parameter: { Value: clientIds[command.input.Name] } }));
+      vi.stubEnv("ENVIRONMENT_NAME", "ci");
+      mockS3Send.mockImplementation((command) => {
+        if (command.kind === "get") throw Object.assign(new Error("not found"), { name: "NoSuchKey" });
+        if (command.kind === "list") return { CommonPrefixes: [] };
+        return { ETag: '"an-etag"' };
+      });
+    });
+
+    afterEach(() => vi.unstubAllEnvs());
+
+    function storedMetadata() {
+      const metadataPut = mockS3Send.mock.calls
+        .map(([command]) => command)
+        .find((command) => command.input.Key?.endsWith("metadata.json") && command.kind === "put");
+      return JSON.parse(metadataPut.input.Body);
+    }
+
+    test("stores the company and the period the book states, over the period in the body", async () => {
+      const zipBase64 = await savedBookZip();
+      const result = await ingestHandler(
+        buildPutEvent({ body: { zipBase64, periodCoveredStart: "2001-01-01", periodCoveredEnd: "2001-12-31" } }),
+      );
+
+      expect(result.statusCode).toBe(200);
+      const { documentInfo, entityInformation } = PRECISION_CODE.book;
+      expect(storedMetadata()).toMatchObject({
+        companyName: entityInformation.organizationIdentifier,
+        periodCoveredStart: new Date(documentInfo.periodCoveredStart).toISOString().slice(0, 10),
+        periodCoveredEnd: new Date(documentInfo.periodCoveredEnd).toISOString().slice(0, 10),
+      });
+    });
+
+    test("saves a book it cannot read with no company and the period in the body", async () => {
+      const result = await ingestHandler(buildPutEvent({ appClientId: "books-client-id" }));
+
+      expect(result.statusCode).toBe(200);
+      expect(storedMetadata()).toMatchObject({
+        companyName: null,
+        periodCoveredStart: "2025-04-01",
+        periodCoveredEnd: "2026-03-31",
+        savedFrom: "books",
+      });
+    });
+
+    test.each([
+      ["books-client-id", "books"],
+      ["mcp-client-id", "mcp"],
+      ["submit-client-id", "submit"],
+      ["a-client-id-of-no-known-app", null],
+      [undefined, null],
+    ])("records a save by the app client %s as saved from %s", async (appClientId, savedFrom) => {
+      const result = await ingestHandler(buildPutEvent({ appClientId }));
+
+      expect(result.statusCode).toBe(200);
+      expect(storedMetadata().savedFrom).toBe(savedFrom);
+    });
+
+    test("takes no saving place from the body", async () => {
+      await ingestHandler(buildPutEvent({ appClientId: "mcp-client-id", body: { savedFrom: "submit" } }));
+
+      expect(storedMetadata().savedFrom).toBe("mcp");
+    });
   });
 
   test.each([

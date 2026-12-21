@@ -155,6 +155,8 @@ describe("a book PUT carrying a versions file", () => {
     expect(metadata.product).toBe("ltd");
     expect(metadata.latestVersion).toBe(2);
     expect(metadata.periodCoveredEnd).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(metadata.companyName).toBe(FIXTURE.book.entityInformation.organizationIdentifier);
+    expect(metadata.savedFrom).toBeNull();
     expect(
       metadata.versions.map(({ version, savedAt, savedBy, message, change }) => ({ version, savedAt, savedBy, message, change })),
     ).toEqual([
