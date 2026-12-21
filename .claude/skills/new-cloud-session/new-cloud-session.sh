@@ -30,9 +30,9 @@ REPO_ROOT=$(git -C "$SKILL_DIR" rev-parse --show-toplevel)
 MAIN_CHECKOUT=$(dirname "$(git -C "$SKILL_DIR" rev-parse --path-format=absolute --git-common-dir)")
 SESSIONS_DIR=${CLOUD_SESSIONS_DIR:-$(dirname "$MAIN_CHECKOUT")/cloud-sessions}
 ENV_FILE=$SKILL_DIR/environment.txt
-# A worker session runs on Opus 5.5 at medium effort (operator, 2026-11-22). Both go on the command line: a start that
+# A worker session runs on Opus 5.6 at medium effort (operator, 2026-11-22; Opus 5.6 from 2026-12-21). Both go on the command line: a start that
 # leaves them out takes the coordinator's own model and the effort saved in ~/.claude/settings.json.
-WORKER_MODEL=${CLOUD_WORKER_MODEL:-claude-opus-5-5}
+WORKER_MODEL=${CLOUD_WORKER_MODEL:-claude-opus-5-6}
 WORKER_EFFORT=${CLOUD_WORKER_EFFORT:-medium}
 CODENAMES=$REPO_ROOT/CODENAMES.txt
 # The relay: ci-env-CollabRelayStack, ../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_CLOUD_COLLABORATION.md "Signed and encrypted messages without polling".
