@@ -1888,9 +1888,9 @@ cy = '''cynhyrchu (production)'''
 hash = "e737f71674c1"
 cy = '''ddim ar gael'''
 
-[strings."mtd-calendar.web-form-guide-video-mcp-8c32fc"]
-hash = "8c32fc0b3f8d"
-cy = '''<a href="hmrc/vat/submitVat.html" data-activity="submit-vat">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=9L9tq6XrrcM" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-mcp-bd3937"]
+hash = "bd3937c8b9c1"
+cy = '''<a href="hmrc/vat/submitVat.html" data-activity="submit-vat">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=KV7VBPcqkMo" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.hmrc-income-tax-mtd-af49d6"]
 hash = "af49d6d15973"
@@ -1916,9 +1916,9 @@ cy = '''Gwiriad HMRC Assist ar Ffurflen TAW'''
 hash = "5975cf1bba43"
 cy = '''rhagolwg (preview)'''
 
-[strings."mtd-calendar.web-form-guide-video-881b58"]
-hash = "881b58d83488"
-cy = '''<a href="hmrc/vat/submitVat.html" data-activity="vat-assist-check">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=iiDd5Pm-9fo" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-976141"]
+hash = "9761411dfbab"
+cy = '''<a href="hmrc/vat/submitVat.html" data-activity="vat-assist-check">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=ov-Pp8uiQP4" rel="noopener">Fideo</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.companies-house-accounts-micro-entity-small-ed0557"]
 hash = "ed0557d967ec"
