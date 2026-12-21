@@ -107,7 +107,8 @@ export async function keptBookAddress(baseUrl, { bookId, product, book }, { down
   const payload = await deflatedJson({ bookId, product, book });
   if (payload.length > BOOK_FRAGMENT_MAX_LENGTH) return null;
   const search = new URLSearchParams({ ...params, ...(download ? { download } : {}) }).toString();
-  return `${siteBase(baseUrl)}${product}.html${search ? `?${search}` : ""}#${FRAGMENT_KEY}=${payload}`;
+  const query = search ? "?" + search : "";
+  return `${siteBase(baseUrl)}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
 }
 
 /**
