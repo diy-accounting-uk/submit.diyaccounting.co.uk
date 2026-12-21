@@ -81,6 +81,16 @@ describe("video-capture.yml", () => {
     expect(workflow).toContain("node scripts/video-capture-environment.mjs");
   });
 
+  test("offers every scene script in videos/ as a script to record", () => {
+    const inputs = workflow.slice(workflow.indexOf("      script:"), workflow.indexOf("      environment-name:"));
+    const options = [...inputs.matchAll(/^ {10}- '([a-z0-9-]+)'$/gm)].map((match) => match[1]);
+    const scenes = fs
+      .readdirSync("videos")
+      .filter((file) => file.endsWith(".json") && file !== "publish.json" && !file.endsWith(".schema.json"))
+      .map((file) => file.replace(/\.json$/, ""));
+    expect(scenes.filter((scene) => !options.includes(scene))).toEqual([]);
+  });
+
   test("has no workflow-level concurrency group, which could not read the scene script", () => {
     expect(workflow).not.toMatch(/^concurrency:/m);
   });
