@@ -35,7 +35,7 @@ The answers to the set's questions:
 
 ## Status
 
-defined 2026-12-21; approved 2026-12-21 (the operator's start); pushed 2026-12-21: submit `claude/quartz-set` 8b86dc72c (the gated `edcce5b9e` with `main` merged), PR #988; spreadsheets `claude/quartz-set` 3699e1c82, PR #260. Next: the ci proofs of "The push", `/auto-merge`, the prod proofs.
+defined 2026-12-21; approved 2026-12-21 (the operator's start); pushed 2026-12-21: submit `claude/quartz-set` 8b86dc72c (the gated `edcce5b9e` with `main` merged), PR #988; spreadsheets `claude/quartz-set` 3699e1c82, PR #260. Next: the ci proofs of "The push", `/auto-merge`, the prod proofs. On `main` 2026-12-21: PR #988 merged as db7bf8fd2 (`/auto-merge`); ci proofs YT19 and YT11 passed on ci-set2 (private `1bd651a`); the prod deploy of db7bf8fd2 is run 50803070198. `google-apply.yml` on `main` (run 50803069710) reports "No changes": the playlist order is applied by `--sync-channel` after the deploy, so YT21's proof is that sync.
 
 ## The goal
 
