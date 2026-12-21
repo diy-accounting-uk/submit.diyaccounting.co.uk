@@ -1264,6 +1264,30 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#pscFollowUp")).toBeVisible();
   });
 
+  for (const [settled, words] of [
+    ["ACCEPT", "Companies House accepted the confirmation statement."],
+    ["REJECT", "was rejected"],
+  ]) {
+    test(`the waiting note is gone once Check again brings Companies House's ${settled} answer`, async ({ page }) => {
+      test.setTimeout(60_000);
+      setupPage(page);
+      await setupRoutes(page);
+      await submitWithGateway(page, { pollInterval: 1, statuses: ["PENDING"] });
+      await expect(page.locator("#checkAgainBtn")).toBeVisible({ timeout: 30_000 });
+
+      await page.evaluate((status) => {
+        window.__pollStatuses = [status];
+      }, settled);
+      await page.click("#checkAgainBtn");
+      await expect(page.locator("#filingResult")).toContainText(words, { timeout: 10_000 });
+
+      const messages = (await page.evaluate(() => window.__statusMessages)).map((entry) => entry.message);
+      const lastWaiting = messages.lastIndexOf("Waiting for Companies House's answer...");
+      expect(lastWaiting).toBeGreaterThanOrEqual(0);
+      expect(messages.slice(lastWaiting + 1)).toContain("(stage ended)");
+    });
+  }
+
   test("a status code with no word leaves the filing with Companies House, and Check again shows the outcome", async ({ page }) => {
     setupPage(page);
     await setupRoutes(page);
