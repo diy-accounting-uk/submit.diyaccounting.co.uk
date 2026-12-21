@@ -12894,13 +12894,13 @@
           "headline": "A sole trader's records",
           "caption": "diya-gl keeps a sole trader's records, free, in your browser.",
           "instruction": "Open the Basic Sole Trader book at diya-gl.co.uk/bst.html.",
-          "startSeconds": 1,
-          "thumb": "videos/short-diya-gl-books/new-book-1-thumb.webp",
-          "full": "videos/short-diya-gl-books/new-book-1.webp",
+          "startSeconds": 5,
+          "thumb": "videos/short-diya-gl-books/new-book-2-thumb.webp",
+          "full": "videos/short-diya-gl-books/new-book-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 240,
+          "thumbHeight": 796,
           "fullWidth": 1600,
-          "fullHeight": 798
+          "fullHeight": 2652
         },
         {
           "scene": "new-book",
@@ -12908,13 +12908,13 @@
           "headline": "Start a new book",
           "caption": "Start a new book.",
           "instruction": "Choose Start a new book.",
-          "startSeconds": 9,
-          "thumb": "videos/short-diya-gl-books/new-book-2-thumb.webp",
-          "full": "videos/short-diya-gl-books/new-book-2.webp",
+          "startSeconds": 13,
+          "thumb": "videos/short-diya-gl-books/new-book-3-thumb.webp",
+          "full": "videos/short-diya-gl-books/new-book-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 900
+          "fullHeight": 2844
         },
         {
           "scene": "new-book",
@@ -12922,13 +12922,13 @@
           "headline": "Your business name",
           "caption": "Type your business name.",
           "instruction": "Enter your business name in the name box.",
-          "startSeconds": 14,
-          "thumb": "videos/short-diya-gl-books/new-book-3-thumb.webp",
-          "full": "videos/short-diya-gl-books/new-book-3.webp",
+          "startSeconds": 17,
+          "thumb": "videos/short-diya-gl-books/new-book-4-thumb.webp",
+          "full": "videos/short-diya-gl-books/new-book-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 900
+          "fullHeight": 2844
         },
         {
           "scene": "new-book",
@@ -12936,13 +12936,13 @@
           "headline": "Set the year end",
           "caption": "Set the year end, then create the book.",
           "instruction": "Enter 31 March 2027 as the year end for the 2026 to 2027 tax year, then choose Create book.",
-          "startSeconds": 20,
-          "thumb": "videos/short-diya-gl-books/new-book-4-thumb.webp",
-          "full": "videos/short-diya-gl-books/new-book-4.webp",
+          "startSeconds": 23,
+          "thumb": "videos/short-diya-gl-books/new-book-5-thumb.webp",
+          "full": "videos/short-diya-gl-books/new-book-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 900
+          "fullHeight": 2844
         },
         {
           "scene": "new-book",
@@ -12950,39 +12950,39 @@
           "headline": "Sales left, purchases right",
           "caption": "Sales go on the left, purchases on the right.",
           "instruction": "Find the new sales entry row on the left and the new purchases entry row on the right.",
-          "startSeconds": 27,
-          "thumb": "videos/short-diya-gl-books/new-book-6-thumb.webp",
-          "full": "videos/short-diya-gl-books/new-book-6.webp",
+          "startSeconds": 31,
+          "thumb": "videos/short-diya-gl-books/new-book-7-thumb.webp",
+          "full": "videos/short-diya-gl-books/new-book-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 900
+          "fullHeight": 2844
         },
         {
           "scene": "entries",
           "headline": "A sale and a purchase",
           "caption": "A purchase: plants for the job, £200, under cost of sales. The book adds up as you go: April shows £300 profit.",
           "instruction": "Read April's figures in the year view for its sales, costs and profit.",
-          "startSeconds": 34,
+          "startSeconds": 37,
           "thumb": "videos/short-diya-gl-books/entries-thumb.webp",
           "full": "videos/short-diya-gl-books/entries.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 900
+          "fullHeight": 2844
         },
         {
           "scene": "profit",
           "headline": "See the profit",
           "caption": "The P&L tab sets it out as a profit and loss account. Net profit: £300. Try it free at diya-gl.co.uk.",
           "instruction": "Read Net profit at the foot of the profit and loss account.",
-          "startSeconds": 73,
+          "startSeconds": 74,
           "thumb": "videos/short-diya-gl-books/profit-thumb.webp",
           "full": "videos/short-diya-gl-books/profit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 270,
+          "thumbHeight": 790,
           "fullWidth": 1600,
-          "fullHeight": 900
+          "fullHeight": 2632
         }
       ],
       "videoId": "IdoDfPQLFUM"
