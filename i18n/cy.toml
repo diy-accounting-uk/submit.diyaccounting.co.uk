@@ -3077,9 +3077,9 @@ cy = '''Diwedd y cyfnod'''
 hash = "a7d1b059db04"
 cy = '''Manylion y Ffurflen TAW'''
 
-[strings."vat-submit.the-nine-figures-must-come-from-7f48f7"]
-hash = "7f48f7743c63"
-cy = '''Rhaid i’r naw ffigur ddod o’ch cofnodion digidol, fel eich taenlen DIY Accounting. <a href="https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat#para3-2-1" rel="noopener">Nid yw CThEF yn caniatáu mewnbynnu â llaw</a>.'''
+[strings."vat-submit.hmrc-does-not-permit-typed-figures-9e9266"]
+hash = "9e926625b386"
+cy = '''<a href="https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat#para3-2-1" rel="noopener">Nid yw CThEF yn caniatáu ffigurau wedi’u teipio</a>. Rhaid i’r naw blwch ddod o’ch cofnodion drwy gyswllt digidol: llwythwch eich taenlen DIY Accounting neu eich llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes), neu rhowch gyfansymiau’r chwarter ar diya-gl.co.uk, sy’n creu llyfr DIYA-GL ohonynt.'''
 
 [strings."vat-submit.box-512fd3"]
 hash = "512fd3c6042c"
@@ -3148,10 +3148,6 @@ cy = '''Punnoedd cyfan, o’ch cofnodion.'''
 [strings."vat-submit.whole-pounds-from-your-records-usually-f627c1"]
 hash = "f627c18f9f71"
 cy = '''Punnoedd cyfan, o’ch cofnodion. Fel arfer 0 ers Brexit.'''
-
-[strings."vat-submit.until-now-you-could-type-the-ed441d"]
-hash = "ed441de3ee68"
-cy = '''Hyd yn hyn gallech deipio’r naw blwch yma. Nid yw CThEF yn caniatáu ffigurau wedi’u teipio, felly maen nhw bellach yn llenwi o’ch cofnodion yn unig.'''
 
 [strings."vat-submit.your-diy-accounting-spreadsheet-0fc466"]
 hash = "0fc46619f7ba"
