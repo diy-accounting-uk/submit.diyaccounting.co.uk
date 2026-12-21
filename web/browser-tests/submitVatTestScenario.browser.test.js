@@ -3,7 +3,7 @@
 
 // web/browser-tests/submitVatTestScenario.browser.test.js
 // The VAT form's developer test scenario reaches its open periods read. Choosing another scenario reads
-// them again, and the scenario stays for the session whatever the page's link carries.
+// them again. The scenario goes with the page to HMRC's sign-in and back, and no other visit inherits it.
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
@@ -96,20 +96,28 @@ test.describe("VAT form developer test scenario", () => {
     expect(reads).toEqual(["", SCENARIO]);
   });
 
-  test("the scenario chosen earlier in the session reaches the first read, whatever the link carries", async ({ page }) => {
+  test("a scenario chosen on an earlier visit does not reach a later visit's read", async ({ page }) => {
     const reads = await openSubmitVat(page, LINK, { ...GRANT, vat_test_scenario: SCENARIO });
-    await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 July 2026/);
-    await expect(page.locator("#testScenario")).toHaveValue(SCENARIO);
-    expect(reads).toEqual([SCENARIO]);
+    await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 April 2017/);
+    await expect(page.locator("#testScenario")).toHaveValue("");
+    expect(reads).toEqual([""]);
+    expect(await page.evaluate(() => sessionStorage.getItem("vat_test_scenario"))).toBeNull();
   });
 
-  test("the scenario reaches the read of a page opened with no link, as after the HMRC sign-in", async ({ page }) => {
+  test("the scenario of a return waiting on the HMRC sign-in reaches the read on the return from it", async ({ page }) => {
     const reads = await openSubmitVat(page, "", {
       ...GRANT,
       vat_test_scenario: SCENARIO,
+      submission_data: JSON.stringify({
+        vatNumber: "123456789",
+        periodStart: "2026-07-01",
+        periodEnd: "2026-09-30",
+        testScenario: SCENARIO,
+      }),
       vat_form_draft: JSON.stringify({ vatNumber: "123456789", periodStart: "2026-07-01", periodEnd: "2026-09-30" }),
     });
-    await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 July 2026/);
-    expect(reads).toEqual([SCENARIO]);
+    await expect(page.locator("#testScenario")).toHaveValue(SCENARIO);
+    await expect.poll(() => reads[0]).toBe(SCENARIO);
+    expect(reads).not.toContain("");
   });
 });

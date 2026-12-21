@@ -432,6 +432,7 @@ async function validateAndSubmitForm(event) {
 
       sessionStorage.setItem("currentActivity", location.pathname);
       console.log("Current activity set to:", location.pathname);
+      keepTestScenarioForHmrcSignIn();
 
       showStatus(
         siteText("widget.hmrc-auth-redirecting", "Redirecting to HMRC for authentication at {url}...", { url: authResponseUrl }),
@@ -979,7 +980,6 @@ async function loadOpenObligations() {
       method: "GET",
       headers: requestHeaders,
     });
-    hideStatus(); // Clear the polling banner the fetch leaves behind
     if (response.status === 403 && /BUNDLE_ENTITLEMENT_REQUIRED|bundle entitlement/i.test(await response.text())) {
       obligationsLoadedForVrn = null;
       showObligationPassNeeded();
@@ -1042,6 +1042,7 @@ async function connectHmrc() {
     const state = generateRandomState();
     sessionStorage.setItem("oauth_state", state);
     sessionStorage.setItem("currentActivity", location.pathname);
+    keepTestScenarioForHmrcSignIn();
     const oauthScope = window.hmrcScopeCheck ? await window.hmrcScopeCheck.getOAuthScopeString() : "write:vat read:vat";
     const authResponseUrl = await window.authUrlBuilder.buildHmrcAuthUrl(state, oauthScope, hmrcAccount || "live");
     try {
@@ -1193,15 +1194,34 @@ function setPeriodDate(input, value) {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-// The developer test scenario stays for the session, through the HMRC sign-in and the book's handoff,
-// whatever the page's link carries. Another scenario holds other open periods, so the form reads them again.
+// The developer test scenario chosen on this page goes with the page to HMRC's sign-in and back, so the
+// return or the Assist check that waits on that sign-in runs under it. Any other visit to the page starts
+// with no scenario, so a later filing never inherits one. Another scenario holds other open periods, so a
+// change reads them again.
 const TEST_SCENARIO_KEY = "vat_test_scenario";
-function keepTestScenario(select) {
-  if (!select) return;
-  if (!select.value) select.value = sessionStorage.getItem(TEST_SCENARIO_KEY) || "";
-  select.addEventListener("change", () => {
-    if (select.value) sessionStorage.setItem(TEST_SCENARIO_KEY, select.value);
+// Storage can be refused (blocked site data, an opaque origin); the scenario then lasts only for this page.
+function keepTestScenarioForHmrcSignIn() {
+  const testScenario = document.getElementById("testScenario")?.value || "";
+  try {
+    if (testScenario) sessionStorage.setItem(TEST_SCENARIO_KEY, testScenario);
     else sessionStorage.removeItem(TEST_SCENARIO_KEY);
+  } catch (error) {
+    console.warn("The test scenario could not be kept for the HMRC sign-in:", error);
+  }
+}
+
+function restoreTestScenario(select) {
+  if (!select) return;
+  try {
+    const carried = sessionStorage.getItem(TEST_SCENARIO_KEY) || "";
+    sessionStorage.removeItem(TEST_SCENARIO_KEY);
+    const backFromHmrcSignIn =
+      sessionStorage.getItem("submission_data") !== null || sessionStorage.getItem(HMRC_ASSIST_CHECK_PENDING_KEY) === "true";
+    if (backFromHmrcSignIn && !select.value) select.value = carried;
+  } catch (error) {
+    console.warn("The test scenario could not be read from session storage:", error);
+  }
+  select.addEventListener("change", () => {
     obligationsLoadedForVrn = null;
     loadOpenObligations();
   });
@@ -1235,7 +1255,7 @@ onDOMReady(async function () {
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
   periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
-  keepTestScenario(document.getElementById("testScenario"));
+  restoreTestScenario(document.getElementById("testScenario"));
 
   // Event listeners
   if (form) {
