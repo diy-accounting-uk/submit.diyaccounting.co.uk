@@ -4,14 +4,20 @@
 // app/unit-tests/video/encode.test.js
 
 import { describe, test, expect } from "vitest";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import {
   frameFileName,
   buildManifest,
   buildEncodeArgs,
   buildContactSheetArgs,
   buildNarrationMixArgs,
+  mixNarrationTrack,
   muxNarrationArgs,
   chooseFfmpegBinary,
+  resolveFfmpegBinary,
 } from "../../../scripts/lib/video/encode.js";
 
 describe("frameFileName", () => {
@@ -76,7 +82,7 @@ describe("buildNarrationMixArgs", () => {
       "-i",
       "b.mp3",
       "-filter_complex",
-      "[0:a]adelay=0:all=1[a0];[1:a]adelay=1500:all=1[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0[aout]",
+      "[0:a]adelay=0:all=1[a0];[1:a]adelay=1500:all=1[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[aout]",
       "-map",
       "[aout]",
       "out.wav",
@@ -90,12 +96,46 @@ describe("buildNarrationMixArgs", () => {
     ];
     const args = buildNarrationMixArgs({ clips, outputPath: "out.wav" });
     expect(args).toContain(
-      "[0:a]adelay=0:all=1[a0];[1:a]adelay=13:all=1[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0[aout]",
+      "[0:a]adelay=0:all=1[a0];[1:a]adelay=13:all=1[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[aout]",
     );
   });
 
   test("throws on an empty clip list", () => {
     expect(() => buildNarrationMixArgs({ clips: [], outputPath: "out.wav" })).toThrow(/at least one narration clip/);
+  });
+});
+
+describe("mixNarrationTrack", () => {
+  test("plays every clip at its own level, the first as loud as the last", () => {
+    const ffmpegBin = resolveFfmpegBinary();
+    const ffmpeg = (args) => {
+      const result = spawnSync(ffmpegBin, ["-hide_banner", ...args], { encoding: "utf8" });
+      expect(result.status, result.stderr).toBe(0);
+      return result.stderr;
+    };
+    const peakDb = (file, startSeconds = 0) =>
+      Number(
+        ffmpeg(["-ss", String(startSeconds), "-t", "1", "-i", file, "-af", "volumedetect", "-f", "null", "-"]).match(
+          /max_volume: (-?[\d.]+) dB/,
+        )[1],
+      );
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "narration-mix-"));
+    try {
+      const clips = [0, 1, 2, 3].map((index) => {
+        const clipPath = path.join(dir, `clip-${index}.wav`);
+        ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:duration=0.5", clipPath]);
+        return { path: clipPath, startMs: index * 1000 };
+      });
+      const outputPath = path.join(dir, "mix.wav");
+      mixNarrationTrack({ ffmpegBin, clips, outputPath });
+
+      const first = peakDb(outputPath, 0);
+      const last = peakDb(outputPath, 3);
+      expect(Math.abs(first - last)).toBeLessThanOrEqual(1);
+      expect(Math.abs(first - peakDb(clips[0].path))).toBeLessThanOrEqual(1);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

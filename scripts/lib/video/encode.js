@@ -196,7 +196,8 @@ export function buildContactSheet({ ffmpegBin, ...options }) {
 // design: VID5 narration. clips: [{ path, startMs }] in any order, one mp3 per captioned step.
 // adelay pads the start of each clip with silence up to its own startMs; amix sums the delayed
 // tracks, so every gap where nothing is speaking is silence rather than a clip sliding forward
-// to fill it. Pure argument-building (no fs, no spawn) so the filter graph is unit-tested
+// to fill it. normalize=0 because amix otherwise divides each clip by the number of tracks still
+// running, which makes the first clip the quietest and the last one full level. Pure argument-building (no fs, no spawn) so the filter graph is unit-tested
 // without ffmpeg; muxNarrationArgs and the two ffmpeg calls below are what actually run it.
 export function buildNarrationMixArgs({ clips, outputPath }) {
   if (!Array.isArray(clips) || clips.length === 0) {
@@ -205,7 +206,7 @@ export function buildNarrationMixArgs({ clips, outputPath }) {
   const inputs = clips.flatMap((clip) => ["-i", clip.path]);
   const delayed = clips.map((clip, index) => `[${index}:a]adelay=${Math.max(0, Math.round(clip.startMs))}:all=1[a${index}]`);
   const mixInputs = clips.map((_, index) => `[a${index}]`).join("");
-  const filter = `${delayed.join(";")};${mixInputs}amix=inputs=${clips.length}:duration=longest:dropout_transition=0[aout]`;
+  const filter = `${delayed.join(";")};${mixInputs}amix=inputs=${clips.length}:duration=longest:dropout_transition=0:normalize=0[aout]`;
   return ["-y", ...inputs, "-filter_complex", filter, "-map", "[aout]", outputPath];
 }
 
