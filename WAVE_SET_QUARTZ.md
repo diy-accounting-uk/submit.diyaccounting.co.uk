@@ -35,7 +35,7 @@ The answers to the set's questions:
 
 ## Status
 
-defined 2026-12-21; approved 2026-12-21 (the operator's start); building wave 1.
+defined 2026-12-21; approved 2026-12-21 (the operator's start); pushed 2026-12-21: submit `claude/quartz-set` 8b86dc72c (the gated `edcce5b9e` with `main` merged), PR #988; spreadsheets `claude/quartz-set` 3699e1c82, PR #260. Next: the ci proofs of "The push", `/auto-merge`, the prod proofs.
 
 ## The goal
 
