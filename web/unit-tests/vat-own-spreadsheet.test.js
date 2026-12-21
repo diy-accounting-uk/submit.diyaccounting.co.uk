@@ -104,6 +104,16 @@ describe("vat-own-spreadsheet", () => {
     expect(refusalOf(() => boxesFromCsv(csv))).toBe("Cell G2 holds “x”, not a number. Nothing filled.");
   });
 
+  it("reads a whole or two-place figure, signed, and refuses three places, a second point or a bare point", () => {
+    const row = (seventh) => `Box 1,Box 2,Box 3,Box 4,Box 5,Box 6,Box 7,Box 8,Box 9\n1,0,1,0,1,10,${seventh},0,0\n`;
+    expect(boxesFromCsv(row("-20"))[6].value).toBe(-20);
+    expect(boxesFromCsv(row("12.5"))[6].value).toBe(12.5);
+    expect(boxesFromCsv(row("12.05"))[6].value).toBe(12.05);
+    for (const figure of ["1.234", "1.2.3", "12.", ".5", "--1"]) {
+      expect(refusalOf(() => boxesFromCsv(row(figure)))).toBe(`Cell G2 holds “${figure}”, not a number. Nothing filled.`);
+    }
+  });
+
   it("refuses a box 3 or box 5 that does not agree with the boxes the form adds, naming the cell", () => {
     const boxes = (values) => values.map((value, index) => ({ box: index + 1, cell: `C${10 + index}`, value }));
     expect(checkCalculatedBoxes(boxes(NINE))).toHaveLength(9);

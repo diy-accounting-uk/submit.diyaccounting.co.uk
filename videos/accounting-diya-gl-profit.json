@@ -51,15 +51,12 @@
         {
           "action": "goto",
           "url": "/bst.html?example=bst-scenario-basic",
-          "waitFor": "#donation-prompt-figures"
+          "waitFor": "#entries-toggle",
+          "note": "diya-gl shows a cookie banner until the visitor answers it. Declining it off camera answers it, so it never covers the recording. The example opens by deep link, which the page never autosaves, so the next page load starts empty."
         },
         {
           "action": "click",
           "target": "#consent-decline"
-        },
-        {
-          "action": "click",
-          "target": ".donation-prompt-dismiss"
         }
       ]
     },
@@ -366,7 +363,7 @@
         {
           "action": "click",
           "target": {
-            "role": "tab",
+            "role": "link",
             "name": "P&L"
           },
           "caption": "The P&L tab sets the same figures out as a profit and loss account.",
@@ -375,7 +372,7 @@
         },
         {
           "action": "await",
-          "until": "h2:text-is(\"Profit & Loss Account\")",
+          "until": "h2:text-is(\"P&L\")",
           "label": "the profit and loss account to show"
         },
         {
@@ -396,7 +393,7 @@
           "instruction": "Choose the P&L tab, then read Net profit on the profit and loss account.",
           "crop": {
             "from": ".panel-card tr:has([data-r-key^=\"cell/Profit & Loss Acc!C15 \"])",
-            "to": ".panel-card tr:has([data-r-key^=\"cell/Profit & Loss Acc!C35 \"])"
+            "to": ".panel-card tr:has([data-r-key^=\"cell/Profit & Loss Acc!C24 \"])"
           }
         },
         {

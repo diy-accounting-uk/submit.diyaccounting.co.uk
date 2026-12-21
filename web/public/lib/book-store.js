@@ -21,13 +21,13 @@ function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-/** A new id for a book that arrives with none, in the form diya-gl.co.uk gives its saved books. */
+/**
+ * A new id for a book that arrives with none: a UUID v4, the form the account's /api/v1/diya-gl books take,
+ * so diya-gl.co.uk can save the book to the account under the same id and a receipt's link finds it there.
+ * Ids kept before, in base64url, still pass BOOK_ID.
+ */
 export function newBookId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "");
+  return crypto.randomUUID();
 }
 
 /**

@@ -52,8 +52,8 @@
         {
           "action": "goto",
           "url": "/bst.html?example=bst-scenario-basic",
-          "waitFor": "#donation-prompt-figures",
-          "note": "diya-gl shows a donation card once per browser, the first time the year view holds figures, and a cookie banner until the visitor answers it. Opening an example book off camera uses up the card, and declining the banner answers it, so neither covers the recording. The example is opened by deep link, which the page never autosaves, so the next page load starts empty."
+          "waitFor": "#entries-toggle",
+          "note": "diya-gl shows a cookie banner until the visitor answers it. Declining it off camera answers it, so it never covers the recording. The example opens by deep link, which the page never autosaves, so the next page load starts empty."
         },
         {
           "action": "click",
@@ -76,7 +76,7 @@
           "action": "point",
           "target": {
             "role": "heading",
-            "name": "View your books in DIYA-GL"
+            "name": "Open a DIYA-GL book"
           },
           "caption": "diya-gl keeps a sole trader's records, free, in your browser.",
           "headline": "A sole trader's records",
@@ -209,12 +209,12 @@
         },
         {
           "action": "point",
-          "target": "tr.year-row[data-month=\"2026-04\"]",
+          "target": "[data-month-card=\"2026-04\"]",
           "caption": "The book adds up as you go: April shows £300 profit.",
           "headline": "April's profit: £300",
           "keyWord": "profit",
           "dwellMs": 600,
-          "instruction": "Read April's row in the year table for its sales, costs and profit."
+          "instruction": "Read April's figures in the year view for its sales, costs and profit."
         }
       ]
     },
@@ -227,7 +227,7 @@
         {
           "action": "click",
           "target": {
-            "role": "tab",
+            "role": "link",
             "name": "P&L"
           },
           "caption": "The P&L tab sets it out as a profit and loss account.",
@@ -237,7 +237,7 @@
         },
         {
           "action": "await",
-          "until": "h2:text-is(\"Profit & Loss Account\")",
+          "until": "h2:text-is(\"P&L\")",
           "label": "the profit and loss account to show"
         },
         {
