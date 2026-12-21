@@ -17,6 +17,12 @@
 
 (operator, 2026-12-21, on the candidates to add to quasar; "yr10" is YT10, "yt25" is YT24 and "dhc1" is DGC1, the board tasks of those names)
 
+> Should I move REC1 to REC6 back into quasar as six parallel recording batches, and add EDG3 as a tenth submit batch?
+
+> yes
+
+(operator, 2026-12-21; the 16 submit workers are all live, so each batch runs on its own worker)
+
 ## Status
 
 defined 2026-12-21.
@@ -29,8 +35,8 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `WAVE_SET_PULSAR.md` nor `WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
 
-- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), and the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes).
-- Spreadsheets, one pull request: TD61, and NMK19's proof.
+- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), and EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata).
+- Spreadsheets, one pull request: TD61, NMK19's proof, and EDG3's client half if the server cannot read the company and the period from the book.
 - Beside, with no pull request:
   - SEC12: rulesets through `gh api` in root, ledger, private and diya-submit-plugin (operator's decision of 2026-12-19).
   - TD44: the session deletes the `refs/remotes/cloud-*` refs after the set's last landing, because each landing writes new ones. Then the operator runs `git gc --prune=now`.
@@ -55,11 +61,19 @@ The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `WAVE_S
 | snapshot | TD51 | Sonnet | `app/functions/analytics/operatorSnapshotPublish.js`, `app/lib/operatorSnapshot/` (new files), `app/unit-tests/analytics/operatorSnapshotPublish*.test.js` |
 | assist | TD56 | Sonnet | `behaviour-tests/hmrcAssist.behaviour.test.js`, `app/functions/hmrc/hmrcVatAssistReportPost.js` |
 | locks | TD57, then TD60 | Sonnet | `behaviour-tests/companiesHouse/fileMicroEntityAccounts.behaviour.test.js`, `behaviour-tests/steps/behaviour-companies-house-filing-steps.js`, `behaviour-tests/postVatReturn.behaviour.test.js`, the test company variables in `.env.proxy` and `.env.ci` |
-| videos | LOOK3, then YT4, NMK8, YT3 | Sonnet | `claude/look-3-videos`'s commits with `main` merged in; `videos/publish.json`, `web/public/videos/publish.json`, `web/public/guide.html`, the frames and thumbnails under `web/public/videos/<id>/` |
+| videos | LOOK3, then YT4, NMK8, YT3, then REC4 | Sonnet | `claude/look-3-videos`'s commits with `main` merged in; `videos/publish.json`, `web/public/videos/publish.json`, `web/public/guide.html`; the frames and thumbnails under `web/public/videos/<id>/` of every id but those of REC1, REC2, REC3, REC5 and REC6; `videos/start-company-books.json` (REC4) |
+| rec1 | REC1 | Sonnet | `videos/file-confirmation-statement-no-changes.json`, `web/public/videos/file-confirmation-statement-no-changes/` |
+| rec2 | REC2 | Sonnet | `videos/file-confirmation-statement-with-changes.json`, `web/public/videos/file-confirmation-statement-with-changes/` |
+| rec3 | REC3 | Sonnet | `videos/accounts-deadline-late-filing-penalty.json`, `web/public/videos/accounts-deadline-late-filing-penalty/` |
+| rec5 | REC5 | Sonnet | `videos/short-spreadsheets.json`, `web/public/videos/short-spreadsheets/` |
+| rec6 | REC6 | Sonnet | `videos/vat-hmrc-assist.json`, `web/public/videos/vat-hmrc-assist/` |
+| books-meta | EDG3 | Sonnet | `app/functions/diyaGl/diyaGlPut.js`, `app/functions/diyaGl/diyaGlListGet.js`, `mcp/lib/book-tools.js`, `mcp/lib/hosted-write-tools.js`, their tests |
 | donate (spreadsheets) | TD61 | Sonnet | `scripts/build-donate-page.mjs`, `web/unit-tests/smoke.test.js`, `app/test/donate-upsell.test.js` |
-| receipt (spreadsheets) | NMK19's proof | Sonnet | a new browser test in `web/browser-tests/`; `web/diya-gl.co.uk/public/cloud.js` if the proof finds a fault |
+| receipt (spreadsheets) | NMK19's proof, then EDG3's client half if needed | Sonnet | a new browser test in `web/browser-tests/`; `web/diya-gl.co.uk/public/cloud.js` |
 
-The videos batch records nothing (operator, 2026-12-21: "To keep quasar contained, instead of applying these long running video fixes in quasar, board tasks where the time expensive videos occur"). It fixes each visual-review fail that a crop or another frame of the existing recording can fix, then runs `npm run video:walkthrough`, `visual-review` and `ui-ux-pro-max` on those frames. Six fails need a new recording: REC1 to REC6 on `NEXT.md`, blocked on this set. For those, the batch fixes only the scene script (`videos/<id>.json`), so the recording made from `main` after the deploy is right the first time.
+The videos batch fixes each visual-review fail of its ids by a crop or another frame of the existing recording, then records REC4 after LOOK3, because LOOK3's commits already change `start-company-books`. Each rec batch fixes its scene script, records on its worker on the simulator lane (`new-cloud-session.sh creds <codename>` first when the narration needs AWS), takes its frames with `npm run video:walkthrough -- --id <id>`, and returns the recording on its branch under `docs-out/`, which never lands. Each batch runs `visual-review` and `ui-ux-pro-max` on its own frames. At assembly, the coordinator uploads each new recording under a new id with the `video-publish` skill, on the laptop where the YouTube credentials are, and writes the ids into both copies of `publish.json` as one commit.
+
+EDG3 first checks whether `diyaGlPut.js` can read the company and the period from the book it receives. If it can, the server writes them with the client that saved, and no client changes. If it cannot, the receipt batch adds the fields to `submitPut` in `cloud.js` after NMK19's proof. No page shows the new fields until EDG4.
 
 No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts table are generated at assembly.
 
@@ -90,13 +104,13 @@ State: pending.
    - TD51: the next prod snapshot publishes the same charts as the one before the deploy.
    - TD55: the next scheduled prod probe run is green.
    - LOOK3, YT4, NMK8, YT3: `AWS_PROFILE=diya-submit-prod npm run video:embed-check` reads every embed playable.
+   - EDG3: on prod, `GET /api/v1/books` returns the company, the period and the saving place of a book saved after the deploy.
    - NMK19: the spreadsheets PR's browser test passes, and on diya-gl.co.uk a receipt's link opens the account copy after the browser copy is cleared.
 
 ## After the deploy
 
 - TD44: delete the `refs/remotes/cloud-*` refs, then print the operator's `git gc --prune=now`.
-- REC1 to REC6 (`NEXT.md`): the six recordings, one at a time, from `main` after this set is on it; their `publish.json` changes ride one pull request outside this set.
-- The old YouTube ids of LOOK3, YT4, NMK8 and YT3: search listings, private documents and mail for each id, then give the list to the operator, whose step the deletion is.
+- The old YouTube ids of LOOK3, YT4, NMK8, YT3 and REC1 to REC6: search listings, private documents and mail for each id, then give the list to the operator, whose step the deletion is.
 
 ## When the set branch fails
 
