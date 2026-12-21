@@ -1627,9 +1627,7 @@ describe("the description YouTube gets", () => {
   });
 
   test("each Companies House and VAT video lands on a page under web/public", () => {
-    const familyVideos = real.videos.filter(
-      (video) => ["companies-house", "vat"].includes(video.group) && video.id !== "chatgpt-plugin-review-test-cases",
-    );
+    const familyVideos = real.videos.filter((video) => ["companies-house", "vat"].includes(video.group));
     expect(familyVideos.length).toBeGreaterThan(20);
     for (const video of familyVideos) {
       expect(video.landingPath, video.id).toMatch(/^\/[a-z0-9/._-]+\.html$/i);

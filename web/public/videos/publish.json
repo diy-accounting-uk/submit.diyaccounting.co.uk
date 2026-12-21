@@ -12591,7 +12591,7 @@
     },
     {
       "id": "chatgpt-plugin-review-test-cases",
-      "group": "vat",
+      "group": "account",
       "publish": true,
       "pipelineVersion": 10,
       "videoFile": "target/videos/os18d-review-test-cases/os18d-chatgpt-review-test-cases-3.webm",
