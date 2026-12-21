@@ -343,6 +343,10 @@ describe("ensureArtifact for a locally recorded entry", () => {
 });
 
 describe("columnCropFilter", () => {
+  it("keeps the whole frame of a portrait viewport narrower than the column", () => {
+    expect(columnCropFilter({ viewport: { width: 360, height: 640 } })).toBe("");
+  });
+
   it("crops a submit-site recording to a centred content column", () => {
     expect(columnCropFilter({ viewport: { width: 1920, height: 1080 } })).toBe(
       "crop=trunc(iw*1000/1920/2)*2:ih:(iw-trunc(iw*1000/1920/2)*2)/2:0,",

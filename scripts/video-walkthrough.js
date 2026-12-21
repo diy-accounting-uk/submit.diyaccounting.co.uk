@@ -334,9 +334,9 @@ function ffmpegProbeDurationMs(ffmpeg, mp4Path) {
   return (Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3])) * 1000;
 }
 
-/** True for a script whose page is wider than the content column: another tool's page (localApp) or a full-width page of the site (fullWidthFrames). */
+/** True for a script whose frame is not cropped to the content column: another tool's page (localApp), a full-width page of the site (fullWidthFrames), or a viewport no wider than the column (a portrait Short). */
 export function keepsFullFrame(script) {
-  return Boolean(script.localApp) || script.fullWidthFrames === true;
+  return Boolean(script.localApp) || script.fullWidthFrames === true || script.viewport.width <= CONTENT_COLUMN_CSS_PX;
 }
 
 /**
