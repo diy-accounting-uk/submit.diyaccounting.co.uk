@@ -33,6 +33,8 @@ services = [
   "bigquery.googleapis.com",
   "bigquerydatatransfer.googleapis.com",
   "youtube.googleapis.com",
+  # YouTube Analytics (traffic sources, watch time, end-screen clicks) for the token that scripts/youtube-upload.js holds.
+  "youtubeanalytics.googleapis.com",
   "googleads.googleapis.com",
   # Data Manager (infra/google/ads/ads-conversions-upload.js): events:ingest for paid conversions.
   "datamanager.googleapis.com",
