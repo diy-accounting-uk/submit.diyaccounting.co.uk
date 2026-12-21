@@ -506,6 +506,8 @@ Facts from the earlier options that still hold:
 | NMK14 | Income Tax videos, guide and help on the three routes | submit | Sonnet | ~20 files and 14 recordings | NMK11, NMK13 for two scripts |
 | NMK15 | The Income Tax availability row and the ITSA questionnaire pass | submit, private | Sonnet | ~3 files | NMK11 |
 | NMK16 | Each receipt links its DIYA-GL book, with the browser-expiry warning, on the receipt page, in the receipts list and in the receipt email | both | Sonnet | ~8 files | NMK1, NMK6 |
+| NMK17 | The VAT form's two notices become one that names the digital link (operator, 2026-12-21; brief on `NEXT.md`) | submit | Sonnet | ~5 files | none |
+| NMK18 | A way back to the VAT form from the DIYA-GL book that the form links to (operator, 2026-12-21; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~8 files | none |
 
 Order:
 
