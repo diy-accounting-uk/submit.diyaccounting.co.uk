@@ -6,12 +6,18 @@
 // and, for an area page, its group — this module holds the one copy of the markup and the
 // manifest handling that all six pages share.
 
-import { walkthroughElement, wireWalkthrough, openSceneFromHash, sceneForHash, sceneAnchor } from "./video-walkthrough.js";
+import {
+  walkthroughElement,
+  wireWalkthrough,
+  openSceneFromHash,
+  sceneForHash,
+  sceneAnchor,
+  videoEmbedIframe,
+} from "./video-walkthrough.js";
 import { fetchActivityListing } from "../lib/services/content-listing.js";
 import { videoHeading } from "../lib/guide-journeys.js";
 
 const MANIFEST_URL = "videos/publish.json";
-const EMBED_BASE = "https://www.youtube-nocookie.com/embed/";
 const THUMBNAIL_BASE = "https://i.ytimg.com/vi/";
 
 const GROUP_LABELS = {
@@ -97,16 +103,6 @@ function shareLink(video) {
   return new URL(areaLinkHref(video), window.location.href).toString();
 }
 
-function embedElement(video) {
-  const iframe = document.createElement("iframe");
-  iframe.src = `${EMBED_BASE}${encodeURIComponent(video.videoId)}?autoplay=1`;
-  iframe.title = videoHeading(video.title);
-  iframe.allow = "autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-  iframe.referrerPolicy = "strict-origin-when-cross-origin";
-  iframe.allowFullscreen = true;
-  return iframe;
-}
-
 function sectionElement(video) {
   const section = document.createElement("section");
   section.className = "video-section";
@@ -135,7 +131,7 @@ function sectionElement(video) {
   playIcon.setAttribute("aria-hidden", "true");
   facade.append(poster, playIcon);
   facade.addEventListener("click", () => {
-    const iframe = embedElement(video);
+    const iframe = videoEmbedIframe(video.videoId, videoHeading(video.title));
     facade.replaceWith(iframe);
     iframe.focus();
   });

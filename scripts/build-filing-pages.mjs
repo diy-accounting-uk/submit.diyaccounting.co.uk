@@ -4,10 +4,10 @@
 
 // @capability SITE-32 Write a landing page for each filing that is production on prod, and the article pages
 // - **Use when:** a filing goes to production, its price or its steps change, or a page must answer the search query for that filing.
-// - **Does:** build-filing-pages.mjs reads scripts/filing-pages.toml and writes one static page for each entry whose activity is listed on prod and whose web form is production in AVAILABILITY. A page holds an h1 that is the query, what the reader needs, the steps with the screenshots of the guide, the price from the catalogue, the due date with its source quote, the video and the action. A second entry kind, the article in the same data file, writes a page that is not one filing: sections of text, lists, the status of a filing from AVAILABILITY and the quotes of source files, and a form that a module script fills in (the VAT penalty calculator). A third entry kind, the comparison, writes a table of tools sorted by price from web/public/compare/vendors.toml, with our own row priced from the catalogue. The committed pages are checked against this render.
+// - **Does:** build-filing-pages.mjs reads scripts/filing-pages.toml and writes one static page for each entry whose activity is listed on prod and whose web form is production in AVAILABILITY. A page holds an h1 that is the query, what the reader needs, the steps with the screenshots of the guide, the price from the catalogue, the due date with its source quote, the video and the action. A task page in TASK_PAGE_VIDEO_ACTIVITIES embeds its published video under the first answer, as a facade that widgets/task-page-video.js swaps for the youtube-nocookie player on play. A second entry kind, the article in the same data file, writes a page that is not one filing: sections of text, lists, the status of a filing from AVAILABILITY and the quotes of source files, and a form that a module script fills in (the VAT penalty calculator). A third entry kind, the comparison, writes a table of tools sorted by price from web/public/compare/vendors.toml, with our own row priced from the catalogue. The committed pages are checked against this render.
 // - **Run:** `npm run build:filing-pages`; `npx vitest run web/unit-tests/filingPages.test.js`
 // - **Entry:** `scripts/build-filing-pages.mjs:renderFilingPage`; `scripts/build-filing-pages.mjs:filingPagesToWrite`; `scripts/build-filing-pages.mjs:renderArticlePage`; `scripts/build-filing-pages.mjs:renderComparisonPage`
-// - **Files:** scripts/build-filing-pages.mjs, scripts/filing-pages.toml, web/unit-tests/filingPages.test.js, web/public/vat-return-from-a-spreadsheet.html, web/public/micro-entity-accounts.html, web/public/small-company-accounts.html, web/public/dormant-company-accounts.html, web/public/confirmation-statement.html, web/public/hmrc-company-tax-return-service-closed.html, web/public/company-accounts-by-software-from-april-2028.html, web/public/making-tax-digital-income-tax-over-30000.html, web/public/vat-return-due-date-and-penalty-points.html, web/public/lib/vat/penalty-rules.js, web/public/lib/vat/penalty-calculator.js, web/unit-tests/vatPenaltyRules.test.js, web/public/mtd-income-tax-checker.html, web/public/lib/itsa/scope-rules.js, web/public/lib/itsa/scope-checker.js, web/public/embed/mtd-income-tax-checker.html, web/public/embed/mtd-income-tax-checker.js, web/public/embed/mtd-income-tax-checker-frame.js, web/unit-tests/itsaScopeRules.test.js, web/public/compare/vendors.toml, web/public/mtd-vat-bridging-software-compared.html, web/public/company-accounts-filing-software-compared.html
+// - **Files:** scripts/build-filing-pages.mjs, scripts/filing-pages.toml, web/unit-tests/filingPages.test.js, web/public/vat-return-from-a-spreadsheet.html, web/public/micro-entity-accounts.html, web/public/small-company-accounts.html, web/public/dormant-company-accounts.html, web/public/confirmation-statement.html, web/public/hmrc-company-tax-return-service-closed.html, web/public/company-accounts-by-software-from-april-2028.html, web/public/making-tax-digital-income-tax-over-30000.html, web/public/vat-return-due-date-and-penalty-points.html, web/public/lib/vat/penalty-rules.js, web/public/lib/vat/penalty-calculator.js, web/unit-tests/vatPenaltyRules.test.js, web/public/mtd-income-tax-checker.html, web/public/lib/itsa/scope-rules.js, web/public/lib/itsa/scope-checker.js, web/public/embed/mtd-income-tax-checker.html, web/public/embed/mtd-income-tax-checker.js, web/public/embed/mtd-income-tax-checker-frame.js, web/unit-tests/itsaScopeRules.test.js, web/public/compare/vendors.toml, web/public/mtd-vat-bridging-software-compared.html, web/public/company-accounts-filing-software-compared.html, web/public/company-filing-deadlines.html, web/public/widgets/task-page-video.js, web/browser-tests/taskPageVideo.browser.test.js
 // - **Keywords:** filing page, landing page, vat return from a spreadsheet, micro-entity accounts, small company accounts, dormant accounts, confirmation statement, search, seo, generated page
 // - **Related:** SITE-14, SITE-31
 // @end-capability
@@ -21,6 +21,7 @@ import prettier from "prettier";
 import TOML from "@iarna/toml";
 import { getActivityPrices, getBundlePrices, isActivityListedInEnvironment, parseCatalog } from "../app/services/productCatalog.js";
 import { AREA_PAGES } from "../web/public/widgets/video-pages.js";
+import { videoHeading } from "../web/public/lib/guide-journeys.js";
 import { AVAILABILITY, QUARTERLY_FACT, availabilityStatus } from "./build-mtd-calendar.mjs";
 import { FREQUENCIES } from "../web/public/lib/vat/penalty-rules.js";
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
@@ -151,6 +152,62 @@ function stepHtml(scene, id) {
   return `<li class="guide-step" id="${id}"><div class="guide-step-header"><h3 class="guide-step-title">${escapeHtml(scene.headline)}</h3></div>${image}<p class="guide-caption">${escapeHtml(scene.instruction ?? scene.caption)}</p></li>`;
 }
 
+const YOUTUBE_THUMBNAIL_BASE = "https://i.ytimg.com/vi/";
+const YOUTUBE_WATCH_BASE = "https://www.youtube.com/watch?v=";
+const TASK_VIDEO_SECTION = { id: "watch-the-video", heading: "Watch the video" };
+
+// The catalogue activity of each task page that embeds a video. The page embeds the first
+// published video in publish.json whose landingPath is the page or whose catalogueActivity is this
+// activity, and no video when none is published. Dormant accounts and the 2028 change file on the
+// micro-entity form; the deadlines lookup's due-list has no video yet.
+export const TASK_PAGE_VIDEO_ACTIVITIES = {
+  "confirmation-statement.html": "file-confirmation-statement",
+  "micro-entity-accounts.html": "file-micro-entity-accounts",
+  "small-company-accounts.html": "file-small-company-accounts",
+  "dormant-company-accounts.html": "file-micro-entity-accounts",
+  "company-accounts-by-software-from-april-2028.html": "file-micro-entity-accounts",
+  "company-filing-deadlines.html": "due-list",
+};
+
+/** The published video a task page embeds, or null. */
+export function taskPageVideo(file, manifest) {
+  const activity = TASK_PAGE_VIDEO_ACTIVITIES[file];
+  if (!activity) return null;
+  return (
+    manifest.videos.find(
+      (video) => video.publish && video.videoId && (video.landingPath === `/${file}` || video.catalogueActivity === activity),
+    ) ?? null
+  );
+}
+
+function guideHasAnchor(id) {
+  return readFileSync(join(PUBLIC_DIRECTORY, "guide.html"), "utf8").includes(`id="${id}"`);
+}
+
+/** The block under a task page's first answer: the video's facade and a link to its steps in the guide. */
+function taskVideoHtml(video) {
+  if (!video) return "";
+  if (!guideHasAnchor(video.id)) throw new Error(`guide.html has no section ${video.id} for the embedded video`);
+  const title = escapeHtml(videoHeading(video.title.replace(/ \| DIY Accounting Submit$/, "")));
+  const id = escapeHtml(encodeURIComponent(video.videoId));
+  return `
+      <div class="form-container task-video">
+        <h2 id="${TASK_VIDEO_SECTION.id}">${TASK_VIDEO_SECTION.heading}</h2>
+        <div class="video-frame">
+          <button type="button" class="video-facade" data-video-id="${id}" data-video-title="${title}" aria-label="Play video: ${title}">
+            <img src="${YOUTUBE_THUMBNAIL_BASE}${id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360" />
+            <span class="video-facade-play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p>The same steps, with screenshots, are in the <a href="guide.html#${escapeHtml(video.id)}">guide</a>. You can also <a href="${YOUTUBE_WATCH_BASE}${id}" rel="noopener">watch it on YouTube</a>.</p>
+      </div>
+`;
+}
+
+function taskVideoScript(video) {
+  return video ? `\n    <script type="module" src="widgets/task-page-video.js"></script>` : "";
+}
+
 function videoLinkHtml(video) {
   const areaPage = AREA_PAGES[video.group];
   const title = video.title.replace(/ \| DIY Accounting Submit$/, "");
@@ -273,7 +330,9 @@ export function renderFilingPage(page, pages, catalog, manifest, sources, compar
   if (!video || !Array.isArray(video.walkthrough)) throw new Error(`${page.file}: no walkthrough for video ${page.video}`);
   const scenes = [...(page.lead_steps ?? []), ...video.walkthrough];
   const steps = scenes.map((scene, index) => stepHtml(scene, `step-${index + 1}`)).join("");
+  const embedded = taskPageVideo(page.file, manifest);
   const sections = [
+    ...(embedded ? [TASK_VIDEO_SECTION] : []),
     { id: "what-you-need-before-you-start", heading: "What you need before you start" },
     { id: "the-steps", heading: "The steps" },
     { id: "price", heading: "Price" },
@@ -288,7 +347,7 @@ export function renderFilingPage(page, pages, catalog, manifest, sources, compar
         ${summaryFactsHtml(page, catalog, video)}
         ${tocHtml(sections)}
       </div>
-
+${taskVideoHtml(embedded)}
       <div class="form-container">
         <h2 id="what-you-need-before-you-start">What you need before you start</h2>
         <ul>${page.before.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
@@ -318,7 +377,7 @@ ${correctHtml(page)}
         <p>Each filing and the ways to file it are in the <a href="mtd-calendar.html#availability">availability table</a>.</p>
       </div>
 `;
-  return renderPageShell(page, main);
+  return renderPageShell(page, main, taskVideoScript(embedded));
 }
 
 const HMRC_SOFTWARE_LISTS = {
@@ -473,8 +532,9 @@ function articleSectionHtml(section, sources, id, closingHtml = "") {
  * The HTML of one article page, before formatting.
  * @param {object} article an entry of the article list in filing-pages.toml
  */
-export function renderArticlePage(article, sources) {
-  const used = new Set();
+export function renderArticlePage(article, sources, manifest = loadManifest()) {
+  const embedded = taskPageVideo(article.file, manifest);
+  const used = new Set([TASK_VIDEO_SECTION.id]);
   const listed = article.section.map((section) => ({ id: sectionId(section.heading, used), heading: section.heading }));
   const submitIndex = article.section.findIndex((section) => section.heading === "What Submit files");
   const button = `<p><a class="btn" href="${escapeHtml(article.action.href)}">${escapeHtml(article.action.label)}</a></p>`;
@@ -493,14 +553,16 @@ export function renderArticlePage(article, sources) {
     ? `\n    <script src="widgets/listed-activity.js"></script>`
     : "";
   const scripts =
-    (article.script ? `\n    <script type="module" src="${escapeHtml(article.script)}"></script>` : "") + listedActivityScript;
+    (article.script ? `\n    <script type="module" src="${escapeHtml(article.script)}"></script>` : "") +
+    listedActivityScript +
+    taskVideoScript(embedded);
   const main = `
       <div class="form-container">
         <p>${inlineHtml(article.summary)}</p>
         ${button}
-        ${tocHtml(listed)}
+        ${tocHtml([...(embedded ? [TASK_VIDEO_SECTION] : []), ...listed])}
       </div>
-${sections}${closing}`;
+${taskVideoHtml(embedded)}${sections}${closing}`;
   return renderPageShell(article, main, scripts);
 }
 
@@ -655,12 +717,12 @@ export async function renderFilingPages(
   return rendered;
 }
 
-export async function renderArticlePages(articles = loadArticles(), sources = loadSources()) {
+export async function renderArticlePages(articles = loadArticles(), sources = loadSources(), manifest = loadManifest()) {
   const rendered = new Map();
   for (const article of articles) {
     const path = filingPagePath(article);
     const config = (await prettier.resolveConfig(path)) ?? {};
-    rendered.set(article.file, await prettier.format(renderArticlePage(article, sources), { ...config, filepath: path }));
+    rendered.set(article.file, await prettier.format(renderArticlePage(article, sources, manifest), { ...config, filepath: path }));
   }
   return rendered;
 }

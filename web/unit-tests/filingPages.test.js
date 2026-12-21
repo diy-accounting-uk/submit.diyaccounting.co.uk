@@ -24,6 +24,8 @@ import {
   yearPence,
   renderFilingPages,
   renderCt600ScopePages,
+  TASK_PAGE_VIDEO_ACTIVITIES,
+  taskPageVideo,
 } from "../../scripts/build-filing-pages.mjs";
 import { CT600_FILES, CT600_NOT_FILED, HMRC_CT_SOFTWARE_LIST } from "../../app/services/ct600Scope.js";
 import { formatIsoDate, loadSources } from "../../scripts/tax-sources.mjs";
@@ -149,6 +151,44 @@ describe("filing pages", () => {
       expect(home, page.file).toContain(`href="${page.file}"`);
       expect(chrome, page.file).toContain(`target: "${page.file}"`);
       expect(spreadsheets, page.file).toContain(`href="${page.file}"`);
+    }
+  });
+});
+
+describe("the video a task page embeds", () => {
+  const video = (id, fields) => ({ id, publish: true, videoId: `yt-${id}`, ...fields });
+
+  test("is the first published video whose landing path is the page or whose activity is the page's", () => {
+    const manifest = {
+      videos: [
+        video("unpublished", { publish: false, landingPath: "/micro-entity-accounts.html" }),
+        video("other", { catalogueActivity: "file-small-company-accounts" }),
+        video("by-activity", { catalogueActivity: "file-micro-entity-accounts" }),
+        video("short", { catalogueActivity: "file-micro-entity-accounts" }),
+      ],
+    };
+    expect(taskPageVideo("micro-entity-accounts.html", manifest).id).toBe("by-activity");
+    expect(taskPageVideo("dormant-company-accounts.html", manifest).id).toBe("by-activity");
+  });
+
+  test("is none for a page whose activity has no published video, or a page outside the map", () => {
+    const manifest = { videos: [video("vat", { landingPath: "/vat-return-from-a-spreadsheet.html", catalogueActivity: "submit-vat" })] };
+    expect(taskPageVideo("company-filing-deadlines.html", manifest)).toBeNull();
+    expect(taskPageVideo("vat-return-from-a-spreadsheet.html", manifest)).toBeNull();
+  });
+
+  test("each page with a published video embeds its facade, and each page without one embeds nothing", () => {
+    const manifest = loadManifest();
+    for (const file of Object.keys(TASK_PAGE_VIDEO_ACTIVITIES)) {
+      const html = readFileSync(join("web/public", file), "utf8");
+      const chosen = taskPageVideo(file, manifest);
+      if (chosen) {
+        expect(html, file).toContain(`data-video-id="${chosen.videoId}"`);
+        expect(html, file).toContain(`href="guide.html#${chosen.id}"`);
+        expect(html, file).not.toContain("<iframe");
+      } else {
+        expect(html, file).not.toContain('class="form-container task-video"');
+      }
     }
   });
 });
