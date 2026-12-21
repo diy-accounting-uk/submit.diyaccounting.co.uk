@@ -74,7 +74,7 @@ Each wave branch of a repository branches from the gated tip of the wave before 
 
 YT19's `/go/<id>` target is the task page of each video, with the video's `utm_campaign` (YT1's tag). YT20's ask follows the filed result and lasts 3 to 5 seconds. YT21's end card is 10 to 20 seconds with the slots of a YouTube end screen left clear, and one "Next: <video>" line at the last chapter.
 
-State: landed 2026-12-21 on `claude/quartz-w01` e529db024 (yt11 21d50efa6, engage b37435048, yt11-look e529db024; signed from anvil's merges 3300edec0, 47519903e, 597468fff, content proofs empty). Gate running: anvil on 597468fff (content-scan, file-sizes, bundle, npm-test, mcp-test, browser-tests, prettier, eslint, helpBehaviour-simulator; passed on 3300edec0); maven-verify and spotless on the laptop (Maven Central answers the worker VM with HTTP 429), log scratchpad w01-mvn.log. ETA on prod about 15:00Z. NMK8's eight scene scripts (`assistant-vat-handoff`, `short-submit-return`, `submit-return`, `vat-from-books`, `vat-from-excel-company`, `vat-from-excel-self-employed`, `vat-hmrc-assist`, `view-return`) are left out of engage, and the integrator adds the steps to them after NMK8 is on `main`. ETA on prod: about 2026-12-21 13:00Z.
+State: gated 39bbbf407 (2026-12-21). Landings yt11 21d50efa6, engage b37435048, yt11-look e529db024, gate fix 39bbbf407 (signed from anvil's 3300edec0, 47519903e, 597468fff, 6a3ab233e). Gate on that tree: anvil's batch-check without docker (npm-test, mcp-test, browser-tests 2010 s, prettier, the eslint gates), helpBehaviour-simulator 2 passed, video and scripts vitest 4520 passed; laptop maven-verify 777 tests and spotless pass. NMK8's eight scene scripts (`assistant-vat-handoff`, `short-submit-return`, `submit-return`, `vat-from-books`, `vat-from-excel-company`, `vat-from-excel-self-employed`, `vat-hmrc-assist`, `view-return`) are left out of engage, and the integrator adds the steps to them after NMK8 is on `main`. ETA on prod: about 2026-12-21 13:00Z.
 
 **W2**
 
@@ -86,7 +86,7 @@ State: landed 2026-12-21 on `claude/quartz-w01` e529db024 (yt11 21d50efa6, engag
 
 Each new or changed script carries W1's caption, ask and end card. `videos/short-submit-return.json` follows NMK8 when NMK8 is on `main` first.
 
-State: building. Dispatched 2026-12-21 from `claude/quartz-w01` e529db024, before W1's gate ends (a gate fix reaches each batch as a diff before it lands): shorts to flint (`yt4-shorts`), new-videos to maple (`yt3-yt13-new-videos`), thumbs to dusk (`yt10-thumbs`). Integrator: anvil, after its W1 gate.
+State: gated b3ac6afc0 (2026-12-21) on `claude/quartz-w02` (from W1's gated 39bbbf407) at b3ac6afc0, signed from anvil's chain to e82e5a15e (tree equal): YT10 a82ddf9b9, YT4 b37e9a574, the Companies House Check again fix 4cb1d8a09, main with NMK8 f2acd73a0 and its engagement steps 67c0ff77f, YT3 and YT13 f8c06a7af, the PSC Check again adf92176e, the waiting note eef4225b7, dusk's review fixes 97219e50d and b3ac6afc0. anvil's gate on e82e5a15e passed (batch-check without Maven and docker, browser tests 2077 s, helpBehaviour, companiesHouse and fileConfirmationStatement simulator suites, the Welsh proof 76 pages, 0 findings); the laptop's maven-verify (778 tests, BUILD SUCCESS) and spotless passed on b3ac6afc0.
 
 **W3**
 
@@ -95,7 +95,7 @@ State: building. Dispatched 2026-12-21 from `claude/quartz-w01` e529db024, befor
 | locale | YT24 | Sonnet | the `localizations` of `web/public/videos/publish.json`, from a lake read of `v_campaign_channels_daily` by CloudFront country (the laptop runs the read; the worker gets the countries) |
 | look | the look wave | Sonnet | a trial recording on the simulator lane of one Short (portrait) and one new video (the caption, the ask, the end card); `visual-review` of YT11's pages at 1440, 390 and 320 pixels and of the thumbnails; `ui-ux-pro-max` on the task pages |
 
-State: pending.
+State: locale landed (YT24, 18d0a52db on `claude/quartz-w02`); the look wave builds on e82e5a15e: maple `look-recordings` (trial recordings and their visual review), dusk `look-pages` (screenshots, visual-review, ui-ux-pro-max).
 
 ### spreadsheets
 

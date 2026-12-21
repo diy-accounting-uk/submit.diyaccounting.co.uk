@@ -1073,10 +1073,10 @@ async function initializePage() {
 
   // Support URL-based period initialization (for testing/deep linking)
   if (periodStart) {
-    document.getElementById("periodStart").value = periodStart;
+    setPeriodDate(document.getElementById("periodStart"), periodStart);
   }
   if (periodEnd) {
-    document.getElementById("periodEnd").value = periodEnd;
+    setPeriodDate(document.getElementById("periodEnd"), periodEnd);
   }
   if (periodKey) {
     document.getElementById("periodKey").value = periodKey;
@@ -1179,6 +1179,13 @@ window.handleFormSubmission = handleFormSubmission;
 window.calculateTotalVatDue = calculateTotalVatDue;
 window.calculateNetVatDue = calculateNetVatDue;
 window.collect9BoxData = collect9BoxData;
+
+// A period date set by code fires change as a typed date does, so every part of the page that shows the
+// period (the quick entry links, the workbook picture, the obligation choice, HMRC Assist) follows it.
+function setPeriodDate(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
 
 // Helper function that runs immediately if DOM is ready, otherwise waits for DOMContentLoaded
 // This ensures compatibility with both browser loading and test environments
@@ -1358,7 +1365,8 @@ onDOMReady(async function () {
           const field = document.getElementById(fieldId);
           // Only restore if field is empty (don't override URL params)
           if (field && !field.value) {
-            field.value = draft[fieldId];
+            if (fieldId === "periodStart" || fieldId === "periodEnd") setPeriodDate(field, draft[fieldId]);
+            else field.value = draft[fieldId];
             restored = true;
           }
         }
