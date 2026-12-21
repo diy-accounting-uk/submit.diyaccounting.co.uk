@@ -278,3 +278,30 @@ test("a link to an id inside a closed post or guide opens it, on load and on a l
   await expect(page.locator("#submit-brand")).toHaveAttribute("open", "");
   expect(await inView(page, "#submit-brand-title")).toBe(true);
 });
+
+test("a post with screenshots shows each one with its alt text and a download of its size, and shares the first", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.canShare = () => true;
+    navigator.share = async (payload) => {
+      window.__shared.push({ ...payload, files: (payload.files ?? []).map((file) => ({ name: file.name, size: file.size })) });
+    };
+  });
+  await openPage(page, context, "/#submit-ltd-micro-entity");
+  const set = page.locator("#submit-ltd-micro-entity");
+  await expect(set).toHaveAttribute("open", "");
+  await expect(set.locator(".set-screens-title")).toHaveText("Screenshots, 5");
+  const first = set.locator(".set-screens figure").first();
+  await expect(first.locator("img")).toHaveAttribute("src", "screens/submit-ltd-micro-entity/1-look-up-the-company.png");
+  await expect(first.locator("img")).toHaveAttribute("alt", /^Step 1 of 7, look up the company/);
+  await expect(first.locator("figcaption a")).toHaveText("1080 × 1350 PNG");
+  expect(await first.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth))).toBe(1080);
+  await set.locator(".native-share").click();
+  await expect.poll(() => page.evaluate(() => window.__shared.length)).toBe(1);
+  const payload = await page.evaluate(() => window.__shared[0]);
+  const shotBytes = fs.statSync(path.join(SITE_ROOT, "screens/submit-ltd-micro-entity/1-look-up-the-company.png")).size;
+  expect(payload.files).toEqual([{ name: "submit-ltd-micro-entity.png", size: shotBytes }]);
+});
