@@ -11,12 +11,12 @@
       "periodCoveredEnd": "2026-03-31",
       "defaultCurrency": "GBP",
       "entriesComment": "Subset: se-vat — extracted from BrickWork Pro Ltd master data",
-      "diya-gl:formatVersion": "diya-gl/1",
-      "diya-gl:engineVersion": "1.2.47+26b9e6ec",
-      "diya-gl:taxDataHash": "51bdff60e993",
-      "diya-gl:templateHash": "064605ae76ed",
-      "diya-gl:templateScorecard": "8015 passed, 0 warnings, 0 failed",
-      "diya-gl:reconciledCommit": "54e8731a91279975e61b1a232fbb67fda89515f0"
+      "diya-gl:formatVersion": "diya-gl/4",
+      "diya-gl:engineVersion": "1.2.119+4426fe073",
+      "diya-gl:taxDataHash": "0177a5a0eebc",
+      "diya-gl:templateHash": "5aefd14b9322",
+      "diya-gl:templateScorecard": "8189 passed, 0 warnings, 0 failed",
+      "diya-gl:reconciledCommit": "5be3f83c0e69ed4cb25bf57d63cf5a384492765f"
     },
     "entityInformation": {
       "organizationIdentifier": "BrickWork Pro Trading",
@@ -51,63 +51,77 @@
       "sales": {
         "4000": {
           "accountMainDescription": "Building work",
-          "diya-gl:column": "O"
+          "diya-gl:column": "O",
+          "diya-gl:accountClass": "income"
         },
         "4003": {
           "accountMainDescription": "Other income",
-          "diya-gl:column": "R"
+          "diya-gl:column": "R",
+          "diya-gl:accountClass": "income"
         }
       },
       "purchases": {
         "5000": {
           "accountMainDescription": "Building materials",
-          "diya-gl:column": "O"
+          "diya-gl:column": "O",
+          "diya-gl:accountClass": "expense"
         },
         "5001": {
           "accountMainDescription": "Sub-contractor services",
-          "diya-gl:column": "P"
+          "diya-gl:column": "P",
+          "diya-gl:accountClass": "expense"
         },
         "5101": {
           "accountMainDescription": "Employee wages (non-PAYE)",
-          "diya-gl:column": "S"
+          "diya-gl:column": "S",
+          "diya-gl:accountClass": "expense"
         },
         "5200": {
           "accountMainDescription": "Premises - site costs",
-          "diya-gl:column": "T"
+          "diya-gl:column": "T",
+          "diya-gl:accountClass": "expense"
         },
         "5400": {
           "accountMainDescription": "Repairs and maintenance",
-          "diya-gl:column": "X"
+          "diya-gl:column": "X",
+          "diya-gl:accountClass": "expense"
         },
         "5500": {
           "accountMainDescription": "Advertising",
-          "diya-gl:column": "Z"
+          "diya-gl:column": "Z",
+          "diya-gl:accountClass": "expense"
         },
         "5501": {
           "accountMainDescription": "General admin",
-          "diya-gl:column": "AA"
+          "diya-gl:column": "AA",
+          "diya-gl:accountClass": "expense"
         },
         "5601": {
           "accountMainDescription": "Motor vehicle expenses",
-          "diya-gl:column": "AC"
+          "diya-gl:column": "AC",
+          "diya-gl:accountClass": "expense"
         },
         "5700": {
           "accountMainDescription": "Insurance",
-          "diya-gl:column": "AD"
+          "diya-gl:column": "AD",
+          "diya-gl:accountClass": "expense"
         },
         "5800": {
           "accountMainDescription": "Legal and professional fees",
-          "diya-gl:column": "AF"
+          "diya-gl:column": "AF",
+          "diya-gl:accountClass": "expense"
         },
         "5900": {
           "accountMainDescription": "Fixed asset purchases",
-          "diya-gl:column": "AI"
+          "diya-gl:column": "AI",
+          "diya-gl:accountClass": "asset"
         }
       },
       "bank": {
         "1200": {
           "accountMainDescription": "Current account",
-          "accountType": "bank"
+          "accountType": "bank",
+          "diya-gl:accountClass": "asset"
         }
       }
     },
