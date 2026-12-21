@@ -17778,10 +17778,10 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/file-confirmation-statement-no-changes/file-confirmation-statement-no-changes.mp4",
-      "captionFile": "target/videos/file-confirmation-statement-no-changes/file-confirmation-statement-no-changes.vtt",
+      "sourceRun": 50855010605,
+      "sourceArtifact": "video-file-confirmation-statement-no-changes-simulator",
+      "videoFile": "target/videos/video-file-confirmation-statement-no-changes-simulator/file-confirmation-statement-no-changes.mp4",
+      "captionFile": "target/videos/video-file-confirmation-statement-no-changes-simulator/file-confirmation-statement-no-changes.vtt",
       "activity": "file-confirmation-statement",
       "title": "File a confirmation statement with no changes at Companies House",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-confirmation-statement-no-changes\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video files a confirmation statement (CS01) where nothing has changed: look up the company, check its officers and people with significant control on the register, keep every section as Companies House holds it, preview and file. A company files a confirmation statement at least every 12 months: https://www.gov.uk/running-a-limited-company/confirmation-statement It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
@@ -17813,7 +17813,124 @@
       },
       "landingPath": "/confirmation-statement.html",
       "tags": ["DIY Accounting", "file confirmation statement", "confirmation statement", "CS01", "no changes", "Companies House"],
-      "categoryId": "27"
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Which company?"
+        },
+        {
+          "startSeconds": 26,
+          "label": "Read the register"
+        },
+        {
+          "startSeconds": 61,
+          "label": "No changes"
+        },
+        {
+          "startSeconds": 76,
+          "label": "Confirm the directors"
+        },
+        {
+          "startSeconds": 100,
+          "label": "Preview"
+        },
+        {
+          "startSeconds": 123,
+          "label": "The filing"
+        }
+      ],
+      "videoId": "skW4hXrD1cE",
+      "walkthrough": [
+        {
+          "scene": "company-lookup",
+          "headline": "Which company?",
+          "caption": "Type the company number and look it up. Companies House shows when the next statement is due.",
+          "instruction": "Check the date the next confirmation statement is due.",
+          "startSeconds": 0,
+          "thumb": "videos/file-confirmation-statement-no-changes/company-lookup-thumb.webp",
+          "full": "videos/file-confirmation-statement-no-changes/company-lookup.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 502,
+          "fullWidth": 1000,
+          "fullHeight": 1048
+        },
+        {
+          "scene": "register",
+          "headline": "The register",
+          "caption": "Check the officers on the register.",
+          "instruction": "Check the directors and the people with significant control against what you know of the company.",
+          "startSeconds": 26,
+          "full": "videos/file-confirmation-statement-no-changes/company-lookup.webp",
+          "fullWidth": 1000,
+          "fullHeight": 1048
+        },
+        {
+          "scene": "authorise",
+          "headline": "Read the register",
+          "caption": "Type the company's authentication code. The register fills in the statement.",
+          "instruction": "Choose Read register data.",
+          "startSeconds": 35,
+          "thumb": "videos/file-confirmation-statement-no-changes/authorise-thumb.webp",
+          "full": "videos/file-confirmation-statement-no-changes/authorise.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 398,
+          "fullWidth": 1000,
+          "fullHeight": 830
+        },
+        {
+          "scene": "review",
+          "headline": "No changes",
+          "caption": "The statement is filled in from the register. Nothing has changed, so leave each section as it is.",
+          "instruction": "Leave each section as Companies House holds it when nothing has changed.",
+          "startSeconds": 61,
+          "thumb": "videos/file-confirmation-statement-no-changes/review-thumb.webp",
+          "full": "videos/file-confirmation-statement-no-changes/review.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 514,
+          "fullWidth": 1000,
+          "fullHeight": 1072
+        },
+        {
+          "scene": "directors",
+          "headline": "Confirm the directors",
+          "caption": "Give each director's other forenames and personal code. Confirm the company's future activities are lawful.",
+          "instruction": "Tick the lawful purpose statement and the confirmation.",
+          "startSeconds": 76,
+          "thumb": "videos/file-confirmation-statement-no-changes/directors-thumb.webp",
+          "full": "videos/file-confirmation-statement-no-changes/directors.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 512,
+          "fullWidth": 1000,
+          "fullHeight": 1068
+        },
+        {
+          "scene": "preview",
+          "headline": "Preview",
+          "caption": "Preview the statement as it will be filed. It confirms the register as it stands. Nothing is filed yet.",
+          "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
+          "startSeconds": 100,
+          "thumb": "videos/file-confirmation-statement-no-changes/preview-thumb.webp",
+          "full": "videos/file-confirmation-statement-no-changes/preview.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "result",
+          "headline": "The filing",
+          "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
+          "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
+          "startSeconds": 117,
+          "thumb": "videos/file-confirmation-statement-no-changes/result-thumb.webp",
+          "full": "videos/file-confirmation-statement-no-changes/result.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 500,
+          "fullWidth": 1000,
+          "fullHeight": 1042
+        }
+      ]
     },
     {
       "id": "file-confirmation-statement-with-changes",
@@ -17821,10 +17938,10 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/file-confirmation-statement-with-changes/file-confirmation-statement-with-changes.mp4",
-      "captionFile": "target/videos/file-confirmation-statement-with-changes/file-confirmation-statement-with-changes.vtt",
+      "sourceRun": 50857785682,
+      "sourceArtifact": "video-file-confirmation-statement-with-changes-simulator",
+      "videoFile": "target/videos/video-file-confirmation-statement-with-changes-simulator/file-confirmation-statement-with-changes.mp4",
+      "captionFile": "target/videos/video-file-confirmation-statement-with-changes-simulator/file-confirmation-statement-with-changes.vtt",
       "activity": "file-confirmation-statement",
       "title": "Confirmation statement with changes: new SIC codes, Companies House",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-confirmation-statement-with-changes\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video files a confirmation statement (CS01) that changes the company's details: read the register, change the SIC codes to what the company does now, confirm the directors, preview and file. A company files a confirmation statement at least every 12 months: https://www.gov.uk/running-a-limited-company/confirmation-statement It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
@@ -17856,7 +17973,124 @@
       },
       "landingPath": "/confirmation-statement.html",
       "tags": ["DIY Accounting", "confirmation statement", "confirmation statement with changes", "SIC code", "CS01", "Companies House"],
-      "categoryId": "27"
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Which company?"
+        },
+        {
+          "startSeconds": 27,
+          "label": "Read the register"
+        },
+        {
+          "startSeconds": 61,
+          "label": "Make the changes"
+        },
+        {
+          "startSeconds": 81,
+          "label": "Confirm the directors"
+        },
+        {
+          "startSeconds": 106,
+          "label": "Preview"
+        },
+        {
+          "startSeconds": 129,
+          "label": "The filing"
+        }
+      ],
+      "videoId": "gdnSyFcIkyw",
+      "walkthrough": [
+        {
+          "scene": "company-lookup",
+          "headline": "Which company?",
+          "caption": "Type the company number and look it up. Companies House shows when the next statement is due.",
+          "instruction": "Check the date the next confirmation statement is due.",
+          "startSeconds": 0,
+          "thumb": "videos/file-confirmation-statement-with-changes/company-lookup-thumb.webp",
+          "full": "videos/file-confirmation-statement-with-changes/company-lookup.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 502,
+          "fullWidth": 1000,
+          "fullHeight": 1048
+        },
+        {
+          "scene": "register",
+          "headline": "The register",
+          "caption": "Check the officers on the register.",
+          "instruction": "Check the directors and the people with significant control against what you know of the company.",
+          "startSeconds": 27,
+          "full": "videos/file-confirmation-statement-with-changes/company-lookup.webp",
+          "fullWidth": 1000,
+          "fullHeight": 1048
+        },
+        {
+          "scene": "authorise",
+          "headline": "Read the register",
+          "caption": "Type the company's authentication code. The register fills in the statement.",
+          "instruction": "Choose Read register data.",
+          "startSeconds": 35,
+          "thumb": "videos/file-confirmation-statement-with-changes/authorise-thumb.webp",
+          "full": "videos/file-confirmation-statement-with-changes/authorise.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 496,
+          "fullWidth": 1000,
+          "fullHeight": 1032
+        },
+        {
+          "scene": "changes",
+          "headline": "Make the changes",
+          "caption": "The statement is filled in from the register. Change what is out of date. The company now does design and software work, so its SIC codes change.",
+          "instruction": "Enter up to four SIC codes, separated by commas, for what the company does now.",
+          "startSeconds": 61,
+          "thumb": "videos/file-confirmation-statement-with-changes/changes-thumb.webp",
+          "full": "videos/file-confirmation-statement-with-changes/changes.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 514,
+          "fullWidth": 1000,
+          "fullHeight": 1072
+        },
+        {
+          "scene": "directors",
+          "headline": "Confirm the directors",
+          "caption": "Give each director's other forenames and personal code. Confirm the company's future activities are lawful.",
+          "instruction": "Tick the lawful purpose statement and the confirmation.",
+          "startSeconds": 81,
+          "thumb": "videos/file-confirmation-statement-with-changes/directors-thumb.webp",
+          "full": "videos/file-confirmation-statement-with-changes/directors.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 512,
+          "fullWidth": 1000,
+          "fullHeight": 1068
+        },
+        {
+          "scene": "preview",
+          "headline": "Preview",
+          "caption": "Preview the statement as it will be filed. The statement carries the new SIC codes. Nothing has gone to Companies House yet.",
+          "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
+          "startSeconds": 106,
+          "thumb": "videos/file-confirmation-statement-with-changes/preview-thumb.webp",
+          "full": "videos/file-confirmation-statement-with-changes/preview.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "result",
+          "headline": "The filing",
+          "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
+          "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
+          "startSeconds": 123,
+          "thumb": "videos/file-confirmation-statement-with-changes/result-thumb.webp",
+          "full": "videos/file-confirmation-statement-with-changes/result.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 500,
+          "fullWidth": 1000,
+          "fullHeight": 1042
+        }
+      ]
     },
     {
       "id": "accounts-deadline-late-filing-penalty",
@@ -17864,10 +18098,10 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/accounts-deadline-late-filing-penalty/accounts-deadline-late-filing-penalty.mp4",
-      "captionFile": "target/videos/accounts-deadline-late-filing-penalty/accounts-deadline-late-filing-penalty.vtt",
+      "sourceRun": 50861094498,
+      "sourceArtifact": "video-accounts-deadline-late-filing-penalty-simulator",
+      "videoFile": "target/videos/video-accounts-deadline-late-filing-penalty-simulator/accounts-deadline-late-filing-penalty.mp4",
+      "captionFile": "target/videos/video-accounts-deadline-late-filing-penalty-simulator/accounts-deadline-late-filing-penalty.vtt",
       "activity": "file-micro-entity-accounts",
       "title": "Late filing penalty, Companies House: file accounts by the deadline",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounts-deadline-late-filing-penalty\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. A private limited company files its annual accounts with Companies House 9 months after its financial year ends: https://www.gov.uk/prepare-file-annual-accounts-for-limited-company. Filing late costs a private limited company £150 up to 1 month late, £375 for 1 to 3 months, £750 for 3 to 6 months and £1,500 for more than 6 months, doubled when accounts are late 2 years in a row: https://www.gov.uk/annual-accounts/penalties-for-late-filing. This video looks up a company's accounts date and the days left, then files micro-entity accounts before the deadline. It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
@@ -17906,7 +18140,174 @@
         "micro-entity accounts",
         "Companies House"
       ],
-      "categoryId": "27"
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "When accounts are due"
+        },
+        {
+          "startSeconds": 37,
+          "label": "Which company?"
+        },
+        {
+          "startSeconds": 64,
+          "label": "The accounts"
+        },
+        {
+          "startSeconds": 105,
+          "label": "Approval"
+        },
+        {
+          "startSeconds": 125,
+          "label": "Preview"
+        },
+        {
+          "startSeconds": 143,
+          "label": "File it"
+        },
+        {
+          "startSeconds": 162,
+          "label": "The filing"
+        }
+      ],
+      "videoId": "rBJ7LErpBKI",
+      "walkthrough": [
+        {
+          "scene": "deadline",
+          "step": 0,
+          "headline": "9 months after the year end",
+          "caption": "A company files its accounts 9 months after its financial year ends.",
+          "instruction": "Open the company filing deadlines page.",
+          "startSeconds": 0,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-0-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/deadline-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 508,
+          "fullWidth": 1000,
+          "fullHeight": 1060
+        },
+        {
+          "scene": "deadline",
+          "step": 1,
+          "headline": "Look up the company",
+          "caption": "Look up the company to see its next accounts date.",
+          "instruction": "Enter the company name or number and choose Look up.",
+          "startSeconds": 8,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-1-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/deadline-1.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 508,
+          "fullWidth": 1000,
+          "fullHeight": 1060
+        },
+        {
+          "scene": "deadline",
+          "step": 4,
+          "headline": "The days left",
+          "caption": "Here are the accounts date and the days left.",
+          "instruction": "Read the date the accounts are due and the days left.",
+          "startSeconds": 16,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-4-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/deadline-4.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 494,
+          "fullWidth": 1000,
+          "fullHeight": 1030
+        },
+        {
+          "scene": "deadline",
+          "step": 5,
+          "headline": "Late filing penalty",
+          "caption": "Up to a month late costs a private company £150, rising to £1,500 after six months.",
+          "instruction": "File before the due date: Companies House charges a late filing penalty from the day after it.",
+          "startSeconds": 22,
+          "full": "videos/accounts-deadline-late-filing-penalty/deadline-4.webp",
+          "fullWidth": 1000,
+          "fullHeight": 1030
+        },
+        {
+          "scene": "company-lookup",
+          "headline": "Which company?",
+          "caption": "Type the company number and look it up. Companies House confirms the company name.",
+          "instruction": "Check that the company name is yours.",
+          "startSeconds": 37,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/company-lookup-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/company-lookup.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "accounts-form",
+          "headline": "The accounts",
+          "caption": "Set the accounting period. Enter this year's balance sheet, then last year's.",
+          "instruction": "Enter each balance sheet line for this year and then for last year.",
+          "startSeconds": 64,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/accounts-form-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/accounts-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "approval",
+          "headline": "Approval",
+          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
+          "instruction": "Tick each statement under Statements.",
+          "startSeconds": 100,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/approval-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/approval.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 398,
+          "fullWidth": 1000,
+          "fullHeight": 830
+        },
+        {
+          "scene": "preview",
+          "headline": "Preview",
+          "caption": "Preview the iXBRL accounts before anything is filed. These are the accounts as they will be filed. Nothing has gone to Companies House yet.",
+          "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
+          "startSeconds": 125,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/preview-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/preview.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "submit",
+          "headline": "File it",
+          "caption": "Type the company's authentication code. Filing costs one token.",
+          "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
+          "startSeconds": 143,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/submit-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/submit.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "result",
+          "headline": "The filing",
+          "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
+          "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
+          "startSeconds": 157,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/result-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/result.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        }
+      ],
+      "sections": {
+        "goingConcernSection": 123
+      }
     },
     {
       "id": "file-dormant-accounts",
@@ -17914,10 +18315,10 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/file-dormant-accounts/file-dormant-accounts.mp4",
-      "captionFile": "target/videos/file-dormant-accounts/file-dormant-accounts.vtt",
+      "sourceRun": 50863387337,
+      "sourceArtifact": "video-file-dormant-accounts-simulator",
+      "videoFile": "target/videos/video-file-dormant-accounts-simulator/file-dormant-accounts.mp4",
+      "captionFile": "target/videos/video-file-dormant-accounts-simulator/file-dormant-accounts.vtt",
       "activity": "file-micro-entity-accounts",
       "title": "File dormant accounts at Companies House online",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/file-dormant-accounts\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video files dormant company accounts: look up the company, tick that it was dormant throughout the period, give its share class and nominal value, enter the balance sheet, preview the iXBRL and file it. A dormant company still files annual accounts 9 months after its financial year ends: https://www.gov.uk/prepare-file-annual-accounts-for-limited-company It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
@@ -17949,7 +18350,134 @@
       },
       "landingPath": "/dormant-company-accounts.html",
       "tags": ["DIY Accounting", "file dormant accounts", "dormant company accounts", "dormant company", "Companies House"],
-      "categoryId": "27"
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Which company?"
+        },
+        {
+          "startSeconds": 29,
+          "label": "Dormant"
+        },
+        {
+          "startSeconds": 50,
+          "label": "The accounts"
+        },
+        {
+          "startSeconds": 91,
+          "label": "Approval"
+        },
+        {
+          "startSeconds": 112,
+          "label": "Preview"
+        },
+        {
+          "startSeconds": 131,
+          "label": "File it"
+        },
+        {
+          "startSeconds": 150,
+          "label": "The filing"
+        }
+      ],
+      "videoId": "ZVkSobDLI5s",
+      "walkthrough": [
+        {
+          "scene": "company-lookup",
+          "headline": "Which company?",
+          "caption": "Type the company number and look it up. Companies House confirms the company name.",
+          "instruction": "Check that the company name is yours.",
+          "startSeconds": 0,
+          "thumb": "videos/file-dormant-accounts/company-lookup-thumb.webp",
+          "full": "videos/file-dormant-accounts/company-lookup.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "dormant",
+          "headline": "Dormant",
+          "caption": "Say whether it ever traded. Give the share class and the nominal value of a share.",
+          "instruction": "Choose the share class and enter the nominal value of one share.",
+          "startSeconds": 29,
+          "thumb": "videos/file-dormant-accounts/dormant-thumb.webp",
+          "full": "videos/file-dormant-accounts/dormant.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 498,
+          "fullWidth": 1000,
+          "fullHeight": 1040
+        },
+        {
+          "scene": "accounts-form",
+          "headline": "The accounts",
+          "caption": "Set the accounting period. Enter this year's balance sheet, then last year's.",
+          "instruction": "Enter each balance sheet line for this year and then for last year.",
+          "startSeconds": 50,
+          "thumb": "videos/file-dormant-accounts/accounts-form-thumb.webp",
+          "full": "videos/file-dormant-accounts/accounts-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "approval",
+          "headline": "Approval",
+          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
+          "instruction": "Tick each statement under Statements.",
+          "startSeconds": 86,
+          "thumb": "videos/file-dormant-accounts/approval-thumb.webp",
+          "full": "videos/file-dormant-accounts/approval.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 398,
+          "fullWidth": 1000,
+          "fullHeight": 830
+        },
+        {
+          "scene": "preview",
+          "headline": "Preview",
+          "caption": "Preview the iXBRL accounts before anything is filed. The dormant accounts as they will be filed. Nothing has gone to Companies House yet.",
+          "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
+          "startSeconds": 112,
+          "thumb": "videos/file-dormant-accounts/preview-thumb.webp",
+          "full": "videos/file-dormant-accounts/preview.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "submit",
+          "headline": "File it",
+          "caption": "Type the company's authentication code. Filing costs one token.",
+          "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
+          "startSeconds": 131,
+          "thumb": "videos/file-dormant-accounts/submit-thumb.webp",
+          "full": "videos/file-dormant-accounts/submit.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "result",
+          "headline": "The filing",
+          "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
+          "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
+          "startSeconds": 145,
+          "thumb": "videos/file-dormant-accounts/result-thumb.webp",
+          "full": "videos/file-dormant-accounts/result.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        }
+      ],
+      "sections": {
+        "goingConcernSection": 109
+      }
     },
     {
       "id": "micro-entity-accounts-by-software-2028",
@@ -17957,10 +18485,10 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/micro-entity-accounts-by-software-2028/micro-entity-accounts-by-software-2028.mp4",
-      "captionFile": "target/videos/micro-entity-accounts-by-software-2028/micro-entity-accounts-by-software-2028.vtt",
+      "sourceRun": 50868330089,
+      "sourceArtifact": "video-micro-entity-accounts-by-software-2028-simulator",
+      "videoFile": "target/videos/video-micro-entity-accounts-by-software-2028-simulator/micro-entity-accounts-by-software-2028.mp4",
+      "captionFile": "target/videos/video-micro-entity-accounts-by-software-2028-simulator/micro-entity-accounts-by-software-2028.vtt",
       "activity": "file-micro-entity-accounts",
       "title": "Micro-entity accounts by software before web filing ends April 2028",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/micro-entity-accounts-by-software-2028\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. From April 2028 every UK company files its accounts at Companies House in iXBRL using commercial software, and the web and paper services close for accounts: https://www.gov.uk/government/news/companies-house-update-to-accounts-filing-from-april-2028. This video files micro-entity accounts as iXBRL through Submit: look up the company, enter the balance sheet, preview the iXBRL and file. It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
@@ -17992,7 +18520,134 @@
       },
       "landingPath": "/company-accounts-by-software-from-april-2028.html",
       "tags": ["DIY Accounting", "micro entity accounts", "iXBRL", "accounts software", "April 2028", "Companies House"],
-      "categoryId": "27"
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "What changes"
+        },
+        {
+          "startSeconds": 17,
+          "label": "Which company?"
+        },
+        {
+          "startSeconds": 45,
+          "label": "The accounts"
+        },
+        {
+          "startSeconds": 86,
+          "label": "Approval"
+        },
+        {
+          "startSeconds": 107,
+          "label": "Preview"
+        },
+        {
+          "startSeconds": 125,
+          "label": "File it"
+        },
+        {
+          "startSeconds": 144,
+          "label": "The filing"
+        }
+      ],
+      "videoId": "KJ3yDIoL5w0",
+      "walkthrough": [
+        {
+          "scene": "change",
+          "headline": "What changes",
+          "caption": "From April 2028 every company files its accounts using software. Companies House's web and paper services close for accounts.",
+          "instruction": "Read what changes in April 2028.",
+          "startSeconds": 0,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/change-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/change.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "company-lookup",
+          "headline": "Which company?",
+          "caption": "Type the company number and look it up. Companies House confirms the company name.",
+          "instruction": "Check that the company name is yours.",
+          "startSeconds": 17,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/company-lookup-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/company-lookup.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "accounts-form",
+          "headline": "The accounts",
+          "caption": "Set the accounting period. Enter this year's balance sheet, then last year's.",
+          "instruction": "Enter each balance sheet line for this year and then for last year.",
+          "startSeconds": 45,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/accounts-form-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/accounts-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "approval",
+          "headline": "Approval",
+          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
+          "instruction": "Tick each statement under Statements.",
+          "startSeconds": 81,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/approval-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/approval.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 398,
+          "fullWidth": 1000,
+          "fullHeight": 830
+        },
+        {
+          "scene": "preview",
+          "headline": "Preview",
+          "caption": "Preview the iXBRL accounts before anything is filed. This is the iXBRL that the software sends. Nothing has gone to Companies House yet.",
+          "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
+          "startSeconds": 107,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/preview-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/preview.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "submit",
+          "headline": "File it",
+          "caption": "Type the company's authentication code. Filing costs one token.",
+          "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
+          "startSeconds": 125,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/submit-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/submit.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "result",
+          "headline": "The filing",
+          "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
+          "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
+          "startSeconds": 138,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/result-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/result.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        }
+      ],
+      "sections": {
+        "goingConcernSection": 104
+      }
     },
     {
       "id": "vat-return-due-date",
@@ -18000,10 +18655,10 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/vat-return-due-date/vat-return-due-date.mp4",
-      "captionFile": "target/videos/vat-return-due-date/vat-return-due-date.vtt",
+      "sourceRun": 50872724116,
+      "sourceArtifact": "video-vat-return-due-date-simulator",
+      "videoFile": "target/videos/video-vat-return-due-date-simulator/vat-return-due-date.mp4",
+      "captionFile": "target/videos/video-vat-return-due-date-simulator/vat-return-due-date.vtt",
       "title": "VAT deadline: when your VAT return is due, 1 month and 7 days",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/vat-return-due-date\n\nDIY Accounting Submit sends VAT returns to HMRC under Making Tax Digital for 99p a month, with a free day pass to try it. A VAT return is usually due one calendar month and 7 days after the end of its period, and the payment must reach HMRC by the same date: https://www.gov.uk/vat-returns/deadlines. This video works out a VAT return due date, then asks HMRC under Making Tax Digital for VAT which periods it expects and when each VAT return is due. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. It's a real recording of the product, not a mockup. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
       "localizations": {
@@ -18034,7 +18689,63 @@
       },
       "landingPath": "/vat-return-due-date-and-penalty-points.html",
       "tags": ["DIY Accounting", "VAT deadline", "VAT return due date", "VAT return", "making tax digital VAT", "HMRC"],
-      "categoryId": "27"
+      "categoryId": "27",
+      "chapters": [
+        {
+          "startSeconds": 0,
+          "label": "Work out the due date"
+        },
+        {
+          "startSeconds": 32,
+          "label": "Ask HMRC"
+        },
+        {
+          "startSeconds": 61,
+          "label": "The due dates"
+        }
+      ],
+      "videoId": "UuYLm2BKs6g",
+      "walkthrough": [
+        {
+          "scene": "work-it-out",
+          "headline": "Work out the due date",
+          "caption": "Enter the last day of the VAT period. The return and the payment are both due by this date.",
+          "instruction": "Read the due date. The payment must reach HMRC by the same date.",
+          "startSeconds": 0,
+          "thumb": "videos/vat-return-due-date/work-it-out-thumb.webp",
+          "full": "videos/vat-return-due-date/work-it-out.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "obligations-form",
+          "headline": "Ask HMRC",
+          "caption": "Type the VAT registration number. The first request sends you to HMRC to grant access.",
+          "instruction": "Choose Retrieve obligations and grant access at HMRC.",
+          "startSeconds": 29,
+          "thumb": "videos/vat-return-due-date/obligations-form-thumb.webp",
+          "full": "videos/vat-return-due-date/obligations-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 280,
+          "fullWidth": 1000,
+          "fullHeight": 584
+        },
+        {
+          "scene": "results",
+          "headline": "The due dates",
+          "caption": "HMRC answers with the periods it expects. Each period shows its due date. File and pay by then to avoid a penalty point.",
+          "instruction": "Read each period's due date and file before it.",
+          "startSeconds": 57,
+          "thumb": "videos/vat-return-due-date/results-thumb.webp",
+          "full": "videos/vat-return-due-date/results.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 378,
+          "fullWidth": 1000,
+          "fullHeight": 790
+        }
+      ]
     }
   ]
 }

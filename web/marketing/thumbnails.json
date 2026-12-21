@@ -276,6 +276,30 @@
     "manual-basic-sole-trader": {
       "words": "Sole trader accounts in Excel",
       "image": "web/marketing/images/thumbnails/manual-basic-sole-trader.jpg"
+    },
+    "file-confirmation-statement-no-changes": {
+      "words": "Confirmation statement, no changes",
+      "image": "web/marketing/images/thumbnails/file-confirmation-statement-no-changes.jpg"
+    },
+    "file-confirmation-statement-with-changes": {
+      "words": "Confirmation statement with changes",
+      "image": "web/marketing/images/thumbnails/file-confirmation-statement-with-changes.jpg"
+    },
+    "accounts-deadline-late-filing-penalty": {
+      "words": "Late filing penalty",
+      "image": "web/marketing/images/thumbnails/accounts-deadline-late-filing-penalty.jpg"
+    },
+    "file-dormant-accounts": {
+      "words": "File dormant accounts",
+      "image": "web/marketing/images/thumbnails/file-dormant-accounts.jpg"
+    },
+    "micro-entity-accounts-by-software-2028": {
+      "words": "Accounts by software from 2028",
+      "image": "web/marketing/images/thumbnails/micro-entity-accounts-by-software-2028.jpg"
+    },
+    "vat-return-due-date": {
+      "words": "VAT deadline",
+      "image": "web/marketing/images/thumbnails/vat-return-due-date.jpg"
     }
   }
 }
