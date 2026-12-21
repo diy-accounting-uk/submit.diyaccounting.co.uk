@@ -9,11 +9,11 @@
 
 ## Status
 
-Opened 2026-12-21. MKS1 is built on branch `claude/mks-1-screenshots` (2026-12-21) and waits on its merge and the marketing site deploy. The section "Hard to get" is held off the board, and its tasks return to `NEXT.md` only on the operator's word.
+Opened 2026-12-21. MKS1 is done: on `main` by PR #994 (c25cdb8140), live on marketing.diyaccounting.co.uk by `deploy-environment` run 50894047043 (2026-12-21). The section "Hard to get" is held off the board, and its tasks return to `NEXT.md` only on the operator's word.
 
 ## Tasks
 
-- [ ] **MKS1. Review the marketing site's pictures and add real screenshots and feature posts.** Read https://marketing.diyaccounting.co.uk/ (built from `web/marketing/` by `scripts/build-marketing-site.mjs`, capability SITE-25) as a person who wants material to post. For each image, say whether it is a real screen. Swap or add real screenshots from the sources that exist: the spreadsheets packages and their pictures (`web/public/images/spreadsheets/`), the guide frames (`web/public/videos/<id>/`), the user guides, and the drafts in `../private.diyaccounting.co.uk/strategy/marketing/` (the three how-to slide sets of 2026-12-21). Add one post for each feature that has screenshots, in the site's post form. Run `visual-review` on the changed pages. Then write "Hard to get" below. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets (read), private (read).
+- [x] **MKS1. Review the marketing site's pictures and add real screenshots and feature posts.** Read https://marketing.diyaccounting.co.uk/ (built from `web/marketing/` by `scripts/build-marketing-site.mjs`, capability SITE-25) as a person who wants material to post. For each image, say whether it is a real screen. Swap or add real screenshots from the sources that exist: the spreadsheets packages and their pictures (`web/public/images/spreadsheets/`), the guide frames (`web/public/videos/<id>/`), the user guides, and the drafts in `../private.diyaccounting.co.uk/strategy/marketing/` (the three how-to slide sets of 2026-12-21). Add one post for each feature that has screenshots, in the site's post form. Run `visual-review` on the changed pages. Then write "Hard to get" below. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets (read), private (read).
 
 ## Hard to get (held off the board)
 
