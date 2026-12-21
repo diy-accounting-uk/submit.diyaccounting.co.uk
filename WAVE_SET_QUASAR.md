@@ -33,7 +33,7 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 ## The set
 
-The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `WAVE_SET_PULSAR.md` nor `WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
+The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_PULSAR.md` nor `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
 
 - Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), and EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata).
 - Spreadsheets, one pull request: TD61, NMK19's proof, and EDG3's client half if the server cannot read the company and the period from the book.
