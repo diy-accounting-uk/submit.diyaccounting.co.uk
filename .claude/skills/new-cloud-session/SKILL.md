@@ -250,7 +250,7 @@ Facts behind the table, read on 2026-11-17:
 - The link of method b and the steps of method c set no model: in the new-session form choose
   **Opus 5.6** and **medium** before sending. In a session that has started, send
   `/model claude-opus-5-6`, confirm **Switch model**, then send `/effort medium`. The model and the
-  effort show beside the message box; check both before the first task.
+  effort show beside the message box; check both before the first task. A `SendMessage` of `/model ...` does not switch a running worker: it arrives as text inside a cross-session message (anvil, 2026-12-21), so the operator types it in the session at claude.ai/code.
 
 The session URL is the address of the new session in the browser and in the claude.ai/code
 sidebar. In method a the CLI shows it.
