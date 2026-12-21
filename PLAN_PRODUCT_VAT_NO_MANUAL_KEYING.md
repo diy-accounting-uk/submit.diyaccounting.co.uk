@@ -13,9 +13,13 @@
 
 (operator, 2026-12-19.)
 
+> classify PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md in Part 2d — Plans held off the board (for the blocked tasks not part of pulsar).
+
+(operator, 2026-12-21.)
+
 ## Status
 
-Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). NMK7's Income Tax picture and NMK9's private part (Q1's comment) are open. NMK8 and NMK10 to NMK15 go to the set after pulsar. Extended to Income Tax 2026-12-19. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
+Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). On `NEXT.md`: NMK8 (in flight on the cloud worker dusk), and pulsar's remainders of NMK1 (the count of typed filings) and NMK9 (Q1's comment in the private repository). Held off the board (operator, 2026-12-21): NMK10 to NMK15 and NMK7's Income Tax picture, until the operator starts them. Extended to Income Tax 2026-12-19. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
 
 ## The problem
 
