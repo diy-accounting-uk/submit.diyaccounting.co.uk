@@ -1144,7 +1144,7 @@ test.describe("File Confirmation Statement page", () => {
     });
   });
 
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 390, 320]) {
     test(`a PSC row pending after its poll offers Check again, which settles it at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       setupPage(page);
@@ -1171,6 +1171,9 @@ test.describe("File Confirmation Statement page", () => {
       await expect(row).toContainText("Companies House is checking submission VS0001.");
       await expect(row).not.toHaveAttribute("data-status-code");
       expect(await pageScrollsSideways(page)).toBe(false);
+      const submitBox = await page.locator('[data-psc-verify-index="0"]').boundingBox();
+      const rowBox = await row.boundingBox();
+      expect(rowBox.y - (submitBox.y + submitBox.height), "the answer stands clear of the button").toBeGreaterThanOrEqual(12);
       await page.locator('[data-psc-follow-up-row="0"]').screenshot({ path: recordScreenshotPath("psc-row-pending", width) });
 
       await checkAgain.click();

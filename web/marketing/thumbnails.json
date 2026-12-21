@@ -34,7 +34,8 @@
     },
     "itsa-business-details": {
       "words": "Your Self Assessment businesses",
-      "image": "web/marketing/images/thumbnails/itsa-business-details.jpg"
+      "image": "web/marketing/images/thumbnails/itsa-business-details.jpg",
+      "framePosition": "left top"
     },
     "itsa-year": {
       "words": "MTD Income Tax year",
@@ -50,7 +51,8 @@
     },
     "tokens": {
       "words": "What a filing costs",
-      "image": "web/marketing/images/thumbnails/tokens.jpg"
+      "image": "web/marketing/images/thumbnails/tokens.jpg",
+      "framePosition": "left top"
     },
     "subscription-management": {
       "words": "Manage your subscription",
@@ -110,7 +112,8 @@
     },
     "mcp-hosted": {
       "words": "Hosted tax MCP server",
-      "image": "web/marketing/images/thumbnails/mcp-hosted.jpg"
+      "image": "web/marketing/images/thumbnails/mcp-hosted.jpg",
+      "framePosition": "left top"
     },
     "mcp-docker": {
       "words": "Tax MCP in Docker",
@@ -178,7 +181,8 @@
     },
     "amend-company-accounts": {
       "words": "Amend filed accounts",
-      "image": "web/marketing/images/thumbnails/amend-company-accounts.jpg"
+      "image": "web/marketing/images/thumbnails/amend-company-accounts.jpg",
+      "framePosition": "left top"
     },
     "file-psc-verification-statement": {
       "words": "Verify a PSC",
@@ -198,7 +202,8 @@
     },
     "file-company-tax-return-long-period": {
       "words": "CT600 over 12 months",
-      "image": "web/marketing/images/thumbnails/file-company-tax-return-long-period.jpg"
+      "image": "web/marketing/images/thumbnails/file-company-tax-return-long-period.jpg",
+      "framePosition": "left top"
     },
     "assistant-vat-handoff": {
       "words": "VAT with an AI assistant",

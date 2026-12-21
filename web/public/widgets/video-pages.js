@@ -22,7 +22,7 @@ import { videoHeading } from "../lib/guide-journeys.js";
 
 const MANIFEST_URL = "videos/publish.json";
 
-const GROUP_LABELS = {
+export const GROUP_LABELS = {
   "vat": "VAT",
   "itsa": "Self Assessment (sandbox)",
   "account": "Account and passes",

@@ -72,12 +72,20 @@ export function brandOf(title) {
   return parts.length > 1 ? parts[parts.length - 1].trim() : "DIY Accounting Submit";
 }
 
-/** The map entry of a video: the words given for it, or its title's, and its image path. */
+// Where the frame sits in its panel. A frame wider than the panel is cut at both sides by default; a
+// page whose text starts at its left edge is placed "left top", so its words are cut on the right.
+export const FRAME_POSITIONS = ["top center", "left top"];
+
+/** The map entry of a video: the words given for it, or its title's, its image path and, when given, its frame's position. */
 export function thumbnailFor(video, map) {
   const given = map.thumbnails[video.id];
   const words = given?.words ?? wordsFromTitle(video.title);
   if (words.split(/\s+/).length > MAX_WORDS) throw new Error(`${video.id}: "${words}" has more than ${MAX_WORDS} words`);
-  return { words, image: given?.image ?? `${THUMBNAIL_DIR}/${video.id}.jpg` };
+  if (given?.framePosition !== undefined && !FRAME_POSITIONS.includes(given.framePosition)) {
+    throw new Error(`${video.id}: framePosition "${given.framePosition}" is not one of ${FRAME_POSITIONS.join(", ")}`);
+  }
+  const entry = { words, image: given?.image ?? `${THUMBNAIL_DIR}/${video.id}.jpg` };
+  return given?.framePosition ? { ...entry, framePosition: given.framePosition } : entry;
 }
 
 /** The walkthrough frame a thumbnail shows: the last one with an image, which is where the task ends. */
@@ -91,7 +99,7 @@ function escapeHtml(text) {
 }
 
 /** The page a thumbnail is drawn from. A video with no frame gets the words across the whole width. */
-export function thumbnailHtml({ words, brand, frameUrl, fontUrl }) {
+export function thumbnailHtml({ words, brand, frameUrl, fontUrl, framePosition = FRAME_POSITIONS[0] }) {
   const panelWidth = frameUrl ? 600 : WIDTH;
   const frame = frameUrl ? `<div class="frame"><img src="${escapeHtml(frameUrl)}" alt="" /></div>` : "";
   return `<!doctype html>
@@ -105,7 +113,7 @@ html, body { margin: 0; width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden
 .words { margin: 0; font-weight: 700; font-size: 104px; line-height: 1.05; overflow-wrap: normal; }
 .brand { position: absolute; left: 52px; bottom: 44px; margin: 0; font-size: 34px; font-weight: 700; color: ${BRAND_TINT}; }
 .frame { position: absolute; inset: 0 0 0 ${panelWidth}px; overflow: hidden; border-left: 10px solid ${BRAND_TINT}; }
-.frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.frame img { width: 100%; height: 100%; object-fit: cover; object-position: ${framePosition}; }
 </style></head>
 <body><div class="panel"><p class="words">${escapeHtml(words)}</p><p class="brand">${escapeHtml(brand)}</p></div>${frame}</body></html>`;
 }
@@ -213,7 +221,11 @@ export async function main(argv = process.argv.slice(2)) {
       const frame = frameOf(video);
       const frameUrl = frame ? pathToFileURL(path.join(SITE_ROOT, frame)).href : null;
       const outFile = path.resolve(thumbnail.image);
-      await renderPage(browser, thumbnailHtml({ words: thumbnail.words, brand: brandOf(video.title), frameUrl, fontUrl }), outFile);
+      await renderPage(
+        browser,
+        thumbnailHtml({ words: thumbnail.words, brand: brandOf(video.title), frameUrl, fontUrl, framePosition: thumbnail.framePosition }),
+        outFile,
+      );
       const bytes = fs.statSync(outFile).size;
       if (bytes > MAX_BYTES) throw new Error(`${video.id}: ${thumbnail.image} is ${bytes} bytes, over ${MAX_BYTES}`);
       map.thumbnails[video.id] = thumbnail;

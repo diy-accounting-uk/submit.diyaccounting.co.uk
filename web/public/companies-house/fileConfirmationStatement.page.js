@@ -1095,6 +1095,7 @@ function buildPscFollowUpRow({ director, index, psc }, matches) {
   buttonGroup.append(button);
   const result = document.createElement("div");
   result.id = `pscVerifyResult-${index}`;
+  result.className = "psc-verify-result";
   fieldset.append(legend, label, input, buttonGroup, result);
   return fieldset;
 }

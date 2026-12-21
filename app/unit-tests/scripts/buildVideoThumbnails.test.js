@@ -123,6 +123,20 @@ describe("the thumbnail page", () => {
     expect(withoutFrame).toContain("width: 1280px");
   });
 
+  test("a frame sits top centre unless its map entry places it left top, and no other place is taken", () => {
+    const html = (framePosition) =>
+      thumbnailHtml({ words: "W", brand: "B", frameUrl: "file:///f.webp", fontUrl: "file:///font.woff2", framePosition });
+    expect(html(undefined)).toContain("object-position: top center;");
+    expect(html("left top")).toContain("object-position: left top;");
+    const video = { id: "v", title: "A video" };
+    expect(thumbnailFor(video, { thumbnails: { v: { words: "W", image: "x.jpg", framePosition: "left top" } } })).toEqual({
+      words: "W",
+      image: "x.jpg",
+      framePosition: "left top",
+    });
+    expect(() => thumbnailFor(video, { thumbnails: { v: { words: "W", framePosition: "right; color: red" } } })).toThrow(/framePosition/);
+  });
+
   test("the contact sheet shows each thumbnail at 320 pixels wide", () => {
     const html = contactSheetHtml(["file:///a.jpg", "file:///b.jpg"]);
     expect(html.match(/<img [^>]*width="320" height="180"/g)).toHaveLength(2);

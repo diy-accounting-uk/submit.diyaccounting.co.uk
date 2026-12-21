@@ -20,6 +20,7 @@ import { escapeHtml } from "./page-markers.mjs";
 import { taggedLink, SUBMIT_ORIGIN } from "./lib/video/youtubeMetadata.js";
 import { goPath } from "./lib/video/engagement.js";
 import { GO_LINK_OTHER_HOSTS } from "../web/public/lib/go-link.js";
+import { GROUP_LABELS } from "../web/public/widgets/video-pages.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PUBLISH_LIST_PATH = join(ROOT, "web", "public", "videos", "publish.json");
@@ -66,7 +67,7 @@ export function goLinks(publishList) {
         `${video.id}: landingPath "${video.landingPath}" is not a path on this site or an https page of ${GO_LINK_OTHER_HOSTS.join(" or ")}`,
       );
     }
-    return { id: video.id, path: goPath(video.id), title: video.title, target: goTarget(video) };
+    return { id: video.id, group: video.group, path: goPath(video.id), title: video.title, target: goTarget(video) };
   });
 }
 
@@ -75,9 +76,37 @@ async function formatPage(html, path) {
   return prettier.format(html, { ...config, filepath: path });
 }
 
+// The order the page lists the families in, as the site's menus do.
+const GROUP_ORDER = ["vat", "companies-house", "itsa", "accounting", "account"];
+
+/** A title as the list shows it: without the site's name, which every title ends with. */
+export function goLinkTitle(title) {
+  return title.replace(/ \| DIY Accounting(?: Submit)?$/, "");
+}
+
+/** The links of the page, one section per family of videos. */
+export function goLinkSections(links) {
+  const groups = [...new Set([...GROUP_ORDER, ...links.map((link) => link.group)])];
+  return groups
+    .map((group) => ({ group, heading: GROUP_LABELS[group] ?? "Other videos", links: links.filter((link) => link.group === group) }))
+    .filter((section) => section.links.length > 0);
+}
+
 export async function renderGoPage(publishList = loadPublishList()) {
-  const items = goLinks(publishList)
-    .map((link) => `<li><a data-go-id="${escapeHtml(link.id)}" href="${escapeHtml(link.target)}">${escapeHtml(link.title)}</a></li>`)
+  const items = goLinkSections(goLinks(publishList))
+    .map(
+      (section) => `<section class="form-container go-links-group">
+<h2>${escapeHtml(section.heading)}</h2>
+<ul>
+${section.links
+  .map(
+    (link) =>
+      `<li><a data-go-id="${escapeHtml(link.id)}" href="${escapeHtml(link.target)}">${escapeHtml(goLinkTitle(link.title))}</a></li>`,
+  )
+  .join("\n")}
+</ul>
+</section>`,
+    )
     .join("\n");
   const html = `<!doctype html>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
@@ -90,17 +119,26 @@ export async function renderGoPage(publishList = loadPublishList()) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, follow" />
 <link rel="canonical" href="https://submit.diyaccounting.co.uk/videos.html" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/submit.css" />
 <script type="module" src="/lib/go-link.js"></script>
 </head>
 <body>
-<main>
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+<header>
+<p class="chrome-fallback"><a href="/">DIY Accounting Submit</a></p>
 <h1>The page for this video</h1>
-<p id="goStatus">Choose the video you watched to open the page where you do the task.</p>
-<ul id="goLinks">
+<p class="subtitle" id="goStatus">Choose the video you watched to open the page where you do the task.</p>
+</header>
+<main id="mainContent">
+<div id="goLinks">
 ${items}
-</ul>
+</div>
 <p><a href="/videos.html">All the walkthrough videos</a></p>
 </main>
+<footer></footer>
+<script src="/widgets/page-chrome.js"></script>
 </body>
 </html>
 `;
