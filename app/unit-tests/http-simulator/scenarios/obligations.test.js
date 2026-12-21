@@ -177,4 +177,29 @@ describe("http-simulator/scenarios/obligations", () => {
       expect(getObligationsForScenario("QUARTERLY_ONE_MET", "223456789").obligations.map((ob) => ob.periodKey)).toEqual(quarterly);
     });
   });
+
+  describe("QUARTERLY_2026_Q3_OPEN", () => {
+    test("holds July to September 2026 open after a filed quarter, with its own period keys", () => {
+      const { obligations } = getObligationsForScenario("QUARTERLY_2026_Q3_OPEN", "323456789");
+      expect(obligations.map(({ start, end, status }) => ({ start, end, status }))).toEqual([
+        { start: "2026-04-01", end: "2026-06-30", status: "F" },
+        { start: "2026-07-01", end: "2026-09-30", status: "O" },
+      ]);
+      expect(obligations.every((obligation) => isValidPeriodKeyFormat(obligation.periodKey))).toBe(true);
+      expect(new Set(obligations.map((obligation) => obligation.periodKey)).size).toBe(2);
+    });
+
+    test("keeps the open quarter's period key for the VAT registration number", () => {
+      const first = getObligationsForScenario("QUARTERLY_2026_Q3_OPEN", "323456789").obligations[1].periodKey;
+      expect(getObligationsForScenario("quarterly_2026_q3_open", "323456789").obligations[1].periodKey).toBe(first);
+    });
+
+    test("leaves the default obligations as they are", () => {
+      const { obligations } = getObligationsForScenario(undefined, "323456789");
+      expect(obligations.map(({ start, status }) => [start, status])).toEqual([
+        ["2017-01-01", "F"],
+        ["2017-04-01", "O"],
+      ]);
+    });
+  });
 });

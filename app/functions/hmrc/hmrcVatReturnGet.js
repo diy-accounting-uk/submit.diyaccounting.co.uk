@@ -209,6 +209,10 @@ export async function ingestHandler(event) {
 
   // Keep local override for test scenarios in a consistent variable name
   const govTestScenarioHeader = getHeader(govClientHeaders, "Gov-Test-Scenario") || testScenario;
+  // An obligations scenario (QUARTERLY_..., MONTHLY_...) picks the obligations the period resolves
+  // against, as it did when the return was filed; any other scenario is for the return read alone.
+  const obligationsScenario = /^(QUARTERLY|MONTHLY)_/.test(govTestScenarioHeader || "") ? govTestScenarioHeader : null;
+  const returnScenario = obligationsScenario ? null : govTestScenarioHeader;
 
   // Simulate an immediate API (this lambda) failure for testing, mirroring POST ingestHandler
   logger.info({ "Checking for test scenario": govTestScenarioHeader });
@@ -242,7 +246,6 @@ export async function ingestHandler(event) {
     }
 
     // Resolve periodKey from obligations using the period date range (only if not provided directly)
-    // Note: Do NOT pass the test scenario to obligations - it should only apply to the VAT return call
     if (!normalizedPeriodKey) {
       logger.info({ message: "Resolving periodKey from date range", periodStart, periodEnd, vrn });
       try {
@@ -252,7 +255,7 @@ export async function ingestHandler(event) {
           vrn,
           hmrcAccessToken,
           govClientHeaders,
-          null, // Don't pass test scenario to obligations - apply only to the VAT return GET
+          obligationsScenario,
           hmrcAccount,
           obligationLookupWindow(periodStart, periodEnd),
           userSub,
@@ -367,7 +370,7 @@ export async function ingestHandler(event) {
     allowSyntheticObligations,
     hmrcAccessToken,
     govClientHeaders,
-    testScenario: govTestScenarioHeader,
+    testScenario: returnScenario,
     hmrcAccount,
     userSub,
     userEmail: context.get("userEmail") || null,

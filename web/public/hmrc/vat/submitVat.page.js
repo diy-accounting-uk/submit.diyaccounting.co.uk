@@ -970,6 +970,10 @@ async function loadOpenObligations() {
     };
     const hmrcAccount = await window.readHmrcAccount();
     if (hmrcAccount) requestHeaders["hmrcAccount"] = hmrcAccount;
+    // The developer test scenario reaches the open periods read too, so the periods the form offers
+    // are the ones the return is then filed against under the same scenario.
+    const testScenario = document.getElementById("testScenario")?.value;
+    if (testScenario) requestHeaders["Gov-Test-Scenario"] = testScenario;
 
     const response = await window.authorizedFetch(`/api/v1/hmrc/vat/obligation?${params}`, {
       method: "GET",
@@ -1320,6 +1324,7 @@ onDOMReady(async function () {
 
   // Fields to persist
   const persistableFields = [
+    "testScenario",
     "vatNumber",
     "periodStart",
     "periodEnd",

@@ -215,6 +215,14 @@ const scenarioObligations = {
     { periodKey: "18A3", start: "2018-07-01", end: "2018-09-30", due: "2018-11-07", status: "O" },
   ],
 
+  // A quarter of the 2026-27 year open and the quarter before it filed. The videos' DIYA-GL book
+  // covers 2026-27, so a recording that files from the book and checks it with HMRC Assist can
+  // choose this open quarter; every default and other scenario is a year no book covers.
+  QUARTERLY_2026_Q3_OPEN: [
+    { periodKey: "26A1", start: "2026-04-01", end: "2026-06-30", due: "2026-08-07", status: "F", received: "2026-08-01" },
+    { periodKey: "26A2", start: "2026-07-01", end: "2026-09-30", due: "2026-11-07", status: "O" },
+  ],
+
   // One obligation spans 2018-2019
   OBS_SPANS_MULTIPLE_YEARS: [
     { periodKey: "18A4", start: "2018-10-01", end: "2018-12-31", due: "2019-02-07", status: "F", received: "2019-02-01" },
