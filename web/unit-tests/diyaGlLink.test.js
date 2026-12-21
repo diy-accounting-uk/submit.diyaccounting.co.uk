@@ -90,6 +90,16 @@ describe("diya-gl-link", () => {
     expect(savedBookAddress("https://diya-gl.co.uk", "se", "kept_Book-01")).toBe("https://diya-gl.co.uk/se.html?open=kept_Book-01");
   });
 
+  test("a kept book's address and a saved book's address carry query parameters in their order", async () => {
+    const params = { summary: "vat", from: "2026-01-01", to: "2026-03-31", return: "vat" };
+    const address = await keptBookAddress("https://diya-gl.co.uk", KEPT, { params });
+    expect(address.split("#book=")[0]).toBe("https://diya-gl.co.uk/ltd.html?summary=vat&from=2026-01-01&to=2026-03-31&return=vat");
+    expect(await inflatedJson(address.split("#book=")[1])).toEqual(KEPT);
+    expect(savedBookAddress("https://diya-gl.co.uk", "se", "kept_Book-01", { return: "vat", from: "2026-01-01", to: "2026-03-31" })).toBe(
+      "https://diya-gl.co.uk/se.html?open=kept_Book-01&return=vat&from=2026-01-01&to=2026-03-31",
+    );
+  });
+
   test("a book link needs both texts", async () => {
     await expect(bookFragment({ toml: "x" })).rejects.toThrow("lines.jsonl");
   });

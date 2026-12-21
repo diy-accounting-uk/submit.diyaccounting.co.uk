@@ -4925,6 +4925,7 @@ window.WELSH_TEXT = {
   "vat.source-first-quarter": "Chwarter cyntaf",
   "vat.source-later-quarters": "Mae taflenni VATQtr2 i VATQtr5 yn dal yr un gell ar gyfer y chwarteri wedyn.",
   "vat.statement-cell": "Cell {cell}",
+  "vat.statement-change-book": "Newidiwch y ffigurau yn eich llyfr DIYA-GL",
   "vat.statement-choose-spreadsheet": "Dewiswch eich taenlen",
   "vat.statement-correct-spreadsheet": "Cywirwch ef yn eich taenlen a’i llwytho eto",
   "vat.statement-download-book": "Lawrlwythwch y llyfr DIYA-GL",

@@ -100,14 +100,14 @@ function siteBase(baseUrl) {
  * spreadsheet package there; null when the book is over the cap.
  * @param {string} baseUrl - the DIYA-GL site
  * @param {{bookId: string, product: string, book: object}} record - a record of lib/book-store.js
- * @param {{download?: "package"}} [options]
+ * @param {{download?: "package", params?: Object<string, string>}} [options] - params go in the query, in order
  * @returns {Promise<string|null>}
  */
-export async function keptBookAddress(baseUrl, { bookId, product, book }, { download } = {}) {
+export async function keptBookAddress(baseUrl, { bookId, product, book }, { download, params = {} } = {}) {
   const payload = await deflatedJson({ bookId, product, book });
   if (payload.length > BOOK_FRAGMENT_MAX_LENGTH) return null;
-  const query = download ? `?download=${encodeURIComponent(download)}` : "";
-  return `${siteBase(baseUrl)}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
+  const search = new URLSearchParams({ ...params, ...(download ? { download } : {}) }).toString();
+  return `${siteBase(baseUrl)}${product}.html${search ? `?${search}` : ""}#${FRAGMENT_KEY}=${payload}`;
 }
 
 /**
@@ -115,8 +115,9 @@ export async function keptBookAddress(baseUrl, { bookId, product, book }, { down
  * @param {string} baseUrl - the DIYA-GL site
  * @param {string} product - se, ltd, bst or taxi
  * @param {string} bookId
+ * @param {Object<string, string>} [params] - more of the query, after the id
  * @returns {string}
  */
-export function savedBookAddress(baseUrl, product, bookId) {
-  return `${siteBase(baseUrl)}${product}.html?${new URLSearchParams({ open: bookId })}`;
+export function savedBookAddress(baseUrl, product, bookId, params = {}) {
+  return `${siteBase(baseUrl)}${product}.html?${new URLSearchParams({ open: bookId, ...params })}`;
 }

@@ -3193,6 +3193,10 @@ cy = '''Cywirwch ef yn eich taenlen a’i llwytho eto'''
 hash = "61c9669e1dfa"
 cy = '''Agorwch ef yn eich llyfr DIYA-GL'''
 
+[strings."vat.statement-change-book"]
+hash = "909ed7a5af69"
+cy = '''Newidiwch y ffigurau yn eich llyfr DIYA-GL'''
+
 [strings."vat.statement-download-book"]
 hash = "de1297253ca9"
 cy = '''Lawrlwythwch y llyfr DIYA-GL'''
