@@ -358,6 +358,11 @@ main ol.calendar {
   gap: var(--space-1) var(--space-3);
 }
 
+/* The row gap spaces the wrapped links; main's `li + li` margin would drop every link after the first. */
+.page-toc li + li {
+  margin-top: 0;
+}
+
 /* The links of one calendar cell are a list; on a phone each link has a press area 44px tall. */
 .cell-links {
   list-style: none;
