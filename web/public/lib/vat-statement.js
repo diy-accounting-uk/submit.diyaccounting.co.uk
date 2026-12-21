@@ -79,27 +79,48 @@ function downloadName(fileName) {
 }
 
 /**
+ * What diya-gl.co.uk is asked to open before filing, so the person can change the figures and come back
+ * to this form: the quick entry for a fill from it, else the book, each with the form's period and
+ * return=vat. After filing the book opens as it is, with no way back to a form already filed.
+ * @param {object} fillSource
+ * @param {{afterFiling?: boolean, periodStart?: string, periodEnd?: string}} [options]
+ * @returns {Object<string, string>}
+ */
+export function returnParams(fillSource, { afterFiling = false, periodStart, periodEnd } = {}) {
+  if (afterFiling) return {};
+  const from = periodStart || fillSource.periodStart;
+  const to = periodEnd || fillSource.periodEnd;
+  const period = from && to ? { from, to } : {};
+  if (fillSource.route === "summary-entry") return { summary: "vat", ...period, return: "vat" };
+  return { return: "vat", ...period };
+}
+
+/**
  * The link back to the DIYA-GL book a fill came from, or null when the fill names none. A book kept in
  * this browser opens whole on diya-gl.co.uk through "#book="; one over the link's cap is offered as a
- * download; a book only diya-gl.co.uk saved opens there by its id.
+ * download; a book only diya-gl.co.uk saved opens there by its id. Before filing the link says it is for
+ * changing the figures and carries returnParams; after filing it opens the book.
  * @param {object} fillSource
- * @param {{afterFiling?: boolean}} [options]
+ * @param {{afterFiling?: boolean, periodStart?: string, periodEnd?: string}} [options] - the form's period
  * @returns {Promise<{id: string, href: string, text: string, external?: boolean, download?: string}|null>}
  */
-export async function bookLink(fillSource, { afterFiling = false } = {}) {
+export async function bookLink(fillSource, { afterFiling = false, periodStart, periodEnd } = {}) {
   if (!fillSource?.bookId) return null;
   const id = afterFiling ? "filedOpenBookLink" : "vatOpenFilledBookLink";
-  const openText = siteText("vat.statement-open-book", "Open it in your DIYA-GL book");
+  const openText = afterFiling
+    ? siteText("vat.statement-open-book", "Open it in your DIYA-GL book")
+    : siteText("vat.statement-change-book", "Change the figures in your DIYA-GL book");
+  const params = returnParams(fillSource, { afterFiling, periodStart, periodEnd });
   const kept = await readBook(fillSource.bookId).catch(() => undefined);
   if (kept) {
-    const href = await keptBookAddress(DIYA_GL_ORIGIN, kept);
+    const href = await keptBookAddress(DIYA_GL_ORIGIN, kept, { params });
     if (href) return { id, href, text: openText, external: true };
     const file = new Blob([`${JSON.stringify(kept.book, null, 2)}\n`], { type: "application/json" });
     const text = siteText("vat.statement-download-book", "Download the DIYA-GL book");
     return { id, href: URL.createObjectURL(file), text, download: downloadName(fillSource.fileName) };
   }
   if (!fillSource.product) return null;
-  return { id, href: savedBookAddress(DIYA_GL_ORIGIN, fillSource.product, fillSource.bookId), text: openText, external: true };
+  return { id, href: savedBookAddress(DIYA_GL_ORIGIN, fillSource.product, fillSource.bookId, params), text: openText, external: true };
 }
 
 /** The links back from a fill to the records: the spreadsheet first for a spreadsheet route, then the DIYA-GL book. */
@@ -171,9 +192,9 @@ export function showEmpty() {
  * Shows the boxes after a fill, as a statement.
  * @param {object} fillSource - the fill record books-import.js keeps
  * @param {Object<string, string>} cells - the cell each box came from, by field id, where a spreadsheet route knows it
- * @param {{periodEnd: string, dateText: (isoDate: string) => string}} page
+ * @param {{periodStart?: string, periodEnd: string, dateText: (isoDate: string) => string}} page
  */
-export async function showFilled(fillSource, cells, { periodEnd, dateText }) {
+export async function showFilled(fillSource, cells, { periodStart, periodEnd, dateText }) {
   fillsShown += 1;
   const thisFill = fillsShown;
   const section = document.getElementById("vatBoxes");
@@ -201,7 +222,7 @@ export async function showFilled(fillSource, cells, { periodEnd, dateText }) {
   );
   detail.hidden = false;
   // The book link waits for the book store; a later fill or an emptied form drops it.
-  const book = await bookLink(fillSource);
+  const book = await bookLink(fillSource, { periodStart, periodEnd });
   if (!book || thisFill !== fillsShown) return;
   detail.querySelector(".vat-records-links-list").replaceWith(linkList(recordsLinks(fillSource, { book })));
 }

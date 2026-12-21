@@ -18,6 +18,14 @@
     },
     {
       "source": "Submit guide",
+      "title": "When your VAT return is due, 1 month and 7 days",
+      "section": "VAT",
+      "summary": "Read the due date. The payment must reach HMRC by the same date. Choose Retrieve obligations and grant access at HMRC. Read each period's due date and file before it.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#vat-return-due-date",
+      "text": "VAT Work out the due date Ask HMRC The due dates Read the due date. The payment must reach HMRC by the same date. Choose Retrieve obligations and grant access at HMRC. Read each period's due date and file before it."
+    },
+    {
+      "source": "Submit guide",
       "title": "Submit a VAT return online, Making Tax Digital, HMRC",
       "section": "VAT",
       "summary": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations. Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one.",
@@ -106,11 +114,51 @@
     },
     {
       "source": "Submit guide",
+      "title": "File a confirmation statement with no changes at Companies House",
+      "section": "Companies House",
+      "summary": "Check the date the next confirmation statement is due. Check the directors and the people with significant control against what you know of the company. Choose Read register data.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#file-confirmation-statement-no-changes",
+      "text": "Companies House Which company? The register Read the register No changes Confirm the directors Preview The filing Check the date the next confirmation statement is due. Check the directors and the people with significant control against what you know of the company. Choose Read register data. Leave each section as Companies House holds it when nothing has changed. Tick the lawful purpose statement and the confirmation. Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet. Read the outcome Companies House reports. Find your copy on the Receipts page."
+    },
+    {
+      "source": "Submit guide",
+      "title": "New SIC codes, Companies House",
+      "section": "Companies House",
+      "summary": "Check the date the next confirmation statement is due. Check the directors and the people with significant control against what you know of the company. Choose Read register data.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#file-confirmation-statement-with-changes",
+      "text": "Companies House Which company? The register Read the register Make the changes Confirm the directors Preview The filing Check the date the next confirmation statement is due. Check the directors and the people with significant control against what you know of the company. Choose Read register data. Enter up to four SIC codes, separated by commas, for what the company does now. Tick the lawful purpose statement and the confirmation. Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet. Read the outcome Companies House reports. Find your copy on the Receipts page."
+    },
+    {
+      "source": "Submit guide",
       "title": "File micro-entity accounts online, Companies House, 2026-27",
       "section": "Companies House",
       "summary": "Choose File Micro-entity Accounts (Companies House) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is yours.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-micro-entity-accounts",
       "text": "Companies House Find the company Enter the company number Look up the company Confirm the company name Set the accounting period This year, then last year Net assets must balance Name the approving director Accept the statements Preview File it Companies House checks it Companies House has the filing Open your copy The filed accounts Kept on your receipts Choose File Micro-entity Accounts (Companies House) on the activities page. Enter your company number. Choose Look up company. Check that the company name Companies House shows is yours. Enter the first and last day of the accounting period as Period start and Period end. Enter each balance sheet line for this year and then for last year: fixed assets, current assets, creditors due within one year, called up share capital, profit and loss account, and capital and reserves. Check that the net assets shown equal your capital and reserves. Enter the name of the director who approves the balance sheet and the date of approval. Tick the four statements under Statements to accept each one. Choose Preview accounts, then read the accounts as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code and check the cost, one token, then choose Submit to Companies House. Wait while Companies House checks the filing. Read the status that Companies House reports for the filing. Choose See your copy of this filing. Read your copy: the filed accounts, the submission number and the status. Find your "
+    },
+    {
+      "source": "Submit guide",
+      "title": "File accounts by the deadline",
+      "section": "Companies House",
+      "summary": "Open the company filing deadlines page. Enter the company name or number and choose Look up. Read the date the accounts are due and the days left.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#accounts-deadline-late-filing-penalty",
+      "text": "Companies House 9 months after the year end Look up the company The days left Late filing penalty Which company? The accounts Approval Preview File it The filing Open the company filing deadlines page. Enter the company name or number and choose Look up. Read the date the accounts are due and the days left. File before the due date: Companies House charges a late filing penalty from the day after it. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
+    },
+    {
+      "source": "Submit guide",
+      "title": "File dormant accounts at Companies House online",
+      "section": "Companies House",
+      "summary": "Check that the company name is yours. Choose the share class and enter the nominal value of one share. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#file-dormant-accounts",
+      "text": "Companies House Which company? Dormant The accounts Approval Preview File it The filing Check that the company name is yours. Choose the share class and enter the nominal value of one share. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
+    },
+    {
+      "source": "Submit guide",
+      "title": "Micro-entity accounts by software before web filing ends April 2028",
+      "section": "Companies House",
+      "summary": "Read what changes in April 2028. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#micro-entity-accounts-by-software-2028",
+      "text": "Companies House What changes Which company? The accounts Approval Preview File it The filing Read what changes in April 2028. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
     },
     {
       "source": "Submit guide",

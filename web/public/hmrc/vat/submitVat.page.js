@@ -676,8 +676,9 @@ let workbookPicture = Promise.resolve(null);
 
 function showStatement(fillSource, cells) {
   filledCells = cells;
+  const periodStart = document.getElementById("periodStart").value;
   const periodEnd = document.getElementById("periodEnd").value;
-  vatStatement().then((statement) => statement.showFilled(fillSource, cells, { periodEnd, dateText: formatReceiptDate }));
+  vatStatement().then((statement) => statement.showFilled(fillSource, cells, { periodStart, periodEnd, dateText: formatReceiptDate }));
 }
 
 function formatReceiptDate(isoDate) {

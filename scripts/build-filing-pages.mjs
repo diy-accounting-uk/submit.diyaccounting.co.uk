@@ -159,7 +159,8 @@ const TASK_VIDEO_SECTION = { id: "watch-the-video", heading: "Watch the video" }
 // The catalogue activity of each task page that embeds a video. The page embeds the first
 // published video in publish.json whose landingPath is the page, else the first whose
 // catalogueActivity is this activity, and no video when none is published. Dormant accounts and
-// the 2028 change file on the micro-entity form; the deadlines lookup's due-list has no video yet.
+// the 2028 change file on the micro-entity form. The deadlines lookup and the VAT due date page
+// embed the video whose landing path names them.
 export const TASK_PAGE_VIDEO_ACTIVITIES = {
   "confirmation-statement.html": "file-confirmation-statement",
   "micro-entity-accounts.html": "file-micro-entity-accounts",
@@ -167,6 +168,7 @@ export const TASK_PAGE_VIDEO_ACTIVITIES = {
   "dormant-company-accounts.html": "file-micro-entity-accounts",
   "company-accounts-by-software-from-april-2028.html": "file-micro-entity-accounts",
   "company-filing-deadlines.html": "due-list",
+  "vat-return-due-date-and-penalty-points.html": "vat-obligations",
 };
 
 /** The published video a task page embeds, or null. */

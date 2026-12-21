@@ -99,6 +99,17 @@ async function expectNoSidewaysScroll(page) {
 test.describe("the nine boxes fill from the records", () => {
   test.beforeAll(() => fs.mkdirSync(SCREENSHOT_DIR, { recursive: true }));
 
+  test("one notice above the boxes names the digital link, the three routes and VAT Notice 700/22", async ({ page }) => {
+    await serveSite(page);
+    await page.goto(SITE + "/hmrc/vat/submitVat.html", { waitUntil: "domcontentloaded" });
+    const notice = page.locator("#vatBoxes .vat-hmrc-notice");
+    await expect(notice).toHaveCount(1);
+    await expect(notice).toHaveText(
+      "HMRC does not permit typed figures. The nine boxes must come from your records through a digital link: load your DIY Accounting spreadsheet or your DIYA-GL book (one business's sales, purchases and bank lines), or enter the quarter's totals on diya-gl.co.uk, which makes a DIYA-GL book from them.",
+    );
+    await expect(notice.getByRole("link", { name: "HMRC does not permit typed figures" })).toHaveAttribute("href", /#para3-2-1$/);
+    await expect(notice).not.toContainText(/your books/i);
+  });
   for (const width of [1440, 390, 320]) {
     for (const scheme of ["light", "dark"]) {
       test(`the empty and the filled statement pass axe and fit the page at ${width} px in ${scheme}`, async ({ page }) => {

@@ -5,7 +5,7 @@
 // @capability SITE-25 Build the marketing site data, social images, brand shots and listing packs
 // - **Use when:** web/marketing/marketing.toml changes, a brand stylesheet or icon changes, or the social images, logos, brand shots or listing-pack screenshots of marketing.diyaccounting.co.uk need to be made again.
 // - **Does:** build-marketing-site.mjs parses marketing.toml into marketing.json, with each listing pack's logos, screenshots and videos. It copies each site's colour tokens into brand/tokens.css, the fonts into brand/fonts, each site's icon into brand/logos and the team photograph into brand/company. It renders every set at all 11 sizes into images/ through cards/card.html, each brand's square and wide logos into brand/logos, and the founder's square photograph, with a hash per image and logo set so a stale one shows. It captures the brand fragments of the four sites into brand/shots/ and each pack's 1270 by 760 screenshots into brand/packs/, Submit through the simulator lane and the others from their live sites. It screenshots the finished page at two widths and two colour schemes.
-// - **Run:** `npm run marketing:build` (data, then tokens); `npm run marketing:build -- images`; `npm run marketing:build -- brand`; `npm run marketing:build -- screens`
+// - **Run:** `npm run marketing:build` (data, then tokens); `npm run marketing:build -- images`; `npm run marketing:build -- brand`; `npm run marketing:build -- screens`; `npm run marketing:build -- covers`
 // - **Entry:** `scripts/build-marketing-site.mjs:main`
 // - **Files:** scripts/build-marketing-site.mjs, scripts/listings-register.mjs, web/marketing/marketing.toml, web/marketing/marketing-lib.js, web/marketing/cards/card.html, videos/publish.json, web/unit-tests/marketing-site.test.js
 // - **Keywords:** marketing, social images, og image, brand guide, brand shots, design tokens, banners, share posts, listing packs, directory listing, logos, press kit, company facts
@@ -22,6 +22,7 @@
 //   images              web/marketing/images/<set>/<size>.png and images/manifest.json
 //   brand               web/marketing/brand/shots/<section>/<fragment>-<theme>.png and manifest.json
 //   screens             target/marketing-screens/<width>-<theme>.png of web/marketing/index.html
+//   covers              web/marketing/images/company-covers/{linkedin,facebook}-cover.png
 // Options: --siblings <dir>, --base-spreadsheets <url>, --base-diya-gl <url>, --base-limited <url>
 
 import { createHash } from "node:crypto";
@@ -511,6 +512,113 @@ async function cropFounderPhoto(browser, company) {
   await context.close();
 }
 
+// ---------------------------------------------------------------------------------------------
+// company page covers
+// ---------------------------------------------------------------------------------------------
+
+export const COVERS_DIR = path.join(MARKETING_DIR, "images", "company-covers");
+export const COVER_SOURCE = path.join(
+  REPO_ROOT,
+  "web",
+  "public",
+  "images",
+  "spreadsheets",
+  "diyaccounting-spreadsheets-vat-se-vatqtr1-980.webp",
+);
+export const COVER_SOURCE_SIZE = { width: 980, height: 644 };
+export const COVER_WORDS = "Your spreadsheet, filed with HMRC";
+export const COVER_COLOURS = { background: "#2c5aa0", words: "#ffffff", frame: "#ffffff" };
+
+// The rows of boxes 1 to 5 in the source picture, to "Net VAT to be PAID to HMRC" and its figure,
+// without the picture's own blue border.
+export const COVER_ROWS_1_TO_5 = { x: 12, y: 14, width: 956, height: 380 };
+
+// Facebook crops an 851 by 315 cover to its middle 640 px on a phone, and LinkedIn puts the page's
+// logo over the lower left of its cover, so each cover keeps its content in a safe box. LinkedIn's
+// cover is too low for all seven rows at a readable size, so it shows rows 1 to 5.
+export const COMPANY_COVERS = [
+  {
+    id: "linkedin",
+    file: "linkedin-cover.png",
+    width: 1128,
+    height: 191,
+    safe: { left: 230, right: 1128 },
+    wordsInRightHalf: true,
+    marginRatio: 0.03,
+    crop: COVER_ROWS_1_TO_5,
+  },
+  { id: "facebook", file: "facebook-cover.png", width: 851, height: 315, safe: { left: 106, right: 745 }, wordsInRightHalf: false },
+];
+
+/** Where the picture of the VAT boxes and the words sit on one cover, in px of the cover. */
+export function coverLayout(cover, source = COVER_SOURCE_SIZE) {
+  const crop = cover.crop ?? { x: 0, y: 0, width: source.width, height: source.height };
+  const margin = Math.round(cover.height * (cover.marginRatio ?? 0.08));
+  const frame = Math.max(3, Math.round(cover.height * 0.02));
+  const gap = Math.round(cover.height * 0.12);
+  const imageHeight = cover.height - 2 * margin - 2 * frame;
+  const scale = imageHeight / crop.height;
+  const imageWidth = Math.round(crop.width * scale);
+  const wordsLeftMin = cover.wordsInRightHalf ? cover.width / 2 : 0;
+  const imageLeft = cover.safe.left + frame;
+  const wordsLeft = Math.max(imageLeft + imageWidth + frame + gap, wordsLeftMin);
+  const wordsWidth = cover.safe.right - margin - wordsLeft;
+  if (wordsWidth <= 0) throw new Error(`${cover.id}: no room for the words beside the picture`);
+  return {
+    width: cover.width,
+    height: cover.height,
+    frame,
+    crop,
+    scale,
+    image: { left: imageLeft, top: margin + frame, width: imageWidth, height: imageHeight },
+    words: { left: wordsLeft, top: margin, width: wordsWidth, height: cover.height - 2 * margin, text: COVER_WORDS },
+  };
+}
+
+function coverHtml(layout, imageDataUrl, fontDataUrl) {
+  const { image, words, frame, crop, scale } = layout;
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url("${fontDataUrl}") format("woff2"); }
+html, body { margin: 0; width: ${layout.width}px; height: ${layout.height}px; overflow: hidden; background: ${COVER_COLOURS.background}; }
+.picture { position: absolute; left: ${image.left}px; top: ${image.top}px; width: ${image.width}px; height: ${image.height}px;
+  overflow: hidden; outline: ${frame}px solid ${COVER_COLOURS.frame}; }
+img { position: absolute; left: ${-crop.x * scale}px; top: ${-crop.y * scale}px; width: ${COVER_SOURCE_SIZE.width * scale}px; }
+p { position: absolute; left: ${words.left}px; top: ${words.top}px; width: ${words.width}px; height: ${words.height}px; margin: 0;
+  display: flex; align-items: center; font: 700 10px/1.1 "Atkinson Hyperlegible", sans-serif; color: ${COVER_COLOURS.words}; }
+</style></head><body><div class="picture"><img alt="" src="${imageDataUrl}"></div><p>${escapeHtml(words.text)}</p></body></html>`;
+}
+
+/** The LinkedIn and Facebook covers of the company pages, from the VAT workbook's boxes. */
+export async function buildCovers() {
+  const imageDataUrl = `data:image/webp;base64,${fs.readFileSync(COVER_SOURCE).toString("base64")}`;
+  const font = path.join(MARKETING_DIR, "brand", "fonts", "atkinson-hyperlegible-latin-700-normal.woff2");
+  const fontDataUrl = `data:font/woff2;base64,${fs.readFileSync(font).toString("base64")}`;
+  fs.mkdirSync(COVERS_DIR, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    for (const cover of COMPANY_COVERS) {
+      const layout = coverLayout(cover);
+      const context = await browser.newContext({ viewport: { width: cover.width, height: cover.height }, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+      await page.setContent(coverHtml(layout, imageDataUrl, fontDataUrl));
+      await page.locator("img").evaluate((img) => img.decode());
+      await page.evaluate(() => document.fonts.ready);
+      // The largest type at which the words fit their box without breaking a word.
+      await page.locator("p").evaluate((p) => {
+        for (let size = 72; size >= 12; size--) {
+          p.style.fontSize = `${size}px`;
+          if (p.scrollHeight <= p.clientHeight && p.scrollWidth <= p.clientWidth) break;
+        }
+      });
+      await page.screenshot({ path: path.join(COVERS_DIR, cover.file) });
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log(`Wrote ${COMPANY_COVERS.length} company page covers to ${path.relative(REPO_ROOT, COVERS_DIR)}`);
+}
+
 async function buildImages() {
   const data = readMarketingData();
   const server = await serveMarketing();
@@ -758,8 +866,9 @@ async function main() {
   if (step === "images") await buildImages();
   if (step === "brand") await buildBrandShots(options);
   if (step === "screens") await buildScreens();
-  if (step !== null && !["data", "page", "tokens", "images", "brand", "screens"].includes(step)) {
-    throw new Error(`unknown subcommand ${step}; use data, page, tokens, images, brand or screens`);
+  if (step === "covers") await buildCovers();
+  if (step !== null && !["data", "page", "tokens", "images", "brand", "screens", "covers"].includes(step)) {
+    throw new Error(`unknown subcommand ${step}; use data, page, tokens, images, brand, screens or covers`);
   }
 }
 

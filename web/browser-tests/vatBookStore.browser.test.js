@@ -94,6 +94,11 @@ function toFragment(handoff) {
   return "#books=" + Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url");
 }
 
+// The query of a diya-gl.co.uk address, as an object in its order.
+function queryOf(href) {
+  return Object.fromEntries(new URL(href).searchParams);
+}
+
 // The JSON a "#book=" address carries, inflated.
 function carriedBook(href) {
   const [, payload] = href.split("#book=");
@@ -190,13 +195,19 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(await page.evaluate(() => window.booksImport.vatFillSource())).toMatchObject({ bookId: kept.bookId, product: "ltd" });
 
     const link = page.locator("#vatOpenFilledBookLink");
-    await expect(link).toHaveText("Open it in your DIYA-GL book");
+    await expect(link).toHaveText("Change the figures in your DIYA-GL book");
     const href = await link.getAttribute("href");
-    expect(href.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(href.startsWith("https://diya-gl.co.uk/ltd.html?return=vat&")).toBe(true);
+    const formPeriod = { from: await page.inputValue("#periodStart"), to: await page.inputValue("#periodEnd") };
+    expect(queryOf(href)).toEqual({ return: "vat", ...formPeriod });
     expect(carriedBook(href)).toEqual({ bookId: kept.bookId, product: "ltd", book: kept.book });
 
     expect(await submitReturn(page, sent)).toMatchObject({ route: "spreadsheet", bookId: kept.bookId, product: "ltd" });
-    expect(await page.locator("#filedOpenBookLink").getAttribute("href")).toBe(href);
+    const filedLink = page.locator("#filedOpenBookLink");
+    await expect(filedLink).toHaveText("Open it in your DIYA-GL book");
+    const filedHref = await filedLink.getAttribute("href");
+    expect(filedHref.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(carriedBook(filedHref)).toEqual(carriedBook(href));
   });
 
   test("a hand-off with a bookId and a whole year's book keeps one record that round-trips, and a second with the same bookId replaces it", async ({
@@ -212,6 +223,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(books).toHaveLength(1);
     expect(books[0]).toMatchObject({ bookId: "brickwork_Book-01", product: "ltd", source: "handoff", book: bookOf(handoff) });
     const href = await page.locator("#vatOpenFilledBookLink").getAttribute("href");
+    expect(queryOf(href)).toEqual({ return: "vat", from: QUARTER.periodStart, to: QUARTER.periodEnd });
     const carried = carriedBook(href);
     expect(carried).toEqual({ bookId: "brickwork_Book-01", product: "ltd", book: bookOf(handoff) });
     expect(`${JSON.stringify(carried.book, null, 2)}\n`).toBe(writeBookJson(source.book, source.lines));
@@ -240,7 +252,37 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
 
     expect(await keptBooks(page)).toEqual([]);
-    await expect(page.locator("#vatOpenFilledBookLink")).toHaveAttribute("href", "https://diya-gl.co.uk/ltd.html?open=brickwork_Book-01");
+    await expect(page.locator("#vatOpenFilledBookLink")).toHaveAttribute(
+      "href",
+      "https://diya-gl.co.uk/ltd.html?open=brickwork_Book-01&return=vat&from=2026-01-01&to=2026-03-31",
+    );
+  });
+
+  test("a fill from the quick entry links back to the quick entry for the form's period, and new figures handed back replace the old", async ({
+    page,
+  }) => {
+    const { handoff } = await yearHandoff({ route: "summary-entry" });
+    await serveSite(page);
+
+    await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#vatFillSourceLine")).toContainText("From the figures you entered on diya-gl.co.uk");
+    const link = page.locator("#vatOpenFilledBookLink");
+    await expect(link).toHaveText("Change the figures in your DIYA-GL book");
+    await expect(link).not.toHaveAttribute("target", /.+/);
+    const href = await link.getAttribute("href");
+    expect(href.startsWith("https://diya-gl.co.uk/ltd.html?summary=vat&from=2026-01-01&to=2026-03-31&return=vat#book=")).toBe(true);
+    expect(carriedBook(href)).toEqual({ bookId: "brickwork_Book-01", product: "ltd", book: bookOf(handoff) });
+
+    // diya-gl.co.uk hands the changed totals back to the form in the same tab: a new page load.
+    await page.goto("about:blank");
+    const changed = { ...handoff.figures, vatDueSales: handoff.figures.vatDueSales + 100 };
+    await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed }), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
+    await expect(page.locator("#vatDueSales")).toHaveValue(changed.vatDueSales.toFixed(2));
+    await expect(page.locator("#totalVatDue")).toHaveValue((changed.vatDueSales + changed.vatDueAcquisitions).toFixed(2));
+    await expect(page.locator("#periodStart")).toHaveValue(QUARTER.periodStart);
+    await expect(page.locator("#periodEnd")).toHaveValue(QUARTER.periodEnd);
+    await expect(page.locator("#vatOpenFilledBookLink")).toHaveText("Change the figures in your DIYA-GL book");
   });
 
   test("each book field that fails its check is left out, and the figures still fill", async ({ page }) => {
