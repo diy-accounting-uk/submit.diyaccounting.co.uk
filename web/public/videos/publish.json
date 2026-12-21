@@ -12852,7 +12852,7 @@
       "group": "accounting",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 44456721587,
+      "sourceRun": 50849448696,
       "sourceArtifact": "video-short-diya-gl-books-prod",
       "videoFile": "target/videos/video-short-diya-gl-books-prod/short-diya-gl-books.mp4",
       "captionFile": "target/videos/video-short-diya-gl-books-prod/short-diya-gl-books.vtt",
@@ -12887,7 +12887,6 @@
       },
       "tags": ["DIY Accounting", "bookkeeping", "DIYA-GL", "profit"],
       "categoryId": "27",
-      "videoId": "jvy9j4Hr60c",
       "walkthrough": [
         {
           "scene": "new-book",
