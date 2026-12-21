@@ -363,6 +363,21 @@ main ol.calendar {
   margin-top: 0;
 }
 
+/* On a phone each link has a press area 44px tall. */
+@media (max-width: 600px) {
+  .page-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* A task page's poster has its words in the left 600 of 1280 px (build-video-thumbnails.mjs) and a
+   screenshot of the page on the right; the play button sits on the screenshot, clear of the words. */
+.task-video .video-facade-play {
+  left: 73.4%;
+}
+
 /* The links of one calendar cell are a list; on a phone each link has a press area 44px tall. */
 .cell-links {
   list-style: none;

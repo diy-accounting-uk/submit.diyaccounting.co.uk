@@ -26,6 +26,8 @@ export const SITE_ROOT = path.resolve("web/public");
 export const WIDTH = 1280;
 export const HEIGHT = 720;
 export const MAX_WORDS = 5;
+// The width of the panel that holds the words, when the thumbnail also shows a frame of the page.
+export const THUMBNAIL_PANEL_WIDTH = 600;
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const CONTACT_SHEET_COUNT = 12;
 export const POSTER_MAX_BYTES = 64 * 1024;
@@ -100,7 +102,7 @@ function escapeHtml(text) {
 
 /** The page a thumbnail is drawn from. A video with no frame gets the words across the whole width. */
 export function thumbnailHtml({ words, brand, frameUrl, fontUrl, framePosition = FRAME_POSITIONS[0] }) {
-  const panelWidth = frameUrl ? 600 : WIDTH;
+  const panelWidth = frameUrl ? THUMBNAIL_PANEL_WIDTH : WIDTH;
   const frame = frameUrl ? `<div class="frame"><img src="${escapeHtml(frameUrl)}" alt="" /></div>` : "";
   return `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8" />

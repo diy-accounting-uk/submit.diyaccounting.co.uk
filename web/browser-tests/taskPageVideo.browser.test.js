@@ -10,6 +10,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { TASK_PAGE_VIDEO_ACTIVITIES, loadManifest, taskPageVideo } from "../../scripts/build-filing-pages.mjs";
+import { THUMBNAIL_PANEL_WIDTH, WIDTH as THUMBNAIL_WIDTH } from "../../scripts/build-video-thumbnails.mjs";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const AXE_CORE_PATH = path.join(process.cwd(), "node_modules/axe-core/axe.min.js");
@@ -117,6 +118,28 @@ for (const file of Object.keys(TASK_PAGE_VIDEO_ACTIVITIES)) {
       await expect(iframe).toHaveAttribute("src", `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?autoplay=1`);
       await expect(page.locator(".task-video .video-facade")).toHaveCount(0);
     });
+
+    for (const width of [320, 390, 1440]) {
+      test(`at ${width}px the play button is clear of the poster's words and each On this page link is a full press area`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveRealSite(page);
+        await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+
+        const facade = await page.locator(".task-video .video-facade").boundingBox();
+        const play = await page.locator(".task-video .video-facade-play").boundingBox();
+        const wordsRight = facade.x + (facade.width * THUMBNAIL_PANEL_WIDTH) / THUMBNAIL_WIDTH;
+        expect(play.x).toBeGreaterThanOrEqual(wordsRight);
+        expect(play.x + play.width).toBeLessThanOrEqual(facade.x + facade.width);
+
+        const heights = await page
+          .locator("main .page-toc a")
+          .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+        expect(heights.length).toBeGreaterThan(0);
+        if (width < 600) for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+      });
+    }
 
     test("the embedded video has no axe-core violation", async ({ page }) => {
       await serveRealSite(page);
