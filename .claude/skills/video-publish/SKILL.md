@@ -92,8 +92,7 @@ account that owns the channel. The section is **Google Auth Platform** in the le
    is `client_secret_….json` in Downloads. Nothing is copied.
 
 Why not an API: Google blocks its own gcloud client for the YouTube scopes ("This app is
-blocked"), and OAuth clients made through the IAP API are locked to IAP. Backlog row 49
-tracks a tool that would remove this pass.
+blocked"), and OAuth clients made through the IAP API are locked to IAP.
 
 ## Step 3 — store the client (AWS write: show the command, wait for "yes")
 

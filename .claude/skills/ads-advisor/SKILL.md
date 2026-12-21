@@ -95,8 +95,7 @@ Output shows:
 - **Forecast at this daily budget**: expected clicks, cost (£), average CPC (£).
 
 **Important**: The forecast returns DEVELOPER_TOKEN_NOT_APPROVED if the Cloud project
-`diyaccounting-ga4` does not have Basic access for the Ads API. This is a known blocking
-issue (NEXT.md row OB52h). When this happens, report it and fall back to the report for
+`diyaccounting-ga4` does not have Basic access for the Ads API. When this happens, report it and fall back to the report for
 actual performance data — never guess forecast numbers.
 
 State the match type and any CPC ceiling when quoting the forecast to the operator.
@@ -122,7 +121,7 @@ To change the bidding strategy, edit `infra/google/ads/ads.toml` and run the pla
 Strategies supported (by campaign type):
 
 **Performance Max campaigns** accept only:
-- `maximize_conversions` (no parameters)
+- `maximize_conversions` with optional `target_cpa_gbp`
 - `maximize_conversion_value` with optional `target_roas` (e.g., 2.5 = £2.50 revenue per £1 spent)
 
 **Search campaigns** accept:
@@ -162,7 +161,7 @@ shows the change is correct.
 
 ## Budget ceiling: the reinvestment rule
 
-DIY Accounting's budget is constrained by reinvestment policy (NEXT.md row B52m):
+DIY Accounting's budget is constrained by reinvestment policy:
 
 - **Monthly budget = 20% of trailing 30-day revenue**, with a **floor of £2,000 in reserve**.
 - **Per-experiment cap = 10% of the monthly budget** (unless the operator raises it for a named

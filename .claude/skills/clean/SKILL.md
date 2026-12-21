@@ -187,7 +187,7 @@ gh api "repos/<repo>/secret-scanning/alerts?state=open&per_page=100"
 
 A 403 or 404 that says the feature is off for the repository is reported as "off", not as an
 error. Each open alert is listed with its severity, package or rule, and path, and with the
-`NEXT.md` row that carries it (`DEP183`, `DEP133`) or "no row". An open secret-scanning alert is
+`NEXT.md` row that carries it or "no row". An open secret-scanning alert is
 reported first, whatever its age. Report only: a fix is a board row.
 
 **13. Stale local state in the main checkout of each sibling.** The same as categories 2 to 5,

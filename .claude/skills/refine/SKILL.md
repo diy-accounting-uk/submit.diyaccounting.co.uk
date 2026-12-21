@@ -216,17 +216,8 @@ corrections, the decisions and the splits, and a push straight to `main` as its 
 docs exception). The rows carry only what is open. Then `/board`, whose render is the proof that
 the file and the table agree.
 
-## What this pass has caught
+## Required checks
 
-Kept as the checklist's evidence, one line each: a plan file moved to a sibling repository's
-archive; draft emails that had moved under `_developers/hmrc/`; a product-catalogue module under
-`app/services/` not `app/lib/`; lint counts of 8 and 16 that were 11 and 33; an OAM link attached
-since the row was written; a developer-token blocker Google had removed; a subscription-mode
-checkout that refuses `payment_intent_data`; a view's 0 rows caused by the webhook writing null;
-a JS test that could not read a synth; a device grant Cognito does not have; an unfinished
-practice page linked from every prod nav; a nightly deploy of a docs-only head; two probe jobs
-holding each other's lock; six corrected agent results (knip deleting a used file, a Stripe API pin
-on every client, a `GITHUB_ENV` name clash, a compatibility alias, a stack-update heuristic, a
-`.dockerignore` excluding `infra/`). A dispatched workflow's checks never count toward a pull request's required checks
+A dispatched workflow's checks never count toward a pull request's required checks
 (GitHub leaves `workflow_dispatch` suites out of the PR's rollup); a required check must come from a push
 or pull_request run, skipped by `if:` when it has nothing to do.

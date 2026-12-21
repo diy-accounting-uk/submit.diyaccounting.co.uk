@@ -35,7 +35,7 @@ In a worktree, run `npm run bundle` before the unit tests.
 | Tier | Location | Command | Focus |
 |---|---|---|---|
 | Unit | `app/unit-tests/`, `web/unit-tests/` | `npm run test:unit` | Business logic |
-| System | `app/system-tests/` | `npm run test:system` | Docker integration |
+| System | `app/system-tests/` | `npm run test:system` | Dynalite and the HTTP simulator |
 | Browser | `web/browser-tests/` | `npm run test:browser` | UI components |
 | Behaviour | `behaviour-tests/` | `npm run test:submitVatBehaviour-proxy` | End-to-end journeys |
 

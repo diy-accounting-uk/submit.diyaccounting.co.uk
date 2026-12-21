@@ -28,13 +28,11 @@ paths:
 
 - Fast, isolated, no external dependencies
 - Use `happy-dom` for DOM testing
-- Mock external APIs with MSW
+- Mock external APIs with `vi.mock` or the HTTP simulator
 
 ## System Tests
 
-- Use `testcontainers` pattern with Docker
 - Real DynamoDB via dynalite
-- Real OAuth2 via mock server
 
 ## Browser Tests
 
@@ -44,7 +42,7 @@ paths:
 ## Behaviour Tests
 
 - End-to-end user journeys
-- Page object pattern
+- Step modules in `behaviour-tests/steps/`
 - Environment variants: `-proxy`, `-ci`, `-prod`
 - Always pipe output to file (too verbose for console)
 

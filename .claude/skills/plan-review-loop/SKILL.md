@@ -1,6 +1,6 @@
 ---
 name: plan-review-loop
-description: Make a multi-task plan correct before anyone builds it — one zero-context Opus review of PLAN_<NAME>_vN.md, then delta rounds that check the last round's changes and the tasks after them, until a round changes no task's scope, order or dependency, at most three rounds; then board the tasks. Invoke when the operator asks to review, harden or "loop" a plan, before boarding any plan of more than a few tasks, or when a plan has failed a review.
+description: Make a multi-task plan correct before anyone builds it — one zero-context Opus review of PLAN_<NAME>_vN.md, then delta rounds that check the last round's changes and the tasks after them, until a round changes no task's scope, order or dependency, at most three rounds. Invoke when the operator asks to review, harden or "loop" a plan, before boarding any plan of more than a few tasks, or when a plan has failed a review.
 ---
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
@@ -13,7 +13,7 @@ A plan reaches the operator only after a fresh reviewer with no context has judg
 
 1. The plan is a file at the repository root, `PLAN_<NAME>_v1.md`. It has a header, `## Operator assertions (verbatim)`, `## Goals`, `## Where it stands` (facts with evidence) and `## Tasks` (labelled rows, each with what it waits on). Goals are outcomes the operator owns; the loop never changes them.
 2. Delete dead text first: rejected options, history, narrative. Every line serves a task or a goal.
-3. Rename the plan to carry a version (`git mv`), and point `NEXT.md` at it. Take the plan's task rows off `NEXT.md` while the loop runs; they come back from the clean version.
+3. Rename the plan to carry a version (`git mv`), and point `NEXT.md` at it. Take the plan's task rows off `NEXT.md`.
 4. Write down the operator's design decisions as a short numbered list. Every reviewer brief carries it, so no round undoes one.
 
 ## Round 1: the full review
@@ -81,7 +81,7 @@ An operator decision mid-loop: stop the running round, apply the decision by han
 
 When the loop ends (see "When the loop ends"):
 
-1. Put the clean version's tasks on `NEXT.md`, each row carrying its brief from the plan, in the order the plan gives.
+1. Leave the tasks in the plan. A task gets its `NEXT.md` row when it starts, with its brief from the plan.
 2. Report to the operator only the task list: label, one line, what it waits on. No round count, no review narrative.
 
 Nothing in the plan is built while the loop runs. Starting work waits for the operator's go.

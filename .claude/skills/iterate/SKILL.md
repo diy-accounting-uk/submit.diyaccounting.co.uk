@@ -71,15 +71,6 @@ deployment in each repository. The cycle is then:
 
 With no wave set defined, the cycle is the one below.
 
-## The name
-
-It is a **Plan–Do–Check–Act cycle** (the Deming cycle, from Shewhart) in the
-**orchestrator–workers** shape: the coordinator plans (the board), workers do (the wave), CI
-checks (the watch), the merge acts (auto-merge), and the next board is the next plan. The delivery
-practice around it is **trunk-based development with short-lived branches**, one batch branch per
-wave and `main`'s own deploy as the integration proof, with a **work-in-progress limit** in the
-Kanban sense: a wave holds as many batches as file ownership and the SSO window allow, and no more.
-
 ## Before the first cycle
 
 1. **Remote Control.** Read the state before saying anything about it. A `/remote-control is

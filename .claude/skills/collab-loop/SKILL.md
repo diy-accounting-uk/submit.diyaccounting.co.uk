@@ -44,8 +44,9 @@ how the loop survives a compaction.
 | Test-service filings (Companies House test flag 1, HMRC sandbox) and their proofs | cloud worker with `creds` | ci credentials for one hour; the submission numbers and responses come back in the report, and the laptop writes them to the private repository |
 | `-ci` and `-prod` proofs, Cognito scripts, `deploy:app-ci`, AWS reads past ci | laptop | SSO; prod is never given to a worker |
 | Claude in Chrome, claude.ai connector calls, anything the operator signs in to | laptop | the operator's browser |
-| Spreadsheets repository work and its pre-push hook | laptop, one at a time | no worker holds that repository yet; push with `SKIP_PUSH_TESTS=1` when that PR's CI runs the suite (spreadsheets `test.yml` does) |
-| A local sub-agent | laptop, only for work in this column (AWS past ci, spreadsheets, corpus-loom, the mail mirror, Chrome) | each local agent adds Node, Vitest and Playwright processes; a code row goes to an idle worker first |
+| Spreadsheets rows | spreadsheets worker | "Spreadsheets rows", below |
+| The spreadsheets push and its pre-push hook | laptop, one at a time | the hook runs the scoped suite; push with `SKIP_PUSH_TESTS=1` when that PR's CI runs the suite (spreadsheets `test.yml` does) |
+| A local sub-agent | laptop, only for work in this column (AWS past ci, corpus-loom, the mail mirror, Chrome) | each local agent adds Node, Vitest and Playwright processes; a code row goes to an idle worker first |
 
 A row goes to the laptop only when its brief needs something in the laptop column. Say which
 item when you keep a row local.
@@ -80,9 +81,7 @@ on top of a loop already running, and it does only what the state still lacks.
    machine-only rows; `/wave-set` defines a set.
 2. `ListAgents`. A restarted worker keeps its old session's name, so send to the `[ref]` of the
    newest live row of that name. A worker's session is named `submit <codename>` (`new-cloud-session.sh` starts it with
-   `--name`). Five sessions started before 2026-11-22 keep their first titles ("Anvil
-   collaboration", "Collaborate Bugle", "Cyclone collaboration", "Dusk collaboration", "Collaborate
-   epoch") until `/rename submit <codename>` is typed in each. A pool code name with no live peer has no session: print the
+   `--name`). A pool code name with no live peer has no session: print the
    `/new-cloud-session <codename> --base <batch>` command for the operator, who signs in to start
    it, and carry on with the workers there are.
 3. Run `collab-loop.sh state`. A worker whose `setup` is `needed` gets the setup task as the first
@@ -345,8 +344,6 @@ commands take `--repo spreadsheets` for that pool:
   accepts another.
 - The spreadsheets batch branch lands by "The integrator", above, with a worker of the
   spreadsheets pool as the integrator and `--repo spreadsheets` on each `sync`.
-- The cloud watcher reads one pool. For the spreadsheets pool, run a second watcher with
-  `pool-spreadsheets.txt` and `spreadsheets-cloud-$c` in place of `pool.txt` and `submit-cloud-$c`.
 
 ## Rules
 
