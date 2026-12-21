@@ -354,8 +354,8 @@ describe("post screenshots", () => {
     }
   });
 
-  it("gives every Companies House, Company Tax Return and how-to post at least two screenshots", () => {
-    const featureSets = sets.filter(({ set }) => ["submit-ltd", "submit-ct", "spreadsheets-how-to"].includes(set.product));
+  it("gives every limited company filing post and every how-to post at least two screenshots", () => {
+    const featureSets = sets.filter(({ set }) => ["submit-ltd", "spreadsheets-how-to"].includes(set.product));
     expect(featureSets.length).toBeGreaterThanOrEqual(6);
     for (const { set } of featureSets) expect(set.screenshots.length, set.id).toBeGreaterThanOrEqual(2);
   });

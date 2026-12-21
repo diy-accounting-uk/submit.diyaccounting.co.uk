@@ -274,11 +274,7 @@
         },
         {
           "id": "submit-ltd",
-          "name": "Companies House"
-        },
-        {
-          "id": "submit-ct",
-          "name": "Company Tax Return"
+          "name": "Limited company filings"
         }
       ],
       "sets": [
@@ -413,11 +409,11 @@
           },
           "screenshots": [
             {
-              "file": "brand/packs/submit-vat/nine-boxes.png",
-              "alt": "The nine boxes of the VAT return, each with what it holds",
-              "source": "the listing pack screenshot of hmrc/vat/submitVat.html, signed in on the simulator",
-              "width": 1270,
-              "height": 760
+              "file": "screens/submit-vat-spreadsheet/3-check-the-nine-boxes.png",
+              "alt": "The nine boxes of the VAT return filled from a spreadsheet: boxes 1 to 5, £220 to pay",
+              "source": "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed",
+              "width": 1080,
+              "height": 1350
             }
           ]
         },
@@ -622,8 +618,8 @@
           ]
         },
         {
-          "id": "submit-ct-company-tax-return",
-          "product": "submit-ct",
+          "id": "submit-ltd-company-tax-return",
+          "product": "submit-ltd",
           "title": "Company Tax Return",
           "link": "https://submit.diyaccounting.co.uk/hmrc-company-tax-return-service-closed.html",
           "emailSubject": "File your Company Tax Return (CT600) with HMRC",
@@ -639,21 +635,21 @@
           },
           "screenshots": [
             {
-              "file": "screens/submit-ct-company-tax-return/1-profit-and-loss.png",
+              "file": "screens/submit-ltd-company-tax-return/1-profit-and-loss.png",
               "alt": "The Company Tax Return form: the kind of accounts and the profit and loss lines for this year and last year",
               "source": "web/public/videos/file-company-tax-return-typed/figures-1.webp",
               "width": 1000,
               "height": 1080
             },
             {
-              "file": "screens/submit-ct-company-tax-return/2-computation-and-send.png",
+              "file": "screens/submit-ltd-company-tax-return/2-computation-and-send.png",
               "alt": "The tax computation and Send to HMRC, with the Government Gateway user ID and password boxes",
               "source": "web/public/videos/file-company-tax-return-typed/preview.webp",
               "width": 1000,
               "height": 1080
             },
             {
-              "file": "screens/submit-ct-company-tax-return/3-hmrc-receipt.png",
+              "file": "screens/submit-ltd-company-tax-return/3-hmrc-receipt.png",
               "alt": "HMRC's receipt for a Company Tax Return: the IRmark, the correlation ID and HMRC's message",
               "source": "web/public/videos/file-company-tax-return-typed/result-11.webp",
               "width": 1000,

@@ -271,11 +271,7 @@ hasDark = true
 
   [[sections.products]]
   id = "submit-ltd"
-  name = "Companies House"
-
-  [[sections.products]]
-  id = "submit-ct"
-  name = "Company Tax Return"
+  name = "Limited company filings"
 
   [[sections.sets]]
   id = "submit-vat-price"
@@ -436,9 +432,9 @@ You fill in the nine boxes, or drop your DIY Accounting spreadsheet on the page.
 99p a month, cancel any time. Start with {offer}: {link}"""
 
     [[sections.sets.screenshots]]
-    file = "brand/packs/submit-vat/nine-boxes.png"
-    alt = "The nine boxes of the VAT return, each with what it holds"
-    source = "the listing pack screenshot of hmrc/vat/submitVat.html, signed in on the simulator"
+    file = "screens/submit-vat-spreadsheet/3-check-the-nine-boxes.png"
+    alt = "The nine boxes of the VAT return filled from a spreadsheet: boxes 1 to 5, £220 to pay"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
 
   [[sections.sets]]
   id = "submit-vat-receipt"
@@ -665,8 +661,8 @@ Sign in with a Google or Microsoft account. 99p a month for Companies House fili
     source = "web/public/videos/change-registered-office/result.webp"
 
   [[sections.sets]]
-  id = "submit-ct-company-tax-return"
-  product = "submit-ct"
+  id = "submit-ltd-company-tax-return"
+  product = "submit-ltd"
   title = "Company Tax Return"
   link = "https://submit.diyaccounting.co.uk/hmrc-company-tax-return-service-closed.html"
   emailSubject = "File your Company Tax Return (CT600) with HMRC"
@@ -696,17 +692,17 @@ Check the computation, then sign with the Government Gateway user ID and passwor
 The return is due 12 months after the end of the accounting period it covers. {link}"""
 
     [[sections.sets.screenshots]]
-    file = "screens/submit-ct-company-tax-return/1-profit-and-loss.png"
+    file = "screens/submit-ltd-company-tax-return/1-profit-and-loss.png"
     alt = "The Company Tax Return form: the kind of accounts and the profit and loss lines for this year and last year"
     source = "web/public/videos/file-company-tax-return-typed/figures-1.webp"
 
     [[sections.sets.screenshots]]
-    file = "screens/submit-ct-company-tax-return/2-computation-and-send.png"
+    file = "screens/submit-ltd-company-tax-return/2-computation-and-send.png"
     alt = "The tax computation and Send to HMRC, with the Government Gateway user ID and password boxes"
     source = "web/public/videos/file-company-tax-return-typed/preview.webp"
 
     [[sections.sets.screenshots]]
-    file = "screens/submit-ct-company-tax-return/3-hmrc-receipt.png"
+    file = "screens/submit-ltd-company-tax-return/3-hmrc-receipt.png"
     alt = "HMRC's receipt for a Company Tax Return: the IRmark, the correlation ID and HMRC's message"
     source = "web/public/videos/file-company-tax-return-typed/result-11.webp"
 
