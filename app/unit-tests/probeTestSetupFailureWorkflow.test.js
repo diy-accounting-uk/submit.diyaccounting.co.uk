@@ -21,6 +21,7 @@ const ENABLE = "Enable native auth on Cognito Hosted UI";
 const ENABLE_CALLER_HELD = "Enable native auth on Cognito Hosted UI (caller holds the disable)";
 const DISABLE = "Disable native auth on Cognito Hosted UI";
 const ENSURE_USER = "Ensure Cognito test user";
+const ENSURE_SECOND_USER = "Ensure the second Cognito test user for the pass redemption suite";
 const NOT_RUN = "Report that ${{ matrix.suite }}-${{ needs.names.outputs.environment-name }} did not run";
 const SUITE = "Run behaviour test ${{ matrix.suite }}-${{ needs.names.outputs.environment-name }}";
 const RETRY = "Retry behaviour test ${{ matrix.suite }}-${{ needs.names.outputs.environment-name }}";
@@ -87,6 +88,7 @@ describe("probe-test.yml behaviour-test job", () => {
     ["this job's own native auth enable fails", ENABLE, {}],
     ["the enable under a caller's hold fails", ENABLE_CALLER_HELD, { "needs.params.outputs.skip-native-auth-disable": "true" }],
     ["the test user is not ready", ENSURE_USER, {}],
+    ["the second test user is not ready", ENSURE_SECOND_USER, { "matrix.suite": "passRedemptionBehaviour" }],
   ])("fails without running the suite, its retry or its reports when %s", (_case, failingStep, values) => {
     const { outcomes, result } = runJob({ failing: [failingStep], values });
 
@@ -112,6 +114,16 @@ describe("probe-test.yml behaviour-test job", () => {
     expect(outcomes[SUITE]).toBe("success");
   });
 
+  it("runs a suite that needs no second user, and the suite that needs one when it is ready", () => {
+    const oneUser = runJob().outcomes;
+    expect(oneUser[ENSURE_SECOND_USER]).toBe("skipped");
+    expect(oneUser[SUITE]).toBe("success");
+
+    const twoUsers = runJob({ values: { "matrix.suite": "passRedemptionBehaviour" } }).outcomes;
+    expect(twoUsers[ENSURE_SECOND_USER]).toBe("success");
+    expect(twoUsers[SUITE]).toBe("success");
+  });
+
   it("still retries a suite that fails after its setup succeeded", () => {
     const { outcomes, result } = runJob({ failing: [SUITE] });
 
@@ -132,6 +144,7 @@ describe("probe-test.yml behaviour-test job", () => {
       ["native auth was not enabled on the Cognito Hosted UI", { NATIVE_AUTH: "failure", TEST_USER: "skipped" }],
       ["native auth was not enabled on the Cognito Hosted UI", { NATIVE_AUTH_CALLER_HELD: "failure", TEST_USER: "skipped" }],
       ["the Cognito test user was not ready", { NATIVE_AUTH: "success", TEST_USER: "failure" }],
+      ["the second Cognito test user was not ready", { NATIVE_AUTH: "success", TEST_USER: "success", SECOND_TEST_USER: "failure" }],
       ["a step before the sign-in setup failed", { NATIVE_AUTH: "skipped", TEST_USER: "skipped" }],
     ])("says that %s", (cause, stepOutcomes) => {
       const summary = join(dir, "summary.md");
