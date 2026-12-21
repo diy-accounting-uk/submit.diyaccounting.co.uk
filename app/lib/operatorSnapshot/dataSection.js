@@ -391,6 +391,46 @@ function sumOfAll(values) {
   return values.length === 0 || values.some((value) => value === null) ? null : values.reduce(add, 0);
 }
 
+// The sources of the CI/CD tab: what test users and probes wrote, and what deployments and canaries keep.
+function cicdSources({ labels, artefactBuckets, frameOf, itemsOf, splitOf }) {
+  const lakeKinds = labels.filter((label) => kindOfTable(label));
+  const testItems = (day) => {
+    const shares = lakeKinds.map((kind) => classShares(itemsOf(kind)(day), splitOf(kind)(day)));
+    return sumOfKnown(shares.map((share) => (share === null ? null : share.synthetic)));
+  };
+  const artefactsOf = (kind) => (day) =>
+    sumOfKnown(artefactBuckets.filter((bucket) => bucket.kind === kind).map((bucket) => metricOn(bucket.objectsByDay, day)));
+  return [
+    {
+      id: "test-items",
+      label: "Test and synthetic items",
+      description: "Items in the lake's tables that test users and probes wrote.",
+      at: testItems,
+    },
+    {
+      id: "test-books",
+      label: "Test and synthetic diya-gl objects",
+      description: "Objects in the diya-gl bucket that test users and probes own.",
+      at: (day) => {
+        const split = frameOf(day)?.diyaGlSplit?.objects;
+        return split ? (split.test || 0) + (split.synthetic || 0) : null;
+      },
+    },
+    {
+      id: "deployment-artefacts",
+      label: "Deployment artefacts",
+      description: "Objects in the CDK asset buckets and in each deployment's own buckets.",
+      at: artefactsOf("deployment"),
+    },
+    {
+      id: "test-reports",
+      label: "Test reports",
+      description: "Objects in the canaries' artefact buckets.",
+      at: artefactsOf("test-reports"),
+    },
+  ];
+}
+
 /**
  * The stored-data graph: one tab for each way to cut what the environment stores, one point a day.
  * Each day's DynamoDB figures come from that day's history file (today's from this run), so a day
@@ -522,42 +562,7 @@ function storedDataChart({ now, tableRows, buckets, artefactBuckets, histories, 
     },
   ];
 
-  const lakeKinds = labels.filter((label) => kindOfTable(label));
-  const testItems = (day) => {
-    const shares = lakeKinds.map((kind) => classShares(itemsOf(kind)(day), splitOf(kind)(day)));
-    return sumOfKnown(shares.map((share) => (share === null ? null : share.synthetic)));
-  };
-  const artefactsOf = (kind) => (day) =>
-    sumOfKnown(artefactBuckets.filter((bucket) => bucket.kind === kind).map((bucket) => metricOn(bucket.objectsByDay, day)));
-  const cicd = [
-    {
-      id: "test-items",
-      label: "Test and synthetic items",
-      description: "Items in the lake's tables that test users and probes wrote.",
-      at: testItems,
-    },
-    {
-      id: "test-books",
-      label: "Test and synthetic diya-gl objects",
-      description: "Objects in the diya-gl bucket that test users and probes own.",
-      at: (day) => {
-        const split = frameOf(day)?.diyaGlSplit?.objects;
-        return split ? (split.test || 0) + (split.synthetic || 0) : null;
-      },
-    },
-    {
-      id: "deployment-artefacts",
-      label: "Deployment artefacts",
-      description: "Objects in the CDK asset buckets and in each deployment's own buckets.",
-      at: artefactsOf("deployment"),
-    },
-    {
-      id: "test-reports",
-      label: "Test reports",
-      description: "Objects in the canaries' artefact buckets.",
-      at: artefactsOf("test-reports"),
-    },
-  ];
+  const cicd = cicdSources({ labels, artefactBuckets, frameOf, itemsOf, splitOf });
 
   const hourlyReadsAndWrites = seriesOfSources(readsAndWrites("hourly"), hours);
   const hourlyTransactionalReadsAndWrites = seriesOfSources(transactionalReadsAndWrites("hourly"), hours);
