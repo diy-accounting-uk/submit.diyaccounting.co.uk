@@ -15,7 +15,7 @@
 
 ## Status
 
-Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them. EDG3 is in wave set quasar (`WAVE_SET_QUASAR.md`, operator 2026-12-21): its metadata shows on no page until EDG4.
+Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them. EDG3 is on `NEXT.md`, in wave set quasar (`WAVE_SET_QUASAR.md`, started 2026-12-21): its metadata shows on no page until EDG4.
 
 ## The decided direction
 

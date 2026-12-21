@@ -25,7 +25,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-17); every open task is in wave set quasar (`WAVE_SET_QUASAR.md`, defined 2026-12-21). No task starts or goes on `NEXT.md` until the operator says so. Open: CMP5F, SEC12, SEC13, SEC15, TD44, TD51, TD55 to TD58, TD60, TD61.
+Every open task is in wave set quasar (`WAVE_SET_QUASAR.md`), which the operator started on 2026-12-21. SEC12 and TD44 run beside it and go on `NEXT.md` when they start; the others are there. Open: CMP5F, SEC12, SEC13, SEC15, TD44, TD51, TD55 to TD58, TD60, TD61.
 
 The evidence:
 
