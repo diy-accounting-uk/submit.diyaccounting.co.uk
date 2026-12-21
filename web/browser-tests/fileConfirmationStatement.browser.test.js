@@ -224,8 +224,13 @@ test.describe("File Confirmation Statement page", () => {
           if (pscSubmitErrorArg) return Promise.reject(answerError(pscSubmitErrorArg));
           return Promise.resolve({ submissionNumber: "VS0001", gatewayTimestamp: "2026-09-24T00:00:00Z" });
         };
-        window.pollPscVerificationStatement = (submissionNumber) =>
-          Promise.resolve({ submissionNumber, statusCode: "ACCEPT", rejections: [] });
+        // A test sets window.__pscPollStatuses to answer each poll in turn; ACCEPT once they run out.
+        window.__pscPollCalls = 0;
+        window.pollPscVerificationStatement = (submissionNumber) => {
+          window.__pscPollCalls += 1;
+          const statusCode = window.__pscPollStatuses?.shift() ?? "ACCEPT";
+          return Promise.resolve({ submissionNumber, statusCode, rejections: [] });
+        };
       },
       {
         profileArg: profile,
@@ -1125,6 +1130,7 @@ test.describe("File Confirmation Statement page", () => {
     await delay(300);
 
     await expect(page.locator("#pscVerifyResult-0")).toContainText("was accepted.");
+    await expect(page.locator("#pscVerifyResult-0")).toHaveAttribute("data-status-code", "ACCEPT");
     const pscSubmitCalls = await page.evaluate(() => window.__pscVerificationSubmitCalls);
     expect(pscSubmitCalls).toHaveLength(1);
     expect(pscSubmitCalls[0]).toMatchObject({
@@ -1137,6 +1143,44 @@ test.describe("File Confirmation Statement page", () => {
       dobYear: 1980,
     });
   });
+
+  for (const width of [1440, 390]) {
+    test(`a PSC row pending after its poll offers Check again, which settles it at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      setupPage(page);
+      await setupRoutes(page);
+      await loadPage(page);
+      await lookUpCompany(page);
+      await enterAuthCode(page);
+      await acceptLawfulPurposeStatement(page);
+      await page.fill("#directorOtherForenames-0", "ELIZABETH");
+      await page.fill("#directorPersonalCode-0", "CWMPS832223");
+      await page.click("#previewBtn");
+      await delay(200);
+      await page.click("#submitFilingBtn");
+      await expect(page.locator("#pscFollowUp")).toBeVisible();
+
+      await page.evaluate(() => {
+        window.__pscPollStatuses = ["PENDING", "ACCEPT"];
+      });
+      await page.fill("#pscPersonalCode-0", "CWMPS832223");
+      await page.click('[data-psc-verify-index="0"]');
+      const row = page.locator("#pscVerifyResult-0");
+      const checkAgain = row.getByRole("button", { name: "Check again" });
+      await expect(checkAgain).toBeVisible();
+      await expect(row).toContainText("Companies House is checking submission VS0001.");
+      await expect(row).not.toHaveAttribute("data-status-code");
+      expect(await pageScrollsSideways(page)).toBe(false);
+      await page.locator('[data-psc-follow-up-row="0"]').screenshot({ path: recordScreenshotPath("psc-row-pending", width) });
+
+      await checkAgain.click();
+      await expect(row).toHaveAttribute("data-status-code", "ACCEPT");
+      await expect(row).toContainText("was accepted.");
+      await expect(checkAgain).toHaveCount(0);
+      expect(await page.evaluate(() => window.__pscPollCalls)).toBe(2);
+      await page.locator('[data-psc-follow-up-row="0"]').screenshot({ path: recordScreenshotPath("psc-row-accepted", width) });
+    });
+  }
 
   test("a director's name from the register with a character the gateway refuses stops the confirmation statement before its preview", async ({
     page,
@@ -1387,6 +1431,7 @@ test.describe("File Confirmation Statement page", () => {
     );
     await expect(panel.locator("[data-part=kind]")).toContainText("Companies House did not accept the company authentication code.");
     await expect(page.locator("#pscVerifyResult-0 .error")).toBeVisible();
+    await expect(page.locator("#pscVerifyResult-0")).not.toHaveAttribute("data-status-code");
   });
 
   test("shows the filed statement as a record in a customer copy with the submission number, status and date", async ({ page }) => {

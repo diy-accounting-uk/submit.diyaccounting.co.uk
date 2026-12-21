@@ -1153,12 +1153,72 @@ function directorNameProblem(director) {
   return null;
 }
 
+// A settled row shows Companies House's answer and carries its status code. A pending row says so and,
+// unless the gateway asked for no more polls, offers its own Check again, which polls once per press.
+function showPscOutcome(resultContainer, submission, outcome) {
+  const poll = window.companiesHouseGatewayPoll;
+  if (!poll.isSettled(outcome)) {
+    showPscPending(resultContainer, submission, buildParagraph([poll.pendingNote(submission)]));
+    return;
+  }
+  resultContainer.dataset.statusCode = outcome.statusCode;
+  resultContainer.replaceChildren(
+    buildParagraph(
+      valueParts(
+        ...poll.statusSentence(
+          window.siteText("ch.small.outcome", "Submission {number} was {status}."),
+          outcome.submissionNumber,
+          outcome.statusCode,
+        ),
+      ),
+    ),
+    ...(outcome.rejections || []).map((rejection) => buildParagraph([window.companiesHouseRejections.rejectionText(rejection)])),
+  );
+}
+
+function showPscPending(resultContainer, submission, note) {
+  if (!window.companiesHouseGatewayPoll.mayCheckAgain(submission)) {
+    resultContainer.replaceChildren(note);
+    return;
+  }
+  const buttonGroup = document.createElement("div");
+  buttonGroup.className = "button-group";
+  const checkAgain = document.createElement("button");
+  checkAgain.type = "button";
+  checkAgain.className = "secondary-button";
+  checkAgain.dataset.pscCheckAgain = resultContainer.id;
+  checkAgain.textContent = window.siteText("ch.cs.psc-check-again", "Check again");
+  checkAgain.addEventListener("click", () => checkPscOutcomeAgain(resultContainer, submission));
+  buttonGroup.append(checkAgain);
+  resultContainer.replaceChildren(note, buttonGroup);
+}
+
+async function checkPscOutcomeAgain(resultContainer, submission) {
+  showLoading();
+  try {
+    const outcome = await window.pollPscVerificationStatement(submission.submissionNumber, ownPresenterHeaders());
+    showPscOutcome(resultContainer, submission, outcome);
+  } catch (error) {
+    // The gateway took the statement, so a failed status check leaves its outcome unknown, not failed.
+    console.error("Companies House PSC verification statement status check failed:", error);
+    showPscPending(
+      resultContainer,
+      submission,
+      buildParagraph([window.companiesHouseGatewayPoll.checkFailedNote(submission.submissionNumber, error.message)]),
+    );
+  } finally {
+    hideLoading();
+  }
+}
+
 async function handlePscVerificationSubmit(index, matches) {
   const entry = matches.find((candidate) => candidate.index === index);
   if (!entry) {
     return;
   }
   const resultContainer = document.getElementById(`pscVerifyResult-${index}`);
+  // The settled status code marks the row, so a reader of the page (or a recording) can wait for it.
+  delete resultContainer.dataset.statusCode;
   const personalCode = normalisePersonalCode(document.getElementById(`pscPersonalCode-${index}`).value);
   if (!isValidPersonalCode(personalCode)) {
     resultContainer.replaceChildren(
@@ -1210,23 +1270,7 @@ async function handlePscVerificationSubmit(index, matches) {
       ),
     );
     const outcome = await pollPscVerificationUntilSettled(submission);
-    if (!window.companiesHouseGatewayPoll.isSettled(outcome)) {
-      // A PSC row has no Check again, so its note never offers one.
-      resultContainer.replaceChildren(buildParagraph([window.companiesHouseGatewayPoll.pendingNote({ ...submission, pollInterval: 0 })]));
-      return;
-    }
-    resultContainer.replaceChildren(
-      buildParagraph(
-        valueParts(
-          ...window.companiesHouseGatewayPoll.statusSentence(
-            window.siteText("ch.small.outcome", "Submission {number} was {status}."),
-            outcome.submissionNumber,
-            outcome.statusCode,
-          ),
-        ),
-      ),
-      ...(outcome.rejections || []).map((rejection) => buildParagraph([window.companiesHouseRejections.rejectionText(rejection)])),
-    );
+    showPscOutcome(resultContainer, submission, outcome);
   } catch (error) {
     console.error("PSC verification statement filing failed:", error);
     resultContainer.replaceChildren(

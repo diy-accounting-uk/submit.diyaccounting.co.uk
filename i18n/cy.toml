@@ -14342,6 +14342,10 @@ cy = '''Cod personol PRhA'''
 hash = "85c73e89c467"
 cy = '''Cyflwyno datganiad gwirio PRhA'''
 
+[strings."ch.cs.psc-check-again"]
+hash = "fb7099ad8e81"
+cy = '''Gwirio eto'''
+
 [strings."ch.cs.psc-code-invalid"]
 hash = "7c4955ab5aff"
 cy = '''Rhaid i’r cod personol PRhA fod yn god personol Tŷ’r Cwmnïau o 11 nod, yn llythrennau a digidau.'''

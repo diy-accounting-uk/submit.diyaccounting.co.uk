@@ -1008,7 +1008,7 @@
         },
         {
           "action": "await",
-          "until": "#returnResult:has-text('ACCEPTED')",
+          "until": "#returnOutcome.outcome--ok #returnResult",
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
           "caption": "Then HMRC accepts the Company Tax Return.",

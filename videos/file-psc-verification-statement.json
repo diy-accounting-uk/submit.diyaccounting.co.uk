@@ -288,11 +288,16 @@
       "still": true,
       "steps": [
         {
-          "action": "click",
+          "action": "point",
           "target": "#submitFilingBtn",
           "caption": "This statement carries a filing fee, so Pay and submit opens checkout first.",
           "headline": "Pay the filing fee",
           "keyWord": "fee"
+        },
+        {
+          "action": "click",
+          "target": "#submitFilingBtn",
+          "note": "No caption: a still taken here would meet the navigation to checkout and never finish."
         },
         {
           "action": "await",
@@ -445,8 +450,9 @@
           "note": "No caption: the next step's frame shows the result of this click."
         },
         {
-          "action": "await",
-          "until": "#pscVerifyResult-0:has-text('ACCEPT')",
+          "action": "companiesHouseAskAgain",
+          "until": "#pscVerifyResult-0[data-status-code='ACCEPT']",
+          "button": "[data-psc-check-again='pscVerifyResult-0']",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "Companies House accepts it.",
@@ -469,8 +475,9 @@
           "target": "[data-psc-verify-index='1']"
         },
         {
-          "action": "await",
-          "until": "#pscVerifyResult-1:has-text('ACCEPT')",
+          "action": "companiesHouseAskAgain",
+          "until": "#pscVerifyResult-1[data-status-code='ACCEPT']",
+          "button": "[data-psc-check-again='pscVerifyResult-1']",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
         },

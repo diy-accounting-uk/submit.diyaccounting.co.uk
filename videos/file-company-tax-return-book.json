@@ -454,7 +454,7 @@
       "steps": [
         {
           "action": "await",
-          "until": "#returnResult:has-text('ACCEPTED')",
+          "until": "#returnOutcome.outcome--ok #returnResult",
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
           "caption": "The simulator accepts the return.",
