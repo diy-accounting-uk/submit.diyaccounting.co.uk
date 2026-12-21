@@ -17,7 +17,8 @@ Held off the board by the operator (2026-12-16): OPAY1 and PAY7 live in this pla
 
 | Task | What | Blocked on |
 |---|---|---|
-| OPAY2 | Reply to HMRC's email of 2026-12-17 (on `NEXT.md`) | Nothing |
+| OPAY2a | The pack's compliance report and ZAP scan from prod-b168c82 (on `NEXT.md`; operator, 2026-12-21) | Nothing |
+| OPAY2 | Reply to HMRC's email of 2026-12-17 (on `NEXT.md`) | OPAY2a |
 | OPAY1 | HMRC adds Initiate payment to Submit's production application (step 3) | OPAY2, then HMRC's review |
 | PAY7 | The VAT payments launch on prod | OPAY1 |
 

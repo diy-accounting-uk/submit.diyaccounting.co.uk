@@ -508,6 +508,7 @@ Facts from the earlier options that still hold:
 | NMK16 | Each receipt links its DIYA-GL book, with the browser-expiry warning, on the receipt page, in the receipts list and in the receipt email | both | Sonnet | ~8 files | NMK1, NMK6 |
 | NMK17 | The VAT form's two notices become one that names the digital link (operator, 2026-12-21; brief on `NEXT.md`) | submit | Sonnet | ~5 files | none |
 | NMK18 | A way back to the VAT form from the DIYA-GL book that the form links to (operator, 2026-12-21; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~8 files | none |
+| NMK19 | A receipt's link reaches the account copy of its DIYA-GL book (a book saved to the account gets a new id today; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~5 files | none |
 
 Order:
 
