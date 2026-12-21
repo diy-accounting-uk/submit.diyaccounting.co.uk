@@ -11,7 +11,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-17): TD43 to TD54 live in this plan only. No task starts or goes on `NEXT.md` until the operator says so. The evidence is `../private.diyaccounting.co.uk/engineering/REPORT_TECH_DEBT_AUDIT_2026-12-17.md`. The hours are estimates for one engineer, 111.5 in all.
+Held off the board by the operator (2026-12-17): the open tasks (TD44, TD45, TD50 to TD58 and TD60; TD43 and TD46 to TD49 are done) live in this plan only. No task starts or goes on `NEXT.md` until the operator says so. The evidence is `../private.diyaccounting.co.uk/engineering/REPORT_TECH_DEBT_AUDIT_2026-12-17.md`. The hours are estimates for one engineer, 111.5 in all.
 
 No wave set carries TD44, TD45 or TD50 (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped).
 

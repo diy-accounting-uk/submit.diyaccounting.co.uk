@@ -19,7 +19,7 @@
 
 ## Status
 
-Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). On `NEXT.md`: NMK8 (in flight on the cloud worker dusk), and pulsar's remainders of NMK1 (the count of typed filings) and NMK9 (Q1's comment in the private repository). Held off the board (operator, 2026-12-21): NMK10 to NMK15 and NMK7's Income Tax picture, until the operator starts them. Extended to Income Tax 2026-12-19. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
+Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). On `NEXT.md`: NMK8 (PR #986), NMK17 and NMK18 (local branch `claude/vat-nmk17-18` and the spreadsheets workers), NMK19 (cloud workers dusk and jetty), and pulsar's remainder of NMK1 (the count of typed filings). NMK9 is done (2026-12-21). Held off the board (operator, 2026-12-21): NMK10 to NMK15 and NMK7's Income Tax picture, until the operator starts them. Extended to Income Tax 2026-12-19. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
 
 ## The problem
 
