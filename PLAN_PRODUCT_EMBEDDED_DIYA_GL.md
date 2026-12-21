@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN: DIYA-GL inside Submit, and diya-gl.co.uk retired
+# PLAN: DIYA-GL inside Submit, and diya-gl.co.uk as the anonymous landing
 
 ## Operator assertions (verbatim)
 
@@ -9,27 +9,33 @@
 
 > [Serving] A1: Submit's CloudFront path to diya-gl.co.uk. [Nav label] Accounting. [Styles] D1: copied at release. [Books in the diya-gl.co.uk browser] In this case, I think we need to drop diya-gl.co.uk and only expose the diya-gl web app via submit.diyaccounting.co.uk but I still want spreadsheets to be the repository that generates the site because the site needs to reconcil against the accounts. Talk to me about how we can do this. There are no users of diya-gl (no paying ones and no logged in ones as far as I know). supporting multiple domains feels brittle and will be confusing for users for the vanity of an indepdenent domain.  This task will now need to address any public mentions of diya-gl.co.uk and fix them to be either a gh page where it's a library reference or a submit deep link if it's functional. Durable saving is resident pro only, download as books zip or spreadsheets is available to logged in users under the page access rules matching receipts. (operator, 2026-12-21)
 
+> But... re "What changes with one domain:" - "3. Anonymous use ends." - this is too much. I think we need to keep diya-gl.co.uk as a no sign in no multiple sets of accountsn stored in browser storage, but still the ability to open from a URL carrying the details to select the type, period, and provide the figures to generate a set of functional diya-gl accounts in the browser, then all link to do with filing will be submit and also any save path would be a deep link to the diya-gl served from submit so the user gets the sign in upsell and sees there accounts and then the saved in browser (good enough to file from) and the options to download for a durable save or upsell to save them. accounts would be saved into the browser by default when uploading for form filling and saved to the account if the user has pro. (operator, 2026-12-21)
+
+> R1. (operator, 2026-12-21)
+
 ## Status
 
-Opened 2026-12-21 as options; decided the same day (assertions above): the web app is served only from submit.diyaccounting.co.uk under the nav label "Accounting" (path `/accounting/`), signed in as the receipts page is; spreadsheets still builds and tests the site; Submit's styles are copied at release (D1); diya-gl.co.uk is retired; saving to the account needs Resident Pro; download as a DIYA-GL book zip or a spreadsheet package needs only sign-in. The built site reaches Submit by R1 (operator, 2026-12-21). Every decision is made; the tasks stay in this plan until the operator starts them.
+Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them.
 
 ## The decided direction
 
-- **One domain.** No page is served to a person from diya-gl.co.uk. The domain answers only a permanent redirect to the same path under `https://submit.diyaccounting.co.uk/accounting/`, so old links, old chats and published videos still land. A browser keeps the `#` part of a link across a redirect, so a `#books=` or `#book=` hand-off survives.
-- **Spreadsheets builds it.** The site's source, its reconciliation against the packages, and its unit, calc and browser tests stay in spreadsheets.
-- **Signed in.** `/accounting/` needs sign-in, as `hmrc/receipt/receipts.html` does. This ends anonymous use of the web app: the VAT form's "No spreadsheet yet" card (NMK3's quick entry), the spreadsheets site's links into the web app, and the AFJ journey's landing all start with sign-in.
-- **No browser books to move.** The operator knows of no paying or signed-in users of diya-gl.co.uk, so books kept in that browser storage are not moved.
-- **Public mentions.** Each public mention of diya-gl.co.uk becomes a GitHub Pages address where it is a reference to the library (the spec, the file format, the command line), or a Submit deep link where it does something.
+- **diya-gl.co.uk, anonymous, one book.** No sign-in and no list of books. It keeps one DIYA-GL book in the browser at a time. It opens from a link that carries the type, the period and the figures (the quick entry of NMK3, the assistant's link of AFJ), makes a working DIYA-GL book in the browser, and shows it.
+- **Everything else goes to Submit.** Every link to file goes to Submit. Every way to save is a deep link to `/accounting/` on Submit that carries the book: the person meets the sign-in (and the offer of an account), sees their DIYA-GL books there, finds this one kept in the browser (good enough to file from), and can download it (a DIYA-GL book zip or a spreadsheet package) for a durable copy, or save it to the account with Resident Pro.
+- **Submit, signed in.** `/accounting/` needs sign-in, as `hmrc/receipt/receipts.html` does. A book that fills a form is kept in Submit's browser storage by default, and in the account when the person has Resident Pro. Saving to the account needs Resident Pro; download needs only sign-in.
+- **Spreadsheets builds both.** One build, two modes: the anonymous single-book mode on diya-gl.co.uk and the embedded mode on Submit's origin. The source, the reconciliation against the packages and the tests stay in spreadsheets.
+- **What diya-gl.co.uk loses.** Its own sign-in (the Cognito app client in `cloud-config.js` and `cloud.js`), its save to the account and to Google Drive, and its list of books. No users are known there, so nothing moves.
+- **The hand-off from diya-gl.co.uk to Submit.** The book rides in `#book=` (NMK6), under the 32,768-character cap. A book over the cap needs another way across (for example a message between the diya-gl.co.uk window and the Submit page it opens); EDG2 designs it.
+- **Public mentions.** A mention that is a reference to the library (the spec, the file format, the command line) moves to GitHub Pages. A mention that does something links to Submit, except the links that open a book anonymously from figures, which stay on diya-gl.co.uk.
 
 ### R. How the built site reaches Submit
 
 | Option | How | For | Against |
 |---|---|---|---|
-| R1 (chosen) | Spreadsheets keeps its bucket and CloudFront distribution, without the diya-gl.co.uk names; Submit's distribution fronts it at `/accounting/*` (option A1, the origin its `cloudfront.net` name) | A spreadsheets release reaches Submit at once; no cross-account IAM; ci sets front the ci distribution the same way | Two distributions in the path |
+| R1 (chosen) | Spreadsheets keeps its bucket and CloudFront distribution, which still answer diya-gl.co.uk; Submit's distribution fronts it at `/accounting/*` (option A1, the origin its `cloudfront.net` name) | A spreadsheets release reaches Submit at once; no cross-account IAM; ci sets front the ci distribution the same way | Two distributions in the path |
 | R2 | Spreadsheets keeps only the bucket; Submit's distribution reads it across accounts (option A2) | One distribution | The spreadsheets bucket policy names Submit's distributions |
 | R3 | Spreadsheets publishes each tested build as a versioned artefact; Submit's deploy copies it into its own bucket | One bucket, one distribution, one deploy to reason about | A diya-gl change reaches people only with a Submit deploy; two repositories' release timing coupled |
 
-### Public mentions to change (to be listed in full by EDG8)
+### Public mentions to check (listed in full by EDG8)
 
 The `@diy-accounting-uk/diya-gl` package README and its npm page, `spec.html` and the file format pages, the Homebrew formula's homepage (`homebrew-diya-gl`), the MCP plugin and its public copy (`diya-submit-plugin`), the connector listings (the Claude directory, the ChatGPT app), `videos/publish.json` descriptions, Submit's pages (fact 7), the spreadsheets site, the marketing site, sitemaps and Search Console, and the private drafts that will be posted.
 
@@ -89,19 +95,19 @@ Links in Submit for a signed-in person go to the Accounting area; links that rea
 
 ## Decisions for the operator
 
-1. Serving: A1 (operator, 2026-12-21), which became R1 once diya-gl.co.uk was retired.
+1. Serving: A1 (operator, 2026-12-21), then R1 (operator, 2026-12-21).
 2. Nav label: "Accounting", path `/accounting/` (operator, 2026-12-21).
 3. Styles: D1 (operator, 2026-12-21).
-4. Browser books on diya-gl.co.uk: none to move; the domain is retired (operator, 2026-12-21).
+4. Browser books on diya-gl.co.uk: none to move; diya-gl.co.uk keeps one book, anonymous (operator, 2026-12-21).
 5. How the built site reaches Submit: R1 (operator, 2026-12-21: "R1.").
 
 ## Tasks (held until the decisions)
 
-- [ ] **EDG1. The serving path (R1).** In Submit's `EdgeStack`, the `/accounting/*` behaviour with caching off and a CloudFront Function that removes the prefix, its origin the spreadsheets distribution by its `cloudfront.net` name (prod's for prod, ci's for each ci set), read from a spreadsheets stack output or an SSM parameter; in spreadsheets, `DiyaGlSiteStack` keeps its bucket and distribution without the diya-gl.co.uk names once EDG8's redirect is live. **Repository**: submit. **Model**: Opus.
-- [ ] **EDG2. Embedded mode in diya-gl.** Submit's chrome, styles and session on Submit's origin; root paths checked under the prefix; the service worker's scope. **Repository**: spreadsheets. **Model**: Opus.
+- [ ] **EDG1. The serving path (R1).** In Submit's `EdgeStack`, the `/accounting/*` behaviour with caching off and a CloudFront Function that removes the prefix, its origin the spreadsheets distribution by its `cloudfront.net` name (prod's for prod, ci's for each ci set), read from a spreadsheets stack output or an SSM parameter; `DiyaGlSiteStack` keeps its bucket, its distribution and the diya-gl.co.uk names. **Repository**: submit. **Model**: Opus.
+- [ ] **EDG2. Two modes of one diya-gl build.** Embedded on Submit's origin: Submit's chrome, styles and session, the list of books, root paths checked under the prefix, the service worker's scope. Anonymous on diya-gl.co.uk: one book, no sign-in, every save a deep link to `/accounting/` carrying the book, every filing link to Submit; the way across for a book over the fragment cap. **Repository**: spreadsheets. **Model**: Opus.
 - [ ] **EDG3. Book metadata for the Accounting page.** Company, period and the saving place written by every client that saves; the list route returns them. **Repository**: submit, spreadsheets. **Model**: Sonnet.
 - [ ] **EDG4. The Accounting page and its nav link.** Signed in; the table, the downloads, "Start a new DIYA-GL book"; Welsh copy. **Repository**: submit. **Model**: Sonnet.
 - [ ] **EDG5. Submit's styles on diya-gl.co.uk.** As decision 3. **Repository**: spreadsheets. **Model**: Sonnet.
 - [ ] **EDG6. Links prefer the Accounting area.** The 27 files of fact 7, by the rule in E. **Repository**: submit. **Model**: Sonnet.
-- [ ] **EDG8. Retire diya-gl.co.uk.** The redirect of every path to `/accounting/`, the public mentions listed above changed (GitHub Pages for the library reference, Submit deep links for what works), the MCP links and the AFJ journey pointed at Submit, the domain's sitemaps and Search Console property closed. **Repository**: spreadsheets, submit, root, homebrew-diya-gl. **Model**: Sonnet.
+- [ ] **EDG8. diya-gl.co.uk as the anonymous landing, and its public mentions.** Remove its sign-in, account and Drive saves and its list; the library references to GitHub Pages; the functional mentions to Submit deep links, keeping the anonymous open-from-figures links on diya-gl.co.uk; the MCP links and the AFJ journey checked against this. **Repository**: spreadsheets, submit, homebrew-diya-gl. **Model**: Sonnet.
 - [ ] **EDG7. Guide, screenshots and videos.** The definition of done for anything a person sees. **Repository**: submit. **Model**: Sonnet.
