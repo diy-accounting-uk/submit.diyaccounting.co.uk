@@ -11,7 +11,7 @@
 
 ## Status
 
-Opened 2026-12-21 as options; decided the same day (assertions above): the web app is served only from submit.diyaccounting.co.uk under the nav label "Accounting" (path `/accounting/`), signed in as the receipts page is; spreadsheets still builds and tests the site; Submit's styles are copied at release (D1); diya-gl.co.uk is retired; saving to the account needs Resident Pro; download as a DIYA-GL book zip or a spreadsheet package needs only sign-in. Held off the board until the operator chooses how the built site reaches Submit (R1 to R3 below).
+Opened 2026-12-21 as options; decided the same day (assertions above): the web app is served only from submit.diyaccounting.co.uk under the nav label "Accounting" (path `/accounting/`), signed in as the receipts page is; spreadsheets still builds and tests the site; Submit's styles are copied at release (D1); diya-gl.co.uk is retired; saving to the account needs Resident Pro; download as a DIYA-GL book zip or a spreadsheet package needs only sign-in. The built site reaches Submit by R1 (operator, 2026-12-21). Every decision is made; the tasks stay in this plan until the operator starts them.
 
 ## The decided direction
 
@@ -25,7 +25,7 @@ Opened 2026-12-21 as options; decided the same day (assertions above): the web a
 
 | Option | How | For | Against |
 |---|---|---|---|
-| R1 (recommended) | Spreadsheets keeps its bucket and CloudFront distribution, without the diya-gl.co.uk names; Submit's distribution fronts it at `/accounting/*` (option A1, the origin its `cloudfront.net` name) | A spreadsheets release reaches Submit at once; no cross-account IAM; ci sets front the ci distribution the same way | Two distributions in the path |
+| R1 (chosen) | Spreadsheets keeps its bucket and CloudFront distribution, without the diya-gl.co.uk names; Submit's distribution fronts it at `/accounting/*` (option A1, the origin its `cloudfront.net` name) | A spreadsheets release reaches Submit at once; no cross-account IAM; ci sets front the ci distribution the same way | Two distributions in the path |
 | R2 | Spreadsheets keeps only the bucket; Submit's distribution reads it across accounts (option A2) | One distribution | The spreadsheets bucket policy names Submit's distributions |
 | R3 | Spreadsheets publishes each tested build as a versioned artefact; Submit's deploy copies it into its own bucket | One bucket, one distribution, one deploy to reason about | A diya-gl change reaches people only with a Submit deploy; two repositories' release timing coupled |
 
@@ -89,15 +89,15 @@ Links in Submit for a signed-in person go to the Accounting area; links that rea
 
 ## Decisions for the operator
 
-1. Serving: A1 (operator, 2026-12-21), now R1 to R3 above, since diya-gl.co.uk is retired.
+1. Serving: A1 (operator, 2026-12-21), which became R1 once diya-gl.co.uk was retired.
 2. Nav label: "Accounting", path `/accounting/` (operator, 2026-12-21).
 3. Styles: D1 (operator, 2026-12-21).
 4. Browser books on diya-gl.co.uk: none to move; the domain is retired (operator, 2026-12-21).
-5. Open: R1, R2 or R3.
+5. How the built site reaches Submit: R1 (operator, 2026-12-21: "R1.").
 
 ## Tasks (held until the decisions)
 
-- [ ] **EDG1. The serving path.** The behaviour and function in Submit's `EdgeStack` for ci and prod, and the origin for each environment (diya-gl.co.uk for prod, ci.diya-gl.co.uk for ci). **Repository**: submit. **Model**: Opus.
+- [ ] **EDG1. The serving path (R1).** In Submit's `EdgeStack`, the `/accounting/*` behaviour with caching off and a CloudFront Function that removes the prefix, its origin the spreadsheets distribution by its `cloudfront.net` name (prod's for prod, ci's for each ci set), read from a spreadsheets stack output or an SSM parameter; in spreadsheets, `DiyaGlSiteStack` keeps its bucket and distribution without the diya-gl.co.uk names once EDG8's redirect is live. **Repository**: submit. **Model**: Opus.
 - [ ] **EDG2. Embedded mode in diya-gl.** Submit's chrome, styles and session on Submit's origin; root paths checked under the prefix; the service worker's scope. **Repository**: spreadsheets. **Model**: Opus.
 - [ ] **EDG3. Book metadata for the Accounting page.** Company, period and the saving place written by every client that saves; the list route returns them. **Repository**: submit, spreadsheets. **Model**: Sonnet.
 - [ ] **EDG4. The Accounting page and its nav link.** Signed in; the table, the downloads, "Start a new DIYA-GL book"; Welsh copy. **Repository**: submit. **Model**: Sonnet.
