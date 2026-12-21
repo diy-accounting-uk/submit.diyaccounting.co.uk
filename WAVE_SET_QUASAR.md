@@ -38,7 +38,6 @@ The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../pri
 - Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), and EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata).
 - Spreadsheets, one pull request: TD61, NMK19's proof, and EDG3's client half if the server cannot read the company and the period from the book.
 - Beside, with no pull request:
-  - SEC12: rulesets through `gh api` in root, ledger, private and diya-submit-plugin (operator's decision of 2026-12-19).
   - TD44: the session deletes the `refs/remotes/cloud-*` refs after the set's last landing, because each landing writes new ones. Then the operator runs `git gc --prune=now`.
   - YT10, YT24, YT21: the thumbnail, title and playlist syncs to YouTube, each after its dry run (operator, 2026-12-21: "Yes to all of quartz's").
 - These board tasks move here from wave sets pulsar and quartz, whose "After the deploy" steps they were.
