@@ -1,0 +1,276 @@
+{
+  "thumbnails": {
+    "view-obligations": {
+      "words": "Your VAT obligations",
+      "image": "web/marketing/images/thumbnails/view-obligations.jpg"
+    },
+    "hmrc-authorise": {
+      "words": "Connect to HMRC",
+      "image": "web/marketing/images/thumbnails/hmrc-authorise.jpg"
+    },
+    "submit-return": {
+      "words": "Submit your VAT return",
+      "image": "web/marketing/images/thumbnails/submit-return.jpg"
+    },
+    "view-return": {
+      "words": "See a filed VAT return",
+      "image": "web/marketing/images/thumbnails/view-return.jpg"
+    },
+    "view-liabilities": {
+      "words": "How much VAT you owe",
+      "image": "web/marketing/images/thumbnails/view-liabilities.jpg"
+    },
+    "view-payments": {
+      "words": "Your VAT payments",
+      "image": "web/marketing/images/thumbnails/view-payments.jpg"
+    },
+    "view-penalties": {
+      "words": "VAT penalty points",
+      "image": "web/marketing/images/thumbnails/view-penalties.jpg"
+    },
+    "itsa-quarterly-update": {
+      "words": "MTD quarterly update",
+      "image": "web/marketing/images/thumbnails/itsa-quarterly-update.jpg"
+    },
+    "itsa-business-details": {
+      "words": "Your Self Assessment businesses",
+      "image": "web/marketing/images/thumbnails/itsa-business-details.jpg"
+    },
+    "itsa-year": {
+      "words": "MTD Income Tax year",
+      "image": "web/marketing/images/thumbnails/itsa-year.jpg"
+    },
+    "itsa-year-part": {
+      "words": "Quarterly update to adjustments",
+      "image": "web/marketing/images/thumbnails/itsa-year-part.jpg"
+    },
+    "sign-in": {
+      "words": "Sign in, get a pass",
+      "image": "web/marketing/images/thumbnails/sign-in.jpg"
+    },
+    "tokens": {
+      "words": "What a filing costs",
+      "image": "web/marketing/images/thumbnails/tokens.jpg"
+    },
+    "subscription-management": {
+      "words": "Manage your subscription",
+      "image": "web/marketing/images/thumbnails/subscription-management.jpg"
+    },
+    "tour": {
+      "words": "A tour of Submit",
+      "image": "web/marketing/images/thumbnails/tour.jpg"
+    },
+    "my-receipts": {
+      "words": "Find your receipts",
+      "image": "web/marketing/images/thumbnails/my-receipts.jpg"
+    },
+    "generate-pass-digital": {
+      "words": "Give a digital pass",
+      "image": "web/marketing/images/thumbnails/generate-pass-digital.jpg"
+    },
+    "generate-pass-physical": {
+      "words": "Print a pass",
+      "image": "web/marketing/images/thumbnails/generate-pass-physical.jpg"
+    },
+    "company-lookup": {
+      "words": "Look up a company",
+      "image": "web/marketing/images/thumbnails/company-lookup.jpg"
+    },
+    "start-company-books": {
+      "words": "Start a company DIYA-GL book",
+      "image": "web/marketing/images/thumbnails/start-company-books.jpg"
+    },
+    "file-confirmation-statement": {
+      "words": "File a confirmation statement",
+      "image": "web/marketing/images/thumbnails/file-confirmation-statement.jpg"
+    },
+    "change-registered-office": {
+      "words": "Change your registered office",
+      "image": "web/marketing/images/thumbnails/change-registered-office.jpg"
+    },
+    "change-registered-email": {
+      "words": "Change your registered email",
+      "image": "web/marketing/images/thumbnails/change-registered-email.jpg"
+    },
+    "file-micro-entity-accounts": {
+      "words": "File micro-entity accounts",
+      "image": "web/marketing/images/thumbnails/file-micro-entity-accounts.jpg"
+    },
+    "file-company-tax-return-book": {
+      "words": "CT600 from your records",
+      "image": "web/marketing/images/thumbnails/file-company-tax-return-book.jpg"
+    },
+    "file-company-tax-return-typed": {
+      "words": "File a CT600 online",
+      "image": "web/marketing/images/thumbnails/file-company-tax-return-typed.jpg"
+    },
+    "mcp-diya-gl": {
+      "words": "Bookkeeping MCP server",
+      "image": "web/marketing/images/thumbnails/mcp-diya-gl.jpg"
+    },
+    "mcp-hosted": {
+      "words": "Hosted tax MCP server",
+      "image": "web/marketing/images/thumbnails/mcp-hosted.jpg"
+    },
+    "mcp-docker": {
+      "words": "Tax MCP in Docker",
+      "image": "web/marketing/images/thumbnails/mcp-docker.jpg"
+    },
+    "mcp-harness": {
+      "words": "A company's year by MCP",
+      "image": "web/marketing/images/thumbnails/mcp-harness.jpg"
+    },
+    "mcp-cli": {
+      "words": "Tax MCP from npm",
+      "image": "web/marketing/images/thumbnails/mcp-cli.jpg"
+    },
+    "itsa-self-employment-amend": {
+      "words": "Amend a quarterly update",
+      "image": "web/marketing/images/thumbnails/itsa-self-employment-amend.jpg"
+    },
+    "itsa-uk-property-year": {
+      "words": "UK property income",
+      "image": "web/marketing/images/thumbnails/itsa-uk-property-year.jpg"
+    },
+    "itsa-annual-from-book": {
+      "words": "Annual return from your records",
+      "image": "web/marketing/images/thumbnails/itsa-annual-from-book.jpg"
+    },
+    "itsa-loss-claims": {
+      "words": "Claim a trading loss",
+      "image": "web/marketing/images/thumbnails/itsa-loss-claims.jpg"
+    },
+    "itsa-foreign-property-losses": {
+      "words": "Foreign property losses",
+      "image": "web/marketing/images/thumbnails/itsa-foreign-property-losses.jpg"
+    },
+    "vat-from-books": {
+      "words": "VAT from your records",
+      "image": "web/marketing/images/thumbnails/vat-from-books.jpg"
+    },
+    "vat-hmrc-assist": {
+      "words": "Check VAT before submitting",
+      "image": "web/marketing/images/thumbnails/vat-hmrc-assist.jpg"
+    },
+    "itsa-quarterly-from-books": {
+      "words": "Quarterly update from your records",
+      "image": "web/marketing/images/thumbnails/itsa-quarterly-from-books.jpg"
+    },
+    "itsa-carry-back-adjustments": {
+      "words": "Carry back a loss",
+      "image": "web/marketing/images/thumbnails/itsa-carry-back-adjustments.jpg"
+    },
+    "itsa-in-year-estimate": {
+      "words": "Your tax so far",
+      "image": "web/marketing/images/thumbnails/itsa-in-year-estimate.jpg"
+    },
+    "accounting-diya-gl-profit": {
+      "words": "Sales, purchases, your profit",
+      "image": "web/marketing/images/thumbnails/accounting-diya-gl-profit.jpg"
+    },
+    "accounting-spreadsheet-profit": {
+      "words": "Bookkeeping in Excel",
+      "image": "web/marketing/images/thumbnails/accounting-spreadsheet-profit.jpg"
+    },
+    "file-small-company-accounts": {
+      "words": "File small company accounts",
+      "image": "web/marketing/images/thumbnails/file-small-company-accounts.jpg"
+    },
+    "amend-company-accounts": {
+      "words": "Amend filed accounts",
+      "image": "web/marketing/images/thumbnails/amend-company-accounts.jpg"
+    },
+    "file-psc-verification-statement": {
+      "words": "Verify a PSC",
+      "image": "web/marketing/images/thumbnails/file-psc-verification-statement.jpg"
+    },
+    "bundles": {
+      "words": "Your bundles",
+      "image": "web/marketing/images/thumbnails/bundles.jpg"
+    },
+    "itsa-foreign-property-year": {
+      "words": "Foreign property income",
+      "image": "web/marketing/images/thumbnails/itsa-foreign-property-year.jpg"
+    },
+    "file-company-tax-return-with-accounts": {
+      "words": "Accounts and CT600 together",
+      "image": "web/marketing/images/thumbnails/file-company-tax-return-with-accounts.jpg"
+    },
+    "file-company-tax-return-long-period": {
+      "words": "CT600 over 12 months",
+      "image": "web/marketing/images/thumbnails/file-company-tax-return-long-period.jpg"
+    },
+    "assistant-vat-handoff": {
+      "words": "VAT with an AI assistant",
+      "image": "web/marketing/images/thumbnails/assistant-vat-handoff.jpg"
+    },
+    "short-submit-return": {
+      "words": "VAT return in 2 minutes",
+      "image": "web/marketing/images/thumbnails/short-submit-return.jpg"
+    },
+    "short-file-micro-entity-accounts": {
+      "words": "Micro-entity accounts, 2 minutes",
+      "image": "web/marketing/images/thumbnails/short-file-micro-entity-accounts.jpg"
+    },
+    "short-spreadsheets": {
+      "words": "Excel bookkeeping, quick start",
+      "image": "web/marketing/images/thumbnails/short-spreadsheets.jpg"
+    },
+    "short-file-small-company-accounts": {
+      "words": "Small company accounts, 2 minutes",
+      "image": "web/marketing/images/thumbnails/short-file-small-company-accounts.jpg"
+    },
+    "short-diya-gl-books": {
+      "words": "Start a DIYA-GL book",
+      "image": "web/marketing/images/thumbnails/short-diya-gl-books.jpg"
+    },
+    "chatgpt-plugin-review-test-cases": {
+      "words": "Submit in ChatGPT",
+      "image": "web/marketing/images/thumbnails/chatgpt-plugin-review-test-cases.jpg"
+    },
+    "manual-payslip": {
+      "words": "Payroll in Excel",
+      "image": "web/marketing/images/thumbnails/manual-payslip.jpg"
+    },
+    "manual-taxi-driver": {
+      "words": "Taxi driver accounts in Excel",
+      "image": "web/marketing/images/thumbnails/manual-taxi-driver.jpg"
+    },
+    "manual-self-employed": {
+      "words": "Self employed accounts in Excel",
+      "image": "web/marketing/images/thumbnails/manual-self-employed.jpg"
+    },
+    "vat-from-excel-self-employed": {
+      "words": "VAT return from Excel",
+      "image": "web/marketing/images/thumbnails/vat-from-excel-self-employed.jpg"
+    },
+    "vat-from-excel-company": {
+      "words": "Company VAT from Excel",
+      "image": "web/marketing/images/thumbnails/vat-from-excel-company.jpg"
+    },
+    "itsa-quarterly-from-excel-sole-trader": {
+      "words": "Quarterly update from Excel",
+      "image": "web/marketing/images/thumbnails/itsa-quarterly-from-excel-sole-trader.jpg"
+    },
+    "itsa-quarterly-from-excel-taxi": {
+      "words": "Taxi quarterly update, Excel",
+      "image": "web/marketing/images/thumbnails/itsa-quarterly-from-excel-taxi.jpg"
+    },
+    "itsa-year-from-excel-self-employed": {
+      "words": "Tax year from Excel",
+      "image": "web/marketing/images/thumbnails/itsa-year-from-excel-self-employed.jpg"
+    },
+    "accounts-and-tax-from-excel-company": {
+      "words": "Company accounts from Excel",
+      "image": "web/marketing/images/thumbnails/accounts-and-tax-from-excel-company.jpg"
+    },
+    "manual-company": {
+      "words": "Company accounts in Excel",
+      "image": "web/marketing/images/thumbnails/manual-company.jpg"
+    },
+    "manual-basic-sole-trader": {
+      "words": "Sole trader accounts in Excel",
+      "image": "web/marketing/images/thumbnails/manual-basic-sole-trader.jpg"
+    }
+  }
+}
