@@ -171,6 +171,17 @@ describe("the video a task page embeds", () => {
     expect(taskPageVideo("dormant-company-accounts.html", manifest).id).toBe("by-activity");
   });
 
+  test("prefers a video whose landing path is the page over an earlier one of the same activity", () => {
+    const manifest = {
+      videos: [
+        video("by-activity", { catalogueActivity: "file-micro-entity-accounts" }),
+        video("dormant", { catalogueActivity: "file-micro-entity-accounts", landingPath: "/dormant-company-accounts.html" }),
+      ],
+    };
+    expect(taskPageVideo("dormant-company-accounts.html", manifest).id).toBe("dormant");
+    expect(taskPageVideo("micro-entity-accounts.html", manifest).id).toBe("by-activity");
+  });
+
   test("is none for a page whose activity has no published video, or a page outside the map", () => {
     const manifest = { videos: [video("vat", { landingPath: "/vat-return-from-a-spreadsheet.html", catalogueActivity: "submit-vat" })] };
     expect(taskPageVideo("company-filing-deadlines.html", manifest)).toBeNull();

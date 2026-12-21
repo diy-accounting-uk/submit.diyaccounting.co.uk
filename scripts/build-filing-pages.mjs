@@ -157,9 +157,9 @@ const YOUTUBE_WATCH_BASE = "https://www.youtube.com/watch?v=";
 const TASK_VIDEO_SECTION = { id: "watch-the-video", heading: "Watch the video" };
 
 // The catalogue activity of each task page that embeds a video. The page embeds the first
-// published video in publish.json whose landingPath is the page or whose catalogueActivity is this
-// activity, and no video when none is published. Dormant accounts and the 2028 change file on the
-// micro-entity form; the deadlines lookup's due-list has no video yet.
+// published video in publish.json whose landingPath is the page, else the first whose
+// catalogueActivity is this activity, and no video when none is published. Dormant accounts and
+// the 2028 change file on the micro-entity form; the deadlines lookup's due-list has no video yet.
 export const TASK_PAGE_VIDEO_ACTIVITIES = {
   "confirmation-statement.html": "file-confirmation-statement",
   "micro-entity-accounts.html": "file-micro-entity-accounts",
@@ -173,10 +173,9 @@ export const TASK_PAGE_VIDEO_ACTIVITIES = {
 export function taskPageVideo(file, manifest) {
   const activity = TASK_PAGE_VIDEO_ACTIVITIES[file];
   if (!activity) return null;
+  const published = manifest.videos.filter((video) => video.publish && video.videoId);
   return (
-    manifest.videos.find(
-      (video) => video.publish && video.videoId && (video.landingPath === `/${file}` || video.catalogueActivity === activity),
-    ) ?? null
+    published.find((video) => video.landingPath === `/${file}`) ?? published.find((video) => video.catalogueActivity === activity) ?? null
   );
 }
 

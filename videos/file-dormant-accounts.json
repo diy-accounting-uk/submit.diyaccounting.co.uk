@@ -1,0 +1,460 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "file-dormant-accounts",
+  "title": "File dormant accounts at Companies House online",
+  "description": "A signed-in walk through dormant company accounts: look up the dormant company, tick that it was dormant throughout the period, give its share class and the nominal value, enter the balance sheet, preview the iXBRL and file it.",
+  "auth": "user",
+  "pages": [
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/companies-house/fileMicroEntityAccounts.html"
+  ],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "setup",
+      "chapter": "Setup",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent"
+        },
+        {
+          "action": "click",
+          "target": "a.login-link"
+        },
+        {
+          "action": "login"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          }
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Resident Ltd",
+          "testPass": true
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          }
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('File Micro-entity Accounts (Companies House)')",
+          "label": "Waiting for the subscription to unlock the activity"
+        }
+      ]
+    },
+    {
+      "id": "company-lookup",
+      "chapter": "Which company?",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "File Micro-entity Accounts (Companies House)"
+          },
+          "expectsNavigation": true,
+          "caption": "Dormant accounts are filed through the micro-entity accounts form.",
+          "instruction": "Choose File Micro-entity Accounts (Companies House) on the activities page.",
+          "headline": "Open the activity",
+          "keyWord": "accounts"
+        },
+        {
+          "action": "await",
+          "until": "#companyForm",
+          "label": "Opening the company lookup form"
+        },
+        {
+          "action": "callToAction"
+        },
+        {
+          "action": "type",
+          "target": "#companyNumber",
+          "text": "00000005",
+          "clear": true,
+          "caption": "Type the company number and look it up.",
+          "instruction": "Enter your company number, then choose Look up company.",
+          "headline": "Enter the company number",
+          "keyWord": "number"
+        },
+        {
+          "action": "click",
+          "target": "#companyLookupBtn"
+        },
+        {
+          "action": "await",
+          "until": "#formView",
+          "label": "Looking up the company"
+        },
+        {
+          "action": "point",
+          "target": "#formCompanyName",
+          "caption": "Companies House confirms the company name.",
+          "instruction": "Check that the company name is yours.",
+          "headline": "Confirm the company",
+          "keyWord": "company",
+          "dwellMs": 400
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "dormant",
+      "chapter": "Dormant",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#dormant",
+          "scrollTo": "#dormant",
+          "caption": "Tick that the company was dormant throughout the period.",
+          "instruction": "Tick that the company was dormant: it had no significant accounting transaction in the period.",
+          "headline": "Dormant all period",
+          "keyWord": "Dormant"
+        },
+        {
+          "action": "select",
+          "target": "#dormantTradingStatus",
+          "value": "neverTraded",
+          "caption": "Say whether it ever traded.",
+          "instruction": "Choose whether the company has never traded or traded in the past.",
+          "headline": "Never traded",
+          "keyWord": "traded"
+        },
+        {
+          "action": "select",
+          "target": "#shareClass",
+          "value": "ordinaryShares"
+        },
+        {
+          "action": "type",
+          "target": "#nominalValue",
+          "text": "1",
+          "clear": true,
+          "caption": "Give the share class and the nominal value of a share.",
+          "instruction": "Choose the share class and enter the nominal value of one share.",
+          "headline": "The shares",
+          "keyWord": "shares"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "accounts-form",
+      "chapter": "The accounts",
+      "still": true,
+      "steps": [
+        {
+          "action": "fill",
+          "target": "#periodStart",
+          "value": "{{register:00000005:periodStart}}",
+          "caption": "Set the accounting period.",
+          "instruction": "Enter the first and last day of the accounting period.",
+          "headline": "Set the period",
+          "keyWord": "period"
+        },
+        {
+          "action": "fill",
+          "target": "#periodEnd",
+          "value": "{{register:00000005:periodEnd}}"
+        },
+        {
+          "action": "fill",
+          "target": "#currentFixedAssets",
+          "value": "0",
+          "caption": "Enter this year's balance sheet, then last year's.",
+          "instruction": "Enter each balance sheet line for this year and then for last year.",
+          "headline": "This year, then last year",
+          "keyWord": "year"
+        },
+        {
+          "action": "fill",
+          "target": "#currentCurrentAssets",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "#currentCreditorsWithinOneYear",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#currentCalledUpShareCapital",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "#currentProfitAndLossAccount",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#currentCapitalAndReserves",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "#priorFixedAssets",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCurrentAssets",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCreditorsWithinOneYear",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCalledUpShareCapital",
+          "value": "100"
+        },
+        {
+          "action": "fill",
+          "target": "#priorProfitAndLossAccount",
+          "value": "0"
+        },
+        {
+          "action": "fill",
+          "target": "#priorCapitalAndReserves",
+          "value": "100"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "chapter": "Approval",
+      "still": true,
+      "steps": [
+        {
+          "action": "fill",
+          "target": "#averageEmployees",
+          "value": "0"
+        },
+        {
+          "action": "type",
+          "target": "#directorName",
+          "text": "Ruth Okafor",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Employees and director"
+          }
+        },
+        {
+          "action": "fill",
+          "target": "#directorDateApproved",
+          "value": "{{today}}",
+          "caption": "Name the director who approves the accounts.",
+          "instruction": "Enter the approving director's name and the date of approval.",
+          "headline": "Name the director",
+          "keyWord": "director"
+        },
+        {
+          "action": "click",
+          "target": "#statementSection477Exemption",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Statements"
+          }
+        },
+        {
+          "action": "click",
+          "target": "#statementMembersNotRequiredAudit"
+        },
+        {
+          "action": "click",
+          "target": "#statementDirectorsResponsibilities"
+        },
+        {
+          "action": "click",
+          "target": "#statementMicroEntityProvisions",
+          "caption": "Accept the statutory statements.",
+          "instruction": "Tick each statement under Statements.",
+          "headline": "Accept the statements",
+          "keyWord": "statements"
+        },
+        {
+          "action": "click",
+          "target": "#goingConcernBasisYes"
+        },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "chapter": "Preview",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": "#previewBtn",
+          "caption": "Preview the iXBRL accounts before anything is filed.",
+          "headline": "Preview the iXBRL",
+          "keyWord": "iXBRL"
+        },
+        {
+          "action": "await",
+          "until": "#previewView",
+          "label": "Rendering the preview"
+        },
+        {
+          "action": "point",
+          "target": "#previewRendered",
+          "scrollTo": "#previewRendered",
+          "caption": "The dormant accounts as they will be filed. Nothing has gone to Companies House yet.",
+          "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
+          "headline": "Nothing filed yet",
+          "keyWord": "yet",
+          "dwellMs": 600
+        },
+        {
+          "action": "hold",
+          "ms": 1000
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "chapter": "File it",
+      "still": true,
+      "steps": [
+        {
+          "action": "type",
+          "target": "#companyAuthCode",
+          "text": "SIMCS01",
+          "clear": true,
+          "secret": true,
+          "caption": "Type the company's authentication code.",
+          "headline": "Enter the auth code",
+          "keyWord": "code"
+        },
+        {
+          "action": "point",
+          "target": "#submissionCost",
+          "scrollTo": "#submissionCost",
+          "dwellMs": 600,
+          "caption": "Filing costs one token.",
+          "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
+          "headline": "One token",
+          "keyWord": "token"
+        },
+        {
+          "action": "hold",
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "chapter": "The filing",
+      "still": true,
+      "steps": [
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "click",
+          "target": "#submitFilingBtn"
+        },
+        {
+          "action": "companiesHouseAskAgain",
+          "until": "#filingResult:has-text('Companies House accepted the accounts')",
+          "button": "#checkAgainBtn",
+          "label": "Waiting for Companies House",
+          "timeoutMs": 180000,
+          "caption": "The filing goes to Companies House, which checks it.",
+          "instruction": "Choose Submit to Companies House, then wait for Companies House to accept the filing.",
+          "headline": "Companies House checks it",
+          "keyWord": "checks"
+        },
+        {
+          "action": "point",
+          "target": "#filingResult",
+          "caption": "Companies House accepted it. Your copy stays on your receipts.",
+          "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
+          "headline": "Accepted",
+          "keyWord": "accepted",
+          "dwellMs": 600
+        },
+        {
+          "action": "hold",
+          "ms": 2500
+        },
+        {
+          "action": "still",
+          "name": "file-dormant-accounts-result"
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
+      ]
+    }
+  ]
+}
