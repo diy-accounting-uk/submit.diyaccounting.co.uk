@@ -18,9 +18,5 @@
   {
     "path": "cdk-environment/cdk.out/",
     "justification": "CDK environment synthesis output"
-  },
-  {
-    "path": "web/public/docs/api/vendor/swagger-ui-bundle.js",
-    "justification": "Accepted (CMP5, 2026-12-18): DOMPurify 3.4.17 inside Swagger UI 5.36.0, which is the latest release and still allows dompurify ^3.4.17. Advisories GHSA-hrxw-jjj6-2g2j (high, fixed in 3.5.0) and GHSA-qm7q-q8h9-jg8q (medium, fixed in 3.4.18) concern SAFE_FOR_TEMPLATES output. The API docs page renders only our own OpenAPI specification, never user content."
   }
 ]
