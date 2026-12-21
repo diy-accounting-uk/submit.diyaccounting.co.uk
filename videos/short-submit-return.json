@@ -144,6 +144,7 @@
           "until": "#vatObligationsForm",
           "label": "Opening the obligations form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#vrn",
@@ -373,6 +374,7 @@
       "chapter": "Submitted",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "await",
           "until": "#receiptDisplay",
@@ -414,7 +416,9 @@
         {
           "action": "hold",
           "ms": 2500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

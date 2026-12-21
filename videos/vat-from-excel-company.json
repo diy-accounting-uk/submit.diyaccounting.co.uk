@@ -77,6 +77,7 @@
       "chapter": "Sales",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "Jul!A5",
@@ -687,6 +688,7 @@
       "chapter": "Submitted",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "await",
           "until": "#receiptDisplay",
@@ -732,7 +734,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

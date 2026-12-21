@@ -39,16 +39,7 @@ const publishedIds = new Set(publishList.videos.map((video) => video.id));
 
 // These scripts are being changed elsewhere at the same time; their call to action is added once
 // that change has landed.
-const AWAITING_CALL_TO_ACTION = new Set([
-  "assistant-vat-handoff",
-  "short-submit-return",
-  "submit-return",
-  "vat-from-books",
-  "vat-from-excel-company",
-  "vat-from-excel-self-employed",
-  "vat-hmrc-assist",
-  "view-return",
-]);
+const AWAITING_CALL_TO_ACTION = new Set(["view-return"]);
 
 const sceneScripts = fs
   .readdirSync(videosDir)

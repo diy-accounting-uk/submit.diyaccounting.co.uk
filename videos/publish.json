@@ -323,42 +323,42 @@
         },
         {
           "scene": "record",
-          "step": 1,
+          "step": 2,
           "headline": "Read back what you filed",
           "caption": "Back to the activities, to read the return you filed.",
           "instruction": "Choose Activities to go back to the list of what you can do."
         },
         {
           "scene": "record",
-          "step": 3,
+          "step": 4,
           "headline": "Open View VAT Return",
           "caption": "Open the return you have just sent.",
           "instruction": "Choose View VAT Return (HMRC)."
         },
         {
           "scene": "record",
-          "step": 5,
+          "step": 6,
           "headline": "Choose the period",
           "caption": "Then the period you filed.",
           "instruction": "Enter the start and end dates of the period you filed."
         },
         {
           "scene": "record",
-          "step": 8,
+          "step": 9,
           "headline": "Ask HMRC for the record",
           "caption": "Ask HMRC for the return on file.",
           "instruction": "Choose View return to ask HMRC for the return on file."
         },
         {
           "scene": "record",
-          "step": 9,
+          "step": 10,
           "headline": "HMRC sends the record",
           "caption": "HMRC sends back the return as it holds it.",
           "instruction": "Wait for HMRC to send back the return it holds."
         },
         {
           "scene": "record",
-          "step": 12,
+          "step": 13,
           "headline": "Your record, as submitted",
           "caption": "This is your record: the totals and the declaration, as submitted.",
           "instruction": "Check the totals and the declaration in your copy against what you submitted."
@@ -7256,42 +7256,42 @@
         },
         {
           "scene": "record",
-          "step": 1,
+          "step": 2,
           "headline": "Read back what you filed",
           "caption": "Back to the activities, to read the return you filed.",
           "instruction": "Choose Activities to go back to the list of what you can do."
         },
         {
           "scene": "record",
-          "step": 3,
+          "step": 4,
           "headline": "Open View VAT Return",
           "caption": "Open the return you have just sent.",
           "instruction": "Choose View VAT Return (HMRC)."
         },
         {
           "scene": "record",
-          "step": 5,
+          "step": 6,
           "headline": "Choose the period",
           "caption": "Then the period you filed.",
           "instruction": "Enter the Period start and Period end of the period you filed."
         },
         {
           "scene": "record",
-          "step": 8,
+          "step": 9,
           "headline": "Ask HMRC for the record",
           "caption": "Ask HMRC for the return on file.",
           "instruction": "Choose View return to ask HMRC for the return on file."
         },
         {
           "scene": "record",
-          "step": 9,
+          "step": 10,
           "headline": "HMRC sends the record",
           "caption": "HMRC sends back the return as it holds it.",
           "instruction": "Wait for HMRC to send back the return it holds."
         },
         {
           "scene": "record",
-          "step": 12,
+          "step": 13,
           "headline": "Your record, as submitted",
           "caption": "This is your record: the totals and the declaration, as submitted.",
           "instruction": "Check the totals and the declaration in your copy against what you submitted."

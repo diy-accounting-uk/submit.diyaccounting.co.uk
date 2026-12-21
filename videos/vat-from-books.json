@@ -142,6 +142,7 @@
           "headline": "The VAT return form",
           "keyWord": "VAT"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#vatNumber",
@@ -450,7 +451,10 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]
