@@ -112,8 +112,9 @@ answer = """
 3. Sign in to DIY Accounting Submit with your Google or Microsoft account.
 4. Request a day pass or choose a bundle on the [Bundles](bundles.html) page.
 5. Check your obligations to see which VAT periods HMRC expects returns for.
-6. Enter your 9-digit VAT registration number and your figures on the VAT form.
-7. Submit your return.
+6. Enter your 9-digit VAT registration number on the VAT form.
+7. Fill the nine boxes from your records: load your DIY Accounting spreadsheet, or enter the quarter's totals on diya-gl.co.uk. HMRC does not let you type the boxes.
+8. Submit your return.
 
 Keep your Government Gateway user ID and password ready. HMRC asks for them when you authorise.
 """
@@ -185,7 +186,7 @@ id = "flat-rate-scheme"
 category = "vat-basics"
 question = "I'm on the Flat Rate Scheme. Can I use this app?"
 answer = """
-Yes. The Flat Rate Scheme changes how you work out your VAT, not how you submit it. Enter these figures:
+Yes. The Flat Rate Scheme changes how you work out your VAT, not how you submit it. The nine boxes fill from your records. On diya-gl.co.uk's quarter totals page, tick "I use the Flat Rate Scheme" and enter your flat rate percentage. The boxes then hold these figures:
 
 - **Box 1** is your flat rate VAT: your gross turnover multiplied by your flat rate percentage.
 - **Box 6** is your gross turnover including VAT.
@@ -343,7 +344,8 @@ Yes. A bundle holds no VAT registration number, so one bundle covers every busin
 
 1. Open the VAT form.
 2. Enter the VAT registration number of the business.
-3. Submit your figures. HMRC asks you to authorise with that business's Government Gateway user ID and password.
+3. Load that business's records. The nine boxes fill from them.
+4. Submit the return. HMRC asks you to authorise with that business's Government Gateway user ID and password.
 """
 keywords = ["multiple", "businesses", "companies", "more than one", "several", "different"]
 priority = 22
@@ -388,7 +390,7 @@ id = "mobile-compatibility"
 category = "vat-basics"
 question = "Can I use this on my phone or tablet?"
 answer = """
-Yes. DIY Accounting Submit works in a browser on a desktop, a tablet or a phone. Use Chrome, Firefox, Safari or Edge. The page adapts to your screen size, and a larger screen is easier for entering VAT figures.
+Yes. DIY Accounting Submit works in a browser on a desktop, a tablet or a phone. Use Chrome, Firefox, Safari or Edge. The page adapts to your screen size, and a larger screen is easier for checking VAT figures.
 
 HMRC's authorisation page opens in the same tab and brings you back to Submit.
 """

@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "short-submit-return",
   "title": "Submit a VAT return to HMRC in two minutes",
-  "description": "A short signed-in walk through submitting a VAT return: find the open period HMRC holds, fill in the nine boxes and get HMRC's receipt.",
+  "description": "A short signed-in walk through submitting a VAT return: find the open period HMRC holds, enter the quarter's totals on diya-gl.co.uk, file them with DIY Accounting Submit so the nine read-only boxes fill, and get HMRC's receipt.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -205,7 +205,7 @@
     },
     {
       "id": "submit-form",
-      "chapter": "Fill in the return",
+      "chapter": "Fill from your records",
       "still": true,
       "steps": [
         {
@@ -225,58 +225,112 @@
           "label": "Opening the submission form"
         },
         {
-          "action": "type",
-          "target": "#vatDueSales",
-          "text": "1000.00",
-          "clear": true,
-          "caption": "Type the nine boxes from your records.",
-          "instruction": "Enter boxes 1 and 2: the VAT due on sales, and the VAT due on acquisitions from EU member states (0 if you have none).",
-          "headline": "Fill in the nine boxes",
-          "keyWord": "nine"
+          "action": "click",
+          "target": "#vatQuickEntryLink",
+          "caption": "The boxes fill from your records. HMRC does not let you type them.",
+          "instruction": "The nine boxes fill only from your records (HMRC VAT Notice 700/22 section 3.2.1). With no spreadsheet, choose Enter your figures.",
+          "headline": "Enter your figures",
+          "keyWord": "records"
+        },
+        {
+          "action": "await",
+          "until": "#summary-business",
+          "label": "Opening the quarter's totals on diya-gl.co.uk"
         },
         {
           "action": "type",
-          "target": "#vatDueAcquisitions",
-          "text": "0.00",
-          "clear": true,
-          "instruction": "Enter box 2, the VAT due on acquisitions of goods made in Northern Ireland from EU member states. Enter 0 if you have none."
+          "target": "#summary-name",
+          "text": "Kestrel Cafe",
+          "caption": "On diya-gl.co.uk, name the business.",
+          "instruction": "Enter the business name, then choose Continue to the figures.",
+          "headline": "Name the business",
+          "keyWord": "business"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Continue to the figures"
+          }
+        },
+        {
+          "action": "await",
+          "until": "#summary-figures",
+          "label": "Opening the quarter's figures"
         },
         {
           "action": "type",
-          "target": "#vatReclaimedCurrPeriod",
-          "text": "200.00",
-          "clear": true,
-          "instruction": "Enter box 4, the VAT you reclaim on purchases. Submit works out boxes 3 and 5 for you."
-        },
-        {
-          "action": "type",
-          "target": "#totalValueSalesExVAT",
+          "target": "#summary-uk-sales-net",
           "text": "5000",
+          "caption": "Enter the quarter's sales and costs, each with its VAT.",
+          "instruction": "Enter the net total and the VAT total of the quarter's UK sales, then of its UK costs.",
+          "headline": "Your quarter's totals",
+          "keyWord": "totals"
+        },
+        {
+          "action": "type",
+          "target": "#summary-uk-sales-vat",
+          "text": "1000"
+        },
+        {
+          "action": "type",
+          "target": "#summary-uk-costs-net",
+          "text": "1000"
+        },
+        {
+          "action": "type",
+          "target": "#summary-uk-costs-vat",
+          "text": "200"
+        },
+        {
+          "action": "click",
+          "target": "#summary-save",
+          "caption": "Save them as a DIYA-GL book in this browser.",
+          "instruction": "Choose Save the book.",
+          "headline": "Save the book",
+          "keyWord": "Save"
+        },
+        {
+          "action": "await",
+          "until": "#summary-file",
+          "label": "Saving the DIYA-GL book"
+        },
+        {
+          "action": "click",
+          "target": "#summary-file",
+          "opensTab": true,
+          "staysOnTab": true,
+          "caption": "File them with DIY Accounting Submit.",
+          "instruction": "Choose File with DIY Accounting Submit. The VAT form opens with the nine boxes filled.",
+          "headline": "File with DIY Accounting Submit",
+          "keyWord": "File"
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('for the period')",
+          "label": "Filling the nine boxes"
+        },
+        {
+          "action": "scroll",
+          "target": "#vatBoxes"
+        },
+        {
+          "action": "point",
+          "target": "#vatFillSourceLine",
+          "dwellMs": 600,
+          "caption": "The nine boxes are filled and read-only.",
+          "instruction": "Check the nine boxes and the line that names the records they came from.",
+          "headline": "From your records",
+          "keyWord": "records"
+        },
+        {
+          "action": "type",
+          "target": "#vatNumber",
+          "text": "{{hmrcVatNumber}}",
           "clear": true,
-          "instruction": "Enter boxes 6 to 9: your total sales and purchases, and the goods supplied to and acquired from EU member states, all excluding VAT."
+          "instruction": "Enter your VAT registration number."
         },
         {
-          "action": "type",
-          "target": "#totalValuePurchasesExVAT",
-          "text": "1000",
-          "clear": true,
-          "instruction": "Enter box 7, the total value of your purchases and other inputs, excluding VAT."
-        },
-        {
-          "scrollTo": "tr:has(#totalVatDue)",
-          "action": "type",
-          "target": "#totalValueGoodsSuppliedExVAT",
-          "text": "0",
-          "clear": true
-        },
-        {
-          "action": "type",
-          "target": "#totalAcquisitionsExVAT",
-          "text": "0",
-          "clear": true
-        },
-        {
-          "scrollTo": "tr:has(#totalVatDue)",
           "action": "click",
           "target": "#declaration",
           "caption": "Tick the declaration.",
@@ -341,6 +395,15 @@
           "headline": "HMRC's reference",
           "keyWord": "reference",
           "instruction": "Check the period and note the form bundle number on the receipt."
+        },
+        {
+          "action": "point",
+          "target": "#filedFillSourceItem",
+          "dwellMs": 600,
+          "caption": "The receipt keeps the records the figures came from.",
+          "headline": "Figures from",
+          "keyWord": "records",
+          "instruction": "Read Figures from, then the links to open or download the DIYA-GL book."
         },
         { "action": "rest" },
         {

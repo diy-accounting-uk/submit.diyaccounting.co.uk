@@ -289,6 +289,10 @@
                 "const": true,
                 "description": "Set when the click opens a new tab (a link with target=\"_blank\"). The recorder opens the tab's address in a page of its own with the overlay, records it, and runs the scene's later steps on it; the next scene starts back on the page the click was made on."
               },
+              "staysOnTab": {
+                "const": true,
+                "description": "With opensTab: the tab the click opens carries the rest of the tour, and the page the click was made on closes. For a hand-off to another site, such as diya-gl.co.uk's \"File with DIY Accounting Submit\", after which the tour goes on in Submit."
+              },
               "timeoutMs": { "type": "number", "exclusiveMinimum": 0 },
               "caption": { "type": "string" },
               "instruction": {
