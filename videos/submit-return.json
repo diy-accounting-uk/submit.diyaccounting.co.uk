@@ -12,6 +12,7 @@
     "web/public/hmrc/vat/submitVat.html",
     "web/public/hmrc/vat/viewVatReturn.html"
   ],
+  "environments": ["prod"],
   "viewport": { "width": 1920, "height": 1080 },
   "deviceScaleFactor": 2,
   "fps": 30,

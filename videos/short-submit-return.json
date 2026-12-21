@@ -11,6 +11,7 @@
     "web/public/hmrc/vat/vatObligations.html",
     "web/public/hmrc/vat/submitVat.html"
   ],
+  "environments": ["prod"],
   "viewport": {
     "width": 1920,
     "height": 1080

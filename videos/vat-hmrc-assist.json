@@ -4,8 +4,7 @@
   "title": "Check a VAT return with HMRC Assist before you submit",
   "description": "A signed-in walk through HMRC Assist on the VAT return: file a DIYA-GL book from diya-gl.co.uk so the nine read-only boxes fill, ask HMRC Assist to check them, read its messages, then submit the return.",
   "auth": "user",
-  "hmrcServices": ["mtd-vat", "mtd-income-tax"],
-  "environments": ["ci"],
+  "environments": ["prod"],
   "pages": [
     "web/public/index.html",
     "web/public/auth/login.html",
@@ -280,7 +279,7 @@
         {
           "action": "dropFile",
           "target": "label[for='file-picker']",
-          "file": "videos/books/brickwork-pro-se-vat.json",
+          "file": "videos/books/brickwork-pro-se-vat-2026-27.json",
           "instruction": "Choose a file and pick your DIYA-GL book."
         },
         {
