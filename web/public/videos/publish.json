@@ -226,7 +226,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49776952317,
+      "sourceRun": 50831791613,
       "sourceArtifact": "video-submit-return-simulator",
       "videoFile": "target/videos/video-submit-return-simulator/submit-return.mp4",
       "captionFile": "target/videos/video-submit-return-simulator/submit-return.vtt",
@@ -261,7 +261,6 @@
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "submit VAT return", "VAT return online", "MTD VAT", "HMRC", "Making Tax Digital", "bridging software"],
       "categoryId": "27",
-      "videoId": "9L9tq6XrrcM",
       "walkthrough": [
         {
           "scene": "obligations-form",
@@ -8066,7 +8065,6 @@
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "VAT return from records", "MTD VAT", "DIYA-GL", "bookkeeping software", "HMRC"],
       "categoryId": "27",
-      "videoId": "f511LiHQ_9s",
       "walkthrough": [
         {
           "scene": "vat-form",
@@ -8338,7 +8336,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49773708422,
+      "sourceRun": 50842647892,
       "sourceArtifact": "video-vat-hmrc-assist-simulator",
       "videoFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.mp4",
       "captionFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.vtt",
@@ -8374,7 +8372,6 @@
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "check VAT return", "HMRC Assist", "MTD VAT", "VAT errors"],
       "categoryId": "27",
-      "videoId": "iiDd5Pm-9fo",
       "walkthrough": [
         {
           "scene": "vat-form",
@@ -12078,7 +12075,6 @@
       "landingPath": "/mcp.html",
       "tags": ["DIY Accounting", "AI VAT return", "MCP", "Claude", "ChatGPT", "MTD VAT", "HMRC"],
       "categoryId": "27",
-      "videoId": "tJ-70fdiYGY",
       "walkthrough": [
         {
           "scene": "connector",
@@ -12192,7 +12188,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 49779278758,
+      "sourceRun": 50837048213,
       "sourceArtifact": "video-short-submit-return-simulator",
       "videoFile": "target/videos/video-short-submit-return-simulator/short-submit-return.mp4",
       "captionFile": "target/videos/video-short-submit-return-simulator/short-submit-return.vtt",
@@ -12227,7 +12223,6 @@
       "landingPath": "/hmrc/vat/submitVat.html",
       "tags": ["DIY Accounting", "submit VAT return", "VAT return online", "MTD VAT", "HMRC"],
       "categoryId": "27",
-      "videoId": "IoGNd7chYfg",
       "walkthrough": [
         {
           "scene": "home",
@@ -12434,7 +12429,7 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 48157100393,
+      "sourceRun": 50819406966,
       "sourceArtifact": "video-short-file-micro-entity-accounts-simulator",
       "videoFile": "target/videos/video-short-file-micro-entity-accounts-simulator/short-file-micro-entity-accounts.mp4",
       "captionFile": "target/videos/video-short-file-micro-entity-accounts-simulator/short-file-micro-entity-accounts.vtt",
@@ -12470,7 +12465,6 @@
       "landingPath": "/micro-entity-accounts.html",
       "tags": ["DIY Accounting", "micro-entity accounts", "file accounts online", "Companies House"],
       "categoryId": "27",
-      "videoId": "ehuQzYmM7cI",
       "walkthrough": [
         {
           "scene": "company-lookup",
@@ -12573,10 +12567,10 @@
       "group": "accounting",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 44377575655,
-      "sourceArtifact": "video-short-spreadsheets-",
-      "videoFile": "target/videos/video-short-spreadsheets-/short-spreadsheets.mp4",
-      "captionFile": "target/videos/video-short-spreadsheets-/short-spreadsheets.vtt",
+      "sourceRun": 50821494971,
+      "sourceArtifact": "video-short-spreadsheets-prod",
+      "videoFile": "target/videos/video-short-spreadsheets-prod/short-spreadsheets.mp4",
+      "captionFile": "target/videos/video-short-spreadsheets-prod/short-spreadsheets.vtt",
       "title": "Record a sale and a purchase in an Excel bookkeeping spreadsheet, see your profit | DIY Accounting",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-spreadsheets\n\nA sole trader opens the free Basic Sole Trader Excel workbook from DIY Accounting, enters one sale and one purchase for April, and reads the profit from the Profit & Loss sheet. The workbook is the real download, opened here in Collabora Online, which runs the .xlsx as Excel or LibreOffice would. It is a real recording, not a mockup. Download the workbook free at https://spreadsheets.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
       "landingPath": "https://spreadsheets.diyaccounting.co.uk/",
@@ -12608,7 +12602,6 @@
       },
       "tags": ["DIY Accounting", "bookkeeping spreadsheet", "Excel bookkeeping", "profit"],
       "categoryId": "27",
-      "videoId": "X6vMC8mIKzE",
       "walkthrough": [
         {
           "scene": "open",
@@ -12727,7 +12720,7 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": 48159336959,
+      "sourceRun": 50820458019,
       "sourceArtifact": "video-short-file-small-company-accounts-simulator",
       "videoFile": "target/videos/video-short-file-small-company-accounts-simulator/short-file-small-company-accounts.mp4",
       "captionFile": "target/videos/video-short-file-small-company-accounts-simulator/short-file-small-company-accounts.vtt",
@@ -12762,7 +12755,6 @@
       "landingPath": "/small-company-accounts.html",
       "tags": ["DIY Accounting", "small company accounts", "file accounts online", "Companies House"],
       "categoryId": "27",
-      "videoId": "iA4UTI1iwRI",
       "walkthrough": [
         {
           "scene": "company-lookup",
@@ -13704,7 +13696,6 @@
           "label": "Submitted"
         }
       ],
-      "videoId": "Hh5cqhoh0t0",
       "walkthrough": [
         {
           "scene": "sales",
@@ -14170,7 +14161,6 @@
           "label": "Submitted"
         }
       ],
-      "videoId": "mo_btKvDGzo",
       "walkthrough": [
         {
           "scene": "sales",
