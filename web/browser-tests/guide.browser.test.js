@@ -97,12 +97,12 @@ test.describe("guide.html", () => {
   test("a screenshot opens full size in the lightbox and Escape closes it", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
-    const journey = page.locator("details.guide-journey#submit-return");
+    const journey = page.locator("details.guide-journey#view-return");
     await journey.locator("summary").click();
     await journey.locator(".guide-thumb").first().click();
     const lightbox = page.locator("#lightbox");
     await expect(lightbox).toHaveClass(/active/);
-    await expect(page.locator("#lightbox-image")).toHaveAttribute("src", /videos\/submit-return\/.*\.webp$/);
+    await expect(page.locator("#lightbox-image")).toHaveAttribute("src", /videos\/view-return\/.*\.webp$/);
     await page.keyboard.press("Escape");
     await expect(lightbox).not.toHaveClass(/active/);
   });
@@ -116,7 +116,7 @@ test.describe("guide.html", () => {
   test("the lightbox is a labelled dialog that takes focus, keeps it, and returns it on close", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
-    const journey = page.locator("details.guide-journey#submit-return");
+    const journey = page.locator("details.guide-journey#view-return");
     await journey.locator("summary").click();
     const thumb = journey.locator(".guide-thumb").first();
     await thumb.focus();
@@ -174,7 +174,7 @@ test.describe("guide.html", () => {
     await expect(page.locator("details.guide-journey").first()).toBeVisible();
     expect(pictureRequests.length).toBeLessThan(20);
 
-    const journey = page.locator("details.guide-journey#submit-return");
+    const journey = page.locator("details.guide-journey#view-return");
     await expect(journey.locator(".guide-thumb img[src]")).toHaveCount(0);
     await journey.locator("summary").click();
     const first = journey.locator(".guide-thumb img").first();
@@ -195,7 +195,7 @@ test.describe("guide.html", () => {
   test("the lightbox moves through a journey's frames with buttons and arrow keys and closes with its button", async ({ page }) => {
     await serveRealSite(page);
     await page.goto("http://localhost:3000/guide.html", { waitUntil: "load" });
-    const journey = page.locator("details.guide-journey#submit-return");
+    const journey = page.locator("details.guide-journey#view-return");
     await journey.locator("summary").click();
     const frameCount = await journey.locator(".guide-thumb").count();
     expect(frameCount).toBeGreaterThan(2);
@@ -336,6 +336,27 @@ test.describe("guide.html", () => {
     await expect(textOnly.locator(".guide-thumb")).toHaveCount(0);
     await expect(steps.nth(0).locator("img")).toHaveCount(1);
     await expect(steps.nth(2).locator("img")).toHaveCount(1);
+  });
+
+  test("a journey whose video waits for its recording shows its scene script's steps as text, with no picture and no test-periods note", async ({
+    page,
+  }) => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
+    const video = manifest.videos.find((candidate) => candidate.id === "submit-return");
+    expect(video.awaitingRecording).toBe(true);
+    await serveRealSite(page);
+    await page.goto("http://localhost:3000/guide.html#submit-return", { waitUntil: "load" });
+    await expect(page.locator("#guideJourneys")).toHaveAttribute("data-rendered", "true");
+    const journey = page.locator("details.guide-journey#submit-return");
+    await expect(journey).toHaveAttribute("open", "");
+    const steps = journey.locator("li.guide-step");
+    await expect(steps).toHaveCount(video.walkthrough.length);
+    await expect(journey.locator(".guide-step-title")).toHaveText(video.walkthrough.map((scene) => scene.headline));
+    await expect(journey.locator(".guide-caption")).toHaveText(video.walkthrough.map((scene) => scene.instruction ?? scene.caption));
+    await expect(journey.locator("img")).toHaveCount(0);
+    await expect(journey.locator(".guide-thumb")).toHaveCount(0);
+    await expect(journey.locator(".guide-test-note")).toHaveCount(0);
+    await expect(steps.filter({ hasText: "File with DIY Accounting Submit" }).first()).toBeVisible();
   });
 
   test("the revised accounts journey shows where revised accounts are offered, prod included", async ({ page }) => {
