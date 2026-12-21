@@ -19,7 +19,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-15): no task returns to `NEXT.md` until the operator says so, except the tasks of wave set quartz (operator, 2026-12-21). On `NEXT.md` now: YT3, YT4, YT10, YT11, YT13, YT19 to YT21 and YT24, on `main` by PR #988 (db7bf8fd2, 2026-12-21), with their prod proofs and the steps after the deploy left.
+Held off the board by the operator (2026-12-15): no task returns to `NEXT.md` until the operator says so, except the tasks of wave set quartz (operator, 2026-12-21). On prod since prod-db7bf8f (PR #988, 2026-12-21). YT11, YT19 and YT20 are done (prod proofs, private 0d82f9d). On `NEXT.md` now: YT3, YT4, YT10, YT13, YT21 and YT24, with the steps after the deploy left.
 
 Wave set quartz (`WAVE_SET_QUARTZ.md`, started 2026-12-21) carries YT19, YT20, YT21, YT11, YT4, YT3, YT13, YT10 and YT24, with YT7 and YT14 beside it. YT7 is done (2026-12-21): PR #982 enabled the YouTube Analytics API on `diyaccounting-ga4`, and the first report is the baseline in `../private.diyaccounting.co.uk/strategy/marketing/YT7_ANALYTICS_BASELINE_2026-12-21.md`. YT6, YT12, YT18 and YTQ1's remainder follow the uploads. YT14 is done (2026-12-21): the volumes are in `../private.diyaccounting.co.uk/strategy/marketing/YT14_KEYWORD_VOLUMES_2026-12-21.md`.
 
