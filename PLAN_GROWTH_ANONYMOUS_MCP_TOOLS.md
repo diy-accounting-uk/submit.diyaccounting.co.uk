@@ -172,7 +172,7 @@ After build and prod:
 | AMT6 | Log line, EMF metric, `source` `mcp-anonymous`, counter item, lake view, the session view's filter, dashboard panel | `mcpHttp.js`, `app/lib/requestSource.js`, `app/data/dynamoDbMcpSessionRepository.js`, `infra/main/resources/analytics/views/`, `BusinessViews.java`, `app/functions/analytics/operatorSnapshotPublish.js` | Sonnet |
 | AMT7 | Listing text and keywords after prod; the sweep a week later | `mcp/server.json`, the listing sources | Sonnet |
 
-AMT1 lands before AMT3, so the anonymous path never uses the shared-address route. Two tasks of other plans follow these: POP5 of `PLAN_GROWTH_POPPY.md` (the connector in `poppy.json`'s `apis`, after AMT1 to AMT6) and KBA14 of `../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_KNOWLEDGE_BASE.md` (`find_help` with no sign-in, a third name in `ANONYMOUS_TOOL_NAMES`).
+AMT1 lands before AMT3, so the anonymous path never uses the shared-address route. Two tasks of other plans follow these: POP5 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_GROWTH_POPPY.md` (archived 2026-12-21, POP5 held there) (the connector in `poppy.json`'s `apis`, after AMT1 to AMT6) and KBA14 of `../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_KNOWLEDGE_BASE.md` (`find_help` with no sign-in, a third name in `ANONYMOUS_TOOL_NAMES`).
 
 ## 10. Verification
 
