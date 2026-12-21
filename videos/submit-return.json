@@ -12,7 +12,7 @@
     "web/public/hmrc/vat/submitVat.html",
     "web/public/hmrc/vat/viewVatReturn.html"
   ],
-  "environments": ["prod"],
+  "environments": ["simulator"],
   "viewport": { "width": 1920, "height": 1080 },
   "deviceScaleFactor": 2,
   "fps": 30,
@@ -144,6 +144,11 @@
         { "action": "await", "until": "#vatObligationsForm", "label": "Opening the obligations form" },
         { "action": "callToAction" },
         {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+        },
+        {
           "action": "type",
           "target": "#vrn",
           "text": "{{hmrcVatNumber}}",
@@ -231,6 +236,17 @@
           "keyWord": "Start"
         },
         { "action": "await", "until": "#vatSubmissionForm", "label": "Opening the submission form" },
+        {
+          "action": "await",
+          "until": "#obligationChoiceGroup",
+          "label": "Waiting for the open periods",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+        },
         {
           "action": "point",
           "target": ".vat-hmrc-notice",
@@ -349,6 +365,11 @@
           "keyWord": "File"
         },
         { "action": "await", "until": "#booksImportStatus:has-text('for the period')", "label": "Filling the nine boxes" },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The tab the book's handoff opens starts a new session, so the scenario is chosen again."
+        },
         { "action": "scroll", "target": "#vatBoxes" },
         {
           "action": "point",
@@ -521,6 +542,11 @@
           "keyWord": "period"
         },
         { "action": "fill", "target": "#periodEnd", "value": "{{submittedPeriodEnd}}" },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+        },
         { "action": "hold", "ms": 700 },
         {
           "action": "click",

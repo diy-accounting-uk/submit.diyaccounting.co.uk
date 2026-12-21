@@ -379,6 +379,43 @@ describe("hmrcVatReturnGet ingestHandler", () => {
     expect(callArgs[5]).toEqual({ from: "2016-12-25", to: "2017-04-07" });
   });
 
+  test("an obligations scenario reaches the obligations read and stays off the return read", async () => {
+    mockObligationsSuccess(TEST_PERIOD_KEY, TEST_PERIOD_START, TEST_PERIOD_END);
+    mockHmrcSuccess(mockFetch, { periodKey: TEST_PERIOD_KEY, vatDueSales: 100, vatDueAcquisitions: 0, totalVatDue: 100 });
+
+    const event = buildHmrcEvent({
+      queryStringParameters: {
+        "vrn": "111222333",
+        "periodStart": TEST_PERIOD_START,
+        "periodEnd": TEST_PERIOD_END,
+        "Gov-Test-Scenario": "QUARTERLY_2026_Q3_OPEN",
+      },
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcVatReturnGetHandler(event);
+    expect(response.statusCode).toBe(200);
+    expect(mockGetVatObligations.mock.calls[0][3]).toBe("QUARTERLY_2026_Q3_OPEN");
+    const returnCall = mockFetch.mock.calls.find(([url]) => String(url).includes("/returns/"));
+    expect(JSON.stringify(returnCall[1].headers)).not.toContain("QUARTERLY_2026_Q3_OPEN");
+  });
+
+  test("a return scenario stays off the obligations read", async () => {
+    mockObligationsSuccess(TEST_PERIOD_KEY, TEST_PERIOD_START, TEST_PERIOD_END);
+    mockHmrcSuccess(mockFetch, { periodKey: TEST_PERIOD_KEY, vatDueSales: 100, vatDueAcquisitions: 0, totalVatDue: 100 });
+
+    const event = buildHmrcEvent({
+      queryStringParameters: {
+        "vrn": "111222333",
+        "periodStart": TEST_PERIOD_START,
+        "periodEnd": TEST_PERIOD_END,
+        "Gov-Test-Scenario": "INSOLVENT_TRADER",
+      },
+      headers: { ...hmrcGrantHeader() },
+    });
+    await hmrcVatReturnGetHandler(event);
+    expect(mockGetVatObligations.mock.calls[0][3]).toBeNull();
+  });
+
   test("publishes the vat-return-queried event with the hashed sub, never the raw sub", async () => {
     mockObligationsSuccess(TEST_PERIOD_KEY, TEST_PERIOD_START, TEST_PERIOD_END);
 

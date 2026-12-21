@@ -432,6 +432,7 @@ async function validateAndSubmitForm(event) {
 
       sessionStorage.setItem("currentActivity", location.pathname);
       console.log("Current activity set to:", location.pathname);
+      keepTestScenarioForHmrcSignIn();
 
       showStatus(
         siteText("widget.hmrc-auth-redirecting", "Redirecting to HMRC for authentication at {url}...", { url: authResponseUrl }),
@@ -970,12 +971,15 @@ async function loadOpenObligations() {
     };
     const hmrcAccount = await window.readHmrcAccount();
     if (hmrcAccount) requestHeaders["hmrcAccount"] = hmrcAccount;
+    // The developer test scenario reaches the open periods read too, so the periods the form offers
+    // are the ones the return is then filed against under the same scenario.
+    const testScenario = document.getElementById("testScenario")?.value || "";
+    if (testScenario) requestHeaders["Gov-Test-Scenario"] = testScenario;
 
     const response = await window.authorizedFetch(`/api/v1/hmrc/vat/obligation?${params}`, {
       method: "GET",
       headers: requestHeaders,
     });
-    hideStatus(); // Clear the polling banner the fetch leaves behind
     if (response.status === 403 && /BUNDLE_ENTITLEMENT_REQUIRED|bundle entitlement/i.test(await response.text())) {
       obligationsLoadedForVrn = null;
       showObligationPassNeeded();
@@ -983,6 +987,8 @@ async function loadOpenObligations() {
     }
     if (!response.ok) throw new Error(`Obligations request failed with status ${response.status}`);
     const result = await response.json();
+    // A read made under a test scenario the developer has since changed is answered by the newer read.
+    if ((document.getElementById("testScenario")?.value || "") !== testScenario) return;
     const open = window.vatPeriodChoice.openObligations(result.obligations);
     if (open.length === 0) {
       showObligationStatus(
@@ -1036,6 +1042,7 @@ async function connectHmrc() {
     const state = generateRandomState();
     sessionStorage.setItem("oauth_state", state);
     sessionStorage.setItem("currentActivity", location.pathname);
+    keepTestScenarioForHmrcSignIn();
     const oauthScope = window.hmrcScopeCheck ? await window.hmrcScopeCheck.getOAuthScopeString() : "write:vat read:vat";
     const authResponseUrl = await window.authUrlBuilder.buildHmrcAuthUrl(state, oauthScope, hmrcAccount || "live");
     try {
@@ -1187,6 +1194,39 @@ function setPeriodDate(input, value) {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+// The developer test scenario chosen on this page goes with the page to HMRC's sign-in and back, so the
+// open periods, the return and the Assist check after that sign-in run under it. Any other visit to the page starts
+// with no scenario, so a later filing never inherits one. Another scenario holds other open periods, so a
+// change reads them again.
+const TEST_SCENARIO_KEY = "vat_test_scenario";
+// Storage can be refused (blocked site data, an opaque origin); the scenario then lasts only for this page.
+function keepTestScenarioForHmrcSignIn() {
+  const testScenario = document.getElementById("testScenario")?.value || "";
+  try {
+    if (testScenario) sessionStorage.setItem(TEST_SCENARIO_KEY, testScenario);
+    else sessionStorage.removeItem(TEST_SCENARIO_KEY);
+  } catch (error) {
+    console.warn("The test scenario could not be kept for the HMRC sign-in:", error);
+  }
+}
+
+function restoreTestScenario(select) {
+  if (!select) return;
+  try {
+    const carried = sessionStorage.getItem(TEST_SCENARIO_KEY) || "";
+    sessionStorage.removeItem(TEST_SCENARIO_KEY);
+    // The HMRC callback removes the sign-in's state once the sign-in completes; an abandoned sign-in leaves it.
+    const backFromHmrcSignIn = sessionStorage.getItem("oauth_state") === null;
+    if (backFromHmrcSignIn && !select.value) select.value = carried;
+  } catch (error) {
+    console.warn("The test scenario could not be read from session storage:", error);
+  }
+  select.addEventListener("change", () => {
+    obligationsLoadedForVrn = null;
+    loadOpenObligations();
+  });
+}
+
 // Helper function that runs immediately if DOM is ready, otherwise waits for DOMContentLoaded
 // This ensures compatibility with both browser loading and test environments
 function onDOMReady(fn) {
@@ -1215,6 +1255,7 @@ onDOMReady(async function () {
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
   periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
+  restoreTestScenario(document.getElementById("testScenario"));
 
   // Event listeners
   if (form) {

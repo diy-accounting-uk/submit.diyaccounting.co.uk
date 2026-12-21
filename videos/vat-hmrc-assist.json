@@ -4,7 +4,7 @@
   "title": "Check a VAT return with HMRC Assist before you submit",
   "description": "A signed-in walk through HMRC Assist on the VAT return: file a DIYA-GL book from diya-gl.co.uk so the nine read-only boxes fill, ask HMRC Assist to check them, read its messages, then submit the return.",
   "auth": "user",
-  "environments": ["prod"],
+  "environments": ["simulator"],
   "pages": [
     "web/public/index.html",
     "web/public/auth/login.html",
@@ -183,6 +183,11 @@
           "instruction": "Read the notice: the nine boxes fill only from your records, because HMRC's VAT Notice 700/22 section 3.2.1 does not permit typed figures."
         },
         {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter of the DIYA-GL book's year open; HMRC Assist checks only an open period."
+        },
+        {
           "action": "type",
           "target": "#vatNumber",
           "text": "{{hmrcVatNumber}}",
@@ -359,6 +364,11 @@
           "instruction": "Check the nine boxes and the line under them that names your DIYA-GL book. To change a figure, change the book on diya-gl.co.uk."
         },
         {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter of the DIYA-GL book's year open; HMRC Assist checks only an open period."
+        },
+        {
           "action": "type",
           "target": "#vatNumber",
           "text": "{{hmrcVatNumber}}",
@@ -396,6 +406,12 @@
           "action": "await",
           "until": "#vatFillSourceLine",
           "label": "Back on the VAT form",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "await",
+          "until": "#hmrcAssistCheckBtn",
+          "label": "Waiting for the open periods",
           "timeoutMs": 60000
         },
         {
@@ -571,6 +587,11 @@
           "action": "fill",
           "target": "#periodEnd",
           "value": "{{submittedPeriodEnd}}"
+        },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter of the DIYA-GL book's year open; HMRC Assist checks only an open period."
         },
         {
           "action": "hold",

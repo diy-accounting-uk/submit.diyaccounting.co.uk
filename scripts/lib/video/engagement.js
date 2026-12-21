@@ -122,7 +122,7 @@ function expandStep(step, videoId, onPath, portrait) {
     return {
       ...rest,
       action: "caption",
-      text: `Next on this path: ${onPath.next.title}.`,
+      text: `${nextLine(onPath.next.title)}.`,
       endCard: endCardContent(onPath, { portrait }),
       bannerMinMs: END_CARD_MS,
     };

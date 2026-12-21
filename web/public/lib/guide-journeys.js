@@ -8,7 +8,8 @@
 export const TEST_PERIODS_NOTE =
   "These pictures come from HMRC's test service, which uses periods from 2017. Your screen shows your own periods.";
 
-// A journey whose frames show a VAT period has `showsPeriods: true` and gets TEST_PERIODS_NOTE above its steps.
+// A journey whose frames show HMRC's test periods has `showsPeriods: true` and gets TEST_PERIODS_NOTE above
+// its steps. A journey recorded on a simulator scenario that holds a current quarter shows no 2017 period.
 
 /**
  * The line above a video journey's steps: the test periods note, unless the video waits for its
@@ -45,9 +46,9 @@ export const GROUPS = [
     journeys: [
       { video: "hmrc-authorise" },
       { video: "view-obligations", showsPeriods: true },
-      { video: "submit-return", showsPeriods: true },
+      { video: "submit-return" },
       { video: "vat-from-books", showsPeriods: true },
-      { video: "vat-hmrc-assist", showsPeriods: true },
+      { video: "vat-hmrc-assist" },
       { video: "view-return", showsPeriods: true },
       { video: "view-liabilities", showsPeriods: true },
       { video: "view-payments", showsPeriods: true },

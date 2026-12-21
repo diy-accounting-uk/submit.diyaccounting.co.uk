@@ -99,9 +99,24 @@ async function assertFullContents(page) {
 
 test.describe("a video waiting for its recording", () => {
   test("its walkthrough lists the scene script's steps as text, with no screenshot and no share action", async ({ page }) => {
-    const video = MANIFEST.videos.find((candidate) => candidate.id === "submit-return");
-    expect(video.awaitingRecording).toBe(true);
+    // No entry waits for its recording now, so submit-return is made to wait, holding its steps as text.
+    const recorded = MANIFEST.videos.find((candidate) => candidate.id === "submit-return");
+    const video = {
+      ...recorded,
+      awaitingRecording: true,
+      walkthrough: recorded.walkthrough.map(({ scene, step, headline, caption, instruction }) => ({
+        scene,
+        step,
+        headline,
+        caption,
+        instruction,
+      })),
+    };
+    const manifest = { ...MANIFEST, videos: MANIFEST.videos.map((candidate) => (candidate.id === "submit-return" ? video : candidate)) };
     await serveRealSite(page);
+    await page.route("**/videos/publish.json", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(manifest) }),
+    );
     await page.goto(`http://localhost:3000/${AREA_PAGES[video.group]}`, { waitUntil: "domcontentloaded" });
     const walkthrough = page.locator(`details#${video.id}-walkthrough`);
     await expect(walkthrough.locator("summary")).toHaveText(`Walkthrough: ${video.walkthrough.length} steps`);

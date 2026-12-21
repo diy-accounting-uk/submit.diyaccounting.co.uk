@@ -187,7 +187,7 @@ describe("the nextVideo and endCard steps", () => {
     const [, next, , card] = expandEngagementSteps(valid, onPath).scenes[0].steps;
     expect(next).toEqual({ action: "hold", ms: NEXT_LINE_MS, banner: "Next: View a submitted VAT return" });
     expect(card.action).toBe("caption");
-    expect(card.text).toBe("Next on this path: View a submitted VAT return.");
+    expect(card.text).toBe("Next: View a submitted VAT return.");
     expect(card.endCard.labels).toEqual({
       video: "Next: View a submitted VAT return",
       playlist: "The playlist: VAT returns",
