@@ -39,7 +39,7 @@ The answers on the code names (operator, 2026-12-20): the themes "Keep as drawn"
 
 Planning, started 2026-12-18; merged from `PLAN_OPS_BATTERIES_NOT_INCLUDED.md`, `PLAN_OPS_LICENCE_AND_REPOSITORIES.md` and `PLAN_GROWTH_IXBRL_LIBRARY.md` on 2026-12-18. The tasks are held in this plan under "Tasks (held off the board)" (operator, 2026-12-18); LIC1 is also on `NEXT.md` (operator, 2026-12-18); LIC3's list is done, and OLIC3, the operator's marks on it, is held here. None starts until the operator says which.
 
-No wave set carries a task of this plan: the sets lemur, mako, narwhal and olive are dropped, and this plan holds the order of its tasks ("Order", operator 2026-12-20). LIC1's report is done (2026-12-20); its fixes M3 and M4 ride `WAVE_SET_PULSAR.md`. LIC2 in Submit runs over today's tree and checks again when BNI1b and IXL2 land (operator, 2026-12-19: "Now, again later"); in the other repositories it runs in full.
+No wave set carries a task of this plan: the sets lemur, mako, narwhal and olive are dropped, and this plan holds the order of its tasks ("Order", operator 2026-12-20). LIC1's report is done (2026-12-20); its fixes M3 and M4 are on main (submit PR #980, d1523731f). LIC2 in Submit runs over today's tree and checks again when BNI1b and IXL2 land (operator, 2026-12-19: "Now, again later"); in the other repositories it runs in full.
 
 ## The rule that orders the work
 

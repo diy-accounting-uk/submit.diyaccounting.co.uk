@@ -23,7 +23,7 @@ Decision 7 of the no-manual-keying plan puts NMK10 to NMK15 in the set after thi
 
 ## Status
 
-defined 2026-12-20. approved 2026-12-20 (`/collab-loop pulsar`). Every wave landed in both repositories; the set gates run (submit: the proxy suites on `274e4cbcb`; spreadsheets: kelp on `03cdaf441`).
+on main 2026-12-21 (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b), prod prod-d152373; ci proofs and prod proofs passed except DSH3 (the 02:20Z snapshot) and CIS1 (failed, moved to fennel); "After the deploy" open.
 
 ## The goal
 

@@ -301,7 +301,7 @@ Inside Excel and LibreOffice: no rounded corners, no shadows, no web fonts, and 
 | A new style index is out of range | Low | High: Excel repairs the file | The `indexes` rule; the sweep | SSU1 |
 | A formula string label (B17, B21) loses its cached value, and the package reports change | Medium | Medium | Refresh the cached values (`app/lib/cached-values.js`); the four `generate-*` workflows with skip-commit; the featured scenario RECONCILES | SSU1, SSU7 |
 | A customer mid-year keeps a workbook with the old words | Certain | Low: the old workbook still works and Submit still reads it | Text only, no anchored cell; NMK decision 2 puts a line on Submit's VAT form; the next download has the new words | SSU7 |
-| diya-gl keeps a cached template, so its written workbooks keep the old words | Certain until DGC1 | Medium | DGC1 on `NEXT.md` before SSU7's diya-gl release | SSU7 |
+| diya-gl keeps a cached template, so its written workbooks keep the old words | Certain before DGC1; DGC1 is on main | Medium | DGC1 is on main (spreadsheets PR #259, 2dd01884b; diya-gl 1.2.120) | SSU7 |
 | Every package year (2020 on) changes on the next generate run, a large diff | Certain | Low | One generate run for all tasks, with BMN15 when it is ready (BMN15's own note) | SSU7 |
 | A status word in a workbook goes stale on a computer for six years | Certain if written | Medium | No status words; link the availability page | all |
 | Colours read wrong in another theme | Low | Low | Each styled cell sets its fill and its font colour | SSU1 |
@@ -349,11 +349,9 @@ Each task touches binary files, and two branches cannot merge a workbook. Two ta
 | SSU3 | DGU19, the accounts and CT600 filing button | same | the CT600 tab's box numbers and the filing route | DGU19's button and SSU3's filing line name the same Submit page |
 | SSU5, SSU6 | BMN15, the package leads to its manual | `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md` | item 4, a Help link on `Home`, `Business Details` and `OpenAccounts`; item 5, generate once | SSU5 carries item 4 (decision 7); SSU7 and BMN15 generate once together |
 | SSU6 | BMN13, the manuals at VAT, year end and next year | same | `se-guide.md` and `ltd-guide.md` filing sections | BMN13 writes the sections; SSU6 changes only what the new words make wrong. The one that lands second adapts |
-| SSU7 | DGC1, diya-gl's cached template | `NEXT.md` | the templates that diya-gl writes | DGC1 lands before SSU7's diya-gl release |
+| SSU7 | DGC1, diya-gl's cached template | spreadsheets PR #259 (2dd01884b), on main | the templates that diya-gl writes | DGC1 is on main; SSU7's diya-gl release follows it |
 | SSU2 | SA0 to SA10 | `PLAN_PRODUCT_SELF_ASSESSMENT.md` | the second filing line of `SE Short` and `SE Full` | When Submit files the SA100, that plan changes the line |
 | SSU4 | PR0 to PR9 | `PLAN_PRODUCT_MICRO_PAYROLL.md` | the `Payment` and `Employee` lines | When Submit files RTI, that plan changes the lines |
-
-`NEXT.md` LIC1 names the "VitalTax summary" header as a known finding, and `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md` (the paragraph before its decisions) calls it another vendor's name. After the operator's decision of 2026-12-20 both texts are stale.
 
 ## Decisions for the operator
 
