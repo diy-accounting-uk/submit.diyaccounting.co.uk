@@ -509,6 +509,8 @@
     const keep = (rect) => {
       if (rect.width > 0 && rect.height > 0) rects.push(rect);
     };
+    // A document caught mid-navigation has no body yet, and so nothing to keep clear of.
+    if (!document.body) return rects;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {

@@ -391,8 +391,9 @@
           "label": "Submitting the statement"
         },
         {
-          "action": "await",
-          "until": "#filingResult:has-text('ACCEPT')",
+          "action": "companiesHouseAskAgain",
+          "until": "#filingResult.outcome--ok",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "Companies House accepts the statement.",

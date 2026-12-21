@@ -315,8 +315,9 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#filingResult .filing-result",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "The filing goes to Companies House.",

@@ -260,8 +260,9 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
-          "until": "#resultView",
+          "action": "companiesHouseAskAgain",
+          "until": "#startAgainBtn",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 60000,
           "caption": "Companies House settles on an outcome.",

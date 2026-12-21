@@ -400,7 +400,7 @@
       "steps": [
         {
           "action": "companiesHouseAskAgain",
-          "until": "#filingResult:has-text('ACCEPT')",
+          "until": "#filingResult .filing-result",
           "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
