@@ -148,7 +148,7 @@ function buildSet(section, set) {
       const payload = nativeSharePayload(set, selectedLength(article), { code: state.code }, data);
       try {
         if (typeof navigator.canShare === "function") {
-          const response = await fetch(`images/${set.id}/og.png`);
+          const response = await fetch(set.screenshots[0]?.file ?? `images/${set.id}/og.png`);
           const file = new File([await response.blob()], `${set.id}.png`, { type: "image/png" });
           if (navigator.canShare({ files: [file] })) payload.files = [file];
         }
@@ -181,6 +181,14 @@ function buildSet(section, set) {
     list.append(el("li", {}, anchor));
   }
   article.append(list);
+
+  if (set.screenshots.length) {
+    const shots = el("div", { class: "pack-figures set-screens" });
+    for (const shot of set.screenshots) {
+      shots.append(figure(shot.file, shot.alt, `${shot.alt}. `, imageLink(shot.file, `${shot.width} × ${shot.height} PNG`)));
+    }
+    article.append(el("h5", { class: "set-screens-title", text: `Screenshots, ${set.screenshots.length}` }), shots);
+  }
 
   const details = el("details", { class: "set-images" }, el("summary", { text: `Images, ${data.imageSizes.length} sizes` }));
   for (const size of data.imageSizes) {

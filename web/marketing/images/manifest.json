@@ -284,6 +284,291 @@
       "hash": "bfb3b1e7c37f4217454918922a1f49f7aad9c4c33dd7300203a38964cc798b26"
     }
   },
+  "submit-ltd-micro-entity": {
+    "og": {
+      "width": 1200,
+      "height": 630,
+      "hash": "d60975b60a0c9f8ff9cde544b34ee49fb23c09fb156ff381599630da7f6091a7"
+    },
+    "square": {
+      "width": 1080,
+      "height": 1080,
+      "hash": "6fe90e126ef7c2534108df39c6abf7284c868be3b6b7cac472d69fcfb1dc8cdc"
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "hash": "46f2939424a047b9f23994dbbee2f5d7f898584ac728b0c04e6ea07fb0f88ad7"
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "hash": "c3fd2a10289a9f763154ad2e04dfd9ba7da516feb5b0518411a7806f9e611ecd"
+    },
+    "x": {
+      "width": 1600,
+      "height": 900,
+      "hash": "e6155f0f0b6f4d6de0c0df44b8b6787d8e59089a107ce70e00571e0cca06e67c"
+    },
+    "display-landscape": {
+      "width": 1200,
+      "height": 628,
+      "hash": "cf54e7f5b9451a7b0956a2eef8f8c472c916c30bd42ea384d3de48347282f320"
+    },
+    "display-square": {
+      "width": 1200,
+      "height": 1200,
+      "hash": "5b24229140ae94894985250858375e52c9096dbb2efb83a9016fb82b44bc0c55"
+    },
+    "mrec": {
+      "width": 300,
+      "height": 250,
+      "hash": "5b4dc66fecc12468e711dfafd0a08902927659778d9999b2d3cbfabe812323a1"
+    },
+    "leaderboard": {
+      "width": 728,
+      "height": 90,
+      "hash": "dea4bf035bf46d68913be25dcc58593d559cc86c3d4889a95ccac749fc259126"
+    },
+    "mobile-banner": {
+      "width": 320,
+      "height": 50,
+      "hash": "b4684ba40a5b3476ac4a53c2c8024e21065eed1c2e9c49960ddfe86eb766d365"
+    },
+    "skyscraper": {
+      "width": 160,
+      "height": 600,
+      "hash": "587b535c54e9100a2f8d57af4c18a57bd2dc7ba603a2d52b9ffc8e56526f0b1c"
+    }
+  },
+  "submit-ltd-small-company": {
+    "og": {
+      "width": 1200,
+      "height": 630,
+      "hash": "33ba54d739df7931d531d883bd41be033aba41212e00f619d9f759f874eefdea"
+    },
+    "square": {
+      "width": 1080,
+      "height": 1080,
+      "hash": "4b30d8b79791da87152430587666bfdbde276fca8d17f9e2b58a633f35e1b74b"
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "hash": "531592c8f29e14c3f0fc3b3f6d8123177ddffa0b6068e27d5501b053fd43faf1"
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "hash": "e35f0309f06626a5d1258ac50e5c8a2f98ddabfb0c9b513f872eebf3d77f6436"
+    },
+    "x": {
+      "width": 1600,
+      "height": 900,
+      "hash": "f81439535ca9d7a1cd32c5df722befc5168b063780c3e48b2f45f7d853050566"
+    },
+    "display-landscape": {
+      "width": 1200,
+      "height": 628,
+      "hash": "84158ffaa19e5b3150893df16fc70a084da3ca6cb10e32065a5a61c27e1ae561"
+    },
+    "display-square": {
+      "width": 1200,
+      "height": 1200,
+      "hash": "a6dfa06355f4e77384620f29655dedd9d7052174eaf7da3c00afa6b2f60b78ff"
+    },
+    "mrec": {
+      "width": 300,
+      "height": 250,
+      "hash": "eef66317833f62ac1dab4dda83fdb8ae4b0eddb325b0ab0a923d39d1c41f0eea"
+    },
+    "leaderboard": {
+      "width": 728,
+      "height": 90,
+      "hash": "dfab13c39b2260df6506c00b64d8ded1b79ad03182d722c831c0c713958d7cb2"
+    },
+    "mobile-banner": {
+      "width": 320,
+      "height": 50,
+      "hash": "f61f4166fb8fe10a926745d652869d92a49881cd977a14389f158b0cee1520d7"
+    },
+    "skyscraper": {
+      "width": 160,
+      "height": 600,
+      "hash": "91d76d8904b5ca8445dbf1b0e328de49e6c71b3172475d41b928e3e6cd520459"
+    }
+  },
+  "submit-ltd-confirmation-statement": {
+    "og": {
+      "width": 1200,
+      "height": 630,
+      "hash": "02ba7b40db5484054ca3d1648ba047f22b1bda9c440be8947541baafa6604ba7"
+    },
+    "square": {
+      "width": 1080,
+      "height": 1080,
+      "hash": "86dd589a2edd7e583f48c96bd6b795084be4b16ce7b23a43e90d5f6319f65f6a"
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "hash": "cd8c0168640289395fe8418b26ffe5731a95b069f4b453aff36d851de7b06b64"
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "hash": "8789cf8e68146bcbe68c835e5b7e6970fdb1add7671519c276c76bd5e37145ba"
+    },
+    "x": {
+      "width": 1600,
+      "height": 900,
+      "hash": "75f4c2b6a4263cfa9bda8aafdd7d125002401d2eab35c6f952b9c7f3ae0267ec"
+    },
+    "display-landscape": {
+      "width": 1200,
+      "height": 628,
+      "hash": "5d956d733033fc6850fc2a2689658d67637e23aeaf4ba32cb6ad19d36ca7192e"
+    },
+    "display-square": {
+      "width": 1200,
+      "height": 1200,
+      "hash": "800d21549e94205942a09d5149b3a723b5ff7aee164fa212e89170bc828a405f"
+    },
+    "mrec": {
+      "width": 300,
+      "height": 250,
+      "hash": "065b534a4d57fbffb8b1c35a65336754b00eb577e51a9b22f92a8bfdf5b829e8"
+    },
+    "leaderboard": {
+      "width": 728,
+      "height": 90,
+      "hash": "d4b3bdb460d9756cc9e55d5c327e9930b2bdb2d43b6d876d2adc153bf6c0f64c"
+    },
+    "mobile-banner": {
+      "width": 320,
+      "height": 50,
+      "hash": "f12743314c745f20935d43527a5be4548b800bddbae7b37e2482f98f58d2eccb"
+    },
+    "skyscraper": {
+      "width": 160,
+      "height": 600,
+      "hash": "a7f25422de909e3251613afe19cc963313fb309172a9b3ce5dfacc23e755a9cb"
+    }
+  },
+  "submit-ltd-registered-office": {
+    "og": {
+      "width": 1200,
+      "height": 630,
+      "hash": "92f7a3c35fe51416dfc2c4fa651026b92fd7c7ff2be8229ab12868bee7db5158"
+    },
+    "square": {
+      "width": 1080,
+      "height": 1080,
+      "hash": "8e159b38d79d16848be9682a209a9c65668286cf595ab719a6970cc72c507ee4"
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "hash": "e87df38ccd900438b42a13712b54616d8edf90f522c58a1922ce75a3f4e19d15"
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "hash": "3e442e8d7afe9ee8463c4f7b5dc0b296e94b87f934bcfe57fdaf37a111dc0bd1"
+    },
+    "x": {
+      "width": 1600,
+      "height": 900,
+      "hash": "409b8256a8ae3daf0345fa86e29fd3e382d388ba13034fe0951e3c80b6a05136"
+    },
+    "display-landscape": {
+      "width": 1200,
+      "height": 628,
+      "hash": "fba5a52efd1fa6ccb9c487a3f0e5f7bb410fb0a72175fe307ca6fc2f8a8ccfbb"
+    },
+    "display-square": {
+      "width": 1200,
+      "height": 1200,
+      "hash": "0af6fda1c4df60a62ace7f1b91b822fe5c1b0fec1a897dc0afdf20a831e8b715"
+    },
+    "mrec": {
+      "width": 300,
+      "height": 250,
+      "hash": "057f2393b6c0d891e867991cf9a5e37fa816249d9d589cd0680cf0246c16f61d"
+    },
+    "leaderboard": {
+      "width": 728,
+      "height": 90,
+      "hash": "c150b9e8b6159027d69d3f6cbb2bcc4f0234cfeb5f402df49db349a75d4ecaf9"
+    },
+    "mobile-banner": {
+      "width": 320,
+      "height": 50,
+      "hash": "71caba8e3b711cedb3b415c109fe274e244496f20db3d434e6c4c0f54e94c140"
+    },
+    "skyscraper": {
+      "width": 160,
+      "height": 600,
+      "hash": "20607294ee16b979775ceac577905df25bacc847e406bc1dbb24c9dd6ad1f9dc"
+    }
+  },
+  "submit-ct-company-tax-return": {
+    "og": {
+      "width": 1200,
+      "height": 630,
+      "hash": "298ef3610c1ef017affbe59bff428ad79b8e3e0065a62acb373360158e7d02f2"
+    },
+    "square": {
+      "width": 1080,
+      "height": 1080,
+      "hash": "6cbc97472ccdb7cee703684f787ace96c948a773c0f5cee7cd8ad3711900476a"
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "hash": "0118c906b05b3ca2656fb89d77a2669c4852895b506ce26d2eb51f5ea409f61c"
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "hash": "a3234aef204933e1db2f617fbb7fe59e58fea7a7d6b71748d4c840c33a815718"
+    },
+    "x": {
+      "width": 1600,
+      "height": 900,
+      "hash": "c3a050db16fb72b90b24d9486b171a23128c4b3a71a47698d7116c9497172e35"
+    },
+    "display-landscape": {
+      "width": 1200,
+      "height": 628,
+      "hash": "1c6828214950b7f0e4e557bdeb84ba6e150dda3c3dfdc937b92949a99bbd9d42"
+    },
+    "display-square": {
+      "width": 1200,
+      "height": 1200,
+      "hash": "df26aaecb479a7ebf52b4f7e4a7e44772b312a4f52e8d8837e355799788f7ea0"
+    },
+    "mrec": {
+      "width": 300,
+      "height": 250,
+      "hash": "4016185b0c7c7a7963685bb78b9028936ae9fb8fd2fc0247a4c0d92a511e7a1c"
+    },
+    "leaderboard": {
+      "width": 728,
+      "height": 90,
+      "hash": "f7f72905e3b93910a279cd1a867a833a03a0893cb9d243a27d373481f2ec3ad8"
+    },
+    "mobile-banner": {
+      "width": 320,
+      "height": 50,
+      "hash": "3df4de33b45ebb57d00c098abb981eb2b89a8a9124818d700e7f444a85740d32"
+    },
+    "skyscraper": {
+      "width": 160,
+      "height": 600,
+      "hash": "c429b99f6895cef0b52632e1af057621903080793e03ed46aa2663cdc6310f23"
+    }
+  },
   "submit-all": {
     "og": {
       "width": 1200,
@@ -624,6 +909,63 @@
       "width": 160,
       "height": 600,
       "hash": "8b5b95f1d8354e556828c7e128337f49abd06d8fd14186cde886d5e79281027d"
+    }
+  },
+  "spreadsheets-how-to-sale": {
+    "og": {
+      "width": 1200,
+      "height": 630,
+      "hash": "5f37a8008ddedbad18b0e2f312a4e89093345b0c995fdddaa40fae13895250bf"
+    },
+    "square": {
+      "width": 1080,
+      "height": 1080,
+      "hash": "3915952305c82de359d05ca2d130146af06b3c3b680ace24da8750a4245a62c1"
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "hash": "a8274150886258e0f243b7bbaab2cfa71dcf39ac0384aa7a76167c266417a1da"
+    },
+    "story": {
+      "width": 1080,
+      "height": 1920,
+      "hash": "86a13a7294f48b1d67d3bb01b7c6cfa2ae2679389885195a0ee4b392e55b20b3"
+    },
+    "x": {
+      "width": 1600,
+      "height": 900,
+      "hash": "a1dae71667fc105e337cd2df6fd22dc226219f1ca7ca59ff57d135a668dc0dbd"
+    },
+    "display-landscape": {
+      "width": 1200,
+      "height": 628,
+      "hash": "7f2ebabefe8b134495e2e8340c6da8062ef7663a17bfdc52f481899e88964ee4"
+    },
+    "display-square": {
+      "width": 1200,
+      "height": 1200,
+      "hash": "bd3705c4b94202f6c0931ed433e2ae774c25ba0d8a3ac5ba85ffe136c15dc788"
+    },
+    "mrec": {
+      "width": 300,
+      "height": 250,
+      "hash": "14a54cc94cb9ae88484ea285030ffde3d48281b8b9d479eea554e24e95904d8b"
+    },
+    "leaderboard": {
+      "width": 728,
+      "height": 90,
+      "hash": "52b3a3f0da25fc9640f5d24b33b8abb3dcd031bcb5df3e4d320089ee7bf6b684"
+    },
+    "mobile-banner": {
+      "width": 320,
+      "height": 50,
+      "hash": "ddb71fab2c0e39892eeea41d429e1b8b4643372e28f9dd603a4b345832648563"
+    },
+    "skyscraper": {
+      "width": 160,
+      "height": 600,
+      "hash": "7a4efcf768e8bc049d6d998351722b8f6f48d1f310376223fc12e7f53c8a2969"
     }
   },
   "spreadsheets-all": {

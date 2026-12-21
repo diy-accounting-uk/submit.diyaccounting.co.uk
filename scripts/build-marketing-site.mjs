@@ -146,9 +146,21 @@ function publishedVideo(id, publish, seconds) {
   };
 }
 
+/** The width and height of a PNG file, from its IHDR chunk. */
+export function pngSize(file) {
+  const bytes = fs.readFileSync(file);
+  if (bytes.toString("latin1", 1, 4) !== "PNG") throw new Error(`${path.relative(REPO_ROOT, file)} is not a PNG`);
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
 export function readMarketingData() {
   const data = JSON.parse(JSON.stringify(TOML.parse(fs.readFileSync(TOML_FILE, "utf8"))));
   data.affiliates = { ...data.affiliates, ...affiliateFigures() };
+  for (const section of data.sections) {
+    for (const set of section.sets) {
+      set.screenshots = (set.screenshots ?? []).map((shot) => ({ ...shot, ...pngSize(path.join(MARKETING_DIR, shot.file)) }));
+    }
+  }
   const { groups, products, listings } = readListings();
   const publish = JSON.parse(fs.readFileSync(PUBLISH_FILE, "utf8"));
   const seconds = data.videoSeconds ?? {};
