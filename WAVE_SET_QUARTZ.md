@@ -86,7 +86,7 @@ State: landed 2026-12-21 on `claude/quartz-w01` e529db024 (yt11 21d50efa6, engag
 
 Each new or changed script carries W1's caption, ask and end card. `videos/short-submit-return.json` follows NMK8 when NMK8 is on `main` first.
 
-State: pending.
+State: building. Dispatched 2026-12-21 from `claude/quartz-w01` e529db024, before W1's gate ends (a gate fix reaches each batch as a diff before it lands): shorts to flint (`yt4-shorts`), new-videos to maple (`yt3-yt13-new-videos`), thumbs to dusk (`yt10-thumbs`). Integrator: anvil, after its W1 gate.
 
 **W3**
 
