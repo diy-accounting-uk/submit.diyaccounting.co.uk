@@ -82,7 +82,7 @@ Restart state, 2026-12-21 23:50Z. `claude/quasar-w01` (submit) at 06ba6e690c, lo
 - Landed: TD55 (0cadf42244, 06ba6e690c), TD58 (66b157d74a), SEC13 (2b783afdeb), SEC15 (0ba5048dbd), EDG3 (b0ebcedc1a), CMP5F (c336ed3a39), TD51 (f7528d0aa7).
 - With anvil: `integrate-cmp5f-c` (the simulator's API page serves the vendored Swagger UI).
 - Building: cyclone `rec4`, then `frames` (the failing frames of LOOK3, YT4, NMK8 and YT3, cut from their recordings); kestrel `rec1`; lantern `rec2-b`; maple `rec3-b`; nimbus `rec5`; onyx `rec6`; jasper `td57`, then `td60`; mistral `td61`; jetty `nmk19-proof`. Their ci credentials end at about 00:40Z.
-- TD56 has no code change: HMRC's sandbox no longer serves the API to our application (`NEXT.md` TD56).
+- TD56, changed by the operator (2026-12-21): HMRC Assist for VAT goes off on ci and proxy. With indigo as `vat-assist-off`.
 
 ## Gates
 
@@ -93,7 +93,7 @@ Restart state, 2026-12-21 23:50Z. `claude/quasar-w01` (submit) at 06ba6e690c, lo
 - Spreadsheets: `npm test` (the router) with a `PASS` verdict, and the unit tier run five times with no empty `donate.html` read (TD61).
 - Set branch, on the laptop before the push, one at a time:
   - `npx vitest --run app/unit-tests/restoreDrillWorkflow.test.js` (macOS);
-  - `npm run test:hmrcAssistBehaviour-proxy` (TD56): 3 of 6 until HMRC restores the access, the three VAT tests with 404 `MATCHING_RESOURCE_NOT_FOUND`;
+  - `npm run test:hmrcAssistBehaviour-proxy` (TD56): the Income Tax test alone passes;
   - `npm run test:fileMicroEntityAccountsBehaviour-proxy` (TD57): 20 of 20;
   - `npm run test:postVatReturnBehaviour-proxy` (TD60): each scenario asserts its own message.
 
@@ -102,6 +102,7 @@ Restart state, 2026-12-21 23:50Z. `claude/quasar-w01` (submit) at 06ba6e690c, lo
 1. Push `claude/quasar-set` in each repository and open one pull request each, with the tasks listed.
 2. ci proofs, inside the ci set's self-destruct delay:
    - SEC13: a dispatch of `codeql.yml` on `claude/quasar-set`, green for `javascript-typescript`, `actions` and `java-kotlin`. Each alert gets a fix or a dismissal with its reason. The fixes ride the round's one fix push.
+   - TD56: on the ci set the VAT form shows no HMRC Assist control, and `npm run test:hmrcAssistBehaviour-ci` passes with the Income Tax test alone.
    - SEC15: a dispatch of `restore-drill.yml` on `claude/quasar-set`. The ci job's summary is true for each table: "not searched" or the count erased again.
 3. `/auto-merge` with `--merge`: the submit PR, then the spreadsheets PR.
 4. Prod proofs:
