@@ -275,6 +275,20 @@ describe("overlay-runtime.js", () => {
     expect(card.parentNode).toBe(null);
   });
 
+  test("in a portrait frame the banner rises above a Short's controls and the end card stacks its lines", () => {
+    globalThis.window.innerWidth = 360;
+    globalThis.window.innerHeight = 640;
+    const svc = loadRuntime();
+    svc.banner("If this helped, subscribe for the next filing");
+    const box = findByText(globalThis.document.documentElement, "If this helped, subscribe for the next filing");
+    expect(box.style.bottom).toBe("28%");
+
+    svc.endCard(endCardContent({ playlist: { title: "VAT returns" }, next: { title: "View a return" } }, { portrait: true }));
+    const card = findByText(globalThis.document.documentElement, "What to do next").parentNode;
+    expect(card.children.filter((child) => !child.textContent)).toEqual([]);
+    expect(findByText(card, "Subscribe for the next filing").style.cssText).toContain("top:58%");
+  });
+
   test("timerStart() shows the wait timer on the element the step still hides", () => {
     const svc = loadRuntime();
     svc.timerStart("Waiting for HMRC", 5000);

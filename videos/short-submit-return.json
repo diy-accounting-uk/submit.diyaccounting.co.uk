@@ -12,10 +12,10 @@
     "web/public/hmrc/vat/submitVat.html"
   ],
   "viewport": {
-    "width": 1920,
-    "height": 1080
+    "width": 360,
+    "height": 640
   },
-  "deviceScaleFactor": 2,
+  "frame": "portrait",
   "fps": 30,
   "pacing": {
     "perCharMs": 90,

@@ -38,6 +38,11 @@
       }
     },
     "deviceScaleFactor": { "type": "number", "exclusiveMinimum": 0 },
+    "frame": {
+      "type": "string",
+      "enum": ["landscape", "portrait"],
+      "description": "The shape of the recording. landscape (the default) is the script's viewport at deviceScaleFactor. portrait is a 9:16 Short: viewport 360x640 rendered at 3x into 1080x1920 frames, so YouTube shows it as a Short; the script states that viewport, sets no other deviceScaleFactor and no scene viewport. The overlay lays its banner and end card out for the narrow frame."
+    },
     "fps": { "type": "integer", "minimum": 1 },
     "pacing": {
       "type": "object",

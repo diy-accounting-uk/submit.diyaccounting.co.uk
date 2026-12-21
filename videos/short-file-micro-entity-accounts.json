@@ -12,10 +12,10 @@
   ],
   "environments": ["simulator"],
   "viewport": {
-    "width": 1920,
-    "height": 1080
+    "width": 360,
+    "height": 640
   },
-  "deviceScaleFactor": 2,
+  "frame": "portrait",
   "fps": 30,
   "pacing": {
     "perCharMs": 70,
@@ -352,8 +352,9 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#filingResult .filing-result",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
         },
@@ -396,7 +397,8 @@
           "action": "still",
           "name": "short-file-micro-entity-accounts-result"
         },
-        { "action": "subscribeAsk" }
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -43,7 +43,9 @@ function overlapArea(a, b) {
 // With no target the tag takes the band below the chapter label, or, when obstacles (the page's
 // h1) lie in that band, the margin left of them or the space below them.
 export function placeHeadline(rect, viewport, config = DEFAULT_HEADLINE_CONFIG, obstacles = [], { beside = false } = {}) {
-  const { maxWidth, height, gapPx, marginPx, defaultTop } = config;
+  const { height, gapPx, marginPx, defaultTop } = config;
+  // A narrow frame (a portrait Short) is less wide than the tag's own limit.
+  const maxWidth = Math.min(config.maxWidth, viewport.width - 2 * marginPx);
   const tagWidth = config.width ?? maxWidth;
   const halfWidth = maxWidth / 2;
   const minCenterX = marginPx + halfWidth;

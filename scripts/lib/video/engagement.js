@@ -94,10 +94,11 @@ export function nextLine(nextTitle) {
 }
 
 /** What the end card shows besides its clear zones. */
-export function endCardContent(onPath) {
+// A Short has no end screen, so its card leaves no zones clear and stacks its lines instead.
+export function endCardContent(onPath, { portrait = false } = {}) {
   return {
     heading: "What to do next",
-    zones: END_CARD_ZONES,
+    zones: portrait ? null : END_CARD_ZONES,
     labels: {
       video: nextLine(onPath.next.title),
       playlist: `The playlist: ${onPath.playlist.title}`,
@@ -106,7 +107,7 @@ export function endCardContent(onPath) {
   };
 }
 
-function expandStep(step, videoId, onPath) {
+function expandStep(step, videoId, onPath, portrait) {
   if (!ENGAGEMENT_ACTIONS.includes(step.action)) return step;
   const { action, ...rest } = step;
   if (PATH_ACTIONS.includes(action) && !onPath) {
@@ -122,7 +123,7 @@ function expandStep(step, videoId, onPath) {
       ...rest,
       action: "caption",
       text: `Next on this path: ${onPath.next.title}.`,
-      endCard: endCardContent(onPath),
+      endCard: endCardContent(onPath, { portrait }),
       bannerMinMs: END_CARD_MS,
     };
   }
@@ -150,7 +151,10 @@ function expandStep(step, videoId, onPath) {
 export function expandEngagementSteps(script, onPath = null) {
   return {
     ...script,
-    scenes: script.scenes.map((scene) => ({ ...scene, steps: (scene.steps ?? []).map((step) => expandStep(step, script.name, onPath)) })),
+    scenes: script.scenes.map((scene) => ({
+      ...scene,
+      steps: (scene.steps ?? []).map((step) => expandStep(step, script.name, onPath, script.frame === "portrait")),
+    })),
   };
 }
 

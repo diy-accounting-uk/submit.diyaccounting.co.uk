@@ -6,10 +6,10 @@
   "auth": "none",
   "pages": ["videos/short-diya-gl-books.json"],
   "viewport": {
-    "width": 1280,
-    "height": 720
+    "width": 360,
+    "height": 640
   },
-  "deviceScaleFactor": 2,
+  "frame": "portrait",
   "fps": 30,
   "localApp": {
     "command": "curl -fsS -o /dev/null -w 'diya-gl.co.uk answered %{http_code}\\n' https://diya-gl.co.uk/bst.html",
@@ -257,7 +257,8 @@
           "action": "hold",
           "ms": 1500
         },
-        { "action": "subscribeAsk" }
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

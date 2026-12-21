@@ -116,8 +116,36 @@ const ALLOWED_ENVIRONMENTS = new Set(["ci", "prod", "simulator"]);
 // from a 4K source instead of a 1080p one.
 export const DEFAULT_DEVICE_SCALE_FACTOR = 2;
 
+// A portrait script records a phone's layout as a 9:16 Short: a 360x640 CSS viewport, the width
+// of a small phone, rendered at 3x into 1080x1920 frames.
+export const PORTRAIT_FRAME = { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 };
+const FRAMES = new Set(["landscape", "portrait"]);
+
+export function isPortrait(script) {
+  return script.frame === "portrait";
+}
+
 export function effectiveScaleFactor(script) {
+  if (isPortrait(script)) return PORTRAIT_FRAME.deviceScaleFactor;
   return script.deviceScaleFactor || DEFAULT_DEVICE_SCALE_FACTOR;
+}
+
+// The portrait frame is one fixed size: a script names it, and states the viewport it implies so
+// every reader of script.viewport sees the layout the recording has.
+function checkFrame(script) {
+  if (!("frame" in script)) return;
+  if (!FRAMES.has(script.frame)) fail("frame", `must be one of ${[...FRAMES].join(", ")}`);
+  if (!isPortrait(script)) return;
+  const { width, height } = PORTRAIT_FRAME.viewport;
+  if (script.viewport?.width !== width || script.viewport?.height !== height) {
+    fail("viewport", `a portrait script lays out at ${width}x${height}`);
+  }
+  if ("deviceScaleFactor" in script && script.deviceScaleFactor !== PORTRAIT_FRAME.deviceScaleFactor) {
+    fail("deviceScaleFactor", `a portrait script renders at ${PORTRAIT_FRAME.deviceScaleFactor}x, into 1080x1920 frames`);
+  }
+  script.scenes?.forEach((scene, index) => {
+    if (scene && "viewport" in scene) fail(`scenes[${index}].viewport`, "a portrait script keeps one viewport");
+  });
 }
 
 function fail(path, message) {
@@ -329,6 +357,7 @@ export function validateScript(script) {
     }
   }
 
+  checkFrame(script);
   if ("chapterPosition" in script && !CHAPTER_POSITIONS.has(script.chapterPosition)) {
     fail("chapterPosition", `must be one of ${[...CHAPTER_POSITIONS].join(", ")}`);
   }

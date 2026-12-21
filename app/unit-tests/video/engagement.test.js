@@ -244,28 +244,31 @@ describe("every published scene script", () => {
     "%s ends its last scene the viewer sees with the subscribe ask",
     (_name, sceneScript) => {
       const lastSeen = sceneScript.scenes.filter((scene) => !scene.offCamera && !scene.fastForward).at(-1);
-      const tail = sceneScript.name.startsWith("short-") ? lastSeen.steps.slice(-1) : lastSeen.steps.slice(-2, -1);
-      expect(tail).toEqual([{ action: "subscribeAsk" }]);
+      expect(lastSeen.steps.slice(-2, -1)).toEqual([{ action: "subscribeAsk" }]);
       expect(engagementStepsOf(sceneScript, "subscribeAsk")).toHaveLength(1);
     },
   );
 
   test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name)).map((s) => [s.name, s]))(
-    "%s names the next video at its last chapter, and a long video ends on the end card for 10 to 20 seconds",
+    "%s names the next video at its last chapter, and ends on the end card for 10 to 20 seconds",
     (_name, sceneScript) => {
       const lastSeen = sceneScript.scenes.filter((scene) => !scene.offCamera && !scene.fastForward).at(-1);
       expect(lastSeen.steps.filter((step) => step.action === "nextVideo")).toHaveLength(1);
-      const endCards = engagementStepsOf(sceneScript, "endCard");
-      if (sceneScript.name.startsWith("short-")) {
-        expect(endCards).toEqual([]);
-        return;
-      }
       expect(lastSeen.steps.at(-1)).toEqual({ action: "endCard" });
       const timeline = estimateTimeline(sceneScript);
       const last = timeline.at(-1);
       const endCardMs = last.endMs - last.startMs + sceneScript.finalHoldMs;
       expect(endCardMs).toBeGreaterThanOrEqual(END_CARD_MIN_MS);
       expect(endCardMs).toBeLessThanOrEqual(END_CARD_MAX_MS);
+    },
+  );
+
+  test.each(sceneScripts.filter((s) => s.name.startsWith("short-")).map((s) => [s.name, s]))(
+    "%s records portrait, so YouTube shows it as a Short, and its timeline stays under 3 minutes",
+    (_name, sceneScript) => {
+      expect(sceneScript.frame).toBe("portrait");
+      const timeline = estimateTimeline(sceneScript);
+      expect(timeline.at(-1).endMs + sceneScript.finalHoldMs).toBeLessThan(3 * 60 * 1000);
     },
   );
 

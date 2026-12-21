@@ -83,7 +83,7 @@
     chapterLabel.setAttribute("data-svc-chapter", "");
     chapterLabel.style.cssText =
       "position:absolute;top:24px;left:24px;padding:6px 14px;border-radius:8px;" +
-      "font:24px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:rgba(12,14,18,0.82);" +
+      "font:min(24px,4.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:rgba(12,14,18,0.82);" +
       "border:1px solid rgba(255,255,255,0.25);opacity:0;transition:opacity 250ms ease;";
     root.appendChild(chapterLabel);
 
@@ -93,20 +93,22 @@
     headlineBox = document.createElement("div");
     headlineBox.setAttribute("data-svc-headline", "");
     headlineBox.style.cssText =
-      "position:absolute;transform:translateX(-50%);max-width:680px;padding:12px 20px;border-radius:8px;" +
+      "position:absolute;transform:translateX(-50%);max-width:680px;padding:min(12px,2.4vw) min(20px,3.4vw);border-radius:8px;" +
       `background:rgba(12,14,18,0.82);border:1px solid rgba(255,255,255,0.25);border-left:3px solid ${ACCENT};` +
-      "font:700 30px/38px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
+      "font:700 min(30px,5vw)/1.27 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
       "opacity:0;transition:opacity 220ms ease;white-space:normal;";
     root.appendChild(headlineBox);
 
     // The banner speaks to the viewer, not about the page: a wide box across the lower third, kept
     // above the strip where YouTube draws its controls, and wide enough for a web address on one line.
+    // Its type shrinks with a narrow frame, so a Short's address still fits between the slashes.
     bannerBox = document.createElement("div");
     bannerBox.setAttribute("data-svc-banner", "");
     bannerBox.style.cssText =
-      "position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:88%;padding:16px 28px;border-radius:10px;" +
+      "position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:94%;" +
+      "padding:min(16px,3vw) min(28px,3.4vw);border-radius:10px;box-sizing:border-box;" +
       `background:rgba(12,14,18,0.9);border:1px solid rgba(255,255,255,0.3);border-bottom:4px solid ${ACCENT};` +
-      "font:700 34px/44px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
+      "font:700 min(34px,4.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
       "opacity:0;transition:opacity 220ms ease;white-space:normal;";
     root.appendChild(bannerBox);
 
@@ -395,13 +397,17 @@
     } else {
       bannerBox.textContent = text || "";
     }
+    // A Short's player draws its title, channel and buttons over the lowest quarter of the frame.
+    bannerBox.style.bottom = window.innerHeight > window.innerWidth ? "28%" : "14%";
     bannerBox.style.opacity = text ? "1" : "0";
     log("banner", { text: text || null });
   }
 
   // The end card covers the frame, with its zones left empty for the end screen elements YouTube
   // Studio places over them. Each zone's label sits just outside it: under the video and the
-  // playlist, beside the subscribe button. A null content takes the card down.
+  // playlist, beside the subscribe button. A content with no zones (a Short, which has no end
+  // screen) stacks its labels in the upper part of the frame, clear of the Short's own controls.
+  // A null content takes the card down.
   function endCard(content) {
     ensureDom();
     if (!root) return log("end-card-skipped-not-ready", null);
@@ -414,15 +420,23 @@
     const heading = document.createElement("div");
     heading.textContent = content.heading;
     heading.style.cssText =
-      "position:absolute;left:0;right:0;top:8%;text-align:center;font:700 52px/64px -apple-system,Segoe UI,Roboto,sans-serif;";
+      "position:absolute;left:6%;right:6%;top:8%;text-align:center;font:700 min(52px,8vw)/1.25 -apple-system,Segoe UI,Roboto,sans-serif;";
     endCardEl.appendChild(heading);
-    const { video, playlist, subscribe } = content.zones;
     const label = (text, css) => {
       const el = document.createElement("div");
       el.textContent = text;
-      el.style.cssText = `position:absolute;font:600 30px/38px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8ecf2;${css}`;
+      el.style.cssText = `position:absolute;font:600 min(30px,5.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#e8ecf2;${css}`;
       endCardEl.appendChild(el);
     };
+    if (!content.zones) {
+      const stacked = (top) => `left:8%;right:8%;top:${top}%;text-align:center;`;
+      label(content.labels.video, stacked(26));
+      label(content.labels.playlist, stacked(42));
+      label(content.labels.subscribe, stacked(58));
+      root.appendChild(endCardEl);
+      return log("end-card", { heading: content.heading, stacked: true });
+    }
+    const { video, playlist, subscribe } = content.zones;
     // A faint outline only: the inside stays clear for the element YouTube draws over it.
     const outline = (zone, radius) => {
       const el = document.createElement("div");
