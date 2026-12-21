@@ -175,9 +175,9 @@
       "publish": true,
       "pipelineVersion": 10,
       "sourceRun": 49776952317,
-      "sourceArtifact": "video-submit-return-prod",
-      "videoFile": "target/videos/video-submit-return-prod/submit-return.mp4",
-      "captionFile": "target/videos/video-submit-return-prod/submit-return.vtt",
+      "sourceArtifact": "video-submit-return-simulator",
+      "videoFile": "target/videos/video-submit-return-simulator/submit-return.mp4",
+      "captionFile": "target/videos/video-submit-return-simulator/submit-return.vtt",
       "title": "Submit a VAT return online, Making Tax Digital, HMRC | DIY Accounting Submit",
       "description": "DIY Accounting Submit sends VAT returns to HMRC under Making Tax Digital for 99p a month, with a free day pass to try it. This video shows signing in, taking out a day pass, checking which VAT period is open, then filling in the nine boxes and submitting the return to HMRC. It is a real recording of the live product, sending to HMRC's sandbox, so the figures and periods are examples. The HMRC sign-in and access step is shown in full at {{video:hmrc-authorise}}. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Home\n00:03 Sign in\n00:13 Day pass\n00:28 Ask HMRC\n01:02 Authorise with HMRC\n01:17 The periods on file\n01:42 Fill in the return\n03:35 Authorise again\n04:08 Submitted\n04:37 Your record",
       "landingPath": "/hmrc/vat/submitVat.html",
@@ -189,179 +189,361 @@
           "scene": "obligations-form",
           "headline": "Ask HMRC",
           "caption": "Type the VAT registration number. Then the stretch of time to look at.",
-          "instruction": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations."
+          "instruction": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations.",
+          "startSeconds": 16,
+          "thumb": "videos/submit-return/obligations-form-thumb.webp",
+          "full": "videos/submit-return/obligations-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "results",
           "headline": "The periods on file",
           "caption": "HMRC answers with every period it holds. An open period is still waiting for a return.",
-          "instruction": "Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one."
+          "instruction": "Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one.",
+          "startSeconds": 47,
+          "thumb": "videos/submit-return/results-thumb.webp",
+          "full": "videos/submit-return/results.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 378,
+          "fullWidth": 1000,
+          "fullHeight": 790
         },
         {
           "scene": "submit-form",
           "headline": "Start the return",
           "caption": "The nine boxes fill from your records. HMRC does not let you type them in. No spreadsheet? Enter the quarter's totals on diya-gl.co.uk.",
-          "instruction": "With no spreadsheet, choose Enter your figures. diya-gl.co.uk opens with the period of the return."
+          "instruction": "With no spreadsheet, choose Enter your figures. diya-gl.co.uk opens with the period of the return.",
+          "startSeconds": 65,
+          "thumb": "videos/submit-return/submit-form-thumb.webp",
+          "full": "videos/submit-return/submit-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 326,
+          "fullWidth": 1000,
+          "fullHeight": 682
         },
         {
           "scene": "quick-entry",
           "step": 0,
           "headline": "Name the business",
           "caption": "Name the business. The totals become a DIYA-GL book in this browser.",
-          "instruction": "Enter the business name. The page makes a DIYA-GL book, one business's sales, purchases and bank lines, and saves it in this browser."
+          "instruction": "Enter the business name. The page makes a DIYA-GL book, one business's sales, purchases and bank lines, and saves it in this browser.",
+          "startSeconds": 92,
+          "thumb": "videos/submit-return/quick-entry-0-thumb.webp",
+          "full": "videos/submit-return/quick-entry-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 326,
+          "fullWidth": 1000,
+          "fullHeight": 682
         },
         {
           "scene": "quick-entry",
           "step": 1,
           "headline": "Check the year end",
           "caption": "Check the year end and that the business is VAT registered.",
-          "instruction": "Check the year end, and that VAT registered is ticked."
+          "instruction": "Check the year end, and that VAT registered is ticked.",
+          "startSeconds": 101,
+          "thumb": "videos/submit-return/quick-entry-1-thumb.webp",
+          "full": "videos/submit-return/quick-entry-1.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 326,
+          "fullWidth": 1000,
+          "fullHeight": 682
         },
         {
           "scene": "quick-entry",
           "step": 4,
           "headline": "Your UK sales",
           "caption": "Enter the quarter's UK sales, without VAT, then the VAT on them.",
-          "instruction": "Under All UK sales, enter the net total of the quarter's sales invoices, without VAT."
+          "instruction": "Under All UK sales, enter the net total of the quarter's sales invoices, without VAT.",
+          "startSeconds": 113,
+          "thumb": "videos/submit-return/quick-entry-4-thumb.webp",
+          "full": "videos/submit-return/quick-entry-4.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 480,
+          "fullWidth": 1000,
+          "fullHeight": 1002
         },
         {
           "scene": "quick-entry",
           "step": 6,
           "headline": "Your UK costs",
           "caption": "Then the quarter's UK costs and the VAT on them.",
-          "instruction": "Under All UK costs, enter the net total of the quarter's purchases and expenses, then their VAT total."
+          "instruction": "Under All UK costs, enter the net total of the quarter's purchases and expenses, then their VAT total.",
+          "startSeconds": 123,
+          "thumb": "videos/submit-return/quick-entry-6-thumb.webp",
+          "full": "videos/submit-return/quick-entry-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 480,
+          "fullWidth": 1000,
+          "fullHeight": 1002
         },
         {
           "scene": "quick-entry",
           "step": 8,
           "headline": "The nine boxes",
           "caption": "The panel works out the nine boxes from your totals.",
-          "instruction": "Check the nine boxes in the panel against your own figures."
+          "instruction": "Check the nine boxes in the panel against your own figures.",
+          "startSeconds": 132,
+          "thumb": "videos/submit-return/quick-entry-8-thumb.webp",
+          "full": "videos/submit-return/quick-entry-8.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 480,
+          "fullWidth": 1000,
+          "fullHeight": 1002
         },
         {
           "scene": "quick-entry",
           "step": 9,
           "headline": "Save the book",
           "caption": "Save the book in this browser.",
-          "instruction": "Choose Save the book."
+          "instruction": "Choose Save the book.",
+          "startSeconds": 139,
+          "thumb": "videos/submit-return/quick-entry-9-thumb.webp",
+          "full": "videos/submit-return/quick-entry-9.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 346,
+          "fullWidth": 1000,
+          "fullHeight": 720
         },
         {
           "scene": "handoff",
           "step": 0,
           "headline": "File with DIY Accounting Submit",
           "caption": "File with DIY Accounting Submit takes the figures to the VAT form.",
-          "instruction": "Choose File with DIY Accounting Submit. The VAT form opens in a new tab with the nine boxes filled."
-        },
-        {
-          "scene": "handoff",
-          "step": 3,
-          "headline": "From your records",
-          "caption": "The boxes are read-only. This line names the records they came from.",
-          "instruction": "Check the line under the boxes: it names the records the figures came from. To change a figure, change the DIYA-GL book on diya-gl.co.uk."
+          "instruction": "Choose File with DIY Accounting Submit. The VAT form opens in a new tab with the nine boxes filled.",
+          "startSeconds": 147,
+          "thumb": "videos/submit-return/handoff-0-thumb.webp",
+          "full": "videos/submit-return/handoff-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "handoff",
           "step": 4,
-          "headline": "Box 5, the net total",
-          "caption": "Box 5 is what you pay HMRC, or what HMRC repays.",
-          "instruction": "Check box 5, the net VAT to pay to HMRC or reclaim."
+          "headline": "From your records",
+          "caption": "The boxes are read-only. This line names the records they came from.",
+          "instruction": "Check the line under the boxes: it names the records the figures came from. To change a figure, change the DIYA-GL book on diya-gl.co.uk.",
+          "startSeconds": 160,
+          "thumb": "videos/submit-return/handoff-4-thumb.webp",
+          "full": "videos/submit-return/handoff-4.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 434,
+          "fullWidth": 1000,
+          "fullHeight": 904
         },
         {
           "scene": "handoff",
           "step": 5,
-          "headline": "Enter your VAT number",
-          "caption": "Type the VAT registration number.",
-          "instruction": "Enter your VAT registration number."
+          "headline": "Box 5, the net total",
+          "caption": "Box 5 is what you pay HMRC, or what HMRC repays.",
+          "instruction": "Check box 5, the net VAT to pay to HMRC or reclaim.",
+          "startSeconds": 168,
+          "thumb": "videos/submit-return/handoff-5-thumb.webp",
+          "full": "videos/submit-return/handoff-5.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "handoff",
           "step": 6,
+          "headline": "Enter your VAT number",
+          "caption": "Type the VAT registration number.",
+          "instruction": "Enter your VAT registration number.",
+          "startSeconds": 175,
+          "thumb": "videos/submit-return/handoff-6-thumb.webp",
+          "full": "videos/submit-return/handoff-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 516,
+          "fullWidth": 1000,
+          "fullHeight": 1074
+        },
+        {
+          "scene": "handoff",
+          "step": 7,
           "headline": "Confirm the declaration",
           "caption": "Tick the declaration to confirm the return is accurate.",
-          "instruction": "Tick the declaration that the information is true and complete."
+          "instruction": "Tick the declaration that the information is true and complete.",
+          "startSeconds": 181,
+          "thumb": "videos/submit-return/handoff-7-thumb.webp",
+          "full": "videos/submit-return/handoff-7.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 398,
+          "fullWidth": 1000,
+          "fullHeight": 830
         },
         {
           "scene": "authorise-submit",
           "headline": "Authorise again",
           "caption": "Submitting needs a wider grant, so HMRC asks once more. Sign in to HMRC and say yes again.",
-          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations."
+          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations.",
+          "startSeconds": 190,
+          "thumb": "videos/submit-return/authorise-submit-thumb.webp",
+          "full": "videos/submit-return/authorise-submit.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 488,
+          "fullWidth": 1000,
+          "fullHeight": 1018
         },
         {
           "scene": "receipt",
           "step": 0,
           "headline": "HMRC confirms it's filed",
           "caption": "HMRC confirms the return is filed.",
-          "instruction": "Wait for HMRC's receipt to show on the page."
+          "instruction": "Wait for HMRC's receipt to show on the page.",
+          "startSeconds": 210,
+          "thumb": "videos/submit-return/receipt-0-thumb.webp",
+          "full": "videos/submit-return/receipt-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "receipt",
           "step": 3,
           "headline": "The period",
           "caption": "Period: the quarter this return covers.",
-          "instruction": "Check that the period on the receipt is the quarter you filed."
+          "instruction": "Check that the period on the receipt is the quarter you filed.",
+          "startSeconds": 218,
+          "thumb": "videos/submit-return/receipt-3-thumb.webp",
+          "full": "videos/submit-return/receipt-3.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "receipt",
           "step": 6,
           "headline": "HMRC's reference",
           "caption": "Form bundle number: HMRC's reference for this return.",
-          "instruction": "Note the form bundle number, HMRC's reference for the return."
+          "instruction": "Note the form bundle number, HMRC's reference for the return.",
+          "startSeconds": 229,
+          "thumb": "videos/submit-return/receipt-6-thumb.webp",
+          "full": "videos/submit-return/receipt-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "receipt",
           "step": 9,
           "headline": "Figures from",
           "caption": "Figures from: the records this return was filed from.",
-          "instruction": "Read Figures from: the receipt keeps the records the nine boxes came from."
+          "instruction": "Read Figures from: the receipt keeps the records the nine boxes came from.",
+          "startSeconds": 241,
+          "thumb": "videos/submit-return/receipt-9-thumb.webp",
+          "full": "videos/submit-return/receipt-9.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "receipt",
           "step": 10,
           "headline": "Your DIYA-GL book",
           "caption": "Open the DIYA-GL book on diya-gl.co.uk, or download it.",
-          "instruction": "Under Your records for this return, open the DIYA-GL book on diya-gl.co.uk, or download it to keep."
+          "instruction": "Under Your records for this return, open the DIYA-GL book on diya-gl.co.uk, or download it to keep.",
+          "startSeconds": 248,
+          "thumb": "videos/submit-return/receipt-10-thumb.webp",
+          "full": "videos/submit-return/receipt-10.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 492,
+          "fullWidth": 1000,
+          "fullHeight": 1024
         },
         {
           "scene": "record",
           "step": 1,
           "headline": "Read back what you filed",
           "caption": "Back to the activities, to read the return you filed.",
-          "instruction": "Choose Activities to go back to the list of what you can do."
+          "instruction": "Choose Activities to go back to the list of what you can do.",
+          "startSeconds": 262,
+          "thumb": "videos/submit-return/record-1-thumb.webp",
+          "full": "videos/submit-return/record-1.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 176,
+          "fullWidth": 1000,
+          "fullHeight": 368
         },
         {
           "scene": "record",
           "step": 3,
           "headline": "Open View VAT Return",
           "caption": "Open the return you have just sent.",
-          "instruction": "Choose View VAT Return (HMRC)."
+          "instruction": "Choose View VAT Return (HMRC).",
+          "startSeconds": 270,
+          "thumb": "videos/submit-return/record-3-thumb.webp",
+          "full": "videos/submit-return/record-3.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 388,
+          "fullWidth": 1000,
+          "fullHeight": 810
         },
         {
           "scene": "record",
           "step": 5,
           "headline": "Choose the period",
           "caption": "Then the period you filed.",
-          "instruction": "Enter the start and end dates of the period you filed."
-        },
-        {
-          "scene": "record",
-          "step": 8,
-          "headline": "Ask HMRC for the record",
-          "caption": "Ask HMRC for the return on file.",
-          "instruction": "Choose View return to ask HMRC for the return on file."
+          "instruction": "Enter the start and end dates of the period you filed.",
+          "startSeconds": 277,
+          "thumb": "videos/submit-return/record-5-thumb.webp",
+          "full": "videos/submit-return/record-5.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 388,
+          "fullWidth": 1000,
+          "fullHeight": 810
         },
         {
           "scene": "record",
           "step": 9,
-          "headline": "HMRC sends the record",
-          "caption": "HMRC sends back the return as it holds it.",
-          "instruction": "Wait for HMRC to send back the return it holds."
+          "headline": "Ask HMRC for the record",
+          "caption": "Ask HMRC for the return on file.",
+          "instruction": "Choose View return to ask HMRC for the return on file.",
+          "startSeconds": 285,
+          "thumb": "videos/submit-return/record-9-thumb.webp",
+          "full": "videos/submit-return/record-9.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 464,
+          "fullWidth": 1000,
+          "fullHeight": 968
         },
         {
           "scene": "record",
-          "step": 12,
+          "step": 10,
+          "headline": "HMRC sends the record",
+          "caption": "HMRC sends back the return as it holds it.",
+          "instruction": "Wait for HMRC to send back the return it holds.",
+          "startSeconds": 291,
+          "thumb": "videos/submit-return/record-10-thumb.webp",
+          "full": "videos/submit-return/record-10.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
+        },
+        {
+          "scene": "record",
+          "step": 13,
           "headline": "Your record, as submitted",
           "caption": "This is your record: the totals and the declaration, as submitted.",
-          "instruction": "Check the totals and the declaration in your copy against what you submitted."
+          "instruction": "Check the totals and the declaration in your copy against what you submitted.",
+          "startSeconds": 301,
+          "thumb": "videos/submit-return/record-13-thumb.webp",
+          "full": "videos/submit-return/record-13.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         }
       ],
       "chapters": [
@@ -402,7 +584,9 @@
           "label": "Your record"
         }
       ],
-      "awaitingRecording": true
+      "sections": {
+        "vatBoxes": 73
+      }
     },
     {
       "id": "view-return",
@@ -10655,9 +10839,9 @@
       "publish": true,
       "pipelineVersion": 10,
       "sourceRun": 49779278758,
-      "sourceArtifact": "video-short-submit-return-prod",
-      "videoFile": "target/videos/video-short-submit-return-prod/short-submit-return.mp4",
-      "captionFile": "target/videos/video-short-submit-return-prod/short-submit-return.vtt",
+      "sourceArtifact": "video-short-submit-return-simulator",
+      "videoFile": "target/videos/video-short-submit-return-simulator/short-submit-return.mp4",
+      "captionFile": "target/videos/video-short-submit-return-simulator/short-submit-return.vtt",
       "title": "Submit a VAT return to HMRC online in under 2 minutes | DIY Accounting Submit",
       "description": "DIY Accounting Submit sends VAT returns to HMRC under Making Tax Digital for 99p a month, with a free day pass to try it. This short video finds the open VAT period HMRC holds, fills in the nine boxes and shows HMRC's receipt. It is a real recording of the live product, sending to HMRC's sandbox, so the figures and periods are examples. Try it yourself at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Home\n00:05 Ask HMRC\n00:21 The open period\n00:31 Fill in the return\n01:00 Submit\n01:08 Submitted",
       "landingPath": "/hmrc/vat/submitVat.html",
@@ -10668,87 +10852,178 @@
         {
           "scene": "home",
           "headline": "Home",
-          "caption": "You can send a VAT return straight to HMRC."
+          "caption": "You can send a VAT return straight to HMRC.",
+          "startSeconds": 0,
+          "thumb": "videos/short-submit-return/home-thumb.webp",
+          "full": "videos/short-submit-return/home.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 506,
+          "fullWidth": 1000,
+          "fullHeight": 1056
         },
         {
           "scene": "obligations-form",
           "headline": "Ask HMRC",
           "caption": "Ask HMRC which periods are open.",
-          "instruction": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations."
+          "instruction": "Enter your VAT registration number and the dates to search between, then choose Retrieve obligations.",
+          "startSeconds": 4,
+          "thumb": "videos/short-submit-return/obligations-form-thumb.webp",
+          "full": "videos/short-submit-return/obligations-form.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "results",
           "headline": "The open period",
           "caption": "An open period needs a return.",
-          "instruction": "Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one."
+          "instruction": "Read the periods HMRC holds for you: a Fulfilled period already has its return, and an Open period is waiting for one.",
+          "startSeconds": 19,
+          "thumb": "videos/short-submit-return/results-thumb.webp",
+          "full": "videos/short-submit-return/results.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 378,
+          "fullWidth": 1000,
+          "fullHeight": 790
         },
         {
           "scene": "submit-form",
           "step": 0,
           "headline": "Start the return",
           "caption": "Start a return for it.",
-          "instruction": "Choose Submit return beside the open period."
-        },
-        {
-          "scene": "submit-form",
-          "step": 2,
-          "headline": "Enter your figures",
-          "caption": "The boxes fill from your records. HMRC does not let you type them.",
-          "instruction": "The nine boxes fill only from your records (HMRC VAT Notice 700/22 section 3.2.1). With no spreadsheet, choose Enter your figures."
+          "instruction": "Choose Submit return beside the open period.",
+          "startSeconds": 27,
+          "thumb": "videos/short-submit-return/submit-form-0-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-0.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "submit-form",
           "step": 4,
+          "headline": "Enter your figures",
+          "caption": "The boxes fill from your records. HMRC does not let you type them.",
+          "instruction": "The nine boxes fill only from your records (HMRC VAT Notice 700/22 section 3.2.1). With no spreadsheet, choose Enter your figures.",
+          "startSeconds": 34,
+          "thumb": "videos/short-submit-return/submit-form-4-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-4.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 326,
+          "fullWidth": 1000,
+          "fullHeight": 682
+        },
+        {
+          "scene": "submit-form",
+          "step": 6,
           "headline": "Name the business",
           "caption": "On diya-gl.co.uk, name the business.",
-          "instruction": "Enter the business name, then choose Continue to the figures."
+          "instruction": "Enter the business name, then choose Continue to the figures.",
+          "startSeconds": 44,
+          "thumb": "videos/short-submit-return/submit-form-6-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-6.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 326,
+          "fullWidth": 1000,
+          "fullHeight": 682
         },
         {
           "scene": "submit-form",
-          "step": 7,
+          "step": 9,
           "headline": "Your quarter's totals",
           "caption": "Enter the quarter's sales and costs, each with its VAT.",
-          "instruction": "Enter the net total and the VAT total of the quarter's UK sales, then of its UK costs."
-        },
-        {
-          "scene": "submit-form",
-          "step": 11,
-          "headline": "Save the book",
-          "caption": "Save them as a DIYA-GL book in this browser.",
-          "instruction": "Choose Save the book."
+          "instruction": "Enter the net total and the VAT total of the quarter's UK sales, then of its UK costs.",
+          "startSeconds": 54,
+          "thumb": "videos/short-submit-return/submit-form-9-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-9.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 480,
+          "fullWidth": 1000,
+          "fullHeight": 1002
         },
         {
           "scene": "submit-form",
           "step": 13,
+          "headline": "Save the book",
+          "caption": "Save them as a DIYA-GL book in this browser.",
+          "instruction": "Choose Save the book.",
+          "startSeconds": 66,
+          "thumb": "videos/short-submit-return/submit-form-13-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-13.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 132,
+          "fullWidth": 1000,
+          "fullHeight": 276
+        },
+        {
+          "scene": "submit-form",
+          "step": 15,
           "headline": "File with DIY Accounting Submit",
           "caption": "File them with DIY Accounting Submit.",
-          "instruction": "Choose File with DIY Accounting Submit. The VAT form opens with the nine boxes filled."
+          "instruction": "Choose File with DIY Accounting Submit. The VAT form opens with the nine boxes filled.",
+          "startSeconds": 74,
+          "thumb": "videos/short-submit-return/submit-form-15-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-15.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         },
         {
           "scene": "submit-form",
-          "step": 16,
+          "step": 19,
           "headline": "From your records",
           "caption": "The nine boxes are filled and read-only.",
-          "instruction": "Check the nine boxes and the line that names the records they came from."
+          "instruction": "Check the nine boxes and the line that names the records they came from.",
+          "startSeconds": 85,
+          "thumb": "videos/short-submit-return/submit-form-19-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-19.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 434,
+          "fullWidth": 1000,
+          "fullHeight": 904
         },
         {
           "scene": "submit-form",
-          "step": 18,
+          "step": 21,
           "headline": "Confirm the declaration",
           "caption": "Tick the declaration.",
-          "instruction": "Tick the declaration that the information is true and complete."
+          "instruction": "Tick the declaration that the information is true and complete.",
+          "startSeconds": 93,
+          "thumb": "videos/short-submit-return/submit-form-21-thumb.webp",
+          "full": "videos/short-submit-return/submit-form-21.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 398,
+          "fullWidth": 1000,
+          "fullHeight": 830
         },
         {
           "scene": "submit",
           "headline": "Submit",
           "caption": "Then submit it to HMRC.",
-          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations."
+          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations.",
+          "startSeconds": 98,
+          "thumb": "videos/short-submit-return/submit-thumb.webp",
+          "full": "videos/short-submit-return/submit.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 280,
+          "fullWidth": 1000,
+          "fullHeight": 584
         },
         {
           "scene": "receipt",
           "headline": "Submitted",
           "caption": "Form bundle number: HMRC's reference for this return. The receipt keeps the records the figures came from.",
-          "instruction": "Read Figures from, then the links to open or download the DIYA-GL book."
+          "instruction": "Read Figures from, then the links to open or download the DIYA-GL book.",
+          "startSeconds": 104,
+          "thumb": "videos/short-submit-return/receipt-thumb.webp",
+          "full": "videos/short-submit-return/receipt.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 518,
+          "fullWidth": 1000,
+          "fullHeight": 1080
         }
       ],
       "chapters": [
@@ -10769,7 +11044,9 @@
           "label": "Submitted"
         }
       ],
-      "awaitingRecording": true
+      "sections": {
+        "vatBoxes": 34
+      }
     },
     {
       "id": "short-file-micro-entity-accounts",

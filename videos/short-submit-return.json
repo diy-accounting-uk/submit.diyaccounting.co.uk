@@ -11,7 +11,7 @@
     "web/public/hmrc/vat/vatObligations.html",
     "web/public/hmrc/vat/submitVat.html"
   ],
-  "environments": ["prod"],
+  "environments": ["simulator"],
   "viewport": {
     "width": 1920,
     "height": 1080
@@ -145,6 +145,11 @@
           "label": "Opening the obligations form"
         },
         {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
+        },
+        {
           "action": "type",
           "target": "#vrn",
           "text": "{{hmrcVatNumber}}",
@@ -224,6 +229,17 @@
           "action": "await",
           "until": "#vatSubmissionForm",
           "label": "Opening the submission form"
+        },
+        {
+          "action": "await",
+          "until": "#obligationChoiceGroup",
+          "label": "Waiting for the open periods",
+          "timeoutMs": 60000
+        },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The simulator holds a quarter open that diya-gl.co.uk has tax data for."
         },
         {
           "action": "click",
@@ -310,6 +326,11 @@
           "action": "await",
           "until": "#booksImportStatus:has-text('for the period')",
           "label": "Filling the nine boxes"
+        },
+        {
+          "action": "testScenario",
+          "value": "QUARTERLY_2026_Q3_OPEN",
+          "note": "The tab the book's handoff opens starts a new session, so the scenario is chosen again."
         },
         {
           "action": "scroll",

@@ -972,7 +972,7 @@ async function loadOpenObligations() {
     if (hmrcAccount) requestHeaders["hmrcAccount"] = hmrcAccount;
     // The developer test scenario reaches the open periods read too, so the periods the form offers
     // are the ones the return is then filed against under the same scenario.
-    const testScenario = document.getElementById("testScenario")?.value;
+    const testScenario = document.getElementById("testScenario")?.value || "";
     if (testScenario) requestHeaders["Gov-Test-Scenario"] = testScenario;
 
     const response = await window.authorizedFetch(`/api/v1/hmrc/vat/obligation?${params}`, {
@@ -987,6 +987,8 @@ async function loadOpenObligations() {
     }
     if (!response.ok) throw new Error(`Obligations request failed with status ${response.status}`);
     const result = await response.json();
+    // A read made under a test scenario the developer has since changed is answered by the newer read.
+    if ((document.getElementById("testScenario")?.value || "") !== testScenario) return;
     const open = window.vatPeriodChoice.openObligations(result.obligations);
     if (open.length === 0) {
       showObligationStatus(
@@ -1191,6 +1193,20 @@ function setPeriodDate(input, value) {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+// The developer test scenario stays for the session, through the HMRC sign-in and the book's handoff,
+// whatever the page's link carries. Another scenario holds other open periods, so the form reads them again.
+const TEST_SCENARIO_KEY = "vat_test_scenario";
+function keepTestScenario(select) {
+  if (!select) return;
+  if (!select.value) select.value = sessionStorage.getItem(TEST_SCENARIO_KEY) || "";
+  select.addEventListener("change", () => {
+    if (select.value) sessionStorage.setItem(TEST_SCENARIO_KEY, select.value);
+    else sessionStorage.removeItem(TEST_SCENARIO_KEY);
+    obligationsLoadedForVrn = null;
+    loadOpenObligations();
+  });
+}
+
 // Helper function that runs immediately if DOM is ready, otherwise waits for DOMContentLoaded
 // This ensures compatibility with both browser loading and test environments
 function onDOMReady(fn) {
@@ -1219,6 +1235,7 @@ onDOMReady(async function () {
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
   periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
+  keepTestScenario(document.getElementById("testScenario"));
 
   // Event listeners
   if (form) {
@@ -1324,7 +1341,6 @@ onDOMReady(async function () {
 
   // Fields to persist
   const persistableFields = [
-    "testScenario",
     "vatNumber",
     "periodStart",
     "periodEnd",

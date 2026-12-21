@@ -341,10 +341,25 @@ test.describe("guide.html", () => {
   test("a journey whose video waits for its recording shows its scene script's steps as text, with no picture and no test-periods note", async ({
     page,
   }) => {
+    // No entry waits for its recording now, so submit-return is made to wait, holding its steps as text.
     const manifest = JSON.parse(fs.readFileSync(path.join(PUBLIC_ROOT, "videos/publish.json"), "utf8"));
-    const video = manifest.videos.find((candidate) => candidate.id === "submit-return");
-    expect(video.awaitingRecording).toBe(true);
+    const recorded = manifest.videos.find((candidate) => candidate.id === "submit-return");
+    const video = {
+      ...recorded,
+      awaitingRecording: true,
+      walkthrough: recorded.walkthrough.map(({ scene, step, headline, caption, instruction }) => ({
+        scene,
+        step,
+        headline,
+        caption,
+        instruction,
+      })),
+    };
+    manifest.videos = manifest.videos.map((candidate) => (candidate.id === "submit-return" ? video : candidate));
     await serveRealSite(page);
+    await page.route("**/videos/publish.json", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(manifest) }),
+    );
     await page.goto("http://localhost:3000/guide.html#submit-return", { waitUntil: "load" });
     await expect(page.locator("#guideJourneys")).toHaveAttribute("data-rendered", "true");
     const journey = page.locator("details.guide-journey#submit-return");
