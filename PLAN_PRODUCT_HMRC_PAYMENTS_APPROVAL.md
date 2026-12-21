@@ -11,15 +11,14 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-16): OPAY1 and PAY7 live in this plan only, and neither returns to `NEXT.md` until the operator says so. OPAY2, the reply to HMRC, is on `NEXT.md` (operator, 2026-12-17). HMRC answered the Initiate payment request (CMQAA-531, requested 2026-11-28, HMRC reference 2026-MYK468) on 2026-12-17: it asks for two questionnaires and for sandbox tests with fraud prevention headers from the last 30 days. OPAY1 waits for OPAY2 and then for HMRC's review. PAY7, the VAT payments launch on prod, follows OPAY1. The design and the earlier steps are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_VAT_PAYMENTS.md`.
+Held off the board by the operator (2026-12-16): OPAY1 and PAY7 live in this plan only, and neither returns to `NEXT.md` until the operator says so. OPAY2, the reply to HMRC with both questionnaires v2.0.0, the compliance report and the ZAP scan of 18 December, was sent on 2026-12-21 (`../private.diyaccounting.co.uk/hmrc/correspondence/EMAIL_INITIATE_PAYMENT_MYK468_2026-12-17.md`); OPAY1 now waits on HMRC's review. HMRC answered the Initiate payment request (CMQAA-531, requested 2026-11-28, HMRC reference 2026-MYK468) on 2026-12-17: it asks for two questionnaires and for sandbox tests with fraud prevention headers from the last 30 days. OPAY1 waits for OPAY2 and then for HMRC's review. PAY7, the VAT payments launch on prod, follows OPAY1. The design and the earlier steps are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_VAT_PAYMENTS.md`.
 
 ## Tasks
 
 | Task | What | Blocked on |
 |---|---|---|
-| OPAY2a | The pack's compliance report and ZAP scan from prod-b168c82 (on `NEXT.md`; operator, 2026-12-21) | Nothing |
-| OPAY2 | Reply to HMRC's email of 2026-12-17 (on `NEXT.md`) | OPAY2a |
-| OPAY1 | HMRC adds Initiate payment to Submit's production application (step 3) | OPAY2, then HMRC's review |
+| OPAY2 | Reply to HMRC's email of 2026-12-17: sent 2026-12-21 | Done |
+| OPAY1 | HMRC adds Initiate payment to Submit's production application (step 3) | HMRC's review of the reply sent 2026-12-21 |
 | PAY7 | The VAT payments launch on prod | OPAY1 |
 
 ## Held off the board
