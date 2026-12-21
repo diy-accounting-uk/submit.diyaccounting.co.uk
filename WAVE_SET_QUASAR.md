@@ -59,7 +59,7 @@ The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `WAVE_S
 | donate (spreadsheets) | TD61 | Sonnet | `scripts/build-donate-page.mjs`, `web/unit-tests/smoke.test.js`, `app/test/donate-upsell.test.js` |
 | receipt (spreadsheets) | NMK19's proof | Sonnet | a new browser test in `web/browser-tests/`; `web/diya-gl.co.uk/public/cloud.js` if the proof finds a fault |
 
-The videos batch fixes each visual-review fail by a new crop where the frame allows it. A fail that needs a new recording records from `main` with `video-capture.yml` and `environment-name=simulator`, one at a time, and the video-publish skill uploads it under a new id. The batch then runs `npm run video:walkthrough`, `visual-review` and `ui-ux-pro-max` on the frames.
+The videos batch records nothing (operator, 2026-12-21: "To keep quasar contained, instead of applying these long running video fixes in quasar, board tasks where the time expensive videos occur"). It fixes each visual-review fail that a crop or another frame of the existing recording can fix, then runs `npm run video:walkthrough`, `visual-review` and `ui-ux-pro-max` on those frames. Six fails need a new recording: REC1 to REC6 on `NEXT.md`, blocked on this set. For those, the batch fixes only the scene script (`videos/<id>.json`), so the recording made from `main` after the deploy is right the first time.
 
 No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts table are generated at assembly.
 
@@ -89,12 +89,13 @@ State: pending.
    - CMP5F: `npm run compliance:prod-report-md` reports no retire.js finding for `swagger-ui-bundle.js`.
    - TD51: the next prod snapshot publishes the same charts as the one before the deploy.
    - TD55: the next scheduled prod probe run is green.
-   - LOOK3, YT4, NMK8, YT3: `AWS_PROFILE=diya-submit-prod npm run video:embed-check` reads every embed playable, and no page names an old id.
+   - LOOK3, YT4, NMK8, YT3: `AWS_PROFILE=diya-submit-prod npm run video:embed-check` reads every embed playable.
    - NMK19: the spreadsheets PR's browser test passes, and on diya-gl.co.uk a receipt's link opens the account copy after the browser copy is cleared.
 
 ## After the deploy
 
 - TD44: delete the `refs/remotes/cloud-*` refs, then print the operator's `git gc --prune=now`.
+- REC1 to REC6 (`NEXT.md`): the six recordings, one at a time, from `main` after this set is on it; their `publish.json` changes ride one pull request outside this set.
 - The old YouTube ids of LOOK3, YT4, NMK8 and YT3: search listings, private documents and mail for each id, then give the list to the operator, whose step the deletion is.
 
 ## When the set branch fails
