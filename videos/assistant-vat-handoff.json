@@ -119,6 +119,7 @@
           "timeoutMs": 30000,
           "label": "the form to fill"
         },
+        { "action": "callToAction" },
         {
           "action": "scroll",
           "target": "#vatDueSales"
@@ -213,6 +214,7 @@
       "chapter": "Submitted",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "caption",
           "headline": "HMRC confirms it's filed",
@@ -259,7 +261,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ],

@@ -292,6 +292,7 @@
       "chapter": "The wages interface",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetCell",
           "cell": "WagesInterface!C2",
@@ -306,7 +307,9 @@
         {
           "action": "hold",
           "ms": 5000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

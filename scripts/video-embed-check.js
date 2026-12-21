@@ -59,14 +59,9 @@ export function extractEmbedId(src) {
   return id ? decodeURIComponent(id) : null;
 }
 
-export function extractFacadeId(src) {
-  const id = String(src).match(/\/vi\/([^/?#]+)\//)?.[1];
-  return id ? decodeURIComponent(id) : null;
-}
-
-/** Video ids on one page: swapped-in iframes carry /embed/<id>, unclicked facades carry /vi/<id>/ thumbnails. */
-export function extractPageVideoIds({ iframeSrcs, facadeSrcs }) {
-  const ids = [...iframeSrcs.map(extractEmbedId), ...facadeSrcs.map(extractFacadeId)];
+/** Video ids on one page: swapped-in iframes carry /embed/<id>, unclicked facades their data-video-id. */
+export function extractPageVideoIds({ iframeSrcs, facadeIds }) {
+  const ids = [...iframeSrcs.map(extractEmbedId), ...facadeIds];
   return [...new Set(ids.filter(Boolean))];
 }
 
@@ -185,8 +180,8 @@ export async function collectSiteEmbeds({ base, chromium }) {
     for (const href of areaPages) {
       await page.goto(new URL(href, base).href, { waitUntil: "networkidle" });
       const iframeSrcs = await page.$$eval("iframe", (frames) => frames.map((f) => f.src));
-      const facadeSrcs = await page.$$eval(".video-facade img", (images) => images.map((i) => i.src));
-      for (const id of extractPageVideoIds({ iframeSrcs, facadeSrcs })) embeds.set(id, href);
+      const facadeIds = await page.$$eval(".video-facade[data-video-id]", (facades) => facades.map((f) => f.dataset.videoId));
+      for (const id of extractPageVideoIds({ iframeSrcs, facadeIds })) embeds.set(id, href);
     }
     return { areaPages, embeds };
   } finally {

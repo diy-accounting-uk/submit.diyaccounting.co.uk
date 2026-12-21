@@ -166,6 +166,7 @@
           "keyWord": "signed",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first."
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -865,6 +866,7 @@
       "chapter": "Final declaration",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -982,7 +984,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

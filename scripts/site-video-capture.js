@@ -45,13 +45,18 @@ import { groupFor, pauseForGroup, residualAfterWait, captionMinMs, compressionFo
 import {
   installOverlay,
   headline as overlayHeadline,
+  banner as overlayBanner,
+  endCard as overlayEndCard,
   chapter as overlayChapter,
   suppress as overlaySuppress,
   readEvents,
 } from "./lib/video/overlay.js";
 import { executeAction, formSectionOf, SceneStepError } from "./lib/video/actions.js";
+import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
+import { loadNextOnPath } from "./lib/video/paths.js";
 import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
 import { isFastForward } from "./lib/video/fastForward.js";
+import { headlineMoment } from "./lib/video/headlineMoment.js";
 import { createCapture } from "./lib/video/capture.js";
 import { clickOpeningTab, openFollowedTab, returnFromTab } from "./lib/video/newTab.js";
 import { writeManifest, resolveFfmpegBinary, encodeVideo, buildContactSheet, mixNarrationTrack, muxNarration } from "./lib/video/encode.js";
@@ -275,23 +280,6 @@ const ALWAYS_NAVIGATING_ACTIONS = new Set([
   "submitReturn",
 ]);
 
-// Actions whose handler resolves a real target and moves the pointer to it (actions.js's
-// pointAndReturnRect) — the only ones that can hand a headline its target's actual box through
-// ctx.onTargetRect. Every other action's headline, if it has one, places against no target at
-// all (headlinePlacement.js's "default" anchor).
-const TARGET_RECT_ACTIONS = new Set([
-  "click",
-  "point",
-  "type",
-  "fill",
-  "select",
-  "dropFile",
-  "highlight",
-  "sheetCell",
-  "sheetType",
-  "sheetPoint",
-]);
-
 // The ordered list of (text, sceneId) pairs the scene loop's three resolveCaptionHold call
 // sites will ask Polly for: a "caption" action step names its own text; any other step with a
 // caption names that, unless the step is a goto whose caption is instead resolved after
@@ -328,7 +316,11 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const scriptPath = path.resolve(args.script);
   const rawScript = JSON.parse(fs.readFileSync(scriptPath, "utf8"));
-  const script = validateScript(rawScript);
+  // The engagement steps play as caption and hold steps with a banner or an end card, so everything
+  // after this line sees only steps it already knows. The "Next:" line and the end card name the next
+  // video on the path that youtube.toml gives this one.
+  const validScript = validateScript(rawScript);
+  const script = expandEngagementSteps(validScript, needsPath(validScript) ? loadNextOnPath(validScript.name) : null);
 
   // A scene script whose target is not the submit site at all (an MCP Inspector session, say)
   // names the local app it needs in "localApp": a command, the url its web UI serves once it is
@@ -644,7 +636,7 @@ async function main() {
         }
 
         // A step with no headline shows no burned-in line — never a fallback to the caption
-        // text. For a step that resolves a real target (TARGET_RECT_ACTIONS), the headline waits
+        // text. For a step that resolves a real target (headlineMoment.js), the headline waits
         // for onTargetRect below, which fires once the pointer has actually arrived there — the
         // earliest point its real, post-scroll box is known, so the tag can sit clear of it.
         // Every other step's headline (if it has one) shows immediately against no target at
@@ -655,10 +647,10 @@ async function main() {
           headlineHideAt = () => elapsed() + minMs;
           return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true });
         };
-        const showHeadlineBeforeAction = !offCamera && step.headline && step.action !== "goto" && !TARGET_RECT_ACTIONS.has(step.action);
-        if (showHeadlineBeforeAction) {
+        const moment = !offCamera && step.headline ? headlineMoment(step.action) : null;
+        if (moment === "before") {
           await holdHeadline(step.headline, step.keyWord, null);
-        } else if (!offCamera && step.headline && TARGET_RECT_ACTIONS.has(step.action)) {
+        } else if (moment === "target") {
           ctx.onTargetRect = (rect) => holdHeadline(step.headline, step.keyWord, rect);
         }
 
@@ -676,8 +668,12 @@ async function main() {
                 ? await resolveCaptionHold(step.text, scene.id)
                 : { minMs: step.holdMs || captionMinMs(step.text, script.captions), audioPath: null };
             if (hold.audioPath) narrationClips.push({ path: hold.audioPath, startMs });
-            const minMs = hold.minMs;
+            const minMs = (step.banner || step.endCard) && !fastForward ? Math.max(hold.minMs, step.bannerMinMs ?? 0) : hold.minMs;
+            if (step.banner && !fastForward) await overlayBanner(page, step.banner);
+            // The end card stays up through the final hold: it is the video's last frames.
+            if (step.endCard && !fastForward) await overlayEndCard(page, step.endCard);
             await new Promise((resolve) => setTimeout(resolve, minMs));
+            if (step.banner && !fastForward) await overlayBanner(page, "");
             captionEvents.push({
               startMs,
               text: step.text,
@@ -687,7 +683,10 @@ async function main() {
             });
           }
         } else if (step.action === "hold") {
+          const showBanner = step.banner && !fastForward && !offCamera;
+          if (showBanner) await overlayBanner(page, step.banner);
           await new Promise((resolve) => setTimeout(resolve, fastForward || offCamera ? 0 : step.ms));
+          if (showBanner) await overlayBanner(page, "");
         } else if (step.action === "still") {
           if (!fastForward && !offCamera) {
             const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;
@@ -715,6 +714,7 @@ async function main() {
           } else {
             result = await executeAction(page, step, ctx);
           }
+          if (moment === "after") await holdHeadline(step.headline, step.keyWord, null);
           waitMs = result.waitMs;
           timerShown = waitPhaseCtl.shown;
           // The document is judged by whether the URL moved, not by the action's name — a goto

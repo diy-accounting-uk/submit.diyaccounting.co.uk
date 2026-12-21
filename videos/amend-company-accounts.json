@@ -347,6 +347,7 @@
           "headline": "Start from your receipts",
           "keyWord": "receipts"
         },
+        { "action": "callToAction" },
         {
           "action": "hold",
           "ms": 800
@@ -587,6 +588,7 @@
       "chapter": "The outcome",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "companiesHouseAskAgain",
           "until": "#filingResult:has-text('Companies House accepted the revised accounts.')",
@@ -648,7 +650,9 @@
         {
           "action": "still",
           "name": "amend-company-accounts-result"
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

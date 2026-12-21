@@ -166,6 +166,14 @@ async function probeAroundTarget(page, rect) {
   }
 }
 
+export async function banner(page, text) {
+  return svcCall(page, "banner", text);
+}
+
+export async function endCard(page, content) {
+  return svcCall(page, "endCard", content);
+}
+
 export async function chapter(page, text) {
   return svcCall(page, "chapter", text);
 }

@@ -142,6 +142,7 @@
           "keyWord": "owe"
         },
         { "action": "await", "until": "#vatObligationsForm", "label": "Opening the obligations form" },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#vrn",
@@ -480,6 +481,7 @@
       "chapter": "Your record",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         { "action": "notePeriod" },
         {
           "action": "click",
@@ -564,7 +566,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -29,6 +29,7 @@ import {
   tokenCostLabel,
 } from "../web/public/lib/services/catalog-service.js";
 import { AREA_PAGES, FEATURED_IDS } from "../web/public/widgets/video-pages.js";
+import { videoPosterSrc, VIDEO_POSTER_WIDTH, VIDEO_POSTER_HEIGHT } from "../web/public/widgets/video-walkthrough.js";
 import { videoHeading } from "../web/public/lib/guide-journeys.js";
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { bundleSummary, listedBundles, priceSentence, tokenSentence } from "../web/public/lib/bundle-listing.js";
@@ -124,6 +125,8 @@ function paragraphsOf(html) {
     .filter(Boolean);
 }
 
+// The VideoObject's thumbnail is YouTube's, as the video lives there; the page's own image is this
+// site's poster, so the page asks nothing of YouTube before the reader presses play.
 function thumbnailUrl(video) {
   return `${THUMBNAIL_BASE}${encodeURIComponent(video.videoId)}/hqdefault.jpg`;
 }
@@ -164,7 +167,7 @@ export function renderVideoPageBlock(pageVideos, videosById, uploadDateOf) {
       const paragraphs = paragraphsOf(description.html)
         .map((paragraph) => `<p>${paragraph}</p>`)
         .join("");
-      return `<section class="video-section" id="${escapeHtml(video.id)}" data-video-id="${escapeHtml(video.videoId)}"><h2>${escapeHtml(videoHeading(video.title))}</h2>${paragraphs}<p><a href="${WATCH_BASE}${encodeURIComponent(video.videoId)}"><img src="${thumbnailUrl(video)}" alt="Thumbnail of the video: ${escapeHtml(videoHeading(video.title))}" width="480" height="360" loading="lazy" /></a></p>${jsonLd}</section>`;
+      return `<section class="video-section" id="${escapeHtml(video.id)}" data-video-id="${escapeHtml(video.videoId)}"><h2>${escapeHtml(videoHeading(video.title))}</h2>${paragraphs}<p><a href="${WATCH_BASE}${encodeURIComponent(video.videoId)}"><img src="${escapeHtml(videoPosterSrc(video.id))}" alt="Thumbnail of the video: ${escapeHtml(videoHeading(video.title))}" width="${VIDEO_POSTER_WIDTH}" height="${VIDEO_POSTER_HEIGHT}" loading="lazy" /></a></p>${jsonLd}</section>`;
     })
     .join("");
 }

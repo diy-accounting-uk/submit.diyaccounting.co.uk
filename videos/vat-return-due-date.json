@@ -1,0 +1,262 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "vat-return-due-date",
+  "title": "VAT deadline: when your VAT return is due, 1 month and 7 days",
+  "description": "Work out a VAT return due date, one calendar month and 7 days after the period ends (https://www.gov.uk/vat-returns/deadlines), then ask HMRC for the periods it expects and their due dates.",
+  "auth": "user",
+  "pages": [
+    "web/public/vat-return-due-date-and-penalty-points.html",
+    "web/public/index.html",
+    "web/public/auth/login.html",
+    "web/public/bundles.html",
+    "web/public/hmrc/vat/vatObligations.html"
+  ],
+  "environments": ["simulator"],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "pacing": {
+    "perCharMs": 90,
+    "betweenActionsMs": 700,
+    "aroundMotionMs": 600,
+    "minResidualMs": 150,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 15,
+    "minMs": 1500,
+    "fadeMs": 250,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 3000,
+  "scenes": [
+    {
+      "id": "setup",
+      "chapter": "Setup",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/",
+          "waitFor": "#mainContent"
+        },
+        {
+          "action": "click",
+          "target": "a.login-link"
+        },
+        {
+          "action": "login"
+        },
+        {
+          "action": "consent"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Bundles"
+          }
+        },
+        {
+          "action": "ensureBundle",
+          "bundle": "Day pass",
+          "testPass": true
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          }
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('VAT Obligations (HMRC)')",
+          "label": "Waiting for the subscription to unlock the activity"
+        }
+      ]
+    },
+    {
+      "id": "work-it-out",
+      "chapter": "Work out the due date",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/vat-return-due-date-and-penalty-points.html",
+          "waitFor": "#vatCalculator",
+          "caption": "A VAT return is due one calendar month and 7 days after the period ends.",
+          "instruction": "Open the VAT return due date page.",
+          "headline": "1 month and 7 days",
+          "keyWord": "7 days"
+        },
+        {
+          "action": "callToAction"
+        },
+        {
+          "action": "fill",
+          "target": "#vatPeriodEnd",
+          "value": "{{monthsAgo:1}}",
+          "caption": "Enter the last day of the VAT period.",
+          "instruction": "Enter the last day of your VAT period and how often you send a return.",
+          "headline": "The period end",
+          "keyWord": "period"
+        },
+        {
+          "action": "select",
+          "target": "#vatFrequency",
+          "value": "quarterly"
+        },
+        {
+          "action": "point",
+          "target": "#vatDueDate",
+          "scrollTo": "#vatResult",
+          "caption": "The return and the payment are both due by this date.",
+          "instruction": "Read the due date. The payment must reach HMRC by the same date.",
+          "headline": "The due date",
+          "keyWord": "due",
+          "dwellMs": 900
+        },
+        {
+          "action": "hold",
+          "ms": 800
+        }
+      ]
+    },
+    {
+      "id": "obligations-form",
+      "chapter": "Ask HMRC",
+      "still": true,
+      "steps": [
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Activities"
+          },
+          "expectsNavigation": true
+        },
+        {
+          "action": "await",
+          "until": "button:has-text('VAT Obligations (HMRC)')",
+          "label": "Opening the activities"
+        },
+        {
+          "action": "click",
+          "target": "button:has-text('VAT Obligations (HMRC)')",
+          "expectsNavigation": true,
+          "caption": "Open VAT Obligations to ask HMRC what is due.",
+          "headline": "Open VAT Obligations",
+          "keyWord": "Obligations",
+          "instruction": "Choose VAT Obligations (HMRC) on the activities page."
+        },
+        {
+          "action": "await",
+          "until": "#vatObligationsForm",
+          "label": "Opening the obligations form"
+        },
+        {
+          "action": "type",
+          "target": "#vrn",
+          "text": "{{hmrcVatNumber}}",
+          "clear": true,
+          "caption": "Type the VAT registration number.",
+          "headline": "Enter your VAT number",
+          "keyWord": "number",
+          "instruction": "Enter your VAT registration number."
+        },
+        {
+          "action": "fill",
+          "target": "#fromDate",
+          "value": "{{monthsAgo:11}}"
+        },
+        {
+          "action": "fill",
+          "target": "#toDate",
+          "value": "{{today}}"
+        },
+        {
+          "action": "click",
+          "target": "#retrieveBtn",
+          "expectsNavigation": true,
+          "caption": "The first request sends you to HMRC to grant access.",
+          "headline": "Ask HMRC for access",
+          "keyWord": "access",
+          "instruction": "Choose Retrieve obligations and grant access at HMRC."
+        }
+      ]
+    },
+    {
+      "id": "authorise",
+      "chapter": "Authorise",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "hmrcAuthorise",
+          "timeoutMs": 60000
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "chapter": "The due dates",
+      "still": true,
+      "steps": [
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "await",
+          "until": "#obligationsResults",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 180000,
+          "caption": "HMRC answers with the periods it expects.",
+          "headline": "HMRC sends the answer",
+          "keyWord": "answer"
+        },
+        {
+          "action": "scroll",
+          "target": "#obligationsTable"
+        },
+        {
+          "action": "point",
+          "target": "#obligationsTable",
+          "caption": "Each period shows its due date. File and pay by then to avoid a penalty point.",
+          "headline": "Each due date",
+          "keyWord": "due",
+          "dwellMs": 800,
+          "instruction": "Read each period's due date and file before it."
+        },
+        {
+          "action": "hold",
+          "ms": 2000
+        },
+        {
+          "action": "still",
+          "name": "vat-return-due-date-obligations"
+        },
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
+      ]
+    }
+  ]
+}

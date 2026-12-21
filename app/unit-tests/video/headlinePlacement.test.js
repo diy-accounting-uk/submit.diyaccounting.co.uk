@@ -146,3 +146,36 @@ describe("placeHeadline keeps off page content", () => {
     expect(placement.top).toBeGreaterThanOrEqual(h1.top + h1.height);
   });
 });
+
+describe("placeHeadline in a portrait frame", () => {
+  const viewport = { width: 360, height: 640 };
+  const config = { ...DEFAULT_HEADLINE_CONFIG, width: 300 };
+
+  test("a tag that would cover a field above the target moves to a height that hides nothing", () => {
+    const rect = { left: 30, top: 400, width: 300, height: 44 };
+    const fieldAbove = { left: 30, top: 300, width: 300, height: 80, weight: 4 };
+    const textBelow = { left: 30, top: 466, width: 300, height: 150, weight: 1 };
+    const textTop = { left: 30, top: 0, width: 300, height: 120, weight: 1 };
+    const placement = placeHeadline(rect, viewport, config, [fieldAbove, textBelow, textTop]);
+    expect(placement.top).toBeGreaterThanOrEqual(120);
+    expect(placement.top + placement.height).toBeLessThanOrEqual(300);
+    expect(placement.anchor).toBe("above");
+  });
+
+  test("a tag that hides nothing above the target stays there", () => {
+    const rect = { left: 30, top: 400, width: 300, height: 44 };
+    const placement = placeHeadline(rect, viewport, config, [{ left: 30, top: 500, width: 300, height: 40, weight: 4 }]);
+    expect(placement).toMatchObject({ anchor: "above", top: 400 - config.gapPx - config.height });
+  });
+
+  test("when every height hides something, the tag takes the one that hides least and never covers the target", () => {
+    const rect = { left: 30, top: 300, width: 300, height: 44 };
+    const text = { left: 0, top: 0, width: 360, height: 640, weight: 1 };
+    const control = { left: 30, top: 200, width: 300, height: 60, weight: 4 };
+    const placement = placeHeadline(rect, viewport, config, [text, control]);
+    const overlapsTarget =
+      placement.top < rect.top + rect.height + config.gapPx && placement.top + placement.height > rect.top - config.gapPx;
+    expect(overlapsTarget).toBe(false);
+    expect(placement.top >= 260 || placement.top + placement.height <= 200).toBe(true);
+  });
+});

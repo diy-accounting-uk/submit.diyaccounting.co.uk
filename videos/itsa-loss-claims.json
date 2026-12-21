@@ -249,6 +249,7 @@
           "keyWord": "loss",
           "instruction": "Read the three claims this page offers: carry forward, carry sideways and carry back to an earlier year."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -400,7 +401,10 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

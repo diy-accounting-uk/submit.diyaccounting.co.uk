@@ -6,10 +6,10 @@
   "auth": "none",
   "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
   "viewport": {
-    "width": 1280,
-    "height": 560
+    "width": 360,
+    "height": 640
   },
-  "deviceScaleFactor": 2,
+  "frame": "portrait",
   "fps": 30,
   "localApp": {
     "command": "node scripts/collabora-sheet-host.js --package 'GB Accounts Basic Sole Trader 2027-04-05 (Apr27) Excel 2007' ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
@@ -67,6 +67,7 @@
       "chapter": "The workbook",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "sheetPoint",
           "cell": "Home!B2",
@@ -226,6 +227,7 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#spreadsheet-tab3",
@@ -253,7 +255,9 @@
         {
           "action": "still",
           "name": "profit-and-loss-final"
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

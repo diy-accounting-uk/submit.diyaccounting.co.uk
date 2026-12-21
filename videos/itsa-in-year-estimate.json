@@ -137,6 +137,7 @@
           "keyWord": "anytime",
           "instruction": "Choose Go to tax calculation on the Self Assessment dashboard."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -255,7 +256,10 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -444,7 +444,6 @@ class EdgeStackTest {
             },
             {"frame-src", "https://accounts.google.com", "https://apis.google.com", "https://docs.google.com"},
             {"img-src", "https://*.googleusercontent.com", "https://ssl.gstatic.com", "https://www.gstatic.com"},
-            {"img-src", "https://i.ytimg.com"},
         };
 
         for (String[] directive : required) {
@@ -462,6 +461,19 @@ class EdgeStackTest {
             }
             assertTrue(policies > 0, directive[0] + " not found");
         }
+    }
+
+    @Test
+    void contentSecurityPolicyLoadsNoImageFromYouTube() {
+        String templateJson = Template.fromStack(synthEdgeStack()).toJSON().toString();
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern.compile("img-src [^;]*;").matcher(templateJson);
+        int policies = 0;
+        while (matcher.find()) {
+            policies++;
+            assertFalse(matcher.group().contains("ytimg.com"), matcher.group());
+        }
+        assertTrue(policies >= 3, "expected the three response headers policies, found " + policies);
     }
 
     @Test

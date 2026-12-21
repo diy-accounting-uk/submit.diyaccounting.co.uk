@@ -197,6 +197,7 @@
           "headline": "One submission, each country",
           "keyWord": "country"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -368,6 +369,7 @@
           "headline": "HMRC works out a summary",
           "keyWord": "summary"
         },
+        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -449,7 +451,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

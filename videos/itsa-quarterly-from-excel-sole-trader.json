@@ -408,6 +408,7 @@
           "keyWord": "quarterly",
           "instruction": "Choose Go to file a quarterly update on the Self Assessment dashboard."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -521,6 +522,7 @@
       "chapter": "Submit to HMRC",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#submitBtn",
@@ -574,7 +576,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -49,7 +49,7 @@ describe("WAIT_CAPABLE_ACTIONS", () => {
     vi.clearAllMocks();
     const page = new EventEmitter();
     page.evaluate = () => new Promise((resolve) => setTimeout(resolve, pacing.timerThresholdMs * 3));
-    const step = { action: "sheetSave" };
+    const step = { action: "sheetSave", caption: "Save the workbook." };
     const waitPhase = createWaitPhase(page, step, pacing, null, WAIT_CAPABLE_ACTIONS.has(step.action));
     const result = await executeAction(page, step, { sceneId: "save", stepIndex: 0, waitPhase: waitPhase.run });
     expect(result.waitMs).toBeGreaterThan(pacing.timerThresholdMs);

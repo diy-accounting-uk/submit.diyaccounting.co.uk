@@ -7,7 +7,43 @@
 // "walkthrough" array of the video's entry in videos/publish.json.
 
 const YOUTUBE_SHORT_BASE = "https://youtu.be/";
+const EMBED_BASE = "https://www.youtube-nocookie.com/embed/";
 const COPIED_MS = 2500;
+
+// The poster a facade shows, served by this site from the video's thumbnail
+// (scripts/build-video-thumbnails.mjs writes it), so the page asks nothing of YouTube before play.
+export const VIDEO_POSTER_DIR = "videos/posters";
+export const VIDEO_POSTER_WIDTH = 640;
+export const VIDEO_POSTER_HEIGHT = 360;
+
+/** The poster of a video by its publish.json id, as a path relative to the site's root. */
+export function videoPosterSrc(id) {
+  return `${VIDEO_POSTER_DIR}/${encodeURIComponent(id)}.jpg`;
+}
+
+// The player of a video. A page shows a facade (the poster and a play button) and makes the player
+// only when the reader presses play, so nothing loads from YouTube before then; autoplay makes
+// that one press start the video.
+export function videoEmbedIframe(videoId, title) {
+  const iframe = document.createElement("iframe");
+  iframe.src = `${EMBED_BASE}${encodeURIComponent(videoId)}?autoplay=1`;
+  iframe.title = title;
+  iframe.allow = "autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.allowFullscreen = true;
+  return iframe;
+}
+
+// Swaps each facade inside root that carries data-video-id for the video's player when pressed.
+export function wireVideoFacades(root) {
+  root.addEventListener("click", (event) => {
+    const facade = event.target instanceof Element ? event.target.closest(".video-facade[data-video-id]") : null;
+    if (!facade) return;
+    const iframe = videoEmbedIframe(facade.dataset.videoId, facade.dataset.videoTitle ?? "");
+    facade.replaceWith(iframe);
+    iframe.focus();
+  });
+}
 
 // A split scene's frames are told apart by step: `<scene id>-<step>`.
 export function sceneKey(scene) {

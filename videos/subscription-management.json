@@ -79,6 +79,7 @@
       "chapter": "Subscribe",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -156,6 +157,7 @@
       "chapter": "Cancel",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "caption",
           "text": "A real subscription adds a Manage Subscription button.",
@@ -174,7 +176,9 @@
         {
           "action": "hold",
           "ms": 600
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

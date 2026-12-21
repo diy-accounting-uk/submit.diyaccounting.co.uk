@@ -46,7 +46,7 @@ describe("createWaitPhase", () => {
 
   test("a wait-capable action whose wrapped call runs past the threshold arms and then stops", async () => {
     vi.clearAllMocks();
-    const wp = createWaitPhase(page, { action: "click" }, pacing, null, true);
+    const wp = createWaitPhase(page, { action: "click", caption: "Look up the company." }, pacing, null, true);
     await wp.run(() => wait(pacing.timerThresholdMs * 3));
     expect(wp.shown).toBe(true);
     expect(overlay.timerStart).toHaveBeenCalledTimes(1);
@@ -79,9 +79,28 @@ describe("createWaitPhase", () => {
     expect(overlay.timerStart).toHaveBeenCalledWith(page, "Loading activities", pacing.timerFullScaleMs);
   });
 
+  test("a step with no label shows its caption on the pill", async () => {
+    vi.clearAllMocks();
+    const wp = createWaitPhase(page, { action: "click", caption: "Look up the company." }, pacing, null, true);
+    await wp.run(() => wait(pacing.timerThresholdMs * 3));
+    expect(overlay.timerStart).toHaveBeenCalledWith(page, "Look up the company.", pacing.timerFullScaleMs);
+  });
+
+  test("a step with neither label nor caption shows no pill, and its long wait is still compressed", async () => {
+    vi.clearAllMocks();
+    const capture = { setCompression: vi.fn() };
+    const wp = createWaitPhase(page, { action: "click" }, pacing, capture, true);
+    await wp.run(() => wait(pacing.waitCompressionAfterMs + 40));
+    expect(wp.shown).toBe(false);
+    expect(overlay.timerStart).not.toHaveBeenCalled();
+    expect(overlay.timerSetCompressing).not.toHaveBeenCalled();
+    expect(capture.setCompression).toHaveBeenNthCalledWith(1, true, pacing.waitCompressionFactor);
+    expect(capture.setCompression).toHaveBeenNthCalledWith(2, false);
+  });
+
   test("a load event mid-wait re-asserts an already-shown pill against the fresh document", async () => {
     vi.clearAllMocks();
-    const wp = createWaitPhase(page, { action: "ensureBundle" }, pacing, null, true);
+    const wp = createWaitPhase(page, { action: "ensureBundle", label: "Taking out a day pass" }, pacing, null, true);
     await wp.run(async () => {
       await wait(pacing.timerThresholdMs * 3); // past the threshold: shown becomes true
       page.emit("load"); // the wait phase's own same-URL reload finishing

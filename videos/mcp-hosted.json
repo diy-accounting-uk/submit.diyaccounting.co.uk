@@ -57,6 +57,7 @@
           "keyWord": "developer's",
           "instruction": "Open the MCP Inspector page; it connects to the hosted submission server's web address."
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": ".mantine-Switch-root",
@@ -110,6 +111,7 @@
       "chapter": "What the server offers",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -133,7 +135,9 @@
         {
           "action": "hold",
           "ms": 3000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

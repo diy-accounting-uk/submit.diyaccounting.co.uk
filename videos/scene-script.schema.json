@@ -38,6 +38,11 @@
       }
     },
     "deviceScaleFactor": { "type": "number", "exclusiveMinimum": 0 },
+    "frame": {
+      "type": "string",
+      "enum": ["landscape", "portrait"],
+      "description": "The shape of the recording. landscape (the default) is the script's viewport at deviceScaleFactor. portrait is a 9:16 Short: viewport 360x640 rendered at 3x into 1080x1920 frames, so YouTube shows it as a Short; the script states that viewport, sets no other deviceScaleFactor and no scene viewport. The overlay lays its banner and end card out for the narrow frame."
+    },
     "fps": { "type": "integer", "minimum": 1 },
     "pacing": {
       "type": "object",
@@ -903,6 +908,54 @@
                 "description": "Before the step acts, scroll so this element's top edge sits a small margin below the top of the viewport, so the frame starts at it."
               },
               "pauseMs": { "type": "number", "minimum": 0 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "callToAction" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action"],
+            "description": "The moment the task's main action starts. The recorder draws the banner \"Do this now: submit.diyaccounting.co.uk/go/<the script's name>\" and narrates that the link is below; the words come from scripts/lib/video/engagement.js, and the same link is the first line of the video's description in videos/publish.json. Place it on a page the viewer sees, in a scene that is neither off camera nor fast-forwarded. One per script.",
+            "properties": {
+              "action": {},
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "subscribeAsk" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action"],
+            "description": "The one ask at the end, after the filed result shows. The recorder draws the banner \"If this helped, subscribe for the next filing\" and narrates it, on screen for 3 to 5 seconds; the words come from scripts/lib/video/engagement.js. Place it in a scene that is neither off camera nor fast-forwarded, after the callToAction step. One per script.",
+            "properties": {
+              "action": {},
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "nextVideo" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action"],
+            "description": "The start of the last chapter. The recorder shows the lower third \"Next: <title>\" for 4 seconds, with no narration; the next video is the one after this script's on its first path in infra/google/gcp/youtube.toml (scripts/lib/video/paths.js). After the callToAction step and before the subscribeAsk step.",
+            "properties": {
+              "action": {},
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "endCard" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action"],
+            "description": "The end card, the last step of the script: 14 seconds that, with the script's final hold, give YouTube's end screen 10 to 20 seconds. It names the next video on the path and the path's playlist, and leaves clear the zones in scripts/lib/video/engagement.js END_CARD_ZONES where YouTube Studio places the next video, the playlist and Subscribe. Not for a portrait Short, which has no end screen.",
+            "properties": {
+              "action": {},
               "note": { "type": "string" }
             }
           }

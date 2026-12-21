@@ -58,6 +58,10 @@ const STEP_GROUP = {
   companiesHouseAuthorise: 2,
   submitReturn: 2,
   caption: null,
+  callToAction: null,
+  subscribeAsk: null,
+  nextVideo: null,
+  endCard: null,
   hold: null,
   still: null,
 };

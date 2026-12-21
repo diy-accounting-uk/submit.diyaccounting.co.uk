@@ -159,6 +159,7 @@
       "chapter": "Which company?",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": {
@@ -782,6 +783,7 @@
           "keyWord": "1",
           "instruction": "Read the result to check that HMRC accepted return 1."
         },
+        { "action": "nextVideo" },
         {
           "action": "await",
           "until": "#returnResult:has-text('HMRC accepted the Company Tax Return 2 of 2')",
@@ -833,7 +835,9 @@
         {
           "action": "hold",
           "ms": 2500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

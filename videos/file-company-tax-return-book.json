@@ -158,6 +158,7 @@
       "chapter": "Which company?",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": {
@@ -453,7 +454,7 @@
       "steps": [
         {
           "action": "await",
-          "until": "#returnResult:has-text('ACCEPTED')",
+          "until": "#returnOutcome.outcome--ok #returnResult",
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
           "caption": "The simulator accepts the return.",
@@ -461,6 +462,7 @@
           "keyWord": "accepts",
           "instruction": "Read the result to check that HMRC accepted the return."
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#returnIrmark",
@@ -545,7 +547,9 @@
           "headline": "Kept on your receipts",
           "keyWord": "receipts",
           "instruction": "Check that your copy stays on the Receipts page."
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

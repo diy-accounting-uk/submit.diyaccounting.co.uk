@@ -9,6 +9,7 @@
 
 import { captionTextForStep } from "./captions.js";
 import { formatChapterLines } from "./chapters.js";
+import { isGoLink } from "./engagement.js";
 
 export const SUBMIT_ORIGIN = "https://submit.diyaccounting.co.uk";
 export const TAGGED_HOSTS = ["submit.diyaccounting.co.uk", "spreadsheets.diyaccounting.co.uk", "diya-gl.co.uk"];
@@ -48,7 +49,8 @@ export function taggedLink(url, campaign) {
 
 /**
  * Every link in the text to submit.diyaccounting.co.uk, spreadsheets.diyaccounting.co.uk or
- * diya-gl.co.uk, tagged with the campaign.
+ * diya-gl.co.uk, tagged with the campaign. A /go/ short link stays as written: it reads the same as
+ * the banner in the video, and its own page adds the tag.
  *
  * @param {string} text
  * @param {string} campaign
@@ -58,12 +60,14 @@ export function tagOwnSiteLinks(text, campaign) {
   return text.replace(OWN_SITE_LINK_PATTERN, (match) => {
     const ending = match.match(SENTENCE_END)?.[0] ?? "";
     const link = ending ? match.slice(0, -ending.length) : match;
+    if (isGoLink(link)) return match;
     return `${taggedLink(link, campaign)}${ending}`;
   });
 }
 
 /**
- * The text with its first Submit link sent to the landing path, keeping that link's query.
+ * The text with its first Submit link sent to the landing path, keeping that link's query. A /go/
+ * short link is passed over: it already leads to the landing path.
  *
  * @param {string} text
  * @param {string} landingPath - a path under web/public, such as "/confirmation-statement.html"
@@ -72,7 +76,7 @@ export function tagOwnSiteLinks(text, campaign) {
 export function withLandingPath(text, landingPath) {
   let replaced = false;
   return text.replace(OWN_SITE_LINK_PATTERN, (match) => {
-    if (replaced || !match.startsWith(SUBMIT_ORIGIN)) return match;
+    if (replaced || !match.startsWith(SUBMIT_ORIGIN) || isGoLink(match)) return match;
     replaced = true;
     const ending = match.match(SENTENCE_END)?.[0] ?? "";
     const parsed = new URL(ending ? match.slice(0, -ending.length) : match);
