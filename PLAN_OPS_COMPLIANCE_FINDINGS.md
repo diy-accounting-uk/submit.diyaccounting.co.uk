@@ -13,7 +13,7 @@
 
 ## Status
 
-Started 2026-12-18. CMP1 to CMP6 are merged (PR #969 `1ec3df60`, PR #971), and both runs read PASS on prod on 2026-12-18. CMP4F and CMP5F are the open tasks, held for the operator's word. The reports are for the reply to HMRC on Initiate payment (OPAY2). The fraud prevention header status report is `../private.diyaccounting.co.uk/hmrc/vat/FPH_STATUS_2026-12-18.md`.
+Started 2026-12-18. CMP1 to CMP6 are merged (PR #969 `1ec3df60`, PR #971), and both runs read PASS on prod on 2026-12-18. CMP5F is the open task, held for the operator's word; CMP4F is dropped (operator, 2026-12-21), and the missing SRI on `page-chrome.js` stays an accepted risk in `.zap-rules.tsv`. The reports are for the reply to HMRC on Initiate payment (OPAY2). The fraud prevention header status report is `../private.diyaccounting.co.uk/hmrc/vat/FPH_STATUS_2026-12-18.md`.
 
 ## The runs
 
@@ -25,7 +25,6 @@ CMP1 to CMP6 (the fixes of the ESLint, axe and ZAP base-uri findings, the two ac
 
 ## Held off the board
 
-The proper fixes behind the two accepted risks wait for the operator's word:
+The proper fix behind the Swagger UI accepted risk waits for the operator's word:
 
-- CMP4F: put an `integrity` hash on the `page-chrome.js` script tag of every page at build time (196 pages), changed with each edit of the file.
 - CMP5F: build the Swagger UI bundle with DOMPurify 3.5.1 or later, or take a Swagger UI release that requires it.
