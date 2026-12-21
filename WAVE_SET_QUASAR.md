@@ -42,8 +42,7 @@ The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../pri
   - TD44: the session deletes the `refs/remotes/cloud-*` refs after the set's last landing, because each landing writes new ones. Then the operator runs `git gc --prune=now`.
   - YT10, YT24, YT21: the thumbnail, title and playlist syncs to YouTube, each after its dry run (operator, 2026-12-21: "Yes to all of quartz's").
   - NMK1: the count of typed VAT filings through the Athena lake, never a table scan, and the email draft for ONMK1.
-  - DGC1: diya-gl 1.2.120 against a cache that 1.2.119 filled.
-  - OWB1: private PR #172 through `/auto-merge`, the `tools/books` pin to diya-gl 1.2.120, the export.
+  - OWB1: the `tools/books` pin to diya-gl 1.2.120, the export.
 - These board tasks move here from wave sets pulsar and quartz, whose "After the deploy" steps they were.
 - Left out: none.
 
@@ -79,6 +78,12 @@ No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts tab
 
 State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, erasure garnet, snapshot harbour, assist indigo, locks jasper, videos cyclone, rec1 kestrel, rec2 lantern, rec3 maple, rec5 nimbus, rec6 onyx, books-meta pebble; donate mistral and receipt jetty (spreadsheets). Integrators: anvil (submit), mistral after TD61 (spreadsheets). Branch: `claude/quasar-w01` in each repository.
 
+Restart state, 2026-12-21 23:50Z. `claude/quasar-w01` (submit) at 06ba6e690c, local only; its tree equals `claude/anvil-integrate-td55-b`.
+- Landed: TD55 (0cadf42244, 06ba6e690c), TD58 (66b157d74a), SEC13 (2b783afdeb), SEC15 (0ba5048dbd), EDG3 (b0ebcedc1a), CMP5F (c336ed3a39), TD51 (f7528d0aa7).
+- With anvil: `integrate-cmp5f-c` (the simulator's API page serves the vendored Swagger UI).
+- Building: cyclone `rec4`, then `frames` (the failing frames of LOOK3, YT4, NMK8 and YT3, cut from their recordings); kestrel `rec1`; lantern `rec2-b`; maple `rec3-b`; nimbus `rec5`; onyx `rec6`; jasper `td57`, then `td60`; mistral `td61`; jetty `nmk19-proof`. Their ci credentials end at about 00:40Z.
+- TD56 has no code change: HMRC's sandbox no longer serves the API to our application (`NEXT.md` TD56).
+
 ## Gates
 
 - W1 wave branch (submit), the integrator's rolling gate:
@@ -88,7 +93,7 @@ State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, 
 - Spreadsheets: `npm test` (the router) with a `PASS` verdict, and the unit tier run five times with no empty `donate.html` read (TD61).
 - Set branch, on the laptop before the push, one at a time:
   - `npx vitest --run app/unit-tests/restoreDrillWorkflow.test.js` (macOS);
-  - `npm run test:hmrcAssistBehaviour-proxy` (TD56): 6 of 6;
+  - `npm run test:hmrcAssistBehaviour-proxy` (TD56): 3 of 6 until HMRC restores the access, the three VAT tests with 404 `MATCHING_RESOURCE_NOT_FOUND`;
   - `npm run test:fileMicroEntityAccountsBehaviour-proxy` (TD57): 20 of 20;
   - `npm run test:postVatReturnBehaviour-proxy` (TD60): each scenario asserts its own message.
 
