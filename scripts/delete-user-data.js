@@ -18,7 +18,8 @@
  * Queries each customer DynamoDB table (`<environment-name>-env-<table>`) by hashedSub partition
  * key (never a scan). HMRC receipts are anonymized (not deleted) for 7-year legal retention.
  * The subscriptions table has no hashedSub key. The ids of the subscription rows come from the
- * analytics lake, and each row is deleted by its key.
+ * analytics lake, and each row is deleted by its key. A restored copy of the subscriptions table
+ * is scanned for the rows instead; a table with a live customer table's name is never scanned.
  *
  * Usage:
  *   node scripts/delete-user-data.js <environment-name> --user-sub <sub> [--confirm]
@@ -29,6 +30,7 @@
  * hashed sub and the time, nothing else, so a restore can delete the person's data again.
  * --restored-table deletes again from one restored table only (target, restored from source)
  * and writes no record; the restore scripts run it for each erasure after their recovery point.
+ * A restored table that the run cannot search is named as not searched (notSearched in the JSON).
  *
  * Options:
  *   --user-sub <sub>       User sub (will be hashed with all salt versions)
@@ -46,7 +48,7 @@
  */
 
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, QueryCommand, DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, QueryCommand, ScanCommand, DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { pathToFileURL } from "node:url";
 
 const ANONYMIZED_PARTITION = "DELETED";
@@ -191,15 +193,49 @@ export async function lakeExistsInAccount({ environmentName }) {
 }
 
 /**
- * Delete subscription rows by key. The key is `stripe#<subscription id>`.
+ * Delete subscription rows by their partition keys.
  */
-export async function deleteSubscriptions(docClient, tableName, subscriptionIds) {
+export async function deleteSubscriptions(docClient, tableName, pks) {
   let deleted = 0;
-  for (const subscriptionId of subscriptionIds) {
-    await docClient.send(new DeleteCommand({ TableName: tableName, Key: { pk: `stripe#${subscriptionId}` } }));
+  for (const pk of pks) {
+    await docClient.send(new DeleteCommand({ TableName: tableName, Key: { pk } }));
     deleted++;
   }
   return deleted;
+}
+
+/**
+ * Whether the name is one that a deployed environment gives a customer table, in any
+ * environment. A restore into a new account under the same name counts as live.
+ */
+export function isLiveCustomerTable(tableName) {
+  const suffix = /-env-(.+)$/.exec(tableName)?.[1];
+  return ["subscriptions", "passes", ...TABLE_DEFS.map((tableDef) => tableDef.suffix)].includes(suffix);
+}
+
+/**
+ * The partition keys of the hashed subs' subscription rows in a restored copy, by a filtered scan.
+ * Refuses a live customer table.
+ */
+export async function scanRestoredSubscriptions({ docClient, tableName, hashedSubs }) {
+  if (isLiveCustomerTable(tableName)) throw new Error(`${tableName} is a live customer table, which is never scanned`);
+  const values = Object.fromEntries(hashedSubs.map((hashedSub, index) => [`:h${index}`, hashedSub]));
+  const pks = [];
+  let lastEvaluatedKey = undefined;
+  do {
+    const page = await docClient.send(
+      new ScanCommand({
+        TableName: tableName,
+        FilterExpression: `hashedSub IN (${Object.keys(values).join(", ")})`,
+        ExpressionAttributeValues: values,
+        ProjectionExpression: "pk",
+        ExclusiveStartKey: lastEvaluatedKey,
+      }),
+    );
+    pks.push(...(page.Items || []).map((item) => item.pk));
+    lastEvaluatedKey = page.LastEvaluatedKey;
+  } while (lastEvaluatedKey);
+  return pks;
 }
 
 // The AWS SDK app id a test-user purge's salt read carries in its user agent ("app/<id>"). The
@@ -352,25 +388,37 @@ export async function deleteUserData({
     : restoredTable.source === subscriptionsTable
       ? restoredTable.target
       : null;
-  // A restore's second deletion can run in a new account with no lake yet: the subscriptions
-  // lookup is skipped there with a line saying so, and every other table's rows are still deleted.
-  const lakeMissing = subscriptionsTarget && restoredTable && !testUserPurge && !(await lakeExists({ environmentName }));
+  const scansRestoredCopy = Boolean(subscriptionsTarget && restoredTable && !isLiveCustomerTable(subscriptionsTarget));
+  // A restore under the live table's name can run in a new account with no lake yet: the
+  // subscriptions lookup is skipped there with a line saying so, and every other table's rows are
+  // still deleted.
+  const lakeMissing =
+    subscriptionsTarget && restoredTable && !scansRestoredCopy && !testUserPurge && !(await lakeExists({ environmentName }));
   if (lakeMissing) {
     summary.tables.subscriptions = { found: 0, action: "delete", skipped: "no lake in this account" };
     const line = `  subscriptions: skipped, no ${environmentName}-env-analytics lake in this account to find the rows by`;
     if (jsonOutput) console.error(line);
     else console.log(line);
   } else if (subscriptionsTarget) {
-    const subscriptionIds = testUserPurge ? [] : await lookupSubscriptionIds({ environmentName, hashedSubs });
-    summary.tables.subscriptions = { found: subscriptionIds.length, action: "delete" };
-    if (!jsonOutput) {
-      console.log(`  subscriptions: ${subscriptionIds.length} item(s) [delete]`);
+    let pks = [];
+    if (scansRestoredCopy) {
+      pks = await scanRestoredSubscriptions({ docClient, tableName: subscriptionsTarget, hashedSubs });
+    } else if (!testUserPurge) {
+      pks = (await lookupSubscriptionIds({ environmentName, hashedSubs })).map((subscriptionId) => `stripe#${subscriptionId}`);
     }
-    if (confirm && subscriptionIds.length > 0) {
-      const count = await deleteSubscriptions(docClient, subscriptionsTarget, subscriptionIds);
+    summary.tables.subscriptions = { found: pks.length, action: "delete" };
+    if (!jsonOutput) {
+      console.log(`  subscriptions: ${pks.length} item(s) [delete]`);
+    }
+    if (confirm && pks.length > 0) {
+      const count = await deleteSubscriptions(docClient, subscriptionsTarget, pks);
       summary.tables.subscriptions.processed = count;
       summary.totals.deleted += count;
     }
+  }
+
+  if (restoredTable && Object.values(summary.tables).every((table) => table.skipped)) {
+    summary.notSearched = summary.tables.subscriptions?.skipped ?? `the erasure does not cover ${restoredTable.source}`;
   }
 
   // The erasure record, written once the data has gone. A restore's second deletion writes none,
@@ -396,6 +444,8 @@ export async function deleteUserData({
     console.log("");
     if (!confirm) {
       console.log("DRY RUN - no data was modified. Add --confirm to execute.");
+    } else if (summary.notSearched) {
+      console.log(`${restoredTable.target}: not searched, ${summary.notSearched}. Nothing was deleted.`);
     } else {
       console.log(`Deleted: ${summary.totals.deleted} item(s)`);
       console.log(`Anonymized: ${summary.totals.anonymized} receipt(s)`);
