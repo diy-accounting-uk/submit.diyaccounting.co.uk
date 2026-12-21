@@ -72,6 +72,7 @@
       "chapter": "The workbook",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "Home!C8",
@@ -291,6 +292,7 @@
       "chapter": "The tax year",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetPoint",
           "cell": "Profit & Loss Acc!A4",
@@ -304,7 +306,9 @@
         {
           "action": "hold",
           "ms": 5000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

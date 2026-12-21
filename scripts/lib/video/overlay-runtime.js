@@ -38,6 +38,8 @@
     trailCanvas,
     trailCtx,
     headlineBox,
+    bannerBox,
+    endCardEl,
     chapterLabel,
     heartbeatEl,
     timerPill,
@@ -96,6 +98,17 @@
       "font:700 30px/38px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
       "opacity:0;transition:opacity 220ms ease;white-space:normal;";
     root.appendChild(headlineBox);
+
+    // The banner speaks to the viewer, not about the page: a wide box across the lower third, kept
+    // above the strip where YouTube draws its controls, and wide enough for a web address on one line.
+    bannerBox = document.createElement("div");
+    bannerBox.setAttribute("data-svc-banner", "");
+    bannerBox.style.cssText =
+      "position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:88%;padding:16px 28px;border-radius:10px;" +
+      `background:rgba(12,14,18,0.9);border:1px solid rgba(255,255,255,0.3);border-bottom:4px solid ${ACCENT};` +
+      "font:700 34px/44px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
+      "opacity:0;transition:opacity 220ms ease;white-space:normal;";
+    root.appendChild(bannerBox);
 
     timerPill = document.createElement("div");
     timerPill.setAttribute("data-svc-timer", "");
@@ -359,6 +372,76 @@
     log("headline", { text, keyWord: keyLower, placement });
   }
 
+  // An empty text hides the banner. A text "<label>: <web address>" shows the label on its own line
+  // and lets the address wrap only after a slash, so a hyphenated video id is never split.
+  function banner(text) {
+    ensureDom();
+    if (!root) return log("banner-skipped-not-ready", { text });
+    bannerBox.textContent = "";
+    const parts = (text || "").match(/^(.+?:) (\S+\/\S*)$/);
+    if (parts) {
+      const label = document.createElement("div");
+      label.textContent = parts[1];
+      bannerBox.appendChild(label);
+      const address = document.createElement("div");
+      parts[2].split(/(?<=\/)/).forEach((segment) => {
+        const piece = document.createElement("span");
+        piece.style.whiteSpace = "nowrap";
+        piece.textContent = segment;
+        address.appendChild(piece);
+        address.appendChild(document.createElement("wbr"));
+      });
+      bannerBox.appendChild(address);
+    } else {
+      bannerBox.textContent = text || "";
+    }
+    bannerBox.style.opacity = text ? "1" : "0";
+    log("banner", { text: text || null });
+  }
+
+  // The end card covers the frame, with its zones left empty for the end screen elements YouTube
+  // Studio places over them. Each zone's label sits just outside it: under the video and the
+  // playlist, beside the subscribe button. A null content takes the card down.
+  function endCard(content) {
+    ensureDom();
+    if (!root) return log("end-card-skipped-not-ready", null);
+    if (endCardEl) endCardEl.remove();
+    endCardEl = null;
+    if (!content) return log("end-card", null);
+    endCardEl = document.createElement("div");
+    endCardEl.setAttribute("data-svc-endcard", "");
+    endCardEl.style.cssText = "position:absolute;inset:0;background:#0c0e12;color:#fff;";
+    const heading = document.createElement("div");
+    heading.textContent = content.heading;
+    heading.style.cssText =
+      "position:absolute;left:0;right:0;top:8%;text-align:center;font:700 52px/64px -apple-system,Segoe UI,Roboto,sans-serif;";
+    endCardEl.appendChild(heading);
+    const { video, playlist, subscribe } = content.zones;
+    const label = (text, css) => {
+      const el = document.createElement("div");
+      el.textContent = text;
+      el.style.cssText = `position:absolute;font:600 30px/38px -apple-system,Segoe UI,Roboto,sans-serif;color:#e8ecf2;${css}`;
+      endCardEl.appendChild(el);
+    };
+    // A faint outline only: the inside stays clear for the element YouTube draws over it.
+    const outline = (zone, radius) => {
+      const el = document.createElement("div");
+      el.style.cssText =
+        `position:absolute;left:${zone.left}%;top:${zone.top}%;width:${zone.width}%;height:${zone.height}%;` +
+        `border:2px solid rgba(255,255,255,0.14);border-radius:${radius};box-sizing:border-box;`;
+      endCardEl.appendChild(el);
+    };
+    outline(video, "12px");
+    outline(playlist, "12px");
+    outline(subscribe, "50%");
+    const under = (zone) => `left:${zone.left}%;width:${zone.width}%;top:${zone.top + zone.height + 2}%;text-align:center;`;
+    label(content.labels.video, under(video));
+    label(content.labels.playlist, under(playlist));
+    label(content.labels.subscribe, `left:${subscribe.left + subscribe.width + 1.5}%;top:${subscribe.top + subscribe.height / 2 - 2.5}%;`);
+    root.appendChild(endCardEl);
+    log("end-card", { heading: content.heading });
+  }
+
   function chapter(text) {
     ensureDom();
     if (!root) return log("chapter-skipped-not-ready", { text });
@@ -620,6 +703,8 @@
     typeChar,
     highlight,
     headline,
+    banner,
+    endCard,
     chapter,
     timerStart,
     timerSetCompressing,

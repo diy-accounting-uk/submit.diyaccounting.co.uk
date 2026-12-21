@@ -71,6 +71,7 @@
           "url": "/bst.html",
           "waitFor": "#new-book-btn"
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": {
@@ -222,6 +223,7 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -254,7 +256,8 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" }
       ]
     }
   ]

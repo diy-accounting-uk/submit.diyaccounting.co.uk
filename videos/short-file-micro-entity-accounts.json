@@ -112,6 +112,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -356,6 +357,7 @@
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#filingResult",
@@ -393,7 +395,8 @@
         {
           "action": "still",
           "name": "short-file-micro-entity-accounts-result"
-        }
+        },
+        { "action": "subscribeAsk" }
       ]
     }
   ]

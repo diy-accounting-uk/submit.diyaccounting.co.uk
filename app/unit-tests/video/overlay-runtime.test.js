@@ -19,7 +19,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { WAIT_TIMER_ATTRIBUTE } from "../../../scripts/lib/video/stepStill.js";
+import { BANNER_ATTRIBUTE, END_CARD_ATTRIBUTE, WAIT_TIMER_ATTRIBUTE } from "../../../scripts/lib/video/stepStill.js";
+import { END_CARD_ZONES, endCardContent } from "../../../scripts/lib/video/engagement.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const runtimeSource = fs.readFileSync(path.join(__dirname, "../../../scripts/lib/video/overlay-runtime.js"), "utf8");
@@ -231,6 +232,47 @@ describe("overlay-runtime.js", () => {
     const word = findByText(globalThis.document.documentElement, "permission");
     expect(word).not.toBeNull();
     expect(word.style.color).toBe("#ffd166");
+  });
+
+  test("banner() puts the label on its own line, lets the address wrap only after a slash, and hides on an empty text", () => {
+    const svc = loadRuntime();
+    svc.banner("Do this now: submit.diyaccounting.co.uk/go/file-company-tax-return-with-accounts");
+
+    const label = findByText(globalThis.document.documentElement, "Do this now:");
+    expect(label).not.toBeNull();
+    const box = label.parentNode;
+    expect(box.attributes).toHaveProperty(BANNER_ATTRIBUTE);
+    expect(box.style.opacity).toBe("1");
+    const pieces = box.children[1].children.filter((child) => child.tagName === "span");
+    expect(pieces.map((piece) => piece.textContent)).toEqual([
+      "submit.diyaccounting.co.uk/",
+      "go/",
+      "file-company-tax-return-with-accounts",
+    ]);
+    expect(pieces.every((piece) => piece.style.whiteSpace === "nowrap")).toBe(true);
+
+    svc.banner("");
+    expect(box.style.opacity).toBe("0");
+  });
+
+  test("endCard() covers the frame with its labels outside the clear zones, and comes down on null", () => {
+    const svc = loadRuntime();
+    const content = endCardContent({ playlist: { title: "VAT returns" }, next: { title: "View a submitted VAT return" } });
+    svc.endCard(content);
+
+    const heading = findByText(globalThis.document.documentElement, "What to do next");
+    const card = heading.parentNode;
+    expect(card.attributes).toHaveProperty(END_CARD_ATTRIBUTE);
+    const videoLabel = findByText(card, "Next: View a submitted VAT return");
+    expect(videoLabel.style.cssText).toContain(`top:${END_CARD_ZONES.video.top + END_CARD_ZONES.video.height + 2}%`);
+    expect(findByText(card, "The playlist: VAT returns")).not.toBeNull();
+    expect(findByText(card, "Subscribe for the next filing")).not.toBeNull();
+    const outlines = card.children.filter((child) => !child.textContent);
+    expect(outlines).toHaveLength(3);
+    expect(outlines.every((outline) => outline.children.length === 0)).toBe(true);
+
+    svc.endCard(null);
+    expect(card.parentNode).toBe(null);
   });
 
   test("timerStart() shows the wait timer on the element the step still hides", () => {

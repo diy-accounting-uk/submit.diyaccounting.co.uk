@@ -454,6 +454,11 @@ app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {
   res.sendFile(path.join(__dirname, "../../web/public", req.params[0] ? "cy" : "", "companies-house/companySearch.html"));
 });
 
+// Every video's short link is one page, as the edge's page router serves it.
+app.get(/^\/go\/[^.]*$/, (req, res) => {
+  res.sendFile(path.join(__dirname, "../../web/public", "go/index.html"));
+});
+
 app.use(express.static(path.join(__dirname, "../../web/public"), { dotfiles: "allow" }));
 
 // Register mock OAuth routes in mock/simulator auth environments

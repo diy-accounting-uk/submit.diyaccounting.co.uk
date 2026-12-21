@@ -72,6 +72,7 @@
       "chapter": "Choose the package",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "OpenAccounts!E2",
@@ -644,6 +645,7 @@
       "chapter": "A December year end",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetPoint",
           "cell": "OpenAccounts!E2",
@@ -657,7 +659,9 @@
         {
           "action": "hold",
           "ms": 5000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

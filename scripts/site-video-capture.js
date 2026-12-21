@@ -45,11 +45,15 @@ import { groupFor, pauseForGroup, residualAfterWait, captionMinMs, compressionFo
 import {
   installOverlay,
   headline as overlayHeadline,
+  banner as overlayBanner,
+  endCard as overlayEndCard,
   chapter as overlayChapter,
   suppress as overlaySuppress,
   readEvents,
 } from "./lib/video/overlay.js";
 import { executeAction, formSectionOf, SceneStepError } from "./lib/video/actions.js";
+import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
+import { loadNextOnPath } from "./lib/video/paths.js";
 import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
 import { isFastForward } from "./lib/video/fastForward.js";
 import { createCapture } from "./lib/video/capture.js";
@@ -327,7 +331,11 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const scriptPath = path.resolve(args.script);
   const rawScript = JSON.parse(fs.readFileSync(scriptPath, "utf8"));
-  const script = validateScript(rawScript);
+  // The engagement steps play as caption and hold steps with a banner or an end card, so everything
+  // after this line sees only steps it already knows. The "Next:" line and the end card name the next
+  // video on the path that youtube.toml gives this one.
+  const validScript = validateScript(rawScript);
+  const script = expandEngagementSteps(validScript, needsPath(validScript) ? loadNextOnPath(validScript.name) : null);
 
   // A scene script whose target is not the submit site at all (an MCP Inspector session, say)
   // names the local app it needs in "localApp": a command, the url its web UI serves once it is
@@ -674,8 +682,12 @@ async function main() {
                 ? await resolveCaptionHold(step.text, scene.id)
                 : { minMs: step.holdMs || captionMinMs(step.text, script.captions), audioPath: null };
             if (hold.audioPath) narrationClips.push({ path: hold.audioPath, startMs });
-            const minMs = hold.minMs;
+            const minMs = (step.banner || step.endCard) && !fastForward ? Math.max(hold.minMs, step.bannerMinMs ?? 0) : hold.minMs;
+            if (step.banner && !fastForward) await overlayBanner(page, step.banner);
+            // The end card stays up through the final hold: it is the video's last frames.
+            if (step.endCard && !fastForward) await overlayEndCard(page, step.endCard);
             await new Promise((resolve) => setTimeout(resolve, minMs));
+            if (step.banner && !fastForward) await overlayBanner(page, "");
             captionEvents.push({
               startMs,
               text: step.text,
@@ -685,7 +697,10 @@ async function main() {
             });
           }
         } else if (step.action === "hold") {
+          const showBanner = step.banner && !fastForward && !offCamera;
+          if (showBanner) await overlayBanner(page, step.banner);
           await new Promise((resolve) => setTimeout(resolve, fastForward || offCamera ? 0 : step.ms));
+          if (showBanner) await overlayBanner(page, "");
         } else if (step.action === "still") {
           if (!fastForward && !offCamera) {
             const clip = step.crop ? await stillClip(page, step.crop, currentViewport) : null;

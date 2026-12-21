@@ -27,6 +27,8 @@ import path from "path";
 import { spawnSync } from "child_process";
 import { pathToFileURL } from "url";
 import { validateScript } from "./lib/video/scriptSchema.js";
+import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
+import { loadNextOnPath } from "./lib/video/paths.js";
 import { resolveFfmpegBinary } from "./lib/video/encode.js";
 import { checkResolution, checkTimings, checkTimerMarkers, checkTypingCadence } from "./lib/video/checks.js";
 import { captionMinMs, groupFor, pauseForGroup } from "./lib/video/pacing.js";
@@ -129,7 +131,7 @@ export function checkFinalCaptionTail(timelineSteps, script) {
 export function estimateTimeline(script) {
   const steps = [];
   let clockMs = 0;
-  for (const scene of script.scenes) {
+  for (const scene of expandEngagementSteps(script, needsPath(script) ? loadNextOnPath(script.name) : null).scenes) {
     const offCamera = Boolean(scene.offCamera);
     const fastForward = Boolean(scene.fastForward);
     (scene.steps || []).forEach((step, stepIndex) => {
@@ -137,7 +139,8 @@ export function estimateTimeline(script) {
       if (!offCamera && !fastForward) {
         let durationMs = 0;
         if (step.action === "hold") durationMs = step.ms;
-        else if (step.action === "caption") durationMs = step.holdMs || captionMinMs(step.text, script.captions);
+        else if (step.action === "caption")
+          durationMs = Math.max(step.holdMs || captionMinMs(step.text, script.captions), step.bannerMinMs ?? 0);
         else {
           const group = groupFor(step.action);
           if (group) durationMs = pauseForGroup(group, script.pacing);

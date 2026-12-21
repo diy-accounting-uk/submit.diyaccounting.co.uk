@@ -159,6 +159,7 @@
       "chapter": "Which company?",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": {
@@ -601,6 +602,7 @@
       "chapter": "The outcome",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "companiesHouseAskAgain",
           "until": "#companiesHouseOutcome:has-text('Companies House accepted the accounts')",
@@ -704,7 +706,9 @@
         {
           "action": "hold",
           "ms": 2500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

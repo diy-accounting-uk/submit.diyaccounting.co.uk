@@ -67,8 +67,8 @@
 // them with the live video's own categoryId, because videos.update replaces the whole snippet.
 //
 // --sync-channel does the same for the channel description and the playlists that
-// infra/google/gcp/youtube.toml declares: one playlist per family, its videos taken from
-// publish.json. Nothing is written until --apply is also given.
+// infra/google/gcp/youtube.toml declares: one playlist per family, its videos in the order of
+// its path. Nothing is written until --apply is also given.
 
 //
 // --caption-only uploads the caption file of each named entry to the video id already recorded
@@ -87,6 +87,7 @@ import { SecretsManagerClient, GetSecretValueCommand, UpdateSecretCommand, Creat
 import { copyVideosManifest } from "./copy-videos-manifest.js";
 import { readPipelineVersion } from "./lib/video/pipelineVersion.js";
 import { chapterLinesOf, tagOwnSiteLinks, withLandingPath, withoutChapterLines } from "./lib/video/youtubeMetadata.js";
+import { playlistsOf } from "./lib/video/paths.js";
 
 export const PUBLISH_LIST_PATH = path.resolve("videos/publish.json");
 export const CONFIG_PATH = "infra/google/gcp/youtube.toml";
@@ -107,7 +108,7 @@ export const CHANNEL_CAMPAIGN = "channel";
  *
  * @param {string} tomlString
  * @returns {{channelHandle: string, quotaProject: string, clientSecretName: string, refreshTokenSecretName: string,
- *   channelDescription: string|null, playlists: Array<{key: string, title: string, description: string, groups: string[], ids: string[]}>}}
+ *   channelDescription: string|null, playlists: Array<{key: string, title: string, description: string, path: string[]}>}}
  */
 export function parseConfig(tomlString) {
   const parsed = TOML.parse(tomlString);
@@ -118,16 +119,7 @@ export function parseConfig(tomlString) {
   if (!channelHandle || !quotaProject || !clientSecretName || !refreshTokenSecretName) {
     throw new Error("youtube.toml is missing [channel].handle, [channel].quota_project, [secrets].oauth_client or [secrets].refresh_token");
   }
-  const playlists = (parsed.playlists ?? []).map((playlist) => {
-    if (!playlist.key || !playlist.title) throw new Error("youtube.toml: each [[playlists]] needs a key and a title");
-    return {
-      key: playlist.key,
-      title: playlist.title,
-      description: playlist.description ?? "",
-      groups: playlist.groups ?? [],
-      ids: playlist.ids ?? [],
-    };
-  });
+  const playlists = playlistsOf(parsed);
   const channelDescription = parsed.channel?.description ?? null;
   return { channelHandle, quotaProject, clientSecretName, refreshTokenSecretName, channelDescription, playlists };
 }
@@ -1123,13 +1115,14 @@ export function youtubeApi({ accessToken, quotaProject = resolveQuotaProject(), 
     updatePlaylist: (playlist) => call("PUT", `${PLAYLISTS_ENDPOINT}?part=snippet`, playlist),
     listPlaylistItems: (playlistId) => listAll(`${PLAYLIST_ITEMS_ENDPOINT}?part=snippet&playlistId=${playlistId}`),
     insertPlaylistItem: (item) => call("POST", `${PLAYLIST_ITEMS_ENDPOINT}?part=snippet`, item),
+    updatePlaylistItem: (item) => call("PUT", `${PLAYLIST_ITEMS_ENDPOINT}?part=snippet`, item),
     deletePlaylistItem: (id) => call("DELETE", `${PLAYLIST_ITEMS_ENDPOINT}?id=${id}`),
   };
 }
 
 /**
- * The video ids of each declared playlist, in publish.json order: every published entry with a
- * videoId whose group is one of the playlist's groups or whose id the playlist names.
+ * The video ids of each declared playlist, in the order of its path: every entry the path names
+ * that is published and has a videoId.
  *
  * @returns {Record<string, string[]>} video ids keyed by playlist key
  */
@@ -1137,12 +1130,32 @@ export function playlistMembers({ list, playlists }) {
   return Object.fromEntries(
     playlists.map((playlist) => [
       playlist.key,
-      list.videos
-        .filter((entry) => entry.publish === true && entry.videoId)
-        .filter((entry) => playlist.groups.includes(entry.group) || playlist.ids.includes(entry.id))
+      playlist.path
+        .map((id) => list.videos.find((entry) => entry.id === id))
+        .filter((entry) => entry && entry.publish === true && entry.videoId)
         .map((entry) => entry.videoId),
     ]),
   );
+}
+
+// The moves that put a live playlist's kept items in the order of its members: each member in turn
+// is inserted at, or moved to, its own position, so the items before it are already in place.
+function orderChanges(playlist, live, members, keptItems) {
+  const changes = [];
+  const order = keptItems.map((item) => item.snippet.resourceId.videoId);
+  members.forEach((videoId, position) => {
+    if (order[position] === videoId) return;
+    const at = order.indexOf(videoId);
+    if (at === -1) {
+      changes.push({ kind: "insert-item", key: playlist.key, playlistId: live.id, videoId, position });
+    } else {
+      const item = keptItems.find((candidate) => candidate.snippet.resourceId.videoId === videoId);
+      changes.push({ kind: "position-item", key: playlist.key, playlistId: live.id, playlistItemId: item.id, videoId, position });
+      order.splice(at, 1);
+    }
+    order.splice(position, 0, videoId);
+  });
+  return changes;
 }
 
 /**
@@ -1151,7 +1164,7 @@ export function playlistMembers({ list, playlists }) {
  * tested; the calls that read the live channel are not.
  *
  * @returns {Array<object>} each with a kind: channel-description, insert-playlist, update-playlist,
- *   insert-item or delete-item
+ *   delete-item, insert-item or position-item
  */
 export function planChannelSync({ list, channelDescription, playlists, liveChannel, livePlaylists, liveItemsByPlaylistId }) {
   const plan = [];
@@ -1173,14 +1186,12 @@ export function planChannelSync({ list, channelDescription, playlists, liveChann
     if ((live.snippet.description ?? "") !== description) {
       plan.push({ kind: "update-playlist", key: playlist.key, playlistId: live.id, title: playlist.title, description });
     }
-    const liveItems = liveItemsByPlaylistId[live.id] ?? [];
-    const liveVideoIds = liveItems.map((item) => item.snippet?.resourceId?.videoId);
-    for (const videoId of members.filter((id) => !liveVideoIds.includes(id))) {
-      plan.push({ kind: "insert-item", key: playlist.key, playlistId: live.id, videoId });
-    }
+    const liveItems = [...(liveItemsByPlaylistId[live.id] ?? [])].sort((a, b) => (a.snippet?.position ?? 0) - (b.snippet?.position ?? 0));
     for (const item of liveItems.filter((candidate) => !members.includes(candidate.snippet?.resourceId?.videoId))) {
       plan.push({ kind: "delete-item", key: playlist.key, playlistItemId: item.id, videoId: item.snippet?.resourceId?.videoId });
     }
+    const keptItems = liveItems.filter((candidate) => members.includes(candidate.snippet?.resourceId?.videoId));
+    plan.push(...orderChanges(playlist, live, members, keptItems));
   }
   return plan;
 }
@@ -1215,8 +1226,21 @@ export async function applyChannelSync({ plan, liveChannel, api, log = console.l
       log(`playlist ${change.title} description updated`);
     } else if (change.kind === "insert-item") {
       const playlistId = change.playlistId ?? playlistIdByKey[change.key];
-      await api.insertPlaylistItem({ snippet: { playlistId, resourceId: { kind: "youtube#video", videoId: change.videoId } } });
+      const resourceId = { kind: "youtube#video", videoId: change.videoId };
+      await api.insertPlaylistItem({
+        snippet: { playlistId, resourceId, ...(change.position === undefined ? {} : { position: change.position }) },
+      });
       log(`playlist ${change.key}: added https://youtu.be/${change.videoId}`);
+    } else if (change.kind === "position-item") {
+      await api.updatePlaylistItem({
+        id: change.playlistItemId,
+        snippet: {
+          playlistId: change.playlistId,
+          resourceId: { kind: "youtube#video", videoId: change.videoId },
+          position: change.position,
+        },
+      });
+      log(`playlist ${change.key}: moved https://youtu.be/${change.videoId} to position ${change.position + 1}`);
     } else if (change.kind === "delete-item") {
       await api.deletePlaylistItem(change.playlistItemId);
       log(`playlist ${change.key}: removed https://youtu.be/${change.videoId}`);

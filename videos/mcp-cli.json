@@ -56,6 +56,7 @@
           "headline": "A developer's view",
           "keyWord": "developer's"
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": ".mantine-Switch-root",
@@ -143,6 +144,7 @@
       "chapter": "Working out a VAT return",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -203,7 +205,9 @@
         {
           "action": "hold",
           "ms": 2500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

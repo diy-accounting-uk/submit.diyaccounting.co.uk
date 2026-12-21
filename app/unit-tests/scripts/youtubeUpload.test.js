@@ -7,6 +7,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { isGoLink } from "../../../scripts/lib/video/engagement.js";
 
 import {
   CLIENT_SECRET_NAME,
@@ -567,6 +568,13 @@ describe("parseConfig", () => {
 
   test("throws when a required field is missing", () => {
     expect(() => parseConfig('[channel]\nhandle = "@x"\n')).toThrow(/youtube\.toml/);
+  });
+
+  test("throws when a playlist has no path, or lists a video twice", () => {
+    const base = `[channel]\nhandle = "@x"\nquota_project = "q"\n\n[secrets]\noauth_client = "a"\nrefresh_token = "b"\n\n[[playlists]]\nkey = "vat"\ntitle = "VAT"\n`;
+    expect(() => parseConfig(base)).toThrow(/needs a path/);
+    expect(() => parseConfig(`${base}path = ["a", "a"]\n`)).toThrow(/twice/);
+    expect(parseConfig(`${base}path = ["b", "a"]\n`).playlists).toEqual([{ key: "vat", title: "VAT", description: "", path: ["b", "a"] }]);
   });
 
   test("the module's exported constants match the real repo config", () => {
@@ -1559,7 +1567,9 @@ describe("the description YouTube gets", () => {
 
   test("tags every link to our sites with the entry's id as the campaign, and leaves a description with none alone", () => {
     for (const video of real.videos) {
-      const links = ownSiteLinks(resolveDescription(video, withIds)).map((link) => new URL(link.replace(/[.,;:!?]+$/, "")));
+      const links = ownSiteLinks(resolveDescription(video, withIds))
+        .filter((link) => !isGoLink(link))
+        .map((link) => new URL(link.replace(/[.,;:!?]+$/, "")));
       if (video.id === "chatgpt-plugin-review-test-cases") {
         expect(links).toEqual([]);
         continue;
@@ -1643,16 +1653,15 @@ describe("channel sync", () => {
       key: "companies-house",
       title: "Companies House",
       description: "Filings: https://submit.diyaccounting.co.uk/",
-      groups: ["companies-house"],
-      ids: [],
+      path: ["acc", "cs", "draft"],
     },
-    { key: "mcp", title: "MCP", description: "", groups: [], ids: ["mcp-hosted", "vat"] },
+    { key: "mcp", title: "MCP", description: "", path: ["mcp-hosted", "vat"] },
   ];
   const taggedChannelLink = "https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video&utm_campaign=channel";
   const liveChannel = { id: "UC1", brandingSettings: { channel: { title: "DIY Accounting Submit", description: "" }, image: {} } };
 
-  test("a playlist holds the published videos of its groups and the ids it names, in publish.json order", () => {
-    expect(playlistMembers({ list, playlists })).toEqual({ "companies-house": ["CS", "ACC"], "mcp": ["VAT", "MCP"] });
+  test("a playlist holds the published videos of its path, in the order of the path", () => {
+    expect(playlistMembers({ list, playlists })).toEqual({ "companies-house": ["ACC", "CS"], "mcp": ["MCP", "VAT"] });
   });
 
   test("plans the tagged channel description, new playlists and their items", () => {
@@ -1667,15 +1676,15 @@ describe("channel sync", () => {
     expect(plan).toEqual([
       { kind: "channel-description", live: "", declared: `Files with HMRC: ${taggedChannelLink}` },
       { kind: "insert-playlist", key: "companies-house", title: "Companies House", description: `Filings: ${taggedChannelLink}` },
-      { kind: "insert-item", key: "companies-house", videoId: "CS" },
       { kind: "insert-item", key: "companies-house", videoId: "ACC" },
+      { kind: "insert-item", key: "companies-house", videoId: "CS" },
       { kind: "insert-playlist", key: "mcp", title: "MCP", description: "" },
-      { kind: "insert-item", key: "mcp", videoId: "VAT" },
       { kind: "insert-item", key: "mcp", videoId: "MCP" },
+      { kind: "insert-item", key: "mcp", videoId: "VAT" },
     ]);
   });
 
-  test("plans only the differences against live playlists: a description, a missing item and an extra item", () => {
+  test("plans only the differences against live playlists: a description, an extra item, a missing item and an item out of order", () => {
     const plan = planChannelSync({
       list,
       channelDescription: null,
@@ -1704,9 +1713,41 @@ describe("channel sync", () => {
         title: "Companies House",
         description: `Filings: ${taggedChannelLink}`,
       },
-      { kind: "insert-item", key: "companies-house", playlistId: "PL1", videoId: "ACC" },
       { kind: "delete-item", key: "companies-house", playlistItemId: "I2", videoId: "GONE" },
+      { kind: "insert-item", key: "companies-house", playlistId: "PL1", videoId: "ACC", position: 0 },
+      { kind: "position-item", key: "mcp", playlistId: "PL2", playlistItemId: "I4", videoId: "MCP", position: 0 },
     ]);
+  });
+
+  test("plans nothing for a live playlist already in the order of its path", () => {
+    const plan = planChannelSync({
+      list,
+      channelDescription: null,
+      playlists: [playlists[1]],
+      liveChannel,
+      livePlaylists: [{ id: "PL2", snippet: { title: "MCP", description: "" } }],
+      liveItemsByPlaylistId: {
+        PL2: [
+          { id: "I3", snippet: { position: 1, resourceId: { videoId: "VAT" } } },
+          { id: "I4", snippet: { position: 0, resourceId: { videoId: "MCP" } } },
+        ],
+      },
+    });
+    expect(plan).toEqual([]);
+  });
+
+  test("with --apply moves an item to its position on the path", async () => {
+    const api = fakeApi();
+    await applyChannelSync({
+      plan: [{ kind: "position-item", key: "mcp", playlistId: "PL2", playlistItemId: "I4", videoId: "MCP", position: 0 }],
+      liveChannel,
+      api,
+      log: () => {},
+    });
+    expect(api.updatePlaylistItem).toHaveBeenCalledWith({
+      id: "I4",
+      snippet: { playlistId: "PL2", resourceId: { kind: "youtube#video", videoId: "MCP" }, position: 0 },
+    });
   });
 
   function fakeApi(livePlaylists = []) {
@@ -1718,6 +1759,7 @@ describe("channel sync", () => {
       updatePlaylist: vi.fn().mockResolvedValue({}),
       listPlaylistItems: vi.fn().mockResolvedValue([]),
       insertPlaylistItem: vi.fn().mockResolvedValue({}),
+      updatePlaylistItem: vi.fn().mockResolvedValue({}),
       deletePlaylistItem: vi.fn().mockResolvedValue(null),
     };
   }
@@ -1727,7 +1769,14 @@ describe("channel sync", () => {
     const api = fakeApi();
     const plan = await runChannelSync({ list, channelDescription: "Hello", playlists, api, apply: false, ...quiet });
     expect(plan.length).toBeGreaterThan(0);
-    for (const write of ["updateChannel", "insertPlaylist", "updatePlaylist", "insertPlaylistItem", "deletePlaylistItem"]) {
+    for (const write of [
+      "updateChannel",
+      "insertPlaylist",
+      "updatePlaylist",
+      "insertPlaylistItem",
+      "updatePlaylistItem",
+      "deletePlaylistItem",
+    ]) {
       expect(api[write]).not.toHaveBeenCalled();
     }
   });
@@ -1744,8 +1793,8 @@ describe("channel sync", () => {
       status: { privacyStatus: "public" },
     });
     expect(api.insertPlaylistItem.mock.calls.map(([item]) => item.snippet)).toEqual([
-      { playlistId: "NEWPL", resourceId: { kind: "youtube#video", videoId: "CS" } },
       { playlistId: "NEWPL", resourceId: { kind: "youtube#video", videoId: "ACC" } },
+      { playlistId: "NEWPL", resourceId: { kind: "youtube#video", videoId: "CS" } },
     ]);
   });
 
@@ -1800,8 +1849,16 @@ describe("channel sync", () => {
   test("youtube.toml declares the channel description and one playlist per family, each with videos", () => {
     const real = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos", "publish.json"), "utf8"));
     expect(CHANNEL_DESCRIPTION).toContain("https://submit.diyaccounting.co.uk/");
-    expect(PLAYLISTS.map((playlist) => playlist.key)).toEqual(["companies-house", "vat", "accounting", "itsa", "mcp"]);
+    expect(PLAYLISTS.map((playlist) => playlist.key)).toEqual(["companies-house", "vat", "accounting", "itsa", "mcp", "getting-started"]);
     const members = playlistMembers({ list: real, playlists: PLAYLISTS });
     for (const playlist of PLAYLISTS) expect(members[playlist.key].length, playlist.key).toBeGreaterThan(0);
+  });
+
+  test("every video of publish.json is on a path, and every path names only videos of publish.json", () => {
+    const real = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos", "publish.json"), "utf8"));
+    const ids = real.videos.map((video) => video.id);
+    const onPaths = PLAYLISTS.flatMap((playlist) => playlist.path);
+    expect(ids.filter((id) => !onPaths.includes(id))).toEqual([]);
+    expect(onPaths.filter((id) => !ids.includes(id))).toEqual([]);
   });
 });

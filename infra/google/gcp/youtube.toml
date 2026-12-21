@@ -42,36 +42,111 @@ quota_project = "diyaccounting-ga4"
 oauth_client = "prod/submit/youtube/oauth_client"
 refresh_token = "prod/submit/youtube/refresh_token"
 
-# One playlist per family. A playlist's videos are the published entries of videos/publish.json
-# whose group is in groups, or whose id is in ids, in publish.json order. --sync-channel matches a
-# live playlist by its title.
+# One playlist per family, each a path: its videos, by their videos/publish.json ids, in the order a
+# person does the tasks. --sync-channel matches a live playlist by its title and puts its videos in
+# this order. scripts/lib/video/paths.js reads the same paths for each recording's "Next:" line and
+# end card: the next video is the one after it on its first path, and the last leads back to the first.
 
 [[playlists]]
 key = "companies-house"
 title = "Companies House filings, step by step"
 description = "Confirmation statements, accounts, registered office and email changes and Company Tax Returns, each filed from start to finish: https://submit.diyaccounting.co.uk/"
-groups = ["companies-house"]
+path = [
+  "company-lookup",
+  "start-company-books",
+  "file-confirmation-statement",
+  "file-psc-verification-statement",
+  "short-file-micro-entity-accounts",
+  "file-micro-entity-accounts",
+  "short-file-small-company-accounts",
+  "file-small-company-accounts",
+  "file-company-tax-return-with-accounts",
+  "file-company-tax-return-book",
+  "file-company-tax-return-typed",
+  "file-company-tax-return-long-period",
+  "accounts-and-tax-from-excel-company",
+  "amend-company-accounts",
+  "change-registered-office",
+  "change-registered-email",
+]
 
 [[playlists]]
 key = "vat"
 title = "VAT returns under Making Tax Digital"
 description = "Connect to HMRC, submit a VAT return, and check what you owe, what you have paid and your penalty points: https://submit.diyaccounting.co.uk/hmrc/vat/submitVat.html"
-groups = ["vat"]
+path = [
+  "hmrc-authorise",
+  "view-obligations",
+  "short-submit-return",
+  "submit-return",
+  "vat-from-books",
+  "vat-from-excel-self-employed",
+  "vat-from-excel-company",
+  "vat-hmrc-assist",
+  "assistant-vat-handoff",
+  "view-return",
+  "view-liabilities",
+  "view-payments",
+  "view-penalties",
+  "chatgpt-plugin-review-test-cases",
+]
 
 [[playlists]]
 key = "accounting"
 title = "Bookkeeping spreadsheets and DIYA-GL"
 description = "Record sales and purchases and see your profit, in the Excel spreadsheets (https://spreadsheets.diyaccounting.co.uk/) or in a DIYA-GL book in your browser (https://diya-gl.co.uk/)."
-groups = ["accounting"]
+path = [
+  "short-spreadsheets",
+  "accounting-spreadsheet-profit",
+  "manual-basic-sole-trader",
+  "manual-self-employed",
+  "manual-taxi-driver",
+  "manual-company",
+  "manual-payslip",
+  "short-diya-gl-books",
+  "accounting-diya-gl-profit",
+]
 
 [[playlists]]
 key = "itsa"
 title = "Making Tax Digital for Income Tax"
 description = "Quarterly updates, the annual submission, losses and property income on HMRC's test service: https://submit.diyaccounting.co.uk/making-tax-digital-income-tax-over-30000.html"
-groups = ["itsa"]
+path = [
+  "itsa-business-details",
+  "itsa-quarterly-update",
+  "itsa-quarterly-from-books",
+  "itsa-quarterly-from-excel-sole-trader",
+  "itsa-quarterly-from-excel-taxi",
+  "itsa-self-employment-amend",
+  "itsa-uk-property-year",
+  "itsa-in-year-estimate",
+  "itsa-annual-from-book",
+  "itsa-loss-claims",
+  "itsa-carry-back-adjustments",
+  "itsa-foreign-property-losses",
+  "itsa-foreign-property-year",
+  "itsa-year-part",
+  "itsa-year-from-excel-self-employed",
+  "itsa-year",
+]
 
 [[playlists]]
 key = "mcp"
 title = "UK filing from an AI assistant (MCP)"
 description = "The MCP servers that let an AI assistant read your records and prepare a filing: https://submit.diyaccounting.co.uk/mcp.html"
-ids = ["mcp-diya-gl", "mcp-hosted", "mcp-docker", "mcp-harness", "mcp-cli", "assistant-vat-handoff"]
+path = ["mcp-hosted", "mcp-cli", "mcp-docker", "mcp-diya-gl", "mcp-harness", "assistant-vat-handoff"]
+
+[[playlists]]
+key = "getting-started"
+title = "Getting started with DIY Accounting Submit"
+description = "Sign in, take out a day pass, choose a bundle, see what a filing costs and find your receipts: https://submit.diyaccounting.co.uk/"
+path = [
+  "tour",
+  "sign-in",
+  "bundles",
+  "tokens",
+  "subscription-management",
+  "my-receipts",
+  "generate-pass-digital",
+  "generate-pass-physical",
+]

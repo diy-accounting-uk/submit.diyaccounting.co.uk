@@ -175,6 +175,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -574,6 +575,7 @@
           "headline": "Companies House checks it",
           "keyWord": "checks"
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#filingResult",
@@ -628,7 +630,9 @@
           "instruction": "Find your copy of the filing on the Receipts page whenever you need it.",
           "headline": "Kept on your receipts",
           "keyWord": "receipts"
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

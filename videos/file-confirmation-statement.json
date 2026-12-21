@@ -154,6 +154,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -399,6 +400,7 @@
       "chapter": "The filing",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#submitFilingBtn"
@@ -438,7 +440,9 @@
         {
           "action": "hold",
           "ms": 6000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

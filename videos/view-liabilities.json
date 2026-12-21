@@ -135,6 +135,7 @@
           "keyWord": "signed",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first."
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": "button:has-text('VAT Liabilities (HMRC)')",
@@ -207,6 +208,7 @@
       "chapter": "The answer",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "caption",
           "text": "HMRC access was granted off screen. See it in full in our HMRC authorisation video.",
@@ -251,7 +253,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

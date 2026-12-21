@@ -65,6 +65,10 @@ const STEP_REQUIRED_FIELDS = {
   sheetPoint: ["cell"],
   sheetSave: [],
   caption: ["text"],
+  callToAction: [],
+  subscribeAsk: [],
+  nextVideo: [],
+  endCard: [],
   hold: ["ms"],
   await: ["until"],
   companiesHouseAskAgain: ["until"],
@@ -80,7 +84,7 @@ const STEP_REQUIRED_FIELDS = {
 };
 
 // Steps the recorder runs itself, without the page: scrollTo has nothing to scroll for them.
-const NO_SCROLL_TO_ACTIONS = new Set(["caption", "hold", "still"]);
+const NO_SCROLL_TO_ACTIONS = new Set(["caption", "callToAction", "nextVideo", "subscribeAsk", "endCard", "hold", "still"]);
 
 // Actions that run one of the behaviour tests' journey step functions. They drive credentials
 // and a real identity provider, so a script may only use them once it has declared auth "user".
@@ -225,6 +229,40 @@ function checkClicksBeforeAuthorise(scenes) {
   });
 }
 
+// The call to action, the "Next:" line, the subscribe ask and the end card are drawn for a viewer
+// to read: a scene that is off camera or sped through would record nothing of them, and a second
+// one would say it again. They come in this order, and the end card is the last step of the video.
+const ENGAGEMENT_STEP_ACTIONS = ["callToAction", "nextVideo", "subscribeAsk", "endCard"];
+
+function checkEngagementSteps(scenes) {
+  const found = { callToAction: [], nextVideo: [], subscribeAsk: [], endCard: [] };
+  let position = 0;
+  scenes.forEach((scene, sceneIndex) =>
+    scene.steps.forEach((step, stepIndex) => {
+      position++;
+      if (!ENGAGEMENT_STEP_ACTIONS.includes(step.action)) return;
+      const path = `scenes[${sceneIndex}].steps[${stepIndex}]`;
+      if (scene.offCamera === true || scene.fastForward === true || step.fastForward === true) {
+        fail(path, `a ${step.action} step needs a scene that is neither off camera nor fast-forwarded`);
+      }
+      found[step.action].push({ path, position });
+    }),
+  );
+  for (const action of ENGAGEMENT_STEP_ACTIONS) {
+    const [first, second] = found[action];
+    if (second) fail(second.path, `a script has one ${action} step; the first is at ${first.path}`);
+  }
+  const present = ENGAGEMENT_STEP_ACTIONS.filter((action) => found[action].length > 0);
+  present.slice(1).forEach((action, index) => {
+    const before = present[index];
+    if (found[action][0].position < found[before][0].position) {
+      fail(found[action][0].path, `the ${action} step comes after the ${before} step at ${found[before][0].path}`);
+    }
+  });
+  const [endCard] = found.endCard;
+  if (endCard && endCard.position !== position) fail(endCard.path, "the endCard step is the last step of the script");
+}
+
 function validateScene(scene, index, auth) {
   const path = `scenes[${index}]`;
   if (!scene || typeof scene !== "object") fail(path, "scene must be an object");
@@ -315,6 +353,7 @@ export function validateScript(script) {
   if (!Array.isArray(script.scenes) || script.scenes.length === 0) fail("scenes", "must be a non-empty array");
   script.scenes.forEach((scene, index) => validateScene(scene, index, script.auth));
   checkClicksBeforeAuthorise(script.scenes);
+  checkEngagementSteps(script.scenes);
 
   return script;
 }

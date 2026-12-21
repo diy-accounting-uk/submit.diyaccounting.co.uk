@@ -67,6 +67,7 @@
       "chapter": "The workbook",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "sheetPoint",
           "cell": "Home!B2",
@@ -226,6 +227,7 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#spreadsheet-tab3",
@@ -253,7 +255,8 @@
         {
           "action": "still",
           "name": "profit-and-loss-final"
-        }
+        },
+        { "action": "subscribeAsk" }
       ]
     }
   ]

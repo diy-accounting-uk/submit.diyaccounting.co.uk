@@ -116,6 +116,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -267,6 +268,7 @@
           "headline": "The filing outcome",
           "keyWord": "outcome"
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#filingResult",
@@ -295,7 +297,9 @@
           "headline": "The filing record",
           "keyWord": "record",
           "instruction": "Wait for the outcome, then read your copy with its submission number, status, date and the change you filed."
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

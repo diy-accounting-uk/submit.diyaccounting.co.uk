@@ -132,6 +132,7 @@
       "chapter": "Generate the pass",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -179,7 +180,10 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

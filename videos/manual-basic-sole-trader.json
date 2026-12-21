@@ -72,6 +72,7 @@
       "chapter": "Download and open",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "Home!C8",
@@ -344,6 +345,7 @@
       "chapter": "Hand the workbook to Submit",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetPoint",
           "cell": "SalesApr!F1",
@@ -361,7 +363,9 @@
         {
           "action": "hold",
           "ms": 5000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -791,6 +791,7 @@
           "keyWord": "dashboard",
           "instruction": "Choose Self Assessment (HMRC, sandbox) on the Activities page."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -1176,6 +1177,7 @@
       "chapter": "Final declaration",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -1288,7 +1290,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]
