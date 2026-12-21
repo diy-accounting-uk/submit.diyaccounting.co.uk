@@ -169,7 +169,9 @@ describe("the subscribeAsk step", () => {
   });
 
   test("is refused before the call to action, twice, or where the viewer cannot see it", () => {
-    expect(() => validateScript(script(scenes([{ action: "subscribeAsk" }, { action: "callToAction" }])))).toThrow(/after the callToAction/);
+    expect(() => validateScript(script(scenes([{ action: "subscribeAsk" }, { action: "callToAction" }])))).toThrow(
+      /after the callToAction/,
+    );
     expect(() => validateScript(script(scenes([{ action: "subscribeAsk" }, { action: "subscribeAsk" }])))).toThrow(/one subscribeAsk/);
     expect(() => validateScript(script(scenes([{ action: "subscribeAsk" }], { offCamera: true })))).toThrow(/neither off camera/);
   });
