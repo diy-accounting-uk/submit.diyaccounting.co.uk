@@ -72,7 +72,6 @@
       "chapter": "Choose the package",
       "still": true,
       "steps": [
-        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "OpenAccounts!E2",

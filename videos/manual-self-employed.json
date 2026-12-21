@@ -72,7 +72,6 @@
       "chapter": "Install and enable editing",
       "still": true,
       "steps": [
-        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "Business Details!C5",

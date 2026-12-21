@@ -40,6 +40,15 @@ const publishedIds = new Set(publishList.videos.map((video) => video.id));
 // These scripts are being changed elsewhere at the same time; their call to action is added once
 // that change has landed.
 const AWAITING_CALL_TO_ACTION = new Set(["view-return"]);
+// The Excel manuals teach a workbook and have no page where their task starts, so their short link
+// would lead nowhere and they carry no call to action.
+const NO_TASK_PAGE = new Set([
+  "manual-basic-sole-trader",
+  "manual-company",
+  "manual-payslip",
+  "manual-self-employed",
+  "manual-taxi-driver",
+]);
 
 const sceneScripts = fs
   .readdirSync(videosDir)
@@ -222,7 +231,7 @@ describe("the nextVideo and endCard steps", () => {
 describe("every published scene script", () => {
   const published = sceneScripts.filter((sceneScript) => publishedIds.has(sceneScript.name));
 
-  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name)).map((s) => [s.name, s]))(
+  test.each(published.filter((s) => !AWAITING_CALL_TO_ACTION.has(s.name) && !NO_TASK_PAGE.has(s.name)).map((s) => [s.name, s]))(
     "%s has one call to action on a page the viewer sees",
     (_name, sceneScript) => {
       const found = engagementStepsOf(sceneScript, "callToAction");
@@ -271,9 +280,18 @@ describe("every published scene script", () => {
 
 describe("the description of every video", () => {
   const recorded = publishList.videos.filter((video) => fs.existsSync(path.join(videosDir, `${video.id}.json`)));
+  const hasBanner = (video) =>
+    engagementStepsOf(JSON.parse(fs.readFileSync(path.join(videosDir, `${video.id}.json`), "utf8")), "callToAction").length > 0;
+  const withBanner = recorded.filter(hasBanner);
 
-  test.each(recorded.map((video) => [video.id, video]))("%s starts with the short link of its banner", (_id, video) => {
+  test.each(withBanner.map((video) => [video.id, video]))("%s starts with the short link of its banner", (_id, video) => {
     expect(video.description.split("\n")[0]).toBe(callToActionDescriptionLine(video.id));
+  });
+
+  test("a recorded video with no call to action names no short link", () => {
+    const withoutBanner = recorded.filter((video) => !hasBanner(video) && !AWAITING_CALL_TO_ACTION.has(video.id));
+    expect(withoutBanner.map((video) => video.id).sort()).toEqual([...NO_TASK_PAGE].sort());
+    for (const video of withoutBanner) expect(video.description, video.id).not.toContain("/go/");
   });
 
   test("an entry with no scene script names no short link, since its video shows no banner", () => {

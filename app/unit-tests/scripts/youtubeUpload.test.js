@@ -1623,10 +1623,22 @@ describe("the description YouTube gets", () => {
     }
   });
 
-  test("every landing path names a page under web/public", () => {
-    for (const video of real.videos.filter((candidate) => candidate.landingPath)) {
-      expect(fs.existsSync(path.join(process.cwd(), "web", "public", video.landingPath)), `${video.id} ${video.landingPath}`).toBe(true);
+  test("every landing path on Submit names a page under web/public", () => {
+    for (const video of real.videos.filter((candidate) => candidate.landingPath?.startsWith("/"))) {
+      const file = video.landingPath === "/" ? "/index.html" : video.landingPath;
+      expect(fs.existsSync(path.join(process.cwd(), "web", "public", file)), `${video.id} ${video.landingPath}`).toBe(true);
     }
+  });
+
+  test("a landing page on another site leaves the description's Submit links where they point", () => {
+    const entry = {
+      id: "short-spreadsheets",
+      landingPath: "https://spreadsheets.diyaccounting.co.uk/",
+      description: "Do this now: https://submit.diyaccounting.co.uk/go/short-spreadsheets\n\nFile at https://submit.diyaccounting.co.uk/.",
+    };
+    expect(resolveDescription(entry, { videos: [entry] })).toBe(
+      "Do this now: https://submit.diyaccounting.co.uk/go/short-spreadsheets\n\nFile at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video&utm_campaign=short-spreadsheets.",
+    );
   });
 
   test("every title fits YouTube's 100 characters and every entry declares tags", () => {

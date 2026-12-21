@@ -10,6 +10,17 @@ const YOUTUBE_SHORT_BASE = "https://youtu.be/";
 const EMBED_BASE = "https://www.youtube-nocookie.com/embed/";
 const COPIED_MS = 2500;
 
+// The poster a facade shows, served by this site from the video's thumbnail
+// (scripts/build-video-thumbnails.mjs writes it), so the page asks nothing of YouTube before play.
+export const VIDEO_POSTER_DIR = "videos/posters";
+export const VIDEO_POSTER_WIDTH = 640;
+export const VIDEO_POSTER_HEIGHT = 360;
+
+/** The poster of a video by its publish.json id, as a path relative to the site's root. */
+export function videoPosterSrc(id) {
+  return `${VIDEO_POSTER_DIR}/${encodeURIComponent(id)}.jpg`;
+}
+
 // The player of a video. A page shows a facade (the poster and a play button) and makes the player
 // only when the reader presses play, so nothing loads from YouTube before then; autoplay makes
 // that one press start the video.

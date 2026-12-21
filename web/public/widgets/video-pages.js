@@ -13,12 +13,14 @@ import {
   sceneForHash,
   sceneAnchor,
   videoEmbedIframe,
+  videoPosterSrc,
+  VIDEO_POSTER_WIDTH,
+  VIDEO_POSTER_HEIGHT,
 } from "./video-walkthrough.js";
 import { fetchActivityListing } from "../lib/services/content-listing.js";
 import { videoHeading } from "../lib/guide-journeys.js";
 
 const MANIFEST_URL = "videos/publish.json";
-const THUMBNAIL_BASE = "https://i.ytimg.com/vi/";
 
 const GROUP_LABELS = {
   "vat": "VAT",
@@ -119,13 +121,14 @@ function sectionElement(video) {
   const facade = document.createElement("button");
   facade.type = "button";
   facade.className = "video-facade";
+  facade.dataset.videoId = video.videoId;
   facade.setAttribute("aria-label", `Play video: ${videoHeading(video.title)}`);
   const poster = document.createElement("img");
-  poster.src = `${THUMBNAIL_BASE}${encodeURIComponent(video.videoId)}/hqdefault.jpg`;
+  poster.src = videoPosterSrc(video.id);
   poster.alt = "";
   poster.loading = "lazy";
-  poster.width = 480;
-  poster.height = 360;
+  poster.width = VIDEO_POSTER_WIDTH;
+  poster.height = VIDEO_POSTER_HEIGHT;
   const playIcon = document.createElement("span");
   playIcon.className = "video-facade-play";
   playIcon.setAttribute("aria-hidden", "true");

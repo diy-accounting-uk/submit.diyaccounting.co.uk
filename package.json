@@ -94,6 +94,7 @@
     "video:embed-check": "node scripts/video-embed-check.js",
     "video:walkthrough": "node scripts/video-walkthrough.js",
     "video:thumbnails": "node scripts/build-video-thumbnails.mjs",
+    "video:posters": "node scripts/build-video-thumbnails.mjs --posters",
     "ct600:source-shots": "node scripts/ct600-source-shots.mjs",
     "video:stale": "node scripts/video-stale.js",
     "test:allBehaviour": "bash -c 'set -o pipefail; playwright test --project=allBehaviour 2>&1 | tee allBehaviour.log'",

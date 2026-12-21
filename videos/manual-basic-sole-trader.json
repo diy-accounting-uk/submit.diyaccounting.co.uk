@@ -72,7 +72,6 @@
       "chapter": "Download and open",
       "still": true,
       "steps": [
-        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "Home!C8",

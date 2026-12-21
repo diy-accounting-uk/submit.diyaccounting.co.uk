@@ -3,7 +3,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // Writes web/public/go/index.html from web/public/videos/publish.json: one link per video, from its
-// id to its landingPath (the home page when it has none) tagged utm_source=youtube,
+// id to its landingPath (the home page when it has none; a page of the spreadsheets site or
+// diya-gl.co.uk when the task starts there) tagged utm_source=youtube,
 // utm_medium=video and utm_campaign=<the video's id>. The edge's page router and the local server
 // answer every /go/<id> with that page, and web/public/lib/go-link.js sends the reader on to the
 // link of the id. app/unit-tests/video/goLinks.test.js fails when the committed page differs from
@@ -18,6 +19,7 @@ import prettier from "prettier";
 import { escapeHtml } from "./page-markers.mjs";
 import { taggedLink, SUBMIT_ORIGIN } from "./lib/video/youtubeMetadata.js";
 import { goPath } from "./lib/video/engagement.js";
+import { GO_LINK_OTHER_HOSTS } from "../web/public/lib/go-link.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PUBLISH_LIST_PATH = join(ROOT, "web", "public", "videos", "publish.json");
@@ -28,13 +30,27 @@ export function loadPublishList(path = PUBLISH_LIST_PATH) {
 }
 
 /**
- * Where a video's short link leads: its task page on this site, with the video's campaign tag.
- * The link is relative, so a ci deployment sends the reader to its own page.
+ * True when the landing path is an https address on one of the other sites a short link may lead to.
+ *
+ * @param {string} landingPath
+ * @returns {boolean}
+ */
+export function isOtherSiteLanding(landingPath) {
+  if (!landingPath.startsWith("https://")) return false;
+  const url = new URL(landingPath);
+  return GO_LINK_OTHER_HOSTS.includes(url.hostname) && url.port === "" && url.username === "" && url.password === "";
+}
+
+/**
+ * Where a video's short link leads: its task page, with the video's campaign tag. A page on this
+ * site is a relative link, so a ci deployment sends the reader to its own page; a page on another
+ * site is the absolute address.
  *
  * @param {{id: string, landingPath?: string}} video
  * @returns {string}
  */
 export function goTarget(video) {
+  if (video.landingPath && isOtherSiteLanding(video.landingPath)) return taggedLink(video.landingPath, video.id);
   const tagged = new URL(taggedLink(`${SUBMIT_ORIGIN}${video.landingPath ?? "/"}`, video.id));
   return `${tagged.pathname}${tagged.search}`;
 }
@@ -45,8 +61,10 @@ export function goLinks(publishList) {
   return publishList.videos.map((video) => {
     if (seen.has(video.id)) throw new Error(`videos/publish.json lists "${video.id}" twice`);
     seen.add(video.id);
-    if (video.landingPath !== undefined && !/^\/[^?#\s]*$/.test(video.landingPath)) {
-      throw new Error(`${video.id}: landingPath "${video.landingPath}" is not a path on this site`);
+    if (video.landingPath !== undefined && !/^\/(?!\/)[^?#\s\\]*$/.test(video.landingPath) && !isOtherSiteLanding(video.landingPath)) {
+      throw new Error(
+        `${video.id}: landingPath "${video.landingPath}" is not a path on this site or an https page of ${GO_LINK_OTHER_HOSTS.join(" or ")}`,
+      );
     }
     return { id: video.id, path: goPath(video.id), title: video.title, target: goTarget(video) };
   });

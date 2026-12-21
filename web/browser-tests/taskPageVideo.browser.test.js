@@ -100,7 +100,10 @@ for (const file of Object.keys(TASK_PAGE_VIDEO_ACTIVITIES)) {
       await expect(page.locator(".task-video iframe")).toHaveCount(0);
       await expect(page.locator(".task-video a[href='guide.html#" + video.id + "']")).toHaveText("guide");
       await expect(page.locator(`.task-video a[href='https://www.youtube.com/watch?v=${video.videoId}']`)).toHaveCount(1);
-      expect(youtubeRequests.filter((url) => !url.includes("ytimg.com/vi/"))).toEqual([]);
+      await expect(facade.locator("img")).toHaveAttribute("src", `videos/posters/${video.id}.jpg`);
+      await facade.locator("img").scrollIntoViewIfNeeded();
+      await expect.poll(() => facade.locator("img").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+      expect(youtubeRequests).toEqual([]);
     });
 
     test("pressing play swaps the poster for the youtube-nocookie player", async ({ page }) => {

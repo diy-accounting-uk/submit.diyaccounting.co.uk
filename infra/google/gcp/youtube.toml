@@ -94,7 +94,6 @@ path = [
   "view-liabilities",
   "view-payments",
   "view-penalties",
-  "chatgpt-plugin-review-test-cases",
 ]
 
 [[playlists]]
@@ -140,7 +139,15 @@ path = [
 key = "mcp"
 title = "UK filing from an AI assistant (MCP)"
 description = "The MCP servers that let an AI assistant read your records and prepare a filing: https://submit.diyaccounting.co.uk/mcp.html"
-path = ["mcp-hosted", "mcp-cli", "mcp-docker", "mcp-diya-gl", "mcp-harness", "assistant-vat-handoff"]
+path = [
+  "mcp-hosted",
+  "mcp-cli",
+  "mcp-docker",
+  "mcp-diya-gl",
+  "mcp-harness",
+  "assistant-vat-handoff",
+  "chatgpt-plugin-review-test-cases",
+]
 
 [[playlists]]
 key = "getting-started"

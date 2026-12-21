@@ -72,7 +72,6 @@
       "chapter": "The sheets",
       "still": true,
       "steps": [
-        { "action": "callToAction" },
         {
           "action": "sheetCell",
           "cell": "Employee!B3",

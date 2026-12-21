@@ -14,13 +14,14 @@
 
 // Usage: node scripts/build-filing-pages.mjs   (npm run build:filing-pages)
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import prettier from "prettier";
 import TOML from "@iarna/toml";
 import { getActivityPrices, getBundlePrices, isActivityListedInEnvironment, parseCatalog } from "../app/services/productCatalog.js";
 import { AREA_PAGES } from "../web/public/widgets/video-pages.js";
+import { videoPosterSrc, VIDEO_POSTER_WIDTH, VIDEO_POSTER_HEIGHT } from "../web/public/widgets/video-walkthrough.js";
 import { videoHeading } from "../web/public/lib/guide-journeys.js";
 import { AVAILABILITY, QUARTERLY_FACT, availabilityStatus } from "./build-mtd-calendar.mjs";
 import { FREQUENCIES } from "../web/public/lib/vat/penalty-rules.js";
@@ -152,7 +153,6 @@ function stepHtml(scene, id) {
   return `<li class="guide-step" id="${id}"><div class="guide-step-header"><h3 class="guide-step-title">${escapeHtml(scene.headline)}</h3></div>${image}<p class="guide-caption">${escapeHtml(scene.instruction ?? scene.caption)}</p></li>`;
 }
 
-const YOUTUBE_THUMBNAIL_BASE = "https://i.ytimg.com/vi/";
 const YOUTUBE_WATCH_BASE = "https://www.youtube.com/watch?v=";
 const TASK_VIDEO_SECTION = { id: "watch-the-video", heading: "Watch the video" };
 
@@ -187,6 +187,9 @@ function guideHasAnchor(id) {
 function taskVideoHtml(video) {
   if (!video) return "";
   if (!guideHasAnchor(video.id)) throw new Error(`guide.html has no section ${video.id} for the embedded video`);
+  const poster = videoPosterSrc(video.id);
+  if (!existsSync(join(PUBLIC_DIRECTORY, poster)))
+    throw new Error(`${poster} is missing for the embedded video: run npm run video:posters`);
   const title = escapeHtml(videoHeading(video.title.replace(/ \| DIY Accounting Submit$/, "")));
   const id = escapeHtml(encodeURIComponent(video.videoId));
   return `
@@ -194,7 +197,7 @@ function taskVideoHtml(video) {
         <h2 id="${TASK_VIDEO_SECTION.id}">${TASK_VIDEO_SECTION.heading}</h2>
         <div class="video-frame">
           <button type="button" class="video-facade" data-video-id="${id}" data-video-title="${title}" aria-label="Play video: ${title}">
-            <img src="${YOUTUBE_THUMBNAIL_BASE}${id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360" />
+            <img src="${escapeHtml(poster)}" alt="" loading="lazy" width="${VIDEO_POSTER_WIDTH}" height="${VIDEO_POSTER_HEIGHT}" />
             <span class="video-facade-play" aria-hidden="true"></span>
           </button>
         </div>

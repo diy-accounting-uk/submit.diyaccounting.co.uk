@@ -289,8 +289,9 @@ export function hasVideoLink(entry) {
 }
 
 // The description as YouTube gets it: links to other videos filled in, the first Submit link sent
-// to the entry's landingPath, every link to our sites tagged with the entry's id as the campaign,
-// and, when the entry stores chapters, its chapter lines rebuilt from them.
+// to the entry's landingPath when that is a page of Submit, every link to our sites tagged with
+// the entry's id as the campaign, and, when the entry stores chapters, its chapter lines rebuilt
+// from them.
 export function resolveDescription(entry, list) {
   if (typeof entry.description !== "string") return entry.description;
   const linked = entry.description.replace(VIDEO_LINK_PATTERN, (_match, targetId) => {
@@ -299,7 +300,7 @@ export function resolveDescription(entry, list) {
     if (!target.videoId) throw new Error(`${entry.id}: description links to "${targetId}", which has no videoId yet; upload it first`);
     return `https://youtu.be/${target.videoId}`;
   });
-  const landed = entry.landingPath ? withLandingPath(linked, entry.landingPath) : linked;
+  const landed = entry.landingPath?.startsWith("/") ? withLandingPath(linked, entry.landingPath) : linked;
   const tagged = tagOwnSiteLinks(landed, entry.id);
   if (!entry.chapters?.length) return tagged;
   return `${withoutChapterLines(tagged)}\n\n${chapterLinesOf(entry.chapters)}`;

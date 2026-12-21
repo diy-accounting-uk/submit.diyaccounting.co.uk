@@ -7,6 +7,8 @@ import fs from "node:fs";
 import { describe, expect, test } from "vitest";
 import {
   MAX_BYTES,
+  POSTER_MAX_BYTES,
+  posterFileOf,
   MAX_WORDS,
   brandOf,
   contactSheetHtml,
@@ -54,6 +56,20 @@ describe("the thumbnail words", () => {
   test("the line under the words names the product from the end of the title", () => {
     expect(brandOf("Payroll spreadsheet in Excel: employees, payslips and PAYE | DIY Accounting")).toBe("DIY Accounting");
     expect(brandOf("Send an MTD Income Tax quarterly update to HMRC, 2026-27 (sandbox)")).toBe("DIY Accounting Submit");
+  });
+});
+
+describe("the site's posters", () => {
+  test("every published video has a 640x360 poster under web/public/videos/posters, small enough to load before play", () => {
+    for (const video of published) {
+      const file = posterFileOf(video);
+      expect(file, video.id).toMatch(new RegExp(`web/public/videos/posters/${video.id}\\.jpg$`));
+      const bytes = fs.readFileSync(file);
+      expect(bytes.length, video.id).toBeLessThan(POSTER_MAX_BYTES);
+      const sof = bytes.indexOf(Buffer.from([0xff, 0xc0]));
+      expect(sof, video.id).toBeGreaterThan(0);
+      expect([bytes.readUInt16BE(sof + 7), bytes.readUInt16BE(sof + 5)], video.id).toEqual([640, 360]);
+    }
   });
 });
 
@@ -121,7 +137,12 @@ describe("the videos to build", () => {
   });
 
   test("reads --id more than once and --contact-sheet", () => {
-    expect(parseArgs(["--id", "a", "--id", "b", "--contact-sheet", "out.jpg"])).toEqual({ ids: ["a", "b"], contactSheet: "out.jpg" });
+    expect(parseArgs(["--id", "a", "--id", "b", "--contact-sheet", "out.jpg"])).toEqual({
+      ids: ["a", "b"],
+      contactSheet: "out.jpg",
+      postersOnly: false,
+    });
+    expect(parseArgs(["--posters"])).toEqual({ ids: [], contactSheet: undefined, postersOnly: true });
     expect(() => parseArgs(["--id"])).toThrow(/needs a value/);
     expect(() => parseArgs(["--size"])).toThrow(/Unknown option/);
   });

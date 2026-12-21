@@ -79,3 +79,14 @@ describe("screenTitle", () => {
     expect(screenTitle("A tour of the site")).toBe("A tour of the site");
   });
 });
+
+describe("the real paths", () => {
+  test("the plugin's review recording is on the assistant path, so the last VAT video names a VAT video next", () => {
+    const playlists = loadPlaylists();
+    expect(playlists.find((playlist) => playlist.key === "vat").path).not.toContain("chatgpt-plugin-review-test-cases");
+    expect(playlists.find((playlist) => playlist.key === "mcp").path).toContain("chatgpt-plugin-review-test-cases");
+    const next = loadNextOnPath("view-penalties");
+    expect(next.playlist.key).toBe("vat");
+    expect(playlists.find((playlist) => playlist.key === "vat").path).toContain(next.next.id);
+  });
+});

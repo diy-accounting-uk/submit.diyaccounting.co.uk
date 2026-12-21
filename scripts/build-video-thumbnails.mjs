@@ -8,13 +8,16 @@
 // large type on the site's brand blue beside a frame of its walkthrough. The words come from
 // web/marketing/thumbnails.json; a video that has none there takes them from its title, and the
 // map records the words and the image path it gets. scripts/youtube-upload.js --sync-thumbnails
-// sends the images.
+// sends the images. Each thumbnail also gives the site's poster of the video: a small copy under
+// web/public/videos/posters/ that a page's video facade shows, so the page asks nothing of YouTube
+// before the reader presses play. --posters writes the posters from the committed thumbnails alone.
 //
-// Usage: node scripts/build-video-thumbnails.mjs [--id <video id>]... [--contact-sheet <path>]
+// Usage: node scripts/build-video-thumbnails.mjs [--id <video id>]... [--contact-sheet <path>] [--posters]
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { videoPosterSrc, VIDEO_POSTER_WIDTH, VIDEO_POSTER_HEIGHT } from "../web/public/widgets/video-walkthrough.js";
 
 export const THUMBNAIL_MAP_PATH = path.resolve("web/marketing/thumbnails.json");
 export const THUMBNAIL_DIR = "web/marketing/images/thumbnails";
@@ -25,6 +28,8 @@ export const HEIGHT = 720;
 export const MAX_WORDS = 5;
 export const MAX_BYTES = 2 * 1024 * 1024;
 export const CONTACT_SHEET_COUNT = 12;
+export const POSTER_MAX_BYTES = 64 * 1024;
+const POSTER_QUALITY = 72;
 
 // The site's own tokens (web/public/css/tokens.css), so a thumbnail looks like the pages it leads to.
 const BRAND = "#2c5aa0";
@@ -33,11 +38,13 @@ const CANVAS = "#f6f7f9";
 const ON_BRAND = "#ffffff";
 
 export function parseArgs(argv) {
-  const options = { ids: [], contactSheet: undefined };
+  const options = { ids: [], contactSheet: undefined, postersOnly: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = argv[index + 1];
-    if (arg === "--id" || arg === "--contact-sheet") {
+    if (arg === "--posters") {
+      options.postersOnly = true;
+    } else if (arg === "--id" || arg === "--contact-sheet") {
       if (!value || value.startsWith("--")) throw new Error(`${arg} needs a value`);
       if (arg === "--id") options.ids.push(value);
       else options.contactSheet = value;
@@ -116,7 +123,32 @@ async function fitWords(page) {
   });
 }
 
-async function renderPage(browser, html, outFile, { width = WIDTH, height = HEIGHT } = {}) {
+/** The site's poster of a video, under web/public. */
+export function posterFileOf(video) {
+  return path.join(SITE_ROOT, videoPosterSrc(video.id));
+}
+
+/** The page a poster is drawn from: the thumbnail at the poster's size. */
+export function posterHtml(thumbnailUrl) {
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8" /><style>
+html, body { margin: 0; width: ${VIDEO_POSTER_WIDTH}px; height: ${VIDEO_POSTER_HEIGHT}px; overflow: hidden; }
+img { display: block; width: 100%; height: 100%; }
+</style></head><body><img src="${escapeHtml(thumbnailUrl)}" alt="" /></body></html>`;
+}
+
+async function renderPoster(browser, video, thumbnailFile) {
+  const outFile = posterFileOf(video);
+  await renderPage(browser, posterHtml(pathToFileURL(thumbnailFile).href), outFile, {
+    width: VIDEO_POSTER_WIDTH,
+    height: VIDEO_POSTER_HEIGHT,
+    quality: POSTER_QUALITY,
+  });
+  const bytes = fs.statSync(outFile).size;
+  if (bytes > POSTER_MAX_BYTES) throw new Error(`${video.id}: ${outFile} is ${bytes} bytes, over ${POSTER_MAX_BYTES}`);
+  return bytes;
+}
+
+async function renderPage(browser, html, outFile, { width = WIDTH, height = HEIGHT, quality = 88 } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const htmlFile = path.resolve("target/thumbnails", `${path.basename(outFile)}.html`);
   fs.mkdirSync(path.dirname(htmlFile), { recursive: true });
@@ -125,7 +157,7 @@ async function renderPage(browser, html, outFile, { width = WIDTH, height = HEIG
   await page.evaluate(() => document.fonts.ready);
   if (await page.locator(".words").count()) await fitWords(page);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  await page.screenshot({ path: outFile, type: "jpeg", quality: 88 });
+  await page.screenshot({ path: outFile, type: "jpeg", quality });
   await page.close();
 }
 
@@ -158,7 +190,7 @@ img { display: block; }
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  const { ids, contactSheet } = parseArgs(argv);
+  const { ids, contactSheet, postersOnly } = parseArgs(argv);
   const manifest = loadJson(MANIFEST_PATH);
   const map = fs.existsSync(THUMBNAIL_MAP_PATH) ? loadJson(THUMBNAIL_MAP_PATH) : { thumbnails: {} };
   const videos = videosToBuild(manifest, ids);
@@ -167,6 +199,15 @@ export async function main(argv = process.argv.slice(2)) {
   const browser = await chromium.launch();
   const built = [];
   try {
+    if (postersOnly) {
+      for (const video of videos) {
+        const thumbnailFile = path.resolve(thumbnailFor(video, map).image);
+        if (!fs.existsSync(thumbnailFile)) throw new Error(`${video.id}: no thumbnail at ${thumbnailFile}; run npm run video:thumbnails`);
+        const bytes = await renderPoster(browser, video, thumbnailFile);
+        console.log(`${video.id}: ${path.relative(process.cwd(), posterFileOf(video))} (${Math.round(bytes / 1024)} KB)`);
+      }
+      return;
+    }
     for (const video of videos) {
       const thumbnail = thumbnailFor(video, map);
       const frame = frameOf(video);
@@ -177,7 +218,10 @@ export async function main(argv = process.argv.slice(2)) {
       if (bytes > MAX_BYTES) throw new Error(`${video.id}: ${thumbnail.image} is ${bytes} bytes, over ${MAX_BYTES}`);
       map.thumbnails[video.id] = thumbnail;
       built.push({ id: video.id, file: outFile });
-      console.log(`${video.id}: ${thumbnail.image} (${Math.round(bytes / 1024)} KB)${frame ? "" : ", no walkthrough frame"}`);
+      const posterBytes = await renderPoster(browser, video, outFile);
+      console.log(
+        `${video.id}: ${thumbnail.image} (${Math.round(bytes / 1024)} KB), poster ${Math.round(posterBytes / 1024)} KB${frame ? "" : ", no walkthrough frame"}`,
+      );
     }
     writeMap(map);
     if (contactSheet) {
