@@ -86,7 +86,7 @@ State: gated 39bbbf407 (2026-12-21). Landings yt11 21d50efa6, engage b37435048, 
 
 Each new or changed script carries W1's caption, ask and end card. `videos/short-submit-return.json` follows NMK8 when NMK8 is on `main` first.
 
-State: landed on `claude/quartz-w02` (from W1's gated 39bbbf407) at b3ac6afc0, signed from anvil's chain to e82e5a15e (tree equal): YT10 a82ddf9b9, YT4 b37e9a574, the Companies House Check again fix 4cb1d8a09, main with NMK8 f2acd73a0 and its engagement steps 67c0ff77f, YT3 and YT13 f8c06a7af, the PSC Check again adf92176e, the waiting note eef4225b7, dusk's review fixes 97219e50d and b3ac6afc0. anvil's gate on e82e5a15e passed (batch-check without Maven and docker, browser tests 2077 s, helpBehaviour, companiesHouse and fileConfirmationStatement simulator suites, the Welsh proof 76 pages, 0 findings); maven-verify and spotless run on the laptop.
+State: gated b3ac6afc0 (2026-12-21) on `claude/quartz-w02` (from W1's gated 39bbbf407) at b3ac6afc0, signed from anvil's chain to e82e5a15e (tree equal): YT10 a82ddf9b9, YT4 b37e9a574, the Companies House Check again fix 4cb1d8a09, main with NMK8 f2acd73a0 and its engagement steps 67c0ff77f, YT3 and YT13 f8c06a7af, the PSC Check again adf92176e, the waiting note eef4225b7, dusk's review fixes 97219e50d and b3ac6afc0. anvil's gate on e82e5a15e passed (batch-check without Maven and docker, browser tests 2077 s, helpBehaviour, companiesHouse and fileConfirmationStatement simulator suites, the Welsh proof 76 pages, 0 findings); the laptop's maven-verify (778 tests, BUILD SUCCESS) and spotless passed on b3ac6afc0.
 
 **W3**
 
