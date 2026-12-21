@@ -48,8 +48,8 @@ goes to the scratchpad, never into the public repository.
 aws --profile diya-submit-prod s3 cp s3://prod-env-analytics-lake-240256170924/snapshots/prod/latest.json <scratchpad>/dashboard-snapshot.json
 ```
 
-When the operator API and the session profile fail and the operator has said yes to SSO, and the SSO session is expired, print `aws sso login --sso-session diyaccounting` once, and
-take the snapshot from the page instead. Load the dashboard tab and wait until it has finished
+When the operator API and the session profile fail, run `aws sso login --sso-session diyaccounting`
+as its own command and retry. When that fails too, take the snapshot from the page instead. Load the dashboard tab and wait until it has finished
 loading. Then run this in the tab with the `javascript_tool`. The stored id token may have
 expired, so the first run can answer 401 while the page refreshes its token. Run the script once
 more after a 401.

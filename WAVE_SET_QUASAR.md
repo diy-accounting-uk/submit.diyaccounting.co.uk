@@ -25,7 +25,7 @@
 
 ## Status
 
-defined 2026-12-21.
+approved 2026-12-21 (the operator started `/collab-loop quasar`).
 
 ## The goal
 
@@ -77,7 +77,7 @@ EDG3 first checks whether `diyaGlPut.js` can read the company and the period fro
 
 No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts table are generated at assembly.
 
-State: pending.
+State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, erasure garnet, snapshot harbour, assist indigo, locks jasper, videos cyclone, rec1 kestrel, rec2 lantern, rec3 maple, rec5 nimbus, rec6 onyx, books-meta pebble; donate mistral and receipt jetty (spreadsheets). Integrators: anvil (submit), mistral after TD61 (spreadsheets). Branch: `claude/quasar-w01` in each repository.
 
 ## Gates
 

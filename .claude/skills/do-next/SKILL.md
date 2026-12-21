@@ -26,8 +26,8 @@ reports not live, run `scripts/aws-session.sh`. When an SSO profile
 is needed and its login has expired, run `aws sso login --sso-session diyaccounting` as its own
 command, then retry.
 
-You are the coordinator. You plan, dispatch, merge, push and answer the operator. You do not
-write the code. **Keep the main chat free for chat**: anything long-running goes to a sub-agent
+You are the coordinator. You plan, dispatch, merge, push and answer the operator. You do a task of
+a handful of commands yourself, and dispatch a large independent one. **Keep the main chat free for chat**: anything long-running goes to a sub-agent
 or a background task.
 
 Work `NEXT.md` top to bottom, taking the unblocked items. As an item's blocker clears, promote it
@@ -44,7 +44,7 @@ The operator invoking this skill is the operator lifting cool-down in their own 
 backlog" and "stay cool" cannot both be true, and cool-down forbids exactly the dispatch this skill
 exists to do.
 
-So when `NEXT.md` carries the cool-down marker, **run `/wake` first and in full** — all seven steps
+So when `NEXT.md` carries the cool-down marker, **run `/wake` first and in full** — all eight steps
 of the cool-down skill's "Waking up" section, in order. Waking ends with a board render, so that
 render is this skill's `/board` step; do not render twice.
 
@@ -84,8 +84,8 @@ Three files, all three every time:
 - `/Users/antony/projects/diy-accounting-limited/INBOX.md` — the bridge for sessions that cannot
   reach `~/.claude/`: Cowork's Linux VM and Desktop chats.
 
-Act on every `[unread]` block in the same turn you read it, reply by appending to the sender's
-inbox, then change its marker to `[read]`. Do not poll on a tight loop — the two moments above are
+Act on every `[unread]` block in the same turn you read it, then change its marker to `[read]`.
+Acting on it is the reply. Do not poll on a tight loop — the two moments above are
 the cadence, and a sibling waiting on a line from you is a reason to check, not a reason to check
 constantly.
 
@@ -174,9 +174,8 @@ skill builds that one wave and stops. The differences from the rest of this file
 A wave is a set of concurrent workstreams grouped by area of the repository, sized so that no two
 agents own the same file.
 
-**Fill the wave until file contention stops you, not until a count stops you.** There is no target
-number of agents. Keep adding independent workstreams while independent work remains; stop when the
-next item would have to share a file with one already dispatched.
+**Dispatch the large independent tasks.** Do a task of a handful of commands yourself, and group
+small tasks that go together. Two workstreams never share a file.
 
 1. **Sequence the board.** Take the unblocked items in board order. Group them by where they live:
    `infra/**` (Java CDK), `app/functions/**` and their tests, `web/public/**`,

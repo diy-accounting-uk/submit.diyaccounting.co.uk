@@ -84,8 +84,7 @@ The sections below use these names.
 
   For a GitHub secret, `gh secret list [--env <env>] --repo <repo>` must show today for the name.
 - **Record** (machine). In the record worktree, set `last_rotated` to today on the entry in
-  `secrets-rotation.toml`. If the entry has `expires_at = "2026-11-30"`, delete that line. That
-  date is a placeholder for a key with no roll date. Add one line to the run log (see Close).
+  `secrets-rotation.toml`. Add one line to the run log (see Close).
 
 ## 1. Preconditions
 
@@ -102,11 +101,9 @@ The sections below use these names.
    The last run must be green. No `deploy.yml` or `deploy-environment.yml` run may be in flight.
 4. machine: read the newest `../private.diyaccounting.co.uk/security/EXPOSURE_CHECK_*.md`. It must
    have no open finding. An open finding rolls first, by its own key section.
-5. machine: `grep -n -B4 'expires_at = "2026-11-30"' secrets-rotation.toml`. These keys have no roll
-   date. Take them first, after steps 2 and 3 of the order.
-6. machine: make the record worktree:
+5. machine: make the record worktree:
    `git worktree add .claude/worktrees/key-rotation -b claude/ops-key-rotation origin/main`.
-7. operator: confirm the time. No Companies House filing is in progress. No workflow that reads a
+6. operator: confirm the time. No Companies House filing is in progress. No workflow that reads a
    PAT is running. Show the order table and wait for go.
 
 ## 2. Order
@@ -202,9 +199,9 @@ mode passes the store's assert, but it holds no prices or webhooks, so ci checko
    copies the key, and the session reads only the account id behind it.
 3. operator: Set `STRIPE_TEST_SECRET_KEY` ci, `STRIPE_SECRET_KEY` ci, then
    `STRIPE_TEST_SECRET_KEY` prod, in the operator's own terminal.
-3. machine after go: Store `stripe/test_secret_key` ci, `stripe/secret_key` ci, then
+4. machine after go: Store `stripe/test_secret_key` ci, `stripe/secret_key` ci, then
    `stripe/test_secret_key` prod. Each runs `infra/stripe/stripe-sync.js` as a plan.
-4. machine after go: proof. Run `probe-test.yml` as in 3.3 step 5 with
+5. machine after go: proof. Run `probe-test.yml` as in 3.3 step 5 with
    `-f behaviour-test-suite=paymentBehaviour`.
 5. machine: Read back, then Record `stripe/test_secret_key`.
 
@@ -285,7 +282,7 @@ Store refreshes it.
 1. operator: open https://entra.microsoft.com, go to App registrations, select the sign-in
    application, open Certificates & secrets, add a client secret, and copy its value.
 2. operator: Set `MICROSOFT_CLIENT_SECRET` ci. In your own terminal run
-   `! gh secret set MICROSOFT_CLIENT_SECRET --env ci --repo diy-accounting-uk/submit.diyaccounting.co.uk`
+   `gh secret set MICROSOFT_CLIENT_SECRET --env ci --repo diy-accounting-uk/submit.diyaccounting.co.uk`
    and paste the value at the prompt.
 3. machine after go: Store `microsoft/client_secret` ci. This runs
    `gh workflow run rotate-secret.yml -f secret=microsoft/client_secret -f environment-name=ci`.
@@ -390,20 +387,7 @@ grant to the client, so it ends all three tokens, the new ones included (2026-11
 
 ### 3.14 Microsoft Ads developer token
 
-`prod/submit/microsoft-ads/developer_token`, AWS only. One token. No roll route is published.
-
-1. operator: open https://ads.microsoft.com/cc/settings/devsettings and sign in as the account
-   owner.
-2. operator: request a new token if the page offers it. If not, skip this key. A roll then needs
-   Microsoft support.
-3. operator: write it with its tag:
-
-   ```
-   ! AWS_PROFILE=diya-submit-prod scripts/put-secret-with-rotation-tag.sh prod/submit/microsoft-ads/developer_token "$(cat <file>)"
-   ```
-
-4. machine after go: proof. `gh workflow run msads-apply.yml -f apply=false`.
-5. machine: Read back, then Record.
+Not rotated. `secrets-rotation.toml` holds `expires_at = "2028-11-10"`.
 
 ### 3.15 Fine-grained PATs
 

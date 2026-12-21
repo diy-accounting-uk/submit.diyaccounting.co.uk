@@ -73,7 +73,7 @@ JS
 7. Write `../private.diyaccounting.co.uk/strategy/marketing/SEARCH_HEALTH_<yyyy-mm-dd>.md` (the private repository, never this one). It holds:
    - the date, which of the three sources ran, and the range of the Search Console data;
    - one table per site: sitemap URLs, impressions and clicks per engine, and the count of findings per check;
-   - the ranked fixes: for each, the check, the pages, their impressions, the evidence (the value found, from the JSON), and the file or generator that owns the page. Pages of this site are in `web/public/`; `scripts/build-sitemaps.cjs` owns the sitemaps; the spreadsheets, diya-gl and gateway pages are generated in their own repositories (`../spreadsheets.diyaccounting.co.uk`, `../www.diyaccounting.co.uk`), so name the generator there and read it first;
+   - the ranked fixes: for each, the check, the pages, their impressions, the evidence (the value found, from the JSON), and the file or generator that owns the page. Pages of this site are in `web/public/`; `app/bin/build-sitemaps.js` owns the sitemaps; the spreadsheets, diya-gl and gateway pages are generated in their own repositories (`../spreadsheets.diyaccounting.co.uk`, `../www.diyaccounting.co.uk`), so name the generator there and read it first;
    - the Bing crawl settings of each site, as read.
 8. Propose one board row for each fix, in the form of the rows on `NEXT.md` (label, bold title, the evidence, **Source**, **Owner**, **Model**, **Size**, **Repository**). Put the proposed rows at the end of the report under "Proposed board rows". Do not edit `NEXT.md` or any `PLAN_*.md`; the coordinator adds the rows.
 9. Reply with the highest-impression fix first, the count of fixes, and the path of the report.

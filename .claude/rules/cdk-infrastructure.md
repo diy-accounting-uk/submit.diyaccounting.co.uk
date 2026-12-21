@@ -22,7 +22,7 @@ public class ExampleStack extends Stack {
 }
 ```
 
-## Two CDK Applications
+## CDK Applications
 
 **Environment Stacks** (`cdk-environment/`): Long-lived shared resources
 - ObservabilityStack, DataStack, IdentityStack, HoldingStack, EcrStack
@@ -34,10 +34,11 @@ public class ExampleStack extends Stack {
 
 - `infra/main/java/co/uk/diyaccounting/submit/SubmitEnvironment.java`
 - `infra/main/java/co/uk/diyaccounting/submit/SubmitApplication.java`
+- `SubmitBackupAccount.java`, `SubmitCostReporting.java` and `SubmitLake.java` beside them, for `cdk-backup/`, `cdk-cost/` and `cdk-lake/`
 
 ## Formatting
 
-- Spotless with Palantir Java Format (100-column width)
+- Spotless with Palantir Java Format
 - Runs during Maven `install` phase
 - Fix: `./mvnw spotless:apply` (only when asked)
 

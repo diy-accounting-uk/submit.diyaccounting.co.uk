@@ -3,7 +3,7 @@
 # Copyright (C) 2006-2026 DIY Accounting Limited
 #
 # ccode: update Claude Code, then start it in this repository with the submit,
-# spreadsheets, ledger and private repositories added. --all adds www, root and the
+# spreadsheets and private repositories added. --all adds ledger, www, root and the
 # archive too. --add-dir gives file access and loads each added repository's
 # skills, which every session pays for in its starting context; their CLAUDE.md
 # files stay unloaded, so a session pays for a sibling's rules only when it
@@ -13,8 +13,8 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 workspace="$(dirname "$here")"
-repos="submit.diyaccounting.co.uk spreadsheets.diyaccounting.co.uk ledger.diyaccounting.co.uk private.diyaccounting.co.uk"
-extra_repos="www.diyaccounting.co.uk root.diyaccounting.co.uk diy-accounting-archive"
+repos="submit.diyaccounting.co.uk spreadsheets.diyaccounting.co.uk private.diyaccounting.co.uk"
+extra_repos="ledger.diyaccounting.co.uk www.diyaccounting.co.uk root.diyaccounting.co.uk diy-accounting-archive"
 
 claude_args=()
 for arg in "$@"; do

@@ -183,9 +183,7 @@ gh run list --branch main --limit 6 --json status,workflowName --jq '.[] | selec
 A merge starts a deploy. Starting one while another is mid-stack-creation is how infrastructure ends
 up part-applied.
 
-Default to `--squash` for a branch of small fixes and `--merge` for a batch whose commit history is
-worth keeping. State which you chose and why; if unsure, say so and use `--merge`, because history
-can be squashed later and cannot be recovered.
+Merge every branch into `main` with `--merge`, so that its commits stay readable there.
 
 The skill runs the merge itself; it is not a command to hand to the operator. Send it as a Bash
 call of its own that starts with `gh pr merge`, with the repository named by `-R` and nothing

@@ -22,7 +22,7 @@ Every deployment goes through GitHub Actions; no AWS console access is needed. T
 
 ## Permissions
 
-At the start of a session that needs a deployment, ask for these at once: `gh` for push, workflow monitoring and logs; commit and push to feature branches; monitoring GitHub Actions workflows to the end.
+The git workflow in `CLAUDE.md` allows the push to a feature branch, the commit and the workflow monitoring. Ask only for what it does not give.
 
 ## The cycle
 

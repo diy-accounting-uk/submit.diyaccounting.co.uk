@@ -81,7 +81,7 @@ the current step and write the report with what was done.
   `ref`.
 - Judge them against the brief's stop rule. Fewer than 10 Uses in six weeks means change the
   place. Ten or more Uses with no subscriber means fix the landing page before more posting, so
-  this session's step 4 picks MKT1 or MKT2.
+  this session's step 4 picks a landing-page row.
 - A count under 3 is shown as "fewer than 3", as the pass figures do. No email, name or hash of a
   customer goes into the queue, the report or a commit.
 
@@ -244,10 +244,10 @@ Write the five into the review queue (below). Never post them.
 
 ### 4. One improvement on our own pages (20%)
 
-Pick the one open board row the figures point at, from `NEXT.md`: MKT1 (link preview) or MKT2
-(signed-out offer and price) when Uses come without subscribers; MKT6 (video wording) before any
-draft links a video; MKT7 (help page previews) when drafts link help items; COM25 when yearly sales
-appear. Build it on a `claude/campaign-<topic>` branch through the repository's normal gates
+Pick the one open board row the figures point at, from `NEXT.md`: the
+link preview or the signed-out offer when Uses come without subscribers; the video wording before
+any draft links a video; the help page previews when drafts link help items. With no such row, name
+the change and board it. Build it on a `claude/campaign-<topic>` branch through the repository's normal gates
 (`scripts/batch-check.sh`, the PR, `/auto-merge`), or, when it is larger than the time left,
 refine its row so the next session or `/iterate` can build it. Never change prices, terms or
 referral rates in this step: those are the operator's decisions.

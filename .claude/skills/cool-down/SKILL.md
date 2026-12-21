@@ -111,12 +111,12 @@ Per branch:
 
 1. **Wait for every workflow on it to conclude.** Not the first failure, all of them. A branch
    with three failing jobs and one still running is not ready to be fixed.
-3. **Gather every observed issue together.** One triage across all of them. Several failures
+2. **Gather every observed issue together.** One triage across all of them. Several failures
    usually share one cause, and finding that is cheaper than fixing three symptoms.
-4. **Reproduce each failure locally and get a passing result** before pushing anything. A push
+3. **Reproduce each failure locally and get a passing result** before pushing anything. A push
    whose fix has not been proven locally is a guess that costs a whole CI cycle, and guesses are
    what turned a batch into a loop in the first place.
-5. **Push once, carrying every fix.** Then back to step 1.
+4. **Push once, carrying every fix.** Then back to step 1.
 
 Repeat until the branch is green. There is no cap on pushes, because the local-proof rule is
 what stops the loop, not a quota.
@@ -192,7 +192,7 @@ Only the operator lifts cool-down, in their own words. "Carry on" or "resume" is
 absence of new instructions is not. Silence is not consent to resume.
 
 **`/do-next` is such an instruction.** Asking for the board to be worked and staying cool cannot
-both be true, so that skill runs the seven steps below before its first dispatch rather than
+both be true, so that skill runs the eight steps below before its first dispatch rather than
 stopping to ask. Everything here still applies: a step that cannot be completed keeps the session
 cool, and `/do-next` says which step and stops there.
 

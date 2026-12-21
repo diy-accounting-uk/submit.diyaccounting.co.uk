@@ -37,8 +37,7 @@ pages the change reaches.
    `target/behaviour-test-results/` locally, or its CI artifact (`gh run download <run-id> -n
    <artifact>`). Judge every screenshot of a step the change reaches.
 2. **Refresh the published screenshots.** After the change lands: `npm run video:walkthrough`
-   for the guide's journey steps, the site screenshots (DS1's `scripts/site-screenshots.mjs` once
-   it exists), and, for a major change, re-record the videos that show it
+   for the guide's journey steps, the site screenshots (`scripts/site-screenshots.mjs`), and, for a major change, re-record the videos that show it
    (`.claude/skills/site-video-capture/SKILL.md`, then `.claude/skills/video-publish/SKILL.md`).
 3. **Judge the refreshed screenshots** against the criteria.
 4. **UX pass on the guide.** Run the `ui-ux-pro-max` skill over the guide's screenshots for the

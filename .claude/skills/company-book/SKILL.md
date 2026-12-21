@@ -23,7 +23,7 @@ accounts and opening balances) and `lines.jsonl` (every posted line). This skill
 the source documents, proves it, and hands it over. The company's year ends on 31 March, so
 March belongs to the earlier year.
 
-**The book is now built by the diya-books toolkit** in the private repository
+**The book is built by the diya-books toolkit** in the private repository
 (`../private.diyaccounting.co.uk/tools/books/`, plan `../PLAN_LOCAL_BOOKS_TOOLKIT.md` at the
 workspace root). The book is `../private.diyaccounting.co.uk/finance/books/diya/<year>/`, committed
 after each reconciled month. Use the workspace skills `month-end` (the reconciled month, committed,
@@ -42,7 +42,8 @@ Paths are from the workspace root, `/Users/antony/projects/diy-accounting-limite
 | Stripe | `staging/<yyyy-yyyy>/stripe/` | `<date>-stripe-balance-transactions.json` and `-stripe-payouts.json`, written by `scripts/finance/stripe-stage.js --month YYYY-MM` (`AWS_PROFILE=diya-submit-prod`) |
 | Prior year's completed workbooks (the control) | `drive/…/finance/<prior year> accounts/` | `Financialaccounts.xlsx`, `Currentaccount.xlsx`, `Cashaccount.xlsx`, `Purchases.xlsx`, `Sales.xlsx` and others |
 | Supplier mail | `mail/antony@diyaccounting.co.uk/<yyyy>/<m>/<d>/*.eml` | Invoices and payment schedules, often as PDF attachments |
-| The book | `staging/<yyyy-yyyy>/book/` | `book.toml`, `lines.jsonl`, `VERIFICATION.md`, `book-diya-gl.zip`. Private; never commit it |
+| The book | `../private.diyaccounting.co.uk/finance/books/diya/<year>/` | Built by the toolkit, committed there after each reconciled month |
+| The earlier hand build | `staging/<yyyy-yyyy>/book/` | `book.toml`, `lines.jsonl`, `VERIFICATION.md`, `book-diya-gl.zip`. Private; never commit it |
 
 Finance sources are always in the Drive mirror or `staging/`. Look there before asking the
 operator for a document.

@@ -29,8 +29,7 @@ the files and the code on `origin/main`. Report what you checked, not what a fil
    - "Proof in the repository" names a handler, page and test. Confirm each file exists
      (`[ -e <path> ]`) and each test passes: `npx vitest run <unit test>` or
      `npx playwright test --project=browser-tests <browser test>`.
-   - A row that says "Not evidenced" is a blocker. Name the NEXT.md row that carries it
-     (for example ITSA8, ITSA13), or add one.
+   - A row that says "Not evidenced" is a blocker. Name the NEXT.md row that carries it, or add one.
    - Row 11 (obligations) is a known sandbox limit: HMRC's sandbox answers
      `NO_OBLIGATIONS_FOUND` for a business made through the test-support API. It is not a
      blocker when the email says so. Check that the draft email says so.
@@ -39,8 +38,8 @@ the files and the code on `origin/main`. Report what you checked, not what a fil
    and the "Testing in the last two weeks" row of
    `../private.diyaccounting.co.uk/hmrc/itsa/hmrc_questionnaire_itsa_pass_diy_accounting_limited_v1.md`. The last run date
    plus 14 days is the latest send day. If the send day is later, re-run the year first
-   (NEXT.md row B11.T10; the command is in `ITSA_PHASE_2_SANDBOX.md`, section "The command"),
-   for 2023-24, 2025-26 and 2026-27, and update that row with the dates and commit.
+   (the command is in `ITSA_PHASE_2_SANDBOX.md`, section "The command"),
+   for 2023-24, 2025-26 and 2026-27, and add the dates and the commit to that run record.
 3. **The fraud prevention headers validate.** The run record must end with a clean response from
    HMRC's fraud prevention header validation. A warning or an error is a blocker.
 4. **Accessibility is evidenced for the ITSA pages.** `scripts/axe-quickscan.mjs`'s page list must
@@ -66,4 +65,4 @@ Then two short lists:
   `https://submit.diyaccounting.co.uk/hmrc/itsa/dashboard.html` for the journey.
 - **I will do:** each blocker's fix and the sandbox re-run, with the latest day it must happen.
 
-When the operator names a send day, write it into NEXT.md rows O11 and B11.T10 in the same turn.
+When the operator names a send day, write it into O11 of `PLAN_PRODUCT_ITSA_APPROVAL.md` in the same turn.

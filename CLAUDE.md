@@ -5,7 +5,7 @@
 
 The shared conventions at the end of this file apply as well: plan authority, sub-agents, git and merges, AWS credentials and writes, code quality, writing style.
 
-## Context Survival (CRITICAL — read this first after every compaction)
+## Context Survival (read this first after every compaction)
 
 **After compaction or at session start:**
 
@@ -24,7 +24,7 @@ The shared conventions at the end of this file apply as well: plan authority, su
 
 **Do not:** drift to side issues when a plan sets the priority; fail silently and move on (a card fill that fails throws); overfit to the simulator (verify against the proxy or CI with real services); ask what the plan file answers (which URL, which branch).
 
-## NEXT.md holds open work only (CRITICAL)
+## NEXT.md holds open work only
 
 `NEXT.md` is the list of what remains to do. It never records what is done, what was decided against, what was removed, or how something got fixed. When a task closes, delete its entry in the same commit; when part of a task closes, delete that part and leave the remainder. Never write "done", "fixed in #N", "proven", "removed", "if wanted", or a reference to a branch, deployment, file or setting that no longer exists. Completed work lives in `git log` and the PR record. Narrative that explains an open item is fine when it changes what the next session does; narrative that explains history is not. The operator asked for this twice after sessions kept adding status notes.
 
@@ -92,16 +92,16 @@ npm run test:submitVatBehaviour-proxy # E2E behaviour tests
 
 The `behaviour-tests` skill holds the four test tiers, the environments, the runs against ci and prod, and the load probe.
 
-- **Monitor a running behaviour test (CRITICAL).** Do not wait for an exit code. A behaviour test tees its output to `<projectName>.log` in the project root and takes 2 to 3 minutes. Tail the log; no new output for 60 seconds, or a run of more than 5 minutes, means it is stuck. Then stop it with `pkill -f "playwright|server.js"`.
+- **Monitor a running behaviour test.** Do not wait for an exit code. A behaviour test tees its output to `<projectName>.log` in the project root and takes 2 to 3 minutes. Tail the log; no new output for 60 seconds, or a run of more than 5 minutes, means it is stuck. Then stop it with `pkill -f "playwright|server.js"`.
 - **Bash permissions match from the start of the command string.** Do not chain commands with `;` or `&&`; run each command as its own call.
 - `./target` (build artefacts, browser test results, screenshots, Playwright reports and traces) is always accessible; do not ask.
 - Before you trust a local timing or a timeout, run the load probe in the `behaviour-tests` skill. A probe at twice its quiet time or more means that a timeout is load, not a defect.
 
-## HMRC Obligation Flexibility (CRITICAL)
+## HMRC Obligation Flexibility
 
 **You cannot rely on specific obligations coming back.** HMRC obligations are unpredictable, period keys are opaque and cannot be calculated, and different environments return different obligations. Tests must not be overfit to specific responses, and the simulator must not encourage hardcoded dates or periods. Detail: `../private.diyaccounting.co.uk/engineering/submit/archive/OBLIGATION_FLEXIBILITY_FIX.md`.
 
-## API Error Handling (CRITICAL)
+## API Error Handling
 
 **API endpoints (`/api/*`) always return JSON, never HTML.**
 
@@ -152,7 +152,7 @@ Do not narrow scope on your own judgment. When one bug turns up an adjacent one,
 
 ### Working model: coordinator and background sub-agents
 
-The main session is the coordinator: it plans, launches, integrates and answers the operator. Concurrent background sub-agents do the work.
+The main session plans, integrates and answers the operator. It does a task of a handful of commands itself. A large independent task goes to a background sub-agent or a cloud worker.
 
 - Split the work into streams with clear file ownership. Serialise the work on shared files.
 - Give each sub-agent the lowest model tier that meets its task (Fable, Opus, Sonnet, Haiku, from highest). Group tasks of a similar level, so that one hard task does not price a batch of easy tasks at the top tier.
@@ -236,17 +236,17 @@ Use AWS credentials in this order, and go to the next step only when the step be
 
 When an SSO command fails with `UnauthorizedSSOTokenError` or an expired token, run `aws sso login --sso-session diyaccounting` yourself as its own command, then retry. Never ask for a login because of a token's `expiresAt`. Read-only AWS operations (describe, get, list, logs) are always permitted.
 
-### AWS Write Operations (CRITICAL)
+### AWS Write Operations
 
 Always ask before a write to AWS: present the command, say what it does, and wait for a "yes". Infrastructure goes from CDK code through a push to a GitHub Actions deploy. Secrets go from GitHub Actions secrets or variables through the deploy workflow to Secrets Manager. A direct AWS write is the exception.
 
-### Confirm means stop and wait (CRITICAL)
+### Confirm means stop and wait
 
 When the operator says "confirm each command", present the command in a code block and stop. Run it only after an explicit "yes", "go ahead" or "run it". Then present the next command and stop again. This applies to every external side effect: AWS, Stripe, Telegram, GitHub and every other service.
 
 ### Permissions
 
-Before a task, list every permission that it needs (files, git, shell commands, external services) and ask for them all at the start. When one is missing mid-task, continue with the parts that do not need it, and ask only when no parallel work is left.
+An approved plan, the git workflow and the AWS rules above are the permission for what they name. Before a task, ask at the start, all at once, only for a permission that none of them gives. When one is missing mid-task, continue with the parts that do not need it, and ask only when no parallel work is left.
 
 ### Git Workflow
 

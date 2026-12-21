@@ -10,20 +10,20 @@ paths: app/functions/**/*.js
 ## Structure Pattern
 
 ```javascript
-export const handler = async (event, context) => {
+export async function ingestHandler(event) {
+  validateEnv(["REQUIRED_VARIABLE"]);
+  const { request } = extractRequest(event);
   try {
-    // 1. Extract from event (query, path, headers, body)
-    // 2. Validate input
-    // 3. Business logic
-    // 4. AWS service calls (DynamoDB, Secrets Manager)
-    // 5. Return response
-    return { statusCode: 200, headers: {...}, body: JSON.stringify(result) };
+    // validate the input, run the business logic, call AWS
+    return http200OkResponse({ request, headers: {}, data: result });
   } catch (error) {
-    logger.error({ error, event }, 'Lambda execution failed');
-    return { statusCode: 500, body: JSON.stringify({ error: 'Internal server error' }) };
+    logger.error({ message: "What failed", error: error.message });
+    return http500ServerErrorResponse({ request, headers: {}, message: "Internal server error" });
   }
-};
+}
 ```
+
+`app/lib/httpResponseHelper.js` holds a response function for each status code.
 
 ## Naming
 

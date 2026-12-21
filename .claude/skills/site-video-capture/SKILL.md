@@ -374,8 +374,7 @@ the upload cost.
   narration mix (`adelay`/`amix`) and mux (`-c:v copy`, AAC audio). See "Capture and encode
   settings" above for the resolution, frame rate and CRF defaults.
 - `scripts/lib/video/narration.js` — Amazon Polly synthesis and the ffmpeg duration probe
-  behind Step 4a, both shelled through the `aws` and `ffmpeg` binaries rather than an SDK
-  package, since `node_modules` here is shared across every worktree.
+  behind Step 4a: Polly through `@aws-sdk/client-polly`, the probe through the `ffmpeg` binary.
 - `scripts/lib/video/chapters.js` / `scripts/video-chapters.mjs` — Step 5a's chapter lines,
   built from a run's own `timeline.json` and the scene script's chapter labels.
 - `scripts/lib/video/videoCoverageAllowList.js` / `app/unit-tests/video/videoCoverage.test.js`
