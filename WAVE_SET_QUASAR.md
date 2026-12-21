@@ -13,6 +13,10 @@
 
 (operator, 2026-12-21; the three plans are now `PLAN_OPS_UPKEEP.md`)
 
+> look3, yt4,nmk8,yt3,nmk19's proof, yr10,yt25,yt21, nmk1,dhc1,owb1
+
+(operator, 2026-12-21, on the candidates to add to quasar; "yr10" is YT10, "yt25" is YT24 and "dhc1" is DGC1, the board tasks of those names)
+
 ## Status
 
 defined 2026-12-21.
@@ -25,11 +29,16 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `WAVE_SET_PULSAR.md` nor `WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
 
-- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks).
-- Spreadsheets, one pull request: TD61 (1 task).
+- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), and the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes).
+- Spreadsheets, one pull request: TD61, and NMK19's proof.
 - Beside, with no pull request:
   - SEC12: rulesets through `gh api` in root, ledger, private and diya-submit-plugin (operator's decision of 2026-12-19).
   - TD44: the session deletes the `refs/remotes/cloud-*` refs after the set's last landing, because each landing writes new ones. Then the operator runs `git gc --prune=now`.
+  - YT10, YT24, YT21: the thumbnail, title and playlist syncs to YouTube, each after its dry run (operator, 2026-12-21: "Yes to all of quartz's").
+  - NMK1: the count of typed VAT filings through the Athena lake, never a table scan, and the email draft for ONMK1.
+  - DGC1: diya-gl 1.2.120 against a cache that 1.2.119 filled.
+  - OWB1: private PR #172 through `/auto-merge`, the `tools/books` pin to diya-gl 1.2.120, the export.
+- These board tasks move here from wave sets pulsar and quartz, whose "After the deploy" steps they were.
 - Left out: none.
 
 ## Waves
@@ -46,7 +55,11 @@ The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `WAVE_S
 | snapshot | TD51 | Sonnet | `app/functions/analytics/operatorSnapshotPublish.js`, `app/lib/operatorSnapshot/` (new files), `app/unit-tests/analytics/operatorSnapshotPublish*.test.js` |
 | assist | TD56 | Sonnet | `behaviour-tests/hmrcAssist.behaviour.test.js`, `app/functions/hmrc/hmrcVatAssistReportPost.js` |
 | locks | TD57, then TD60 | Sonnet | `behaviour-tests/companiesHouse/fileMicroEntityAccounts.behaviour.test.js`, `behaviour-tests/steps/behaviour-companies-house-filing-steps.js`, `behaviour-tests/postVatReturn.behaviour.test.js`, the test company variables in `.env.proxy` and `.env.ci` |
+| videos | LOOK3, then YT4, NMK8, YT3 | Sonnet | `claude/look-3-videos`'s commits with `main` merged in; `videos/publish.json`, `web/public/videos/publish.json`, `web/public/guide.html`, the frames and thumbnails under `web/public/videos/<id>/` |
 | donate (spreadsheets) | TD61 | Sonnet | `scripts/build-donate-page.mjs`, `web/unit-tests/smoke.test.js`, `app/test/donate-upsell.test.js` |
+| receipt (spreadsheets) | NMK19's proof | Sonnet | a new browser test in `web/browser-tests/`; `web/diya-gl.co.uk/public/cloud.js` if the proof finds a fault |
+
+The videos batch fixes each visual-review fail by a new crop where the frame allows it. A fail that needs a new recording records from `main` with `video-capture.yml` and `environment-name=simulator`, one at a time, and the video-publish skill uploads it under a new id. The batch then runs `npm run video:walkthrough`, `visual-review` and `ui-ux-pro-max` on the frames.
 
 No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts table are generated at assembly.
 
@@ -76,10 +89,13 @@ State: pending.
    - CMP5F: `npm run compliance:prod-report-md` reports no retire.js finding for `swagger-ui-bundle.js`.
    - TD51: the next prod snapshot publishes the same charts as the one before the deploy.
    - TD55: the next scheduled prod probe run is green.
+   - LOOK3, YT4, NMK8, YT3: `AWS_PROFILE=diya-submit-prod npm run video:embed-check` reads every embed playable, and no page names an old id.
+   - NMK19: the spreadsheets PR's browser test passes, and on diya-gl.co.uk a receipt's link opens the account copy after the browser copy is cleared.
 
 ## After the deploy
 
 - TD44: delete the `refs/remotes/cloud-*` refs, then print the operator's `git gc --prune=now`.
+- The old YouTube ids of LOOK3, YT4, NMK8 and YT3: search listings, private documents and mail for each id, then give the list to the operator, whose step the deletion is.
 
 ## When the set branch fails
 

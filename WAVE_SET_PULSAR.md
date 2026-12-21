@@ -23,7 +23,7 @@ Decision 7 of the no-manual-keying plan puts NMK10 to NMK15 in the set after thi
 
 ## Status
 
-on main 2026-12-21 (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b), prod prod-d152373; ci proofs and prod proofs passed (DSH3 on the 2026-12-21 02:19Z snapshot: `conversion-to-paid` carries defaultMode contribution and defaultRange hourly) except CIS1 (failed, moved to fennel); "After the deploy" open.
+on main 2026-12-21 (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b), prod prod-d152373; ci proofs and prod proofs passed (DSH3 on the 2026-12-21 02:19Z snapshot: `conversion-to-paid` carries defaultMode contribution and defaultRange hourly) except CIS1 (failed, moved to fennel); "After the deploy" open. Its remaining "After the deploy" tasks NMK1, DGC1, OWB1 and LOOK3 move to wave set quasar (`WAVE_SET_QUASAR.md`, operator 2026-12-21).
 
 ## The goal
 
