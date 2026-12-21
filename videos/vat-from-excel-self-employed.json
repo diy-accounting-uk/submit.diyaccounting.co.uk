@@ -563,6 +563,15 @@
       "chapter": "Fill from your spreadsheet",
       "steps": [
         {
+          "action": "point",
+          "target": "#vatWorkbookPicture",
+          "dwellMs": 800,
+          "caption": "The VATQtr1 tab of Vat.xlsx holds the nine boxes.",
+          "headline": "Your VATQtr1 tab",
+          "keyWord": "VATQtr1",
+          "instruction": "Look at the picture beside the load button: the VATQtr1 tab of Vat.xlsx in the Self Employed package, with the nine boxes marked."
+        },
+        {
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "target/collabora/vat-from-excel-self-employed.zip",
@@ -578,7 +587,7 @@
           "until": "#booksImportStatus:has-text('Filled the nine boxes')",
           "label": "Reading the workbooks",
           "timeoutMs": 60000,
-          "caption": "The nine boxes fill from your workbooks.",
+          "caption": "The nine boxes fill from your workbooks. They cannot be typed in.",
           "headline": "The boxes fill",
           "keyWord": "fill",
           "instruction": "Wait for the nine boxes to fill."
@@ -617,6 +626,15 @@
           "headline": "Box 5: £220 to pay",
           "keyWord": "220",
           "instruction": "Check box 5, the VAT you pay or reclaim."
+        },
+        {
+          "action": "point",
+          "target": "#vatFillSourceLine",
+          "dwellMs": 800,
+          "caption": "From your records: HMRC does not let you type the boxes.",
+          "headline": "From your records",
+          "keyWord": "records",
+          "instruction": "Check the line under the boxes: it names the spreadsheet they came from. The boxes are read-only; to change a figure, correct the spreadsheet and load it again."
         },
         {
           "action": "hold",

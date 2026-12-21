@@ -23,7 +23,7 @@ import { isActivityListedInEnvironment } from "../app/services/productCatalog.js
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { renderFaqGroups } from "../web/public/lib/faq-markdown.js";
 import { bundlePriceList, fillBundlePrices } from "../web/public/lib/bundle-listing.js";
-import { GROUPS, splitTitle, TEST_PERIODS_NOTE } from "../web/public/lib/guide-journeys.js";
+import { GROUPS, splitTitle, periodsNoteFor } from "../web/public/lib/guide-journeys.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_DIRECTORY = join(ROOT, "web", "public");
@@ -111,7 +111,7 @@ export function renderGuideJourneys(manifest, catalog) {
         journeys.push({
           id: video.id,
           title,
-          html: guideJourneyHtml(video.id, title, note, steps, journey.showsPeriods ? TEST_PERIODS_NOTE : ""),
+          html: guideJourneyHtml(video.id, title, note, steps, periodsNoteFor(journey, video)),
         });
       } else {
         if (!isListedEverywhere(catalog, journey.catalogueActivity)) continue;

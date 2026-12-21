@@ -90,8 +90,18 @@ describe("the guide page", () => {
     const journey = (id) => html.slice(html.indexOf(`<details class="guide-journey" id="${id}"`)).split("</details>")[0];
     expect(journey("hmrc-authorise")).not.toContain("guide-test-note");
     expect(journey("view-obligations")).toContain("guide-test-note");
-    expect(journey("submit-return")).toContain("guide-test-note");
+    expect(journey("view-return")).toContain("guide-test-note");
     expect(html.indexOf("guide-test-note")).toBeGreaterThan(html.indexOf('id="hmrc-authorise"'));
+  });
+
+  test("a journey whose video waits for its recording shows no picture and no line about HMRC's test periods", () => {
+    const manifest = loadManifest();
+    expect(manifest.videos.find((video) => video.id === "submit-return").awaitingRecording).toBe(true);
+    const html = renderGuideJourneys(manifest, catalog);
+    const journey = html.slice(html.indexOf('<details class="guide-journey" id="submit-return"')).split("</details>")[0];
+    expect(journey).not.toContain("guide-test-note");
+    expect(journey).not.toContain("<img");
+    expect(journey).toContain("File with DIY Accounting Submit");
   });
 
   test("a journey whose video names an activity that prod does not list is left out", () => {

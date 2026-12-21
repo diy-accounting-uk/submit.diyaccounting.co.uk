@@ -10,6 +10,16 @@ export const TEST_PERIODS_NOTE =
 
 // A journey whose frames show a VAT period has `showsPeriods: true` and gets TEST_PERIODS_NOTE above its steps.
 
+/**
+ * The line above a video journey's steps: the test periods note, unless the video waits for its
+ * recording and so shows no pictures.
+ * @param {{showsPeriods?: boolean}} journey
+ * @param {{awaitingRecording?: boolean}} video - the video's entry in videos/publish.json
+ */
+export function periodsNoteFor(journey, video) {
+  return journey.showsPeriods && !video.awaitingRecording ? TEST_PERIODS_NOTE : "";
+}
+
 const siteText = (id, english) => (typeof window !== "undefined" && window.siteText ? window.siteText(id, english) : english);
 
 export const VAT_NOTICE_DIGITAL_LINKS_URL =

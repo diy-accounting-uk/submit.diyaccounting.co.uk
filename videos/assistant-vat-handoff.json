@@ -131,6 +131,15 @@
           "keyWord": "check"
         },
         {
+          "action": "point",
+          "target": "#vatFillSourceLine",
+          "dwellMs": 800,
+          "caption": "The boxes come from your records and cannot be typed (HMRC VAT Notice 700/22, section 3.2.1).",
+          "headline": "From your records",
+          "keyWord": "records",
+          "instruction": "Check the line under the boxes: it names the DIYA-GL book the figures came from. The boxes are read-only; to change a figure, change the book."
+        },
+        {
           "action": "type",
           "target": "#vatNumber",
           "text": "{{hmrcVatNumber}}",

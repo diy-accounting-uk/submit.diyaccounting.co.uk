@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "vat-from-books",
   "title": "Fill a VAT return from a book",
-  "description": "A signed-in walk through a VAT return filled from a diya-gl book: drop the book on the form, check the nine boxes it fills, submit the return to HMRC's test service and see the receipt.",
+  "description": "A signed-in walk through a VAT return filled from a DIYA-GL book: drop the book on the form, check the nine read-only boxes it fills and the line that names the book, submit the return to HMRC's test service and see the receipt.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -175,17 +175,17 @@
           "action": "dropFile",
           "target": "#booksImportDrop",
           "file": "videos/books/brickwork-pro-ltd-vat.json",
-          "caption": "Drop your diya-gl book on the form.",
+          "caption": "Drop your DIYA-GL book on the form.",
           "headline": "Drop your book",
           "keyWord": "book",
-          "instruction": "Drop your diya-gl book on the box that says Drop a file here."
+          "instruction": "Drop your DIYA-GL book, one business's sales, purchases and bank lines, on the box that says Drop a file here."
         },
         {
           "action": "await",
           "until": "#booksImportStatus:has-text('Filled the nine boxes')",
           "label": "Reading the book",
           "timeoutMs": 30000,
-          "caption": "The nine boxes fill from the book's own figures.",
+          "caption": "The nine boxes fill from the book's own figures. They cannot be typed in.",
           "headline": "The boxes fill",
           "keyWord": "fill",
           "instruction": "Read the status line that says the nine boxes are filled from the book."
@@ -233,6 +233,15 @@
           "headline": "Check the figures",
           "keyWord": "Check",
           "instruction": "Check every figure against your records before you submit."
+        },
+        {
+          "action": "point",
+          "target": "#vatFillSourceLine",
+          "dwellMs": 800,
+          "caption": "The boxes come from your records and cannot be typed (HMRC VAT Notice 700/22, section 3.2.1).",
+          "headline": "From your DIYA-GL book",
+          "keyWord": "records",
+          "instruction": "Check the line under the boxes: it names the DIYA-GL book they came from. The boxes are read-only; to change a figure, open the book on diya-gl.co.uk."
         },
         {
           "action": "hold",

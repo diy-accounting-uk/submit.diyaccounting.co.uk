@@ -65,7 +65,17 @@ function thumbButton(video, scene) {
   return open;
 }
 
+// A video waiting for its recording lists its scene script's steps as text: it has no frame and
+// no second of the new recording to share.
+function textSceneItem(video, scene) {
+  const item = el("li", "walkthrough-item");
+  item.id = sceneAnchor(video, scene);
+  item.append(el("h3", "walkthrough-headline", scene.headline), el("p", "walkthrough-caption", scene.instruction ?? scene.caption));
+  return item;
+}
+
 function sceneItem(video, scene) {
+  if (video.awaitingRecording) return textSceneItem(video, scene);
   const item = el("li", "walkthrough-item");
   item.id = sceneAnchor(video, scene);
 
@@ -94,7 +104,8 @@ export function walkthroughElement(video) {
   const details = el("details", "walkthrough");
   details.id = `${video.id}-walkthrough`;
   const count = video.walkthrough.length;
-  details.append(el("summary", "", `Walkthrough: ${count} ${count === 1 ? "step" : "steps"}, with screenshots`));
+  const pictures = video.awaitingRecording ? "" : ", with screenshots";
+  details.append(el("summary", "", `Walkthrough: ${count} ${count === 1 ? "step" : "steps"}${pictures}`));
   const list = el("ol", "walkthrough-list");
   list.append(...video.walkthrough.map((scene) => sceneItem(video, scene)));
   details.append(list);

@@ -165,6 +165,20 @@ describe("opensTab in a scene script", () => {
     );
   });
 
+  test("a click that opens a tab may stay on it", () => {
+    expect(() => validateScript(scriptWith({ action: "click", target: "#summary-file", opensTab: true, staysOnTab: true }))).not.toThrow();
+  });
+
+  test("staysOnTab is true or left out", () => {
+    expect(() => validateScript(scriptWith({ action: "click", target: "#a", opensTab: true, staysOnTab: false }))).toThrow(
+      /staysOnTab.*must be true, or left out/,
+    );
+  });
+
+  test("only a click that opens a tab stays on it", () => {
+    expect(() => validateScript(scriptWith({ action: "click", target: "#a", staysOnTab: true }))).toThrow(/add opensTab/);
+  });
+
   test("start-company-books opens the book in DIYA-GL in a followed tab", async () => {
     const fs = await import("node:fs");
     const script = JSON.parse(fs.readFileSync("videos/start-company-books.json", "utf8"));

@@ -21,7 +21,10 @@
 //
 // --text writes only the text of each existing entry (headline, caption, instruction) from the scene
 // scripts. It downloads nothing, cuts no frames and needs no ffmpeg; a script whose frames differ from
-// the entry's (another scene or step) fails with its id, because that needs a new recording.
+// the entry's (another scene or step) fails with its id, because that needs a new recording. A script
+// that records on prod can be recorded only from main, so its entry is instead marked
+// awaitingRecording and holds the script's steps as text, with no frames; writing the frames of a
+// recording clears the mark.
 //
 // --sizes writes only the pixel size of each existing thumbnail and full image into the
 // entries (thumbWidth, thumbHeight, fullWidth, fullHeight); it cuts no frames and needs no ffmpeg.
@@ -282,6 +285,36 @@ export function walkthroughWithScriptText(entry, script) {
     }
     return updated;
   });
+}
+
+/** The lane a scene script records on: the first it lists, or prod for a script that lists none (it records from main). */
+export function recordingLane(script) {
+  return Array.isArray(script.environments) && script.environments.length > 0 ? script.environments[0] : "prod";
+}
+
+/** A walkthrough entry for a planned frame with its text alone: no image and no second of a recording. */
+export function textOnlyEntry(item) {
+  return {
+    scene: item.scene,
+    ...(item.step !== undefined ? { step: item.step } : {}),
+    headline: item.headline,
+    caption: item.caption,
+    ...(item.instruction ? { instruction: item.instruction } : {}),
+  };
+}
+
+/**
+ * The --text result for an entry: its frames with the script's text, or, when the script now plans other
+ * frames and records on prod, the script's steps as text with the entry marked as waiting for its recording.
+ * @returns {{walkthrough: object[], awaitingRecording: boolean}}
+ */
+export function textWalkthrough(entry, script) {
+  const plan = planWalkthrough({ script, timeline: untimedTimeline(script) });
+  if (!entry.awaitingRecording && plannedFramesHeld(plan, entry.walkthrough)) {
+    return { walkthrough: walkthroughWithScriptText(entry, script), awaitingRecording: false };
+  }
+  if (recordingLane(script) !== "prod") return { walkthrough: walkthroughWithScriptText(entry, script), awaitingRecording: false };
+  return { walkthrough: plan.map(textOnlyEntry), awaitingRecording: true };
 }
 
 /** The walkthrough entries with the pixel size of each entry's two images, read from the files under siteRoot. */
@@ -545,20 +578,25 @@ export function main(argv = process.argv.slice(2)) {
     try {
       let built;
       if (sizesOnly) {
-        built = { walkthrough: withFrameSizes(entry.walkthrough), bytes: 0 };
+        // An entry waiting for its recording has no images to measure.
+        if (entry.awaitingRecording) continue;
+        built = { walkthrough: withFrameSizes(entry.walkthrough), bytes: 0, awaitingRecording: false };
       } else if (textOnly) {
         const script = JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8"));
-        built = { walkthrough: walkthroughWithScriptText(entry, script), bytes: 0 };
+        built = { ...textWalkthrough(entry, script), bytes: 0 };
       } else {
-        built = buildForEntry(entry);
+        built = { ...buildForEntry(entry), awaitingRecording: false };
       }
-      const { walkthrough, sections, bytes } = built;
+      const { walkthrough, sections, bytes, awaitingRecording } = built;
       entry.walkthrough = walkthrough;
+      if (awaitingRecording) entry.awaitingRecording = true;
+      else delete entry.awaitingRecording;
       if (sections && Object.keys(sections).length > 0) entry.sections = sections;
       else if (sections) delete entry.sections;
       savePublishList(list);
       copyVideosManifest();
-      console.log(`${entry.id}: ${walkthrough.length} scenes, ${(bytes / 1024).toFixed(0)} KB`);
+      const waiting = awaitingRecording ? ", waiting for its recording" : "";
+      console.log(`${entry.id}: ${walkthrough.length} scenes, ${(bytes / 1024).toFixed(0)} KB${waiting}`);
     } catch (error) {
       failures.push(error.message);
       console.error(error.message);

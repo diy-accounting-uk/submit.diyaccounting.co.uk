@@ -64,6 +64,7 @@ import { viewportForScene, largestViewport, stillClip } from "./lib/video/sceneF
 import { captureOverlayConfig } from "./lib/video/captureOverlayConfig.js";
 import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 import { consentAnswerFor } from "./lib/video/consentAnswer.js";
+import { installDiyaGlSubmitOrigin } from "./lib/video/diyaGlHandoff.js";
 import TOML from "@iarna/toml";
 import { synthesizeSpeech, audioDurationMs } from "./lib/video/narration.js";
 
@@ -451,6 +452,7 @@ async function main() {
     userAgent:
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 DIYAccountingProbe/1",
   });
+  await installDiyaGlSubmitOrigin(context, args.baseUrl);
   const consentAnswer = consentAnswerFor(script);
   if (consentAnswer) {
     await context.addInitScript((answer) => {
@@ -702,10 +704,14 @@ async function main() {
             const followed = await clickOpeningTab(context, () => executeAction(clicked, step, ctx), { timeoutMs: step.timeoutMs });
             result = followed.result;
             await collectNewOverlayEvents();
-            opener = clicked;
-            openerEventCount = lastReadEventCount;
+            if (!step.staysOnTab) {
+              opener = clicked;
+              openerEventCount = lastReadEventCount;
+            }
             page = await openFollowedTab(context, followed.url, prepareFollowedTab, currentViewport);
             if (capture) await capture.follow(page);
+            // A hand-off to another site carries the rest of the tour, so the page it left is closed.
+            if (step.staysOnTab) await clicked.close();
           } else {
             result = await executeAction(page, step, ctx);
           }
