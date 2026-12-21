@@ -136,10 +136,11 @@
         },
         {
           "action": "point",
-          "target": "#authNextDue",
+          "target": "#authView p:has(#authNextDue)",
           "caption": "Companies House shows when the next statement is due.",
           "instruction": "Check the date the next confirmation statement is due.",
           "headline": "When it is due",
+          "headlineBeside": true,
           "keyWord": "due",
           "dwellMs": 500
         },
@@ -218,6 +219,7 @@
           "caption": "The register fills in the statement.",
           "instruction": "Choose Read register data.",
           "headline": "Read the register data",
+          "headlineBeside": true,
           "keyWord": "register"
         },
         {

@@ -273,6 +273,14 @@ describe("overlay-runtime.js", () => {
     expect(box.style.opacity).toBe("0");
   });
 
+  test("the banner's box is solid, so no page text shows through the words it carries", () => {
+    const svc = loadRuntime();
+    svc.banner("If this helped, subscribe for the next filing");
+    const box = findByText(globalThis.document.documentElement, "If this helped, subscribe for the next filing");
+    const banner = box.attributes && BANNER_ATTRIBUTE in box.attributes ? box : box.parentNode;
+    expect(banner.style.cssText).toContain("background:#0c0e12;");
+  });
+
   test("endCard() covers the frame with its labels outside the clear zones, and comes down on null", () => {
     const svc = loadRuntime();
     const content = endCardContent({ playlist: { title: "VAT returns" }, next: { title: "View a submitted VAT return" } });
@@ -305,6 +313,20 @@ describe("overlay-runtime.js", () => {
     const card = findByText(globalThis.document.documentElement, "What to do next").parentNode;
     expect(card.children.filter((child) => !child.textContent)).toEqual([]);
     expect(findByText(card, "Subscribe for the next filing").style.cssText).toContain("top:58%");
+  });
+
+  test("in a portrait frame the chapter label stays hidden, and in a landscape frame it shows", () => {
+    globalThis.window.innerWidth = 360;
+    globalThis.window.innerHeight = 640;
+    const portrait = loadRuntime();
+    portrait.chapter("The outcome");
+    expect(findByText(globalThis.document.documentElement, "The outcome").style.opacity).toBe("0");
+
+    globalThis.window.innerWidth = 1920;
+    globalThis.window.innerHeight = 1080;
+    const landscape = loadRuntime();
+    landscape.chapter("The outcome");
+    expect(findByText(globalThis.document.documentElement, "The outcome").style.opacity).toBe("1");
   });
 
   test("timerStart() shows the wait timer on the element the step still hides", () => {

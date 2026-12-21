@@ -1,7 +1,7 @@
 {
   "$schema": "./scene-script.schema.json",
   "name": "micro-entity-accounts-by-software-2028",
-  "title": "Micro entity accounts by software before web filing ends April 2028",
+  "title": "Micro-entity accounts by software before web filing ends April 2028",
   "description": "From April 2028 every company files its accounts at Companies House in iXBRL using software, and the web and paper services close for accounts (https://www.gov.uk/government/news/companies-house-update-to-accounts-filing-from-april-2028). This walk through files micro-entity accounts as iXBRL through Submit.",
   "auth": "user",
   "pages": [

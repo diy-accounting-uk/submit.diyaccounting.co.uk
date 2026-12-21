@@ -102,12 +102,13 @@
     // The banner speaks to the viewer, not about the page: a wide box across the lower third, kept
     // above the strip where YouTube draws its controls, and wide enough for a web address on one line.
     // Its type shrinks with a narrow frame, so a Short's address still fits between the slashes.
+    // Its box is solid: page text under a see-through box reads as a smudge across the words.
     bannerBox = document.createElement("div");
     bannerBox.setAttribute("data-svc-banner", "");
     bannerBox.style.cssText =
       "position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:94%;" +
       "padding:min(16px,3vw) min(28px,3.4vw);border-radius:10px;box-sizing:border-box;" +
-      `background:rgba(12,14,18,0.9);border:1px solid rgba(255,255,255,0.3);border-bottom:4px solid ${ACCENT};` +
+      `background:#0c0e12;border:1px solid rgba(255,255,255,0.3);border-bottom:4px solid ${ACCENT};` +
       "font:700 min(34px,4.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
       "opacity:0;transition:opacity 220ms ease;white-space:normal;";
     root.appendChild(bannerBox);
@@ -456,12 +457,15 @@
     log("end-card", { heading: content.heading });
   }
 
+  // A portrait frame (a Short) shows no chapter label: YouTube shows no chapters on a Short, and a
+  // 360 px wide page has no margin the label could take without covering the page's own text.
   function chapter(text) {
     ensureDom();
     if (!root) return log("chapter-skipped-not-ready", { text });
+    const shown = Boolean(text) && window.innerHeight <= window.innerWidth;
     chapterLabel.textContent = text;
-    chapterLabel.style.opacity = text ? "1" : "0";
-    if (text) placeChapter();
+    chapterLabel.style.opacity = shown ? "1" : "0";
+    if (shown) placeChapter();
   }
 
   // The chapter label takes the first of these places whose box covers none of the page's own

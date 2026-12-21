@@ -161,6 +161,7 @@
           "caption": "Tick that the company was dormant throughout the period.",
           "instruction": "Tick that the company was dormant: it had no significant accounting transaction in the period.",
           "headline": "Dormant all period",
+          "headlineBeside": true,
           "keyWord": "Dormant"
         },
         {

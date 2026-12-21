@@ -56,6 +56,7 @@ import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
 import { loadNextOnPath } from "./lib/video/paths.js";
 import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
 import { isFastForward } from "./lib/video/fastForward.js";
+import { headlineMoment } from "./lib/video/headlineMoment.js";
 import { createCapture } from "./lib/video/capture.js";
 import { clickOpeningTab, openFollowedTab, returnFromTab } from "./lib/video/newTab.js";
 import { writeManifest, resolveFfmpegBinary, encodeVideo, buildContactSheet, mixNarrationTrack, muxNarration } from "./lib/video/encode.js";
@@ -277,23 +278,6 @@ const ALWAYS_NAVIGATING_ACTIONS = new Set([
   "hmrcAuthorise",
   "companiesHouseAuthorise",
   "submitReturn",
-]);
-
-// Actions whose handler resolves a real target and moves the pointer to it (actions.js's
-// pointAndReturnRect) — the only ones that can hand a headline its target's actual box through
-// ctx.onTargetRect. Every other action's headline, if it has one, places against no target at
-// all (headlinePlacement.js's "default" anchor).
-const TARGET_RECT_ACTIONS = new Set([
-  "click",
-  "point",
-  "type",
-  "fill",
-  "select",
-  "dropFile",
-  "highlight",
-  "sheetCell",
-  "sheetType",
-  "sheetPoint",
 ]);
 
 // The ordered list of (text, sceneId) pairs the scene loop's three resolveCaptionHold call
@@ -652,7 +636,7 @@ async function main() {
         }
 
         // A step with no headline shows no burned-in line — never a fallback to the caption
-        // text. For a step that resolves a real target (TARGET_RECT_ACTIONS), the headline waits
+        // text. For a step that resolves a real target (headlineMoment.js), the headline waits
         // for onTargetRect below, which fires once the pointer has actually arrived there — the
         // earliest point its real, post-scroll box is known, so the tag can sit clear of it.
         // Every other step's headline (if it has one) shows immediately against no target at
@@ -663,10 +647,10 @@ async function main() {
           headlineHideAt = () => elapsed() + minMs;
           return overlayHeadline(page, text, keyWord, rect, currentViewport, { beside: step.headlineBeside === true });
         };
-        const showHeadlineBeforeAction = !offCamera && step.headline && step.action !== "goto" && !TARGET_RECT_ACTIONS.has(step.action);
-        if (showHeadlineBeforeAction) {
+        const moment = !offCamera && step.headline ? headlineMoment(step.action) : null;
+        if (moment === "before") {
           await holdHeadline(step.headline, step.keyWord, null);
-        } else if (!offCamera && step.headline && TARGET_RECT_ACTIONS.has(step.action)) {
+        } else if (moment === "target") {
           ctx.onTargetRect = (rect) => holdHeadline(step.headline, step.keyWord, rect);
         }
 
@@ -730,6 +714,7 @@ async function main() {
           } else {
             result = await executeAction(page, step, ctx);
           }
+          if (moment === "after") await holdHeadline(step.headline, step.keyWord, null);
           waitMs = result.waitMs;
           timerShown = waitPhaseCtl.shown;
           // The document is judged by whether the URL moved, not by the action's name — a goto
