@@ -5,7 +5,7 @@
 
 ## Operator assertions (verbatim)
 
-> Please take these off the board and add to a new PLAN_OPS_DEPS.md: DEP9, RTM1. And PLAN_OPS_DEPS.md is held off the board. Ditto CHL1 and PLAN_PRODUCT_CH_LISTING.md, PORT2 and PLAN_GROWTH_MACPORT.md.
+> Please take these off the board and add to a new PLAN_OPS_DEPS.md: DEP9, RTM1. And PLAN_OPS_DEPS.md is held off the board. Ditto CHL1 and PLAN_PRODUCT_CH_LISTING.md, PORT2 and ../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_MACPORT.md.
 
 (operator, 2026-12-17)
 

@@ -43,9 +43,9 @@ Left out of pulsar, with the reason:
 |---|---|
 | NMK8 | needs NMK4 on prod (test 1); its recordings run on prod. The set after pulsar, with LOOK3's `submit-return` frames |
 | NMK7's Income Tax forms' picture and the profit and loss crop | low value for OPAY2 and about 3 hours on the critical path; it goes with NMK10 to NMK15, which change those forms (operator, 2026-12-20) |
-| NMK10 to NMK15 | decision 7: the set after pulsar. NMK10 uses AIP4 (`PLAN_GROWTH_KNOWLEDGE_BASE.md`) and DGU22 |
+| NMK10 to NMK15 | decision 7: the set after pulsar. NMK10 uses AIP4 (`../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_KNOWLEDGE_BASE.md`) and DGU22 |
 | DGU3 to DGU17, DGU20 to DGU22 | the operator's scope answer; they stay in `PLAN_PRODUCT_DIYA_GL_USABILITY.md` |
-| DGU19 | blocked on GLP14 of `PLAN_PRODUCT_DIYA_LEDGER.md` |
+| DGU19 | blocked on GLP14 of `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_LEDGER.md` |
 | DEP11 | the operator's answer; in no set |
 | RCP1, AL48, CHP1, DSH2, CPA2, AL51 | each waits on a customer event on prod, with no file to change |
 | DEP9, RTM1 | each waits on a third-party release, checked again on 2027-01-11 |

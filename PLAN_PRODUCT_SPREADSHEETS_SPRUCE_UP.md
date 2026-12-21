@@ -44,7 +44,7 @@ From `submit:scripts/build-mtd-calendar.mjs` `AVAILABILITY` and `submit:web/publ
 | Confirmation statement | production | not offered | not offered |
 | PAYE Real Time Information | not offered | not offered | not offered |
 
-`PLAN_PRODUCT_SELF_ASSESSMENT.md` (SA100) and `PLAN_PRODUCT_MICRO_PAYROLL.md` (RTI) plan the two rows that Submit does not offer. A workbook stays on a person's computer for six years or more, so its words must not carry a status that changes. Each filing line names the Submit page for the return, and the Help tab links the availability table at `https://submit.diyaccounting.co.uk/mtd-calendar.html`.
+`../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_SELF_ASSESSMENT.md` (SA100) and `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_MICRO_PAYROLL.md` (RTI) plan the two rows that Submit does not offer. A workbook stays on a person's computer for six years or more, so its words must not carry a status that changes. Each filing line names the Submit page for the return, and the Help tab links the availability table at `https://submit.diyaccounting.co.uk/mtd-calendar.html`.
 
 ## Inventory of the look-alike form tabs
 
@@ -168,7 +168,7 @@ Box 2, 8 and 9 labels in `app/data/hmrc/form-layouts/ltd.json` and `se.json` dif
 | `Income Tax`, `Draft Tax calculation` | D2 | This section an indication and for your information only | An estimate for your information. HMRC works out your tax from your return. |
 | `Business Details` | A1 | ENTER YOUR BUSINESS DETAILS - which are then transferred to the Self-employment Tax Return | Your business details. The SE Short tab and your tax return use them. |
 
-The second filing line names HMRC's online return because Submit does not offer the SA100 today and typing into HMRC's own service is how a person outside Making Tax Digital files. `PLAN_PRODUCT_SELF_ASSESSMENT.md` changes this line when Submit files the SA100.
+The second filing line names HMRC's online return because Submit does not offer the SA100 today and typing into HMRC's own service is how a person outside Making Tax Digital files. `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_SELF_ASSESSMENT.md` changes this line when Submit files the SA100.
 
 ### Company tabs (SSU3)
 
@@ -350,8 +350,8 @@ Each task touches binary files, and two branches cannot merge a workbook. Two ta
 | SSU5, SSU6 | BMN15, the package leads to its manual | `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md` | item 4, a Help link on `Home`, `Business Details` and `OpenAccounts`; item 5, generate once | SSU5 carries item 4 (decision 7); SSU7 and BMN15 generate once together |
 | SSU6 | BMN13, the manuals at VAT, year end and next year | same | `se-guide.md` and `ltd-guide.md` filing sections | BMN13 writes the sections; SSU6 changes only what the new words make wrong. The one that lands second adapts |
 | SSU7 | DGC1, diya-gl's cached template | spreadsheets PR #259 (2dd01884b), on main | the templates that diya-gl writes | DGC1 is on main; SSU7's diya-gl release follows it |
-| SSU2 | SA0 to SA10 | `PLAN_PRODUCT_SELF_ASSESSMENT.md` | the second filing line of `SE Short` and `SE Full` | When Submit files the SA100, that plan changes the line |
-| SSU4 | PR0 to PR9 | `PLAN_PRODUCT_MICRO_PAYROLL.md` | the `Payment` and `Employee` lines | When Submit files RTI, that plan changes the lines |
+| SSU2 | SA0 to SA10 | `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_SELF_ASSESSMENT.md` | the second filing line of `SE Short` and `SE Full` | When Submit files the SA100, that plan changes the line |
+| SSU4 | PR0 to PR9 | `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_MICRO_PAYROLL.md` | the `Payment` and `Employee` lines | When Submit files RTI, that plan changes the lines |
 
 ## Decisions for the operator
 
