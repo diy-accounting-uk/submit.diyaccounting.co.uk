@@ -1404,10 +1404,24 @@ describe("metadata sync", () => {
 
   test("a snippet update with translations sends the localizations part", () => {
     const entry = { ...list.videos[0], localizations: { de: { title: "Titel", description: "Beschreibung" } } };
-    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById["yt-1"] });
+    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById["yt-1"], list });
     expect(parts).toBe("snippet,localizations");
     expect(resource.localizations).toEqual({ de: { title: "Titel", description: "Beschreibung" } });
     expect(resource.snippet.defaultLanguage).toBe("en-GB");
+  });
+
+  test("a translation links to other videos and keeps its own chapter lines", () => {
+    const target = { id: "hmrc-authorise", videoId: "AAAAAAAAAAA" };
+    const entry = {
+      id: "translated",
+      videoId: "yt-3",
+      title: "T",
+      description: "D",
+      chapters: [{ startSeconds: 0, label: "Home" }],
+      localizations: { nl: { title: "T nl", description: "Zie {{video:hmrc-authorise}}.\n\n00:00 Start" } },
+    };
+    const { resource } = buildSnippetUpdate({ entry, liveSnippet: { categoryId: "27" }, list: { videos: [entry, target] } });
+    expect(resource.localizations.nl.description).toBe("Zie https://youtu.be/AAAAAAAAAAA.\n\n00:00 Start");
   });
 
   test("setVideoSnippet puts the parts it is given", async () => {

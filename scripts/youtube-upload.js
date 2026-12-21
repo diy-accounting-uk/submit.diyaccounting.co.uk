@@ -306,13 +306,14 @@ export function resolveDescription(entry, list) {
   return `${withoutChapterLines(tagged)}\n\n${chapterLinesOf(entry.chapters)}`;
 }
 
-// Each translation's description carries the same campaign tag as the English one.
-export function resolveLocalizations(entry) {
+// Each translation's description is resolved as the English one is (video links, landingPath,
+// campaign tag). Its chapter lines stay as translated, so the stored English chapters are not used.
+export function resolveLocalizations(entry, list) {
   if (!entry.localizations) return undefined;
   return Object.fromEntries(
     Object.entries(entry.localizations).map(([language, { title, description }]) => [
       language,
-      { title, description: tagOwnSiteLinks(description, entry.id) },
+      { title, description: resolveDescription({ ...entry, description, chapters: undefined }, list) },
     ]),
   );
 }
@@ -847,7 +848,7 @@ export function planMetadataSync({ list, liveSnippetsById }) {
     }
     if (entry.tags && !sameTagSet(live.tags, entry.tags)) change("tags", live.tags, entry.tags);
     if (live.defaultLanguage !== DEFAULT_LANGUAGE) change("defaultLanguage", live.defaultLanguage, DEFAULT_LANGUAGE);
-    const localizations = resolveLocalizations(entry);
+    const localizations = resolveLocalizations(entry, list);
     if (localizations && !sameJson(live.localizations, localizations)) change("localizations", live.localizations, localizations);
   }
   return plan;
@@ -861,7 +862,7 @@ export function planMetadataSync({ list, liveSnippetsById }) {
  *
  * @returns {{parts: string, resource: object}}
  */
-export function buildSnippetUpdate({ entry, liveSnippet }) {
+export function buildSnippetUpdate({ entry, liveSnippet, list }) {
   const snippet = {
     title: entry.title,
     description: entry.description,
@@ -873,7 +874,7 @@ export function buildSnippetUpdate({ entry, liveSnippet }) {
     snippet.tags = tags;
   }
   const resource = { id: entry.videoId, snippet };
-  const localizations = resolveLocalizations(entry);
+  const localizations = resolveLocalizations(entry, list);
   if (!localizations) return { parts: "snippet", resource };
   return { parts: "snippet,localizations", resource: { ...resource, localizations } };
 }
@@ -929,7 +930,7 @@ export async function runMetadataSync({
   for (const videoId of new Set(plan.map((change) => change.videoId))) {
     const listed = list.videos.find((video) => video.videoId === videoId);
     const entry = { ...listed, description: resolveDescription(listed, list) };
-    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById[videoId] });
+    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById[videoId], list });
     await setVideoSnippetImpl({ parts, resource, accessToken, quotaProject });
     log(`${entry.id} https://youtu.be/${videoId} snippet updated: ${entry.title}`);
   }
