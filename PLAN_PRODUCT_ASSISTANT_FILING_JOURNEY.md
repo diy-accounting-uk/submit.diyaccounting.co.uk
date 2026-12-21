@@ -9,7 +9,7 @@
 
 ## Status
 
-Opened 2026-12-21. Held off the board (operator, 2026-12-21): AFJ1 to AFJ5 wait for the operator's start. The r/ClaudeAI post (OBA1 in `PLAN_GROWTH_BORROWED_AUDIENCES.md`) is dropped until this journey is smooth.
+Opened 2026-12-21. Held off the board (operator, 2026-12-21): AFJ1 to AFJ5 wait for the operator's start. The r/ClaudeAI post (OBA1 in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_GROWTH_BORROWED_AUDIENCES.md`) is dropped until this journey is smooth.
 
 ## The journey today
 
