@@ -21,6 +21,9 @@ export const DEFAULT_HEADLINE_CONFIG = {
   defaultTop: 132, // below the chapter label, for a step with no target of its own
 };
 
+// The step between the heights a portrait tag tries when above and below both hide content.
+const PORTRAIT_SCAN_STEP_PX = 4;
+
 // overlay-runtime.js draws the chapter label 24px from the top, about 40px tall.
 const CHAPTER_LABEL_BOTTOM = 64;
 
@@ -43,7 +46,9 @@ function overlapArea(a, b) {
 // With no target the tag takes the band below the chapter label, or, when obstacles (the page's
 // h1) lie in that band, the margin left of them or the space below them.
 export function placeHeadline(rect, viewport, config = DEFAULT_HEADLINE_CONFIG, obstacles = [], { beside = false } = {}) {
-  const { maxWidth, height, gapPx, marginPx, defaultTop } = config;
+  const { height, gapPx, marginPx, defaultTop } = config;
+  // A narrow frame (a portrait Short) is less wide than the tag's own limit.
+  const maxWidth = Math.min(config.maxWidth, viewport.width - 2 * marginPx);
   const tagWidth = config.width ?? maxWidth;
   const halfWidth = maxWidth / 2;
   const minCenterX = marginPx + halfWidth;
@@ -104,6 +109,23 @@ export function placeHeadline(rect, viewport, config = DEFAULT_HEADLINE_CONFIG, 
   }
 
   const placed = { anchor, centerX, top: clampTop(top), maxWidth, height };
+  // A portrait frame (a Short) has no margin beside the target, so a tag that hides content above
+  // or below it moves to the height in the frame that hides least, clear of the target, and of
+  // those the one nearest where it was.
+  if (viewport.height > viewport.width && hiddenWeight(placed.top) > 0) {
+    let best = { top: placed.top, weight: hiddenWeight(placed.top) };
+    const subjectTop = rect.top - gapPx;
+    const subjectBottom = rect.top + rect.height + gapPx;
+    for (let candidate = marginPx; candidate <= viewport.height - marginPx - height; candidate += PORTRAIT_SCAN_STEP_PX) {
+      if (candidate < subjectBottom && candidate + height > subjectTop) continue;
+      const weight = hiddenWeight(candidate);
+      const nearer = Math.abs(candidate - placed.top) < Math.abs(best.top - placed.top);
+      if (weight < best.weight || (weight === best.weight && nearer)) best = { top: candidate, weight };
+    }
+    if (best.top !== placed.top) {
+      return { anchor: best.top < rect.top ? "above" : "below", centerX, top: best.top, maxWidth, height };
+    }
+  }
   if (besideFits && hiddenWeight(placed.top) > 0) {
     const alt = besidePlacement();
     // The chapter label holds the top-left corner, so a tag beside a target near the top stays put.

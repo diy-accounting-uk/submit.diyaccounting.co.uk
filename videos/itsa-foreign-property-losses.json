@@ -249,6 +249,7 @@
           "keyWord": "foreign",
           "instruction": "Choose Go to losses and claims on the Self Assessment dashboard."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -392,7 +393,10 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

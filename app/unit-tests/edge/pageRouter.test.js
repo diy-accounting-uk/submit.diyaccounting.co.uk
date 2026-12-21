@@ -89,6 +89,16 @@ describe("page router", () => {
     }
   });
 
+  test("every video's short link is served the one /go/ page, which keeps the query string", () => {
+    for (const uri of ["/go/view-obligations", "/go/view-obligations/", "/go/", "/go/no-such-video"]) {
+      const request = handler(viewerRequest(uri, { ref: { value: "x" } }));
+      expect(request.statusCode, uri).toBeUndefined();
+      expect(request.uri, uri).toBe("/go/index.html");
+      expect(request.querystring, uri).toEqual({ ref: { value: "x" } });
+    }
+    expect(handler(viewerRequest("/go/index.html")).uri).toBe("/go/index.html");
+  });
+
   test("the drill-down rule leaves the lookup page and its neighbours alone", () => {
     expect(handler(viewerRequest("/companies-house/companySearch.html")).uri).toBe("/companies-house/companySearch.html");
     expect(handler(viewerRequest("/companies-house/company")).statusCode).toBe(404);

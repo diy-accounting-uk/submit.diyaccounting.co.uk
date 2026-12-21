@@ -209,6 +209,7 @@
           "keyWord": "filed",
           "instruction": "Choose Go to period summaries to list the quarters filed for a business."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -484,6 +485,7 @@
           "keyWord": "amended",
           "instruction": "Choose Go to view a period summary, then look up the quarter you amended."
         },
+        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -564,7 +566,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -96,28 +96,37 @@ test.describe("VAT form developer test scenario", () => {
     expect(reads).toEqual(["", SCENARIO]);
   });
 
-  test("a scenario chosen on an earlier visit does not reach a later visit's read", async ({ page }) => {
-    const reads = await openSubmitVat(page, LINK, { ...GRANT, vat_test_scenario: SCENARIO });
+  test("a scenario chosen on a visit that left for an HMRC sign-in never finished does not reach a later visit", async ({ page }) => {
+    const reads = await openSubmitVat(page, LINK, { ...GRANT, vat_test_scenario: SCENARIO, oauth_state: "abandoned" });
     await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 April 2017/);
     await expect(page.locator("#testScenario")).toHaveValue("");
     expect(reads).toEqual([""]);
     expect(await page.evaluate(() => sessionStorage.getItem("vat_test_scenario"))).toBeNull();
   });
 
-  test("the scenario of a return waiting on the HMRC sign-in reaches the read on the return from it", async ({ page }) => {
+  test("a scenario chosen on a visit with no HMRC sign-in does not reach the next visit", async ({ page }) => {
+    const reads = await openSubmitVat(page, LINK, GRANT);
+    await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 April 2017/);
+    await page.evaluate((value) => {
+      const select = document.getElementById("testScenario");
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }, SCENARIO);
+    await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 July 2026/);
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("#testScenario")).toHaveValue("");
+    await expect.poll(() => reads.length).toBe(3);
+    expect(reads).toEqual(["", SCENARIO, ""]);
+  });
+
+  test("the scenario reaches the open periods read on the return from the HMRC sign-in", async ({ page }) => {
     const reads = await openSubmitVat(page, "", {
       ...GRANT,
       vat_test_scenario: SCENARIO,
-      submission_data: JSON.stringify({
-        vatNumber: "123456789",
-        periodStart: "2026-07-01",
-        periodEnd: "2026-09-30",
-        testScenario: SCENARIO,
-      }),
       vat_form_draft: JSON.stringify({ vatNumber: "123456789", periodStart: "2026-07-01", periodEnd: "2026-09-30" }),
     });
     await expect(page.locator("#testScenario")).toHaveValue(SCENARIO);
-    await expect.poll(() => reads[0]).toBe(SCENARIO);
-    expect(reads).not.toContain("");
+    await expect(page.locator("#obligationChoice option").first()).toHaveText(/1 July 2026/);
+    expect(reads).toEqual([SCENARIO]);
   });
 });

@@ -526,6 +526,7 @@
       "chapter": "Which company?",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": {
@@ -993,6 +994,7 @@
       "chapter": "The outcome",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "companiesHouseAskAgain",
           "until": "#companiesHouseOutcome:has-text('Companies House accepted the accounts')",
@@ -1006,7 +1008,7 @@
         },
         {
           "action": "await",
-          "until": "#returnResult:has-text('ACCEPTED')",
+          "until": "#returnOutcome.outcome--ok #returnResult",
           "label": "Waiting for HMRC",
           "timeoutMs": 120000,
           "caption": "Then HMRC accepts the Company Tax Return.",
@@ -1096,7 +1098,9 @@
         {
           "action": "hold",
           "ms": 2500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -753,6 +753,7 @@ window.WELSH_TEXT = {
   "ch.cs.personal-code": "Cod personol Tŷ’r Cwmnïau",
   "ch.cs.prescribed-particulars": "Manylion penodedig",
   "ch.cs.preview-failed": "Methwyd â chreu’r rhagolwg o’r datganiad cadarnhau.",
+  "ch.cs.psc-check-again": "Gwirio eto",
   "ch.cs.psc-code": "Cod personol PRhA",
   "ch.cs.psc-code-invalid": "Rhaid i’r cod personol PRhA fod yn god personol Tŷ’r Cwmnïau o 11 nod, yn llythrennau a digidau.",
   "ch.cs.psc-explanation":

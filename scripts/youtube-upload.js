@@ -20,6 +20,7 @@
 //        node scripts/youtube-upload.js --sync-status [--apply]
 //        node scripts/youtube-upload.js --sync-metadata [--apply]
 //        node scripts/youtube-upload.js --sync-channel [--apply]
+//        node scripts/youtube-upload.js --sync-thumbnails [--apply]
 //        node scripts/youtube-upload.js --caption-only <id>[,<id>...]
 //        node scripts/youtube-upload.js --help
 // USAGE holds these lines; an option not among them stops the run before it reads a credential.
@@ -67,9 +68,14 @@
 // them with the live video's own categoryId, because videos.update replaces the whole snippet.
 //
 // --sync-channel does the same for the channel description and the playlists that
-// infra/google/gcp/youtube.toml declares: one playlist per family, its videos taken from
-// publish.json. Nothing is written until --apply is also given.
+// infra/google/gcp/youtube.toml declares: one playlist per family, its videos in the order of
+// its path. Nothing is written until --apply is also given.
 
+//
+// --sync-thumbnails lists the custom thumbnail of every entry with a videoId that
+// web/marketing/thumbnails.json maps to an image (scripts/build-video-thumbnails.mjs makes them).
+// YouTube does not say which image a video carries, so every listed image is sent again with
+// thumbnails.set when --apply is also given.
 //
 // --caption-only uploads the caption file of each named entry to the video id already recorded
 // for it, and prints one line per entry. It uploads no video and does not change
@@ -87,6 +93,7 @@ import { SecretsManagerClient, GetSecretValueCommand, UpdateSecretCommand, Creat
 import { copyVideosManifest } from "./copy-videos-manifest.js";
 import { readPipelineVersion } from "./lib/video/pipelineVersion.js";
 import { chapterLinesOf, tagOwnSiteLinks, withLandingPath, withoutChapterLines } from "./lib/video/youtubeMetadata.js";
+import { playlistsOf } from "./lib/video/paths.js";
 
 export const PUBLISH_LIST_PATH = path.resolve("videos/publish.json");
 export const CONFIG_PATH = "infra/google/gcp/youtube.toml";
@@ -107,7 +114,7 @@ export const CHANNEL_CAMPAIGN = "channel";
  *
  * @param {string} tomlString
  * @returns {{channelHandle: string, quotaProject: string, clientSecretName: string, refreshTokenSecretName: string,
- *   channelDescription: string|null, playlists: Array<{key: string, title: string, description: string, groups: string[], ids: string[]}>}}
+ *   channelDescription: string|null, playlists: Array<{key: string, title: string, description: string, path: string[]}>}}
  */
 export function parseConfig(tomlString) {
   const parsed = TOML.parse(tomlString);
@@ -118,16 +125,7 @@ export function parseConfig(tomlString) {
   if (!channelHandle || !quotaProject || !clientSecretName || !refreshTokenSecretName) {
     throw new Error("youtube.toml is missing [channel].handle, [channel].quota_project, [secrets].oauth_client or [secrets].refresh_token");
   }
-  const playlists = (parsed.playlists ?? []).map((playlist) => {
-    if (!playlist.key || !playlist.title) throw new Error("youtube.toml: each [[playlists]] needs a key and a title");
-    return {
-      key: playlist.key,
-      title: playlist.title,
-      description: playlist.description ?? "",
-      groups: playlist.groups ?? [],
-      ids: playlist.ids ?? [],
-    };
-  });
+  const playlists = playlistsOf(parsed);
   const channelDescription = parsed.channel?.description ?? null;
   return { channelHandle, quotaProject, clientSecretName, refreshTokenSecretName, channelDescription, playlists };
 }
@@ -152,12 +150,16 @@ const UPLOAD_VIDEOS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/vid
 const UPLOAD_CAPTIONS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/captions";
 const PLAYLISTS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlists";
 const PLAYLIST_ITEMS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlistItems";
+const UPLOAD_THUMBNAILS_ENDPOINT = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set";
+export const THUMBNAIL_MAP_PATH = "web/marketing/thumbnails.json";
+const THUMBNAIL_CONTENT_TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png" };
 
 export const USAGE = `Usage: node scripts/youtube-upload.js [--check] [--public] [--client-file <path>]
        node scripts/youtube-upload.js --store-client <path>
        node scripts/youtube-upload.js --sync-status [--apply]
        node scripts/youtube-upload.js --sync-metadata [--apply]
        node scripts/youtube-upload.js --sync-channel [--apply]
+       node scripts/youtube-upload.js --sync-thumbnails [--apply]
        node scripts/youtube-upload.js --caption-only <id>[,<id>...]
        node scripts/youtube-upload.js --help`;
 
@@ -167,6 +169,7 @@ const SWITCHES = {
   "--sync-status": "syncStatus",
   "--sync-metadata": "syncMetadata",
   "--sync-channel": "syncChannel",
+  "--sync-thumbnails": "syncThumbnails",
   "--apply": "apply",
   "--help": "help",
 };
@@ -188,6 +191,7 @@ export function parseArgs(argv) {
     syncStatus: false,
     syncMetadata: false,
     syncChannel: false,
+    syncThumbnails: false,
     apply: false,
     help: false,
     clientFile: undefined,
@@ -285,8 +289,9 @@ export function hasVideoLink(entry) {
 }
 
 // The description as YouTube gets it: links to other videos filled in, the first Submit link sent
-// to the entry's landingPath, every link to our sites tagged with the entry's id as the campaign,
-// and, when the entry stores chapters, its chapter lines rebuilt from them.
+// to the entry's landingPath when that is a page of Submit, every link to our sites tagged with
+// the entry's id as the campaign, and, when the entry stores chapters, its chapter lines rebuilt
+// from them.
 export function resolveDescription(entry, list) {
   if (typeof entry.description !== "string") return entry.description;
   const linked = entry.description.replace(VIDEO_LINK_PATTERN, (_match, targetId) => {
@@ -295,19 +300,20 @@ export function resolveDescription(entry, list) {
     if (!target.videoId) throw new Error(`${entry.id}: description links to "${targetId}", which has no videoId yet; upload it first`);
     return `https://youtu.be/${target.videoId}`;
   });
-  const landed = entry.landingPath ? withLandingPath(linked, entry.landingPath) : linked;
+  const landed = entry.landingPath?.startsWith("/") ? withLandingPath(linked, entry.landingPath) : linked;
   const tagged = tagOwnSiteLinks(landed, entry.id);
   if (!entry.chapters?.length) return tagged;
   return `${withoutChapterLines(tagged)}\n\n${chapterLinesOf(entry.chapters)}`;
 }
 
-// Each translation's description carries the same campaign tag as the English one.
-export function resolveLocalizations(entry) {
+// Each translation's description is resolved as the English one is (video links, landingPath,
+// campaign tag). Its chapter lines stay as translated, so the stored English chapters are not used.
+export function resolveLocalizations(entry, list) {
   if (!entry.localizations) return undefined;
   return Object.fromEntries(
     Object.entries(entry.localizations).map(([language, { title, description }]) => [
       language,
-      { title, description: tagOwnSiteLinks(description, entry.id) },
+      { title, description: resolveDescription({ ...entry, description, chapters: undefined }, list) },
     ]),
   );
 }
@@ -842,7 +848,7 @@ export function planMetadataSync({ list, liveSnippetsById }) {
     }
     if (entry.tags && !sameTagSet(live.tags, entry.tags)) change("tags", live.tags, entry.tags);
     if (live.defaultLanguage !== DEFAULT_LANGUAGE) change("defaultLanguage", live.defaultLanguage, DEFAULT_LANGUAGE);
-    const localizations = resolveLocalizations(entry);
+    const localizations = resolveLocalizations(entry, list);
     if (localizations && !sameJson(live.localizations, localizations)) change("localizations", live.localizations, localizations);
   }
   return plan;
@@ -856,7 +862,7 @@ export function planMetadataSync({ list, liveSnippetsById }) {
  *
  * @returns {{parts: string, resource: object}}
  */
-export function buildSnippetUpdate({ entry, liveSnippet }) {
+export function buildSnippetUpdate({ entry, liveSnippet, list }) {
   const snippet = {
     title: entry.title,
     description: entry.description,
@@ -868,7 +874,7 @@ export function buildSnippetUpdate({ entry, liveSnippet }) {
     snippet.tags = tags;
   }
   const resource = { id: entry.videoId, snippet };
-  const localizations = resolveLocalizations(entry);
+  const localizations = resolveLocalizations(entry, list);
   if (!localizations) return { parts: "snippet", resource };
   return { parts: "snippet,localizations", resource: { ...resource, localizations } };
 }
@@ -924,7 +930,7 @@ export async function runMetadataSync({
   for (const videoId of new Set(plan.map((change) => change.videoId))) {
     const listed = list.videos.find((video) => video.videoId === videoId);
     const entry = { ...listed, description: resolveDescription(listed, list) };
-    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById[videoId] });
+    const { parts, resource } = buildSnippetUpdate({ entry, liveSnippet: liveSnippetsById[videoId], list });
     await setVideoSnippetImpl({ parts, resource, accessToken, quotaProject });
     log(`${entry.id} https://youtu.be/${videoId} snippet updated: ${entry.title}`);
   }
@@ -1123,13 +1129,14 @@ export function youtubeApi({ accessToken, quotaProject = resolveQuotaProject(), 
     updatePlaylist: (playlist) => call("PUT", `${PLAYLISTS_ENDPOINT}?part=snippet`, playlist),
     listPlaylistItems: (playlistId) => listAll(`${PLAYLIST_ITEMS_ENDPOINT}?part=snippet&playlistId=${playlistId}`),
     insertPlaylistItem: (item) => call("POST", `${PLAYLIST_ITEMS_ENDPOINT}?part=snippet`, item),
+    updatePlaylistItem: (item) => call("PUT", `${PLAYLIST_ITEMS_ENDPOINT}?part=snippet`, item),
     deletePlaylistItem: (id) => call("DELETE", `${PLAYLIST_ITEMS_ENDPOINT}?id=${id}`),
   };
 }
 
 /**
- * The video ids of each declared playlist, in publish.json order: every published entry with a
- * videoId whose group is one of the playlist's groups or whose id the playlist names.
+ * The video ids of each declared playlist, in the order of its path: every entry the path names
+ * that is published and has a videoId.
  *
  * @returns {Record<string, string[]>} video ids keyed by playlist key
  */
@@ -1137,12 +1144,32 @@ export function playlistMembers({ list, playlists }) {
   return Object.fromEntries(
     playlists.map((playlist) => [
       playlist.key,
-      list.videos
-        .filter((entry) => entry.publish === true && entry.videoId)
-        .filter((entry) => playlist.groups.includes(entry.group) || playlist.ids.includes(entry.id))
+      playlist.path
+        .map((id) => list.videos.find((entry) => entry.id === id))
+        .filter((entry) => entry && entry.publish === true && entry.videoId)
         .map((entry) => entry.videoId),
     ]),
   );
+}
+
+// The moves that put a live playlist's kept items in the order of its members: each member in turn
+// is inserted at, or moved to, its own position, so the items before it are already in place.
+function orderChanges(playlist, live, members, keptItems) {
+  const changes = [];
+  const order = keptItems.map((item) => item.snippet.resourceId.videoId);
+  members.forEach((videoId, position) => {
+    if (order[position] === videoId) return;
+    const at = order.indexOf(videoId);
+    if (at === -1) {
+      changes.push({ kind: "insert-item", key: playlist.key, playlistId: live.id, videoId, position });
+    } else {
+      const item = keptItems.find((candidate) => candidate.snippet.resourceId.videoId === videoId);
+      changes.push({ kind: "position-item", key: playlist.key, playlistId: live.id, playlistItemId: item.id, videoId, position });
+      order.splice(at, 1);
+    }
+    order.splice(position, 0, videoId);
+  });
+  return changes;
 }
 
 /**
@@ -1151,7 +1178,7 @@ export function playlistMembers({ list, playlists }) {
  * tested; the calls that read the live channel are not.
  *
  * @returns {Array<object>} each with a kind: channel-description, insert-playlist, update-playlist,
- *   insert-item or delete-item
+ *   delete-item, insert-item or position-item
  */
 export function planChannelSync({ list, channelDescription, playlists, liveChannel, livePlaylists, liveItemsByPlaylistId }) {
   const plan = [];
@@ -1173,14 +1200,12 @@ export function planChannelSync({ list, channelDescription, playlists, liveChann
     if ((live.snippet.description ?? "") !== description) {
       plan.push({ kind: "update-playlist", key: playlist.key, playlistId: live.id, title: playlist.title, description });
     }
-    const liveItems = liveItemsByPlaylistId[live.id] ?? [];
-    const liveVideoIds = liveItems.map((item) => item.snippet?.resourceId?.videoId);
-    for (const videoId of members.filter((id) => !liveVideoIds.includes(id))) {
-      plan.push({ kind: "insert-item", key: playlist.key, playlistId: live.id, videoId });
-    }
+    const liveItems = [...(liveItemsByPlaylistId[live.id] ?? [])].sort((a, b) => (a.snippet?.position ?? 0) - (b.snippet?.position ?? 0));
     for (const item of liveItems.filter((candidate) => !members.includes(candidate.snippet?.resourceId?.videoId))) {
       plan.push({ kind: "delete-item", key: playlist.key, playlistItemId: item.id, videoId: item.snippet?.resourceId?.videoId });
     }
+    const keptItems = liveItems.filter((candidate) => members.includes(candidate.snippet?.resourceId?.videoId));
+    plan.push(...orderChanges(playlist, live, members, keptItems));
   }
   return plan;
 }
@@ -1215,8 +1240,21 @@ export async function applyChannelSync({ plan, liveChannel, api, log = console.l
       log(`playlist ${change.title} description updated`);
     } else if (change.kind === "insert-item") {
       const playlistId = change.playlistId ?? playlistIdByKey[change.key];
-      await api.insertPlaylistItem({ snippet: { playlistId, resourceId: { kind: "youtube#video", videoId: change.videoId } } });
+      const resourceId = { kind: "youtube#video", videoId: change.videoId };
+      await api.insertPlaylistItem({
+        snippet: { playlistId, resourceId, ...(change.position === undefined ? {} : { position: change.position }) },
+      });
       log(`playlist ${change.key}: added https://youtu.be/${change.videoId}`);
+    } else if (change.kind === "position-item") {
+      await api.updatePlaylistItem({
+        id: change.playlistItemId,
+        snippet: {
+          playlistId: change.playlistId,
+          resourceId: { kind: "youtube#video", videoId: change.videoId },
+          position: change.position,
+        },
+      });
+      log(`playlist ${change.key}: moved https://youtu.be/${change.videoId} to position ${change.position + 1}`);
     } else if (change.kind === "delete-item") {
       await api.deletePlaylistItem(change.playlistItemId);
       log(`playlist ${change.key}: removed https://youtu.be/${change.videoId}`);
@@ -1260,10 +1298,65 @@ export async function runChannelSync({
   return plan;
 }
 
+/**
+ * The thumbnails.set request for one video: the image's bytes as the whole body.
+ * @returns {{url: string, init: {method: string, headers: object, body: Buffer}}}
+ */
+export function buildThumbnailRequest({ videoId, image, accessToken, quotaProject }) {
+  const contentType = THUMBNAIL_CONTENT_TYPES[path.extname(image.path).toLowerCase()];
+  if (!contentType) throw new Error(`${image.path} is not a JPG or PNG thumbnail`);
+  const query = new URLSearchParams({ videoId, uploadType: "media" });
+  return {
+    url: `${UPLOAD_THUMBNAILS_ENDPOINT}?${query}`,
+    init: {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "x-goog-user-project": quotaProject,
+        "Content-Type": contentType,
+        "Content-Length": String(image.bytes.length),
+      },
+      body: image.bytes,
+    },
+  };
+}
+
+/** The thumbnails to send: each entry with a videoId that the map gives an image, in the order of the publish list. */
+export function selectThumbnails(list, map) {
+  return list.videos
+    .filter((entry) => entry.videoId && map.thumbnails?.[entry.id]?.image)
+    .map((entry) => ({ id: entry.id, videoId: entry.videoId, imagePath: map.thumbnails[entry.id].image }));
+}
+
+export async function runThumbnailSync({
+  list,
+  map = JSON.parse(fs.readFileSync(THUMBNAIL_MAP_PATH, "utf8")),
+  accessToken,
+  quotaProject,
+  apply,
+  fetchImpl = fetch,
+  readFile = fs.readFileSync,
+  log = console.log,
+}) {
+  const planned = selectThumbnails(list, map);
+  for (const { id, videoId, imagePath } of planned) {
+    const bytes = readFile(imagePath);
+    if (!apply) {
+      log(`${id} (${videoId}): would set ${imagePath} (${Math.round(bytes.length / 1024)} KB)`);
+      continue;
+    }
+    const { url, init } = buildThumbnailRequest({ videoId, image: { path: imagePath, bytes }, accessToken, quotaProject });
+    const response = await fetchImpl(url, init);
+    if (!response.ok) throw new Error(`Failed to set the thumbnail of ${id}: ${response.status} ${await response.text()}`);
+    log(`${id} (${videoId}): set ${imagePath}`);
+  }
+  if (!apply) log(`${planned.length} thumbnail(s) to set. Run again with --apply to send them.`);
+  return planned;
+}
+
 export async function main() {
-  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, apply, help, clientFile, storeClient, captionOnly } = parseArgs(
-    process.argv.slice(2),
-  );
+  const { publicVideo, check, syncStatus, syncMetadata, syncChannel, syncThumbnails, apply, help, clientFile, storeClient, captionOnly } =
+    parseArgs(process.argv.slice(2));
 
   if (help) {
     console.log(USAGE);
@@ -1299,6 +1392,11 @@ export async function main() {
 
   if (syncMetadata) {
     await runMetadataSync({ list, accessToken, quotaProject, apply });
+    return;
+  }
+
+  if (syncThumbnails) {
+    await runThumbnailSync({ list, accessToken, quotaProject, apply });
     return;
   }
 

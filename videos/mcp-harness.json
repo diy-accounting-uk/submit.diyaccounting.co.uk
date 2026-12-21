@@ -54,6 +54,7 @@
           "headline": "One command to connect",
           "keyWord": "connect"
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": "#configHosted",
@@ -451,6 +452,7 @@
       "chapter": "File the accounts",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -601,7 +603,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -162,6 +162,7 @@
           "keyWord": "signed",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first."
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -631,6 +632,7 @@
           "keyWord": "annual",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
         },
+        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -731,7 +733,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

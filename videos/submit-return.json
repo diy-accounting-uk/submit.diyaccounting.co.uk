@@ -142,6 +142,7 @@
           "keyWord": "owe"
         },
         { "action": "await", "until": "#vatObligationsForm", "label": "Opening the obligations form" },
+        { "action": "callToAction" },
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
@@ -501,6 +502,7 @@
       "chapter": "Your record",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         { "action": "notePeriod" },
         {
           "action": "click",
@@ -590,7 +592,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -77,6 +77,7 @@
           "keyWord": "records",
           "instruction": "Open the example Basic Sole Trader book in diya-gl."
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": "tr.year-row[data-month=\"2025-04\"]",
@@ -361,6 +362,7 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -400,7 +402,9 @@
         {
           "action": "hold",
           "ms": 2500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ],
       "viewport": {
         "width": 480,

@@ -154,6 +154,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -399,13 +400,15 @@
       "chapter": "The filing",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#submitFilingBtn"
         },
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#filingRecord:has-text('Companies House submission number')",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "File the statement. Companies House checks it and reports the outcome.",
@@ -438,7 +441,9 @@
         {
           "action": "hold",
           "ms": 6000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

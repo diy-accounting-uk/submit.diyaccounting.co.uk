@@ -142,6 +142,7 @@
           "keyWord": "quarterly",
           "instruction": "Choose Go to file a quarterly update on the Self Assessment dashboard."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -332,6 +333,7 @@
           "keyWord": "record",
           "instruction": "Choose Go to view a period summary, then look up the tax year you filed."
         },
+        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -407,7 +409,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

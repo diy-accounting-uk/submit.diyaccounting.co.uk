@@ -5,7 +5,6 @@ import { describe, it, expect } from "vitest";
 import {
   compareEmbeds,
   extractEmbedId,
-  extractFacadeId,
   extractPageVideoIds,
   fetchListing,
   formatReport,
@@ -180,20 +179,15 @@ describe("helpers", () => {
     expect(extractEmbedId("https://example.com/")).toBeNull();
   });
 
-  it("reads the video id from a facade thumbnail URL", () => {
-    expect(extractFacadeId("https://i.ytimg.com/vi/Mz017jlKwWI/hqdefault.jpg")).toBe("Mz017jlKwWI");
-    expect(extractFacadeId("https://example.com/logo.png")).toBeNull();
-  });
-
   it("collects ids from facades alone", () => {
-    expect(extractPageVideoIds({ iframeSrcs: [], facadeSrcs: ["https://i.ytimg.com/vi/aaa/hqdefault.jpg"] })).toEqual(["aaa"]);
+    expect(extractPageVideoIds({ iframeSrcs: [], facadeIds: ["aaa"] })).toEqual(["aaa"]);
   });
 
   it("collects ids from a page with a swapped iframe and facades", () => {
     expect(
       extractPageVideoIds({
         iframeSrcs: ["https://www.youtube-nocookie.com/embed/aaa?autoplay=1"],
-        facadeSrcs: ["https://i.ytimg.com/vi/bbb/hqdefault.jpg", "https://i.ytimg.com/vi/aaa/hqdefault.jpg"],
+        facadeIds: ["bbb", "aaa"],
       }),
     ).toEqual(["aaa", "bbb"]);
   });

@@ -211,6 +211,7 @@
           "keyWord": "filed",
           "instruction": "Choose Go to period summaries to list what is filed for a property."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -564,6 +565,7 @@
           "keyWord": "annual",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
         },
+        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -669,7 +671,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

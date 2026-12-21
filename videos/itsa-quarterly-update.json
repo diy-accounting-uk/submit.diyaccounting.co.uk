@@ -144,6 +144,7 @@
           "keyWord": "signed",
           "instruction": "Check that the header shows you signed in; if it does not, choose Sign in first."
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -455,6 +456,7 @@
           "keyWord": "record",
           "instruction": "Choose Go to view a period summary, then look up the quarter you filed."
         },
+        { "action": "nextVideo" },
         {
           "action": "type",
           "target": "#nino",
@@ -530,7 +532,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

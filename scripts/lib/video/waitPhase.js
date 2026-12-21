@@ -29,8 +29,15 @@ export const WAIT_CAPABLE_ACTIONS = new Set([
   "sheetSave",
 ]);
 
+// The words on the timer pill: the step's own label, else its caption. A step with neither shows
+// no pill, since an action name such as "click" means nothing to a viewer.
+export function timerLabelFor(step) {
+  return step.label || step.caption || null;
+}
+
 export function createWaitPhase(page, step, unscaledPacing, capture, supportsTimer) {
   let shown = false;
+  const label = timerLabelFor(step);
 
   async function run(fn) {
     if (!supportsTimer) return fn();
@@ -43,18 +50,20 @@ export function createWaitPhase(page, step, unscaledPacing, capture, supportsTim
     // same state back in front of a document that is definitely ready, so the overlay's event
     // log always ends up with the marker the acceptance check counts.
     const reassertOnLoad = () => {
-      if (shown) timerStart(page, step.label || step.action, unscaledPacing.timerFullScaleMs).catch(() => {});
-      if (compressing) timerSetCompressing(page, true).catch(() => {});
+      if (shown) timerStart(page, label, unscaledPacing.timerFullScaleMs).catch(() => {});
+      if (shown && compressing) timerSetCompressing(page, true).catch(() => {});
     };
     page.on("load", reassertOnLoad);
-    const showTimer = setTimeout(() => {
-      shown = true;
-      timerStart(page, step.label || step.action, unscaledPacing.timerFullScaleMs).catch(() => {});
-    }, unscaledPacing.timerThresholdMs);
+    const showTimer = label
+      ? setTimeout(() => {
+          shown = true;
+          timerStart(page, label, unscaledPacing.timerFullScaleMs).catch(() => {});
+        }, unscaledPacing.timerThresholdMs)
+      : null;
     const compressTimer = setTimeout(() => {
       compressing = true;
       capture?.setCompression(true, unscaledPacing.waitCompressionFactor);
-      timerSetCompressing(page, true).catch(() => {});
+      if (shown) timerSetCompressing(page, true).catch(() => {});
     }, unscaledPacing.waitCompressionAfterMs);
     try {
       return await fn();
@@ -64,7 +73,7 @@ export function createWaitPhase(page, step, unscaledPacing, capture, supportsTim
       clearTimeout(compressTimer);
       if (compressing) {
         capture?.setCompression(false);
-        await timerSetCompressing(page, false).catch(() => {});
+        if (shown) await timerSetCompressing(page, false).catch(() => {});
       }
       if (shown) await timerStop(page).catch(() => {});
     }

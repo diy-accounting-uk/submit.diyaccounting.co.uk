@@ -104,6 +104,7 @@
       "chapter": "The company",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -248,6 +249,7 @@
       "chapter": "The book",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#companyBooksStartNextYear",
@@ -310,7 +312,9 @@
         {
           "action": "hold",
           "ms": 2000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

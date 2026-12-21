@@ -38,6 +38,8 @@
     trailCanvas,
     trailCtx,
     headlineBox,
+    bannerBox,
+    endCardEl,
     chapterLabel,
     heartbeatEl,
     timerPill,
@@ -81,7 +83,7 @@
     chapterLabel.setAttribute("data-svc-chapter", "");
     chapterLabel.style.cssText =
       "position:absolute;top:24px;left:24px;padding:6px 14px;border-radius:8px;" +
-      "font:24px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:rgba(12,14,18,0.82);" +
+      "font:min(24px,4.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:rgba(12,14,18,0.82);" +
       "border:1px solid rgba(255,255,255,0.25);opacity:0;transition:opacity 250ms ease;";
     root.appendChild(chapterLabel);
 
@@ -91,11 +93,25 @@
     headlineBox = document.createElement("div");
     headlineBox.setAttribute("data-svc-headline", "");
     headlineBox.style.cssText =
-      "position:absolute;transform:translateX(-50%);max-width:680px;padding:12px 20px;border-radius:8px;" +
+      "position:absolute;transform:translateX(-50%);max-width:680px;padding:min(12px,2.4vw) min(20px,3.4vw);border-radius:8px;" +
       `background:rgba(12,14,18,0.82);border:1px solid rgba(255,255,255,0.25);border-left:3px solid ${ACCENT};` +
-      "font:700 30px/38px -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
+      "font:700 min(30px,5vw)/1.27 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
       "opacity:0;transition:opacity 220ms ease;white-space:normal;";
     root.appendChild(headlineBox);
+
+    // The banner speaks to the viewer, not about the page: a wide box across the lower third, kept
+    // above the strip where YouTube draws its controls, and wide enough for a web address on one line.
+    // Its type shrinks with a narrow frame, so a Short's address still fits between the slashes.
+    // Its box is solid: page text under a see-through box reads as a smudge across the words.
+    bannerBox = document.createElement("div");
+    bannerBox.setAttribute("data-svc-banner", "");
+    bannerBox.style.cssText =
+      "position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:94%;" +
+      "padding:min(16px,3vw) min(28px,3.4vw);border-radius:10px;box-sizing:border-box;" +
+      `background:#0c0e12;border:1px solid rgba(255,255,255,0.3);border-bottom:4px solid ${ACCENT};` +
+      "font:700 min(34px,4.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;" +
+      "opacity:0;transition:opacity 220ms ease;white-space:normal;";
+    root.appendChild(bannerBox);
 
     timerPill = document.createElement("div");
     timerPill.setAttribute("data-svc-timer", "");
@@ -359,12 +375,97 @@
     log("headline", { text, keyWord: keyLower, placement });
   }
 
+  // An empty text hides the banner. A text "<label>: <web address>" shows the label on its own line
+  // and lets the address wrap only after a slash, so a hyphenated video id is never split.
+  function banner(text) {
+    ensureDom();
+    if (!root) return log("banner-skipped-not-ready", { text });
+    bannerBox.textContent = "";
+    const parts = (text || "").match(/^(.+?:) (\S+\/\S*)$/);
+    if (parts) {
+      const label = document.createElement("div");
+      label.textContent = parts[1];
+      bannerBox.appendChild(label);
+      const address = document.createElement("div");
+      parts[2].split(/(?<=\/)/).forEach((segment) => {
+        const piece = document.createElement("span");
+        piece.style.whiteSpace = "nowrap";
+        piece.textContent = segment;
+        address.appendChild(piece);
+        address.appendChild(document.createElement("wbr"));
+      });
+      bannerBox.appendChild(address);
+    } else {
+      bannerBox.textContent = text || "";
+    }
+    // A Short's player draws its title, channel and buttons over the lowest quarter of the frame.
+    bannerBox.style.bottom = window.innerHeight > window.innerWidth ? "28%" : "14%";
+    bannerBox.style.opacity = text ? "1" : "0";
+    log("banner", { text: text || null });
+  }
+
+  // The end card covers the frame, with its zones left empty for the end screen elements YouTube
+  // Studio places over them. Each zone's label sits just outside it: under the video and the
+  // playlist, beside the subscribe button. A content with no zones (a Short, which has no end
+  // screen) stacks its labels in the upper part of the frame, clear of the Short's own controls.
+  // A null content takes the card down.
+  function endCard(content) {
+    ensureDom();
+    if (!root) return log("end-card-skipped-not-ready", null);
+    if (endCardEl) endCardEl.remove();
+    endCardEl = null;
+    if (!content) return log("end-card", null);
+    endCardEl = document.createElement("div");
+    endCardEl.setAttribute("data-svc-endcard", "");
+    endCardEl.style.cssText = "position:absolute;inset:0;background:#0c0e12;color:#fff;";
+    const heading = document.createElement("div");
+    heading.textContent = content.heading;
+    heading.style.cssText =
+      "position:absolute;left:6%;right:6%;top:8%;text-align:center;font:700 min(52px,8vw)/1.25 -apple-system,Segoe UI,Roboto,sans-serif;";
+    endCardEl.appendChild(heading);
+    const label = (text, css) => {
+      const el = document.createElement("div");
+      el.textContent = text;
+      el.style.cssText = `position:absolute;font:600 min(30px,5.4vw)/1.3 -apple-system,Segoe UI,Roboto,sans-serif;color:#e8ecf2;${css}`;
+      endCardEl.appendChild(el);
+    };
+    if (!content.zones) {
+      const stacked = (top) => `left:8%;right:8%;top:${top}%;text-align:center;`;
+      label(content.labels.video, stacked(26));
+      label(content.labels.playlist, stacked(42));
+      label(content.labels.subscribe, stacked(58));
+      root.appendChild(endCardEl);
+      return log("end-card", { heading: content.heading, stacked: true });
+    }
+    const { video, playlist, subscribe } = content.zones;
+    // A faint outline only: the inside stays clear for the element YouTube draws over it.
+    const outline = (zone, radius) => {
+      const el = document.createElement("div");
+      el.style.cssText =
+        `position:absolute;left:${zone.left}%;top:${zone.top}%;width:${zone.width}%;height:${zone.height}%;` +
+        `border:2px solid rgba(255,255,255,0.14);border-radius:${radius};box-sizing:border-box;`;
+      endCardEl.appendChild(el);
+    };
+    outline(video, "12px");
+    outline(playlist, "12px");
+    outline(subscribe, "50%");
+    const under = (zone) => `left:${zone.left}%;width:${zone.width}%;top:${zone.top + zone.height + 2}%;text-align:center;`;
+    label(content.labels.video, under(video));
+    label(content.labels.playlist, under(playlist));
+    label(content.labels.subscribe, `left:${subscribe.left + subscribe.width + 1.5}%;top:${subscribe.top + subscribe.height / 2 - 2.5}%;`);
+    root.appendChild(endCardEl);
+    log("end-card", { heading: content.heading });
+  }
+
+  // A portrait frame (a Short) shows no chapter label: YouTube shows no chapters on a Short, and a
+  // 360 px wide page has no margin the label could take without covering the page's own text.
   function chapter(text) {
     ensureDom();
     if (!root) return log("chapter-skipped-not-ready", { text });
+    const shown = Boolean(text) && window.innerHeight <= window.innerWidth;
     chapterLabel.textContent = text;
-    chapterLabel.style.opacity = text ? "1" : "0";
-    if (text) placeChapter();
+    chapterLabel.style.opacity = shown ? "1" : "0";
+    if (shown) placeChapter();
   }
 
   // The chapter label takes the first of these places whose box covers none of the page's own
@@ -412,6 +513,8 @@
     const keep = (rect) => {
       if (rect.width > 0 && rect.height > 0) rects.push(rect);
     };
+    // A document caught mid-navigation has no body yet, and so nothing to keep clear of.
+    if (!document.body) return rects;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -622,6 +725,8 @@
     typeChar,
     highlight,
     headline,
+    banner,
+    endCard,
     chapter,
     timerStart,
     timerSetCompressing,

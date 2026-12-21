@@ -291,6 +291,7 @@
       "chapter": "The tax year",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetPoint",
           "cell": "Profit & Loss Acc!A4",
@@ -304,7 +305,9 @@
         {
           "action": "hold",
           "ms": 5000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -355,7 +355,7 @@ app.use((req, res, next) => {
     // img-src needs the wildcard, not just https://www.google-analytics.com: GA4's /g/collect
     // beacon lands on a region-specific subdomain (e.g. region1.google-analytics.com), which the
     // literal host doesn't match and CSP then silently drops the pixel.
-    `default-src 'self'; script-src 'self' https://client.rum.us-east-1.amazonaws.com https://www.googletagmanager.com https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.google-analytics.com https://www.googletagmanager.com https://i.ytimg.com; font-src 'self'; connect-src 'self' https://*.hmrc.gov.uk https://*.amazoncognito.com https://dataplane.rum.eu-west-2.amazonaws.com https://*.google-analytics.com https://www.googletagmanager.com https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; frame-src 'self' https://www.youtube-nocookie.com${localSimulatorFrameOrigin(req.path)}; base-uri 'self'; frame-ancestors ${frameAncestors}; form-action 'self'`,
+    `default-src 'self'; script-src 'self' https://client.rum.us-east-1.amazonaws.com https://www.googletagmanager.com https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.hmrc.gov.uk https://*.amazoncognito.com https://dataplane.rum.eu-west-2.amazonaws.com https://*.google-analytics.com https://www.googletagmanager.com https://ci-spreadsheets.diyaccounting.co.uk https://spreadsheets.diyaccounting.co.uk; frame-src 'self' https://www.youtube-nocookie.com${localSimulatorFrameOrigin(req.path)}; base-uri 'self'; frame-ancestors ${frameAncestors}; form-action 'self'`,
   );
   // Cross-Origin-Opener-Policy: Isolates browsing context (Spectre mitigation)
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
@@ -452,6 +452,11 @@ operatorRecordGetApiEndpoint(app);
 app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {
   res.locals.loggedPath = `${req.params[0] ? "/cy" : ""}/companies-house/company/{companyView}`;
   res.sendFile(path.join(__dirname, "../../web/public", req.params[0] ? "cy" : "", "companies-house/companySearch.html"));
+});
+
+// Every video's short link is one page, as the edge's page router serves it.
+app.get(/^\/go\/[^.]*$/, (req, res) => {
+  res.sendFile(path.join(__dirname, "../../web/public", "go/index.html"));
 });
 
 app.use(express.static(path.join(__dirname, "../../web/public"), { dotfiles: "allow" }));

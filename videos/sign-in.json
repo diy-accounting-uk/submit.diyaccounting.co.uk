@@ -53,6 +53,7 @@
           "keyWord": "Sign",
           "instruction": "Check the header: it says Not signed in until you sign in."
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": "#dynamicActivities",
@@ -134,6 +135,7 @@
       "chapter": "Activities",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": {
@@ -157,7 +159,9 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

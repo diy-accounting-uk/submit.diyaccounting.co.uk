@@ -35,7 +35,7 @@ The answers to the set's questions:
 
 ## Status
 
-defined 2026-12-21; approved 2026-12-21 (the operator's start); building wave 1.
+defined 2026-12-21; approved 2026-12-21 (the operator's start); pushed 2026-12-21: submit `claude/quartz-set` 8b86dc72c (the gated `edcce5b9e` with `main` merged), PR #988; spreadsheets `claude/quartz-set` 3699e1c82, PR #260. Next: the ci proofs of "The push", `/auto-merge`, the prod proofs.
 
 ## The goal
 
@@ -86,7 +86,7 @@ State: gated 39bbbf407 (2026-12-21). Landings yt11 21d50efa6, engage b37435048, 
 
 Each new or changed script carries W1's caption, ask and end card. `videos/short-submit-return.json` follows NMK8 when NMK8 is on `main` first.
 
-State: building. Dispatched 2026-12-21 from `claude/quartz-w01` e529db024, before W1's gate ends (a gate fix reaches each batch as a diff before it lands): shorts to flint (`yt4-shorts`), new-videos to maple (`yt3-yt13-new-videos`), thumbs to dusk (`yt10-thumbs`). Integrator: anvil, after its W1 gate.
+State: gated b3ac6afc0 (2026-12-21) on `claude/quartz-w02` (from W1's gated 39bbbf407) at b3ac6afc0, signed from anvil's chain to e82e5a15e (tree equal): YT10 a82ddf9b9, YT4 b37e9a574, the Companies House Check again fix 4cb1d8a09, main with NMK8 f2acd73a0 and its engagement steps 67c0ff77f, YT3 and YT13 f8c06a7af, the PSC Check again adf92176e, the waiting note eef4225b7, dusk's review fixes 97219e50d and b3ac6afc0. anvil's gate on e82e5a15e passed (batch-check without Maven and docker, browser tests 2077 s, helpBehaviour, companiesHouse and fileConfirmationStatement simulator suites, the Welsh proof 76 pages, 0 findings); the laptop's maven-verify (778 tests, BUILD SUCCESS) and spotless passed on b3ac6afc0.
 
 **W3**
 
@@ -95,7 +95,7 @@ State: building. Dispatched 2026-12-21 from `claude/quartz-w01` e529db024, befor
 | locale | YT24 | Sonnet | the `localizations` of `web/public/videos/publish.json`, from a lake read of `v_campaign_channels_daily` by CloudFront country (the laptop runs the read; the worker gets the countries) |
 | look | the look wave | Sonnet | a trial recording on the simulator lane of one Short (portrait) and one new video (the caption, the ask, the end card); `visual-review` of YT11's pages at 1440, 390 and 320 pixels and of the thumbnails; `ui-ux-pro-max` on the task pages |
 
-State: pending.
+State: locale landed (YT24, 18d0a52db on `claude/quartz-w02`); the look wave builds on e82e5a15e: maple `look-recordings` (trial recordings and their visual review), dusk `look-pages` (screenshots, visual-review, ui-ux-pro-max).
 
 ### spreadsheets
 

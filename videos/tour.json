@@ -59,6 +59,7 @@
           "headline": "File VAT returns here",
           "keyWord": "File"
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": "#dynamicActivities",
@@ -289,6 +290,7 @@
       "chapter": "Accessibility",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "scroll",
           "to": "bottom"
@@ -337,7 +339,9 @@
         {
           "action": "hold",
           "ms": 1000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

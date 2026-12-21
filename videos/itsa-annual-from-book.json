@@ -207,6 +207,7 @@
           "keyWord": "Year-end",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#nino",
@@ -329,7 +330,10 @@
         {
           "action": "hold",
           "ms": 1200
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

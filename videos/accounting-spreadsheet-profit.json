@@ -91,6 +91,7 @@
             "cells": "Home!C6:D19"
           }
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": "#spreadsheet-tab8",
@@ -387,6 +388,7 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetZoom",
           "percent": 85
@@ -433,7 +435,9 @@
         {
           "action": "still",
           "name": "profit-and-loss-final"
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

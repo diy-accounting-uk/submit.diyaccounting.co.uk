@@ -172,6 +172,7 @@
           "until": "#vatSubmissionForm",
           "label": "Opening the submission form"
         },
+        { "action": "callToAction" },
         {
           "action": "point",
           "target": ".vat-hmrc-notice",
@@ -541,6 +542,7 @@
       "chapter": "Your record",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "notePeriod"
         },
@@ -642,7 +644,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ],

@@ -103,6 +103,7 @@
       "chapter": "Search",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -152,6 +153,7 @@
           "label": "Waiting for Companies House",
           "timeoutMs": 30000
         },
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#searchResults .link-button",
@@ -196,7 +198,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

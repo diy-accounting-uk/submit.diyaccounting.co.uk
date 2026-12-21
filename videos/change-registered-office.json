@@ -116,6 +116,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -259,14 +260,16 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
-          "until": "#resultView",
+          "action": "companiesHouseAskAgain",
+          "until": "#startAgainBtn",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 60000,
           "caption": "Companies House settles on an outcome.",
           "headline": "The filing outcome",
           "keyWord": "outcome"
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#filingResult",
@@ -295,7 +298,9 @@
           "headline": "The filing record",
           "keyWord": "record",
           "instruction": "Wait for the outcome, then read your copy with its submission number, status, date and the change you filed."
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

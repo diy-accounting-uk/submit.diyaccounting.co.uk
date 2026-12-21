@@ -17,15 +17,17 @@ no `videoId`.
 
 | Field | What `scripts/youtube-upload.js` does with it |
 | --- | --- |
-| `description` | Each link to submit.diyaccounting.co.uk, spreadsheets.diyaccounting.co.uk and diya-gl.co.uk gets `utm_source=youtube&utm_medium=video&utm_campaign=<the entry's id>`, in place of any utm parameter it has. |
+| `description` | Each link to submit.diyaccounting.co.uk, spreadsheets.diyaccounting.co.uk and diya-gl.co.uk gets `utm_source=youtube&utm_medium=video&utm_campaign=<the entry's id>`, in place of any utm parameter it has. The first line, `Do this now: https://submit.diyaccounting.co.uk/go/<id>`, stays as written: `/go/<id>` adds the tag itself. |
 | `landingPath` | The first Submit link in the description goes to this page under `web/public`, such as `/confirmation-statement.html`. Without it the link stays as written. |
 | `chapters` | `[{ "startSeconds", "label" }]`, written by `node scripts/youtube-chapters.mjs` from the caption file and the scene script's `chapter` labels where the caption file is present. They replace the description's typed chapter lines. |
 | `tags` | Sent as the video's tags. An entry without tags keeps the live ones. |
 | `localizations` | Optional, `{ "<language>": { "title", "description" } }`, sent as the video's translations; the default language is en-GB. |
 
 `--sync-channel` plans the channel description and the playlists that
-`infra/google/gcp/youtube.toml` declares, one per family, their videos taken from each entry's
-`group`. Its links carry `utm_campaign=channel`. `--apply` writes them.
+`infra/google/gcp/youtube.toml` declares, one per family. Each playlist's `path` lists its
+videos' ids in the order a person does the tasks; the sync adds, removes and moves the live items
+to match it. The same paths give each recording its "Next:" line and end card
+(`scripts/lib/video/paths.js`). Its links carry `utm_campaign=channel`. `--apply` writes them.
 
 ## Steps
 

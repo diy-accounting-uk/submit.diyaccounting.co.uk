@@ -1195,7 +1195,7 @@ function setPeriodDate(input, value) {
 }
 
 // The developer test scenario chosen on this page goes with the page to HMRC's sign-in and back, so the
-// return or the Assist check that waits on that sign-in runs under it. Any other visit to the page starts
+// open periods, the return and the Assist check after that sign-in run under it. Any other visit to the page starts
 // with no scenario, so a later filing never inherits one. Another scenario holds other open periods, so a
 // change reads them again.
 const TEST_SCENARIO_KEY = "vat_test_scenario";
@@ -1215,8 +1215,8 @@ function restoreTestScenario(select) {
   try {
     const carried = sessionStorage.getItem(TEST_SCENARIO_KEY) || "";
     sessionStorage.removeItem(TEST_SCENARIO_KEY);
-    const backFromHmrcSignIn =
-      sessionStorage.getItem("submission_data") !== null || sessionStorage.getItem(HMRC_ASSIST_CHECK_PENDING_KEY) === "true";
+    // The HMRC callback removes the sign-in's state once the sign-in completes; an abandoned sign-in leaves it.
+    const backFromHmrcSignIn = sessionStorage.getItem("oauth_state") === null;
     if (backFromHmrcSignIn && !select.value) select.value = carried;
   } catch (error) {
     console.warn("The test scenario could not be read from session storage:", error);

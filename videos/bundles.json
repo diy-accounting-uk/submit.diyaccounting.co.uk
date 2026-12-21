@@ -79,6 +79,7 @@
       "chapter": "Open Bundles",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": {
@@ -228,6 +229,7 @@
       "chapter": "Remove a bundle",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "click",
           "target": "#currentBundlesSection button[data-remove-bundle-id]",
@@ -267,7 +269,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

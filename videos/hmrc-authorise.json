@@ -179,6 +179,7 @@
       "chapter": "Authorise with HMRC",
       "still": true,
       "steps": [
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": "#retrieveBtn",
@@ -215,6 +216,7 @@
           "headline": "HMRC sends the answer",
           "keyWord": "answer"
         },
+        { "action": "nextVideo" },
         {
           "action": "scroll",
           "target": "#obligationsTable"
@@ -243,7 +245,9 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

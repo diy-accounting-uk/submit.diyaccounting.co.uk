@@ -12,10 +12,10 @@
   ],
   "environments": ["simulator"],
   "viewport": {
-    "width": 1920,
-    "height": 1080
+    "width": 360,
+    "height": 640
   },
-  "deviceScaleFactor": 2,
+  "frame": "portrait",
   "fps": 30,
   "pacing": {
     "perCharMs": 70,
@@ -112,6 +112,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -351,14 +352,16 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
+          "action": "companiesHouseAskAgain",
           "until": "#filingResult .filing-result",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
-          "target": "#filingResult",
+          "target": "#filingResult .filing-result h3",
           "caption": "Companies House has the filing and reports the outcome here.",
           "instruction": "Read the status that Companies House reports for the filing.",
           "headline": "Companies House has it",
@@ -379,7 +382,7 @@
           "action": "scroll",
           "scrollTo": {
             "role": "heading",
-            "name": "Your copy of the accounts filed at Companies House"
+            "name": "The accounts as filed"
           },
           "caption": "Your copy of the filed accounts stays on your receipts page.",
           "instruction": "Choose See your copy of this filing, and find it again on the Receipts page.",
@@ -393,7 +396,9 @@
         {
           "action": "still",
           "name": "short-file-micro-entity-accounts-result"
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

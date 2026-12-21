@@ -135,6 +135,7 @@
           "keyWord": "receipts",
           "instruction": "Open Receipts to see every past submission, newest first."
         },
+        { "action": "callToAction" },
         {
           "action": "click",
           "target": ".receipt-label",
@@ -181,7 +182,10 @@
         {
           "action": "hold",
           "ms": 1500
-        }
+        },
+        { "action": "nextVideo" },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

@@ -175,6 +175,7 @@
           "until": "#companyForm",
           "label": "Opening the company lookup form"
         },
+        { "action": "callToAction" },
         {
           "action": "type",
           "target": "#companyNumber",
@@ -565,8 +566,9 @@
       "still": true,
       "steps": [
         {
-          "action": "await",
-          "until": "#filingResult:has-text('ACCEPT')",
+          "action": "companiesHouseAskAgain",
+          "until": "#filingResult .filing-result",
+          "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
           "timeoutMs": 180000,
           "caption": "The filing goes to Companies House.",
@@ -574,6 +576,7 @@
           "headline": "Companies House checks it",
           "keyWord": "checks"
         },
+        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#filingResult",
@@ -628,7 +631,9 @@
           "instruction": "Find your copy of the filing on the Receipts page whenever you need it.",
           "headline": "Kept on your receipts",
           "keyWord": "receipts"
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]

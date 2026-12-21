@@ -441,6 +441,7 @@
       "chapter": "Income tax and the forecast",
       "still": true,
       "steps": [
+        { "action": "nextVideo" },
         {
           "action": "sheetCell",
           "cell": "Income Tax!E5",
@@ -466,7 +467,9 @@
         {
           "action": "hold",
           "ms": 5000
-        }
+        },
+        { "action": "subscribeAsk" },
+        { "action": "endCard" }
       ]
     }
   ]
