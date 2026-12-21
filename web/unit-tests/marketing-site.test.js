@@ -28,6 +28,12 @@ import {
   findSiblings,
   imageHash,
   logoHash,
+  COMPANY_COVERS,
+  COVER_SOURCE,
+  COVER_ROWS_1_TO_5,
+  COVER_SOURCE_SIZE,
+  COVER_WORDS,
+  coverLayout,
   readMarketingData,
   renderPackIndex,
   renderMarketingJson,
@@ -974,5 +980,61 @@ describe("copied icons", () => {
     for (const brand of fs.readdirSync(logos).filter((name) => fs.statSync(path.join(logos, name)).isDirectory())) {
       expect(fs.readFileSync(path.join(logos, brand, "icon.svg"), "utf8").startsWith(header), brand).toBe(true);
     }
+  });
+});
+
+describe("company page covers", () => {
+  const cover = (id) => COMPANY_COVERS.find((entry) => entry.id === id);
+  const inside = (box, layout) =>
+    box.left >= 0 && box.top >= 0 && box.left + box.width <= layout.width && box.top + box.height <= layout.height;
+
+  it("are the LinkedIn and Facebook sizes", () => {
+    expect(COMPANY_COVERS.map(({ id, width, height }) => [id, width, height])).toEqual([
+      ["linkedin", 1128, 191],
+      ["facebook", 851, 315],
+    ]);
+  });
+
+  it("show the picture, or its crop, at its own shape beside the words, inside the cover", () => {
+    for (const entry of COMPANY_COVERS) {
+      const layout = coverLayout(entry);
+      expect(inside(layout.image, layout), entry.id).toBe(true);
+      expect(inside(layout.words, layout), entry.id).toBe(true);
+      expect(layout.words.text).toBe(COVER_WORDS);
+      expect(Math.abs(layout.image.width / layout.image.height - layout.crop.width / layout.crop.height)).toBeLessThan(0.01);
+      expect(layout.image.left + layout.image.width).toBeLessThanOrEqual(layout.words.left);
+    }
+  });
+
+  it("show the whole picture on the Facebook cover", () => {
+    expect(coverLayout(cover("facebook")).crop).toEqual({ x: 0, y: 0, ...COVER_SOURCE_SIZE });
+  });
+
+  it("show rows 1 to 5 on the LinkedIn cover at a readable scale, inside the picture", () => {
+    const layout = coverLayout(cover("linkedin"));
+    expect(layout.crop).toEqual(COVER_ROWS_1_TO_5);
+    expect(layout.crop.x + layout.crop.width).toBeLessThanOrEqual(COVER_SOURCE_SIZE.width);
+    expect(layout.crop.y + layout.crop.height).toBeLessThanOrEqual(COVER_SOURCE_SIZE.height);
+    expect(layout.scale).toBeGreaterThanOrEqual(0.45);
+  });
+
+  it("keep the picture and the words in the middle 640 px of the Facebook cover", () => {
+    const layout = coverLayout(cover("facebook"));
+    const left = (851 - 640) / 2;
+    expect(layout.image.left - layout.frame).toBeGreaterThanOrEqual(left);
+    expect(layout.words.left + layout.words.width).toBeLessThanOrEqual(left + 640);
+  });
+
+  it("keep the words in the right half of the LinkedIn cover", () => {
+    const layout = coverLayout(cover("linkedin"));
+    expect(layout.words.left).toBeGreaterThanOrEqual(1128 / 2);
+  });
+
+  it("read the size of the picture they show", () => {
+    const header = fs.readFileSync(COVER_SOURCE);
+    expect(header.toString("ascii", 12, 16)).toBe("VP8L");
+    // A lossless WebP packs its width and height, each less one, into 14 bits apiece after the 0x2f signature.
+    const bits = header.readUInt32LE(21);
+    expect([(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1]).toEqual([COVER_SOURCE_SIZE.width, COVER_SOURCE_SIZE.height]);
   });
 });

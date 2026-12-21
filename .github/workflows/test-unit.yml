@@ -205,12 +205,13 @@ jobs:
           path: ~/.cache/diya-gl
           key: diya-gl-templates-${{ runner.os }}-${{ steps.diya-gl-version.outputs.version }}
 
-      # The weights are shares of the test count, and each file goes whole to the shard where its
-      # first test falls. These cut just before fileCompanyTaxReturn and itsaHmrcAccount, the two
-      # longest files, so each shard holds about a third of the test time.
+      # The weights are test counts, and each file goes whole to the shard where its first test falls.
+      # The cuts open shard 2 with fileCompanyTaxReturn and shard 3 with itsaHmrcAccount, the two
+      # longest files. A test added to an earlier file moves a cut, so set the weights again from a
+      # round's per-file times when a shard drifts.
       - run: npm run test:browser -- --shard=${{ matrix.shard }}/3
         env:
-          PWTEST_SHARD_WEIGHTS: '28:27:45'
+          PWTEST_SHARD_WEIGHTS: '985:965:1643'
 
       # A failed shard keeps its screenshots and traces, so an intermittent failure can be read.
       - name: Save the browser test results of a failed shard
