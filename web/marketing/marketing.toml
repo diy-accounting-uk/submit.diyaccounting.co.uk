@@ -269,6 +269,10 @@ hasDark = true
   id = "submit-vat"
   name = "Submit VAT"
 
+  [[sections.products]]
+  id = "submit-ltd"
+  name = "Limited company filings"
+
   [[sections.sets]]
   id = "submit-vat-price"
   product = "submit-vat"
@@ -300,6 +304,11 @@ DIY Accounting Submit is listed on HMRC's software finder for Making Tax Digital
 
 Cancel any time. Start with {offer}: {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/submit/bundles.png"
+    alt = "The Bundles page, with the day pass and the subscriptions"
+    source = "the listing pack screenshot of bundles.html, signed in on the simulator"
+
   [[sections.sets]]
   id = "submit-vat-spreadsheet"
   product = "submit-vat"
@@ -328,6 +337,36 @@ If you use our spreadsheets, drop the workbook on the VAT return page and the bo
 Check the figures, then send. HMRC's receipt comes back with its Form Bundle Number, and we keep it with your account. You can look up any return you have sent, straight from HMRC.
 
 99p a month, cancel any time. Start with {offer}: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/1-open-the-vat-form.png"
+    alt = "Step 1 of 6, open the VAT form: the Submit VAT return page with the VAT registration number and the VAT period"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/2-drop-the-package-zip.png"
+    alt = "Step 2 of 6, drop the package zip: the Your DIY Accounting spreadsheet card with its drop box and the picture of the VAT tab"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/3-check-the-nine-boxes.png"
+    alt = "Step 3 of 6, check the nine boxes: boxes 1 to 5 filled from the spreadsheet, £220 to pay"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/4-check-the-source-line.png"
+    alt = "Step 4 of 6, check the source line: the line that names the spreadsheet and the period the figures came from"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/5-tick-the-declaration.png"
+    alt = "Step 5 of 6, tick the declaration and file: the declaration box and the Submit VAT return button"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/6-read-the-receipt.png"
+    alt = "Step 6 of 6, read the receipt: the form bundle number, the period and boxes 1 to 9"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
 
   [[sections.sets]]
   id = "submit-vat-free"
@@ -358,6 +397,11 @@ HMRC's receipt comes back with its Form Bundle Number, and we keep it with your 
 
 If you want to keep going, it is 99p a month, and you can cancel any time. {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/submit-vat/vat-form.png"
+    alt = "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet"
+    source = "the listing pack screenshot of hmrc/vat/submitVat.html, signed in on the simulator"
+
   [[sections.sets]]
   id = "submit-vat-mtd"
   product = "submit-vat"
@@ -387,6 +431,11 @@ You fill in the nine boxes, or drop your DIY Accounting spreadsheet on the page.
 
 99p a month, cancel any time. Start with {offer}: {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/3-check-the-nine-boxes.png"
+    alt = "The nine boxes of the VAT return filled from a spreadsheet: boxes 1 to 5, £220 to pay"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
   [[sections.sets]]
   id = "submit-vat-receipt"
   product = "submit-vat"
@@ -415,6 +464,247 @@ You can also see which VAT periods are open and which are done, in words as well
 The site is built to WCAG 2.2 Level AA, and it works with screen readers and the keyboard.
 
 99p a month, cancel any time. Start with {offer}: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-receipt/your-copy-of-the-receipt.png"
+    alt = "Your copy of the receipt for a VAT return: the form bundle number, Accepted by HMRC and HMRC's receipt beside what it means"
+    source = "web/public/videos/my-receipts/receipts-5.webp, cropped to the receipt"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-vat-spreadsheet/6-read-the-receipt.png"
+    alt = "The receipt after a VAT return is sent: the form bundle number, the period and boxes 1 to 9"
+    source = "the slide set POST_HOWTO_VAT of 2026-12-21 (private strategy/marketing), frames of the guide recording vat-from-excel-self-employed"
+
+  [[sections.sets]]
+  id = "submit-ltd-micro-entity"
+  product = "submit-ltd"
+  title = "Micro-entity accounts"
+  link = "https://submit.diyaccounting.co.uk/micro-entity-accounts.html"
+  emailSubject = "File your company's micro-entity accounts with Companies House"
+
+    [sections.sets.image]
+    headline = "Micro-entity accounts"
+    subline = "Filed with Companies House from your figures."
+
+    [sections.sets.posts]
+    headline = "File your company's micro-entity accounts with Companies House"
+    short = "DIY Accounting Submit™ files your company's micro-entity accounts with Companies House. Look up the company, fill in the balance sheet, preview, then file. {link}"
+    medium = """
+DIY Accounting Submit™ files micro-entity accounts with Companies House.
+
+Look up the company by its number. Drop your DIYA-GL™ book or spreadsheets package zip on the page to fill in the balance sheet, or type the figures. The file is read in your browser and never uploaded.
+
+Check that the net assets equal capital and reserves, name the director who approves the accounts, and preview them. Enter the company authentication code and file. Your copy shows the submission number and the status. {link}"""
+    long = """
+HMRC's online service for company accounts closed on 31 March 2026. A company now files its accounts through software. DIY Accounting Submit™ files micro-entity accounts with Companies House.
+
+Look up the company by its number. Drop your DIYA-GL™ book or spreadsheets package zip on the page to fill in the balance sheet, or type the figures. The file is read in your browser and never uploaded. Only the figures you file are sent.
+
+Enter this year and last year. Check that the net assets equal capital and reserves. Name the director who approves the accounts and tick the four statements.
+
+Preview the accounts as they will be filed. Then enter the company authentication code and choose Submit to Companies House. Your copy shows the filed accounts, the submission number and the status.
+
+99p a month for Companies House filings, cancel any time. {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-micro-entity/1-look-up-the-company.png"
+    alt = "Step 1 of 7, look up the company: the File micro-entity accounts page with the company number box"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-micro-entity-accounts"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-micro-entity/2-fill-from-your-records.png"
+    alt = "Step 2 of 7, fill from your records: the drop box for a DIYA-GL book or package zip, and the period start and end"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-micro-entity-accounts"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-micro-entity/3-check-the-balance-sheet.png"
+    alt = "Step 3 of 7, check the balance sheet: the lines for this year and last year, ending with capital and reserves"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-micro-entity-accounts"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-micro-entity/4-file-with-the-authentication-code.png"
+    alt = "Step 4 of 7, file with the authentication code: the company authentication code and the Submit to Companies House button"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-micro-entity-accounts"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-micro-entity/5-read-the-receipt.png"
+    alt = "Step 5 of 7, read the receipt: your copy of the accounts filed at Companies House, with the submission number and the status"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-micro-entity-accounts"
+
+  [[sections.sets]]
+  id = "submit-ltd-small-company"
+  product = "submit-ltd"
+  title = "Small company accounts"
+  link = "https://submit.diyaccounting.co.uk/small-company-accounts.html"
+  emailSubject = "File your company's small company accounts with Companies House"
+
+    [sections.sets.image]
+    headline = "Small company accounts"
+    subline = "FRS 102 section 1A, filed with Companies House."
+
+    [sections.sets.posts]
+    headline = "File small company accounts with Companies House"
+    short = "DIY Accounting Submit™ files small company accounts with Companies House. Enter the figures; it works out the profit lines and checks the balance sheet. {link}"
+    medium = """
+DIY Accounting Submit™ files small company accounts with Companies House, under FRS 102 section 1A.
+
+Enter the profit and loss account. Submit works out the gross profit, the operating profit and the profit for the year. Enter the balance sheet, and Submit checks that the net assets equal capital and reserves. Last year's figures sit beside this year's.
+
+Add the principal activity, the accounting policies, the directors and the average number of employees. Preview the accounts, then file them. {link}"""
+    long = """
+DIY Accounting Submit™ files small company accounts with Companies House, under FRS 102 section 1A.
+
+Enter the profit and loss account, or fill the form from a DIYA-GL™ book, a spreadsheets package zip or an iXBRL accounts file. Submit works out the gross profit, the operating profit and the profit for the year. Enter the balance sheet, and Submit checks that the net assets equal capital and reserves. Last year's figures sit beside this year's.
+
+Add the principal activity, the accounting policies, the directors and the average number of employees. Name the director who approves the balance sheet.
+
+Preview the accounts as they will be filed, then file them. Your copy shows the filed accounts and Companies House's receipt with the submission number.
+
+99p a month for Companies House filings, cancel any time. {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-small-company/1-profit-and-balance-sheet.png"
+    alt = "The small company accounts form: the profit lines Submit works out, then the start of the balance sheet"
+    source = "web/public/videos/file-small-company-accounts/accounts-form-8.webp"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-small-company/2-preview-of-the-accounts.png"
+    alt = "The preview of the accounts as they will be filed: the title page and the directors' report"
+    source = "web/public/videos/file-small-company-accounts/preview.webp"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-small-company/3-receipt.png"
+    alt = "Companies House's receipt for the accounts: the submission number, the company number and Accepted by Companies House"
+    source = "web/public/videos/file-small-company-accounts/result-6.webp"
+
+  [[sections.sets]]
+  id = "submit-ltd-confirmation-statement"
+  product = "submit-ltd"
+  title = "Confirmation statement"
+  link = "https://submit.diyaccounting.co.uk/confirmation-statement.html"
+  emailSubject = "File your company's confirmation statement with Companies House"
+
+    [sections.sets.image]
+    headline = "Confirmation statement"
+    subline = "Read from the register, checked by you, filed."
+
+    [sections.sets.posts]
+    headline = "File your company's confirmation statement with Companies House"
+    short = "File your company's confirmation statement with DIY Accounting Submit™. It reads the register from Companies House. You change what is out of date, then file. {link}"
+    medium = """
+DIY Accounting Submit™ files the confirmation statement (CS01) with Companies House.
+
+Look up the company. Submit shows the directors and the people with significant control that Companies House holds. Enter the company authentication code and read the register data into the statement.
+
+Change what is out of date, tick the lawful purpose statement and the statement of confirmation, and preview it. Then file. Your copy shows the statement as filed and the status. {link}"""
+    long = """
+A company files a confirmation statement at least every 12 months. DIY Accounting Submit™ files it (CS01) with Companies House.
+
+Look up the company. Submit shows the directors and the people with significant control that Companies House holds, so you can check them against what you know. Enter the company authentication code and choose Read register data to fill in the statement.
+
+Check each section, starting with the confirmation statement date, and change anything that is out of date. Tick the lawful purpose statement and the statement of confirmation. Preview the statement as it will be filed, then choose Submit to Companies House.
+
+Your copy shows the statement as filed, the submission number and the status. You can also file under your own Companies House presenter. {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-confirmation-statement/1-start-the-confirmation-statement.png"
+    alt = "Start the confirmation statement: the directors and persons with significant control on the register, and the company authentication code"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-confirmation-statement"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-confirmation-statement/2-review-preview-and-file.png"
+    alt = "Review, preview and file: the confirmation statement date, the SIC codes and the statement of capital"
+    source = "the slide set POST_HOWTO_COMPANY_FILING of 2026-12-21 (private strategy/marketing), frames of the guide recording file-confirmation-statement"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-confirmation-statement/3-your-copy.png"
+    alt = "Your copy of the confirmation statement: the statement as filed, the submission number and Accepted by Companies House"
+    source = "web/public/videos/file-confirmation-statement/result.webp"
+
+  [[sections.sets]]
+  id = "submit-ltd-registered-office"
+  product = "submit-ltd"
+  title = "Registered office"
+  link = "https://submit.diyaccounting.co.uk/companies-house/changeRegisteredOffice.html"
+  emailSubject = "Change your company's registered office address at Companies House"
+
+    [sections.sets.image]
+    headline = "New registered office"
+    subline = "The change of address, filed with Companies House."
+
+    [sections.sets.posts]
+    headline = "Change your company's registered office address at Companies House"
+    short = "Has your company's registered office moved? DIY Accounting Submit™ files the new address with Companies House and keeps your copy with the submission number. {link}"
+    medium = """
+DIY Accounting Submit™ changes your company's registered office address at Companies House.
+
+Look up the company, enter the new address and review it. Choose File with Companies House. Your copy shows the address as submitted, the submission number and the status.
+
+The registered email address changes in the same way. {link}"""
+    long = """
+DIY Accounting Submit™ changes your company's registered office address at Companies House.
+
+Look up the company by its number, enter the new address and review it. Choose File with Companies House. Your copy shows the address as submitted, the submission number and the status. All your receipts stay with your account.
+
+The registered email address changes in the same way.
+
+Sign in with a Google or Microsoft account. 99p a month for Companies House filings, cancel any time. {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-registered-office/1-review-the-filing.png"
+    alt = "Review the filing: the new registered office address of company 00000004 and the File with Companies House button"
+    source = "web/public/videos/change-registered-office/new-address.webp, cropped to the review box"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-registered-office/2-your-copy.png"
+    alt = "Your copy of the change of registered office address: the address as submitted and Companies House's receipt"
+    source = "web/public/videos/change-registered-office/result.webp"
+
+  [[sections.sets]]
+  id = "submit-ltd-company-tax-return"
+  product = "submit-ltd"
+  title = "Company Tax Return"
+  link = "https://submit.diyaccounting.co.uk/hmrc-company-tax-return-service-closed.html"
+  emailSubject = "File your Company Tax Return (CT600) with HMRC"
+
+    [sections.sets.image]
+    headline = "Company Tax Return"
+    subline = "The CT600 to HMRC, with the accounts and the computation."
+
+    [sections.sets.posts]
+    headline = "HMRC's Company Tax Return service has closed. File your CT600 here."
+    short = "HMRC's own Company Tax Return service closed on 31 March 2026. DIY Accounting Submit™ files the CT600 with HMRC, with the accounts and the tax computation. {link}"
+    medium = """
+HMRC's online service for the Company Tax Return closed on 31 March 2026. A company now files its CT600 through software.
+
+DIY Accounting Submit™ files the CT600 with HMRC, with micro-entity or small company accounts and the tax computation in iXBRL. Type the figures, or fill them from a DIYA-GL™ book. Check the computation, then sign with the Government Gateway user ID that has Corporation Tax.
+
+HMRC's receipt comes back with its IRmark and correlation ID. {link}"""
+    long = """
+HMRC's online service for company accounts and the Company Tax Return closed on 31 March 2026. A company now files its CT600 through software.
+
+DIY Accounting Submit™ files the CT600 with HMRC, with micro-entity or small company accounts and the tax computation in iXBRL. Type the figures, or fill them from a DIYA-GL™ book. It includes the CT600A for loans to participators.
+
+A period of account of up to 18 months goes as two returns: the first 12 months, then the rest.
+
+Check the computation, then sign with the Government Gateway user ID and password of the company's Corporation Tax. HMRC's receipt comes back with its IRmark and correlation ID, and it stays with your account.
+
+The return is due 12 months after the end of the accounting period it covers. {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-company-tax-return/1-profit-and-loss.png"
+    alt = "The Company Tax Return form: the kind of accounts and the profit and loss lines for this year and last year"
+    source = "web/public/videos/file-company-tax-return-typed/figures-1.webp"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-company-tax-return/2-computation-and-send.png"
+    alt = "The tax computation and Send to HMRC, with the Government Gateway user ID and password boxes"
+    source = "web/public/videos/file-company-tax-return-typed/preview.webp"
+
+    [[sections.sets.screenshots]]
+    file = "screens/submit-ltd-company-tax-return/3-hmrc-receipt.png"
+    alt = "HMRC's receipt for a Company Tax Return: the IRmark, the correlation ID and HMRC's message"
+    source = "web/public/videos/file-company-tax-return-typed/result-11.webp"
 
   [[sections.sets]]
   id = "submit-all"
@@ -448,6 +738,11 @@ It is listed on HMRC's software finder for Making Tax Digital VAT.
 For a limited company, it files micro-entity and small company accounts with Companies House, and the confirmation statement. It also changes the company's registered office and registered email address.
 
 99p a month for VAT and 99p a month for Companies House, cancel any time. Start with {offer}: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/submit/home.png"
+    alt = "The DIY Accounting Submit home page: VAT returns and company accounts from your spreadsheet"
+    source = "the listing pack screenshot of index.html"
 
 # ---------------------------------------------------------------------------------------------
 # DIY Accounting Spreadsheets
@@ -544,6 +839,10 @@ hasDark = false
   id = "spreadsheets-payslips"
   name = "Payslips"
 
+  [[sections.products]]
+  id = "spreadsheets-how-to"
+  name = "How-to"
+
   [[sections.sets]]
   id = "spreadsheets-basic-sole-trader"
   product = "spreadsheets-basic-sole-trader"
@@ -564,6 +863,11 @@ Our Basic Sole Trader package is the simplest set of DIY Accounting Spreadsheets
 You get a sales spreadsheet and a purchases spreadsheet. The accounts add them up into a profit and loss account and the figures for the short self-employed tax return.
 
 It works in Microsoft Excel and OpenOffice Calc, comes with a step-by-step guide, and is free to download: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-basic-sole-trader/workbook.png"
+    alt = "The profit and loss account of the Basic Sole Trader workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
 
   [[sections.sets]]
   id = "spreadsheets-self-employed"
@@ -586,6 +890,21 @@ It covers sales and purchases, cash and bank reconciliation, VAT returns, and th
 
 It works in Microsoft Excel and OpenOffice Calc, and it is free to download: {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-self-employed/workbook.png"
+    alt = "The profit and loss account of the Self Employed workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-self-employed/cash-and-bank.png"
+    alt = "The bank account sheet for April in the Self Employed workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-self-employed/vat-return.png"
+    alt = "The VAT return for the first quarter in the Self Employed workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
   [[sections.sets]]
   id = "spreadsheets-company"
   product = "spreadsheets-company"
@@ -606,6 +925,21 @@ Our Company Accounts package of DIY Accounting Spreadsheets™ is for limited co
 It uses double-entry bookkeeping and works with our payroll spreadsheets. It produces VAT returns, the profit and loss account, the balance sheet, year-end accounts for Companies House, and the CT600 Corporation Tax figures.
 
 It works in Microsoft Excel and OpenOffice Calc, and it is free to download: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-company/workbook.png"
+    alt = "The monthly profit and loss account of the Company Accounts workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-company/balance-sheet.png"
+    alt = "The published balance sheet of the Company Accounts workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-company/trial-balance.png"
+    alt = "The trial balance of the Company Accounts workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
 
   [[sections.sets]]
   id = "spreadsheets-taxi-driver"
@@ -628,6 +962,11 @@ It has the income and expense headings a driver needs, and it produces the figur
 
 It works in Microsoft Excel and OpenOffice Calc, and it is free to download: {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-taxi-driver/workbook.png"
+    alt = "The profit and loss account of the Taxi Driver workbook"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
   [[sections.sets]]
   id = "spreadsheets-payslips"
   product = "spreadsheets-payslips"
@@ -649,6 +988,67 @@ Enter those figures and it prints weekly or monthly payslips on plain paper, wit
 
 It works in Microsoft Excel and OpenOffice Calc, and it is free to download: {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-payslips/workbook.png"
+    alt = "The payslips sheet: a monthly and a weekly payslip with pay, tax, National Insurance and the totals for the year to date"
+    source = "the listing pack screenshot, from the spreadsheets site's rendered workbook picture"
+
+  [[sections.sets]]
+  id = "spreadsheets-how-to-sale"
+  product = "spreadsheets-how-to"
+  title = "Record a sale and see your profit"
+  link = "https://spreadsheets.diyaccounting.co.uk/download.html?product=BasicSoleTrader"
+  emailSubject = "Record a sale and a purchase in a free Excel workbook"
+
+    [sections.sets.image]
+    headline = "A sale, a purchase, your profit"
+    subline = "In the free Basic Sole Trader workbook."
+
+    [sections.sets.posts]
+    headline = "Record a sale and a purchase in a free Excel workbook and see your profit"
+    short = "Record a sale and a purchase in the free Basic Sole Trader workbook from DIY Accounting Spreadsheets™, then read your profit on the Profit & Loss Acc tab. {link}"
+    medium = """
+Six steps in the free Basic Sole Trader workbook from DIY Accounting Spreadsheets™:
+
+1. Download the workbook and open it in Excel.
+2. Click the SalesApr tab.
+3. Type the date in A4 and the customer in B4.
+4. Type Bank in D4 and the amount in F4.
+5. Open PurchasesApr and fill in row 5: the date, the supplier, Bank, the letter s and the amount.
+6. Open the Profit & Loss Acc tab and read Net Profit/Loss in C24.
+
+The month's total changes as you type. Free to download: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/1-download-and-open.png"
+    alt = "Step 1 of 6, download the free workbook and open it: the Home sheet of the Basic Sole Trader workbook"
+    source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
+
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/2-click-the-salesapr-tab.png"
+    alt = "Step 2 of 6, click the SalesApr tab: the empty April sales sheet"
+    source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
+
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/3-type-the-date-and-customer.png"
+    alt = "Step 3 of 6, type the date and the customer: 10/04/2026 in A4 and the customer in B4"
+    source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
+
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/4-type-how-they-paid-and-the-amount.png"
+    alt = "Step 4 of 6, type how they paid and the amount: Bank in D4 and 500 in F4, and the month total reads 500.00"
+    source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
+
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/5-enter-the-purchase.png"
+    alt = "Step 5 of 6, enter the purchase in PurchasesApr: the date, the supplier, Bank, the letter s and 200"
+    source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
+
+    [[sections.sets.screenshots]]
+    file = "screens/spreadsheets-how-to-sale/6-read-your-profit.png"
+    alt = "Step 6 of 6, read your profit: Net Profit/Loss of 300 in C24 of the Profit & Loss Acc tab"
+    source = "the slide set POST_HOWTO_SPREADSHEETS of 2026-12-21 (private strategy/marketing), frames of the recording short-spreadsheets"
+
   [[sections.sets]]
   id = "spreadsheets-all"
   product = ""
@@ -669,6 +1069,11 @@ DIY Accounting Spreadsheets™ are Excel workbooks for UK small business bookkee
 There is a package for sole traders, the self-employed, limited companies and taxi drivers, and one for payslips. Each covers sales, purchases, profit and loss and the tax figures for that kind of business.
 
 They work in Microsoft Excel and OpenOffice Calc, come with step-by-step guides, and are free to download: {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets/home.png"
+    alt = "The DIY Accounting Spreadsheets home page with the product cards"
+    source = "the listing pack screenshot of spreadsheets.diyaccounting.co.uk"
 
 # ---------------------------------------------------------------------------------------------
 # DIYA-GL
@@ -786,6 +1191,21 @@ With no account, your records stay on your device until you clear your browser d
 
 {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "screens/diya-gl-basic-sole-trader/1-start-a-book.png"
+    alt = "Open a book in DIYA-GL: choose a Basic Sole Trader workbook or start a new book with the business name"
+    source = "web/public/videos/short-diya-gl-books/new-book-4.webp, at half size"
+
+    [[sections.sets.screenshots]]
+    file = "screens/diya-gl-basic-sole-trader/2-a-sale-and-a-purchase.png"
+    alt = "A sale of £500 and a purchase of £200 in the book, with the net profit of £300 at the top"
+    source = "web/public/videos/short-diya-gl-books/entries.webp, at half size"
+
+    [[sections.sets.screenshots]]
+    file = "screens/diya-gl-basic-sole-trader/3-profit-and-loss.png"
+    alt = "The profit and loss tab of the book: net profit £300 and net income after tax"
+    source = "web/public/videos/short-diya-gl-books/profit.webp, at half size"
+
   [[sections.sets]]
   id = "diya-gl-self-employed"
   product = "diya-gl-self-employed"
@@ -828,6 +1248,16 @@ With no account, your records stay on your device until you clear your browser d
 
 {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-taxi-driver/actual-cost-book.png"
+    alt = "An example Taxi Driver book that claims the real vehicle costs, open in DIYA-GL"
+    source = "the listing pack screenshot of diya-gl.co.uk/taxi.html"
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/spreadsheets-taxi-driver/mileage-book.png"
+    alt = "An example Taxi Driver book that claims the mileage allowance, open in DIYA-GL"
+    source = "the listing pack screenshot of diya-gl.co.uk/taxi.html"
+
   [[sections.sets]]
   id = "diya-gl-limited-company"
   product = "diya-gl-limited-company"
@@ -849,6 +1279,16 @@ With no account, your records stay on your device until you clear your browser d
 
 {link}"""
 
+    [[sections.sets.screenshots]]
+    file = "brand/packs/diya-gl/example-book.png"
+    alt = "An example Limited Company book open in DIYA-GL: the year's figures, the charts and the checks"
+    source = "the listing pack screenshot of diya-gl.co.uk/ltd.html"
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/diya-gl/open-a-book.png"
+    alt = "The Limited Company page of DIYA-GL: choose a file, start a new book or load an example"
+    source = "the listing pack screenshot of diya-gl.co.uk/ltd.html"
+
   [[sections.sets]]
   id = "diya-gl-all"
   product = ""
@@ -869,6 +1309,11 @@ DIYA-GL™ is bookkeeping in your browser, from the makers of DIY Accounting Spr
 With no account, your records stay on your device, and you can download the DIYA-GL book to keep it. A paid Submit subscription keeps it in your account, on any device.
 
 {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/diya-gl/home.png"
+    alt = "The DIYA-GL home page: the four kinds of DIYA-GL book"
+    source = "the listing pack screenshot of diya-gl.co.uk"
 
 # ---------------------------------------------------------------------------------------------
 # DIY Accounting Limited
@@ -961,6 +1406,11 @@ DIY Accounting™ is a family company. Our founder, Terry Cartwright, was a Char
 Terry died in December 2009, and his children have run the company since. We make DIY Accounting Spreadsheets™, DIYA-GL™ for bookkeeping in the browser, and DIY Accounting Submit™ for VAT returns to HMRC and accounts to Companies House.
 
 {link}"""
+
+    [[sections.sets.screenshots]]
+    file = "brand/packs/company/gateway.png"
+    alt = "diyaccounting.co.uk: the three products and the company summary"
+    source = "the listing pack screenshot of diyaccounting.co.uk"
 
 # ---------------------------------------------------------------------------------------------
 # Listings

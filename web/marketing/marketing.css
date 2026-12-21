@@ -487,6 +487,19 @@ header {
   font-weight: 700;
   text-decoration: underline;
 }
+.set-screens-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+.pack-figures.set-screens {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+.set-screens .pack-figure img {
+  max-height: 14rem;
+}
+.set-screens figcaption a {
+  white-space: nowrap;
+}
 .set-images summary {
   min-height: 2.75rem;
   padding: 0.5rem 0;

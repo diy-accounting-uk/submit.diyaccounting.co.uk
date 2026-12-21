@@ -335,6 +335,47 @@ describe("social images", () => {
   });
 });
 
+describe("post screenshots", () => {
+  const shots = sets.flatMap(({ set }) => set.screenshots.map((shot) => ({ set, shot })));
+
+  it("has each screenshot as a PNG in the marketing folder at the size the data states, within 1 MB", () => {
+    expect(shots.length).toBeGreaterThan(0);
+    for (const { set, shot } of shots) {
+      const file = path.join(MARKETING_DIR, shot.file);
+      expect(file.startsWith(MARKETING_DIR + path.sep), `${set.id} ${shot.file}`).toBe(true);
+      const png = fs.readFileSync(file);
+      expect(png.toString("latin1", 1, 4), `${set.id} ${shot.file}`).toBe("PNG");
+      expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }, `${set.id} ${shot.file}`).toEqual({
+        width: shot.width,
+        height: shot.height,
+      });
+      expect(png.length, `${set.id} ${shot.file}`).toBeLessThanOrEqual(1024 * 1024);
+    }
+  });
+
+  it("gives each screenshot its alt text and the source it was made from", () => {
+    for (const { set, shot } of shots) {
+      expect(shot.alt.length, `${set.id} ${shot.file}`).toBeGreaterThan(20);
+      expect(shot.source.length, `${set.id} ${shot.file}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives every limited company filing post and every how-to post at least two screenshots", () => {
+    const featureSets = sets.filter(({ set }) => ["submit-ltd", "spreadsheets-how-to"].includes(set.product));
+    expect(featureSets.length).toBeGreaterThanOrEqual(6);
+    for (const { set } of featureSets) expect(set.screenshots.length, set.id).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps the screens folder within 12 MB", () => {
+    const dir = path.join(MARKETING_DIR, "screens");
+    let total = 0;
+    for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) total += fs.statSync(path.join(entry.parentPath, entry.name)).size;
+    }
+    expect(total).toBeLessThanOrEqual(12 * 1024 * 1024);
+  });
+});
+
 describe("brand shots", () => {
   it("has a light shot per fragment and a dark shot only where the site has a dark scheme", () => {
     for (const section of data.sections) {
