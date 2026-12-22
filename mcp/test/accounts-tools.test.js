@@ -276,17 +276,17 @@ const MICRO_DOCUMENT = "register-micro-entity-companies-house-both-years.xhtml";
 function companiesHouseRoutes({ sets, document = MICRO_DOCUMENT }) {
   const calls = [];
   const answers = {
-    "/api/v1/companies-house/company/14948707": {
-      companyNumber: "14948707",
-      companyName: "PERSONAL PROTECT INFORMATION LTD",
+    "/api/v1/companies-house/company/99000001": {
+      companyNumber: "99000001",
+      companyName: "EXAMPLE INFORMATION LTD",
       dateOfCreation: "2019-03-14",
       registeredOffice: { addressLine1: "1 Castle Street", cityOrTown: "Cardiff", postalCode: "CF10 1BS", country: "Wales" },
       accountsLastPeriodEnd: "2025-06-30",
       accountsNextPeriodStart: "2025-07-01",
       accountsNextPeriodEnd: "2026-06-30",
     },
-    "/api/v1/companies-house/company/14948707/officers": {
-      companyNumber: "14948707",
+    "/api/v1/companies-house/company/99000001/officers": {
+      companyNumber: "99000001",
       officers: [
         {
           name: "PRYS, Owen",
@@ -297,14 +297,14 @@ function companiesHouseRoutes({ sets, document = MICRO_DOCUMENT }) {
         },
       ],
     },
-    "/api/v1/companies-house/company/14948707/filed-accounts": { companyNumber: "14948707", filedAccounts: sets, truncated: false },
-    "/api/v1/companies-house/company/14948707/filed-accounts/MzQ1Njc4OTAxMg/document": {
-      companyNumber: "14948707",
+    "/api/v1/companies-house/company/99000001/filed-accounts": { companyNumber: "99000001", filedAccounts: sets, truncated: false },
+    "/api/v1/companies-house/company/99000001/filed-accounts/MzQ1Njc4OTAxMg/document": {
+      companyNumber: "99000001",
       ...sets[0],
       contentType: "application/xhtml+xml",
       document: readFileSync(join(FILED_ACCOUNTS, document), "utf8"),
     },
-    "/api/v1/companies-house/company/14948707/filing-data": {
+    "/api/v1/companies-house/company/99000001/filing-data": {
       madeUpDate: "2026-06-01",
       statementOfCapital: {
         shareCurrency: "GBP",
@@ -357,10 +357,10 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const answer = await getFiledAccounts(session, { companyNumber: " 14948707 " });
+    const answer = await getFiledAccounts(session, { companyNumber: " 99000001 " });
 
-    expect(answer).toEqual({ companyNumber: "14948707", filedAccounts: [NEWEST_SET], truncated: false });
-    expect(routes.calls.map((call) => call.pathname)).toEqual(["/api/v1/companies-house/company/14948707/filed-accounts"]);
+    expect(answer).toEqual({ companyNumber: "99000001", filedAccounts: [NEWEST_SET], truncated: false });
+    expect(routes.calls.map((call) => call.pathname)).toEqual(["/api/v1/companies-house/company/99000001/filed-accounts"]);
     expect(session.book).toBeNull();
   });
 
@@ -369,11 +369,11 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const answer = await getFiledAccounts(session, { companyNumber: "14948707", transactionId: "MzQ1Njc4OTAxMg" });
+    const answer = await getFiledAccounts(session, { companyNumber: "99000001", transactionId: "MzQ1Njc4OTAxMg" });
 
     const filed = FILED_EXPECTED[MICRO_DOCUMENT];
     expect(answer).toMatchObject({
-      companyNumber: "14948707",
+      companyNumber: "99000001",
       transactionId: "MzQ1Njc4OTAxMg",
       madeUpDate: "2025-06-30",
       accountsType: "micro-entity",
@@ -384,7 +384,7 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     expect(session.product).toBe("ltd");
     expect(answer.bookLink.startsWith("https://ci.diya-gl.co.uk/ltd.html#book=")).toBe(true);
     const carried = decodeBookFragment(answer.bookLink.split("#book=")[1]);
-    expect(carried.toml).toContain("PERSONAL PROTECT INFORMATION LTD");
+    expect(carried.toml).toContain("EXAMPLE INFORMATION LTD");
     expect(answer.bookLinkLength).toBe(answer.bookLink.split("#book=")[1].length);
   });
 
@@ -394,8 +394,8 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const filed = await getFiledAccounts(session, { companyNumber: "14948707", transactionId: "MzQ1Njc4OTAxMg" });
-    const started = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+    const filed = await getFiledAccounts(session, { companyNumber: "99000001", transactionId: "MzQ1Njc4OTAxMg" });
+    const started = await newBookFromCompaniesHouse(session, { companyNumber: "99000001" });
 
     expect(filed.bookLink.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
     expect(started.bookLink.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
@@ -407,17 +407,17 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "99000001" });
 
     expect(routes.calls.map((call) => call.pathname)).toEqual([
-      "/api/v1/companies-house/company/14948707",
-      "/api/v1/companies-house/company/14948707/officers",
-      "/api/v1/companies-house/company/14948707/filed-accounts",
-      "/api/v1/companies-house/company/14948707/filed-accounts/MzQ1Njc4OTAxMg/document",
+      "/api/v1/companies-house/company/99000001",
+      "/api/v1/companies-house/company/99000001/officers",
+      "/api/v1/companies-house/company/99000001/filed-accounts",
+      "/api/v1/companies-house/company/99000001/filed-accounts/MzQ1Njc4OTAxMg/document",
     ]);
     expect(answer).toMatchObject({
-      companyNumber: "14948707",
-      companyName: "PERSONAL PROTECT INFORMATION LTD",
+      companyNumber: "99000001",
+      companyName: "EXAMPLE INFORMATION LTD",
       fromFiledAccounts: true,
       withCapital: false,
       period: { start: "2025-07-01", end: "2026-06-30" },
@@ -440,7 +440,7 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     const session = signedInSession();
 
     const answer = await newBookFromCompaniesHouse(session, {
-      companyNumber: "14948707",
+      companyNumber: "99000001",
       codesEntryId: "entry-1",
       madeUpDate: "2026-06-01",
     });
@@ -457,7 +457,7 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "99000001" });
 
     expect(answer).toMatchObject({ fromFiledAccounts: false, filedAccountsNotRead: "paper" });
     expect(routes.calls.some((call) => call.pathname.endsWith("/document"))).toBe(false);
@@ -472,7 +472,7 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "99000001" });
 
     expect(answer.fromFiledAccounts).toBe(false);
     expect(answer.filedAccountsNotRead).toMatch(/prior-year/);
@@ -485,7 +485,7 @@ describe("a company's filed accounts and its next DIYA-GL book from Companies Ho
     vi.stubGlobal("fetch", routes.fetch);
     const session = signedInSession();
 
-    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "14948707" });
+    const answer = await newBookFromCompaniesHouse(session, { companyNumber: "99000001" });
 
     expect(answer).toMatchObject({ fromFiledAccounts: false, filedAccountsNotRead: expect.stringContaining("/document") });
     expect(session.book.documentInfo.periodCoveredEnd).toContain("2026-06-30");

@@ -108,8 +108,8 @@ describe("new_book_from_register on the hosted connector", () => {
 
   it("opens a micro-entity's next DIYA-GL book on the balance sheet its last filed accounts closed on", async () => {
     answers.register = registerAnswer({
-      companyNumber: "14948707",
-      companyName: "PERSONAL PROTECT INFORMATION LTD",
+      companyNumber: "99000001",
+      companyName: "EXAMPLE INFORMATION LTD",
       lastEnd: "2025-06-30",
       nextEnd: "2026-06-30",
       document: "register-micro-entity-companies-house-both-years.xhtml",
@@ -118,9 +118,9 @@ describe("new_book_from_register on the hosted connector", () => {
     const filed = EXPECTED["register-micro-entity-companies-house-both-years.xhtml"].balanceSheet;
     const opened = session();
 
-    const answer = await tool.handler(opened, { companyNumber: " 14948707 " });
+    const answer = await tool.handler(opened, { companyNumber: " 99000001 " });
 
-    expect(answers.registerReads).toEqual(["14948707"]);
+    expect(answers.registerReads).toEqual(["99000001"]);
     expect(answers.filingDataReads).toEqual([]);
     expect(answer).toMatchObject({ version: 1, fromFiledAccounts: true, withCapital: false, period: { end: "2026-06-30" } });
     const opening = opened.book.openingBalances;
@@ -132,12 +132,12 @@ describe("new_book_from_register on the hosted connector", () => {
     const put = store.calls.find((call) => call.method === "PUT");
     expect(put.headers).not.toHaveProperty("if-match");
     expect(put.body.change).toEqual({ tool: "new_book_from_register" });
-    expect(put.body.title).toBe("PERSONAL PROTECT INFORMATION LTD");
+    expect(put.body.title).toBe("EXAMPLE INFORMATION LTD");
   });
 
   it("opens a small company's next DIYA-GL book on its filed closing balance sheet, fixed assets included", async () => {
     answers.register = registerAnswer({
-      companyNumber: "04095977",
+      companyNumber: "99000005",
       companyName: "IRIS EXAMPLE LIMITED",
       lastEnd: "2025-10-31",
       nextEnd: "2026-10-31",
@@ -147,7 +147,7 @@ describe("new_book_from_register on the hosted connector", () => {
     const filed = EXPECTED["register-small-company-filleted-iris-both-years.xhtml"].balanceSheet;
     const opened = session();
 
-    await tool.handler(opened, { companyNumber: "04095977" });
+    await tool.handler(opened, { companyNumber: "99000005" });
 
     const opening = opened.book.openingBalances;
     const sum = (record) => Object.values(record ?? {}).reduce((total, value) => total + value, 0);
@@ -159,15 +159,15 @@ describe("new_book_from_register on the hosted connector", () => {
 
   it("writes in the company's current officers", async () => {
     answers.register = registerAnswer({
-      companyNumber: "14948707",
-      companyName: "PERSONAL PROTECT INFORMATION LTD",
+      companyNumber: "99000001",
+      companyName: "EXAMPLE INFORMATION LTD",
       lastEnd: "2025-06-30",
       nextEnd: "2026-06-30",
     });
     vi.stubGlobal("fetch", withRegister(store, answers));
     const opened = session();
 
-    const answer = await tool.handler(opened, { companyNumber: "14948707" });
+    const answer = await tool.handler(opened, { companyNumber: "99000001" });
 
     expect(answer.fromFiledAccounts).toBe(false);
     expect(answer.filedAccountsNotRead).toBe("none");
@@ -176,15 +176,15 @@ describe("new_book_from_register on the hosted connector", () => {
 
   it("with a codesEntryId, writes in the statement of capital and the shareholders by name only", async () => {
     answers.register = registerAnswer({
-      companyNumber: "14948707",
-      companyName: "PERSONAL PROTECT INFORMATION LTD",
+      companyNumber: "99000001",
+      companyName: "EXAMPLE INFORMATION LTD",
       lastEnd: "2025-06-30",
       nextEnd: "2026-06-30",
     });
     vi.stubGlobal("fetch", withRegister(store, answers));
     const opened = session();
 
-    const answer = await tool.handler(opened, { companyNumber: "14948707", codesEntryId: "entry-1", madeUpDate: "2026-06-01" });
+    const answer = await tool.handler(opened, { companyNumber: "99000001", codesEntryId: "entry-1", madeUpDate: "2026-06-01" });
 
     expect(answers.filingDataReads).toEqual([{ codesEntryId: "entry-1", madeUpDate: "2026-06-01" }]);
     expect(answer.withCapital).toBe(true);

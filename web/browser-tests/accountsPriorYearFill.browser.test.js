@@ -384,8 +384,8 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
 
   test("a document refused for want of a prior year leaves the register's column and its line as they are", async ({ page }) => {
     await serveSite(page);
-    await registerHolds(page, "16140216", MICRO_REGISTER_ACCOUNTS, "2025-01-01");
-    await lookUp(page, "fileMicroEntityAccounts", "16140216");
+    await registerHolds(page, "99000003", MICRO_REGISTER_ACCOUNTS, "2025-01-01");
+    await lookUp(page, "fileMicroEntityAccounts", "99000003");
     await loadFiledDocument(page, "register-micro-entity-filleted-digita-current-year-only.xhtml");
     await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.", { timeout: 60_000 });
     await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("10188");
