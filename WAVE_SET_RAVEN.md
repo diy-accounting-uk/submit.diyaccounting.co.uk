@@ -25,7 +25,7 @@
 
 ## Status
 
-approved 2026-12-22 (operator: `/collab-loop raven`). Merged on 2026-12-22 21:56Z after every gate and every ci proof passed: spreadsheets PR #267 (023990fc8), then submit PR #997 (36d363cc1). The prod deploys run: spreadsheets 51180076129, submit 51180108527. Left: "Prod proofs" and "After the deploy".
+approved 2026-12-22 (operator: `/collab-loop raven`). Merged on 2026-12-22 21:56Z after every gate and every ci proof passed: spreadsheets PR #267 (023990fc8), then submit PR #997 (36d363cc1). On prod since 2026-12-22 22:48Z (submit prod-36d363c, run 51180108527; spreadsheets run 51180076129), and every task is proved there but EDG3, which waits for a saved book that names a company. Left: "After the deploy".
 
 ## The goal
 
@@ -140,23 +140,25 @@ Before the push:
    - SEC16: a dispatch of `restore-drill.yml` on `claude/raven-set`; its summary shows `ci-restore-passes` erased again.
 3. `/auto-merge` with `--merge`: spreadsheets first, then submit at once. Between the two deploys diya-gl.co.uk's save links open a Submit page that does not exist yet. The other order would show Submit's customers the old site with broken paths. diya-gl.co.uk has no known users.
 4. Prod proofs:
-   - EDG1, EDG2, EDG4, EDG6, EDG10, EDG11: the ci proofs again on prod, read-only except in the operator's own account.
+   - EDG1, EDG2, EDG10, EDG11: passed (2026-12-22 22:55Z, native test sign-in, off again after): the files under `/accounting/` arrive with Brotli; a book opens in Submit's chrome with no console problem, and again offline, when `/about.html` does not; a signed-out book link of 162 lines and a book of 930,019 characters both arrive whole after the sign-in.
+   - EDG4: passed: the signed-in account call answers 200 and the page shows the nav link and the list; two made-up account books each have their open link at 1440 and 390 px. The operator's own list was not read.
+   - EDG6: passed: a made-up VAT receipt and its row in the list open the book at `/accounting/ltd.html?open=<id>`.
    - EDG8: passed (2026-12-22 22:10Z): no sign-in control on the start page and three book pages at 1440 and 390 px, no page error, and `spec.html` answers 301 to the Pages site, which answers 200.
    - EDG3: a book that names a company shows it on the Accounting page.
-   - TD64, LIC1: the changed pages read on prod.
-   - NMK17, NMK18: the four screenshots of the wording fixes again on prod.
+   - TD64: passed: 8 cases of "Change company" over the four forms, on prod's pages with made-up companies.
+   - LIC1: passed: 28 pages show the licence line once, 8 of them Welsh.
+   - NMK17, NMK18: passed: the four screenshots judged on 2026-12-22, all pass.
    - TD67: passed (run 51181232748, 2026-12-22): the report is private commit 2ce3ceb1b, with a verified signature, and #179 is closed.
    - TD65: passed (run 51181238990, 2026-12-22): 165 checks, none skipped.
 
 ## After the deploy
 
-- The spreadsheets deploy publishes the next `@diy-accounting-uk/diya-gl`, which carries TD64's employee count and EDG8's homepage. Submit pins 1.2.119 in `package.json` and `mcp/package.json`; the pin moves in the next submit pull request, and the count reaches the accounts forms with it.
+- `@diy-accounting-uk/diya-gl` 1.2.121 is on npm (2026-12-22, run 51190735841), and carries TD64's employee count and EDG8's homepage. Submit pins 1.2.119 in `package.json` and `mcp/package.json`; the pin moves in the next submit pull request, and the count reaches the accounts forms with it.
 - `Formula/diya-gl.rb` takes the new homepage when it is generated from that release.
 - Remove the `diya-gl` Cognito app client from `IdentityStack.java`, with its SSM parameter, its outputs and the `--client diya-gl` option of `toggle-cognito-native-auth.js`, in the next set.
 - Sync the changed descriptions of `videos/publish.json` to YouTube (EDG8), with VMF1's limit in `PLAN_GROWTH_YOUTUBE.md` in view.
 - Take the fixed versions for Dependabot's open alerts of 2026-12-22 in the next pull request of submit and of spreadsheets.
 - Two commits wait on `claude/raven-w02` for the next set: submit cdb4e11ab (the Accounting page encodes the type of business in an address, so that CodeQL reads it as safe; alert 101 is dismissed as a false positive, operator, 2026-12-22) and spreadsheets 9f2742225 (the embedded pages' contrast test waits until a toast has gone).
-- npm takes diya-gl 1.2.121 only when the release commit (spreadsheets 023990fc8) has the commit status `excel-sweep` at success (`publish-diya-gl.yml`). Run `write-sweep-set.js`, then `excel.sh --sweep`, set the status, and run the publish job again.
 - Spreadsheets, next set: the deferred tax rate is 0 in place of the small profits rate when an invoice and its credit note cancel. `calculators/ltd.js:2870` tests `sheet.K28 > 0`, and a floating point remainder in K28 reads as a profit; test the profit in whole pence. The package workbook's own K42 formula needs the same look. Found by the reversal property in `generate-se` (run 51180076001); pin its seed -167943260 in `diya-gl-audit.test.js` as the two others there are. Raven did not change this code.
 - Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable and `TEST_AUTH_*` secrets, which nothing reads after EDG8.
 
