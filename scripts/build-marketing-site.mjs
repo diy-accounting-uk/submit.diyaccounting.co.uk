@@ -38,6 +38,7 @@ import { chromium } from "playwright";
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { readListings } from "./listings-register.mjs";
 import { configuredOrigin, signIn, startSimulator } from "./site-screenshots.mjs";
+import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 
 const require = createRequire(import.meta.url);
 const TOML = require("@iarna/toml");
@@ -672,6 +673,7 @@ const CONSENT_DECLINED = () => {
 async function shootFragment(browser, { origin, fragment, theme, storageState, file }) {
   const context = await browser.newContext({
     viewport: { width: fragment.width, height: 900 },
+    locale: "en-GB",
     colorScheme: theme,
     ...(storageState ? { storageState } : {}),
   });
@@ -695,6 +697,7 @@ async function shootFragment(browser, { origin, fragment, theme, storageState, f
 async function shootPackScreenshot(browser, { origin, shot, storageState, file }) {
   const context = await browser.newContext({
     viewport: { width: PACK_SHOT.width, height: PACK_SHOT.height },
+    locale: "en-GB",
     colorScheme: "light",
     ...(storageState ? { storageState } : {}),
   });
@@ -775,10 +778,13 @@ async function buildBrandShots(options) {
       simulator = await startSimulator();
       submitOrigin = configuredOrigin();
       const mapped = new URL(simulator.url);
-      browser = await chromium.launch({ args: [`--host-resolver-rules=MAP ${new URL(submitOrigin).host} ${mapped.host}`] });
+      browser = await chromium.launch({
+        args: [`--host-resolver-rules=MAP ${new URL(submitOrigin).host} ${mapped.host}`],
+        env: captureBrowserEnv(process.env),
+      });
       storageState = withDisplayName(await signIn(browser, { pageOrigin: submitOrigin }), "Alex");
     } else {
-      browser = await chromium.launch();
+      browser = await chromium.launch({ env: captureBrowserEnv(process.env) });
     }
     for (const section of data.sections) {
       const themes = section.hasDark ? ["light", "dark"] : ["light"];
