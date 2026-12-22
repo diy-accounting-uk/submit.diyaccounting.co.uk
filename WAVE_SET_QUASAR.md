@@ -88,6 +88,11 @@ ci round 1 (`ci-set1`, live 09:05Z, on aa88215667):
 - Failed: `hmrcAssistBehaviour-ci`, a fault that is on `main` since 966c554ac6 (2026-11-24): the Assist acknowledge workers may not update the stored receipt (`dynamodb:UpdateItem`), and the page then waits on 202 until its timeout. No customer reaches it: the Income Tax calculation page is not offered on prod. The fix push (268b1d5c1e, 09:30Z) carries both fixes (896bb4c029) and the secret rotation's (each secret by its own name). Mac gate on it: `./mvnw clean verify`, spotless, ESLint, Prettier, `npm test` (only TD65's laptop test fails). TD66 holds the same 202 fault in the other handlers.
 - To run a `-ci` suite by hand: `target/quasar/ci-proofs.sh` sets what the probe sets (the HMRC sandbox secret by `scripts/proxy-secrets.sh`, `COGNITO_BASE_URI`, `COGNITO_DIYA_GL_CLIENT_ID`, `DIYA_GL_BASE_URL`).
 
+ci round 2 (`ci-set1`, live 10:17Z, on 268b1d5c1e):
+- Passed: `hmrcAssistBehaviour-ci` (the acknowledgement answers 204), `diyaGlBehaviour-ci`, the tests, CodeQL with no open alert. SEC15: the drill's ci job passed and its summary is true for each table (subscriptions searched, passes "not searched"). Evidence: `../private.diyaccounting.co.uk/engineering/submit/evidence/quasar/ci-proofs/`.
+- Failed: the deploy's `paymentBehaviour-ci`, twice. The retry passed its journey, and Stripe then refused the teardown's 1,175 reads (one for each test customer the lane had left behind). The first attempt went silent after its sign-in and timed out at 20 minutes; its cause is not known. Fix push b0bd13d5cd (10:27Z): the teardown reads one list.
+- ci round 3 needs only the pull request's own runs green. Then `/auto-merge`.
+
 ## Gates
 
 - W1 wave branch (submit), the integrator's rolling gate:
