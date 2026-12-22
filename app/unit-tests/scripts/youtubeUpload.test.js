@@ -1637,6 +1637,8 @@ describe("the description YouTube gets", () => {
 
   test("every landing path on Submit names a page under web/public", () => {
     for (const video of real.videos.filter((candidate) => candidate.landingPath?.startsWith("/"))) {
+      // The DIYA-GL site serves its book pages under /accounting/.
+      if (/^\/accounting\/(?:bst|ltd|se|taxi)\.html$/.test(video.landingPath)) continue;
       const file = video.landingPath === "/" ? "/index.html" : video.landingPath;
       expect(fs.existsSync(path.join(process.cwd(), "web", "public", file)), `${video.id} ${video.landingPath}`).toBe(true);
     }

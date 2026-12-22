@@ -227,11 +227,10 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   detail.querySelector(".vat-records-links-list").replaceWith(linkList(recordsLinks(fillSource, { book })));
 }
 
-/** Points the DIYA-GL links at the reader's site, and the quick entry ones at the period the form names. */
+/** Points the quick entry links at the reader's site and the period the form names. */
 export function showPeriod(periodStart, periodEnd) {
   document.getElementById("vatQuickEntryLink").href = quickEntryHref("se", periodStart, periodEnd);
   document.getElementById("vatQuickEntryCompanyLink").href = quickEntryHref("ltd", periodStart, periodEnd);
-  document.getElementById("vatOpenBookLink").href = readersSite();
 }
 
 /** The confirmation's links to the records the return was filed from. */

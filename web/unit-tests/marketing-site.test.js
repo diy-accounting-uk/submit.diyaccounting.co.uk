@@ -81,10 +81,6 @@ const sets = data.sections.flatMap((section) => section.sets.map((set) => ({ sec
 const EXTERNAL_URLS = new Set([
   "https://diyaccounting.co.uk/",
   "https://diya-gl.co.uk/",
-  "https://diya-gl.co.uk/bst.html",
-  "https://diya-gl.co.uk/ltd.html",
-  "https://diya-gl.co.uk/se.html",
-  "https://diya-gl.co.uk/taxi.html",
   "https://spreadsheets.diyaccounting.co.uk/",
   "https://spreadsheets.diyaccounting.co.uk/download.html?product=BasicSoleTrader",
   "https://spreadsheets.diyaccounting.co.uk/download.html?product=Company",
@@ -93,8 +89,12 @@ const EXTERNAL_URLS = new Set([
   "https://spreadsheets.diyaccounting.co.uk/download.html?product=TaxiDriver",
 ]);
 
+// The DIYA-GL pages that the DIYA-GL site serves under Submit's /accounting/.
+const ACCOUNTING_PAGES = /^\/accounting\/(?:bst|ltd|se|taxi)\.html$/;
+
 function submitPathExists(link) {
   const pathname = new URL(link).pathname;
+  if (ACCOUNTING_PAGES.test(pathname)) return true;
   return fs.existsSync(path.join(publicDir, pathname === "/" ? "index.html" : pathname));
 }
 
@@ -449,6 +449,14 @@ describe("marketing-lib", () => {
     expect(without).toContain(data.offers.withoutPass);
     expect(render(sheetSet, PASS).startsWith("#ad")).toBe(false);
     expect(carriesPass(sheetSet, PASS, data)).toBe(false);
+  });
+
+  it("keeps the Accounting link of a DIYA-GL set when a pass code is given, because no pass opens it", () => {
+    const set = sets.find(({ set }) => set.id === "diya-gl-taxi-driver").set;
+    const link = new URL(postLink(set, { code: PASS, source: "copy", medium: "post", lengthId: "short" }, data));
+    expect(link.origin + link.pathname).toBe("https://submit.diyaccounting.co.uk/accounting/taxi.html");
+    expect(link.searchParams.has("pass")).toBe(false);
+    expect(carriesPass(set, PASS, data)).toBe(false);
   });
 
   it("builds the share URL of each network", () => {

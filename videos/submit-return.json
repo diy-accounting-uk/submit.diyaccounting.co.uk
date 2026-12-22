@@ -260,7 +260,7 @@
           "action": "click",
           "target": "#vatQuickEntryLink",
           "caption": "No spreadsheet? Enter the quarter's totals on diya-gl.co.uk.",
-          "instruction": "With no spreadsheet, choose Enter your figures. diya-gl.co.uk opens with the period of the return.",
+          "instruction": "With no spreadsheet, choose Enter your figures. Accounting opens with the period of the return.",
           "headline": "Enter your figures",
           "keyWord": "figures",
           "frame": { "rows": [64, 650] }
@@ -383,7 +383,7 @@
           "action": "point",
           "target": "#vatFillSourceLine",
           "caption": "The boxes are read-only. This line names the records they came from.",
-          "instruction": "Check the line under the boxes: it names the records the figures came from. To change a figure, change the DIYA-GL book on diya-gl.co.uk.",
+          "instruction": "Check the line under the boxes: it names the records the figures came from. To change a figure, change the DIYA-GL book in Accounting.",
           "headline": "From your records",
           "keyWord": "records",
           "dwellMs": 800
@@ -497,7 +497,7 @@
           "caption": "Open the DIYA-GL book on diya-gl.co.uk, or download it.",
           "headline": "Your DIYA-GL book",
           "keyWord": "book",
-          "instruction": "Under Your records for this return, open the DIYA-GL book on diya-gl.co.uk, or download it to keep."
+          "instruction": "Under Your records for this return, open the DIYA-GL book in Accounting, or download it to keep."
         },
         { "action": "rest" },
         { "action": "hold", "ms": 2500 },

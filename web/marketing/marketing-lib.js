@@ -41,17 +41,18 @@ export function codeFromPassUrl(raw, data) {
   return isPassCode(code, data) ? code : null;
 }
 
-/** True when the link goes to Submit, so a pass replaces it. */
-function isSubmitLink(link, data) {
-  return data.submitHosts.includes(new URL(link).hostname);
+/** True when the link goes to a Submit form, so a pass replaces it. The Accounting pages need no pass. */
+function takesPass(link, data) {
+  const { hostname, pathname } = new URL(link);
+  return data.submitHosts.includes(hostname) && !pathname.startsWith("/accounting/");
 }
 
 /**
- * The link a post carries. A Submit link becomes the pass link when there is a pass. Every link
+ * The link a post carries. A link to a Submit form becomes the pass link when there is a pass. Every link
  * gets utm_source, utm_medium, utm_campaign (the set id) and utm_content (the length id).
  */
 export function postLink(set, { code, source, medium, lengthId }, data) {
-  const base = code && isSubmitLink(set.link, data) ? passUrl(code, data) : set.link;
+  const base = code && takesPass(set.link, data) ? passUrl(code, data) : set.link;
   const url = new URL(base);
   url.searchParams.set("utm_source", source);
   url.searchParams.set("utm_medium", medium);
@@ -62,7 +63,7 @@ export function postLink(set, { code, source, medium, lengthId }, data) {
 
 /** True when the post carries a pass, so it must open with the disclosure. */
 export function carriesPass(set, code, data) {
-  return Boolean(code) && isSubmitLink(set.link, data);
+  return Boolean(code) && takesPass(set.link, data);
 }
 
 /** The post text with {link} and {offer} filled, opened with the disclosure when it carries a pass. */

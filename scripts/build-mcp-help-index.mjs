@@ -28,6 +28,8 @@ const SPECIFICATION_PATH = join(SCHEMA_DIR, "diya-gl-docs.md");
 
 export const SUBMIT_ORIGIN = "https://submit.diyaccounting.co.uk";
 export const SPREADSHEETS_ORIGIN = "https://spreadsheets.diyaccounting.co.uk";
+// The published site of the diya-gl library: the book format's specification for a reader.
+export const LIBRARY_SITE = "https://diy-accounting-uk.github.io/spreadsheets.diyaccounting.co.uk";
 export const KNOWLEDGE_BASE_URL = `${SPREADSHEETS_ORIGIN}/knowledge-base.toml`;
 export const SPECIFICATION_URL = `${SPREADSHEETS_ORIGIN}/schema/diya-gl-docs.md`;
 export const REFERENCES_URL = `${SPREADSHEETS_ORIGIN}/references.toml`;
@@ -298,7 +300,7 @@ export function bookFormat(bookSchema, linesSchema, version, specificationMarkdo
       return { name, file, key, description: property.description ?? "", fields: fieldsOf(property.items ?? property), section };
     }),
     schemas: [`${SPREADSHEETS_ORIGIN}/schema/diya-gl-book-v4.schema.json`, `${SPREADSHEETS_ORIGIN}/schema/diya-gl-lines-v4.schema.json`],
-    specification: "https://diya-gl.co.uk/spec.html",
+    specification: `${LIBRARY_SITE}/spec.html`,
     fullSpecification: SPECIFICATION_URL,
   };
 }

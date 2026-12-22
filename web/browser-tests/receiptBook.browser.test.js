@@ -275,7 +275,7 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     await serveSite(page, { signedIn: false });
     await page.goto(`${SITE}/hmrc/receipt/receipts.html`, { waitUntil: "load" });
     await expect(page.locator("#signedOutPanel")).toBeVisible();
-    await expect(page.locator('a[href*="diya-gl.co.uk"]:visible, a[href*="/accounting/"]:visible')).toHaveCount(0);
+    await expect(page.locator('main a[href*="diya-gl.co.uk"]:visible, main a[href*="/accounting/"]:visible')).toHaveCount(0);
   });
 
   for (const width of [1440, 390, 320]) {

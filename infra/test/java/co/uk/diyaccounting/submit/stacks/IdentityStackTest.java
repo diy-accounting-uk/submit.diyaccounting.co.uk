@@ -236,30 +236,6 @@ class IdentityStackTest {
     }
 
     @Test
-    void diyaGlSubscriptionSuiteHostsFromTheProbeWorkflowAreInTheBooksClientCallbackUrls() throws IOException {
-        Set<String> hosts = diyaGlBaseUrlHostsFromProbeTestWorkflow();
-        assertFalse(hosts.isEmpty(), "expected at least one DIYA_GL_BASE_URL host in probe-test.yml");
-
-        var pages = List.of("ltd.html", "bst.html", "se.html", "taxi.html");
-
-        Template ciTemplate = Template.fromStack(synthIdentityStack("ci"));
-        Template prodTemplate = Template.fromStack(synthIdentityStack("prod"));
-
-        for (String host : hosts) {
-            boolean prodOnlyHost = "https://diya-gl.co.uk/".equals(host);
-            String envName = prodOnlyHost ? "prod" : "ci";
-            var callbackUrls = booksClientCallbackUrls(prodOnlyHost ? prodTemplate : ciTemplate);
-            for (String page : pages) {
-                String url = host + page;
-                assertTrue(
-                        callbackUrls.contains(url),
-                        "missing " + url + " from the diya-gl-client callback urls for the " + envName
-                                + " environment");
-            }
-        }
-    }
-
-    @Test
     void ciSubmitClientUrlsCoverTheApexAndEverySlotHost() {
         Template template = Template.fromStack(synthIdentityStack("ci"));
 
@@ -1239,21 +1215,6 @@ class IdentityStackTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<String> booksClientCallbackUrls(Template template) {
-        var booksClients = template.findResources(
-                "AWS::Cognito::UserPoolClient", Map.of("Properties", Map.of("AllowedOAuthFlows", List.of("code"))));
-        var booksClient = booksClients.values().stream()
-                .filter(resource -> {
-                    var properties = (Map<String, Object>) resource.get("Properties");
-                    return String.valueOf(properties.get("ClientName")).endsWith("-diya-gl-client");
-                })
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("no books client found"));
-        var properties = (Map<String, Object>) booksClient.get("Properties");
-        return (List<String>) properties.get("CallbackURLs");
-    }
-
-    @SuppressWarnings("unchecked")
     private static List<String> submitClientUrls(Template template, String propertyName) {
         var submitClient = template.findResources("AWS::Cognito::UserPoolClient").values().stream()
                 .filter(resource -> {
@@ -1272,21 +1233,5 @@ class IdentityStackTest {
                 .matcher(action);
         assertTrue(matcher.find(), "no slot-count default found in claim-ci-slot/action.yml");
         return Integer.parseInt(matcher.group(1));
-    }
-
-    private static Set<String> diyaGlBaseUrlHostsFromProbeTestWorkflow() throws IOException {
-        String workflow = Files.readString(Path.of(".github/workflows/probe-test.yml"));
-        Pattern diyaGlBaseUrlLine = Pattern.compile("(?m)^.*DIYA_GL_BASE_URL:.*$");
-        Pattern diyaGlHost = Pattern.compile("https://[A-Za-z0-9.-]*diya-gl\\.co\\.uk/");
-
-        Set<String> hosts = new HashSet<>();
-        Matcher lineMatcher = diyaGlBaseUrlLine.matcher(workflow);
-        while (lineMatcher.find()) {
-            Matcher hostMatcher = diyaGlHost.matcher(lineMatcher.group());
-            while (hostMatcher.find()) {
-                hosts.add(hostMatcher.group());
-            }
-        }
-        return hosts;
     }
 }

@@ -57,7 +57,9 @@ export function requireCloudBook(session) {
 function saveRefusal(error) {
   if (error.status === 412) return new Error(STALE_BOOK_MESSAGE);
   if (error.code === "book-limit-reached") {
-    return new Error("The account already holds 20 DIYA-GL books. Delete one on the DIYA-GL site, then try again.");
+    return new Error(
+      `The account already holds 20 DIYA-GL books. Open one from ${publicBaseUrl()}/accounting/ and delete it there, then try again.`,
+    );
   }
   if (error.status === 413 || error.code === "book-too-large") {
     return new Error("The DIYA-GL book would be larger than the 2 MB an account stores for one book, so it was not saved.");
