@@ -50,13 +50,13 @@ export async function cancelLaneTestSubscriptions({ email, log = console.log, se
 
   const client = stripe ?? new Stripe(key);
   const cancelled = [];
-  for await (const customer of client.customers.list({ email: email.trim().toLowerCase(), limit: 100 })) {
-    if (!isSyntheticTestUserEmail(customer.email)) continue;
-    for await (const subscription of client.subscriptions.list({ customer: customer.id, status: "all", limit: 100 })) {
-      if (ENDED_STATUSES.has(subscription.status)) continue;
-      await client.subscriptions.cancel(subscription.id);
-      cancelled.push(subscription.id);
-    }
+  const laneEmail = email.trim().toLowerCase();
+  // Each run leaves a Stripe customer behind, so a read per customer grows until Stripe refuses it.
+  // Stripe leaves the cancelled subscriptions out of this list, so it stays about a page long.
+  for await (const subscription of client.subscriptions.list({ limit: 100, expand: ["data.customer"] })) {
+    if (subscription.customer?.email !== laneEmail || ENDED_STATUSES.has(subscription.status)) continue;
+    await client.subscriptions.cancel(subscription.id);
+    cancelled.push(subscription.id);
   }
   log(`Stripe test teardown: cancelled ${cancelled.length} test subscription(s) for ${email}`);
   return cancelled;
