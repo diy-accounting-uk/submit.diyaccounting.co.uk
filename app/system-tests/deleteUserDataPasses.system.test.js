@@ -27,6 +27,9 @@ let client;
 let docClient;
 let passes;
 
+const waitUntilTableReady = (tableName) =>
+  waitUntilTableExists({ client, minDelay: 1, maxDelay: 1, maxWaitTime: 30 }, { TableName: tableName });
+
 async function createCopyWithoutIndex(tableName) {
   await client.send(
     new CreateTableCommand({
@@ -36,7 +39,7 @@ async function createCopyWithoutIndex(tableName) {
       BillingMode: "PAY_PER_REQUEST",
     }),
   );
-  await waitUntilTableExists({ client, minDelay: 1, maxDelay: 1, maxWaitTime: 30 }, { TableName: tableName });
+  await waitUntilTableReady(tableName);
 }
 
 async function rowsOf(tableName) {
@@ -108,6 +111,7 @@ beforeAll(async () => {
   docClient = DynamoDBDocumentClient.from(client);
   const { ensurePassesTableExists } = await import("../bin/dynamodb.js");
   await ensurePassesTableExists(LIVE_TABLE, endpoint);
+  await waitUntilTableReady(LIVE_TABLE);
   passes = await import("../data/dynamoDbPassRepository.js");
 }, 60_000);
 
