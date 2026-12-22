@@ -91,7 +91,7 @@ State: pending.
 | register | TD64 (the engine's part), then LIC1's D1 for P4 | Sonnet | `app/lib/ixbrl-accounts.js`, `app/lib/ixbrl-summary-book.js`, `app/test/fixtures/ixbrl/`, `app/test/ixbrl-*.test.js`, the tests that quote the fixtures |
 | licence | LIC1's P-1 to P-4 | Sonnet | `NOTICE`, `LICENSING.md`, `references.html`, `articles/time-to-pay.md` and `.html` |
 
-The five `register-*.xhtml` files are the same bytes in both repositories. Both D1 briefs carry one table of made-up names, numbers and addresses, so the files stay the same. State: building, dispatched 2026-12-22 from cf81c4b89 (`claude/raven-w01`): modes on jetty, register on kelp, licence on mistral; the integrator is apex. On the branch: `favicon.svg` tracked for TD65's check (d17c5280a).
+The five `register-*.xhtml` files are the same bytes in both repositories. Both D1 briefs carry one table of made-up names, numbers and addresses, so the files stay the same. State: building, dispatched 2026-12-22 from cf81c4b89 (`claude/raven-w01`): modes on jetty, register on kelp, licence on mistral; the integrator is apex. On the branch: `favicon.svg` tracked for TD65's check (d17c5280a), and licence (LIC1's notices, 93c483043 and 6a2b03138). The browser tier takes 60 of the router's 84 minutes, so the wave's gate splits it.
 
 **W2**
 
