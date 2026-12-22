@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "short-spreadsheets",
   "title": "Record a sale and a purchase in the Excel workbook, see your profit",
-  "description": "A sole trader opens the free Basic Sole Trader Excel workbook, enters one sale and one purchase for April, and reads the profit from the Profit & Loss sheet, in under two minutes. The workbook is shown in Collabora Online, which runs the real .xlsx.",
+  "description": "A sole trader opens the free Basic Sole Trader Excel workbook, enters one sale and one purchase for April, and reads the profit from the Profit & Loss sheet. The workbook is shown in Collabora Online, which runs the real .xlsx.",
   "auth": "none",
   "pages": ["scripts/collabora-sheet-host.js", "scripts/lib/video/collabora.js"],
   "viewport": {
@@ -57,9 +57,45 @@
           "action": "sheetPrepare"
         },
         {
+          "action": "click",
+          "target": "#menu-format > a",
+          "note": "In a portrait frame Collabora's menu bar wraps down over the sheet. The keys below go from the Format menu up to View and down to Hide Menu Bar."
+        },
+        { "action": "press", "key": "ArrowUp" },
+        { "action": "press", "key": "ArrowUp" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "ArrowDown" },
+        { "action": "press", "key": "Enter" },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "SalesApr",
+          "columns": ["C", "E"],
+          "note": "The invoice reference and the mileage stay empty here; hidden, the row fits the frame's width."
+        },
+        { "action": "sheetWidenColumns", "sheet": "SalesApr", "columns": ["B"], "widthMm": 34 },
+        { "action": "sheetWidenColumns", "sheet": "SalesApr", "columns": ["D"], "widthMm": 26 },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "PurchasesApr",
+          "columns": ["C", "F"]
+        },
+        { "action": "sheetWidenColumns", "sheet": "PurchasesApr", "columns": ["B"], "widthMm": 30 },
+        { "action": "sheetWidenColumns", "sheet": "PurchasesApr", "columns": ["D"], "widthMm": 24 },
+        { "action": "sheetHideColumns", "sheet": "Home", "columns": ["A"] },
+        { "action": "sheetWidenColumns", "sheet": "Home", "columns": ["B"], "widthMm": 38 },
+        { "action": "sheetWidenColumns", "sheet": "Home", "columns": ["C"], "widthMm": 30 },
+        { "action": "sheetWidenColumns", "sheet": "Home", "columns": ["D"], "widthMm": 33 },
+        { "action": "sheetWidenColumns", "sheet": "Home", "columns": ["E"], "widthMm": 32 },
+        {
           "action": "sheetZoom",
-          "percent": 200
-        }
+          "percent": 60
+        },
+        { "action": "sheetCell", "cell": "Home!B2" }
       ]
     },
     {
@@ -71,6 +107,7 @@
         {
           "action": "sheetPoint",
           "cell": "Home!B2",
+          "crop": { "cells": "Home!B1:E20" },
           "caption": "This is the free Basic Sole Trader workbook from our spreadsheets site.",
           "headline": "The free workbook",
           "keyWord": "free",
@@ -79,6 +116,7 @@
         {
           "action": "sheetPoint",
           "cell": "Home!C6",
+          "crop": { "cells": "Home!B1:E20" },
           "caption": "Each month has a sheet for sales and one for purchases.",
           "headline": "A sheet for every month",
           "keyWord": "month",
@@ -94,20 +132,27 @@
       "steps": [
         {
           "action": "click",
-          "target": "#spreadsheet-tab8",
-          "caption": "Open April's sales.",
-          "headline": "April's sales",
-          "keyWord": "April",
-          "instruction": "Choose the sheet for April's sales."
+          "target": "#spreadsheet-tab8"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 85
         },
         {
           "action": "sheetCell",
-          "cell": "SalesApr!A4"
+          "cell": "SalesApr!A4",
+          "crop": { "cells": "SalesApr!A1:F10" },
+          "caption": "Open April's sales.",
+          "headline": "April's sales",
+          "keyWord": "April",
+          "instruction": "Choose the sheet for April's sales.",
+          "note": "The caption is on this step, after the click, so its still shows the drawn sheet; the click's own still shows an empty grid."
         },
         {
           "action": "sheetType",
           "text": "10/04/2026",
           "then": "Tab",
+          "crop": { "cells": "SalesApr!A1:F10" },
           "caption": "Type the date the customer paid you, then the job.",
           "headline": "Date and job",
           "keyWord": "Date",
@@ -115,18 +160,14 @@
         },
         {
           "action": "sheetType",
-          "text": "Lawn and hedges, 12 Oak Road",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "",
+          "text": "Lawn, 12 Oak Road",
           "then": "Tab"
         },
         {
           "action": "sheetType",
           "text": "Bank",
           "then": "Tab",
+          "crop": { "cells": "SalesApr!A1:F10" },
           "caption": "How they paid. Leave it blank if they still owe you.",
           "headline": "How they paid",
           "keyWord": "paid",
@@ -134,13 +175,9 @@
         },
         {
           "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
           "text": "500",
           "then": "Enter",
+          "crop": { "cells": "SalesApr!A1:F10" },
           "caption": "And the amount: £500.",
           "headline": "Amount: £500",
           "keyWord": "500",
@@ -149,6 +186,7 @@
         {
           "action": "sheetPoint",
           "cell": "SalesApr!F1",
+          "crop": { "cells": "SalesApr!A1:F10" },
           "caption": "The month's total updates as you type.",
           "headline": "April's sales: £500",
           "keyWord": "500",
@@ -167,15 +205,19 @@
       "steps": [
         {
           "action": "click",
-          "target": "#spreadsheet-tab9",
+          "target": "#spreadsheet-tab9"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 70
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A5",
           "caption": "Now April's purchases: plants and compost for the job.",
           "headline": "A purchase",
           "keyWord": "purchase",
           "instruction": "Choose the sheet for April's purchases."
-        },
-        {
-          "action": "sheetCell",
-          "cell": "PurchasesApr!A5"
         },
         {
           "action": "sheetType",
@@ -185,11 +227,6 @@
         {
           "action": "sheetType",
           "text": "Plants and compost",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
-          "text": "",
           "then": "Tab"
         },
         {
@@ -208,13 +245,9 @@
         },
         {
           "action": "sheetType",
-          "text": "",
-          "then": "Tab"
-        },
-        {
-          "action": "sheetType",
           "text": "200",
           "then": "Enter",
+          "crop": { "cells": "PurchasesApr!A1:G12" },
           "caption": "They cost £200.",
           "headline": "Amount: £200",
           "keyWord": "200",
@@ -243,6 +276,7 @@
         {
           "action": "sheetPoint",
           "cell": "Profit & Loss Acc!C24",
+          "crop": { "cells": "Profit & Loss Acc!A1:D28" },
           "caption": "£500 of sales, £200 of costs: £300 profit.",
           "headline": "Net profit: £300",
           "keyWord": "£300",
