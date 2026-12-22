@@ -25,7 +25,7 @@
 
 ## Status
 
-approved 2026-12-22 (operator: `/collab-loop raven`). building wave 1.
+approved 2026-12-22 (operator: `/collab-loop raven`). Submit: wave 1 gated, wave 2 in its gate. Spreadsheets: waves 1 and 2 building.
 
 ## The goal
 
@@ -71,7 +71,7 @@ The accounts and notices batches both append to `i18n/cy.toml`; the integrator j
 | accounting | EDG4 | Sonnet | `web/public/accounting/index.html` and `web/public/accounting.page.js` (new), `web/public/widgets/page-chrome.js`, `web/public/lib/book-store.js`, `submit.css`, the sitemap, their tests |
 | links | EDG6, then EDG8 (Submit's part) | Sonnet | the files of fact 7 but `book-store.js`, `app/lib/customerEmailTemplates.js`, `mcp/lib/`, `plugins/diya-submit/`, `web/marketing/marketing.toml`, `videos/publish.json`, `behaviour-tests/diyaGlStorage.behaviour.test.js`, `diyaGlSubscription.behaviour.test.js` and their steps file, `.github/workflows/probe-test.yml` |
 
-EDG6's one comment in `book-store.js` rides in the accounting batch. `books-import.js` is in the accounts batch in W1 and in the links batch here. State: building on `claude/raven-w02`, from W1's b84e75bb8. EDG4 landed (f219602f0); LIC1's sweep landed (6acf29616), and EDG6 (1c7be6fbe). EDG8's Submit part on garnet; LIC1's MCP answers landed (9f83a4df8, a88aa773a), so LIC1 is complete in submit. W1's gate fixes merge into it.
+EDG6's one comment in `book-store.js` rides in the accounting batch. `books-import.js` is in the accounts batch in W1 and in the links batch here. State: building on `claude/raven-w02`, from W1's b84e75bb8. EDG4 landed (f219602f0); LIC1's sweep landed (6acf29616), and EDG6 (1c7be6fbe). LIC1's MCP answers landed (9f83a4df8, a88aa773a), so LIC1 is complete in submit; W1's gate fix is in it (15c03c5fa); EDG8's Submit part landed (6bcf1110b), so every task of W2 is in. The gate runs on 6bcf1110b (`claude/raven-w02-6bcf111`) since 2026-12-22 17:53Z, in eleven parts: unit on anvil, Java and lint on bugle, browser on cyclone, epoch, harbour and indigo, the simulator suites on jasper (VAT), kestrel (company), dusk (Income Tax) and flint (account), the Welsh proof on garnet. `test:diyaGlBehaviour-simulator` is left out: it needs ci.
 
 **W3 (look wave)**
 
@@ -100,7 +100,7 @@ The five `register-*.xhtml` files are the same bytes in both repositories. Both 
 | landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `infra/main/resources/diya-gl-security-headers.json`, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `web/unit-tests/seo-validation.test.js`, `behaviour-tests/spreadsheets.behaviour.test.js`, the sign-in steps of `.github/workflows/deploy.yml` |
 | offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-diya-gl-bundle.mjs` and the `build-stamp.js` that it writes, `diya-gl-pwa.browser.test.js` |
 
-No file of one batch is in the other. State: EDG8's library half landed on `claude/raven-w02` (523a12790). Started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
+No file of one batch is in the other. State: EDG8's library half landed on `claude/raven-w02` (523a12790). EDG11 is written (mistral, d2fa1a1ce) and lands after EDG2; mistral now adds the books of Submit's store to the offline files (`claude/mistral-edg11-store`). Started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
 
 **W3 (look wave)**
 
@@ -121,7 +121,7 @@ State: pending.
 - **How a row lands.** A worker's branch often sits on its own earlier row, which is already on the wave branch, so a squash merge conflicts. Take the row's own change: `git diff --binary <the row before> <the row> -- . ':!.collab' ':!docs-out' | git apply --index --3way`, then one signed commit, the content proof, `npm run build:welsh` when `i18n/cy.toml` changed, and `npm run build:mcp-help-index` when a page or a guide text changed. A new worktree needs `npm run bundle` in submit, and `node scripts/build-donate-page.mjs` with `node scripts/build-diya-gl-bundle.mjs` in spreadsheets, before its tests.
 - **The spreadsheets rows run no whole router** (84 minutes, 60 of them the browser tier). Each runs the tests that its files reach, and the wave's gate runs every tier once on the merged head: `TEST_SCOPE_TIERS=<tier> npm test`, with the browser tier cut by Playwright's `--shard`.
 - **Gate workers** start each test command with `env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN`, because the VM's own keys fail `liveImageCheck.test.js`. A session with a new VM has a new key: `new-cloud-session.sh relay-register <codename>`, or its messages answer 401.
-- **Wave 2's gate in submit runs every simulator suite**, because EDG4 changes the nav on every page. Start it when EDG8's Submit part lands.
+- **Wave 2's gate in submit runs every simulator suite**, because EDG4 changes the nav on every page. Read each part's report on `claude/<codename>-gate-<part>-6bcf111`; a fix makes a new head, and the parts that it reaches run again.
 - **The browser proofs on prod** keep to one short run: a script that ran many times on 2026-12-22 passed the edge firewall's 2,000 requests in 5 minutes, and prod answered 403 to this network twice.
 
 ## The push
