@@ -40,7 +40,7 @@ Left out:
 
 | Task | Reason |
 |---|---|
-| EDG5, EDG9 | in `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md` (operator, 2026-12-22) |
+| EDG5, EDG9 | in `PLAN_PRODUCT_USABILITY.md` (operator, 2026-12-22) |
 | Removal of the `diya-gl` Cognito app client | test 1: the client is unused only when EDG8 is on prod ("After the deploy") |
 
 ## Waves
