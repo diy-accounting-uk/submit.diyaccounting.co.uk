@@ -9,6 +9,7 @@
 // ?bookId=&format= downloads that book's latest version once the person is signed in; ?clientId= works
 // on a practice client's DIYA-GL books.
 
+import { saysDiyaGlBook } from "./lib/diya-gl-book-name.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 
 const siteText = (id, english, values) =>
@@ -118,6 +119,12 @@ export async function bookUploadOf(bundle, bytes, name) {
   };
 }
 
+/** What the page says of an uploaded book once it is saved. */
+export function uploadSavedText(title, count) {
+  if (saysDiyaGlBook(title)) return siteText("records.upload-saved-named-book", "Saved {title} with {count} lines.", { title, count });
+  return siteText("records.upload-saved", "Saved {title} as a new DIYA-GL book with {count} lines.", { title, count });
+}
+
 async function uploadFile(file, clientId, onSaved) {
   const result = byId("uploadResult");
   result.textContent = siteText("records.upload-reading", "Reading {name}...", { name: file.name });
@@ -132,10 +139,7 @@ async function uploadFile(file, clientId, onSaved) {
         body: JSON.stringify({ ...upload.body, ...(clientId ? { clientId } : {}) }),
       }),
     );
-    result.textContent = siteText("records.upload-saved", "Saved {title} as a new DIYA-GL book with {count} lines.", {
-      title: upload.body.title,
-      count: upload.lineCount,
-    });
+    result.textContent = uploadSavedText(upload.body.title, upload.lineCount);
     await onSaved();
   } catch (error) {
     result.textContent = siteText("records.upload-failed", "The file was not saved: {reason}", { reason: error.message });

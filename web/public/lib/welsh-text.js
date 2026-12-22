@@ -4557,6 +4557,7 @@ window.WELSH_TEXT = {
   "records.upload-no-product": "Nid oes llyfr DIYA-GL yn y ffeil hon y mae’r wefan hon yn ei ddarllen.",
   "records.upload-reading": "Yn darllen {name}...",
   "records.upload-saved": "Wedi cadw {title} fel llyfr DIYA-GL newydd gyda {count} o linellau.",
+  "records.upload-saved-named-book": "Wedi cadw {title} gyda {count} o linellau.",
   "records.upload-subscribe": "Ewch i’r dudalen tanysgrifiadau",
   "sa-pay.bank-intro":
     "Talwch CThEF o gyfrif banc yn y DU drwy Daliadau Cyflymach, CHAPS neu Bacs. Defnyddiwch eich Cyfeirnod Unigryw y Trethdalwr a’r llythyren K ar ei ôl fel y cyfeirnod.",
@@ -4873,6 +4874,8 @@ window.WELSH_TEXT = {
   "vat.failure-vrn": "Ni dderbyniodd CThEF y rhif cofrestru TAW. Gwiriwch y 9 rhif ac anfonwch eto.",
   "vat.fill-source-book": "O’ch llyfr DIYA-GL {file}",
   "vat.fill-source-mcp": "O’ch llyfr DIYA-GL {file}, drwy ddolen ffurflen eich cynorthwyydd",
+  "vat.fill-source-mcp-named-book": "O’ch ffeil {file}, drwy ddolen ffurflen eich cynorthwyydd",
+  "vat.fill-source-named-book": "O’ch ffeil {file}",
   "vat.fill-source-own": "O’ch taenlen eich hun {file}",
   "vat.fill-source-spreadsheet": "O’ch taenlen {file}",
   "vat.fill-source-summary": "O’r ffigurau a roesoch ar diya-gl.co.uk",

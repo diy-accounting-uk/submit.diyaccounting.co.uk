@@ -37252,3 +37252,15 @@ cy = '''Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd T�
 [strings."vat-submit.already-submitted"]
 hash = "4430a6e4e392"
 cy = '''Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.'''
+
+[strings."vat.fill-source-named-book"]
+hash = "989c4d0c695a"
+cy = '''O’ch ffeil {file}'''
+
+[strings."vat.fill-source-mcp-named-book"]
+hash = "b26d91c66487"
+cy = '''O’ch ffeil {file}, drwy ddolen ffurflen eich cynorthwyydd'''
+
+[strings."records.upload-saved-named-book"]
+hash = "f499aa99430c"
+cy = '''Wedi cadw {title} gyda {count} o linellau.'''

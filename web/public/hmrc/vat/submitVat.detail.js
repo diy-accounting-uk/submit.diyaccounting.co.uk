@@ -29,12 +29,19 @@ function noticeLink(doc, box) {
   return link;
 }
 
+/** Take the white space off the end of a note, where the page's markup ends a line. */
+function trimNoteEnd(hint) {
+  while (hint.lastChild?.nodeType === 3 && !hint.lastChild.data.trim()) hint.lastChild.remove();
+  if (hint.lastChild?.nodeType === 3) hint.lastChild.data = hint.lastChild.data.trimEnd();
+}
+
 /** Add each box's notice link to its note, and, where the workbook holds the box, its spreadsheet disclosure after the note. */
 export function addBoxDetail(doc) {
   const welsh = globalThis.siteLanguage?.chrome?.() === "cy";
   for (const field of VAT_BOX_FIELDS) {
     const hint = doc.getElementById(`${field.id}-hint`);
     if (!hint || hint.querySelector("a[data-notice]")) continue;
+    trimNoteEnd(hint);
     const text = hint.textContent.trim();
     const inEnglish = welsh ? [" ", Object.assign(doc.createElement("span"), { className: "lang-mark", textContent: "(yn Saesneg)" })] : [];
     hint.append(text && !/[.!?]$/.test(text) ? ". " : " ", noticeLink(doc, field.box), ...inEnglish, ".");

@@ -120,6 +120,23 @@ describe("vat-return-record", () => {
       expect(record.vatFillSourceText({ route: "typed" })).toBe("Typed on the form.");
     });
 
+    it("says DIYA-GL book once when the book's own name says it", () => {
+      const named = { fileName: "Holt Carpentry DIYA-GL book", ...period };
+      expect(record.vatFillSourceText({ route: "diya-gl-book", ...named })).toBe(
+        "From your Holt Carpentry DIYA-GL book, 2026-01-01 to 2026-03-31.",
+      );
+      expect(record.vatFillSourceText({ route: "mcp-link", ...named })).toBe(
+        "From your Holt Carpentry DIYA-GL book, by your assistant's form link, 2026-01-01 to 2026-03-31.",
+      );
+      expect(record.vatFillSourceText({ route: "diya-gl-book", fileName: "Holt diya-gl book.zip" })).toBe(
+        "From your Holt diya-gl book.zip.",
+      );
+      expect(record.vatFillSourceText({ route: "diya-gl-book", fileName: "llyfr DIYA-GL Holt" })).toBe("From your llyfr DIYA-GL Holt.");
+      expect(record.vatFillSourceText({ route: "diya-gl-book", fileName: "holt.diya-gl.zip" })).toBe(
+        "From your DIYA-GL book holt.diya-gl.zip.",
+      );
+    });
+
     it("writes the period with the reader's date format", () => {
       const text = record.vatFillSourceText({ route: "spreadsheet", fileName: "a.xlsx", ...period }, (iso) => `[${iso}]`);
       expect(text).toBe("From your spreadsheet a.xlsx, [2026-01-01] to [2026-03-31].");
