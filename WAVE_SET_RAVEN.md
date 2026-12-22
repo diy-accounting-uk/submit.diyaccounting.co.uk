@@ -145,8 +145,8 @@ Before the push:
    - EDG3: a book that names a company shows it on the Accounting page.
    - TD64, LIC1: the changed pages read on prod.
    - NMK17, NMK18: the four screenshots of the wording fixes again on prod.
-   - TD67: a dispatch of `dashboard-review-nightly.yml` on `main` commits a verified report. It needs only the merge.
-   - TD65: a dispatch of `listings-check.yml` on `main` passes, after the merge of both repositories.
+   - TD67: run 51181232748 on `main` commits a verified report.
+   - TD65: passed (run 51181238990, 2026-12-22): 165 checks, none skipped.
 
 ## After the deploy
 
@@ -154,6 +154,7 @@ Before the push:
 - `Formula/diya-gl.rb` takes the new homepage when it is generated from that release.
 - Remove the `diya-gl` Cognito app client from `IdentityStack.java`, with its SSM parameter, its outputs and the `--client diya-gl` option of `toggle-cognito-native-auth.js`, in the next set.
 - Sync the changed descriptions of `videos/publish.json` to YouTube (EDG8), with VMF1's limit in `PLAN_GROWTH_YOUTUBE.md` in view.
+- Take the fixed versions for Dependabot's open alerts of 2026-12-22 in the next pull request of submit and of spreadsheets.
 - Two commits wait on `claude/raven-w02` for the next set: submit cdb4e11ab (the Accounting page encodes the type of business in an address, so that CodeQL reads it as safe; alert 101 is dismissed as a false positive, operator, 2026-12-22) and spreadsheets 9f2742225 (the embedded pages' contrast test waits until a toast has gone).
 - Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable and `TEST_AUTH_*` secrets, which nothing reads after EDG8.
 
