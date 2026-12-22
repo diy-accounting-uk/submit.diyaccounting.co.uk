@@ -354,6 +354,24 @@ export function passRowsToErase(rows, hashedSubs) {
 }
 
 /**
+ * The rows among those found that are the person's own, each once: the ones an erasure deletes,
+ * unlinks or retains.
+ */
+export function ownPassRows(rows, hashedSubs) {
+  const { deletePks, issuedPks, retainedPks } = passRowsToErase(rows, hashedSubs);
+  const byPk = new Map(rows.map((row) => [row.pk, row]));
+  return [...deletePks, ...issuedPks, ...retainedPks].map((pk) => byPk.get(pk));
+}
+
+/**
+ * Whether a person's rows hold the family marker and not its familyemail twin: the person's email
+ * has left the family list, so the twin's key is not known.
+ */
+export function familyEmailMissing(pks) {
+  return pks.some((pk) => pk.startsWith("family#")) && !pks.some((pk) => pk.startsWith("familyemail#"));
+}
+
+/**
  * The passes rows that hold one of the hashed subs in a restored copy, by one filtered scan, which
  * needs no index. Refuses a live customer table.
  */
@@ -543,8 +561,7 @@ export function feedLookupsOf(items) {
  */
 async function erasePasses({ docClient, tableName, rows, hashedSubs, confirm, jsonOutput, summary }) {
   const { deletePks, issuedPks, retainedPks } = passRowsToErase(rows, hashedSubs);
-  // The person's email has left the family list, so the key of the marker's twin is not known.
-  const familyEmailNotFound = deletePks.some((pk) => pk.startsWith("family#")) && !deletePks.some((pk) => pk.startsWith("familyemail#"));
+  const familyEmailNotFound = familyEmailMissing(deletePks);
   summary.tables.passes = {
     found: deletePks.length + issuedPks.length + retainedPks.length,
     action: "delete",

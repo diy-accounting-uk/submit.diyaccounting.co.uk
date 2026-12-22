@@ -3,13 +3,17 @@
 
 // app/system-tests/deleteUserDataPasses.system.test.js
 //
-// The erasure of a person from the passes table, on dynalite: the app's own functions write the
-// items, on a table with issuedBy-index and on a restored copy without it.
+// The erasure of a person from the passes table and the export of their items there, on dynalite: the
+// app's own functions write the items, on a table with issuedBy-index and on a restored copy without it.
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { CreateTableCommand, DeleteTableCommand, DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, DynamoDBDocumentClient, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { deleteUserData } from "../../scripts/delete-user-data.js";
+import { countUserData, exportUserData } from "../../scripts/export-user-data.js";
 
 const LIVE_TABLE = "ci-env-passes";
 const RESTORED_COPY = "ci-restore-passes";
@@ -44,7 +48,12 @@ async function writeItems(tableName) {
   process.env.PASSES_DYNAMODB_TABLE_NAME = tableName;
   const pass = (code, issuedBy) => ({ pk: `pass#${code}`, code, passTypeId: "day", issuedBy, createdAt: NOW, useCount: 3, maxUses: 3 });
   const redemption = (code, hashedSub, issuedBy) => ({ code, hashedSub, issuedBy, passTypeId: "day", redeemedAt: NOW, limit: 1 });
-  await passes.putPass(pass("by-person", PERSON));
+  await passes.putPass({
+    ...pass("by-person", PERSON),
+    notes: "For Ann <ann@example.com>, from the club",
+    restrictedToEmailHash: "hash-of-anns-email",
+    emailHashSecretVersion: "v1",
+  });
   await passes.putPass(pass("by-older-person", OLDER_PERSON));
   await passes.putPass(pass("by-other", OTHER));
   await passes.putReferralClaim(PERSON, "by-other", NOW);
@@ -102,6 +111,82 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(() => new Promise((resolve) => server.close(resolve)));
+
+describe("the export of a person's items in the passes table", () => {
+  let outputDir;
+
+  beforeEach(async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    outputDir = mkdtempSync(join(tmpdir(), "export-"));
+    process.env.OUTPUT_DIR = outputDir;
+    for (const pk of (await rowsOf(LIVE_TABLE)).keys()) await docClient.send(new DeleteCommand({ TableName: LIVE_TABLE, Key: { pk } }));
+    await writeItems(LIVE_TABLE);
+  });
+
+  afterEach(async () => {
+    delete process.env.OUTPUT_DIR;
+    rmSync(outputDir, { recursive: true, force: true });
+    for (const pk of (await rowsOf(LIVE_TABLE)).keys()) await docClient.send(new DeleteCommand({ TableName: LIVE_TABLE, Key: { pk } }));
+  });
+
+  // Every table but passes is queried by hashed sub; this account has rows in none of them.
+  const passesOnly = () => {
+    const sent = [];
+    return {
+      sent,
+      send: async (command) => {
+        sent.push(command);
+        return command.input.TableName === LIVE_TABLE ? docClient.send(command) : { Items: [], Count: 0 };
+      },
+    };
+  };
+  const lookups = {
+    lookupRedemptionCodes: async () => ["by-operator"],
+    lookupFamilyEmailKeys: async () => ["key-of-other", "key-of-person"],
+  };
+
+  it("holds the person's items of every kind, found with no scan, and nothing of another person's", async () => {
+    const client = passesOnly();
+
+    const file = await exportUserData("ci", [PERSON, OLDER_PERSON], { docClient: client, ...lookups });
+
+    const text = readFileSync(file, "utf8");
+    const items = new Map(JSON.parse(text).data.passes.map((item) => [item.pk, item]));
+    expect([...items.keys()].sort()).toEqual([
+      "affiliate#hash-of-person",
+      "family#hash-of-person",
+      "familyemail#key-of-person",
+      "pass#by-older-person",
+      "pass#by-person",
+      "redemption#by-operator#older-hash-of-person",
+      "redemption#by-other#hash-of-person",
+      "referral#hash-of-person",
+    ]);
+    expect(items.get("pass#by-person")).toMatchObject({
+      issuedBy: PERSON,
+      useCount: 3,
+      notes: "For Ann <[email address removed]>, from the club",
+    });
+    expect(items.get("redemption#by-other#hash-of-person")).toMatchObject({ redeemedBy: PERSON, redeemedAt: NOW });
+    expect(items.get("familyemail#key-of-person").hashedSub).toBe(PERSON);
+    for (const anothers of [OTHER, "ann@example.com", "hash-of-anns-email", "key-of-other"]) expect(text).not.toContain(anothers);
+    expect(client.sent.some((command) => command instanceof ScanCommand)).toBe(false);
+  });
+
+  it("counts the same items in a dry run and writes no file", async () => {
+    expect(await countUserData("ci", [PERSON, OLDER_PERSON], { docClient: passesOnly(), ...lookups })).toBe(8);
+    expect(readdirSync(outputDir)).toEqual([]);
+  });
+
+  it("holds none for a person with nothing in the passes table", async () => {
+    const file = await exportUserData("ci", ["hash-of-nobody"], {
+      docClient: passesOnly(),
+      ...lookups,
+      lookupRedemptionCodes: async () => [],
+    });
+    expect(JSON.parse(readFileSync(file, "utf8")).data.passes).toEqual([]);
+  });
+});
 
 describe("the erasure of a person from the passes table", () => {
   beforeEach(() => vi.spyOn(console, "log").mockImplementation(() => {}));

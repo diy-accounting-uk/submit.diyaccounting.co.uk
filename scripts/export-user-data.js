@@ -16,6 +16,8 @@
  * Export all data for a specific user (GDPR Right of Access / Data Portability)
  *
  * Queries the DynamoDB tables in TABLE_SUFFIXES (`<environment-name>-env-<table>`) by hashedSub partition key.
+ * The passes table has no hashedSub key: the person's items there are found as an erasure finds them
+ * (delete-user-data.js), with no scan. The export leaves out another person's hashed sub or email.
  * Output is in JSON format suitable for providing to the user.
  *
  * Usage:
@@ -25,7 +27,7 @@
  * Options:
  *   --user-sub <sub>       User sub (will be hashed with all salt versions)
  *   --hashed-sub <hash>    Pre-computed hashed sub (skip salt computation)
- *   --dry-run              Count items per table (DynamoDB Select COUNT) and write no file
+ *   --dry-run              Count items per table and write no file
  *
  * Environment variables:
  *   AWS_REGION             AWS region (default: eu-west-2)
@@ -38,6 +40,8 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import fs from "fs";
 import path from "path";
+import { pathToFileURL } from "node:url";
+import { familyEmailKeys, familyEmailMissing, findLivePasses, lookupRedemptionCodesInLake, ownPassRows } from "./delete-user-data.js";
 
 // Create DynamoDB Document Client
 function makeDocClient(region) {
@@ -124,12 +128,59 @@ const TABLE_SUFFIXES = [
   "erasures",
 ];
 
+const HASHED_SUB_ATTRIBUTES = ["issuedBy", "redeemedBy", "passIssuedBy", "hashedSub"];
+// The hash of the one email that may redeem a pass, and the version of the secret it was made with.
+const RESTRICTED_EMAIL_ATTRIBUTES = ["restrictedToEmailHash", "emailHashSecretVersion"];
+const EMAIL_ADDRESS = /[^\s@<>"',;:()]{1,64}@[^\s@<>"',;:()]{1,255}/g;
+
+/**
+ * One of the person's passes items without what is another person's: a hashed sub that is not the
+ * person's, the email a pass is restricted to, and an email address in a text such as a pass's notes.
+ */
+export function passItemForExport(item, hashedSubs) {
+  const isAnothers = (name, value) =>
+    RESTRICTED_EMAIL_ATTRIBUTES.includes(name) || (HASHED_SUB_ATTRIBUTES.includes(name) && !hashedSubs.includes(value));
+  return Object.fromEntries(
+    Object.entries(item)
+      .filter(([name, value]) => !isAnothers(name, value))
+      .map(([name, value]) => [name, typeof value === "string" ? value.replace(EMAIL_ADDRESS, "[email address removed]") : value]),
+  );
+}
+
+/**
+ * The person's own items in the passes table: the referral claim, the redemptions, the family marker
+ * with its familyemail twin, the passes they issued and the affiliate item.
+ */
+async function readPasses({ docClient, environmentName, hashedSubs, lookupRedemptionCodes, lookupFamilyEmailKeys }) {
+  const rows = await findLivePasses({
+    docClient,
+    tableName: `${environmentName}-env-passes`,
+    environmentName,
+    hashedSubs,
+    lookupRedemptionCodes,
+    lookupFamilyEmailKeys,
+  });
+  const items = ownPassRows(rows, hashedSubs).map((row) => passItemForExport(row, hashedSubs));
+  console.log(`  passes: ${items.length} item(s)`);
+  if (familyEmailMissing(items.map((item) => item.pk))) {
+    console.log("  passes: the family marker has no familyemail row under an email on the family list");
+  }
+  return items;
+}
+
 /**
  * Export user data from all tables.
  */
-async function exportUserData(environmentName, hashedSubs) {
+export async function exportUserData(
+  environmentName,
+  hashedSubs,
+  {
+    docClient = makeDocClient(process.env.AWS_REGION || "eu-west-2"),
+    lookupRedemptionCodes = lookupRedemptionCodesInLake,
+    lookupFamilyEmailKeys = familyEmailKeys,
+  } = {},
+) {
   const region = process.env.AWS_REGION || "eu-west-2";
-  const docClient = makeDocClient(region);
 
   console.log(`Environment: ${environmentName}`);
   console.log(`Hashed subs: ${hashedSubs.join(", ")}`);
@@ -159,6 +210,8 @@ async function exportUserData(environmentName, hashedSubs) {
     totalItems += allItems.length;
     console.log(`  ${suffix}: ${allItems.length} item(s)`);
   }
+  userData.data.passes = await readPasses({ docClient, environmentName, hashedSubs, lookupRedemptionCodes, lookupFamilyEmailKeys });
+  totalItems += userData.data.passes.length;
 
   // Write to file
   const outputDir = process.env.OUTPUT_DIR || ".";
@@ -177,11 +230,18 @@ async function exportUserData(environmentName, hashedSubs) {
 }
 
 /**
- * Count a user's data per table without reading items or writing a file.
+ * Count a user's data per table without writing a file. Only the passes items are read to be counted.
  */
-async function countUserData(environmentName, hashedSubs) {
+export async function countUserData(
+  environmentName,
+  hashedSubs,
+  {
+    docClient = makeDocClient(process.env.AWS_REGION || "eu-west-2"),
+    lookupRedemptionCodes = lookupRedemptionCodesInLake,
+    lookupFamilyEmailKeys = familyEmailKeys,
+  } = {},
+) {
   const region = process.env.AWS_REGION || "eu-west-2";
-  const docClient = makeDocClient(region);
 
   console.log(`Environment: ${environmentName}`);
   console.log(`Hashed subs: ${hashedSubs.join(", ")}`);
@@ -201,6 +261,7 @@ async function countUserData(environmentName, hashedSubs) {
     totalItems += tableCount;
     console.log(`  ${suffix}: ${tableCount} item(s)`);
   }
+  totalItems += (await readPasses({ docClient, environmentName, hashedSubs, lookupRedemptionCodes, lookupFamilyEmailKeys })).length;
 
   console.log("");
   console.log(`Total items: ${totalItems}`);
@@ -210,52 +271,58 @@ async function countUserData(environmentName, hashedSubs) {
 
 // --- CLI ---
 
-const args = process.argv.slice(2);
+function runCli() {
+  const args = process.argv.slice(2);
 
-function getArg(name) {
-  const idx = args.indexOf(name);
-  if (idx !== -1 && args[idx + 1]) return args[idx + 1];
-  return null;
-}
+  function getArg(name) {
+    const idx = args.indexOf(name);
+    if (idx !== -1 && args[idx + 1]) return args[idx + 1];
+    return null;
+  }
 
-const environmentName = args[0];
-const userSub = getArg("--user-sub");
-const hashedSub = getArg("--hashed-sub");
-const dryRun = args.includes("--dry-run");
+  const environmentName = args[0];
+  const userSub = getArg("--user-sub");
+  const hashedSub = getArg("--hashed-sub");
+  const dryRun = args.includes("--dry-run");
 
-if (!environmentName || (!userSub && !hashedSub)) {
-  console.error("Usage:");
-  console.error("  node scripts/export-user-data.js <environment-name> --user-sub <sub> [--dry-run]");
-  console.error("  node scripts/export-user-data.js <environment-name> --hashed-sub <hash> [--dry-run]");
-  process.exit(1);
-}
-
-process.env.ENVIRONMENT_NAME = environmentName;
-
-(async () => {
-  try {
-    let hashedSubs;
-    if (hashedSub) {
-      hashedSubs = [hashedSub];
-    } else {
-      hashedSubs = await computeAllHashedSubs(userSub);
-      console.log(`Computed ${hashedSubs.length} hash variant(s) for user sub`);
-    }
-
-    if (dryRun) {
-      await countUserData(environmentName, hashedSubs);
-      console.log("");
-      console.log("Dry run complete (no file written)");
-      return;
-    }
-
-    const file = await exportUserData(environmentName, hashedSubs);
-    console.log("");
-    console.log("Export successful");
-    console.log(`File: ${file}`);
-  } catch (error) {
-    console.error(`Export failed: ${error.message}`);
-    console.error(error.stack);
+  if (!environmentName || (!userSub && !hashedSub)) {
+    console.error("Usage:");
+    console.error("  node scripts/export-user-data.js <environment-name> --user-sub <sub> [--dry-run]");
+    console.error("  node scripts/export-user-data.js <environment-name> --hashed-sub <hash> [--dry-run]");
     process.exit(1);
   }
-})();
+
+  process.env.ENVIRONMENT_NAME = environmentName;
+
+  (async () => {
+    try {
+      let hashedSubs;
+      if (hashedSub) {
+        hashedSubs = [hashedSub];
+      } else {
+        hashedSubs = await computeAllHashedSubs(userSub);
+        console.log(`Computed ${hashedSubs.length} hash variant(s) for user sub`);
+      }
+
+      if (dryRun) {
+        await countUserData(environmentName, hashedSubs);
+        console.log("");
+        console.log("Dry run complete (no file written)");
+        return;
+      }
+
+      const file = await exportUserData(environmentName, hashedSubs);
+      console.log("");
+      console.log("Export successful");
+      console.log(`File: ${file}`);
+    } catch (error) {
+      console.error(`Export failed: ${error.message}`);
+      console.error(error.stack);
+      process.exit(1);
+    }
+  })();
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runCli();
+}
