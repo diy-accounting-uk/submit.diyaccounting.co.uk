@@ -25,7 +25,7 @@
 
 ## Status
 
-approved 2026-12-22 (operator: `/collab-loop raven`). Submit: waves 1 and 2 gated, wave 3 building. Spreadsheets: waves 1 and 2 gated, wave 3 building.
+approved 2026-12-22 (operator: `/collab-loop raven`). Every wave is gated. Spreadsheets: pull request #267 (`claude/raven-set` 6359823a4), pushed 2026-12-22 19:51Z. Submit: `claude/raven-set` 504fcd78b, pushed when #267's ci deploy is done.
 
 ## The goal
 
@@ -79,7 +79,7 @@ EDG6's one comment in `book-store.js` rides in the accounting batch. `books-impo
 |---|---|---|---|
 | look | EDG7: the guide and site screenshots, `visual-review` (the Accounting page empty, with books, with and without Resident Pro, Welsh; the accounts forms after "Change company"; the pages of M1), then `ui-ux-pro-max` | Sonnet | `web/public/guide.page.js`, `web/public/guide.html`, `web/public/lib/guide-journeys.js`, the guide's frames |
 
-State: building since 2026-12-22 18:37Z from a0d4deda0: the pages and the header on flint, the guide and the site screenshots on garnet. The pages and the header landed as 58b20301f: 177 screenshots judged, one fail that the set caused, fixed (`../private.diyaccounting.co.uk/engineering/submit/evidence/raven/edg7-look/`). On a0d4deda0 the docker build passes, and the proxy suites `submitVat`, `postVatReturn` and `fileMicroEntityAccounts` pass (11 passed, 9 skipped by design). The guide and the marketing pictures landed as dc8d3bbb0; garnet takes the pictures with a date box again, with British dates (`claude/garnet-edg7-dates`).
+State: building since 2026-12-22 18:37Z from a0d4deda0: the pages and the header on flint, the guide and the site screenshots on garnet. The pages and the header landed as 58b20301f: 177 screenshots judged, one fail that the set caused, fixed (`../private.diyaccounting.co.uk/engineering/submit/evidence/raven/edg7-look/`). On a0d4deda0 the docker build passes, and the proxy suites `submitVat`, `postVatReturn` and `fileMicroEntityAccounts` pass (11 passed, 9 skipped by design). The guide and the marketing pictures landed as dc8d3bbb0; The pictures with a date box were taken again with British dates (504fcd78b). **gated 504fcd78b**.
 
 ### spreadsheets
 
@@ -108,7 +108,7 @@ No file of one batch is in the other. State: every task of W1 and W2 is on `clau
 |---|---|---|---|
 | look | `visual-review` of both modes at 1440, 390 and 320, light and dark, and `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
-State: building since 2026-12-22 18:54Z from ff1ac05fe, on mistral (`claude/mistral-look-modes`).
+State: 162 screenshots judged on mistral; four fails that the set caused are fixed as 24cbdaf62, and the main buttons that went blank under the pointer as 6359823a4. **gated 6359823a4** (2026-12-22 19:50Z): 132 browser tests in the files that the two changes reach, and 563 unit tests.
 
 ## Gates
 
@@ -127,7 +127,7 @@ State: building since 2026-12-22 18:54Z from ff1ac05fe, on mistral (`claude/mist
 
 Before the push:
 
-- Turn on GitHub Pages for the spreadsheets repository with a workflow as its source (operator, 2026-12-22): `gh api -X POST repos/diy-accounting-uk/spreadsheets.diyaccounting.co.uk/pages -f build_type=workflow`. The site publishes only from `main`, so its proof is on prod.
+- GitHub Pages is on for the spreadsheets repository since 2026-12-22 19:50Z, with a workflow as its source (operator, 2026-12-22). The site publishes only from `main`, so its proof is on prod.
 
 1. Push `claude/raven-set` in spreadsheets, then in submit, and open one pull request each. A Submit ci set fronts `ci.diya-gl.co.uk`'s distribution, so the spreadsheets ci deploy goes first and no other spreadsheets branch deploys until submit's ci proofs pass.
 2. ci proofs, inside the ci set's self-destruct delay:
