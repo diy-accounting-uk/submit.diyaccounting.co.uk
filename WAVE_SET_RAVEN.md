@@ -58,7 +58,7 @@ Left out:
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
 | tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
 
-The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4 and 99af24879). The VAT form wording of NMK17 and NMK18 is on the branch (f8d72c796), and so is edge (EDG1, 7f93d7f36); bugle adds compression under `/accounting/*`. TD64 is on the branch (317796e8e), and so are LIC1's notices (3c2784c35) and D1 (a1060cecf), and TD68's test (bacc85e8f). Epoch builds the rest of TD68, a typed VAT number that the address replaces. For the wave gate: `liveImageCheck.test.js` fails on the cloud workers (16 tests, on the base too) and passes on the laptop.
+The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4 and 99af24879). The VAT form wording of NMK17 and NMK18 is on the branch (f8d72c796), and so is edge (EDG1, 7f93d7f36 and 6c0278427). TD64 is on the branch (317796e8e), and so are LIC1's notices (3c2784c35) and D1 (a1060cecf), and TD68's test (bacc85e8f). Epoch builds the rest of TD68, a typed VAT number that the address replaces. For the wave gate: `liveImageCheck.test.js` fails on the cloud workers (16 tests, on the base too) and passes on the laptop.
 
 **W2**
 
@@ -120,7 +120,7 @@ Before the push:
 
 1. Push `claude/raven-set` in spreadsheets, then in submit, and open one pull request each. A Submit ci set fronts `ci.diya-gl.co.uk`'s distribution, so the spreadsheets ci deploy goes first and no other spreadsheets branch deploys until submit's ci proofs pass.
 2. ci proofs, inside the ci set's self-destruct delay:
-   - EDG1, EDG2: on the ci set, `/accounting/ltd.html` opens a book in Submit's chrome, with no Content Security Policy error and no 404 in the console.
+   - EDG1, EDG2: on the ci set, `/accounting/ltd.html` opens a book in Submit's chrome, with no Content Security Policy error and no 404 in the console; `/accounting/data.js` answers with a `Content-Encoding`.
    - EDG4, EDG8: `npm run test:diyaGlBehaviour-ci` and `npm run test:diyaGlSubscriptionBehaviour-ci`, moved to `/accounting/`: save, list, open, delete, and the refusal without Resident Pro. These suites skip on the simulator.
    - EDG6: `npm run test:submitVatBehaviour-ci` passes, and its receipt opens the book under `/accounting/`.
    - EDG2: a person who is signed out follows a `#book=` link from `ci.diya-gl.co.uk`, signs in, and the book is open.
