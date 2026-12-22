@@ -25,7 +25,7 @@
 
 ## Status
 
-approved 2026-12-22 (operator: `/collab-loop raven`). Every wave is gated. Spreadsheets: pull request #267 (`claude/raven-set` 6359823a4), pushed 2026-12-22 19:51Z. Submit: `claude/raven-set` 504fcd78b, pushed when #267's ci deploy is done.
+approved 2026-12-22 (operator: `/collab-loop raven`). Every wave is gated. Spreadsheets: pull request #267 (`claude/raven-set` 6359823a4), pushed 2026-12-22 19:51Z. Its checks are green, and it waits for submit. Submit: pull request #997 (`claude/raven-set` 52de8af15), deployed to ci-set1. The first ci deploy (504fcd78b) failed in its publish job, because `publish-llms.mjs` read `/accounting/` as a file; 52de8af15 fixes it, and 659bbd5c9 fixes a system test that wrote to its table before the table was ready. **Every ci proof passed** on 2026-12-22 (21:20Z to 21:35Z). Not pushed: spreadsheets 9f2742225 on `claude/raven-w02`, a steadier contrast test, for the next spreadsheets pull request.
 
 ## The goal
 
@@ -130,7 +130,7 @@ Before the push:
 - GitHub Pages is on for the spreadsheets repository since 2026-12-22 19:50Z, with a workflow as its source (operator, 2026-12-22). The site publishes only from `main`, so its proof is on prod.
 
 1. Push `claude/raven-set` in spreadsheets, then in submit, and open one pull request each. A Submit ci set fronts `ci.diya-gl.co.uk`'s distribution, so the spreadsheets ci deploy goes first and no other spreadsheets branch deploys until submit's ci proofs pass.
-2. ci proofs, inside the ci set's self-destruct delay:
+2. ci proofs, inside the ci set's self-destruct delay (all passed 2026-12-22 on ci-set1; pictures in `../private.diyaccounting.co.uk/engineering/submit/evidence/raven/ci-proofs/`; the drill is run 51154818998, whose prod job cannot run from a branch; it searched `ci-restore-passes` for the one person erased since the backup, who had no item there):
    - EDG1, EDG2: on the ci set, `/accounting/ltd.html` opens a book in Submit's chrome, with no Content Security Policy error and no 404 in the console; `/accounting/data.js` answers with a `Content-Encoding`.
    - EDG4, EDG8: `npm run test:diyaGlBehaviour-ci` and `npm run test:diyaGlSubscriptionBehaviour-ci`, moved to `/accounting/`: save, list, open, delete, and the refusal without Resident Pro. These suites skip on the simulator.
    - EDG6: `npm run test:submitVatBehaviour-ci` passes, and its receipt opens the book under `/accounting/`.
