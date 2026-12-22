@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL
+# PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY
 
 Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN11 is done (2026-12-19: spreadsheets PR #257 474ae362d and PR #258 a61c09ce, submit PR #976 c6d5e89b20; every generated VAT workbook holds account 11963155 and none holds 52055000); no other task of this plan goes there until the operator says so. BMN2's board text is in "Held off the board" at the end. The review of 2026-12-17 is in "Review"; the questions it leaves are in "Open questions for the operator".
 
@@ -14,6 +14,8 @@ Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN
 > add scope to PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md to have videos for the AAT courses with the pages ebedding videos of part of it and the full length being in 1 video per course page on youtube. (operator, 2026-12-15)
 
 > Review all the manuals and guides and whats useful in the downloads and how users can navigate to manuals with the /ui-ux-pro-max plugin and /frontend-design:frontend-design and review what we already have in PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md and extend that plan with findings. (operator, 2026-12-17)
+
+> Move EDG7's video recordings (giving it a new number) and EDG5 and EDG8 to PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md which should be renamed PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md. (operator, 2026-12-22)
 
 ## Today
 
@@ -191,6 +193,9 @@ One page per ladder step, `guides/ladder/l1.html` to `l8.html`: the Curdwell Che
 | BMN8 | submit | Course video scene scripts: one per AAT unit, a chapter per lesson, on the ladder workbooks in Collabora Online; recorded on the simulator and reviewed | BMN2 |
 | BMN9 | submit | Publish the four full course videos (playlist "Bookkeeping course") and the per-lesson parts, after the operator's yes; ids into `courses/bookkeeping.index.json` | BMN8 |
 | BMN10 | spreadsheets | Course pages embed each lesson's part video and link the full video; the help page and the course index link the full videos | BMN9 |
+| EDG5 | spreadsheets | Submit's styles on diya-gl.co.uk | EDG2 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`, which changes the same pages |
+| EDG8 | spreadsheets, submit, homebrew-diya-gl | diya-gl.co.uk as the anonymous landing, and its public mentions | EDG2 and EDG4 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` on prod |
+| EDG9 | submit | The videos that show diya-gl.co.uk or the Accounting page, recorded again | EDG4 and EDG6 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` on prod; EDG5, so that they are recorded once |
 
 Each page task's proof: the browser tests for its links and twisties; `visual-review` of its screenshots passes; every link resolves on ci. A task that changes a manual's text also builds its PDF and Word file, keeps every published anchor, and passes the cell and reference tests (`app/test/manual.test.js`).
 
@@ -209,6 +214,26 @@ The operator, 2026-12-15: "move 2 and 3 into their plans" (group 3). LDF1's ladd
 
 - [ ] **LDF1. What remains of the ladder fixture faults.** The faults the manual videos showed are fixed in diya-gl 1.2.119 (spreadsheets PR #251). Left, none blocking a video: (1) L8 R36's "T" (purpose-built taxi) on a used panel van: clearing it moves L8 to the mileage method and drops the 11,400 allowance, so the Taxi workbook's choice logic needs a look first; (2) the Company template's CorporationTax I31 note about marginal relief is saved always shown, so it covers the sheet in a video; (3) workbook text (the VAT return tabs are BMN11): "CT600 (Short) (2008) Version 2", SE Short's ceased-before date formula, the Company Sales sheet heading "Enter Expense Code Letter" over income codes; (4) Basic Sole Trader "Your name" (C5) holds the business name because a DIYA-GL book has no owner-name field; (5) `examples/ltd-latest/Financialaccounts.xlsx` and `Fixedassets.xlsx` do not open in Excel for Mac (they did not in 1.2.118 either; a test fixture, not released); (6) `app/lib/xlsx-exporter.js` ENTITY_CELLS.se reads organizationIdentifier from C5 while the SE writer puts the business name in C12. (7) From the company and basic sole trader manual video review: the Company ladder book shows CCS-112 unpaid for 259 days against TODAY(), a red "-0.00", and "#" in the HP cells; the Basic Sole Trader book's description and UTR cells are cut off, its stock count holds `=D5`, and VitalTax's motor cost sits under Financial charges. **Source**: the manual and VXL frame reviews and fusion's ldf1 reports, 2026-12-15. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~8 files. **Repository**: spreadsheets.
 - [x] **LKS1. The look of the manual, course and help pages.** Findings 7 and 12; the link colour was found in spreadsheets B's gate (dynamo, 2026-12-15). Do: (1) set the link colour once for the whole site in `spreadsheets.css` to `--color-brand-primary-dark` (the browser's blue shows on the home page, the product pages, Help, the manuals, the courses and the knowledge base page; DLB2 set the download page's links to the brand colour, spreadsheets `8def75b95`); (2) tables: pass `--columns=1000` to pandoc in `generateHtmlFragment` (`app/lib/guide.js`), so that no `<colgroup>` fixes the columns; in `.manual th, .manual td` use `overflow-wrap: break-word`, keep a number on one line, and let a wide table scroll inside its own box on a narrow screen; give the PDF tables the same columns; (3) a text column of at most 75 characters; (4) code at 0.95em of the text; (5) space above each heading, and a section heading larger than the text; (6) width, height and `loading="lazy"` on each manual picture; (7) replace the rule `.footnote-ref + .footnote-ref sup::before` with a comma that the build writes only between two notes that touch. Proof: a browser test that no table cell of the five manuals splits a word at 390, that "HMRC.,39" is gone, and that a late picture moves the page by less than 0.1; screenshots of `se.html`, `ltd.html` and a course unit page at 1440, 768 and 390, judged by the `visual-review` skill. **Source**: dynamo's gate report on spreadsheets `claude/dynamo-gate-b-14b73d8` (31bfc7aeb); the review of 2026-12-17. **Owner**: Claude Code. **Model**: Sonnet. **Size**: ~4 files and the built manuals. **Repository**: spreadsheets. **Wave set**: kestrel W1 manual. Done 2026-12-19: on spreadsheets main by PR #257 (474ae362d); proof: a crawl of the live site on 2026-12-19 reached 167 pages, 0 broken links.
+
+## diya-gl.co.uk beside the Accounting area (moved from `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`, 2026-12-22)
+
+The direction, the decisions and the facts for these tasks are in `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`.
+
+- [ ] **EDG5. Submit's styles on diya-gl.co.uk.** D1 of the table below (operator, 2026-12-21). **Repository**: spreadsheets. **Model**: Sonnet.
+- [ ] **EDG8. diya-gl.co.uk as the anonymous landing, and its public mentions.** Remove its sign-in, account and Drive saves and its list; the library references to GitHub Pages; the functional mentions to Submit deep links, keeping the anonymous open-from-figures links on diya-gl.co.uk; the MCP links and the AFJ journey checked against this. **Repository**: spreadsheets, submit, homebrew-diya-gl. **Model**: Sonnet.
+- [ ] **EDG9. The videos for the Accounting area.** Record again each video whose scene script names diya-gl.co.uk: `accounting-diya-gl-profit`, `short-diya-gl-books`, `short-submit-return`, `submit-return`, `vat-from-books` and `vat-hmrc-assist` (`videos/*.json`), then their frames, `visual-review`, the upload and the ids in `publish.json`. **Repository**: submit. **Model**: Sonnet.
+
+### Submit's styles on diya-gl.co.uk too
+
+| Option | How | For | Against |
+|---|---|---|---|
+| D1 (recommended) | spreadsheets' build copies Submit's `submit.css` and its tokens from a pinned Submit release, as the marketing site copies each site's tokens | One source; diya-gl.co.uk does not break when Submit changes | A release step keeps them in step |
+| D2 | diya-gl.co.uk links `https://submit.diyaccounting.co.uk/submit.css` live | Always in step | A Submit change can break diya-gl.co.uk with no diya-gl test run |
+| D3 | A shared style package used by both | Clean ownership | A new package to publish and version |
+
+### Public mentions to check (listed in full by EDG8)
+
+The `@diy-accounting-uk/diya-gl` package README and its npm page, `spec.html` and the file format pages, the Homebrew formula's homepage (`homebrew-diya-gl`), the MCP plugin and its public copy (`diya-submit-plugin`), the connector listings (the Claude directory, the ChatGPT app), `videos/publish.json` descriptions, Submit's pages (fact 7 of that plan), the spreadsheets site, the marketing site, sitemaps and Search Console, and the private drafts that will be posted.
 
 ## Held off the board
 

@@ -312,7 +312,7 @@ When Submit's prod runs release C, take the old tree out of `scripts/build-diya-
 ## Effect on other plans
 
 - `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_LEDGER.md`: Ledger shares saved books with Submit, so it needs release A or later before release C reaches prod. Its browser copy of a book needs the same `migrateToV5` call as JNL2's step 8.
-- `PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md`: a walkthrough picture of the Journals sheet (BMN5) is taken after release B.
+- `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`: a walkthrough picture of the Journals sheet (BMN5) is taken after release B.
 
 ## Open questions
 

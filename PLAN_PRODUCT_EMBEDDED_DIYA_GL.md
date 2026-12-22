@@ -13,9 +13,11 @@
 
 > R1. (operator, 2026-12-21)
 
+> Move EDG7's video recordings (giving it a new number) and EDG5 and EDG8 to PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md which should be renamed PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md. (operator, 2026-12-22)
+
 ## Status
 
-Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them. EDG3 is on prod since prod-817a02e (PR #996, 2026-12-22), with one prod read left on `NEXT.md`: its metadata shows on no page until EDG4.
+Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them. EDG3 is on prod since prod-817a02e (PR #996, 2026-12-22), with one prod read left on `NEXT.md`: its metadata shows on no page until EDG4. EDG5, EDG8 and the video recordings (EDG9) are in `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md` (operator, 2026-12-22).
 
 ## The decided direction
 
@@ -34,11 +36,6 @@ Opened 2026-12-21 as options; decided the same day (assertions above). Two sites
 | R1 (chosen) | Spreadsheets keeps its bucket and CloudFront distribution, which still answer diya-gl.co.uk; Submit's distribution fronts it at `/accounting/*` (option A1, the origin its `cloudfront.net` name) | A spreadsheets release reaches Submit at once; no cross-account IAM; ci sets front the ci distribution the same way | Two distributions in the path |
 | R2 | Spreadsheets keeps only the bucket; Submit's distribution reads it across accounts (option A2) | One distribution | The spreadsheets bucket policy names Submit's distributions |
 | R3 | Spreadsheets publishes each tested build as a versioned artefact; Submit's deploy copies it into its own bucket | One bucket, one distribution, one deploy to reason about | A diya-gl change reaches people only with a Submit deploy; two repositories' release timing coupled |
-
-### Public mentions to check (listed in full by EDG8)
-
-The `@diy-accounting-uk/diya-gl` package README and its npm page, `spec.html` and the file format pages, the Homebrew formula's homepage (`homebrew-diya-gl`), the MCP plugin and its public copy (`diya-submit-plugin`), the connector listings (the Claude directory, the ChatGPT app), `videos/publish.json` descriptions, Submit's pages (fact 7), the spreadsheets site, the marketing site, sitemaps and Search Console, and the private drafts that will be posted.
-
 
 ## Facts (read 2026-12-21)
 
@@ -81,14 +78,6 @@ A table, one row for each DIYA-GL book the person can reach: name, company or bu
 - new metadata fields at save (company name and number, period start and end, and the place that saved it), written by every client that saves (diya-gl.co.uk, the embedded view, the MCP connector);
 - a person without a resident bundle sees the browser copies only, and one line on keeping books in the account.
 
-### D. Submit's styles on diya-gl.co.uk too
-
-| Option | How | For | Against |
-|---|---|---|---|
-| D1 (recommended) | spreadsheets' build copies Submit's `submit.css` and its tokens from a pinned Submit release, as the marketing site copies each site's tokens | One source; diya-gl.co.uk does not break when Submit changes | A release step keeps them in step |
-| D2 | diya-gl.co.uk links `https://submit.diyaccounting.co.uk/submit.css` live | Always in step | A Submit change can break diya-gl.co.uk with no diya-gl test run |
-| D3 | A shared style package used by both | Clean ownership | A new package to publish and version |
-
 ### E. Links
 
 Links in Submit for a signed-in person go to the Accounting area; links that reach a person who is not signed in, or come from a chat assistant (`prepare_vat_return`, the AFJ journey), stay on diya-gl.co.uk. AFJ1 (`PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`) decides its landing with this plan in view.
@@ -97,7 +86,7 @@ Links in Submit for a signed-in person go to the Accounting area; links that rea
 
 1. Serving: A1 (operator, 2026-12-21), then R1 (operator, 2026-12-21).
 2. Nav label: "Accounting", path `/accounting/` (operator, 2026-12-21).
-3. Styles: D1 (operator, 2026-12-21).
+3. Styles: D1, copied from a pinned Submit release (operator, 2026-12-21). EDG5 of `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md` builds it for diya-gl.co.uk.
 4. Browser books on diya-gl.co.uk: none to move; diya-gl.co.uk keeps one book, anonymous (operator, 2026-12-21).
 5. How the built site reaches Submit: R1 (operator, 2026-12-21: "R1.").
 
@@ -107,7 +96,5 @@ Links in Submit for a signed-in person go to the Accounting area; links that rea
 - [ ] **EDG2. Two modes of one diya-gl build.** Embedded on Submit's origin: Submit's chrome, styles and session, the list of books, root paths checked under the prefix, the service worker's scope. Anonymous on diya-gl.co.uk: one book, no sign-in, every save a deep link to `/accounting/` carrying the book, every filing link to Submit; the way across for a book over the fragment cap. **Repository**: spreadsheets. **Model**: Opus.
 - [ ] **EDG3. Book metadata for the Accounting page.** The period is stored already (fact 5). Add the company name and the saving place (the client that saved: diya-gl.co.uk, the MCP tools, Submit), read from the book or the request at save time, and return the period, the company and the saving place from the list route. **Repository**: submit, spreadsheets. **Model**: Sonnet.
 - [ ] **EDG4. The Accounting page and its nav link.** Signed in; the table, the downloads, "Start a new DIYA-GL book"; Welsh copy. **Repository**: submit. **Model**: Sonnet.
-- [ ] **EDG5. Submit's styles on diya-gl.co.uk.** As decision 3. **Repository**: spreadsheets. **Model**: Sonnet.
 - [ ] **EDG6. Links prefer the Accounting area.** The 27 files of fact 7, by the rule in E. **Repository**: submit. **Model**: Sonnet.
-- [ ] **EDG8. diya-gl.co.uk as the anonymous landing, and its public mentions.** Remove its sign-in, account and Drive saves and its list; the library references to GitHub Pages; the functional mentions to Submit deep links, keeping the anonymous open-from-figures links on diya-gl.co.uk; the MCP links and the AFJ journey checked against this. **Repository**: spreadsheets, submit, homebrew-diya-gl. **Model**: Sonnet.
-- [ ] **EDG7. Guide, screenshots and videos.** The definition of done for anything a person sees. **Repository**: submit. **Model**: Sonnet.
+- [ ] **EDG7. Guide and screenshots.** The definition of done for anything a person sees, without the video recordings, which are EDG9 of `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. **Repository**: submit. **Model**: Sonnet.
