@@ -35,8 +35,8 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_PULSAR.md` nor `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
 
-- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), and EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata).
-- Spreadsheets, one pull request: TD61, NMK19's proof, and EDG3's client half if the server cannot read the company and the period from the book.
+- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata), and TD63, added 2026-12-22 (the prior-year figures of the accounts forms).
+- Spreadsheets, one pull request: TD61, NMK19's proof with the fault that it found (a second book in one tab was saved over the first book's account copy), and the register book's notes (`register-wording`). EDG3 needed no client half.
 - Beside, with no pull request:
   - TD44: the session deletes the `refs/remotes/cloud-*` refs after the set's last landing, because each landing writes new ones. Then the operator runs `git gc --prune=now`.
   - YT10, YT24, YT21: the thumbnail, title and playlist syncs to YouTube, each after its dry run (operator, 2026-12-21: "Yes to all of quartz's").
