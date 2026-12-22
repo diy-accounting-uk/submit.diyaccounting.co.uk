@@ -21,13 +21,13 @@ defined 2026-12-22. Held until the operator starts it.
 
 ## The goal
 
-Build and test locally, in the cloud workers, then pay for one ci deployment and one prod deployment for each repository. Only the set branch is pushed. Estimate: 17 hours from the start to prod, on the chain EDG2, EDG4, EDG10, EDG7.
+Build and test locally, in the cloud workers, then pay for one ci deployment and one prod deployment for each repository. Only the set branch is pushed. Estimate: 16 hours from the start to prod, on the chain EDG2 with EDG10, then EDG8, then EDG7.
 
 ## The set
 
 The briefs of the EDG tasks are in `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`; the others are on `NEXT.md`.
 
-- **submit, one pull request (10 tasks):** EDG1, EDG4, EDG6, EDG7, SEC16, TD64, TD65, and the submit parts of EDG8, EDG10 and LIC1.
+- **submit, one pull request (9 tasks):** EDG1, EDG4, EDG6, EDG7, SEC16, TD64, TD65, and the submit parts of EDG8 and LIC1.
 - **spreadsheets, one pull request (6 tasks):** EDG2, EDG8, EDG10, EDG11, and the spreadsheets parts of TD64 and LIC1.
 - **www and diy-accounting-archive, one small pull request each:** LIC1's fixes W-1, and A-1 to A-3. Neither waits for the set.
 - **Beside, with no pull request:** NMK17 and NMK18 (the screenshots and the visual review on prod; they run first, because EDG2 and EDG6 change the same pages) and EDG3 (its prod check waits for the next save of a book that names a company).
@@ -47,11 +47,11 @@ Left out:
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| edge | EDG1 | Opus | `EdgeStack.java`, `EdgeStackTest.java`, `SubmitApplication.java`, `app/functions/edge/`, the workflow step that reads the spreadsheets distribution's name, `app/bin/server.js` |
+| edge | EDG1 | Sonnet | `EdgeStack.java`, `EdgeStackTest.java`, `app/functions/edge/` (a new function), `app/bin/server.js` |
 | erasure | SEC16 | Sonnet | `scripts/delete-user-data.js`, `scripts/aws-accounts/restore-tables-from-backup.sh`, `.github/workflows/restore-drill.yml`, their tests |
-| accounts | TD64 (Submit's part), then LIC1's D1 for S8 | Sonnet | `web/public/companies-house/fileMicroEntityAccounts.*`, `fileSmallCompanyAccounts.*`, their browser tests, `app/unit-tests/fixtures/filed-accounts/` and the tests that quote it |
+| accounts | TD64 (Submit's part), then LIC1's D1 for S8 | Sonnet | the page scripts and pages of `fileMicroEntityAccounts`, `fileSmallCompanyAccounts`, `fileConfirmationStatement` and `fileCompanyTaxReturn` in `web/public/companies-house/`, `web/public/widgets/books-import.js`, their browser tests, `app/unit-tests/fixtures/filed-accounts/` and the tests that quote it |
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
-| tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `web/unit-tests/marketing-site.test.js`, the new check |
+| tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
 
 The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: pending.
 
@@ -59,20 +59,12 @@ The accounts and notices batches both append to `i18n/cy.toml`; the integrator j
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| accounting | EDG4 | Sonnet | `web/public/accounting/index.html` and its script (new), `web/public/widgets/page-chrome.js`, `web/public/lib/book-store.js`, `submit.css`, the sitemap, their tests |
-| links | EDG6, then EDG8 (Submit's part) | Sonnet | the files of fact 7, `app/functions/diyaGl/diyaGlLinkPost.js`, `diyaGlBookLinkGet.js`, `app/lib/bookLink.js`, `app/lib/customerEmailTemplates.js`, `mcp/lib/`, `plugins/diya-submit/`, `web/marketing/marketing.toml`, `videos/publish.json`, `behaviour-tests/diyaGl*.behaviour.test.js` |
+| accounting | EDG4 | Sonnet | `web/public/accounting/index.html` and `web/public/accounting.page.js` (new), `web/public/widgets/page-chrome.js`, `web/public/lib/book-store.js`, `submit.css`, the sitemap, their tests |
+| links | EDG6, then EDG8 (Submit's part) | Sonnet | the files of fact 7 but `book-store.js`, `app/lib/customerEmailTemplates.js`, `mcp/lib/`, `plugins/diya-submit/`, `web/marketing/marketing.toml`, `videos/publish.json`, `behaviour-tests/diyaGlStorage.behaviour.test.js`, `diyaGlSubscription.behaviour.test.js` and their steps file, `.github/workflows/probe-test.yml` |
 
-EDG6 names `book-store.js` among its files; its one comment there rides in the accounting batch. State: pending.
+EDG6's one comment in `book-store.js` rides in the accounting batch. `books-import.js` is in the accounts batch in W1 and in the links batch here. State: pending.
 
-**W3**
-
-| Batch | Tasks in order | Model | Files the batch owns |
-|---|---|---|---|
-| bridge | EDG10 | Opus | the receiving side in `web/public/accounting/` and `web/public/lib/book-store.js`, its tests |
-
-One agent builds EDG10 in both repositories, one commit in each. State: pending.
-
-**W4 (look wave)**
+**W3 (look wave)**
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
@@ -86,7 +78,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| modes | EDG2 | Opus | `web/diya-gl.co.uk/public/`: `shell.js`, `cloud.js`, the five pages, `build-stamp.js`, `bundle-resources.js`, `lib/analytics.js`, `autosave.js`, `submit-handoff.js`, `filing-link.js`, `link-hosts.js`, a new module for the mode; `diya-gl-*` browser tests |
+| modes | EDG2, then EDG10 | Opus | `web/diya-gl.co.uk/public/`: `shell.js`, `cloud.js`, `cloud-config.js`, the five pages, `bundle-resources.js`, `lib/analytics.js`, `autosave.js`, `submit-handoff.js`, `pwa.js`, `diya-gl.css`, a new module for the mode; `web/browser-tests/serve.js` and the `diya-gl-*` browser tests |
 | register | TD64 (the engine's part), then LIC1's D1 for P4 | Sonnet | `app/lib/ixbrl-accounts.js`, `app/lib/ixbrl-summary-book.js`, `app/test/fixtures/ixbrl/`, `app/test/ixbrl-*.test.js`, the tests that quote the fixtures |
 | licence | LIC1's P-1 to P-4 | Sonnet | `NOTICE`, `LICENSING.md`, `references.html`, `articles/time-to-pay.md` and `.html` |
 
@@ -96,20 +88,12 @@ The five `register-*.xhtml` files are the same bytes in both repositories. Both 
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `behaviour-tests/spreadsheets.behaviour.test.js`, the native sign-in steps of `.github/workflows/deploy.yml` |
-| offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-runner.mjs`, `scripts/build-diya-gl-bundle.mjs`, `diya-gl-pwa.browser.test.js` |
+| landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `infra/main/resources/diya-gl-security-headers.json`, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `web/unit-tests/seo-validation.test.js`, `behaviour-tests/spreadsheets.behaviour.test.js`, the sign-in steps of `.github/workflows/deploy.yml` |
+| offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-diya-gl-bundle.mjs` and the `build-stamp.js` that it writes, `diya-gl-pwa.browser.test.js` |
 
-The offline batch removes the precache entries of the files that the landing batch deletes. State: pending.
+No file of one batch is in the other. State: pending.
 
-**W3**
-
-| Batch | Tasks in order | Model | Files the batch owns |
-|---|---|---|---|
-| bridge | EDG10 | Opus | `submit-handoff.js`, `shell.js`, their browser tests |
-
-State: pending.
-
-**W4 (look wave)**
+**W3 (look wave)**
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
@@ -127,15 +111,15 @@ State: pending.
 
 Before the push:
 
-- Custom response headers policies: the quota is 50 in submit-ci and in submit-prod, and they hold 3 and 10 (read 2026-12-22). Each Submit set makes seven, and EDG1 adds one.
-- Turn on GitHub Pages for the spreadsheets repository with the workflow as its source (operator, 2026-12-22).
+- Turn on GitHub Pages for the spreadsheets repository with a workflow as its source (operator, 2026-12-22): `gh api -X POST repos/diy-accounting-uk/spreadsheets.diyaccounting.co.uk/pages -f build_type=workflow`. The site publishes only from `main`, so its proof is on prod.
 
 1. Push `claude/raven-set` in spreadsheets, then in submit, and open one pull request each. A Submit ci set fronts `ci.diya-gl.co.uk`'s distribution, so the spreadsheets ci deploy goes first and no other spreadsheets branch deploys until submit's ci proofs pass.
 2. ci proofs, inside the ci set's self-destruct delay:
    - EDG1, EDG2: on the ci set, `/accounting/ltd.html` opens a book in Submit's chrome, with no Content Security Policy error and no 404 in the console.
    - EDG4, EDG8: `npm run test:diyaGlBehaviour-ci` and `npm run test:diyaGlSubscriptionBehaviour-ci`, moved to `/accounting/`: save, list, open, delete, and the refusal without Resident Pro. These suites skip on the simulator.
    - EDG6: `npm run test:submitVatBehaviour-ci` passes, and its receipt opens the book under `/accounting/`.
-   - EDG10: a book over the cap crosses from `ci.diya-gl.co.uk`, through the sign-in, to the Accounting page.
+   - EDG2: a person who is signed out follows a `#book=` link from `ci.diya-gl.co.uk`, signs in, and the book is open.
+   - EDG10: a book over 32,768 characters does the same.
    - EDG11: `/accounting/ltd.html` loads offline, and a Submit page outside `/accounting/` never comes from the service worker.
    - SEC16: a dispatch of `restore-drill.yml` on `claude/raven-set`; its summary shows `ci-restore-passes` erased again.
 3. `/auto-merge` with `--merge`: spreadsheets first, then submit at once. Between the two deploys diya-gl.co.uk's save links open a Submit page that does not exist yet. The other order would show Submit's customers the old site with broken paths. diya-gl.co.uk has no known users.
@@ -153,4 +137,4 @@ Before the push:
 
 ## When the set branch fails
 
-Push a prefix: the tip of the last wave whose gates passed. submit W1 without the edge batch needs nothing from the later waves. EDG1 and EDG2 reach prod only with EDG4, because no page links to them before it. EDG10 and EDG11 can leave the set alone.
+Push a prefix: the tip of the last wave whose gates passed. submit W1 without the edge batch needs nothing from the later waves. EDG1 and EDG2 reach prod only with EDG4, because no page links to them before it. EDG11 can leave the set alone.
