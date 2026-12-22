@@ -193,7 +193,7 @@ A new view on the product pages, opened as `se.html?summary=vat&from=2026-04-01&
 
 **Screen 2: the figures, one page.** The period dates at the top, from Submit. One row per business category, each with an amount and, for VAT, a VAT rate. The person can enter the amount with or without VAT ("I have the figures without VAT"). Each row has "Add lines" to split the total into invoices; the row then shows the sum of its lines. A panel on the right (below on a narrow screen) shows the return as it is worked out, box by box. Under the rows: "HMRC asks for a record of each sale and each purchase. Add a line for each invoice when you have them."
 
-**Screen 3: saved.** "Saved on this device" in the header (DGU13 shows this on every view). Three actions: "File with DIY Accounting Submit" (the hand-off of route 2), "Download your DIYA-GL book (.zip)" and "Download as a spreadsheet package (.zip)" (`shell.js:4060-4064`). Below them a box: "Keep this DIYA-GL book in your account with Resident Pro, £39.99 a year." The price comes from the generated config (DGU16). Today it is typed text at `public/cloud.js:623`.
+**Screen 3: saved.** "Saved on this device" in the header (DGU13 shows this on every view). Three actions: "File with DIY Accounting Submit" (the hand-off of route 2), "Download your DIYA-GL book (.zip)" and "Download as a spreadsheet package (.zip)" (`shell.js:4060-4064`). Below them a box: "Keep this DIYA-GL book in your account with Resident Pro, £39.99 a year." The price comes from the generated config (`residentProPrice` in `public/cloud-config.js`).
 
 Each row writes one line to the book, dated the period's last day, or one line per "Add lines" entry with its own date. Each line carries `diya-gl:summary: true` when it is a total (a new line field in `diya-gl-lines-v4.schema.json`).
 
@@ -373,7 +373,6 @@ Left: nothing.
 |---|---|---|---|---|
 | NMK3, NMK6 | DGU1, a saved record per DIYA-GL book | `PLAN_PRODUCT_USABILITY.md` | pulsar, spreadsheets W1 shell | NMK3 saves each summary book as its own record, so it runs after DGU1 |
 | NMK3 | DGU13, the File menu and "Saved on this device" | same | none | Screen 3 uses DGU13's save status when it is on `main`; until then the view shows its own status line |
-| NMK3 | DGU16, the Resident Pro price from the generated config | same | none | The upsell reads the same config; if NMK3 lands first, it adds the generator that DGU16 then reuses |
 | NMK3 | DGU17, the filing step on diya-gl.co.uk | same | none | One filing dialog: route 3's "File with DIY Accounting Submit" opens DGU17's step with the period already chosen |
 | NMK4, NMK6 | DGU18, Submit names the figures it received | same | pulsar, W2 handoff | Same files (`books-import.js`, `auth-url-builder.js`); NMK6's book and id ride in DGU18's sign-in carry |
 | NMK8 | YT19 to YT21, the call to action, the end ask and the end card | `PLAN_GROWTH_YOUTUBE.md` | none | The re-recorded scripts carry YT19 to YT21's steps |

@@ -21,7 +21,7 @@
 
 ## Status
 
-Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; wave set `raven` started on 2026-12-22. EDG3 is on prod since prod-817a02e (PR #996, 2026-12-22), with one prod read left on `NEXT.md`: its metadata shows on no page until EDG4. EDG5 and the video recordings (EDG9) are in `PLAN_PRODUCT_USABILITY.md` (operator, 2026-12-22). Every other task is done: on prod since prod-36d363c (submit PR #997, spreadsheets PR #267) and proved there on 2026-12-22 (`WAVE_SET_RAVEN.md`, "Prod proofs").
+Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; wave set `raven` started on 2026-12-22. EDG3 is on prod since prod-817a02e (PR #996, 2026-12-22), with one prod read left on `NEXT.md`: a saved book that names a company. EDG5 and the video recordings (EDG9) are in `PLAN_PRODUCT_USABILITY.md` (operator, 2026-12-22). Every other task is done: on prod since prod-36d363c (submit PR #997, spreadsheets PR #267) and proved there on 2026-12-22 (`WAVE_SET_RAVEN.md`, "Prod proofs").
 
 ## The decided direction
 

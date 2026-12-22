@@ -17,7 +17,7 @@ Held off the board by the operator (2026-12-21): NMK10 to NMK15 and NMK21 start 
 
 NMK3, NMK4, NMK6 and DGU1, which these tasks build on, are on prod. The Income Tax pages are not listed on prod.
 
-Raven (`WAVE_SET_RAVEN.md`) is on `main` since 2026-12-22. It moved the signed-in diya-gl site to `/accounting/` on Submit and changed `shell.js`, `submit-handoff.js` and the five pages, so read the line numbers of NMK10 and NMK13 again before each starts.
+Raven (`WAVE_SET_RAVEN.md`) is on prod since 2026-12-22. It moved the signed-in diya-gl site to `/accounting/` on Submit and changed `shell.js`, `submit-handoff.js` and the five pages, so read the line numbers of NMK10 and NMK13 again before each starts.
 
 ## The problem
 
