@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod runs deployment prod-817a02e** (main 817a02e741: PR #996, wave set quasar; deploy run 51042838518, live since 2026-12-22 12:04Z). The analytics buckets are in submit-lake (240256170924).
-**ci**: no ci set stands: `destroy-ci.yml` run 51067528576 removes ci-set1 with `force-last-known-good` (operator, 2026-12-22). The next branch deploy makes a set.
+**ci**: no ci set stands: `destroy-ci.yml` run 51067528576 removed ci-set1 (operator, 2026-12-22). The next branch deploy makes a set.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
