@@ -17,6 +17,8 @@ Status: started 2026-12-15. Held off the board by the operator (2026-12-15): BMN
 
 > Move EDG7's video recordings (giving it a new number) and EDG5 and EDG8 to PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md which should be renamed PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md. (operator, 2026-12-22)
 
+> Add back in EDG8 and keep the books and offline part you called out from EDG2 but split into new tasks (operator, 2026-12-22)
+
 ## Today
 
 The help page (`web/spreadsheets.diyaccounting.co.uk/public/guides/index.html` in the spreadsheets repository, built by `app/lib/help-page.js`, 44 KB) is one long page in this order: search the knowledge base; the cheese shop ladder (a table of L1 to L8, each with a workbook download and a DIYA-GL book that opens on diya-gl.co.uk); the videos; then one block per product (Basic Sole Trader with its Getting Started sections, Self Employed, Company, Taxi Driver, Payslip), each with its videos and a flat list of the manual's sections. The page has no `<details>` element: every list is open at once. Its links go to the product manuals (`guides/se.html` 67 links, `ltd.html` 55, `taxi.html` 54, `bst.html` 52, `bst-getting-started.html` 30, `payslip.html` 22), the downloads and the knowledge base.
@@ -194,7 +196,6 @@ One page per ladder step, `guides/ladder/l1.html` to `l8.html`: the Curdwell Che
 | BMN9 | submit | Publish the four full course videos (playlist "Bookkeeping course") and the per-lesson parts, after the operator's yes; ids into `courses/bookkeeping.index.json` | BMN8 |
 | BMN10 | spreadsheets | Course pages embed each lesson's part video and link the full video; the help page and the course index link the full videos | BMN9 |
 | EDG5 | spreadsheets | Submit's styles on diya-gl.co.uk | EDG2 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`, which changes the same pages |
-| EDG8 | spreadsheets, submit, homebrew-diya-gl | diya-gl.co.uk as the anonymous landing, and its public mentions | EDG2 and EDG4 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` on prod |
 | EDG9 | submit | The videos that show diya-gl.co.uk or the Accounting page, recorded again | EDG4 and EDG6 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` on prod; EDG5, so that they are recorded once |
 
 Each page task's proof: the browser tests for its links and twisties; `visual-review` of its screenshots passes; every link resolves on ci. A task that changes a manual's text also builds its PDF and Word file, keeps every published anchor, and passes the cell and reference tests (`app/test/manual.test.js`).
@@ -220,7 +221,6 @@ The operator, 2026-12-15: "move 2 and 3 into their plans" (group 3). LDF1's ladd
 The direction, the decisions and the facts for these tasks are in `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`.
 
 - [ ] **EDG5. Submit's styles on diya-gl.co.uk.** D1 of the table below (operator, 2026-12-21). **Repository**: spreadsheets. **Model**: Sonnet.
-- [ ] **EDG8. diya-gl.co.uk as the anonymous landing, and its public mentions.** Remove its sign-in, account and Drive saves and its list; the library references to GitHub Pages; the functional mentions to Submit deep links, keeping the anonymous open-from-figures links on diya-gl.co.uk; the MCP links and the AFJ journey checked against this. **Repository**: spreadsheets, submit, homebrew-diya-gl. **Model**: Sonnet.
 - [ ] **EDG9. The videos for the Accounting area.** Record again each video whose scene script names diya-gl.co.uk: `accounting-diya-gl-profit`, `short-diya-gl-books`, `short-submit-return`, `submit-return`, `vat-from-books` and `vat-hmrc-assist` (`videos/*.json`), then their frames, `visual-review`, the upload and the ids in `publish.json`. **Repository**: submit. **Model**: Sonnet.
 
 ### Submit's styles on diya-gl.co.uk too
@@ -230,10 +230,6 @@ The direction, the decisions and the facts for these tasks are in `PLAN_PRODUCT_
 | D1 (recommended) | spreadsheets' build copies Submit's `submit.css` and its tokens from a pinned Submit release, as the marketing site copies each site's tokens | One source; diya-gl.co.uk does not break when Submit changes | A release step keeps them in step |
 | D2 | diya-gl.co.uk links `https://submit.diyaccounting.co.uk/submit.css` live | Always in step | A Submit change can break diya-gl.co.uk with no diya-gl test run |
 | D3 | A shared style package used by both | Clean ownership | A new package to publish and version |
-
-### Public mentions to check (listed in full by EDG8)
-
-The `@diy-accounting-uk/diya-gl` package README and its npm page, `spec.html` and the file format pages, the Homebrew formula's homepage (`homebrew-diya-gl`), the MCP plugin and its public copy (`diya-submit-plugin`), the connector listings (the Claude directory, the ChatGPT app), `videos/publish.json` descriptions, Submit's pages (fact 7 of that plan), the spreadsheets site, the marketing site, sitemaps and Search Console, and the private drafts that will be posted.
 
 ## Held off the board
 

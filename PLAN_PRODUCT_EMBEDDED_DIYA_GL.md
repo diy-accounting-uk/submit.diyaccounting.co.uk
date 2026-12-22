@@ -15,9 +15,11 @@
 
 > Move EDG7's video recordings (giving it a new number) and EDG5 and EDG8 to PLAN_GROWTH_SPREADSHEETS_BETTER_MANUAL.md which should be renamed PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md. (operator, 2026-12-22)
 
+> Add back in EDG8 and keep the books and offline part you called out from EDG2 but split into new tasks (operator, 2026-12-22)
+
 ## Status
 
-Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them. EDG3 is on prod since prod-817a02e (PR #996, 2026-12-22), with one prod read left on `NEXT.md`: its metadata shows on no page until EDG4. EDG5, EDG8 and the video recordings (EDG9) are in `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md` (operator, 2026-12-22).
+Opened 2026-12-21 as options; decided the same day (assertions above). Two sites from one spreadsheets build: diya-gl.co.uk stays as the anonymous landing for one DIYA-GL book, and Submit serves the signed-in web app at `/accounting/` under the nav label "Accounting", by R1. Submit's styles on both (D1). Every decision is made; the tasks stay in this plan until the operator starts them. EDG3 is on prod since prod-817a02e (PR #996, 2026-12-22), with one prod read left on `NEXT.md`: its metadata shows on no page until EDG4. EDG5 and the video recordings (EDG9) are in `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md` (operator, 2026-12-22).
 
 ## The decided direction
 
@@ -26,7 +28,7 @@ Opened 2026-12-21 as options; decided the same day (assertions above). Two sites
 - **Submit, signed in.** `/accounting/` needs sign-in, as `hmrc/receipt/receipts.html` does. A book that fills a form is kept in Submit's browser storage by default, and in the account when the person has Resident Pro. Saving to the account needs Resident Pro; download needs only sign-in.
 - **Spreadsheets builds both.** One build, two modes: the anonymous single-book mode on diya-gl.co.uk and the embedded mode on Submit's origin. The source, the reconciliation against the packages and the tests stay in spreadsheets.
 - **What diya-gl.co.uk loses.** Its own sign-in (the Cognito app client in `cloud-config.js` and `cloud.js`), its save to the account and to Google Drive, and its list of books. No users are known there, so nothing moves.
-- **The hand-off from diya-gl.co.uk to Submit.** The book rides in `#book=` (NMK6), under the 32,768-character cap. A book over the cap needs another way across (for example a message between the diya-gl.co.uk window and the Submit page it opens); EDG2 designs it.
+- **The hand-off from diya-gl.co.uk to Submit.** The book rides in `#book=` (NMK6), under the 32,768-character cap. A book over the cap needs another way across (for example a message between the diya-gl.co.uk window and the Submit page it opens); EDG10 designs and builds it.
 - **Public mentions.** A mention that is a reference to the library (the spec, the file format, the command line) moves to GitHub Pages. A mention that does something links to Submit, except the links that open a book anonymously from figures, which stay on diya-gl.co.uk.
 
 ### R. How the built site reaches Submit
@@ -36,6 +38,10 @@ Opened 2026-12-21 as options; decided the same day (assertions above). Two sites
 | R1 (chosen) | Spreadsheets keeps its bucket and CloudFront distribution, which still answer diya-gl.co.uk; Submit's distribution fronts it at `/accounting/*` (option A1, the origin its `cloudfront.net` name) | A spreadsheets release reaches Submit at once; no cross-account IAM; ci sets front the ci distribution the same way | Two distributions in the path |
 | R2 | Spreadsheets keeps only the bucket; Submit's distribution reads it across accounts (option A2) | One distribution | The spreadsheets bucket policy names Submit's distributions |
 | R3 | Spreadsheets publishes each tested build as a versioned artefact; Submit's deploy copies it into its own bucket | One bucket, one distribution, one deploy to reason about | A diya-gl change reaches people only with a Submit deploy; two repositories' release timing coupled |
+
+### Public mentions to check (listed in full by EDG8)
+
+The `@diy-accounting-uk/diya-gl` package README and its npm page, `spec.html` and the file format pages, the Homebrew formula's homepage (`homebrew-diya-gl`), the MCP plugin and its public copy (`diya-submit-plugin`), the connector listings (the Claude directory, the ChatGPT app), `videos/publish.json` descriptions, Submit's pages (fact 7), the spreadsheets site, the marketing site, sitemaps and Search Console, and the private drafts that will be posted.
 
 ## Facts (read 2026-12-21)
 
@@ -93,8 +99,11 @@ Links in Submit for a signed-in person go to the Accounting area; links that rea
 ## Tasks (held until the decisions)
 
 - [ ] **EDG1. The serving path (R1).** In Submit's `EdgeStack`, the `/accounting/*` behaviour with caching off and a CloudFront Function that removes the prefix, its origin the spreadsheets distribution by its `cloudfront.net` name (prod's for prod, ci's for each ci set), read from a spreadsheets stack output or an SSM parameter; `DiyaGlSiteStack` keeps its bucket, its distribution and the diya-gl.co.uk names. **Repository**: submit. **Model**: Opus.
-- [ ] **EDG2. Two modes of one diya-gl build.** Embedded on Submit's origin: Submit's chrome, styles and session, the list of books, root paths checked under the prefix, the service worker's scope. Anonymous on diya-gl.co.uk: one book, no sign-in, every save a deep link to `/accounting/` carrying the book, every filing link to Submit; the way across for a book over the fragment cap. **Repository**: spreadsheets. **Model**: Opus.
+- [ ] **EDG2. Two modes of one diya-gl build.** Embedded on Submit's origin: Submit's chrome, styles and session, the list of books, root paths checked under the prefix. Anonymous on diya-gl.co.uk: one book, no sign-in, every save a deep link to `/accounting/` carrying the book, every filing link to Submit. **Repository**: spreadsheets. **Model**: Opus.
 - [ ] **EDG3. Book metadata for the Accounting page.** The period is stored already (fact 5). Add the company name and the saving place (the client that saved: diya-gl.co.uk, the MCP tools, Submit), read from the book or the request at save time, and return the period, the company and the saving place from the list route. **Repository**: submit, spreadsheets. **Model**: Sonnet.
 - [ ] **EDG4. The Accounting page and its nav link.** Signed in; the table, the downloads, "Start a new DIYA-GL book"; Welsh copy. **Repository**: submit. **Model**: Sonnet.
 - [ ] **EDG6. Links prefer the Accounting area.** The 27 files of fact 7, by the rule in E. **Repository**: submit. **Model**: Sonnet.
+- [ ] **EDG8. diya-gl.co.uk as the anonymous landing, and its public mentions.** Remove its sign-in, account and Drive saves and its list; the library references to GitHub Pages; the functional mentions to Submit deep links, keeping the anonymous open-from-figures links on diya-gl.co.uk; the MCP links and the AFJ journey checked against this. **Repository**: spreadsheets, submit, homebrew-diya-gl. **Model**: Sonnet.
+- [ ] **EDG10. A DIYA-GL book too big for a link crosses to Submit.** The way from diya-gl.co.uk to `/accounting/` for a book over the 32,768-character cap of `#book=`, for example a message between the diya-gl.co.uk window and the Submit page it opens. The book survives the sign-in, as a book in a link does. **Follows**: EDG2, EDG4. **Repository**: spreadsheets, submit. **Model**: Opus.
+- [ ] **EDG11. Offline use under `/accounting/`.** The service worker's scope and its caches under the prefix (`sw.js` has `SCOPE_PATH = "/"`), so that it serves the embedded pages offline and never answers for the rest of Submit. Until it lands, the embedded mode registers no service worker. **Follows**: EDG1, EDG2. **Repository**: spreadsheets. **Model**: Sonnet.
 - [ ] **EDG7. Guide and screenshots.** The definition of done for anything a person sees, without the video recordings, which are EDG9 of `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. **Repository**: submit. **Model**: Sonnet.
