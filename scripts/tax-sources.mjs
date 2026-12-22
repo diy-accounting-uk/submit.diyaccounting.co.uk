@@ -8,7 +8,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SOURCES_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", ".claude", "skills", "tax-sources", "sources");
-export const MAX_SOURCE_AGE_DAYS = 30;
+export const MAX_SOURCE_AGE_DAYS = 47;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

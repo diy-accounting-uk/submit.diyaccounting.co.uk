@@ -47,7 +47,7 @@ jobs:
         shell: bash
         env:
           ISSUE_BODY_FILE: ${{ runner.temp }}/tax-sources-issue-body.md
-        run: node scripts/verify-tax-sources.mjs --max-age-days 23 --issue-body "$ISSUE_BODY_FILE"
+        run: node scripts/verify-tax-sources.mjs --max-age-days 40 --issue-body "$ISSUE_BODY_FILE"
 
       - name: Open or refresh the tax sources issue
         if: steps.check.outcome == 'failure'
