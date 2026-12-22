@@ -107,8 +107,9 @@ export function visibleBox(box, clippers, bars) {
 }
 
 // What visibleBox needs from the page: the target's box, its clipping ancestors with the viewport,
-// and the elements fixed or stuck by their top edge that are not the target or inside it (a cell
-// stuck to the left edge of a scrolled table is not a bar).
+// and the elements fixed or stuck by their top edge that are not the target, inside it (a cell
+// stuck to the left edge of a scrolled table is not a bar) or around it (the full-screen layer a
+// dialog box sits in is not a bar).
 async function boxesOnPage(page, selector) {
   return page.evaluate((cssSelector) => {
     const asBox = (rect) => ({ left: rect.left, top: rect.top, width: rect.width, height: rect.height });
@@ -121,7 +122,7 @@ async function boxesOnPage(page, selector) {
     }
     const bars = [...document.querySelectorAll("body *")]
       .filter((element) => {
-        if (target.contains(element)) return false;
+        if (target.contains(element) || element.contains(target)) return false;
         const style = getComputedStyle(element);
         return ["fixed", "sticky"].includes(style.position) && style.top !== "auto";
       })

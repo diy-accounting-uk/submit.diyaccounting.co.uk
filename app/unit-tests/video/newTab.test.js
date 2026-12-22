@@ -7,19 +7,23 @@
 // address, closes the browser's tab, opens the address in a prepared page of its own, and later
 // comes back to the page the click was made on. A script may mark only a click so.
 
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect, vi, afterEach } from "vitest";
 import { clickOpeningTab, openFollowedTab, returnFromTab, NewTabError } from "../../../scripts/lib/video/newTab.js";
 import { validateScript } from "../../../scripts/lib/video/scriptSchema.js";
 
 const BOOK_URL = "https://ci.diya-gl.co.uk/?book=abc#start";
 
-function openedTab(url) {
+// The recorder reads the tab's address inside the page, so the fake runs that read here, against
+// the document's navigation entry. rewrittenTo is the address the page has given itself since.
+function openedTab(url, { rewrittenTo = url } = {}) {
   let current = "about:blank";
   return {
     url: () => current,
     waitForURL: vi.fn(async () => {
-      current = url;
+      current = rewrittenTo;
+      vi.spyOn(performance, "getEntriesByType").mockImplementation((type) => (type === "navigation" ? [{ name: url }] : []));
     }),
+    evaluate: async (read) => read(),
     close: vi.fn(async () => {}),
   };
 }
@@ -42,6 +46,8 @@ function contextOpening(tab) {
   };
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("clickOpeningTab", () => {
   test("answers the click's result and the address the tab opened, and closes that tab", async () => {
     const tab = openedTab(BOOK_URL);
@@ -49,6 +55,14 @@ describe("clickOpeningTab", () => {
     const followed = await clickOpeningTab(context, context.click);
     expect(followed).toEqual({ result: { waitMs: 12 }, url: BOOK_URL });
     expect(tab.close).toHaveBeenCalledOnce();
+  });
+
+  test("answers the address the tab was opened with when the page has rewritten it", async () => {
+    const opened = "https://submit.example/hmrc/vat/submitVat.html#books=abc";
+    const tab = openedTab(opened, { rewrittenTo: "https://submit.example/hmrc/vat/submitVat.html" });
+    const context = contextOpening(tab);
+    const followed = await clickOpeningTab(context, context.click);
+    expect(followed.url).toBe(opened);
   });
 
   test("waits for the tab before the click, so a tab that opens at once is not missed", async () => {
@@ -80,7 +94,7 @@ describe("clickOpeningTab", () => {
   });
 
   test("fails when the tab never gets an address", async () => {
-    const tab = { url: () => "about:blank", waitForURL: async () => {}, close: vi.fn(async () => {}) };
+    const tab = { url: () => "about:blank", waitForURL: async () => {}, evaluate: async () => "about:blank", close: vi.fn(async () => {}) };
     const context = { waitForEvent: async () => tab };
     await expect(clickOpeningTab(context, async () => ({ waitMs: 0 }))).rejects.toThrow("the tab the click opened has no address");
     expect(tab.close).toHaveBeenCalledOnce();
