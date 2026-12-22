@@ -75,11 +75,12 @@ No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts tab
 
 State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, erasure garnet, snapshot harbour, assist indigo, locks jasper, videos cyclone, rec1 kestrel, rec2 lantern, rec3 maple, rec5 nimbus, rec6 onyx, books-meta pebble; donate mistral and receipt jetty (spreadsheets). Integrators: anvil (submit), mistral after TD61 (spreadsheets). Branch: `claude/quasar-w01` in each repository.
 
-Restart state, 2026-12-21 23:58Z. `claude/quasar-w01` (submit) at 3908383d45, not on origin; its tree equals `claude/anvil-integrate-encode`.
-- Landed: TD55 (0cadf42244, 06ba6e690c), TD58 (66b157d74a), SEC13 (2b783afdeb), SEC15 (0ba5048dbd), EDG3 (b0ebcedc1a), CMP5F (c336ed3a39, 1f98a5bad3), TD51 (f7528d0aa7), the narration level (3908383d45).
-- Recorded and reviewed, for the assembly: REC4 (`claude/cyclone-rec4`, fd0bf67f90) and REC5 (`claude/nimbus-rec5`, f2a905e95f). Each branch's `docs-out/` holds the mp4 and the `publish.json` entry.
-- Building: cyclone `frames`; kestrel `rec1-b`; lantern `rec2-b`; maple `rec3-b`; onyx `rec6`; jasper `td57`, then `td60`; mistral `td61`; jetty `nmk19-proof`, then `register-wording`. Their ci credentials end at about 00:40Z.
-- TD56, changed by the operator (2026-12-21): HMRC Assist for VAT goes off on ci and proxy. With indigo as `vat-assist-off`.
+Restart state, 2026-12-22 00:25Z. `claude/quasar-w01` (submit) at daa13af619, not on origin; its tree equals `claude/anvil-integrate-rec2`.
+- Landed: TD55 (0cadf42244, 06ba6e690c), TD58 (66b157d74a), SEC13 (2b783afdeb), SEC15 (0ba5048dbd), EDG3 (b0ebcedc1a), CMP5F (c336ed3a39, 1f98a5bad3), TD51 (f7528d0aa7), the narration level (3908383d45), REC1 (77fa30ebe0), REC3 (ad09881f31), REC5 (89f98c6e20), TD56 (cbf2ebcf88), REC2 (daa13af619).
+- With anvil: `integrate-frames` (LOOK3, YT4, NMK8, YT3, REC4 and the frames cut again), then `integrate-clip-names` (a voice clip is named by its text).
+- Building: onyx `rec6-b` (REC6 is recorded; three frames and two recorder faults); jasper `td57`, then `td60`; lantern `raw-time`; cyclone `clip-proof`; mistral `td61` (run 5 of 5 of the unit tier); jetty `nmk19-proof` and `register-wording`.
+- Then: anvil runs the rolling gate on its newest head; mistral integrates `td61`, `nmk19-proof` and `register-wording` and runs the full router once.
+- The six recordings wait for the YouTube quota (08:00Z). Their mp4 files are under `docs-out/` of `refs/remotes/cloud-kestrel/claude/kestrel-rec1-b`, `cloud-lantern/claude/lantern-rec2-b`, `cloud-maple/claude/maple-rec3-b`, `cloud-cyclone/claude/cyclone-rec4`, `cloud-nimbus/claude/nimbus-rec5` and `cloud-onyx/claude/onyx-rec6`. TD44 deletes those refs, so it runs after the uploads. Write each new videoId, the sourceRun and pipelineVersion 11 into both `publish.json` copies in one commit, then push.
 
 ## Gates
 

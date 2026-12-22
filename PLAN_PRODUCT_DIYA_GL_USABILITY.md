@@ -3,7 +3,7 @@
 
 # PLAN: diya-gl.co.uk usability
 
-**Status**: held off the board by the operator (2026-12-17); no task starts or goes on `NEXT.md` until the operator says so. Not yet reviewed by `plan-review-loop`. DGU1 (spreadsheets PR #259, 2dd01884b) and DGU18 (submit PR #980, d1523731f) are on main (2026-12-21); no wave set carries the other DGU tasks (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped). DGU19 waits on GLP14. DGU24 to DGU26 are on `NEXT.md` (operator, 2026-12-21: "propose improvements which we will board").
+**Status**: held off the board by the operator (2026-12-17); no task starts or goes on `NEXT.md` until the operator says so. Not yet reviewed by `plan-review-loop`. DGU1 (spreadsheets PR #259, 2dd01884b) and DGU18 (submit PR #980, d1523731f) are on main (2026-12-21); no wave set carries the other DGU tasks (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped). DGU19 waits on GLP14. DGU24 to DGU26 are done (spreadsheets PR #263 d09b60d20 and PR #264 489811924, live 2026-12-21).
 
 Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. `public/` is `web/diya-gl.co.uk/public/`. Line numbers are at spreadsheets `a61c09ce1` (checked 2026-12-19; of the files the tasks name, only `public/products/ltd.js` moved since `6c6438067`). Screenshots are in `../private.diyaccounting.co.uk/engineering/submit/evidence/diya-gl-usability/`, named by their number (E01 to E21).
 
