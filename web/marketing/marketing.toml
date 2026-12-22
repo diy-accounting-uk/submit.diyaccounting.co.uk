@@ -399,7 +399,7 @@ If you want to keep going, it is 99p a month, and you can cancel any time. {link
 
     [[sections.sets.screenshots]]
     file = "brand/packs/submit-vat/vat-form.png"
-    alt = "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet"
+    alt = "The VAT return page: the VAT registration number and the period of the return"
     source = "the listing pack screenshot of hmrc/vat/submitVat.html, signed in on the simulator"
 
   [[sections.sets]]
@@ -1501,7 +1501,7 @@ videos = ["sign-in", "tour", "submit-return", "file-micro-entity-accounts"]
   source = "submit"
   page = "hmrc/vat/submitVat.html"
   signedIn = true
-  alt = "The VAT return page, where the nine boxes are typed in or filled from a spreadsheet"
+  alt = "The VAT return page, where the nine boxes fill from a spreadsheet or a DIYA-GL book"
 
   [[listingProduct.screenshots]]
   id = "micro-entity"
@@ -1556,14 +1556,14 @@ videos = ["view-obligations", "hmrc-authorise", "assistant-vat-handoff", "submit
   source = "submit"
   page = "hmrc/vat/submitVat.html"
   signedIn = true
-  alt = "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet"
+  alt = "The VAT return page: the VAT registration number and the period of the return"
 
   [[listingProduct.screenshots]]
   id = "nine-boxes"
   source = "submit"
   page = "hmrc/vat/submitVat.html"
   signedIn = true
-  scrollTo = "#vatDueSales"
+  scrollTo = "#vatBoxes table"
   alt = "The nine boxes of the VAT return, each with what it holds"
 
   [[listingProduct.screenshots]]

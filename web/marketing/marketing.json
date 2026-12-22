@@ -384,7 +384,7 @@
           "screenshots": [
             {
               "file": "brand/packs/submit-vat/vat-form.png",
-              "alt": "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet",
+              "alt": "The VAT return page: the VAT registration number and the period of the return",
               "source": "the listing pack screenshot of hmrc/vat/submitVat.html, signed in on the simulator",
               "width": 1270,
               "height": 760
@@ -1841,7 +1841,7 @@
           "source": "submit",
           "page": "hmrc/vat/submitVat.html",
           "signedIn": true,
-          "alt": "The VAT return page, where the nine boxes are typed in or filled from a spreadsheet",
+          "alt": "The VAT return page, where the nine boxes fill from a spreadsheet or a DIYA-GL book",
           "file": "brand/packs/submit/vat-form.png"
         },
         {
@@ -2016,7 +2016,7 @@
           "source": "submit",
           "page": "hmrc/vat/submitVat.html",
           "signedIn": true,
-          "alt": "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet",
+          "alt": "The VAT return page: the VAT registration number and the period of the return",
           "file": "brand/packs/submit-vat/vat-form.png"
         },
         {
@@ -2024,7 +2024,7 @@
           "source": "submit",
           "page": "hmrc/vat/submitVat.html",
           "signedIn": true,
-          "scrollTo": "#vatDueSales",
+          "scrollTo": "#vatBoxes table",
           "alt": "The nine boxes of the VAT return, each with what it holds",
           "file": "brand/packs/submit-vat/nine-boxes.png"
         },
