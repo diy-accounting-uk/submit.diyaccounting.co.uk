@@ -849,6 +849,24 @@ public class EdgeStack extends Stack {
                         .autoPublish(true)
                         .build();
 
+        // The DIYA-GL site compresses only for a request that carries Accept-Encoding, and CloudFront
+        // forwards that header when the cache policy has gzip or Brotli on, which needs a TTL above 0.
+        // One second keeps a new release of that site visible at once. The site is static, and no
+        // cookie, header or query string of the viewer is in the key or reaches it from this policy.
+        CachePolicy accountingCachePolicy = CachePolicy.Builder.create(
+                        this, props.resourceNamePrefix() + "-AccountingCP")
+                .cachePolicyName(props.resourceNamePrefix() + "-accounting-cp")
+                .comment("Forwards Accept-Encoding to the DIYA-GL site and keeps an answer for at most a second")
+                .minTtl(software.amazon.awscdk.Duration.seconds(0))
+                .defaultTtl(software.amazon.awscdk.Duration.seconds(0))
+                .maxTtl(software.amazon.awscdk.Duration.seconds(1))
+                .queryStringBehavior(software.amazon.awscdk.services.cloudfront.CacheQueryStringBehavior.none())
+                .headerBehavior(software.amazon.awscdk.services.cloudfront.CacheHeaderBehavior.none())
+                .cookieBehavior(software.amazon.awscdk.services.cloudfront.CacheCookieBehavior.none())
+                .enableAcceptEncodingGzip(true)
+                .enableAcceptEncodingBrotli(true)
+                .build();
+
         // The DIYA-GL web app, from its own site. That site is another CloudFront distribution, which
         // answers only its own host name, so the origin request policy must not forward the viewer's Host.
         BehaviorOptions accountingBehaviorOptions = BehaviorOptions.builder()
@@ -856,7 +874,7 @@ public class EdgeStack extends Stack {
                         .protocolPolicy(OriginProtocolPolicy.HTTPS_ONLY)
                         .build())
                 .allowedMethods(AllowedMethods.ALLOW_GET_HEAD_OPTIONS)
-                .cachePolicy(CachePolicy.CACHING_DISABLED)
+                .cachePolicy(accountingCachePolicy)
                 .originRequestPolicy(OriginRequestPolicy.CORS_S3_ORIGIN)
                 .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
                 .responseHeadersPolicy(webResponseHeadersPolicy)
@@ -864,6 +882,7 @@ public class EdgeStack extends Stack {
                         .function(accountingPrefixFunction)
                         .eventType(FunctionEventType.VIEWER_REQUEST)
                         .build()))
+                .compress(true)
                 .build();
 
         // Create a custom cache policy for test reports and docs with short TTL

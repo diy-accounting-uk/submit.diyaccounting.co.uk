@@ -670,7 +670,7 @@ class EdgeStackTest {
                                         "HeadersConfig",
                                         Map.of("HeaderBehavior", "none"))))))));
         assertEquals(3600, EdgeStack.PUBLIC_REGISTER_CACHE_MAX_TTL_SECONDS);
-        template.resourceCountIs("AWS::CloudFront::CachePolicy", 4);
+        template.resourceCountIs("AWS::CloudFront::CachePolicy", 5);
         template.resourceCountIs("AWS::CloudFront::ResponseHeadersPolicy", 7);
 
         String deadlinesPolicyId = template.findResources("AWS::CloudFront::ResponseHeadersPolicy").entrySet().stream()
@@ -1260,12 +1260,44 @@ class EdgeStackTest {
     }
 
     @Test
-    void accountingPathsAreNotCachedKeepTheWebHeadersAndNeverForwardThisSitesHost() {
+    @SuppressWarnings("unchecked")
+    void accountingPathsForwardAcceptEncodingAndKeepAnAnswerForAtMostASecondWithNothingOfTheViewerInTheKey() {
+        Template template = Template.fromStack(synthEdgeStack());
+        Map<String, Object> behaviour = behaviourOf(distributionConfig(template), "/accounting/*");
+        String policyId = (String) ((Map<String, Object>) behaviour.get("CachePolicyId")).get("Ref");
+        Map<String, Object> policy =
+                (Map<String, Object>) ((Map<String, Object>) template.findResources("AWS::CloudFront::CachePolicy")
+                                .get(policyId)
+                                .get("Properties"))
+                        .get("CachePolicyConfig");
+
+        assertEquals(true, behaviour.get("Compress"));
+        assertEquals(
+                List.of(0, 0, 1),
+                Stream.of("MinTTL", "DefaultTTL", "MaxTTL")
+                        .map(name -> ((Number) policy.get(name)).intValue())
+                        .toList());
+        assertEquals(
+                Map.of(
+                        "EnableAcceptEncodingGzip",
+                        true,
+                        "EnableAcceptEncodingBrotli",
+                        true,
+                        "CookiesConfig",
+                        Map.of("CookieBehavior", "none"),
+                        "HeadersConfig",
+                        Map.of("HeaderBehavior", "none"),
+                        "QueryStringsConfig",
+                        Map.of("QueryStringBehavior", "none")),
+                policy.get("ParametersInCacheKeyAndForwardedToOrigin"));
+    }
+
+    @Test
+    void accountingPathsKeepTheWebHeadersAndNeverForwardThisSitesHost() {
         Map<String, Object> config = distributionConfig(Template.fromStack(synthEdgeStack()));
         Map<String, Object> behaviour = behaviourOf(config, "/accounting/*");
 
-        // The managed policies CachingDisabled and CORS-S3Origin; the second forwards no Host.
-        assertEquals("4135ea2d-6df8-44a3-9df3-4b5a84be39ad", behaviour.get("CachePolicyId"));
+        // The managed policy CORS-S3Origin, which forwards no Host.
         assertEquals("88a5eaf4-2fd4-4709-b370-b4c650ea3fcf", behaviour.get("OriginRequestPolicyId"));
         assertEquals(
                 ((Map<?, ?>) config.get("DefaultCacheBehavior")).get("ResponseHeadersPolicyId"),
