@@ -227,6 +227,7 @@ import { dotenvConfigIfNotBlank, validateEnv } from "../lib/env.js";
 import { context, createLogger } from "../lib/logger.js";
 import { detectVendorPublicIp } from "../lib/buildFraudHeaders.js";
 import { jsonErrorHandler } from "../lib/jsonErrorHandler.js";
+import { fetchWithTimeout } from "../lib/httpFetch.js";
 
 const logger = createLogger({ source: "app/bin/server.js" });
 
@@ -457,6 +458,21 @@ app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {
 // Every video's short link is one page, as the edge's page router serves it.
 app.get(/^\/go\/[^.]*$/, (req, res) => {
   res.sendFile(path.join(__dirname, "../../web/public", "go/index.html"));
+});
+
+// Every path under /accounting/ except the Accounting page itself is the DIYA-GL site's, as the
+// /accounting/* CloudFront behaviour sends it. The path joins the base as text, because URL
+// resolution would read a path that starts with // as another host.
+app.get(/^\/accounting\/(?!(?:index\.html)?$)/, async (req, res) => {
+  res.locals.loggedPath = "/accounting/{diyaGlPath}";
+  validateEnv(["DIYA_GL_BASE_URL"]);
+  const url = process.env.DIYA_GL_BASE_URL.replace(/\/$/, "") + req.path.slice("/accounting".length);
+  const { response } = await fetchWithTimeout(url, { redirect: "manual" });
+  for (const name of ["content-type", "cache-control", "last-modified", "location"]) {
+    const value = response.headers.get(name);
+    if (value) res.setHeader(name, value);
+  }
+  res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
 });
 
 app.use(express.static(path.join(__dirname, "../../web/public"), { dotfiles: "allow" }));

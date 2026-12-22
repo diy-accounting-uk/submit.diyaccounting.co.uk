@@ -46,6 +46,7 @@ import software.amazon.awscdk.services.cloudfront.AllowedMethods;
 import software.amazon.awscdk.services.cloudfront.BehaviorOptions;
 import software.amazon.awscdk.services.cloudfront.CachePolicy;
 import software.amazon.awscdk.services.cloudfront.Distribution;
+import software.amazon.awscdk.services.cloudfront.FileCodeOptions;
 import software.amazon.awscdk.services.cloudfront.FunctionAssociation;
 import software.amazon.awscdk.services.cloudfront.FunctionCode;
 import software.amazon.awscdk.services.cloudfront.FunctionEventType;
@@ -217,7 +218,7 @@ public class EdgeStack extends Stack {
         // The web pages that the publish step deploys; the page router lists their .html files.
         String docRootPath();
 
-        // The directory that holds the page router CloudFront Function, pageRouter.js.
+        // The directory that holds the CloudFront Functions, pageRouter.js and accountingPrefix.js.
         String edgeFunctionAssetPath();
 
         // The AWSCURRENT version of the origin verify secret in us-east-1, from the deploy
@@ -832,6 +833,39 @@ public class EdgeStack extends Stack {
                 .compress(true)
                 .build();
 
+        // The DIYA-GL site keeps its pages at its root, so this function takes /accounting off the path.
+        software.amazon.awscdk.services.cloudfront.Function accountingPrefixFunction =
+                software.amazon.awscdk.services.cloudfront.Function.Builder.create(
+                                this, props.resourceNamePrefix() + "-AccountingPrefix")
+                        .functionName(props.resourceNamePrefix() + "-accounting-prefix")
+                        .comment("Removes /accounting from the path before the DIYA-GL origin")
+                        .runtime(FunctionRuntime.JS_2_0)
+                        .code(FunctionCode.fromFile(FileCodeOptions.builder()
+                                .filePath(Paths.get(props.edgeFunctionAssetPath(), "accountingPrefix.js")
+                                        .toAbsolutePath()
+                                        .normalize()
+                                        .toString())
+                                .build()))
+                        .autoPublish(true)
+                        .build();
+
+        // The DIYA-GL web app, from its own site. That site is another CloudFront distribution, which
+        // answers only its own host name, so the origin request policy must not forward the viewer's Host.
+        BehaviorOptions accountingBehaviorOptions = BehaviorOptions.builder()
+                .origin(HttpOrigin.Builder.create("prod".equals(props.envName()) ? "diya-gl.co.uk" : "ci.diya-gl.co.uk")
+                        .protocolPolicy(OriginProtocolPolicy.HTTPS_ONLY)
+                        .build())
+                .allowedMethods(AllowedMethods.ALLOW_GET_HEAD_OPTIONS)
+                .cachePolicy(CachePolicy.CACHING_DISABLED)
+                .originRequestPolicy(OriginRequestPolicy.CORS_S3_ORIGIN)
+                .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
+                .responseHeadersPolicy(webResponseHeadersPolicy)
+                .functionAssociations(List.of(FunctionAssociation.builder()
+                        .function(accountingPrefixFunction)
+                        .eventType(FunctionEventType.VIEWER_REQUEST)
+                        .build()))
+                .build();
+
         // Create a custom cache policy for test reports and docs with short TTL
         CachePolicy testsAndDocsCachePolicy = CachePolicy.Builder.create(this, props.resourceNamePrefix() + "-TestsCP")
                 .cachePolicyName(props.resourceNamePrefix() + "-tests-cp")
@@ -1036,6 +1070,11 @@ public class EdgeStack extends Stack {
                         fraudPreventionHeadersPolicy,
                         apiOriginHeaders,
                         dueCalendarCachePolicy));
+        // The Accounting page is this site's own, and every other path under /accounting/ is the DIYA-GL
+        // site's. All three come before *.md, which would take a Markdown file under /accounting/.
+        orderedBehaviors.put("/accounting/", localBehaviorOptions);
+        orderedBehaviors.put("/accounting/index.html", localBehaviorOptions);
+        orderedBehaviors.put("/accounting/*", accountingBehaviorOptions);
         orderedBehaviors.putAll(additionalBehaviors);
         infof("Added cached API Gateway behaviors for the public company deadlines lookup and register read");
 

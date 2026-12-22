@@ -1185,10 +1185,10 @@ class EdgeStackTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void pageRouterRunsOnTheViewerRequestOfTheDefaultBehaviourAndOnNoOtherBehaviour() {
+    void pageRouterRunsOnTheViewerRequestOfTheDefaultBehaviourAndTheAccountingPageOnly() {
         Template template = Template.fromStack(synthEdgeStack());
 
-        template.resourceCountIs("AWS::CloudFront::Function", 1);
+        template.resourceCountIs("AWS::CloudFront::Function", 2);
         template.hasResourceProperties(
                 "AWS::CloudFront::Function",
                 Match.objectLike(Map.of(
@@ -1205,14 +1205,115 @@ class EdgeStackTest {
         assertEquals(1, associations.size());
         assertEquals("viewer-request", associations.get(0).get("EventType"));
         for (Map<String, Object> behaviour : (List<Map<String, Object>>) config.get("CacheBehaviors")) {
-            assertFalse(
-                    behaviour.containsKey("FunctionAssociations"),
-                    behaviour.get("PathPattern") + " runs a CloudFront Function");
+            String pathPattern = (String) behaviour.get("PathPattern");
+            if (List.of("/accounting/", "/accounting/index.html").contains(pathPattern)) {
+                assertEquals(associations, behaviour.get("FunctionAssociations"), pathPattern);
+            } else if (!"/accounting/*".equals(pathPattern)) {
+                assertFalse(behaviour.containsKey("FunctionAssociations"), pathPattern + " runs a CloudFront Function");
+            }
             assertFalse(
                     behaviour.containsKey("LambdaFunctionAssociations"),
                     behaviour.get("PathPattern") + " runs a Lambda@Edge function");
         }
         assertFalse(defaultBehaviour.containsKey("LambdaFunctionAssociations"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map.Entry<String, Map<String, Object>> edgeFunction(
+            final Template template, final String nameSuffix) {
+        String name = SubmitSharedNames.forDocs().appResourceNamePrefix + nameSuffix;
+        return template.findResources("AWS::CloudFront::Function").entrySet().stream()
+                .filter(entry ->
+                        name.equals(((Map<String, Object>) entry.getValue().get("Properties")).get("Name")))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> behaviourOf(final Map<String, Object> config, final String pathPattern) {
+        return ((List<Map<String, Object>>) config.get("CacheBehaviors"))
+                .stream()
+                        .filter(behaviour -> pathPattern.equals(behaviour.get("PathPattern")))
+                        .findFirst()
+                        .orElseThrow();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void accountingPathsReachTheDiyaGlSiteOfTheEnvironmentOverHttpsWithNoCustomHeader() {
+        for (var expected : Map.of("prod", "diya-gl.co.uk", "ci", "ci.diya-gl.co.uk", "docs", "ci.diya-gl.co.uk")
+                .entrySet()) {
+            Map<String, Object> config =
+                    distributionConfig(Template.fromStack(synthEdgeStack(expected.getKey(), "11111111-2222")));
+            Object originId = behaviourOf(config, "/accounting/*").get("TargetOriginId");
+            Map<String, Object> origin = ((List<Map<String, Object>>) config.get("Origins"))
+                    .stream()
+                            .filter(candidate -> originId.equals(candidate.get("Id")))
+                            .findFirst()
+                            .orElseThrow();
+
+            assertEquals(expected.getValue(), origin.get("DomainName"), expected.getKey());
+            assertEquals(
+                    "https-only", ((Map<String, Object>) origin.get("CustomOriginConfig")).get("OriginProtocolPolicy"));
+            assertFalse(origin.containsKey("OriginCustomHeaders"), "the DIYA-GL site gets no origin verify header");
+        }
+    }
+
+    @Test
+    void accountingPathsAreNotCachedKeepTheWebHeadersAndNeverForwardThisSitesHost() {
+        Map<String, Object> config = distributionConfig(Template.fromStack(synthEdgeStack()));
+        Map<String, Object> behaviour = behaviourOf(config, "/accounting/*");
+
+        // The managed policies CachingDisabled and CORS-S3Origin; the second forwards no Host.
+        assertEquals("4135ea2d-6df8-44a3-9df3-4b5a84be39ad", behaviour.get("CachePolicyId"));
+        assertEquals("88a5eaf4-2fd4-4709-b370-b4c650ea3fcf", behaviour.get("OriginRequestPolicyId"));
+        assertEquals(
+                ((Map<?, ?>) config.get("DefaultCacheBehavior")).get("ResponseHeadersPolicyId"),
+                behaviour.get("ResponseHeadersPolicyId"));
+        assertEquals("redirect-to-https", behaviour.get("ViewerProtocolPolicy"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void accountingPageIsThisSitesOwnAndComesBeforeTheDiyaGlPathsWhichComeBeforeMarkdown() {
+        Map<String, Object> config = distributionConfig(Template.fromStack(synthEdgeStack()));
+        List<String> patterns = ((List<Map<String, Object>>) config.get("CacheBehaviors"))
+                .stream()
+                        .map(behaviour -> (String) behaviour.get("PathPattern"))
+                        .toList();
+
+        int first = patterns.indexOf("/accounting/");
+        assertEquals(
+                List.of("/accounting/", "/accounting/index.html", "/accounting/*"), patterns.subList(first, first + 3));
+        assertTrue(first + 2 < patterns.indexOf("*.md"), "order: " + patterns);
+        Map<String, Object> defaultBehaviour = (Map<String, Object>) config.get("DefaultCacheBehavior");
+        for (String page : List.of("/accounting/", "/accounting/index.html")) {
+            Map<String, Object> behaviour = new java.util.HashMap<>(behaviourOf(config, page));
+            behaviour.remove("PathPattern");
+            assertEquals(defaultBehaviour, behaviour, page);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void accountingPrefixFunctionRunsOnTheViewerRequestOfTheDiyaGlPaths() throws java.io.IOException {
+        Template template = Template.fromStack(synthEdgeStack());
+        var function = edgeFunction(template, "-accounting-prefix");
+        Map<String, Object> properties =
+                (Map<String, Object>) function.getValue().get("Properties");
+
+        assertEquals(
+                java.nio.file.Files.readString(java.nio.file.Path.of("app/functions/edge/accountingPrefix.js")),
+                properties.get("FunctionCode"));
+        assertEquals(true, properties.get("AutoPublish"));
+        assertEquals("cloudfront-js-2.0", ((Map<String, Object>) properties.get("FunctionConfig")).get("Runtime"));
+        assertEquals(
+                List.of(Map.of(
+                        "EventType",
+                        "viewer-request",
+                        "FunctionARN",
+                        Map.of("Fn::GetAtt", List.of(function.getKey(), "FunctionARN")))),
+                behaviourOf(distributionConfig(template), "/accounting/*").get("FunctionAssociations"));
     }
 
     @Test
@@ -1241,11 +1342,8 @@ class EdgeStackTest {
     @SuppressWarnings("unchecked")
     void pageRouterCodeIsWrittenFromThePublishedPagesAndThe404Page() {
         Template template = Template.fromStack(synthEdgeStack());
-        Map<String, Object> properties = (Map<String, Object>) template.findResources("AWS::CloudFront::Function")
-                .values()
-                .iterator()
-                .next()
-                .get("Properties");
+        Map<String, Object> properties = (Map<String, Object>)
+                edgeFunction(template, "-page-router").getValue().get("Properties");
         String expected = co.uk.diyaccounting.submit.utils.PageRouterFunctionCode.fromDisk(
                 java.nio.file.Path.of("web/public").toAbsolutePath(),
                 java.nio.file.Path.of("app/functions/edge").toAbsolutePath());

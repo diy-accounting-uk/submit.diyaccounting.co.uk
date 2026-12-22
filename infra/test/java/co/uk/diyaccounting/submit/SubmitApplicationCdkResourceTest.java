@@ -504,9 +504,9 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
         infof("Created stack:", submitApplication.edgeStack.getStackName());
         Template edgeStackTemplate = Template.fromStack(submitApplication.edgeStack);
         edgeStackTemplate.resourceCountIs("AWS::CloudFront::Distribution", 1);
-        // The page router is a CloudFront Function, which has no regional replicas to delay a
-        // set's deletion; the stack holds no Lambda@Edge function.
-        edgeStackTemplate.resourceCountIs("AWS::CloudFront::Function", 1);
+        // The page router and the accounting prefix are CloudFront Functions, which have no regional
+        // replicas to delay a set's deletion; the stack holds no Lambda@Edge function.
+        edgeStackTemplate.resourceCountIs("AWS::CloudFront::Function", 2);
         assertFalse(edgeStackTemplate.toJSON().toString().contains("LambdaFunctionAssociations"));
         // The WAF scan-detect Lambda is this stack's only Lambda construct.
         assertStackErrorsAlarm(edgeStackTemplate, List.of(), routedPrefixes);
