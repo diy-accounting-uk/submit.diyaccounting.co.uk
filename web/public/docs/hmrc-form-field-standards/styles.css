@@ -419,6 +419,10 @@ body {
   margin-top: 50px;
 }
 
+.footer a {
+  color: inherit;
+}
+
 .footer p {
   margin: 0 0 10px 0;
   opacity: 0.9;

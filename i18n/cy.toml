@@ -17410,6 +17410,10 @@ cy = '''Heb ei ganfod'''
 hash = "b025f259bdab"
 cy = '''Golygon y cwmni'''
 
+[strings."ch-company-search.contains-public-sector-information-licensed-under-880512"]
+hash = "880512ccf253"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
+
 [strings."ch.drill.see-bundles"]
 hash = "248ed4ac959d"
 cy = '''Gweld y bwndeli'''
@@ -24656,6 +24660,10 @@ cy = '''Mewngofnodwch i ffeilio gyda Thŷ’r Cwmnïau'''
 hash = "eb0bf28eeabf"
 cy = '''Mewngofnodwch i chwilio am eich cwmni a ffeilio gyda Thŷ’r Cwmnïau. Mae’r ffeilio’n cael ei wneud o’ch cyfrif.'''
 
+[strings."ch-remove-officer.contains-public-sector-information-licensed-under-880512"]
+hash = "880512ccf253"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
+
 [strings."ch.drill.remove-officer"]
 hash = "13cd4889ecc9"
 cy = '''Tynnu cyfarwyddwr neu ysgrifennydd'''
@@ -26561,6 +26569,10 @@ cy = '''Mewngofnodwch i ffeilio gyda Thŷ’r Cwmnïau'''
 hash = "eb0bf28eeabf"
 cy = '''Mewngofnodwch i chwilio am eich cwmni a ffeilio gyda Thŷ’r Cwmnïau. Mae’r ffeilio’n cael ei wneud o’ch cyfrif.'''
 
+[strings."ch-appoint-officer.contains-public-sector-information-licensed-under-880512"]
+hash = "880512ccf253"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
+
 [strings."ch.appoint-officer.country-gb-eng"]
 hash = "c0ea960b065c"
 cy = '''Lloegr'''
@@ -27181,6 +27193,10 @@ cy = '''Mewngofnodwch i ffeilio gyda Thŷ’r Cwmnïau'''
 [strings."ch-change-officer.sign-in-to-look-up-your-eb0bf2"]
 hash = "eb0bf28eeabf"
 cy = '''Mewngofnodwch i chwilio am eich cwmni a ffeilio gyda Thŷ’r Cwmnïau. Mae’r ffeilio’n cael ei wneud o’ch cyfrif.'''
+
+[strings."ch-change-officer.contains-public-sector-information-licensed-under-880512"]
+hash = "880512ccf253"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
 
 [strings."ch.change-officer.role-corporate-director"]
 hash = "02f51cc20ace"
