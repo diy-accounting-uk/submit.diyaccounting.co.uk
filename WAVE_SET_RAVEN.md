@@ -79,7 +79,7 @@ EDG6's one comment in `book-store.js` rides in the accounting batch. `books-impo
 |---|---|---|---|
 | look | EDG7: the guide and site screenshots, `visual-review` (the Accounting page empty, with books, with and without Resident Pro, Welsh; the accounts forms after "Change company"; the pages of M1), then `ui-ux-pro-max` | Sonnet | `web/public/guide.page.js`, `web/public/guide.html`, `web/public/lib/guide-journeys.js`, the guide's frames |
 
-State: building since 2026-12-22 18:37Z from a0d4deda0: the pages and the header on flint, the guide and the site screenshots on garnet. The pages and the header landed as 58b20301f: 177 screenshots judged, one fail that the set caused, fixed (`../private.diyaccounting.co.uk/engineering/submit/evidence/raven/edg7-look/`). On a0d4deda0 the docker build passes, and the proxy suites `submitVat` and `postVatReturn` pass.
+State: building since 2026-12-22 18:37Z from a0d4deda0: the pages and the header on flint, the guide and the site screenshots on garnet. The pages and the header landed as 58b20301f: 177 screenshots judged, one fail that the set caused, fixed (`../private.diyaccounting.co.uk/engineering/submit/evidence/raven/edg7-look/`). On a0d4deda0 the docker build passes, and the proxy suites `submitVat`, `postVatReturn` and `fileMicroEntityAccounts` pass (11 passed, 9 skipped by design). The guide and the marketing pictures landed as dc8d3bbb0; garnet takes the pictures with a date box again, with British dates (`claude/garnet-edg7-dates`).
 
 ### spreadsheets
 
