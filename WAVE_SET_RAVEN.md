@@ -160,7 +160,7 @@ Before the push:
 - Take the fixed versions for Dependabot's open alerts of 2026-12-22 in the next pull request of submit and of spreadsheets.
 - Two commits wait on `claude/raven-w02` for the next set: submit cdb4e11ab (the Accounting page encodes the type of business in an address, so that CodeQL reads it as safe; alert 101 is dismissed as a false positive, operator, 2026-12-22) and spreadsheets 9f2742225 (the embedded pages' contrast test waits until a toast has gone).
 - Spreadsheets, next set: the deferred tax rate is 0 in place of the small profits rate when an invoice and its credit note cancel. `calculators/ltd.js:2870` tests `sheet.K28 > 0`, and a floating point remainder in K28 reads as a profit; test the profit in whole pence. The package workbook's own K42 formula needs the same look. Found by the reversal property in `generate-se` (run 51180076001); pin its seed -167943260 in `diya-gl-audit.test.js` as the two others there are. Raven did not change this code.
-- Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable and `TEST_AUTH_*` secrets, which nothing reads after EDG8.
+- Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable, which nothing reads after EDG8. No `TEST_AUTH_*` secret is there (read 2026-12-22).
 
 ## When the set branch fails
 
