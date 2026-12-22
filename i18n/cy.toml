@@ -3159,7 +3159,7 @@ cy = '''Cwmni cyfyngedig? <a id="vatQuickEntryCompanyLink" href="/accounting/ltd
 
 [strings."vat-submit.already-keep-a-diya-gl-book-da72ce"]
 hash = "da72ce3390ed"
-cy = '''Yn cadw llyfr DIYA-GL yn barod? <a id="vatOpenBookLink" href="/accounting/" rel="noopener">Agorwch ef yn yr adran Cyfrifyddu</a>.'''
+cy = '''Yn cadw llyfr DIYA-GL yn barod? <a id="vatOpenBookLink" href="/cy/accounting/" rel="noopener">Agorwch ef yn yr adran Cyfrifyddu</a>.'''
 
 [strings."vat-submit.your-records-for-this-return-ebb085"]
 hash = "ebb085f8905e"
@@ -29853,7 +29853,7 @@ cy = '''Defnyddiwch Submit o gynorthwyydd AI sy’n cefnogi MCP: darllen llyfr D
 
 [strings."spreadsheets.free-double-entry-bookkeeping-for-basic-d42f4e"]
 hash = "d42f4ecf0d87"
-cy = '''Cadw cyfrifon dwbl am ddim ar gyfer Basic Sole Trader, Self Employed, Taxi Driver a chwmni cyfyngedig. Cadwch un llyfr DIYA-GL yn y porwr heb fewngofnodi, neu cadwch eich llyfrau DIYA-GL yn eich cyfrif <a href="/accounting/">yn yr adran Cyfrifyddu</a> gyda Resident Pro.'''
+cy = '''Cadw cyfrifon dwbl am ddim ar gyfer Basic Sole Trader, Self Employed, Taxi Driver a chwmni cyfyngedig. Cadwch un llyfr DIYA-GL yn y porwr heb fewngofnodi, neu cadwch eich llyfrau DIYA-GL yn eich cyfrif <a href="/cy/accounting/">yn yr adran Cyfrifyddu</a> gyda Resident Pro.'''
 
 [strings."privacy.google-drive-and-diya-gl-books-5059a2"]
 hash = "5059a20e75cb"
@@ -37251,7 +37251,7 @@ cy = '''<a id="bookMissingOpenFile" href="https://diya-gl.co.uk/" rel="noopener"
 
 [strings."diya-gl-book.open-a-diya-gl-book-file-9868d5"]
 hash = "9868d5b13048"
-cy = '''<a id="bookMissingOpenInAccounting" href="/accounting/">Agor ffeil llyfr DIYA-GL yn yr adran Cyfrifyddu</a>'''
+cy = '''<a id="bookMissingOpenInAccounting" href="/cy/accounting/">Agor ffeil llyfr DIYA-GL yn yr adran Cyfrifyddu</a>'''
 
 [strings."diya-gl-book.with-resident-pro-your-diya-gl-21a771"]
 hash = "21a7719d91cc"
