@@ -33,8 +33,8 @@ The briefs of the EDG tasks are in `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`; the other
 
 - **submit, one pull request (10 tasks):** EDG1, EDG4, EDG6, EDG7, SEC16, TD64, TD65, TD67, and the submit parts of EDG8 and LIC1.
 - **spreadsheets, one pull request (6 tasks):** EDG2, EDG8, EDG10, EDG11, and the spreadsheets parts of TD64 and LIC1.
-- **www and diy-accounting-archive, one small pull request each:** LIC1's fixes W-1, and A-1 to A-3. Neither waits for the set.
-- **Beside, with no pull request:** NMK17 and NMK18 (the screenshots and the visual review on prod; they run first, because EDG2 and EDG6 change the same pages) and EDG3 (its prod check waits for the next save of a book that names a company).
+- **www and diy-accounting-archive, one small pull request each:** LIC1's fixes W-1, and A-1 to A-3. Both are merged (www PR #71, archive PR #48).
+- **Beside, with no pull request:** NMK17 and NMK18 (the proof ran on prod on 2026-12-22 and found one wording defect each, which W1 fixes) and EDG3 (its prod check waits for the next save of a book that names a company).
 
 Left out:
 
@@ -58,7 +58,7 @@ Left out:
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
 | tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
 
-The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0).
+The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4). Epoch then builds the subject access export of the passes and the two VAT form wording fixes of NMK17 and NMK18.
 
 **W2**
 
@@ -133,6 +133,7 @@ Before the push:
    - EDG8: diya-gl.co.uk shows no sign-in; the Pages site answers; `spec.html` redirects to it.
    - EDG3: a book that names a company shows it on the Accounting page.
    - TD64, LIC1: the changed pages read on prod.
+   - NMK17, NMK18: the four screenshots of the wording fixes again on prod.
    - TD67: a dispatch of `dashboard-review-nightly.yml` on `main` commits a verified report. It needs only the merge.
    - TD65: a dispatch of `listings-check.yml` on `main` passes, after the merge of both repositories.
 
