@@ -53,6 +53,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts: use when a page states a tax date, threshold or rate and each figure needs a gov.uk source, or a source has passed 30 days old.
     - [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules: use when working out a filing or payment date that no service states: a Company Tax Return and its payment from an accounting period, a VAT return or payment from its period end, the next VAT period, the standard Income Tax updates, the Self Assessment payments or a director or PSC change.
     - [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs: use when web/marketing/marketing.toml changes, a brand stylesheet or icon changes, or the social images, logos, brand shots or listing-pack screenshots of marketing.diyaccounting.co.uk need to be made again.
+    - [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly) Check the marketing site against the sibling sites monthly: use when checking whether the marketing site's brand tokens, icons and social images still match the stylesheets and icons of the spreadsheets, DIYA-GL and company sites.
     - [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week: use when checking whether a gov.uk page still states a tax fact the site prints, or whether a source file is close to the 30 day limit.
     - [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month: use when checking whether a vendor on a comparison page still shows the price that page quotes.
   - [Frontend infrastructure](#frontend-infrastructure-site)
@@ -684,7 +685,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Authentication and authorization](#authentication-and-authorization-site): [SITE-01](#site-01-sign-customers-in-via-cognito) Sign customers in via Cognito · [SITE-02](#site-02-verify-jwts-at-the-api-gateway) Verify JWTs at the API gateway
 - [Account and engagement APIs](#account-and-engagement-apis-site): [SITE-03](#site-03-capture-feedback-interest) Capture feedback interest · [SITE-04](#site-04-track-visits-via-session-beacon) Track visits via session beacon · [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in) Record the source of an account at its sign-in · [SITE-05](#site-05-submit-support-tickets) Submit support tickets · [SITE-24](#site-24-change-an-account-setting) Change an account setting · [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails · [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails · [SITE-43](#site-43-send-the-month-end-alert-emails) Send the month-end alert emails · [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event · [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy · [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check · [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages · [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site) Prove the Welsh pages read in Welsh on a running site · [SITE-31](#site-31-write-the-faq-and-the-guide-into-the-page-html) Write the FAQ and the guide into the page HTML · [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages) Write a landing page for each filing that is production on prod, and the article pages · [SITE-38](#site-38-read-and-change-an-accounts-due-list) Read and change an account's due list · [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current) Keep the due list's Companies House rows current · [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed) Publish the due list as a calendar feed
 - [Server and API plumbing](#server-and-api-plumbing-site): [SITE-06](#site-06-adapt-lambda-handlers-to-express-routes) Adapt Lambda handlers to Express routes · [SITE-07](#site-07-format-http-responses-and-errors) Format HTTP responses and errors · [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront) Check that an API request came through CloudFront · [SITE-08](#site-08-bootstrap-the-app-server) Bootstrap the app server · [SITE-09](#site-09-track-and-poll-async-api-requests) Track and poll async API requests
-- [Site pages and content](#site-pages-and-content-site): [SITE-10](#site-10-serve-general-site-pages) Serve general site pages · [SITE-11](#site-11-promote-sibling-products-and-partners) Promote sibling products and partners · [SITE-12](#site-12-map-the-site-structure) Map the site structure · [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts · [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules · [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs · [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week · [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
+- [Site pages and content](#site-pages-and-content-site): [SITE-10](#site-10-serve-general-site-pages) Serve general site pages · [SITE-11](#site-11-promote-sibling-products-and-partners) Promote sibling products and partners · [SITE-12](#site-12-map-the-site-structure) Map the site structure · [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts · [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules · [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs · [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly) Check the marketing site against the sibling sites monthly · [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week · [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
 - [Frontend infrastructure](#frontend-infrastructure-site): [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts) Warm backend routes via prefetch scripts · [SITE-14](#site-14-render-page-chrome-and-widgets) Render page chrome and widgets · [SITE-15](#site-15-show-and-persist-cookie-consent) Show and persist cookie consent · [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries) Configure the frontend via TOML and env libraries · [SITE-17](#site-17-trace-and-secure-client-requests) Trace and secure client requests · [SITE-18](#site-18-bootstrap-the-frontend-module-bundle) Bootstrap the frontend module bundle · [SITE-19](#site-19-generate-qr-codes) Generate QR codes · [SITE-23](#site-23-render-a-submission-record-in-the-house-style) Render a submission record in the house style
 - [Business documentation](#business-documentation-site): [SITE-20](#site-20-document-business-governance-and-positioning) Document business governance and positioning · [SITE-21](#site-21-log-growth-experiments) Log growth experiments
 <!-- /generated:area SITE -->
@@ -988,6 +989,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [SITE-22](#site-22-source-and-publish-sourced-tax-facts) Source and publish sourced tax facts
 - [SITE-36](#site-36-compute-due-dates-from-sourced-rules) Compute due dates from sourced rules
 - [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs) Build the marketing site data, social images, brand shots and listing packs
+- [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly) Check the marketing site against the sibling sites monthly
 - [SITE-33](#site-33-check-the-tax-sources-each-week) Check the tax sources each week
 - [SITE-34](#site-34-check-the-compared-prices-each-month) Check the compared prices each month
 <!-- /generated:group site-pages-and-content-site -->
@@ -1051,6 +1053,16 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** scripts/build-marketing-site.mjs, scripts/listings-register.mjs, web/marketing/marketing.toml, web/marketing/marketing-lib.js, web/marketing/cards/card.html, videos/publish.json, web/unit-tests/marketing-site.test.js
 - **Keywords:** marketing, social images, og image, brand guide, brand shots, design tokens, banners, share posts, listing packs, directory listing, logos, press kit, company facts
 - **Related:** DEV-47, SITE-11
+
+#### SITE-44 Check the marketing site against the sibling sites monthly
+
+- **Use when:** checking whether the marketing site's brand tokens, icons and social images still match the stylesheets and icons of the spreadsheets, DIYA-GL and company sites.
+- **Does:** listings-check.yml checks out the public spreadsheets and www repositories beside this one and runs web/unit-tests/marketing-site.test.js, which compares the copies with their sources. A failed test fails the run. The run opens one issue, or refreshes it.
+- **Run:** `npx vitest run web/unit-tests/marketing-site.test.js`, with the sibling repositories beside this one
+- **Entry:** `.github/workflows/listings-check.yml`
+- **Files:** .github/workflows/listings-check.yml, web/unit-tests/marketing-site.test.js, scripts/build-marketing-site.mjs
+- **Keywords:** marketing site drift, brand tokens, tokens.css, sibling repositories, social images, stylesheet drift
+- **Related:** SITE-25
 
 #### SITE-33 Check the tax sources each week
 
@@ -7836,6 +7848,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - branches: [OPS-210](#ops-210-scan-every-repository-and-branch-for-secrets)
 - brand guide: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
 - brand shots: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
+- brand tokens: [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly)
 - break: [DEV-62](#dev-62-say-whether-a-clear-or-a-restart-is-safe-now)
 - break-even: [DATA-36](#data-36-answer-google-ads-questions-from-live-data)
 - brief completeness: [SS-48](#ss-48-refine-nextmd-before-a-wave)
@@ -9220,6 +9233,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - marketing guidance: [SITE-20](#site-20-document-business-governance-and-positioning)
 - marketing session: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
 - marketing site: [OPS-49](#ops-49-request-a-site-or-holding-page-certificate)
+- marketing site drift: [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly)
 - mask ip: [HMRC-27](#hmrc-27-validate-hmrc-identifiers-dates-and-amounts)
 - master books: [SS-10](#ss-10-extract-reconciliation-scenarios-from-master-books)
 - maven package: [OPS-150](#ops-150-build-a-deployment)
@@ -10122,7 +10136,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - shared worktree staging: [DATA-50](#data-50-resolve-finance-staging-directory-paths)
 - short retention: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
 - short ttl: [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records)
-- sibling repositories: [DEV-34](#dev-34-clean-up-stale-deployments-and-branches)
+- sibling repositories: [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly), [DEV-34](#dev-34-clean-up-stale-deployments-and-branches)
 - sidecar: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - sideways relief: [HMRC-17](#hmrc-17-manage-itsa-losses-and-claims)
 - sign in: [SITE-01](#site-01-sign-customers-in-via-cognito), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
@@ -10158,7 +10172,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - sns: [SITE-03](#site-03-capture-feedback-interest), [OPS-72](#ops-72-forward-bedrock-budget-alerts)
 - sns findings topic: [OPS-117](#ops-117-provision-the-observability-stack)
 - sns notification: [OPS-111](#ops-111-provision-cross-account-backup-vaults-and-plans), [DATA-16](#data-16-alert-on-cost-budget-and-anomaly-thresholds)
-- social images: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs)
+- social images: [SITE-25](#site-25-build-the-marketing-site-data-social-images-brand-shots-and-listing-packs), [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly)
 - soft delete: [BILL-56](#bill-56-delete-generated-passes)
 - software composition: [OPS-39](#ops-39-generate-a-software-bill-of-materials)
 - sole trader: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
@@ -10278,6 +10292,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - structured logging: [OPS-83](#ops-83-emit-cloudwatch-emf-metrics), [OPS-86](#ops-86-provide-structured-pii-redacting-logging)
 - stuck test: [DEV-71](#dev-71-run-and-watch-the-test-tiers-and-the-behaviour-suites)
 - style guide: [DEV-38](#dev-38-write-plain-human-prose)
+- stylesheet drift: [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly)
 - sub: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
 - sub-agent persona: [OPS-54](#ops-54-define-specialized-claude-code-sub-agent-personas)
 - subcontractor: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
@@ -10423,6 +10438,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - token override: [BILL-59](#bill-59-create-a-custom-campaign-pass)
 - token refresh: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh)
 - token refresh retry: [SITE-09](#site-09-track-and-poll-async-api-requests)
+- tokens.css: [SITE-44](#site-44-check-the-marketing-site-against-the-sibling-sites-monthly)
 - toml parser: [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries)
 - tool call route: [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment)
 - tool registry: [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools)
