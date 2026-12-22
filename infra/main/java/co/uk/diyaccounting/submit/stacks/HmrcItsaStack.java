@@ -2801,7 +2801,7 @@ public class HmrcItsaStack extends Stack {
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
-                    receiptsTable.grant(fn, "dynamodb:GetItem", "dynamodb:PutItem");
+                    receiptsTable.grant(fn, "dynamodb:UpdateItem");
                     hmrcVatAssistAcknowledgePostAsyncRequestsTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
                     // Grant access to user sub hash salt secret in Secrets Manager
@@ -2995,7 +2995,7 @@ public class HmrcItsaStack extends Stack {
                 .forEach(fn -> {
                     bundlesTable.grant(fn, "dynamodb:Query");
                     hmrcApiRequestsTable.grant(fn, "dynamodb:PutItem");
-                    receiptsTable.grant(fn, "dynamodb:GetItem", "dynamodb:PutItem");
+                    receiptsTable.grant(fn, "dynamodb:UpdateItem");
                     hmrcItsaAssistAcknowledgePostAsyncRequestsTable.grant(
                             fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
 
