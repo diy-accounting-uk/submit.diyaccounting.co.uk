@@ -1845,7 +1845,7 @@ window.WELSH_TEXT = {
   "ch.filing.ct-status-utr": "Cyfeirnod Unigryw y Trethdalwr",
   "ch.filing.ct-status-warning":
     "Peidiwch â’i ffeilio eto tra mae’n aros: byddai Ffurflen newydd ar gyfer y cwmni a’r cyfnod hwn yn mynd i CThEF ochr yn ochr â’r Ffurflen ag ID cydberthyniad {id}.",
-  "ch.filing.ct-status-you-asked": "Gofynnoch i CThEF am ",
+  "ch.filing.ct-status-you-asked": "Gofynnoch i CThEF ar ",
   "ch.filing.load-failed": "Nid oeddem yn gallu llwytho’r ffeilio hwn. Ewch yn ôl i’ch derbynebau a rhoi cynnig arall arni.",
   "ch.filing.no-comparatives-why":
     "Cafodd y cyfrifon hyn eu ffeilio heb ffigurau’r flwyddyn flaenorol, y mae cyfrifon yn eu dangos oni bai mai cyfrifon cyntaf y cwmni ydynt. Mae’r wefan hon yn darllen y flwyddyn flaenorol yn ôl i ddiwygio cyfrifon, felly ni ellir eu diwygio yma.",
@@ -1874,7 +1874,7 @@ window.WELSH_TEXT = {
   "ch.filing.status-sent": "Anfonwyd",
   "ch.filing.status-warning":
     "Peidiwch â’i ffeilio eto tra mae’n aros: byddai ffeilio newydd ar gyfer y cwmni a’r cyfnod hwn yn mynd i Dŷ’r Cwmnïau ochr yn ochr â chyflwyniad {number}.",
-  "ch.filing.status-you-asked": "Gofynnoch i Dŷ’r Cwmnïau am ",
+  "ch.filing.status-you-asked": "Gofynnoch i Dŷ’r Cwmnïau ar ",
   "ch.first-accounts.first":
     "Dyma gyfrifon cyntaf y cwmni: mae’r cyfnod yn dechrau ar y diwrnod y cafodd ei gorffori, {date}, felly nid oes blwyddyn flaenorol.",
   "ch.first-accounts.prior-year-shown":

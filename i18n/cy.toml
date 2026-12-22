@@ -28722,8 +28722,8 @@ hash = "3681a1f0cfc3"
 cy = '''Mae Submit yn gofyn nesaf'''
 
 [strings."ch.filing.status-you-asked"]
-hash = "b5610e85cd57"
-cy = '''Gofynnoch i Dŷ’r Cwmnïau am '''
+hash = "6f70c4251243"
+cy = '''Gofynnoch i Dŷ’r Cwmnïau ar '''
 
 [strings."ch.filing.status-how"]
 hash = "978e1d7df080"
@@ -28808,8 +28808,8 @@ hash = "bf3f17761b95"
 cy = '''Gofynnodd Submit i CThEF ddiwethaf'''
 
 [strings."ch.filing.ct-status-you-asked"]
-hash = "573203ea0e3d"
-cy = '''Gofynnoch i CThEF am '''
+hash = "b2ea4d872a7f"
+cy = '''Gofynnoch i CThEF ar '''
 
 [strings."ch.filing.ct-status-how"]
 hash = "e7626f961b94"

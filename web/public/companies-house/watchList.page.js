@@ -48,8 +48,7 @@ function rateLimitMessage(error) {
     : window.siteText("ch.search.rate-limited", "Companies House is rate limiting our lookups. Try again in a few minutes.");
 }
 
-const readTime = (date) =>
-  date.toLocaleTimeString(window.location.pathname.startsWith("/cy/") ? "cy-GB" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+const readTime = (date) => date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 // The profiles of the companies not read yet on this visit, one at a time, so the page never sends
 // Companies House more than one request at once. A company added while the reads run joins them.

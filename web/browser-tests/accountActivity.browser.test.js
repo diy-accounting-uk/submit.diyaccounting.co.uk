@@ -104,6 +104,7 @@ test.describe("account activity page", () => {
     const rows = page.locator("#activityTable tbody tr");
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0)).toContainText("Wedi mewngofnodi gyda Google");
+    await expect(rows.nth(0)).toContainText("1 Rhagfyr 2026 am 09:30");
     await expect(page.locator("h1")).toHaveText("Gweithgarwch eich cyfrif");
   });
 

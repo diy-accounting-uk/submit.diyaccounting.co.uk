@@ -107,6 +107,16 @@ describe("prior-year fill", () => {
     expect(note.textContent).toContain("Left at 0, with no figure in those accounts: Provisions for liabilities.");
   });
 
+  it("gives the last accounts' dates in Welsh when the site reads in Welsh", async () => {
+    window.siteLanguage = { chrome: () => "cy" };
+    try {
+      const { note } = await fill(MICRO_FORM, { outcome: "mapped", set: SET, accounts: MICRO_ACCOUNTS });
+      expect(note.textContent).toContain("made up to 30 Ebrill 2098 and approved on 20 Hydref 2098.");
+    } finally {
+      delete window.siteLanguage;
+    }
+  });
+
   it("puts the last accounts' average number of employees into the previous period's count and marks each field it filled as from the filed accounts", async () => {
     const form = `${MICRO_FORM}<input type="number" id="averageEmployeesPriorYear" value="" />`;
     const { note } = await fill(form, { outcome: "mapped", set: SET, accounts: { ...MICRO_ACCOUNTS, averageEmployees: 3 } });

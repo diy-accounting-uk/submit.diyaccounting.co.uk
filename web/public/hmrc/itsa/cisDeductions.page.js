@@ -23,13 +23,7 @@ let monthCount = 0;
 
 const money = (value) =>
   typeof value === "number" ? `£${value.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "";
-const dayText = (isoDate) =>
-  new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(window.siteLanguage?.chrome?.() === "cy" ? "cy-GB" : "en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const dayText = (isoDate) => window.HmrcDisplayFormat.dateText(new Date(`${isoDate}T00:00:00Z`), { month: "short", utc: true });
 
 /** The twelve tax months of a tax year, "2025-26": 6 April to 5 May, and so on to 5 April. */
 function taxMonths(taxYear) {

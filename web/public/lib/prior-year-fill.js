@@ -17,6 +17,7 @@
 // lookup has shown the form.
 
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
+import { longDateText } from "./long-period.js";
 
 // page-chrome.js gives the text in the chosen language; without it the English stands.
 function siteText(id, english, values) {
@@ -33,14 +34,8 @@ export function isRevision(search) {
   return new URLSearchParams(search).has("amend");
 }
 
-function formatDate(isoDate, welsh) {
-  if (!isoDate) return "";
-  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString(welsh ? "cy-GB" : "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+function formatDate(isoDate) {
+  return isoDate ? longDateText(isoDate) : "";
 }
 
 // The name of the line a prior-year field belongs to: its row's plain label (the heading's text when
@@ -179,8 +174,8 @@ function otherFormNote(regime, companyNumber, welsh, doc) {
 }
 
 // Why the prior year is left at 0, for an answer with no figures.
-function emptyReason(answer, welsh) {
-  const date = formatDate(answer.set?.madeUpDate, welsh);
+function emptyReason(answer) {
+  const date = formatDate(answer.set?.madeUpDate);
   switch (answer.outcome) {
     case "none":
       return siteText("ch.prior.none", "Companies House holds no accounts for this company, so the prior year is left at 0.");
@@ -229,7 +224,7 @@ function yearGapNote(madeUpDate, nextPeriodStart, companyNumber, welsh, doc) {
     siteText(
       "ch.prior.year-gap",
       "The last accounts filed were made up to {made}, and this period starts on {start}, so the year between is not on the register and the prior year is left at 0. See",
-      { made: formatDate(madeUpDate, welsh), start: formatDate(nextPeriodStart, welsh) },
+      { made: formatDate(madeUpDate), start: formatDate(nextPeriodStart) },
     ),
     " ",
     link,
@@ -285,7 +280,7 @@ export async function fillPriorYear({ companyNumber, form, note, doc, search, we
   } else {
     const answer = await response.json();
     if (answer.outcome !== "mapped") {
-      paragraphs.push(emptyReason(answer, welsh));
+      paragraphs.push(emptyReason(answer));
     } else {
       const { accounts, set } = answer;
       if (accounts.regime !== form) paragraphs.push(otherFormNote(accounts.regime, companyNumber, welsh, doc));
@@ -310,7 +305,7 @@ export async function fillPriorYear({ companyNumber, form, note, doc, search, we
       } else if (dayAfter(set.madeUpDate) !== nextPeriodStart) {
         paragraphs.push(yearGapNote(set.madeUpDate, nextPeriodStart, companyNumber, welsh, doc));
       } else {
-        paragraphs.push(...(await placedNotes(accounts, set, form, welsh, doc)));
+        paragraphs.push(...(await placedNotes(accounts, set, form, doc)));
       }
     }
   }
@@ -323,15 +318,15 @@ export async function fillPriorYear({ companyNumber, form, note, doc, search, we
 }
 
 // Places the figures and answers the paragraphs that say what was placed and what was left at 0.
-async function placedNotes(accounts, set, form, welsh, doc) {
+async function placedNotes(accounts, set, form, doc) {
   if (form === "small" && accounts.regime === "small") showSmallCompanyPriorYear(accounts, doc);
   const placed = placeFigures(accounts, doc);
-  markPriorYearSource(doc, placed, formatDate(set.madeUpDate, welsh));
+  markPriorYearSource(doc, placed, formatDate(set.madeUpDate));
   const empty = emptyLines(doc, placed);
   const values = {
     count: placed.length,
-    date: formatDate(set.madeUpDate, welsh),
-    approved: formatDate(accounts.approvalDate, welsh),
+    date: formatDate(set.madeUpDate),
+    approved: formatDate(accounts.approvalDate),
   };
   const paragraphs = [
     accounts.approvalDate

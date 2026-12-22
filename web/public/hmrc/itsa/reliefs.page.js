@@ -262,12 +262,7 @@ function formatDate(isoDate) {
   if (!isoDate) return "";
   const date = new Date(`${isoDate}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return isoDate;
-  return date.toLocaleDateString(document.documentElement.lang || "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return window.HmrcDisplayFormat.dateText(date, { utc: true });
 }
 
 // HMRC's list answers each group as a flat array whose entries name their own benefit type.

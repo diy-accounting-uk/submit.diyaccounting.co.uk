@@ -724,10 +724,9 @@ function showFiledReturn(filed) {
     name.textContent = label;
     const value = document.createElement("span");
     value.className = "receipt-figure";
-    const locale = HmrcDisplayFormat.locale();
     value.textContent = isMoney
-      ? `£${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-      : `£${amount.toLocaleString(locale)}`;
+      ? `£${amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      : `£${amount.toLocaleString("en-GB")}`;
     row.append(name, value);
     rows.appendChild(row);
   }

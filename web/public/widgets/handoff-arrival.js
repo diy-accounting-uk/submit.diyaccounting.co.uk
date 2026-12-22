@@ -15,10 +15,6 @@
     return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
   }
 
-  function locale() {
-    return window.siteLanguage?.chrome?.() === "cy" ? "cy-GB" : "en-GB";
-  }
-
   function isSignedIn() {
     try {
       return Boolean(localStorage.getItem("cognitoIdToken"));
@@ -42,7 +38,7 @@
   }
 
   function money(amount) {
-    return new Intl.NumberFormat(locale(), { style: "currency", currency: "GBP" }).format(amount);
+    return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(amount);
   }
 
   function sumOf(figures) {

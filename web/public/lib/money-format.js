@@ -8,17 +8,16 @@
 (function () {
   "use strict";
 
-  // Amounts follow the language of the site's text: cy-GB when it reads in Welsh.
-  function locale() {
-    return window.siteLanguage?.chrome?.() === "cy" ? "cy-GB" : "en-GB";
-  }
+  // An amount reads the same in Welsh and in English. Chromium has no Welsh locale and would write
+  // it in the browser's own language.
+  const AMOUNT_LOCALE = "en-GB";
 
   function formatGbp(amount) {
-    return new Intl.NumberFormat(locale(), { style: "currency", currency: "GBP" }).format(Number(amount));
+    return new Intl.NumberFormat(AMOUNT_LOCALE, { style: "currency", currency: "GBP" }).format(Number(amount));
   }
 
   function formatGbpWhole(amount) {
-    return new Intl.NumberFormat(locale(), {
+    return new Intl.NumberFormat(AMOUNT_LOCALE, {
       style: "currency",
       currency: "GBP",
       minimumFractionDigits: 0,

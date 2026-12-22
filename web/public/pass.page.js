@@ -68,7 +68,6 @@ const readPassLandingAttribution = () => {
 
 // The language siteText writes in, so the summaries, dates and mutations match the sentences around them.
 const inWelsh = () => window.siteLanguage.chrome() === "cy";
-const locale = () => (inWelsh() ? "cy-GB" : "en-GB");
 const siteText = (id, english, values) => window.siteText(id, english, values);
 
 // One sentence and one next step for each refusal. The key is the reason the API answers.
@@ -102,7 +101,7 @@ const durationWords = (isoDuration) => window.passCard.durationWords(isoDuration
 const formatEnd = (iso) => {
   const date = new Date(iso);
   if (isNaN(date.getTime())) return null;
-  const day = date.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric", timeZone: window.passCard.UK_TIME_ZONE });
+  const day = window.HmrcDisplayFormat.dateText(date, { timeZone: window.passCard.UK_TIME_ZONE });
   const time = window.passCard.ukClockTime(date);
   return siteText("pass.date-at-time", "{day} at {time} UK time", { day, time });
 };
