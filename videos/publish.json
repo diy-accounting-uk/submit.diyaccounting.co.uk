@@ -3933,8 +3933,8 @@
       "catalogueActivity": "start-company-books",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50882014023,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-start-company-books-simulator",
       "videoFile": "target/videos/video-start-company-books-simulator/start-company-books.mp4",
       "captionFile": "target/videos/video-start-company-books-simulator/start-company-books.vtt",
@@ -4049,7 +4049,7 @@
           "fullHeight": 580
         }
       ],
-      "videoId": "hdE8uqe0cR8"
+      "videoId": "dwOVUKyC2no"
     },
     {
       "id": "file-confirmation-statement",
@@ -8350,8 +8350,8 @@
       "catalogueActivity": "vat-assist-check",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50842647892,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-vat-hmrc-assist-simulator",
       "videoFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.mp4",
       "captionFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.vtt",
@@ -8670,7 +8670,7 @@
       "sections": {
         "vatBoxes": 33
       },
-      "videoId": "ov-Pp8uiQP4"
+      "videoId": "eRBa7InYP6U"
     },
     {
       "id": "itsa-quarterly-from-books",
@@ -12601,8 +12601,8 @@
       "id": "short-spreadsheets",
       "group": "accounting",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50821494971,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-short-spreadsheets-prod",
       "videoFile": "target/videos/video-short-spreadsheets-prod/short-spreadsheets.mp4",
       "captionFile": "target/videos/video-short-spreadsheets-prod/short-spreadsheets.vtt",
@@ -12748,7 +12748,7 @@
           "fullHeight": 1108
         }
       ],
-      "videoId": "K6Dv_obuvhM"
+      "videoId": "BkbVvK4n854"
     },
     {
       "id": "short-file-small-company-accounts",
@@ -17806,8 +17806,8 @@
       "catalogueActivity": "file-confirmation-statement",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50855010605,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-file-confirmation-statement-no-changes-simulator",
       "videoFile": "target/videos/video-file-confirmation-statement-no-changes-simulator/file-confirmation-statement-no-changes.mp4",
       "captionFile": "target/videos/video-file-confirmation-statement-no-changes-simulator/file-confirmation-statement-no-changes.vtt",
@@ -17869,7 +17869,7 @@
           "label": "The filing"
         }
       ],
-      "videoId": "skW4hXrD1cE",
+      "videoId": "l3sRA5vxOBg",
       "walkthrough": [
         {
           "scene": "company-lookup",
@@ -17966,8 +17966,8 @@
       "catalogueActivity": "file-confirmation-statement",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50857785682,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-file-confirmation-statement-with-changes-simulator",
       "videoFile": "target/videos/video-file-confirmation-statement-with-changes-simulator/file-confirmation-statement-with-changes.mp4",
       "captionFile": "target/videos/video-file-confirmation-statement-with-changes-simulator/file-confirmation-statement-with-changes.vtt",
@@ -18029,7 +18029,7 @@
           "label": "The filing"
         }
       ],
-      "videoId": "gdnSyFcIkyw",
+      "videoId": "q6-v4wt4kiI",
       "walkthrough": [
         {
           "scene": "company-lookup",
@@ -18126,8 +18126,8 @@
       "catalogueActivity": "file-micro-entity-accounts",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50861094498,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-accounts-deadline-late-filing-penalty-simulator",
       "videoFile": "target/videos/video-accounts-deadline-late-filing-penalty-simulator/accounts-deadline-late-filing-penalty.mp4",
       "captionFile": "target/videos/video-accounts-deadline-late-filing-penalty-simulator/accounts-deadline-late-filing-penalty.vtt",
@@ -18204,7 +18204,7 @@
           "label": "The filing"
         }
       ],
-      "videoId": "rBJ7LErpBKI",
+      "videoId": "6Fbp8Er-UPU",
       "walkthrough": [
         {
           "scene": "deadline",
