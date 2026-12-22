@@ -89,6 +89,27 @@ describe("simulator register", () => {
     });
   });
 
+  test("a person who holds shares in their own name has the band of shares that holds their part of the whole", () => {
+    const checked = [];
+    for (const company of companies) {
+      for (const psc of company.pscs) {
+        const holding = company.shareholdings?.find(({ shareholders }) =>
+          shareholders.some(
+            ({ surname, forename }) => `${forename} ${surname}`.toLowerCase() === `${psc.forename} ${psc.surname}`.toLowerCase(),
+          ),
+        );
+        if (!holding) continue;
+        const percent = (Number(holding.numberHeld) / Number(company.capital.totalNumberOfIssuedShares)) * 100;
+        const [, above, upTo] = psc.naturesOfControl.join(" ").match(/ownership-of-shares-(\d+)-to-(\d+)-percent/);
+        const who = `${company.number} ${psc.surname}`;
+        expect(percent, who).toBeGreaterThan(Number(above));
+        expect(percent, who).toBeLessThanOrEqual(Number(upTo));
+        checked.push(who);
+      }
+    }
+    expect(checked).toEqual(["00000001 Bramwell", "00000001 Tennant", "00000004 Bramwell", "00000004 Tennant"]);
+  });
+
   test("every company's share classes state the rights attached to them, not only the class's name", () => {
     for (const company of registerCompanies()) {
       for (const share of company.capital?.shares ?? []) {

@@ -223,7 +223,10 @@
         {
           "action": "await",
           "until": "#reviewView",
-          "label": "Reading the register data"
+          "scrollTo": "#reviewView h2",
+          "label": "Reading the register data",
+          "headline": "The statement is filled in",
+          "keyWord": "filled"
         },
         {
           "action": "hold",
@@ -319,7 +322,9 @@
         },
         {
           "action": "click",
-          "target": "#stateConfirmation"
+          "target": "#stateConfirmation",
+          "headline": "Tick both statements",
+          "keyWord": "both"
         },
         {
           "action": "hold",
@@ -334,20 +339,21 @@
       "steps": [
         {
           "action": "click",
-          "target": "#previewBtn",
+          "target": "#previewBtn"
+        },
+        {
+          "action": "await",
+          "until": "#previewView",
+          "scrollTo": "body",
+          "label": "Rendering the preview",
           "caption": "Preview the statement as it will be filed.",
           "headline": "Preview the filing",
           "keyWord": "Preview"
         },
         {
-          "action": "await",
-          "until": "#previewView",
-          "label": "Rendering the preview"
-        },
-        {
           "action": "point",
           "target": "#previewSummary",
-          "scrollTo": "#previewView h2",
+          "scrollTo": "body",
           "caption": "The statement carries the new SIC codes. Nothing has gone to Companies House yet.",
           "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
           "headline": "Nothing filed yet",
@@ -370,18 +376,18 @@
         },
         {
           "action": "click",
-          "target": "#submitFilingBtn"
+          "target": "#submitFilingBtn",
+          "caption": "The filing goes to Companies House, which checks it.",
+          "instruction": "Choose Submit to Companies House, then wait for Companies House to accept the filing.",
+          "headline": "Companies House checks it",
+          "keyWord": "checks"
         },
         {
           "action": "companiesHouseAskAgain",
           "until": "#filingResult:has-text('Companies House accepted the confirmation statement')",
           "button": "#checkAgainBtn",
           "label": "Waiting for Companies House",
-          "timeoutMs": 180000,
-          "caption": "The filing goes to Companies House, which checks it.",
-          "instruction": "Choose Submit to Companies House, then wait for Companies House to accept the filing.",
-          "headline": "Companies House checks it",
-          "keyWord": "checks"
+          "timeoutMs": 180000
         },
         {
           "action": "point",

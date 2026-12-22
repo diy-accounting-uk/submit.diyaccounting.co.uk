@@ -17980,23 +17980,23 @@
           "label": "Which company?"
         },
         {
-          "startSeconds": 27,
+          "startSeconds": 29,
           "label": "Read the register"
         },
         {
-          "startSeconds": 61,
+          "startSeconds": 68,
           "label": "Make the changes"
         },
         {
-          "startSeconds": 81,
+          "startSeconds": 88,
           "label": "Confirm the directors"
         },
         {
-          "startSeconds": 106,
+          "startSeconds": 119,
           "label": "Preview"
         },
         {
-          "startSeconds": 129,
+          "startSeconds": 140,
           "label": "The filing"
         }
       ],
@@ -18020,7 +18020,7 @@
           "headline": "The register",
           "caption": "Check the officers on the register.",
           "instruction": "Check the directors and the people with significant control against what you know of the company.",
-          "startSeconds": 27,
+          "startSeconds": 29,
           "full": "videos/file-confirmation-statement-with-changes/company-lookup.webp",
           "fullWidth": 1000,
           "fullHeight": 1048
@@ -18030,20 +18030,20 @@
           "headline": "Read the register",
           "caption": "Type the company's authentication code. The register fills in the statement.",
           "instruction": "Choose Read register data.",
-          "startSeconds": 35,
+          "startSeconds": 37,
           "thumb": "videos/file-confirmation-statement-with-changes/authorise-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/authorise.webp",
           "thumbWidth": 480,
-          "thumbHeight": 496,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1032
+          "fullHeight": 1080
         },
         {
           "scene": "changes",
           "headline": "Make the changes",
           "caption": "The statement is filled in from the register. Change what is out of date. The company now does design and software work, so its SIC codes change.",
           "instruction": "Enter up to four SIC codes, separated by commas, for what the company does now.",
-          "startSeconds": 61,
+          "startSeconds": 68,
           "thumb": "videos/file-confirmation-statement-with-changes/changes-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/changes.webp",
           "thumbWidth": 480,
@@ -18056,7 +18056,7 @@
           "headline": "Confirm the directors",
           "caption": "Give each director's other forenames and personal code. Confirm the company's future activities are lawful.",
           "instruction": "Tick the lawful purpose statement and the confirmation.",
-          "startSeconds": 81,
+          "startSeconds": 88,
           "thumb": "videos/file-confirmation-statement-with-changes/directors-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/directors.webp",
           "thumbWidth": 480,
@@ -18069,26 +18069,26 @@
           "headline": "Preview",
           "caption": "Preview the statement as it will be filed. The statement carries the new SIC codes. Nothing has gone to Companies House yet.",
           "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 106,
+          "startSeconds": 117,
           "thumb": "videos/file-confirmation-statement-with-changes/preview-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1060
         },
         {
           "scene": "result",
           "headline": "The filing",
           "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 123,
+          "startSeconds": 136,
           "thumb": "videos/file-confirmation-statement-with-changes/result-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 500,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1042
+          "fullHeight": 1080
         }
       ]
     },

@@ -1121,6 +1121,9 @@ test.describe("File Confirmation Statement page", () => {
     await expect(page.locator("#filingResult")).toHaveText("Companies House accepted the confirmation statement.");
     await expect(page.locator("#pscFollowUp")).toBeVisible();
     await expect(page.locator('[data-psc-follow-up-row="0"]')).toContainText("Jane Doe");
+    const outcomeBox = await page.locator("#filingResult").boundingBox();
+    const headingBox = await page.getByRole("heading", { name: "PSC verification" }).boundingBox();
+    expect(headingBox.y - (outcomeBox.y + outcomeBox.height)).toBeGreaterThanOrEqual(16);
     const submitCalls = await page.evaluate(() => window.__submitCalls);
     expect(submitCalls).toHaveLength(1);
     expect(submitCalls[0].companyAuthCode).toBe("AB123456");

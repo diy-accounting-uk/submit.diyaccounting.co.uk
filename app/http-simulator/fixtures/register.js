@@ -185,7 +185,7 @@ const COMPANIES = [
     lastAccountsType: "micro-entity",
     email: email("eleanor", "bramwell"),
     officers: [director(PEOPLE.eleanorBramwell, "2015-01-01"), director(PEOPLE.marcusTennant, "2015-01-01")],
-    pscs: [individualPsc(PEOPLE.eleanorBramwell, MAJORITY, "2016-04-06"), individualPsc(PEOPLE.marcusTennant, MINORITY, "2016-04-06")],
+    pscs: [individualPsc(PEOPLE.eleanorBramwell, MINORITY, "2016-04-06"), individualPsc(PEOPLE.marcusTennant, MINORITY, "2016-04-06")],
     capital: {
       ...ordinary(100),
       shares: [{ shareClass: "ORDINARY", prescribedParticulars: ONE_VOTE_A_SHARE, numShares: "100", aggregateNominalValue: "100" }],
