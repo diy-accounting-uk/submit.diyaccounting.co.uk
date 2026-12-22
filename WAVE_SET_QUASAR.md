@@ -11,7 +11,7 @@
 
 > what wave set could we build from these 4 plans designed to complete in about 8 hours: PLAN_OPS_COMPLIANCE_FINDINGS.md PLAN_OPS_SECURITY.md PLAN_OPS_TECH_DEBT.md
 
-(operator, 2026-12-21; the three plans are now `PLAN_OPS_UPKEEP.md`)
+(operator, 2026-12-21; the three plans are now `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_UPKEEP.md`)
 
 > look3, yt4,nmk8,yt3,nmk19's proof, yr10,yt25,yt21, nmk1,dhc1,owb1
 
@@ -33,9 +33,9 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 ## The set
 
-The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_PULSAR.md` nor `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
+The tasks are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_PULSAR.md` nor `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
 
-- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata), and TD63, added 2026-12-22 (the prior-year figures of the accounts forms).
+- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata), and TD63, added 2026-12-22 (the prior-year figures of the accounts forms).
 - Spreadsheets, one pull request: TD61, NMK19's proof with the fault that it found (a second book in one tab was saved over the first book's account copy), and the register book's notes (`register-wording`). EDG3 needed no client half.
 - Beside, with no pull request:
   - TD44: done (2026-12-22), `.git` from 3.2 GB to 851 MB.
@@ -130,4 +130,4 @@ ci round 2 (`ci-set1`, live 10:17Z, on 268b1d5c1e):
 
 ## When the set branch fails
 
-Push the set without the batch that fails, when its cause is not found quickly. Its task goes back to `PLAN_OPS_UPKEEP.md` for the next set.
+Push the set without the batch that fails, when its cause is not found quickly. Its task goes back to `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_UPKEEP.md` for the next set.
