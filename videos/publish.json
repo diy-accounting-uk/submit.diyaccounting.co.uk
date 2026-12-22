@@ -17820,23 +17820,23 @@
           "label": "Which company?"
         },
         {
-          "startSeconds": 26,
+          "startSeconds": 29,
           "label": "Read the register"
         },
         {
-          "startSeconds": 61,
+          "startSeconds": 67,
           "label": "No changes"
         },
         {
-          "startSeconds": 76,
+          "startSeconds": 83,
           "label": "Confirm the directors"
         },
         {
-          "startSeconds": 100,
+          "startSeconds": 113,
           "label": "Preview"
         },
         {
-          "startSeconds": 123,
+          "startSeconds": 137,
           "label": "The filing"
         }
       ],
@@ -17860,7 +17860,7 @@
           "headline": "The register",
           "caption": "Check the officers on the register.",
           "instruction": "Check the directors and the people with significant control against what you know of the company.",
-          "startSeconds": 26,
+          "startSeconds": 29,
           "full": "videos/file-confirmation-statement-no-changes/company-lookup.webp",
           "fullWidth": 1000,
           "fullHeight": 1048
@@ -17870,7 +17870,7 @@
           "headline": "Read the register",
           "caption": "Type the company's authentication code. The register fills in the statement.",
           "instruction": "Choose Read register data.",
-          "startSeconds": 35,
+          "startSeconds": 38,
           "thumb": "videos/file-confirmation-statement-no-changes/authorise-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/authorise.webp",
           "thumbWidth": 480,
@@ -17883,7 +17883,7 @@
           "headline": "No changes",
           "caption": "The statement is filled in from the register. Nothing has changed, so leave each section as it is.",
           "instruction": "Leave each section as Companies House holds it when nothing has changed.",
-          "startSeconds": 61,
+          "startSeconds": 67,
           "thumb": "videos/file-confirmation-statement-no-changes/review-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/review.webp",
           "thumbWidth": 480,
@@ -17896,7 +17896,7 @@
           "headline": "Confirm the directors",
           "caption": "Give each director's other forenames and personal code. Confirm the company's future activities are lawful.",
           "instruction": "Tick the lawful purpose statement and the confirmation.",
-          "startSeconds": 76,
+          "startSeconds": 83,
           "thumb": "videos/file-confirmation-statement-no-changes/directors-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/directors.webp",
           "thumbWidth": 480,
@@ -17909,7 +17909,7 @@
           "headline": "Preview",
           "caption": "Preview the statement as it will be filed. It confirms the register as it stands. Nothing is filed yet.",
           "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 100,
+          "startSeconds": 113,
           "thumb": "videos/file-confirmation-statement-no-changes/preview-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/preview.webp",
           "thumbWidth": 480,
@@ -17922,13 +17922,13 @@
           "headline": "The filing",
           "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 117,
+          "startSeconds": 131,
           "thumb": "videos/file-confirmation-statement-no-changes/result-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 500,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1042
+          "fullHeight": 1066
         }
       ]
     },

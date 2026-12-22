@@ -214,13 +214,17 @@
           "keyWord": "codes"
         },
         {
-          "action": "click",
+          "action": "point",
           "target": "#authSubmitBtn",
           "caption": "The register fills in the statement.",
           "instruction": "Choose Read register data.",
           "headline": "Read the register data",
           "headlineBeside": true,
           "keyWord": "register"
+        },
+        {
+          "action": "click",
+          "target": "#authSubmitBtn"
         },
         {
           "action": "await",
@@ -320,7 +324,13 @@
         },
         {
           "action": "click",
-          "target": "#stateConfirmation"
+          "target": "#stateConfirmation",
+          "scrollTo": {
+            "role": "heading",
+            "name": "Lawful purpose statement"
+          },
+          "headline": "Statement of confirmation",
+          "keyWord": "confirmation"
         },
         {
           "action": "hold",
