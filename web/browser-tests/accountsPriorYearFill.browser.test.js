@@ -243,8 +243,11 @@ const loadFiledDocument = (page, name) =>
   page.locator("#booksImportFile").setInputFiles(path.join(process.cwd(), "app/unit-tests/fixtures/filed-accounts", name));
 
 const isOpeningLine = (line) => /opening balance/i.test(line);
-const withoutOpeningBalances = {
-  book: (text) => text.replace(/\[openingBalances[\s\S]*?(?=\n\[\[|\n\[(?!openingBalances)|$)/g, ""),
+const bookCompanyWithoutOpeningBalances = {
+  book: (text) =>
+    text
+      .replace(/^"diya-gl:companyNumber" = .*$/m, `"diya-gl:companyNumber" = "${BOOK_COMPANY}"`)
+      .replace(/\[openingBalances[\s\S]*?(?=\n\[\[|\n\[(?!openingBalances)|$)/g, ""),
   lines: (text) =>
     text
       .split("\n")
@@ -464,9 +467,9 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
   ]) {
     test(`a book with no opening balances gives no prior year, so ${form} keeps the register's and the card says so`, async ({ page }) => {
       await serveSite(page);
-      await registerHolds(page, "09876543", accounts, "2025-04-01");
-      await lookUp(page, form, "09876543");
-      await loadBook(page, "willow-design-ltd", withoutOpeningBalances);
+      await registerHolds(page, BOOK_COMPANY, accounts, "2025-04-01");
+      await lookUp(page, form, BOOK_COMPANY);
+      await loadBook(page, "willow-design-ltd", bookCompanyWithoutOpeningBalances);
       const status = page.locator("#booksImportStatus");
       await expect(status).toContainText(
         "willow-design-ltd.diya-gl.zip gives no prior year, so the prior year on the form stays as it was.",
