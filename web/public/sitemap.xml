@@ -308,4 +308,20 @@
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://submit.diyaccounting.co.uk/accounting/</loc>
+    <xhtml:link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <xhtml:link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/accounting/index.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://submit.diyaccounting.co.uk/cy/accounting/index.html</loc>
+    <xhtml:link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <xhtml:link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/accounting/index.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>

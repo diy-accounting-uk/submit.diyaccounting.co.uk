@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Accounting: your DIYA-GL books - DIY Accounting Submit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="See your DIYA-GL books in one place: the business, the period and where each is kept. Open one, download it as a spreadsheet or start a new one."
+    />
+    <link rel="canonical" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <link rel="alternate" hreflang="cy" href="https://submit.diyaccounting.co.uk/cy/accounting/index.html" />
+    <link rel="alternate" hreflang="x-default" href="https://submit.diyaccounting.co.uk/accounting/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DIY Accounting" />
+    <meta property="og:url" content="https://submit.diyaccounting.co.uk/accounting/" />
+    <meta property="og:title" content="Accounting: your DIYA-GL books - DIY Accounting Submit" />
+    <meta
+      property="og:description"
+      content="See your DIYA-GL books in one place: the business, the period and where each is kept. Open one, download it as a spreadsheet or start a new one."
+    />
+    <meta property="og:image" content="https://submit.diyaccounting.co.uk/images/social/og-submit.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "DIY Accounting Submit", "item": "https://submit.diyaccounting.co.uk/" },
+          { "@type": "ListItem", "position": 2, "name": "Accounting", "item": "https://submit.diyaccounting.co.uk/accounting/" }
+        ]
+      }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="stylesheet" href="../submit.css" />
+    <link rel="stylesheet" href="../css/accounting.css" />
+    <!-- CloudWatch RUM configuration placeholders; replace values during deployment -->
+    <meta name="rum:appMonitorId" content="${RUM_APP_MONITOR_ID}" />
+    <meta name="rum:region" content="${AWS_REGION}" />
+    <script src="../lib/analytics.js"></script>
+    <script src="../lib/session-beacon.js"></script>
+  </head>
+  <body>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+    <header>
+      <p class="chrome-fallback"><a href="../">DIY Accounting Submit</a></p>
+      <h1>Your DIYA-GL books</h1>
+      <p class="subtitle">A DIYA-GL book holds one business's sales, purchases and bank lines for one year</p>
+    </header>
+
+    <main id="mainContent">
+      <div
+        class="form-container"
+        data-requires-sign-in
+        data-sign-in-title="Sign in to see your DIYA-GL books"
+        data-sign-in-text="Sign in to see your DIYA-GL books, download them and start a new one."
+      >
+        <p id="booksStatus" class="hint" role="status"></p>
+        <p id="accountUnread" class="status-message status-warning" role="alert" hidden>
+          The DIYA-GL books in your account could not be read. Reload the page to try again.
+        </p>
+        <p id="browserUnread" class="status-message status-warning" role="alert" hidden>
+          Some of the DIYA-GL books kept in this browser could not be read, so a book may be missing here. Reload the page to try again.
+        </p>
+        <table id="booksTable" class="results-table accounting-books" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Name and type</th>
+              <th scope="col">Period</th>
+              <th scope="col">Kept in</th>
+              <th scope="col">Last saved</th>
+              <th scope="col">Open or download</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="noBooks" hidden>
+          You have no DIYA-GL books yet. Start one below, or
+          <a href="../hmrc/vat/submitVat.html">fill a VAT return from your spreadsheet</a>: the spreadsheet's DIYA-GL book then shows here.
+        </p>
+        <p id="residentProLine" class="hint" hidden>
+          Resident Pro keeps your DIYA-GL books in your account, so you can open them on any device.
+          <a href="../bundles.html">Get Resident Pro</a>
+        </p>
+        <p id="browserCopyNote" class="hint" hidden></p>
+
+        <section class="accounting-new-book" aria-labelledby="newBookHeading">
+          <h2 id="newBookHeading">Start a new DIYA-GL book</h2>
+          <form id="newBookForm" novalidate>
+            <div class="form-group">
+              <label for="newBookProduct">Type of business</label>
+              <select id="newBookProduct">
+                <option value="se">Self Employed</option>
+                <option value="bst">Basic Sole Trader</option>
+                <option value="taxi">Taxi Driver</option>
+                <option value="ltd">Limited company</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newBookYearEnd">Year end</label>
+              <input
+                type="date"
+                id="newBookYearEnd"
+                required
+                data-required-message="Enter the last day of the year"
+                aria-describedby="newBookPeriod"
+              />
+              <p id="newBookPeriod" class="hint" aria-live="polite"></p>
+            </div>
+            <div class="form-group" id="newBookCompanyGroup" hidden>
+              <label for="newBookCompany">Company number (optional)</label>
+              <input type="text" id="newBookCompany" maxlength="8" autocomplete="off" aria-describedby="newBookCompanyHint" />
+              <p id="newBookCompanyHint" class="hint">
+                With the company number, the book starts from the company's record at Companies House.
+              </p>
+            </div>
+            <button type="submit" class="btn">Start the DIYA-GL book</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer></footer>
+
+    <script src="../widgets/page-chrome.js"></script>
+    <script src="../lib/env-loader.js"></script>
+    <script type="module" src="../submit.js"></script>
+    <script src="../developer-mode.js"></script>
+    <script src="../lib/request-cache.js"></script>
+    <script src="../lib/toml-parser.js"></script>
+    <script src="../lib/form-errors.js"></script>
+    <script src="../lib/hmrc-display-format.js"></script>
+    <script src="../widgets/entitlement-status.js"></script>
+    <script src="../widgets/auth-status.js"></script>
+    <script src="../widgets/status-messages.js"></script>
+    <script src="../widgets/signed-out-panel.js"></script>
+    <script type="module" src="../widgets/view-source-link.js"></script>
+    <script type="module" src="../accounting.page.js"></script>
+  </body>
+</html>

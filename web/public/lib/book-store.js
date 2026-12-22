@@ -3,7 +3,7 @@
 
 // web/public/lib/book-store.js
 // The DIYA-GL books this browser read or received, kept in IndexedDB so a fill can link back to its book
-// on diya-gl.co.uk. One record per bookId in the store "books":
+// and the Accounting page can list it. One record per bookId in the store "books":
 //   { bookId, product, book, receivedAt, source: "handoff" | "package" | "book-file" }
 // where book is the document the diya-gl download writes ({ format: "diya-gl", version,
 // product, book, lines }). A second record with the same bookId replaces the first. The books stay in
@@ -23,7 +23,7 @@ function isPlainObject(value) {
 
 /**
  * A new id for a book that arrives with none: a UUID v4, the form the account's /api/v1/diya-gl books take,
- * so diya-gl.co.uk can save the book to the account under the same id and a receipt's link finds it there.
+ * so the DIYA-GL pages can save the book to the account under the same id and a receipt's link finds it there.
  * Ids kept before, in base64url, still pass BOOK_ID.
  */
 export function newBookId() {

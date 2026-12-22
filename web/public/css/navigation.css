@@ -10,7 +10,7 @@
 .main-nav {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-5);
+  column-gap: var(--space-3);
   min-height: var(--nav-height);
   margin-top: var(--space-1);
   border-bottom: 1px solid var(--c-rule-subtle);
@@ -48,13 +48,19 @@
   border-bottom-color: var(--c-brand);
 }
 
-/* Between phone and desktop widths the links take two rows. Four equal columns
+/* Between phone and desktop widths the links take two rows. Five equal columns
    keep that count fixed, so header.css can reserve the height. */
 @media (min-width: 601px) and (max-width: 760px) {
   .main-nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: var(--space-3);
+  }
+
+  /* A label that wraps takes two lines inside the cell's height. */
+  .main-nav a {
+    white-space: normal;
+    line-height: 1.15;
   }
 
   /* The band stays one row here, so the brand and the gaps step down to leave the account line
@@ -83,7 +89,7 @@
 @media (min-width: 761px) {
   :root:is([data-chrome-language="cy"], [lang="cy"]:not([data-chrome-language])) .main-nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: var(--space-3);
   }
 }

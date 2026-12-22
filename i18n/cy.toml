@@ -37292,3 +37292,177 @@ cy = '''Wedi cadw {title} gyda {count} o linellau.'''
 [strings."ch.change-company.cleared"]
 hash = "28872bb010fe"
 cy = '''Mae ffigurau a manylion {company} wedi’u clirio o’r dudalen hon.'''
+
+# == The Accounting page and its nav link ==
+
+[strings."accounting.title"]
+hash = "9131f9ca816a"
+cy = '''Cyfrifyddu: eich llyfrau DIYA-GL - DIY Accounting Submit'''
+
+[strings."accounting.your-diya-gl-books-d378b8"]
+hash = "d378b80ed094"
+cy = '''Eich llyfrau DIYA-GL'''
+
+[strings."accounting.a-diya-gl-book-holds-one-507dca"]
+hash = "507dca7fd1d2"
+cy = '''Mae llyfr DIYA-GL yn dal gwerthiannau, pryniannau a llinellau banc un busnes am flwyddyn'''
+
+[strings."accounting.the-diya-gl-books-in-your-36d8a5"]
+hash = "36d8a5b866e9"
+cy = '''Nid oedd modd darllen y llyfrau DIYA-GL yn eich cyfrif. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
+
+[strings."accounting.some-of-the-diya-gl-books-b9424d"]
+hash = "b9424d0febc9"
+cy = '''Nid oedd modd darllen rhai o’r llyfrau DIYA-GL a gedwir yn y porwr hwn, felly efallai fod llyfr ar goll yma. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
+
+[strings."accounting.name-and-type-445404"]
+hash = "445404c8b2c9"
+cy = '''Enw a math'''
+
+[strings."accounting.period-6e795d"]
+hash = "6e795d4d3cc2"
+cy = '''Cyfnod'''
+
+[strings."accounting.kept-in-d02f21"]
+hash = "d02f21a02a8e"
+cy = '''Cedwir yn'''
+
+[strings."accounting.last-saved-304ad2"]
+hash = "304ad2c03e59"
+cy = '''Cadwyd ddiwethaf'''
+
+[strings."accounting.open-or-download-b8346d"]
+hash = "b8346da8ec72"
+cy = '''Agor neu lawrlwytho'''
+
+[strings."accounting.you-have-no-diya-gl-books-b60233"]
+hash = "b602333f8fcf"
+cy = '''Nid oes gennych lyfrau DIYA-GL eto. Dechreuwch un isod, neu <a href="../hmrc/vat/submitVat.html">llenwch Ffurflen TAW o’ch taenlen</a>: yna bydd llyfr DIYA-GL y daenlen yn ymddangos yma.'''
+
+[strings."accounting.resident-pro-keeps-your-diya-gl-2bf322"]
+hash = "2bf322ca7402"
+cy = '''Mae Resident Pro yn cadw eich llyfrau DIYA-GL yn eich cyfrif, fel y gallwch eu hagor ar unrhyw ddyfais. <a href="../bundles.html">Cael Resident Pro</a>'''
+
+[strings."accounting.start-a-new-diya-gl-book-3e03ab"]
+hash = "3e03ab7110c3"
+cy = '''Dechrau llyfr DIYA-GL newydd'''
+
+[strings."accounting.type-of-business-b1c731"]
+hash = "b1c731ec54b1"
+cy = '''Math o fusnes'''
+
+[strings."accounting.self-employed-32f074"]
+hash = "32f074477f7f"
+cy = '''Self Employed'''
+
+[strings."accounting.basic-sole-trader-f2cfce"]
+hash = "f2cfce4ec261"
+cy = '''Basic Sole Trader'''
+
+[strings."accounting.taxi-driver-61ada1"]
+hash = "61ada1a0a1f3"
+cy = '''Taxi Driver'''
+
+[strings."accounting.limited-company-623fba"]
+hash = "623fba6f1b31"
+cy = '''Cwmni cyfyngedig'''
+
+[strings."accounting.year-end-cdc8b8"]
+hash = "cdc8b8ba99e5"
+cy = '''Diwedd y flwyddyn'''
+
+[strings."accounting.company-number-optional-aeb949"]
+hash = "aeb9494e8be8"
+cy = '''Rhif y cwmni (dewisol)'''
+
+[strings."accounting.with-the-company-number-the-book-f5f3d8"]
+hash = "f5f3d8006cee"
+cy = '''Gyda rhif y cwmni, mae’r llyfr yn dechrau o gofnod y cwmni yn Nhŷ’r Cwmnïau.'''
+
+[strings."accounting.start-the-diya-gl-book-97d992"]
+hash = "97d992ebfdee"
+cy = '''Dechrau’r llyfr DIYA-GL'''
+
+[strings."accounting.sign-in-to-see-your-diya-0abd22"]
+hash = "0abd22d06cd3"
+cy = '''Mewngofnodwch i weld eich llyfrau DIYA-GL'''
+
+[strings."accounting.sign-in-to-see-your-diya-d6b8fe"]
+hash = "d6b8fe8d06ec"
+cy = '''Mewngofnodwch i weld eich llyfrau DIYA-GL, eu lawrlwytho a dechrau un newydd.'''
+
+[strings."accounting.enter-the-last-day-of-the-e50f67"]
+hash = "e50f6759697d"
+cy = '''Nodwch ddiwrnod olaf y flwyddyn'''
+
+[strings."accounting.no-name"]
+hash = "0ccf483d7253"
+cy = '''Llyfr DIYA-GL heb enw'''
+
+[strings."accounting.year-to"]
+hash = "541bc2df0f9c"
+cy = '''Blwyddyn hyd at {date}'''
+
+[strings."accounting.saved-from-diya-gl"]
+hash = "0b6b14fd139f"
+cy = '''Cadwyd ar diya-gl.co.uk'''
+
+[strings."accounting.saved-from-assistant"]
+hash = "a7866fb3139e"
+cy = '''Cadwyd gan eich cynorthwyydd'''
+
+[strings."accounting.saved-from-submit"]
+hash = "cd3210f2a004"
+cy = '''Cadwyd ar DIY Accounting Submit'''
+
+[strings."accounting.place-account"]
+hash = "dbb5f6371b6a"
+cy = '''Eich cyfrif'''
+
+[strings."accounting.kept-until"]
+hash = "0fa43c343c6c"
+cy = '''Cedwir tan {date}'''
+
+[strings."accounting.place-browser"]
+hash = "101f4d95374a"
+cy = '''Y porwr hwn'''
+
+[strings."accounting.open"]
+hash = "ed077f3d8125"
+cy = '''Agor (yn Saesneg)'''
+
+[strings."accounting.download-spreadsheet"]
+hash = "3902fc87b16b"
+cy = '''Lawrlwytho fel taenlen'''
+
+[strings."accounting.download-book"]
+hash = "f9b689447134"
+cy = '''Lawrlwytho’r llyfr DIYA-GL'''
+
+[strings."accounting.loading"]
+hash = "85cf9ebe8f1a"
+cy = '''Wrthi’n dod o hyd i’ch llyfrau DIYA-GL…'''
+
+[strings."accounting.new-period"]
+hash = "b7b0aa5f0eef"
+cy = '''Mae’r llyfr yn cwmpasu {period}.'''
+
+[strings."accounting.company-number-form"]
+hash = "18f3cb49d282"
+cy = '''Rhaid i rif y cwmni fod yn 8 nod, fel 01234567 neu SC123456'''
+
+[strings."chrome.nav-accounting"]
+hash = "ab48fcf706cb"
+cy = '''Cyfrifyddu'''
+
+[strings."accounting.description-9d2f47"]
+hash = "9d2f47f7c2f4"
+cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd.'''
+
+[strings."accounting.og-title-9131f9"]
+hash = "9131f9ca816a"
+cy = '''Cyfrifyddu: eich llyfrau DIYA-GL - DIY Accounting Submit'''
+
+[strings."accounting.og-description-9d2f47"]
+hash = "9d2f47f7c2f4"
+cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd.'''

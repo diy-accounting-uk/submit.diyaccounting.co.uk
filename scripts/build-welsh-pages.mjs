@@ -63,6 +63,15 @@ export const WELSH_PAGES = [
   { id: "mtd-calendar", en: "mtd-calendar.html", cy: "cy/mtd-calendar.html", enUrl: `${SITE_ORIGIN}/mtd-calendar.html`, marks: "build" },
   { id: "rates", en: "rates.html", cy: "cy/rates.html", enUrl: `${SITE_ORIGIN}/rates.html`, marks: "build" },
   { id: "records", en: "records.html", cy: "cy/records.html", enUrl: `${SITE_ORIGIN}/records.html`, marks: "build" },
+  // A directory's page: its English address is the directory.
+  {
+    id: "accounting",
+    en: "accounting/index.html",
+    cy: "cy/accounting/index.html",
+    enUrl: `${SITE_ORIGIN}/accounting/`,
+    marks: "build",
+    markAttributes: CH_MARK_ATTRIBUTES,
+  },
   { id: "diya-gl-book", en: "diya-gl-book.html", cy: "cy/diya-gl-book.html", enUrl: `${SITE_ORIGIN}/diya-gl-book.html`, marks: "build" },
   // The pages a customer relies on. help-page.js reads the questions of the Welsh copy from its own markup.
   ...["privacy", "terms", "accessibility", "help"].map((id) => ({
