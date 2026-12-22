@@ -465,18 +465,24 @@ test.describe("An account the bundle read has not decided", () => {
   });
 });
 
+// A bundle read that answers when the test says so.
+function heldBundleReads() {
+  let release;
+  const released = new Promise((resolve) => {
+    release = resolve;
+  });
+  return { released, release };
+}
+
 test.describe("The submit page while the account is decided", () => {
   test("a VRN typed before the account is decided loads its obligations once it is", async ({ page }) => {
     const requests = [];
-    let releaseBundleReads;
-    const bundleReadsReleased = new Promise((resolve) => {
-      releaseBundleReads = resolve;
-    });
+    const bundleReads = heldBundleReads();
     await holdHmrcGrant(page);
     await openVatPage(page, "submitVat.html", {
       synthetic: false,
       liveDayPass: true,
-      bundleReadsReleased,
+      bundleReadsReleased: bundleReads.released,
       onApiRequest: (request) => requests.push(request),
     });
     const banner = page.locator("p.hint[data-feature-status]").first();
@@ -487,7 +493,7 @@ test.describe("The submit page while the account is decided", () => {
     // The page reads the bundles again and looks up the browser's address before it asks HMRC, so the
     // test waits for the request and not for a time.
     const obligationsRequest = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/v1/hmrc/vat/obligation");
-    releaseBundleReads();
+    bundleReads.release();
     expect(new URL((await obligationsRequest).url()).searchParams.get("vrn")).toBe("176540158");
     await expect(banner).toBeVisible();
     await expect(page.locator("#obligationStatus")).toContainText("HMRC lists no open VAT periods for this number.");
@@ -878,4 +884,54 @@ test.describe("The ways to pay on the VAT pages", () => {
       expect(paymentRequests).toEqual([`/api/v1/hmrc/vat/payment/${JOURNEY_ID}`]);
     });
   }
+});
+
+test.describe("A VAT page opened with values in its address, while the account is decided", () => {
+  for (const { pageName, field, requestPath } of [
+    { pageName: "submitVat.html", field: "#vatNumber", requestPath: "/api/v1/hmrc/vat/obligation" },
+    { pageName: "viewVatReturn.html", field: "#vrn", requestPath: "/api/v1/hmrc/vat/return" },
+  ]) {
+    test(`${pageName} shows them at once and keeps the number and the dates the reader types over them`, async ({ page }) => {
+      const requests = [];
+      const bundleReads = heldBundleReads();
+      await holdHmrcGrant(page);
+      await openVatPage(page, pageName, {
+        synthetic: false,
+        liveDayPass: true,
+        query: "?vrn=111111111&periodStart=2026-01-01&periodEnd=2026-03-31",
+        bundleReadsReleased: bundleReads.released,
+        onApiRequest: (request) => requests.push(request),
+      });
+      await expect(page.locator(field)).toHaveValue("111111111");
+      await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
+      await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
+
+      await page.locator(field).fill("176540158");
+      await page.locator("#periodStart").fill("2026-04-01");
+      await page.locator("#periodEnd").fill("2026-06-30");
+      expect(hmrcRequestsOf(requests)).toHaveLength(0);
+
+      const hmrcRequest = page.waitForRequest((request) => new URL(request.url()).pathname === requestPath);
+      bundleReads.release();
+      const sent = new URL((await hmrcRequest).url()).searchParams;
+      expect(sent.get("vrn")).toBe("176540158");
+      if (pageName === "viewVatReturn.html") {
+        expect(sent.get("periodStart")).toBe("2026-04-01");
+        expect(sent.get("periodEnd")).toBe("2026-06-30");
+      }
+      await expect(page.locator(field)).toHaveValue("176540158");
+      await expect(page.locator("#periodStart")).toHaveValue("2026-04-01");
+      await expect(page.locator("#periodEnd")).toHaveValue("2026-06-30");
+      expect(hmrcRequestsOf(requests).map((request) => new URL(request.url()).searchParams.get("vrn"))).not.toContain("111111111");
+    });
+  }
+
+  test("the submit page keeps the address's number and dates for the return from the HMRC sign-in", async ({ page }) => {
+    await openVatPage(page, "submitVat.html", { synthetic: false, liveDayPass: true, query: PERIOD_QUERY });
+    await expect(page.locator("#connectHmrcBtn")).toBeVisible();
+    await page.goto("http://localhost:3000/hmrc/vat/submitVat.html", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#vatNumber")).toHaveValue("176540158");
+    await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
+    await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
+  });
 });

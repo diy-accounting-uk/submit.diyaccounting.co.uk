@@ -1061,15 +1061,14 @@ async function connectHmrc() {
   }
 }
 
-// Initialize page
-async function initializePage() {
+// The values the address carries go into the fields before the page waits for anything, so what the
+// reader types during a wait stays.
+function fillFromAddress() {
   const urlParams = new URLSearchParams(window.location.search);
   const vrn = urlParams.get("vrn");
   const periodKey = urlParams.get("periodKey");
   const periodStart = urlParams.get("periodStart");
   const periodEnd = urlParams.get("periodEnd");
-  window.CarriedIdentifiers.bind("vrn", document.getElementById("vatNumber"));
-  const hmrcAccount = await window.readHmrcAccount();
 
   // If URL params provide complete period data, clear any stale submission_data
   // This handles navigation from obligations page where URL params should take precedence
@@ -1092,6 +1091,12 @@ async function initializePage() {
   if (periodKey) {
     document.getElementById("periodKey").value = periodKey;
   }
+}
+
+// Initialize page
+async function initializePage() {
+  window.CarriedIdentifiers.bind("vrn", document.getElementById("vatNumber"));
+  const hmrcAccount = await window.readHmrcAccount();
 
   // The status line says sandbox when this page's HMRC calls go to HMRC's test service
   window.showHmrcStatusForService(
@@ -1103,7 +1108,6 @@ async function initializePage() {
   // Show developer section based on sessionStorage and listen for changes
   const devSection = document.getElementById("developerSection");
   const syntheticObligationsOption = document.getElementById("syntheticObligationsOption");
-  // hmrcAccount was already declared above from urlParams
 
   async function updateDeveloperSectionVisibility() {
     const developerModeEnabled = sessionStorage.getItem("showDeveloperOptions") === "true";
@@ -1259,6 +1263,7 @@ onDOMReady(async function () {
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
   periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
+  fillFromAddress();
   restoreTestScenario(document.getElementById("testScenario"));
 
   // Event listeners
@@ -1451,6 +1456,8 @@ onDOMReady(async function () {
   if (!urlParams.get("vrn") && !urlParams.get("periodStart")) {
     restoreFormDraft();
   }
+  // The return from the HMRC sign-in has no values in its address, so the draft holds the period this one gave.
+  if (urlParams.get("periodStart") || urlParams.get("periodEnd")) saveFormDraft();
 
   // Expose clearFormDraft for post-submission cleanup
   window.clearFormDraft = clearFormDraft;
