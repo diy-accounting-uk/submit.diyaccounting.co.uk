@@ -4,7 +4,7 @@
 // web/browser-tests/vatBookStore.browser.test.js
 // The DIYA-GL book travels with the VAT figures: each book the VAT form reads or receives is kept in
 // this browser under its bookId, the fill record carries the bookId and the product, and the link back
-// opens the book whole on diya-gl.co.uk through "#book=", or offers it as a download when it is too long.
+// opens the book whole in the Accounting area through "#book=", or offers it as a download when it is too long.
 // The book travels compressed with deflate-raw both ways: "bookDeflated" in the hand-off, the whole "#book=" JSON back.
 
 import { test, expect } from "@playwright/test";
@@ -48,14 +48,16 @@ const CONTENT_TYPES = {
   ".webp": "image/webp",
 };
 
-// A company book's year as its DIYA-GL zip. Noisy comments are random text, which does not compress,
-// so the book stays over the link's cap.
-async function bookZip(directory, { noisyComments = false } = {}) {
+// A company book's year as its DIYA-GL zip. A comment of random bytes on each line does not compress, so
+// it sets the length of the book's link.
+async function bookZip(directory, { commentBytes = 0 } = {}) {
   const kept = fs
     .readFileSync(path.join(BOOKS_DIR, directory, "lines.jsonl"), "utf8")
     .split("\n")
     .filter((line) => line.trim())
-    .map((line) => (noisyComments ? JSON.stringify({ ...JSON.parse(line), lineItemComment: randomBytes(200).toString("hex") }) : line));
+    .map((line) =>
+      commentBytes ? JSON.stringify({ ...JSON.parse(line), lineItemComment: randomBytes(commentBytes).toString("hex") }) : line,
+    );
   const zip = new JSZip();
   zip.file("book.toml", fs.readFileSync(path.join(BOOKS_DIR, directory, "book.toml")));
   zip.file("lines.jsonl", `${kept.join("\n")}\n`);
@@ -94,15 +96,15 @@ function toFragment(handoff) {
   return "#books=" + Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url");
 }
 
-// The query of a diya-gl.co.uk address, as an object in its order.
+// The query of a book address, as an object in its order.
 function queryOf(href) {
-  return Object.fromEntries(new URL(href).searchParams);
+  return Object.fromEntries(new URL(href, VAT_URL).searchParams);
 }
 
 // The JSON a "#book=" address carries, inflated.
 function carriedBook(href) {
   const [, payload] = href.split("#book=");
-  expect(payload.length).toBeLessThanOrEqual(32768);
+  expect(payload.length).toBeLessThanOrEqual(1000000);
   return JSON.parse(inflateRawSync(Buffer.from(payload, "base64url")).toString("utf8"));
 }
 
@@ -178,7 +180,9 @@ async function submitReturn(page, sent) {
 test.describe("the DIYA-GL book travels with the VAT figures", () => {
   test.beforeAll(() => fs.mkdirSync(SCREENSHOT_DIR, { recursive: true }));
 
-  test("a package dropped on the VAT form is kept with a new bookId, and its link opens it whole on diya-gl.co.uk", async ({ page }) => {
+  test("a package dropped on the VAT form is kept with a new bookId, and its link opens it whole in the Accounting area", async ({
+    page,
+  }) => {
     test.setTimeout(180_000);
     const source = await readInTestProcess("brickwork.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat"));
     const { zip, filename } = await savePackageZip(source.book, source.lines, {});
@@ -197,7 +201,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     const link = page.locator("#vatOpenFilledBookLink");
     await expect(link).toHaveText("Change the figures in your DIYA-GL book");
     const href = await link.getAttribute("href");
-    expect(href.startsWith("https://diya-gl.co.uk/ltd.html?return=vat&")).toBe(true);
+    expect(href.startsWith("/accounting/ltd.html?return=vat&")).toBe(true);
     const formPeriod = { from: await page.inputValue("#periodStart"), to: await page.inputValue("#periodEnd") };
     expect(queryOf(href)).toEqual({ return: "vat", ...formPeriod });
     expect(carriedBook(href)).toEqual({ bookId: kept.bookId, product: "ltd", book: kept.book });
@@ -206,7 +210,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     const filedLink = page.locator("#filedOpenBookLink");
     await expect(filedLink).toHaveText("Open it in your DIYA-GL book");
     const filedHref = await filedLink.getAttribute("href");
-    expect(filedHref.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
+    expect(filedHref.startsWith("/accounting/ltd.html#book=")).toBe(true);
     expect(carriedBook(filedHref)).toEqual(carriedBook(href));
   });
 
@@ -244,7 +248,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(await submitReturn(page, sent)).toMatchObject({ route: "diya-gl-book", bookId: "brickwork_Book-01", product: "ltd" });
   });
 
-  test("a hand-off with a bookId and a product but no book links to the book diya-gl.co.uk saved", async ({ page }) => {
+  test("a hand-off with a bookId and a product but no book links to the book in the Accounting area by its id", async ({ page }) => {
     const { handoff } = await yearHandoff({ bookDeflated: undefined });
     await serveSite(page);
 
@@ -254,7 +258,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(await keptBooks(page)).toEqual([]);
     await expect(page.locator("#vatOpenFilledBookLink")).toHaveAttribute(
       "href",
-      "https://diya-gl.co.uk/ltd.html?open=brickwork_Book-01&return=vat&from=2026-01-01&to=2026-03-31",
+      "/accounting/ltd.html?open=brickwork_Book-01&return=vat&from=2026-01-01&to=2026-03-31",
     );
   });
 
@@ -265,15 +269,15 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     await serveSite(page);
 
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#vatFillSourceLine")).toContainText("From the figures you entered on diya-gl.co.uk");
+    await expect(page.locator("#vatFillSourceLine")).toContainText("From the quarter's totals you entered");
     const link = page.locator("#vatOpenFilledBookLink");
     await expect(link).toHaveText("Change the figures in your DIYA-GL book");
     await expect(link).not.toHaveAttribute("target", /.+/);
     const href = await link.getAttribute("href");
-    expect(href.startsWith("https://diya-gl.co.uk/ltd.html?summary=vat&from=2026-01-01&to=2026-03-31&return=vat#book=")).toBe(true);
+    expect(href.startsWith("/accounting/ltd.html?summary=vat&from=2026-01-01&to=2026-03-31&return=vat#book=")).toBe(true);
     expect(carriedBook(href)).toEqual({ bookId: "brickwork_Book-01", product: "ltd", book: bookOf(handoff) });
 
-    // diya-gl.co.uk hands the changed totals back to the form in the same tab: a new page load.
+    // The DIYA-GL page hands the changed totals back to the form in the same tab: a new page load.
     await page.goto("about:blank");
     const changed = { ...handoff.figures, vatDueSales: handoff.figures.vatDueSales + 100 };
     await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed }), { waitUntil: "domcontentloaded" });
@@ -308,10 +312,24 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(await page.evaluate(() => window.booksImport.vatFillSource())).not.toHaveProperty("product");
   });
 
+  test("a book too long for a link to diya-gl.co.uk opens whole in the Accounting area", async ({ page }) => {
+    await openForm(page);
+
+    await dropFile(page, "brickwork-year.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat", { commentBytes: 200 }));
+
+    const [kept] = await keptBooks(page);
+    const link = page.locator("#vatOpenFilledBookLink");
+    await expect(link).toHaveText("Change the figures in your DIYA-GL book");
+    const href = await link.getAttribute("href");
+    expect(href.startsWith("/accounting/ltd.html?return=vat&")).toBe(true);
+    expect(href.split("#book=")[1].length).toBeGreaterThan(32768);
+    expect(carriedBook(href)).toEqual({ bookId: kept.bookId, product: "ltd", book: kept.book });
+  });
+
   test("a book still too long for a link after compression is offered as a download of the DIYA-GL book", async ({ page }) => {
     await openForm(page);
 
-    await dropFile(page, "brickwork-year.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat", { noisyComments: true }));
+    await dropFile(page, "brickwork-year.diya-gl.zip", await bookZip("brickwork-pro-ltd-vat", { commentBytes: 6000 }));
 
     const [kept] = await keptBooks(page);
     expect(kept).toMatchObject({ product: "ltd", source: "book-file" });

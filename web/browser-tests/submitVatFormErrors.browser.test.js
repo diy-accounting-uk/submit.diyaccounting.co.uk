@@ -78,7 +78,7 @@ test.describe("VAT return error summary", () => {
 
   test("a form with no fill asks for the records, and the line goes once the boxes fill from them", async ({ page }) => {
     const line = page.locator('#form-error-summary a[href="#booksImportChoose"]');
-    await expect(line).toHaveText("Fill the nine boxes from your records: choose your spreadsheet, or enter your figures on diya-gl.co.uk");
+    await expect(line).toHaveText("Fill the nine boxes from your records: choose your spreadsheet, or enter your figures");
     await expect(page.locator('#form-error-summary a[href="#totalValueSalesExVAT"]')).toHaveCount(0);
     await fillVatBoxesFromRecords(
       page,

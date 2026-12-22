@@ -105,7 +105,7 @@ test.describe("the nine boxes fill from the records", () => {
     const notice = page.locator("#vatBoxes .vat-hmrc-notice");
     await expect(notice).toHaveCount(1);
     await expect(notice).toHaveText(
-      "HMRC does not permit typed figures. The nine boxes must come from your records through a digital link: load your DIY Accounting spreadsheet or your DIYA-GL book (one business's sales, purchases and bank lines), or enter the quarter's totals on diya-gl.co.uk, which makes a DIYA-GL book from them.",
+      "HMRC does not permit typed figures. The nine boxes must come from your records through a digital link: load your DIY Accounting spreadsheet or your DIYA-GL book (one business's sales, purchases and bank lines), or enter the quarter's totals in Accounting, which makes a DIYA-GL book from them.",
     );
     await expect(notice.getByRole("link", { name: "HMRC does not permit typed figures" })).toHaveAttribute("href", /#para3-2-1$/);
     await expect(notice).not.toContainText(/your books/i);

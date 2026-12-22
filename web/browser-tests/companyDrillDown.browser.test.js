@@ -484,8 +484,8 @@ test.describe("Company lookup drill-down", () => {
     const filed = await bookOf("#companyBooksOpenFiled");
     const next = await bookOf("#companyBooksStartNextYear");
     const packageBook = await bookOf("#companyBooksDownloadPackage");
-    expect(filed.href).toMatch(/^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html#book=/);
-    expect(packageBook.href).toMatch(/^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html\?download=package#book=/);
+    expect(filed.href).toMatch(/^\/accounting\/ltd\.html#book=/);
+    expect(packageBook.href).toMatch(/^\/accounting\/ltd\.html\?download=package#book=/);
     expect(packageBook.toml).toBe(next.toml);
     const dayOf = (value) => new Date(value).toISOString().slice(0, 10);
     expect(dayOf(parseToml(filed.toml).documentInfo.periodCoveredEnd)).toBe(`${PREVIOUS_YEAR}-04-30`);

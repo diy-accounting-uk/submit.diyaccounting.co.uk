@@ -158,7 +158,7 @@ test.describe("the route figures sent in the URL fragment record", () => {
     await page.goto(VAT_URL + toFragment({ ...handoff, route: "summary-entry" }), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("summary-entry");
-    await expectStatementFilled(page, "From the figures you entered on diya-gl.co.uk");
+    await expectStatementFilled(page, "From the quarter's totals you entered");
   });
 
   test("a fragment naming a route this site does not know is refused and nothing fills", async ({ page }) => {

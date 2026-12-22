@@ -7,7 +7,7 @@ import { describe, expect, test, vi } from "vitest";
 import { deflateRawSync } from "node:zlib";
 import { isValidBookId } from "@app/data/s3DiyaGlRepository.js";
 import { validatedVatFillSource } from "@app/services/vatFillSource.js";
-import { savedBookAddress } from "../public/lib/diya-gl-link.js";
+import { savedBookAddress } from "../public/lib/diya-gl-site.js";
 
 const saved = [];
 vi.mock("../public/lib/book-store.js", async (importOriginal) => ({
@@ -78,7 +78,7 @@ describe("the id Submit gives a DIYA-GL book", () => {
     const { fillSource } = await applyVatHandoff(handoff({ bookId: id, product: "se", bookDeflated: deflated(BOOK) }), page());
     expect(fillSource.bookId).toBe(id);
     expect(saved[0].bookId).toBe(id);
-    expect(savedBookAddress("https://diya-gl.co.uk", "se", id)).toBe(`https://diya-gl.co.uk/se.html?open=${id}`);
+    expect(savedBookAddress("se", id)).toBe(`/accounting/se.html?open=${id}`);
   });
 
   test("an older base64url id still passes every check and opens as before", async () => {
@@ -89,6 +89,6 @@ describe("the id Submit gives a DIYA-GL book", () => {
     expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
     expect(errors).toEqual([]);
     expect(filedBook(fillSource)).toEqual({ bookId: old, product: "se", fileName: "book.diya-gl.zip" });
-    expect(savedBookAddress("https://diya-gl.co.uk", "se", old)).toBe(`https://diya-gl.co.uk/se.html?open=${old}`);
+    expect(savedBookAddress("se", old)).toBe(`/accounting/se.html?open=${old}`);
   });
 });

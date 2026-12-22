@@ -344,7 +344,7 @@ async function validateAndSubmitForm(event) {
       input: chooseButton,
       message: siteText(
         "vat.statement-fill-first",
-        "Fill the nine boxes from your records: choose your spreadsheet, or enter your figures on diya-gl.co.uk",
+        "Fill the nine boxes from your records: choose your spreadsheet, or enter your figures",
       ),
       passes: () => window.booksImport.vatFillSource().route !== "typed",
     });

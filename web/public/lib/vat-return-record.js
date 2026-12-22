@@ -140,7 +140,7 @@ export function vatFillSourceText(fillSource, dateText = (isoDate) => isoDate) {
       if (saysDiyaGlBook(values.file)) return withPeriod(siteText("vat.fill-source-named-book", "From your {file}", values));
       return withPeriod(siteText("vat.fill-source-book", "From your DIYA-GL book {file}", values));
     case "summary-entry":
-      return withPeriod(siteText("vat.fill-source-summary", "From the figures you entered on diya-gl.co.uk"));
+      return withPeriod(siteText("vat.fill-source-summary", "From the quarter's totals you entered"));
     case "mcp-link":
       if (saysDiyaGlBook(values.file)) {
         return withPeriod(siteText("vat.fill-source-mcp-named-book", "From your {file}, by your assistant's form link", values));

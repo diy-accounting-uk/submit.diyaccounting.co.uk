@@ -109,7 +109,7 @@ describe("vat-return-record", () => {
         "From your DIYA-GL book kestrel.zip, 2026-01-01 to 2026-03-31.",
       );
       expect(record.vatFillSourceText({ route: "summary-entry", ...period })).toBe(
-        "From the figures you entered on diya-gl.co.uk, 2026-01-01 to 2026-03-31.",
+        "From the quarter's totals you entered, 2026-01-01 to 2026-03-31.",
       );
       expect(record.vatFillSourceText({ route: "mcp-link", fileName: "kestrel.zip" })).toBe(
         "From your DIYA-GL book kestrel.zip, by your assistant's form link.",

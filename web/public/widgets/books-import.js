@@ -1275,7 +1275,7 @@
   // The forms that name a company: figures sent to one fill once the company is looked up.
   const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
 
-  // The fill route a hand-off names: an assistant's form link says "mcp-link", diya-gl.co.uk's summary
+  // The fill route a hand-off names: an assistant's form link says "mcp-link", a DIYA-GL page's summary
   // entry "summary-entry"; a hand-off from a DIYA-GL book page names none.
   const HANDOFF_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
   function handoffRoute(route) {

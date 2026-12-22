@@ -3,13 +3,13 @@
 
 // web/unit-tests/vatStatementBookLink.test.js
 
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { inflatedJson } from "../public/lib/diya-gl-link.js";
 
 const kept = new Map();
 vi.mock("../public/lib/book-store.js", () => ({ readBook: async (bookId) => kept.get(bookId) }));
 
-const { bookLink, returnParams } = await import("../public/lib/vat-statement.js");
+const { bookLink, quickEntryHref, returnParams } = await import("../public/lib/vat-statement.js");
 
 const BOOK = { bookId: "brickwork_Book-01", product: "ltd", book: { format: "diya-gl", product: "ltd", lines: [] } };
 const PERIOD = { periodStart: "2026-01-01", periodEnd: "2026-03-31" };
@@ -20,6 +20,8 @@ function queryAndBook(href) {
 }
 
 describe("the link from the VAT form back to the DIYA-GL book", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   beforeEach(() => {
     kept.clear();
     kept.set(BOOK.bookId, BOOK);
@@ -56,11 +58,18 @@ describe("the link from the VAT form back to the DIYA-GL book", () => {
     expect(link.href.startsWith("https://diya-gl.co.uk/ltd.html#book=")).toBe(true);
   });
 
-  test("a book only diya-gl.co.uk saved opens there by its id, with return=vat and the period before filing", async () => {
+  test("a signed-in reader's links open the Accounting area", async () => {
+    vi.stubGlobal("localStorage", { getItem: (key) => (key === "cognitoIdToken" ? "token" : null) });
+    const link = await bookLink({ route: "diya-gl-book", bookId: BOOK.bookId, product: "ltd" }, PERIOD);
+    expect(queryAndBook(link.href).address).toBe("/accounting/ltd.html?return=vat&from=2026-01-01&to=2026-03-31");
+    expect(quickEntryHref("se", "2026-01-01", "2026-03-31")).toBe("/accounting/se.html?summary=vat&from=2026-01-01&to=2026-03-31");
+  });
+
+  test("a book this browser does not hold opens in the Accounting area by its id, with return=vat and the period before filing", async () => {
     kept.clear();
     const link = await bookLink({ route: "diya-gl-book", bookId: "saved_Book-02", product: "se" }, PERIOD);
-    expect(link.href).toBe("https://diya-gl.co.uk/se.html?open=saved_Book-02&return=vat&from=2026-01-01&to=2026-03-31");
+    expect(link.href).toBe("/accounting/se.html?open=saved_Book-02&return=vat&from=2026-01-01&to=2026-03-31");
     const filed = await bookLink({ route: "diya-gl-book", bookId: "saved_Book-02", product: "se" }, { afterFiling: true });
-    expect(filed.href).toBe("https://diya-gl.co.uk/se.html?open=saved_Book-02");
+    expect(filed.href).toBe("/accounting/se.html?open=saved_Book-02");
   });
 });
