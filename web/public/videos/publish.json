@@ -18147,27 +18147,31 @@
           "label": "When accounts are due"
         },
         {
-          "startSeconds": 37,
+          "startSeconds": 41,
           "label": "Which company?"
         },
         {
-          "startSeconds": 64,
+          "startSeconds": 70,
           "label": "The accounts"
         },
         {
-          "startSeconds": 105,
+          "startSeconds": 111,
           "label": "Approval"
         },
         {
-          "startSeconds": 125,
+          "startSeconds": 124,
+          "label": "Statements"
+        },
+        {
+          "startSeconds": 139,
           "label": "Preview"
         },
         {
-          "startSeconds": 143,
+          "startSeconds": 158,
           "label": "File it"
         },
         {
-          "startSeconds": 162,
+          "startSeconds": 172,
           "label": "The filing"
         }
       ],
@@ -18197,9 +18201,9 @@
           "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-1-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/deadline-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1080
         },
         {
           "scene": "deadline",
@@ -18207,13 +18211,13 @@
           "headline": "The days left",
           "caption": "Here are the accounts date and the days left.",
           "instruction": "Read the date the accounts are due and the days left.",
-          "startSeconds": 16,
+          "startSeconds": 17,
           "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-4-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/deadline-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 494,
+          "thumbHeight": 510,
           "fullWidth": 1000,
-          "fullHeight": 1030
+          "fullHeight": 1062
         },
         {
           "scene": "deadline",
@@ -18221,17 +18225,17 @@
           "headline": "Late filing penalty",
           "caption": "Up to a month late costs a private company £150, rising to £1,500 after six months.",
           "instruction": "File before the due date: Companies House charges a late filing penalty from the day after it.",
-          "startSeconds": 22,
+          "startSeconds": 24,
           "full": "videos/accounts-deadline-late-filing-penalty/deadline-4.webp",
           "fullWidth": 1000,
-          "fullHeight": 1030
+          "fullHeight": 1062
         },
         {
           "scene": "company-lookup",
           "headline": "Which company?",
           "caption": "Type the company number and look it up. Companies House confirms the company name.",
           "instruction": "Check that the company name is yours.",
-          "startSeconds": 37,
+          "startSeconds": 41,
           "thumb": "videos/accounts-deadline-late-filing-penalty/company-lookup-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/company-lookup.webp",
           "thumbWidth": 480,
@@ -18244,22 +18248,35 @@
           "headline": "The accounts",
           "caption": "Set the accounting period. Enter this year's balance sheet, then last year's.",
           "instruction": "Enter each balance sheet line for this year and then for last year.",
-          "startSeconds": 64,
+          "startSeconds": 70,
           "thumb": "videos/accounts-deadline-late-filing-penalty/accounts-form-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/accounts-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 494,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1030
         },
         {
           "scene": "approval",
           "headline": "Approval",
-          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
-          "instruction": "Tick each statement under Statements.",
-          "startSeconds": 100,
+          "caption": "Name the director who approves the accounts.",
+          "instruction": "Enter the approving director's name and the date of approval.",
+          "startSeconds": 111,
           "thumb": "videos/accounts-deadline-late-filing-penalty/approval-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/approval.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 506,
+          "fullWidth": 1000,
+          "fullHeight": 1054
+        },
+        {
+          "scene": "statements",
+          "headline": "Statements",
+          "caption": "Accept the statutory statements.",
+          "instruction": "Tick each statement under Statements.",
+          "startSeconds": 124,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/statements-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/statements.webp",
           "thumbWidth": 480,
           "thumbHeight": 398,
           "fullWidth": 1000,
@@ -18270,7 +18287,7 @@
           "headline": "Preview",
           "caption": "Preview the iXBRL accounts before anything is filed. These are the accounts as they will be filed. Nothing has gone to Companies House yet.",
           "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 125,
+          "startSeconds": 139,
           "thumb": "videos/accounts-deadline-late-filing-penalty/preview-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/preview.webp",
           "thumbWidth": 480,
@@ -18283,7 +18300,7 @@
           "headline": "File it",
           "caption": "Type the company's authentication code. Filing costs one token.",
           "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
-          "startSeconds": 143,
+          "startSeconds": 158,
           "thumb": "videos/accounts-deadline-late-filing-penalty/submit-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/submit.webp",
           "thumbWidth": 480,
@@ -18296,7 +18313,7 @@
           "headline": "The filing",
           "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 157,
+          "startSeconds": 172,
           "thumb": "videos/accounts-deadline-late-filing-penalty/result-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/result.webp",
           "thumbWidth": 480,
@@ -18306,7 +18323,7 @@
         }
       ],
       "sections": {
-        "goingConcernSection": 123
+        "goingConcernSection": 136
       }
     },
     {

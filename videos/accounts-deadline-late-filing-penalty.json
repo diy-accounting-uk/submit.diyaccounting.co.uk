@@ -110,6 +110,7 @@
           "target": "#companyQuery",
           "text": "00000003",
           "clear": true,
+          "scrollTo": "#look-up-a-company",
           "caption": "Look up the company to see its next accounts date.",
           "instruction": "Enter the company name or number and choose Look up.",
           "headline": "Look up the company",
@@ -134,10 +135,12 @@
           "dwellMs": 800
         },
         {
-          "action": "caption",
-          "text": "Up to a month late costs a private company £150, rising to £1,500 after six months.",
-          "holdMs": 2500,
+          "action": "point",
+          "target": "#companyResult",
+          "caption": "Up to a month late costs a private company £150, rising to £1,500 after six months.",
+          "dwellMs": 800,
           "headline": "Late filing penalty",
+          "headlineBeside": true,
           "keyWord": "penalty",
           "instruction": "File before the due date: Companies House charges a late filing penalty from the day after it."
         },
@@ -217,10 +220,11 @@
         },
         {
           "action": "point",
-          "target": "#formCompanyName",
+          "target": "p:has(> #formCompanyName)",
           "caption": "Companies House confirms the company name.",
           "instruction": "Check that the company name is yours.",
           "headline": "Confirm the company",
+          "headlineBeside": true,
           "keyWord": "company",
           "dwellMs": 400
         },
@@ -311,7 +315,9 @@
         {
           "action": "fill",
           "target": "#priorCapitalAndReserves",
-          "value": "2900"
+          "value": "2900",
+          "headline": "Both years balance",
+          "keyWord": "balance"
         },
         {
           "action": "hold",
@@ -347,6 +353,17 @@
           "headline": "Name the director",
           "keyWord": "director"
         },
+        {
+          "action": "hold",
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "id": "statements",
+      "chapter": "Statements",
+      "still": true,
+      "steps": [
         {
           "action": "click",
           "target": "#statementSection477Exemption",
