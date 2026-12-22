@@ -37264,3 +37264,7 @@ cy = '''O’ch ffeil {file}, drwy ddolen ffurflen eich cynorthwyydd'''
 [strings."records.upload-saved-named-book"]
 hash = "f499aa99430c"
 cy = '''Wedi cadw {title} gyda {count} o linellau.'''
+
+[strings."ch.change-company.cleared"]
+hash = "28872bb010fe"
+cy = '''Mae ffigurau a manylion {company} wedi’u clirio o’r dudalen hon.'''

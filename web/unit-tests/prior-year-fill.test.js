@@ -10,6 +10,7 @@ import { fillPriorYear, isRevision } from "../public/lib/prior-year-fill.js";
 const row = (id, name, extra = "") => `<tr ${extra}><th scope="row">${name}</th><td><input id="${id}" value="" /></td></tr>`;
 
 const MICRO_FORM = `
+  <span id="formCompanyNumber">00000001</span>
   <div id="priorYearNote" hidden></div>
   <table>
     ${row("priorFixedAssets", "Fixed assets")}
@@ -22,6 +23,7 @@ const MICRO_FORM = `
   </table>`;
 
 const SMALL_FORM = `
+  <span id="formCompanyNumber">00000001</span>
   <div id="priorYearNote" hidden></div>
   <input type="checkbox" id="includeComparatives" />
   <input type="radio" name="format" id="profitAndLossFormat1" checked />
@@ -91,6 +93,26 @@ const value = (id) => document.getElementById(id).value;
 describe("prior-year fill", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
+  });
+
+  it("fills nothing when the page leaves the company while its accounts are read", async () => {
+    document.body.innerHTML = MICRO_FORM;
+    const before = document.body.innerHTML;
+    await fillPriorYear({
+      companyNumber: "00000001",
+      form: "micro",
+      note: document.getElementById("priorYearNote"),
+      doc: document,
+      search: "",
+      welsh: false,
+      fetchLastAccounts: async () => {
+        document.getElementById("formCompanyNumber").textContent = "";
+        return answer({ outcome: "none", set: null });
+      },
+      readProfile: vi.fn(),
+    });
+    expect(document.getElementById("priorYearNote").hidden).toBe(true);
+    expect(document.body.innerHTML).toBe(before.replace(">00000001<", "><"));
   });
 
   it("puts each figure of the last accounts into the prior-year field for its line and says what it placed and left empty", async () => {

@@ -1516,6 +1516,7 @@ async function startFromLastYear(listed) {
     await ensureBundle();
     const { losses: lossesCarriedForward, why } = await lossesCarriedForwardFrom(record);
     const lastYear = await lastYearAccountsFor(record, listed.periodEnd);
+    if (!panel.contains(button)) return;
     applyFormEntries([...carryForwardEntries(record, { lossesCarriedForward }), ...(lastYear ? priorYearEntries(lastYear.accounts) : [])]);
     setDefaults();
     refresh();
@@ -2529,6 +2530,7 @@ async function handleCompanySubmit(event) {
   window.hideStatus();
   try {
     const profile = await window.getCompanyProfile(companyNumber);
+    if (company && company.companyNumber !== profile.companyNumber) changeCompany({ client: agentClient });
     company = { ...companyFromProfile(profile), registeredOffice: profile.registeredOffice };
     element("formCompanyName").textContent = company.companyName;
     element("formCompanyNumber").textContent = company.companyNumber;
@@ -3002,7 +3004,7 @@ function handleChangeClick(event) {
   event.preventDefault();
   const fieldId = link.dataset.field;
   if (fieldId === "company") {
-    showView("companyView");
+    changeCompany();
     return;
   }
   changing = fieldId;
@@ -4403,7 +4405,7 @@ function updateGovTestScenarioVisibility() {
   element("govTestScenarioGroup").style.display = developerModeEnabled ? "block" : "none";
 }
 
-function startAgain() {
+function startAgain({ client = null } = {}) {
   companiesHousePollWindow++;
   company = null;
   previewRequest = null;
@@ -4429,27 +4431,25 @@ function startAgain() {
   longErrors = [null, null];
   forgetJoint();
   hideAmendPanel();
-  agentClient = null;
-  element("revisionNonCompliance").value = "";
-  element("revisionAmendments").value = "";
+  agentClient = client;
+  for (const id of ["revisionNonCompliance", "revisionAmendments", "companyAuthCode", "gatewayUserId", "gatewayPassword"]) {
+    element(id).value = "";
+  }
   element("jointProgress").style.display = "none";
   element("booksImport").hidden = false;
-  element("companyAuthCode").value = "";
   configureSendStep();
   element("previewBtn").textContent = PREVIEW_THE_RETURN;
-  element("returnResult").replaceChildren();
-  element("returnRecord").replaceChildren();
+  for (const id of ["returnResult", "returnRecord", "lastYearPanel"]) element(id).replaceChildren();
+  element("lastYearPanel").hidden = true;
   element("companyForm").reset();
   element("companyNumber").readOnly = false;
   element("companyLookupBtn").disabled = false;
-  element("gatewayUserId").value = "";
-  element("gatewayPassword").value = "";
   element(SUMMARY_ID)?.remove();
   renderForm();
   renderAgentAuthorisation();
   applyClientToForm();
   if (practiceClients) {
-    chooseClient("");
+    chooseClient(client?.clientId ?? "");
     renderClientChoice();
   }
   mountBooksCard();
@@ -4625,10 +4625,10 @@ element("startAgainBtn").addEventListener("click", startAgain);
 element("amendAccountsBtn").addEventListener("click", () => startAmendment({ accounts: true }));
 element("amendReturnBtn").addEventListener("click", () => startAmendment({ accounts: false }));
 element("amendAttachedAccountsBtn").addEventListener("click", () => startAmendment({ accounts: false, attachedAccounts: true }));
-element("changeCompanyLink").addEventListener("click", (event) => {
-  event.preventDefault();
-  showView("companyView");
-});
+const changeCompany = window.changeCompany.followLink(
+  () => company,
+  (options) => (answersSaver.flush(), startAgain(options)),
+);
 
 const amendReceiptName = new URLSearchParams(window.location.search).get("amend");
 if (!amendReceiptName) {

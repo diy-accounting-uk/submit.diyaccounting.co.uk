@@ -1541,11 +1541,17 @@
         throw new Refusal(sampleBookRefusal(fileName));
       }
       const bundle = await loadBundle();
+      stopIfReplaced();
       return filler.fill({ bundle, ...loaded, hooks: options });
     }
 
+    // A page mounts the card again when it changes company: what the card before it still reads fills nothing.
+    function stopIfReplaced() {
+      if (mountedCard !== card) throw new Refusal("");
+    }
+
     async function refill() {
-      if (!loaded || working) return;
+      if (!loaded || working || mountedCard !== card) return;
       working = true;
       try {
         say(await fillFromLoaded());
@@ -1625,6 +1631,7 @@
       say(siteText("widget.books-reading", "Reading {file}...", { file: file.name }));
       try {
         const read = await readFiles(files);
+        stopIfReplaced();
         if (read.figures) {
           say(applyAnnualFigures(read.figures, file.name, options));
         } else if (read.ct600Figures) {
@@ -1837,6 +1844,7 @@
           return;
         }
         const { formEntriesFromFiledBoxes, applyFormEntries } = await import("../lib/ct600-fields.js");
+        stopIfReplaced();
         const filledBoxes = applyFormEntries(formEntriesFromFiledBoxes(boxes));
         const boxesSentence = siteText("widget.books-filed-boxes", "The return's own answers as filed fill {count}.", {
           count: fieldCount(filledBoxes),
@@ -1859,11 +1867,13 @@
     // A period typed after the lookup narrows the list to the filings of that period.
     for (const id of ["periodStart", "periodEnd"]) {
       document.getElementById(id)?.addEventListener("change", () => {
-        if (filedReceiptsFor && !working) listFiledReceipts(filedReceiptsFor.companyNumber, filedReceiptsFor.clientId);
+        if (filedReceiptsFor && !working && mountedCard === card)
+          listFiledReceipts(filedReceiptsFor.companyNumber, filedReceiptsFor.clientId);
       });
     }
 
-    mountedCard = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
+    const card = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
+    mountedCard = card;
     const arrived = storedHandoff();
     // A sample DIYA-GL book files only in a test account's synthetic mode; the panel says so before the fill does
     if (arrived) (async () => window.handoffArrival.show(kind, arrived, { sampleRefused: arrived.sample && !(await inSyntheticMode()) }))();

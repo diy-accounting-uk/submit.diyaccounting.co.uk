@@ -293,7 +293,10 @@ export async function fillPriorYear({ companyNumber, form, note, doc, search, we
   for (const earlier of doc.querySelectorAll(".prior-year-source")) earlier.remove();
   if (isRevision(search)) return;
   clearFiledFigures(doc);
+  // The page can move on to another company while this one's accounts are read.
+  const hasLeftCompany = () => doc.getElementById("formCompanyNumber").textContent !== companyNumber;
   const response = await fetchLastAccounts(companyNumber);
+  if (hasLeftCompany()) return;
   if (response.status === 403) return;
   const paragraphs = [];
   if (!response.ok) {
@@ -331,12 +334,12 @@ export async function fillPriorYear({ companyNumber, form, note, doc, search, we
       } else if (dayAfter(set.madeUpDate) !== nextPeriodStart) {
         paragraphs.push(yearGapNote(set.madeUpDate, nextPeriodStart, companyNumber, welsh, doc));
       } else {
-        if (isPriorYearTaken(doc)) return;
+        if (isPriorYearTaken(doc) || hasLeftCompany()) return;
         paragraphs.push(...(await placedNotes(accounts, set, form, doc)));
       }
     }
   }
-  if (isPriorYearTaken(doc)) return;
+  if (isPriorYearTaken(doc) || hasLeftCompany()) return;
   paragraphs.forEach((content) => {
     const paragraph = doc.createElement("p");
     paragraph.append(content);

@@ -571,6 +571,7 @@ window.WELSH_TEXT = {
   "ch.cease.review-company": "Cwmni",
   "ch.cease.review-confirmed": "Dyddiad cadarnhau",
   "ch.cease.review-psc": "Person â rheolaeth arwyddocaol",
+  "ch.change-company.cleared": "Mae ffigurau a manylion {company} wedi’u clirio o’r dudalen hon.",
   "ch.change-officer.choose": "Dewiswch y cyfarwyddwr neu’r ysgrifennydd y mae ei fanylion wedi newid.",
   "ch.change-officer.date-before-appointment":
     "Ni all y dyddiad y newidiodd y manylion fod cyn {date}, pan mae’r gofrestr yn dangos iddynt gael eu penodi.",
