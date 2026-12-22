@@ -4,7 +4,7 @@
 // HMRC service for VAT submission and fraud prevention headers
 
 import { authorizedFetch } from "./api-client.js";
-import { classifyFilingFailure, showFailureDetail } from "../filing-failure.js";
+import { classifyFilingFailure, hmrcErrorOf, showFailureDetail } from "../filing-failure.js";
 
 // page-chrome.js gives the text in the reader's language; under Node, and without it, the English stands.
 function siteText(id, english, values) {
@@ -2142,7 +2142,7 @@ export function hmrcRequestFailure(message, response, responseJson) {
   const error = new Error(message);
   error.status = response.status;
   error.service = "hmrc";
-  error.code = responseJson?.responseBody?.code || responseJson?.code || "";
+  error.code = hmrcErrorOf(responseJson?.responseBody)?.code || responseJson?.code || "";
   error.reason = responseJson?.reason || responseJson?.error?.code;
   error.body = responseJson;
   const requestId = response.headers?.get?.("x-request-id");

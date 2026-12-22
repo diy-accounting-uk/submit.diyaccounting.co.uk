@@ -406,6 +406,34 @@ describe("hmrcValidation", () => {
       expect(extractHmrcErrorCode(response)).toBe("DUPLICATE_SUBMISSION");
     });
 
+    test("takes the listed error where the body's own code only wraps it", () => {
+      const errors = [{ code: "DUPLICATE_SUBMISSION", message: "Duplicate" }];
+      expect(extractHmrcErrorCode({ code: "BUSINESS_ERROR", errors })).toBe("DUPLICATE_SUBMISSION");
+      expect(extractHmrcErrorCode({ code: "INVALID_REQUEST", errors })).toBe("DUPLICATE_SUBMISSION");
+      expect(extractHmrcErrorCode({ code: "BUSINESS_ERROR" })).toBe("BUSINESS_ERROR");
+      expect(extractHmrcErrorCode({ code: "VRN_INVALID", errors })).toBe("VRN_INVALID");
+    });
+
+    test("every code HMRC lists for submitting a VAT return has its own message", () => {
+      const unknown = getHmrcErrorMessage("NOT_A_CODE").userMessage;
+      for (const code of [
+        "VRN_INVALID",
+        "PERIOD_KEY_INVALID",
+        "INVALID_REQUEST",
+        "VAT_TOTAL_VALUE",
+        "VAT_NET_VALUE",
+        "INVALID_NUMERIC_VALUE",
+        "INVALID_MONETARY_AMOUNT",
+        "NOT_FINALISED",
+        "DUPLICATE_SUBMISSION",
+        "TAX_PERIOD_NOT_ENDED",
+        "CLIENT_OR_AGENT_NOT_AUTHORISED",
+        "RULE_INSOLVENT_TRADER",
+      ]) {
+        expect(getHmrcErrorMessage(code).userMessage, code).not.toBe(unknown);
+      }
+    });
+
     test("returns null for responses without error code", () => {
       expect(extractHmrcErrorCode({})).toBeNull();
       expect(extractHmrcErrorCode({ message: "Error" })).toBeNull();

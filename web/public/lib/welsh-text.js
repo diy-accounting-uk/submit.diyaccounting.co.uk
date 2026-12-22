@@ -4740,6 +4740,7 @@ window.WELSH_TEXT = {
   "vat-penalties.status-posted": "Wedi’i godi",
   "vat-penalties.threshold": "Trothwy pwyntiau cosb",
   "vat-read.status-sandbox-text": "Mae hyn yn darllen gwasanaeth prawf CThEF, nid eich cofnodion go iawn.",
+  "vat-submit.already-submitted": "Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.",
   "vat-submit.assist-failure-sent": "Ni chafodd dim ei ffeilio. Mae HMRC Assist yn darllen y ffigurau ac nid yw’n ffeilio dim.",
   "vat-submit.assist-unavailable": "Nid yw adborth HMRC Assist ar gael ar hyn o bryd. Gallwch gyflwyno’ch Ffurflen TAW o hyd.",
   "vat-submit.box-name-1": "y TAW sy’n ddyledus ar werthiannau",

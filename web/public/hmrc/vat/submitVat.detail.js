@@ -10,7 +10,7 @@
 
 import { VAT_BOX_FIELDS, noticeUrl } from "../../lib/vat-fields.js";
 import { addPicturedCells, parseSheetCells, sourceDisclosure } from "../../lib/field-detail.js";
-import { classifyHmrcVatFailure, showFailureDetail } from "../../lib/filing-failure.js";
+import { classifyHmrcVatFailure, FAILURE_KINDS, isRefusedByHmrc, showFailureDetail } from "../../lib/filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -62,7 +62,25 @@ function showFailure(error, sent) {
   return showFailureDetail(document, { sent, answers: answersText(), failure: classifyHmrcVatFailure(error) });
 }
 
-window.vatFilingFailure = { show: showFailure };
+/**
+ * The status message's cause and next step for a return that HMRC refused, or null for any other
+ * failure: a sign-in to renew and HMRC being busy keep the message that every page shows for them.
+ * The panel below the message says what HMRC did not accept.
+ */
+function refusalStatus(error) {
+  if (!isRefusedByHmrc(error)) return null;
+  const { kind, next } = classifyHmrcVatFailure(error);
+  if (kind !== FAILURE_KINDS.businessError && kind !== FAILURE_KINDS.submitFault) return null;
+  return {
+    cause:
+      error.code === "DUPLICATE_SUBMISSION"
+        ? siteText("vat-submit.already-submitted", "This VAT return has already been submitted.")
+        : siteText("widget.failure-hmrc-refused", "HMRC refused the request."),
+    next: next ?? { label: siteText("widget.check-and-try-again", "Check the details and try again"), href: globalThis.location.pathname },
+  };
+}
+
+window.vatFilingFailure = { show: showFailure, isRefusedByHmrc, refusalStatus };
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => addBoxDetail(document));
 else addBoxDetail(document);

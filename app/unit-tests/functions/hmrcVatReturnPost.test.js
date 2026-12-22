@@ -535,9 +535,9 @@ describe("hmrcVatReturnPost ingestHandler", () => {
     });
   });
 
-  test("returns 500 on HMRC API error", async () => {
+  test("returns 500 when HMRC answers a 5xx, which leaves it unknown whether HMRC has the return", async () => {
     mockObligationsSuccess();
-    mockHmrcError(mockFetch, 400, { error: "INVALID_VAT_NUMBER" });
+    mockHmrcError(mockFetch, 500, { code: "INTERNAL_SERVER_ERROR" });
 
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
@@ -568,13 +568,106 @@ describe("hmrcVatReturnPost ingestHandler", () => {
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
-    expect(response.statusCode).toBe(500);
+    expect(response.statusCode).toBe(400);
     const body = parseResponseBody(response);
     // The error details are in the response body
     expect(body).toHaveProperty("userMessage");
     expect(body).toHaveProperty("actionAdvice");
     expect(body.userMessage).toContain("already been submitted");
     expect(body.actionAdvice).toContain("contact HMRC");
+  });
+
+  // A return as the form sends it, with the scenario the developer section picks.
+  const returnEvent = (headers = {}, requestId = undefined) =>
+    buildHmrcEvent({
+      headers: { ...hmrcGrantHeader("test-token"), ...headers },
+      ...(requestId ? { requestId } : {}),
+      body: { vatNumber: "111222333", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource: RECORDS_FILL },
+    });
+
+  test.each([
+    [400, { code: "VRN_INVALID", message: "The provided VRN is invalid" }, 400, "The VAT registration number is not valid"],
+    [400, { code: "PERIOD_KEY_INVALID", message: "Invalid period key" }, 400, "The period key is not valid"],
+    [400, { code: "INVALID_REQUEST", message: "Invalid request" }, 400, "HMRC could not read the request that Submit sent"],
+    [
+      400,
+      { code: "INVALID_REQUEST", message: "Invalid request", errors: [{ code: "VAT_NET_VALUE", message: "netVatDue is wrong" }] },
+      400,
+      "Box 5 is not the difference between box 3 and box 4",
+    ],
+    [
+      401,
+      { code: "INVALID_CREDENTIALS", message: "Invalid Authentication information" },
+      400,
+      "The authentication credentials are not valid",
+    ],
+    [
+      403,
+      {
+        code: "BUSINESS_ERROR",
+        message: "Business validation error",
+        errors: [{ code: "DUPLICATE_SUBMISSION", message: "The VAT return was already submitted for the given period." }],
+      },
+      403,
+      "This VAT return has already been submitted",
+    ],
+    [403, { code: "RULE_INSOLVENT_TRADER", message: "The Trader is insolvent" }, 403, "This VAT registration is for an insolvent trader"],
+  ])("answers HMRC's %i refusal %o as a refusal, with HMRC's status and code", async (hmrcStatus, hmrcBody, status, userMessage) => {
+    mockObligationsSuccess();
+    mockHmrcError(mockFetch, hmrcStatus, hmrcBody);
+
+    const response = await hmrcVatReturnPostHandler(returnEvent());
+
+    expect(response.statusCode).toBe(status);
+    expect(parseResponseBody(response)).toMatchObject({ hmrcResponseCode: hmrcStatus, responseBody: hmrcBody, userMessage });
+  });
+
+  test.each([
+    ["INVALID_VRN", null],
+    ["DUPLICATE_SUBMISSION", null],
+    ["INSOLVENT_TRADER", null],
+    ["QUARTERLY_2026_Q3_OPEN", "QUARTERLY_2026_Q3_OPEN"],
+    ["MONTHLY_NONE_MET", "MONTHLY_NONE_MET"],
+  ])("the scenario %s goes to the obligations lookup as %s", async (scenario, lookedUpWith) => {
+    mockObligationsSuccess();
+    mockHmrcSuccess(mockFetch, { formBundleNumber: "123456789012", processingDate: "2023-01-01T12:00:00.000Z" });
+
+    await hmrcVatReturnPostHandler(returnEvent({ "Gov-Test-Scenario": scenario }));
+
+    const [, , lookupHeaders, lookupScenario] = mockGetVatObligations.mock.calls[0];
+    expect(lookupScenario).toBe(lookedUpWith);
+    expect(lookupHeaders["Gov-Test-Scenario"]).toBe(lookedUpWith ?? undefined);
+    const filing = mockFetch.mock.calls.find(([url]) => String(url).includes("/returns"));
+    expect(filing[1].headers["Gov-Test-Scenario"]).toBe(scenario);
+  });
+
+  function storedRequest(status, data) {
+    mockSend.mockImplementation(async (cmd) => {
+      if (cmd instanceof MockQueryCommand) return { Items: [], Count: 0 };
+      const ofRequests = cmd.input?.TableName === process.env.HMRC_VAT_RETURN_POST_ASYNC_REQUESTS_TABLE_NAME;
+      if (cmd instanceof MockGetCommand) return { Item: ofRequests ? { hashedSub: "any", requestId: "poll-1", status, data } : null };
+      return {};
+    });
+  }
+  const poll = () => hmrcVatReturnPostHandler(returnEvent({ "x-initial-request": "false", "x-request-id": "poll-1" }, "poll-1"));
+
+  test("a poll answers a refusal that the worker stored as the same refusal", async () => {
+    const hmrcResponseBody = { code: "PERIOD_KEY_INVALID", message: "Invalid period key" };
+    storedRequest("completed", { hmrcResponse: { ok: false, status: 400, headers: {} }, hmrcResponseBody, periodKey: TEST_PERIOD_KEY });
+
+    const response = await poll();
+
+    expect(response.statusCode).toBe(400);
+    expect(parseResponseBody(response)).toMatchObject({ hmrcResponseCode: 400, responseBody: hmrcResponseBody });
+  });
+
+  test("a poll answers a request that failed with no answer from HMRC as a failure, never as a filed return", async () => {
+    storedRequest("failed", { statusCode: 500, message: "HMRC did not answer POST within 20000 ms" });
+
+    const response = await poll();
+
+    expect(response.statusCode).toBe(500);
+    expect(parseResponseBody(response)).not.toHaveProperty("hmrcResponseCode");
   });
 
   test("poll after successful submission returns persisted result without re-resolving periodKey", async () => {
@@ -980,7 +1073,7 @@ describe("hmrcVatReturnPost one filing per VAT number and period", () => {
     });
 
     const refused = await hmrcVatReturnPostHandler(submission("req-refused"));
-    expect(refused.statusCode).toBe(500);
+    expect(refused.statusCode).toBe(400);
     expect([...table.values()].filter((item) => item.requestId.startsWith("lock#")).map((item) => item.lockedUntil)).toEqual([
       "1970-01-01T00:00:00.000Z",
     ]);

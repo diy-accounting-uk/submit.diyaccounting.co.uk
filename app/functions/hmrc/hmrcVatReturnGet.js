@@ -45,6 +45,7 @@ import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidVrn, isValidIsoDate } from "../../lib/hmrcValidation.js";
 import {
   findObligationByDateRange,
+  obligationLookupScenario,
   obligationLookupWindow,
   describeObligationPeriod,
   syntheticPeriodKeys,
@@ -209,9 +210,7 @@ export async function ingestHandler(event) {
 
   // Keep local override for test scenarios in a consistent variable name
   const govTestScenarioHeader = getHeader(govClientHeaders, "Gov-Test-Scenario") || testScenario;
-  // An obligations scenario (QUARTERLY_..., MONTHLY_...) picks the obligations the period resolves
-  // against, as it did when the return was filed; any other scenario is for the return read alone.
-  const obligationsScenario = /^(QUARTERLY|MONTHLY)_/.test(govTestScenarioHeader || "") ? govTestScenarioHeader : null;
+  const { obligationsScenario, lookupHeaders } = obligationLookupScenario(govClientHeaders, govTestScenarioHeader);
   const returnScenario = obligationsScenario ? null : govTestScenarioHeader;
 
   // Simulate an immediate API (this lambda) failure for testing, mirroring POST ingestHandler
@@ -254,7 +253,7 @@ export async function ingestHandler(event) {
         const { obligations, hmrcResponse } = await getVatObligations(
           vrn,
           hmrcAccessToken,
-          govClientHeaders,
+          lookupHeaders,
           obligationsScenario,
           hmrcAccount,
           obligationLookupWindow(periodStart, periodEnd),

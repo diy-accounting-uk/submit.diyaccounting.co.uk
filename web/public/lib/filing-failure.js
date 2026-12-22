@@ -415,9 +415,22 @@ function connectHmrcAgainNext() {
   return { label: siteText("widget.connect-hmrc-again", "Connect to HMRC again"), href: VAT_RETURN_HREF };
 }
 
+// The codes that HMRC puts around the error itself, which it then lists under errors.
+const HMRC_WRAPPER_CODES = new Set(["BUSINESS_ERROR", "INVALID_REQUEST"]);
+
+/**
+ * The error in HMRC's answer: the first one listed where the answer's own code only wraps it, and
+ * otherwise the answer itself.
+ * @param {{code?: string, message?: string, errors?: {code?: string, message?: string}[]}} [responseBody]
+ */
+export function hmrcErrorOf(responseBody) {
+  const listed = Array.isArray(responseBody?.errors) ? responseBody.errors[0] : undefined;
+  return listed?.code && HMRC_WRAPPER_CODES.has(responseBody.code) ? listed : responseBody;
+}
+
 // HMRC's own words for the error, where its answer carries them; else the client's message.
 function hmrcMessageOf(error) {
-  const message = error?.body?.responseBody?.message ?? error?.message;
+  const message = hmrcErrorOf(error?.body?.responseBody)?.message ?? error?.message;
   return typeof message === "string" && message.trim() ? message.trim() : null;
 }
 
@@ -468,11 +481,22 @@ const HMRC_VAT_ERRORS = {
       error,
     ),
   NOT_FINALISED: (error) => submitFault(error),
+  INVALID_REQUEST: (error) => submitFault(error),
 };
 HMRC_VAT_ERRORS.INVALID_VRN = HMRC_VAT_ERRORS.VRN_INVALID;
 HMRC_VAT_ERRORS.INVALID_PERIODKEY = HMRC_VAT_ERRORS.PERIOD_KEY_INVALID;
 HMRC_VAT_ERRORS.INVALID_NUMERIC_VALUE = HMRC_VAT_ERRORS.INVALID_MONETARY_AMOUNT;
 HMRC_VAT_ERRORS.RULE_INSOLVENT_TRADER = HMRC_VAT_ERRORS.INSOLVENT_TRADER;
+
+/**
+ * True when HMRC itself answered a VAT return with a 4xx: it did not take the return. A 5xx or no
+ * answer leaves that unknown.
+ * @param {{body?: {hmrcResponseCode?: number}}} error
+ */
+export function isRefusedByHmrc(error) {
+  const hmrcStatus = error?.body?.hmrcResponseCode;
+  return typeof hmrcStatus === "number" && hmrcStatus >= 400 && hmrcStatus < 500;
+}
 
 /**
  * The kind of a VAT return's failure: HMRC's error code where it gave one, Submit's own reason
@@ -483,5 +507,13 @@ export function classifyHmrcVatFailure(error) {
   const code = error?.reason === "obligation_already_fulfilled" ? "DUPLICATE_SUBMISSION" : error?.code;
   const byCode = HMRC_VAT_ERRORS[code];
   if (byCode) return byCode(error);
+  // The VAT route puts HMRC's status and answer at the top of its body, where the shared kinds read them under error.
+  if (isRefusedByHmrc(error)) {
+    const { hmrcResponseCode, responseBody } = error.body;
+    return classifyFilingFailure(
+      { ...error, message: error.message, body: { ...error.body, error: { hmrcResponseCode, responseBody } } },
+      { service: "hmrc" },
+    );
+  }
   return classifyFilingFailure(error, { service: "hmrc" });
 }

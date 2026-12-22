@@ -785,6 +785,10 @@ export function generateHmrcErrorResponseWithRetryAdvice(
       message: "Upstream rate limited. Please retry later.",
       error: { hmrcResponseCode: hmrcResponse.status, responseBody: hmrcResponse.data, retryAfter },
     });
+  } else if (hmrcResponse.status >= 400 && hmrcResponse.status < 500) {
+    // HMRC's refusal of the request. A 401 of HMRC's goes out as a 400 too, because a 401 of this
+    // API's own means that the Submit sign-in has ended.
+    return http400BadRequestFromHmrcResponse(request, hmrcResponse, responseHeaders, errorDetails);
   } else {
     return http500ServerErrorFromHmrcResponse(request, hmrcResponse, responseHeaders, errorDetails);
   }

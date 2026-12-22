@@ -37248,3 +37248,7 @@ cy = '''Eich llyfr DIYA-GL ar gyfer y ffurflen hon'''
 [strings."ch.revision.status-simulator"]
 hash = "604e785d9451"
 cy = '''Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd Tŷ’r Cwmnïau. Nid oes dim yn cyrraedd Tŷ’r Cwmnïau.'''
+
+[strings."vat-submit.already-submitted"]
+hash = "4430a6e4e392"
+cy = '''Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.'''

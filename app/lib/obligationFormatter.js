@@ -198,6 +198,22 @@ export function obligationLookupWindow(periodStart, periodEnd, now = new Date())
 }
 
 /**
+ * The test scenario and headers for the obligations lookup that a VAT return's period resolves
+ * against. An obligations scenario (QUARTERLY_..., MONTHLY_...) picks the obligations; any other
+ * scenario is for the return alone, and HMRC's sandbox refuses the lookup that carries it.
+ * @param {Record<string, string>} govClientHeaders - the request's headers for HMRC, its Gov-Test-Scenario among them
+ * @param {string} [govTestScenario]
+ * @returns {{obligationsScenario: string|null, lookupHeaders: Record<string, string>}}
+ */
+export function obligationLookupScenario(govClientHeaders, govTestScenario) {
+  if (/^(QUARTERLY|MONTHLY)_/.test(govTestScenario || "")) {
+    return { obligationsScenario: govTestScenario, lookupHeaders: govClientHeaders };
+  }
+  const withoutScenario = Object.entries(govClientHeaders).filter(([name]) => name.toLowerCase() !== "gov-test-scenario");
+  return { obligationsScenario: null, lookupHeaders: Object.fromEntries(withoutScenario) };
+}
+
+/**
  * Describe an obligation period the way a customer would read it back.
  * @param {Object} obligation - Raw obligation from HMRC
  * @returns {string} e.g. "1 Feb 2026 to 30 Apr 2026"

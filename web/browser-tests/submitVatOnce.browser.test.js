@@ -4,7 +4,8 @@
 // web/browser-tests/submitVatOnce.browser.test.js
 //
 // A VAT return goes to HMRC once however many times Submit is pressed while it is being sent, and
-// the receipt stands alone: no refusal panel beside it.
+// the receipt stands alone: no refusal panel beside it. A return that does not go through says whether
+// HMRC has it: a refusal says that it does not, and a fault or a lost answer says that nobody can tell.
 
 import { test, expect } from "@playwright/test";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
@@ -248,4 +249,92 @@ test.describe("VAT return sent once", () => {
     await expect(page.locator("#receiptDisplay")).toBeVisible();
     await expect(page.locator("#failureDetail")).toHaveCount(0);
   });
+});
+
+test.describe("VAT return that did not go through", () => {
+  const REFUSED = "HMRC did not take the return. Nothing was filed.";
+  const UNKNOWN = "Submit did not get HMRC's answer, so it cannot say whether HMRC has the return.";
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-27T12:00:00Z"));
+  });
+
+  async function submitAndRead(page, returnAnswer) {
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+    await fillReturn(page);
+    await page.locator("#submitBtn").click();
+    await expect(page.locator("#failureDetail")).toBeVisible();
+    await expect(page.locator("#receiptDisplay")).toBeHidden();
+    return { status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") };
+  }
+
+  test("a duplicate return says that it is already submitted, with the receipts as the next step and no bundle to buy", async ({
+    page,
+  }) => {
+    const { status, panel } = await submitAndRead(page, {
+      status: 403,
+      body: {
+        message: "This VAT return has already been submitted",
+        hmrcResponseCode: 403,
+        responseBody: {
+          code: "BUSINESS_ERROR",
+          message: "Business validation error",
+          errors: [{ code: "DUPLICATE_SUBMISSION", message: "The VAT return was already submitted for the given period." }],
+        },
+      },
+    });
+
+    await expect(status).toContainText("This VAT return has already been submitted.");
+    await expect(status.getByRole("link", { name: "See your receipts" })).toBeVisible();
+    await expect(status).not.toContainText("Connect to HMRC again");
+    await expect(panel).toContainText(REFUSED);
+    await expect(panel).toContainText("HMRC already has a return for this period.");
+    await expect(page.locator("body")).not.toContainText("Your account has no bundle");
+  });
+
+  for (const [name, hmrcResponseCode, code, cause] of [
+    ["a VAT number HMRC does not accept", 400, "VRN_INVALID", "HMRC did not accept the VAT registration number."],
+    ["a period HMRC does not know", 400, "PERIOD_KEY_INVALID", "HMRC does not know this VAT period."],
+    ["a period that has not ended", 403, "TAX_PERIOD_NOT_ENDED", "The VAT period has not ended."],
+    ["a request HMRC could not read", 400, "INVALID_REQUEST", "This is a fault in Submit, not in your answers or your sign-in."],
+    ["an insolvent trader", 403, "RULE_INSOLVENT_TRADER", "HMRC does not take a return online for a trader it lists as insolvent."],
+  ]) {
+    test(`${name} says that HMRC did not take the return, and why`, async ({ page }) => {
+      const { status, panel } = await submitAndRead(page, {
+        status: hmrcResponseCode,
+        body: { message: "Refused", hmrcResponseCode, responseBody: { code, message: "HMRC's words" } },
+      });
+
+      await expect(status).toContainText("HMRC refused the request.");
+      await expect(panel).toContainText(REFUSED);
+      await expect(panel).toContainText(cause);
+      await expect(panel).not.toContainText(UNKNOWN);
+    });
+  }
+
+  test("HMRC asking for fewer requests did not take the return either", async ({ page }) => {
+    const { panel } = await submitAndRead(page, {
+      status: 500,
+      body: {
+        message: "Upstream rate limited. Please retry later.",
+        hmrcResponseCode: 429,
+        responseBody: { code: "MESSAGE_THROTTLED_OUT" },
+      },
+    });
+
+    await expect(panel).toContainText(REFUSED);
+    await expect(panel).toContainText("HMRC could not take the request just now. Try again later.");
+  });
+
+  for (const [name, body] of [
+    ["a fault at HMRC", { message: "HMRC request failed", hmrcResponseCode: 500 }],
+    ["an answer that never came", { message: "HMRC did not answer in time" }],
+  ]) {
+    test(`${name} says that nobody can tell whether HMRC has the return`, async ({ page }) => {
+      const { panel } = await submitAndRead(page, { status: 500, body });
+
+      await expect(panel).toContainText(UNKNOWN);
+      await expect(panel).not.toContainText(REFUSED);
+    });
+  }
 });

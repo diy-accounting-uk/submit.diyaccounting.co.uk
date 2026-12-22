@@ -427,6 +427,10 @@ export function getHmrcErrorMessage(code, { vrn } = {}) {
       userMessage: "The VAT registration number is not valid",
       actionAdvice: "Please check the VAT registration number and try again",
     },
+    VRN_INVALID: {
+      userMessage: "The VAT registration number is not valid",
+      actionAdvice: "Please check the VAT registration number and try again",
+    },
     VRN_NOT_FOUND: {
       userMessage: "The VAT registration number was not found",
       actionAdvice: "Please verify the VAT registration number is correct and registered with HMRC",
@@ -451,6 +455,10 @@ export function getHmrcErrorMessage(code, { vrn } = {}) {
       userMessage: "This VAT registration is for an insolvent trader",
       actionAdvice: "VAT returns cannot be submitted for insolvent traders. Please contact HMRC",
     },
+    RULE_INSOLVENT_TRADER: {
+      userMessage: "This VAT registration is for an insolvent trader",
+      actionAdvice: "VAT returns cannot be submitted for insolvent traders. Please contact HMRC",
+    },
     DUPLICATE_SUBMISSION: {
       userMessage: "This VAT return has already been submitted",
       actionAdvice: "You cannot submit the same return twice. If you need to make changes, please contact HMRC",
@@ -458,6 +466,30 @@ export function getHmrcErrorMessage(code, { vrn } = {}) {
     INVALID_SUBMISSION: {
       userMessage: "The VAT return submission is not valid",
       actionAdvice: "Please check all values are correct and try again",
+    },
+    INVALID_REQUEST: {
+      userMessage: "HMRC could not read the request that Submit sent",
+      actionAdvice: "This is a fault in Submit. Please contact support",
+    },
+    VAT_TOTAL_VALUE: {
+      userMessage: "Box 3 is not the sum of box 1 and box 2",
+      actionAdvice: "Please correct the boxes and submit the return again",
+    },
+    VAT_NET_VALUE: {
+      userMessage: "Box 5 is not the difference between box 3 and box 4",
+      actionAdvice: "Please correct the boxes and submit the return again",
+    },
+    INVALID_NUMERIC_VALUE: {
+      userMessage: "A box does not hold a number",
+      actionAdvice: "Please enter a number in every box and submit the return again",
+    },
+    INVALID_MONETARY_AMOUNT: {
+      userMessage: "A box holds an amount that HMRC does not accept",
+      actionAdvice: "Please enter each amount in pounds with at most 2 decimal places and submit the return again",
+    },
+    NOT_FINALISED: {
+      userMessage: "The return was sent without its declaration",
+      actionAdvice: "Please tick the declaration and submit the return again",
     },
     TAX_PERIOD_NOT_ENDED: {
       userMessage: "The tax period has not ended yet",
@@ -512,8 +544,11 @@ export function getHmrcErrorMessage(code, { vrn } = {}) {
   );
 }
 
+// The codes that HMRC puts around the error itself, which it then lists under errors.
+const HMRC_WRAPPER_CODES = new Set(["BUSINESS_ERROR", "INVALID_REQUEST"]);
+
 /**
- * Extracts HMRC error code from response body.
+ * Extracts HMRC error code from response body: the first listed error's where the body's own code only wraps it.
  * @param {Object} responseBody - HMRC API response body
  * @returns {string|null} Error code or null if not found
  */
@@ -522,15 +557,9 @@ export function extractHmrcErrorCode(responseBody) {
     return null;
   }
 
-  // Direct code field
-  if (responseBody.code) {
+  const listedCode = Array.isArray(responseBody.errors) ? responseBody.errors[0]?.code : undefined;
+  if (responseBody.code && !(listedCode && HMRC_WRAPPER_CODES.has(responseBody.code))) {
     return responseBody.code;
   }
-
-  // Nested in errors array
-  if (Array.isArray(responseBody.errors) && responseBody.errors.length > 0) {
-    return responseBody.errors[0].code;
-  }
-
-  return null;
+  return listedCode || null;
 }
