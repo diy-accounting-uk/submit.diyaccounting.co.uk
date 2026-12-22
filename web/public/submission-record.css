@@ -417,8 +417,14 @@
   margin-top: var(--space-3);
 }
 .field-key dd {
-  margin: var(--space-1) 0 0;
+  margin: var(--space-3) 0 0;
   max-width: var(--measure);
+}
+/* The width at which a dl stacks each value under its label. */
+@media (max-width: 600px) {
+  .field-key dd {
+    margin-top: var(--space-1);
+  }
 }
 .customer-copy-title,
 .customer-copy-brand {

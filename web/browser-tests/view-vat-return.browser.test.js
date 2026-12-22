@@ -320,7 +320,10 @@ window.fetchWithIdToken = async function(url){
         `https://www.gov.uk/guidance/how-to-fill-in-and-submit-your-vat-return-vat-notice-70012#filling-in-box-${box}`,
       );
     }
-    await expect(page.locator("#returnDetails .field-table-source")).toContainText("retrieved 1 October 2026");
+    await expect(page.locator("#returnDetails .field-table-source")).toHaveText(
+      /, retrieved 1 October 2026\. Contains public sector information licensed under the Open Government Licence v3\.0\.$/,
+    );
+    await expect(page.locator('#returnDetails a[href*="open-government-licence"]')).toHaveCount(1);
   });
 
   test("shows a dash for every box HMRC left out, with no undefined, NaN or nought it did not send", async ({ page }) => {

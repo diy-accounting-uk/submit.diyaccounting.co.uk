@@ -530,6 +530,8 @@ async function displayReturn(returnData) {
       siteText("vat-view-return.definitions-retrieved", ", retrieved {date}.", {
         date: HmrcFieldTable.formatIsoDate(HmrcFieldTable.SOURCES.vatNotice70012.retrieved),
       }),
+      " ",
+      ...new DOMParser().parseFromString(HmrcFieldTable.sourceLicenceHtml(), "text/html").body.childNodes,
     ),
   );
 }

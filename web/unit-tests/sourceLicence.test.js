@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { Window } from "happy-dom";
-import { PUBLIC_DIR, WELSH_PAGES } from "../../scripts/build-welsh-pages.mjs";
+import { PUBLIC_DIR, WELSH_PAGES, siteScriptPaths } from "../../scripts/build-welsh-pages.mjs";
 import { SOURCE_LICENCE_HTML, withSourceLicence } from "../../scripts/tax-sources.mjs";
 
 const QUOTING_PAGES = [
@@ -85,6 +85,14 @@ describe("the Open Government Licence attribution", () => {
     const quoting = htmlFiles().filter((file) => readFileSync(join(PUBLIC_DIR, file), "utf8").includes('class="source-quote'));
     expect(quoting.sort()).toEqual([...QUOTING_PAGES, ...welshPages].sort());
     for (const file of QUOTING_PAGES) expect(existsSync(join(PUBLIC_DIR, "cy", file)), file).toBe(welshPages.includes(`cy/${file}`));
+  });
+
+  test("each script that quotes HMRC's definition of a line or a box ends its source note with it", () => {
+    const quoting = siteScriptPaths()
+      .map((file) => ({ file, script: readFileSync(join(PUBLIC_DIR, file), "utf8") }))
+      .filter(({ script }) => /“\$\{[^}]*\bdefinition\b[^}]*\}”/.test(script));
+    expect(quoting.map(({ file }) => file)).toEqual(expect.arrayContaining(["hmrc/vat/viewVatReturn.page.js", "lib/hmrc-field-table.js"]));
+    expect(quoting.filter(({ script }) => !script.includes("sourceLicenceHtml()")).map(({ file }) => file)).toEqual([]);
   });
 
   test("a generator adds it after the last quote only, and to no page without one", () => {
