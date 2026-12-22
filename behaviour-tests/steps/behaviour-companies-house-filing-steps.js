@@ -45,6 +45,33 @@ export function companiesHouseLookupFixture(envFilePath) {
   return { searchTerm: "DIY Accounting", companyName: "DIY ACCOUNTING LIMITED", companyNumber: "06846849" };
 }
 
+// The companies the accounts journeys file for outside the simulator lane: those that
+// scripts/fixtures/companies-house-test-service-cases*.json send to the Companies House test service.
+// The test service checks no company data and keeps nothing. The names are the live register's. DIY
+// Accounting Limited, the lookup fixture's company, is the sixth.
+// The form fills the prior year from the company's filed accounts, so a journey whose source leaves a
+// prior-year line blank needs a company whose filed accounts leave it blank too: streatham has filed
+// prepayments and accrued income.
+export const TEST_SERVICE_COMPANIES = {
+  morganTechnical: { companyName: "MORGAN TECHNICAL LIMITED", companyNumber: "04549236" },
+  cxoInsight: { companyName: "CXO INSIGHT LIMITED", companyNumber: "12491160" },
+  newsquestMedia: { companyName: "NEWSQUEST MEDIA (SOUTHERN) LIMITED", companyNumber: "00001350" },
+  millenniumStadium: { companyName: "MILLENNIUM STADIUM PLC", companyNumber: "03176906" },
+  streatham: { companyName: "19 STREATHAM LIMITED", companyNumber: "09991482" },
+};
+
+/**
+ * The company an accounts journey files for. The test service leaves accounts under review, and a
+ * filing under review holds the lock of its company and period end, so no two journeys that file
+ * for one period end may name the same company. The simulator decides each filing at once, and only
+ * its own register's company is on its register.
+ */
+export function companiesHouseFilingCompany(envFilePath, testServiceCompany) {
+  if (!isCompaniesHouseSimulatorLane(envFilePath)) return testServiceCompany;
+  const { companyName, companyNumber } = companiesHouseLookupFixture(envFilePath);
+  return { companyName, companyNumber };
+}
+
 /**
  * The Companies House sign-in the suite uses. Real credentials in the environment always win.
  * Outside the simulator lane, with no real credentials set, this throws rather than trying the
