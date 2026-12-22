@@ -71,7 +71,7 @@ The accounts and notices batches both append to `i18n/cy.toml`; the integrator j
 | accounting | EDG4 | Sonnet | `web/public/accounting/index.html` and `web/public/accounting.page.js` (new), `web/public/widgets/page-chrome.js`, `web/public/lib/book-store.js`, `submit.css`, the sitemap, their tests |
 | links | EDG6, then EDG8 (Submit's part) | Sonnet | the files of fact 7 but `book-store.js`, `app/lib/customerEmailTemplates.js`, `mcp/lib/`, `plugins/diya-submit/`, `web/marketing/marketing.toml`, `videos/publish.json`, `behaviour-tests/diyaGlStorage.behaviour.test.js`, `diyaGlSubscription.behaviour.test.js` and their steps file, `.github/workflows/probe-test.yml` |
 
-EDG6's one comment in `book-store.js` rides in the accounting batch. `books-import.js` is in the accounts batch in W1 and in the links batch here. State: EDG4 (flint) and EDG6 (garnet) started 2026-12-22 from W1 part-way (317796e8e), because their files are free; each takes the rest of W1 before it lands.
+EDG6's one comment in `book-store.js` rides in the accounting batch. `books-import.js` is in the accounts batch in W1 and in the links batch here. State: building on `claude/raven-w02`, from W1's b84e75bb8. EDG4 landed (f219602f0); EDG6 on garnet; LIC1's sweep on dusk. W1's gate fixes merge into it.
 
 **W3 (look wave)**
 
