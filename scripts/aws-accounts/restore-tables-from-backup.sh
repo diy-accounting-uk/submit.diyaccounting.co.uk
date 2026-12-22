@@ -343,6 +343,8 @@ done
 # --- Erasures since the copy began ---
 # Before the target takes traffic, delete again the data of anyone erased in the source after the
 # copy began: the source's erasure record holds them, and its own copy moved with the tables.
+# The copies carry the live tables' names, so --restored-copy-account names the account that holds
+# them: with no lake there, the subscriptions and passes copies are scanned for the person's rows.
 echo ""
 echo -e "${CYAN}--- Erasures since ${COPY_STARTED_AT} ---${NC}"
 ERASED_FILE="$(mktemp)"
@@ -361,6 +363,7 @@ else
         node "${SCRIPT_DIR}/../delete-user-data.js" "${ENV}" \
           --hashed-sub "${HASHED_SUB}" \
           --restored-table "${TABLE}=${TABLE}" \
+          --restored-copy-account "${TARGET_ACCOUNT}" \
           --confirm
     done
   done < "${ERASED_FILE}"

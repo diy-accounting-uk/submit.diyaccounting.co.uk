@@ -29,9 +29,10 @@ case "$*" in
   *"erasures-since.js prod 2026-12-01T03:00:00.000000+00:00 --table ci-restore-erasures"*) echo "hashed-sub-a" ;;
   *"erasures-since.js prod 2026-12-01T03:05:00.000000+00:00 --table ci-restore-erasures"*) printf 'hashed-sub-a\\nhashed-sub-b\\n' ;;
   *"erasures-since.js prod 2026-12-01T03:09:00.000000+00:00 --table ci-restore-erasures"*) echo "hashed-sub-c" ;;
-  *"--restored-table prod-env-passes="*) echo '{"notSearched":"the erasure does not cover prod-env-passes","totals":{"deleted":0,"anonymized":0}}' ;;
+  *"--restored-table prod-env-passes="*) echo '{"totals":{"deleted":4,"anonymized":0,"unlinked":1}}' ;;
+  *"--restored-table prod-env-hmrc-api-requests="*) echo '{"notSearched":"the script skipped it","totals":{"deleted":0,"anonymized":0,"unlinked":0}}' ;;
   *"--hashed-sub hashed-sub-c "*) exit 1 ;;
-  *"delete-user-data.js"*) echo '{"totals":{"deleted":2,"anonymized":1}}' ;;
+  *"delete-user-data.js"*) echo '{"totals":{"deleted":2,"anonymized":1,"unlinked":0}}' ;;
 esac
 `;
 
@@ -195,7 +196,7 @@ describe("restore-drill.yml", () => {
       );
     });
 
-    it("prints not searched for a table that the script skips, and counts nobody as erased from it", () => {
+    it("erases again from the passes copy, and counts a pass that lost its issuer as a row", () => {
       const run = runStep({
         results: ["prod-env-passes\tpass\t3\t-\t2048\t60", "prod-env-erasures\tpass\t2\t-\t512\t60"],
         copies: [
@@ -205,7 +206,26 @@ describe("restore-drill.yml", () => {
       });
 
       expect(run.status, run.stderr).toBe(0);
-      expect(read("restore-drill-erased-again.tsv")).toBe("ci-restore-passes\t2026-12-01T03:00:00.000000+00:00\tnot searched (1)\t-\n");
+      expect(read("restore-drill-erased-again.tsv")).toBe(
+        "ci-restore-passes\t2026-12-01T03:00:00.000000+00:00\terased-again (1), 5 rows\t-\n",
+      );
+      expect(read("output")).toContain("erased_again=1");
+      expect(read("env")).toContain("ERASURE_STATUS=0");
+    });
+
+    it("prints not searched for a table that the script skips, and counts nobody as erased from it", () => {
+      const run = runStep({
+        results: ["prod-env-hmrc-api-requests\tpass\t3\t-\t2048\t60", "prod-env-erasures\tpass\t2\t-\t512\t60"],
+        copies: [
+          copyRow("prod-env-hmrc-api-requests", "2026-12-01T03:00:00.000000+00:00"),
+          copyRow("prod-env-erasures", "2026-12-01T03:06:00.000000+00:00"),
+        ],
+      });
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(read("restore-drill-erased-again.tsv")).toBe(
+        "ci-restore-hmrc-api-requests\t2026-12-01T03:00:00.000000+00:00\tnot searched (1)\t-\n",
+      );
       expect(read("output")).toContain("erased_again=0");
       expect(read("env")).toContain("ERASURE_STATUS=0");
     });
@@ -213,12 +233,12 @@ describe("restore-drill.yml", () => {
     it("counts a person whose rows were erased from one table when another table is not searched", () => {
       const run = runStep({
         results: [
-          "prod-env-passes\tpass\t3\t-\t2048\t60",
+          "prod-env-hmrc-api-requests\tpass\t3\t-\t2048\t60",
           "prod-env-subscriptions\tpass\t3\t-\t2048\t60",
           "prod-env-erasures\tpass\t2\t-\t512\t60",
         ],
         copies: [
-          copyRow("prod-env-passes", "2026-12-01T03:00:00.000000+00:00"),
+          copyRow("prod-env-hmrc-api-requests", "2026-12-01T03:00:00.000000+00:00"),
           copyRow("prod-env-subscriptions", "2026-12-01T03:00:00.000000+00:00"),
           copyRow("prod-env-erasures", "2026-12-01T03:06:00.000000+00:00"),
         ],
@@ -226,7 +246,7 @@ describe("restore-drill.yml", () => {
 
       expect(run.status, run.stderr).toBe(0);
       const rows = read("restore-drill-erased-again.tsv");
-      expect(rows).toContain("ci-restore-passes\t2026-12-01T03:00:00.000000+00:00\tnot searched (1)");
+      expect(rows).toContain("ci-restore-hmrc-api-requests\t2026-12-01T03:00:00.000000+00:00\tnot searched (1)");
       expect(rows).toContain("ci-restore-subscriptions\t2026-12-01T03:00:00.000000+00:00\terased-again (1), 3 rows");
       expect(read("output")).toContain("erased_again=1");
     });

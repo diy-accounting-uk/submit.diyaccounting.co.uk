@@ -20,6 +20,8 @@
  * The subscriptions table has no hashedSub key. The ids of the subscription rows come from the
  * analytics lake, and each row is deleted by its key. A restored copy of the subscriptions table
  * is scanned for the rows instead; a table with a live customer table's name is never scanned.
+ * The passes table has no hashedSub key either. Its redemption rows are found through the lake, the
+ * passes the person issued through issuedBy-index, and the rest by key; a restored copy is scanned.
  *
  * Usage:
  *   node scripts/delete-user-data.js <environment-name> --user-sub <sub> [--confirm]
@@ -38,6 +40,10 @@
  *   --hashed-sub <hash>    Pre-computed hashed sub (skip salt computation)
  *   --restored-table <source>=<target>
  *                          Delete from the restored table target only, as the erasure covers source
+ *   --restored-copy-account <account-id>
+ *                          With --restored-table, for a copy that carries the live table's name: the
+ *                          account that holds it. The subscriptions or passes copy is scanned when the
+ *                          credentials reach that account and it has no lake, so nothing is live there.
  *   --confirm              Execute deletion (default: dry-run)
  *   --json                 Output structured JSON summary
  *
@@ -48,7 +54,15 @@
  */
 
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, QueryCommand, ScanCommand, DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  QueryCommand,
+  ScanCommand,
+  DeleteCommand,
+  PutCommand,
+  UpdateCommand,
+} from "@aws-sdk/lib-dynamodb";
 import { pathToFileURL } from "node:url";
 
 const ANONYMIZED_PARTITION = "DELETED";
@@ -136,19 +150,17 @@ export async function anonymizeReceipts(docClient, tableName, items) {
 }
 
 /**
- * Read the subscription ids of the given hashed subs from the analytics lake. The lake keeps the
- * hashed sub of every subscription row, and the table has no index on it.
+ * The first column of a lake query's rows, each value once. The query names the hashed subs through
+ * the list it is given, which holds no character that could change it.
  */
-export async function lookupSubscriptionIdsInLake({ environmentName, hashedSubs }) {
+async function lookupInLake({ environmentName, hashedSubs, sqlFor }) {
   for (const hashedSub of hashedSubs) {
     if (!HASHED_SUB_PATTERN.test(hashedSub)) throw new Error("A hashed sub has a character that the lake query does not accept");
   }
   const { AthenaClient, StartQueryExecutionCommand, GetQueryExecutionCommand, GetQueryResultsCommand } =
     await import("@aws-sdk/client-athena");
   const athena = new AthenaClient({ region: process.env.AWS_REGION || "eu-west-2" });
-  const list = hashedSubs.map((hashedSub) => `'${hashedSub}'`).join(", ");
-  const sql = `SELECT subscription_id FROM dynamo_subscriptions WHERE subscription_id IS NOT NULL AND hashed_sub IN (${list})
-UNION SELECT subscription_id FROM aliased_dynamo_subscriptions WHERE subscription_id IS NOT NULL AND hashed_sub IN (${list})`;
+  const sql = sqlFor(hashedSubs.map((hashedSub) => `'${hashedSub}'`).join(", "));
 
   const { QueryExecutionId } = await athena.send(
     new StartQueryExecutionCommand({
@@ -166,14 +178,40 @@ UNION SELECT subscription_id FROM aliased_dynamo_subscriptions WHERE subscriptio
     if (Date.now() > deadline) throw new Error("The lake query timed out");
     await new Promise((resolve) => setTimeout(resolve, ATHENA_POLL_MS));
   }
-  const ids = [];
+  const values = [];
   let token;
   do {
     const page = await athena.send(new GetQueryResultsCommand({ QueryExecutionId, NextToken: token }));
-    ids.push(...(page.ResultSet?.Rows ?? []).map((row) => row.Data?.[0]?.VarCharValue));
+    values.push(...(page.ResultSet?.Rows ?? []).map((row) => row.Data?.[0]?.VarCharValue));
     token = page.NextToken;
   } while (token);
-  return [...new Set(ids.slice(1).filter(Boolean))];
+  return [...new Set(values.slice(1).filter(Boolean))];
+}
+
+/**
+ * Read the subscription ids of the given hashed subs from the analytics lake. The lake keeps the
+ * hashed sub of every subscription row, and the table has no index on it.
+ */
+export async function lookupSubscriptionIdsInLake({ environmentName, hashedSubs }) {
+  return lookupInLake({
+    environmentName,
+    hashedSubs,
+    sqlFor: (list) => `SELECT subscription_id FROM dynamo_subscriptions WHERE subscription_id IS NOT NULL AND hashed_sub IN (${list})
+UNION SELECT subscription_id FROM aliased_dynamo_subscriptions WHERE subscription_id IS NOT NULL AND hashed_sub IN (${list})`,
+  });
+}
+
+/**
+ * Read the codes of the passes that the given hashed subs redeemed from the analytics lake. The
+ * passes table has no index on the redeemer.
+ */
+export async function lookupRedemptionCodesInLake({ environmentName, hashedSubs }) {
+  return lookupInLake({
+    environmentName,
+    hashedSubs,
+    sqlFor: (list) => `SELECT redemption_code FROM dynamo_passes WHERE redemption_code IS NOT NULL AND redeemed_by IN (${list})
+UNION SELECT redemption_code FROM aliased_dynamo_passes WHERE redemption_code IS NOT NULL AND redeemed_by IN (${list})`,
+  });
 }
 
 /**
@@ -193,9 +231,40 @@ export async function lakeExistsInAccount({ environmentName }) {
 }
 
 /**
- * Delete subscription rows by their partition keys.
+ * The AWS account the credentials reach.
  */
-export async function deleteSubscriptions(docClient, tableName, pks) {
+export async function callerAccountId() {
+  const { STSClient, GetCallerIdentityCommand } = await import("@aws-sdk/client-sts");
+  const sts = new STSClient({ region: process.env.AWS_REGION || "eu-west-2" });
+  return (await sts.send(new GetCallerIdentityCommand({}))).Account;
+}
+
+/**
+ * Whether the restored table is a copy that takes no traffic, so that a run may scan it. A name
+ * that no deployed environment gives a customer table says so by itself. A copy under a live
+ * table's name is one only in the account the caller names, and only while that account has no
+ * lake: every deployed environment has one.
+ */
+export async function isScannableCopy({
+  environmentName,
+  restoredTable,
+  restoredCopyAccount,
+  lakeExists = lakeExistsInAccount,
+  callerAccount = callerAccountId,
+}) {
+  if (!isLiveCustomerTable(restoredTable.target)) return true;
+  if (!restoredCopyAccount) return false;
+  const account = await callerAccount();
+  if (account !== restoredCopyAccount) {
+    throw new Error(`The credentials reach account ${account}, not ${restoredCopyAccount}, which holds the restored copy`);
+  }
+  return !(await lakeExists({ environmentName }));
+}
+
+/**
+ * Delete rows by their partition keys.
+ */
+export async function deleteByPk(docClient, tableName, pks) {
   let deleted = 0;
   for (const pk of pks) {
     await docClient.send(new DeleteCommand({ TableName: tableName, Key: { pk } }));
@@ -214,28 +283,177 @@ export function isLiveCustomerTable(tableName) {
 }
 
 /**
- * The partition keys of the hashed subs' subscription rows in a restored copy, by a filtered scan.
- * Refuses a live customer table.
+ * Every row of a restored copy that the filter picks. Refuses a table with a live customer table's
+ * name unless isScannableCopy answered for it (scannableCopy).
  */
-export async function scanRestoredSubscriptions({ docClient, tableName, hashedSubs }) {
-  if (isLiveCustomerTable(tableName)) throw new Error(`${tableName} is a live customer table, which is never scanned`);
-  const values = Object.fromEntries(hashedSubs.map((hashedSub, index) => [`:h${index}`, hashedSub]));
-  const pks = [];
+async function scanRestoredCopy({ docClient, tableName, scannableCopy, filter, values, projection }) {
+  if (isLiveCustomerTable(tableName) && scannableCopy !== true) {
+    throw new Error(`${tableName} is a live customer table, which is never scanned`);
+  }
+  const rows = [];
   let lastEvaluatedKey = undefined;
   do {
     const page = await docClient.send(
       new ScanCommand({
         TableName: tableName,
-        FilterExpression: `hashedSub IN (${Object.keys(values).join(", ")})`,
+        FilterExpression: filter,
         ExpressionAttributeValues: values,
-        ProjectionExpression: "pk",
+        ProjectionExpression: projection,
         ExclusiveStartKey: lastEvaluatedKey,
       }),
     );
-    pks.push(...(page.Items || []).map((item) => item.pk));
+    rows.push(...(page.Items || []));
     lastEvaluatedKey = page.LastEvaluatedKey;
   } while (lastEvaluatedKey);
-  return pks;
+  return rows;
+}
+
+const placeholders = (prefix, values) => Object.fromEntries(values.map((value, index) => [`:${prefix}${index}`, value]));
+
+/**
+ * The partition keys of the hashed subs' subscription rows in a restored copy, by a filtered scan.
+ * Refuses a live customer table.
+ */
+export async function scanRestoredSubscriptions({ docClient, tableName, hashedSubs, scannableCopy }) {
+  const values = placeholders("h", hashedSubs);
+  const rows = await scanRestoredCopy({
+    docClient,
+    tableName,
+    scannableCopy,
+    filter: `hashedSub IN (${Object.keys(values).join(", ")})`,
+    values,
+    projection: "pk",
+  });
+  return rows.map((row) => row.pk);
+}
+
+/**
+ * The rows of the passes table that hold one of the hashed subs, by what the erasure does to them.
+ * Deleted: the person's referral claim, redemptions, family marker and its familyemail twin.
+ * Unlinked: a pass the person issued, which loses issuedBy and keeps its use count. Retained: the
+ * affiliate item, because the commission ledger's payment lines name it.
+ * @param {object[]} rows - pk, redeemedBy, hashedSub and issuedBy of each row
+ * @param {string[]} hashedSubs
+ * @returns {{deletePks: string[], issuedPks: string[], retainedPks: string[]}}
+ */
+export function passRowsToErase(rows, hashedSubs) {
+  const holds = (value) => hashedSubs.includes(value);
+  const isKeyOf = (kind, pk) => hashedSubs.some((hashedSub) => pk === `${kind}#${hashedSub}`);
+  const deleted = ({ pk, redeemedBy, hashedSub }) =>
+    isKeyOf("referral", pk) ||
+    (pk.startsWith("redemption#") && holds(redeemedBy)) ||
+    (pk.startsWith("familyemail#") && holds(hashedSub)) ||
+    isKeyOf("family", pk);
+  const pksOf = (test) => [...new Set(rows.filter(test).map((row) => row.pk))];
+  return {
+    // The family marker goes last: a run that stops part-way still finds its twin the next time.
+    deletePks: pksOf(deleted).sort((a, b) => Number(isKeyOf("family", a)) - Number(isKeyOf("family", b))),
+    issuedPks: pksOf(({ pk, issuedBy }) => pk.startsWith("pass#") && holds(issuedBy)),
+    retainedPks: pksOf(({ pk }) => isKeyOf("affiliate", pk)),
+  };
+}
+
+/**
+ * The passes rows that hold one of the hashed subs in a restored copy, by one filtered scan, which
+ * needs no index. Refuses a live customer table.
+ */
+export async function scanRestoredPasses({ docClient, tableName, hashedSubs, scannableCopy }) {
+  const subs = placeholders("h", hashedSubs);
+  const keys = placeholders(
+    "k",
+    ["referral", "family", "affiliate"].flatMap((kind) => hashedSubs.map((hashedSub) => `${kind}#${hashedSub}`)),
+  );
+  const anySub = Object.keys(subs).join(", ");
+  return scanRestoredCopy({
+    docClient,
+    tableName,
+    scannableCopy,
+    filter: `pk IN (${Object.keys(keys).join(", ")}) OR redeemedBy IN (${anySub}) OR hashedSub IN (${anySub}) OR issuedBy IN (${anySub})`,
+    values: { ...subs, ...keys },
+    projection: "pk, redeemedBy, hashedSub, issuedBy",
+  });
+}
+
+/**
+ * The hash of every email on the family affiliate list, under every salt version: the keys that
+ * familyemail# rows can have.
+ */
+export async function familyEmailKeys() {
+  const { loadFamilyAffiliateEmails } = await import("../app/lib/familyAffiliates.js");
+  const { initializeSalt, subHashCandidates } = await import("../app/services/subHasher.js");
+  await initializeSalt();
+  const emails = await loadFamilyAffiliateEmails();
+  return emails.flatMap((email) => subHashCandidates(email).map(({ hashedSub }) => hashedSub));
+}
+
+/**
+ * The passes rows that hold one of the hashed subs in a live table, with no scan: the redemptions by
+ * the codes the lake names, the issued passes by issuedBy-index, the rest by key. A familyemail row
+ * is keyed by an email's hash, so it is looked for under each email on the family list, and only
+ * for a person who has a family marker.
+ */
+export async function findLivePasses({ docClient, tableName, environmentName, hashedSubs, lookupRedemptionCodes, lookupFamilyEmailKeys }) {
+  const rows = [];
+  const read = async (pk) => {
+    const { Item } = await docClient.send(new GetCommand({ TableName: tableName, Key: { pk } }));
+    if (Item) rows.push(Item);
+    return Item;
+  };
+  const codes = new Set(await lookupRedemptionCodes({ environmentName, hashedSubs }));
+  let familyMarked = false;
+  for (const hashedSub of hashedSubs) {
+    // The claim names the pass it was made with, which the lake may not hold yet.
+    const claim = await read(`referral#${hashedSub}`);
+    if (claim?.code) codes.add(claim.code);
+    if (await read(`family#${hashedSub}`)) familyMarked = true;
+    await read(`affiliate#${hashedSub}`);
+
+    let lastEvaluatedKey = undefined;
+    do {
+      const page = await docClient.send(
+        new QueryCommand({
+          TableName: tableName,
+          IndexName: "issuedBy-index",
+          KeyConditionExpression: "issuedBy = :h",
+          ExpressionAttributeValues: { ":h": hashedSub },
+          ExclusiveStartKey: lastEvaluatedKey,
+        }),
+      );
+      rows.push(...(page.Items || []));
+      lastEvaluatedKey = page.LastEvaluatedKey;
+    } while (lastEvaluatedKey);
+  }
+  for (const code of codes) {
+    for (const hashedSub of hashedSubs) await read(`redemption#${code}#${hashedSub}`);
+  }
+  if (familyMarked) {
+    for (const emailKey of await lookupFamilyEmailKeys()) await read(`familyemail#${emailKey}`);
+  }
+  return rows;
+}
+
+/**
+ * Remove the issuer from passes. The pass itself stays, with its use count, so a used pass stays
+ * used. A pass that has gone since it was found is left gone.
+ */
+export async function unlinkIssuer(docClient, tableName, pks) {
+  let unlinked = 0;
+  for (const pk of pks) {
+    try {
+      await docClient.send(
+        new UpdateCommand({
+          TableName: tableName,
+          Key: { pk },
+          UpdateExpression: "REMOVE issuedBy",
+          ConditionExpression: "attribute_exists(pk)",
+        }),
+      );
+      unlinked++;
+    } catch (error) {
+      if (error?.name !== "ConditionalCheckFailedException") throw error;
+    }
+  }
+  return unlinked;
 }
 
 // The AWS SDK app id a test-user purge's salt read carries in its user agent ("app/<id>"). The
@@ -321,6 +539,36 @@ export function feedLookupsOf(items) {
 }
 
 /**
+ * Delete, unlink and count the passes rows found, and write what was done into the run's summary.
+ */
+async function erasePasses({ docClient, tableName, rows, hashedSubs, confirm, jsonOutput, summary }) {
+  const { deletePks, issuedPks, retainedPks } = passRowsToErase(rows, hashedSubs);
+  // The person's email has left the family list, so the key of the marker's twin is not known.
+  const familyEmailNotFound = deletePks.some((pk) => pk.startsWith("family#")) && !deletePks.some((pk) => pk.startsWith("familyemail#"));
+  summary.tables.passes = {
+    found: deletePks.length + issuedPks.length + retainedPks.length,
+    action: "delete",
+    toDelete: deletePks.length,
+    toUnlink: issuedPks.length,
+    retained: retainedPks.length,
+    ...(familyEmailNotFound ? { familyEmailNotFound } : {}),
+  };
+  summary.totals.retained += retainedPks.length;
+  if (!jsonOutput) {
+    console.log(
+      `  passes: ${deletePks.length} item(s) [delete], ${issuedPks.length} issued [remove issuer], ${retainedPks.length} affiliate [retain]`,
+    );
+    if (familyEmailNotFound) console.log("  passes: the family marker has no familyemail row under an email on the family list");
+  }
+  if (!confirm) return;
+  const deleted = await deleteByPk(docClient, tableName, deletePks);
+  const unlinked = await unlinkIssuer(docClient, tableName, issuedPks);
+  summary.tables.passes.processed = deleted + unlinked;
+  summary.totals.deleted += deleted;
+  summary.totals.unlinked += unlinked;
+}
+
+/**
  * Main deletion function.
  */
 export async function deleteUserData({
@@ -330,9 +578,13 @@ export async function deleteUserData({
   jsonOutput = false,
   docClient = makeDocClient(process.env.AWS_REGION || "eu-west-2"),
   lookupSubscriptionIds = lookupSubscriptionIdsInLake,
+  lookupRedemptionCodes = lookupRedemptionCodesInLake,
+  lookupFamilyEmailKeys = familyEmailKeys,
   lakeExists = lakeExistsInAccount,
+  callerAccount = callerAccountId,
   testUserPurge = false,
   restoredTable,
+  restoredCopyAccount,
 }) {
   const summary = {
     timestamp: new Date().toISOString(),
@@ -341,7 +593,7 @@ export async function deleteUserData({
     dryRun: !confirm,
     ...(restoredTable ? { restoredTable } : {}),
     tables: {},
-    totals: { deleted: 0, anonymized: 0, retained: 0 },
+    totals: { deleted: 0, anonymized: 0, unlinked: 0, retained: 0 },
   };
 
   if (!jsonOutput) {
@@ -381,44 +633,55 @@ export async function deleteUserData({
     }
   }
 
-  // A test user's subscription rows expire by their ttl, so a test-user purge needs no lake read.
-  const subscriptionsTable = `${environmentName}-env-subscriptions`;
-  const subscriptionsTarget = !restoredTable
-    ? subscriptionsTable
-    : restoredTable.source === subscriptionsTable
-      ? restoredTable.target
-      : null;
-  const scansRestoredCopy = Boolean(subscriptionsTarget && restoredTable && !isLiveCustomerTable(subscriptionsTarget));
-  // A restore under the live table's name can run in a new account with no lake yet: the
-  // subscriptions lookup is skipped there with a line saying so, and every other table's rows are
-  // still deleted.
-  const lakeMissing =
-    subscriptionsTarget && restoredTable && !scansRestoredCopy && !testUserPurge && !(await lakeExists({ environmentName }));
-  if (lakeMissing) {
-    summary.tables.subscriptions = { found: 0, action: "delete", skipped: "no lake in this account" };
-    const line = `  subscriptions: skipped, no ${environmentName}-env-analytics lake in this account to find the rows by`;
-    if (jsonOutput) console.error(line);
-    else console.log(line);
-  } else if (subscriptionsTarget) {
-    let pks = [];
-    if (scansRestoredCopy) {
-      pks = await scanRestoredSubscriptions({ docClient, tableName: subscriptionsTarget, hashedSubs });
-    } else if (!testUserPurge) {
-      pks = (await lookupSubscriptionIds({ environmentName, hashedSubs })).map((subscriptionId) => `stripe#${subscriptionId}`);
+  // The two tables with no hashedSub key: on a live table their rows are found through the lake, on
+  // a restored copy by a scan.
+  for (const suffix of ["subscriptions", "passes"]) {
+    const liveName = `${environmentName}-env-${suffix}`;
+    if (restoredTable && restoredTable.source !== liveName) continue;
+    // A test user's subscription rows and passes expire by their ttl, so a test-user purge needs no
+    // lake read and leaves the passes table alone.
+    if (suffix === "passes" && testUserPurge) continue;
+    const tableName = restoredTable ? restoredTable.target : liveName;
+    const scannableCopy = restoredTable
+      ? await isScannableCopy({ environmentName, restoredTable, restoredCopyAccount, lakeExists, callerAccount })
+      : false;
+    // A restore under the live table's name can run in a new account with no lake yet. Unless the
+    // caller names that account, the lookup is skipped there with a line saying so.
+    if (restoredTable && !scannableCopy && !testUserPurge && !(await lakeExists({ environmentName }))) {
+      summary.tables[suffix] = { found: 0, action: "delete", skipped: "no lake in this account" };
+      const line = `  ${suffix}: skipped, no ${environmentName}-env-analytics lake in this account to find the rows by`;
+      if (jsonOutput) console.error(line);
+      else console.log(line);
+      continue;
     }
-    summary.tables.subscriptions = { found: pks.length, action: "delete" };
-    if (!jsonOutput) {
-      console.log(`  subscriptions: ${pks.length} item(s) [delete]`);
+
+    if (suffix === "subscriptions") {
+      let pks = [];
+      if (scannableCopy) {
+        pks = await scanRestoredSubscriptions({ docClient, tableName, hashedSubs, scannableCopy });
+      } else if (!testUserPurge) {
+        pks = (await lookupSubscriptionIds({ environmentName, hashedSubs })).map((subscriptionId) => `stripe#${subscriptionId}`);
+      }
+      summary.tables.subscriptions = { found: pks.length, action: "delete" };
+      if (!jsonOutput) {
+        console.log(`  subscriptions: ${pks.length} item(s) [delete]`);
+      }
+      if (confirm && pks.length > 0) {
+        const count = await deleteByPk(docClient, tableName, pks);
+        summary.tables.subscriptions.processed = count;
+        summary.totals.deleted += count;
+      }
+      continue;
     }
-    if (confirm && pks.length > 0) {
-      const count = await deleteSubscriptions(docClient, subscriptionsTarget, pks);
-      summary.tables.subscriptions.processed = count;
-      summary.totals.deleted += count;
-    }
+
+    const rows = scannableCopy
+      ? await scanRestoredPasses({ docClient, tableName, hashedSubs, scannableCopy })
+      : await findLivePasses({ docClient, tableName, environmentName, hashedSubs, lookupRedemptionCodes, lookupFamilyEmailKeys });
+    await erasePasses({ docClient, tableName, rows, hashedSubs, confirm, jsonOutput, summary });
   }
 
   if (restoredTable && Object.values(summary.tables).every((table) => table.skipped)) {
-    summary.notSearched = summary.tables.subscriptions?.skipped ?? `the erasure does not cover ${restoredTable.source}`;
+    summary.notSearched = Object.values(summary.tables)[0]?.skipped ?? `the erasure does not cover ${restoredTable.source}`;
   }
 
   // The erasure record, written once the data has gone. A restore's second deletion writes none,
@@ -449,6 +712,8 @@ export async function deleteUserData({
     } else {
       console.log(`Deleted: ${summary.totals.deleted} item(s)`);
       console.log(`Anonymized: ${summary.totals.anonymized} receipt(s)`);
+      console.log(`Issuer removed: ${summary.totals.unlinked} pass(es)`);
+      console.log(`Retained: ${summary.totals.retained} affiliate item(s)`);
       console.log("Deletion complete.");
     }
   }
@@ -490,6 +755,7 @@ function runCli() {
   const testUserPurge = args.includes("--test-user-purge");
   const restoredTableArg = getArg("--restored-table");
   const restoredTable = restoredTableArg ? parseRestoredTable(restoredTableArg) : undefined;
+  const restoredCopyAccount = getArg("--restored-copy-account") ?? undefined;
 
   if (!environmentName || (!userSub && !hashedSub)) {
     console.error("Usage:");
@@ -497,6 +763,10 @@ function runCli() {
     console.error("  node scripts/delete-user-data.js <environment-name> --hashed-sub <hash> [--confirm] [--json]");
     console.error("");
     console.error("WARNING: This is a destructive operation. Run export-user-data.js first as backup!");
+    process.exit(1);
+  }
+  if (restoredCopyAccount && !restoredTable) {
+    console.error("--restored-copy-account goes with --restored-table");
     process.exit(1);
   }
 
@@ -514,7 +784,7 @@ function runCli() {
         }
       }
 
-      await deleteUserData({ environmentName, hashedSubs, confirm, jsonOutput, testUserPurge, restoredTable });
+      await deleteUserData({ environmentName, hashedSubs, confirm, jsonOutput, testUserPurge, restoredTable, restoredCopyAccount });
     } catch (error) {
       console.error(`Deletion failed: ${error.message}`);
       if (!jsonOutput) console.error(error.stack);

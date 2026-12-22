@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, test, expect, vi } from "vitest";
-import { DeleteCommand, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, GetCommand, PutCommand, ScanCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 
 vi.mock("../../../app/services/subHasher.js", () => ({
   initializeSalt: vi.fn(async () => {
@@ -14,6 +14,7 @@ vi.mock("../../../app/services/subHasher.js", () => ({
   hashSub: (sub) => `current-${sub}`,
   hashSubWithVersion: (sub, version) => `${version}-${sub}`,
   getPreviousVersions: () => ["v1"],
+  subHashCandidates: (sub) => [{ hashedSub: `current-${sub}` }, { hashedSub: `v1-${sub}` }],
 }));
 
 const saltReads = [];
@@ -21,12 +22,17 @@ const saltReads = [];
 import {
   anonymizeReceipts,
   computeAllHashedSubs,
-  deleteSubscriptions,
+  deleteByPk,
   deleteUserData,
+  familyEmailKeys,
   feedLookupsOf,
   isLiveCustomerTable,
+  isScannableCopy,
+  lookupRedemptionCodesInLake,
   lookupSubscriptionIdsInLake,
   parseRestoredTable,
+  passRowsToErase,
+  scanRestoredPasses,
   scanRestoredSubscriptions,
   TABLE_DEFS,
   TEST_USER_PURGE_APP_ID,
@@ -95,11 +101,11 @@ describe("anonymizeReceipts", () => {
   });
 });
 
-describe("deleteSubscriptions", () => {
+describe("deleteByPk", () => {
   test("deletes each row by its partition key", async () => {
     const client = recordingClient();
 
-    const count = await deleteSubscriptions(client, "ci-env-subscriptions", ["stripe#sub_1", "stripe#sub_2"]);
+    const count = await deleteByPk(client, "ci-env-subscriptions", ["stripe#sub_1", "stripe#sub_2"]);
 
     expect(count).toBe(2);
     expect(client.sent.map((command) => command.input.Key)).toEqual([{ pk: "stripe#sub_1" }, { pk: "stripe#sub_2" }]);
@@ -169,9 +175,116 @@ describe("scanRestoredSubscriptions", () => {
   });
 });
 
-describe("lookupSubscriptionIdsInLake", () => {
-  test("refuses a hashed sub that could change the query", async () => {
-    await expect(lookupSubscriptionIdsInLake({ environmentName: "ci", hashedSubs: ["x' OR '1'='1"] })).rejects.toThrow("does not accept");
+describe("the lake lookups", () => {
+  test("refuse a hashed sub that could change the query", async () => {
+    for (const lookup of [lookupSubscriptionIdsInLake, lookupRedemptionCodesInLake]) {
+      await expect(lookup({ environmentName: "ci", hashedSubs: ["x' OR '1'='1"] })).rejects.toThrow("does not accept");
+    }
+  });
+});
+
+describe("passRowsToErase", () => {
+  const NOTHING = { deletePks: [], issuedPks: [], retainedPks: [] };
+  const erase = (...rows) => passRowsToErase(rows, ["hash-of-user", "older-hash-of-user"]);
+
+  test("deletes the person's referral claim", () => {
+    expect(erase({ pk: "referral#hash-of-user", code: "a-code" })).toEqual({ ...NOTHING, deletePks: ["referral#hash-of-user"] });
+  });
+
+  test("deletes the person's redemption of a pass, under any of their hashes", () => {
+    const pk = "redemption#a-code#older-hash-of-user";
+    expect(erase({ pk, redeemedBy: "older-hash-of-user", issuedBy: "hash-of-another" })).toEqual({ ...NOTHING, deletePks: [pk] });
+  });
+
+  test("deletes the family marker after its familyemail twin", () => {
+    expect(erase({ pk: "family#hash-of-user" }, { pk: "familyemail#an-email-key", hashedSub: "hash-of-user" })).toEqual({
+      ...NOTHING,
+      deletePks: ["familyemail#an-email-key", "family#hash-of-user"],
+    });
+  });
+
+  test("takes the issuer from a pass the person issued, and deletes no pass", () => {
+    expect(erase({ pk: "pass#a-code", issuedBy: "hash-of-user" })).toEqual({ ...NOTHING, issuedPks: ["pass#a-code"] });
+  });
+
+  test("retains the affiliate item", () => {
+    expect(erase({ pk: "affiliate#hash-of-user" })).toEqual({ ...NOTHING, retainedPks: ["affiliate#hash-of-user"] });
+  });
+
+  test("leaves every item of another person, one whose hash begins with this one's among them", () => {
+    expect(
+      erase(
+        { pk: "referral#hash-of-user-2" },
+        { pk: "redemption#a-code#hash-of-another", redeemedBy: "hash-of-another", issuedBy: "hash-of-user" },
+        { pk: "family#hash-of-another" },
+        { pk: "familyemail#an-email-key", hashedSub: "hash-of-another" },
+        { pk: "pass#a-code", issuedBy: "hash-of-another" },
+        { pk: "affiliate#hash-of-another" },
+      ),
+    ).toEqual(NOTHING);
+  });
+});
+
+describe("familyEmailKeys", () => {
+  test("hashes each email on the family list under every salt version", async () => {
+    process.env.FAMILY_AFFILIATE_EMAILS = "One@example.com, two@example.com";
+    try {
+      expect(await familyEmailKeys()).toEqual([
+        "current-one@example.com",
+        "v1-one@example.com",
+        "current-two@example.com",
+        "v1-two@example.com",
+      ]);
+    } finally {
+      delete process.env.FAMILY_AFFILIATE_EMAILS;
+    }
+  });
+});
+
+describe("isScannableCopy", () => {
+  const copy = { source: "prod-env-passes", target: "ci-restore-passes" };
+  const sameName = { source: "prod-env-passes", target: "prod-env-passes" };
+  const never = vi.fn(async () => {
+    throw new Error("not asked");
+  });
+
+  test("a copy under its own name may be scanned", async () => {
+    expect(await isScannableCopy({ environmentName: "prod", restoredTable: copy, lakeExists: never, callerAccount: never })).toBe(true);
+  });
+
+  test("a live table's name may not be scanned when no account is named", async () => {
+    expect(await isScannableCopy({ environmentName: "prod", restoredTable: sameName, lakeExists: never, callerAccount: never })).toBe(
+      false,
+    );
+  });
+
+  test("a live table's name may be scanned in the named account, and only while that account has no lake", async () => {
+    const options = { environmentName: "prod", restoredTable: sameName, restoredCopyAccount: "111111111111" };
+    const callerAccount = async () => "111111111111";
+    expect(await isScannableCopy({ ...options, callerAccount, lakeExists: async () => false })).toBe(true);
+    expect(await isScannableCopy({ ...options, callerAccount, lakeExists: async () => true })).toBe(false);
+  });
+
+  test("stops when the credentials reach another account than the one named", async () => {
+    await expect(
+      isScannableCopy({
+        environmentName: "prod",
+        restoredTable: sameName,
+        restoredCopyAccount: "111111111111",
+        callerAccount: async () => "222222222222",
+        lakeExists: never,
+      }),
+    ).rejects.toThrow("reach account 222222222222, not 111111111111");
+  });
+});
+
+describe("scanRestoredPasses", () => {
+  test("refuses to scan a live customer table", async () => {
+    const docClient = recordingClient();
+    await expect(scanRestoredPasses({ docClient, tableName: "prod-env-passes", hashedSubs: ["hash-of-user"] })).rejects.toThrow(
+      "prod-env-passes is a live customer table",
+    );
+    expect(docClient.sent).toEqual([]);
   });
 });
 
@@ -228,6 +341,7 @@ describe("deleteUserData", () => {
       jsonOutput: true,
       docClient,
       lookupSubscriptionIds,
+      lookupRedemptionCodes: async () => ["a-code"],
     });
 
     expect(lookupSubscriptionIds).toHaveBeenCalledWith({ environmentName: "ci", hashedSubs: ["hash-of-user"] });
@@ -236,6 +350,8 @@ describe("deleteUserData", () => {
     const deletes = docClient.sent.filter((c) => c instanceof DeleteCommand && c.input.TableName === "ci-env-subscriptions");
     expect(deletes.map((c) => c.input.Key)).toEqual([{ pk: "stripe#sub_9" }]);
     expect(docClient.sent.some((c) => c instanceof ScanCommand)).toBe(false);
+    const passReads = docClient.sent.filter((c) => c instanceof GetCommand && c.input.TableName === "ci-env-passes");
+    expect(passReads.map((c) => c.input.Key.pk)).toContain("redemption#a-code#hash-of-user");
   });
 
   test("a dry run reads and deletes nothing", async () => {
@@ -248,10 +364,11 @@ describe("deleteUserData", () => {
       jsonOutput: true,
       docClient,
       lookupSubscriptionIds: async () => ["sub_9"],
+      lookupRedemptionCodes: async () => ["a-code"],
     });
 
     expect(summary.tables.subscriptions).toEqual({ found: 1, action: "delete" });
-    expect(docClient.sent.some((c) => c instanceof DeleteCommand || c instanceof PutCommand)).toBe(false);
+    expect(docClient.sent.some((c) => [DeleteCommand, PutCommand, UpdateCommand].some((kind) => c instanceof kind))).toBe(false);
   });
 
   test("a failed lake lookup stops the run before any subscription delete", async () => {
@@ -288,6 +405,7 @@ describe("deleteUserData", () => {
       jsonOutput: true,
       docClient,
       lookupSubscriptionIds: async () => [],
+      lookupRedemptionCodes: async () => [],
     });
 
     const deleted = docClient.sent
@@ -310,9 +428,13 @@ describe("deleteUserData", () => {
     ).toEqual([{ hashedSub: "feed#abc", sk: "feed" }]);
   });
 
-  test("a test-user purge reads no subscription ids from the lake", async () => {
+  test("a test-user purge reads nothing from the lake and leaves the passes table alone", async () => {
     let lookups = 0;
-    const docClient = { send: async () => ({ Items: [] }) };
+    const docClient = recordingClient();
+    const lookup = async () => {
+      lookups += 1;
+      return [];
+    };
     await deleteUserData({
       environmentName: "ci",
       hashedSubs: ["a".repeat(64)],
@@ -320,12 +442,11 @@ describe("deleteUserData", () => {
       jsonOutput: true,
       docClient,
       testUserPurge: true,
-      lookupSubscriptionIds: async () => {
-        lookups += 1;
-        return [];
-      },
+      lookupSubscriptionIds: lookup,
+      lookupRedemptionCodes: lookup,
     });
     expect(lookups).toBe(0);
+    expect(docClient.sent.map((command) => command.input.TableName)).not.toContain("ci-env-passes");
   });
 });
 
@@ -354,6 +475,7 @@ describe("the erasure record", () => {
       jsonOutput: true,
       docClient,
       lookupSubscriptionIds: async () => [],
+      lookupRedemptionCodes: async () => [],
     });
 
     const [write] = erasureWrites(docClient);
@@ -381,6 +503,7 @@ describe("the erasure record", () => {
         jsonOutput: true,
         docClient,
         lookupSubscriptionIds: async () => [],
+        lookupRedemptionCodes: async () => [],
       });
 
       const [write] = erasureWrites(docClient);
@@ -405,6 +528,7 @@ describe("the erasure record", () => {
         jsonOutput: true,
         docClient,
         lookupSubscriptionIds: async () => [],
+        lookupRedemptionCodes: async () => [],
         ...options,
       });
       expect(erasureWrites(docClient)).toEqual([]);
@@ -438,10 +562,10 @@ describe("the erasure record", () => {
       jsonOutput: true,
       docClient,
       lookupSubscriptionIds: async () => [],
-      restoredTable: { source: "ci-env-passes", target: "ci-env-passes-restored" },
+      restoredTable: { source: "ci-env-commissions", target: "ci-env-commissions-restored" },
     });
     expect(docClient.sent).toEqual([]);
-    expect(summary.notSearched).toBe("the erasure does not cover ci-env-passes");
+    expect(summary.notSearched).toBe("the erasure does not cover ci-env-commissions");
   });
 
   test("a restore under the live table's name in an account with no lake skips the subscriptions lookup and says so", async () => {
@@ -465,6 +589,42 @@ describe("the erasure record", () => {
     expect(summary.notSearched).toBe("no lake in this account");
     expect(errors).toHaveBeenCalledWith(expect.stringContaining("subscriptions: skipped, no prod-env-analytics lake"));
     expect(docClient.sent).toEqual([]);
+    errors.mockRestore();
+  });
+
+  test("a restore under the live table's name scans the copy in the account the caller names, which has no lake", async () => {
+    const docClient = restoredSubscriptionsClient();
+    const summary = await deleteUserData({
+      environmentName: "prod",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lakeExists: async () => false,
+      callerAccount: async () => "111111111111",
+      restoredTable: { source: "prod-env-subscriptions", target: "prod-env-subscriptions" },
+      restoredCopyAccount: "111111111111",
+    });
+    const deletes = docClient.sent.filter((command) => command instanceof DeleteCommand);
+    expect(deletes.map((command) => command.input)).toEqual([{ TableName: "prod-env-subscriptions", Key: { pk: "stripe#sub_1" } }]);
+    expect(summary).not.toHaveProperty("notSearched");
+  });
+
+  test("a restore under the live passes table's name in an account with no lake, which the caller does not name, is not searched", async () => {
+    const docClient = clientWithItems();
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const summary = await deleteUserData({
+      environmentName: "prod",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lakeExists: async () => false,
+      restoredTable: { source: "prod-env-passes", target: "prod-env-passes" },
+    });
+    expect(docClient.sent).toEqual([]);
+    expect(summary.notSearched).toBe("no lake in this account");
+    expect(errors).toHaveBeenCalledWith(expect.stringContaining("passes: skipped, no prod-env-analytics lake"));
     errors.mockRestore();
   });
 
@@ -517,6 +677,7 @@ describe("the erasure record", () => {
       jsonOutput: true,
       docClient: clientWithItems(),
       lookupSubscriptionIds: async () => [],
+      lookupRedemptionCodes: async () => [],
       lakeExists,
     });
     expect(lakeExists).not.toHaveBeenCalled();
