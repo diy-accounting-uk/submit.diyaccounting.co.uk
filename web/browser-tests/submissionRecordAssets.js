@@ -24,7 +24,7 @@ export async function serveSubmissionRecordAssets(page) {
   await serveFile(page, "**/lib/vat-return-record.js", "lib/vat-return-record.js", "application/javascript");
   await serveFile(page, "**/lib/hmrc-display-format.js", "lib/hmrc-display-format.js", "application/javascript");
   // A VAT receipt names the DIYA-GL book its boxes came from.
-  for (const library of ["receipt-book.js", "book-store.js", "diya-gl-link.js"]) {
+  for (const library of ["receipt-book.js", "book-store.js", "diya-gl-link.js", "diya-gl-site.js", "diya-gl-book-name.js"]) {
     await serveFile(page, `**/lib/${library}`, `lib/${library}`, "application/javascript");
   }
 }

@@ -7,9 +7,11 @@
 // - a company book for the accounts pages: the JSON { toml, lines }, compressed with deflate-raw, as
 //   base64url with no padding, the form the diya-gl package's decodeBookFragment reads;
 // - a book Submit keeps in lib/book-store.js: "<product>.html#book=" and the JSON { bookId, product, book },
-//   compressed the same way, at most BOOK_FRAGMENT_MAX_LENGTH characters. A book over that length gets no
+//   compressed the same way, at most bookFragmentMaxLength() characters. A book over that length gets no
 //   such address; its saved copy opens with "<product>.html?open=<bookId>".
-// diya-gl.co.uk inflates every "#book=" and tells the two apart by their keys: "book", or "toml" and "lines".
+// The DIYA-GL pages inflate every "#book=" and tell the two apart by their keys: "book", or "toml" and "lines".
+
+import { ACCOUNTING_SITE, readersSite } from "./diya-gl-site.js";
 
 /** The fragment's name in the address, as in "#book=...". */
 export const FRAGMENT_KEY = "book";
@@ -76,49 +78,38 @@ export function bookTexts(bundle, book, lines) {
 
 /**
  * The DIYA-GL app address that opens a company book, or with download "package" writes it as a
- * spreadsheet package.
- * @param {string} baseUrl - the DIYA-GL site, DIYA_GL_BASE_URL
+ * spreadsheet package: in the Accounting area for a signed-in reader.
+ * @param {string} baseUrl - the DIYA-GL site for a signed-out reader, DIYA_GL_BASE_URL
  * @param {{toml: string, lines: string}} texts
  * @param {{download?: "package"}} [options]
  * @returns {Promise<string>}
  */
 export async function diyaGlBookAddress(baseUrl, texts, { download } = {}) {
-  const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   const query = download ? `?download=${encodeURIComponent(download)}` : "";
-  return `${base}ltd.html${query}#${FRAGMENT_KEY}=${await bookFragment(texts)}`;
-}
-
-/** The longest "#book=" payload a link carries, the same cap as the "#books=" hand-off. */
-export const BOOK_FRAGMENT_MAX_LENGTH = 32768;
-
-function siteBase(baseUrl) {
-  return baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+  return `${readersSite(baseUrl)}ltd.html${query}#${FRAGMENT_KEY}=${await bookFragment(texts)}`;
 }
 
 /**
- * The address that opens a kept book on diya-gl.co.uk, or with download "package" writes it as its
- * spreadsheet package there; null when the book is over the cap.
- * @param {string} baseUrl - the DIYA-GL site
+ * The longest "#book=" payload a link to the site carries: on diya-gl.co.uk the cap of the "#books="
+ * hand-off, in the Accounting area the length its pages take.
+ * @param {string} site - ACCOUNTING_SITE or DIYA_GL_SITE
+ */
+export function bookFragmentMaxLength(site) {
+  return site === ACCOUNTING_SITE ? 1000000 : 32768;
+}
+
+/**
+ * The address that opens a kept book on the reader's site, or with download "package" writes it as its
+ * spreadsheet package there; null when the book is over that site's cap.
  * @param {{bookId: string, product: string, book: object}} record - a record of lib/book-store.js
  * @param {{download?: "package", params?: Object<string, string>}} [options] - params go in the query, in order
  * @returns {Promise<string|null>}
  */
-export async function keptBookAddress(baseUrl, { bookId, product, book }, { download, params = {} } = {}) {
+export async function keptBookAddress({ bookId, product, book }, { download, params = {} } = {}) {
   const payload = await deflatedJson({ bookId, product, book });
-  if (payload.length > BOOK_FRAGMENT_MAX_LENGTH) return null;
+  const site = readersSite();
+  if (payload.length > bookFragmentMaxLength(site)) return null;
   const search = new URLSearchParams({ ...params, ...(download ? { download } : {}) }).toString();
   const query = search ? "?" + search : "";
-  return `${siteBase(baseUrl)}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
-}
-
-/**
- * The address that opens a book diya-gl.co.uk saved, by its id.
- * @param {string} baseUrl - the DIYA-GL site
- * @param {string} product - se, ltd, bst or taxi
- * @param {string} bookId
- * @param {Object<string, string>} [params] - more of the query, after the id
- * @returns {string}
- */
-export function savedBookAddress(baseUrl, product, bookId, params = {}) {
-  return `${siteBase(baseUrl)}${product}.html?${new URLSearchParams({ open: bookId, ...params })}`;
+  return `${site}${product}.html${query}#${FRAGMENT_KEY}=${payload}`;
 }

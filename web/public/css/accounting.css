@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 */
+/* Copyright (C) 2006-2026 DIY Accounting Limited */
+
+/* The Accounting page: the table of DIYA-GL books and the form that starts one. */
+
+/* The table and the messages have a display of their own, which would show them while hidden. */
+table.accounting-books[hidden],
+#accountUnread[hidden],
+#browserUnread[hidden] {
+  display: none;
+}
+
+.accounting-places,
+.accounting-actions {
+  display: grid;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.accounting-places li + li,
+.accounting-actions li + li {
+  margin-top: 0;
+}
+
+.accounting-detail {
+  display: block;
+  color: var(--c-ink-muted);
+  font-size: var(--step--1);
+}
+
+/* A site's address does not break at its hyphen. */
+.accounting-address {
+  white-space: nowrap;
+}
+
+.accounting-books {
+  margin-top: 0;
+}
+
+#booksStatus:empty {
+  margin: 0;
+}
+
+/* The five columns need the page's full width. Under it each row stays the block of labels and values
+   that tables.css makes of it on a phone. */
+@media (min-width: 40.01rem) and (max-width: 50rem) {
+  .accounting-books,
+  .accounting-books tbody,
+  .accounting-books tr {
+    display: block;
+  }
+
+  .accounting-books thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .accounting-books tr {
+    padding: var(--space-2) 0;
+    border-bottom: 2px solid var(--c-rule);
+  }
+
+  .accounting-books td {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .accounting-books td::before {
+    content: attr(data-label);
+    font-weight: var(--weight-strong);
+    color: var(--c-ink-muted);
+  }
+}
+
+/* In columns, a long name breaks where it must, and a date or an action stays whole. */
+@media (min-width: 50.01rem) {
+  .accounting-books th,
+  .accounting-books td {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+
+  .accounting-books td:first-child {
+    width: 24%;
+    overflow-wrap: anywhere;
+  }
+
+  .accounting-actions {
+    white-space: nowrap;
+  }
+}
+
+.accounting-new-book {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--c-rule-subtle);
+}

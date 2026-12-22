@@ -202,4 +202,23 @@ describe("the restore scripts' dry runs", () => {
     expect(log("node.log")).toContain("erasures-since.js prod");
     expect(log("node.log")).not.toContain("delete-user-data.js");
   });
+
+  test("the cross-account table copy names the account that holds the copies when it deletes again from them", () => {
+    const run = spawnSync(
+      "/bin/bash",
+      ["scripts/aws-accounts/restore-tables-from-backup.sh", "--source-profile", "source", "--target-profile", "target"],
+      { env, encoding: "utf8" },
+    );
+
+    expect(run.status, run.stderr).toBe(0);
+    const deletions = log("node.log")
+      .split("\n")
+      .filter((call) => call.includes("delete-user-data.js"));
+    expect(deletions.map((call) => call.replace(/^.*delete-user-data\.js /, ""))).toEqual(
+      ["receipts", "bundles", "hmrc-api-requests", "passes", "subscriptions"].map(
+        (table) =>
+          `prod --hashed-sub hashed-sub-erased-since --restored-table prod-env-${table}=prod-env-${table} --restored-copy-account ${NEW_ACCOUNT} --confirm`,
+      ),
+    );
+  });
 });

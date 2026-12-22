@@ -2,14 +2,15 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/receipt-book.js
-// The links from a filing to the DIYA-GL book it was filled from: open the book on diya-gl.co.uk,
-// download it, download the spreadsheet again, and keep it in the account with Resident Pro. A copy
+// The links from a filing to the DIYA-GL book it was filled from: open the book in the
+// Accounting area (on diya-gl.co.uk for a signed-out reader), download it, download the spreadsheet again, and keep it in the account with Resident Pro. A copy
 // kept only in this browser (lib/book-store.js) can be deleted by the browser, so each place that
 // links the book says so once. Where this browser holds no copy, the links go to diya-gl-book.html,
 // which says so and names what remains.
 
 import { readBook } from "./book-store.js";
-import { keptBookAddress, savedBookAddress } from "./diya-gl-link.js";
+import { keptBookAddress } from "./diya-gl-link.js";
+import { savedBookAddress } from "./diya-gl-site.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -17,7 +18,6 @@ function siteText(id, english, values) {
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 }
 
-export const DIYA_GL_ORIGIN = "https://diya-gl.co.uk";
 const BOOK_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const PRODUCTS = ["se", "ltd", "bst", "taxi"];
 
@@ -55,13 +55,16 @@ function downloadName(fileName) {
  */
 export async function bookLinks(book, { idPrefix = "receiptBook", root = "/" } = {}) {
   const kept = await readBook(book.bookId).catch(() => undefined);
-  const openAddress = kept ? await keptBookAddress(DIYA_GL_ORIGIN, kept) : null;
-  const packageAddress = kept ? await keptBookAddress(DIYA_GL_ORIGIN, kept, { download: "package" }) : null;
+  const openAddress = kept ? await keptBookAddress(kept) : null;
+  // Past the link's cap the Accounting area finds Submit's kept copy by its id.
+  const packageAddress = kept
+    ? ((await keptBookAddress(kept, { download: "package" })) ?? savedBookAddress(book.product, book.bookId, { download: "package" }))
+    : null;
   const page = bookPageHref(book, root);
   const links = [
     {
       id: `${idPrefix}Open`,
-      href: openAddress ?? savedBookAddress(DIYA_GL_ORIGIN, book.product, book.bookId),
+      href: openAddress ?? savedBookAddress(book.product, book.bookId),
       text: siteText("receipt.book-open", "Open it in your DIYA-GL book"),
       external: true,
     },

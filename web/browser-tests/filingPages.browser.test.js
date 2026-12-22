@@ -195,6 +195,35 @@ async function stubLookup(page, status, body, headers = {}) {
   );
 }
 
+for (const file of [
+  "confirmation-statement.html",
+  "vat-return-due-date-and-penalty-points.html",
+  "mtd-income-tax-checker.html",
+  "rates.html",
+  "companies-house/changeCompanyName.html",
+]) {
+  test(`${file} keeps a space below each source quote that something follows, and none below one that ends its box`, async ({ page }) => {
+    await serveRealSite(page);
+    await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+    const quotes = await page.locator("blockquote.source-quote").evaluateAll((blocks) =>
+      blocks.map((block) => {
+        const next = block.nextElementSibling;
+        const shown = Boolean(next) && block.offsetParent !== null && next.offsetParent !== null;
+        return {
+          last: !next,
+          marginBottom: parseFloat(getComputedStyle(block).marginBottom),
+          gap: shown ? next.getBoundingClientRect().top - block.getBoundingClientRect().bottom : null,
+        };
+      }),
+    );
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const quote of quotes) {
+      expect(quote.marginBottom).toBe(quote.last ? 0 : 12);
+      if (quote.gap !== null) expect(quote.gap).toBeGreaterThanOrEqual(12);
+    }
+  });
+}
+
 test("the company deadlines page reads with JavaScript off and links the Companies House search", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

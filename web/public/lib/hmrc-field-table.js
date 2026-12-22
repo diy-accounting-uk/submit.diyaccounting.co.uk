@@ -16,6 +16,8 @@
   }
 
   const RETRIEVED = "2026-10-01";
+  const OPEN_GOVERNMENT_LICENCE_URL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+  const OPEN_GOVERNMENT_LICENCE_WELSH_URL = "https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/";
 
   const SOURCES = {
     individualCalculations: {
@@ -568,6 +570,14 @@
     return `<a href="${escapeHtml(href)}" rel="noopener" target="_blank">${escapeHtml(text || source.title)}</a>`;
   }
 
+  // The attribution that HMRC's licence asks for, which ends each note that names a quoted source.
+  function sourceLicenceHtml() {
+    const licenceName = siteText("widget.source-licence-name", "Open Government Licence v3.0");
+    const licenceUrl = inWelsh() ? OPEN_GOVERNMENT_LICENCE_WELSH_URL : OPEN_GOVERNMENT_LICENCE_URL;
+    const licence = `<a href="${licenceUrl}" rel="noopener" target="_blank">${licenceName}</a>`;
+    return siteText("widget.source-licence", "Contains public sector information licensed under the {licence}.", { licence });
+  }
+
   function sourcesFooter(rows) {
     const keys = [...new Set(rows.map((row) => row.source).filter(Boolean))];
     if (keys.length === 0) return "";
@@ -580,7 +590,8 @@
           : siteText("widget.field-source", "{link}, retrieved {date}", values);
       })
       .join("; ");
-    return `<p class="field-table-source">${siteText("widget.field-sources", "Definitions quoted from {cited}.", { cited })}</p>`;
+    const sources = siteText("widget.field-sources", "Definitions quoted from {cited}.", { cited });
+    return `<p class="field-table-source">${sources} ${sourceLicenceHtml()}</p>`;
   }
 
   // The definitions behind a set of rows, quoted from the sources that publish them, as a closed
@@ -685,6 +696,7 @@
     ukPropertySummaryRows,
     foreignPropertySummaryRows,
     sourceLink,
+    sourceLicenceHtml,
     renderFieldTable,
     mountFieldTable,
     mountFieldKey,

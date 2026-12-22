@@ -14,15 +14,12 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pageFileOf } from "./page-file.mjs";
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_PAGES_DIRECTORY = "web/public";
 const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 const KEY_FILE_NAME = /^[0-9a-f]{32}\.txt$/;
-
-function pageOf(location) {
-  return new URL(location).pathname.replace(/^\//, "") || "index.html";
-}
 
 /**
  * @param {string} sitemapXml the sitemap as published
@@ -36,7 +33,7 @@ export function indexNowUrlList(sitemapXml, changedFiles) {
       .map((file) => file.slice(SOURCE_PAGES_DIRECTORY.length + 1)),
   );
   const locations = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  return locations.filter((location) => changedPages.has(pageOf(location)));
+  return locations.filter((location) => changedPages.has(pageFileOf(location)));
 }
 
 /**

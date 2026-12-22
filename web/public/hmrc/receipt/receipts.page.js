@@ -60,6 +60,7 @@ async function fetchReceipts() {
   const ctReturnsInProgress = Array.isArray(json.companyTaxReturnsInProgress) ? json.companyTaxReturnsInProgress : [];
   const items = Array.isArray(json.receipts) ? json.receipts : [];
   const { accountingPeriodDates, longDateText } = await import("../../lib/long-period.js");
+  ({ savedBookAddress } = await import("../../lib/diya-gl-site.js"));
   ({ receiptKindTitle, receiptDetail, receiptPeriodText, compareReceiptRows } = await import("../../lib/receipt-kind.js"));
   receiptDateText = longDateText;
   describeLongPeriodReturn = (longPeriod) => {
@@ -268,6 +269,7 @@ let receiptDetail;
 let receiptPeriodText;
 let compareReceiptRows;
 let receiptDateText;
+let savedBookAddress;
 
 function receiptEntry(it, inJointFiling) {
   const entry = document.createElement("div");
@@ -305,7 +307,7 @@ function receiptEntry(it, inJointFiling) {
   if (it.book) {
     const bookLink = document.createElement("a");
     bookLink.className = "receipt-book-link";
-    bookLink.href = `https://diya-gl.co.uk/${it.book.product}.html?${new URLSearchParams({ open: it.book.bookId })}`;
+    bookLink.href = savedBookAddress(it.book.product, it.book.bookId);
     bookLink.rel = "noopener";
     bookLink.textContent = siteText("receipts.book-link", "DIYA-GL book");
     entry.appendChild(bookLink);

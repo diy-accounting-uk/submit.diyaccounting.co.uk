@@ -160,6 +160,7 @@ async function openAmend(
   await serveFile(page, "**/lib/accounts-revision.js", "lib/accounts-revision.js");
   await serveFile(page, "**/lib/revision-downloads.js", "lib/revision-downloads.js");
   await serveFile(page, "**/lib/diya-gl-link.js", "lib/diya-gl-link.js");
+  await serveFile(page, "**/lib/diya-gl-site.js", "lib/diya-gl-site.js");
   await serveFile(page, "**/lib/companies-house-held-filing.js", "lib/companies-house-held-filing.js");
   await serveFile(page, "**/lib/accounts-filing-result.js", "lib/accounts-filing-result.js");
   await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js");
@@ -241,8 +242,8 @@ test.describe("File micro-entity accounts page - revising accounts from a receip
     await openAmend(page, accountsReceipt(microDocument()));
     const packageLink = page.locator("#revisionDownloadPackage");
     const openLink = page.locator("#revisionOpenInDiyaGl");
-    await expect(packageLink).toHaveAttribute("href", /^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html\?download=package#book=[A-Za-z0-9_-]+$/);
-    await expect(openLink).toHaveAttribute("href", /^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html#book=[A-Za-z0-9_-]+$/);
+    await expect(packageLink).toHaveAttribute("href", /^\/accounting\/ltd\.html\?download=package#book=[A-Za-z0-9_-]+$/);
+    await expect(openLink).toHaveAttribute("href", /^\/accounting\/ltd\.html#book=[A-Za-z0-9_-]+$/);
     await expect(packageLink).toHaveAttribute("target", "_blank");
 
     const [download] = await Promise.all([page.waitForEvent("download"), page.click("#revisionDownloadBook")]);

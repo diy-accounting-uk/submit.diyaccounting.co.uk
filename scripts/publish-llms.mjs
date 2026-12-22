@@ -24,6 +24,7 @@ import TOML from "@iarna/toml";
 import { Window } from "happy-dom";
 import { isActivityListedInEnvironment, parseCatalog } from "../app/services/productCatalog.js";
 import { bundlePriceList, fillBundlePrices, listedBundles, priceSentence } from "../web/public/lib/bundle-listing.js";
+import { pageFileOf } from "./page-file.mjs";
 
 const SKIPPED_TAGS = new Set(["script", "style", "noscript", "template", "svg", "iframe", "button", "input", "select", "textarea"]);
 const BLOCK_TAGS = new Set([
@@ -210,12 +211,6 @@ export function sitemapUrls(sitemapXml) {
   } finally {
     window.happyDOM.close();
   }
-}
-
-/** The page file of a sitemap URL, relative to the web root. */
-export function pageFileOf(url) {
-  const path = decodeURIComponent(new URL(url).pathname).replace(/^\//, "");
-  return path === "" ? "index.html" : path;
 }
 
 /** The page's HTML with an alternate link to its Markdown copy at the end of the head; unchanged when it has one. */

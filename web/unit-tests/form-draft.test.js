@@ -179,6 +179,22 @@ describe("form-draft", () => {
     }
   });
 
+  test("a flush saves a change that still waits, once, and nothing when none waits", () => {
+    vi.useFakeTimers();
+    try {
+      const save = vi.fn();
+      const saver = draftSaver(save, 1000);
+      saver.flush();
+      expect(save).not.toHaveBeenCalled();
+      saver.schedule();
+      saver.flush();
+      vi.advanceTimersByTime(2000);
+      expect(save).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("storage that throws saves nothing and loads nothing", () => {
     const failing = {
       length: 0,

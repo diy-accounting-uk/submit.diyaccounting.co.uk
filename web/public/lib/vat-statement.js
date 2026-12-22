@@ -10,7 +10,8 @@
 
 import { vatFillSourceText } from "./vat-return-record.js";
 import { readBook } from "./book-store.js";
-import { keptBookAddress, savedBookAddress } from "./diya-gl-link.js";
+import { keptBookAddress } from "./diya-gl-link.js";
+import { readersSite, savedBookAddress } from "./diya-gl-site.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -30,7 +31,6 @@ export const STATEMENT_BOXES = [
   "totalAcquisitionsExVAT",
 ];
 
-const DIYA_GL_ORIGIN = "https://diya-gl.co.uk";
 const SPREADSHEET_ROUTES = new Set(["spreadsheet", "own-spreadsheet"]);
 
 function element(tag, attributes = {}, text) {
@@ -61,14 +61,14 @@ export function payByDate(periodEnd) {
 }
 
 /**
- * The quick entry page on diya-gl.co.uk for the period: se.html for a sole trader, ltd.html for a company.
+ * The quick entry page for the period: se.html for a sole trader, ltd.html for a company.
  * @param {"se"|"ltd"} product
  * @param {string} [periodStart]
  * @param {string} [periodEnd]
  */
 export function quickEntryHref(product, periodStart, periodEnd) {
   const query = new URLSearchParams({ summary: "vat", ...(periodStart && periodEnd ? { from: periodStart, to: periodEnd } : {}) });
-  return `${DIYA_GL_ORIGIN}/${product}.html?${query}`;
+  return `${readersSite()}${product}.html?${query}`;
 }
 
 function downloadName(fileName) {
@@ -79,7 +79,7 @@ function downloadName(fileName) {
 }
 
 /**
- * What diya-gl.co.uk is asked to open before filing, so the person can change the figures and come back
+ * What the DIYA-GL page is asked to open before filing, so the person can change the figures and come back
  * to this form: the quick entry for a fill from it, else the book, each with the form's period and
  * return=vat. After filing the book opens as it is, with no way back to a form already filed.
  * @param {object} fillSource
@@ -97,8 +97,8 @@ export function returnParams(fillSource, { afterFiling = false, periodStart, per
 
 /**
  * The link back to the DIYA-GL book a fill came from, or null when the fill names none. A book kept in
- * this browser opens whole on diya-gl.co.uk through "#book="; one over the link's cap is offered as a
- * download; a book only diya-gl.co.uk saved opens there by its id. Before filing the link says it is for
+ * this browser opens whole through "#book="; one over the link's cap is offered as a download; a book
+ * this browser does not hold opens in the Accounting area by its id. Before filing the link says it is for
  * changing the figures and carries returnParams; after filing it opens the book.
  * @param {object} fillSource
  * @param {{afterFiling?: boolean, periodStart?: string, periodEnd?: string}} [options] - the form's period
@@ -113,14 +113,14 @@ export async function bookLink(fillSource, { afterFiling = false, periodStart, p
   const params = returnParams(fillSource, { afterFiling, periodStart, periodEnd });
   const kept = await readBook(fillSource.bookId).catch(() => undefined);
   if (kept) {
-    const href = await keptBookAddress(DIYA_GL_ORIGIN, kept, { params });
+    const href = await keptBookAddress(kept, { params });
     if (href) return { id, href, text: openText, external: true };
     const file = new Blob([`${JSON.stringify(kept.book, null, 2)}\n`], { type: "application/json" });
     const text = siteText("vat.statement-download-book", "Download the DIYA-GL book");
     return { id, href: URL.createObjectURL(file), text, download: downloadName(fillSource.fileName) };
   }
   if (!fillSource.product) return null;
-  return { id, href: savedBookAddress(DIYA_GL_ORIGIN, fillSource.product, fillSource.bookId, params), text: openText, external: true };
+  return { id, href: savedBookAddress(fillSource.product, fillSource.bookId, params), text: openText, external: true };
 }
 
 /** The links back from a fill to the records: the spreadsheet first for a spreadsheet route, then the DIYA-GL book. */
@@ -227,7 +227,7 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   detail.querySelector(".vat-records-links-list").replaceWith(linkList(recordsLinks(fillSource, { book })));
 }
 
-/** Points the quick entry links at the period the form names. */
+/** Points the quick entry links at the reader's site and the period the form names. */
 export function showPeriod(periodStart, periodEnd) {
   document.getElementById("vatQuickEntryLink").href = quickEntryHref("se", periodStart, periodEnd);
   document.getElementById("vatQuickEntryCompanyLink").href = quickEntryHref("ltd", periodStart, periodEnd);

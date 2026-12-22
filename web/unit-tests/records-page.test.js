@@ -13,6 +13,13 @@ beforeAll(async () => {
   page = await import("../public/records.page.js");
 });
 
+describe("what the records page says of an uploaded book", () => {
+  it("says DIYA-GL book once, whether the book's name says it or not", () => {
+    expect(page.uploadSavedText("Holt Carpentry", 736)).toBe("Saved Holt Carpentry as a new DIYA-GL book with 736 lines.");
+    expect(page.uploadSavedText("Holt Carpentry DIYA-GL book", 736)).toBe("Saved Holt Carpentry DIYA-GL book with 736 lines.");
+  });
+});
+
 describe("the records page's history text", () => {
   it("names bank statement lines an assistant added", () => {
     expect(page.changeText({ tool: "add_bank_lines" })).toBe("Bank statement lines added by an assistant");

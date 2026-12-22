@@ -4,8 +4,8 @@
 
 # scripts/github-api-commit.sh
 #
-# Commits the working tree's uncommitted changes (relative to --base-sha) to a new branch
-# through the GitHub GraphQL API (createCommitOnBranch), using the token in GH_TOKEN. GitHub
+# Commits the working tree's uncommitted changes (relative to --base-sha) to a branch, which it
+# creates when the remote does not hold it, through the GitHub GraphQL API (createCommitOnBranch), using the token in GH_TOKEN. GitHub
 # signs and marks a commit made this way as verified for whichever identity the token belongs
 # to - a GitHub App's installation token included - which a plain `git commit` pushed over git
 # can never be, however the identity on it is set. Callers that used to `git commit` then
@@ -20,7 +20,7 @@
 # GraphQL commit headline, a blank line then the rest is the body (the same shape `git commit
 # -F` expects).
 #
-# On success, the new branch exists on the remote with one commit, and the local checkout of
+# On success, the remote branch holds one more commit than --base-sha, and the local checkout of
 # --branch is fast-forwarded to it, so `git diff main HEAD` and similar downstream checks see
 # the change without a local `git commit`. Prints `commit-oid=<oid>` and `commit-url=<url>` on
 # their own lines; a caller inside a GitHub Actions step redirects that into $GITHUB_OUTPUT.
@@ -153,8 +153,8 @@ if [ "$DRY_RUN" = true ]; then
   exit 0
 fi
 
-# The branch does not exist yet: create it at base-sha so createCommitOnBranch has something to
-# commit onto. A rerun for the same issue can find the ref already there from an earlier attempt,
+# A new branch is created at base-sha so createCommitOnBranch has something to commit onto. A
+# rerun, or a caller that commits to a branch the remote holds, finds the ref already there,
 # which is not an error - the mutation below still applies as long as expectedHeadOid matches.
 if ! gh api "repos/${REPO}/git/refs" -f ref="refs/heads/${BRANCH}" -f sha="${BASE_SHA}" >/dev/null 2>"$WORK_DIR/ref-create.log"; then
   if ! grep -q "Reference already exists" "$WORK_DIR/ref-create.log"; then

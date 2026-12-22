@@ -113,7 +113,7 @@ answer = """
 4. Request a day pass or choose a bundle on the [Bundles](bundles.html) page.
 5. Check your obligations to see which VAT periods HMRC expects returns for.
 6. Enter your 9-digit VAT registration number on the VAT form.
-7. Fill the nine boxes from your records: load your DIY Accounting spreadsheet, or enter the quarter's totals on diya-gl.co.uk. HMRC does not let you type the boxes.
+7. Fill the nine boxes from your records: load your DIY Accounting spreadsheet, or enter the quarter's totals in Accounting. HMRC does not let you type the boxes.
 8. Submit your return.
 
 Keep your Government Gateway user ID and password ready. HMRC asks for them when you authorise.
@@ -186,7 +186,7 @@ id = "flat-rate-scheme"
 category = "vat-basics"
 question = "I'm on the Flat Rate Scheme. Can I use this app?"
 answer = """
-Yes. The Flat Rate Scheme changes how you work out your VAT, not how you submit it. The nine boxes fill from your records. On diya-gl.co.uk's quarter totals page, tick "I use the Flat Rate Scheme" and enter your flat rate percentage. The boxes then hold these figures:
+Yes. The Flat Rate Scheme changes how you work out your VAT, not how you submit it. The nine boxes fill from your records. On the quarter totals page in Accounting, tick "I use the Flat Rate Scheme" and enter your flat rate percentage. The boxes then hold these figures:
 
 - **Box 1** is your flat rate VAT: your gross turnover multiplied by your flat rate percentage.
 - **Box 6** is your gross turnover including VAT.

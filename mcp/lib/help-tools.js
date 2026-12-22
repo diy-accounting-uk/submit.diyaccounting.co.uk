@@ -14,6 +14,7 @@
 // help-tools.js -- find_help and book_format: read-only answers from the help index.
 
 import { readFileSync } from "node:fs";
+import { holdsSourceQuote, quoteAttribution } from "./rules-tools.js";
 
 const INDEX_URL = new URL("./help-index.json", import.meta.url);
 export const GUIDE_URL = "https://submit.diyaccounting.co.uk/guide.html";
@@ -87,20 +88,23 @@ export function findHelp(_session, { query, source, limit = DEFAULT_MATCHES } = 
   const wanted = source ? HELP_SOURCES[source] : undefined;
   if (source && !wanted) throw new Error(`find_help source must be one of ${Object.keys(HELP_SOURCES).join(", ")}`);
   const count = Math.min(Math.max(Math.trunc(limit) || DEFAULT_MATCHES, 1), MAX_MATCHES);
-  const matches = helpIndex()
+  const matched = helpIndex()
     .entries.filter((entry) => !wanted || entry.source === wanted)
     .map((entry, order) => ({ entry, order, score: scoreOf(entry, terms, phrase) }))
     .filter((candidate) => candidate.score > 0)
     .sort((a, b) => b.score - a.score || a.order - b.order)
     .slice(0, count)
-    .map(({ entry }) => ({
-      source: entry.source,
-      title: entry.title,
-      summary: entry.summary,
-      url: entry.url,
-      ...Object.fromEntries(SECTION_DETAILS.filter((field) => entry[field]).map((field) => [field, entry[field]])),
-    }));
-  if (matches.length > 0) return { query, matches };
+    .map(({ entry }) => entry);
+  const matches = matched.map((entry) => ({
+    source: entry.source,
+    title: entry.title,
+    summary: entry.summary,
+    url: entry.url,
+    ...Object.fromEntries(SECTION_DETAILS.filter((field) => entry[field]).map((field) => [field, entry[field]])),
+  }));
+  // The whole section is read, because its summary can cut a quotation short.
+  const quotes = matched.some((entry) => holdsSourceQuote(entry.text) || holdsSourceQuote(entry.summary));
+  if (matches.length > 0) return { query, matches, ...quoteAttribution(quotes) };
   return {
     query,
     matches,

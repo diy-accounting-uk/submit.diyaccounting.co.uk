@@ -713,15 +713,20 @@ function updateGovTestScenarioVisibility() {
 updateGovTestScenarioVisibility();
 window.addEventListener("developer-mode-changed", updateGovTestScenarioVisibility);
 
+// Mounted again, the card holds no file and lists no filing.
+function mountBooksCard() {
+  window.booksImport.mount(document.getElementById("booksImport"), { kind: "micro-entity-accounts" });
+}
+
 function startAgain() {
   endRevision();
   company = null;
-  document.getElementById("companyForm").reset();
-  document.getElementById("accountsForm").reset();
+  window.changeCompany.clearAccountsPage();
   document.getElementById("useOwnPresenter").checked = false;
   syncOwnPresenterFields();
   toggleDormantFields();
   window.accountsFormSections.showAccountantsReportFields();
+  mountBooksCard();
   document.getElementById("rejections").style.display = "none";
   document.getElementById("startAgainBtn").style.display = "none";
   document.getElementById("checkAgainBtn").style.display = "none";
@@ -741,16 +746,13 @@ document.getElementById("backToFormBtn").addEventListener("click", () => showVie
 // One filing at a time: a second press while it is on its way does nothing.
 document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleSubmitFiling, "submitFilingBtn"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
-document.getElementById("changeCompanyLink").addEventListener("click", (event) => {
-  event.preventDefault();
-  showView("companyView");
-});
+window.changeCompany.followLink(() => company, startAgain);
 document.getElementById("registerBackLink").addEventListener("click", (event) => {
   event.preventDefault();
   showView("companyView");
 });
 
-window.booksImport.mount(document.getElementById("booksImport"), { kind: "micro-entity-accounts" });
+mountBooksCard();
 
 // The request, the checks and the result of a revision of accounts already filed. ?amend=<receipt name>
 // opens the form from the receipt of the accepted filing.

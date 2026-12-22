@@ -13,7 +13,6 @@ async function initializePage() {
   const vrn = urlParams.get("vrn");
   const periodStart = urlParams.get("periodStart");
   const periodEnd = urlParams.get("periodEnd");
-  const hmrcAccount = await window.readHmrcAccount();
 
   // If URL params provide complete period data, clear any stale pendingReturnRequest
   // This handles navigation from obligations page where URL params should take precedence
@@ -34,6 +33,9 @@ async function initializePage() {
   window.CarriedIdentifiers.bind("vrn", document.getElementById("vrn"));
   window.CarriedIdentifiers.bind("periodStart", document.getElementById("periodStart"));
   window.CarriedIdentifiers.bind("periodEnd", document.getElementById("periodEnd"));
+
+  // The address's values are in the fields before this wait, so what the reader types during it stays.
+  const hmrcAccount = await window.readHmrcAccount();
 
   // The status line says sandbox when this page's HMRC calls go to HMRC's test service
   window.showHmrcStatusForService(siteText("vat-read.status-sandbox-text", "This reads HMRC's test service, not your real records."));
@@ -530,6 +532,8 @@ async function displayReturn(returnData) {
       siteText("vat-view-return.definitions-retrieved", ", retrieved {date}.", {
         date: HmrcFieldTable.formatIsoDate(HmrcFieldTable.SOURCES.vatNotice70012.retrieved),
       }),
+      " ",
+      ...new DOMParser().parseFromString(HmrcFieldTable.sourceLicenceHtml(), "text/html").body.childNodes,
     ),
   );
 }

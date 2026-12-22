@@ -8,6 +8,7 @@ import { maskEmail } from "./activityAlert.js";
 import { generatePassQrCodeBuffer, generatePassQrCodeSvgString } from "./qrCodeGenerator.js";
 import { generateBackSvg, generateFrontSvg } from "./passMedia.js";
 import { companiesHouseReceiptTitles } from "../../web/public/lib/companies-house-forms.js";
+import { savedBookAddress } from "../../web/public/lib/diya-gl-site.js";
 import { registerDescription } from "./filingDescriptions.js";
 
 const SUPPORT_ADDRESS = "support@diyaccounting.co.uk";
@@ -633,7 +634,7 @@ function chargeSentence(reference, welsh) {
   return `Quote charge reference ${reference} when you pay.`;
 }
 
-// A VAT return filled from a DIYA-GL book links the book: on diya-gl.co.uk by its id, Submit's copy of it
+// A VAT return filled from a DIYA-GL book links the book: in the Accounting area by its id, Submit's copy of it
 // (which a browser can delete, so the email says so before the links), and Resident Pro, which keeps it.
 function receiptBookParts(receipt, baseUrl, language = "en") {
   const { bookId, product } = receipt?.fillSource ?? {};
@@ -651,7 +652,7 @@ function receiptBookParts(receipt, baseUrl, language = "en") {
     },
     actions: [
       {
-        href: `https://diya-gl.co.uk/${encodeURIComponent(product)}.html?${new URLSearchParams({ open: bookId })}`,
+        href: savedBookAddress(product, bookId, {}, siteUrl(baseUrl).replace(/\/$/, "")),
         text: welsh ? "Agorwch ef yn eich llyfr DIYA-GL" : "Open it in your DIYA-GL book",
       },
       {

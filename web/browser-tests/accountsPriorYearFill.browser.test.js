@@ -384,8 +384,8 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
 
   test("a document refused for want of a prior year leaves the register's column and its line as they are", async ({ page }) => {
     await serveSite(page);
-    await registerHolds(page, "16140216", MICRO_REGISTER_ACCOUNTS, "2025-01-01");
-    await lookUp(page, "fileMicroEntityAccounts", "16140216");
+    await registerHolds(page, "99000003", MICRO_REGISTER_ACCOUNTS, "2025-01-01");
+    await lookUp(page, "fileMicroEntityAccounts", "99000003");
     await loadFiledDocument(page, "register-micro-entity-filleted-digita-current-year-only.xhtml");
     await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.", { timeout: 60_000 });
     await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("10188");
@@ -394,32 +394,34 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
     await expect(page.locator("#priorYearNote")).toContainText("prior-year figures are filled in from the company's last accounts");
   });
 
-  test("a book replaces the micro-entity form's prior year, and a second lookup of the company puts none of the register's figures beside it", async ({
+  test("a book replaces the micro-entity form's prior year, and Change company clears it, so the next lookup fills from the register alone", async ({
     page,
   }) => {
     await serveSite(page);
     await registerHolds(page, BOOK_COMPANY, MICRO_REGISTER_ACCOUNTS, "2025-04-01");
     await lookUp(page, "fileMicroEntityAccounts", BOOK_COMPANY);
-    await loadBook(page, "precision-code-ltd");
-    const status = page.locator("#booksImportStatus");
-    await expect(status).toContainText("Filled", { timeout: 60_000 });
     const column = () =>
       page
         .locator('#balanceSheetLedger input[id^="prior"], #averageEmployeesPriorYear')
         .evaluateAll((inputs) => Object.fromEntries(inputs.map((input) => [input.id, input.value])));
+    await expect(page.locator(".prior-year-source")).toHaveCount(1);
+    const fromRegister = await column();
+    const registerSource = await page.locator(".prior-year-source").allTextContents();
+    await loadBook(page, "precision-code-ltd");
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("Filled", { timeout: 60_000 });
     const fromBook = await column();
+    expect(fromBook).not.toEqual(fromRegister);
     expect(fromBook.priorPrepaymentsAccruedIncome).toBe("");
     expect(fromBook.averageEmployeesPriorYear).toBe("");
     const source = ["Last year's figures: from precision-code-ltd.diya-gl.zip."];
     await expect(page.locator(".prior-year-source")).toHaveText(source);
     await page.locator("#changeCompanyLink").click();
-    const answered = page.waitForResponse((response) => response.url().endsWith("/last-accounts"), { timeout: 3000 }).catch(() => null);
+    await page.locator("#companyNumber").fill(BOOK_COMPANY);
     await page.locator("#companyForm button[type=submit]").click();
     await expect(page.locator("#formView")).toBeVisible();
-    await answered;
-    await page.waitForTimeout(300);
-    expect(await column()).toEqual(fromBook);
-    await expect(page.locator(".prior-year-source")).toHaveText(source);
+    await expect.poll(column).toEqual(fromRegister);
+    await expect(page.locator(".prior-year-source")).toHaveText(registerSource);
   });
 
   test("the register's answer that arrives after a book has filled the prior year changes nothing", async ({ page }) => {

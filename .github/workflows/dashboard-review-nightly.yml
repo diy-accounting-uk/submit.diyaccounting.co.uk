@@ -275,17 +275,37 @@ jobs:
           node scripts/dashboard-review-nightly.mjs write --bundle "$RUNNER_TEMP/bundle.txt" --private private
           rm -f "$RUNNER_TEMP/bundle.txt"
 
+      # The private repository accepts signed commits only, and GitHub signs a commit made through its
+      # API. The script and git name private commits, so their output goes to /dev/null. The commit is
+      # refused when main moved after the checkout: the step takes the new main under the report, which
+      # keeps the commits that landed in between, and tries once more.
       - name: Commit the report
         working-directory: private
         env:
-          APP_SLUG: ${{ steps.private-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.private-token.outputs.token }}
         run: |
           set -euo pipefail
-          git config user.name "${APP_SLUG}[bot]"
-          git config user.email "${APP_SLUG}[bot]@users.noreply.github.com"
-          git add operator/dashboard-reviews
-          git commit -m "Nightly dashboard review $(date -u +%F)"
-          git push origin HEAD:main
+          MESSAGE_FILE="$RUNNER_TEMP/commit-message.txt"
+          printf 'Nightly dashboard review %s\n' "$(date -u +%F)" > "$MESSAGE_FILE"
+          commit_report() {
+            "$GITHUB_WORKSPACE/scripts/github-api-commit.sh" --repo "$PRIVATE_REPO" --branch main \
+              --base-sha "$(git rev-parse HEAD)" --message-file "$MESSAGE_FILE" > /dev/null 2>&1
+          }
+          if ! commit_report; then
+            if ! git fetch origin main > /dev/null 2>&1; then
+              echo "::error::The commit was refused and main could not be fetched."
+              exit 1
+            fi
+            if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)" ]; then
+              echo "::error::The commit was refused and main has not moved."
+              exit 1
+            fi
+            if ! git reset --keep FETCH_HEAD > /dev/null 2>&1 || ! commit_report; then
+              echo "::error::The commit was refused again after main moved."
+              exit 1
+            fi
+          fi
+          echo "The report is committed."
 
   # Opens one private issue for a failed run, or comments on the open one, and closes the open
   # one when a run commits again. The body is fixed text. It holds no AWS credentials.

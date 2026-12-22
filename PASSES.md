@@ -161,7 +161,19 @@ A pass row in the passes table carries a `ttl`. DynamoDB deletes the row after t
 
 A pass whose row has gone answers `not_found`, not `expired`. The `referral#`, `redemption#`, `affiliate#` and `family#` rows have no `ttl`, because the commission ledger reads them.
 
-Erasure of an account (`scripts/delete-user-data.js`) deletes the account's subscription rows, activity charges and practice clients, and moves its receipts to an anonymised copy.
+Erasure of an account (`scripts/delete-user-data.js`) deletes the account's subscription rows, activity charges and practice clients, and moves its receipts to an anonymised copy. It treats each item of the passes table that holds the person's hashed sub as follows:
+
+| Item | Erasure |
+| --- | --- |
+| `referral#<hashedSub>`, the person's referral claim | Deleted |
+| `redemption#<code>#<hashedSub>`, the person's redemption of a pass | Deleted. The pass keeps its `useCount`, so a used pass stays used |
+| `family#<hashedSub>` and its `familyemail#<key>` | Deleted. The key is a hash of the email, so the second is found only while the email is on the family list |
+| `pass#<code>`, a pass that the person issued | Loses `issuedBy`. The pass and its `useCount` stay |
+| `affiliate#<hashedSub>` | Stays, because the payment lines of the commission ledger name it |
+| `redemption#<code>#<another hashedSub>`, another person's redemption of the person's pass | Keeps the person's hash in `issuedBy`, because the commission ledger finds the referrer there |
+| `held#<code>`, the pointer to a pass of the person's that is held for review | Keeps the person's hash in `passIssuedBy`, because the operator's list of held passes names the referrer from it |
+
+A subject access export (`scripts/export-user-data.js`) holds the person's own items, which are the first five rows. It leaves out another person's hashed sub, the hash of the email that a pass is restricted to, and an email address in a pass's notes.
 
 ## Referrals and affiliates
 

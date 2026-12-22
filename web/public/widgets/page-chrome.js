@@ -269,12 +269,12 @@
     return copy || window.location.pathname;
   }
 
-  // A site path (no leading slash, "" for the home page) in the chrome's language: its Welsh copy
-  // when the chrome is Welsh and the page has one. inEnglish is true for a Welsh reader sent to an
-  // English page.
+  // A site path (no leading slash, "" for the home page, a trailing slash for a directory's page) in
+  // the chrome's language: its Welsh copy when the chrome is Welsh and the page has one. inEnglish is
+  // true for a Welsh reader sent to an English page.
   function chromeTarget(target) {
     if (chromeLanguage() !== "cy") return { target: target, inEnglish: false };
-    const path = target === "" ? "index.html" : target;
+    const path = target === "" || target.endsWith("/") ? target + "index.html" : target;
     if ((window.WELSH_COPIES || []).indexOf(path) !== -1) return { target: "cy/" + path, inEnglish: false };
     return { target: target, inEnglish: true };
   }
@@ -376,6 +376,7 @@
       { label: siteText("chrome.nav-receipts", "Receipts"), target: "hmrc/receipt/receipts.html" },
       { label: siteText("chrome.nav-bundles", "Bundles"), target: "bundles.html" },
       { label: siteText("chrome.nav-spreadsheets", "Spreadsheets"), target: "spreadsheets.html" },
+      { label: siteText("chrome.nav-accounting", "Accounting"), target: "accounting/" },
       { label: siteText("chrome.nav-mtd-calendar", "MTD calendar"), target: "mtd-calendar.html" },
       { label: siteText("chrome.nav-tax-rates", "Tax rates"), target: "rates.html" },
       { label: siteText("chrome.nav-tools", "Tools"), target: "tools.html" },
@@ -403,7 +404,9 @@
 
   function isActiveTarget(target, pathname) {
     if (target === "") {
-      return pathname === "/" || /\/$/.test(pathname) || /\/index\.html$/.test(pathname);
+      // A directory that has a nav link of its own is not the home page.
+      const inLinkedDirectory = navLinks().some((link) => link.target.endsWith("/") && isActiveTarget(link.target, pathname));
+      return !inLinkedDirectory && (/\/$/.test(pathname) || /\/index\.html$/.test(pathname));
     }
     return pathname.indexOf("/" + target) !== -1;
   }

@@ -38,7 +38,11 @@
       <div class="form-container">
         <section class="settings-group" id="bookKept" aria-labelledby="bookKeptHeading" hidden>
           <h2 id="bookKeptHeading">DIY Accounting Submit has a copy of this DIYA-GL book</h2>
-          <p>
+          <p data-reader="signed-in" hidden>
+            DIY Accounting Submit kept this copy in this browser when you filed from the DIYA-GL book. Open it in Accounting, or download
+            it.
+          </p>
+          <p data-reader="signed-out">
             DIY Accounting Submit kept this copy in this browser when you filed from the DIYA-GL book. Open it on diya-gl.co.uk, or download
             it.
           </p>
@@ -51,11 +55,20 @@
 
         <section class="settings-group" id="bookMissing" aria-labelledby="bookMissingHeading" hidden>
           <h2 id="bookMissingHeading">DIY Accounting Submit holds no copy of this DIYA-GL book in this browser</h2>
-          <p>
+          <p data-reader="signed-in" hidden>
+            This browser deleted its copy, or you filed from another browser. Use the DIYA-GL book you downloaded: open it in Accounting
+            with "Open a DIYA-GL book file".
+          </p>
+          <p data-reader="signed-in" hidden>
+            <a id="bookMissingOpenInAccounting" href="/accounting/">Open a DIYA-GL book file in Accounting</a>
+          </p>
+          <p data-reader="signed-out">
             This browser deleted its copy, or you filed from another browser. Use the DIYA-GL book you downloaded: open it on diya-gl.co.uk
             with "Open a DIYA-GL book file".
           </p>
-          <p><a id="bookMissingOpenFile" href="https://diya-gl.co.uk/" rel="noopener">Open a DIYA-GL book file on diya-gl.co.uk</a></p>
+          <p data-reader="signed-out">
+            <a id="bookMissingOpenFile" href="https://diya-gl.co.uk/" rel="noopener">Open a DIYA-GL book file on diya-gl.co.uk</a>
+          </p>
           <p>
             With Resident Pro, your DIYA-GL books are kept in your account, so a browser that deletes its copy loses nothing.
             <a id="bookMissingResidentPro" href="bundles.html">Resident Pro</a>

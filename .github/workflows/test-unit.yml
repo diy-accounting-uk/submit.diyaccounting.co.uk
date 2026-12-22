@@ -6,7 +6,7 @@
 # - **Does:** test-unit.yml runs the npm unit, MCP, system, web unit and sharded browser tests. test.yml calls it with the code and build flags of its changes job.
 # - **Run:** no command; test.yml calls it (see OPS-26)
 # - **Entry:** `.github/workflows/test-unit.yml`
-# - **Files:** .github/workflows/test-unit.yml
+# - **Files:** .github/workflows/test-unit.yml, scripts/browser-test-shard.mjs, scripts/browser-test-times.json
 # - **Keywords:** unit tests, system tests, browser tests, mcp tests, test shards, workflow_call
 # - **Related:** OPS-26
 # @end-capability
@@ -205,13 +205,17 @@ jobs:
           path: ~/.cache/diya-gl
           key: diya-gl-templates-${{ runner.os }}-${{ steps.diya-gl-version.outputs.version }}
 
-      # The weights are test counts, and each file goes whole to the shard where its first test falls.
-      # The cuts open shard 2 with fileCompanyTaxReturn and shard 3 with itsaHmrcAccount, the two
-      # longest files. A test added to an earlier file moves a cut, so set the weights again from a
-      # round's per-file times when a shard drifts.
-      - run: npm run test:browser -- --shard=${{ matrix.shard }}/3
+      # Each file goes whole to a shard, by the time it took in earlier rounds, so the shards end at about
+      # the same time. A file with no time yet counts as an average one. When a shard drifts, write the
+      # times again from a round's logs: scripts/browser-test-shard.mjs --times.
+      - name: Run the browser tests of the shard
         env:
-          PWTEST_SHARD_WEIGHTS: '985:965:1643'
+          SHARD: ${{ matrix.shard }}/3
+        run: |
+          set -euo pipefail
+          FILES=$(node scripts/browser-test-shard.mjs "$SHARD")
+          # shellcheck disable=SC2086 # one path a line, none with a space
+          npx playwright test --project=browser-tests $FILES
 
       # A failed shard keeps its screenshots and traces, so an intermittent failure can be read.
       - name: Save the browser test results of a failed shard

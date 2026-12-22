@@ -588,12 +588,15 @@ async function handleAuthSubmit(event) {
 
   showLoading();
   hideStatus();
+  const askedFor = company;
   try {
-    filingData = await window.getConfirmationStatementFilingData(company.companyNumber, {
+    const answer = await window.getConfirmationStatementFilingData(company.companyNumber, {
       companyAuthCode: enteredCode,
       madeUpDate,
       ownPresenter: ownPresenterInputs.presenter ?? undefined,
     });
+    if (company !== askedFor) return;
+    filingData = answer;
     companyAuthCode = enteredCode;
     ownPresenter = ownPresenterInputs.presenter;
 
@@ -1674,7 +1677,4 @@ document.getElementById("backToReviewBtn").addEventListener("click", () => showV
 // One filing at a time: a second press while it is on its way does nothing.
 document.getElementById("submitFilingBtn").addEventListener("click", window.guardOnce(handleSubmitFiling, "submitFilingBtn"));
 document.getElementById("startAgainBtn").addEventListener("click", startAgain);
-document.getElementById("changeCompanyLink").addEventListener("click", (event) => {
-  event.preventDefault();
-  showView("companyView");
-});
+window.changeCompany.followLink(() => company, startAgain);

@@ -6,6 +6,7 @@
 // prints them, the period and the declaration. The receipts page and the return view both fill
 // it. The browser helper lives in submission-record.js; this module adds the VAT content.
 
+import { saysDiyaGlBook } from "./diya-gl-book-name.js";
 import { escapeRecordAttribute, escapeRecordText, recordAmount, recordHeading, recordTable } from "./submission-record.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -136,10 +137,14 @@ export function vatFillSourceText(fillSource, dateText = (isoDate) => isoDate) {
     case "spreadsheet":
       return withPeriod(siteText("vat.fill-source-spreadsheet", "From your spreadsheet {file}", values));
     case "diya-gl-book":
+      if (saysDiyaGlBook(values.file)) return withPeriod(siteText("vat.fill-source-named-book", "From your {file}", values));
       return withPeriod(siteText("vat.fill-source-book", "From your DIYA-GL book {file}", values));
     case "summary-entry":
-      return withPeriod(siteText("vat.fill-source-summary", "From the figures you entered on diya-gl.co.uk"));
+      return withPeriod(siteText("vat.fill-source-summary", "From the quarter's totals you entered"));
     case "mcp-link":
+      if (saysDiyaGlBook(values.file)) {
+        return withPeriod(siteText("vat.fill-source-mcp-named-book", "From your {file}, by your assistant's form link", values));
+      }
       return withPeriod(siteText("vat.fill-source-mcp", "From your DIYA-GL book {file}, by your assistant's form link", values));
     case "own-spreadsheet":
       return withPeriod(siteText("vat.fill-source-own", "From your own spreadsheet {file}", values));

@@ -46,7 +46,7 @@ const STORED_RETURN = {
 };
 
 // The real page with the API answered here. returnAnswers are the VAT return route's answers in turn.
-async function openSubmitVat(page, { returnAnswers = [], session = {} } = {}) {
+async function openSubmitVat(page, { returnAnswers = [], session = {}, language = "en" } = {}) {
   let returnCalls = 0;
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -78,23 +78,26 @@ async function openSubmitVat(page, { returnAnswers = [], session = {} } = {}) {
       await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
     }
   });
-  await page.addInitScript((stored) => {
-    localStorage.setItem("siteLanguage", "en");
-    localStorage.setItem("consent.analytics", "declined");
-    localStorage.setItem("cognitoIdToken", "test-id-token");
-    for (const [key, value] of Object.entries(stored)) sessionStorage.setItem(key, value);
-    // Every status message the reader is shown, in the order shown.
-    window.__shownMessages = [];
-    new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (node.nodeType === 1 && node.classList.contains("status-message")) window.__shownMessages.push(node.textContent.trim());
+  await page.addInitScript(
+    ([stored, siteLanguage]) => {
+      localStorage.setItem("siteLanguage", siteLanguage);
+      localStorage.setItem("consent.analytics", "declined");
+      localStorage.setItem("cognitoIdToken", "test-id-token");
+      for (const [key, value] of Object.entries(stored)) sessionStorage.setItem(key, value);
+      // Every status message the reader is shown, in the order shown.
+      window.__shownMessages = [];
+      new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node.nodeType === 1 && node.classList.contains("status-message")) window.__shownMessages.push(node.textContent.trim());
+          }
         }
-      }
-    }).observe(document, { childList: true, subtree: true });
-  }, session);
+      }).observe(document, { childList: true, subtree: true });
+    },
+    [session, language],
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("http://localhost:3000/hmrc/vat/submitVat.html", { waitUntil: "load" });
+  await page.goto(`http://localhost:3000/${language === "cy" ? "cy/" : ""}hmrc/vat/submitVat.html`, { waitUntil: "load" });
 }
 
 test.describe("VAT return box detail", () => {
@@ -119,6 +122,40 @@ test.describe("VAT return box detail", () => {
       );
     }
     await expect(page.locator("#vatDueSales-hint")).toHaveText("Pounds and pence, from your records. VAT Notice 700/12, box 1.");
+  });
+
+  test("no box's note has a space before a full stop, in Welsh or in English", async ({ browser }) => {
+    for (const language of ["cy", "en"]) {
+      const page = await browser.newPage();
+      await openSubmitVat(page, { language });
+      await expect(page.locator("#vatBoxes .hint a[data-notice]")).toHaveCount(9);
+      // innerText is the note as the reader sees it, with the markup's white space collapsed.
+      const notes = await page
+        .locator("#vatBoxes .hint")
+        .evaluateAll((hints) => Object.fromEntries(hints.map((hint) => [hint.id, hint.innerText])));
+      for (const note of Object.values(notes)) expect(note).not.toMatch(/\s\./);
+      if (language === "cy") {
+        expect(notes["totalVatDue-hint"]).toMatch(/^Wedi’i gyfrifo: cyfanswm blychau 1 a 2\. \S/);
+        expect(notes["netVatDue-hint"]).toMatch(/bob amser yn swm positif\. \S/);
+      }
+      await page.close();
+    }
+  });
+
+  test("the source line says DIYA-GL book once, for a book whose name says it and one whose name does not", async ({ browser }) => {
+    const period = { periodStart: "2026-07-01", periodEnd: "2026-09-30" };
+    for (const [language, fileName, line] of [
+      ["en", "Holt Carpentry DIYA-GL book", "From your Holt Carpentry DIYA-GL book, 1 July 2026 to 30 September 2026."],
+      ["en", "holt.diya-gl.zip", "From your DIYA-GL book holt.diya-gl.zip, 1 July 2026 to 30 September 2026."],
+      ["cy", "Holt Carpentry DIYA-GL book", "O’ch ffeil Holt Carpentry DIYA-GL book, 1 Gorffennaf 2026 hyd at 30 Medi 2026."],
+      ["cy", "holt.diya-gl.zip", "O’ch llyfr DIYA-GL holt.diya-gl.zip, 1 Gorffennaf 2026 hyd at 30 Medi 2026."],
+    ]) {
+      const page = await browser.newPage();
+      await openSubmitVat(page, { language });
+      await page.evaluate((fill) => window.booksImport.restoreVatFill(fill, {}), { route: "diya-gl-book", fileName, ...period });
+      await expect(page.locator("#vatFillSourceLine")).toHaveText(line);
+      await page.close();
+    }
   });
 
   test("before a fill, and after a DIYA-GL book fill, no box shows a spreadsheet disclosure", async ({ page }) => {

@@ -399,7 +399,7 @@ If you want to keep going, it is 99p a month, and you can cancel any time. {link
 
     [[sections.sets.screenshots]]
     file = "brand/packs/submit-vat/vat-form.png"
-    alt = "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet"
+    alt = "The VAT return page: the VAT registration number and the period of the return"
     source = "the listing pack screenshot of hmrc/vat/submitVat.html, signed in on the simulator"
 
   [[sections.sets]]
@@ -1174,7 +1174,7 @@ hasDark = true
   id = "diya-gl-basic-sole-trader"
   product = "diya-gl-basic-sole-trader"
   title = "Basic Sole Trader bookkeeping"
-  link = "https://diya-gl.co.uk/bst.html"
+  link = "https://submit.diyaccounting.co.uk/accounting/bst.html"
   emailSubject = "Sole trader bookkeeping, free in your browser"
 
     [sections.sets.image]
@@ -1183,11 +1183,11 @@ hasDark = true
 
     [sections.sets.posts]
     headline = "Sole trader bookkeeping, free in your browser"
-    short = "Keep your Basic Sole Trader records in DIYA-GL™, free in your browser. No account needed; download the file to keep it. {link}"
+    short = "Keep your Basic Sole Trader records in DIYA-GL™, free in your browser. Sign in to start, and download the file to keep it. {link}"
     medium = """
 DIYA-GL™ keeps Basic Sole Trader records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
+Sign in to start. Your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -1210,7 +1210,7 @@ With no account, your records stay on your device until you clear your browser d
   id = "diya-gl-self-employed"
   product = "diya-gl-self-employed"
   title = "Self Employed bookkeeping"
-  link = "https://diya-gl.co.uk/se.html"
+  link = "https://submit.diyaccounting.co.uk/accounting/se.html"
   emailSubject = "Self-employed bookkeeping, free in your browser"
 
     [sections.sets.image]
@@ -1219,11 +1219,11 @@ With no account, your records stay on your device until you clear your browser d
 
     [sections.sets.posts]
     headline = "Self-employed bookkeeping, free in your browser"
-    short = "Keep your Self Employed records in DIYA-GL™, free in your browser. No account needed; download the file to keep it. {link}"
+    short = "Keep your Self Employed records in DIYA-GL™, free in your browser. Sign in to start, and download the file to keep it. {link}"
     medium = """
 DIYA-GL™ keeps Self Employed records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
+Sign in to start. Your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -1231,7 +1231,7 @@ With no account, your records stay on your device until you clear your browser d
   id = "diya-gl-taxi-driver"
   product = "diya-gl-taxi-driver"
   title = "Taxi Driver bookkeeping"
-  link = "https://diya-gl.co.uk/taxi.html"
+  link = "https://submit.diyaccounting.co.uk/accounting/taxi.html"
   emailSubject = "Taxi driver bookkeeping, free in your browser"
 
     [sections.sets.image]
@@ -1240,11 +1240,11 @@ With no account, your records stay on your device until you clear your browser d
 
     [sections.sets.posts]
     headline = "Taxi driver bookkeeping, free in your browser"
-    short = "Keep your Taxi Driver records in DIYA-GL™, free in your browser. No account needed; download the file to keep it. {link}"
+    short = "Keep your Taxi Driver records in DIYA-GL™, free in your browser. Sign in to start, and download the file to keep it. {link}"
     medium = """
 DIYA-GL™ keeps Taxi Driver records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
+Sign in to start. Your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -1262,7 +1262,7 @@ With no account, your records stay on your device until you clear your browser d
   id = "diya-gl-limited-company"
   product = "diya-gl-limited-company"
   title = "Limited Company bookkeeping"
-  link = "https://diya-gl.co.uk/ltd.html"
+  link = "https://submit.diyaccounting.co.uk/accounting/ltd.html"
   emailSubject = "Limited company bookkeeping, free in your browser"
 
     [sections.sets.image]
@@ -1271,11 +1271,11 @@ With no account, your records stay on your device until you clear your browser d
 
     [sections.sets.posts]
     headline = "Limited company bookkeeping, free in your browser"
-    short = "Keep your Limited Company records in DIYA-GL™, free in your browser. No account needed; download the file to keep it. {link}"
+    short = "Keep your Limited Company records in DIYA-GL™, free in your browser. Sign in to start, and download the file to keep it. {link}"
     medium = """
 DIYA-GL™ keeps Limited Company records in your browser, free.
 
-With no account, your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
+Sign in to start. Your records stay on your device until you clear your browser data, and you can download the DIYA-GL book to keep it for good. A paid Submit subscription keeps the book in your account, on any device.
 
 {link}"""
 
@@ -1501,7 +1501,7 @@ videos = ["sign-in", "tour", "submit-return", "file-micro-entity-accounts"]
   source = "submit"
   page = "hmrc/vat/submitVat.html"
   signedIn = true
-  alt = "The VAT return page, where the nine boxes are typed in or filled from a spreadsheet"
+  alt = "The VAT return page, where the nine boxes fill from a spreadsheet or a DIYA-GL book"
 
   [[listingProduct.screenshots]]
   id = "micro-entity"
@@ -1556,14 +1556,14 @@ videos = ["view-obligations", "hmrc-authorise", "assistant-vat-handoff", "submit
   source = "submit"
   page = "hmrc/vat/submitVat.html"
   signedIn = true
-  alt = "The VAT return page: the VAT registration number, the period and the drop zone for a spreadsheet"
+  alt = "The VAT return page: the VAT registration number and the period of the return"
 
   [[listingProduct.screenshots]]
   id = "nine-boxes"
   source = "submit"
   page = "hmrc/vat/submitVat.html"
   signedIn = true
-  scrollTo = "#vatDueSales"
+  scrollTo = "#vatBoxes table"
   alt = "The nine boxes of the VAT return, each with what it holds"
 
   [[listingProduct.screenshots]]

@@ -29,6 +29,11 @@ function extractSitemapUrls(xml) {
   return urls;
 }
 
+// Helper: the published file of a page's path; a path that ends in a slash is its directory's index.html
+function pageFileOf(urlPath) {
+  return urlPath.slice(1) + (urlPath.endsWith("/") ? "index.html" : "");
+}
+
 // Helper: parse robots.txt directives
 function parseRobotsTxt(content) {
   const lines = content.split("\n").map((l) => l.trim());
@@ -231,7 +236,7 @@ describe("Meta tag validation", () => {
 
     for (const url of urls) {
       const urlPath = new URL(url).pathname;
-      const fileName = urlPath === "/" ? "index.html" : urlPath.replace(/^\//, "");
+      const fileName = pageFileOf(urlPath);
       const filePath = path.join(sites.submit.dir, fileName);
 
       it(`${fileName} has <title>`, () => {
@@ -248,7 +253,7 @@ describe("Meta tag validation", () => {
 
     for (const url of urls) {
       const urlPath = new URL(url).pathname;
-      const fileName = urlPath === "/" ? "index.html" : urlPath.replace(/^\//, "");
+      const fileName = pageFileOf(urlPath);
       const filePath = path.join(sites.submit.dir, fileName);
 
       it(`${fileName} has <meta name="description">`, () => {
@@ -266,7 +271,7 @@ describe("Social tags and breadcrumbs on every sitemap page", () => {
 
   for (const url of urls) {
     const urlPath = new URL(url).pathname;
-    const fileName = urlPath === "/" ? "index.html" : urlPath.replace(/^\//, "");
+    const fileName = pageFileOf(urlPath);
     const filePath = path.join(sites.submit.dir, fileName);
 
     describe(fileName, () => {
@@ -339,7 +344,7 @@ describe("submit site page titles and descriptions", () => {
   const sitemapXml = readFile(path.join(sites.submit.dir, "sitemap.xml"));
   const sitemapFiles = extractSitemapUrls(sitemapXml).map((url) => {
     const urlPath = new URL(url).pathname;
-    return urlPath === "/" ? "index.html" : urlPath.replace(/^\//, "");
+    return pageFileOf(urlPath);
   });
   const signedInPages = ["pass.html", "settings.html", "usage.html", "companies-house/filings.html", "hmrc/vat/submitVat.html"];
   const SITE_NAME = "DIY Accounting Submit";

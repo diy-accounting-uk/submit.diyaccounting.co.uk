@@ -46,6 +46,7 @@ import software.amazon.awscdk.services.cloudfront.AllowedMethods;
 import software.amazon.awscdk.services.cloudfront.BehaviorOptions;
 import software.amazon.awscdk.services.cloudfront.CachePolicy;
 import software.amazon.awscdk.services.cloudfront.Distribution;
+import software.amazon.awscdk.services.cloudfront.Function;
 import software.amazon.awscdk.services.cloudfront.FunctionAssociation;
 import software.amazon.awscdk.services.cloudfront.FunctionCode;
 import software.amazon.awscdk.services.cloudfront.FunctionEventType;
@@ -217,7 +218,7 @@ public class EdgeStack extends Stack {
         // The web pages that the publish step deploys; the page router lists their .html files.
         String docRootPath();
 
-        // The directory that holds the page router CloudFront Function, pageRouter.js.
+        // The directory that holds the CloudFront Functions, pageRouter.js and accountingPrefix.js.
         String edgeFunctionAssetPath();
 
         // The AWSCURRENT version of the origin verify secret in us-east-1, from the deploy
@@ -805,19 +806,17 @@ public class EdgeStack extends Stack {
         // never reach it, and the distribution has no error responses, so their JSON errors pass
         // unchanged. A CloudFront Function has no regional replicas, so a set's stack deletes at
         // once. scripts/deploy-app.js updates the same function name on a lean deploy.
-        software.amazon.awscdk.services.cloudfront.Function pageRouterFunction =
-                software.amazon.awscdk.services.cloudfront.Function.Builder.create(
-                                this, props.resourceNamePrefix() + "-PageRouter")
-                        .functionName(props.resourceNamePrefix() + "-page-router")
-                        .comment("Redirects extensionless page paths and answers a miss with the 404 page")
-                        .runtime(FunctionRuntime.JS_2_0)
-                        .code(FunctionCode.fromInline(PageRouterFunctionCode.fromDisk(
-                                Paths.get(props.docRootPath()).toAbsolutePath().normalize(),
-                                Paths.get(props.edgeFunctionAssetPath())
-                                        .toAbsolutePath()
-                                        .normalize())))
-                        .autoPublish(true)
-                        .build();
+        Function pageRouterFunction = Function.Builder.create(this, props.resourceNamePrefix() + "-PageRouter")
+                .functionName(props.resourceNamePrefix() + "-page-router")
+                .comment("Redirects extensionless page paths and answers a miss with the 404 page")
+                .runtime(FunctionRuntime.JS_2_0)
+                .code(FunctionCode.fromInline(PageRouterFunctionCode.fromDisk(
+                        Paths.get(props.docRootPath()).toAbsolutePath().normalize(),
+                        Paths.get(props.edgeFunctionAssetPath())
+                                .toAbsolutePath()
+                                .normalize())))
+                .autoPublish(true)
+                .build();
 
         BehaviorOptions localBehaviorOptions = BehaviorOptions.builder()
                 .origin(localOrigin)
@@ -1036,6 +1035,7 @@ public class EdgeStack extends Stack {
                         fraudPreventionHeadersPolicy,
                         apiOriginHeaders,
                         dueCalendarCachePolicy));
+        AccountingBehaviours.addTo(orderedBehaviors, this, props, localBehaviorOptions, additionalBehaviors);
         orderedBehaviors.putAll(additionalBehaviors);
         infof("Added cached API Gateway behaviors for the public company deadlines lookup and register read");
 

@@ -79,6 +79,7 @@ const answerLate = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms
 // bundle read is sent, whether the bundles are synthetic; bundleStatus gives each read's HTTP status.
 // query is the page's query string. onApiRequest is called with each request to another /api route.
 // missingScripts names the site scripts that fail to load. liveDayPass gives a live account a held day pass.
+// bundleReadsReleased is a promise that every bundle read waits for before it answers.
 async function openVatPage(
   page,
   pageName,
@@ -95,6 +96,7 @@ async function openVatPage(
     onApiRequest,
     missingScripts,
     liveDayPass = false,
+    bundleReadsReleased,
   },
 ) {
   await serveRealSite(page, onApiRequest, missingScripts);
@@ -106,6 +108,7 @@ async function openVatPage(
     const liveBundles = liveDayPass ? [{ bundleId: "day-guest", allocated: true }] : [];
     const bundles = bundlesSynthetic() ? [{ bundleId: "day-guest", qualifiers: { synthetic: true }, ...tokens }] : liveBundles;
     const status = bundleStatus();
+    await bundleReadsReleased;
     await answerLate(answerMs);
     await route.fulfill({
       status,
@@ -462,22 +465,39 @@ test.describe("An account the bundle read has not decided", () => {
   });
 });
 
+// A bundle read that answers when the test says so.
+function heldBundleReads() {
+  let release;
+  const released = new Promise((resolve) => {
+    release = resolve;
+  });
+  return { released, release };
+}
+
 test.describe("The submit page while the account is decided", () => {
   test("a VRN typed before the account is decided loads its obligations once it is", async ({ page }) => {
     const requests = [];
+    const bundleReads = heldBundleReads();
     await holdHmrcGrant(page);
     await openVatPage(page, "submitVat.html", {
       synthetic: false,
       liveDayPass: true,
-      bundleAnswerMs: 3000,
+      bundleReadsReleased: bundleReads.released,
       onApiRequest: (request) => requests.push(request),
     });
+    const banner = page.locator("p.hint[data-feature-status]").first();
     await page.locator("#vatNumber").fill("176540158");
+    await expect(banner).toBeHidden();
     expect(hmrcRequestsOf(requests)).toHaveLength(0);
-    await expect(page.locator("p.hint[data-feature-status]").first()).toBeVisible();
-    await expect
-      .poll(() => hmrcRequestsOf(requests).map((request) => new URL(request.url()).searchParams.get("vrn")))
-      .toContain("176540158");
+
+    // The page reads the bundles again and looks up the browser's address before it asks HMRC, so the
+    // test waits for the request and not for a time.
+    const obligationsRequest = page.waitForRequest((request) => new URL(request.url()).pathname === "/api/v1/hmrc/vat/obligation");
+    bundleReads.release();
+    expect(new URL((await obligationsRequest).url()).searchParams.get("vrn")).toBe("176540158");
+    await expect(banner).toBeVisible();
+    await expect(page.locator("#obligationStatus")).toContainText("HMRC lists no open VAT periods for this number.");
+    await expect(page.locator("#vatNumber")).toHaveValue("176540158");
     await expect(page.locator("#connectHmrcBtn")).toBeHidden();
   });
 });
@@ -864,4 +884,54 @@ test.describe("The ways to pay on the VAT pages", () => {
       expect(paymentRequests).toEqual([`/api/v1/hmrc/vat/payment/${JOURNEY_ID}`]);
     });
   }
+});
+
+test.describe("A VAT page opened with values in its address, while the account is decided", () => {
+  for (const { pageName, field, requestPath } of [
+    { pageName: "submitVat.html", field: "#vatNumber", requestPath: "/api/v1/hmrc/vat/obligation" },
+    { pageName: "viewVatReturn.html", field: "#vrn", requestPath: "/api/v1/hmrc/vat/return" },
+  ]) {
+    test(`${pageName} shows them at once and keeps the number and the dates the reader types over them`, async ({ page }) => {
+      const requests = [];
+      const bundleReads = heldBundleReads();
+      await holdHmrcGrant(page);
+      await openVatPage(page, pageName, {
+        synthetic: false,
+        liveDayPass: true,
+        query: "?vrn=111111111&periodStart=2026-01-01&periodEnd=2026-03-31",
+        bundleReadsReleased: bundleReads.released,
+        onApiRequest: (request) => requests.push(request),
+      });
+      await expect(page.locator(field)).toHaveValue("111111111");
+      await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
+      await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
+
+      await page.locator(field).fill("176540158");
+      await page.locator("#periodStart").fill("2026-04-01");
+      await page.locator("#periodEnd").fill("2026-06-30");
+      expect(hmrcRequestsOf(requests)).toHaveLength(0);
+
+      const hmrcRequest = page.waitForRequest((request) => new URL(request.url()).pathname === requestPath);
+      bundleReads.release();
+      const sent = new URL((await hmrcRequest).url()).searchParams;
+      expect(sent.get("vrn")).toBe("176540158");
+      if (pageName === "viewVatReturn.html") {
+        expect(sent.get("periodStart")).toBe("2026-04-01");
+        expect(sent.get("periodEnd")).toBe("2026-06-30");
+      }
+      await expect(page.locator(field)).toHaveValue("176540158");
+      await expect(page.locator("#periodStart")).toHaveValue("2026-04-01");
+      await expect(page.locator("#periodEnd")).toHaveValue("2026-06-30");
+      expect(hmrcRequestsOf(requests).map((request) => new URL(request.url()).searchParams.get("vrn"))).not.toContain("111111111");
+    });
+  }
+
+  test("the submit page keeps the address's number and dates for the return from the HMRC sign-in", async ({ page }) => {
+    await openVatPage(page, "submitVat.html", { synthetic: false, liveDayPass: true, query: PERIOD_QUERY });
+    await expect(page.locator("#connectHmrcBtn")).toBeVisible();
+    await page.goto("http://localhost:3000/hmrc/vat/submitVat.html", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#vatNumber")).toHaveValue("176540158");
+    await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
+    await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
+  });
 });

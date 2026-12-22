@@ -198,6 +198,15 @@ describe("the hosted write tools", () => {
     expect(added).not.toHaveProperty("bankAccountID");
   });
 
+  it("a save past the account's 20 books names the Accounting page, where the person can delete one", async () => {
+    const session = await openSavedBook(store);
+    store.fetch.mockImplementation(async () =>
+      Response.json({ message: "book-limit-reached", error: { code: "book-limit-reached" } }, { status: 403 }),
+    );
+
+    await expect(addSale(session)).rejects.toThrow(`Open one from ${BASE}/accounting/ and delete it there`);
+  });
+
   it("a line edit leaves the session as it was when the book changed in the account meanwhile", async () => {
     const session = await openSavedBook(store);
     store.books.get(session.cloud.bookId).metadata.latestETag = "changed-elsewhere";

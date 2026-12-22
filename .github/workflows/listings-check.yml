@@ -11,12 +11,23 @@
 # - **Related:** SITE-25
 # @end-capability
 
+# @capability SITE-44 Check the marketing site against the sibling sites monthly
+# - **Use when:** checking whether the marketing site's brand tokens, icons and social images still match the stylesheets and icons of the spreadsheets, DIYA-GL and company sites.
+# - **Does:** listings-check.yml checks out the public spreadsheets and www repositories beside this one and runs web/unit-tests/marketing-site.test.js, which compares the copies with their sources. A failed test fails the run. The run opens one issue, or refreshes it.
+# - **Run:** `npx vitest run web/unit-tests/marketing-site.test.js`, with the sibling repositories beside this one
+# - **Entry:** `.github/workflows/listings-check.yml`
+# - **Files:** .github/workflows/listings-check.yml, web/unit-tests/marketing-site.test.js, scripts/build-marketing-site.mjs
+# - **Keywords:** marketing site drift, brand tokens, tokens.css, sibling repositories, social images, stylesheet drift
+# - **Related:** SITE-25
+# @end-capability
+
 name: listings-check
 run-name: "listings check of ${{ github.ref_name }}"
 
 # Checks the register in web/marketing/marketing.toml against web/public/submit.catalogue.toml.
 # Capterra, Trustpilot, G2 and AlternativeTo refuse a scripted request, so this run opens no
-# directory page.
+# directory page. The second job compares the marketing site's copies of the sibling sites' tokens
+# and icons with the sources.
 
 on:
   schedule:
@@ -77,4 +88,77 @@ jobs:
         shell: bash
         run: |
           echo "The listing register disagrees with the catalogue. See the check step."
+          exit 1
+
+  check-marketing-site:
+    name: check the marketing site against the sibling sites
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Checkout the spreadsheets and DIYA-GL sites
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: diy-accounting-uk/spreadsheets.diyaccounting.co.uk
+          path: siblings/spreadsheets.diyaccounting.co.uk
+          persist-credentials: false
+          sparse-checkout: |
+            web/spreadsheets.diyaccounting.co.uk/public
+            web/diya-gl.co.uk/public
+
+      - name: Checkout the company site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: diy-accounting-uk/www.diyaccounting.co.uk
+          path: siblings/www.diyaccounting.co.uk
+          persist-credentials: false
+          sparse-checkout: |
+            web/www.diyaccounting.co.uk/public
+
+      # actions/checkout writes only inside the workspace, and the build looks for the sibling
+      # repositories in the folders above it.
+      - name: Move the sites beside this repository
+        shell: bash
+        run: mv siblings/*.diyaccounting.co.uk "$GITHUB_WORKSPACE/.."
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      # The sibling cases of the test skip when the repositories are not found.
+      - name: Require the sibling repositories
+        shell: bash
+        run: |
+          node --input-type=module -e "import { findSiblings } from './scripts/build-marketing-site.mjs'; process.exit(findSiblings() ? 0 : 1)"
+
+      - name: Run the marketing site tests
+        id: check
+        continue-on-error: true
+        shell: bash
+        run: npx vitest run web/unit-tests/marketing-site.test.js
+
+      - name: Open or refresh the marketing site issue
+        if: steps.check.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          BODY="web/unit-tests/marketing-site.test.js fails with the current sibling sites: $RUN_URL. When a token or icon case fails, run 'npm run marketing:build', then 'npm run marketing:build -- images', and commit the output."
+          TITLE="Marketing site disagrees with the sibling sites"
+          EXISTING=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ -n "$EXISTING" ]; then
+            gh issue edit "$EXISTING" --body "$BODY"
+            echo "Refreshed issue $EXISTING"
+          else
+            gh issue create --title "$TITLE" --body "$BODY" --label ops --label origin:machine
+          fi
+
+      - name: Fail the run when a test fails
+        if: steps.check.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "A marketing site test fails. See the test step."
           exit 1

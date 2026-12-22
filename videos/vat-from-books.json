@@ -242,7 +242,7 @@
           "caption": "The boxes come from your records and cannot be typed (HMRC VAT Notice 700/22, section 3.2.1).",
           "headline": "From your DIYA-GL book",
           "keyWord": "records",
-          "instruction": "Check the line under the boxes: it names the DIYA-GL book they came from. The boxes are read-only; to change a figure, open the book on diya-gl.co.uk."
+          "instruction": "Check the line under the boxes: it names the DIYA-GL book they came from. The boxes are read-only; to change a figure, follow the link under that line to your DIYA-GL book."
         },
         {
           "action": "hold",

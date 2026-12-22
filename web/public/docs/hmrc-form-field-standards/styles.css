@@ -383,6 +383,11 @@ body {
    Reference Tables
    ============================================ */
 
+/* A table wider than the screen scrolls in its own box, and the page does not. */
+.table-scroll {
+  overflow-x: auto;
+}
+
 .reference-table {
   width: 100%;
   border-collapse: collapse;
@@ -417,6 +422,10 @@ body {
   color: white;
   padding: 30px 0;
   margin-top: 50px;
+}
+
+.footer a {
+  color: inherit;
 }
 
 .footer p {

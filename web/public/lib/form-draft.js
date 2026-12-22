@@ -165,6 +165,12 @@ export function draftSaver(save, delayMs = SAVE_DELAY_MS) {
       clearTimeout(timer);
       timer = null;
     },
+    /** Saves now a change that still waits; does nothing when none does. */
+    flush() {
+      if (timer === null) return;
+      this.cancel();
+      save();
+    },
   };
 }
 

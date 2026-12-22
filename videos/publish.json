@@ -292,7 +292,7 @@
           "scene": "submit-form",
           "headline": "Start the return",
           "caption": "The nine boxes fill from your records. HMRC does not let you type them in. No spreadsheet? Enter the quarter's totals on diya-gl.co.uk.",
-          "instruction": "With no spreadsheet, choose Enter your figures. diya-gl.co.uk opens with the period of the return.",
+          "instruction": "With no spreadsheet, choose Enter your figures. The page that opens, Your VAT return from your totals, holds the period of the return.",
           "startSeconds": 69,
           "thumb": "videos/submit-return/submit-form-thumb.webp",
           "full": "videos/submit-return/submit-form.webp",
@@ -404,7 +404,7 @@
           "step": 4,
           "headline": "From your records",
           "caption": "The boxes are read-only. This line names the records they came from.",
-          "instruction": "Check the line under the boxes: it names the records the figures came from. To change a figure, change the DIYA-GL book on diya-gl.co.uk.",
+          "instruction": "Check the line under the boxes: it names the records the figures came from. To change a figure, follow the link under that line to your DIYA-GL book.",
           "startSeconds": 167,
           "thumb": "videos/submit-return/handoff-4-thumb.webp",
           "full": "videos/submit-return/handoff-4.webp",
@@ -529,7 +529,7 @@
           "step": 10,
           "headline": "Your DIYA-GL book",
           "caption": "Open the DIYA-GL book on diya-gl.co.uk, or download it.",
-          "instruction": "Under Your records for this return, open the DIYA-GL book on diya-gl.co.uk, or download it to keep.",
+          "instruction": "Under Your records for this return, choose Open it in your DIYA-GL book. To keep a copy, download the book from there.",
           "startSeconds": 260,
           "thumb": "videos/submit-return/receipt-10-thumb.webp",
           "full": "videos/submit-return/receipt-10.webp",
@@ -8179,7 +8179,7 @@
           "step": 8,
           "headline": "From your DIYA-GL book",
           "caption": "The boxes come from your records and cannot be typed (HMRC VAT Notice 700/22, section 3.2.1).",
-          "instruction": "Check the line under the boxes: it names the DIYA-GL book they came from. The boxes are read-only; to change a figure, open the book on diya-gl.co.uk.",
+          "instruction": "Check the line under the boxes: it names the DIYA-GL book they came from. The boxes are read-only; to change a figure, follow the link under that line to your DIYA-GL book.",
           "startSeconds": 84,
           "full": "videos/vat-from-books/import-book-7.webp",
           "fullWidth": 1000,
@@ -9370,32 +9370,32 @@
       "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/vid-resolution/target/videos/video-accounting-diya-gl-profit-/accounting-diya-gl-profit.mp4",
       "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/vid-resolution/target/videos/video-accounting-diya-gl-profit-/accounting-diya-gl-profit.vtt",
       "title": "Record sales and purchases and see your profit, DIYA-GL bookkeeping | DIY Accounting",
-      "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nThe first video in a how-to series on doing your own accounts. A sole trader starts a new book in diya-gl, DIY Accounting's free bookkeeping tool that runs in your browser. They enter three sales and two purchases over April and May, each with a date, a description and an amount. The book adds up as they go, and the year total and the profit and loss account both show £1,200 of profit. It's a real recording of the live tool, not a mockup or a design draft. Try it yourself at https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video.",
-      "landingPath": "https://diya-gl.co.uk/",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nThe first video in a how-to series on doing your own accounts. A sole trader starts a new book in diya-gl, DIY Accounting's free bookkeeping tool that runs in your browser. They enter three sales and two purchases over April and May, each with a date, a description and an amount. The book adds up as they go, and the year total and the profit and loss account both show £1,200 of profit. It's a real recording of the live tool, not a mockup or a design draft. Try it yourself at https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video.",
+      "landingPath": "/accounting/bst.html",
       "localizations": {
         "no": {
           "title": "Før salg og innkjøp og se overskuddet ditt, DIYA-GL-regnskapsføring | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nDen første videoen i en veiledningsserie om å føre regnskapet selv. En enkeltpersonforetaker starter en ny bok i diya-gl, DIY Accountings gratis regnskapsverktøy som kjører i nettleseren. De legger inn tre salg og to innkjøp i april og mai, hver med dato, beskrivelse og beløp. Boken summerer underveis, og årstotalen og resultatregnskapet viser begge £1,200 i overskudd. Dette er et ekte opptak av det levende verktøyet, ikke en mockup eller et designutkast. Prøv selv på https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nDen første videoen i en veiledningsserie om å føre regnskapet selv. En enkeltpersonforetaker starter en ny bok i diya-gl, DIY Accountings gratis regnskapsverktøy som kjører i nettleseren. De legger inn tre salg og to innkjøp i april og mai, hver med dato, beskrivelse og beløp. Boken summerer underveis, og årstotalen og resultatregnskapet viser begge £1,200 i overskudd. Dette er et ekte opptak av det levende verktøyet, ikke en mockup eller et designutkast. Prøv selv på https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "nl": {
           "title": "Verkopen en inkopen vastleggen en uw winst zien, DIYA-GL-boekhouding | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nDe eerste video in een how-toserie over het zelf doen van uw boekhouding. Een eenmanszaak (sole trader) start een nieuw boek in diya-gl, de gratis boekhoudtool van DIY Accounting die in uw browser draait. Ze voeren drie verkopen en twee inkopen in over april en mei, elk met een datum, een omschrijving en een bedrag. Het boek telt mee terwijl ze invoeren, en het jaartotaal en de winst-en-verliesrekening tonen allebei £1,200 winst. Het is een echte opname van de live tool, geen mockup of ontwerpschets. Probeer het zelf op https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nDe eerste video in een how-toserie over het zelf doen van uw boekhouding. Een eenmanszaak (sole trader) start een nieuw boek in diya-gl, de gratis boekhoudtool van DIY Accounting die in uw browser draait. Ze voeren drie verkopen en twee inkopen in over april en mei, elk met een datum, een omschrijving en een bedrag. Het boek telt mee terwijl ze invoeren, en het jaartotaal en de winst-en-verliesrekening tonen allebei £1,200 winst. Het is een echte opname van de live tool, geen mockup of ontwerpschets. Probeer het zelf op https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "es": {
           "title": "Registre ventas y compras y vea su beneficio, contabilidad con DIYA-GL | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nEl primer vídeo de una serie práctica sobre cómo llevar su propia contabilidad. Un autónomo (sole trader) empieza un archivo nuevo en diya-gl, la herramienta de contabilidad gratuita de DIY Accounting que funciona en su navegador. Introduce tres ventas y dos compras de abril y mayo, cada una con fecha, descripción e importe. El archivo suma a medida que avanza, y tanto el total del año como la cuenta de pérdidas y ganancias muestran £1,200 de beneficio. Es una grabación real de la herramienta en vivo, no una maqueta ni un borrador de diseño. Pruébela usted mismo en https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nEl primer vídeo de una serie práctica sobre cómo llevar su propia contabilidad. Un autónomo (sole trader) empieza un archivo nuevo en diya-gl, la herramienta de contabilidad gratuita de DIY Accounting que funciona en su navegador. Introduce tres ventas y dos compras de abril y mayo, cada una con fecha, descripción e importe. El archivo suma a medida que avanza, y tanto el total del año como la cuenta de pérdidas y ganancias muestran £1,200 de beneficio. Es una grabación real de la herramienta en vivo, no una maqueta ni un borrador de diseño. Pruébela usted mismo en https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "zh-CN": {
           "title": "记录销售和采购并查看利润，DIYA-GL 记账 | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\n自己做账系列教程的第一个视频。一位个体经营者在 diya-gl 中新建一个 book。diya-gl 是 DIY Accounting 的免费记账工具，直接在浏览器中运行。他们录入 4 月和 5 月的三笔销售和两笔采购，每笔都有日期、说明和金额。book 随录入自动汇总，全年合计和损益表都显示 £1,200 利润。这是对线上工具的真实录制，不是模型演示或设计草图。亲自试用：https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\n自己做账系列教程的第一个视频。一位个体经营者在 diya-gl 中新建一个 book。diya-gl 是 DIY Accounting 的免费记账工具，直接在浏览器中运行。他们录入 4 月和 5 月的三笔销售和两笔采购，每笔都有日期、说明和金额。book 随录入自动汇总，全年合计和损益表都显示 £1,200 利润。这是对线上工具的真实录制，不是模型演示或设计草图。亲自试用：https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "ur": {
           "title": "فروخت اور خریداری درج کریں اور اپنا منافع دیکھیں، DIYA-GL بک کیپنگ | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nاپنے اکاؤنٹس خود بنانے کی ہدایتی سیریز کی پہلی ویڈیو۔ ایک سول ٹریڈر diya-gl میں نئی book شروع کرتا ہے، جو DIY Accounting کا مفت بک کیپنگ ٹول ہے اور آپ کے براؤزر میں چلتا ہے۔ وہ اپریل اور مئی میں تین فروخت اور دو خریداریاں درج کرتا ہے، ہر ایک کی تاریخ، تفصیل اور رقم کے ساتھ۔ book ساتھ ساتھ جمع کرتی جاتی ہے، اور سال کا کل اور منافع و نقصان کا اکاؤنٹ دونوں £1,200 منافع دکھاتے ہیں۔ یہ لائیو ٹول کی اصل ریکارڈنگ ہے، کوئی ماک اپ یا ڈیزائن کا مسودہ نہیں۔ خود آزمائیں: https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video ۔"
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nاپنے اکاؤنٹس خود بنانے کی ہدایتی سیریز کی پہلی ویڈیو۔ ایک سول ٹریڈر diya-gl میں نئی book شروع کرتا ہے، جو DIY Accounting کا مفت بک کیپنگ ٹول ہے اور آپ کے براؤزر میں چلتا ہے۔ وہ اپریل اور مئی میں تین فروخت اور دو خریداریاں درج کرتا ہے، ہر ایک کی تاریخ، تفصیل اور رقم کے ساتھ۔ book ساتھ ساتھ جمع کرتی جاتی ہے، اور سال کا کل اور منافع و نقصان کا اکاؤنٹ دونوں £1,200 منافع دکھاتے ہیں۔ یہ لائیو ٹول کی اصل ریکارڈنگ ہے، کوئی ماک اپ یا ڈیزائن کا مسودہ نہیں۔ خود آزمائیں: https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video ۔"
         },
         "sv": {
           "title": "Registrera försäljning och inköp och se din vinst, DIYA-GL-bokföring | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nDen första videon i en serie om hur du sköter din egen bokföring. En enskild näringsidkare startar en ny bok i diya-gl, DIY Accountings gratis bokföringsverktyg som körs i webbläsaren. De registrerar tre försäljningar och två inköp under april och maj, var och en med datum, beskrivning och belopp. Boken summerar allt efter hand, och årssumman och resultaträkningen visar båda £1,200 i vinst. Det är en riktig inspelning av det skarpa verktyget, inte en mockup eller ett designutkast. Prova själv på https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nDen första videon i en serie om hur du sköter din egen bokföring. En enskild näringsidkare startar en ny bok i diya-gl, DIY Accountings gratis bokföringsverktyg som körs i webbläsaren. De registrerar tre försäljningar och två inköp under april och maj, var och en med datum, beskrivning och belopp. Boken summerar allt efter hand, och årssumman och resultaträkningen visar båda £1,200 i vinst. Det är en riktig inspelning av det skarpa verktyget, inte en mockup eller ett designutkast. Prova själv på https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         }
       },
       "tags": ["DIY Accounting", "bookkeeping", "DIYA-GL", "profit and loss", "sole trader"],
@@ -9407,7 +9407,7 @@
           "scene": "open-book",
           "headline": "Open the example book",
           "caption": "The year table has a row for every month: its sales, costs and profit. April is open below. Sales go in the sales add row, purchases in the purchases row.",
-          "instruction": "Find the add row for sales and the one for purchases in the open month.",
+          "instruction": "Open a Basic Sole Trader DIYA-GL book. In the open month, find the add row for sales and the one for purchases.",
           "startSeconds": 0,
           "thumb": "videos/accounting-diya-gl-profit/open-book-thumb.webp",
           "full": "videos/accounting-diya-gl-profit/open-book.webp",
@@ -12886,32 +12886,32 @@
       "videoFile": "target/videos/video-short-diya-gl-books-prod/short-diya-gl-books.mp4",
       "captionFile": "target/videos/video-short-diya-gl-books-prod/short-diya-gl-books.vtt",
       "title": "Start a DIYA-GL book, add a sale and a purchase, see your profit | DIY Accounting",
-      "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nA sole trader starts a new Basic Sole Trader book in diya-gl, DIY Accounting's free bookkeeping tool that runs in your browser. They enter one sale and one purchase, and read the profit from the year table and the profit and loss account, in under two minutes. It is a real recording of the live tool, not a mockup or a design draft. Try it yourself at https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video.",
-      "landingPath": "https://diya-gl.co.uk/",
+      "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nA sole trader starts a new Basic Sole Trader book in diya-gl, DIY Accounting's free bookkeeping tool that runs in your browser. They enter one sale and one purchase, and read the profit from the year table and the profit and loss account, in under two minutes. It is a real recording of the live tool, not a mockup or a design draft. Try it yourself at https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video.",
+      "landingPath": "/accounting/bst.html",
       "localizations": {
         "no": {
           "title": "Start en DIYA-GL-bok, legg til et salg og et innkjøp, se overskuddet ditt | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nEn enkeltpersonforetaker starter en ny Basic Sole Trader-bok i diya-gl, DIY Accountings gratis regnskapsverktøy som kjører i nettleseren. De legger inn ett salg og ett innkjøp, og leser overskuddet fra årstabellen og resultatregnskapet, på under to minutter. Dette er et ekte opptak av det levende verktøyet, ikke en mockup eller et designutkast. Prøv selv på https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nEn enkeltpersonforetaker starter en ny Basic Sole Trader-bok i diya-gl, DIY Accountings gratis regnskapsverktøy som kjører i nettleseren. De legger inn ett salg og ett innkjøp, og leser overskuddet fra årstabellen og resultatregnskapet, på under to minutter. Dette er et ekte opptak av det levende verktøyet, ikke en mockup eller et designutkast. Prøv selv på https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "nl": {
           "title": "Een DIYA-GL-boek starten, een verkoop en een inkoop toevoegen, uw winst zien | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nEen eenmanszaak (sole trader) start een nieuw Basic Sole Trader-boek in diya-gl, de gratis boekhoudtool van DIY Accounting die in uw browser draait. Ze voeren één verkoop en één inkoop in en lezen de winst af in de jaartabel en de winst-en-verliesrekening, in minder dan twee minuten. Het is een echte opname van de live tool, geen mockup of ontwerpschets. Probeer het zelf op https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nEen eenmanszaak (sole trader) start een nieuw Basic Sole Trader-boek in diya-gl, de gratis boekhoudtool van DIY Accounting die in uw browser draait. Ze voeren één verkoop en één inkoop in en lezen de winst af in de jaartabel en de winst-en-verliesrekening, in minder dan twee minuten. Het is een echte opname van de live tool, geen mockup of ontwerpschets. Probeer het zelf op https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "es": {
           "title": "Empiece un archivo DIYA-GL, añada una venta y una compra, vea su beneficio | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nUn autónomo (sole trader) empieza un archivo Basic Sole Trader nuevo en diya-gl, la herramienta de contabilidad gratuita de DIY Accounting que funciona en su navegador. Introduce una venta y una compra, y lee el beneficio en la tabla del año y en la cuenta de pérdidas y ganancias, en menos de dos minutos. Es una grabación real de la herramienta en vivo, no una maqueta ni un borrador de diseño. Pruébela usted mismo en https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nUn autónomo (sole trader) empieza un archivo Basic Sole Trader nuevo en diya-gl, la herramienta de contabilidad gratuita de DIY Accounting que funciona en su navegador. Introduce una venta y una compra, y lee el beneficio en la tabla del año y en la cuenta de pérdidas y ganancias, en menos de dos minutos. Es una grabación real de la herramienta en vivo, no una maqueta ni un borrador de diseño. Pruébela usted mismo en https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "zh-CN": {
           "title": "新建 DIYA-GL book，添加一笔销售和一笔采购，查看利润 | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\n一位个体经营者在 diya-gl 中新建一个 Basic Sole Trader book。diya-gl 是 DIY Accounting 的免费记账工具，直接在浏览器中运行。他们录入一笔销售和一笔采购，并在不到两分钟内从年度表格和损益表读取利润。这是对线上工具的真实录制，不是模型演示或设计草图。亲自试用：https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\n一位个体经营者在 diya-gl 中新建一个 Basic Sole Trader book。diya-gl 是 DIY Accounting 的免费记账工具，直接在浏览器中运行。他们录入一笔销售和一笔采购，并在不到两分钟内从年度表格和损益表读取利润。这是对线上工具的真实录制，不是模型演示或设计草图。亲自试用：https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         },
         "ur": {
           "title": "DIYA-GL book شروع کریں، ایک فروخت اور ایک خریداری درج کریں، منافع دیکھیں | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nایک سول ٹریڈر diya-gl میں نئی Basic Sole Trader book شروع کرتا ہے، جو DIY Accounting کا مفت بک کیپنگ ٹول ہے اور آپ کے براؤزر میں چلتا ہے۔ وہ ایک فروخت اور ایک خریداری درج کرتا ہے، اور سال کے جدول اور منافع و نقصان کے اکاؤنٹ سے منافع پڑھتا ہے، دو منٹ سے کم میں۔ یہ لائیو ٹول کی اصل ریکارڈنگ ہے، کوئی ماک اپ یا ڈیزائن کا مسودہ نہیں۔ خود آزمائیں: https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video ۔"
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nایک سول ٹریڈر diya-gl میں نئی Basic Sole Trader book شروع کرتا ہے، جو DIY Accounting کا مفت بک کیپنگ ٹول ہے اور آپ کے براؤزر میں چلتا ہے۔ وہ ایک فروخت اور ایک خریداری درج کرتا ہے، اور سال کے جدول اور منافع و نقصان کے اکاؤنٹ سے منافع پڑھتا ہے، دو منٹ سے کم میں۔ یہ لائیو ٹول کی اصل ریکارڈنگ ہے، کوئی ماک اپ یا ڈیزائن کا مسودہ نہیں۔ خود آزمائیں: https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video ۔"
         },
         "sv": {
           "title": "Starta en DIYA-GL-bok, lägg till en försäljning och ett inköp, se din vinst | DIY Accounting",
-          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nEn enskild näringsidkare startar en ny Basic Sole Trader-bok i diya-gl, DIY Accountings gratis bokföringsverktyg som körs i webbläsaren. De registrerar en försäljning och ett inköp och läser vinsten från årstabellen och resultaträkningen, på under två minuter. Det är en riktig inspelning av det skarpa verktyget, inte en mockup eller ett designutkast. Prova själv på https://diya-gl.co.uk/bst.html?utm_source=youtube&utm_medium=video."
+          "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nEn enskild näringsidkare startar en ny Basic Sole Trader-bok i diya-gl, DIY Accountings gratis bokföringsverktyg som körs i webbläsaren. De registrerar en försäljning och ett inköp och läser vinsten från årstabellen och resultaträkningen, på under två minuter. Det är en riktig inspelning av det skarpa verktyget, inte en mockup eller ett designutkast. Prova själv på https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video."
         }
       },
       "tags": ["DIY Accounting", "bookkeeping", "DIYA-GL", "profit"],

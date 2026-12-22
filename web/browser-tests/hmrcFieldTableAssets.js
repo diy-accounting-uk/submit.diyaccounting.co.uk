@@ -184,6 +184,7 @@ export async function servePageScripts(page) {
   await serveFile(page, "**/lib/pending-request.js", "lib/pending-request.js", "application/javascript");
   await serveFile(page, "**/lib/companies-house-rejections.js", "lib/companies-house-rejections.js", "application/javascript");
   await serveFile(page, "**/lib/companies-house-gateway-poll.js", "lib/companies-house-gateway-poll.js", "application/javascript");
+  await serveFile(page, "**/lib/change-company.js", "lib/change-company.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-form-sections.js", "lib/accounts-form-sections.js", "application/javascript");
   await serveFile(page, "**/lib/balance-sheet-check.js", "lib/balance-sheet-check.js", "application/javascript");
   await serveFile(page, "**/lib/accounts-notes-check.js", "lib/accounts-notes-check.js", "application/javascript");

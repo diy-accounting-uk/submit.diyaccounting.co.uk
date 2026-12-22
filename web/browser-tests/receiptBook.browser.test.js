@@ -72,7 +72,7 @@ const CONTENT_TYPES = {
   ".webp": "image/webp",
 };
 
-async function serveSite(page, { receipts = LISTED } = {}) {
+async function serveSite(page, { receipts = LISTED, signedIn = true } = {}) {
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "localhost") {
@@ -98,12 +98,13 @@ async function serveSite(page, { receipts = LISTED } = {}) {
       await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
     }
   });
-  await page.addInitScript(() => {
+  await page.addInitScript((withToken) => {
     localStorage.setItem("siteLanguage", "en");
     localStorage.setItem("consent.analytics", "declined");
+    if (!withToken) return;
     localStorage.setItem("cognitoIdToken", "test-id-token");
     localStorage.setItem("userInfo", JSON.stringify({ sub: "user1" }));
-  });
+  }, signedIn);
 }
 
 // Keeps the book in this browser, as the VAT form does when the return is filled from it.
@@ -147,7 +148,7 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     const bookLinks = page.locator("#receiptsTable .receipt-book-link");
     await expect(bookLinks).toHaveCount(1);
     await expect(bookLinks).toHaveText("DIYA-GL book");
-    await expect(bookLinks).toHaveAttribute("href", `https://diya-gl.co.uk/ltd.html?open=${BOOK_ID}`);
+    await expect(bookLinks).toHaveAttribute("href", `/accounting/ltd.html?open=${BOOK_ID}`);
   });
 
   for (const width of [1440, 320]) {
@@ -186,7 +187,7 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     const open = section.locator("#receiptBookOpen");
     await expect(open).toHaveText("Open it in your DIYA-GL book");
     expect(carried(await open.getAttribute("href"))).toEqual({ bookId: BOOK_ID, product: "ltd", book: KEPT_BOOK });
-    expect(await open.getAttribute("href")).toMatch(/^https:\/\/diya-gl\.co\.uk\/ltd\.html#book=/);
+    expect(await open.getAttribute("href")).toMatch(/^\/accounting\/ltd\.html#book=/);
 
     const download = section.locator("#receiptBookDownload");
     await expect(download).toHaveText("Download the DIYA-GL book");
@@ -196,7 +197,7 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
 
     const spreadsheet = section.locator("#receiptBookSpreadsheet");
     await expect(spreadsheet).toHaveText("Download your spreadsheet again");
-    expect(await spreadsheet.getAttribute("href")).toMatch(/^https:\/\/diya-gl\.co\.uk\/ltd\.html\?download=package#book=/);
+    expect(await spreadsheet.getAttribute("href")).toMatch(/^\/accounting\/ltd\.html\?download=package#book=/);
     await expect(section.locator("#receiptBookResidentPro")).toHaveText("Keep your DIYA-GL books in your account with Resident Pro");
     expect(await section.locator("#receiptBookResidentPro").getAttribute("href")).toBe("../../bundles.html");
   });
@@ -206,7 +207,7 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     await openReceipt(page);
 
     const section = page.locator("#receiptBook");
-    await expect(section.locator("#receiptBookOpen")).toHaveAttribute("href", `https://diya-gl.co.uk/ltd.html?open=${BOOK_ID}`);
+    await expect(section.locator("#receiptBookOpen")).toHaveAttribute("href", `/accounting/ltd.html?open=${BOOK_ID}`);
     const pageHref = `../../diya-gl-book.html?bookId=${BOOK_ID}&product=ltd`;
     await expect(section.locator("#receiptBookDownload")).toHaveAttribute("href", pageHref);
     await expect(section.locator("#receiptBookSpreadsheet")).toHaveAttribute("href", pageHref);
@@ -215,7 +216,10 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     await expect(page.locator("#bookMissingHeading")).toHaveText(
       "DIY Accounting Submit holds no copy of this DIYA-GL book in this browser",
     );
-    await expect(page.locator("#bookMissingOpenFile")).toHaveAttribute("href", "https://diya-gl.co.uk/ltd.html");
+    await expect(page.locator("#bookMissingOpenInAccounting")).toHaveText("Open a DIYA-GL book file in Accounting");
+    await expect(page.locator("#bookMissingOpenInAccounting")).toHaveAttribute("href", "/accounting/ltd.html");
+    await expect(page.locator("#bookMissing").getByText("diya-gl.co.uk")).toHaveCount(2);
+    for (const line of await page.locator("#bookMissing").getByText("diya-gl.co.uk").all()) await expect(line).toBeHidden();
     await expect(page.locator("#bookMissingResidentPro")).toHaveAttribute("href", "bundles.html");
     await expect(page.locator("#bookKept")).toBeHidden();
   });
@@ -227,6 +231,9 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
 
     await expect(page.locator("#bookKeptHeading")).toHaveText("DIY Accounting Submit has a copy of this DIYA-GL book");
     expect(carried(await page.locator("#keptBookOpen").getAttribute("href"))).toEqual({ bookId: BOOK_ID, product: "ltd", book: KEPT_BOOK });
+    await expect(page.locator("#keptBookOpen")).toHaveAttribute("href", /^\/accounting\/ltd\.html#book=/);
+    await expect(page.locator("#bookKept")).toContainText("Open it in Accounting, or download it.", { useInnerText: true });
+    await expect(page.locator("#bookKept")).not.toContainText("diya-gl.co.uk", { useInnerText: true });
     await expect(page.locator("#keptBookDownload")).toHaveAttribute("download", "book.diya-gl.json");
     await expect(page.locator("#bookMissing")).toBeHidden();
 
@@ -241,7 +248,34 @@ test.describe("the receipts list and a receipt link the DIYA-GL book", () => {
     await expect(page.locator("#bookMissingHeading")).toHaveText(
       "Nid oes gan DIY Accounting Submit gopi o’r llyfr DIYA-GL hwn yn y porwr hwn",
     );
+    await expect(page.locator("#bookMissingOpenInAccounting")).toHaveText("Agor ffeil llyfr DIYA-GL yn yr adran Cyfrifyddu");
+    await expect(page.locator("#bookMissingOpenInAccounting")).toHaveAttribute("href", "/accounting/se.html");
+    await expect(page.locator("#bookMissingOpenFile")).toBeHidden();
+  });
+
+  test("signed out, Submit's book page names and links diya-gl.co.uk, with a copy and with none", async ({ page }) => {
+    await serveSite(page, { signedIn: false });
+    await keepBook(page);
+    await page.goto(`${SITE}/diya-gl-book.html?bookId=${BOOK_ID}&product=ltd`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#keptBookOpen")).toHaveAttribute("href", /^https:\/\/diya-gl\.co\.uk\/ltd\.html#book=/);
+    await expect(page.locator("#keptBookSpreadsheet")).toHaveAttribute(
+      "href",
+      /^https:\/\/diya-gl\.co\.uk\/ltd\.html\?download=package#book=/,
+    );
+    await expect(page.locator("#bookKept")).toContainText("Open it on diya-gl.co.uk, or download it.", { useInnerText: true });
+    await expect(page.locator("#bookKept")).not.toContainText("in Accounting", { useInnerText: true });
+
+    await page.goto(`${SITE}/diya-gl-book.html?bookId=other_Book-02&product=se`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#bookMissingOpenFile")).toHaveText("Open a DIYA-GL book file on diya-gl.co.uk");
     await expect(page.locator("#bookMissingOpenFile")).toHaveAttribute("href", "https://diya-gl.co.uk/se.html");
+    await expect(page.locator("#bookMissingOpenInAccounting")).toBeHidden();
+  });
+
+  test("signed out, the receipts page shows the sign-in panel and no book link", async ({ page }) => {
+    await serveSite(page, { signedIn: false });
+    await page.goto(`${SITE}/hmrc/receipt/receipts.html`, { waitUntil: "load" });
+    await expect(page.locator("#signedOutPanel")).toBeVisible();
+    await expect(page.locator('main a[href*="diya-gl.co.uk"]:visible, main a[href*="/accounting/"]:visible')).toHaveCount(0);
   });
 
   for (const width of [1440, 390, 320]) {

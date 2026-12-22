@@ -376,6 +376,44 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
     await page.locator("#calculationResults").screenshot({ path: screenshotPath("taxCalculation") });
   });
 
+  for (const width of [1440, 390]) {
+    test(`each term of the key ${width === 1440 ? "shares its definition's first line" : "stands just above its definition"} at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await serveSiteStyles(page);
+      await loadPage(page);
+      const pairs = await page.evaluate(() => {
+        document.getElementById("calculationResults").style.display = "block";
+        window.displayCalculation(
+          {
+            metadata: { calculationId: "abc123", calculationType: "in-year" },
+            calculation: {
+              taxCalculation: { totalIncomeTaxAndNicsDue: 1900, incomeTax: { totalIncomeTaxDue: 1400 }, nics: { totalNic: 500 } },
+              allowancesAndDeductions: { personalAllowance: 12570 },
+            },
+            messages: { errors: [], warnings: [], info: [] },
+          },
+          "AB123456C",
+          "2026-27",
+          "in-year",
+        );
+        const key = document.getElementById("fieldKey");
+        key.querySelector("details").open = true;
+        return [...key.querySelectorAll("dt")].map((term) => {
+          const [termBox, definitionBox] = [term, term.nextElementSibling].map((node) => node.getBoundingClientRect());
+          return { termTop: termBox.top, termBottom: termBox.bottom, definitionTop: definitionBox.top };
+        });
+      });
+      expect(pairs.length).toBeGreaterThan(3);
+      for (const { termTop, termBottom, definitionTop } of pairs) {
+        expect(termBottom - termTop).toBeGreaterThan(10);
+        if (width === 1440) expect(Math.abs(definitionTop - termTop)).toBeLessThan(1);
+        else expect(definitionTop - termBottom).toBeCloseTo(4, 0);
+      }
+    });
+  }
+
   test("shows dashes and plain words, never undefined, null, NaN or empty brackets, when HMRC leaves fields out", async ({ page }) => {
     await serveSiteStyles(page);
     await page.setViewportSize({ width: 390, height: 800 });

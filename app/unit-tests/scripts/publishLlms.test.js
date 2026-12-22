@@ -4,7 +4,7 @@
 // app/unit-tests/scripts/publishLlms.test.js
 
 import { describe, test, expect } from "vitest";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import TOML from "@iarna/toml";
@@ -13,11 +13,11 @@ import {
   addMarkdownAlternateLink,
   filingActivityNames,
   listedFaqs,
-  pageFileOf,
   pageMarkdown,
   publishLlms,
   sitemapUrls,
 } from "../../../scripts/publish-llms.mjs";
+import { pageFileOf } from "../../../scripts/page-file.mjs";
 
 const ORIGIN = "https://submit.diyaccounting.co.uk";
 const CATALOG_TEXT = readFileSync("web/public/submit.catalogue.toml", "utf8");
@@ -203,6 +203,13 @@ describe("publish-llms helpers", () => {
   test("a sitemap URL maps to its page file", () => {
     expect(pageFileOf(`${ORIGIN}/`)).toBe("index.html");
     expect(pageFileOf(`${ORIGIN}/cy/index.html`)).toBe("cy/index.html");
+    expect(pageFileOf(`${ORIGIN}/accounting/`)).toBe("accounting/index.html");
+  });
+
+  test("every address in the site's own sitemap has its page file", () => {
+    const files = sitemapUrls(readFileSync("web/public/sitemap.xml", "utf8")).map(pageFileOf);
+    expect(files.length).toBeGreaterThan(40);
+    expect(files.filter((file) => !statSync(join("web/public", file), { throwIfNoEntry: false })?.isFile())).toEqual([]);
   });
 
   test("a page with no main element is an error", () => {

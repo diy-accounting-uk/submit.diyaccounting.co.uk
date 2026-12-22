@@ -223,6 +223,7 @@ A source connector reads records from a service.
     ];
     const markdown = headings.map((heading, index) => `## ${40 + index}. ${heading}\n\nText.\n`).join("\n");
     const format = bookFormat({ properties: tableKeys }, { properties: linesKeys }, "9.9.9", markdown);
+    expect(format.specification).toBe("https://diy-accounting-uk.github.io/spreadsheets.diyaccounting.co.uk/spec.html");
     expect(format.tables.find((table) => table.name === "import log").section).toBe("40. The Import Log");
     expect(format.tables.find((table) => table.name === "partners register").section).toBe("44. Partnerships and LLPs");
     expect(() => bookFormat({ properties: tableKeys }, { properties: linesKeys }, "9.9.9", "## 1. Other\n\nText.\n")).toThrow(
