@@ -3392,7 +3392,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** test-unit.yml runs the npm unit, MCP, system, web unit and sharded browser tests. test.yml calls it with the code and build flags of its changes job.
 - **Run:** no command; test.yml calls it (see OPS-26)
 - **Entry:** `.github/workflows/test-unit.yml`
-- **Files:** .github/workflows/test-unit.yml
+- **Files:** .github/workflows/test-unit.yml, scripts/browser-test-shard.mjs, scripts/browser-test-times.json
 - **Keywords:** unit tests, system tests, browser tests, mcp tests, test shards, workflow_call
 - **Related:** OPS-26
 
