@@ -126,7 +126,12 @@ function bookName(row) {
 function detailLine(text) {
   const line = document.createElement("span");
   line.className = "accounting-detail";
-  line.textContent = text;
+  for (const part of text.split(/(diya-gl\.co\.uk)/)) {
+    const words = document.createElement("span");
+    if (part === "diya-gl.co.uk") words.className = "accounting-address";
+    words.textContent = part;
+    line.append(words);
+  }
   return line;
 }
 

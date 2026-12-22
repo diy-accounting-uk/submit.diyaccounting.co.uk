@@ -193,6 +193,19 @@ test.describe("the DIYA-GL books listed", () => {
     await expect(page.locator("#browserCopyNote")).toBeHidden();
   });
 
+  test("the site a book was saved on stays on one line, and so does each period's date", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openAccounting(page, { account: [CAFE_IN_ACCOUNT, CARPENTER_IN_ACCOUNT] });
+
+    const address = row(page, CARPENTER_ID).getByText("diya-gl.co.uk", { exact: true });
+    expect(await address.evaluate((element) => element.getClientRects().length)).toBe(1);
+    const period = row(page, CARPENTER_ID).locator("td").nth(1).locator("div");
+    const lines = await period.evaluate(
+      (element) => element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight),
+    );
+    expect(Math.round(lines)).toBe(2);
+  });
+
   test("the books of both browser stores show, with the warning that a browser can delete its copy", async ({ page }) => {
     await openAccounting(page, {
       entitlement: NOT_RESIDENT,

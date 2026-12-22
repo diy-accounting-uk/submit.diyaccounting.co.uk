@@ -30,6 +30,11 @@ table.accounting-books[hidden],
   font-size: var(--step--1);
 }
 
+/* A site's address does not break at its hyphen. */
+.accounting-address {
+  white-space: nowrap;
+}
+
 .accounting-books {
   margin-top: 0;
 }
@@ -85,7 +90,7 @@ table.accounting-books[hidden],
   }
 
   .accounting-books td:first-child {
-    width: 28%;
+    width: 24%;
     overflow-wrap: anywhere;
   }
 
