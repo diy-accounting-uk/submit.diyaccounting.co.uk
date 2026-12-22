@@ -154,7 +154,8 @@
           "instruction": "Check that the company name Companies House shows is yours.",
           "headline": "Check the name",
           "keyWord": "name",
-          "note": "Points at the Change company link, right of the name: a short headline above it sits in the empty space beside the form's heading, clear of both headings."
+          "note": "Points at the Change company link, right of the name: a short headline above it sits in the empty space beside the form's heading, clear of both headings.",
+          "frame": { "rows": [49, 488] }
         }
       ]
     },
@@ -209,7 +210,8 @@
           "caption": "Submit works out the profit.",
           "instruction": "Check the gross profit, operating profit and profit for the year that Submit works out.",
           "headline": "Profit worked out",
-          "keyWord": "Profit"
+          "keyWord": "Profit",
+          "frame": { "rows": [274, 561] }
         }
       ]
     },
@@ -332,7 +334,8 @@
           "caption": "The balance sheet must balance.",
           "instruction": "Enter this year's balance sheet, the directors and the statutory statements, then check that the net assets equal your capital and reserves.",
           "headline": "Net assets must balance",
-          "keyWord": "balance"
+          "keyWord": "balance",
+          "frame": { "rows": [203, 549] }
         }
       ]
     },
@@ -351,7 +354,8 @@
           "caption": "Preview the iXBRL. Nothing is filed yet.",
           "instruction": "Choose Preview accounts and read the accounts as they will be filed. Nothing is sent to Companies House yet.",
           "headline": "Nothing filed yet",
-          "keyWord": "yet"
+          "keyWord": "yet",
+          "frame": { "step": 3 }
         },
         {
           "action": "await",
@@ -431,7 +435,8 @@
           "caption": "Your copy stays on your receipts page.",
           "instruction": "Choose See your copy of this filing; it stays on the Receipts page.",
           "headline": "Kept on your receipts",
-          "keyWord": "receipts"
+          "keyWord": "receipts",
+          "frame": { "step": 2 }
         },
         {
           "action": "hold",

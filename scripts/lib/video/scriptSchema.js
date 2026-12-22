@@ -175,7 +175,26 @@ function validateTarget(target, path) {
   fail(path, "target must be a CSS selector string, {role,name}, {text}, or one of those with a frame selector ({frame,selector})");
 }
 
-function validateStep(step, scenePath, sceneId, stepIndex, auth) {
+function validateFrameChoice(frame, path, stepCount) {
+  const { step, atMs, run, rows, ...unknown } = frame ?? {};
+  const [extra] = Object.keys(unknown);
+  if (extra) fail(path, `unknown field "${extra}"`);
+  if (step === undefined && atMs === undefined && rows === undefined) fail(path, "must choose a step, a moment (atMs and run) or rows");
+  if (step !== undefined && (!Number.isInteger(step) || step < 0 || step >= stepCount)) {
+    fail(`${path}.step`, `must be the index of a step of this scene, 0 to ${stepCount - 1}`);
+  }
+  if (atMs !== undefined && step !== undefined) fail(path, "chooses a step or a moment, not both");
+  if (atMs !== undefined && !(Number.isInteger(atMs) && atMs >= 0)) fail(`${path}.atMs`, "must be a whole number of milliseconds");
+  if ((atMs === undefined) !== (run === undefined)) fail(path, "a moment needs both atMs and run, the recording it belongs to");
+  if (
+    rows !== undefined &&
+    !(Array.isArray(rows) && rows.length === 2 && rows.every(Number.isInteger) && rows[0] >= 0 && rows[1] > rows[0])
+  ) {
+    fail(`${path}.rows`, "must be [top, bottom] in CSS pixels, with bottom below top");
+  }
+}
+
+function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
   const path = `${scenePath}.steps[${stepIndex}]`;
   if (!step || typeof step !== "object") fail(path, "step must be an object");
   if (!step.action) fail(path, 'missing required field "action"');
@@ -222,6 +241,7 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth) {
     if (step.staysOnTab !== true) fail(`${path}.staysOnTab`, "must be true, or left out");
     if (step.opensTab !== true) fail(`${path}.staysOnTab`, "only a click that opens a tab stays on it: add opensTab");
   }
+  if ("frame" in step) validateFrameChoice(step.frame, `${path}.frame`, stepCount);
   if ("crop" in step) {
     const { crop } = step;
     const isSelector = typeof crop === "string" && crop.length > 0;
@@ -301,6 +321,7 @@ function validateScene(scene, index, auth) {
   requireKeys(scene, ["id", "chapter", "steps"], path);
   if ("offCamera" in scene && typeof scene.offCamera !== "boolean") fail(`${path}.offCamera`, "must be a boolean");
   if ("fastForward" in scene && typeof scene.fastForward !== "boolean") fail(`${path}.fastForward`, "must be a boolean");
+  if ("framePerCaption" in scene && typeof scene.framePerCaption !== "boolean") fail(`${path}.framePerCaption`, "must be a boolean");
   if ("viewport" in scene) {
     const { viewport } = scene;
     const positive = (value) => Number.isInteger(value) && value > 0;
@@ -309,7 +330,7 @@ function validateScene(scene, index, auth) {
     }
   }
   if (!Array.isArray(scene.steps) || scene.steps.length === 0) fail(`${path}.steps`, "must be a non-empty array");
-  scene.steps.forEach((step, stepIndex) => validateStep(step, path, scene.id, stepIndex, auth));
+  scene.steps.forEach((step, stepIndex) => validateStep(step, path, scene.id, stepIndex, auth, scene.steps.length));
 }
 
 // Throws with the offending path on a malformed script; returns the parsed script unchanged

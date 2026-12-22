@@ -248,7 +248,8 @@
           "caption": "Name the director who approves the accounts.",
           "instruction": "Enter the average number of employees, the approving director's name and the date of approval.",
           "headline": "Name the approving director",
-          "keyWord": "director"
+          "keyWord": "director",
+          "frame": { "rows": [122, 594] }
         }
       ]
     },
@@ -333,7 +334,8 @@
           "caption": "Enter the authentication code and file for one token.",
           "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
           "headline": "File for one token",
-          "keyWord": "token"
+          "keyWord": "token",
+          "frame": { "step": 0 }
         },
         {
           "action": "click",
@@ -387,7 +389,8 @@
           "caption": "Your copy of the filed accounts stays on your receipts page.",
           "instruction": "Choose See your copy of this filing, and find it again on the Receipts page.",
           "headline": "Your filed copy",
-          "keyWord": "copy"
+          "keyWord": "copy",
+          "frame": { "step": 2 }
         },
         {
           "action": "hold",

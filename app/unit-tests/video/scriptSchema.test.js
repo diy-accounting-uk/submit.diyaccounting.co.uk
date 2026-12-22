@@ -452,6 +452,18 @@ describe("scene viewports and still crops", () => {
     expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: { from: "tr.first", to: "tr.last" } }))).not.toThrow();
   });
 
+  test("accepts a frame that chooses a step, rows, or a moment of a named recording", () => {
+    for (const frame of [{ step: 0 }, { rows: [40, 460] }, { atMs: 98500, run: "50863387337", rows: [40, 460] }]) {
+      expect(() => validateScript(withStep({ action: "hold", ms: 1, frame }))).not.toThrow();
+    }
+  });
+
+  test("rejects a frame that chooses nothing, a step the scene does not have, or a moment of no recording", () => {
+    for (const frame of [{}, { step: 99 }, { atMs: 98500 }, { atMs: 1, run: "5", step: 0 }, { rows: [460, 40] }, { top: 4 }]) {
+      expect(() => validateScript(withStep({ action: "hold", ms: 1, frame }))).toThrow(/frame/);
+    }
+  });
+
   test("rejects a crop that is neither a selector nor a cell range", () => {
     expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: "" }))).toThrow(/crop/);
     expect(() => validateScript(withStep({ action: "hold", ms: 1, crop: { cells: "A1:F28" } }))).toThrow(/crop/);

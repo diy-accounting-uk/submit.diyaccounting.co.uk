@@ -281,6 +281,11 @@ textarea.input--error {
   font-family: var(--font-figures);
 }
 
+/* The focus ring reaches 5px outside the field, so the hint under it starts below the ring. */
+.input-prefix + .hint {
+  margin-top: var(--space-2);
+}
+
 /* A period is a start and an end date side by side, each filling its half. */
 .period-date-inputs {
   display: flex;

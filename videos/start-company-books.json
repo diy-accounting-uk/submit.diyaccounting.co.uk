@@ -111,9 +111,9 @@
             "role": "button",
             "name": "Company Lookup (Companies House)"
           },
-          "caption": "Open Company Lookup to find the company.",
-          "headline": "Open Company Lookup",
-          "keyWord": "Lookup"
+          "caption": "Open Company Lookup, then type the company name or number.",
+          "headline": "Find the company",
+          "keyWord": "company"
         },
         {
           "action": "await",
@@ -124,11 +124,7 @@
           "action": "type",
           "target": "#companyQuery",
           "text": "00000006",
-          "clear": true,
-          "caption": "Type the company name or number.",
-          "headline": "Name the company",
-          "keyWord": "company",
-          "instruction": "Open Company Lookup, enter the company name or number, then choose Search."
+          "clear": true
         },
         {
           "action": "click",
@@ -146,13 +142,17 @@
           "caption": "Open the company from the results.",
           "headline": "Open the company",
           "keyWord": "Open",
-          "instruction": "Choose the company in the results to open its page."
+          "instruction": "In Company Lookup, search for the company, then choose it in the results."
         },
         {
           "action": "await",
           "until": "#companyBooks #companyBooksStartNextYear",
           "label": "Waiting for the profile and the DIYA-GL books",
-          "timeoutMs": 60000
+          "timeoutMs": 60000,
+          "caption": "This is the company as Companies House holds it.",
+          "headline": "The company's page",
+          "keyWord": "page",
+          "instruction": "In Company Lookup, search for the company, then choose it in the results to open its page."
         },
         {
           "action": "hold",
@@ -180,6 +180,7 @@
           "target": "#companyBooks h3",
           "caption": "The last filed accounts give the next year's opening balances.",
           "headline": "What the register holds",
+          "scrollTo": "#companyBooks",
           "keyWord": "register",
           "dwellMs": 600,
           "instruction": "Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office."
@@ -201,6 +202,7 @@
           "scrollTo": "#companyBooksReview",
           "caption": "Check the dates of the next year and what the book asks you to check.",
           "headline": "Review the book",
+          "crop": "#companyBooksReview",
           "keyWord": "Review",
           "dwellMs": 800,
           "instruction": "Read the dates of the next year's book and the list of what to check in it."
@@ -226,14 +228,18 @@
       "steps": [
         {
           "action": "scroll",
-          "target": "#companyBooksCapitalForm"
+          "target": "#companyBooksActions"
         },
         {
           "action": "point",
           "target": "#companyBooksAuthCode",
-          "scrollTo": "#companyBooksCapitalForm",
+          "scrollTo": "#companyBooksActions",
           "caption": "The authentication code adds the shareholders and capital. It is optional and used once.",
           "headline": "Shareholders, if you like",
+          "crop": {
+            "from": "#companyBooksActions",
+            "to": "#companyBooksCapitalForm"
+          },
           "keyWord": "optional",
           "dwellMs": 800,
           "instruction": "To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept."
@@ -249,7 +255,6 @@
       "chapter": "The book",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
         {
           "action": "point",
           "target": "#companyBooksStartNextYear",
@@ -284,22 +289,51 @@
         {
           "action": "click",
           "target": "#companyBooksStartNextYear",
-          "opensTab": true
-        },
+          "opensTab": true,
+          "staysOnTab": true
+        }
+      ]
+    },
+    {
+      "id": "opening-balances",
+      "chapter": "The opening balances",
+      "still": true,
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "steps": [
         {
           "action": "await",
           "until": "text=Year total",
           "label": "Opening the book in DIYA-GL",
-          "timeoutMs": 60000,
-          "caption": "The DIYA-GL app opens the next year's book in a new tab.",
-          "headline": "The book, open",
-          "keyWord": "open",
-          "instruction": "Choose Start the next year in DIYA-GL. The DIYA-GL app opens the book in a new tab."
+          "timeoutMs": 60000
         },
         {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Trial balance"
+          },
+          "caption": "The DIYA-GL app opens the next year's book in a new tab. Choose Trial balance.",
+          "headline": "The book, open",
+          "keyWord": "open"
+        },
+        {
+          "action": "await",
+          "until": "h2:text-is(\"Trial balance\")",
+          "label": "Opening the trial balance"
+        },
+        { "action": "nextVideo" },
+        {
           "action": "point",
-          "target": "text=Year total",
-          "dwellMs": 800
+          "target": ".panel-card th:text-is(\"Total\")",
+          "caption": "The year starts from the balances in the last filed accounts.",
+          "headline": "The opening balances",
+          "keyWord": "opening",
+          "crop": ".panel-card",
+          "dwellMs": 800,
+          "instruction": "In the tab that opens, choose Trial balance. Check the opening balances against the last filed accounts."
         },
         {
           "action": "hold",

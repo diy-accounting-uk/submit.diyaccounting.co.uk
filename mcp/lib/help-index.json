@@ -84,9 +84,9 @@
       "source": "Submit guide",
       "title": "Start a limited company's DIYA-GL book from Companies House",
       "section": "Companies House",
-      "summary": "Choose the company in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office.",
+      "summary": "In Company Lookup, search for the company, then choose it in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#start-company-books",
-      "text": "Companies House The company What the register holds The next year's book Shareholders and capital The book Choose the company in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office. Read the dates of the next year's book and the list of what to check in it. To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept. Choose Start the next year in DIYA-GL. The DIYA-GL app opens the book in a new tab."
+      "text": "Companies House The company What the register holds The next year's book Shareholders and capital The book The opening balances In Company Lookup, search for the company, then choose it in the results to open its page. Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office. Read the dates of the next year's book and the list of what to check in it. To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept. Or choose Download the next year as a spreadsheet package; the DIYA-GL app writes the package. In the tab that opens, choose Trial balance. Check the opening balances against the last filed accounts."
     },
     {
       "source": "Submit guide",
@@ -148,17 +148,17 @@
       "source": "Submit guide",
       "title": "File dormant accounts at Companies House online",
       "section": "Companies House",
-      "summary": "Check that the company name is yours. Choose the share class and enter the nominal value of one share. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements.",
+      "summary": "Check that the company name is yours. Choose the share class and enter the nominal value of one share. Enter each balance sheet line for this year and then for last year. Enter the approving director's name and the date of approval.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#file-dormant-accounts",
-      "text": "Companies House Which company? Dormant The accounts Approval Preview File it The filing Check that the company name is yours. Choose the share class and enter the nominal value of one share. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
+      "text": "Companies House Which company? Dormant The accounts Name the director Accept the statements Preview File it The filing Check that the company name is yours. Choose the share class and enter the nominal value of one share. Enter each balance sheet line for this year and then for last year. Enter the approving director's name and the date of approval. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
     },
     {
       "source": "Submit guide",
       "title": "Micro-entity accounts by software before web filing ends April 2028",
       "section": "Companies House",
-      "summary": "Read what changes in April 2028. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed.",
+      "summary": "Read what changes in April 2028. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Enter the approving director's name and the date of approval. Tick each statement under Statements.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#micro-entity-accounts-by-software-2028",
-      "text": "Companies House What changes Which company? The accounts Approval Preview File it The filing Read what changes in April 2028. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
+      "text": "Companies House What changes Which company? The accounts Name the director Accept the statements Preview File it The filing Read what changes in April 2028. Check that the company name is yours. Enter each balance sheet line for this year and then for last year. Enter the approving director's name and the date of approval. Tick each statement under Statements. Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet. Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House. Read the outcome Companies House reports. Find your copy on the Receipts page."
     },
     {
       "source": "Submit guide",

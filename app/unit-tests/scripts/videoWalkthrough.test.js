@@ -4,9 +4,16 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { describe, it, expect } from "vitest";
+import { resolveFfmpegBinary } from "../../../scripts/lib/video/encode.js";
 import {
+  buildForEntry,
   columnCropFilter,
+  contentColumns,
+  frameChoiceFor,
+  isBlankFrame,
+  rowsCropFilter,
   ensureArtifact,
   parseArgs,
   planWalkthrough,
@@ -365,6 +372,127 @@ describe("columnCropFilter", () => {
 
   it("keeps the whole frame of a site page that declares fullWidthFrames", () => {
     expect(columnCropFilter({ viewport: { width: 1920, height: 1080 }, fullWidthFrames: true })).toBe("");
+  });
+});
+
+/** A gray page of the given size, light, with dark boxes drawn on it ([left, top, right, bottom]). */
+function grayPage(width, height, ...boxes) {
+  const gray = new Uint8Array(width * height).fill(249);
+  for (const [left, top, right, bottom] of boxes) {
+    for (let y = top; y < bottom; y++) gray.fill(30, y * width + left, y * width + right);
+  }
+  return { gray, width, height };
+}
+
+describe("contentColumns", () => {
+  it("gives none for a page whose content sits in the column", () => {
+    expect(contentColumns(grayPage(1920, 1080, [576, 0, 1343, 1000]))).toBeNull();
+  });
+
+  it("gives none for the chapter label beside the column", () => {
+    expect(contentColumns(grayPage(1920, 1080, [576, 0, 1343, 1000], [24, 24, 180, 64]))).toBeNull();
+  });
+
+  it("holds the whole of a page that starts left of the column, with a margin", () => {
+    expect(contentColumns(grayPage(1920, 1080, [410, 80, 1510, 900]))).toEqual({ left: 386, width: 1148 });
+  });
+
+  it("is never narrower than the column", () => {
+    expect(contentColumns(grayPage(1920, 1080, [410, 80, 920, 640]))).toEqual({ left: 386, width: 1000 });
+  });
+
+  it("reads only the rows the picture keeps", () => {
+    const page = grayPage(1920, 1080, [16, 0, 1890, 64], [410, 80, 1510, 900]);
+    expect(contentColumns(page).width).toBeGreaterThan(1800);
+    expect(contentColumns(page, [64, 930])).toEqual({ left: 386, width: 1148 });
+  });
+
+  it("widens the crop filter", () => {
+    expect(columnCropFilter({ viewport: { width: 1920, height: 1080 } }, null, { left: 386, width: 1148 })).toBe(
+      "crop=trunc(iw*1148/1920/2)*2:ih:trunc(iw*386/1920/2)*2:0,",
+    );
+  });
+});
+
+describe("isBlankFrame", () => {
+  it("is true for a page with nothing on it, and false for one line of text", () => {
+    expect(isBlankFrame(grayPage(360, 640).gray)).toBe(true);
+    expect(isBlankFrame(grayPage(360, 640, [20, 20, 120, 34]).gray)).toBe(false);
+  });
+});
+
+describe("a step's frame choice", () => {
+  const item = { scene: "form", step: 1, frame: { atMs: 98500, run: "123", rows: [40, 460] } };
+
+  it("counts a moment in the recording it names", () => {
+    expect(frameChoiceFor({ id: "v", sourceRun: "123" }, item)).toEqual({ atMs: 98500, rows: [40, 460] });
+  });
+
+  it("leaves a moment of another recording out", () => {
+    expect(frameChoiceFor({ id: "v", sourceRun: "456" }, item)).toEqual({});
+  });
+
+  it("keeps a chosen step in every recording", () => {
+    expect(frameChoiceFor({ id: "v", sourceRun: "456" }, { scene: "form", frame: { step: 3 } })).toEqual({ step: 3 });
+  });
+
+  it("crops to its rows", () => {
+    expect(rowsCropFilter([40, 460], 1080)).toBe("crop=iw:trunc(ih*420/1080/2)*2:0:trunc(ih*40/1080/2)*2,");
+  });
+
+  it("reaches the plan from the captioned step, and from the last one of a scene with one picture", () => {
+    const chosen = {
+      scenes: [
+        {
+          id: "joined",
+          steps: [
+            { action: "fill", caption: "First." },
+            { action: "fill", caption: "Then.", frame: { step: 2 } },
+            { action: "hold", ms: 1 },
+          ],
+        },
+        {
+          id: "split",
+          framePerCaption: true,
+          steps: [
+            { action: "fill", caption: "Name.", frame: { step: 0 } },
+            { action: "click", caption: "Tick." },
+          ],
+        },
+      ],
+    };
+    const plan = planWalkthrough({ script: chosen, timeline: untimedTimeline(chosen) });
+    expect(plan.map((planned) => [frameKey(planned), planned.frame])).toEqual([
+      ["joined", { step: 2 }],
+      ["split-0", { step: 0 }],
+      ["split-1", undefined],
+    ]);
+  });
+});
+
+describe("a blank still", () => {
+  it("is refused with the id, the scene and the step, and the published frames stay", () => {
+    const id = "short-file-small-company-accounts";
+    const { scenes } = JSON.parse(fs.readFileSync(path.resolve("videos", `${id}.json`), "utf8"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blank-still-"));
+    const outRoot = path.join(dir, "site");
+    fs.mkdirSync(path.join(dir, "stills"));
+    fs.mkdirSync(path.join(outRoot, id), { recursive: true });
+    fs.writeFileSync(path.join(outRoot, id, "published.webp"), "published");
+    const ffmpeg = resolveFfmpegBinary();
+    const draw = (...output) =>
+      expect(spawnSync(ffmpeg, ["-v", "error", "-f", "lavfi", "-i", "color=c=0xf5f7fa:s=360x640:d=1", ...output]).status).toBe(0);
+    draw(path.join(dir, `${id}.mp4`));
+    const firstScene = scenes.find((scene) => !scene.fastForward && !scene.offCamera && scene.steps.some((s) => s.caption));
+    const stillStep = firstScene.steps.findLastIndex((s) => s.caption);
+    draw("-frames:v", "1", path.join(dir, "stills", `step-${firstScene.id}-${stillStep}.png`));
+    const steps = scenes.flatMap((scene) => scene.steps.map((_, index) => step(scene.id, index, 0, 500)));
+    fs.writeFileSync(path.join(dir, `${id}.timeline.json`), JSON.stringify({ steps }));
+    expect(() => buildForEntry({ id, videoFile: path.join(dir, `${id}.mp4`) }, { ffmpeg, outRoot })).toThrow(
+      `${id}: the picture for scene "${firstScene.id}" step ${stillStep} is blank`,
+    );
+    expect(fs.readdirSync(outRoot)).toEqual([id]);
+    expect(fs.readFileSync(path.join(outRoot, id, "published.webp"), "utf8")).toBe("published");
   });
 });
 

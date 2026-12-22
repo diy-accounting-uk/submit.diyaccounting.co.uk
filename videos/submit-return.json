@@ -262,7 +262,8 @@
           "caption": "No spreadsheet? Enter the quarter's totals on diya-gl.co.uk.",
           "instruction": "With no spreadsheet, choose Enter your figures. diya-gl.co.uk opens with the period of the return.",
           "headline": "Enter your figures",
-          "keyWord": "figures"
+          "keyWord": "figures",
+          "frame": { "rows": [64, 650] }
         },
         { "action": "await", "until": "#summary-business", "label": "Opening the quarter's totals on diya-gl.co.uk" },
         { "action": "hold", "ms": 700 }
@@ -280,7 +281,8 @@
           "caption": "Name the business. The totals become a DIYA-GL book in this browser.",
           "instruction": "Enter the business name. The page makes a DIYA-GL book, one business's sales, purchases and bank lines, and saves it in this browser.",
           "headline": "Name the business",
-          "keyWord": "business"
+          "keyWord": "business",
+          "frame": { "rows": [64, 650] }
         },
         {
           "action": "point",
@@ -289,7 +291,8 @@
           "instruction": "Check the year end, and that VAT registered is ticked.",
           "headline": "Check the year end",
           "keyWord": "year",
-          "dwellMs": 500
+          "dwellMs": 500,
+          "frame": { "rows": [64, 650] }
         },
         {
           "action": "click",
@@ -306,7 +309,8 @@
           "caption": "Enter the quarter's UK sales, without VAT, then the VAT on them.",
           "instruction": "Under All UK sales, enter the net total of the quarter's sales invoices, without VAT.",
           "headline": "Your UK sales",
-          "keyWord": "sales"
+          "keyWord": "sales",
+          "frame": { "rows": [64, 930] }
         },
         {
           "action": "type",
@@ -321,7 +325,8 @@
           "caption": "Then the quarter's UK costs and the VAT on them.",
           "instruction": "Under All UK costs, enter the net total of the quarter's purchases and expenses, then their VAT total.",
           "headline": "Your UK costs",
-          "keyWord": "costs"
+          "keyWord": "costs",
+          "frame": { "rows": [64, 930] }
         },
         {
           "action": "type",
@@ -335,7 +340,8 @@
           "instruction": "Check the nine boxes in the panel against your own figures.",
           "headline": "The nine boxes",
           "keyWord": "nine",
-          "dwellMs": 800
+          "dwellMs": 800,
+          "frame": { "rows": [64, 930] }
         },
         {
           "action": "click",
@@ -343,7 +349,8 @@
           "caption": "Save the book in this browser.",
           "instruction": "Choose Save the book.",
           "headline": "Save the book",
-          "keyWord": "Save"
+          "keyWord": "Save",
+          "frame": { "atMs": 154300, "run": "50831791613", "rows": [64, 690] }
         },
         { "action": "await", "until": "#summary-file", "label": "Saving the DIYA-GL book" },
         { "action": "hold", "ms": 700 }
@@ -362,7 +369,8 @@
           "caption": "File with DIY Accounting Submit takes the figures to the VAT form.",
           "instruction": "Choose File with DIY Accounting Submit. The VAT form opens in a new tab with the nine boxes filled.",
           "headline": "File with DIY Accounting Submit",
-          "keyWord": "File"
+          "keyWord": "File",
+          "frame": { "rows": [0, 980] }
         },
         { "action": "await", "until": "#booksImportStatus:has-text('for the period')", "label": "Filling the nine boxes" },
         {

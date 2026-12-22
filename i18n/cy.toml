@@ -17852,9 +17852,9 @@ cy = '''Cyfrifon diwygiedig Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
 hash = "c653930bf6f6"
 cy = '''cynhyrchu (production) <span class="calendar-date">o ffeilio a dderbyniwyd</span>'''
 
-[strings."mtd-calendar.web-form-guide-video-712403"]
-hash = "712403add02e"
-cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=gCmj9WnSNIY" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-f97468"]
+hash = "f974681bcdb5"
+cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=SIBt4Mg7ZAo" rel="noopener">Fideo</a> (yn Saesneg)'''
 
 [strings."ch-micro-entity.you-are-revising-the-accounts-filed-372107"]
 hash = "372107377421"
