@@ -145,7 +145,7 @@ Before the push:
    - EDG3: a book that names a company shows it on the Accounting page.
    - TD64, LIC1: the changed pages read on prod.
    - NMK17, NMK18: the four screenshots of the wording fixes again on prod.
-   - TD67: run 51181232748 on `main` commits a verified report.
+   - TD67: passed (run 51181232748, 2026-12-22): the report is private commit 2ce3ceb1b, with a verified signature, and #179 is closed.
    - TD65: passed (run 51181238990, 2026-12-22): 165 checks, none skipped.
 
 ## After the deploy
