@@ -100,7 +100,7 @@ The five `register-*.xhtml` files are the same bytes in both repositories. Both 
 | landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `infra/main/resources/diya-gl-security-headers.json`, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `web/unit-tests/seo-validation.test.js`, `behaviour-tests/spreadsheets.behaviour.test.js`, the sign-in steps of `.github/workflows/deploy.yml` |
 | offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-diya-gl-bundle.mjs` and the `build-stamp.js` that it writes, `diya-gl-pwa.browser.test.js` |
 
-No file of one batch is in the other. State: pending.
+No file of one batch is in the other. State: started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
 
 **W3 (look wave)**
 
