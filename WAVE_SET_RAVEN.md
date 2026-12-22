@@ -58,7 +58,7 @@ Left out:
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
 | tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
 
-The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4 and 99af24879). The VAT form wording of NMK17 and NMK18 is on the branch (f8d72c796). Epoch builds TD68, a VAT form test that fails on the base.
+The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4 and 99af24879). The VAT form wording of NMK17 and NMK18 is on the branch (f8d72c796), and so is edge (EDG1, 7f93d7f36); bugle adds compression under `/accounting/*`. Epoch builds TD68, a VAT form test that fails on the base.
 
 **W2**
 

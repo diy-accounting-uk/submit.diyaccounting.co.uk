@@ -194,7 +194,7 @@ An amend works as for VAT: the person changes the book and sends the cumulative 
 
 ### The drawn design
 
-Round 1 and the six walkthroughs draw the Income Tax pages too: `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/` (private PR #180, 8873032). The example is Priya Shah Photography (6 April to 5 July 2026, profit £11,707.03). The walkthroughs are Income Tax from a spreadsheet (7 steps), from a DIYA-GL book (8) and by quick entry (9). Two of the reviews' changes are for Income Tax alone: no empty fields before a load (17 today), and a check page with the filled figures, their sources and the declaration before the receipt.
+Round 1 and the six walkthroughs draw the Income Tax pages too: `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/` (private PR #180, 8873032). The example is Priya Shah Photography (6 April to 5 July 2026, profit £11,707.03). The walkthroughs are Income Tax from a spreadsheet (7 steps), from a DIYA-GL book (8) and by quick entry (9). Two of the reviews' changes are for Income Tax alone: no empty fields before a load (17 today), and a check page with the filled figures, their sources and the declaration before the receipt (NMK26 of `PLAN_PRODUCT_USABILITY.md`).
 
 ## Videos and help
 

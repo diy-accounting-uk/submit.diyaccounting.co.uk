@@ -9,6 +9,8 @@
 
 > yes move  NMK20 and NMK22 to PLAN_PRODUCT_USABILITY.md (operator, 2026-12-22)
 
+> check those nine against prod and add a task to PLAN_PRODUCT_USABILITY.md for each one still missing, including the picture (operator, 2026-12-22, on the ten changes that the design reviews of `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md` asked for)
+
 On diya-gl.co.uk:
 
 > Use playwright or claude-in-chrome to explore diya-gl.co.uk and try and use it and see what is intuitive or not or awakard to edit in ways that users will or not or odd non-stard filing or settings or auth concepts that could be mainstream aligbed  and create a new plan of improvements which is kept off the board using /ui-ux-pro-max plugin and /frontend-design:frontend-design.
@@ -108,6 +110,17 @@ Each page task's proof: the browser tests for its links and twisties; `visual-re
 |---|---|---|---|
 | EDG5 | spreadsheets | Submit's styles on diya-gl.co.uk | EDG2 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`, which changes the same pages |
 | EDG9 | submit | The videos that show diya-gl.co.uk or the Accounting page, recorded again | EDG4 and EDG6 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` on prod; EDG5, so that they are recorded once |
+
+### The filing pages and the quick entry (Part D)
+
+| Task | Repository | What | Follows |
+|---|---|---|---|
+| NMK23 | submit, spreadsheets | The load cards close after a fill, and the workbook picture reads at card width | raven |
+| NMK24 | submit, spreadsheets | One set of VAT box labels and one number format on both sites | EDG5 |
+| NMK25 | submit | A new person goes from Bundles to the form, with the help for a person who has only totals | raven |
+| NMK26 | submit | A check page before an Income Tax filing | NMK11 of `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` |
+| NMK27 | spreadsheets | The save status shows at every step, and "Not saved" reads as a warning | DGU13 |
+| NMK28 | spreadsheets | Link contrast, footer targets and the sticky bar meet WCAG 2.2 AA | EDG5 |
 
 ## Part A. diya-gl.co.uk
 
@@ -494,6 +507,17 @@ The direction, the decisions and the facts for these tasks are in `PLAN_PRODUCT_
 | D1 (recommended) | spreadsheets' build copies Submit's `submit.css` and its tokens from a pinned Submit release, as the marketing site copies each site's tokens | One source; diya-gl.co.uk does not break when Submit changes | A release step keeps them in step |
 | D2 | diya-gl.co.uk links `https://submit.diyaccounting.co.uk/submit.css` live | Always in step | A Submit change can break diya-gl.co.uk with no diya-gl test run |
 | D3 | A shared style package used by both | Clean ownership | A new package to publish and version |
+
+## Part D. The filing pages and the quick entry
+
+Two reviews of the no-manual-keying design asked for ten changes. All ten were checked on prod on 2026-12-22 (submit prod-817a02e, spreadsheets cf81c4b89). Three are on prod: the spreadsheet as the first way to load and to correct, the source line and the receipt that name the spreadsheet, and the boxes as a statement with box 5 large and its pay-by date. These tasks hold what is missing of the other seven. Two parts of them come with other tasks: the typeface and the colours of diya-gl.co.uk with EDG5, and one sign-in with EDG2. The drawings and the operator's answers are in `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/` (`walkthroughs/notes.md`); the prod screenshots are in `../private.diyaccounting.co.uk/engineering/submit/evidence/raven/`.
+
+- [ ] **NMK23. The load cards close after a fill, and the picture reads at card width.** After a fill the VAT form keeps both cards open, so the workbook picture shows the sample's box 1 (17,256.67) above the person's own (3,690.00) (`nmk18-submit-quickentry-1440.png`). Do: (1) after a fill, close the two cards to one line that names the file, with a button that opens them again (operator answer 2 of the design); "Correct it in your spreadsheet and load it again" opens them; (2) put "Example" on the picture; (3) make its labels read at about 14 pixels in the card, with a short label, the box number and the figure (`walkthroughs/`, the start screens). **Paths**: `web/public/hmrc/vat/submitVat.html:118-140`, `web/public/lib/vat-statement.js`, `web/public/lib/vat-workbook-picture.js`, `web/public/css/forms.css:604`; spreadsheets `app/bin/build-workbook-screenshots.js`. **Proof**: browser tests of each route, with a second load after the first; `visual-review` at 1440, 390 and 320, English and Welsh. **Model**: Sonnet. **Size**: ~8 files and the pictures.
+- [ ] **NMK24. One set of box labels and one number format.** The quick entry says "VAT due on sales and other outputs" and "£3,690.00"; the VAT form says "VAT due in the period on sales and other outputs (box 1)" and "3690.00". A person compares the two in the middle of a filing. Take the labels and the format (£, commas, pence where the box has them) from one source for the quick entry, the VAT form, the receipt and the VAT views of diya-gl.co.uk. The value that goes to HMRC does not change. The typeface comes with EDG5. **Paths**: spreadsheets `web/diya-gl.co.uk/public/summary-entry.js:44-52`; submit `submitVat.html`, `web/public/lib/vat-return-record.js`, `i18n/cy.toml`. **Proof**: a test that both sites' labels are equal; `submitVatBehaviour-simulator`. **Follows**: EDG5. **Model**: Sonnet. **Size**: ~8 files.
+- [ ] **NMK25. From Bundles straight to the form.** After a bundle is added, the Bundles page shows only "Added" (`web/public/bundles.page.js:220-257`, `:529`, `:1705`), and the VAT form's link to it carries no way back (`submitVat.page.js:904`). A person who comes from a pass link has a "Continue" (`pass.page.js:291`). Do: (1) carry the form's address to Bundles, as the pass page does with `next`, through the sign-in and the Stripe checkout; accept only a path of this site; (2) after the bundle is added, show one button that names the form ("Continue to Submit VAT return"); (3) show the help for a person who has only the quarter's totals, open, beside the VAT bundles, in the words of the four rows of the quick entry. **Proof**: a browser test from the form to a day pass and back with the period kept, and one that a `next` to another site is refused; `bundleBehaviour-simulator`. **Model**: Sonnet. **Size**: ~7 files.
+- [ ] **NMK26. A check page before an Income Tax filing.** "File quarterly update" sends the figures from the form itself (`web/public/hmrc/itsa/selfEmploymentPeriod.html:212`, `ukPropertyPeriod.html:164`). Before the send, show the filled figures, the record that each came from, the period and the declaration, with "File" and a way back that keeps the figures. Use the page pattern that the Companies House forms have (`web/public/css/check-your-answers.css`). It is on the period, amend and annual pages. The drawings are `walkthroughs/itsa-*.html`. **Proof**: the Income Tax simulator suites; a browser test that the way back keeps every figure; `visual-review`. **Follows**: NMK11, which fills the figures from records and names the source. **Model**: Sonnet. **Size**: ~10 files.
+- [ ] **NMK27. The save status at every step.** The quick entry shows no save status until its last screen (measured at 1440, 390 and 320). There the line is teal and bold for "Not saved in this browser yet." as for "Saved in this browser on …", under a heading that always says "Saved in this browser" (`summary-entry.js:550`, `:836-840`; `diya-gl.css`, `.summary-saved-status`). Do: (1) show the status on each screen of the quick entry and in the header that DGU13 builds, as a `role="status"` line; (2) give "Not saved" the caution colour (`--caution-text`) and a warning icon; (3) let the heading say "Saved" only when the save worked; when it did not, put "Download your DIYA-GL book" first. **Proof**: a browser test with IndexedDB refused; axe-core; `visual-review` in both schemes. **Follows**: DGU13. **Model**: Sonnet. **Size**: ~4 files.
+- [ ] **NMK28. Link contrast, footer targets and the sticky bar.** Measured on prod at 1440, 390 and 320: the footer links and the skip link are #158484 with #f7fafa, 4.29:1, under the 4.5:1 of WCAG 1.4.3; the footer links are 15 pixels high, under the 24 of WCAG 2.5.8; and the page has no `scroll-padding-top` under its sticky top bar, so a focused control can sit behind it (WCAG 2.4.11). Do: `--rule-dark` (6.5:1) for text links on the page colour, a footer list with targets of 24 pixels or more, and `scroll-padding-top` of the bar's height. Measure again after EDG5, which can change the colours. Find why axe-core passes the footer today, and close that gap in the test. **Paths**: `diya-gl.css:195-206`, `:2769-2780`; the five pages. **Proof**: a browser test that measures the three. **Follows**: EDG5. **Model**: Sonnet. **Size**: ~4 files.
 
 ## Open question for the operator
 
