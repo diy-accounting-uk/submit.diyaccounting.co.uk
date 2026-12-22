@@ -108,7 +108,6 @@ State: pending.
 
 ## Gates
 
-- TS2 is not in the set. From 2026-12-24 00:00Z `npm test` fails on `taxSources.test.js` until TS2 is on `main`; merge `main` into the wave branch when it is.
 - Each submit wave branch, by the integrator: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. W2 changes the nav on every page, so its gate runs every simulator suite.
 - Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict.
 - The submit set branch, on the laptop: the docker build; then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
