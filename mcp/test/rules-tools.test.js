@@ -108,6 +108,18 @@ describe("look_up_rule", () => {
     );
   });
 
+  it("names the licence of the words it quotes once, however many rules match, and not in an answer with no quotation", () => {
+    const attribution =
+      "Contains public sector information licensed under the Open Government Licence v3.0: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+    for (const query of ["accounts due 9 months", "annual investment allowance"]) {
+      const answer = lookUpRule({}, { query });
+      expect(answer.matches.some((match) => match.sources.some((source) => source.quote))).toBe(true);
+      expect(answer.attribution).toBe(attribution);
+      expect(JSON.stringify(answer).split("Open Government Licence")).toHaveLength(2);
+    }
+    expect(lookUpRule({}, { query: "inheritance tax nil rate band" })).not.toHaveProperty("attribution");
+  });
+
   it("answers no match, and says not to give a figure from memory, for a rule it does not hold", () => {
     const answer = lookUpRule({}, { query: "inheritance tax nil rate band" });
     expect(answer.matches).toEqual([]);

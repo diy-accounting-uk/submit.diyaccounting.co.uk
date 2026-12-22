@@ -15,6 +15,11 @@ export const RULE_GUIDANCE =
   "Give the rule as its source states it, with the quote and the link. This is the rule, not advice on " +
   "anyone's own case: for that, send the person to HMRC or Companies House.";
 
+// The attribution that the licence of GOV.UK and legislation.gov.uk text asks for, once in each answer that quotes them.
+export const QUOTE_ATTRIBUTION =
+  "Contains public sector information licensed under the Open Government Licence v3.0: " +
+  "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+
 const NO_MATCH_GUIDANCE =
   "No rule or rate this connector holds matches the words. Say so, and send the person to gov.uk, HMRC or " +
   "Companies House; do not give a figure from memory.";
@@ -81,7 +86,13 @@ export function findRules(query) {
 export function lookUpRule(_session, { query } = {}) {
   if (!query || !query.trim()) throw new Error("query is required: a fact id or the words of a rule or rate");
   const matches = findRules(query).map(answerOf);
-  return { query, matches, guidance: matches.length ? RULE_GUIDANCE : NO_MATCH_GUIDANCE };
+  const quotes = matches.some((match) => match.sources.some((source) => source.quote));
+  return {
+    query,
+    matches,
+    ...(quotes ? { attribution: QUOTE_ATTRIBUTION } : {}),
+    guidance: matches.length ? RULE_GUIDANCE : NO_MATCH_GUIDANCE,
+  };
 }
 
 /**
