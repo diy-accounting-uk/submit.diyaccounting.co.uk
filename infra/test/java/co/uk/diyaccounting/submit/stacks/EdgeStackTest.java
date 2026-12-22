@@ -1316,14 +1316,20 @@ class EdgeStackTest {
 
         int first = patterns.indexOf("/accounting/");
         assertEquals(
-                List.of("/accounting/", "/accounting/index.html", "/accounting/*"), patterns.subList(first, first + 3));
-        assertTrue(first + 2 < patterns.indexOf("*.md"), "order: " + patterns);
+                List.of("/accounting/", "/accounting/index.html", "/accounting/index.html.md", "/accounting/*"),
+                patterns.subList(first, first + 4));
+        assertTrue(first + 3 < patterns.indexOf("*.md"), "order: " + patterns);
         Map<String, Object> defaultBehaviour = (Map<String, Object>) config.get("DefaultCacheBehavior");
         for (String page : List.of("/accounting/", "/accounting/index.html")) {
             Map<String, Object> behaviour = new java.util.HashMap<>(behaviourOf(config, page));
             behaviour.remove("PathPattern");
             assertEquals(defaultBehaviour, behaviour, page);
         }
+        Map<String, Object> markdownOfPage = new java.util.HashMap<>(behaviourOf(config, "/accounting/index.html.md"));
+        Map<String, Object> markdown = new java.util.HashMap<>(behaviourOf(config, "*.md"));
+        markdownOfPage.remove("PathPattern");
+        markdown.remove("PathPattern");
+        assertEquals(markdown, markdownOfPage);
     }
 
     @Test

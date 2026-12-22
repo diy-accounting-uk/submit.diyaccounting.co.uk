@@ -1035,7 +1035,7 @@ public class EdgeStack extends Stack {
                         fraudPreventionHeadersPolicy,
                         apiOriginHeaders,
                         dueCalendarCachePolicy));
-        AccountingBehaviours.addTo(orderedBehaviors, this, props, localBehaviorOptions);
+        AccountingBehaviours.addTo(orderedBehaviors, this, props, localBehaviorOptions, additionalBehaviors);
         orderedBehaviors.putAll(additionalBehaviors);
         infof("Added cached API Gateway behaviors for the public company deadlines lookup and register read");
 

@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import TOML from "@iarna/toml";
 import { isActivityListedInEnvironment } from "../app/services/productCatalog.js";
 import { AREA_PAGES } from "../web/public/widgets/video-pages.js";
+import { pageFileOf } from "./page-file.mjs";
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_PAGES_DIRECTORY = "web/public";
@@ -33,7 +34,7 @@ const URL_BLOCK = /[ \t]*<url>[\s\S]*?<\/url>\n?/g;
 
 function pageOf(urlBlock) {
   const location = /<loc>([^<]+)<\/loc>/.exec(urlBlock)?.[1] ?? "";
-  return new URL(location).pathname.replace(/^\//, "") || "index.html";
+  return pageFileOf(location);
 }
 
 /**

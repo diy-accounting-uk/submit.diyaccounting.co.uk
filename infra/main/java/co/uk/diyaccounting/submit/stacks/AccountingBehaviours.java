@@ -37,17 +37,20 @@ final class AccountingBehaviours {
     private AccountingBehaviours() {}
 
     /**
-     * Adds the three behaviours in the order that CloudFront must match them. The caller adds them
-     * before *.md, which would take a Markdown file under /accounting/. The Accounting page takes the
-     * web behaviour, and the DIYA-GL site's paths take its response headers policy.
+     * Adds the four behaviours in the order that CloudFront must match them. The caller adds them
+     * before *.md, which would take a Markdown file of the DIYA-GL site. The Accounting page takes the
+     * web behaviour and its Markdown copy the site's *.md behaviour, and the DIYA-GL site's paths take
+     * the web behaviour's response headers policy.
      */
     static void addTo(
             Map<String, BehaviorOptions> orderedBehaviors,
             Construct scope,
             EdgeStack.EdgeStackProps props,
-            BehaviorOptions webBehavior) {
+            BehaviorOptions webBehavior,
+            Map<String, BehaviorOptions> siteBehaviors) {
         orderedBehaviors.put("/accounting/", webBehavior);
         orderedBehaviors.put("/accounting/index.html", webBehavior);
+        orderedBehaviors.put("/accounting/index.html.md", siteBehaviors.get("*.md"));
         orderedBehaviors.put(
                 "/accounting/*",
                 diyaGlSiteBehavior(
