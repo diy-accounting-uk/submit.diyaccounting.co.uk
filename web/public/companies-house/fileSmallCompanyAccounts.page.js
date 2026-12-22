@@ -1215,12 +1215,12 @@ function openRevision(module, source, profile, restoreStatus) {
   document.getElementById("formCompanyNumber").textContent = company.companyNumber;
   showDocumentLanguageChoice(profile.jurisdiction);
   // The accounts being revised are the only source of their prior year, not a lookup before them.
-  const typedPriorYear = window.booksImport.emptyPriorYear();
+  const typedPriorYear = window.priorYearColumn.emptyPriorYear();
   if (source.mapped) {
     window.booksImport.fillSmallCompanyFormFromMapped(source.mapped);
     module.fillCarriedOver(source);
   }
-  window.booksImport.showClearedPriorYear(typedPriorYear);
+  window.priorYearColumn.showClearedPriorYear(typedPriorYear);
   toggleSections();
   renderTotals();
   revision = { module, source, restoreStatus };

@@ -16,6 +16,5 @@
   "web/public/companies-house/companySearch.page.js": 2163,
   "web/public/companies-house/fileCompanyTaxReturn.page.js": 4640,
   "web/public/lib/ct600-fields.js": 3995,
-  "web/public/lib/services/hmrc-service.js": 2156,
-  "web/public/widgets/books-import.js": 2028
+  "web/public/lib/services/hmrc-service.js": 2156
 }
