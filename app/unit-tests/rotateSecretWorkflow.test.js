@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "js-yaml";
+import { ROTATABLE_SECRETS } from "../../scripts/rotate-secret-plan.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
@@ -41,11 +42,21 @@ describe.each(["deploy-env-secrets.yml", "rotate-secret.yml"])("%s", (file) => {
 describe("rotate-secret.yml", () => {
   const steps = stepsOf("rotate-secret.yml");
 
-  it("writes one secret, by the name the plan step outputs", () => {
+  it("writes one secret", () => {
     const writes = steps.filter((step) => step.run?.includes("put-secret-with-rotation-tag.sh"));
     expect(writes).toHaveLength(1);
     expect(writes[0].run).toContain('"$AWS_SECRET_NAME" "$SECRET_VALUE"');
-    expect(writes[0].env.SECRET_VALUE).toBe("${{ secrets[steps.plan.outputs.github-secret] }}");
+  });
+
+  it("gives the runner the chosen secret alone, by its own name, for every secret in the rotation table", () => {
+    const write = steps.find((step) => step.run?.includes("put-secret-with-rotation-tag.sh"));
+    const choices = [...write.env.SECRET_VALUE.matchAll(/inputs\.secret == '([^']+)' && secrets\.([A-Z_]+) \|\|/g)].map((match) => [
+      match[1],
+      match[2],
+    ]);
+    expect(choices).toEqual(Object.entries(ROTATABLE_SECRETS).map(([suffix, entry]) => [suffix, entry.githubSecret]));
+    expect(write.env.SECRET_VALUE).toMatch(/\|\| '' \}\}$/);
+    expect(readFileSync(resolve(ROOT, ".github/workflows/rotate-secret.yml"), "utf8")).not.toMatch(/\$\{\{[^}]*secrets\[/);
   });
 
   it("refreshes Cognito only when the plan says so", () => {

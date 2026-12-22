@@ -217,30 +217,30 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `OPERATOR_EMAILS` | secret | Operator email addresses for the deployed environment. | `deploy-env-secrets.yml` |
 | `OPS_APP_ID` | variable | Id of the ops GitHub App. | 5 workflows |
 | `OPS_APP_INSTALLATION_ID` | variable | Installation id of the ops GitHub App. | `deploy-cdk-stack.yml` `deploy-env-image-stack.yml` `deploy-stacks.yml` |
-| `OPS_APP_PRIVATE_KEY` | secret | Private key of the GitHub App that raises alarm issues. | `alarm-customer-lookup.yml` `deploy-env-secrets.yml` `infra-apply.yml` |
+| `OPS_APP_PRIVATE_KEY` | secret | Private key of the GitHub App that raises alarm issues. | `alarm-customer-lookup.yml` `deploy-env-secrets.yml` `infra-apply.yml` `rotate-secret.yml` |
 | `PLUGIN_REPO_DEPLOY_KEY` | secret | SSH deploy key that pushes the plugin repository. | `sync-plugin-repo.yml` |
 
 **Environment ci and prod** (29)
 
 | Name | Kind | Purpose | Read by |
 |------|------|---------|---------|
-| `BING_WEBMASTER_API_KEY` | secret | Bing Webmaster Tools API key. | `deploy-env-secrets.yml` |
-| `COMPANIES_HOUSE_API_KEY` | secret | Companies House API key for company lookup. | `deploy-env-secrets.yml` |
-| `COMPANIES_HOUSE_CLIENT_SECRET` | secret | Companies House OAuth client secret for filing. | `deploy-env-secrets.yml` |
-| `COMPANIES_HOUSE_PRESENTER_CODE` | secret | Companies House presenter authentication code. | `deploy-env-secrets.yml` |
-| `COMPANIES_HOUSE_PRESENTER_ID` | secret | Companies House presenter id. | `deploy-env-secrets.yml` |
-| `GOOGLE_CLIENT_SECRET` | secret | Google sign-in OAuth client secret. | `deploy-env-secrets.yml` |
-| `HMRC_CLIENT_SECRET` | secret | HMRC OAuth client secret for this environment. | `deploy-env-secrets.yml` |
-| `HMRC_SANDBOX_CLIENT_SECRET` | secret | HMRC sandbox OAuth client secret. | 8 workflows |
-| `MCP_MICROSOFT_CLIENT_SECRET` | secret | Secret of the MCP's registered Microsoft 365 Copilot OAuth client. | `deploy-env-secrets.yml` |
-| `MCP_REVIEWER_PASSWORD` | secret | Password of the MCP reviewer account. | `deploy-env-secrets.yml` |
-| `MICROSOFT_CLIENT_SECRET` | secret | Microsoft sign-in OAuth client secret. | `deploy-env-secrets.yml` |
+| `BING_WEBMASTER_API_KEY` | secret | Bing Webmaster Tools API key. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `COMPANIES_HOUSE_API_KEY` | secret | Companies House API key for company lookup. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `COMPANIES_HOUSE_CLIENT_SECRET` | secret | Companies House OAuth client secret for filing. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `COMPANIES_HOUSE_PRESENTER_CODE` | secret | Companies House presenter authentication code. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `COMPANIES_HOUSE_PRESENTER_ID` | secret | Companies House presenter id. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `GOOGLE_CLIENT_SECRET` | secret | Google sign-in OAuth client secret. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `HMRC_CLIENT_SECRET` | secret | HMRC OAuth client secret for this environment. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `HMRC_SANDBOX_CLIENT_SECRET` | secret | HMRC sandbox OAuth client secret. | 9 workflows |
+| `MCP_MICROSOFT_CLIENT_SECRET` | secret | Secret of the MCP's registered Microsoft 365 Copilot OAuth client. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `MCP_REVIEWER_PASSWORD` | secret | Password of the MCP reviewer account. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `MICROSOFT_CLIENT_SECRET` | secret | Microsoft sign-in OAuth client secret. | `deploy-env-secrets.yml` `rotate-secret.yml` |
 | `ORIGIN_VERIFY_SECRET` | secret | Shared value that CloudFront sends to the API origin. | `deploy-env-secrets.yml` |
 | `ORIGIN_VERIFY_SECRET_PREVIOUS` | secret | Earlier origin-verify value, when one is set. | `deploy-env-secrets.yml` |
-| `STRIPE_SECRET_KEY` | secret | Stripe live-mode secret API key. | `deploy-env-secrets.yml` |
-| `STRIPE_TEST_SECRET_KEY` | secret | Stripe test-mode secret API key. | `deploy-env-secrets.yml` |
-| `STRIPE_TEST_WEBHOOK_SECRET` | secret | Stripe test-mode webhook signing secret. | `deploy-env-secrets.yml` |
-| `STRIPE_WEBHOOK_SECRET` | secret | Stripe live-mode webhook signing secret. | `deploy-env-secrets.yml` |
+| `STRIPE_SECRET_KEY` | secret | Stripe live-mode secret API key. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `STRIPE_TEST_SECRET_KEY` | secret | Stripe test-mode secret API key. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `STRIPE_TEST_WEBHOOK_SECRET` | secret | Stripe test-mode webhook signing secret. | `deploy-env-secrets.yml` `rotate-secret.yml` |
+| `STRIPE_WEBHOOK_SECRET` | secret | Stripe live-mode webhook signing secret. | `deploy-env-secrets.yml` `rotate-secret.yml` |
 | `SUBMIT_ACCOUNT_ID` | variable | AWS account id of the environment. | 10 workflows |
 | `SUBMIT_ACTIONS_ROLE_ARN` | variable | AWS role that workflows assume for read and run tasks. | 55 workflows |
 | `SUBMIT_ALARM_TRIAGE_ROLE_ARN` | variable | AWS role for alarm triage reads. | `alarm-remedy-close.yml` `alarm-replay.yml` `alarm-triage.yml` `dashboard-review-nightly.yml` |
@@ -252,13 +252,13 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | `SUBMIT_MARKETING_CERTIFICATE_ARN` | variable | ACM certificate for the marketing site. | `deploy-cdk-stack.yml` `deploy-environment.yml` |
 | `SUBMIT_OPERATOR_NOTIFY_EMAIL` | variable | Address that receives operator notifications. | `deploy-env-image-stack.yml` |
 | `SUBMIT_REGIONAL_CERTIFICATE_ARN` | variable | ACM certificate for the API. | `deploy-env-image-stack.yml` `deploy.yml` `promote-ci-apex.yml` `set-origins.yml` |
-| `TELEGRAM_BOT_TOKEN` | secret | Telegram bot token for operator alerts. | `alarm-customer-lookup.yml` `deploy-env-secrets.yml` |
+| `TELEGRAM_BOT_TOKEN` | secret | Telegram bot token for operator alerts. | `alarm-customer-lookup.yml` `deploy-env-secrets.yml` `rotate-secret.yml` |
 
 **Environment ci** (10)
 
 | Name | Kind | Purpose | Read by |
 |------|------|---------|---------|
-| `COMPANIES_HOUSE_SANDBOX_API_KEY` | secret | Companies House sandbox API key. | `deploy-env-secrets.yml` `deploy.yml` `probe-test.yml` `video-capture.yml` |
+| `COMPANIES_HOUSE_SANDBOX_API_KEY` | secret | Companies House sandbox API key. | 5 workflows |
 | `HMRC_CT_ETS_PASSWORD` | secret | HMRC Corporation Tax gateway password for test filings. | `hmrc-ets-ct600-page.yml` `hmrc-ets-ct600.yml` |
 | `HMRC_CT_ETS_SENDER_ID` | secret | HMRC Corporation Tax gateway sender id for test filings. | `hmrc-ets-ct600-page.yml` `hmrc-ets-ct600.yml` |
 | `HMRC_CT_ETS_UTR` | secret | Company UTR used in HMRC Corporation Tax test filings. | `hmrc-ets-ct600-page.yml` `hmrc-ets-ct600.yml` |
@@ -274,7 +274,7 @@ Values live only in GitHub secrets and AWS Secrets Manager. `secrets-rotation.to
 | Name | Kind | Purpose | Read by |
 |------|------|---------|---------|
 | `PAYPAL_CLIENT_ID` | variable | PayPal client id. | `deploy-env-image-stack.yml` `deploy-env-secrets.yml` |
-| `PAYPAL_CLIENT_SECRET` | secret | PayPal client secret for the donations pull. | `deploy-env-image-stack.yml` `deploy-env-secrets.yml` |
+| `PAYPAL_CLIENT_SECRET` | secret | PayPal client secret for the donations pull. | `deploy-env-image-stack.yml` `deploy-env-secrets.yml` `rotate-secret.yml` |
 | `SUBMIT_COMPANY_BOOK_ID` | variable | Id of the company's own book. | `deploy-env-image-stack.yml` |
 | `SUBMIT_COMPANY_BOOK_OWNER_PREFIX` | variable | Owner key prefix of the company's own book. | `deploy-env-image-stack.yml` |
 <!-- secrets-table:end -->
