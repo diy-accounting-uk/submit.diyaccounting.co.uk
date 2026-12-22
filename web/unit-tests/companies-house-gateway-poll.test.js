@@ -11,6 +11,7 @@ describe("companies-house-gateway-poll", () => {
   let gatewayPoll;
 
   beforeAll(async () => {
+    await import("../public/lib/hmrc-display-format.js");
     await import("../public/lib/companies-house-gateway-poll.js");
     gatewayPoll = window.companiesHouseGatewayPoll;
   });
@@ -47,6 +48,26 @@ describe("companies-house-gateway-poll", () => {
     expect(gatewayPoll.MAX_GATEWAY_POLLS).toBe(1);
     expect(poll).toHaveBeenCalledTimes(1);
     expect(onPending).not.toHaveBeenCalled();
+  });
+
+  test("the acknowledgement gives the time the gateway took the submission as a date and a clock time", () => {
+    const submission = { submissionNumber: "000001", gatewayTimestamp: "2026-12-21T23:46:52.082" };
+    expect(gatewayPoll.acknowledgedText(submission)).toBe(
+      "Submission 000001 accepted by the gateway on 21 December 2026 at 23:46. Waiting for Companies House...",
+    );
+    const [template, values] = gatewayPoll.acknowledgedSentence(submission);
+    expect(template).toBe("Submission {number} accepted by the gateway on {time}. Waiting for Companies House...");
+    expect(values).toEqual({ number: "000001", time: "21 December 2026 at 23:46" });
+  });
+
+  test("the acknowledgement's time reads in Welsh when the site does", () => {
+    window.siteLanguage = { chrome: () => "cy" };
+    try {
+      const [, values] = gatewayPoll.acknowledgedSentence({ submissionNumber: "000001", gatewayTimestamp: "2026-12-21T23:46:52.082" });
+      expect(values.time).toBe("21 Rhagfyr 2026 am 23:46");
+    } finally {
+      delete window.siteLanguage;
+    }
   });
 
   test("the pending note says Companies House is checking the filing and the receipt comes by email", () => {

@@ -1465,13 +1465,7 @@ async function handleSubmitFiling() {
       ...govTestScenarioHeaders,
       ...languageHeaders(),
     });
-    showSubmissionProgress(
-      window.siteText(
-        "ch.accounts.gateway-accepted",
-        "Submission {number} accepted by the gateway at {time}. Waiting for Companies House...",
-      ),
-      { number: submission.submissionNumber, time: submission.gatewayTimestamp },
-    );
+    showSubmissionProgress(...window.companiesHouseGatewayPoll.acknowledgedSentence(submission));
     showView("resultView");
 
     await checkOutcome(submission, { ...govTestScenarioHeaders, ...ownPresenterHeaders() }, payload);

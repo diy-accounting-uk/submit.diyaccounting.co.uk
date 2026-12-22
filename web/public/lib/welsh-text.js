@@ -296,7 +296,7 @@ window.WELSH_TEXT = {
   "ch.accounts.field-share-class-hint":
     "Mae cyfranddaliadau o’r un dosbarth pan fo’r hawliau sydd ynghlwm wrthynt yr un fath ym mhob ffordd.",
   "ch.accounts.file-failed": "Methwyd â ffeilio’r cyfrifon gyda Thŷ’r Cwmnïau.",
-  "ch.accounts.gateway-accepted": "Derbyniodd y porth gyflwyniad {number} am {time}. Wrthi’n aros am Dŷ’r Cwmnïau...",
+  "ch.accounts.gateway-accepted": "Derbyniodd y porth gyflwyniad {number} ar {time}. Wrthi’n aros am Dŷ’r Cwmnïau...",
   "ch.accounts.going-concern-describe": "Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol",
   "ch.accounts.going-concern-required":
     "Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn",

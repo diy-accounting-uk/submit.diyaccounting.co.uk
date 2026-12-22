@@ -13959,8 +13959,8 @@ hash = "ee30a93be3ed"
 cy = '''Methwyd â ffeilio’r cyfrifon gyda Thŷ’r Cwmnïau.'''
 
 [strings."ch.accounts.gateway-accepted"]
-hash = "e775a48a6fad"
-cy = '''Derbyniodd y porth gyflwyniad {number} am {time}. Wrthi’n aros am Dŷ’r Cwmnïau...'''
+hash = "95798a5a70cf"
+cy = '''Derbyniodd y porth gyflwyniad {number} ar {time}. Wrthi’n aros am Dŷ’r Cwmnïau...'''
 
 [strings."ch.accounts.accepted"]
 hash = "7b7f930377b3"

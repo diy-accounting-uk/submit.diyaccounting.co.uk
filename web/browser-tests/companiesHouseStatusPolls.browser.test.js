@@ -51,3 +51,51 @@ test("the accounts page asks for a pending filing's status once in a minute and 
   await page.clock.runFor(60_000);
   expect(await page.evaluate(() => window.statusCalls)).toBe(2);
 });
+
+const FILING_PAGES = [
+  { name: "fileConfirmationStatement", submit: "submitConfirmationStatement", payload: "buildStatementPayload" },
+  { name: "fileMicroEntityAccounts", submit: "submitMicroEntityAccounts", payload: "buildAccountsPayload" },
+  { name: "fileSmallCompanyAccounts", submit: "submitMicroEntityAccounts", payload: "buildAccountsPayload" },
+];
+const ACKNOWLEDGEMENTS = [
+  {
+    language: "English",
+    directory: "",
+    text: "Submission 000001 accepted by the gateway on 21 December 2026 at 23:46. Waiting for Companies House...",
+  },
+  {
+    language: "Welsh",
+    directory: "/cy",
+    text: "Derbyniodd y porth gyflwyniad 000001 ar 21 Rhagfyr 2026 am 23:46. Wrthi’n aros am Dŷ’r Cwmnïau...",
+  },
+];
+
+test.describe("the acknowledgement of a filing Companies House has not decided", () => {
+  test.use({ timezoneId: "Europe/London" });
+
+  for (const filingPage of FILING_PAGES) {
+    for (const { language, directory, text } of ACKNOWLEDGEMENTS) {
+      test(`${filingPage.name} gives the gateway's time as a reader writes it, in ${language}`, async ({ page }) => {
+        await page.clock.install();
+        await serveRealSite(page, {
+          signedIn: true,
+          apiHandler: (url) =>
+            url.pathname === "/api/v1/bundle" ? { bundles: [{ bundleId: "resident-ltd", allocated: true }] } : undefined,
+        });
+        await page.goto(`${SITE_ORIGIN}${directory}/companies-house/${filingPage.name}.html`, { waitUntil: "networkidle" });
+        await declineConsent(page);
+        await page.evaluate(({ submit, payload }) => {
+          // eslint-disable-next-line no-undef -- the page's own view switch, to the view Submit is on
+          showView("previewView");
+          document.getElementById("companyAuthCode").value = "ABC123";
+          window[payload] = () => ({});
+          window[submit] = () =>
+            Promise.resolve({ submissionNumber: "000001", gatewayTimestamp: "2026-12-21T23:46:52.082Z", pollInterval: 30 });
+          document.getElementById("submitFilingBtn").click();
+        }, filingPage);
+
+        await expect(page.locator("#filingResult")).toHaveText(text);
+      });
+    }
+  }
+});

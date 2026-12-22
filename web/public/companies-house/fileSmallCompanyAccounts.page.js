@@ -1013,15 +1013,7 @@ async function handleSubmitFiling() {
     const submission = await window.submitMicroEntityAccounts(accounts, { ...govTestScenarioHeaders, ...languageHeaders() });
     document
       .getElementById("filingResult")
-      .replaceChildren(
-        paragraphWithValues(
-          window.siteText(
-            "ch.accounts.gateway-accepted",
-            "Submission {number} accepted by the gateway at {time}. Waiting for Companies House...",
-          ),
-          { number: submission.submissionNumber, time: submission.gatewayTimestamp },
-        ),
-      );
+      .replaceChildren(paragraphWithValues(...window.companiesHouseGatewayPoll.acknowledgedSentence(submission)));
     showView("resultView");
 
     await checkOutcome(submission, govTestScenarioHeaders);
