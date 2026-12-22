@@ -105,7 +105,7 @@ A table, one row for each DIYA-GL book the person can reach: name, company or bu
 
 ### E. Links
 
-Links in Submit for a signed-in person go to the Accounting area; links that reach a person who is not signed in, or come from a chat assistant (`prepare_vat_return`, the AFJ journey), stay on diya-gl.co.uk. AFJ1 (`PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`) decides its landing with this plan in view.
+Links in Submit for a signed-in person go to the Accounting area; links that reach a person who is not signed in, or come from a chat assistant (`prepare_vat_return`, the AFJ journey), stay on diya-gl.co.uk. AFJ1 (`PLAN_GROWTH_ASSISTANT_JOURNEYS.md`) decides its landing with this plan in view.
 
 ## Decisions for the operator
 
