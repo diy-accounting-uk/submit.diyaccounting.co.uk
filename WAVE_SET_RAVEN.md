@@ -140,8 +140,8 @@ Before the push:
    - SEC16: a dispatch of `restore-drill.yml` on `claude/raven-set`; its summary shows `ci-restore-passes` erased again.
 3. `/auto-merge` with `--merge`: spreadsheets first, then submit at once. Between the two deploys diya-gl.co.uk's save links open a Submit page that does not exist yet. The other order would show Submit's customers the old site with broken paths. diya-gl.co.uk has no known users.
 4. Prod proofs:
-   - EDG1, EDG2, EDG4, EDG6, EDG8, EDG10, EDG11: the ci proofs again on prod, read-only except in the operator's own account.
-   - EDG8: diya-gl.co.uk shows no sign-in; the Pages site answers; `spec.html` redirects to it.
+   - EDG1, EDG2, EDG4, EDG6, EDG10, EDG11: the ci proofs again on prod, read-only except in the operator's own account.
+   - EDG8: passed (2026-12-22 22:10Z): no sign-in control on the start page and three book pages at 1440 and 390 px, no page error, and `spec.html` answers 301 to the Pages site, which answers 200.
    - EDG3: a book that names a company shows it on the Accounting page.
    - TD64, LIC1: the changed pages read on prod.
    - NMK17, NMK18: the four screenshots of the wording fixes again on prod.
