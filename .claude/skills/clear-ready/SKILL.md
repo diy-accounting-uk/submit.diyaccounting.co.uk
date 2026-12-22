@@ -122,7 +122,10 @@ The handover file is `../private.diyaccounting.co.uk/sessions/HANDOVER_SUBMIT.md
 rewritten in place. It lives in the private repository because it holds ids and paths. Commit it
 and push it there after each rewrite.
 
-It holds only what is live now. Keep only what the operator asked for or decided, and the facts of the work. Never list a question or a suggestion that the session raised itself.
+It holds only what is live now and is not on `NEXT.md` (operator, 2026-12-22). A task, an operator step, a
+date or a command that belongs to a board task goes into that task's text on `NEXT.md`, never here. When
+nothing else is live, the file says so in one line. Keep only what the operator asked for or decided, and
+the facts of the work. Never list a question or a suggestion that the session raised itself.
 It has these sections, in this order:
 
 1. **Running.** One entry for each background command, Monitor, sub-agent and wakeup: the label,
@@ -130,10 +133,10 @@ It has these sections, in this order:
    and the full command that starts it again.
 2. **Batches.** One entry for each batch: the repository, branch, worktree and tip, then the
    ordered next steps to its merge and to its proof on prod.
-3. **Operator steps open.** Each step in full, with its URL and its command.
+3. **Operator steps open.** Each step that has no board task, in full, with its URL and its command.
 4. **Scratchpad paths.** The absolute path of each file that a later step needs, and its copy under
    `target/` when one exists.
-5. **First actions for a fresh session.** A numbered list.
+5. **First actions for a fresh session.** A numbered list of what no board task holds.
 
 A fresh session reads the file at its start and does the first actions. It deletes each part it
 has taken over, in a commit in the private repository. A section with nothing live is empty.
