@@ -21,7 +21,7 @@
 
 ## Status
 
-Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). NMK8 and NMK19 are done (2026-12-22, wave set quasar: submit PR #996, spreadsheets PR #265). On `NEXT.md`: NMK17 and NMK18 (on prod since prod-35d13f6; the look proofs remain), and ONMK1 and ONMK2, the operator's two emails that NMK1's count gave (54 of the 57 customer filings before 2026-12-21 00:09Z were typed; private 76119d6). NMK9 is done (2026-12-21). NMK20 and NMK22 are in `PLAN_PRODUCT_USABILITY.md` (operator, 2026-12-22). The Income Tax part (NMK10 to NMK15 and NMK21) is in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` since 2026-12-22. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
+Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). NMK8 and NMK19 are done (2026-12-22, wave set quasar: submit PR #996, spreadsheets PR #265). On `NEXT.md`: NMK17 and NMK18 (on prod since prod-35d13f6; one wording fix each rides in wave set raven). ONMK1 and ONMK2 are done: the operator emailed the 25 people of NMK1's count on 2026-12-22. NMK9 is done (2026-12-21). NMK20 and NMK22 are in `PLAN_PRODUCT_USABILITY.md` (operator, 2026-12-22). The Income Tax part (NMK10 to NMK15 and NMK21) is in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` since 2026-12-22. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
 
 ## The problem
 
@@ -365,7 +365,7 @@ Facts from the earlier options that still hold:
 | NMK18 | A way back to the VAT form from the DIYA-GL book that the form links to (operator, 2026-12-21; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~8 files | none |
 | NMK19 | A receipt's link reaches the account copy of its DIYA-GL book (a book saved to the account gets a new id today; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~5 files | none |
 
-Left: NMK17 and NMK18 (their proofs, on `NEXT.md`), and the emails ONMK1 and ONMK2. NMK20 and NMK22 are in `PLAN_PRODUCT_USABILITY.md`. NMK10 to NMK15 and NMK21 are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md`.
+Left: NMK17 and NMK18 (one wording fix each and its proof, on `NEXT.md`). NMK20 and NMK22 are in `PLAN_PRODUCT_USABILITY.md`. NMK10 to NMK15 and NMK21 are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md`.
 
 ### Overlaps with other plans
 
