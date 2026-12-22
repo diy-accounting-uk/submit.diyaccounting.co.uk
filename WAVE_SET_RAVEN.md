@@ -25,7 +25,7 @@
 
 ## Status
 
-approved 2026-12-22 (operator: `/collab-loop raven`). Every wave is gated. Spreadsheets: pull request #267 (`claude/raven-set` 6359823a4), pushed 2026-12-22 19:51Z. Its checks are green, and it waits for submit. Submit: pull request #997 (`claude/raven-set` 52de8af15), deployed to ci-set1. The first ci deploy (504fcd78b) failed in its publish job, because `publish-llms.mjs` read `/accounting/` as a file; 52de8af15 fixes it, and 659bbd5c9 fixes a system test that wrote to its table before the table was ready. **Every ci proof passed** on 2026-12-22 (21:20Z to 21:35Z). Not pushed: spreadsheets 9f2742225 on `claude/raven-w02`, a steadier contrast test, for the next spreadsheets pull request.
+approved 2026-12-22 (operator: `/collab-loop raven`). Merged on 2026-12-22 21:56Z after every gate and every ci proof passed: spreadsheets PR #267 (023990fc8), then submit PR #997 (36d363cc1). The prod deploys run: spreadsheets 51180076129, submit 51180108527. Left: "Prod proofs" and "After the deploy".
 
 ## The goal
 
@@ -154,7 +154,7 @@ Before the push:
 - `Formula/diya-gl.rb` takes the new homepage when it is generated from that release.
 - Remove the `diya-gl` Cognito app client from `IdentityStack.java`, with its SSM parameter, its outputs and the `--client diya-gl` option of `toggle-cognito-native-auth.js`, in the next set.
 - Sync the changed descriptions of `videos/publish.json` to YouTube (EDG8), with VMF1's limit in `PLAN_GROWTH_YOUTUBE.md` in view.
-- EDG2 brings the footer links of diya-gl.co.uk to 6:1, and shows why axe-core missed them: it cannot measure text over the page's grid background. Take both out of NMK28 in `PLAN_PRODUCT_USABILITY.md` when raven is on `main`.
+- Two commits wait on `claude/raven-w02` for the next set: submit cdb4e11ab (the Accounting page encodes the type of business in an address, so that CodeQL reads it as safe; alert 101 is dismissed as a false positive, operator, 2026-12-22) and spreadsheets 9f2742225 (the embedded pages' contrast test waits until a toast has gone).
 - Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable and `TEST_AUTH_*` secrets, which nothing reads after EDG8.
 
 ## When the set branch fails

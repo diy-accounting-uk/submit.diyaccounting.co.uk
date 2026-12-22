@@ -21,7 +21,7 @@
 
 ## Status
 
-Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). NMK8 and NMK19 are done (2026-12-22, wave set quasar: submit PR #996, spreadsheets PR #265). On `NEXT.md`: NMK17 and NMK18 (on prod since prod-35d13f6; one wording fix each rides in wave set raven). ONMK1 and ONMK2 are done: the operator emailed the 25 people of NMK1's count on 2026-12-22. NMK9 is done (2026-12-21). This plan tracks the VAT form alone: see also `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (Income Tax) and `PLAN_PRODUCT_USABILITY.md` (the usability of the filing pages, the templates and diya-gl.co.uk). NMK4 is on prod, so decision 1's condition for OPAY2 is met.
+Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). NMK8 and NMK19 are done (2026-12-22, wave set quasar: submit PR #996, spreadsheets PR #265). On `NEXT.md`: NMK17 and NMK18 (on prod since prod-35d13f6; the last wording fix of each is on `main` by submit PR #997, with the prod screenshots left). ONMK1 and ONMK2 are done: the operator emailed the 25 people of NMK1's count on 2026-12-22. NMK9 is done (2026-12-21). This plan tracks the VAT form alone: see also `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (Income Tax) and `PLAN_PRODUCT_USABILITY.md` (the usability of the filing pages, the templates and diya-gl.co.uk). NMK4 is on prod, so decision 1's condition for OPAY2 is met.
 
 ## The problem
 
