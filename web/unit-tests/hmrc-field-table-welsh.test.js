@@ -85,6 +85,13 @@ describe("the HMRC figures table with the Welsh choice", () => {
     expect(table.sourceLink("giftAid")).toContain('href="https://www.gov.uk/donating-to-charity/gift-aid"');
   });
 
+  it("credits the quoted definitions in Welsh and links the Welsh text of the licence", () => {
+    const html = table.renderFieldTable(table.taxCalculationRows({}));
+    expect(html).toContain(
+      'Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener" target="_blank">Drwydded Llywodraeth Agored v3.0</a>.',
+    );
+  });
+
   it("marks a field that HMRC named and the catalogue does not know as English", () => {
     const html = table.renderFieldTable(table.allowanceRows({ someNewAllowance: 10 }));
     expect(html).toContain('<span class="field-name" lang="en-GB">Some new allowance</span>');

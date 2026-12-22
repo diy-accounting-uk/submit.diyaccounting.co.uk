@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import prettier from "prettier";
-import { loadSources, formatIsoDate, escapeHtml, sourcesQuoteHtml } from "./tax-sources.mjs";
+import { loadSources, formatIsoDate, escapeHtml, sourcesQuoteHtml, SOURCE_LICENCE_HTML } from "./tax-sources.mjs";
 import { alternateLinksHtml } from "./build-welsh-pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -513,6 +513,7 @@ export function renderCalendarHtml(sources) {
       <div class="form-container">
         <h2>No date yet</h2>
         <ol class="calendar">${undated}</ol>
+        ${SOURCE_LICENCE_HTML}
       </div>
       <p class="tools-link">More free tools are on the <a href="tools.html">Tools</a> page.</p>
     </main>

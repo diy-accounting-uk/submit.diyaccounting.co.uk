@@ -12,6 +12,10 @@
   color: var(--c-ink-muted);
 }
 
+.source-quote:not(:last-child) {
+  margin-bottom: var(--space-3);
+}
+
 .source-quote p {
   margin: 0 0 var(--space-1);
 }

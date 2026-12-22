@@ -101,3 +101,16 @@ export function sourcesQuoteHtml(sources) {
 export function sourceQuoteHtml(source) {
   return sourcesQuoteHtml([source]);
 }
+
+/** The attribution that the licence of GOV.UK and legislation.gov.uk text asks for, once on each page that quotes them. */
+export const SOURCE_LICENCE_HTML =
+  `<p>Contains public sector information licensed under the ` +
+  `<a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noopener">Open Government Licence v3.0</a>.</p>`;
+
+/** The HTML with the attribution after its last source quote; HTML with no source quote stays as it is. */
+export function withSourceLicence(html) {
+  const lastQuote = html.lastIndexOf('<blockquote class="source-quote');
+  if (lastQuote === -1) return html;
+  const end = html.indexOf("</blockquote>", lastQuote) + "</blockquote>".length;
+  return html.slice(0, end) + SOURCE_LICENCE_HTML + html.slice(end);
+}

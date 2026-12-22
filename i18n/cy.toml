@@ -2614,6 +2614,10 @@ cy = '''Cyfraddau a lwfansau treth y DU i bobl hunangyflogedig a chwmnïau, 2025
 hash = "9a1f963d45e6"
 cy = '''Cyfrifiannell cyfraddau'''
 
+[strings."rates.contains-public-sector-information-licensed-under-0773d3"]
+hash = "0773d3399efd"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
+
 # == Site chrome (LANG9) ==
 # ids chrome.*: the header, the nav, the footer and the header widgets, through siteText; add entries below this line.
 
@@ -5246,6 +5250,14 @@ cy = '''Hysbysiad TAW 700/12: sut i lenwi a chyflwyno eich Ffurflen TAW'''
 [strings."widget.field-sources"]
 hash = "add90cd646ca"
 cy = '''Mae’r diffiniadau’n dod o {cited}. Rydym wedi cyfieithu i’r Gymraeg y rhai sydd yn Saesneg yn unig yn y ffynhonnell.'''
+
+[strings."widget.source-licence-name"]
+hash = "02a1d1ed371b"
+cy = '''Drwydded Llywodraeth Agored v3.0'''
+
+[strings."widget.source-licence"]
+hash = "a20bd1ea8769"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan {licence}.'''
 
 [strings."widget.field-key"]
 hash = "f6259fa65fb6"
@@ -23563,7 +23575,7 @@ cy = '''Mae’r adroddiad hwn yn dangos dim ond y rhannau yr oedd Submit eisoes 
 
 [strings."ch.reports.source"]
 hash = "7244aa2c99bf"
-cy = '''Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato. Yn cynnwys gwybodaeth y sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored v3.0.'''
+cy = '''Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato. Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan Drwydded Llywodraeth Agored v3.0.'''
 
 [strings."ch.reports.call-limit"]
 hash = "85944c8b7fd5"
@@ -24376,6 +24388,10 @@ cy = '''Mewngofnodwch i ffeilio gyda Thŷ’r Cwmnïau'''
 [strings."ch-change-ard.sign-in-to-look-up-your-eb0bf2"]
 hash = "eb0bf28eeabf"
 cy = '''Mewngofnodwch i chwilio am eich cwmni a ffeilio gyda Thŷ’r Cwmnïau. Mae’r ffeilio’n cael ei wneud o’ch cyfrif.'''
+
+[strings."ch-change-ard.contains-public-sector-information-licensed-under-880512"]
+hash = "880512ccf253"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
 
 [strings."ch.ard.period"]
 hash = "c72e51fdcb01"
@@ -28353,6 +28369,10 @@ cy = '''Mae Tŷ’r Cwmnïau yn codi’r un ffi am newid enw a ffeilir gan fedda
 hash = "461c3335b923"
 cy = '''Gofyn am y gwasanaeth yr un diwrnod (rydych yn talu £104.12 yn lle £24.69)'''
 
+[strings."ch-change-name.contains-public-sector-information-licensed-under-880512"]
+hash = "880512ccf253"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
+
 [strings."ch.name.service-same-day-paid"]
 hash = "351476d1e5e5"
 cy = '''Gwasanaeth yr un diwrnod: ffi Tŷ’r Cwmnïau £{fee}, rydych yn talu {price}'''
@@ -31285,6 +31305,10 @@ cy = '''cynhyrchu (production) <span class="calendar-date">micro-endid a chwmni 
 [strings."mtd-calendar.web-form-guide-video-e8059b"]
 hash = "e8059b27da61"
 cy = '''<a href="companies-house/fileConfirmationStatement.html" data-activity="file-confirmation-statement">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=OExNkU6FYOE" rel="noopener">Fideo</a> (yn Saesneg)'''
+
+[strings."mtd-calendar.contains-public-sector-information-licensed-under-0773d3"]
+hash = "0773d3399efd"
+cy = '''Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/" rel="noopener">Drwydded Llywodraeth Agored v3.0</a>.'''
 
 [strings."ch.reports.filings.next-accounts"]
 hash = "0243e684a566"

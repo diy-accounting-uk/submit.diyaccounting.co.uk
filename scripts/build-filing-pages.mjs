@@ -28,7 +28,7 @@ import { FREQUENCIES } from "../web/public/lib/vat/penalty-rules.js";
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { CT600_FILES, CT600_NOT_FILED, CT600_NOT_FILED_ELSEWHERE, HMRC_CT_SOFTWARE_LIST } from "../app/services/ct600Scope.js";
 import { alternateLinksHtml } from "./build-welsh-pages.mjs";
-import { formatIsoDate, loadSources, sourceQuoteHtml, sourcesQuoteHtml } from "./tax-sources.mjs";
+import { formatIsoDate, loadSources, sourceQuoteHtml, sourcesQuoteHtml, withSourceLicence } from "./tax-sources.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_DIRECTORY = join(ROOT, "web", "public");
@@ -294,7 +294,7 @@ function renderPageShell(page, mainHtml, scriptsHtml = "") {
 
     <main id="mainContent" class="filing-page">
       <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
-${mainHtml}${page.file === "tools.html" ? "" : `\n      <p class="tools-link">More free tools are on the <a href="tools.html">Tools</a> page.</p>`}
+${withSourceLicence(mainHtml)}${page.file === "tools.html" ? "" : `\n      <p class="tools-link">More free tools are on the <a href="tools.html">Tools</a> page.</p>`}
     </main>
 
     <footer></footer>

@@ -70,8 +70,12 @@ the licence its directory takes in the table above.
   swagger-ui licence text sits beside the vendored files; the API docs page serves them from the site.
 - **Google "G" logo** (`web/public/images/g-logo.png`), used on `web/public/auth/login.html`
   under Google's brand guidelines for a sign-in button. Not licensed onward.
-- **PolicyBee logo** (`web/public/images/policybee-logo.png`), used under the partner
-  arrangement described on `web/public/policybee.html`. Not licensed onward.
+- **Microsoft logo** (`web/public/images/microsoft-logo.svg`), used under Microsoft's identity
+  platform brand guidelines for a sign-in button. Not licensed onward.
+- **PolicyBee logo** (`web/public/images/policybee-logo.png`), used under PolicyBee's affiliate
+  terms. Not licensed onward.
+- **Atkinson Hyperlegible and Arimo fonts** (`web/public/fonts/`), SIL Open Font License 1.1. The
+  licence texts sit beside the files, in `OFL.txt` and `OFL-Arimo.txt`.
 - **Lighthouse (Apache-2.0), Playwright (Apache-2.0, including the React-based UI its HTML
   reporter embeds, MIT) and OWASP ZAP reports** under `web/public/tests/`, generated
   third-party tool output kept for the public test history page.
@@ -80,6 +84,16 @@ the licence its directory takes in the table above.
   [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 - **HMRC form field standards** (`web/public/docs/hmrc-form-field-standards/`), Crown
   copyright, used under the Open Government Licence v3.0.
+- **HMRC material**, Crown copyright, used under the Open Government Licence v3.0: the CT600
+  schema (`fixtures/hmrc-ct600/`), the Transaction Engine samples and replies
+  (`fixtures/hmrc-transaction-engine/`), and the API field descriptions in
+  `web/public/lib/hmrc-field-table.js`.
+- **`.claude/skills/tax-sources/sources/`**: quotations from GOV.UK, Crown copyright, used under
+  the Open Government Licence v3.0.
+- **Libraries in the DIYA-GL engine**: `web/public/lib/books-bundle.js` and the service image
+  include, through `@diy-accounting-uk/diya-gl` (Apache-2.0): JSZip (MIT, taken under the MIT
+  side of its MIT or GPL-3.0 offer), pako (MIT and Zlib), smol-toml (BSD-3-Clause, copyright
+  Squirrel Chat et al.), Ajv (MIT) and @xmldom/xmldom (MIT).
 - **DIYA-GL tax modules** (web/public/lib/diya-gl/tax/), Apache-2.0, copied verbatim from the
   @diy-accounting-uk/diya-gl package named in package.json by scripts/build-rates-page.mjs.
 - **Apache Maven Wrapper** (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`),

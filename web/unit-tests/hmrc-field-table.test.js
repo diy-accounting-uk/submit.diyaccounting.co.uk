@@ -5,7 +5,7 @@
 
 import { describe, it, expect, beforeAll } from "vitest";
 
-describe("hmrc-field-table value column heading", () => {
+describe("hmrc-field-table", () => {
   let table;
 
   beforeAll(async () => {
@@ -28,5 +28,14 @@ describe("hmrc-field-table value column heading", () => {
       { field: "a", label: "A", value: 12.5 },
     ]);
     expect(heading(html)).toBe("Value");
+  });
+
+  it("credits the quoted definitions once under the Open Government Licence, and a table that quotes none not at all", () => {
+    const attribution =
+      'Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="noopener" target="_blank">Open Government Licence v3.0</a>.';
+    const quoted = table.renderFieldTable(table.taxCalculationRows({ incomeTax: { totalIncomeTaxDue: 100 } }));
+    expect(quoted.split(attribution)).toHaveLength(2);
+    expect(quoted).toMatch(/Definitions quoted from .* Contains public sector information/);
+    expect(table.renderFieldTable([{ field: "a", label: "A", value: 12.5 }])).not.toContain("Open Government Licence");
   });
 });

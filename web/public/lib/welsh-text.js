@@ -2565,7 +2565,7 @@ window.WELSH_TEXT = {
   "ch.reports.people.years-year": "Blwyddyn",
   "ch.reports.read-at": "Darllenwyd o Dŷ’r Cwmnïau am {time} ar {date}.",
   "ch.reports.source":
-    "Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato. Yn cynnwys gwybodaeth y sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored v3.0.",
+    "Ffynhonnell: cofrestr Tŷ’r Cwmnïau, a ddarllenwyd am {time} ar {date}. Nid yw Tŷ’r Cwmnïau yn gwirio’r wybodaeth y mae cwmnïau’n ei hanfon ato. Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan Drwydded Llywodraeth Agored v3.0.",
   "ch.reports.status-preview": "Statws: rhagolwg (preview).",
   "ch.reports.status-preview-meaning": "Rhagolwg yw’r adroddiadau: gallwch roi cynnig arnynt yma, a gallant newid.",
   "ch.reports.status-production": "Statws: cynhyrchu (production).",
@@ -5178,6 +5178,8 @@ window.WELSH_TEXT = {
   "widget.source-dividends": "gov.uk: Treth ar ddifidendau",
   "widget.source-gift-aid": "gov.uk: Rhyddhad treth pan fyddwch yn rhoi i elusen",
   "widget.source-individual-calculations": "API Cyfrifiadau Unigol (MTD) 8.0 CThEF",
+  "widget.source-licence": "Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedwyd dan {licence}.",
+  "widget.source-licence-name": "Drwydded Llywodraeth Agored v3.0",
   "widget.source-marriage-allowance": "gov.uk: Lwfans Priodasol",
   "widget.source-vat-notice-700-12": "Hysbysiad TAW 700/12: sut i lenwi a chyflwyno eich Ffurflen TAW",
   "widget.status-and": "a",
