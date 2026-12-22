@@ -62,7 +62,7 @@ Left out:
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
 | tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
 
-The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4 and 99af24879). The VAT form wording of NMK17 and NMK18 is on the branch (f8d72c796), and so is edge (EDG1, 7f93d7f36 and 6c0278427). On the branch too: TD64 (317796e8e), LIC1's notices (3c2784c35, 0a5e21690) and D1 (a1060cecf), TD68 (bacc85e8f, b84e75bb8). **Gate running** since 2026-12-22 16:45Z on b84e75bb8, one part each: units on anvil, Java and lint on bugle, browser 1 to 4 on cyclone, epoch, harbour and indigo, the VAT suites on jasper, the company suites on kestrel (branches `claude/<codename>-gate-<part>-b84e75b`). Results: units, Java, lint, the browser tests (3,667) and the VAT suites pass. The one failure, the size limit of `EdgeStack.java`, is fixed (d5f011598, the same template; its own Java gate passes). Left: the company suites on kestrel. CIS1 is on the branch (a59cd59f6). For the wave gate: `liveImageCheck.test.js` fails on the cloud workers (16 tests, on the base too) and passes on the laptop.
+The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0), erasure (SEC16, bb766d8d4 and 99af24879). The VAT form wording of NMK17 and NMK18 is on the branch (f8d72c796), and so is edge (EDG1, 7f93d7f36 and 6c0278427). On the branch too: TD64 (317796e8e), LIC1's notices (3c2784c35, 0a5e21690) and D1 (a1060cecf), TD68 (bacc85e8f, b84e75bb8). **gated d5f011598** (2026-12-22 17:34Z): the gate ran on b84e75bb8 in eight parts, 20,394 unit and system tests, 892 MCP tests, 785 Java tests, 3,667 browser tests, 20 VAT and 53 company suite tests, lint and the Welsh proof, all passed; d5f011598 adds the size fix of `EdgeStack.java`, with the same template and its own Java gate. CIS1 is on the branch (a59cd59f6). For the wave gate: `liveImageCheck.test.js` fails on the cloud workers (16 tests, on the base too) and passes on the laptop.
 
 **W2**
 
@@ -100,7 +100,7 @@ The five `register-*.xhtml` files are the same bytes in both repositories. Both 
 | landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `infra/main/resources/diya-gl-security-headers.json`, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `web/unit-tests/seo-validation.test.js`, `behaviour-tests/spreadsheets.behaviour.test.js`, the sign-in steps of `.github/workflows/deploy.yml` |
 | offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-diya-gl-bundle.mjs` and the `build-stamp.js` that it writes, `diya-gl-pwa.browser.test.js` |
 
-No file of one batch is in the other. State: started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
+No file of one batch is in the other. State: EDG8's library half landed on `claude/raven-w02` (523a12790). Started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
 
 **W3 (look wave)**
 
@@ -146,6 +146,7 @@ Before the push:
 - The spreadsheets deploy publishes the next `@diy-accounting-uk/diya-gl`, which carries TD64's employee count and EDG8's homepage. Submit pins 1.2.119 in `package.json` and `mcp/package.json`; the pin moves in the next submit pull request, and the count reaches the accounts forms with it.
 - `Formula/diya-gl.rb` takes the new homepage when it is generated from that release.
 - Remove the `diya-gl` Cognito app client from `IdentityStack.java`, with its SSM parameter, its outputs and the `--client diya-gl` option of `toggle-cognito-native-auth.js`, in the next set.
+- Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable and `TEST_AUTH_*` secrets, which nothing reads after EDG8.
 
 ## When the set branch fails
 
