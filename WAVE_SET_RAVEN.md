@@ -25,7 +25,7 @@
 
 ## Status
 
-approved 2026-12-22 (operator: `/collab-loop raven`). Submit: waves 1 and 2 gated, wave 3 building. Spreadsheets: waves 1 and 2 landed, in one gate.
+approved 2026-12-22 (operator: `/collab-loop raven`). Submit: waves 1 and 2 gated, wave 3 building. Spreadsheets: waves 1 and 2 gated, wave 3 building.
 
 ## The goal
 
@@ -79,7 +79,7 @@ EDG6's one comment in `book-store.js` rides in the accounting batch. `books-impo
 |---|---|---|---|
 | look | EDG7: the guide and site screenshots, `visual-review` (the Accounting page empty, with books, with and without Resident Pro, Welsh; the accounts forms after "Change company"; the pages of M1), then `ui-ux-pro-max` | Sonnet | `web/public/guide.page.js`, `web/public/guide.html`, `web/public/lib/guide-journeys.js`, the guide's frames |
 
-State: building since 2026-12-22 18:37Z from a0d4deda0: the pages and the header on flint, the guide and the site screenshots on garnet.
+State: building since 2026-12-22 18:37Z from a0d4deda0: the pages and the header on flint, the guide and the site screenshots on garnet. The pages and the header landed as 58b20301f: 177 screenshots judged, one fail that the set caused, fixed (`../private.diyaccounting.co.uk/engineering/submit/evidence/raven/edg7-look/`). On a0d4deda0 the docker build passes, and the proxy suites `submitVat` and `postVatReturn` pass.
 
 ### spreadsheets
 
@@ -100,7 +100,7 @@ The five `register-*.xhtml` files are the same bytes in both repositories. Both 
 | landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `infra/main/resources/diya-gl-security-headers.json`, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `web/unit-tests/seo-validation.test.js`, `behaviour-tests/spreadsheets.behaviour.test.js`, the sign-in steps of `.github/workflows/deploy.yml` |
 | offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-diya-gl-bundle.mjs` and the `build-stamp.js` that it writes, `diya-gl-pwa.browser.test.js` |
 
-No file of one batch is in the other. State: every task of W1 and W2 is on `claude/raven-w02` d478142a1: EDG2 4b96efb3f, EDG10 a875e0f70, EDG8 523a12790 and 61656c5ff, EDG11 401e5cc0e, and the consent default that refuses advertising storage as Submit's does (d478142a1). **The gate runs on d478142a1** (`claude/raven-w02-d478142`) since 2026-12-22 18:36Z, once for both waves, because W2 holds W1: browser in four parts on jetty, mistral, kelp and husky, and gates, unit, calc and infra on apex. Started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
+No file of one batch is in the other. State: every task of W1 and W2 is on `claude/raven-w02` d478142a1: EDG2 4b96efb3f, EDG10 a875e0f70, EDG8 523a12790 and 61656c5ff, EDG11 401e5cc0e, and the consent default that refuses advertising storage as Submit's does (d478142a1). **gated ff1ac05fe** (2026-12-22 19:28Z), once for both waves, because W2 holds W1: on d478142a1 the browser tier in four parts (954 tests; one failed) and calc (1,235); on ff1ac05fe the gates, unit (14,823) and infra (22 Java tests, synth) tiers. The one failure, a test that held the download page's old words, is fixed as 0a27b6671 (30 tests of that file pass); ff1ac05fe restamps the provenance data. Started 2026-12-22 17:19Z beside W1, on files that W1 leaves free: EDG11 on mistral from EDG2's tip aa90c150e, EDG8's library half on husky from W1's 6a2b03138, EDG8's app half on jetty after EDG10.
 
 **W3 (look wave)**
 
@@ -108,7 +108,7 @@ No file of one batch is in the other. State: every task of W1 and W2 is on `clau
 |---|---|---|---|
 | look | `visual-review` of both modes at 1440, 390 and 320, light and dark, and `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
-State: pending.
+State: building since 2026-12-22 18:54Z from ff1ac05fe, on mistral (`claude/mistral-look-modes`).
 
 ## Gates
 
