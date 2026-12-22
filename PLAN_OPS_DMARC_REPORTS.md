@@ -32,7 +32,7 @@ Support@ received 46 reports from 2026-11-29 to 2026-12-22. They cover 166 messa
 
 ## Problems
 
-1. **The check cannot read GoDaddy's reports.** The run of 2026-12-21 read 20 emails and listed 4 as unreadable. All 4 are from `dmarcreports@secureserver.net`. Their XML declaration uses single quotes (`<?xml version='1.0' encoding='UTF-8'?>`), and happy-dom's parser (`app/lib/xmlDom.js`) answers "Malformed declaration expecting version". With double quotes in the declaration, the same 4 reports parse (tested 2026-12-22).
+1. **The check cannot read GoDaddy's reports.** The run of 2026-12-21 read 20 emails and listed 4 as unreadable. All 4 are from GoDaddy's report sender, at the domain `secureserver.net`. Their XML declaration uses single quotes (`<?xml version='1.0' encoding='UTF-8'?>`), and happy-dom's parser (`app/lib/xmlDom.js`) answers "Malformed declaration expecting version". With double quotes in the declaration, the same 4 reports parse (tested 2026-12-22).
 2. **Nothing tells the operator that a report was not read.** The weekly file lists it under `unreadable`. No metric, alarm or message carries it.
 3. **A failure alert carries no facts.** The operator must open a JSON file in S3 to see what failed.
 4. **Mail that fails both SPF and DKIM raises nothing.** `evaluateReports` counts it as a spoof. Our own mail lands there too when both of its checks fail, because `classifyRow` needs one pass to name the sender.
@@ -67,7 +67,7 @@ Subject: DMARC: 12 of our emails failed, sent by Google Workspace
 
 12 of 87 emails failed DKIM, 14 to 20 December.
 Reported by: Yahoo (9), Microsoft (3)
-Sending server: 209.85.128.41
+Sending server: 203.0.113.41
 Next step: check the Google Workspace DKIM record
 ```
 
