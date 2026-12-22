@@ -174,9 +174,9 @@ to read the handover file.
 With `yes` for a restart, print these steps:
 
 1. Close Claude Code.
-2. In the repository directory, run `claude --continue` to keep the conversation, or `claude` to
-   start a new one.
-3. Type `/iterate` when the loop was running.
+2. In the repository directory, run `./ccode`. It starts a new session, which takes its state from the
+   handover file, `NEXT.md` and git. Never print `claude --continue` or `--resume` (operator, 2026-12-21).
+3. Type the loop's own command when it was running (`/iterate`, or `/loop /collab-loop <set>`).
 
 With `not yet`, print neither. The operator runs what is printed, so a line printed before the
 state is ready drops the work it was meant to wait for. Run `/clear-ready` again when the cause

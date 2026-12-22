@@ -19,7 +19,7 @@
 
 ## Status
 
-Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). On `NEXT.md`: NMK8 (the videos are public and on prod-8a7d532; its visual-review fails and the old ids remain), NMK17 and NMK18 (on `main` by PR #992, 3d4961756a; prod-35d13f6 builds by deploy run 50902398393; NMK18's diya-gl.co.uk half live by spreadsheets PR #263), NMK19 (both halves live, by PR #989 and spreadsheets PR #263; its browser proof remains), and pulsar's remainder of NMK1 (the count of typed filings). NMK9 is done (2026-12-21). Held off the board (operator, 2026-12-21): NMK10 to NMK15 and NMK7's Income Tax picture, until the operator starts them. Extended to Income Tax 2026-12-19. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
+Opened 2026-12-19. NMK1 to NMK7, NMK9 (Submit's part) and NMK16 are on main (submit PR #980 d1523731f, spreadsheets PR #259 2dd01884b; prod deployment prod-d152373, 2026-12-21). On `NEXT.md`: NMK8 (the videos are public and on prod-8a7d532; its visual-review fails and the old ids remain), NMK17 and NMK18 (on `main` by PR #992, 3d4961756a; on prod since prod-35d13f6; NMK18's diya-gl.co.uk half live by spreadsheets PR #263), NMK19 (both halves live, by PR #989 and spreadsheets PR #263; its browser proof remains), and ONMK1 and ONMK2, the operator's two emails that NMK1's count gave (54 of the 57 customer filings before 2026-12-21 00:09Z were typed; private 76119d6). NMK9 is done (2026-12-21). Held off the board (operator, 2026-12-21): NMK10 to NMK15, NMK20 and NMK7's Income Tax picture, until the operator starts them. Extended to Income Tax 2026-12-19. NMK4 is on prod, so decision 1's condition for OPAY2 is met.
 
 ## The problem
 
@@ -469,7 +469,7 @@ Facts from the earlier options that still hold:
 |---|---|---|---|---|
 | HMRC refuses or delays Initiate payment | High while typing stays | High: OPAY1 and PAY7 wait | NMK4 is on prod, so OPAY2's condition (decision 1) is met | NMK4 |
 | HMRC judges the "No" untrue | High: Q1 cites the typed inputs | High: trust, possible loss of integration privileges | Land NMK4 before the answer goes | NMK4 |
-| One of the 13 subscribers stops filing because the boxes no longer take typing | Unknown until NMK1 counts typed filings | High: each is about 8% of paying customers | Route 3 live before NMK4; the picture beside the load button; the customer message (decision 2); route 3 takes the same few figures | NMK3, NMK4, NMK7 |
+| One of the 13 subscribers stops filing because the boxes no longer take typing | 9 active subscribers typed 39 of the 57 customer filings before 2026-12-21 (NMK1's count, private 76119d6) | High: each is about 8% of paying customers | Route 3 live before NMK4; the picture beside the load button; the customer message (decision 2); route 3 takes the same few figures | NMK3, NMK4, NMK7 |
 | A spreadsheet user does not see that their package fills the form | Medium | Medium | The picture names the file and the tab; the re-recorded Excel videos | NMK7, NMK8 |
 | A sparse DIYA-GL book later becomes a full year's records and counts a quarter twice | Medium | High: a wrong VAT return, profit or Company Tax Return | Each total line carries `diya-gl:summary`; "Add lines" replaces a total with its lines; `book-summary-lines` warns; the accounts and the Company Tax Return name each summary line before they derive | NMK3, NMK10 |
 | A sparse book used for year-end accounts has no opening balances and no bank lines | High for a company | High: a wrong balance sheet | The band on the book's views; the opening balance form (DGU22 with AIP4's `setOpeningBalances`) | DGU22 |
@@ -509,6 +509,7 @@ Facts from the earlier options that still hold:
 | NMK17 | The VAT form's two notices become one that names the digital link (operator, 2026-12-21; brief on `NEXT.md`) | submit | Sonnet | ~5 files | none |
 | NMK18 | A way back to the VAT form from the DIYA-GL book that the form links to (operator, 2026-12-21; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~8 files | none |
 | NMK19 | A receipt's link reaches the account copy of its DIYA-GL book (a book saved to the account gets a new id today; brief on `NEXT.md`) | spreadsheets, submit | Opus | ~5 files | none |
+| NMK20 | A receipt's link finds its DIYA-GL book in two more cases: a book opened from the account list gets a new page id, so a receipt filed after that names an id that the account does not hold; and a first save that goes to a near duplicate's id leaves the arriving book's receipt link with nothing. Loading the account copy under its own id would replace a browser copy with unsaved edits, so the rule needs a decision first (found by jetty, `nmk19-proof`, 2026-12-22; read from the code, not reproduced) | spreadsheets | Opus | ~3 files | NMK19 |
 
 Order:
 

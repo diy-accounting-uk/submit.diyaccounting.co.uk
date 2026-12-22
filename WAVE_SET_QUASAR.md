@@ -35,15 +35,11 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 The tasks are in `PLAN_OPS_UPKEEP.md`, which holds their briefs. Neither `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_PULSAR.md` nor `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_QUARTZ.md` carries any of them: pulsar names TD56 and TD57 only as failures that are not its own. No open pull request (#992, #993, #994) changes their files.
 
-- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), and EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata).
-- Spreadsheets, one pull request: TD61, NMK19's proof, and EDG3's client half if the server cannot read the company and the period from the book.
+- Submit, one pull request: TD55, TD58, CMP5F, SEC13, SEC15, TD51, TD56, TD57, TD60 (9 tasks of `PLAN_OPS_UPKEEP.md`), the board tasks LOOK3, YT4, NMK8 and YT3 (the video fixes), REC1 to REC6 (the six recordings), EDG3 of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` (the book metadata), and TD63, added 2026-12-22 (the prior-year figures of the accounts forms).
+- Spreadsheets, one pull request: TD61, NMK19's proof with the fault that it found (a second book in one tab was saved over the first book's account copy), and the register book's notes (`register-wording`). EDG3 needed no client half.
 - Beside, with no pull request:
-  - SEC12: rulesets through `gh api` in root, ledger, private and diya-submit-plugin (operator's decision of 2026-12-19).
   - TD44: the session deletes the `refs/remotes/cloud-*` refs after the set's last landing, because each landing writes new ones. Then the operator runs `git gc --prune=now`.
   - YT10, YT24, YT21: the thumbnail, title and playlist syncs to YouTube, each after its dry run (operator, 2026-12-21: "Yes to all of quartz's").
-  - NMK1: the count of typed VAT filings through the Athena lake, never a table scan, and the email draft for ONMK1.
-  - DGC1: diya-gl 1.2.120 against a cache that 1.2.119 filled.
-  - OWB1: private PR #172 through `/auto-merge`, the `tools/books` pin to diya-gl 1.2.120, the export.
 - These board tasks move here from wave sets pulsar and quartz, whose "After the deploy" steps they were.
 - Left out: none.
 
@@ -79,6 +75,14 @@ No two batches share a source file. `REPORT_CAPABILITIES.md` and the scripts tab
 
 State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, erasure garnet, snapshot harbour, assist indigo, locks jasper, videos cyclone, rec1 kestrel, rec2 lantern, rec3 maple, rec5 nimbus, rec6 onyx, books-meta pebble; donate mistral and receipt jetty (spreadsheets). Integrators: anvil (submit), mistral after TD61 (spreadsheets). Branch: `claude/quasar-w01` in each repository.
 
+Restart state, 2026-12-22 01:05Z. Submit: `claude/quasar-w01` at 80e44f7b23, not on origin; its tree equals `claude/anvil-integrate-rec6`. Spreadsheets: `claude/quasar-w01` at 489811924, nothing landed.
+- Landed (submit): TD55 (0cadf42244, 06ba6e690c), TD58 (66b157d74a), SEC13 (2b783afdeb), SEC15 (0ba5048dbd), EDG3 (b0ebcedc1a), CMP5F (c336ed3a39, 1f98a5bad3), TD51 (f7528d0aa7), the narration level (3908383d45), REC1 (77fa30ebe0), REC3 (ad09881f31), REC5 (89f98c6e20), TD56 (cbf2ebcf88), REC2 (daa13af619), LOOK3, YT4, NMK8, YT3 and REC4 (a2d2470c07), the voice clip names (aaa13a6cf4), the readable gateway time (b74c4cb2c3), TD57 (d690679755), REC6 (80e44f7b23).
+- Building (submit): jasper `td60-b` (TD60 and the VAT refusal messages; ci credentials to about 01:29Z); kestrel `td63`, on `claude/quasar-w01-b74c4cb`; lantern `welsh-filing-date` (dates on the Welsh pages; it also changes `web/public/lib/prior-year-fill.js`, as `td63` does).
+- Then queue the three for anvil, on `claude/anvil-integrate-rec6`, one task each, and after them the rolling gate.
+- Spreadsheets: `td61` (bb096f5e0), `nmk19-proof` (06d5dd394) and `register-wording` (ff3667152) are done and reviewed. mistral has them since 01:05Z, merges the three as `integrate-quasar` and runs the whole router once (about 75 minutes). Prove and sign its three merges when the VERDICT is GREEN.
+- The six recordings wait for the YouTube quota (08:00Z). Their mp4 files are under `docs-out/` of `refs/remotes/cloud-kestrel/claude/kestrel-rec1-b`, `cloud-lantern/claude/lantern-rec2-b`, `cloud-maple/claude/maple-rec3-b`, `cloud-cyclone/claude/cyclone-rec4`, `cloud-nimbus/claude/nimbus-rec5` and `cloud-onyx/claude/onyx-rec6`. TD44 deletes those refs, so it runs after the uploads. Write each new videoId, the sourceRun and pipelineVersion 11 into both `publish.json` copies in one commit, then push. `scripts/youtube-chapters.mjs` gives other chapters than REC3's entry holds; keep the entry's.
+- The branch watcher (`watch-cloud.sh`) stays off: its 32 SSH reads every 90 seconds came with dropped GitHub connections at 00:55Z. The relay is the wake signal. From 01:03Z GitHub's SSH (ports 22 and 443) times out from the laptop, and HTTPS works: run a git command or a loop script through `target/quasar/https.sh <command>`, which sends GitHub's SSH addresses over HTTPS with `gh`'s sign-in for that process alone.
+
 ## Gates
 
 - W1 wave branch (submit), the integrator's rolling gate:
@@ -88,7 +92,7 @@ State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, 
 - Spreadsheets: `npm test` (the router) with a `PASS` verdict, and the unit tier run five times with no empty `donate.html` read (TD61).
 - Set branch, on the laptop before the push, one at a time:
   - `npx vitest --run app/unit-tests/restoreDrillWorkflow.test.js` (macOS);
-  - `npm run test:hmrcAssistBehaviour-proxy` (TD56): 6 of 6;
+  - `npm run test:hmrcAssistBehaviour-proxy` (TD56): the Income Tax test alone passes;
   - `npm run test:fileMicroEntityAccountsBehaviour-proxy` (TD57): 20 of 20;
   - `npm run test:postVatReturnBehaviour-proxy` (TD60): each scenario asserts its own message.
 
@@ -97,6 +101,7 @@ State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, 
 1. Push `claude/quasar-set` in each repository and open one pull request each, with the tasks listed.
 2. ci proofs, inside the ci set's self-destruct delay:
    - SEC13: a dispatch of `codeql.yml` on `claude/quasar-set`, green for `javascript-typescript`, `actions` and `java-kotlin`. Each alert gets a fix or a dismissal with its reason. The fixes ride the round's one fix push.
+   - TD56: on the ci set the VAT form shows no HMRC Assist control, and `npm run test:hmrcAssistBehaviour-ci` passes with the Income Tax test alone.
    - SEC15: a dispatch of `restore-drill.yml` on `claude/quasar-set`. The ci job's summary is true for each table: "not searched" or the count erased again.
 3. `/auto-merge` with `--merge`: the submit PR, then the spreadsheets PR.
 4. Prod proofs:
