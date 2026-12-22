@@ -3,7 +3,7 @@
 
 // @capability CH-25 Fill the accounts forms' prior year from the last filed accounts
 // - **Use when:** an accounts form has looked up a company and its prior-year column is to start from the accounts the register already holds.
-// - **Does:** the last-accounts route finds the register's newest set of accounts, fetches its iXBRL document through the Document API and maps it with diya-gl's mapIxbrlAccounts for either regime. prior-year-fill.js puts each figure into the open form's prior-year field for that line where the field is empty, says how many it placed and which lines it left empty, names the other accounts form when the last accounts were of the other type, and says why nothing was filled for accounts filed on paper, with no iXBRL document, over the size limit, unreadable, or for a company with none. A prior year whose capital and reserves differ from share capital plus the profit and loss account is named with the line to correct. It never runs on a revision and never overwrites a figure already entered.
+// - **Does:** the last-accounts route finds the register's newest set of accounts, fetches its iXBRL document through the Document API and maps it with diya-gl's mapIxbrlAccounts for either regime. prior-year-fill.js puts each figure into the open form's prior-year field for that line where the field is empty, says how many it placed and which lines it left empty, names the other accounts form when the last accounts were of the other type, and says why nothing was filled for accounts filed on paper, with no iXBRL document, over the size limit, unreadable, or for a company with none. A prior year whose capital and reserves differ from share capital plus the profit and loss account is named with the line to correct. It never runs on a revision, never overwrites a figure already entered, and fills nothing once a loaded book or document holds the prior year; a lookup first clears the figures an earlier lookup placed.
 // - **Run:** look up a company on `companies-house/fileMicroEntityAccounts.html` or `companies-house/fileSmallCompanyAccounts.html`; `GET /api/v1/companies-house/company/{companyNumber}/last-accounts`
 // - **Entry:** `web/public/lib/prior-year-fill.js:fillPriorYear`; `app/services/companiesHouseLastAccounts.js:readLastAccounts`; `app/functions/companies-house/companiesHouseLastAccountsGet.js:ingestHandler`
 // - **Files:** web/public/lib/prior-year-fill.js, app/services/companiesHouseLastAccounts.js, app/functions/companies-house/companiesHouseLastAccountsGet.js, web/unit-tests/prior-year-fill.test.js, app/unit-tests/services/companiesHouseLastAccounts.test.js, app/unit-tests/fixtures/filed-accounts/, web/browser-tests/accountsPriorYearFill.browser.test.js
@@ -67,11 +67,33 @@ function shownPriorFields(doc) {
 // A field no one has filled: empty, or still holding the value the page starts it with.
 const isUntouched = (input) => input.value.trim() === "" || input.value === input.defaultValue;
 
+// Whether a field still holds the figure a source put there: the register ("filed"), or a book or
+// document the reader loaded ("loaded"). A figure typed over it is the reader's own.
+const holdsFigureFrom = (input, source) =>
+  input.dataset.priorYearSource === source &&
+  input.value.trim() !== "" &&
+  input.value.replaceAll(",", "") === input.dataset.priorYearFigure;
+
+const priorYearFields = (doc) => Array.from(doc.querySelectorAll('input[id^="prior"], #averageEmployeesPriorYear'));
+
+// Whether another source holds the prior year, a loaded book or document or the accounts being revised:
+// the column then takes nothing from the register.
+const isPriorYearTaken = (doc) =>
+  doc.getElementById("revisionSection")?.hidden === false || priorYearFields(doc).some((input) => holdsFigureFrom(input, "loaded"));
+
+// The figures an earlier lookup placed go before the next one's, which can be another company's.
+function clearFiledFigures(doc) {
+  for (const input of priorYearFields(doc).filter((field) => holdsFigureFrom(field, "filed"))) {
+    input.value = input.defaultValue;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
 /**
  * Put each mapped figure into the form's prior-year field for its line, and the average number of
  * employees into the previous period's count, where the form has the field and no one has filled it.
- * A figure with no field, or a field already filled, is left alone. Each field filled is marked as
- * holding a figure from the filed accounts, so a book read later keeps it where the book has none.
+ * A figure with no field, or a field already filled, is left alone. Each field filled is marked with
+ * the figure from the filed accounts, so that a book read later tells it from one someone typed.
  * @param {{balanceSheet: object, profitAndLoss: {figures: object}|null, averageEmployees?: number|null}} accounts - the route's mapped accounts
  * @param {Document} doc
  * @returns {string[]} the ids of the fields filled
@@ -96,7 +118,9 @@ export function placeFigures(accounts, doc) {
     placed.push(employees.id);
   }
   placed.forEach((id) => {
-    doc.getElementById(id).dataset.priorYearSource = "filed";
+    const input = doc.getElementById(id);
+    input.dataset.priorYearSource = "filed";
+    input.dataset.priorYearFigure = input.value.replaceAll(",", "");
   });
   return placed;
 }
@@ -263,10 +287,12 @@ async function capitalAndReservesNote(doc) {
  *   readProfile: (companyNumber: string) => Promise<{accountsNextPeriodStart?: string}>}} options
  */
 export async function fillPriorYear({ companyNumber, form, note, doc, search, welsh, fetchLastAccounts, readProfile }) {
+  if (isPriorYearTaken(doc)) return;
   note.hidden = true;
   note.replaceChildren();
   for (const earlier of doc.querySelectorAll(".prior-year-source")) earlier.remove();
   if (isRevision(search)) return;
+  clearFiledFigures(doc);
   const response = await fetchLastAccounts(companyNumber);
   if (response.status === 403) return;
   const paragraphs = [];
@@ -305,10 +331,12 @@ export async function fillPriorYear({ companyNumber, form, note, doc, search, we
       } else if (dayAfter(set.madeUpDate) !== nextPeriodStart) {
         paragraphs.push(yearGapNote(set.madeUpDate, nextPeriodStart, companyNumber, welsh, doc));
       } else {
+        if (isPriorYearTaken(doc)) return;
         paragraphs.push(...(await placedNotes(accounts, set, form, doc)));
       }
     }
   }
+  if (isPriorYearTaken(doc)) return;
   paragraphs.forEach((content) => {
     const paragraph = doc.createElement("p");
     paragraph.append(content);

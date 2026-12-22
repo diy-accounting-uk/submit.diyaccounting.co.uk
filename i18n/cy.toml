@@ -28081,13 +28081,13 @@ cy = '''Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ
 hash = "b179a9f66706"
 cy = '''Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.'''
 
-[strings."widget.books-prior-employees-filed"]
-hash = "d6fdd0c009f6"
-cy = '''Mae nifer y gweithwyr yn y cyfnod blaenorol yn aros fel y mae’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau yn ei nodi.'''
+[strings."widget.books-prior-source"]
+hash = "e01b936a4a54"
+cy = '''Ffigurau’r llynedd: o {file}.'''
 
-[strings."widget.books-small-prior-kept-filed"]
-hash = "68b1082e0225"
-cy = '''Mae’r rhain yn cadw’r ffigurau o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau: {fields}.'''
+[strings."widget.books-prior-none"]
+hash = "72e48959e045"
+cy = '''Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.'''
 
 [strings."widget.books-line-part"]
 hash = "af385f2ef235"

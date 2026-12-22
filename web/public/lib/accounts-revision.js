@@ -707,7 +707,7 @@ function taxNoteOf(document, periodEnd) {
 
 // The employees note's count for the previous period: the undimensioned count over a period that ends
 // before this one. null when the document states none.
-function priorAverageEmployeesOf(document, periodEnd) {
+export function priorAverageEmployeesOf(document, periodEnd) {
   for (const { contextRef, value } of figuresOf(document, "core:AverageNumberEmployeesDuringPeriod")) {
     const context = new RegExp(`<xbrli:context id="${contextRef}">([\\s\\S]*?)</xbrli:context>`).exec(document)?.[1] ?? "";
     const end = /<xbrli:endDate>([^<]+)</.exec(context)?.[1];

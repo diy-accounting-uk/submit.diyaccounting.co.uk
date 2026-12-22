@@ -840,10 +840,13 @@ function openRevision(module, source, profile, restoreStatus) {
   document.getElementById("formCompanyName").textContent = company.companyName;
   document.getElementById("formCompanyNumber").textContent = company.companyNumber;
   showDocumentLanguageChoice(profile.jurisdiction);
+  // The accounts being revised are the only source of their prior year, not a lookup before them.
+  const typedPriorYear = window.booksImport.emptyPriorYear();
   if (source.mapped) {
     window.booksImport.fillMicroEntityFormFromMapped(source.mapped);
     module.fillCarriedOver(source);
   }
+  window.booksImport.showClearedPriorYear(typedPriorYear);
   applyFirstAccountsRule();
   revision = { module, source, restoreStatus };
   module.showRevisionSection(revisionElements(), source);
