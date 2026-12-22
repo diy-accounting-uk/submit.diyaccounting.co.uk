@@ -58,7 +58,7 @@ Left out:
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
 | tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
 
-The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226).
+The accounts and notices batches both append to `i18n/cy.toml`; the integrator joins them and rebuilds. State: building, dispatched 2026-12-22 from e3f873a55 (`claude/raven-w01`): edge on bugle, nightly then erasure on epoch, accounts on cyclone, notices on dusk, tokens on a local agent (`claude/raven-w01-tokens`); the integrator is anvil. Landed: nightly (TD67, 03fd7b226), tokens (TD65, 07b5eccc5 and 3f8979de0).
 
 **W2**
 
@@ -87,7 +87,7 @@ State: pending.
 | register | TD64 (the engine's part), then LIC1's D1 for P4 | Sonnet | `app/lib/ixbrl-accounts.js`, `app/lib/ixbrl-summary-book.js`, `app/test/fixtures/ixbrl/`, `app/test/ixbrl-*.test.js`, the tests that quote the fixtures |
 | licence | LIC1's P-1 to P-4 | Sonnet | `NOTICE`, `LICENSING.md`, `references.html`, `articles/time-to-pay.md` and `.html` |
 
-The five `register-*.xhtml` files are the same bytes in both repositories. Both D1 briefs carry one table of made-up names, numbers and addresses, so the files stay the same. State: building, dispatched 2026-12-22 from cf81c4b89 (`claude/raven-w01`): modes on jetty, register on kelp, licence on mistral; the integrator is apex.
+The five `register-*.xhtml` files are the same bytes in both repositories. Both D1 briefs carry one table of made-up names, numbers and addresses, so the files stay the same. State: building, dispatched 2026-12-22 from cf81c4b89 (`claude/raven-w01`): modes on jetty, register on kelp, licence on mistral; the integrator is apex. On the branch: `favicon.svg` tracked for TD65's check (d17c5280a).
 
 **W2**
 
@@ -134,6 +134,7 @@ Before the push:
    - EDG3: a book that names a company shows it on the Accounting page.
    - TD64, LIC1: the changed pages read on prod.
    - TD67: a dispatch of `dashboard-review-nightly.yml` on `main` commits a verified report. It needs only the merge.
+   - TD65: a dispatch of `listings-check.yml` on `main` passes, after the merge of both repositories.
 
 ## After the deploy
 
