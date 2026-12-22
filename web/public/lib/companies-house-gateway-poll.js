@@ -46,6 +46,21 @@
     return submission.pollInterval !== 0;
   }
 
+  // The sentence shown once the gateway takes a submission, while its first status check waits, with
+  // the time it took it in the reader's words. Needs hmrc-display-format.js on the page.
+  function acknowledgedSentence({ submissionNumber, gatewayTimestamp }) {
+    return [
+      siteText("ch.accounts.gateway-accepted", "Submission {number} accepted by the gateway on {time}. Waiting for Companies House..."),
+      { number: submissionNumber, time: window.HmrcDisplayFormat.formatDateTime(gatewayTimestamp) },
+    ];
+  }
+
+  // acknowledgedSentence's sentence with its values in place, for a page that shows it as plain text.
+  function acknowledgedText(submission) {
+    const [text, values] = acknowledgedSentence(submission);
+    return text.replace(/\{([a-z]+)\}/g, (whole, name) => (name in values ? String(values[name]) : whole));
+  }
+
   // What a reader is told when the polls end with the filing still being checked.
   function pendingNote(submission) {
     if (!mayCheckAgain(submission)) {
@@ -130,6 +145,8 @@
 
   window.companiesHouseGatewayPoll = {
     pollGatewayUntilSettled,
+    acknowledgedSentence,
+    acknowledgedText,
     pendingNote,
     checkFailedNote,
     mayCheckAgain,

@@ -1912,10 +1912,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### CH-25 Fill the accounts forms' prior year from the last filed accounts
 
 - **Use when:** an accounts form has looked up a company and its prior-year column is to start from the accounts the register already holds.
-- **Does:** the last-accounts route finds the register's newest set of accounts, fetches its iXBRL document through the Document API and maps it with diya-gl's mapIxbrlAccounts for either regime. prior-year-fill.js puts each figure into the open form's prior-year field for that line where the field is empty, says how many it placed and which lines it left empty, names the other accounts form when the last accounts were of the other type, and says why nothing was filled for accounts filed on paper, with no iXBRL document, over the size limit, unreadable, or for a company with none. A prior year whose capital and reserves differ from share capital plus the profit and loss account is named with the line to correct. It never runs on a revision and never overwrites a figure already entered.
+- **Does:** the last-accounts route finds the register's newest set of accounts, fetches its iXBRL document through the Document API and maps it with diya-gl's mapIxbrlAccounts for either regime. prior-year-fill.js puts each figure into the open form's prior-year field for that line where the field is empty, says how many it placed and which lines it left empty, names the other accounts form when the last accounts were of the other type, and says why nothing was filled for accounts filed on paper, with no iXBRL document, over the size limit, unreadable, or for a company with none. A prior year whose capital and reserves differ from share capital plus the profit and loss account is named with the line to correct. It never runs on a revision, never overwrites a figure already entered, and fills nothing once a loaded book or document holds the prior year; a lookup first clears the figures an earlier lookup placed.
 - **Run:** look up a company on `companies-house/fileMicroEntityAccounts.html` or `companies-house/fileSmallCompanyAccounts.html`; `GET /api/v1/companies-house/company/{companyNumber}/last-accounts`
 - **Entry:** `web/public/lib/prior-year-fill.js:fillPriorYear`; `app/services/companiesHouseLastAccounts.js:readLastAccounts`; `app/functions/companies-house/companiesHouseLastAccountsGet.js:ingestHandler`
-- **Files:** web/public/lib/prior-year-fill.js, app/services/companiesHouseLastAccounts.js, app/functions/companies-house/companiesHouseLastAccountsGet.js, web/unit-tests/prior-year-fill.test.js, app/unit-tests/services/companiesHouseLastAccounts.test.js, app/unit-tests/fixtures/filed-accounts/, web/browser-tests/accountsPriorYearFill.browser.test.js
+- **Files:** web/public/lib/prior-year-fill.js, web/public/lib/prior-year-column.js, app/services/companiesHouseLastAccounts.js, app/functions/companies-house/companiesHouseLastAccountsGet.js, web/unit-tests/prior-year-fill.test.js, app/unit-tests/services/companiesHouseLastAccounts.test.js, app/unit-tests/fixtures/filed-accounts/, web/browser-tests/accountsPriorYearFill.browser.test.js
 - **Keywords:** prior year, comparatives, last filed accounts, last year's figures, Document API, iXBRL, mapIxbrlAccounts, prefill accounts
 - **Related:** CH-07, CH-08, CH-24
 
@@ -5080,7 +5080,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** operatorSnapshotPublish.js reads the analytics views behind the eight one-stop objectives. Its handler writes one JSON snapshot per environment, with trailing 30/90-day windows, value, trend and deep link, to s3://<lake>/snapshots/<env>/latest.json. OperatorSnapshotPublish.java provisions the Lambda and its own EventBridge rule inside AnalyticsStack.
 - **Run:** no command; see Does and Entry
 - **Entry:** `app/functions/analytics/operatorSnapshotPublish.js:handler`
-- **Files:** app/functions/analytics/operatorSnapshotPublish.js, app/unit-tests/analytics/operatorSnapshotPublish.test.js, app/lib/operatorSnapshot/integrationsSection.js, app/unit-tests/lib/operatorSnapshot/integrationsSection.test.js, app/lib/operatorSnapshot/dataSection.js, app/unit-tests/lib/operatorSnapshot/dataSection.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/OperatorSnapshotPublish.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/OperatorSnapshotPublishTest.java
+- **Files:** app/functions/analytics/operatorSnapshotPublish.js, app/unit-tests/analytics/operatorSnapshotPublish.test.js, app/lib/operatorSnapshot/dailyChartDefinitions.js, app/lib/operatorSnapshot/chartSql.js, app/lib/operatorSnapshot/activityCharts.js, app/lib/operatorSnapshot/integrationCharts.js, app/lib/operatorSnapshot/conversionCharts.js, app/lib/operatorSnapshot/costCharts.js, app/lib/operatorSnapshot/retentionCharts.js, app/lib/operatorSnapshot/visitorCharts.js, app/unit-tests/analytics/operatorSnapshotPublishDailyCharts.test.js, app/unit-tests/analytics/operatorSnapshotPublishActivityCharts.test.js, app/unit-tests/analytics/operatorSnapshotPublishConversionCharts.test.js, app/unit-tests/analytics/operatorSnapshotPublishCostCharts.test.js, app/unit-tests/analytics/operatorSnapshotPublishRetentionCharts.test.js, app/lib/operatorSnapshot/integrationsSection.js, app/unit-tests/lib/operatorSnapshot/integrationsSection.test.js, app/lib/operatorSnapshot/dataSection.js, app/unit-tests/lib/operatorSnapshot/dataSection.test.js, infra/main/java/co/uk/diyaccounting/submit/stacks/analytics/OperatorSnapshotPublish.java, infra/test/java/co/uk/diyaccounting/submit/stacks/analytics/OperatorSnapshotPublishTest.java
 - **Keywords:** operator snapshot, one-stop objectives, trailing window, trend, deep link, nightly publish, dashboard snapshot, integrations tab, api call graphs, data tab, item counts
 - **Related:** DATA-19, DATA-24
 
@@ -6316,11 +6316,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### DEV-26 Enforce Claude Code conventions via rules and hooks
 
 - **Use when:** a Claude session writes Lambda, CDK or test code, or pushes to main.
-- **Does:** lambda-functions.md, cdk-infrastructure.md and testing.md document the handler, stack and test-naming patterns Claude sessions follow. guard-main-push.sh is a PreToolUse hook that blocks a git push to main unless every file changed is Markdown or PR-reviewed. add-references.md is a slash command that adds inline citation references to spreadsheets-site articles, sourced from GOV.UK pages via references.toml.
-- **Run:** `/add-references`
-- **Entry:** `app/http-simulator/index.js:startSimulator`; `.claude/hooks/guard-main-push.sh`; `.claude/commands/add-references.md`
-- **Files:** .claude/rules/lambda-functions.md, .claude/rules/cdk-infrastructure.md, .claude/rules/testing.md, .claude/hooks/guard-main-push.sh, .claude/commands/add-references.md
-- **Keywords:** claude rules, pretooluse hook, guard main push, lambda naming, cdk naming, test naming, add-references command, citation references
+- **Does:** lambda-functions.md, cdk-infrastructure.md and testing.md document the handler, stack and test-naming patterns Claude sessions follow. guard-main-push.sh is a PreToolUse hook that blocks a git push to main unless every file changed is Markdown or PR-reviewed.
+- **Run:** the hook runs on each `git push`; the rules load with the files that they name
+- **Entry:** `app/http-simulator/index.js:startSimulator`; `.claude/hooks/guard-main-push.sh`
+- **Files:** .claude/rules/lambda-functions.md, .claude/rules/cdk-infrastructure.md, .claude/rules/testing.md, .claude/hooks/guard-main-push.sh
+- **Keywords:** claude rules, pretooluse hook, guard main push, lambda naming, cdk naming, test naming
 - **Related:** DEV-27
 
 ### Claude Code delivery-cycle skills (DEV)
@@ -7572,7 +7572,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - add-bundle: [BILL-01](#bill-01-grant-a-bundle-to-a-user)
 - add-on: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
 - add-ons: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
-- add-references command: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - add_client: [MCP-08](#mcp-08-manage-practice-clients-and-hmrc-agent-authorisation)
 - addinitscript: [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video)
 - addsaleline: [SS-04](#ss-04-apply-book-edits-and-derivations)
@@ -7988,7 +7987,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cis: [SITE-22](#site-22-source-and-publish-sourced-tax-facts), [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - cis benchmark: [OPS-121](#ops-121-provision-the-security-baseline-stack)
 - cis deductions: [HMRC-44](#hmrc-44-manage-a-subcontractors-cis-deductions-for-income-tax)
-- citation references: [DEV-26](#dev-26-enforce-claude-code-conventions-via-rules-and-hooks)
 - claim check: [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks)
 - claim slot: [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot)
 - class 4 nic: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments)

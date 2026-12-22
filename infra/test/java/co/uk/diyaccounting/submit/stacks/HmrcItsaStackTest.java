@@ -85,6 +85,21 @@ class HmrcItsaStackTest {
                         + " charges a token on success and must be granted dynamodb:UpdateItem on the bundles table");
     }
 
+    private static Stream<String> assistAcknowledgeWorkerFunctionNames() {
+        return Stream.of(
+                SHARED_NAMES.hmrcItsa.hmrcVatAssistAcknowledgePostWorkerLambdaFunctionName,
+                SHARED_NAMES.hmrcItsa.hmrcItsaAssistAcknowledgePostWorkerLambdaFunctionName);
+    }
+
+    @ParameterizedTest
+    @MethodSource("assistAcknowledgeWorkerFunctionNames")
+    void assistAcknowledgeWorkerCanUpdateTheStoredReceipt(String workerFunctionName) {
+        assertTrue(
+                BundlesTableIamAssertions.lambdaRoleCanUpdateTable(TEMPLATE, workerFunctionName, "env-receipts"),
+                "worker Lambda " + workerFunctionName
+                        + " stamps the stored receipt and must be granted dynamodb:UpdateItem on the receipts table");
+    }
+
     // CloudFormation refuses a stack past 500 resources and this stack sits within a few of it.
     // The integration calls grant joins each Lambda's existing role policy, so it adds no resource.
     @Test

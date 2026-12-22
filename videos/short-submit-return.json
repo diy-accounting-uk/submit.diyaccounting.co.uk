@@ -224,7 +224,8 @@
           "caption": "Start a return for it.",
           "instruction": "Choose Submit return beside the open period.",
           "headline": "Start the return",
-          "keyWord": "Start"
+          "keyWord": "Start",
+          "frame": { "step": 0, "rows": [246, 592] }
         },
         {
           "action": "await",
@@ -306,7 +307,8 @@
           "caption": "Save them as a DIYA-GL book in this browser.",
           "instruction": "Choose Save the book.",
           "headline": "Save the book",
-          "keyWord": "Save"
+          "keyWord": "Save",
+          "frame": { "step": 14 }
         },
         {
           "action": "await",
@@ -321,7 +323,8 @@
           "caption": "File them with DIY Accounting Submit.",
           "instruction": "Choose File with DIY Accounting Submit. The VAT form opens with the nine boxes filled.",
           "headline": "File with DIY Accounting Submit",
-          "keyWord": "File"
+          "keyWord": "File",
+          "frame": { "step": 18 }
         },
         {
           "action": "await",
@@ -375,7 +378,8 @@
           "caption": "Then submit it to HMRC.",
           "headline": "Submit to HMRC",
           "keyWord": "Submit",
-          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations."
+          "instruction": "Choose Submit VAT return, then sign in to HMRC and give permission again, because sending a return needs a wider grant than reading obligations.",
+          "frame": { "atMs": 94100, "run": "50837048213" }
         }
       ]
     },

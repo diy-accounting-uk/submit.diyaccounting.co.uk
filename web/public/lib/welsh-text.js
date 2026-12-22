@@ -296,7 +296,7 @@ window.WELSH_TEXT = {
   "ch.accounts.field-share-class-hint":
     "Mae cyfranddaliadau o’r un dosbarth pan fo’r hawliau sydd ynghlwm wrthynt yr un fath ym mhob ffordd.",
   "ch.accounts.file-failed": "Methwyd â ffeilio’r cyfrifon gyda Thŷ’r Cwmnïau.",
-  "ch.accounts.gateway-accepted": "Derbyniodd y porth gyflwyniad {number} am {time}. Wrthi’n aros am Dŷ’r Cwmnïau...",
+  "ch.accounts.gateway-accepted": "Derbyniodd y porth gyflwyniad {number} ar {time}. Wrthi’n aros am Dŷ’r Cwmnïau...",
   "ch.accounts.going-concern-describe": "Disgrifiwch yr ansicrwydd perthnasol yn y datganiad busnes gweithredol",
   "ch.accounts.going-concern-required":
     "Dywedwch a all y cwmni barhau am o leiaf 12 mis o’r diwrnod y mae’r cyfarwyddwyr yn cymeradwyo’r cyfrifon hyn",
@@ -1845,7 +1845,7 @@ window.WELSH_TEXT = {
   "ch.filing.ct-status-utr": "Cyfeirnod Unigryw y Trethdalwr",
   "ch.filing.ct-status-warning":
     "Peidiwch â’i ffeilio eto tra mae’n aros: byddai Ffurflen newydd ar gyfer y cwmni a’r cyfnod hwn yn mynd i CThEF ochr yn ochr â’r Ffurflen ag ID cydberthyniad {id}.",
-  "ch.filing.ct-status-you-asked": "Gofynnoch i CThEF am ",
+  "ch.filing.ct-status-you-asked": "Gofynnoch i CThEF ar ",
   "ch.filing.load-failed": "Nid oeddem yn gallu llwytho’r ffeilio hwn. Ewch yn ôl i’ch derbynebau a rhoi cynnig arall arni.",
   "ch.filing.no-comparatives-why":
     "Cafodd y cyfrifon hyn eu ffeilio heb ffigurau’r flwyddyn flaenorol, y mae cyfrifon yn eu dangos oni bai mai cyfrifon cyntaf y cwmni ydynt. Mae’r wefan hon yn darllen y flwyddyn flaenorol yn ôl i ddiwygio cyfrifon, felly ni ellir eu diwygio yma.",
@@ -1874,7 +1874,7 @@ window.WELSH_TEXT = {
   "ch.filing.status-sent": "Anfonwyd",
   "ch.filing.status-warning":
     "Peidiwch â’i ffeilio eto tra mae’n aros: byddai ffeilio newydd ar gyfer y cwmni a’r cyfnod hwn yn mynd i Dŷ’r Cwmnïau ochr yn ochr â chyflwyniad {number}.",
-  "ch.filing.status-you-asked": "Gofynnoch i Dŷ’r Cwmnïau am ",
+  "ch.filing.status-you-asked": "Gofynnoch i Dŷ’r Cwmnïau ar ",
   "ch.first-accounts.first":
     "Dyma gyfrifon cyntaf y cwmni: mae’r cyfnod yn dechrau ar y diwrnod y cafodd ei gorffori, {date}, felly nid oes blwyddyn flaenorol.",
   "ch.first-accounts.prior-year-shown":
@@ -4740,6 +4740,7 @@ window.WELSH_TEXT = {
   "vat-penalties.status-posted": "Wedi’i godi",
   "vat-penalties.threshold": "Trothwy pwyntiau cosb",
   "vat-read.status-sandbox-text": "Mae hyn yn darllen gwasanaeth prawf CThEF, nid eich cofnodion go iawn.",
+  "vat-submit.already-submitted": "Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.",
   "vat-submit.assist-failure-sent": "Ni chafodd dim ei ffeilio. Mae HMRC Assist yn darllen y ffigurau ac nid yw’n ffeilio dim.",
   "vat-submit.assist-unavailable": "Nid yw adborth HMRC Assist ar gael ar hyn o bryd. Gallwch gyflwyno’ch Ffurflen TAW o hyd.",
   "vat-submit.box-name-1": "y TAW sy’n ddyledus ar werthiannau",
@@ -5020,11 +5021,11 @@ window.WELSH_TEXT = {
   "widget.books-line-part": "{line}, ac o hynny {part}",
   "widget.books-nothing-filled": "Ni lenwyd dim.",
   "widget.books-other-period": "Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.",
-  "widget.books-prior-employees-filed":
-    "Mae nifer y gweithwyr yn y cyfnod blaenorol yn aros fel y mae’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau yn ei nodi.",
   "widget.books-prior-entered": "Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.",
   "widget.books-prior-filed": "Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.",
+  "widget.books-prior-none": "Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.",
   "widget.books-prior-rolled": "Blwyddyn flaenorol y llyfr yw blwyddyn y llynedd, wedi’i chario ymlaen.",
+  "widget.books-prior-source": "Ffigurau’r llynedd: o {file}.",
   "widget.books-reading": "Yn darllen {file}...",
   "widget.books-reading-saved": "Yn darllen y llyfr a gadwyd...",
   "widget.books-saved-failed": "Methu defnyddio’r llyfr a gadwyd: {reason}.",
@@ -5037,7 +5038,6 @@ window.WELSH_TEXT = {
     "Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna gweld y rhagolwg.",
   "widget.books-small-prior-cleared-lines": "Mae ffigurau’r flwyddyn flaenorol a oedd yn y rhain o’r blaen wedi’u clirio: {fields}.",
   "widget.books-small-prior-filled": "Mae mantolen y flwyddyn flaenorol wedi’i llenwi o falansau agoriadol y llyfr.",
-  "widget.books-small-prior-kept-filed": "Mae’r rhain yn cadw’r ffigurau o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau: {fields}.",
   "widget.books-small-prior-type-lines": "Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw: {fields}.",
   "widget.books-taxonomy": "tacsonomeg {family} {year}",
   "widget.callback-back": "Yn ôl i {activity}",

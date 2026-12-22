@@ -121,6 +121,39 @@ test.describe("File micro-entity accounts page - revising accounts chosen from t
     await screenshotAtBothWidths(page, "register-ixbrl-set");
   });
 
+  test("holds only the revised accounts' prior year after a lookup has filled the form's from the last accounts, and names a typed figure it clears", async ({
+    page,
+  }) => {
+    await open(page);
+    const base = `**/api/v1/companies-house/company/${COMPANY_NUMBER}`;
+    const answer = (body) => (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    await page.route(base, answer({ ...PROFILE, companyNumber: COMPANY_NUMBER, accountsNextPeriodStart: "2098-05-01" }));
+    await page.route(
+      `${base}/last-accounts`,
+      answer({
+        companyNumber: COMPANY_NUMBER,
+        outcome: "mapped",
+        set: { transactionId: "TX-LAST", madeUpDate: "2098-04-30", filedOn: "2098-10-20", paperFiled: false },
+        accounts: { regime: "micro", balanceSheet: { fixedAssets: 4321, prepaymentsAccruedIncome: 10188 }, profitAndLoss: null },
+      }),
+    );
+    await page.fill("#companyNumber", COMPANY_NUMBER);
+    await page.click("#companyLookupBtn");
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("10188");
+    await page.fill("#priorProvisionsForLiabilities", "66");
+    await page.click("#changeCompanyLink");
+    await lookUpToRevise(page, COMPANY_NUMBER);
+    await page.click("#chooseRegisterSet1");
+    await expect(page.locator("#revisionSection")).toBeVisible();
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
+    await expect(page.locator("#priorProvisionsForLiabilities")).toHaveValue("");
+    await expect(page.locator("#priorFixedAssets")).not.toHaveValue("4321");
+    await expect(page.locator(".prior-year-source")).toHaveCount(0);
+    await expect(page.locator("#priorYearNote")).toHaveText(
+      "The prior-year figures these held before are cleared: Provisions for liabilities.",
+    );
+  });
+
   test("opens a set held as a PDF with its period end, for the customer to type the figures and the original approval date", async ({
     page,
   }) => {

@@ -56,8 +56,7 @@ function whatText(entry) {
 }
 
 function whenText(occurredAt) {
-  const lang = document.documentElement.lang === "cy" ? "cy-GB" : "en-GB";
-  return new Date(occurredAt).toLocaleString(lang, { dateStyle: "long", timeStyle: "short", timeZone: "Europe/London" });
+  return window.HmrcDisplayFormat.dateText(new Date(occurredAt), { time: true, timeZone: "Europe/London" });
 }
 
 // The country's name in the page's language, from the two-letter code the history keeps.

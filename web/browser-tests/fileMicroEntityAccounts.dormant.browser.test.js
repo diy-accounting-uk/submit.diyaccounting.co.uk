@@ -48,6 +48,24 @@ test.describe("File micro-entity accounts page - dormant company", () => {
     await expect(page.locator("#dormantFields")).toBeHidden();
   });
 
+  test("the focus ring of the nominal value field ends above the hint under it", async ({ page }) => {
+    await openFormView(page);
+    for (const sheet of ["tokens", "base", "forms"]) {
+      await page.addStyleTag({ path: path.join(process.cwd(), "web/public/css", `${sheet}.css`) });
+    }
+    await page.check("#dormant");
+    await page.focus("#nominalValue");
+    const { ringBottom, hintTop } = await page.evaluate(() => {
+      const field = document.getElementById("nominalValue");
+      const spread = Number(getComputedStyle(field).boxShadow.match(/(\d+)px(?=$| inset)/)[1]);
+      return {
+        ringBottom: field.getBoundingClientRect().bottom + spread,
+        hintTop: document.getElementById("nominalValue-hint").getBoundingClientRect().top,
+      };
+    });
+    expect(hintTop).toBeGreaterThan(ringBottom);
+  });
+
   test("the dormant hint says what dormant means", async ({ page }) => {
     await openFormView(page);
     await expect(page.locator("#dormant-hint")).toContainText("no significant accounting transaction");

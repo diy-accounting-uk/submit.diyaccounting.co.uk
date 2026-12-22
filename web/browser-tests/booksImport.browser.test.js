@@ -1384,8 +1384,8 @@ test.describe("books import of the small company prior year", () => {
     const status = page.locator("#booksImportStatus");
     await expect(status).toContainText("The prior year's balance sheet is filled from the book's opening balances.", { timeout: 60_000 });
     await expect(page.locator("#priorAccruals")).toHaveValue("");
-    await expect(page.locator("#priorTurnover")).toHaveValue("");
-    await expect(status).toContainText("The prior-year figures these held before are cleared: Accruals (due within one year); Turnover.");
+    await expect(page.locator("#priorTurnover")).toHaveValue("0");
+    await expect(status).toContainText("The prior-year figures these held before are cleared: Turnover; Accruals (due within one year).");
   });
 
   test("a book rolled forward fills the prior year's profit and loss account and employee count with last year's, and names the source", async ({

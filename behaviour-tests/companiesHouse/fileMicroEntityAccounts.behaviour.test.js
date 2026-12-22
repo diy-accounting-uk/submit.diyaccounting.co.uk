@@ -60,7 +60,12 @@ import {
   dropCorrectedBookOnTheRevision,
   downloadTheBookAndChangeOneLine,
 } from "../steps/behaviour-companies-house-accounts-steps.js";
-import { companiesHouseLookupFixture, isCompaniesHouseSimulatorLane } from "../steps/behaviour-companies-house-filing-steps.js";
+import {
+  companiesHouseFilingCompany,
+  companiesHouseLookupFixture,
+  isCompaniesHouseSimulatorLane,
+  TEST_SERVICE_COMPANIES,
+} from "../steps/behaviour-companies-house-filing-steps.js";
 import { COMPANY_AUTHENTICATION_CODE, PEOPLE } from "@app/http-simulator/fixtures/register.js";
 
 dotenvConfigIfNotBlank({ path: ".env" }); // Not checked in, real credentials for the ci/prod lanes
@@ -503,6 +508,7 @@ for (const filleted of [false, true]) {
 }
 
 test("Click through: file small company accounts in full with comparatives and see the filing accepted", async ({ page }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.morganTechnical);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
@@ -528,6 +534,7 @@ test("Click through: file small company accounts in full with comparatives and s
 });
 
 test("Click through: file Format 2 small company accounts with comparatives and see the filing accepted", async ({ page }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.cxoInsight);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
@@ -567,6 +574,7 @@ test("Click through: file Format 2 small company accounts with comparatives and 
 });
 
 test("Click through: file filleted small company accounts and see the filing accepted", async ({ page }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.newsquestMedia);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
 
@@ -678,6 +686,7 @@ test("Click through: file micro-entity accounts from a book, amend them from a c
 });
 
 test("Click through: file micro-entity accounts from a book and see the filing accepted", async ({ page }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.morganTechnical);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
   const bookZipFile = await writeFixtureBookZip("precision-code-ltd", companyNumber, testInfo.outputPath("books"), bookPeople);
@@ -718,6 +727,7 @@ test("Click through: file micro-entity accounts from a book and see the filing a
 test("Click through: file micro-entity accounts from a book with a year-end accrual and prepayment and see the filing accepted", async ({
   page,
 }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.streatham);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
   const bookZipFile = await writeFixtureBookZip("precision-code-ltd-accruals", companyNumber, testInfo.outputPath("books"), bookPeople);
@@ -818,6 +828,7 @@ test("Click through: a book with no activity ticks the dormant box on the micro-
 });
 
 test("Click through: file small company accounts from a book and see the filing accepted", async ({ page }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.cxoInsight);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
   const bookZipFile = await writeFixtureBookZip("precision-code-ltd", companyNumber, testInfo.outputPath("books"), bookPeople);
@@ -866,6 +877,7 @@ test("Click through: file small company accounts from a book and see the filing 
 test("Click through: file small company accounts from a book with a provision, a long-term debtor, deferred tax and an intangible asset", async ({
   page,
 }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.newsquestMedia);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
   const bookZipFile = await writeFixtureBookZip("precision-code-ltd-provisions", companyNumber, testInfo.outputPath("books"), bookPeople);
@@ -934,6 +946,7 @@ test("Click through: file small company accounts from a book with a provision, a
 test("Click through: file small company accounts from a rolled book, with last year's profit and loss and employee count as the prior year", async ({
   page,
 }, testInfo) => {
+  const { companyNumber, companyName } = companiesHouseFilingCompany(envFilePath, TEST_SERVICE_COMPANIES.millenniumStadium);
   addOnPageLogging(page);
   fs.mkdirSync(testInfo.outputPath(""), { recursive: true });
   // Precision Code a year earlier, so the year it rolls into has ended and can be filed.

@@ -22,6 +22,7 @@
 
   // Chromium's Intl has no Welsh dates and falls back to American English, so a Welsh date is
   // written here, with HMRC's Welsh month names.
+  const WELSH_DAYS = ["Dydd Sul", "Dydd Llun", "Dydd Mawrth", "Dydd Mercher", "Dydd Iau", "Dydd Gwener", "Dydd Sadwrn"];
   const WELSH_MONTHS = [
     "Ionawr",
     "Chwefror",
@@ -41,18 +42,30 @@
   /**
    * A date as the reader reads it: "5 November 2026" or "5 Tachwedd 2026", with "at 09:30" or "am 09:30".
    * @param {Date} date
-   * @param {{month?: "long"|"short", utc?: boolean, time?: boolean}} [options] - utc reads a calendar day
+   * @param {{month?: "long"|"short", utc?: boolean, time?: boolean, weekday?: boolean, timeZone?: string}} [options] -
+   *   utc reads a calendar day; timeZone reads the clock of that zone, and without either the browser's own zone
+   *   stands; weekday puts "Thursday, " or "Dydd Iau " first
    */
-  function dateText(date, { month = "long", utc = false, time = false } = {}) {
+  function dateText(date, { month = "long", utc = false, time = false, weekday = false, timeZone = utc ? "UTC" : undefined } = {}) {
     if (locale() !== "cy-GB") {
       const options = { day: "numeric", month, year: "numeric", ...(time ? { hour: "2-digit", minute: "2-digit" } : {}) };
-      return date.toLocaleDateString("en-GB", utc ? { ...options, timeZone: "UTC" } : options);
+      return date.toLocaleDateString("en-GB", { ...options, ...(weekday ? { weekday: "long" } : {}), timeZone });
     }
-    const part = (name) => (utc ? date[`getUTC${name}`]() : date[`get${name}`]());
-    const day = `${part("Date")} ${(month === "short" ? WELSH_SHORT_MONTHS : WELSH_MONTHS)[part("Month")]} ${part("FullYear")}`;
-    if (!time) return day;
-    const clock = `${String(part("Hours")).padStart(2, "0")}:${String(part("Minutes")).padStart(2, "0")}`;
-    return `${day} am ${clock}`;
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone,
+    }).formatToParts(date);
+    const part = (type) => parts.find((entry) => entry.type === type).value;
+    const months = month === "short" ? WELSH_SHORT_MONTHS : WELSH_MONTHS;
+    const [year, monthIndex, dayOfMonth] = [Number(part("year")), Number(part("month")) - 1, Number(part("day"))];
+    const dayName = weekday ? `${WELSH_DAYS[new Date(Date.UTC(year, monthIndex, dayOfMonth)).getUTCDay()]} ` : "";
+    const day = `${dayName}${dayOfMonth} ${months[monthIndex]} ${year}`;
+    return time ? `${day} am ${part("hour")}:${part("minute")}` : day;
   }
 
   const ABSENT = "—";

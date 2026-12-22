@@ -254,6 +254,7 @@
           "action": "notePeriod"
         },
         {
+          "scrollTo": "h1",
           "action": "point",
           "target": "#vatOpenBookLink",
           "caption": "Already keep a DIYA-GL book? File from it on diya-gl.co.uk.",
@@ -277,6 +278,7 @@
           "action": "goto",
           "url": "https://diya-gl.co.uk/se.html",
           "waitFor": "label[for='file-picker']",
+          "crop": ".empty-state",
           "caption": "On diya-gl.co.uk, open your DIYA-GL book: one business's sales, purchases and bank lines.",
           "headline": "Open your DIYA-GL book",
           "keyWord": "book",
@@ -296,6 +298,7 @@
         {
           "action": "click",
           "target": "a.tab-btn[data-view='book']",
+          "crop": { "from": ".book-view > h2", "to": ".book-submit" },
           "caption": "The Book tab sends the book's figures to Submit.",
           "headline": "The Book tab",
           "keyWord": "Book",
@@ -309,6 +312,7 @@
         {
           "action": "click",
           "target": "[data-submit-kind='vat']",
+          "crop": { "from": "#submit-handoff > div > :first-child", "to": "#submit-handoff div:has(> #submit-handoff-go)" },
           "caption": "File with DIY Accounting Submit: VAT return.",
           "headline": "File the VAT return",
           "keyWord": "File",
@@ -322,6 +326,7 @@
         {
           "action": "fill",
           "target": "#submit-handoff-period-date",
+          "crop": { "from": "#submit-handoff > div > :first-child", "to": "#submit-handoff div:has(> #submit-handoff-go)" },
           "value": "{{submittedPeriodEnd}}",
           "caption": "Give the last day of the open period. The book works out its nine boxes in this browser.",
           "headline": "Choose the period",
@@ -341,7 +346,9 @@
         {
           "action": "await",
           "until": "#booksImportStatus:has-text('for the period')",
-          "label": "Filling the nine boxes"
+          "label": "Filling the nine boxes",
+          "headline": "The form fills from the book",
+          "keyWord": "fills"
         }
       ]
     },
@@ -350,19 +357,6 @@
       "chapter": "The boxes from your book",
       "still": true,
       "steps": [
-        {
-          "action": "scroll",
-          "target": "#vatBoxes"
-        },
-        {
-          "action": "point",
-          "target": "#vatFillSourceLine",
-          "caption": "The boxes are read-only. This line names the DIYA-GL book they came from.",
-          "headline": "From your DIYA-GL book",
-          "keyWord": "book",
-          "dwellMs": 800,
-          "instruction": "Check the nine boxes and the line under them that names your DIYA-GL book. To change a figure, change the book on diya-gl.co.uk."
-        },
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",
@@ -377,6 +371,21 @@
           "headline": "Your VAT number",
           "keyWord": "number",
           "instruction": "Enter your VAT registration number on the form that opened."
+        },
+        {
+          "action": "hold",
+          "ms": 700
+        },
+        {
+          "scrollTo": "#vatBoxes table",
+          "action": "point",
+          "target": "#vatFillSourceLine",
+          "crop": { "from": "label[for='vatDueSales']", "to": "#vatFillSourceDetail" },
+          "caption": "The boxes are read-only. This line names the DIYA-GL book they came from.",
+          "headline": "From your DIYA-GL book",
+          "keyWord": "book",
+          "dwellMs": 800,
+          "instruction": "Enter your VAT registration number on the form that opened, then check the nine boxes and the line under them, which names your DIYA-GL book. To change a figure, change the book on diya-gl.co.uk."
         },
         {
           "action": "hold",
@@ -457,6 +466,7 @@
         {
           "action": "point",
           "target": "#hmrcAssistMessages",
+          "crop": { "from": "#vatFillSourceDetail", "to": "#submitBtn" },
           "caption": "HMRC Assist answers with messages about the figures, in HMRC's own words.",
           "headline": "HMRC's messages",
           "keyWord": "messages",
@@ -519,6 +529,7 @@
         {
           "action": "point",
           "target": ".receipt-item:has(#formBundleNumber)",
+          "crop": { "from": "#receiptDisplay h3", "to": "#filedFigures" },
           "dwellMs": 600,
           "caption": "Form bundle number: HMRC's reference for this return.",
           "headline": "HMRC's reference",
@@ -572,7 +583,9 @@
         {
           "action": "await",
           "until": "#vatReturnForm",
-          "label": "Opening the return form"
+          "label": "Opening the return form",
+          "headline": "The return form",
+          "keyWord": "return"
         },
         {
           "action": "fill",
@@ -594,16 +607,17 @@
           "note": "The simulator holds a quarter of the DIYA-GL book's year open; HMRC Assist checks only an open period."
         },
         {
-          "action": "hold",
-          "ms": 700
-        },
-        {
-          "action": "click",
+          "action": "point",
           "target": "#retrieveBtn",
+          "crop": { "from": "#vatPeriod-label", "to": "#retrieveBtn" },
           "caption": "Ask HMRC for the return on file.",
           "headline": "Ask HMRC for the record",
           "keyWord": "record",
           "instruction": "Choose View return to ask HMRC for the return on file."
+        },
+        {
+          "action": "click",
+          "target": "#retrieveBtn"
         },
         {
           "action": "await",

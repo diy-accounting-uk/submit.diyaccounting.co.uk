@@ -10,6 +10,8 @@ import {
   classifyFilingFailure,
   classifyHmrcVatFailure,
   classifyStripeFailure,
+  hmrcErrorOf,
+  isRefusedByHmrc,
 } from "../public/lib/filing-failure.js";
 
 // The client's error for an answer: its status, the server's JSON body, and the request id header.
@@ -298,6 +300,38 @@ describe("the kind of a VAT return's failure", () => {
     expect(classifyHmrcVatFailure(vatAnswer(400, "INVALID_PERIODKEY")).cause).toBe(
       classifyHmrcVatFailure(vatAnswer(400, "PERIOD_KEY_INVALID")).cause,
     );
+  });
+
+  test("a duplicate inside HMRC's business error reads as a duplicate, in HMRC's words for it", () => {
+    const responseBody = {
+      code: "BUSINESS_ERROR",
+      message: "Business validation error",
+      errors: [{ code: "DUPLICATE_SUBMISSION", message: "The VAT return was already submitted for the given period." }],
+    };
+    const error = answer(403, { hmrcResponseCode: 403, responseBody });
+    error.code = hmrcErrorOf(responseBody).code;
+    const failure = classifyHmrcVatFailure(error);
+    expect(failure.cause).toContain("HMRC already has a return for this period.");
+    expect(failure.errors).toEqual(["The VAT return was already submitted for the given period."]);
+  });
+
+  test("a request HMRC could not read is a fault in Submit", () => {
+    expect(classifyHmrcVatFailure(vatAnswer(400, "INVALID_REQUEST")).kind).toBe(FAILURE_KINDS.submitFault);
+  });
+
+  test("a refusal with a code the map does not name carries HMRC's words", () => {
+    const responseBody = { code: "RULE_NEW", message: "HMRC's new rule" };
+    const failure = classifyHmrcVatFailure(answer(400, { hmrcResponseCode: 400, responseBody }));
+    expect(failure.kind).toBe(FAILURE_KINDS.businessError);
+    expect(failure.errors.join()).toContain("HMRC's new rule");
+  });
+
+  test("HMRC refused a return when it answered a 4xx, whatever status Submit gave the page", () => {
+    expect(isRefusedByHmrc(answer(400, { hmrcResponseCode: 400 }))).toBe(true);
+    expect(isRefusedByHmrc(answer(500, { hmrcResponseCode: 429 }))).toBe(true);
+    expect(isRefusedByHmrc(answer(500, { hmrcResponseCode: 503 }))).toBe(false);
+    expect(isRefusedByHmrc(answer(500, { message: "no answer" }))).toBe(false);
+    expect(isRefusedByHmrc(new Error("network"))).toBe(false);
   });
 
   test("a code the map does not name falls to the kinds every filing shares", () => {

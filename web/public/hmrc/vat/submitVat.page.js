@@ -592,6 +592,8 @@ async function sendPendingReturn() {
     const refusedForNoPass = isBundleRefusal(error);
     if (refusedForNoPass) showPassNeeded();
     else {
+      const refusal = window.vatFilingFailure?.refusalStatus(error);
+      if (refusal) error.failure = refusal;
       showFailure(error, siteText("vat-submit.could-not-submit", "Could not submit the VAT return"));
       window.vatFilingFailure?.show(error, returnSentText(error));
     }
@@ -724,10 +726,9 @@ function showFiledReturn(filed) {
     name.textContent = label;
     const value = document.createElement("span");
     value.className = "receipt-figure";
-    const locale = HmrcDisplayFormat.locale();
     value.textContent = isMoney
-      ? `£${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-      : `£${amount.toLocaleString(locale)}`;
+      ? `£${amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+      : `£${amount.toLocaleString("en-GB")}`;
     row.append(name, value);
     rows.appendChild(row);
   }
@@ -886,9 +887,11 @@ function showObligationStatus(message) {
   document.getElementById("obligationStatus").textContent = message;
 }
 
-// What a failed return left at HMRC: an answer from HMRC refused it; no answer leaves it unknown.
+// What a failed return left at HMRC: a refusal from HMRC or from Submit means HMRC does not have it;
+// a fault at HMRC or in Submit, or no answer, leaves it unknown.
 function returnSentText(error) {
-  if (typeof error?.status !== "number" || error.status >= 500) {
+  const refused = window.vatFilingFailure?.isRefusedByHmrc(error);
+  if (!refused && (typeof error?.status !== "number" || error.status >= 500)) {
     return siteText(
       "vat-submit.failure-sent-unknown",
       "Submit did not get HMRC's answer, so it cannot say whether HMRC has the return. Check your receipts before you send it again.",

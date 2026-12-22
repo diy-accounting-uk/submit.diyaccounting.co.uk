@@ -14,7 +14,9 @@
 # A scheduled probe that fails runs unattended: nobody is watching the run the way a deploy's
 # own web-test failure is watched (that path rolls the apex back and raises its own issue in
 # deploy.yml's rollback-origins). This raises one issue per failed scheduled probe-test run,
-# naming every failed suite from that run's job list.
+# naming every failed suite from that run's job list. A failed job whose "Run behaviour test
+# <suite>" step did not run failed in its setup, so the issue names it as a setup failure with the
+# first step that failed.
 #
 # It runs on workflow_run rather than as a job inside probe-test.yml because probe-test.yml is
 # also a reusable workflow called by deploy.yml, and a nested job may not request permissions
@@ -38,30 +40,42 @@ jobs:
     name: 'report scheduled probe failures'
     runs-on: ubuntu-24.04
     steps:
-      - name: Open an incident issue naming the failed suites
+      - name: Open an incident issue naming the failed suites and setups
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
           FAILED_JOBS=$(gh api "repos/${{ github.repository }}/actions/runs/${RUN_ID}/jobs" --paginate \
-            --jq '.jobs[] | select(.conclusion == "failure") | .name' \
-            | grep '^behaviour test ' | sed 's/^behaviour test //')
+            --jq '.jobs[]
+              | select(.conclusion == "failure" and (.name | startswith("behaviour test ")))
+              | (.name | ltrimstr("behaviour test ")) as $suite
+              | if any(.steps[]; .name == "Run behaviour test \($suite)" and .conclusion != "skipped" and .conclusion != null)
+                then [$suite, "suite", ""]
+                else [$suite, "setup", ([.steps[] | select(.conclusion == "failure") | "step \"\(.name)\" failed"] | first // "no step failed, the job did not start its steps")]
+                end
+              | @tsv')
           if [ -z "$FAILED_JOBS" ]; then
             echo "No failed 'behaviour test' jobs on run ${RUN_ID}; nothing to report."
             exit 0
           fi
           # Job names are '<suite>-<environment>'; the environment is the last segment.
-          ENVIRONMENT=$(echo "$FAILED_JOBS" | head -1 | sed 's/.*-//')
+          ENVIRONMENT=$(echo "$FAILED_JOBS" | head -1 | cut -f1 | sed 's/.*-//')
+          FAILED_SUITES=$(echo "$FAILED_JOBS" | awk -F'\t' '$2 == "suite" { print $1 }')
+          FAILED_SETUPS=$(echo "$FAILED_JOBS" | awk -F'\t' '$2 == "setup" { print $1 ": " $3 }')
           TITLE="[INCIDENT] scheduled probe failure (${ENVIRONMENT})"
           BODY=$(cat <<BODYEOF
           ## Scheduled probe failure
 
           Run: ${RUN_URL}
           Environment: ${ENVIRONMENT}
-          Failed suite(s):
-          ${FAILED_JOBS}
           BODYEOF
           )
+          if [ -n "$FAILED_SUITES" ]; then
+            BODY="${BODY}"$'\n'"Failed suite(s):"$'\n'"${FAILED_SUITES}"
+          fi
+          if [ -n "$FAILED_SETUPS" ]; then
+            BODY="${BODY}"$'\n'"Setup failure(s), suite not run:"$'\n'"${FAILED_SETUPS}"
+          fi
           # The REST endpoint creates the label on first use; gh issue create --label fails when it is missing.
           gh api --method POST "repos/${{ github.repository }}/issues" -f title="$TITLE" -f body="$BODY" -f "labels[]=incident" --jq .html_url

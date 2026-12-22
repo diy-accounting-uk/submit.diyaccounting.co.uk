@@ -84,7 +84,7 @@ async function openForm(
     obligations = [obligation("O")],
     report,
     acknowledge,
-    environmentName = "ci",
+    environmentName = "simulator",
     pagePath = "/hmrc/vat/submitVat.html",
     tokenScope = null,
     authUrlFails = false,
@@ -702,6 +702,8 @@ test.describe("HMRC Assist check on the VAT return", () => {
 
   for (const [label, environmentName] of [
     ["the environment is prod", "prod"],
+    ["the environment is ci", "ci"],
+    ["the environment is proxy", "proxy"],
     ["the environment name cannot be read", null],
   ]) {
     test(`shows no control and makes no assist request when ${label}`, async ({ page }) => {
@@ -729,8 +731,19 @@ test.describe("HMRC Assist check on the VAT return", () => {
     expect(reportRequests).toHaveLength(0);
   });
 
-  test("shows the control and the note on ci with preview features off", async ({ page }) => {
-    await openForm(page, { environmentName: "ci" });
+  test("shows no control and no note on ci when preview features are on in this browser", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("previewFeatures", "on"));
+    const { reportRequests } = await openForm(page, { environmentName: "ci" });
+    await fillBoxes(page);
+    await settle(page);
+
+    await expect(page.locator("#hmrcAssistCheckBtn")).toHaveCount(0);
+    await expect(page.locator("#hmrcAssistStatusNote")).toBeHidden();
+    expect(reportRequests).toHaveLength(0);
+  });
+
+  test("shows the control and the note on the simulator with preview features off", async ({ page }) => {
+    await openForm(page, { environmentName: "simulator" });
     await fillBoxes(page);
     await settle(page);
 

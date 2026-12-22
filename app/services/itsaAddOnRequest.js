@@ -306,7 +306,8 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
       if (!result && waitTimeMs > 0) result = await asyncApiServices.wait({ userId: userSub, requestId, waitTimeMs, tableName });
       if (!result) result = await asyncApiServices.check({ userId: userSub, requestId, tableName });
     } catch (error) {
-      if (error instanceof asyncApiServices.RequestFailedError) {
+      // A failure stored without HMRC's answer is our worker's own, so the caller gets an error, not another 202.
+      if (error instanceof asyncApiServices.RequestFailedError && error.data?.hmrcResponse) {
         result = error.data;
       } else {
         logger.error({ message: "Unexpected error in an Income Tax add-on request", error: error.message, stack: error.stack });

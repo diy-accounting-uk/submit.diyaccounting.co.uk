@@ -697,16 +697,7 @@ async function handleSubmitFiling() {
     return;
   }
 
-  showFilingResult(
-    window.siteText(
-      "ch.accounts.gateway-accepted",
-      "Submission {number} accepted by the gateway at {time}. Waiting for Companies House...",
-      {
-        number: submission.submissionNumber,
-        time: submission.gatewayTimestamp,
-      },
-    ),
-  );
+  showFilingResult(window.companiesHouseGatewayPoll.acknowledgedText(submission));
   showView("resultView");
   try {
     await checkOutcome(submission, { ...govTestScenarioHeaders, ...presenterHeaders });
@@ -849,10 +840,13 @@ function openRevision(module, source, profile, restoreStatus) {
   document.getElementById("formCompanyName").textContent = company.companyName;
   document.getElementById("formCompanyNumber").textContent = company.companyNumber;
   showDocumentLanguageChoice(profile.jurisdiction);
+  // The accounts being revised are the only source of their prior year, not a lookup before them.
+  const typedPriorYear = window.priorYearColumn.emptyPriorYear();
   if (source.mapped) {
     window.booksImport.fillMicroEntityFormFromMapped(source.mapped);
     module.fillCarriedOver(source);
   }
+  window.priorYearColumn.showClearedPriorYear(typedPriorYear);
   applyFirstAccountsRule();
   revision = { module, source, restoreStatus };
   module.showRevisionSection(revisionElements(), source);

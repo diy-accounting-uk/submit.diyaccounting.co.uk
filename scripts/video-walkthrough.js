@@ -46,9 +46,15 @@
 // the scroll position cut at the top edge, and ends before an empty tail or a line the bottom edge
 // cut, by reading the frame. A frame whose image is the same as the kept frame before it is left out.
 //
+// A step's "frame" in the scene script chooses another picture for its frame: the end of another step of
+// its scene, a millisecond of one named recording, or some rows of the page. A scene with framePerCaption
+// gets one frame per captioned step however few it has. A blank still is refused, and the frames already
+// published stay as they are.
+//
 // A recording of the submit site is cropped to its content column (CONTENT_COLUMN_CSS_PX wide,
 // centred) before scaling, because the app is 800 to 960px wide in a 1920px viewport and the
-// frame outside it is blank. A script with a localApp records another tool's full-width page,
+// frame outside it is blank. A frame with content outside that column (a diya-gl.co.uk page a step
+// followed) is cropped to its own content instead. A script with a localApp records another tool's full-width page,
 // and a script with fullWidthFrames records a site page wider than the column; both keep the
 // whole width. A frame loses a cut top line and an empty tail, except in a fullWidthFrames script,
 // whose panels would be cut mid-edge.
@@ -76,6 +82,13 @@ export const SAMPLE_FPS = 10;
 export const SAMPLE_WIDTH = 125;
 export const MAX_CAPTIONS_PER_SCENE = 2;
 export const MAX_CAPTIONS_PER_SCENE_FRAME = 3;
+// A pixel this far from the page's background is content. The faint grid behind a diya-gl.co.uk page is not.
+export const INK_MIN_DIFFERENCE = 40;
+// More rows than the chapter label or the wait timer, which a recorded frame can hold beside the column.
+export const OUTSIDE_COLUMN_MIN_ROWS = 64;
+export const CONTENT_MARGIN_CSS_PX = 24;
+// A blank page can still hold the hairline of a header.
+export const BLANK_MAX_INK_FRACTION = 0.0005;
 
 export function parseArgs(argv) {
   const ids = [];
@@ -128,7 +141,7 @@ export function planWalkthrough({ script, timeline, videoDurationMs = Infinity }
     if (timed.length !== scene.steps.length) {
       throw new Error(`scene "${scene.id}" has ${scene.steps.length} steps in the script but ${timed.length} in the timeline`);
     }
-    if (captioned.length > MAX_CAPTIONS_PER_SCENE_FRAME) {
+    if (captioned.length > MAX_CAPTIONS_PER_SCENE_FRAME || scene.framePerCaption === true) {
       let previousCaption = null;
       for (const { step, index } of captioned) {
         const caption = sentence(captionTextForStep(step));
@@ -151,6 +164,7 @@ export function planWalkthrough({ script, timeline, videoDurationMs = Infinity }
           ...(step.instruction ? { instruction: step.instruction } : {}),
           startSeconds: Math.floor(timing.startMs / 1000),
           frameMs: frameAt(timing.startMs, (awaited ?? timing).endMs),
+          ...(step.frame ? { frame: step.frame } : {}),
         };
         if (awaited) item.settleStep = index + 1;
         plan.push(item);
@@ -178,6 +192,7 @@ export function planWalkthrough({ script, timeline, videoDurationMs = Infinity }
       ...(instruction ? { instruction } : {}),
       startSeconds: Math.floor(startMs / 1000),
       frameMs: frameAt(startMs, endMs),
+      ...(lastCaptioned.frame ? { frame: lastCaptioned.frame } : {}),
     });
   }
   return plan;
@@ -341,13 +356,107 @@ export function keepsFullFrame(script) {
 
 /**
  * The ffmpeg crop filter that keeps the content column, centred, of a frame laid out at
- * viewportWidthCssPx; empty for a script that records a full-width page.
+ * viewportWidthCssPx; empty for a script that records a full-width page. A frame whose content is wider
+ * than the column passes the columns that hold it (contentColumns).
  */
-export function columnCropFilter(script, scene = null) {
+export function columnCropFilter(script, scene = null, columns = null) {
   if (keepsFullFrame(script)) return "";
   const viewportWidth = (scene?.viewport ?? script.viewport).width;
+  if (columns) {
+    const even = (cssPx) => `trunc(iw*${cssPx}/${viewportWidth}/2)*2`;
+    return `crop=${even(columns.width)}:ih:${even(columns.left)}:0,`;
+  }
   const keep = `trunc(iw*${CONTENT_COLUMN_CSS_PX}/${viewportWidth}/2)*2`;
   return `crop=${keep}:ih:(iw-${keep})/2:0,`;
+}
+
+/** The background of a decoded gray frame: its most common level. */
+function backgroundLevel(gray) {
+  const counts = new Uint32Array(256);
+  for (const level of gray) counts[level]++;
+  return counts.indexOf(Math.max(...counts));
+}
+
+/**
+ * The columns that hold a page's content when it reaches outside the centred content column, or null when
+ * the column holds it all. The frame is decoded at one pixel for each CSS pixel, so the result is in CSS pixels.
+ *
+ * @param {{gray: Uint8Array, width: number, height: number}} frame
+ * @param {[number, number]} [rows] the rows the picture keeps; the others are not read
+ * @returns {{left: number, width: number}|null}
+ */
+export function contentColumns({ gray, width, height }, rows = [0, height]) {
+  const background = backgroundLevel(gray);
+  const columnLeft = Math.floor((width - CONTENT_COLUMN_CSS_PX) / 2);
+  const columnRight = columnLeft + CONTENT_COLUMN_CSS_PX;
+  let rowsOutside = 0;
+  let first = width;
+  let last = -1;
+  for (let y = rows[0]; y < Math.min(rows[1], height); y++) {
+    let outside = false;
+    for (let x = 0; x < width; x++) {
+      if (Math.abs(gray[y * width + x] - background) <= INK_MIN_DIFFERENCE) continue;
+      first = Math.min(first, x);
+      last = Math.max(last, x);
+      if (x < columnLeft || x >= columnRight) outside = true;
+    }
+    if (outside) rowsOutside++;
+  }
+  if (rowsOutside < OUTSIDE_COLUMN_MIN_ROWS) return null;
+  const left = Math.max(0, first - CONTENT_MARGIN_CSS_PX);
+  const right = Math.min(width, Math.max(last + 1 + CONTENT_MARGIN_CSS_PX, left + CONTENT_COLUMN_CSS_PX));
+  return { left, width: right - left };
+}
+
+/** True for a decoded frame that shows nothing: a page photographed before it drew its content. */
+export function isBlankFrame(gray) {
+  const background = backgroundLevel(gray);
+  let ink = 0;
+  for (const level of gray) if (Math.abs(level - background) > INK_MIN_DIFFERENCE) ink++;
+  return ink / gray.length < BLANK_MAX_INK_FRACTION;
+}
+
+/** The crop filter that keeps the rows a step's frame names, in CSS pixels of its viewport. */
+export function rowsCropFilter([top, bottom], viewportHeight) {
+  const even = (cssPx) => `trunc(ih*${cssPx}/${viewportHeight}/2)*2`;
+  return `crop=iw:${even(bottom - top)}:0:${even(top)},`;
+}
+
+/** The step's frame choice for this recording: a millisecond counts in the recording it names, and in no other. */
+export function frameChoiceFor(entry, item) {
+  const { atMs, run, ...rest } = item.frame ?? {};
+  if (atMs === undefined) return rest;
+  if (String(run) !== String(entry.sourceRun)) {
+    console.log(`${entry.id}: ${frameKey(item)} names a moment of run ${run}, which is not this recording; the step's own picture is used`);
+    return {};
+  }
+  return { ...rest, atMs };
+}
+
+/** A decoded frame of a still or of a moment of a recording, in gray, at one pixel for each CSS pixel of width. */
+function decodeGray(ffmpeg, inputPath, frameMs, width) {
+  const result = spawnSync(
+    ffmpeg,
+    [
+      "-v",
+      "error",
+      ...seekArgs(frameMs),
+      "-i",
+      inputPath,
+      "-frames:v",
+      "1",
+      "-vf",
+      `scale=${width}:-2:flags=area`,
+      "-f",
+      "rawvideo",
+      "-pix_fmt",
+      "gray",
+      "pipe:1",
+    ],
+    { maxBuffer: 64 * 1024 * 1024 },
+  );
+  if (result.status !== 0) throw new Error(`ffmpeg failed reading ${inputPath}: ${result.stderr}`);
+  return { gray: result.stdout, width, height: Math.floor(result.stdout.length / width) };
 }
 
 function ffmpegProbeSize(ffmpeg, mp4Path) {
@@ -500,7 +609,8 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
   const plan = planWalkthrough({ script, timeline, videoDurationMs: ffmpegProbeDurationMs(ffmpeg, mp4Path) });
   const trimsFrames = !script.fullWidthFrames || Boolean(script.localApp);
   const fullWidth = keepsFullFrame(script) ? FULL_WIDTH : COLUMN_FULL_WIDTH;
-  const outDir = path.join(outRoot, entry.id);
+  const publishedDir = path.join(outRoot, entry.id);
+  const outDir = `${publishedDir}.new`;
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   let bytes = 0;
@@ -510,31 +620,51 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
   for (const item of plan) {
     // A settled step is framed from the still of its await, or else from the recording where the await ends:
     // the step's own still was written as its action ended, before the page it opened had loaded.
-    const frameStep = item.settleStep ?? item.step;
+    // A frame choice of the step comes before both.
+    const choice = frameChoiceFor(entry, item);
+    const frameStep = choice.step ?? item.settleStep ?? item.step;
     const timing = timeline.steps.filter(
       (step) => step.sceneId === item.scene && (frameStep === undefined || step.stepIndex === frameStep),
     );
     const scene = script.scenes.find((candidate) => candidate.id === item.scene);
     const sceneSteps = scene.steps.length;
-    const still = findStepStill(path.join(dir, "stills"), { ...item, step: frameStep }, sceneSteps);
+    const still = choice.atMs === undefined ? findStepStill(path.join(dir, "stills"), { ...item, step: frameStep }, sceneSteps) : null;
     const stillStep = still ? Number(path.basename(still, ".png").slice(`step-${item.scene}-`.length)) : null;
     const croppedStill = still && scene.steps[stillStep]?.crop ? still : null;
     let source = still;
     let frameMs = null;
-    if (!still) {
-      const picked = pickCardFreeMs(sampleCards(), {
-        startMs: Math.min(...timing.map((step) => step.startMs)),
-        endMs: Math.max(...timing.map((step) => step.endMs)),
-        fallbackMs: item.frameMs,
-      });
+    if (choice.atMs !== undefined) {
+      source = mp4Path;
+      frameMs = choice.atMs;
+    } else if (!still) {
+      const startMs = Math.min(...timing.map((step) => step.startMs));
+      const endMs = Math.max(...timing.map((step) => step.endMs));
+      // A chosen step is shown as it ends, never as the step after it begins.
+      const samples = choice.step === undefined ? sampleCards() : sampleCards().filter(({ ms }) => ms < endMs);
+      const fallbackMs = choice.step === undefined ? item.frameMs : Math.max(startMs, endMs - SETTLE_BACK_MS);
+      const picked = pickCardFreeMs(samples, { startMs, endMs, fallbackMs });
       if (!picked.clean) console.warn(`${entry.id}: ${frameKey(item)} has the headline card in every sample; the frame keeps it`);
       source = mp4Path;
       frameMs = picked.ms;
     }
+    const viewport = scene.viewport ?? script.viewport;
+    const page = decodeGray(ffmpeg, source, frameMs, viewport.width);
+    if (isBlankFrame(page.gray)) {
+      fs.rmSync(outDir, { recursive: true, force: true });
+      throw new Error(
+        `${entry.id}: the picture for scene "${item.scene}" step ${stillStep ?? frameStep ?? "(whole scene)"} is blank; name another moment in the step's "frame", or record it again`,
+      );
+    }
     // A step that crops its still already holds just its target: no column, no trim, its own width.
-    const sceneCrop = columnCropFilter(script, scene);
-    const itemCrop = croppedStill ? "" : trimsFrames ? `${sceneCrop}${regionCropFilter(ffmpeg, source, frameMs, sceneCrop)}` : sceneCrop;
-    const itemFullWidth = croppedStill ? Math.min(FULL_WIDTH, imageSize(croppedStill).width) : fullWidth;
+    const columns = croppedStill || keepsFullFrame(script) ? null : contentColumns(page, choice.rows);
+    const sceneCrop = columnCropFilter(script, scene, columns);
+    let itemCrop = sceneCrop;
+    if (croppedStill) itemCrop = "";
+    else if (choice.rows) itemCrop = `${sceneCrop}${rowsCropFilter(choice.rows, viewport.height)}`;
+    else if (trimsFrames) itemCrop = `${sceneCrop}${regionCropFilter(ffmpeg, source, frameMs, sceneCrop)}`;
+    let itemFullWidth = fullWidth;
+    if (croppedStill) itemFullWidth = Math.min(FULL_WIDTH, imageSize(croppedStill).width);
+    else if (columns) itemFullWidth = FULL_WIDTH;
     writeWebp(ffmpeg, source, frameMs, THUMB_WIDTH, 70, path.join(outDir, `${frameKey(item)}-thumb.webp`), itemCrop);
     const fullPath = path.join(outDir, `${frameKey(item)}.webp`);
     let size = Infinity;
@@ -551,6 +681,8 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
     fs.rmSync(thumbPath);
   }
   for (const { fullPath, thumbPath } of kept) bytes += fs.statSync(fullPath).size + fs.statSync(thumbPath).size;
+  fs.rmSync(publishedDir, { recursive: true, force: true });
+  fs.renameSync(outDir, publishedDir);
   const repeats = new Set(dropped.map(({ item }) => frameKey(item)));
   return {
     walkthrough: withFrameSizes(

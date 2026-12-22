@@ -5,11 +5,20 @@
 //
 // A click step marked opensTab follows the tab its click opens (a link with target="_blank").
 // The browser's own tab starts loading before the recorder can install its overlay there, so the
-// recorder reads the tab's address, closes it, and opens the same address in a page of its own,
-// with the overlay installed first. The scene's later steps act on that page and the capture
+// recorder reads the address the tab was opened with, closes it, and opens the same address in a
+// page of its own, with the overlay installed first. The scene's later steps act on that page and the capture
 // records it; the next scene starts back on the page the click was made on.
 
 export class NewTabError extends Error {}
+
+/**
+ * The browser-side read of the address the tab's document was opened with. A page can rewrite its
+ * own address as it loads (Submit moves a #books hand-off out of the address bar), and the
+ * document's navigation entry keeps the address from before that, fragment included.
+ */
+export function openedAddress() {
+  return performance.getEntriesByType("navigation")[0]?.name ?? null;
+}
 
 /**
  * Runs the click, and answers the address of the tab it opened. The tab the browser opened is closed.
@@ -28,7 +37,7 @@ export async function clickOpeningTab(context, click, { timeoutMs = 30000 } = {}
     throw new NewTabError(`the click opened no new tab within ${timeoutMs}ms (${error.message})`);
   }
   await tab.waitForURL((url) => String(url) !== "about:blank", { timeout: timeoutMs, waitUntil: "commit" }).catch(() => {});
-  const url = tab.url();
+  const url = await tab.evaluate(openedAddress);
   await tab.close();
   if (!url || url === "about:blank") throw new NewTabError("the tab the click opened has no address");
   return { result, url };

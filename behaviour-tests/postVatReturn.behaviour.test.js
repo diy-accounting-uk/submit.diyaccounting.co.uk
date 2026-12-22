@@ -170,9 +170,55 @@ function withTimeout(promise, ms, message) {
   });
 }
 
+const REFUSED = "HMRC did not take the return. Nothing was filed.";
+const UNKNOWN = "Submit did not get HMRC's answer, so it cannot say whether HMRC has the return.";
+const SUBMIT_FAULT = "This is a fault in Submit, not in your answers or your sign-in.";
+const firstQuarterOf = (year) => ({ periodStart: `${year}-01-01`, periodEnd: `${year}-03-31` });
+
+/**
+ * The Gov-Test-Scenario values of HMRC's VAT sandbox for POST /organisations/vat/{vrn}/returns, then
+ * Submit's own forced errors, each with the message the page shows for it and what the page says of
+ * the return: HMRC did not take one it refused, and nobody can tell after a fault.
+ *
+ * An accepted return holds the lock of its VAT number and period key, and a second filing of that
+ * period is refused by Submit before HMRC reads the scenario. The sandbox's obligations do not
+ * follow the dates on the form, so with synthetic obligations allowed the period key takes its year
+ * from the form's start date: a year of its own gives each scenario a key no other filing holds.
+ */
+const FAILING_SCENARIOS = [
+  {
+    testScenario: "INVALID_VRN",
+    periodDates: firstQuarterOf(2018),
+    message: "HMRC did not accept the VAT registration number.",
+    outcome: REFUSED,
+  },
+  {
+    testScenario: "INVALID_PERIODKEY",
+    periodDates: firstQuarterOf(2019),
+    message: "HMRC does not know this VAT period.",
+    outcome: REFUSED,
+  },
+  { testScenario: "INVALID_PAYLOAD", periodDates: firstQuarterOf(2020), message: SUBMIT_FAULT, outcome: REFUSED },
+  {
+    testScenario: "DUPLICATE_SUBMISSION",
+    periodDates: firstQuarterOf(2021),
+    message: "HMRC already has a return for this period.",
+    outcome: REFUSED,
+  },
+  { testScenario: "TAX_PERIOD_NOT_ENDED", periodDates: firstQuarterOf(2022), message: "The VAT period has not ended.", outcome: REFUSED },
+  {
+    testScenario: "INSOLVENT_TRADER",
+    periodDates: firstQuarterOf(2023),
+    message: "HMRC does not take a return online for a trader it lists as insolvent.",
+    outcome: REFUSED,
+  },
+  { testScenario: "SUBMIT_API_HTTP_500", periodDates: firstQuarterOf(2024), message: SUBMIT_FAULT, outcome: UNKNOWN },
+  { testScenario: "SUBMIT_HMRC_API_HTTP_500", periodDates: firstQuarterOf(2024), message: SUBMIT_FAULT, outcome: UNKNOWN },
+];
+
 async function requestAndVerifySubmitReturn(
   page,
-  { vatNumber, vatDue, testScenario, runFraudPreventionHeaderValidation, allowSyntheticObligations },
+  { vatNumber, vatDue, testScenario, periodDates, message, outcome, runFraudPreventionHeaderValidation, allowSyntheticObligations },
 ) {
   // Ensure sufficient tokens before each submission (day-guest has tokensGranted=3)
   await refreshBundleIfTokensLow(page);
@@ -180,7 +226,7 @@ async function requestAndVerifySubmitReturn(
   await fillInVat(
     page,
     vatNumber,
-    undefined,
+    periodDates,
     vatDue,
     testScenario,
     runFraudPreventionHeaderValidation,
@@ -228,6 +274,8 @@ async function requestAndVerifySubmitReturn(
   );
   await completeVat(page, baseUrl, testScenario, screenshotPath);
   await verifyVatSubmission(page, testScenario, screenshotPath);
+  await expect(page.locator("#failureDetail"), `the page's answer to ${testScenario}`).toContainText(message);
+  await expect(page.locator("#failureDetail"), `whether HMRC has the return after ${testScenario}`).toContainText(outcome);
   await goToHomePageUsingMainNav(page, screenshotPath);
 }
 
@@ -322,75 +370,15 @@ test("Click through: Submit VAT Return (single API focus: POST)", async ({ page 
   /*  VAT RETURN SUBMIT: TEST SCENARIOS    */
   /* ************************************* */
   if (isSyntheticMode()) {
-    /**
-     * HMRC VAT API Sandbox scenarios (excerpt from reference/hmrc-mtd-vat-api-1.0.yaml)
-     *
-     * POST /organisations/vat/{vrn}/returns
-     *  - INVALID_VRN: Submission has not passed validation. Invalid parameter VAT registration number.
-     *  - INVALID_PERIODKEY: Submission has not passed validation. Invalid parameter PERIODKEY.
-     *  - INVALID_PAYLOAD: Submission has not passed validation. Invalid parameter Payload.
-     *  - DUPLICATE_SUBMISSION: VAT has already been submitted for that period.
-     *  - TAX_PERIOD_NOT_ENDED: Submission is for a tax period that has not ended.
-     *  - INSOLVENT_TRADER: Client is an insolvent trader.
-     */
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "INVALID_VRN",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "INVALID_PERIODKEY",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "INVALID_PAYLOAD",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "DUPLICATE_SUBMISSION",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "TAX_PERIOD_NOT_ENDED",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "INSOLVENT_TRADER",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-
-    // Custom forced error scenarios
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "SUBMIT_API_HTTP_500",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
-    await requestAndVerifySubmitReturn(page, {
-      vatNumber: testVatNumber,
-      vatDue: hmrcVatDueAmount,
-      testScenario: "SUBMIT_HMRC_API_HTTP_500",
-      runFraudPreventionHeaderValidation,
-      allowSyntheticObligations,
-    });
+    for (const scenario of FAILING_SCENARIOS) {
+      await requestAndVerifySubmitReturn(page, {
+        vatNumber: testVatNumber,
+        vatDue: hmrcVatDueAmount,
+        ...scenario,
+        runFraudPreventionHeaderValidation,
+        allowSyntheticObligations,
+      });
+    }
     // VERY EXPENSIVE: Triggers after 1 HTTP 503, this triggers 2 retries (visibility delay 320s), so 27+ minutes to dlq
     // with a client timeout  = 1_630_000; // 90s + 3 x 300s (Submit VAT) + 2 x 320s (visibility)
     // Set test timeout at top level

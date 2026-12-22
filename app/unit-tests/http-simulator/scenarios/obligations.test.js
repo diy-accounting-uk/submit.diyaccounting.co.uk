@@ -126,7 +126,7 @@ describe("http-simulator/scenarios/obligations", () => {
       const result = getObligationsForScenario("INSOLVENT_TRADER", "123456789");
       expect(result).toHaveProperty("status", 403);
       expect(result).toHaveProperty("body");
-      expect(result.body.code).toBe("INSOLVENT_TRADER");
+      expect(result.body.code).toBe("RULE_INSOLVENT_TRADER");
     });
 
     test("returns error for VRN_INVALID scenario", () => {

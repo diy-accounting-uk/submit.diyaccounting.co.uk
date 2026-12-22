@@ -161,6 +161,23 @@ describe("hmrc-service submitVat error handling", () => {
     await expect(submitVat("111222333", vatData, "test-token")).rejects.toThrow(/Failed to submit VAT/);
   });
 
+  test.each([
+    [{ code: "BUSINESS_ERROR", errors: [{ code: "DUPLICATE_SUBMISSION" }] }, "DUPLICATE_SUBMISSION"],
+    [{ code: "INVALID_REQUEST", errors: [{ code: "VAT_NET_VALUE" }] }, "VAT_NET_VALUE"],
+    [{ code: "INVALID_REQUEST" }, "INVALID_REQUEST"],
+    [{ code: "TAX_PERIOD_NOT_ENDED" }, "TAX_PERIOD_NOT_ENDED"],
+  ])("HMRC's answer %o fails with the code %s", async (responseBody, code) => {
+    authorizedFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+      statusText: "Forbidden",
+      json: () => Promise.resolve({ message: "Refused", hmrcResponseCode: 403, responseBody }),
+    });
+
+    const error = await submitVat("111222333", vatData, "test-token").catch((caught) => caught);
+    expect(error.code).toBe(code);
+  });
+
   test("reads the failure to the customer without the raw response body", async () => {
     authorizedFetch.mockResolvedValueOnce({
       ok: false,

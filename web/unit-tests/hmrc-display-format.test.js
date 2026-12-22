@@ -39,6 +39,22 @@ describe("hmrc-display-format", () => {
     }
   });
 
+  it("reads the clock of the time zone asked for, across a change of day and in summer time, in both languages", () => {
+    const options = { time: true, weekday: true, timeZone: "Europe/London" };
+    const summerNight = new Date("2026-07-01T23:30:00.000Z");
+    expect(format.dateText(summerNight, options)).toBe("Thursday, 2 July 2026 at 00:30");
+    expect(format.dateText(summerNight, { ...options, weekday: false, time: false })).toBe("2 July 2026");
+    window.siteLanguage = { chrome: () => "cy" };
+    try {
+      expect(format.dateText(summerNight, options)).toBe("Dydd Iau 2 Gorffennaf 2026 am 00:30");
+      expect(format.dateText(new Date("2026-12-21T23:46:00.000Z"), { ...options, timeZone: "America/New_York" })).toBe(
+        "Dydd Llun 21 Rhagfyr 2026 am 18:46",
+      );
+    } finally {
+      delete window.siteLanguage;
+    }
+  });
+
   it("shows a date range only when both ends are readable", () => {
     expect(format.formatDateRange("2026-07-01", "2026-08-31")).toBe("1 Jul 2026 to 31 Aug 2026");
     expect(format.formatDateRange("2026-07-01", undefined)).toBe("—");

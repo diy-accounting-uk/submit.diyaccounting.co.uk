@@ -387,6 +387,7 @@ jobs:
       # this call's own enable is then a defensive, idempotent no-op and registers no hold of its
       # own, because nothing here will ever call disable to release one.
       - name: Enable native auth on Cognito Hosted UI (caller holds the disable)
+        id: native-auth-caller-held
         if: ${{ steps.auth-provider.outputs.provider == 'cognito-native' && needs.params.outputs.skip-native-auth-disable == 'true' }}
         run: node scripts/toggle-cognito-native-auth.js enable "${{ needs.names.outputs.environment-name }}"
 
@@ -394,6 +395,7 @@ jobs:
       # hold, keyed by matrix leg (not just the run id: several suites in one scheduled run's
       # matrix each toggle around their own test independently).
       - name: Enable native auth on Cognito Hosted UI
+        id: native-auth
         if: ${{ steps.auth-provider.outputs.provider == 'cognito-native' && needs.params.outputs.skip-native-auth-disable != 'true' }}
         uses: './.github/actions/hold-native-auth'
         with:
@@ -441,6 +443,36 @@ jobs:
           else
             echo "Skipping the second Cognito test user (TEST_AUTH_PROVIDER=${PROVIDER:-unset})"
           fi
+
+      # This step has no `if:`, so it succeeds only when every step before it did or was not needed:
+      # the native auth enable and the test users. The suite and its report steps below need its
+      # success: without a signed-in user a suite fails on its own sign-in and hides the step that
+      # broke.
+      - name: Mark the sign-in setup complete
+        id: sign-in-setup
+        run: ":"
+
+      - name: Report that ${{ matrix.suite }}-${{ needs.names.outputs.environment-name }} did not run
+        if: ${{ !cancelled() && steps.sign-in-setup.outcome != 'success' }}
+        shell: bash
+        env:
+          NATIVE_AUTH_CALLER_HELD: ${{ steps.native-auth-caller-held.outcome }}
+          NATIVE_AUTH: ${{ steps.native-auth.outcome }}
+          TEST_USER: ${{ steps.cognito-test-user.outcome }}
+          SECOND_TEST_USER: ${{ steps.cognito-test-user-second.outcome }}
+        run: |
+          if [ "$NATIVE_AUTH_CALLER_HELD" = "failure" ] || [ "$NATIVE_AUTH" = "failure" ]; then
+            CAUSE="native auth was not enabled on the Cognito Hosted UI"
+          elif [ "$TEST_USER" = "failure" ]; then
+            CAUSE="the Cognito test user was not ready"
+          elif [ "$SECOND_TEST_USER" = "failure" ]; then
+            CAUSE="the second Cognito test user was not ready"
+          else
+            CAUSE="a step before the sign-in setup failed"
+          fi
+          MESSAGE="Probe setup failure: ${CAUSE}, so ${{ matrix.suite }}-${{ needs.names.outputs.environment-name }} did not run."
+          echo "::error title=Probe setup failure::${MESSAGE}"
+          echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Look up the DIYA-GL app client for the DIYA-GL suites
         id: diya-gl-client
@@ -544,7 +576,7 @@ jobs:
       # next, so a wait here can only make the gating run take longer to clear.
       - name: Wait for a deploy in progress on main before navigating the apex
         id: wait-before-navigate
-        if: ${{ !cancelled() && steps.companies-house-guard.outcome != 'failure' && steps.commission-guard.outcome != 'failure' && steps.diya-gl-subscription-guard.outcome != 'failure' && github.event_name == 'schedule' && github.workflow == 'probe-test' }}
+        if: ${{ !cancelled() && steps.sign-in-setup.outcome == 'success' && steps.companies-house-guard.outcome != 'failure' && steps.commission-guard.outcome != 'failure' && steps.diya-gl-subscription-guard.outcome != 'failure' && github.event_name == 'schedule' && github.workflow == 'probe-test' }}
         uses: './.github/actions/wait-for-main-deploy'
         with:
           github-token: ${{ github.token }}
@@ -563,7 +595,7 @@ jobs:
         timeout-minutes: 20
         id: behaviour-test
         continue-on-error: true
-        if: ${{ !cancelled() && steps.companies-house-guard.outcome != 'failure' && steps.commission-guard.outcome != 'failure' && steps.diya-gl-subscription-guard.outcome != 'failure' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' }}
+        if: ${{ !cancelled() && steps.sign-in-setup.outcome == 'success' && steps.companies-house-guard.outcome != 'failure' && steps.commission-guard.outcome != 'failure' && steps.diya-gl-subscription-guard.outcome != 'failure' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' }}
         run: |
           npm run 'test:${{ matrix.suite }}-${{ needs.names.outputs.environment-name }}' || exit_code=$? \
           ; RESULT=${exit_code:-0} \
@@ -687,7 +719,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Export DynamoDB data for test users
-        if: ${{ !cancelled() && needs.params.outputs.generate-test-reports == 'true' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' && steps.wait-before-retry.outputs.deploy-in-progress != 'true' }}
+        if: ${{ !cancelled() && steps.sign-in-setup.outcome == 'success' && needs.params.outputs.generate-test-reports == 'true' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' && steps.wait-before-retry.outputs.deploy-in-progress != 'true' }}
         run: |
           chmod +x scripts/export-test-dynamodb.sh
           scripts/export-test-dynamodb.sh ${{ needs.names.outputs.environment-name == 'prod' && 'prod-env' || format('{0}-env', needs.names.outputs.environment-name) }}
@@ -697,7 +729,7 @@ jobs:
           RESULTS_DIR: target/behaviour-test-results
 
       - name: Generate test report JSON files
-        if: ${{ !cancelled() && needs.params.outputs.generate-test-reports != 'false' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' && steps.wait-before-retry.outputs.deploy-in-progress != 'true' }}
+        if: ${{ !cancelled() && steps.sign-in-setup.outcome == 'success' && needs.params.outputs.generate-test-reports != 'false' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' && steps.wait-before-retry.outputs.deploy-in-progress != 'true' }}
         run: |
           echo "Generating test report JSON files from behaviour test results..."
           node scripts/generate-test-reports.js \
@@ -707,7 +739,7 @@ jobs:
         shell: bash
 
       - name: List artefacts
-        if: ${{ !cancelled() && needs.params.outputs.generate-test-reports == 'true' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' && steps.wait-before-retry.outputs.deploy-in-progress != 'true' }}
+        if: ${{ !cancelled() && steps.sign-in-setup.outcome == 'success' && needs.params.outputs.generate-test-reports == 'true' && steps.wait-before-navigate.outputs.deploy-in-progress != 'true' && steps.wait-before-retry.outputs.deploy-in-progress != 'true' }}
         run: |
           echo "Behaviour test results files:"
           find target/behaviour-test-results/ -type f -exec ls -l {} \;

@@ -13,6 +13,8 @@
 
 // app/functions/diyaGl/diyaGlPut.js
 
+import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { createLogger } from "../../lib/logger.js";
 import {
   extractUserFromAuthorizerContext,
@@ -84,8 +86,42 @@ const CHANGE_TOOLS = [
   "add_bank_lines",
 ];
 const MAX_EDITS_PER_CHANGE = 50;
+// Where a book was saved from, by the app client the caller signed in on: "books" is the DIYA-GL
+// pages (diya-gl.co.uk), "mcp" the assistant's tools, "submit" this site.
+const SAVING_PLACES = ["books", "mcp", "submit"];
 
 class WriteRaceError extends Error {}
+
+function savingPlaceOf(appClient) {
+  return SAVING_PLACES.includes(appClient) ? appClient : null;
+}
+
+function isoDateOrNull(value) {
+  if (!value) return null;
+  const text = value instanceof Date ? value.toISOString() : String(value);
+  return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : null;
+}
+
+/**
+ * The company and the period a stored zip's book states. All null when the zip cannot be read as a
+ * DIYA-GL book: a PUT checks only the zip's member names, so such a book is still saved.
+ * @param {string} bookId
+ * @param {Buffer} bytes - the book's zip
+ * @returns {Promise<{companyName: string|null, periodCoveredStart: string|null, periodCoveredEnd: string|null}>}
+ */
+async function companyAndPeriodOf(bookId, bytes) {
+  try {
+    const { book } = await readBookSource(bytes, `${bookId}.zip`, { products: PRODUCTS });
+    return {
+      companyName: book.entityInformation?.organizationIdentifier?.trim() || null,
+      periodCoveredStart: isoDateOrNull(book.documentInfo?.periodCoveredStart),
+      periodCoveredEnd: isoDateOrNull(book.documentInfo?.periodCoveredEnd),
+    };
+  } catch (error) {
+    logger.warn({ message: "Book not read for its company and period; saving without them", bookId, error: error.message });
+    return { companyName: null, periodCoveredStart: null, periodCoveredEnd: null };
+  }
+}
 
 /* v8 ignore start */
 export function apiEndpoint(app) {
@@ -204,7 +240,7 @@ function isPreconditionFailed(error) {
  * Writes the next version's zip and metadata in one attempt. Throws WriteRaceError when an S3
  * conditional write loses a race, for the caller to retry once from a fresh metadata read.
  */
-async function attemptWrite({ ownerPrefix, bookId, existing, fields, decodedBytes, entitlement, versionsKept }) {
+async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, savedFrom, decodedBytes, entitlement, versionsKept }) {
   const nextVersion = existing ? existing.metadata.latestVersion + 1 : 1;
   const retention = entitlement.retention;
 
@@ -246,8 +282,10 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, decodedByte
     expiresAt: null,
     createdAt: existing ? existing.metadata.createdAt : now,
     updatedAt: now,
-    periodCoveredStart: fields.periodCoveredStart,
-    periodCoveredEnd: fields.periodCoveredEnd,
+    periodCoveredStart: stated.periodCoveredStart ?? fields.periodCoveredStart,
+    periodCoveredEnd: stated.periodCoveredEnd ?? fields.periodCoveredEnd,
+    companyName: stated.companyName,
+    savedFrom,
     provenance: fields.provenance,
     entitlementAtPut: entitlement,
   };
@@ -347,6 +385,8 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
     }
 
     const retention = entitlement.retention;
+    const { companyName } = await companyAndPeriodOf(bookId, latest.bytes);
+    const appClient = await resolveAppClient(user.appClientId);
     const now = new Date().toISOString();
     const versions = [];
     for (const [index, version] of stored.entries()) {
@@ -378,12 +418,13 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
       updatedAt: now,
       periodCoveredStart: latest.periodCoveredStart,
       periodCoveredEnd: latest.periodCoveredEnd,
+      companyName,
+      savedFrom: savingPlaceOf(appClient),
       provenance: normaliseProvenance({}),
       entitlementAtPut: entitlement,
     };
     await writeMetadata({ ownerPrefix, bookId, metadata, retention, ifNoneMatch: "*" });
 
-    const appClient = await resolveAppClient(user.appClientId);
     await publishActivityEvent({
       event: "book-saved",
       summary: `Book imported with its versions: ${latest.product}`,
@@ -533,9 +574,12 @@ export async function ingestHandler(event) {
       }
 
       const versionsKept = Number(process.env.DIYA_GL_VERSIONS_KEPT || 30);
+      const stated = await companyAndPeriodOf(bookId, decodedBytes);
+      const appClient = await resolveAppClient(user.appClientId);
+      const write = { ownerPrefix, bookId, fields, stated, savedFrom: savingPlaceOf(appClient), decodedBytes, entitlement, versionsKept };
       let metadata;
       try {
-        metadata = await attemptWrite({ ownerPrefix, bookId, existing, fields, decodedBytes, entitlement, versionsKept });
+        metadata = await attemptWrite({ ...write, existing });
       } catch (error) {
         if (!(error instanceof WriteRaceError)) {
           throw error;
@@ -543,7 +587,7 @@ export async function ingestHandler(event) {
         logger.warn({ message: "Write race detected, retrying once", bookId, error: error.message });
         existing = await readMetadata(ownerPrefix, bookId);
         try {
-          metadata = await attemptWrite({ ownerPrefix, bookId, existing, fields, decodedBytes, entitlement, versionsKept });
+          metadata = await attemptWrite({ ...write, existing });
         } catch (retryError) {
           if (retryError instanceof WriteRaceError) {
             return http409ConflictResponse({
@@ -557,7 +601,6 @@ export async function ingestHandler(event) {
         }
       }
 
-      const appClient = await resolveAppClient(user.appClientId);
       await publishActivityEvent({
         event: "book-saved",
         summary: `Book saved: ${fields.product}`,

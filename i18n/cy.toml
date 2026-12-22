@@ -1908,18 +1908,6 @@ cy = '''prawf (sandbox)'''
 hash = "8a1c6e669367"
 cy = '''Ffurflen Dreth y Cwmni CThEF (CT600)'''
 
-[strings."mtd-calendar.hmrc-assist-check-on-a-vat-b4a415"]
-hash = "b4a4151c19d1"
-cy = '''Gwiriad HMRC Assist ar Ffurflen TAW'''
-
-[strings."mtd-calendar.preview-5975cf"]
-hash = "5975cf1bba43"
-cy = '''rhagolwg (preview)'''
-
-[strings."mtd-calendar.web-form-guide-video-976141"]
-hash = "9761411dfbab"
-cy = '''<a href="hmrc/vat/submitVat.html" data-activity="vat-assist-check">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=ov-Pp8uiQP4" rel="noopener">Fideo</a> (yn Saesneg)'''
-
 [strings."mtd-calendar.companies-house-accounts-micro-entity-small-ed0557"]
 hash = "ed0557d967ec"
 cy = '''Cyfrifon Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
@@ -13971,8 +13959,8 @@ hash = "ee30a93be3ed"
 cy = '''Methwyd â ffeilio’r cyfrifon gyda Thŷ’r Cwmnïau.'''
 
 [strings."ch.accounts.gateway-accepted"]
-hash = "e775a48a6fad"
-cy = '''Derbyniodd y porth gyflwyniad {number} am {time}. Wrthi’n aros am Dŷ’r Cwmnïau...'''
+hash = "95798a5a70cf"
+cy = '''Derbyniodd y porth gyflwyniad {number} ar {time}. Wrthi’n aros am Dŷ’r Cwmnïau...'''
 
 [strings."ch.accounts.accepted"]
 hash = "7b7f930377b3"
@@ -17864,9 +17852,9 @@ cy = '''Cyfrifon diwygiedig Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
 hash = "c653930bf6f6"
 cy = '''cynhyrchu (production) <span class="calendar-date">o ffeilio a dderbyniwyd</span>'''
 
-[strings."mtd-calendar.web-form-guide-video-712403"]
-hash = "712403add02e"
-cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=gCmj9WnSNIY" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-f97468"]
+hash = "f974681bcdb5"
+cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=SIBt4Mg7ZAo" rel="noopener">Fideo</a> (yn Saesneg)'''
 
 [strings."ch-micro-entity.you-are-revising-the-accounts-filed-372107"]
 hash = "372107377421"
@@ -28093,13 +28081,13 @@ cy = '''Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ
 hash = "b179a9f66706"
 cy = '''Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.'''
 
-[strings."widget.books-prior-employees-filed"]
-hash = "d6fdd0c009f6"
-cy = '''Mae nifer y gweithwyr yn y cyfnod blaenorol yn aros fel y mae’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau yn ei nodi.'''
+[strings."widget.books-prior-source"]
+hash = "e01b936a4a54"
+cy = '''Ffigurau’r llynedd: o {file}.'''
 
-[strings."widget.books-small-prior-kept-filed"]
-hash = "68b1082e0225"
-cy = '''Mae’r rhain yn cadw’r ffigurau o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau: {fields}.'''
+[strings."widget.books-prior-none"]
+hash = "72e48959e045"
+cy = '''Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.'''
 
 [strings."widget.books-line-part"]
 hash = "af385f2ef235"
@@ -28734,8 +28722,8 @@ hash = "3681a1f0cfc3"
 cy = '''Mae Submit yn gofyn nesaf'''
 
 [strings."ch.filing.status-you-asked"]
-hash = "b5610e85cd57"
-cy = '''Gofynnoch i Dŷ’r Cwmnïau am '''
+hash = "6f70c4251243"
+cy = '''Gofynnoch i Dŷ’r Cwmnïau ar '''
 
 [strings."ch.filing.status-how"]
 hash = "978e1d7df080"
@@ -28820,8 +28808,8 @@ hash = "bf3f17761b95"
 cy = '''Gofynnodd Submit i CThEF ddiwethaf'''
 
 [strings."ch.filing.ct-status-you-asked"]
-hash = "573203ea0e3d"
-cy = '''Gofynnoch i CThEF am '''
+hash = "b2ea4d872a7f"
+cy = '''Gofynnoch i CThEF ar '''
 
 [strings."ch.filing.ct-status-how"]
 hash = "e7626f961b94"
@@ -37260,3 +37248,7 @@ cy = '''Eich llyfr DIYA-GL ar gyfer y ffurflen hon'''
 [strings."ch.revision.status-simulator"]
 hash = "604e785d9451"
 cy = '''Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd Tŷ’r Cwmnïau. Nid oes dim yn cyrraedd Tŷ’r Cwmnïau.'''
+
+[strings."vat-submit.already-submitted"]
+hash = "4430a6e4e392"
+cy = '''Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.'''

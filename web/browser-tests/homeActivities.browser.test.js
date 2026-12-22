@@ -125,7 +125,7 @@ test.describe("Home page activities for a Resident account", () => {
   });
 
   test("the status box lists sandbox and preview features where the catalogue lists them", async ({ page }) => {
-    await serveHomeForResident(page, "ci");
+    await serveHomeForResident(page, "simulator");
     await page.goto("http://localhost:3000/", { waitUntil: "domcontentloaded" });
 
     const box = page.locator("#featureStatusList");
@@ -134,6 +134,15 @@ test.describe("Home page activities for a Resident account", () => {
     await expect(box.locator("li", { hasText: "Sandbox" })).toContainText("HMRC Income Tax (MTD)");
     await expect(box.locator("li", { hasText: "Preview" })).toContainText("you can try the screens, and nothing is sent");
     await expect(page.locator('[data-feature-status="summary"]')).toBeVisible();
+  });
+
+  test("the status box on ci names the sandbox features and no HMRC Assist check", async ({ page }) => {
+    await serveHomeForResident(page, "ci");
+    await page.goto("http://localhost:3000/", { waitUntil: "domcontentloaded" });
+
+    const box = page.locator("#featureStatusList");
+    await expect(box.locator("li", { hasText: "Sandbox" })).toContainText("HMRC Income Tax (MTD)");
+    await expect(box).not.toContainText("HMRC Assist");
   });
 
   test("a signed-out visitor sees the Companies House filings, and each button names the page that sign-in returns to", async ({

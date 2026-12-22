@@ -1,6 +1,6 @@
 {
-  "app/functions/analytics/operatorSnapshotPublish.js": 4203,
-  "app/unit-tests/analytics/operatorSnapshotPublish.test.js": 3992,
+  "app/functions/analytics/operatorSnapshotPublish.js": 2221,
+  "app/unit-tests/analytics/operatorSnapshotPublish.test.js": 2422,
   "app/unit-tests/functions/billingWebhookPost.test.js": 2932,
   "app/unit-tests/functions/companiesHouseAccountsPost.test.js": 2045,
   "behaviour-tests/steps/behaviour-hmrc-vat-steps.js": 2072,
@@ -16,6 +16,5 @@
   "web/public/companies-house/companySearch.page.js": 2163,
   "web/public/companies-house/fileCompanyTaxReturn.page.js": 4640,
   "web/public/lib/ct600-fields.js": 3995,
-  "web/public/lib/services/hmrc-service.js": 2156,
-  "web/public/widgets/books-import.js": 2028
+  "web/public/lib/services/hmrc-service.js": 2156
 }

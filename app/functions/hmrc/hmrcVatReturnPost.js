@@ -55,6 +55,7 @@ import {
 import { isValidVrn, isValidIsoDate, extractHmrcErrorCode } from "../../lib/hmrcValidation.js";
 import {
   findObligationByDateRange,
+  obligationLookupScenario,
   obligationLookupWindow,
   describeObligationPeriod,
   syntheticPeriodKeys,
@@ -374,11 +375,12 @@ async function resolvePeriodKeyFromObligations({
 }) {
   logger.info({ message: "Resolving periodKey from date range", periodStart, periodEnd, vatNumber });
 
+  const { obligationsScenario, lookupHeaders } = obligationLookupScenario(govClientHeaders, govTestScenarioHeader);
   const { obligations, hmrcResponse } = await getVatObligations(
     vatNumber,
     hmrcAccessToken,
-    govClientHeaders,
-    govTestScenarioHeader,
+    lookupHeaders,
+    obligationsScenario,
     hmrcAccount,
     // No status filter: a period already filed comes back as fulfilled, and telling the
     // customer that is far more use than reporting no open obligation.

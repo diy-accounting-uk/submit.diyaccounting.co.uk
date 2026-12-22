@@ -3,7 +3,8 @@
 
 // app/unit-tests/video/sceneFrame.test.js
 
-import { describe, test, expect } from "vitest";
+import { afterEach, describe, test, expect, vi } from "vitest";
+import { Window } from "happy-dom";
 import {
   viewportForScene,
   largestViewport,
@@ -11,6 +12,7 @@ import {
   unionBox,
   cellRangeCorners,
   visibleBox,
+  stillClip,
 } from "../../../scripts/lib/video/sceneFrame.js";
 
 const script = (scenes) => ({ viewport: { width: 1280, height: 720 }, scenes });
@@ -110,5 +112,39 @@ describe("the visible part of a crop target", () => {
         height: 300,
       },
     );
+  });
+});
+
+describe("a still cropped to part of a page", () => {
+  const viewport = { width: 1920, height: 1080 };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  // A page whose elements stand at the boxes their data-box names (left, top, width, height).
+  function pageWith(body) {
+    const window = new Window({ width: viewport.width, height: viewport.height });
+    window.document.body.innerHTML = body;
+    for (const element of window.document.querySelectorAll("[data-box]")) {
+      const [left, top, width, height] = element.dataset.box.split(",").map(Number);
+      element.getBoundingClientRect = () => ({ left, top, width, height });
+    }
+    vi.stubGlobal("window", window);
+    vi.stubGlobal("document", window.document);
+    vi.stubGlobal("getComputedStyle", (element) => window.getComputedStyle(element));
+    return { evaluate: async (read, argument) => read(argument) };
+  }
+
+  test("a dialog box inside a fixed full-screen layer is in view", async () => {
+    const page = pageWith(
+      `<div style="position: fixed; top: 0px" data-box="0,0,1920,1080"><div id="dialog" data-box="752,409,416,262"></div></div>`,
+    );
+    expect(await stillClip(page, "#dialog", viewport)).toEqual({ x: 740, y: 397, width: 440, height: 286 });
+  });
+
+  test("a sticky bar outside the target still cuts its top", async () => {
+    const page = pageWith(
+      `<header style="position: sticky; top: 0px" data-box="0,0,1920,52"></header><main id="view" data-box="580,20,760,600"></main>`,
+    );
+    expect(await stillClip(page, "#view", viewport)).toEqual({ x: 568, y: 52, width: 784, height: 580 });
   });
 });

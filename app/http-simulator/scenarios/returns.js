@@ -5,42 +5,44 @@
 // Gov-Test-Scenario handlers for VAT return endpoints
 
 /**
- * Map of Gov-Test-Scenario values to error responses
+ * Map of Gov-Test-Scenario values to error responses. The six scenarios of HMRC's own that a return
+ * can be sent with answer as HMRC's sandbox does, status, codes and words.
  */
 const scenarios = {
   INVALID_VRN: {
     status: 400,
     body: {
       code: "VRN_INVALID",
-      message: "The provided VAT registration number is invalid",
+      message: "The provided VRN is invalid",
     },
   },
   VRN_INVALID: {
     status: 400,
     body: {
       code: "VRN_INVALID",
-      message: "The provided VAT registration number is invalid",
+      message: "The provided VRN is invalid",
     },
   },
   INVALID_PERIODKEY: {
     status: 400,
     body: {
       code: "PERIOD_KEY_INVALID",
-      message: "The provided period key is invalid",
+      message: "Invalid period key",
     },
   },
   INVALID_PAYLOAD: {
     status: 400,
     body: {
-      code: "INVALID_PAYLOAD",
-      message: "Submission has not passed validation. Invalid PAYLOAD.",
+      code: "INVALID_REQUEST",
+      message: "Invalid request",
     },
   },
   DUPLICATE_SUBMISSION: {
     status: 403,
     body: {
-      code: "DUPLICATE_SUBMISSION",
-      message: "The VAT return was already submitted for the given period.",
+      code: "BUSINESS_ERROR",
+      message: "Business validation error",
+      errors: [{ code: "DUPLICATE_SUBMISSION", message: "The VAT return was already submitted for the given period." }],
     },
   },
   NOT_FOUND: {
@@ -54,14 +56,14 @@ const scenarios = {
     status: 403,
     body: {
       code: "TAX_PERIOD_NOT_ENDED",
-      message: "A VAT return cannot be submitted for a tax period that has not ended.",
+      message: "The remote endpoint has indicated that the submission is for a tax period that has not ended",
     },
   },
   INSOLVENT_TRADER: {
     status: 403,
     body: {
-      code: "INSOLVENT_TRADER",
-      message: "Client is an insolvent trader.",
+      code: "RULE_INSOLVENT_TRADER",
+      message: "The remote endpoint has indicated that the Trader is insolvent",
     },
   },
   INVALID_ARN: {

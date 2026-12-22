@@ -43,6 +43,8 @@
 // accounts receipts for that company and the period the form holds, and the chosen one fills the
 // form from the accounts document it filed; a Company Tax Return also gives the ct600 kind its boxes.
 //
+// The two accounts pages load lib/prior-year-column.js before this file, for the prior-year column.
+//
 // The annual card also accepts the derived-figures JSON the diya-submit MCP tool
 // derive_itsa_annual_submission writes.
 //
@@ -142,37 +144,12 @@
     return true;
   }
 
-  // A field the prior-year fill placed from the company's last filed accounts and no one has changed.
-  function holdsFiledFigure(input) {
-    return input.dataset.priorYearSource === "filed" && input.value.trim() !== "";
-  }
-
-  // Where the book's previous year came from, as the sentence that reports the fill names it.
-  function bookPriorYearSentence(source) {
-    if (source === "rolled") {
-      return siteText("widget.books-prior-rolled", "The book's previous year is last year's, rolled forward.");
-    }
-    if (source === "filed") {
-      return siteText("widget.books-prior-filed", "The book's previous year is its copy of the accounts filed at Companies House.");
-    }
-    if (source === "entered") {
-      return siteText("widget.books-prior-entered", "The book's previous year holds the figures entered for it.");
-    }
-    return "";
-  }
-
-  // The previous period's average number of employees from the book. Where the book states none, a
-  // count from the filed accounts stays; any other count an earlier fill left is cleared.
-  function fillPriorEmployeesFromBook(accounts) {
+  // The previous period's average number of employees, where the source states it. Answers how many fields it filled.
+  function fillPriorEmployees(count) {
     const input = document.getElementById("averageEmployeesPriorYear");
-    if (!input || input.closest("[hidden]")) return { filled: 0, keptFiled: false };
-    if (typeof accounts.priorAverageNumberOfEmployees === "number") {
-      setField(input.id, String(accounts.priorAverageNumberOfEmployees));
-      return { filled: 1, keptFiled: false };
-    }
-    if (holdsFiledFigure(input)) return { filled: 0, keptFiled: true };
-    if (input.value.trim() !== "") setField(input.id, "");
-    return { filled: 0, keptFiled: false };
+    if (!input || input.closest("[hidden]") || typeof count !== "number") return 0;
+    setField(input.id, String(count));
+    return 1;
   }
 
   function plural(count, singular) {
@@ -590,13 +567,17 @@
     }
   }
 
+  function ixbrlText(input) {
+    const decoder = new TextDecoder();
+    return Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
+  }
+
   // The balance sheet lines the books mapping does not give as the forms file them (the provisions,
   // creditors after one year without them, the creditor splits), read from the document itself as a
   // revision reads them, and filled over the mapping's figures.
   async function fillBalanceSheetLinesFromIxbrl(input) {
     const { balanceSheetLinesOf } = await import("/lib/accounts-revision.js");
-    const decoder = new TextDecoder();
-    const text = Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
+    const text = ixbrlText(input);
     let filled = 0;
     for (const [prefix, lines] of Object.entries(balanceSheetLinesOf(text))) {
       if (prefix !== "current" && prefix !== "prior") continue;
@@ -616,8 +597,7 @@
   // question. Answers how many fields it filled and the facts it placed.
   async function fillGoingConcernFromIxbrl(input, mapped) {
     const { goingConcernAnswerOf, fillGoingConcern, NOTE_GOING_CONCERN_FACTS } = await import("/lib/accounts-revision.js");
-    const decoder = new TextDecoder();
-    const text = Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
+    const text = ixbrlText(input);
     const localName = (concept) => concept.slice(concept.indexOf(":") + 1);
     const valueOf = (concept) =>
       mapped.unmapped.find((fact) => fact.concept === localName(concept) && Object.keys(fact.dimensions ?? {}).length === 0)?.value ?? null;
@@ -727,12 +707,29 @@
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "micro");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
     const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
-    const filled = fillMicroEntityFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
+    const { filled, clearedSentence } = await fillFormFromIxbrl(fillMicroEntityFormFromMapped, mapped, source.ixbrl, fileName);
     let advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
     if (mapped.dormant) {
       advice = `${siteText("ch.books-advice-dormant", "The document is for a dormant company, so the dormant box is ticked: confirm the trading history, share class and nominal value.")} ${advice}`;
     }
-    return ixbrlStatus(filled, fileName, mapped, advice, false, goingConcern.placed);
+    if (clearedSentence) advice = `${clearedSentence} ${advice}`;
+    return ixbrlStatus(filled + goingConcern.filled, fileName, mapped, advice, false, goingConcern.placed);
+  }
+
+  function givesPriorYear(mapped) {
+    return Object.keys(mapped.balanceSheet.priorYear).length > 0;
+  }
+
+  // Fills an accounts form from a loaded document, whose prior year, when it gives one, is then the
+  // form's. Answers how many fields it filled and the sentence that names the typed figures it cleared.
+  async function fillFormFromIxbrl(fillFromMapped, mapped, input, fileName) {
+    const { priorAverageEmployeesOf } = await import("/lib/accounts-revision.js");
+    const typed = givesPriorYear(mapped) ? window.priorYearColumn.emptyPriorYear() : [];
+    let filled = fillFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(input));
+    if (!givesPriorYear(mapped)) return { filled, clearedSentence: "" };
+    filled += fillPriorEmployees(priorAverageEmployeesOf(ixbrlText(input), mapped.period.end) ?? undefined);
+    window.priorYearColumn.markPriorYearLoaded(fileName);
+    return { filled, clearedSentence: window.priorYearColumn.clearedPriorSentence(typed) };
   }
 
   // Fills the micro-entity form from mapped iXBRL accounts: the period, both years' balance sheets,
@@ -784,14 +781,9 @@
     "provisionsForLiabilities",
     "accrualsDeferredIncome",
   ];
-  function clearHeadingsTheBookLeavesOut(balanceSheet) {
-    for (const [prefix, year] of [
-      ["current", balanceSheet.currentYear],
-      ["prior", balanceSheet.priorYear],
-    ]) {
-      for (const heading of MICRO_OPTIONAL_HEADINGS) {
-        if (typeof year?.[heading] !== "number") setField(prefix + upperFirst(heading), "");
-      }
+  function clearHeadingsTheBookLeavesOut(currentYear) {
+    for (const heading of MICRO_OPTIONAL_HEADINGS) {
+      if (typeof currentYear[heading] !== "number") setField("current" + upperFirst(heading), "");
     }
   }
 
@@ -803,12 +795,18 @@
     setField("periodEnd", accounts.periodEnd);
     filled += 2;
     filled += setFigures("current", accounts.balanceSheet.currentYear, MICRO_BALANCE_SHEET_LINES);
-    filled += setFigures("prior", accounts.balanceSheet.priorYear, MICRO_BALANCE_SHEET_LINES);
-    clearHeadingsTheBookLeavesOut(accounts.balanceSheet);
+    const keepsPrior = window.priorYearColumn.keepsPriorYear(accounts);
+    let clearedSentence = "";
+    if (!keepsPrior) {
+      const typed = window.priorYearColumn.emptyPriorYear();
+      filled += setFigures("prior", accounts.balanceSheet.priorYear, MICRO_BALANCE_SHEET_LINES);
+      filled += fillPriorEmployees(accounts.priorAverageNumberOfEmployees);
+      window.priorYearColumn.markPriorYearLoaded(fileName);
+      clearedSentence = window.priorYearColumn.clearedPriorSentence(typed);
+    }
+    clearHeadingsTheBookLeavesOut(accounts.balanceSheet.currentYear);
     setField("averageEmployees", String(accounts.averageNumberOfEmployees));
     filled += 1;
-    const priorEmployees = fillPriorEmployeesFromBook(accounts);
-    filled += priorEmployees.filled;
     if (accounts.directorName) {
       setField("directorName", accounts.directorName);
       filled += 1;
@@ -825,13 +823,9 @@
       end: dayText(accounts.periodEnd),
     });
     const priorSentences = [
-      bookPriorYearSentence(accounts.priorYearSource),
-      priorEmployees.keptFiled
-        ? siteText(
-            "widget.books-prior-employees-filed",
-            "The previous period's employee count stays as the accounts filed at Companies House state it.",
-          )
-        : "",
+      window.priorYearColumn.bookPriorYearSentence(accounts.priorYearSource),
+      keepsPrior ? window.priorYearColumn.noPriorYearSentence(fileName) : "",
+      clearedSentence,
     ].filter(Boolean);
     const advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
     return [filledText, dormantText, ...priorSentences, advice].filter(Boolean).join(" ");
@@ -920,15 +914,16 @@
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "small");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
     const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
-    const filled = fillSmallCompanyFormFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(source.ixbrl)) + goingConcern.filled;
+    const { filled, clearedSentence } = await fillFormFromIxbrl(fillSmallCompanyFormFromMapped, mapped, source.ixbrl, fileName);
+    const advice = siteText(
+      "ch.books-advice-small",
+      "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
+    );
     return ixbrlStatus(
-      filled,
+      filled + goingConcern.filled,
       fileName,
       mapped,
-      siteText(
-        "ch.books-advice-small",
-        "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
-      ),
+      clearedSentence ? `${clearedSentence} ${advice}` : advice,
       true,
       goingConcern.placed,
     );
@@ -1011,13 +1006,9 @@
     const bookProfitAndLoss = profitAndLossFormat === 2 ? accounts.profitAndLossFormat2 : accounts.profitAndLoss;
     filled += setFigures("current", bookProfitAndLoss.currentYear, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
     filled += setFigures("current", withLinesLeftOutAtZero(accounts.balanceSheet.currentYear), SMALL_BALANCE_SHEET_LINES);
-    const prior = fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat);
+    const prior = fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat, fileName);
     filled += prior.filled;
-    const deferredTaxCharge = accounts.deferredTaxCharge ?? {};
-    filled += setFigures("current", { deferredTaxCharge: deferredTaxCharge.currentYear ?? 0 }, ["deferredTaxCharge"]);
-    if (document.getElementById("includeComparatives")?.checked) {
-      filled += setFigures("prior", { deferredTaxCharge: deferredTaxCharge.priorYear ?? 0 }, ["deferredTaxCharge"]);
-    }
+    filled += setFigures("current", { deferredTaxCharge: accounts.deferredTaxCharge?.currentYear ?? 0 }, ["deferredTaxCharge"]);
     const noteClasses = Object.entries(accounts.fixedAssetNote || {});
     if (noteClasses.length > 0) {
       setChecked("includeFixedAssetNote", true);
@@ -1078,30 +1069,11 @@
     ].join(" ");
   }
 
-  // A prior-year field as the reader finds it in the form's table: its line's name, or for a sub-line
-  // ("Of which, ..."), the line it is part of and its own name. A row heading that leads with its
-  // format item keeps the plain label in data-line-label; a heading without one is named by its text.
-  function priorFieldName(input) {
-    const row = input.closest("tr");
-    const heading = row?.querySelector("th");
-    if (!heading) {
-      const label = document.querySelector(`label[for="${input.id}"]`);
-      return (label?.dataset.plainLabel ?? label?.textContent ?? input.id).trim();
-    }
-    const text = (cell) => (cell.dataset.lineLabel ?? cell.textContent).replace(/\s+/g, " ").trim();
-    if (!heading.classList.contains("ledger__part")) return text(heading);
-    let lineRow = row.previousElementSibling;
-    while (lineRow && lineRow.querySelector("th")?.classList.contains("ledger__part")) lineRow = lineRow.previousElementSibling;
-    const line = lineRow?.querySelector("th");
-    const part = text(heading).replace(/^[^,]+,\s*/, "");
-    return line ? siteText("widget.books-line-part", "{line}, of which {part}", { line: text(line), part }) : text(heading);
-  }
-
   // The prior year of the small company form from the book, when the form shows one: the balance
   // sheet from the book's opening balances, and the profit and loss account where the book holds it.
   // Answers how many fields it filled and the sentence that names the prior-year fields left for the
   // reader to type.
-  function fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat) {
+  function fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat, fileName) {
     if (!document.getElementById("includeComparatives")?.checked) {
       return {
         filled: 0,
@@ -1111,35 +1083,29 @@
         ),
       };
     }
+    if (window.priorYearColumn.keepsPriorYear(accounts))
+      return { filled: 0, sentence: window.priorYearColumn.noPriorYearSentence(fileName) };
     const balanceSheet = accounts.balanceSheet.priorYear ? withLinesLeftOutAtZero(accounts.balanceSheet.priorYear) : {};
     const profitAndLoss = bookProfitAndLoss.priorYear ?? {};
-    const priorEmployees = fillPriorEmployeesFromBook(accounts);
+    // The count is not one of the lines the book is expected to give, so it is named only where one went.
+    const employees = document.getElementById("averageEmployeesPriorYear");
+    const heldEmployees = Boolean(employees) && window.priorYearColumn.holdsFigure(employees);
+    const typed = window.priorYearColumn.emptyPriorYear();
+    const priorEmployeesFilled = fillPriorEmployees(accounts.priorAverageNumberOfEmployees);
     const filled =
       setFigures("prior", balanceSheet, SMALL_BALANCE_SHEET_LINES) +
       setFigures("prior", profitAndLoss, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]) +
-      priorEmployees.filled;
+      setFigures("prior", { deferredTaxCharge: accounts.deferredTaxCharge?.priorYear ?? 0 }, ["deferredTaxCharge"]) +
+      priorEmployeesFilled;
+    window.priorYearColumn.markPriorYearLoaded(fileName);
     const filleted = document.getElementById("copyFilleted")?.checked;
-    const bookless = [
+    const unsourced = [
       ...SMALL_BALANCE_SHEET_LINES.filter((name) => typeof balanceSheet[name] !== "number"),
       ...(filleted ? [] : SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat].filter((name) => typeof profitAndLoss[name] !== "number")),
     ]
       .map((name) => document.getElementById("prior" + upperFirst(name)))
       .filter(Boolean);
-    // A figure the prior-year fill placed from the filed accounts stays where the book has none.
-    const keptFiled = bookless.filter(holdsFiledFigure);
-    const unsourcedInputs = bookless.filter((input) => !keptFiled.includes(input));
-    const labelOf = priorFieldName;
-    // A field the book gives nothing for keeps no figure from an earlier fill: it is cleared and named.
-    // A field that still holds the form's own starting value holds no such figure.
-    const cleared = unsourcedInputs.filter((input) => input.value.trim() !== "" && input.value !== input.defaultValue);
-    cleared.forEach((input) => setField(input.id, ""));
-    const unsourced = unsourcedInputs.map(labelOf);
-    const clearedSentence =
-      cleared.length > 0
-        ? siteText("widget.books-small-prior-cleared-lines", "The prior-year figures these held before are cleared: {fields}.", {
-            fields: cleared.map(labelOf).join("; "),
-          })
-        : "";
+    if (heldEmployees && priorEmployeesFilled === 0) unsourced.push(employees);
     const filledSentence =
       Object.keys(balanceSheet).length > 0
         ? siteText("widget.books-small-prior-filled", "The prior year's balance sheet is filled from the book's opening balances.")
@@ -1147,23 +1113,16 @@
     const typeSentence =
       unsourced.length > 0
         ? siteText("widget.books-small-prior-type-lines", "The book holds no prior-year figure for these, so type them: {fields}.", {
-            fields: unsourced.join("; "),
+            fields: unsourced.map(window.priorYearColumn.priorFieldName).join("; "),
           })
         : "";
-    const keptFiledNames = [
-      ...keptFiled.map(labelOf),
-      ...(priorEmployees.keptFiled ? [labelOf(document.getElementById("averageEmployeesPriorYear"))] : []),
-    ];
-    const keptSentence =
-      keptFiledNames.length > 0
-        ? siteText("widget.books-small-prior-kept-filed", "These keep the figures from the accounts filed at Companies House: {fields}.", {
-            fields: keptFiledNames.join("; "),
-          })
-        : "";
-    const sourceSentence = Object.keys(profitAndLoss).length > 0 ? bookPriorYearSentence(accounts.priorYearSource) : "";
+    const sourceSentence =
+      Object.keys(profitAndLoss).length > 0 ? window.priorYearColumn.bookPriorYearSentence(accounts.priorYearSource) : "";
     return {
       filled,
-      sentence: [filledSentence, sourceSentence, keptSentence, typeSentence, clearedSentence].filter(Boolean).join(" "),
+      sentence: [filledSentence, sourceSentence, typeSentence, window.priorYearColumn.clearedPriorSentence(typed)]
+        .filter(Boolean)
+        .join(" "),
     };
   }
 

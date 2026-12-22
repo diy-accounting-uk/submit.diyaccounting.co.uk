@@ -244,8 +244,8 @@ const errorScenarios = {
   INSOLVENT_TRADER: {
     status: 403,
     body: {
-      code: "INSOLVENT_TRADER",
-      message: "The trader is insolvent",
+      code: "RULE_INSOLVENT_TRADER",
+      message: "The remote endpoint has indicated that the Trader is insolvent",
     },
   },
   VRN_INVALID: {

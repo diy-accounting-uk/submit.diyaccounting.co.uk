@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { vatDefaultMessages } from "@app/http-simulator/scenarios/assist.js";
+import { isActivityListedInEnvironment, loadCatalogFromRoot } from "@app/services/productCatalog.js";
 import {
   addOnPageLogging,
   createHmrcTestUser,
@@ -67,6 +68,7 @@ const screenshotPath = "target/behaviour-test-results/screenshots/hmrc-assist-be
 
 const originalEnv = { ...process.env };
 
+const environmentName = getEnvVarAndLog("environmentName", "ENVIRONMENT_NAME", null);
 const envFilePath = getEnvVarAndLog("envFilePath", "DIY_SUBMIT_ENV_FILEPATH", null);
 const httpServerPort = getEnvVarAndLog("serverPort", "TEST_SERVER_HTTP_PORT", 3000);
 const runTestServer = getEnvVarAndLog("runTestServer", "TEST_SERVER_HTTP", null);
@@ -168,7 +170,11 @@ function readReceipts(outputDir) {
   return readDynamoDbExport(path.join(outputDir, "receipts.jsonl")).map((item) => item.receipt);
 }
 
-test.describe("HMRC Assist on the VAT return", () => {
+const vatAssistActivity = loadCatalogFromRoot().activities.find((activity) => activity.id === "vat-assist-check");
+// Registered only where the catalogue lists the activity: elsewhere the VAT form has no HMRC Assist control.
+const describeWhereVatAssistIsListed = isActivityListedInEnvironment(vatAssistActivity, environmentName) ? test.describe : () => {};
+
+describeWhereVatAssistIsListed("HMRC Assist on the VAT return", () => {
   test("shows HMRC's messages in order, acknowledges them, then files the return with both receipts stored", async ({ page }, testInfo) => {
     const user = await signInWithHmrcTestUser(page, testInfo);
     const traffic = recordAssistTraffic(page, "vat");

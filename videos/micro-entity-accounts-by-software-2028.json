@@ -216,7 +216,8 @@
           "caption": "Enter this year's balance sheet, then last year's.",
           "instruction": "Enter each balance sheet line for this year and then for last year.",
           "headline": "This year, then last year",
-          "keyWord": "year"
+          "keyWord": "year",
+          "frame": { "step": 14 }
         },
         {
           "action": "fill",
@@ -283,6 +284,7 @@
       "id": "approval",
       "chapter": "Approval",
       "still": true,
+      "framePerCaption": true,
       "steps": [
         {
           "action": "fill",

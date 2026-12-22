@@ -414,6 +414,7 @@ describe("hmrcVatReturnGet ingestHandler", () => {
     });
     await hmrcVatReturnGetHandler(event);
     expect(mockGetVatObligations.mock.calls[0][3]).toBeNull();
+    expect(JSON.stringify(mockGetVatObligations.mock.calls[0][2])).not.toContain("INSOLVENT_TRADER");
   });
 
   test("publishes the vat-return-queried event with the hashed sub, never the raw sub", async () => {

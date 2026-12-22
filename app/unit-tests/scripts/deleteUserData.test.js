@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, test, expect, vi } from "vitest";
-import { DeleteCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, PutCommand, ScanCommand } from "@aws-sdk/lib-dynamodb";
 
 vi.mock("../../../app/services/subHasher.js", () => ({
   initializeSalt: vi.fn(async () => {
@@ -24,8 +24,10 @@ import {
   deleteSubscriptions,
   deleteUserData,
   feedLookupsOf,
+  isLiveCustomerTable,
   lookupSubscriptionIdsInLake,
   parseRestoredTable,
+  scanRestoredSubscriptions,
   TABLE_DEFS,
   TEST_USER_PURGE_APP_ID,
 } from "../../../scripts/delete-user-data.js";
@@ -94,14 +96,76 @@ describe("anonymizeReceipts", () => {
 });
 
 describe("deleteSubscriptions", () => {
-  test("deletes each row by its stripe key", async () => {
+  test("deletes each row by its partition key", async () => {
     const client = recordingClient();
 
-    const count = await deleteSubscriptions(client, "ci-env-subscriptions", ["sub_1", "sub_2"]);
+    const count = await deleteSubscriptions(client, "ci-env-subscriptions", ["stripe#sub_1", "stripe#sub_2"]);
 
     expect(count).toBe(2);
     expect(client.sent.map((command) => command.input.Key)).toEqual([{ pk: "stripe#sub_1" }, { pk: "stripe#sub_2" }]);
     expect(client.sent[0].input.TableName).toBe("ci-env-subscriptions");
+  });
+});
+
+// A restored subscriptions table of two pages. It answers a scan as DynamoDB does: the filter
+// picks the rows, and the projection returns their partition keys alone.
+function restoredSubscriptionsClient() {
+  const pages = [
+    [
+      { pk: "stripe#sub_other", hashedSub: "hash-of-another" },
+      { pk: "stripe#sub_1", hashedSub: "hash-of-user" },
+    ],
+    [{ pk: "stripe#sub_2", hashedSub: "older-hash-of-user" }],
+  ];
+  const sent = [];
+  return {
+    sent,
+    send: vi.fn(async (command) => {
+      sent.push(command);
+      if (!(command instanceof ScanCommand)) return {};
+      const page = command.input.ExclusiveStartKey ? 1 : 0;
+      const wanted = Object.values(command.input.ExpressionAttributeValues);
+      return {
+        Items: pages[page].filter((row) => wanted.includes(row.hashedSub)).map(({ pk }) => ({ pk })),
+        LastEvaluatedKey: page === 0 ? { pk: "stripe#sub_1" } : undefined,
+      };
+    }),
+  };
+}
+
+describe("scanRestoredSubscriptions", () => {
+  test("reads every page of the restored copy, filtered to the hashed subs", async () => {
+    const docClient = restoredSubscriptionsClient();
+
+    const pks = await scanRestoredSubscriptions({
+      docClient,
+      tableName: "ci-restore-subscriptions",
+      hashedSubs: ["hash-of-user", "older-hash-of-user"],
+    });
+
+    expect(pks).toEqual(["stripe#sub_1", "stripe#sub_2"]);
+    expect(docClient.sent).toHaveLength(2);
+    expect(docClient.sent[0].input).toMatchObject({
+      TableName: "ci-restore-subscriptions",
+      FilterExpression: "hashedSub IN (:h0, :h1)",
+      ExpressionAttributeValues: { ":h0": "hash-of-user", ":h1": "older-hash-of-user" },
+      ProjectionExpression: "pk",
+    });
+  });
+
+  test("refuses to scan a live customer table, in any environment", async () => {
+    for (const tableName of ["prod-env-subscriptions", "ci-env-subscriptions", "prod-env-bundles", "prod-env-passes"]) {
+      const docClient = restoredSubscriptionsClient();
+      await expect(scanRestoredSubscriptions({ docClient, tableName, hashedSubs: ["hash-of-user"] })).rejects.toThrow(
+        `${tableName} is a live customer table`,
+      );
+      expect(docClient.sent).toEqual([]);
+    }
+  });
+
+  test("a restored copy's name is not a live customer table's", () => {
+    expect(isLiveCustomerTable("ci-restore-subscriptions")).toBe(false);
+    expect(isLiveCustomerTable("prod-env-subscriptions-restored")).toBe(false);
   });
 });
 
@@ -169,7 +233,9 @@ describe("deleteUserData", () => {
     expect(lookupSubscriptionIds).toHaveBeenCalledWith({ environmentName: "ci", hashedSubs: ["hash-of-user"] });
     expect(summary.tables.subscriptions).toEqual({ found: 1, action: "delete", processed: 1 });
     expect(summary.totals.anonymized).toBe(1);
-    expect(docClient.sent.filter((c) => c instanceof DeleteCommand && c.input.TableName === "ci-env-subscriptions")).toHaveLength(1);
+    const deletes = docClient.sent.filter((c) => c instanceof DeleteCommand && c.input.TableName === "ci-env-subscriptions");
+    expect(deletes.map((c) => c.input.Key)).toEqual([{ pk: "stripe#sub_9" }]);
+    expect(docClient.sent.some((c) => c instanceof ScanCommand)).toBe(false);
   });
 
   test("a dry run reads and deletes nothing", async () => {
@@ -363,9 +429,9 @@ describe("the erasure record", () => {
     expect(lookupSubscriptionIds).not.toHaveBeenCalled();
   });
 
-  test("a restored table the erasure does not cover is left alone", async () => {
+  test("a restored table the erasure does not cover is left alone and named as not searched", async () => {
     const docClient = clientWithItems();
-    await deleteUserData({
+    const summary = await deleteUserData({
       environmentName: "ci",
       hashedSubs: ["hash-of-user"],
       confirm: true,
@@ -375,9 +441,10 @@ describe("the erasure record", () => {
       restoredTable: { source: "ci-env-passes", target: "ci-env-passes-restored" },
     });
     expect(docClient.sent).toEqual([]);
+    expect(summary.notSearched).toBe("the erasure does not cover ci-env-passes");
   });
 
-  test("a restore's second deletion in an account with no lake skips the subscriptions lookup and says so", async () => {
+  test("a restore under the live table's name in an account with no lake skips the subscriptions lookup and says so", async () => {
     const docClient = clientWithItems();
     const lookupSubscriptionIds = vi.fn(async () => ["sub_9"]);
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -395,14 +462,15 @@ describe("the erasure record", () => {
 
     expect(lookupSubscriptionIds).not.toHaveBeenCalled();
     expect(summary.tables.subscriptions).toEqual({ found: 0, action: "delete", skipped: "no lake in this account" });
+    expect(summary.notSearched).toBe("no lake in this account");
     expect(errors).toHaveBeenCalledWith(expect.stringContaining("subscriptions: skipped, no prod-env-analytics lake"));
     expect(docClient.sent).toEqual([]);
     errors.mockRestore();
   });
 
-  test("a restore's second deletion with a lake looks the subscriptions up and deletes them from the restored table", async () => {
+  test("a restore under the live table's name with a lake finds the subscriptions there and never by a scan", async () => {
     const docClient = clientWithItems();
-    await deleteUserData({
+    const summary = await deleteUserData({
       environmentName: "prod",
       hashedSubs: ["hash-of-user"],
       confirm: true,
@@ -410,11 +478,34 @@ describe("the erasure record", () => {
       docClient,
       lookupSubscriptionIds: async () => ["sub_9"],
       lakeExists: async () => true,
-      restoredTable: { source: "prod-env-subscriptions", target: "prod-env-subscriptions-restored" },
+      restoredTable: { source: "prod-env-subscriptions", target: "prod-env-subscriptions" },
     });
-    expect(docClient.sent.map((command) => command.input)).toEqual([
-      { TableName: "prod-env-subscriptions-restored", Key: { pk: "stripe#sub_9" } },
-    ]);
+    expect(docClient.sent.map((command) => command.input)).toEqual([{ TableName: "prod-env-subscriptions", Key: { pk: "stripe#sub_9" } }]);
+    expect(summary).not.toHaveProperty("notSearched");
+  });
+
+  test("a restore's second deletion finds the person's subscription row in the restored copy without the lake and deletes it", async () => {
+    const docClient = restoredSubscriptionsClient();
+    const lookupSubscriptionIds = vi.fn(async () => []);
+    const lakeExists = vi.fn(async () => false);
+
+    const summary = await deleteUserData({
+      environmentName: "prod",
+      hashedSubs: ["hash-of-user"],
+      confirm: true,
+      jsonOutput: true,
+      docClient,
+      lookupSubscriptionIds,
+      lakeExists,
+      restoredTable: { source: "prod-env-subscriptions", target: "ci-restore-subscriptions" },
+    });
+
+    const deletes = docClient.sent.filter((command) => command instanceof DeleteCommand);
+    expect(deletes.map((command) => command.input)).toEqual([{ TableName: "ci-restore-subscriptions", Key: { pk: "stripe#sub_1" } }]);
+    expect(summary.tables.subscriptions).toEqual({ found: 1, action: "delete", processed: 1 });
+    expect(summary).not.toHaveProperty("notSearched");
+    expect(lookupSubscriptionIds).not.toHaveBeenCalled();
+    expect(lakeExists).not.toHaveBeenCalled();
   });
 
   test("an erasure, not a restore, never asks whether the lake exists, so a missing lake still stops it", async () => {

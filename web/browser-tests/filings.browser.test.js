@@ -464,6 +464,7 @@ test.describe("Filings page - a filing Companies House has not decided", () => {
     await page.route("**/*.js", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
     for (const file of [
       "lib/companies-house-forms.js",
+      "lib/hmrc-display-format.js",
       "lib/presenter-poll-schedule.js",
       "lib/companies-house-rejections.js",
       "lib/long-period.js",
@@ -625,6 +626,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
     await page.route("**/*.js", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
     for (const file of [
       "lib/companies-house-forms.js",
+      "lib/hmrc-display-format.js",
       "lib/presenter-poll-schedule.js",
       "lib/long-period.js",
       "companies-house/filings.page.js",

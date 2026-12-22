@@ -131,7 +131,7 @@ export async function initiateProcessing({
       // arrives. Nothing else writes to this item in this branch - the enqueue itself failed, so
       // no message ever reached the queue and no processor run will write a competing status.
       try {
-        await putAsyncRequest(userId, requestId, "failed", { error: error.message }, tableName);
+        await putAsyncRequest(userId, requestId, "failed", { statusCode: 500, error: error.message }, tableName);
       } catch (dbError) {
         logger.error({ message: "Error storing failed request state", error: dbError.message, requestId, tableName });
       }
@@ -293,9 +293,10 @@ export async function complete({ asyncRequestsTableName, requestId, userSub, res
  */
 export async function error({ asyncRequestsTableName, requestId, userSub, error }) {
   logger.info({ message: "Marking async request as failed", requestId, userSub, asyncRequestsTableName, error: error.message || error });
+  // respond answers a stored result with no status as 200, so a failure always stores one.
   const errorData = {
     message: error.message || error,
-    ...(error.statusCode ? { statusCode: error.statusCode } : {}),
+    statusCode: error.statusCode || 500,
     ...(error.data ? { data: error.data } : {}),
   };
   await putAsyncRequest(userSub, requestId, "failed", errorData, asyncRequestsTableName);

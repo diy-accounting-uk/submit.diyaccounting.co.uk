@@ -130,7 +130,8 @@
           "instruction": "Read the due date. The payment must reach HMRC by the same date.",
           "headline": "The due date",
           "keyWord": "due",
-          "dwellMs": 900
+          "dwellMs": 900,
+          "frame": { "step": 2 }
         },
         {
           "action": "hold",
@@ -197,7 +198,8 @@
           "caption": "The first request sends you to HMRC to grant access.",
           "headline": "Ask HMRC for access",
           "keyWord": "access",
-          "instruction": "Choose Retrieve obligations and grant access at HMRC."
+          "instruction": "Choose Retrieve obligations and grant access at HMRC.",
+          "frame": { "step": 6 }
         }
       ]
     },

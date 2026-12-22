@@ -297,9 +297,9 @@
           "thumb": "videos/submit-return/submit-form-thumb.webp",
           "full": "videos/submit-return/submit-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 326,
-          "fullWidth": 1000,
-          "fullHeight": 682
+          "thumbHeight": 282,
+          "fullWidth": 1600,
+          "fullHeight": 938
         },
         {
           "scene": "quick-entry",
@@ -311,9 +311,9 @@
           "thumb": "videos/submit-return/quick-entry-0-thumb.webp",
           "full": "videos/submit-return/quick-entry-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 326,
-          "fullWidth": 1000,
-          "fullHeight": 682
+          "thumbHeight": 282,
+          "fullWidth": 1600,
+          "fullHeight": 938
         },
         {
           "scene": "quick-entry",
@@ -325,9 +325,9 @@
           "thumb": "videos/submit-return/quick-entry-1-thumb.webp",
           "full": "videos/submit-return/quick-entry-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 326,
-          "fullWidth": 1000,
-          "fullHeight": 682
+          "thumbHeight": 282,
+          "fullWidth": 1600,
+          "fullHeight": 938
         },
         {
           "scene": "quick-entry",
@@ -339,9 +339,9 @@
           "thumb": "videos/submit-return/quick-entry-4-thumb.webp",
           "full": "videos/submit-return/quick-entry-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 480,
-          "fullWidth": 1000,
-          "fullHeight": 1002
+          "thumbHeight": 362,
+          "fullWidth": 1600,
+          "fullHeight": 1208
         },
         {
           "scene": "quick-entry",
@@ -353,9 +353,9 @@
           "thumb": "videos/submit-return/quick-entry-6-thumb.webp",
           "full": "videos/submit-return/quick-entry-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 480,
-          "fullWidth": 1000,
-          "fullHeight": 1002
+          "thumbHeight": 362,
+          "fullWidth": 1600,
+          "fullHeight": 1208
         },
         {
           "scene": "quick-entry",
@@ -367,9 +367,9 @@
           "thumb": "videos/submit-return/quick-entry-8-thumb.webp",
           "full": "videos/submit-return/quick-entry-8.webp",
           "thumbWidth": 480,
-          "thumbHeight": 480,
-          "fullWidth": 1000,
-          "fullHeight": 1002
+          "thumbHeight": 362,
+          "fullWidth": 1600,
+          "fullHeight": 1208
         },
         {
           "scene": "quick-entry",
@@ -381,9 +381,9 @@
           "thumb": "videos/submit-return/quick-entry-9-thumb.webp",
           "full": "videos/submit-return/quick-entry-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 132,
-          "fullWidth": 1000,
-          "fullHeight": 276
+          "thumbHeight": 262,
+          "fullWidth": 1600,
+          "fullHeight": 874
         },
         {
           "scene": "handoff",
@@ -395,9 +395,9 @@
           "thumb": "videos/submit-return/handoff-0-thumb.webp",
           "full": "videos/submit-return/handoff-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 470,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 980
         },
         {
           "scene": "handoff",
@@ -3933,11 +3933,11 @@
       "catalogueActivity": "start-company-books",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
+      "pipelineVersion": 11,
       "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/start-company-books/start-company-books.mp4",
-      "captionFile": "target/videos/start-company-books/start-company-books.vtt",
+      "sourceArtifact": "video-start-company-books-simulator",
+      "videoFile": "target/videos/video-start-company-books-simulator/start-company-books.mp4",
+      "captionFile": "target/videos/video-start-company-books-simulator/start-company-books.vtt",
       "title": "Start a limited company's DIYA-GL book from Companies House | DIY Accounting Submit",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/start-company-books\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video starts a company's next DIYA-GL book (one business's sales, purchases and bank lines for a year) from what Companies House holds: look up the company, read the next year's book made from the last filed accounts, the directors and the registered office, see what to check in it, add the shareholders and share capital with the company authentication code if you choose, and open the book in the DIYA-GL app or download it as a spreadsheet package. Nothing is filed and nothing is stored. It was recorded against a local simulator of Companies House's register. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Sign in\n00:03 The company\n00:25 What the register holds\n00:37 The next year's book\n00:47 Shareholders and capital\n01:01 The book",
       "localizations": {
@@ -3969,13 +3969,12 @@
       "landingPath": "/companies-house/companySearch.html",
       "tags": ["DIY Accounting", "limited company bookkeeping", "DIYA-GL", "Companies House", "company records"],
       "categoryId": "27",
-      "videoId": "BcZKlbAD-tI",
       "walkthrough": [
         {
           "scene": "company",
           "headline": "The company",
-          "caption": "Type the company name or number. Open the company from the results.",
-          "instruction": "Choose the company in the results to open its page.",
+          "caption": "Open the company from the results. This is the company as Companies House holds it.",
+          "instruction": "In Company Lookup, search for the company, then choose it in the results to open its page.",
           "startSeconds": 5,
           "thumb": "videos/start-company-books/company-thumb.webp",
           "full": "videos/start-company-books/company.webp",
@@ -3989,7 +3988,7 @@
           "headline": "What the register holds",
           "caption": "The last filed accounts give the next year's opening balances.",
           "instruction": "Under Accounts, find Accounting records in DIYA-GL. The book is made from the last filed accounts, the directors and the registered office.",
-          "startSeconds": 30,
+          "startSeconds": 34,
           "thumb": "videos/start-company-books/register-thumb.webp",
           "full": "videos/start-company-books/register.webp",
           "thumbWidth": 480,
@@ -4002,41 +4001,55 @@
           "headline": "The next year's book",
           "caption": "Check the dates of the next year and what the book asks you to check.",
           "instruction": "Read the dates of the next year's book and the list of what to check in it.",
-          "startSeconds": 42,
+          "startSeconds": 47,
           "thumb": "videos/start-company-books/review-thumb.webp",
           "full": "videos/start-company-books/review.webp",
           "thumbWidth": 480,
-          "thumbHeight": 514,
-          "fullWidth": 1000,
-          "fullHeight": 1070
+          "thumbHeight": 250,
+          "fullWidth": 1484,
+          "fullHeight": 770
         },
         {
           "scene": "shareholders",
           "headline": "Shareholders and capital",
           "caption": "The authentication code adds the shareholders and capital. It is optional and used once.",
           "instruction": "To add the shareholders and the share capital, enter the company authentication code and choose Add the shareholders and capital. The code is used for this one request and not kept.",
-          "startSeconds": 54,
+          "startSeconds": 58,
           "thumb": "videos/start-company-books/shareholders-thumb.webp",
           "full": "videos/start-company-books/shareholders.webp",
           "thumbWidth": 480,
-          "thumbHeight": 510,
-          "fullWidth": 1000,
-          "fullHeight": 1062
+          "thumbHeight": 200,
+          "fullWidth": 1484,
+          "fullHeight": 618
         },
         {
           "scene": "book",
           "headline": "The book",
-          "caption": "Or download the next year as a spreadsheet package. The DIYA-GL app opens the next year's book in a new tab.",
-          "instruction": "Choose Start the next year in DIYA-GL. The DIYA-GL app opens the book in a new tab.",
-          "startSeconds": 69,
+          "caption": "Start the next year in the DIYA-GL app. Nothing is filed or stored. Or download the next year as a spreadsheet package.",
+          "instruction": "Or choose Download the next year as a spreadsheet package; the DIYA-GL app writes the package.",
+          "startSeconds": 72,
           "thumb": "videos/start-company-books/book-thumb.webp",
           "full": "videos/start-company-books/book.webp",
           "thumbWidth": 480,
           "thumbHeight": 516,
           "fullWidth": 1000,
           "fullHeight": 1078
+        },
+        {
+          "scene": "opening-balances",
+          "headline": "The opening balances",
+          "caption": "The DIYA-GL app opens the next year's book in a new tab. Choose Trial balance. The year starts from the balances in the last filed accounts.",
+          "instruction": "In the tab that opens, choose Trial balance. Check the opening balances against the last filed accounts.",
+          "startSeconds": 97,
+          "thumb": "videos/start-company-books/opening-balances-thumb.webp",
+          "full": "videos/start-company-books/opening-balances.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 174,
+          "fullWidth": 1600,
+          "fullHeight": 580
         }
-      ]
+      ],
+      "videoId": "dwOVUKyC2no"
     },
     {
       "id": "file-confirmation-statement",
@@ -8337,8 +8350,8 @@
       "catalogueActivity": "vat-assist-check",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50842647892,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-vat-hmrc-assist-simulator",
       "videoFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.mp4",
       "captionFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.vtt",
@@ -8380,7 +8393,7 @@
           "headline": "Open the VAT return",
           "caption": "The nine boxes fill from your records. HMRC does not let you type them in. Type the VAT registration number.",
           "instruction": "Enter your VAT registration number.",
-          "startSeconds": 17,
+          "startSeconds": 21,
           "thumb": "videos/vat-hmrc-assist/vat-form-thumb.webp",
           "full": "videos/vat-hmrc-assist/vat-form.webp",
           "thumbWidth": 480,
@@ -8393,13 +8406,13 @@
           "headline": "The open period",
           "caption": "HMRC supplies the open period to file for. Already keep a DIYA-GL book? File from it on diya-gl.co.uk.",
           "instruction": "If you keep a DIYA-GL book, open it on diya-gl.co.uk.",
-          "startSeconds": 54,
+          "startSeconds": 63,
           "thumb": "videos/vat-hmrc-assist/open-period-thumb.webp",
           "full": "videos/vat-hmrc-assist/open-period.webp",
           "thumbWidth": 480,
           "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1066
+          "fullHeight": 1068
         },
         {
           "scene": "book",
@@ -8407,13 +8420,13 @@
           "headline": "Open your DIYA-GL book",
           "caption": "On diya-gl.co.uk, open your DIYA-GL book: one business's sales, purchases and bank lines.",
           "instruction": "Go to diya-gl.co.uk and open your DIYA-GL book.",
-          "startSeconds": 71,
+          "startSeconds": 81,
           "thumb": "videos/vat-hmrc-assist/book-0-thumb.webp",
           "full": "videos/vat-hmrc-assist/book-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 292,
-          "fullWidth": 1000,
-          "fullHeight": 610
+          "thumbHeight": 232,
+          "fullWidth": 1600,
+          "fullHeight": 772
         },
         {
           "scene": "book",
@@ -8421,13 +8434,13 @@
           "headline": "The Book tab",
           "caption": "The Book tab sends the book's figures to Submit.",
           "instruction": "Choose the Book tab.",
-          "startSeconds": 85,
+          "startSeconds": 96,
           "thumb": "videos/vat-hmrc-assist/book-3-thumb.webp",
           "full": "videos/vat-hmrc-assist/book-3.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
-          "fullWidth": 1000,
-          "fullHeight": 1080
+          "thumbHeight": 402,
+          "fullWidth": 1568,
+          "fullHeight": 1310
         },
         {
           "scene": "book",
@@ -8435,13 +8448,13 @@
           "headline": "File the VAT return",
           "caption": "File with DIY Accounting Submit: VAT return.",
           "instruction": "Under Send to Submit, choose File with DIY Accounting Submit: VAT return.",
-          "startSeconds": 92,
+          "startSeconds": 103,
           "thumb": "videos/vat-hmrc-assist/book-5-thumb.webp",
           "full": "videos/vat-hmrc-assist/book-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
-          "fullWidth": 1000,
-          "fullHeight": 1080
+          "thumbHeight": 306,
+          "fullWidth": 796,
+          "fullHeight": 508
         },
         {
           "scene": "book",
@@ -8449,13 +8462,13 @@
           "headline": "Choose the period",
           "caption": "Give the last day of the open period. The book works out its nine boxes in this browser.",
           "instruction": "Enter the last day of the open period that HMRC listed on the VAT form.",
-          "startSeconds": 101,
+          "startSeconds": 111,
           "thumb": "videos/vat-hmrc-assist/book-7-thumb.webp",
           "full": "videos/vat-hmrc-assist/book-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
-          "fullWidth": 1000,
-          "fullHeight": 1080
+          "thumbHeight": 306,
+          "fullWidth": 796,
+          "fullHeight": 508
         },
         {
           "scene": "book",
@@ -8463,7 +8476,7 @@
           "headline": "Open Submit",
           "caption": "Submit opens with the figures from the book.",
           "instruction": "Choose the button to open Submit. The VAT form opens in a new tab with the nine boxes filled.",
-          "startSeconds": 111,
+          "startSeconds": 121,
           "thumb": "videos/vat-hmrc-assist/book-8-thumb.webp",
           "full": "videos/vat-hmrc-assist/book-8.webp",
           "thumbWidth": 480,
@@ -8474,54 +8487,54 @@
         {
           "scene": "filled",
           "headline": "The boxes from your book",
-          "caption": "The boxes are read-only. This line names the DIYA-GL book they came from. Type the VAT registration number again in this tab.",
-          "instruction": "Enter your VAT registration number on the form that opened.",
-          "startSeconds": 119,
+          "caption": "Type the VAT registration number again in this tab. The boxes are read-only. This line names the DIYA-GL book they came from.",
+          "instruction": "Enter your VAT registration number on the form that opened, then check the nine boxes and the line under them, which names your DIYA-GL book. To change a figure, change the book on diya-gl.co.uk.",
+          "startSeconds": 132,
           "thumb": "videos/vat-hmrc-assist/filled-thumb.webp",
           "full": "videos/vat-hmrc-assist/filled.webp",
           "thumbWidth": 480,
-          "thumbHeight": 516,
-          "fullWidth": 1000,
-          "fullHeight": 1074
+          "thumbHeight": 694,
+          "fullWidth": 1452,
+          "fullHeight": 2102
         },
         {
           "scene": "assist-check",
           "headline": "Check with HMRC Assist",
           "caption": "Before you submit, ask HMRC Assist to check the return. HMRC Assist answers with messages about the figures, in HMRC's own words.",
           "instruction": "Choose Check this return with HMRC Assist, then read the messages about your figures in HMRC's own words.",
-          "startSeconds": 148,
+          "startSeconds": 166,
           "thumb": "videos/vat-hmrc-assist/assist-check-thumb.webp",
           "full": "videos/vat-hmrc-assist/assist-check.webp",
           "thumbWidth": 480,
-          "thumbHeight": 398,
-          "fullWidth": 1000,
-          "fullHeight": 828
+          "thumbHeight": 496,
+          "fullWidth": 1452,
+          "fullHeight": 1500
         },
         {
           "scene": "submit",
           "headline": "Submit the return",
           "caption": "The messages are advice. You decide whether to submit.",
           "instruction": "Decide whether to act on the messages, then choose Submit VAT return.",
-          "startSeconds": 171,
+          "startSeconds": 189,
           "thumb": "videos/vat-hmrc-assist/submit-thumb.webp",
           "full": "videos/vat-hmrc-assist/submit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 306,
+          "thumbHeight": 272,
           "fullWidth": 1000,
-          "fullHeight": 638
+          "fullHeight": 568
         },
         {
           "scene": "receipt",
           "headline": "Submitted",
           "caption": "Period: the quarter this return covers. Form bundle number: HMRC's reference for this return.",
           "instruction": "Check the period and note the form bundle number on the receipt.",
-          "startSeconds": 186,
+          "startSeconds": 204,
           "thumb": "videos/vat-hmrc-assist/receipt-thumb.webp",
           "full": "videos/vat-hmrc-assist/receipt.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
-          "fullWidth": 1000,
-          "fullHeight": 1080
+          "thumbHeight": 444,
+          "fullWidth": 1452,
+          "fullHeight": 1342
         },
         {
           "scene": "record",
@@ -8529,7 +8542,7 @@
           "headline": "Read back what you filed",
           "caption": "Back to the activities, to read the return you filed.",
           "instruction": "Choose Activities to go back to the list of what you can do.",
-          "startSeconds": 224,
+          "startSeconds": 243,
           "thumb": "videos/vat-hmrc-assist/record-2-thumb.webp",
           "full": "videos/vat-hmrc-assist/record-2.webp",
           "thumbWidth": 480,
@@ -8543,7 +8556,7 @@
           "headline": "Open View VAT Return",
           "caption": "Open the return you have just sent.",
           "instruction": "Choose View VAT Return (HMRC).",
-          "startSeconds": 233,
+          "startSeconds": 252,
           "thumb": "videos/vat-hmrc-assist/record-4-thumb.webp",
           "full": "videos/vat-hmrc-assist/record-4.webp",
           "thumbWidth": 480,
@@ -8557,7 +8570,7 @@
           "headline": "Choose the period",
           "caption": "Then the period you filed.",
           "instruction": "Enter the Period start and Period end of the period you filed.",
-          "startSeconds": 240,
+          "startSeconds": 260,
           "thumb": "videos/vat-hmrc-assist/record-6-thumb.webp",
           "full": "videos/vat-hmrc-assist/record-6.webp",
           "thumbWidth": 480,
@@ -8567,17 +8580,17 @@
         },
         {
           "scene": "record",
-          "step": 10,
+          "step": 9,
           "headline": "Ask HMRC for the record",
           "caption": "Ask HMRC for the return on file.",
           "instruction": "Choose View return to ask HMRC for the return on file.",
-          "startSeconds": 248,
-          "thumb": "videos/vat-hmrc-assist/record-10-thumb.webp",
-          "full": "videos/vat-hmrc-assist/record-10.webp",
+          "startSeconds": 268,
+          "thumb": "videos/vat-hmrc-assist/record-9-thumb.webp",
+          "full": "videos/vat-hmrc-assist/record-9.webp",
           "thumbWidth": 480,
-          "thumbHeight": 464,
-          "fullWidth": 1000,
-          "fullHeight": 968
+          "thumbHeight": 170,
+          "fullWidth": 1452,
+          "fullHeight": 514
         },
         {
           "scene": "record",
@@ -8585,7 +8598,7 @@
           "headline": "HMRC sends the record",
           "caption": "HMRC sends back the return as it holds it.",
           "instruction": "Wait for HMRC to send back the return it holds.",
-          "startSeconds": 254,
+          "startSeconds": 275,
           "thumb": "videos/vat-hmrc-assist/record-11-thumb.webp",
           "full": "videos/vat-hmrc-assist/record-11.webp",
           "thumbWidth": 480,
@@ -8599,7 +8612,7 @@
           "headline": "Your record, as submitted",
           "caption": "This is your record: the totals and the declaration, as submitted.",
           "instruction": "Check the totals and the declaration in your copy against what you submitted.",
-          "startSeconds": 265,
+          "startSeconds": 286,
           "thumb": "videos/vat-hmrc-assist/record-14-thumb.webp",
           "full": "videos/vat-hmrc-assist/record-14.webp",
           "thumbWidth": 480,
@@ -8614,34 +8627,50 @@
           "label": "Day pass"
         },
         {
-          "startSeconds": 17,
+          "startSeconds": 21,
           "label": "Open the VAT return"
         },
         {
-          "startSeconds": 32,
-          "label": "Fill in the return"
+          "startSeconds": 51,
+          "label": "Authorise with HMRC"
         },
         {
-          "startSeconds": 87,
+          "startSeconds": 63,
+          "label": "The open period"
+        },
+        {
+          "startSeconds": 81,
+          "label": "File from your DIYA-GL book"
+        },
+        {
+          "startSeconds": 132,
+          "label": "The boxes from your book"
+        },
+        {
+          "startSeconds": 151,
+          "label": "HMRC access in this tab"
+        },
+        {
+          "startSeconds": 166,
           "label": "Check with HMRC Assist"
         },
         {
-          "startSeconds": 110,
+          "startSeconds": 189,
           "label": "Submit the return"
         },
         {
-          "startSeconds": 125,
+          "startSeconds": 204,
           "label": "Submitted"
         },
         {
-          "startSeconds": 160,
+          "startSeconds": 243,
           "label": "Your record"
         }
       ],
       "sections": {
-        "vatBoxes": 28
+        "vatBoxes": 33
       },
-      "videoId": "ov-Pp8uiQP4"
+      "videoId": "eRBa7InYP6U"
     },
     {
       "id": "itsa-quarterly-from-books",
@@ -10257,10 +10286,10 @@
       "group": "companies-house",
       "publish": true,
       "pipelineVersion": 10,
-      "sourceRun": null,
-      "sourceArtifact": null,
-      "videoFile": "target/videos/amend-company-accounts/amend-company-accounts.mp4",
-      "captionFile": "target/videos/amend-company-accounts/amend-company-accounts.vtt",
+      "sourceRun": 50878072903,
+      "sourceArtifact": "video-amend-company-accounts-simulator",
+      "videoFile": "target/videos/video-amend-company-accounts-simulator/amend-company-accounts.mp4",
+      "captionFile": "target/videos/video-amend-company-accounts-simulator/amend-company-accounts.vtt",
       "activity": "file-revised-accounts",
       "title": "Amend accounts already filed with Companies House, revised accounts | DIY Accounting Submit",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/amend-company-accounts\n\nDIY Accounting Submit files with Companies House and HMRC for 99p a month on Resident Ltd, with a free day pass to try the VAT side. This video revises micro-entity accounts Companies House has already accepted: it opens the filing from your receipts, chooses Amend, corrects a figure, says what was wrong and what the revision changes, previews and files the revised accounts, and ends on your receipts, where the filing is listed as revised accounts. The original accounts stay on the public register, and the directors deliver the revision within 28 days of approving it. It was recorded against a local simulator of Companies House's test service. Try the VAT side of the product now at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.\n\n00:00 Home\n00:01 Sign in\n00:03 Resident Ltd\n00:13 Your receipts\n00:31 Amend\n00:49 Correct the figure\n01:00 The revision\n01:45 Preview\n02:00 File it\n02:16 The outcome",
@@ -10293,20 +10322,19 @@
       "landingPath": "/companies-house/filings.html",
       "tags": ["DIY Accounting", "amend company accounts", "revised accounts", "Companies House"],
       "categoryId": "27",
-      "videoId": "gCmj9WnSNIY",
       "walkthrough": [
         {
           "scene": "receipts",
           "headline": "Your receipts",
           "caption": "Companies House accepted these accounts. Start from your receipts. Open the accepted accounts filing.",
           "instruction": "Choose the receipt of the accounts filing you want to revise.",
-          "startSeconds": 18,
+          "startSeconds": 15,
           "thumb": "videos/amend-company-accounts/receipts-thumb.webp",
           "full": "videos/amend-company-accounts/receipts.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 230,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 480
         },
         {
           "scene": "amend",
@@ -10326,7 +10354,7 @@
           "headline": "Correct the figure",
           "caption": "Correct the figure. The company had 3 employees on average, not 2.",
           "instruction": "Change the figure that was wrong in the original accounts.",
-          "startSeconds": 57,
+          "startSeconds": 56,
           "thumb": "videos/amend-company-accounts/correct-figure-thumb.webp",
           "full": "videos/amend-company-accounts/correct-figure.webp",
           "thumbWidth": 480,
@@ -10340,7 +10368,7 @@
           "headline": "What was wrong",
           "caption": "Say what was wrong with the original accounts.",
           "instruction": "Under The revision, say what was wrong with the original accounts.",
-          "startSeconds": 69,
+          "startSeconds": 66,
           "thumb": "videos/amend-company-accounts/revision-texts-0-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-0.webp",
           "thumbWidth": 480,
@@ -10354,7 +10382,7 @@
           "headline": "What changes",
           "caption": "Say what the revised accounts change.",
           "instruction": "Under What do the revised accounts change, describe the correction and anything that follows from it.",
-          "startSeconds": 83,
+          "startSeconds": 79,
           "thumb": "videos/amend-company-accounts/revision-texts-1-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-1.webp",
           "thumbWidth": 480,
@@ -10368,7 +10396,7 @@
           "headline": "Within 28 days",
           "caption": "Date the approval. File within 28 days of it.",
           "instruction": "Enter the date the directors approved the revised accounts, and file them within 28 days of it.",
-          "startSeconds": 94,
+          "startSeconds": 91,
           "thumb": "videos/amend-company-accounts/revision-texts-2-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-2.webp",
           "thumbWidth": 480,
@@ -10382,7 +10410,7 @@
           "headline": "Accept the statements",
           "caption": "Accept the four statements again.",
           "instruction": "Tick the four statements under Statements.",
-          "startSeconds": 110,
+          "startSeconds": 105,
           "thumb": "videos/amend-company-accounts/revision-texts-6-thumb.webp",
           "full": "videos/amend-company-accounts/revision-texts-6.webp",
           "thumbWidth": 480,
@@ -10395,20 +10423,20 @@
           "headline": "Preview",
           "caption": "The preview says what was wrong and what changes. Nothing is filed yet.",
           "instruction": "Choose Preview accounts, then read the revised accounts and the revision statement. Nothing is sent yet.",
-          "startSeconds": 117,
+          "startSeconds": 111,
           "thumb": "videos/amend-company-accounts/preview-thumb.webp",
           "full": "videos/amend-company-accounts/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
-          "fullWidth": 1000,
-          "fullHeight": 1080
+          "thumbHeight": 590,
+          "fullWidth": 700,
+          "fullHeight": 860
         },
         {
           "scene": "submit",
           "headline": "File it",
           "caption": "Type the company's authentication code. File the revised accounts with Companies House.",
           "instruction": "Check the cost, then choose Submit to Companies House.",
-          "startSeconds": 132,
+          "startSeconds": 126,
           "thumb": "videos/amend-company-accounts/submit-thumb.webp",
           "full": "videos/amend-company-accounts/submit.webp",
           "thumbWidth": 480,
@@ -10422,9 +10450,9 @@
           "headline": "Revision accepted",
           "caption": "Companies House accepted the revised accounts.",
           "instruction": "Wait while Companies House checks the revised accounts, then read the outcome.",
-          "startSeconds": 151,
-          "thumb": "videos/amend-company-accounts/result-0-thumb.webp",
-          "full": "videos/amend-company-accounts/result-0.webp",
+          "startSeconds": 147,
+          "thumb": "videos/amend-company-accounts/result-1-thumb.webp",
+          "full": "videos/amend-company-accounts/result-1.webp",
           "thumbWidth": 480,
           "thumbHeight": 518,
           "fullWidth": 1000,
@@ -10436,13 +10464,13 @@
           "headline": "Open your copy",
           "caption": "Open your copy of the revised accounts.",
           "instruction": "Choose See your copy of this filing.",
-          "startSeconds": 163,
-          "thumb": "videos/amend-company-accounts/result-3-thumb.webp",
-          "full": "videos/amend-company-accounts/result-3.webp",
+          "startSeconds": 158,
+          "thumb": "videos/amend-company-accounts/result-4-thumb.webp",
+          "full": "videos/amend-company-accounts/result-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 230,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 480
         },
         {
           "scene": "result",
@@ -10450,13 +10478,13 @@
           "headline": "The revised accounts",
           "caption": "Your copy shows the revised accounts as filed.",
           "instruction": "Read your copy of the revised accounts.",
-          "startSeconds": 168,
-          "thumb": "videos/amend-company-accounts/result-4-thumb.webp",
-          "full": "videos/amend-company-accounts/result-4.webp",
+          "startSeconds": 162,
+          "thumb": "videos/amend-company-accounts/result-5-thumb.webp",
+          "full": "videos/amend-company-accounts/result-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 514,
+          "thumbHeight": 416,
           "fullWidth": 1000,
-          "fullHeight": 1072
+          "fullHeight": 866
         },
         {
           "scene": "result",
@@ -10464,9 +10492,9 @@
           "headline": "Listed as revised",
           "caption": "Your receipts list it as revised accounts.",
           "instruction": "Find the filing on the Receipts page, listed as Revised accounts.",
-          "startSeconds": 178,
-          "thumb": "videos/amend-company-accounts/result-6-thumb.webp",
-          "full": "videos/amend-company-accounts/result-6.webp",
+          "startSeconds": 172,
+          "thumb": "videos/amend-company-accounts/result-7-thumb.webp",
+          "full": "videos/amend-company-accounts/result-7.webp",
           "thumbWidth": 480,
           "thumbHeight": 272,
           "fullWidth": 1000,
@@ -10474,9 +10502,10 @@
         }
       ],
       "sections": {
-        "goingConcernSection": 59,
-        "revisionSection": 69
-      }
+        "goingConcernSection": 44,
+        "revisionSection": 66
+      },
+      "videoId": "SIBt4Mg7ZAo"
     },
     {
       "id": "file-psc-verification-statement",
@@ -12276,9 +12305,9 @@
           "thumb": "videos/short-submit-return/submit-form-0-thumb.webp",
           "full": "videos/short-submit-return/submit-form-0.webp",
           "thumbWidth": 480,
-          "thumbHeight": 854,
+          "thumbHeight": 462,
           "fullWidth": 1600,
-          "fullHeight": 2844
+          "fullHeight": 1538
         },
         {
           "scene": "submit-form",
@@ -12346,9 +12375,9 @@
           "thumb": "videos/short-submit-return/submit-form-15-thumb.webp",
           "full": "videos/short-submit-return/submit-form-15.webp",
           "thumbWidth": 480,
-          "thumbHeight": 838,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 2792
+          "fullHeight": 2844
         },
         {
           "scene": "submit-form",
@@ -12387,9 +12416,9 @@
           "thumb": "videos/short-submit-return/submit-thumb.webp",
           "full": "videos/short-submit-return/submit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 826,
+          "thumbHeight": 854,
           "fullWidth": 1600,
-          "fullHeight": 2752
+          "fullHeight": 2844
         },
         {
           "scene": "receipt",
@@ -12506,9 +12535,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/director-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/director.webp",
           "thumbWidth": 480,
-          "thumbHeight": 854,
+          "thumbHeight": 630,
           "fullWidth": 1600,
-          "fullHeight": 2844
+          "fullHeight": 2098
         },
         {
           "scene": "statements",
@@ -12545,9 +12574,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/submit-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/submit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 808,
+          "thumbHeight": 818,
           "fullWidth": 1600,
-          "fullHeight": 2696
+          "fullHeight": 2726
         },
         {
           "scene": "result",
@@ -12558,9 +12587,9 @@
           "thumb": "videos/short-file-micro-entity-accounts/result-thumb.webp",
           "full": "videos/short-file-micro-entity-accounts/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 238,
+          "thumbHeight": 778,
           "fullWidth": 1600,
-          "fullHeight": 794
+          "fullHeight": 2592
         }
       ],
       "sections": {
@@ -12572,8 +12601,8 @@
       "id": "short-spreadsheets",
       "group": "accounting",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50821494971,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-short-spreadsheets-prod",
       "videoFile": "target/videos/video-short-spreadsheets-prod/short-spreadsheets.mp4",
       "captionFile": "target/videos/video-short-spreadsheets-prod/short-spreadsheets.vtt",
@@ -12618,37 +12647,37 @@
           "thumb": "videos/short-spreadsheets/open-thumb.webp",
           "full": "videos/short-spreadsheets/open.webp",
           "thumbWidth": 480,
-          "thumbHeight": 854,
-          "fullWidth": 1600,
-          "fullHeight": 2844
-        },
-        {
-          "scene": "sale",
-          "step": 0,
-          "headline": "April's sales",
-          "caption": "Open April's sales.",
-          "instruction": "Choose the sheet for April's sales.",
-          "startSeconds": 19,
-          "thumb": "videos/short-spreadsheets/sale-0-thumb.webp",
-          "full": "videos/short-spreadsheets/sale-0.webp",
-          "thumbWidth": 480,
-          "thumbHeight": 178,
-          "fullWidth": 1600,
-          "fullHeight": 592
+          "thumbHeight": 382,
+          "fullWidth": 882,
+          "fullHeight": 702
         },
         {
           "scene": "sale",
           "step": 2,
-          "headline": "Date and job",
-          "caption": "Type the date the customer paid you, then the job.",
-          "instruction": "Enter the date the customer paid you and the job in the first empty row.",
-          "startSeconds": 25,
+          "headline": "April's sales",
+          "caption": "Open April's sales.",
+          "instruction": "Choose the sheet for April's sales.",
+          "startSeconds": 23,
           "thumb": "videos/short-spreadsheets/sale-2-thumb.webp",
           "full": "videos/short-spreadsheets/sale-2.webp",
           "thumbWidth": 480,
-          "thumbHeight": 470,
-          "fullWidth": 1600,
-          "fullHeight": 1568
+          "thumbHeight": 268,
+          "fullWidth": 927,
+          "fullHeight": 520
+        },
+        {
+          "scene": "sale",
+          "step": 3,
+          "headline": "Date and job",
+          "caption": "Type the date the customer paid you, then the job.",
+          "instruction": "Enter the date the customer paid you and the job in the first empty row.",
+          "startSeconds": 28,
+          "thumb": "videos/short-spreadsheets/sale-3-thumb.webp",
+          "full": "videos/short-spreadsheets/sale-3.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 268,
+          "fullWidth": 927,
+          "fullHeight": 520
         },
         {
           "scene": "sale",
@@ -12656,54 +12685,54 @@
           "headline": "How they paid",
           "caption": "How they paid. Leave it blank if they still owe you.",
           "instruction": "Enter Bank in the paid column, or leave it blank if the customer still owes you.",
-          "startSeconds": 38,
+          "startSeconds": 39,
           "thumb": "videos/short-spreadsheets/sale-5-thumb.webp",
           "full": "videos/short-spreadsheets/sale-5.webp",
           "thumbWidth": 480,
-          "thumbHeight": 464,
-          "fullWidth": 1600,
-          "fullHeight": 1546
+          "thumbHeight": 268,
+          "fullWidth": 927,
+          "fullHeight": 520
         },
         {
           "scene": "sale",
-          "step": 7,
+          "step": 6,
           "headline": "Amount: £500",
           "caption": "And the amount: £500.",
           "instruction": "Enter the amount of the sale and press Enter.",
           "startSeconds": 46,
-          "thumb": "videos/short-spreadsheets/sale-7-thumb.webp",
-          "full": "videos/short-spreadsheets/sale-7.webp",
+          "thumb": "videos/short-spreadsheets/sale-6-thumb.webp",
+          "full": "videos/short-spreadsheets/sale-6.webp",
           "thumbWidth": 480,
-          "thumbHeight": 464,
-          "fullWidth": 1600,
-          "fullHeight": 1546
+          "thumbHeight": 268,
+          "fullWidth": 927,
+          "fullHeight": 520
         },
         {
           "scene": "sale",
-          "step": 8,
+          "step": 7,
           "headline": "April's sales: £500",
           "caption": "The month's total updates as you type.",
           "instruction": "Read the month's total at the top of the sheet.",
-          "startSeconds": 52,
-          "thumb": "videos/short-spreadsheets/sale-8-thumb.webp",
-          "full": "videos/short-spreadsheets/sale-8.webp",
+          "startSeconds": 53,
+          "thumb": "videos/short-spreadsheets/sale-7-thumb.webp",
+          "full": "videos/short-spreadsheets/sale-7.webp",
           "thumbWidth": 480,
-          "thumbHeight": 854,
-          "fullWidth": 1600,
-          "fullHeight": 2844
+          "thumbHeight": 268,
+          "fullWidth": 927,
+          "fullHeight": 520
         },
         {
           "scene": "purchase",
           "headline": "Record a purchase",
           "caption": "The expense letter sorts it. S is for materials you use on jobs. They cost £200.",
           "instruction": "Enter the amount of the purchase and press Enter.",
-          "startSeconds": 59,
+          "startSeconds": 60,
           "thumb": "videos/short-spreadsheets/purchase-thumb.webp",
           "full": "videos/short-spreadsheets/purchase.webp",
           "thumbWidth": 480,
-          "thumbHeight": 462,
-          "fullWidth": 1600,
-          "fullHeight": 1538
+          "thumbHeight": 240,
+          "fullWidth": 927,
+          "fullHeight": 466
         },
         {
           "scene": "profit",
@@ -12714,12 +12743,12 @@
           "thumb": "videos/short-spreadsheets/profit-thumb.webp",
           "full": "videos/short-spreadsheets/profit.webp",
           "thumbWidth": 480,
-          "thumbHeight": 854,
-          "fullWidth": 1600,
-          "fullHeight": 2844
+          "thumbHeight": 686,
+          "fullWidth": 774,
+          "fullHeight": 1108
         }
       ],
-      "videoId": "K6Dv_obuvhM"
+      "videoId": "BkbVvK4n854"
     },
     {
       "id": "short-file-small-company-accounts",
@@ -12772,9 +12801,9 @@
           "thumb": "videos/short-file-small-company-accounts/company-lookup-thumb.webp",
           "full": "videos/short-file-small-company-accounts/company-lookup.webp",
           "thumbWidth": 480,
-          "thumbHeight": 778,
+          "thumbHeight": 584,
           "fullWidth": 1600,
-          "fullHeight": 2596
+          "fullHeight": 1950
         },
         {
           "scene": "profit-and-loss",
@@ -12785,9 +12814,9 @@
           "thumb": "videos/short-file-small-company-accounts/profit-and-loss-thumb.webp",
           "full": "videos/short-file-small-company-accounts/profit-and-loss.webp",
           "thumbWidth": 480,
-          "thumbHeight": 846,
+          "thumbHeight": 382,
           "fullWidth": 1600,
-          "fullHeight": 2818
+          "fullHeight": 1274
         },
         {
           "scene": "balance-sheet",
@@ -12798,9 +12827,9 @@
           "thumb": "videos/short-file-small-company-accounts/balance-sheet-thumb.webp",
           "full": "videos/short-file-small-company-accounts/balance-sheet.webp",
           "thumbWidth": 480,
-          "thumbHeight": 818,
+          "thumbHeight": 462,
           "fullWidth": 1600,
-          "fullHeight": 2726
+          "fullHeight": 1538
         },
         {
           "scene": "preview",
@@ -12811,9 +12840,9 @@
           "thumb": "videos/short-file-small-company-accounts/preview-thumb.webp",
           "full": "videos/short-file-small-company-accounts/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 854,
+          "thumbHeight": 808,
           "fullWidth": 1600,
-          "fullHeight": 2844
+          "fullHeight": 2696
         },
         {
           "scene": "submit",
@@ -17777,8 +17806,8 @@
       "catalogueActivity": "file-confirmation-statement",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50855010605,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-file-confirmation-statement-no-changes-simulator",
       "videoFile": "target/videos/video-file-confirmation-statement-no-changes-simulator/file-confirmation-statement-no-changes.mp4",
       "captionFile": "target/videos/video-file-confirmation-statement-no-changes-simulator/file-confirmation-statement-no-changes.vtt",
@@ -17820,27 +17849,27 @@
           "label": "Which company?"
         },
         {
-          "startSeconds": 26,
+          "startSeconds": 29,
           "label": "Read the register"
         },
         {
-          "startSeconds": 61,
+          "startSeconds": 67,
           "label": "No changes"
         },
         {
-          "startSeconds": 76,
+          "startSeconds": 83,
           "label": "Confirm the directors"
         },
         {
-          "startSeconds": 100,
+          "startSeconds": 113,
           "label": "Preview"
         },
         {
-          "startSeconds": 123,
+          "startSeconds": 137,
           "label": "The filing"
         }
       ],
-      "videoId": "skW4hXrD1cE",
+      "videoId": "l3sRA5vxOBg",
       "walkthrough": [
         {
           "scene": "company-lookup",
@@ -17860,7 +17889,7 @@
           "headline": "The register",
           "caption": "Check the officers on the register.",
           "instruction": "Check the directors and the people with significant control against what you know of the company.",
-          "startSeconds": 26,
+          "startSeconds": 29,
           "full": "videos/file-confirmation-statement-no-changes/company-lookup.webp",
           "fullWidth": 1000,
           "fullHeight": 1048
@@ -17870,7 +17899,7 @@
           "headline": "Read the register",
           "caption": "Type the company's authentication code. The register fills in the statement.",
           "instruction": "Choose Read register data.",
-          "startSeconds": 35,
+          "startSeconds": 38,
           "thumb": "videos/file-confirmation-statement-no-changes/authorise-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/authorise.webp",
           "thumbWidth": 480,
@@ -17883,7 +17912,7 @@
           "headline": "No changes",
           "caption": "The statement is filled in from the register. Nothing has changed, so leave each section as it is.",
           "instruction": "Leave each section as Companies House holds it when nothing has changed.",
-          "startSeconds": 61,
+          "startSeconds": 67,
           "thumb": "videos/file-confirmation-statement-no-changes/review-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/review.webp",
           "thumbWidth": 480,
@@ -17896,7 +17925,7 @@
           "headline": "Confirm the directors",
           "caption": "Give each director's other forenames and personal code. Confirm the company's future activities are lawful.",
           "instruction": "Tick the lawful purpose statement and the confirmation.",
-          "startSeconds": 76,
+          "startSeconds": 83,
           "thumb": "videos/file-confirmation-statement-no-changes/directors-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/directors.webp",
           "thumbWidth": 480,
@@ -17909,7 +17938,7 @@
           "headline": "Preview",
           "caption": "Preview the statement as it will be filed. It confirms the register as it stands. Nothing is filed yet.",
           "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 100,
+          "startSeconds": 113,
           "thumb": "videos/file-confirmation-statement-no-changes/preview-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/preview.webp",
           "thumbWidth": 480,
@@ -17922,13 +17951,13 @@
           "headline": "The filing",
           "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 117,
+          "startSeconds": 131,
           "thumb": "videos/file-confirmation-statement-no-changes/result-thumb.webp",
           "full": "videos/file-confirmation-statement-no-changes/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 500,
+          "thumbHeight": 512,
           "fullWidth": 1000,
-          "fullHeight": 1042
+          "fullHeight": 1066
         }
       ]
     },
@@ -17937,8 +17966,8 @@
       "catalogueActivity": "file-confirmation-statement",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50857785682,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-file-confirmation-statement-with-changes-simulator",
       "videoFile": "target/videos/video-file-confirmation-statement-with-changes-simulator/file-confirmation-statement-with-changes.mp4",
       "captionFile": "target/videos/video-file-confirmation-statement-with-changes-simulator/file-confirmation-statement-with-changes.vtt",
@@ -17980,27 +18009,27 @@
           "label": "Which company?"
         },
         {
-          "startSeconds": 27,
+          "startSeconds": 29,
           "label": "Read the register"
         },
         {
-          "startSeconds": 61,
+          "startSeconds": 68,
           "label": "Make the changes"
         },
         {
-          "startSeconds": 81,
+          "startSeconds": 88,
           "label": "Confirm the directors"
         },
         {
-          "startSeconds": 106,
+          "startSeconds": 119,
           "label": "Preview"
         },
         {
-          "startSeconds": 129,
+          "startSeconds": 140,
           "label": "The filing"
         }
       ],
-      "videoId": "gdnSyFcIkyw",
+      "videoId": "q6-v4wt4kiI",
       "walkthrough": [
         {
           "scene": "company-lookup",
@@ -18020,7 +18049,7 @@
           "headline": "The register",
           "caption": "Check the officers on the register.",
           "instruction": "Check the directors and the people with significant control against what you know of the company.",
-          "startSeconds": 27,
+          "startSeconds": 29,
           "full": "videos/file-confirmation-statement-with-changes/company-lookup.webp",
           "fullWidth": 1000,
           "fullHeight": 1048
@@ -18030,20 +18059,20 @@
           "headline": "Read the register",
           "caption": "Type the company's authentication code. The register fills in the statement.",
           "instruction": "Choose Read register data.",
-          "startSeconds": 35,
+          "startSeconds": 37,
           "thumb": "videos/file-confirmation-statement-with-changes/authorise-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/authorise.webp",
           "thumbWidth": 480,
-          "thumbHeight": 496,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1032
+          "fullHeight": 1080
         },
         {
           "scene": "changes",
           "headline": "Make the changes",
           "caption": "The statement is filled in from the register. Change what is out of date. The company now does design and software work, so its SIC codes change.",
           "instruction": "Enter up to four SIC codes, separated by commas, for what the company does now.",
-          "startSeconds": 61,
+          "startSeconds": 68,
           "thumb": "videos/file-confirmation-statement-with-changes/changes-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/changes.webp",
           "thumbWidth": 480,
@@ -18056,7 +18085,7 @@
           "headline": "Confirm the directors",
           "caption": "Give each director's other forenames and personal code. Confirm the company's future activities are lawful.",
           "instruction": "Tick the lawful purpose statement and the confirmation.",
-          "startSeconds": 81,
+          "startSeconds": 88,
           "thumb": "videos/file-confirmation-statement-with-changes/directors-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/directors.webp",
           "thumbWidth": 480,
@@ -18069,26 +18098,26 @@
           "headline": "Preview",
           "caption": "Preview the statement as it will be filed. The statement carries the new SIC codes. Nothing has gone to Companies House yet.",
           "instruction": "Choose Preview confirmation statement and read it as it will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 106,
+          "startSeconds": 117,
           "thumb": "videos/file-confirmation-statement-with-changes/preview-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/preview.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 508,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1060
         },
         {
           "scene": "result",
           "headline": "The filing",
           "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 123,
+          "startSeconds": 136,
           "thumb": "videos/file-confirmation-statement-with-changes/result-thumb.webp",
           "full": "videos/file-confirmation-statement-with-changes/result.webp",
           "thumbWidth": 480,
-          "thumbHeight": 500,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1042
+          "fullHeight": 1080
         }
       ]
     },
@@ -18097,8 +18126,8 @@
       "catalogueActivity": "file-micro-entity-accounts",
       "group": "companies-house",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50861094498,
+      "pipelineVersion": 11,
+      "sourceRun": null,
       "sourceArtifact": "video-accounts-deadline-late-filing-penalty-simulator",
       "videoFile": "target/videos/video-accounts-deadline-late-filing-penalty-simulator/accounts-deadline-late-filing-penalty.mp4",
       "captionFile": "target/videos/video-accounts-deadline-late-filing-penalty-simulator/accounts-deadline-late-filing-penalty.vtt",
@@ -18147,31 +18176,35 @@
           "label": "When accounts are due"
         },
         {
-          "startSeconds": 37,
+          "startSeconds": 41,
           "label": "Which company?"
         },
         {
-          "startSeconds": 64,
+          "startSeconds": 70,
           "label": "The accounts"
         },
         {
-          "startSeconds": 105,
+          "startSeconds": 111,
           "label": "Approval"
         },
         {
-          "startSeconds": 125,
+          "startSeconds": 124,
+          "label": "Statements"
+        },
+        {
+          "startSeconds": 139,
           "label": "Preview"
         },
         {
-          "startSeconds": 143,
+          "startSeconds": 158,
           "label": "File it"
         },
         {
-          "startSeconds": 162,
+          "startSeconds": 172,
           "label": "The filing"
         }
       ],
-      "videoId": "rBJ7LErpBKI",
+      "videoId": "6Fbp8Er-UPU",
       "walkthrough": [
         {
           "scene": "deadline",
@@ -18197,9 +18230,9 @@
           "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-1-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/deadline-1.webp",
           "thumbWidth": 480,
-          "thumbHeight": 508,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 1060
+          "fullHeight": 1080
         },
         {
           "scene": "deadline",
@@ -18207,13 +18240,13 @@
           "headline": "The days left",
           "caption": "Here are the accounts date and the days left.",
           "instruction": "Read the date the accounts are due and the days left.",
-          "startSeconds": 16,
+          "startSeconds": 17,
           "thumb": "videos/accounts-deadline-late-filing-penalty/deadline-4-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/deadline-4.webp",
           "thumbWidth": 480,
-          "thumbHeight": 494,
+          "thumbHeight": 510,
           "fullWidth": 1000,
-          "fullHeight": 1030
+          "fullHeight": 1062
         },
         {
           "scene": "deadline",
@@ -18221,17 +18254,17 @@
           "headline": "Late filing penalty",
           "caption": "Up to a month late costs a private company £150, rising to £1,500 after six months.",
           "instruction": "File before the due date: Companies House charges a late filing penalty from the day after it.",
-          "startSeconds": 22,
+          "startSeconds": 24,
           "full": "videos/accounts-deadline-late-filing-penalty/deadline-4.webp",
           "fullWidth": 1000,
-          "fullHeight": 1030
+          "fullHeight": 1062
         },
         {
           "scene": "company-lookup",
           "headline": "Which company?",
           "caption": "Type the company number and look it up. Companies House confirms the company name.",
           "instruction": "Check that the company name is yours.",
-          "startSeconds": 37,
+          "startSeconds": 41,
           "thumb": "videos/accounts-deadline-late-filing-penalty/company-lookup-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/company-lookup.webp",
           "thumbWidth": 480,
@@ -18244,22 +18277,35 @@
           "headline": "The accounts",
           "caption": "Set the accounting period. Enter this year's balance sheet, then last year's.",
           "instruction": "Enter each balance sheet line for this year and then for last year.",
-          "startSeconds": 64,
+          "startSeconds": 70,
           "thumb": "videos/accounts-deadline-late-filing-penalty/accounts-form-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/accounts-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 494,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1030
         },
         {
           "scene": "approval",
           "headline": "Approval",
-          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
-          "instruction": "Tick each statement under Statements.",
-          "startSeconds": 100,
+          "caption": "Name the director who approves the accounts.",
+          "instruction": "Enter the approving director's name and the date of approval.",
+          "startSeconds": 111,
           "thumb": "videos/accounts-deadline-late-filing-penalty/approval-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/approval.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 506,
+          "fullWidth": 1000,
+          "fullHeight": 1054
+        },
+        {
+          "scene": "statements",
+          "headline": "Statements",
+          "caption": "Accept the statutory statements.",
+          "instruction": "Tick each statement under Statements.",
+          "startSeconds": 124,
+          "thumb": "videos/accounts-deadline-late-filing-penalty/statements-thumb.webp",
+          "full": "videos/accounts-deadline-late-filing-penalty/statements.webp",
           "thumbWidth": 480,
           "thumbHeight": 398,
           "fullWidth": 1000,
@@ -18270,7 +18316,7 @@
           "headline": "Preview",
           "caption": "Preview the iXBRL accounts before anything is filed. These are the accounts as they will be filed. Nothing has gone to Companies House yet.",
           "instruction": "Choose Preview accounts and read them as they will be filed. Nothing is sent to Companies House yet.",
-          "startSeconds": 125,
+          "startSeconds": 139,
           "thumb": "videos/accounts-deadline-late-filing-penalty/preview-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/preview.webp",
           "thumbWidth": 480,
@@ -18283,7 +18329,7 @@
           "headline": "File it",
           "caption": "Type the company's authentication code. Filing costs one token.",
           "instruction": "Enter the company's authentication code, check the cost of one token, then choose Submit to Companies House.",
-          "startSeconds": 143,
+          "startSeconds": 158,
           "thumb": "videos/accounts-deadline-late-filing-penalty/submit-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/submit.webp",
           "thumbWidth": 480,
@@ -18296,7 +18342,7 @@
           "headline": "The filing",
           "caption": "The filing goes to Companies House, which checks it. Companies House accepted it. Your copy stays on your receipts.",
           "instruction": "Read the outcome Companies House reports. Find your copy on the Receipts page.",
-          "startSeconds": 157,
+          "startSeconds": 172,
           "thumb": "videos/accounts-deadline-late-filing-penalty/result-thumb.webp",
           "full": "videos/accounts-deadline-late-filing-penalty/result.webp",
           "thumbWidth": 480,
@@ -18306,7 +18352,7 @@
         }
       ],
       "sections": {
-        "goingConcernSection": 123
+        "goingConcernSection": 136
       }
     },
     {
@@ -18405,9 +18451,9 @@
           "thumb": "videos/file-dormant-accounts/dormant-thumb.webp",
           "full": "videos/file-dormant-accounts/dormant.webp",
           "thumbWidth": 480,
-          "thumbHeight": 498,
+          "thumbHeight": 202,
           "fullWidth": 1000,
-          "fullHeight": 1040
+          "fullHeight": 420
         },
         {
           "scene": "accounts-form",
@@ -18418,18 +18464,33 @@
           "thumb": "videos/file-dormant-accounts/accounts-form-thumb.webp",
           "full": "videos/file-dormant-accounts/accounts-form.webp",
           "thumbWidth": 480,
+          "thumbHeight": 494,
+          "fullWidth": 1000,
+          "fullHeight": 1032
+        },
+        {
+          "scene": "approval",
+          "step": 2,
+          "headline": "Name the director",
+          "caption": "Name the director who approves the accounts.",
+          "instruction": "Enter the approving director's name and the date of approval.",
+          "startSeconds": 91,
+          "thumb": "videos/file-dormant-accounts/approval-2-thumb.webp",
+          "full": "videos/file-dormant-accounts/approval-2.webp",
+          "thumbWidth": 480,
           "thumbHeight": 518,
           "fullWidth": 1000,
           "fullHeight": 1080
         },
         {
           "scene": "approval",
-          "headline": "Approval",
-          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
+          "step": 6,
+          "headline": "Accept the statements",
+          "caption": "Accept the statutory statements.",
           "instruction": "Tick each statement under Statements.",
-          "startSeconds": 86,
-          "thumb": "videos/file-dormant-accounts/approval-thumb.webp",
-          "full": "videos/file-dormant-accounts/approval.webp",
+          "startSeconds": 104,
+          "thumb": "videos/file-dormant-accounts/approval-6-thumb.webp",
+          "full": "videos/file-dormant-accounts/approval-6.webp",
           "thumbWidth": 480,
           "thumbHeight": 398,
           "fullWidth": 1000,
@@ -18588,18 +18649,33 @@
           "thumb": "videos/micro-entity-accounts-by-software-2028/accounts-form-thumb.webp",
           "full": "videos/micro-entity-accounts-by-software-2028/accounts-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 518,
+          "thumbHeight": 494,
           "fullWidth": 1000,
-          "fullHeight": 1080
+          "fullHeight": 1032
         },
         {
           "scene": "approval",
-          "headline": "Approval",
-          "caption": "Name the director who approves the accounts. Accept the statutory statements.",
+          "step": 2,
+          "headline": "Name the director",
+          "caption": "Name the director who approves the accounts.",
+          "instruction": "Enter the approving director's name and the date of approval.",
+          "startSeconds": 86,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/approval-2-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/approval-2.webp",
+          "thumbWidth": 480,
+          "thumbHeight": 506,
+          "fullWidth": 1000,
+          "fullHeight": 1054
+        },
+        {
+          "scene": "approval",
+          "step": 6,
+          "headline": "Accept the statements",
+          "caption": "Accept the statutory statements.",
           "instruction": "Tick each statement under Statements.",
-          "startSeconds": 81,
-          "thumb": "videos/micro-entity-accounts-by-software-2028/approval-thumb.webp",
-          "full": "videos/micro-entity-accounts-by-software-2028/approval.webp",
+          "startSeconds": 98,
+          "thumb": "videos/micro-entity-accounts-by-software-2028/approval-6-thumb.webp",
+          "full": "videos/micro-entity-accounts-by-software-2028/approval-6.webp",
           "thumbWidth": 480,
           "thumbHeight": 398,
           "fullWidth": 1000,
@@ -18728,9 +18804,9 @@
           "thumb": "videos/vat-return-due-date/obligations-form-thumb.webp",
           "full": "videos/vat-return-due-date/obligations-form.webp",
           "thumbWidth": 480,
-          "thumbHeight": 280,
+          "thumbHeight": 518,
           "fullWidth": 1000,
-          "fullHeight": 584
+          "fullHeight": 1080
         },
         {
           "scene": "results",

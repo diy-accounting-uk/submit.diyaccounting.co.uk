@@ -12,6 +12,8 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
+import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
+import { SMALL_COMPANY_CASE_INPUT } from "@app/test-helpers/accountsDocumentCases.js";
 import { addDays, registerCompany, registerDates, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
@@ -117,13 +119,6 @@ const EARLIER_MICRO_ACCOUNTS = { ...MICRO_ACCOUNTS, period: { start: DATES.earli
 // before the book's year starts.
 const BOOK_COMPANY = REGISTER_COMPANY_NUMBERS[6];
 const BOOK_COMPANY_FILED = { ...SMALL_ACCOUNTS, period: { start: "2024-04-01", end: "2025-03-31" }, approvalDate: "2025-09-01" };
-const BOOK_COMPANY_LAST_ACCOUNTS = {
-  companyNumber: BOOK_COMPANY,
-  outcome: "mapped",
-  set: { transactionId: `TX${BOOK_COMPANY}`, madeUpDate: "2025-03-31", filedOn: "2025-10-01", paperFiled: false },
-  accounts: BOOK_COMPANY_FILED,
-};
-
 const COMPANIES = {
   "00000001": {
     profile: profile("00000001", DATES.next.start),
@@ -210,6 +205,56 @@ async function lookUp(page, form, companyNumber, { welsh = false } = {}) {
   await expect(page.locator("#priorYearNote")).toBeVisible({ timeout: 15000 });
 }
 
+// Prior-year figures no book or document here holds, so one left beside a loaded file's figures shows.
+const REGISTER_ONLY = { prepaymentsAccruedIncome: 10188, provisionsForLiabilities: 771 };
+const MICRO_REGISTER_ACCOUNTS = { ...MICRO_ACCOUNTS, balanceSheet: { ...MICRO_ACCOUNTS.balanceSheet, ...REGISTER_ONLY } };
+
+// The register's answers for one company: its profile, and its last accounts, held back until ready settles.
+async function registerHolds(page, companyNumber, accounts, nextPeriodStart, { ready = Promise.resolve() } = {}) {
+  const base = `**/api/v1/companies-house/company/${companyNumber}`;
+  const madeUpDate = addDays(nextPeriodStart, -1);
+  await page.route(base, (route) =>
+    json(route, 200, { ...profile(BOOK_COMPANY, nextPeriodStart), companyNumber, companyName: `COMPANY ${companyNumber} LIMITED` }),
+  );
+  await page.route(`${base}/last-accounts`, async (route) => {
+    await ready;
+    await json(route, 200, {
+      companyNumber,
+      outcome: "mapped",
+      set: { transactionId: `TX${companyNumber}`, madeUpDate, filedOn: "2025-10-01", paperFiled: false },
+      accounts,
+    });
+  });
+}
+
+async function loadBook(page, folder, edit = { book: (text) => text, lines: (text) => text }) {
+  const zip = new JSZip();
+  const read = (file) => fs.readFileSync(path.join(process.cwd(), "fixtures/diya-gl", folder, file), "utf8");
+  zip.file("book.toml", edit.book(read("book.toml")));
+  zip.file("lines.jsonl", edit.lines(read("lines.jsonl")));
+  await page.locator("#booksImportFile").setInputFiles({
+    name: `${folder}.diya-gl.zip`,
+    mimeType: "application/zip",
+    buffer: await zip.generateAsync({ type: "nodebuffer" }),
+  });
+}
+
+const loadFiledDocument = (page, name) =>
+  page.locator("#booksImportFile").setInputFiles(path.join(process.cwd(), "app/unit-tests/fixtures/filed-accounts", name));
+
+const isOpeningLine = (line) => /opening balance/i.test(line);
+const bookCompanyWithoutOpeningBalances = {
+  book: (text) =>
+    text
+      .replace(/^"diya-gl:companyNumber" = .*$/m, `"diya-gl:companyNumber" = "${BOOK_COMPANY}"`)
+      .replace(/\[openingBalances[\s\S]*?(?=\n\[\[|\n\[(?!openingBalances)|$)/g, ""),
+  lines: (text) =>
+    text
+      .split("\n")
+      .filter((line) => !isOpeningLine(line))
+      .join("\n"),
+};
+
 const scrollsSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
 
 test.describe("Accounts forms' prior year from the last filed accounts", () => {
@@ -282,34 +327,202 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
     });
   }
 
-  test("a book that states no previous year keeps the profit and loss account and employee count from the last filed accounts, and names them", async ({
+  test("a book's opening balances replace the small company form's whole prior year, and the card names the lines to type", async ({
     page,
   }) => {
     await serveSite(page);
-    await page.route(`**/api/v1/companies-house/company/${BOOK_COMPANY}`, (route) => json(route, 200, profile(BOOK_COMPANY, "2025-04-01")));
-    await page.route(`**/api/v1/companies-house/company/${BOOK_COMPANY}/last-accounts`, (route) =>
-      json(route, 200, BOOK_COMPANY_LAST_ACCOUNTS),
-    );
+    await registerHolds(page, BOOK_COMPANY, BOOK_COMPANY_FILED, "2025-04-01");
     await lookUp(page, "fileSmallCompanyAccounts", BOOK_COMPANY);
     await expect(page.locator("#priorTurnover")).toHaveValue("60000");
-    const zip = new JSZip();
-    for (const file of ["book.toml", "lines.jsonl"]) {
-      zip.file(file, fs.readFileSync(path.join(process.cwd(), "fixtures/diya-gl/precision-code-ltd", file)));
-    }
-    await page.locator("#booksImportFile").setInputFiles({
-      name: "precision-code.diya-gl.zip",
-      mimeType: "application/zip",
-      buffer: await zip.generateAsync({ type: "nodebuffer" }),
-    });
+    await loadBook(page, "precision-code-ltd");
     const status = page.locator("#booksImportStatus");
     await expect(status).toContainText("The prior year's balance sheet is filled from the book's opening balances.", { timeout: 60_000 });
-    await expect(status).toContainText("These keep the figures from the accounts filed at Companies House: Turnover; Cost of sales;");
+    await expect(status).toContainText("The book holds no prior-year figure for these, so type them:");
+    await expect(status).toContainText("Turnover; Cost of sales;");
     await expect(status).toContainText("Average number of employees in the previous period.");
+    await expect(status).not.toContainText("are cleared");
     await expect(page.locator("#priorStocks")).toHaveValue("10000");
-    await expect(page.locator("#priorTurnover")).toHaveValue("60000");
+    await expect(page.locator("#priorTurnover")).toHaveValue("0");
+    await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("0");
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("");
+    await expect(page.locator(".prior-year-source")).toHaveText(["Last year's figures: from precision-code-ltd.diya-gl.zip."]);
+    await shoot(page, "small-company-book-replaces-register");
+  });
+
+  test("an iXBRL document that gives a prior year replaces the register's whole column, and the line above names the document", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await registerHolds(page, "00000008", MICRO_REGISTER_ACCOUNTS, "2025-07-01");
+    await lookUp(page, "fileMicroEntityAccounts", "00000008");
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("10188");
+    await loadFiledDocument(page, "builder-micro-entity-both-years.xhtml");
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
+    await expect(page.locator("#priorProvisionsForLiabilities")).toHaveValue("");
+    await expect(page.locator("#priorCreditorsAfterOneYear")).toHaveValue("1000");
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("");
+    await expect(page.locator(".prior-year-source")).toHaveText(["Last year's figures: from builder-micro-entity-both-years.xhtml."]);
+    await expect(page.locator("#priorYearNote")).toBeHidden();
+    await shoot(page, "micro-entity-document-replaces-register");
+  });
+
+  test("a document that states the previous period's employees fills the count with them", async ({ page }) => {
+    const { companyNumber, periodStart } = SMALL_COMPANY_CASE_INPUT;
+    await serveSite(page);
+    await registerHolds(page, companyNumber, { ...BOOK_COMPANY_FILED, averageEmployees: 9 }, periodStart);
+    await lookUp(page, "fileSmallCompanyAccounts", companyNumber);
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("9");
+    await page.locator("#booksImportFile").setInputFiles({
+      name: "accounts.xhtml",
+      mimeType: "application/xhtml+xml",
+      buffer: Buffer.from(buildSmallCompanyAccounts({ ...SMALL_COMPANY_CASE_INPUT, priorAverageNumberOfEmployees: 7 })),
+    });
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("7");
+  });
+
+  test("a document refused for want of a prior year leaves the register's column and its line as they are", async ({ page }) => {
+    await serveSite(page);
+    await registerHolds(page, "16140216", MICRO_REGISTER_ACCOUNTS, "2025-01-01");
+    await lookUp(page, "fileMicroEntityAccounts", "16140216");
+    await loadFiledDocument(page, "register-micro-entity-filleted-digita-current-year-only.xhtml");
+    await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.", { timeout: 60_000 });
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("10188");
+    await expect(page.locator("#priorFixedAssets")).toHaveValue("10000");
+    await expect(page.locator(".prior-year-source")).toHaveText([/from the accounts filed at Companies House/]);
+    await expect(page.locator("#priorYearNote")).toContainText("prior-year figures are filled in from the company's last accounts");
+  });
+
+  test("a book replaces the micro-entity form's prior year, and a second lookup of the company puts none of the register's figures beside it", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await registerHolds(page, BOOK_COMPANY, MICRO_REGISTER_ACCOUNTS, "2025-04-01");
+    await lookUp(page, "fileMicroEntityAccounts", BOOK_COMPANY);
+    await loadBook(page, "precision-code-ltd");
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("Filled", { timeout: 60_000 });
+    const column = () =>
+      page
+        .locator('#balanceSheetLedger input[id^="prior"], #averageEmployeesPriorYear')
+        .evaluateAll((inputs) => Object.fromEntries(inputs.map((input) => [input.id, input.value])));
+    const fromBook = await column();
+    expect(fromBook.priorPrepaymentsAccruedIncome).toBe("");
+    expect(fromBook.averageEmployeesPriorYear).toBe("");
+    const source = ["Last year's figures: from precision-code-ltd.diya-gl.zip."];
+    await expect(page.locator(".prior-year-source")).toHaveText(source);
+    await page.locator("#changeCompanyLink").click();
+    const answered = page.waitForResponse((response) => response.url().endsWith("/last-accounts"), { timeout: 3000 }).catch(() => null);
+    await page.locator("#companyForm button[type=submit]").click();
+    await expect(page.locator("#formView")).toBeVisible();
+    await answered;
+    await page.waitForTimeout(300);
+    expect(await column()).toEqual(fromBook);
+    await expect(page.locator(".prior-year-source")).toHaveText(source);
+  });
+
+  test("the register's answer that arrives after a book has filled the prior year changes nothing", async ({ page }) => {
+    await serveSite(page);
+    let release;
+    const ready = new Promise((resolve) => (release = resolve));
+    await registerHolds(page, BOOK_COMPANY, MICRO_REGISTER_ACCOUNTS, "2025-04-01", { ready });
+    await page.goto(`${BASE}/companies-house/fileMicroEntityAccounts.html`, { waitUntil: "networkidle" });
+    await page.fill("#companyNumber", BOOK_COMPANY);
+    await page.locator("#companyForm button[type=submit]").click();
+    await expect(page.locator("#formView")).toBeVisible({ timeout: 15000 });
+    await loadBook(page, "precision-code-ltd");
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+    const answered = page.waitForResponse((response) => response.url().endsWith("/last-accounts"));
+    release();
+    await answered;
+    await page.waitForTimeout(300);
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("");
+    await expect(page.locator(".prior-year-source")).toHaveText(["Last year's figures: from precision-code-ltd.diya-gl.zip."]);
+    await expect(page.locator("#priorYearNote")).toBeHidden();
+  });
+
+  test("a prior-year figure someone typed that the book does not give is cleared and named, a corrected register figure too", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await registerHolds(page, BOOK_COMPANY, MICRO_REGISTER_ACCOUNTS, "2025-04-01");
+    await lookUp(page, "fileMicroEntityAccounts", BOOK_COMPANY);
+    await page.fill("#priorPrepaymentsAccruedIncome", "555");
+    await page.fill("#priorAccrualsDeferredIncome", "44");
+    await loadBook(page, "precision-code-ltd");
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText(
+      "The prior-year figures these held before are cleared: Prepayments and accrued income; Accruals and deferred income.",
+      { timeout: 60_000 },
+    );
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
+    await expect(page.locator("#priorAccrualsDeferredIncome")).toHaveValue("");
+  });
+
+  for (const [form, accounts] of [
+    ["fileMicroEntityAccounts", MICRO_REGISTER_ACCOUNTS],
+    ["fileSmallCompanyAccounts", BOOK_COMPANY_FILED],
+  ]) {
+    test(`a book with no opening balances gives no prior year, so ${form} keeps the register's and the card says so`, async ({ page }) => {
+      await serveSite(page);
+      await registerHolds(page, BOOK_COMPANY, accounts, "2025-04-01");
+      await lookUp(page, form, BOOK_COMPANY);
+      await loadBook(page, "willow-design-ltd", bookCompanyWithoutOpeningBalances);
+      const status = page.locator("#booksImportStatus");
+      await expect(status).toContainText(
+        "willow-design-ltd.diya-gl.zip gives no prior year, so the prior year on the form stays as it was.",
+        { timeout: 60_000 },
+      );
+      await expect(page.locator("#priorFixedAssets")).toHaveValue(String(accounts.balanceSheet.fixedAssets));
+      await expect(page.locator(".prior-year-source").first()).toContainText("from the accounts filed at Companies House");
+    });
+  }
+
+  test("a small company document replaces the register's prior year in both tables", async ({ page }) => {
+    await serveSite(page);
+    await registerHolds(
+      page,
+      "04549236",
+      { ...BOOK_COMPANY_FILED, balanceSheet: { ...SMALL_ACCOUNTS.balanceSheet, prepayments: 10188 } },
+      "2025-04-01",
+    );
+    await lookUp(page, "fileSmallCompanyAccounts", "04549236");
+    await expect(page.locator("#priorPrepayments")).toHaveValue("10188");
     await expect(page.locator("#priorAdministrativeExpenses")).toHaveValue("31000");
-    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("4");
-    await shoot(page, "small-company-book-keeps-filed");
+    await loadFiledDocument(page, "builder-small-company-both-years.xhtml");
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+    await expect(page.locator("#priorPrepayments")).toHaveValue("");
+    await expect(page.locator("#priorAdministrativeExpenses")).not.toHaveValue("31000");
+    for (const source of await page.locator(".prior-year-source").allTextContents()) {
+      expect(source).toBe("Last year's figures: from builder-small-company-both-years.xhtml.");
+    }
+    await shoot(page, "small-company-document-replaces-register");
+  });
+
+  test("a second company's lookup leaves none of the first company's register figures in the prior year", async ({ page }) => {
+    await serveSite(page);
+    await registerHolds(page, BOOK_COMPANY, MICRO_REGISTER_ACCOUNTS, "2025-04-01");
+    await lookUp(page, "fileMicroEntityAccounts", BOOK_COMPANY);
+    await page.locator("#changeCompanyLink").click();
+    await page.fill("#companyNumber", "00000001");
+    await page.locator("#companyForm button[type=submit]").click();
+    await expect(page.locator(".prior-year-source")).toContainText(longDate(DATES.filed.end));
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
+    await expect(page.locator("#priorFixedAssets")).toHaveValue("10000");
+    await expect(page.locator("#priorYearNote")).toContainText("8 prior-year figures are filled in");
+  });
+
+  test("the Welsh form names the document its prior year came from in Welsh", async ({ page }) => {
+    await serveSite(page);
+    await registerHolds(page, "00000008", MICRO_REGISTER_ACCOUNTS, "2025-07-01");
+    await lookUp(page, "fileMicroEntityAccounts", "00000008", { welsh: true });
+    await loadFiledDocument(page, "builder-micro-entity-both-years.xhtml");
+    await expect(page.locator(".prior-year-source")).toHaveText(["Ffigurau’r llynedd: o builder-micro-entity-both-years.xhtml."], {
+      timeout: 60_000,
+    });
+    await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
   });
 
   test("a company with no accounts leaves the prior year at 0 with a note that says why", async ({ page }) => {

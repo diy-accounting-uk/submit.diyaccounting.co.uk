@@ -98,14 +98,14 @@ export function apiEndpoint(app) {
 
     if (Math.abs(totalVatDue - expectedTotalVatDue) > 0.01) {
       return res.status(400).json({
-        code: "INVALID_TOTAL_VAT_DUE",
+        code: "VAT_TOTAL_VALUE",
         message: `totalVatDue (${totalVatDue}) does not equal vatDueSales + vatDueAcquisitions (${expectedTotalVatDue})`,
       });
     }
 
     if (Math.abs(netVatDue - expectedNetVatDue) > 0.01) {
       return res.status(400).json({
-        code: "INVALID_NET_VAT_DUE",
+        code: "VAT_NET_VALUE",
         message: `netVatDue (${netVatDue}) does not equal |totalVatDue - vatReclaimedCurrPeriod| (${expectedNetVatDue})`,
       });
     }

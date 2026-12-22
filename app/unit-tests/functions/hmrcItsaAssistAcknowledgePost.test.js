@@ -249,6 +249,23 @@ describe("hmrcItsaAssistAcknowledgePost ingestHandler", () => {
     expect(response.statusCode).toBe(202);
   });
 
+  test("answers a poll with an error when the worker failed after HMRC's answer", async () => {
+    const lib = await import("@aws-sdk/lib-dynamodb");
+    mockSend.mockImplementation(async (cmd) => {
+      if (cmd instanceof lib.QueryCommand) return { Items: [], Count: 0 };
+      if (cmd instanceof lib.GetCommand)
+        return { Item: { status: "failed", data: { message: "not authorized to perform: dynamodb:UpdateItem", statusCode: 500 } } };
+      return {};
+    });
+    const response = await ingestHandler(
+      buildEvent({ headers: { "x-wait-time-ms": "0", "x-initial-request": "false", "x-request-id": "the-first-request" } }),
+    );
+
+    expect(response.statusCode).toBe(500);
+    expect(response.body).not.toContain("dynamodb");
+    expect(hmrcCalls()).toHaveLength(0);
+  });
+
   test("returns 403 when the user holds no entitled bundle", async () => {
     const event = buildEvent();
     event.requestContext.http.path = "/api/v1/hmrc/itsa/assist/acknowledge";

@@ -42,16 +42,12 @@ export function periodText({ start, end } = {}) {
   return "";
 }
 
-function locale() {
-  return globalThis.siteLanguage?.chrome?.() === "cy" ? "cy-GB" : "en-GB";
-}
-
 /** An amount in pounds and pence, or "" for a value that is not a number. */
 export function amountText(amount) {
   if (amount === null || amount === undefined || amount === "" || typeof amount === "boolean") return "";
   const value = Number(amount);
   if (!Number.isFinite(value)) return "";
-  return new Intl.NumberFormat(locale(), { style: "currency", currency: "GBP" }).format(value);
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(value);
 }
 
 /** The label of a reference names who gave it. */

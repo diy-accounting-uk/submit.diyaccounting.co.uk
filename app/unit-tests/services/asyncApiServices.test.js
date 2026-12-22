@@ -13,7 +13,30 @@ vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
 }));
 
 const { putAsyncRequest } = await import("../../data/dynamoDbAsyncRequestRepository.js");
-const { initiateProcessing } = await import("../../services/asyncApiServices.js");
+const { error, initiateProcessing, respond } = await import("../../services/asyncApiServices.js");
+
+describe("a stored failure", () => {
+  const request = new URL("https://example.test/api/v1/thing");
+
+  it("is stored with a status, so it is never answered as a 200", async () => {
+    putAsyncRequest.mockClear();
+    await error({ asyncRequestsTableName: "requests", requestId: "req1", userSub: "user1", error: new Error("No answer in time") });
+    const [, , status, stored] = putAsyncRequest.mock.calls[0];
+    expect(status).toBe("failed");
+    expect(stored).toEqual({ message: "No answer in time", statusCode: 500 });
+
+    const answer = respond({ request, requestId: "req1", responseHeaders: {}, data: stored });
+    expect(answer.statusCode).toBe(500);
+    expect(JSON.parse(answer.body)).toEqual({ message: "No answer in time" });
+  });
+
+  it("keeps the status of an error that carries one", async () => {
+    putAsyncRequest.mockClear();
+    const refused = Object.assign(new Error("Refused"), { statusCode: 422 });
+    await error({ asyncRequestsTableName: "requests", requestId: "req1", userSub: "user1", error: refused });
+    expect(putAsyncRequest.mock.calls[0][3].statusCode).toBe(422);
+  });
+});
 
 describe("initiateProcessing", () => {
   beforeEach(() => {

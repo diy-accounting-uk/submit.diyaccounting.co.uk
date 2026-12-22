@@ -112,6 +112,28 @@ describe("diyaGlListGet", () => {
     expect(JSON.parse(result.body).books.map((b) => b.bookId)).toEqual(["book-b", "book-a"]);
   });
 
+  test("answers each book's period, company and saving place, and a book stored without the last two as it is", async () => {
+    const stated = {
+      bookId: "book-b",
+      updatedAt: "2026-06-01T00:00:00.000Z",
+      retention: "resident",
+      expiresAt: null,
+      periodCoveredStart: "2025-04-01",
+      periodCoveredEnd: "2026-03-31",
+      companyName: "Precision Code Ltd",
+      savedFrom: "books",
+    };
+    const { companyName, savedFrom, ...withoutThem } = { ...stated, bookId: "book-a", updatedAt: "2026-01-01T00:00:00.000Z" };
+    mockS3Send.mockImplementation((command) =>
+      handleCommand(command, { commonPrefixes: ["book-a", "book-b"], metadataByBookId: { "book-a": withoutThem, "book-b": stated } }),
+    );
+
+    const result = await ingestHandler(buildAuthenticatedEvent({}));
+
+    expect(result.statusCode).toBe(200);
+    expect(JSON.parse(result.body).books).toEqual([stated, withoutThem]);
+  });
+
   test("leaves out a sandbox book past its expiresAt", async () => {
     const live = {
       bookId: "book-live",

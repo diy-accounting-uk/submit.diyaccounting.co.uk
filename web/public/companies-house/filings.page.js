@@ -110,16 +110,8 @@ async function showFiling(receiptName) {
 
 const isWelsh = () => window.siteLanguage?.chrome?.() === "cy";
 
-function momentText(value) {
-  return new Date(value).toLocaleString(isWelsh() ? "cy-GB" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/London",
-  });
+function momentText(value, { weekday = true } = {}) {
+  return window.HmrcDisplayFormat.dateText(new Date(value), { time: true, weekday, timeZone: "Europe/London" });
 }
 
 function create(tag, attributes = {}, ...children) {
@@ -204,7 +196,7 @@ async function checkNow(kind, submissionNumber) {
     const { companiesHouseStatusPath } = await import("../lib/companies-house-forms.js");
     const res = await window.fetchWithIdToken(companiesHouseStatusPath(kind, submissionNumber), { method: "GET" });
     element("filingStatusYouAsked").hidden = false;
-    element("filingStatusYouAskedAt").textContent = momentText(new Date());
+    element("filingStatusYouAskedAt").textContent = momentText(new Date(), { weekday: false });
     if (!res.ok) {
       element("filingStatusAnswer").textContent = window.siteText(
         "ch.filing.status-check-failed",
@@ -281,7 +273,7 @@ async function showFilingStatus(submissionNumber, kind, clientId) {
     create(
       "p",
       { id: "filingStatusYouAsked", hidden: "" },
-      window.siteText("ch.filing.status-you-asked", "You asked Companies House at "),
+      window.siteText("ch.filing.status-you-asked", "You asked Companies House on "),
       create("span", { id: "filingStatusYouAskedAt" }),
       ".",
     ),
@@ -387,7 +379,7 @@ async function checkCtNow(correlationId, clientId) {
   try {
     const res = await window.fetchWithIdToken(ctReturnStatusPath(correlationId, clientId), { method: "GET" });
     element("filingStatusYouAsked").hidden = false;
-    element("filingStatusYouAskedAt").textContent = momentText(new Date());
+    element("filingStatusYouAskedAt").textContent = momentText(new Date(), { weekday: false });
     if (res.status === 404) {
       element("filingStatusAnswer").textContent = ctGoneText(correlationId);
       check.hidden = true;
@@ -464,7 +456,7 @@ async function showCtReturnStatus(correlationId, clientId) {
     create(
       "p",
       { id: "filingStatusYouAsked", hidden: "" },
-      window.siteText("ch.filing.ct-status-you-asked", "You asked HMRC at "),
+      window.siteText("ch.filing.ct-status-you-asked", "You asked HMRC on "),
       create("span", { id: "filingStatusYouAskedAt" }),
       ".",
     ),

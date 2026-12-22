@@ -13,11 +13,13 @@
 // their results (deciding how long to hold a caption, laying clips onto the timeline) is pure
 // arithmetic, tested without either.
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
+import { isFastForward } from "./fastForward.js";
 
 // Neural British English voices Amazon Polly offers today (aws polly describe-voices
 // --language-code en-GB): Emma and Amy (female, neural), Brian and Arthur (male, neural), Brian
@@ -90,6 +92,48 @@ export async function synthesizeSpeech({ text, outputPath, voiceId = DEFAULT_VOI
   }
   const audio = await response.AudioStream.transformToByteArray();
   fs.writeFileSync(outputPath, audio);
+}
+
+// The file of one caption's clip, named from the words, the voice and the engine that make its
+// sound. An output folder keeps the clips of its earlier takes, and a name from the caption's
+// position would give a changed script the words of another caption.
+export function narrationClipPath({ narrationDir, text, voiceId = DEFAULT_VOICE_ID, engine = DEFAULT_ENGINE }) {
+  const digest = crypto
+    .createHash("sha256")
+    .update(JSON.stringify([voiceId, engine, text]))
+    .digest("hex");
+  return path.join(narrationDir, `caption-${digest.slice(0, 16)}.mp3`);
+}
+
+// The path of a caption's clip, synthesised only when the folder does not hold it: each Polly call
+// costs money, and the same words in the same voice sound the same.
+export async function ensureNarrationClip({ narrationDir, text, sceneId, voiceId = DEFAULT_VOICE_ID, engine = DEFAULT_ENGINE, client }) {
+  const outputPath = narrationClipPath({ narrationDir, text, voiceId, engine });
+  if (!fs.existsSync(outputPath)) await synthesizeSpeech({ text, outputPath, voiceId, engine, sceneId, client });
+  return outputPath;
+}
+
+// Every line a run speaks, in order: the captions and caption steps that are neither off camera
+// nor fast-forwarded, which the capture's scene loop holds for.
+export function narrationRequestsFor(script, selectedSceneIds) {
+  const requests = [];
+  for (const scene of script.scenes) {
+    if (scene.offCamera === true) continue;
+    for (const step of scene.steps) {
+      if (isFastForward(scene, step, selectedSceneIds)) continue;
+      if (step.action === "caption") requests.push({ text: step.text, sceneId: scene.id });
+      else if (step.caption) requests.push({ text: step.caption, sceneId: scene.id });
+    }
+  }
+  return requests;
+}
+
+// Puts every clip a run needs in the folder, one at a time, before the run starts its browser and
+// local server: see the call site for why.
+export async function prefetchNarration(script, selectedSceneIds, narrationDir, { client } = {}) {
+  for (const { text, sceneId } of narrationRequestsFor(script, selectedSceneIds)) {
+    await ensureNarrationClip({ narrationDir, text, sceneId, client });
+  }
 }
 
 // Parses ffmpeg's own stderr probe line ("Duration: 00:00:03.45, ...") rather than shelling out

@@ -65,8 +65,9 @@ the licence its directory takes in the table above.
 - **qrcode** (`web/public/lib/qrcode.min.js`), MIT. The vendored copy carries node-qrcode's
   own MIT notice at the top of the file. A runtime dependency of the `qrcode` package named
   in `package.json`.
-- **swagger-ui-dist** 5.34.1 (`web/public/docs/api/vendor/`), Apache-2.0, SmartBear Software. The
-  licence text sits beside the vendored files; the API docs page serves them from the site.
+- **swagger-ui** 5.36.0 (`web/public/docs/api/vendor/`), Apache-2.0, SmartBear Software, built with
+  **dompurify** 3.5.2 (MPL-2.0 OR Apache-2.0) and **react** and **react-dom** 18.3.1 (MIT). The
+  swagger-ui licence text sits beside the vendored files; the API docs page serves them from the site.
 - **Google "G" logo** (`web/public/images/g-logo.png`), used on `web/public/auth/login.html`
   under Google's brand guidelines for a sign-in button. Not licensed onward.
 - **PolicyBee logo** (`web/public/images/policybee-logo.png`), used under the partner

@@ -412,6 +412,11 @@ jobs:
             node -e 'const t = Date.parse(process.argv[1]); if (Number.isNaN(t)) process.exit(1); console.log(Math.floor(t / 1000));' "$1"
           }
 
+          # The rows one run of delete-user-data.js deleted or anonymized, or "not searched".
+          rows_erased() {
+            node -e 'const s = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(s.notSearched ? "not searched" : s.totals.deleted + s.totals.anonymized);' "$1"
+          }
+
           if [ "$(result_of prod-env-erasures)" != "pass" ]; then
             echo "FAIL: the erasure record did not restore into ${RECORD_COPY_TABLE}, so nobody can be erased again."
             echo "ERASURE_STATUS=1" >> "$GITHUB_ENV"
@@ -446,21 +451,33 @@ jobs:
               RESULT="none-erased"
               ERASURE_STATUS=1
             fi
+            ROWS=0
+            SUMMARY_FILE=$(mktemp)
             while IFS= read -r HASHED_SUB; do
               [ -n "$HASHED_SUB" ] || continue
               echo "::add-mask::${HASHED_SUB}"
-              echo "$HASHED_SUB" >> /tmp/restore-drill-erased-subjects.txt
               if ! node scripts/delete-user-data.js prod \
                 --hashed-sub "$HASHED_SUB" \
                 --restored-table "${SOURCE_TABLE}=${TARGET_TABLE}" \
-                --confirm; then
+                --confirm --json > "$SUMMARY_FILE" || ! ERASED_ROWS=$(rows_erased "$SUMMARY_FILE"); then
                 echo "FAIL: deleting again from ${TARGET_TABLE} failed."
                 RESULT="delete-failed"
                 ERASURE_STATUS=1
+                continue
               fi
+              if [ "$ERASED_ROWS" = "not searched" ]; then
+                echo "${TARGET_TABLE}: not searched, so nobody is erased again from it."
+                [ "$RESULT" = "delete-failed" ] || RESULT="not searched"
+                continue
+              fi
+              echo "${TARGET_TABLE}: ${ERASED_ROWS} rows erased again."
+              ROWS=$((ROWS + ERASED_ROWS))
+              echo "$HASHED_SUB" >> /tmp/restore-drill-erased-subjects.txt
             done < "$ERASED_FILE"
-            rm -f "$ERASED_FILE"
-            printf '%s\t%s\t%s (%s)\t%s\n' "$TARGET_TABLE" "$POINT" "$RESULT" "$COUNT" "$NOTE" >> /tmp/restore-drill-erased-again.tsv
+            rm -f "$ERASED_FILE" "$SUMMARY_FILE"
+            CELL="${RESULT} (${COUNT})"
+            [ "$RESULT" = "erased-again" ] && CELL="${CELL}, ${ROWS} rows"
+            printf '%s\t%s\t%s\t%s\n' "$TARGET_TABLE" "$POINT" "$CELL" "$NOTE" >> /tmp/restore-drill-erased-again.tsv
           done
 
           ERASED_AGAIN=$(sort -u /tmp/restore-drill-erased-subjects.txt | grep -c . || true)

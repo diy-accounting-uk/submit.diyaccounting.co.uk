@@ -11,8 +11,14 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const repositoryRoot = path.resolve(__dirname, "../../..");
+
 // Path to OpenAPI specs
-const specsDir = path.resolve(process.cwd(), "_developers/reference");
+const specsDir = path.join(repositoryRoot, "reference");
+
+// The Swagger UI build that the site's own API page serves
+const swaggerUiDir = path.join(repositoryRoot, "web/public/docs/api/vendor");
+const SWAGGER_UI_FILES = ["swagger-ui.css", "swagger-ui-bundle.js"];
 
 /**
  * Get list of available OpenAPI spec files
@@ -123,7 +129,8 @@ function generateSwaggerUiHtml(specUrl, specName) {
 <html>
 <head>
   <title>Swagger UI - ${specName}</title>
-  <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" type="text/css" href="/docs/swagger-ui/swagger-ui.css">
   <style>
     body { margin: 0; }
     .topbar { display: none !important; }
@@ -131,13 +138,14 @@ function generateSwaggerUiHtml(specUrl, specName) {
 </head>
 <body>
   <div id="swagger-ui"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="/docs/swagger-ui/swagger-ui-bundle.js"></script>
   <script>
     window.onload = function() {
       SwaggerUIBundle({
         url: "${specUrl}",
         dom_id: '#swagger-ui',
         deepLinking: true,
+        validatorUrl: null,
         presets: [
           SwaggerUIBundle.presets.apis,
           SwaggerUIBundle.SwaggerUIStandalonePreset
@@ -191,6 +199,14 @@ export function apiEndpoint(app) {
         availableSpecs: getSpecFiles(),
       });
     }
+  });
+
+  // GET /docs/swagger-ui/:file - The Swagger UI stylesheet and bundle
+  app.get("/docs/swagger-ui/:file", (req, res) => {
+    if (!SWAGGER_UI_FILES.includes(req.params.file)) {
+      return res.status(404).json({ error: "Swagger UI file not found", availableFiles: SWAGGER_UI_FILES });
+    }
+    res.sendFile(req.params.file, { root: swaggerUiDir });
   });
 
   // GET /docs/:spec - Swagger UI for spec

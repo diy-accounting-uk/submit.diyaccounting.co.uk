@@ -80,7 +80,8 @@
     },
     "start-company-books": {
       "words": "Start a company DIYA-GL book",
-      "image": "web/marketing/images/thumbnails/start-company-books.jpg"
+      "image": "web/marketing/images/thumbnails/start-company-books.jpg",
+      "framePosition": "left top"
     },
     "file-confirmation-statement": {
       "words": "File a confirmation statement",
