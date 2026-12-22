@@ -91,7 +91,7 @@ ci round 1 (`ci-set1`, live 09:05Z, on aa88215667):
 ci round 2 (`ci-set1`, live 10:17Z, on 268b1d5c1e):
 - Passed: `hmrcAssistBehaviour-ci` (the acknowledgement answers 204), `diyaGlBehaviour-ci`, the tests, CodeQL with no open alert. SEC15: the drill's ci job passed and its summary is true for each table (subscriptions searched, passes "not searched"). Evidence: `../private.diyaccounting.co.uk/engineering/submit/evidence/quasar/ci-proofs/`.
 - Failed: the deploy's `paymentBehaviour-ci`, twice. The retry passed its journey, and Stripe then refused the teardown's 1,175 reads (one for each test customer the lane had left behind). The first attempt went silent after its sign-in and timed out at 20 minutes; its cause is not known. Fix push b0bd13d5cd (10:27Z): the teardown reads one list.
-- ci round 3 needs only the pull request's own runs green. Then `/auto-merge`.
+- b0bd13d5cd changes test code only, so `deploy.yml`'s path filter starts no deploy and `ci-set1` keeps the deployed code of 268b1d5c1e. Its proof is a `probe-test.yml` dispatch of `paymentBehaviour` on `claude/quasar-set` against `ci-set1`. When that and the pull request's own runs are green, `/auto-merge`.
 
 ## Gates
 
