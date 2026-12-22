@@ -78,7 +78,7 @@ State: building. Workers: probe bugle, books dusk, swagger epoch, codeql flint, 
 Restart state, 2026-12-22 01:55Z. Every submit row has landed: `claude/quasar-w01` at 07945daa31, not on origin; its tree equals `claude/anvil-integrate-td60`. Spreadsheets: `claude/quasar-w01` at 489811924, nothing landed.
 - Landed (submit): TD55 (0cadf42244, 06ba6e690c), TD58 (66b157d74a), SEC13 (2b783afdeb), SEC15 (0ba5048dbd), EDG3 (b0ebcedc1a), CMP5F (c336ed3a39, 1f98a5bad3), TD51 (f7528d0aa7), the narration level (3908383d45), REC1 (77fa30ebe0), REC3 (ad09881f31), REC5 (89f98c6e20), TD56 (cbf2ebcf88), REC2 (daa13af619), LOOK3, YT4, NMK8, YT3 and REC4 (a2d2470c07), the voice clip names (aaa13a6cf4), the readable gateway time (b74c4cb2c3), TD57 (d690679755), REC6 (80e44f7b23), the Welsh dates (cefa596aa6), TD63 (e669d518ca), TD60 (07945daa31).
 - Gate running: anvil `gate-w01` (from about 01:47Z; the merge of `main`, every gate of `scripts/batch-check.sh` but docker, the generators, 19 simulator suites). It carries one known fix: `accountsPriorYearFill.browser.test.js:467` names a registered company, 09876543. Sign its merge of `main` and each fix commit onto the wave.
-- Laptop gates running: `target/quasar/laptop-gates.sh` (from 01:52Z; one line a gate in `target/quasar/laptop-gates/summary.txt`). Run a gate again when a fix of anvil's reaches it.
+- Laptop gates passed on 07945daa31 (01:49Z to 02:01Z): the restore drill test, the docker build, and on the proxy `hmrcAssist` (1 passed), `postVatReturn` (2 passed) and `fileMicroEntityAccounts` (11 passed, 9 skipped, no lock refusal). Logs: `target/quasar/laptop-gates/`. Run a gate again when a fix of anvil's reaches it.
 - Spreadsheets gate running: mistral `integrate-quasar`, the three rows merged (3754e6d9d) and the whole router, to about 02:20Z. Prove and sign its three merges when the VERDICT is GREEN.
 - The six recordings wait for the YouTube quota (08:00Z). Their mp4 files are under `docs-out/` of `refs/remotes/cloud-kestrel/claude/kestrel-rec1-b`, `cloud-lantern/claude/lantern-rec2-b`, `cloud-maple/claude/maple-rec3-b`, `cloud-cyclone/claude/cyclone-rec4`, `cloud-nimbus/claude/nimbus-rec5` and `cloud-onyx/claude/onyx-rec6`. TD44 deletes those refs, so it runs after the uploads. Write each new videoId, the sourceRun and pipelineVersion 11 into both `publish.json` copies in one commit, then push. `scripts/youtube-chapters.mjs` gives other chapters than REC3's entry holds; keep the entry's.
 - The branch watcher (`watch-cloud.sh`) stays off: its 32 SSH reads every 90 seconds came with dropped GitHub connections at 00:55Z. The relay is the wake signal. If GitHub's SSH fails again, run a git command or a loop script through `target/quasar/https.sh <command>`.
@@ -93,7 +93,7 @@ Restart state, 2026-12-22 01:55Z. Every submit row has landed: `claude/quasar-w0
 - Set branch, on the laptop before the push, one at a time:
   - `npx vitest --run app/unit-tests/restoreDrillWorkflow.test.js` (macOS);
   - `npm run test:hmrcAssistBehaviour-proxy` (TD56): the Income Tax test alone passes;
-  - `npm run test:fileMicroEntityAccountsBehaviour-proxy` (TD57): 20 of 20;
+  - `npm run test:fileMicroEntityAccountsBehaviour-proxy` (TD57): no failure and no lock refusal. 9 of its 20 tests skip on this lane, because Companies House's test service leaves each filing pending; all 20 run on the simulator;
   - `npm run test:postVatReturnBehaviour-proxy` (TD60): each scenario asserts its own message.
 
 ## The push
