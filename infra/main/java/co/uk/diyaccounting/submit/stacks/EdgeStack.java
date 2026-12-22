@@ -46,7 +46,7 @@ import software.amazon.awscdk.services.cloudfront.AllowedMethods;
 import software.amazon.awscdk.services.cloudfront.BehaviorOptions;
 import software.amazon.awscdk.services.cloudfront.CachePolicy;
 import software.amazon.awscdk.services.cloudfront.Distribution;
-import software.amazon.awscdk.services.cloudfront.FileCodeOptions;
+import software.amazon.awscdk.services.cloudfront.Function;
 import software.amazon.awscdk.services.cloudfront.FunctionAssociation;
 import software.amazon.awscdk.services.cloudfront.FunctionCode;
 import software.amazon.awscdk.services.cloudfront.FunctionEventType;
@@ -806,19 +806,17 @@ public class EdgeStack extends Stack {
         // never reach it, and the distribution has no error responses, so their JSON errors pass
         // unchanged. A CloudFront Function has no regional replicas, so a set's stack deletes at
         // once. scripts/deploy-app.js updates the same function name on a lean deploy.
-        software.amazon.awscdk.services.cloudfront.Function pageRouterFunction =
-                software.amazon.awscdk.services.cloudfront.Function.Builder.create(
-                                this, props.resourceNamePrefix() + "-PageRouter")
-                        .functionName(props.resourceNamePrefix() + "-page-router")
-                        .comment("Redirects extensionless page paths and answers a miss with the 404 page")
-                        .runtime(FunctionRuntime.JS_2_0)
-                        .code(FunctionCode.fromInline(PageRouterFunctionCode.fromDisk(
-                                Paths.get(props.docRootPath()).toAbsolutePath().normalize(),
-                                Paths.get(props.edgeFunctionAssetPath())
-                                        .toAbsolutePath()
-                                        .normalize())))
-                        .autoPublish(true)
-                        .build();
+        Function pageRouterFunction = Function.Builder.create(this, props.resourceNamePrefix() + "-PageRouter")
+                .functionName(props.resourceNamePrefix() + "-page-router")
+                .comment("Redirects extensionless page paths and answers a miss with the 404 page")
+                .runtime(FunctionRuntime.JS_2_0)
+                .code(FunctionCode.fromInline(PageRouterFunctionCode.fromDisk(
+                        Paths.get(props.docRootPath()).toAbsolutePath().normalize(),
+                        Paths.get(props.edgeFunctionAssetPath())
+                                .toAbsolutePath()
+                                .normalize())))
+                .autoPublish(true)
+                .build();
 
         BehaviorOptions localBehaviorOptions = BehaviorOptions.builder()
                 .origin(localOrigin)
@@ -828,58 +826,6 @@ public class EdgeStack extends Stack {
                 .responseHeadersPolicy(webResponseHeadersPolicy)
                 .functionAssociations(List.of(FunctionAssociation.builder()
                         .function(pageRouterFunction)
-                        .eventType(FunctionEventType.VIEWER_REQUEST)
-                        .build()))
-                .compress(true)
-                .build();
-
-        // The DIYA-GL site keeps its pages at its root, so this function takes /accounting off the path.
-        software.amazon.awscdk.services.cloudfront.Function accountingPrefixFunction =
-                software.amazon.awscdk.services.cloudfront.Function.Builder.create(
-                                this, props.resourceNamePrefix() + "-AccountingPrefix")
-                        .functionName(props.resourceNamePrefix() + "-accounting-prefix")
-                        .comment("Removes /accounting from the path before the DIYA-GL origin")
-                        .runtime(FunctionRuntime.JS_2_0)
-                        .code(FunctionCode.fromFile(FileCodeOptions.builder()
-                                .filePath(Paths.get(props.edgeFunctionAssetPath(), "accountingPrefix.js")
-                                        .toAbsolutePath()
-                                        .normalize()
-                                        .toString())
-                                .build()))
-                        .autoPublish(true)
-                        .build();
-
-        // The DIYA-GL site compresses only for a request that carries Accept-Encoding, and CloudFront
-        // forwards that header when the cache policy has gzip or Brotli on, which needs a TTL above 0.
-        // One second keeps a new release of that site visible at once. The site is static, and no
-        // cookie, header or query string of the viewer is in the key or reaches it from this policy.
-        CachePolicy accountingCachePolicy = CachePolicy.Builder.create(
-                        this, props.resourceNamePrefix() + "-AccountingCP")
-                .cachePolicyName(props.resourceNamePrefix() + "-accounting-cp")
-                .comment("Forwards Accept-Encoding to the DIYA-GL site and keeps an answer for at most a second")
-                .minTtl(software.amazon.awscdk.Duration.seconds(0))
-                .defaultTtl(software.amazon.awscdk.Duration.seconds(0))
-                .maxTtl(software.amazon.awscdk.Duration.seconds(1))
-                .queryStringBehavior(software.amazon.awscdk.services.cloudfront.CacheQueryStringBehavior.none())
-                .headerBehavior(software.amazon.awscdk.services.cloudfront.CacheHeaderBehavior.none())
-                .cookieBehavior(software.amazon.awscdk.services.cloudfront.CacheCookieBehavior.none())
-                .enableAcceptEncodingGzip(true)
-                .enableAcceptEncodingBrotli(true)
-                .build();
-
-        // The DIYA-GL web app, from its own site. That site is another CloudFront distribution, which
-        // answers only its own host name, so the origin request policy must not forward the viewer's Host.
-        BehaviorOptions accountingBehaviorOptions = BehaviorOptions.builder()
-                .origin(HttpOrigin.Builder.create("prod".equals(props.envName()) ? "diya-gl.co.uk" : "ci.diya-gl.co.uk")
-                        .protocolPolicy(OriginProtocolPolicy.HTTPS_ONLY)
-                        .build())
-                .allowedMethods(AllowedMethods.ALLOW_GET_HEAD_OPTIONS)
-                .cachePolicy(accountingCachePolicy)
-                .originRequestPolicy(OriginRequestPolicy.CORS_S3_ORIGIN)
-                .viewerProtocolPolicy(ViewerProtocolPolicy.REDIRECT_TO_HTTPS)
-                .responseHeadersPolicy(webResponseHeadersPolicy)
-                .functionAssociations(List.of(FunctionAssociation.builder()
-                        .function(accountingPrefixFunction)
                         .eventType(FunctionEventType.VIEWER_REQUEST)
                         .build()))
                 .compress(true)
@@ -1089,11 +1035,7 @@ public class EdgeStack extends Stack {
                         fraudPreventionHeadersPolicy,
                         apiOriginHeaders,
                         dueCalendarCachePolicy));
-        // The Accounting page is this site's own, and every other path under /accounting/ is the DIYA-GL
-        // site's. All three come before *.md, which would take a Markdown file under /accounting/.
-        orderedBehaviors.put("/accounting/", localBehaviorOptions);
-        orderedBehaviors.put("/accounting/index.html", localBehaviorOptions);
-        orderedBehaviors.put("/accounting/*", accountingBehaviorOptions);
+        AccountingBehaviours.addTo(orderedBehaviors, this, props, localBehaviorOptions);
         orderedBehaviors.putAll(additionalBehaviors);
         infof("Added cached API Gateway behaviors for the public company deadlines lookup and register read");
 
