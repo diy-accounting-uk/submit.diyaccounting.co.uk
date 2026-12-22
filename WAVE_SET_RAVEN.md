@@ -96,7 +96,7 @@ The five `register-*.xhtml` files are the same bytes in both repositories. Both 
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/spreadsheets.diyaccounting.co.uk/redirects.toml`, `behaviour-tests/spreadsheets.behaviour.test.js`, the native sign-in steps of `.github/workflows/deploy.yml` |
+| landing | EDG8 | Sonnet | `cloud.js`, `cloud-config.js`, `shell.js`, the five pages, `app/bin/build-diya-gl-spec.js`, a new Pages workflow, `diya-gl/package.json` and `README.md`, the MacPorts Portfile, `app/bin/build-sitemaps.js`, `web/diya-gl.co.uk/redirects.toml`, `behaviour-tests/spreadsheets.behaviour.test.js`, the native sign-in steps of `.github/workflows/deploy.yml` |
 | offline | EDG11 | Sonnet | `sw.js`, `pwa.js`, `scripts/build-runner.mjs`, `scripts/build-diya-gl-bundle.mjs`, `diya-gl-pwa.browser.test.js` |
 
 The offline batch removes the precache entries of the files that the landing batch deletes. State: pending.
@@ -127,13 +127,13 @@ State: pending.
 
 Before the push:
 
-- Count the custom response headers policies in submit-ci and submit-prod against the account quota. Each Submit set makes seven, and EDG1 adds one.
+- Custom response headers policies: the quota is 50 in submit-ci and in submit-prod, and they hold 3 and 10 (read 2026-12-22). Each Submit set makes seven, and EDG1 adds one.
 - Turn on GitHub Pages for the spreadsheets repository with the workflow as its source (operator, 2026-12-22).
 
 1. Push `claude/raven-set` in spreadsheets, then in submit, and open one pull request each. A Submit ci set fronts `ci.diya-gl.co.uk`'s distribution, so the spreadsheets ci deploy goes first and no other spreadsheets branch deploys until submit's ci proofs pass.
 2. ci proofs, inside the ci set's self-destruct delay:
    - EDG1, EDG2: on the ci set, `/accounting/ltd.html` opens a book in Submit's chrome, with no Content Security Policy error and no 404 in the console.
-   - EDG4, EDG8: `diyaGlStorageBehaviour-ci` and `diyaGlSubscriptionBehaviour-ci`, moved to `/accounting/`: save, list, open, delete, and the refusal without Resident Pro. These suites skip on the simulator.
+   - EDG4, EDG8: `npm run test:diyaGlBehaviour-ci` and `npm run test:diyaGlSubscriptionBehaviour-ci`, moved to `/accounting/`: save, list, open, delete, and the refusal without Resident Pro. These suites skip on the simulator.
    - EDG6: `npm run test:submitVatBehaviour-ci` passes, and its receipt opens the book under `/accounting/`.
    - EDG10: a book over the cap crosses from `ci.diya-gl.co.uk`, through the sign-in, to the Accounting page.
    - EDG11: `/accounting/ltd.html` loads offline, and a Submit page outside `/accounting/` never comes from the service worker.
