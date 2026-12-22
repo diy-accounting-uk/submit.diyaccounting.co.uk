@@ -6,8 +6,16 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, test, expect, afterEach, vi } from "vitest";
-import { synthesizeSpeech, audioDurationMs, DEFAULT_VOICE_ID, DEFAULT_ENGINE } from "../../../scripts/lib/video/narration.js";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import {
+  synthesizeSpeech,
+  audioDurationMs,
+  ensureNarrationClip,
+  narrationClipPath,
+  prefetchNarration,
+  DEFAULT_VOICE_ID,
+  DEFAULT_ENGINE,
+} from "../../../scripts/lib/video/narration.js";
 
 // Stands in for a PollyClient: AudioStream carries the same transformToByteArray() helper the
 // real SDK response mixes onto a Node Readable, so synthesizeSpeech's write path is exercised
@@ -103,5 +111,72 @@ describe("synthesizeSpeech", () => {
     outputPath = path.join(os.tmpdir(), `narration-test-${Date.now()}.mp3`);
 
     await expect(synthesizeSpeech({ text: "hello", outputPath, client })).rejects.toThrow(/scene "unknown"/);
+  });
+});
+
+describe("the clips an output folder keeps between takes", () => {
+  let narrationDir;
+
+  beforeEach(() => {
+    narrationDir = fs.mkdtempSync(path.join(os.tmpdir(), "narration-clips-"));
+  });
+
+  afterEach(() => {
+    fs.rmSync(narrationDir, { recursive: true, force: true });
+  });
+
+  // Speaks a line as its own words, so a clip shows which line made it.
+  function speakingClient() {
+    const send = vi.fn(async ({ input }) => ({ AudioStream: { transformToByteArray: async () => Buffer.from(input.Text) } }));
+    return { send, spoken: () => send.mock.calls.map(([{ input }]) => input.Text) };
+  }
+
+  const scriptOf = (...captions) => ({
+    scenes: [
+      { id: "sign-in", fastForward: true, steps: [{ action: "click", caption: "Sign in." }] },
+      { id: "form", steps: captions.map((caption) => ({ action: "click", caption })) },
+      {
+        id: "end",
+        steps: [
+          { action: "caption", text: "Subscribe." },
+          { action: "hold", ms: 1 },
+        ],
+      },
+    ],
+  });
+
+  test("a second take with a caption inserted in the middle asks for the new line alone", async () => {
+    await prefetchNarration(scriptOf("Open it.", "File it."), null, narrationDir, { client: speakingClient() });
+    const second = speakingClient();
+    await prefetchNarration(scriptOf("Open it.", "Check it.", "File it."), null, narrationDir, { client: second });
+    expect(second.spoken()).toEqual(["Check it."]);
+  });
+
+  test("each step of the second take gets the clip of its own words", async () => {
+    await prefetchNarration(scriptOf("Open it.", "File it."), null, narrationDir, { client: speakingClient() });
+    await prefetchNarration(scriptOf("Open it.", "Check it.", "File it."), null, narrationDir, { client: speakingClient() });
+    const live = speakingClient();
+    for (const text of ["Open it.", "Check it.", "File it.", "Subscribe."]) {
+      const clip = await ensureNarrationClip({ narrationDir, text, sceneId: "form", client: live });
+      expect(fs.readFileSync(clip, "utf8")).toBe(text);
+    }
+    expect(live.spoken()).toEqual([]);
+  });
+
+  test("a changed caption, voice or engine is another clip", () => {
+    const clip = { narrationDir, text: "Open it." };
+    const paths = [clip, { ...clip, text: "Open it!" }, { ...clip, voiceId: "Brian" }, { ...clip, engine: "generative" }].map(
+      narrationClipPath,
+    );
+    expect(new Set(paths).size).toBe(4);
+    expect(narrationClipPath({ ...clip, voiceId: DEFAULT_VOICE_ID, engine: DEFAULT_ENGINE })).toBe(paths[0]);
+  });
+
+  test("a numbered clip of an older take is never spoken", async () => {
+    fs.writeFileSync(path.join(narrationDir, "caption-0.mp3"), "Another line.");
+    const client = speakingClient();
+    const clip = await ensureNarrationClip({ narrationDir, text: "Open it.", sceneId: "form", client });
+    expect(fs.readFileSync(clip, "utf8")).toBe("Open it.");
+    expect(client.spoken()).toEqual(["Open it."]);
   });
 });

@@ -71,7 +71,7 @@ import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 import { consentAnswerFor } from "./lib/video/consentAnswer.js";
 import { installDiyaGlSubmitOrigin } from "./lib/video/diyaGlHandoff.js";
 import TOML from "@iarna/toml";
-import { synthesizeSpeech, audioDurationMs } from "./lib/video/narration.js";
+import { prefetchNarration, ensureNarrationClip, audioDurationMs } from "./lib/video/narration.js";
 
 const ANALYTICS_URL_FRAGMENTS = ["google-analytics", "googletagmanager", "analytics.js", "gtag/js", "client.rum"];
 
@@ -280,38 +280,6 @@ const ALWAYS_NAVIGATING_ACTIONS = new Set([
   "submitReturn",
 ]);
 
-// The ordered list of (text, sceneId) pairs the scene loop's three resolveCaptionHold call
-// sites will ask Polly for: a "caption" action step names its own text; any other step with a
-// caption names that, unless the step is a goto whose caption is instead resolved after
-// navigation (site-video-capture design, the doGoto branch) — from resolveCaptionHold's point
-// of view the same one call either way. offCamera and fastForward scenes hold nothing, so they
-// call it for neither.
-function narrationRequestsFor(script, selectedSceneIds) {
-  const requests = [];
-  for (const scene of script.scenes) {
-    if (scene.offCamera === true) continue;
-    for (const step of scene.steps) {
-      if (isFastForward(scene, step, selectedSceneIds)) continue;
-      if (step.action === "caption") requests.push({ text: step.text, sceneId: scene.id });
-      else if (step.caption) requests.push({ text: step.caption, sceneId: scene.id });
-    }
-  }
-  return requests;
-}
-
-// Synthesises every caption's narration up front, each into the exact numbered file
-// resolveCaptionHold would otherwise request live (caption-0.mp3, caption-1.mp3, ...), so the
-// scene loop finds them already there. One at a time, and before this run's own browser, local
-// server and dynalite start — see the call site for why.
-async function prefetchNarration(script, selectedSceneIds, narrationDir) {
-  const requests = narrationRequestsFor(script, selectedSceneIds);
-  let index = 0;
-  for (const { text, sceneId } of requests) {
-    const outputPath = path.join(narrationDir, `caption-${index++}.mp3`);
-    if (!fs.existsSync(outputPath)) await synthesizeSpeech({ text, outputPath, sceneId });
-  }
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const scriptPath = path.resolve(args.script);
@@ -353,7 +321,6 @@ async function main() {
   const narrationEnabled = args.narration && !args.stillsOnly;
   const narrationClips = [];
   let narrationFfmpegBin = null;
-  let narrationIndex = 0;
   const selectedSceneIds = args.scene ? new Set(args.scene) : null;
   if (narrationEnabled) {
     fs.mkdirSync(narrationDir, { recursive: true });
@@ -364,9 +331,8 @@ async function main() {
     // before any of it is running, has not. Captions carry no {{...}} placeholder (only typed
     // and filled field values do — see values.js), so every caption's final text is already
     // known from the script alone; this mirrors the fastForward/offCamera/caption-action
-    // selection the scene loop below applies at its own three resolveCaptionHold call sites, in
-    // the same order, so the numbered files it writes are the ones resolveCaptionHold finds
-    // already there and does not re-request.
+    // selection the scene loop below applies at its own three resolveCaptionHold call sites, so
+    // resolveCaptionHold finds each clip already there and does not re-request it.
     await prefetchNarration(script, selectedSceneIds, narrationDir);
   }
   // Falls back to the reading-speed estimate (pacing.js's captionMinMs) when narration is off,
@@ -376,8 +342,7 @@ async function main() {
   // been spoken", not a reading-speed guess of how long that would take.
   async function resolveCaptionHold(text, sceneId) {
     if (!narrationEnabled) return { minMs: captionMinMs(text, script.captions), audioPath: null };
-    const audioPath = path.join(narrationDir, `caption-${narrationIndex++}.mp3`);
-    if (!fs.existsSync(audioPath)) await synthesizeSpeech({ text, outputPath: audioPath, sceneId });
+    const audioPath = await ensureNarrationClip({ text, sceneId, narrationDir });
     const minMs = audioDurationMs(narrationFfmpegBin, audioPath);
     return { minMs, audioPath };
   }
