@@ -15,6 +15,10 @@
 
 (operator, 2026-12-22, on where EDG8's library references point: the session turns on Pages for the public spreadsheets repository, and a workflow publishes the spec and the format pages at `diy-accounting-uk.github.io/spreadsheets.diyaccounting.co.uk/`; `diya-gl.co.uk/spec.html` redirects there)
 
+> board a task to fix it and add it to the raven wave set "1. The nightly dashboard review fails every night until it is fixed (#179).
+
+(operator, 2026-12-22; the task is TD67)
+
 ## Status
 
 defined 2026-12-22. Held until the operator starts it.
@@ -27,7 +31,7 @@ Build and test locally, in the cloud workers, then pay for one ci deployment and
 
 The briefs of the EDG tasks are in `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`; the others are on `NEXT.md`.
 
-- **submit, one pull request (9 tasks):** EDG1, EDG4, EDG6, EDG7, SEC16, TD64, TD65, and the submit parts of EDG8 and LIC1.
+- **submit, one pull request (10 tasks):** EDG1, EDG4, EDG6, EDG7, SEC16, TD64, TD65, TD67, and the submit parts of EDG8 and LIC1.
 - **spreadsheets, one pull request (6 tasks):** EDG2, EDG8, EDG10, EDG11, and the spreadsheets parts of TD64 and LIC1.
 - **www and diy-accounting-archive, one small pull request each:** LIC1's fixes W-1, and A-1 to A-3. Neither waits for the set.
 - **Beside, with no pull request:** NMK17 and NMK18 (the screenshots and the visual review on prod; they run first, because EDG2 and EDG6 change the same pages) and EDG3 (its prod check waits for the next save of a book that names a company).
@@ -49,6 +53,7 @@ Left out:
 |---|---|---|---|
 | edge | EDG1 | Sonnet | `EdgeStack.java`, `EdgeStackTest.java`, `app/functions/edge/` (a new function), `app/bin/server.js` |
 | erasure | SEC16 | Sonnet | `scripts/delete-user-data.js`, `scripts/aws-accounts/restore-tables-from-backup.sh`, `.github/workflows/restore-drill.yml`, their tests |
+| nightly | TD67 | Sonnet | `.github/workflows/dashboard-review-nightly.yml`, `scripts/github-api-commit.sh`, `app/unit-tests/dashboardReviewNightlyWorkflow.test.js` |
 | accounts | TD64 (Submit's part), then LIC1's D1 for S8 | Sonnet | the page scripts and pages of `fileMicroEntityAccounts`, `fileSmallCompanyAccounts`, `fileConfirmationStatement` and `fileCompanyTaxReturn` in `web/public/companies-house/`, `web/public/widgets/books-import.js`, their browser tests, `app/unit-tests/fixtures/filed-accounts/` and the tests that quote it |
 | notices | LIC1's M1, M2 and M5 to M12 | Sonnet | `NOTICE`, `LICENSING.md`, the 14 pages of M1 with their generators and Welsh copies, `web/public/lib/hmrc-field-table.js` |
 | tokens | TD65, on the laptop, because the build reads the sibling checkouts | Sonnet | `web/marketing/brand/tokens.css`, the five diya-gl social images, `.github/workflows/content-scan.yml` or a new workflow for the check |
@@ -103,6 +108,7 @@ State: pending.
 
 ## Gates
 
+- TS2 is not in the set. From 2026-12-24 00:00Z `npm test` fails on `taxSources.test.js` until TS2 is on `main`; merge `main` into the wave branch when it is.
 - Each submit wave branch, by the integrator: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. W2 changes the nav on every page, so its gate runs every simulator suite.
 - Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict.
 - The submit set branch, on the laptop: the docker build; then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
@@ -128,6 +134,7 @@ Before the push:
    - EDG8: diya-gl.co.uk shows no sign-in; the Pages site answers; `spec.html` redirects to it.
    - EDG3: a book that names a company shows it on the Accounting page.
    - TD64, LIC1: the changed pages read on prod.
+   - TD67: a dispatch of `dashboard-review-nightly.yml` on `main` commits a verified report. It needs only the merge.
 
 ## After the deploy
 
