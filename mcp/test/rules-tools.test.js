@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { createSession, openBook } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, hostedToolNames } from "../lib/hosted-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
-import { findRules, lookUpRule, ruleSources } from "../lib/rules-tools.js";
+import { findRules, holdsSourceQuote, lookUpRule, ruleSources } from "../lib/rules-tools.js";
 import { buildRulesData, renderRulesData } from "../../scripts/build-rules-data.mjs";
 import { loadSources } from "../../scripts/tax-sources.mjs";
 import { RATES_FACT_IDS } from "../../scripts/rates-fact-ids.mjs";
@@ -118,6 +118,16 @@ describe("look_up_rule", () => {
       expect(JSON.stringify(answer).split("Open Government Licence")).toHaveLength(2);
     }
     expect(lookUpRule({}, { query: "inheritance tax nil rate band" })).not.toHaveProperty("attribution");
+  });
+
+  it("knows a source's words in a longer text, whatever the punctuation and spacing, and no other text", () => {
+    expect(
+      holdsSourceQuote(
+        "Accounts. File annual accounts  with Companies House 9 months after your company's financial year ends . Source: GOV.UK",
+      ),
+    ).toBe(true);
+    expect(holdsSourceQuote("File the accounts within 9 months.")).toBe(false);
+    expect(holdsSourceQuote(undefined)).toBe(false);
   });
 
   it("answers no match, and says not to give a figure from memory, for a rule it does not hold", () => {

@@ -9,6 +9,7 @@ import { createSession } from "../lib/book-tools.js";
 import { bookFormat, findHelp, MAX_MATCHES, queryTerms } from "../lib/help-tools.js";
 import { HOSTED_OVERRIDES, hostedToolNames } from "../lib/hosted-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
+import { lookUpRule } from "../lib/rules-tools.js";
 import { TOOLS } from "../lib/server.js";
 
 const index = JSON.parse(readFileSync(new URL("../lib/help-index.json", import.meta.url), "utf8"));
@@ -113,6 +114,19 @@ describe("find_help", () => {
       const { matches } = findHelp(createSession(), { query, source: "book-format" });
       expect(matches[0], query).toMatchObject({ title, url: "https://spreadsheets.diyaccounting.co.uk/schema/diya-gl-docs.md" });
     }
+  });
+
+  it("names the licence once when a section it answers holds a GOV.UK quotation, and not otherwise", () => {
+    const attribution = lookUpRule({}, { query: "accounts due 9 months" }).attribution;
+    expect(attribution).toContain("Open Government Licence v3.0");
+    const quoting = findHelp({}, { query: "MTD calendar: No date yet", limit: 1 });
+    expect(quoting.matches[0].summary).toContain("Partnerships will also need to use Making Tax Digital");
+    expect(quoting.attribution).toBe(attribution);
+    const several = findHelp({}, { query: "MTD calendar dates every year sources", limit: 10 });
+    expect(several.matches.length).toBeGreaterThan(1);
+    expect(JSON.stringify(several).split("Open Government Licence")).toHaveLength(2);
+    expect(findHelp({}, { query: "How do I submit a VAT return?", limit: 1 })).not.toHaveProperty("attribution");
+    expect(findHelp({}, { query: "zzqx" })).not.toHaveProperty("attribution");
   });
 
   it("refuses a question with no words to search for, and a source it does not know", () => {

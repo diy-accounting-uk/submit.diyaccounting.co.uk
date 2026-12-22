@@ -15,10 +15,30 @@ export const RULE_GUIDANCE =
   "Give the rule as its source states it, with the quote and the link. This is the rule, not advice on " +
   "anyone's own case: for that, send the person to HMRC or Companies House.";
 
-// The attribution that the licence of GOV.UK and legislation.gov.uk text asks for, once in each answer that quotes them.
-export const QUOTE_ATTRIBUTION =
+const QUOTE_ATTRIBUTION =
   "Contains public sector information licensed under the Open Government Licence v3.0: " +
   "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+
+/**
+ * The attribution that the licence of GOV.UK and legislation.gov.uk text asks for, as the field an answer
+ * spreads in once when it holds a quotation, and nothing when it holds none.
+ * @param {boolean} holdsQuotation
+ * @returns {{attribution?: string}}
+ */
+export const quoteAttribution = (holdsQuotation) => (holdsQuotation ? { attribution: QUOTE_ATTRIBUTION } : {});
+
+const plainWords = (text) =>
+  (text ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9£%]+/g, " ")
+    .trim();
+const SOURCE_QUOTES = [...new Set(RULES.flatMap((rule) => rule.sources.map((source) => plainWords(source.quote))))].filter(Boolean);
+
+/** True when the text holds the words of a source, whatever its punctuation and spacing. */
+export function holdsSourceQuote(text) {
+  const words = ` ${plainWords(text)} `;
+  return SOURCE_QUOTES.some((quote) => words.includes(` ${quote} `));
+}
 
 const NO_MATCH_GUIDANCE =
   "No rule or rate this connector holds matches the words. Say so, and send the person to gov.uk, HMRC or " +
@@ -90,7 +110,7 @@ export function lookUpRule(_session, { query } = {}) {
   return {
     query,
     matches,
-    ...(quotes ? { attribution: QUOTE_ATTRIBUTION } : {}),
+    ...quoteAttribution(quotes),
     guidance: matches.length ? RULE_GUIDANCE : NO_MATCH_GUIDANCE,
   };
 }
