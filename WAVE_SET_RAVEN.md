@@ -154,7 +154,7 @@ Before the push:
 ## After the deploy
 
 - `@diy-accounting-uk/diya-gl` 1.2.121 is on npm (2026-12-22, run 51190735841), and carries TD64's employee count and EDG8's homepage. Submit pins 1.2.119 in `package.json` and `mcp/package.json`; the pin moves in the next submit pull request, and the count reaches the accounts forms with it.
-- `Formula/diya-gl.rb` takes the new homepage when it is generated from that release.
+- `Formula/diya-gl.rb` in `homebrew-diya-gl` is at 1.2.121, but its `homepage` is still `https://spreadsheets.diyaccounting.co.uk/diya-gl.html`, which answers 301 to the Pages site. The release changes the version and the address of the package only: set the homepage by hand, as `diya-gl/package.json` has it.
 - Remove the `diya-gl` Cognito app client from `IdentityStack.java`, with its SSM parameter, its outputs and the `--client diya-gl` option of `toggle-cognito-native-auth.js`, in the next set.
 - Sync the changed descriptions of `videos/publish.json` to YouTube (EDG8), with VMF1's limit in `PLAN_GROWTH_YOUTUBE.md` in view.
 - Take the fixed versions for Dependabot's open alerts of 2026-12-22 in the next pull request of submit and of spreadsheets.
