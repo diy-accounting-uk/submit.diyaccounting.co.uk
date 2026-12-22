@@ -116,14 +116,6 @@ jobs:
           sparse-checkout: |
             web/www.diyaccounting.co.uk/public
 
-      # The spreadsheets repository ignores *.svg, so a checkout has no spreadsheets icon.
-      - name: Fetch the spreadsheets icon from the live site
-        shell: bash
-        run: |
-          curl --fail --silent --show-error --retry 3 \
-            --output siblings/spreadsheets.diyaccounting.co.uk/web/spreadsheets.diyaccounting.co.uk/public/favicon.svg \
-            https://spreadsheets.diyaccounting.co.uk/favicon.svg
-
       # actions/checkout writes only inside the workspace, and the build looks for the sibling
       # repositories in the folders above it.
       - name: Move the sites beside this repository
