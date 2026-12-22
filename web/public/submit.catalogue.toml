@@ -436,7 +436,8 @@ hmrcScopesRequired = ["write:vat", "read:vat"]
 
 # vat-assist-check: HMRC Assist feedback on a draft VAT return before it is filed.
 # Unlocked by: the same bundles as submit-vat; costs no token (the report is part of
-# preparing the return). Off prod until HMRC publishes the VAT Assist (MTD) API.
+# preparing the return). Off every environment that calls HMRC, because HMRC does not offer the
+# VAT Assist (MTD) API to our application; the simulator answers it.
 # display: never - it is a control on the submit-vat page, not a home page entry
 [[activities]]
 id = "vat-assist-check"
@@ -447,8 +448,8 @@ tokenCost = 0
 metered = true
 paths = ["^/api/v1/hmrc/vat/assist.*"]
 hmrcScopesRequired = ["write:vat", "read:vat"]
-environments = ["local", "test", "simulator", "proxy", "ci"]
-previewEnvironments = ["local", "test", "simulator", "proxy", "ci"]
+environments = ["local", "test", "simulator"]
+previewEnvironments = ["local", "test", "simulator"]
 
 [[activities]]
 id = "mcp-harness"

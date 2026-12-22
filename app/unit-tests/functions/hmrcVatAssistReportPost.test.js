@@ -295,8 +295,8 @@ describe("hmrcVatAssistReportPost ingestHandler", () => {
     expect(hmrcCalls()).toHaveLength(0);
   });
 
-  test("answers 404 and calls neither HMRC nor the queue when the environment does not list the activity", async () => {
-    process.env.ENVIRONMENT_NAME = "prod";
+  test.each(["prod", "ci", "proxy"])("answers 404 on %s and calls neither HMRC nor the queue", async (environmentName) => {
+    process.env.ENVIRONMENT_NAME = environmentName;
     const response = await ingestHandler(buildEvent());
     expect(response.statusCode).toBe(404);
     expect(parseResponseBody(response).error).toBe("not-available-in-environment");

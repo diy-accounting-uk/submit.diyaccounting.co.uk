@@ -170,13 +170,6 @@ export const AVAILABILITY = [
     ],
   },
   {
-    filing: "HMRC Assist check on a VAT return",
-    web: "hmrc/vat/submitVat.html",
-    activity: "vat-assist-check",
-    videoEntry: "vat-hmrc-assist",
-    cells: [["preview"], NOT_OFFERED, NOT_OFFERED, NOT_OFFERED, NOT_OFFERED, NOT_OFFERED],
-  },
-  {
     filing: "Companies House accounts (micro-entity, small company, dormant)",
     web: "companies-house/fileMicroEntityAccounts.html",
     activity: "file-micro-entity-accounts",

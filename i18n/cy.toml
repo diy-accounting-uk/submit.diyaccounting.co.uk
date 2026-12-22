@@ -1908,18 +1908,6 @@ cy = '''prawf (sandbox)'''
 hash = "8a1c6e669367"
 cy = '''Ffurflen Dreth y Cwmni CThEF (CT600)'''
 
-[strings."mtd-calendar.hmrc-assist-check-on-a-vat-b4a415"]
-hash = "b4a4151c19d1"
-cy = '''Gwiriad HMRC Assist ar Ffurflen TAW'''
-
-[strings."mtd-calendar.preview-5975cf"]
-hash = "5975cf1bba43"
-cy = '''rhagolwg (preview)'''
-
-[strings."mtd-calendar.web-form-guide-video-976141"]
-hash = "9761411dfbab"
-cy = '''<a href="hmrc/vat/submitVat.html" data-activity="vat-assist-check">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=ov-Pp8uiQP4" rel="noopener">Fideo</a> (yn Saesneg)'''
-
 [strings."mtd-calendar.companies-house-accounts-micro-entity-small-ed0557"]
 hash = "ed0557d967ec"
 cy = '''Cyfrifon Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''

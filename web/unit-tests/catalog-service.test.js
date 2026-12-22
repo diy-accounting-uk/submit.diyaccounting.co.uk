@@ -166,9 +166,9 @@ describe("featureStatusSummary", () => {
   const catalog = {
     activities: [
       { id: "submit-vat", name: "Submit VAT (HMRC)" },
-      { id: "vat-assist-check", name: "HMRC Assist check (VAT, preview)", environments: ["ci", "simulator"] },
-      { id: "self-employed", name: "Self Assessment (HMRC, sandbox)", environments: ["ci"] },
-      { id: "company-lookup", name: "Company Lookup (Companies House)", environments: ["ci", "prod"] },
+      { id: "vat-assist-check", name: "HMRC Assist check (VAT, preview)", environments: ["simulator"] },
+      { id: "self-employed", name: "Self Assessment (HMRC, sandbox)", environments: ["ci", "simulator"] },
+      { id: "company-lookup", name: "Company Lookup (Companies House)", environments: ["ci", "simulator", "prod"] },
     ],
   };
 
@@ -180,6 +180,12 @@ describe("featureStatusSummary", () => {
 
   it("adds sandbox and preview features where the catalogue lists them", () => {
     expect(featureStatusSummary(catalog, "ci")).toEqual({
+      groups: [
+        { status: "production", labels: ["HMRC VAT", "company lookup"] },
+        { status: "sandbox", labels: ["HMRC Income Tax (MTD)"] },
+      ],
+    });
+    expect(featureStatusSummary(catalog, "simulator")).toEqual({
       groups: [
         { status: "production", labels: ["HMRC VAT", "company lookup"] },
         { status: "sandbox", labels: ["HMRC Income Tax (MTD)"] },
@@ -213,11 +219,11 @@ describe("isActivityShown", () => {
   });
 
   it("limits preview features to the environments an activity names in previewEnvironments", () => {
-    const assist = { id: "vat-assist-check", bundles: ["default"], environments: ["ci"], previewEnvironments: ["ci"] };
+    const assist = { id: "vat-assist-check", bundles: ["default"], environments: ["simulator"], previewEnvironments: ["simulator"] };
     expect(isActivityShown(assist, "prod", { ...viewer, preview: true })).toBe(false);
     expect(isActivityShown(assist, "prod", viewer)).toBe(false);
-    expect(isActivityShown(assist, "ci", { ...viewer, preview: true })).toBe(true);
-    expect(isActivityShown(assist, "ci", viewer)).toBe(true);
+    expect(isActivityShown(assist, "simulator", { ...viewer, preview: true })).toBe(true);
+    expect(isActivityShown(assist, "simulator", viewer)).toBe(true);
   });
 
   it("hides an activity that names an account setting the person turned off", () => {

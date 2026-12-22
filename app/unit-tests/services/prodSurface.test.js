@@ -13,7 +13,6 @@ describe("what the catalogue lists in each environment", () => {
     "practice",
     "diya-gl-storage",
     "self-employed",
-    "vat-assist-check",
     "file-psc-verification-statement",
     "vat-payment",
     "self-employed-account",
@@ -33,6 +32,15 @@ describe("what the catalogue lists in each environment", () => {
   ])("%s is listed in ci and in prod", (id) => {
     expect(isActivityListedInEnvironment(activity(id), "ci")).toBe(true);
     expect(isActivityListedInEnvironment(activity(id), "prod")).toBe(true);
+  });
+
+  test("the HMRC Assist check on a VAT return is listed in the simulator and in no environment that calls HMRC", () => {
+    const assist = activity("vat-assist-check");
+    expect(isActivityListedInEnvironment(assist, "simulator")).toBe(true);
+    for (const environmentName of ["proxy", "ci", "prod"]) {
+      expect(isActivityListedInEnvironment(assist, environmentName), environmentName).toBe(false);
+      expect(assist.previewEnvironments).not.toContain(environmentName);
+    }
   });
 
   test("no activity names an environment outside its environments list", () => {
