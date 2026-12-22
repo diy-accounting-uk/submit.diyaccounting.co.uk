@@ -116,6 +116,14 @@ State: pending.
 - Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict.
 - The submit set branch, on the laptop: the docker build; then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
 
+## Working state
+
+- **How a row lands.** A worker's branch often sits on its own earlier row, which is already on the wave branch, so a squash merge conflicts. Take the row's own change: `git diff --binary <the row before> <the row> -- . ':!.collab' ':!docs-out' | git apply --index --3way`, then one signed commit, the content proof, `npm run build:welsh` when `i18n/cy.toml` changed, and `npm run build:mcp-help-index` when a page or a guide text changed. A new worktree needs `npm run bundle` in submit, and `node scripts/build-donate-page.mjs` with `node scripts/build-diya-gl-bundle.mjs` in spreadsheets, before its tests.
+- **The spreadsheets rows run no whole router** (84 minutes, 60 of them the browser tier). Each runs the tests that its files reach, and the wave's gate runs every tier once on the merged head: `TEST_SCOPE_TIERS=<tier> npm test`, with the browser tier cut by Playwright's `--shard`.
+- **Gate workers** start each test command with `env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN`, because the VM's own keys fail `liveImageCheck.test.js`. A session with a new VM has a new key: `new-cloud-session.sh relay-register <codename>`, or its messages answer 401.
+- **Wave 2's gate in submit runs every simulator suite**, because EDG4 changes the nav on every page. Start it when EDG8's Submit part lands.
+- **The browser proofs on prod** keep to one short run: a script that ran many times on 2026-12-22 passed the edge firewall's 2,000 requests in 5 minutes, and prod answered 403 to this network twice.
+
 ## The push
 
 Before the push:
@@ -146,6 +154,8 @@ Before the push:
 - The spreadsheets deploy publishes the next `@diy-accounting-uk/diya-gl`, which carries TD64's employee count and EDG8's homepage. Submit pins 1.2.119 in `package.json` and `mcp/package.json`; the pin moves in the next submit pull request, and the count reaches the accounts forms with it.
 - `Formula/diya-gl.rb` takes the new homepage when it is generated from that release.
 - Remove the `diya-gl` Cognito app client from `IdentityStack.java`, with its SSM parameter, its outputs and the `--client diya-gl` option of `toggle-cognito-native-auth.js`, in the next set.
+- Sync the changed descriptions of `videos/publish.json` to YouTube (EDG8), with VMF1's limit in `PLAN_GROWTH_YOUTUBE.md` in view.
+- EDG2 brings the footer links of diya-gl.co.uk to 6:1, and shows why axe-core missed them: it cannot measure text over the page's grid background. Take both out of NMK28 in `PLAN_PRODUCT_USABILITY.md` when raven is on `main`.
 - Remove the spreadsheets repository's `SUBMIT_TEST_USER_ROLE_ARN` variable and `TEST_AUTH_*` secrets, which nothing reads after EDG8.
 
 ## When the set branch fails
