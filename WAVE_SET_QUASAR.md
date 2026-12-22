@@ -83,6 +83,11 @@ Restart state, 2026-12-22 08:14Z. Submit is pushed: `claude/quasar-set` at aa882
 - The six recordings are uploaded (2026-12-22). The replaced ids, for the list after the deploy: start-company-books hdE8uqe0cR8 (and BcZKlbAD-tI before it), amend-company-accounts gCmj9WnSNIY, vat-hmrc-assist ov-Pp8uiQP4, short-spreadsheets K6Dv_obuvhM, file-confirmation-statement-no-changes skW4hXrD1cE, file-confirmation-statement-with-changes gdnSyFcIkyw, accounts-deadline-late-filing-penalty rBJ7LErpBKI. TD44 can now delete the `cloud-*` refs after the deploy.
 - The branch watcher (`watch-cloud.sh`) stays off: its 32 SSH reads every 90 seconds came with dropped GitHub connections at 00:55Z. The relay delivered no message after 02:22Z, so a Monitor that polls the worker's branch each minute with `gh api` is the wake signal. If GitHub's SSH fails again, run a git command or a loop script through `target/quasar/https.sh <command>`.
 
+ci round 1 (`ci-set1`, live 09:05Z, on aa88215667):
+- Passed: the pull request's tests; CodeQL on the three languages (alert 100 is fixed in the fix push); TD56 (no HMRC Assist control or text on the VAT form); `diyaGlBehaviour-ci`. The restore drill's prod-vault job is refused on every branch, because only `main` may use the `prod` environment; the ci job is SEC15's proof (run 51013146574).
+- Failed: `hmrcAssistBehaviour-ci`, a fault that is on `main` since 966c554ac6 (2026-11-24): the Assist acknowledge workers may not update the stored receipt (`dynamodb:UpdateItem`), and the page then waits on 202 until its timeout. No customer reaches it: the Income Tax calculation page is not offered on prod. The fix push (268b1d5c1e, 09:30Z) carries both fixes (896bb4c029) and the secret rotation's (each secret by its own name). Mac gate on it: `./mvnw clean verify`, spotless, ESLint, Prettier, `npm test` (only TD65's laptop test fails). TD66 holds the same 202 fault in the other handlers.
+- To run a `-ci` suite by hand: `target/quasar/ci-proofs.sh` sets what the probe sets (the HMRC sandbox secret by `scripts/proxy-secrets.sh`, `COGNITO_BASE_URI`, `COGNITO_DIYA_GL_CLIENT_ID`, `DIYA_GL_BASE_URL`).
+
 ## Gates
 
 - W1 wave branch (submit), the integrator's rolling gate:
