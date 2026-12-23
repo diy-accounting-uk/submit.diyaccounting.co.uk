@@ -59,7 +59,7 @@ Left out:
 | period | DGU23, NMK23's picture builder | Sonnet | `public/summary-entry.js`, `public/bundle-resources.js`, `app/bin/build-workbook-screenshots.js` |
 | upkeep | SEC18, TD71 | Sonnet | `package.json`, `package-lock.json`, `web/browser-tests/diya-gl-embedded.browser.test.js` |
 
-A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45, DGU23 as 0b6ab92d4, TD72 as e92f409ac, DGU9 as 38e5dbf84, NMK23's builder as 877d40577, LDF1 as 7e73bc9ce, BMN14 (items 1 to 4) as 95f0c1f0c.
+A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45, DGU23 as 0b6ab92d4, TD72 as e92f409ac, DGU9 as 38e5dbf84, NMK23's builder as 877d40577, LDF1 as 7e73bc9ce, BMN14 (items 1 to 4) as 95f0c1f0c, DGU10 as 889bc7d80. After DGU3, husky corrects two checks that DGU10's worker found (`app/lib/book-checks.js:156`: the period check says that a line outside the year lands on a month tab; "Every month has an entry" lists each month up to one wrong date in 2031), and the list and counts of `LICENSING.md`, "The engine boundary".
 
 **W2**
 
@@ -79,7 +79,7 @@ State: lines (DGU4 to DGU6) and help (BMN3, BMN4) are queued on 2026-12-23 01:22
 | labels | NMK24's part | Sonnet | `public/summary-entry.js`, `public/filing-link.js`, `public/products/se.js`, `se-forms.js`, `ltd-forms.js` |
 | search | BMN16, then BMN12 | Sonnet | `app/bin/build-knowledge-base.js`, `app/data/knowledge-base-search.toml`, `app/lib/knowledge-base.js`, `lib/kb-search.js`, the articles, `app/lib/help-page.js`, the guides, the deploy step that writes the example zips |
 
-State: pending.
+DGU12 also takes the rest of F11 (two slices named "Other", the ring of an empty book, the month chart's scale) and the hidden chart table that makes the taxi Summary 353 px wide at 320. State: pending.
 
 **W4**
 
