@@ -778,6 +778,7 @@ describe("the hosted write tools", () => {
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
       bankAccountID: "1200",
+      dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
       fileName: "march.csv",
     });
@@ -807,6 +808,7 @@ describe("the hosted write tools", () => {
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
       bankAccountID: "1200",
+      dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
       closingBalance: 9999,
     });
@@ -820,11 +822,16 @@ describe("the hosted write tools", () => {
 
   it("import_statement leaves out the rows a statement read before put in the book, and names the repeat", async () => {
     const session = await openSavedBook(store);
-    await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", base64: asBase64(STATEMENT_CSV) });
+    await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "1200",
+      dateOrder: "dmy",
+      base64: asBase64(STATEMENT_CSV),
+    });
     const after = session.lines.length;
 
     const again = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
       bankAccountID: "1200",
+      dateOrder: "dmy",
       base64: asBase64(STATEMENT_CSV),
     });
 
@@ -844,6 +851,7 @@ describe("the hosted write tools", () => {
 
     const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
       bankAccountID: "1200",
+      dateOrder: "dmy",
       base64: workbook.toString("base64"),
       fileName: "march.xlsx",
     });
@@ -859,9 +867,48 @@ describe("the hosted write tools", () => {
       String(url) === fileUrl ? new Response(STATEMENT_CSV, { status: 200 }) : store.fetch(url, init),
     );
 
-    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", fileUrl });
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, { bankAccountID: "1200", dateOrder: "dmy", fileUrl });
 
     expect(answer.accepted).toBe(true);
+  });
+
+  it("import_statement asks which way a date reads, and saves nothing until it is told", async () => {
+    const session = await openSavedBook(store);
+    const before = session.lines.length;
+
+    const answer = await HOSTED_WRITE_OVERRIDES.import_statement.handler(session, {
+      bankAccountID: "1200",
+      base64: asBase64(STATEMENT_CSV),
+    });
+
+    expect(answer).toMatchObject({ accepted: false, lineCount: before, questions: [{ name: "dateOrder", example: "10/03/2026" }] });
+    expect(answer).not.toHaveProperty("book");
+    expect(session.lines).toHaveLength(before);
+    expect(session.book["diya-gl:importLog"]).toBeUndefined();
+    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
+  });
+
+  it.each([
+    ["new", 1],
+    ["held", 0],
+  ])("import_statement asks about a row close to a line of the book, and takes the answer %s", async (held, added) => {
+    const session = await openSavedBook(store);
+    const read = (text, more = {}) =>
+      HOSTED_WRITE_OVERRIDES.import_statement.handler(
+        session,
+        inputOf("import_statement").parse({ bankAccountID: "1200", dateOrder: "dmy", base64: asBase64(text), ...more }),
+      );
+    await read(STATEMENT_CSV);
+    const before = session.lines.length;
+    const nextDay = STATEMENT_CSV.replace("10/03/2026", "11/03/2026");
+
+    const asked = await read(nextDay);
+    expect(asked).toMatchObject({ accepted: false, questions: [{ name: "possiblyInBook", row: 0 }] });
+    expect(session.lines).toHaveLength(before);
+
+    const answered = await read(nextDay, { possiblyInBook: { 0: held } });
+    expect(answered.accepted).toBe(true);
+    expect(session.lines).toHaveLength(before + added);
   });
 
   it("import_statement refuses a link that is not https to a named host, and a call with both or neither file inputs, and saves nothing", async () => {

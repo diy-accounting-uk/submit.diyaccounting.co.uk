@@ -232,9 +232,9 @@ test.describe("books import on the VAT return page", () => {
 
     await chooseFile(page, "brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
 
-    await expect(page.locator("#booksImportStatus")).toContainText("The book carries no VAT period ending 30 June 2024");
-    await expect(page.locator("#booksImportStatus")).toContainText("31 March 2026");
-    await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("This DIYA-GL book has no VAT period that ends on 30 June 2024.");
+    await expect(status).toContainText("Its VAT periods end on a month end from 30 April 2025 to 30 June 2026. Nothing filled.");
     await expect(page.locator("#vatDueSales")).toHaveValue("");
   });
 
@@ -242,13 +242,14 @@ test.describe("books import on the VAT return page", () => {
     await openPage(page, VAT_URL);
 
     await chooseFile(page, "brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
-    await expect(page.locator("#booksImportStatus")).toContainText("Choose the VAT period first");
-    await expect(page.locator("#booksImportStatus")).toContainText("periods ending 28 February 2025");
+    const status = page.locator("#booksImportStatus");
+    await expect(status).toContainText("Choose the VAT period first");
+    await expect(status).toContainText("This book covers VAT periods that end on a month end from 30 April 2025 to 30 June 2026.");
 
     await page.locator("#periodEnd").fill("2025-12-31");
     await page.locator("#periodEnd").dispatchEvent("change");
 
-    await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
+    await expect(status).toContainText("Filled the nine boxes");
     await expect(page.locator("#vatDueSales")).not.toHaveValue("");
     await expect(page.locator("#periodStart")).toHaveValue("2025-10-01");
   });
@@ -1910,7 +1911,9 @@ test.describe("books import of a Company book's package on the accounts forms", 
       const { buffer, filename } = await hubWorkbookOfFixtureBook("precision-code-ltd");
       await chooseFile(page, filename, buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-      await expect(page.locator("#booksImportStatus")).toContainText("upload the package zip", { timeout: 120_000 });
+      await expect(page.locator("#booksImportStatus")).toContainText("Put all the workbooks of the package in one .zip file", {
+        timeout: 120_000,
+      });
       await expect(page.locator("#currentFixedAssets")).toHaveValue("0");
     });
   }
@@ -1954,7 +1957,9 @@ test.describe("books import on an accounts form that revises filed accounts", ()
       const { buffer, filename } = await hubWorkbookOfFixtureBook("precision-code-ltd");
       await chooseFile(page, filename, buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-      await expect(page.locator("#booksImportStatus")).toContainText("upload the package zip", { timeout: 120_000 });
+      await expect(page.locator("#booksImportStatus")).toContainText("Put all the workbooks of the package in one .zip file", {
+        timeout: 120_000,
+      });
       await expect(page.locator("#currentFixedAssets")).toHaveValue(filedFixedAssets);
       await expectRevisionKept(page, { originalDate, companyNumber: PRECISION.number });
       await screenshotAtBothWidths(page, `books-amend-one-workbook-${form.replace(" ", "-")}`);

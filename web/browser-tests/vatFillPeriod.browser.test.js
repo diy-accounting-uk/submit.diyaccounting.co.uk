@@ -405,10 +405,11 @@ test.describe("the period the VAT boxes were filled for", () => {
     await openVatForm(page, { language: "cy" });
     const status = page.locator("#booksImportStatus");
     await page.locator("#booksImportFile").setInputFiles({ name: "brickwork.zip", mimeType: "application/zip", buffer: await bookZip() });
-    await expect(status).toContainText("Mae’r llyfr hwn yn cwmpasu cyfnodau sy’n dod i ben ar");
-    await expect(status).toContainText("31 Mawrth 2026");
+    await expect(status).toContainText("Mae’r llyfr hwn yn cwmpasu cyfnodau TAW sy’n dod i ben ar ddiwedd mis");
+    await expect(status).toContainText("30 Mehefin 2026");
     for (const [periodStart, periodEnd, words] of [
-      ["2031-01-01", "2031-03-31", "Nid oes cyfnod TAW yn y llyfr sy’n dod i ben ar 31 Mawrth 2031"],
+      ["2031-01-01", "2031-03-31", "Nid oes cyfnod TAW yn y llyfr DIYA-GL hwn sy’n dod i ben ar 31 Mawrth 2031"],
+      ["", "2026-03-15", "nid yw 15 Mawrth 2026 yn un"],
       ["2026-01-08", "2026-03-31", "nid yw 8 Ionawr 2026 hyd at 31 Mawrth 2026 yn un"],
       ["", "2025-02-28", "Mae’r cyfnod sy’n dod i ben ar 28 Chwefror 2025 cyn blwyddyn gyfrifyddu’r llyfr"],
     ]) {

@@ -5849,11 +5849,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### MCP-29 Answer help questions and the DIYA-GL book format from the hosted connector
 
 - **Use when:** an assistant needs Submit's own help on a step, a diya-gl knowledge base article, a spreadsheet manual's section, a bookkeeping course lesson, the shape of a DIYA-GL book, or a CT600 box.
-- **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles, the DIYA-GL book format's specification sections, the spreadsheet manuals' sections and the bookkeeping course's lessons against a question and answers each match's title, a two-line summary and its public address; a manual section or a lesson also answers its sheets and cells, the sources of its rules, its video addresses and, for a lesson, the manual sections it cites. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
-- **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base, manuals, course and references again)
+- **Does:** findHelp in mcp/lib/help-tools.js scores the Submit guide's journeys, the MCP, rates and MTD calendar pages' sections, the diya-gl knowledge base's articles, the DIYA-GL book format's specification sections, the spreadsheet manuals' sections, their worked examples' pages and sections, and the bookkeeping course's lessons against a question and answers each match's title, a two-line summary and its public address; a manual section or a lesson also answers its sheets and cells, the sources of its rules, its video addresses and, for a lesson, the manual sections it cites. bookFormat answers the DIYA-GL book's files, their fields and the tables inside them (the import log, provisional lines, documents, the history and the partners register), or the CT600 box map. Both read mcp/lib/help-index.json, which scripts/build-mcp-help-index.mjs builds; it calls no service.
+- **Run:** `npm run build:mcp-help-index` (rebuild the index); `npm run build:mcp-help-index -- --fetch` (read the published knowledge base, manuals, worked examples, course and references again)
 - **Entry:** `mcp/lib/help-tools.js:findHelp`; `mcp/lib/help-tools.js:bookFormat`; `scripts/build-mcp-help-index.mjs:buildHelpIndex`
 - **Files:** mcp/lib/help-tools.js, mcp/lib/help-index.json, scripts/build-mcp-help-index.mjs, mcp/test/help-tools.test.js, app/unit-tests/scripts/buildMcpHelpIndex.test.js
-- **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index, manual, course, sidecar
+- **Keywords:** find_help, book_format, guide search, knowledge base, book format, ct600 box map, help index, manual, worked example, ladder, course, sidecar
 - **Related:** MCP-01
 
 #### MCP-30 Run a hosted MCP tool from the chat harness on a deployed environment
@@ -9119,7 +9119,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - knowledge base: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector), [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - kpi review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - kyc: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect)
-- ladder: [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
+- ladder: [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks), [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - ladder workbook: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - lake bucket: [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
 - lake keys: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
@@ -10714,6 +10714,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - work repository: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - workbook: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - workbook set: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set), [SS-03](#ss-03-read-and-write-diya-gl-interchange-formats)
+- worked example: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - worker: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
 - worker handler: [HMRC-30](#hmrc-30-persist-async-hmrc-api-request-state)
 - workflow lint: [OPS-34](#ops-34-validate-github-actions-workflow-files)

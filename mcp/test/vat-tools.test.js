@@ -133,9 +133,9 @@ describe("derive_vat_return", () => {
       });
 
       it("refuses a period end the book does not carry, and a start that does not open the quarter", async () => {
-        await expect(deriveVatReturn(session, { periodEnd: "2025-09-15" })).rejects.toThrow(/carries no VAT period ending 2025-09-15/);
+        await expect(deriveVatReturn(session, { periodEnd: "2025-09-15" })).rejects.toThrow(/15 September 2025 is not one/);
         await expect(deriveVatReturn(session, { periodEnd: "2025-09-30", periodStart: "2025-08-01" })).rejects.toThrow(
-          /the quarter ending 2025-09-30 starts 2025-07-01/,
+          /The quarter that ends on 30 September 2025 starts on 1 July 2025/,
         );
         await expect(deriveVatReturn(session, { periodEnd: "2025-03-31" })).rejects.toThrow(
           /earliest quarter this book answers ends 2025-04-30/,

@@ -30,7 +30,7 @@ import { financialYearsInPeriod, financialYearNumber } from "./corporation-tax.j
  * @param {Object} asset
  * @param {boolean} asset.acquiredInYear - bought in the year, so it claims the investment allowance
  * @param {boolean} [asset.car] - a car, which claims writing down allowance on its cost in the year it is bought
- * @param {number} [asset.privateUse] - the share of a car's use that is private, 0 to 1; it reduces the allowance and any balancing figure
+ * @param {number} [asset.privateUse] - the share of the asset's use that is private, 0 to 1; it reduces the allowance claimed and any balancing figure, and the pool still falls by the whole allowance
  * @param {number} asset.cost - original cost, net of VAT
  * @param {number} [asset.taxWrittenDownValue] - the pool value brought forward, for an asset already owned
  * @param {number} [asset.disposalProceeds] - sale proceeds, net of VAT, when the asset was sold in the year
@@ -62,15 +62,21 @@ export function assetCapitalAllowance(asset, rates) {
   if (sold) {
     const balancingAllowance = proceeds < poolBeforeWritingDown ? (poolBeforeWritingDown - proceeds) * privateUseFactor : 0;
     const balancingCharge = proceeds > poolBeforeWritingDown ? (proceeds - poolBeforeWritingDown) * privateUseFactor : 0;
-    return { investmentAllowance, writingDownAllowance: 0, poolCarriedForward: 0, balancingAllowance, balancingCharge };
+    return {
+      investmentAllowance: investmentAllowance * privateUseFactor,
+      writingDownAllowance: 0,
+      poolCarriedForward: 0,
+      balancingAllowance,
+      balancingCharge,
+    };
   }
 
   const writingDownBase = boughtCar ? cost : !asset.acquiredInYear ? writtenDownValue : 0;
-  const writingDownAllowance = writingDownBase > 0 ? (writingDownBase * rates.writingDownPercent * privateUseFactor) / 100 : 0;
+  const wholeWritingDownAllowance = writingDownBase > 0 ? (writingDownBase * rates.writingDownPercent) / 100 : 0;
   return {
-    investmentAllowance,
-    writingDownAllowance,
-    poolCarriedForward: poolBeforeWritingDown - writingDownAllowance,
+    investmentAllowance: investmentAllowance * privateUseFactor,
+    writingDownAllowance: wholeWritingDownAllowance * privateUseFactor,
+    poolCarriedForward: poolBeforeWritingDown - wholeWritingDownAllowance,
     balancingAllowance: 0,
     balancingCharge: 0,
   };

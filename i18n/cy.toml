@@ -5444,12 +5444,16 @@ hash = "4f71cfdee26e"
 cy = '''Nid yw’r llyfr yn dweud bod {business} wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo'''
 
 [strings."vat.books-no-such-period"]
-hash = "7f2d0836cb0b"
-cy = '''Nid oes cyfnod TAW yn y llyfr sy’n dod i ben ar {end}; mae’n ateb cyfnodau sy’n dod i ben ar {ends}'''
+hash = "69a30d6a31c4"
+cy = '''Nid oes cyfnod TAW yn y llyfr DIYA-GL hwn sy’n dod i ben ar {end}. Mae ei gyfnodau TAW yn dod i ben ar ddiwedd mis, o {first} hyd at {last}'''
+
+[strings."vat.books-not-a-month-end"]
+hash = "c0a110fc6b7c"
+cy = '''Mae DIYA-GL yn cyfrifo cyfnodau TAW sy’n dod i ben ar ddiwrnod olaf mis, ac nid yw {end} yn un. Mae’r misoedd bob ochr iddo yn dod i ben ar {before} a {after}'''
 
 [strings."vat.books-not-a-quarter"]
-hash = "75a5aca6db22"
-cy = '''Mae’r llyfr yn ateb cyfnodau o dri mis sy’n dod i ben ar ddiwedd mis; nid yw {start} hyd at {end} yn un, ac mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
+hash = "5b6a94d55a55"
+cy = '''Mae DIYA-GL yn cyfrifo cyfnodau TAW o dri mis cyfan, ac nid yw {start} hyd at {end} yn un. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
 
 [strings."vat.books-not-registered"]
 hash = "8869b0fc906e"
@@ -5460,8 +5464,8 @@ hash = "5fe6a39ff958"
 cy = '''Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}'''
 
 [strings."vat.books-periods-ending"]
-hash = "51be32b4e478"
-cy = '''cyfnodau sy’n dod i ben ar {ends}'''
+hash = "fee73d15d41a"
+cy = '''cyfnodau TAW sy’n dod i ben ar ddiwedd mis, o {first} hyd at {last}'''
 
 [strings."vat.books-wrong-product"]
 hash = "4b2d2f6308fd"

@@ -742,10 +742,12 @@ async function statementInput(bytes, { fileName, format, sheet }) {
 
 // import_statement: a bank statement file read into the open book through the engine's importStatement,
 // with the balance and overlap checks, logged in the book's import log and recorded in its history,
-// and the book saved as its next version.
+// and the book saved as its next version. An answer that asks for the date order logs no import and
+// changes nothing, so it saves nothing.
 async function importStatementHosted(session, params = {}) {
   const { bookId, clientId } = requireCloudBook(session);
-  const { base64, fileUrl, fileName, format, sheet, bankAccountID, preset, dateOrder, openingBalance, closingBalance } = params;
+  const { base64, fileUrl, fileName, format, sheet, bankAccountID, preset, dateOrder, openingBalance, closingBalance, possiblyInBook } =
+    params;
   const bytes = await statementBytes({ base64, fileUrl });
   const input = await statementInput(bytes, { fileName, format, sheet });
   const imported = importStatement(session.book, session.lines, input, {
@@ -754,7 +756,11 @@ async function importStatementHosted(session, params = {}) {
     dateOrder,
     openingBalance,
     closingBalance,
+    possiblyInBook,
   });
+  // The book and its lines are the session's; the answer carries the rest of the import.
+  const rest = Object.fromEntries(Object.entries(imported).filter(([key]) => !["book", "bookLines"].includes(key)));
+  if (!imported.importLogEntry) return { ...rest, lineCount: session.lines.length };
   const nextLines = imported.accepted ? imported.bookLines : session.lines;
   const recorded = recordChange({
     before: { book: session.book, lines: session.lines },
@@ -767,8 +773,6 @@ async function importStatementHosted(session, params = {}) {
   const candidate = candidateSession(session, recorded.book, recorded.lines);
   const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool: "import_statement" } });
   adopt(session, candidate);
-  // The book and its lines are the session's now; the answer carries the rest of the import.
-  const rest = Object.fromEntries(Object.entries(imported).filter(([key]) => !["book", "bookLines"].includes(key)));
   return { ...rest, lineCount: recorded.lines.length, ...(await summaryOf(session, saved.version)) };
 }
 
@@ -796,6 +800,15 @@ function downloadLink(session, { format = "xlsx" } = {}) {
     instruction: "Open this link and sign in: the page downloads the latest version of the DIYA-GL book in that format.",
   };
 }
+
+// The person's answers to the engine's question about a row close to a line of the book.
+export const possiblyInBookSchema = z
+  .record(z.string().regex(/^\d+$/), z.enum(["new", "held"]))
+  .optional()
+  .describe(
+    "The person's answers to the questions named possiblyInBook that an earlier call returned, by each question's row: " +
+      "new for a payment the book does not hold, held for one it does. Ask the person; never guess.",
+  );
 
 const clientIdSchema = z.string().optional().describe("A practice client's id, to keep the DIYA-GL book in that client's set");
 
@@ -849,15 +862,14 @@ export const HOSTED_WRITE_OVERRIDES = {
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description:
       "Reads a bank statement file (CSV, OFX, QIF, MT940, camt.053 or Excel) into the open DIYA-GL book as the statement " +
-      "of a bank account the book declares (bankAccountID). Rows the book already holds from an overlapping statement " +
-      "are left out, and the opening balance, the rows and the closing balance are checked against each other: the new " +
-      "lines are added, proposed, only when the check agrees; otherwise the answer says why and lists the lines it " +
-      "would have added. A row " +
-      "that stands for an expected payment takes that provisional line's place. Every import, added or refused, is " +
-      "logged in the book's import log and its history, and the book is saved as its next version, which " +
-      "undo_book_change takes back. The file comes as base64, or as fileUrl, an https link to it. A PDF or a photo of a " +
-      "statement is read on the DIYA-GL site or the person's computer. Use this when the person gives a bank statement " +
-      "or an export from their bank. It does not file anything.",
+      "of a bank account the book declares (bankAccountID). Rows the book holds already are left out. A row close to a " +
+      "line of the book, or a date that reads two ways, comes back as a question, and no line is added until a further " +
+      "call answers it. The new lines are added, proposed, only when the opening balance, the rows and the closing " +
+      "balance agree; otherwise the answer says why. A row that stands for an expected payment takes that provisional " +
+      "line's place. Each import, added or refused, is logged in the book, which is saved as its next version; " +
+      "undo_book_change takes it back. The file comes as base64, or as fileUrl, an https link to it. A PDF or a photo " +
+      "is read on the DIYA-GL site or the person's computer. Use this when the person gives a bank statement or an " +
+      "export from their bank. It does not file anything.",
     inputSchema: {
       bankAccountID: z.string().describe("The book's bank account the statement is of, such as 1200"),
       base64: z.string().optional().describe("The statement file's bytes as base64; give this or fileUrl"),
@@ -884,6 +896,7 @@ export const HOSTED_WRITE_OVERRIDES = {
         .describe("CSV, Excel or QIF: the order of the day, month and year; dmy for a UK bank"),
       openingBalance: z.number().optional().describe("The balance in pounds before the first row, when the statement does not state it"),
       closingBalance: z.number().optional().describe("The balance in pounds after the last row, when the statement does not state it"),
+      possiblyInBook: possiblyInBookSchema,
     },
     handler: importStatementHosted,
   },
