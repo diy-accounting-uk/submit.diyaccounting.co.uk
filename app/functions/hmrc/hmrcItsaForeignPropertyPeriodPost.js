@@ -548,6 +548,8 @@ export async function ingestHandler(event) {
       result = await asyncApiServices.check({ userId: userSub, requestId, tableName: asyncRequestsTableName });
     }
   } catch (error) {
+    const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+    if (storedAnswer) return storedAnswer;
     if (error instanceof asyncApiServices.RequestFailedError) {
       result = error.data;
     } else {

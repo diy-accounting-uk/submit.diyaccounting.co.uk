@@ -26,7 +26,12 @@ vi.mock("@app/lib/buildFraudHeaders.js", async (importOriginal) => ({
   buildFraudHeaders: vi.fn(() => ({ govClientHeaders: {}, govClientErrorMessages: [] })),
 }));
 
-const { getAsyncRequest } = vi.hoisted(() => ({ getAsyncRequest: vi.fn() }));
+const { getAsyncRequest, publishActivityFailureEvent } = vi.hoisted(() => ({
+  getAsyncRequest: vi.fn(),
+  publishActivityFailureEvent: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@app/lib/activityAlert.js", async (importOriginal) => ({ ...(await importOriginal()), publishActivityFailureEvent }));
+
 vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
   getAsyncRequest,
   putAsyncRequest: vi.fn().mockResolvedValue(undefined),
@@ -44,6 +49,8 @@ const HANDLERS = readdirSync(FUNCTIONS_DIR)
 
 // One route of the shared Income Tax add-on handler.
 const ADD_ON_HANDLER = "hmrcItsaGiftAidGet";
+// One route of the shared HMRC Assist handler.
+const ASSIST_HANDLER = "hmrcItsaAssistReportPost";
 
 const PARAMETERS = {
   vrn: "123456789",
@@ -93,8 +100,8 @@ const EXTRA_PARAMETERS = {
   hmrcVatReturnGet: { periodStart: "2026-01-01", periodEnd: "2026-03-31" },
 };
 
-async function answerTo(name, stored) {
-  getAsyncRequest.mockResolvedValue({ status: "failed", data: stored });
+async function answerTo(name, data, storedStatus = "failed") {
+  getAsyncRequest.mockResolvedValue({ status: storedStatus, data });
   const { ingestHandler } = await import(`../../functions/hmrc/${name}.js`);
   const parameters = { ...PARAMETERS, ...EXTRA_PARAMETERS[name] };
   const response = await ingestHandler(
@@ -109,7 +116,7 @@ async function answerTo(name, stored) {
 }
 
 const WORKER_FAILURE = { message: "Worker broke", statusCode: 500 };
-const QUEUE_FAILURE = { error: "Queue refused the message", statusCode: 500 };
+const QUEUE_FAILURE = { error: "Queue refused the message", statusCode: 500, neverQueued: true };
 const HMRC_REFUSAL = {
   hmrcResponse: { ok: false, status: 404, statusText: "Not Found", headers: {}, data: { code: "MATCHING_RESOURCE_NOT_FOUND" } },
   hmrcResponseBody: { code: "MATCHING_RESOURCE_NOT_FOUND" },
@@ -118,12 +125,15 @@ const OWN_REFUSAL = { message: "Refused by Submit", statusCode: 422 };
 
 beforeAll(() => {
   Object.assign(process.env, setupTestEnv());
-  for (const name of [...HANDLERS, ADD_ON_HANDLER]) {
+  for (const name of [...HANDLERS, ADD_ON_HANDLER, ASSIST_HANDLER]) {
     for (const [tableVariable] of sourceOf(name).matchAll(/\bHMRC_\w+_TABLE_NAME\b/g)) process.env[tableVariable] ??= tableVariable;
   }
 });
 
-beforeEach(() => getAsyncRequest.mockReset());
+beforeEach(() => {
+  getAsyncRequest.mockReset();
+  publishActivityFailureEvent.mockClear();
+});
 
 describe("a poll for a request whose stored status is failed", () => {
   test("is read through storedFailureError in every handler", () => {
@@ -133,7 +143,7 @@ describe("a poll for a request whose stored status is failed", () => {
     );
   });
 
-  test.each([...HANDLERS, ADD_ON_HANDLER])("%s answers the worker's own failure as 500", async (name) => {
+  test.each([...HANDLERS, ADD_ON_HANDLER, ASSIST_HANDLER])("%s answers the worker's own failure as 500", async (name) => {
     for (const stored of [WORKER_FAILURE, QUEUE_FAILURE]) {
       const { status, body } = await answerTo(name, stored);
       expect(status).toBe(500);
@@ -141,12 +151,43 @@ describe("a poll for a request whose stored status is failed", () => {
     }
   });
 
-  test.each([...HANDLERS, ADD_ON_HANDLER])("%s answers HMRC's refusal with HMRC's status", async (name) => {
+  test.each([...HANDLERS, ADD_ON_HANDLER, ASSIST_HANDLER])("%s answers HMRC's refusal with HMRC's status", async (name) => {
     expect((await answerTo(name, HMRC_REFUSAL)).status).toBe(404);
   });
 
-  test.each([...HANDLERS, ADD_ON_HANDLER])("%s does not read a refusal of Submit's own as the worker's failure", async (name) => {
-    expect((await answerTo(name, OWN_REFUSAL)).status).not.toBe(500);
+  test.each([...HANDLERS, ADD_ON_HANDLER, ASSIST_HANDLER])(
+    "%s answers a refusal of Submit's own with its status and message",
+    async (name) => {
+      for (const refusal of [OWN_REFUSAL, { message: "Already being sent", statusCode: 409 }]) {
+        expect(await answerTo(name, refusal)).toEqual({ status: refusal.statusCode, body: { message: refusal.message } });
+      }
+    },
+  );
+});
+
+describe("a handler that records a failed submission", () => {
+  const RECORDING_HANDLERS = HANDLERS.filter((name) => sourceOf(name).includes("recordSubmissionFailure"));
+
+  test("is one of several", () => expect(RECORDING_HANDLERS.length).toBeGreaterThan(0));
+
+  test.each(RECORDING_HANDLERS)("%s leaves the worker's own failure to the worker's record", async (name) => {
+    await answerTo(name, WORKER_FAILURE);
+    expect(publishActivityFailureEvent).not.toHaveBeenCalled();
+  });
+
+  test.each(RECORDING_HANDLERS)("%s records a request that never reached the queue, which has no worker", async (name) => {
+    await answerTo(name, QUEUE_FAILURE);
+    expect(publishActivityFailureEvent).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a completed result with no answer from HMRC", () => {
+  const FILING_HANDLERS = HANDLERS.filter((name) => /data: result \? filedAnswer\(/.test(sourceOf(name)));
+
+  test("reaches twelve handlers that answer what was filed", () => expect(FILING_HANDLERS).toHaveLength(12));
+
+  test.each(FILING_HANDLERS)("%s answers it 500, never as filed", async (name) => {
+    expect((await answerTo(name, { receiptId: "r-1" }, "completed")).status).toBe(500);
   });
 });
 

@@ -5,7 +5,7 @@
 
 import { createLogger, context } from "../lib/logger.js";
 import { putAsyncRequest, getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { http200OkResponse, http202AcceptedResponse } from "../lib/httpResponseHelper.js";
+import { http200OkResponse, http202AcceptedResponse, http500ServerErrorResponse } from "../lib/httpResponseHelper.js";
 
 const logger = createLogger({ source: "app/services/asyncApiServices.js" });
 
@@ -50,17 +50,48 @@ export class RequestFailedError extends Error {
   }
 }
 
+/** A worker's own failure, which the worker recorded when it stored it. */
+class WorkerFailedError extends Error {}
+
 /**
- * Makes the error for a stored failure. A caller answers a RequestFailedError from its data, so only
- * HMRC's answer or a refusal with its own status is one. Any other stored failure is the worker's
- * own, and its plain Error is answered as 500, never as still processing or as done.
+ * Makes the error for a stored failure. A RequestFailedError holds HMRC's answer or a refusal with its
+ * own status. A WorkerFailedError is the worker's own failure. A request that never reached the queue
+ * has no worker to record its failure, so its error is a plain one, for the caller to record.
  *
  * @param {Object} data - The data stored with the "failed" status.
  * @returns {Error}
  */
 export function storedFailureError(data) {
   if (data?.hmrcResponse || (data?.statusCode && data.statusCode !== 500)) return new RequestFailedError(data);
-  return new Error(data?.message || data?.error || "Request processing failed");
+  const message = data?.message || data?.error || "Request processing failed";
+  return data?.neverQueued ? new Error(message) : new WorkerFailedError(message);
+}
+
+/**
+ * The answer to a poll whose stored failure is not HMRC's: a refusal of our own with its status and
+ * message, or 500 for the worker's own failure.
+ *
+ * @param {Object} params
+ * @param {Error} params.error - What the caller caught.
+ * @param {Object} params.request - The normalized request object.
+ * @param {string} params.requestId - The request ID.
+ * @param {Object} params.responseHeaders - Base headers for the response.
+ * @returns {Object|null} A Lambda response, or null for HMRC's answer and any error that is not a stored failure.
+ */
+export function storedFailureAnswer({ error, request, requestId, responseHeaders }) {
+  if (error instanceof RequestFailedError && !error.data.hmrcResponse) {
+    return respond({ request, requestId, responseHeaders, data: error.data });
+  }
+  if (error instanceof WorkerFailedError) {
+    logger.error({ message: "Answering a request that failed in its worker", error: error.message, requestId });
+    return http500ServerErrorResponse({
+      request,
+      headers: { ...responseHeaders },
+      message: "Internal server error",
+      error: error.message,
+    });
+  }
+  return null;
 }
 
 /**
@@ -144,7 +175,7 @@ export async function initiateProcessing({
       // arrives. Nothing else writes to this item in this branch - the enqueue itself failed, so
       // no message ever reached the queue and no processor run will write a competing status.
       try {
-        await putAsyncRequest(userId, requestId, "failed", { statusCode: 500, error: error.message }, tableName);
+        await putAsyncRequest(userId, requestId, "failed", { statusCode: 500, error: error.message, neverQueued: true }, tableName);
       } catch (dbError) {
         logger.error({ message: "Error storing failed request state", error: dbError.message, requestId, tableName });
       }
@@ -234,7 +265,9 @@ export async function check({ userId, requestId, tableName }) {
 export function respond({ request, requestId, responseHeaders, data, dataKey }) {
   if (data) {
     if (data.statusCode && data.statusCode !== 200) {
-      logger.info({ message: `Returning result with status ${data.statusCode}`, requestId });
+      const logged = { message: `Returning result with status ${data.statusCode}`, requestId };
+      if (data.statusCode >= 500) logger.error(logged);
+      else logger.info(logged);
       const { statusCode, ...rest } = data;
       const response = {
         statusCode,

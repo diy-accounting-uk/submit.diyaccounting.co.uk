@@ -306,6 +306,8 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
       if (!result && waitTimeMs > 0) result = await asyncApiServices.wait({ userId: userSub, requestId, waitTimeMs, tableName });
       if (!result) result = await asyncApiServices.check({ userId: userSub, requestId, tableName });
     } catch (error) {
+      const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+      if (storedAnswer) return storedAnswer;
       if (error instanceof asyncApiServices.RequestFailedError) {
         result = error.data;
       } else {

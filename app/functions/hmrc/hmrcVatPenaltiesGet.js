@@ -248,6 +248,8 @@ export async function ingestHandler(event) {
       });
     }
   } catch (error) {
+    const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+    if (storedAnswer) return storedAnswer;
     if (error instanceof asyncApiServices.RequestFailedError) {
       result = error.data;
     } else {

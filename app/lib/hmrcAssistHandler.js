@@ -281,6 +281,8 @@ export function createAssistHandlers({ sourceName, route, asyncTableEnvName, ope
         result = await asyncApiServices.check({ userId: userSub, requestId, tableName: asyncRequestsTableName });
       }
     } catch (error) {
+      const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+      if (storedAnswer) return storedAnswer;
       if (error instanceof asyncApiServices.RequestFailedError) {
         result = error.data;
       } else {
