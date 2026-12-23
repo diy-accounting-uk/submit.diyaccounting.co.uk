@@ -79,7 +79,8 @@ describe("books handoff validation", () => {
     globalThis.window = globalThis;
     await import("../public/lib/self-employment-expenses.js");
     await import("../public/widgets/books-import.js");
-    parseHandoff = window.booksImport.parseHandoff;
+    await import("../public/widgets/handoff-arrival.js");
+    parseHandoff = window.handoffArrival.parseHandoff;
   });
 
   const parse = (value) => parseHandoff(typeof value === "string" ? value : JSON.stringify(value));

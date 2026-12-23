@@ -4935,6 +4935,18 @@ window.WELSH_TEXT = {
   "vat.fill-source-spreadsheet": "O’ch taenlen {file}",
   "vat.fill-source-summary": "O’r cyfansymiau a roesoch ar gyfer y chwarter",
   "vat.fill-source-typed": "Wedi’u teipio ar y ffurflen.",
+  "vat.flat-rate-any-tab":
+    "Mae’r naw blwch yn y gweithlyfr TAW yr ydych yn ei gadw, {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.",
+  "vat.flat-rate-cannot":
+    "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit gyfrifo’r Ffurflen honno ohonynt eto. Ni lenwyd dim.",
+  "vat.flat-rate-changed":
+    "Nid yw dalennau misol eich gweithlyfr gwerthiannau i gyd yn dal yr un gyfradd unffurf, felly gwiriwch flychau 6 a 7 yn erbyn gwerthiannau a phryniannau’r chwarter cyn i chi anfon y Ffurflen.",
+  "vat.flat-rate-note":
+    "Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: cymerwch y naw blwch o ddalen TAW eich gweithlyfr.",
+  "vat.flat-rate-package":
+    "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit ysgrifennu eu pecyn taenlenni eto. Defnyddiwch y gweithlyfr yr ydych yn ei gadw. Gellir cadw’r cofnodion o hyd fel zip DIYA-GL neu fel JSON.",
+  "vat.flat-rate-tab":
+    "Mae’r naw blwch yn eich gweithlyfr TAW {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch y ddalen {sheet}, a G9 fel y gell sy’n dal blwch 1.",
   "vat.notice-link": "Hysbysiad TAW 700/12, blwch {box}",
   "vat.own-bad-cell": "Nid yw “{cell}” yn gell. Ysgrifennwch y gell sy’n dal blwch 1, er enghraifft C10. Dim wedi’i lenwi.",
   "vat.own-box-cell": "Blwch {box} o {cell}: {value}",
@@ -4950,13 +4962,16 @@ window.WELSH_TEXT = {
   "vat.own-fill": "Llenwi’r blychau",
   "vat.own-filled": "Wedi llenwi’r naw blwch o {file}. Gwiriwch bob un yn erbyn ei gell, yna cyflwynwch.",
   "vat.own-hint":
-    "Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.",
+    "Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Ar ddalen VATQtr yng ngweithlyfr TAW DIY Accounting, rhowch G9, a darllenir y blychau o resi’r ddalen ei hun. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.",
   "vat.own-no-sheet": "Nid oes gan y gweithlyfr ddalen {sheet}. Dim wedi’i lenwi.",
   "vat.own-not-workbook": "Nid yw {file} yn weithlyfr .xlsx nac yn CSV. Dim wedi’i lenwi.",
   "vat.own-period-first": "Dewiswch y cyfnod TAW yn gyntaf, yna Llenwi’r blychau. Dim wedi’i lenwi.",
   "vat.own-period-first-csv": "Dewiswch y cyfnod TAW yn gyntaf, yna llwythwch {file} eto. Dim wedi’i lenwi.",
   "vat.own-sheet": "Dalen",
   "vat.own-summary": "Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.",
+  "vat.own-tab-no-date": "Nid oes dyddiad yn G5 ar y ddalen {sheet}, felly does dim yn dweud ar gyfer pa chwarter y mae. Ni lenwyd dim.",
+  "vat.own-tab-other-quarter":
+    "Mae’r ddalen {sheet} ar gyfer y chwarter sy’n dod i ben ar {tab}, ac mae’r Ffurflen yn dod i ben ar {form}. Dewiswch ddalen chwarter y Ffurflen. Ni lenwyd dim.",
   "vat.period-label": "{start} hyd at {end}",
   "vat.period-label-due": "{start} hyd at {end}, dyddiad cau {due}",
   "vat.picture-alt-ltd": "Tab {sheet} yn {workbook} ym mhecyn Cwmni DIY Accounting. Mae naw blwch y Ffurflen TAW wedi’u marcio.",
@@ -5030,9 +5045,11 @@ window.WELSH_TEXT = {
   "widget.arrival-ct600": "Ffurflen Dreth y Cwmni ar gyfer {period}{company}.",
   "widget.arrival-label": "Ffigurau o’ch cofnodion",
   "widget.arrival-micro": "Cyfrifon micro-endid ar gyfer {period}{company}.",
+  "widget.arrival-nothing-filled": "Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.",
   "widget.arrival-period": "{start} hyd at {end}",
   "widget.arrival-quarterly": "Diweddariad chwarterol Treth Incwm ar gyfer {period}: incwm {income}, treuliau {expenses}.",
   "widget.arrival-sample": "Sampl yw hwn, felly ni ellir ei ffeilio.",
+  "widget.arrival-see-why": "Gweld pam, a beth i’w wneud nesaf",
   "widget.arrival-sign-in-it": "Mewngofnodwch i’w gwirio a’i ffeilio.",
   "widget.arrival-sign-in-them": "Mewngofnodwch i’w gwirio a’u ffeilio.",
   "widget.arrival-small": "Cyfrifon cwmni bach ar gyfer {period}{company}.",

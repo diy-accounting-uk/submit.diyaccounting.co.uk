@@ -119,6 +119,7 @@ describe("the review card page", () => {
       expect(rows[6][2]).toBe("£18,945");
       expect(text(window, ".period")).toBe("2025-04-01 to 2025-06-30");
       expect(window.document.getElementById("open-form")).toBeNull();
+      expect(text(window, "#rates-note")).toBe(derived.ratesNote);
     });
 
     it("draws the nine boxes of prepare_vat_return's result and asks the host to open its link", async () => {
@@ -126,6 +127,7 @@ describe("the review card page", () => {
       const { window, posted, deliver } = openCard();
       deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent: prepared } });
       const amounts = [...window.document.querySelectorAll("tbody tr")].map((row) => row.lastElementChild.textContent);
+      expect(text(window, "#rates-note")).toBe(prepared.ratesNote);
       expect(amounts).toEqual(["£5,610.00", "£0.00", "£5,610.00", "£3,789.00", "£1,821.00", "£28,050", "£18,945", "£0", "£0"]);
       const button = window.document.getElementById("open-form");
       expect(button.textContent).toBe("Open the VAT form to check and file");

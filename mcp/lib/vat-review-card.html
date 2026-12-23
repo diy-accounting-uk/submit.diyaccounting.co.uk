@@ -226,6 +226,7 @@
           });
           table.appendChild(body);
           card.appendChild(table);
+          if (typeof result.ratesNote === "string") card.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
           card.appendChild(element("p", "Nothing has been filed. You check the figures, declare and file in the browser.", "note"));
           handoffLink = typeof result.link === "string" ? httpsLink(result.link) : null;
           if (handoffLink) {

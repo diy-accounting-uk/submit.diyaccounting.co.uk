@@ -9,13 +9,20 @@
 // package's own saveWorkbookFiles; this module only resolves the book/lines
 // input and writes the files it hands back to a local directory.
 
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 
 import { extractBookFromFile } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
 import { nodeResourceLoader } from "@diy-accounting-uk/diya-gl/dist/app/lib/app-resources.js";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { saveWorkbookFiles } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+
+import {
+  declaresFlatRateScheme,
+  flatRatePackageRefusal,
+  flatRateWorkbookOf,
+  withFlatRateScheme,
+} from "../../../app/services/vatFlatRate.js";
 
 // The book and lines to write, from whichever of bookPath or book+lines the
 // caller gave. A directory is read as book.toml + lines.jsonl; a file is
@@ -31,7 +38,8 @@ async function resolveBook({ bookPath, book, lines }) {
     }
     return loadDiyaGlData(resolved);
   }
-  return extractBookFromFile(resolved);
+  const read = await extractBookFromFile(resolved);
+  return (await flatRateWorkbookOf(readFileSync(resolved))) ? { ...read, book: withFlatRateScheme(read.book) } : read;
 }
 
 /**
@@ -52,6 +60,7 @@ async function resolveBook({ bookPath, book, lines }) {
 export async function writeFinancePackage({ bookPath, book, lines, templatePackagePath, outputDir } = {}) {
   if (!outputDir) throw new Error("write_finance_package requires outputDir");
   const resolved = await resolveBook({ bookPath, book, lines });
+  if (declaresFlatRateScheme(resolved.book)) throw new Error(flatRatePackageRefusal());
   const options = templatePackagePath ? { resources: nodeResourceLoader(resolvePath(templatePackagePath)) } : {};
 
   const { product, dirName, files } = await saveWorkbookFiles(resolved.book, resolved.lines, options);

@@ -244,6 +244,7 @@ export function showEmpty() {
   drawPayBy = null;
   document.getElementById("vatPayBy")?.remove();
   document.getElementById("vatLoadedLine").textContent = "";
+  showRatesNote("typed");
   document.getElementById("vatChangeSourceButton").hidden = true;
   openRoutes();
   const detail = document.getElementById("vatFillSourceDetail");
@@ -254,6 +255,23 @@ export function showEmpty() {
 /** Says beside the boxes that their figures' dates are not the return's, or nothing when text is empty. */
 export function showPeriodNote(text) {
   const note = document.getElementById("vatPeriodNote");
+  if (note.textContent !== text) note.textContent = text;
+}
+
+// The routes whose boxes the engine works out from records that may not say that the business is on the VAT Flat Rate
+// Scheme. A spreadsheet package is one: a package written from a DIYA-GL book has only what the book said of the scheme.
+const WORKED_OUT_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link", "spreadsheet"]);
+
+// The line that a business on the VAT Flat Rate Scheme needs beside boxes that were worked out, or nothing for boxes read
+// from cells of the person's own.
+function showRatesNote(route) {
+  const text = WORKED_OUT_ROUTES.has(route)
+    ? siteText(
+        "vat.flat-rate-note",
+        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",
+      )
+    : "";
+  const note = document.getElementById("vatRatesNote");
   if (note.textContent !== text) note.textContent = text;
 }
 
@@ -270,6 +288,7 @@ export function showEmptied(message) {
  * @param {{periodStart?: string, periodEnd: string, dateText: (isoDate: string) => string}} page
  */
 export async function showFilled(fillSource, cells, { periodStart, periodEnd, dateText }) {
+  showRatesNote(fillSource.route);
   fillsShown += 1;
   const thisFill = fillsShown;
   const section = document.getElementById("vatBoxes");

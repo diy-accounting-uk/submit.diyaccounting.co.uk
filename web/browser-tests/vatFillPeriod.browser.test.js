@@ -52,19 +52,19 @@ async function bookZip() {
 }
 
 // The site signed in with an HMRC grant and a pass, the API answered here; answers the bodies of the returns sent.
-async function openVatForm(page, { language = "en", address = "" } = {}) {
+async function openVatForm(page, { language = "en", address = "", returnAnswer = { status: 200, body: { receipt: FILED } } } = {}) {
   const sent = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "localhost") return route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
     if (url.pathname.startsWith("/api/")) {
-      let body = {};
+      let [status, body] = [200, {}];
       if (url.pathname === "/api/v1/bundle") body = { bundles: HELD_DAY_PASS };
       if (url.pathname === "/api/v1/hmrc/vat/return" && route.request().method() === "POST") {
         sent.push(JSON.parse(route.request().postData()));
-        body = { receipt: FILED };
+        ({ status, body } = returnAnswer);
       }
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     }
     const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
     if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return route.fulfill({ status: 404, body: "Not found" });
@@ -419,6 +419,52 @@ test.describe("the period the VAT boxes were filled for", () => {
   });
 });
 
+test.describe("the line that says to file a link's figures", () => {
+  const FILE_IT = "Check it in the form below, then file it.";
+  const LINK = handoffAddress({ ...HANDOFF, route: "mcp-link" });
+
+  for (const [outcome, returnAnswer, words] of [
+    ["a filed return", { status: 200, body: { receipt: FILED } }, "VAT return submitted successfully"],
+    ["an outcome that is not known", { status: 504, body: { message: "m", code: "ANSWER_NOT_RECEIVED" } }, "Submit does not know yet"],
+    ["a fault at HMRC", { status: 500, body: { message: "m", hmrcResponseCode: 500 } }, "Submit does not know yet"],
+    [
+      "a period that HMRC has",
+      { status: 409, body: { message: "m", reason: "obligation_already_fulfilled" } },
+      "HMRC already has a return",
+    ],
+  ]) {
+    test(`is gone after ${outcome}`, async ({ page }) => {
+      await openVatForm(page, { address: LINK, returnAnswer });
+      await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+      await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
+      await pressSubmit(page);
+      await expect(page.locator("main")).toContainText(words, { timeout: 20_000, useInnerText: true });
+      await expect(page.locator("body")).not.toContainText("then file it", { useInnerText: true });
+    });
+  }
+
+  test("is gone when another period empties the boxes, and stays away when they fill again", async ({ page }) => {
+    await openVatForm(page, { address: LINK });
+    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+    await page.fill("#periodEnd", "2026-04-30");
+    await expect(page.locator("#vatBoxes")).toHaveClass(/vat-boxes--empty/);
+    await expect(page.locator("#handoffArrival")).toHaveCount(0);
+    await page.fill("#periodEnd", JANUARY_TO_MARCH.periodEnd);
+    await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
+    await expect(page.locator("#handoffArrival")).toHaveCount(0);
+  });
+
+  test("is gone when another file fills the boxes, and stays when that file fills nothing", async ({ page }) => {
+    await openVatForm(page, { address: LINK });
+    await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
+    await page.locator("#booksImportFile").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("notes") });
+    await expect(page.locator("#booksImportStatus")).toContainText("Could not import notes.zip");
+    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+    await loadBook(page);
+    await expect(page.locator("#handoffArrival")).toHaveCount(0);
+  });
+});
+
 test.describe("the reason a file or a link filled nothing", () => {
   test("a link that cannot be used keeps the cards open over a kept draft, and a later fill closes them", async ({ page }) => {
     await openVatForm(page);
@@ -431,8 +477,10 @@ test.describe("the reason a file or a link filled nothing", () => {
     await expect(page.locator("#booksImportStatus")).toBeVisible();
     await expect(page.locator("#booksImportStatus")).toContainText("could not be used");
     await expect(page.locator("#vatChangeSourceButton")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#handoffArrival")).toContainText("The figures sent to this form filled nothing.");
 
     await loadOwnCsv(page);
+    await expect(page.locator("#handoffArrival")).toHaveCount(0);
     await expect(page.locator("#vatDueSales")).toHaveValue("1,200.50");
     await expect(page.locator("#vatRoutes")).toBeHidden();
     await expect(page.locator("#booksImportStatus")).toHaveText("");

@@ -75,6 +75,7 @@ const ANSWER_FIELDS = {
     "periodEnd",
     "periodKey",
     "periodStart",
+    "ratesNote",
     "scheme",
     "vatRegistrationNumber",
   ],
@@ -89,6 +90,7 @@ const ANSWER_FIELDS = {
       "vatReclaimedCurrPeriod",
     ].map((field) => `figures.${field}`),
     "instruction",
+    "ratesNote",
     "link",
     "period.periodEnd",
     "period.periodStart",
@@ -655,7 +657,7 @@ describe("the tools prod's hosted connector serves", () => {
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.derive_vat_return));
   });
 
-  it("prepare_vat_return answers the link, the period, the seven figures and the instruction only", async () => {
+  it("prepare_vat_return answers the link, the period, the seven figures, the instruction and the line on VAT rates only", async () => {
     const answer = await call("prepare_vat_return", { periodEnd: "2025-06-30" });
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.prepare_vat_return));
     const fragment = JSON.parse(Buffer.from(answer.link.split("#books=")[1], "base64url").toString("utf8"));

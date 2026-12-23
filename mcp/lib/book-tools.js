@@ -22,7 +22,7 @@
 // shape of. open_book replaces it outright; save_book reads it.
 
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve as resolvePath } from "node:path";
 
 import { buildFileReportDocument, calculatedResultsFor, extractBookFromFile } from "@diy-accounting-uk/diya-gl/dist/app/bin/export.js";
@@ -38,6 +38,7 @@ import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js
 import { calculateExpectedTax } from "@diy-accounting-uk/diya-gl/dist/app/lib/tax/income-tax.js";
 import { PROVENANCE_DATA } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance-data.js";
 
+import { declaresFlatRateScheme, flatRatePackageRefusal, flatRateWorkbookOf, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { storedCredentials } from "./auth.js";
 import { desktopClientHeaders } from "./client-headers.js";
 import { UNKNOWN_CLIENT } from "./client-kind.js";
@@ -322,6 +323,7 @@ export async function openBook(session, { path, cloud, bookId, clientId } = {}) 
     kind = "diya-gl-dir";
   } else {
     ({ book, lines } = await extractBookFromFile(resolved));
+    if (await flatRateWorkbookOf(readFileSync(resolved))) book = withFlatRateScheme(book);
     kind = "file";
   }
 
@@ -545,6 +547,7 @@ export async function saveBook(session, { path, format, cloud, bookId, clientId,
     const bookchecks = JSON.parse(bookChecksJson(results));
     bytes = Buffer.from(await writeDiyaGlZip({ book, lines, report: reportFor(book, lines), bookchecks }));
   } else if (chosen === "zip") {
+    if (declaresFlatRateScheme(book)) throw new Error(flatRatePackageRefusal());
     bytes = Buffer.from((await savePackageZip(book, lines)).zip);
   } else {
     bytes = Buffer.from((await saveWorkbook(book, lines)).workbook);

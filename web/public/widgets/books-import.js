@@ -211,7 +211,7 @@
   }
 
   async function applyVatHandoff(handoff) {
-    const filled = await (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
+    const filled = await (await loadVatFill()).applyVatHandoff(handoff, { ...VAT_PAGE, loadBundle });
     recordVatFill(filled.fillSource);
     return filled.message;
   }
@@ -468,7 +468,7 @@
 
   // The figures file is derive_company_tax_return's answer: { kind: "ct600", sourceFileName, packageVersion, period, figures }.
   async function applyCt600Figures(parsed, fileName, hooks) {
-    if (!isPlainObject(parsed.figures) || !parsed.figures.periodStart || !parsed.figures.periodEnd) {
+    if (!window.handoffArrival.isPlainObject(parsed.figures) || !parsed.figures.periodStart || !parsed.figures.periodEnd) {
       throw new Refusal(`${fileName} names no period in its figures. Nothing filled.`);
     }
     const { formEntriesFromFigures, applyFormEntries } = await import("../lib/ct600-fields.js");
@@ -1124,200 +1124,8 @@
     };
   }
 
-  const HANDOFF_KEY = "booksHandoff";
-  const MAX_HANDOFF_TEXT = 200;
-  const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-  const TAX_YEAR = /^\d{4}-\d{2}$/;
-  const FIGURE_NAME = /^[A-Za-z][A-Za-z0-9]*$/;
-
-  class HandoffProblem extends Error {}
-
-  // A sample DIYA-GL book's hand-off carries the book's own marker, as the book.toml does.
-  const SAMPLE_MARKER = "diya-gl:sample";
-
-  function isPlainObject(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
-  }
-
-  function requireText(value, label) {
-    if (typeof value !== "string" || value.length === 0 || value.length > MAX_HANDOFF_TEXT) {
-      throw new HandoffProblem(`${label} is missing or not text`);
-    }
-    return value;
-  }
-
-  function requireDate(value, label) {
-    const text = requireText(value, label);
-    if (!ISO_DATE.test(text) || Number.isNaN(Date.parse(text))) throw new HandoffProblem(`${label} is not a date`);
-    return text;
-  }
-
-  function requireTaxYear(value, label) {
-    const text = requireText(value, label);
-    if (!TAX_YEAR.test(text)) throw new HandoffProblem(`${label} is not a tax year like 2025-26`);
-    return text;
-  }
-
-  // Copies the numbers of a figures object. isKnownName decides which names the form can take.
-  function requireFigures(value, label, isKnownName) {
-    if (!isPlainObject(value)) throw new HandoffProblem(`${label} is missing`);
-    const copy = {};
-    Object.entries(value).forEach(([name, figure]) => {
-      if (!isKnownName(name)) throw new HandoffProblem(`${label} names ${JSON.stringify(name.slice(0, 40))}, which the form does not have`);
-      if (typeof figure !== "number" || !Number.isFinite(figure)) throw new HandoffProblem(`${label} ${name} is not a number`);
-      copy[name] = figure;
-    });
-    return copy;
-  }
-
-  function parseVatHandoff(period, figures) {
-    const periodStart = requireDate(period.periodStart, "the period start");
-    const periodEnd = requireDate(period.periodEnd, "the period end");
-    const boxes = requireFigures(figures, "the VAT figures", (name) => VAT_BOX_FIELDS.includes(name));
-    VAT_BOX_FIELDS.forEach((name) => {
-      if (!(name in boxes)) throw new HandoffProblem(`the VAT figures carry no ${name}`);
-    });
-    return { period: { periodStart, periodEnd }, figures: boxes };
-  }
-
-  function parseQuarterlyHandoff(period, figures) {
-    const { ITEMISED_FIELDS } = window.selfEmploymentExpenses;
-    const itemisedIds = ITEMISED_FIELDS.map((field) => field.id);
-    if (!isPlainObject(figures)) throw new HandoffProblem("the quarterly figures are missing");
-    return {
-      period: {
-        taxYear: requireTaxYear(period.taxYear, "the tax year"),
-        periodStartDate: requireDate(period.periodStartDate, "the period start date"),
-        periodEndDate: requireDate(period.periodEndDate, "the period end date"),
-      },
-      figures: {
-        periodIncome: requireFigures(figures.periodIncome, "the income figures", (name) => name === "turnover" || name === "other"),
-        periodExpenses: requireFigures(figures.periodExpenses, "the expense figures", (name) => itemisedIds.includes(name)),
-        periodDisallowableExpenses: requireFigures(figures.periodDisallowableExpenses ?? {}, "the disallowable expense figures", (name) =>
-          /^[a-z][A-Za-z]*Disallowable$/.test(name),
-        ),
-      },
-    };
-  }
-
-  function parseAnnualHandoff(period, figures) {
-    if (!isPlainObject(figures)) throw new HandoffProblem("the annual figures are missing");
-    return {
-      period: { taxYear: requireTaxYear(period.taxYear, "the tax year") },
-      figures: {
-        allowances: requireFigures(figures.allowances ?? {}, "the allowances", (name) => FIGURE_NAME.test(name)),
-        adjustments: requireFigures(figures.adjustments ?? {}, "the adjustments", (name) => FIGURE_NAME.test(name)),
-      },
-    };
-  }
-
-  const MAX_FIGURES_DEPTH = 6;
-  const MAX_FIGURES_TEXT = 2000;
-
-  // Copies a tree of figures: objects, arrays, finite numbers, booleans, null and text of a bounded length.
-  function requireFiguresTree(value, label, depth = 0) {
-    if (depth > MAX_FIGURES_DEPTH) throw new HandoffProblem(`${label} nest too deeply`);
-    if (value === null || typeof value === "boolean") return value;
-    if (typeof value === "number") {
-      if (!Number.isFinite(value)) throw new HandoffProblem(`${label} holds a number that is not finite`);
-      return value;
-    }
-    if (typeof value === "string") {
-      if (value.length > MAX_FIGURES_TEXT) throw new HandoffProblem(`${label} holds text that is too long`);
-      return value;
-    }
-    if (Array.isArray(value)) return value.map((entry) => requireFiguresTree(entry, label, depth + 1));
-    if (isPlainObject(value)) {
-      return Object.fromEntries(
-        Object.entries(value).map(([name, entry]) => {
-          if (!FIGURE_NAME.test(name))
-            throw new HandoffProblem(`${label} name ${JSON.stringify(name.slice(0, 40))}, which is not a figure name`);
-          return [name, requireFiguresTree(entry, label, depth + 1)];
-        }),
-      );
-    }
-    throw new HandoffProblem(`${label} hold something that is not a figure`);
-  }
-
-  // The figures of a company's accounts or Company Tax Return, for the period the link names.
-  function parseCompanyFiguresHandoff(period, figures, required) {
-    const periodStart = requireDate(period.periodStart, "the period start");
-    const periodEnd = requireDate(period.periodEnd, "the period end");
-    if (!isPlainObject(figures)) throw new HandoffProblem("the figures are missing");
-    const copy = requireFiguresTree(figures, "the figures");
-    if (copy.periodStart !== periodStart || copy.periodEnd !== periodEnd) {
-      throw new HandoffProblem("the figures are for another period than the link names");
-    }
-    required.forEach((path) => {
-      const found = path.split(".").reduce((node, name) => (isPlainObject(node) ? node[name] : undefined), copy);
-      if (!isPlainObject(found)) throw new HandoffProblem(`the figures carry no ${path}`);
-    });
-    return { period: { periodStart, periodEnd }, figures: copy };
-  }
-
-  const HANDOFF_PARSERS = {
-    "vat": parseVatHandoff,
-    "itsa-quarterly": parseQuarterlyHandoff,
-    "itsa-annual": parseAnnualHandoff,
-    "ct600": (period, figures) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"]),
-    "micro-entity-accounts": (period, figures) =>
-      parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"]),
-    "small-company-accounts": (period, figures) =>
-      parseCompanyFiguresHandoff(period, figures, [
-        "profitAndLoss.currentYear",
-        "profitAndLossFormat2.currentYear",
-        "balanceSheet.currentYear",
-      ]),
-  };
-
   // The forms that name a company: figures sent to one fill once the company is looked up.
   const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
-
-  // The fill route a hand-off names: an assistant's form link says "mcp-link", a DIYA-GL page's summary
-  // entry "summary-entry"; a hand-off from a DIYA-GL book page names none.
-  const HANDOFF_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
-  function handoffRoute(route) {
-    if (route === undefined) return "diya-gl-book";
-    if (!HANDOFF_ROUTES.includes(route))
-      throw new HandoffProblem(`the route ${JSON.stringify(String(route).slice(0, 40))} is not one this site knows`);
-    return route;
-  }
-
-  // The figures a DIYA-GL page sent, validated: known kind, dates and tax years in their forms,
-  // only numbers, only names the form has. Throws a HandoffProblem naming the first fault.
-  function parseHandoff(text) {
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      throw new HandoffProblem("the figures are not JSON");
-    }
-    if (!isPlainObject(parsed)) throw new HandoffProblem("the figures are not an object");
-    const parser = HANDOFF_PARSERS[parsed.kind];
-    if (!parser)
-      throw new HandoffProblem(`the kind of filing ${JSON.stringify(String(parsed.kind).slice(0, 40))} is not one this site fills`);
-    if (!isPlainObject(parsed.period)) throw new HandoffProblem("the period is missing");
-    return {
-      kind: parsed.kind,
-      sourceFileName: requireText(parsed.sourceFileName, "the source file name"),
-      packageVersion: requireText(parsed.packageVersion, "the package version"),
-      route: handoffRoute(parsed.route),
-      sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
-      carried: { bookId: parsed.bookId, product: parsed.product, bookDeflated: parsed.bookDeflated },
-      ...parser(parsed.period, parsed.figures),
-    };
-  }
-
-  // The figures kept for this page, parsed, or null when none are kept or they cannot be used.
-  function storedHandoff() {
-    try {
-      const kept = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
-      return kept?.text ? parseHandoff(kept.text) : null;
-    } catch (error) {
-      if (error instanceof HandoffProblem || error instanceof SyntaxError) return null;
-      throw error;
-    }
-  }
 
   // Only a test account's synthetic mode files from a sample DIYA-GL book. A page without
   // developer-mode.js has no account to ask, so it is not in synthetic mode.
@@ -1354,7 +1162,7 @@
   function parseCt600Figures(text) {
     try {
       const parsed = JSON.parse(text);
-      return isPlainObject(parsed) && parsed.kind === "ct600" ? parsed : null;
+      return window.handoffArrival.isPlainObject(parsed) && parsed.kind === "ct600" ? parsed : null;
     } catch {
       return null;
     }
@@ -1493,6 +1301,7 @@
       const recordFill = (...fill) => {
         loaded = null;
         say("");
+        window.handoffArrival?.clear();
         recordVatFill(...fill);
       };
       const ownPage = { fieldValue, setField, figureText, loadBundle, recordFill };
@@ -1519,7 +1328,9 @@
     }
 
     // The page opens a closed card first (options.onNothingFilled): a screen reader reads a line that shows before its text.
-    async function sayNothingFilled(message) {
+    // After a file is chosen or dropped the line comes onto the screen, because it stands under the page's picture. A
+    // change of period says it too, and there the reader stays at the date.
+    async function sayNothingFilled(message, { bringIntoView = false } = {}) {
       const said = ++statusSaid;
       statusLine.dataset.nothingFilled = "true";
       if (options.onNothingFilled) {
@@ -1529,10 +1340,14 @@
       }
       say(message);
       statusLine.dataset.nothingFilled = "true";
+      if (!bringIntoView || !options.onNothingFilled || !message) return;
+      const { top, bottom } = statusLine.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) statusLine.scrollIntoView({ block: "center" });
     }
 
     // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
     async function fillFromLoaded() {
+      const { SAMPLE_MARKER } = window.handoffArrival;
       const book = loaded.source.book;
       if (book && SAMPLE_MARKER in book && book[SAMPLE_MARKER] !== null && !(await inSyntheticMode())) {
         const { fileName } = loaded;
@@ -1544,6 +1359,7 @@
       statusSaid += 1;
       delete statusLine.dataset.nothingFilled;
       const status = await filler.fill({ bundle, ...loaded, hooks: options });
+      window.handoffArrival?.clear();
       refillWaits = false;
       return status;
     }
@@ -1584,13 +1400,9 @@
       const documents = await Promise.all(
         files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })),
       );
-      let read;
-      try {
-        read = await bundle.readBookSources(documents);
-      } catch (error) {
-        if (error && error.name === "IxbrlError") throw refusedSet(error);
-        throw error;
-      }
+      const read = await bundle.readBookSources(documents).catch((error) => {
+        throw error?.name === "IxbrlError" ? refusedSet(error) : error;
+      });
       return read.accounts ? { source: { ixbrl: documents } } : { source: read };
     }
 
@@ -1618,6 +1430,7 @@
         return { source: { ixbrl: bytes } };
       }
       if (takesIxbrl(kind) && ZIP_FILE_NAME.test(file.name)) return readSet(bundle, [file]);
+      if (kind === "vat") return { source: await (await loadVatFill()).readVatSource(bundle, bytes, file.name) };
       return { source: await bundle.readBookSource(bytes, file.name) };
     }
 
@@ -1657,6 +1470,7 @@
                 file: file.name,
                 reason: withoutFinalStop(error.message),
               }),
+          { bringIntoView: true },
         );
       } finally {
         fileInput.value = "";
@@ -1668,6 +1482,7 @@
     // filled once the customer is signed in (and, on a company's form, once the company is looked
     // up), and dropped from storage once used or refused.
     async function applyPendingHandoff() {
+      const { HANDOFF_KEY, HandoffProblem, parseHandoff } = window.handoffArrival;
       const stored = sessionStorage.getItem(HANDOFF_KEY);
       if (!stored) return;
       let handoff;
@@ -1678,6 +1493,7 @@
       } catch (error) {
         if (!(error instanceof HandoffProblem)) throw error;
         sessionStorage.removeItem(HANDOFF_KEY);
+        window.handoffArrival?.showNothingFilled(statusLine.id);
         sayNothingFilled(
           siteText(
             "widget.books-handoff-unusable",
@@ -1723,6 +1539,7 @@
         say(await filler.applyHandoff(handoff, options));
       } catch (error) {
         if (!(error instanceof Refusal)) throw error;
+        window.handoffArrival?.showNothingFilled(statusLine.id);
         sayNothingFilled(error.message);
       } finally {
         sessionStorage.removeItem(HANDOFF_KEY);
@@ -1881,7 +1698,7 @@
 
     const card = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
     mountedCard = card;
-    const arrived = storedHandoff();
+    const arrived = window.handoffArrival.storedHandoff();
     // A sample DIYA-GL book files only in a test account's synthetic mode; the panel says so before the fill does
     if (arrived) (async () => window.handoffArrival.show(kind, arrived, { sampleRefused: arrived.sample && !(await inSyntheticMode()) }))();
     applyPendingHandoff();
@@ -1988,7 +1805,7 @@
     vatFillSource: () => ({ ...vatFill }),
     restoreVatFill: recordVatFill,
     dropVatFill: () => (vatFill = TYPED_FILL),
-    parseHandoff,
+    VAT_BOX_FIELDS,
     applyPendingHandoff,
     showSavedBooksFor,
     showFilingsFor,

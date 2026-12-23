@@ -577,8 +577,10 @@ async function sendPendingReturn() {
       return;
     }
 
-    // Hide form while submitting
+    // Hide form while submitting. The line at the top that says to file the figures is done once they are sent: a
+    // person who reads it beside the outcome could file them again.
     hideForm();
+    window.handoffArrival.clear();
     showLoading();
     hideStatus(); // Clear stale banners from an earlier failed attempt before showing the new one
     document.getElementById("failureDetail")?.remove();
@@ -782,6 +784,7 @@ function emptyBoxesOfAnotherPeriod() {
   }
   const boxes = Object.fromEntries(STATEMENT_BOX_FIELDS.map((id) => [id, document.getElementById(id).value]));
   window.booksImport.dropVatFill();
+  window.handoffArrival.clear();
   for (const id of [...STATEMENT_BOX_FIELDS, "totalVatDue", "netVatDue"]) document.getElementById(id).value = "";
   // Each card's line that a file filled the boxes is no longer so.
   for (const id of ["booksImportStatus", "ownSpreadsheetStatus", "ownSpreadsheetCells"]) document.getElementById(id)?.replaceChildren();
@@ -961,6 +964,9 @@ function displayReceipt(response, filed) {
   const toggleButtons = document.querySelector(".form-toggle-buttons");
   if (toggleButtons) receiptDisplay.after(toggleButtons);
   document.getElementById("cancelRequestBtn").style.display = "none";
+  // The form that the reader pressed Submit at the foot of is gone, so the screen can stand below the whole receipt.
+  const { top, bottom } = receiptDisplay.querySelector("h3").getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) receiptDisplay.scrollIntoView({ block: "start" });
 }
 
 // Global variables

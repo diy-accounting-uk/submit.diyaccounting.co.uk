@@ -18,6 +18,8 @@
 
 import { deriveVatReturn as deriveVatReturnFromBook } from "@diy-accounting-uk/diya-gl";
 
+import { declaresFlatRateScheme, flatRateRecordsOfBook, flatRateRefusal, vatRatesNote } from "../../app/services/vatFlatRate.js";
+
 // The fields of a journal line behind a box. The engine also answers the line's entry and line
 // numbers, which are the book's own keys (a bank or Stripe transaction id among them), so the
 // tool leaves them out: the date, reference, counterparty and amount find the line in the book.
@@ -37,9 +39,10 @@ export async function deriveVatReturn(session, params = {}) {
   if (!session.book || !session.lines) {
     throw new Error("No book is loaded. Call open_book first.");
   }
+  if (declaresFlatRateScheme(session.book)) throw new Error(flatRateRefusal(flatRateRecordsOfBook(session.book), params.periodEnd));
   // The workbook's due date is a month after the period ends, not HMRC's deadline, so the answer leaves it out.
   const derived = await deriveVatReturnFromBook(session.book, session.lines, params);
   delete derived.dueDate;
   const lines = Object.fromEntries(Object.entries(derived.lines).map(([box, boxLines]) => [box, boxLines.map(lineForPerson)]));
-  return { ...derived, lines };
+  return { ...derived, lines, ratesNote: vatRatesNote() };
 }

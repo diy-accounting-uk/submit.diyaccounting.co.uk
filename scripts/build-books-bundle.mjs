@@ -288,8 +288,12 @@ export async function readWorkbookCells(bytes) {
     const part = zip.file(sheetPath);
     if (part) sheets.set(name, await part.async("string"));
   }
-  return { sheetNames: [...sheets.keys()], cell: (sheet, ref) => readCellValue(sheets.get(sheet), ref, sharedStrings) };
+  const sheetNames = [...sheets.keys()];
+  const cell = (sheet, ref) => readCellValue(sheets.get(sheet), ref, sharedStrings);
+  return { sheetNames, cell, vatTab: (sheet) => vatTabOf(sheetNames, sheet, (ref) => cell(sheet, ref)) };
 }
+import { vatTabOf } from "./app/services/vatFlatRate.js";
+export { declaresFlatRateScheme, flatRateRecordsOfBook, flatRateRefusal, flatRateWorkbookOf, withFlatRateScheme } from "./app/services/vatFlatRate.js";
 export { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
 export { buildBookFromRegister, RegisterBookError } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-register-book.js";
 export { annualInvestmentAllowanceMaximum, deriveCt600FromFigures, validateCt600Figures, section455RateChangeDate } from "./app/services/ct600Figures.js";

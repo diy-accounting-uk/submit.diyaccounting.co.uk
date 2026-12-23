@@ -15,6 +15,7 @@ import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
+import { declaresFlatRateScheme } from "@app/services/vatFlatRate.js";
 import { validatedVatFillSource } from "@app/services/vatFillSource.js";
 import { prepareVatReturn } from "../../mcp/lib/handoff-tools.js";
 
@@ -59,7 +60,7 @@ beforeAll(async () => {
   }
 });
 
-const bundle = { deriveVatReturn, stampBook, writeBookJson: () => "{}" };
+const bundle = { declaresFlatRateScheme, deriveVatReturn, stampBook, writeBookJson: () => "{}" };
 const fill = (name, fields) => fillVat({ bundle, source: sources[name], fileName: `${name}.zip` }, formHolding(fields));
 
 describe.each(BOOKS)("the period of a fill from %s", (name) => {
