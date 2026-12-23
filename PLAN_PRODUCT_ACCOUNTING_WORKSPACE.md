@@ -3,7 +3,7 @@
 
 # The Accounting area: layout, filing buttons, the list and storage
 
-Status: written 2026-12-23. ACW6 (the design) is in work; ACW1 to ACW5 are ready; ACW7 follows the operator's choice on ACW6.
+Status: written 2026-12-23. ACW1 to ACW5 are ready. The design of ACW6 is written and waits for the operator's choice, which starts ACW7.
 
 ## The operator's words (2026-12-23)
 
@@ -41,3 +41,8 @@ The screenshots are in `../private.diyaccounting.co.uk/engineering/submit/eviden
 - [ ] **ACW5. The list manages the books.** (1) A Delete button on each row. Its dialog names the book and each place that holds it, lets the person choose the places, and shows the keep-until warning of the account's API. (2) "Time left until deletion", with days, hours, minutes and seconds that count down, for a copy that has a deletion date; it is urgent in colour and words in the last 7 days; a screen reader hears it once and not each second; reduced motion shows no tick. A copy with no date says how long it is kept, and never shows an invented clock. (3) The two download links go; the app's File menu keeps them. (4) "Start from a file": one spreadsheet, a package zip or a DIYA-GL book; the page reads it in the browser, names what it found and opens it. **Paths**: submit `accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `i18n/cy.toml`. **Proof**: browser tests of each, English and Welsh, at 1280 and 390, with a book in each combination of places. **Model**: Opus. **Size**: ~8 files.
 - [ ] **ACW6. The design of storage.** A Fable sub-agent with the `ui-ux-pro-max` skill reads the three stores and proposes how a person sees where a book is, how a browser copy becomes an account copy in one step, and where Resident Pro is offered. The proposal is a page with mock-ups in the private repository. **Model**: Fable.
 - [ ] **ACW7. Build the storage design.** The brief comes from the operator's choice on ACW6. **Follows**: ACW5, ACW6.
+
+## Follow-up
+
+- **A change from one bundle to another.** `billingCheckoutPost.js` starts a new subscription and leaves the old one, so a holder of Resident VAT or Resident Ltd who buys Resident Pro pays for both until they cancel the first. ACW4 and ACW7 both lead people to that purchase: the purchase of a bundle that includes another ends the included one, with the unused part credited. Take it before ACW7 offers Resident Pro.
+- From the storage proposal: one browser store in place of two (D7), and an owner mark on browser copies (D11).
