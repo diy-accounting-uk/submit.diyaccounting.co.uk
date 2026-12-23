@@ -31,6 +31,11 @@ const OTHER_SITES = [
   "https://evil.example/",
   "javascript:alert(1)",
   "evil.example",
+  "/auth/signed-out.html",
+  "/guide.html",
+  "/bundles.html",
+  "/hmrc/vat/submitVat.html?vrn=999999999&periodStart=2026-01-01&periodEnd=2026-03-31",
+  "/hmrc/vat/submitVat.html#books=abc",
 ];
 
 // The API as an account sees it: a requested bundle is held from then on.
@@ -196,9 +201,64 @@ test.describe("from the VAT form to a bundle and back", () => {
     await expect(page).toHaveURL(`${SITE_ORIGIN}/hmrc/vat/vatPayments.html`);
   });
 
-  test("a page the site does not name gets a plain Continue", async ({ page }) => {
+  test("a bundle that arrives long after the checkout still offers the form, after a reload too", async ({ page }) => {
+    const bundles = await serveAccount(page);
+    await page.addInitScript((form) => {
+      if (window.location.search.includes("checkout=")) sessionStorage.setItem("bundlesNextForm", form);
+    }, FORM);
+    await page.goto(`${SITE_ORIGIN}/bundles.html?checkout=success`, { waitUntil: "load" });
+    await expect(page).toHaveURL(bundlesUrl(FORM));
+    await page.waitForTimeout(5000);
+    await expect(page.locator("#continueToForm")).toBeHidden();
+    await page.reload({ waitUntil: "load" });
+    await expect(dayPassButton(page)).toBeEnabled();
+    bundles.push(HELD("resident-vat", { stripeSubscriptionId: "sub_1" }));
+    await expect(continueLink(page)).toHaveText("Continue to Submit VAT return", { timeout: 10_000 });
+    await expect(page.locator("#currentBundles")).toContainText("Resident VAT");
+  });
+
+  test("a second tab, and a reload, offer the form when a held bundle opens it", async ({ page }) => {
+    await serveAccount(page, { held: [HELD("resident-pro")] });
+    await page.goto(bundlesUrl(FORM), { waitUntil: "load" });
+    await expect(continueLink(page)).toHaveAttribute("href", FORM);
+    await page.reload({ waitUntil: "load" });
+    await expect(continueLink(page)).toHaveAttribute("href", FORM);
+  });
+
+  test("a bundle added in another tab offers the form when the reader comes back to this one", async ({ page }) => {
+    const bundles = await serveAccount(page);
+    await page.goto(bundlesUrl(FORM), { waitUntil: "load" });
+    await expect(page.locator('#passEntryForm input[name="next"]')).toHaveCount(1);
+    bundles.push(HELD("day-guest"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(continueLink(page)).toHaveAttribute("href", FORM);
+  });
+
+  test("a held bundle with no token left for the form offers no way back until another is added", async ({ page }) => {
+    await serveAccount(page, { held: [HELD("resident-vat", { tokensRemaining: 0 })] });
+    await page.goto(bundlesUrl(FORM), { waitUntil: "load" });
+    await expect(page.locator('#passEntryForm input[name="next"]')).toHaveCount(1);
+    await expect(page.locator("#continueToForm")).toBeHidden();
+    await dayPassButton(page).click();
+    await expect(continueLink(page)).toBeVisible();
+  });
+
+  test("the day pass link of a filing page and the token cost line carry the form", async ({ page }) => {
+    const form = "/companies-house/fileMicroEntityAccounts.html";
+    await serveAccount(page, { held: [HELD("resident-ltd", { tokensRemaining: 0 })] });
+    await page.goto(SITE_ORIGIN + form, { waitUntil: "load" });
+    await expect(page.locator(".submission-cost a").first()).toHaveAttribute("href", `/bundles.html?next=${encodeURIComponent(form)}`);
+    await page.evaluate(() => window.EntitlementStatus.showPassNeeded("companiesHouse"));
+    await expect(page.locator("#statusMessagesContainer").getByRole("link", { name: "Get a day pass" })).toHaveAttribute(
+      "href",
+      `/bundles.html?next=${encodeURIComponent(form)}`,
+    );
+  });
+
+  test("a form whose page does not answer gets a plain Continue", async ({ page }) => {
     await serveAccount(page);
-    await page.goto(bundlesUrl("/guide.html"), { waitUntil: "load" });
+    await page.route("**/hmrc/vat/vatPayments.html", (route) => route.fulfill({ status: 503, body: "" }));
+    await page.goto(bundlesUrl("/hmrc/vat/vatPayments.html"), { waitUntil: "load" });
     await dayPassButton(page).click();
     await expect(continueLink(page)).toHaveText("Continue");
   });

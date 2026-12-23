@@ -134,7 +134,7 @@ for (const { name, pagePath } of PAGES) {
       await expect(page.locator("#submissionCost")).toContainText(
         "You have no tokens left. Your allowance refreshes on 1 December 2026, or you can add a bundle.",
       );
-      await expect(page.locator('#submissionCost a[href="/bundles.html"]')).toHaveCount(1);
+      await expect(page.locator(`#submissionCost a[href="/bundles.html?${new URLSearchParams({ next: `/${pagePath}` })}"]`)).toHaveCount(1);
       await expect(page.locator("#submitFilingBtn")).toBeDisabled();
       await screenshot(page, `${name.replace(" ", "-")}-exhausted-${page.viewportSize().width}`);
     });

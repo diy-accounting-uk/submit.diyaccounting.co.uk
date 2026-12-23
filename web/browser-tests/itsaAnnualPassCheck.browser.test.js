@@ -78,7 +78,8 @@ async function expectPassNeeded(page) {
   const message = page.locator("#statusMessagesContainer .status-message.status-error");
   await expect(message).toContainText("You need a pass for this");
   await expect(message).toContainText("Nothing has been sent to HMRC.");
-  await expect(message.getByRole("link", { name: "Get a day pass" })).toHaveAttribute("href", "/bundles.html");
+  const wayBack = new URLSearchParams({ next: new URL(page.url()).pathname });
+  await expect(message.getByRole("link", { name: "Get a day pass" })).toHaveAttribute("href", `/bundles.html?${wayBack}`);
 }
 
 const grantKept = (page) => page.evaluate(() => sessionStorage.getItem("hmrcGrantId"));

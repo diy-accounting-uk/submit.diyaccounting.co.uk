@@ -399,6 +399,7 @@ if (typeof window !== "undefined") {
   window.narrateStage = narrateStage;
   window.endStage = endStage;
   window.showFailure = showFailure;
+  window.bundlesHref = bundlesHref;
   window.requestError = requestError;
   window.removeStatusMessage = removeStatusMessage;
   // A namespace, not three globals: the ITSA page scripts declare their own showSearchCriteria.

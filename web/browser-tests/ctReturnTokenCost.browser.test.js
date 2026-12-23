@@ -397,7 +397,9 @@ test.describe("The Company Tax Return page token cost", () => {
       await expect(page.locator("#submissionCost")).toContainText(
         "You have no tokens left. Your allowance refreshes on 1 December 2026, or you can add a bundle.",
       );
-      await expect(page.locator('#submissionCost a[href="/bundles.html"]')).toHaveCount(1);
+      await expect(page.locator('#submissionCost a[href="/bundles.html?next=%2Fcompanies-house%2FfileCompanyTaxReturn.html"]')).toHaveCount(
+        1,
+      );
       await expect(page.locator("#submitReturnBtn")).toBeDisabled();
       await screenshot(page, "single-exhausted");
     });

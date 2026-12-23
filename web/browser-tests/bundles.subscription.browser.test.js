@@ -406,7 +406,7 @@ test.describe("Bundles page trips to Stripe", () => {
       await expect(panel).toHaveAttribute("data-kind", "your-credentials");
       await expect(panel.locator("[data-part=sent]")).toHaveText(words.sentPortal);
       await expect(panel.locator("[data-part=kind]")).toHaveText(words.noSubscription);
-      await expect(panel.locator("[data-part=next] a")).toHaveAttribute("href", "/bundles.html");
+      await expect(panel.locator("[data-part=next] a")).toHaveAttribute("href", suffix ? "/cy/bundles.html" : "/bundles.html");
       await expect(manage).toBeEnabled();
       await page.mouse.move(0, 0);
       await shoot(page, `portal-failed${suffix}`);

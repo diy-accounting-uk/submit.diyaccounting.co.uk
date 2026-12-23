@@ -18,13 +18,14 @@ const PAGES_WITHOUT_A_WAY_BACK = new Set([
 ]);
 
 /**
- * The Bundles page's address. From a form that needs a bundle it carries the form's path as next, so the
+ * The Bundles page's address, its Welsh copy for a reader of Welsh. From a form that needs a bundle it carries the form's path as next, so the
  * Bundles page can offer the way back. The path only: a query can hold a VAT number or a National Insurance number.
  * @param {string} [pathname] - the page the link stands on
  * @returns {string}
  */
 export function bundlesHref(pathname = globalThis.location?.pathname ?? "") {
+  const bundles = globalThis.siteLanguage?.chrome?.() === "cy" ? "/cy/bundles.html" : "/bundles.html";
   const page = FORM_DIRECTORY.exec(pathname)?.[1];
-  if (!page || PAGES_WITHOUT_A_WAY_BACK.has(page)) return "/bundles.html";
-  return `/bundles.html?${new URLSearchParams({ next: pathname })}`;
+  if (!page || PAGES_WITHOUT_A_WAY_BACK.has(page)) return bundles;
+  return `${bundles}?${new URLSearchParams({ next: pathname })}`;
 }

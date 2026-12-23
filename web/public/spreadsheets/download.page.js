@@ -66,7 +66,7 @@ window.siteText =
         status: 403,
         failure: {
           cause: window.siteText("spreadsheets.needs-resident-pro", "Downloading spreadsheets here needs Resident Pro."),
-          next: { label: window.siteText("spreadsheets.add-resident-pro", "Add Resident Pro"), href: "/bundles.html" },
+          next: { label: window.siteText("spreadsheets.add-resident-pro", "Add Resident Pro"), href: window.bundlesHref() },
         },
       },
       window.siteText("widget.cannot-use-yet", "You cannot use this yet"),

@@ -196,7 +196,8 @@
     container.textContent = `${costLead(container, tokenCost)} ${siteText("widget.cost-unlimited", "You have unlimited tokens.")}`;
   }
 
-  function renderExhausted(container, resetDate, tokensRemaining, tokenCost) {
+  async function renderExhausted(container, resetDate, tokensRemaining, tokenCost) {
+    const { bundlesHref } = await import("/lib/bundles-href.js");
     container.className = "submission-cost status-message status-warning";
     container.textContent = "";
     // One span, so the warning's flex layout keeps the sentence and its link in one run of text.
@@ -213,7 +214,7 @@
       : `${balance} ${siteText("widget.cost-you-can", "You can")} `;
     message.appendChild(document.createTextNode(lead));
     const link = document.createElement("a");
-    link.href = "/bundles.html";
+    link.href = bundlesHref();
     link.textContent = siteText("widget.cost-add-bundle", "add a bundle");
     message.appendChild(link);
     message.appendChild(document.createTextNode("."));
@@ -251,8 +252,8 @@
 
     const tokensRemaining = qualifyingBundle.tokensRemaining ?? 0;
     if (tokensRemaining < tokenCost) {
-      renderExhausted(container, formatResetDate(qualifyingBundle.tokenResetAt), tokensRemaining, tokenCost);
       setBlockedByTokens(button, true);
+      await renderExhausted(container, formatResetDate(qualifyingBundle.tokenResetAt), tokensRemaining, tokenCost);
     } else {
       renderCostAndBalance(container, tokenCost, tokensRemaining);
       setBlockedByTokens(button, false);

@@ -900,13 +900,6 @@ function returnSentText(error) {
   return siteText("vat-submit.failure-sent-refused", "HMRC did not take the return. Nothing was filed.");
 }
 
-// The Bundles page takes this form's path as next and offers the way back. The form's draft in this
-// tab keeps the period and the figures, so the address carries no VAT number.
-function bundlesPageHref() {
-  const page = window.siteLanguage?.chrome() === "cy" ? "/cy/bundles.html" : "/bundles.html";
-  return `${page}?${new URLSearchParams({ next: window.location.pathname })}`;
-}
-
 function isBundleRefusal(error) {
   return (
     error?.code === "BUNDLE_ENTITLEMENT_REQUIRED" ||
@@ -922,7 +915,7 @@ function showPassNeeded() {
           "vat-submit.pass-needed-cause",
           "Nothing has been sent to HMRC. Your account has no pass or bundle that lets you submit a VAT return.",
         ),
-        next: { label: siteText("vat-submit.get-day-pass", "Get a day pass"), href: bundlesPageHref() },
+        next: { label: siteText("vat-submit.get-day-pass", "Get a day pass"), href: window.bundlesHref() },
       },
     },
     siteText("vat-submit.pass-needed-title", "You need a pass to submit a VAT return"),
@@ -931,7 +924,7 @@ function showPassNeeded() {
 
 function showObligationPassNeeded() {
   const link = document.createElement("a");
-  link.href = bundlesPageHref();
+  link.href = window.bundlesHref();
   link.textContent = siteText("vat-submit.get-day-pass", "Get a day pass");
   document
     .getElementById("obligationStatus")

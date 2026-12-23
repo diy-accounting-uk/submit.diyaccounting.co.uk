@@ -323,9 +323,8 @@
             "Nothing has been sent to Companies House. Your account has no pass or bundle that allows this.",
           )
         : siteText("widget.pass-needed-cause-hmrc", "Nothing has been sent to HMRC. Your account has no pass or bundle that allows this.");
-    const href = window.siteLanguage?.chrome() === "cy" ? "/cy/bundles.html" : "/bundles.html";
     window.showFailure(
-      { failure: { cause, next: { label: siteText("widget.get-day-pass", "Get a day pass"), href } } },
+      { failure: { cause, next: { label: siteText("widget.get-day-pass", "Get a day pass"), href: window.bundlesHref() } } },
       siteText("widget.pass-needed-title", "You need a pass for this"),
     );
   }
