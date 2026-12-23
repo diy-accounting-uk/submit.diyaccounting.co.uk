@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building wave 1 in both repositories.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: every row of W1 is built, and kestrel gates the last head. Spreadsheets: every page and workbook row is built, jetty gates the join, and the look (W7) runs.
 
 ## The goal
 
