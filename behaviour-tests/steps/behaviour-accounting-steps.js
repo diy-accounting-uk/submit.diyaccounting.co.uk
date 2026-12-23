@@ -39,9 +39,16 @@ export async function startBookFromAccounting(page, { type, product, yearEnd }) 
   await test.step(`The user starts a ${type} DIYA-GL book for the year to ${yearEnd}`, async () => {
     await page.getByLabel("Type of business").selectOption({ label: type });
     await page.getByLabel("Year end").fill(yearEnd);
-    await page.getByRole("button", { name: "Start the DIYA-GL book" }).click();
-    await page.waitForURL((url) => url.pathname === `/accounting/${product}.html`, { timeout: 30_000 });
-    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ new: "1", yearEnd });
+    // The DIYA-GL page takes the parameters out of its address once it has read them, so they are
+    // read from the request that opens the page.
+    const opensBookPage = (request) => request.isNavigationRequest() && new URL(request.url()).pathname === `/accounting/${product}.html`;
+    const [opened] = await Promise.all([
+      page.waitForRequest(opensBookPage, { timeout: 30_000 }),
+      page.getByRole("button", { name: "Start the DIYA-GL book" }).click(),
+    ]);
+    expect(Object.fromEntries(new URL(opened.url()).searchParams)).toEqual({ new: "1", yearEnd });
+    await expect(page.getByLabel("Business name")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByLabel("Year end")).toHaveValue(yearEnd);
   });
 }
 
