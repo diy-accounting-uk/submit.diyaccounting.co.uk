@@ -5,7 +5,7 @@
 
 A new recording of a video reaches both sites without a release of either.
 
-Status: approved 2026-12-23. VPB1 to VPB3 are built and reviewed, and one must of the review is in work with VPB4. VPB5 follows them on prod.
+Status: approved 2026-12-23. VPB1 to VPB4 are built and reviewed, and go out with solstice's second Submit pull request. VPB5 is in work and follows them on prod.
 
 ## Operator assertions (verbatim)
 
@@ -62,7 +62,7 @@ It runs beside solstice and holds none of its releases.
 3. **EDG9**: the eight videos of the Accounting area and the VAT form, recorded on prod after Submit's first solstice release, and published by VPB2.
 4. **BMN9**: 27 uploads. YouTube allows 100 uploads a day. Captions cost 400 of the day's 10,000 units for each video, so the uploads take two days (read 2026-12-23, https://developers.google.com/youtube/v3/determine_quota_cost).
 5. **BMN10**: the course pages with their videos. **VPB5** goes first.
-6. **TD62, item 5** and **TD75, item 2**: the two server videos and the text sync.
+6. **TD62, item 5**: the two server videos.
 
 ## Follow-up
 
