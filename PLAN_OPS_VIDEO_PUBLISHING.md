@@ -5,7 +5,7 @@
 
 A new recording of a video reaches both sites without a release of either.
 
-Status: approved 2026-12-23. VPB1 to VPB4 are building. VPB5 follows them on prod.
+Status: approved 2026-12-23. VPB1 to VPB3 are built and reviewed, and one must of the review is in work with VPB4. VPB5 follows them on prod.
 
 ## Operator assertions (verbatim)
 
@@ -67,3 +67,4 @@ It runs beside solstice and holds none of its releases.
 ## Follow-up
 
 - The served list also carries the translations and the local file paths, which no page reads: about half of its size. The served copy can hold only what a page reads. Take it after VPB4.
+- From the review of the light publish (`../private.diyaccounting.co.uk/engineering/submit/evidence/solstice/review-video-publish.md`): a file of another type under `web/public/videos/` waits for the nightly release and turns each light publish red until then (7); a prod release from another branch is not waited for (8); GitHub reads the first 3,000 changed files of a push for a path filter (12).
