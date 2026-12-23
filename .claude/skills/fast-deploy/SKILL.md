@@ -60,7 +60,7 @@ gh pr ready <n> --undo
 | Lambda code and web assets | `AWS_PROFILE=diya-submit-ci npm run deploy:app-ci -- --deployment <ci-setN>` | 3 to 5 min |
 | Web assets only | `AWS_PROFILE=diya-submit-ci npm run deploy:app-ci -- --deployment <ci-setN> --skip-docker --skip-lambdas` | 1 to 2 min |
 | Lambda code only | `AWS_PROFILE=diya-submit-ci npm run deploy:app-ci -- --deployment <ci-setN> --skip-web` | 3 min |
-| One CDK stack (IAM, env vars, routes, a new Lambda, a table) | `gh workflow run deploy-cdk-stack.yml --ref <branch> -f stackName=<ci-setN>-app-<Stack> -f environment-name=ci -f deployment-name=<ci-setN>` | 5 to 15 min |
+| One CDK stack (IAM, env vars, routes, a new Lambda, a table) | `gh workflow run deploy-cdk-stack.yml --ref <branch> -f stackName=<ci-setN>-app-<Stack> -f environment-name=ci -f deployment-name=<ci-setN> -f lookup-cognito=true` (without the lookup the synth has no client id for the assistant's sign-in, and every assistant user of the set gets 401) | 5 to 15 min |
 | prod, on instruction | `AWS_PROFILE=diya-submit-prod npm run deploy:app-prod -- --deployment <prod-set>` | 3 to 5 min |
 
 ## The lean app deploy
