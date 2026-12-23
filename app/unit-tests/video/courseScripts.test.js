@@ -14,12 +14,14 @@ import { captionTextForStep } from "../../../scripts/lib/video/captions.js";
 const sidecar = JSON.parse(fs.readFileSync("videos/fixtures/courses/bookkeeping.index.json", "utf8"));
 const COURSES = [
   { name: "course-h-618-3583", unit: "introduction-to-bookkeeping" },
+  // A payslip takes the net pay beside the gross, which the page does not state.
+  { name: "course-k-618-3584", unit: "principles-of-bookkeeping-controls", typesNetPay: true },
   { name: "course-r-618-3580", unit: "financial-accounting-preparing-financial-statements" },
   { name: "course-y-618-3581", unit: "tax-processes-for-businesses" },
 ];
 const CELL_PLACEHOLDER = /\{\{[a-z]+:[^{}]+\}\}/g;
 
-describe.each(COURSES)("$name", ({ name, unit }) => {
+describe.each(COURSES)("$name", ({ name, unit, typesNetPay = false }) => {
   const script = JSON.parse(fs.readFileSync(`videos/${name}.json`, "utf8"));
   const filled = fillScriptFromCells(script);
   const page = sidecar.pages.find((each) => each.unit === unit);
@@ -60,7 +62,10 @@ describe.each(COURSES)("$name", ({ name, unit }) => {
     const amounts = [...entries.matchAll(/£([\d,]+\.\d\d)/g)].map((match) => String(Number(match[1].replace(/,/g, ""))));
     expect(amounts.length).toBeGreaterThan(0);
     for (const amount of new Set(amounts)) {
-      expect(typed.filter((text) => text === amount)).toHaveLength(amounts.filter((each) => each === amount).length);
+      const stated = amounts.filter((each) => each === amount);
+      const entered = typed.filter((text) => text === amount);
+      if (typesNetPay) expect(entered.length).toBeGreaterThanOrEqual(stated.length);
+      else expect(entered).toHaveLength(stated.length);
     }
   });
 
