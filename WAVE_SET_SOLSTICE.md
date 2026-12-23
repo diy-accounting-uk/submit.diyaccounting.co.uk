@@ -16,7 +16,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23. Held until the operator starts it.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building wave 1 in both repositories.
 
 ## The goal
 
@@ -31,7 +31,6 @@ The briefs are in `PLAN_PRODUCT_USABILITY.md` and `PLAN_OPS_DMARC_REPORTS.md`; T
 - **spreadsheets, one pull request (33 tasks):** DGU3 to DGU15, DGU17, DGU20 to DGU23, NMK20, NMK22, NMK27, NMK28, BMN3, BMN4, BMN6, BMN12 to BMN16, LDF1, EDG5, TD72; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
 - **submit, one pull request (11 tasks):** BMN7, BMN8, BMN17, NMK25, DMR1, DMR2, TD62, TD66, TD73, TD74, TD75; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
 - **homebrew-diya-gl, one small pull request:** TD70. It starts no deployment.
-- **Beside, with no pull request:** TD69.
 - **After the deploy:** EDG9, BMN9, BMN10, DMR3, and the runs of TD62 and TD75.
 
 Left out:
@@ -61,7 +60,7 @@ Left out:
 | period | DGU23, NMK23's picture builder | Sonnet | `public/summary-entry.js`, `public/bundle-resources.js`, `app/bin/build-workbook-screenshots.js` |
 | upkeep | SEC18, TD71 | Sonnet | `package.json`, `package-lock.json`, `web/browser-tests/diya-gl-embedded.browser.test.js` |
 
-A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: pending.
+A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45.
 
 **W2**
 
@@ -132,7 +131,7 @@ State: pending.
 | guides | BMN17 | Sonnet | `scripts/filing-pages.toml`, `web/public/guide.page.js`, `web/public/lib/guide-journeys.js`, `web/public/spreadsheets.html`, `web/public/faqs.toml` |
 | server | TD62, items 3 and 4 | Sonnet | `videos/fixtures/mcp-inspector-config-*.json`, `videos/mcp-cli.json`, `videos/mcp-docker.json`, `videos/books/brickwork-pro-ltd-vat.json` and its writer test |
 
-form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: pending.
+form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: building since 2026-12-23 00:55Z from f06053c9a (submit workers): upkeep anvil, workers bugle, client cyclone, dmarc dusk, youtube flint, form garnet, pages harbour, guides indigo, server jasper; integrator kestrel. TD71 landed as f06053c9a.
 
 **W2**
 
@@ -181,7 +180,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 5. `/auto-merge` with `--merge`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
 6. Prod proofs: TD74's client and role are gone; NMK23 to NMK25 and NMK29 read on prod; BMN7's `find_help` answers from the ladder pages; `npx @diy-accounting-uk/diya-submit@0.1.9` opens the current book.
 
-TD69 and TD70 can run on any day of the set.
+TD70 can run on any day of the set.
 
 ## After the deploy
 
