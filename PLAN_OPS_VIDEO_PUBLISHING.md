@@ -68,3 +68,4 @@ It runs beside solstice and holds none of its releases.
 
 - The served list also carries the translations and the local file paths, which no page reads: about half of its size. The served copy can hold only what a page reads. Take it after VPB4.
 - From the review of the light publish (`../private.diyaccounting.co.uk/engineering/submit/evidence/solstice/review-video-publish.md`): a file of another type under `web/public/videos/` waits for the nightly release and turns each light publish red until then (7); a prod release from another branch is not waited for (8); GitHub reads the first 3,000 changed files of a push for a path filter (12).
+- From the second part of that review: a second release of one ci set shows the list before its frames for the length of the upload (16); the ChatGPT plugin goes for review only after `/watch/` is on prod, because its demo address answers from then (17).
