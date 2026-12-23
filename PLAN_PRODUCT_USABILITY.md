@@ -35,7 +35,7 @@ On the manuals and the Accounting area:
 
 ## Status
 
-Started by the operator on 2026-12-23 as wave set `solstice`; a task goes on `NEXT.md` when its batch is dispatched. Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/` with every finished task and its proof: `PLAN_PRODUCT_DIYA_GL_USABILITY.md` and `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. The labels are unchanged. NMK20 and NMK22 came the same day from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`. Not reviewed by `plan-review-loop`.
+On prod since 2026-12-23 18:44Z with spreadsheets pull request #268: LDF1, DGU23, DGU12, DGU9, NMK28, NMK27, NMK20, DGU7, DGU17, BMN3, DGU3, DGU5, DGU8, DGU22, DGU6, BMN4, DGU15, BMN12, DGU10, DGU13, DGU4, BMN13, BMN16, DGU11, BMN14, EDG5, DGU14, BMN6, NMK22. EDG5's pin of Submit's styles moves once more after Submit's release (`WAVE_SET_SOLSTICE.md`, "After the deploy"). Started by the operator on 2026-12-23 as wave set `solstice`; a task goes on `NEXT.md` when its batch is dispatched. Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/` with every finished task and its proof: `PLAN_PRODUCT_DIYA_GL_USABILITY.md` and `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. The labels are unchanged. NMK20 and NMK22 came the same day from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`. Not reviewed by `plan-review-loop`.
 
 Wave set `solstice` (`WAVE_SET_SOLSTICE.md`) carries every task of this plan but DGU19, DGU27 and NMK26, each of which waits for another plan.
 

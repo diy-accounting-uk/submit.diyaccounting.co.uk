@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 merged 2026-12-23 18:28Z (7fa3b35aa); its prod release and the four package generators run. Submit: pull request #1001 (`claude/solstice-set`, ea86219ab), opened 2026-12-23 18:03Z with every gate and the three proxy suites passed. It merges after spreadsheets is on prod. TD73, BMN7 and TD62's release follow in a second Submit pull request (operator, 2026-12-23: "Open Submit's pull request now", "agreed"). The videos have their own track in `PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and solstice ends when the second Submit release is on prod.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 merged 2026-12-23 18:28Z (7fa3b35aa); on prod since 18:44Z with every proof of step 2 passed (179 pages, 139 page tests, eight example zips, `diyaGlBehaviour-prod`). The package generators and step 3 run. Submit: pull request #1001 (`claude/solstice-set`, 12c7648d4), opened 2026-12-23 18:03Z with every gate and the three proxy suites passed. It merges after spreadsheets is on prod. TD73, BMN7 and TD62's release follow in a second Submit pull request (operator, 2026-12-23: "Open Submit's pull request now", "agreed"). The videos have their own track in `PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and solstice ends when the second Submit release is on prod.
 
 ## The goal
 
