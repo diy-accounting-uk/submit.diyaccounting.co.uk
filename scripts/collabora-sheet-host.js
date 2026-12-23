@@ -35,6 +35,9 @@
 //   node scripts/collabora-sheet-host.js --package "GB Accounts Self Employed 2027-04-05 (Apr27) Excel 2007" --saved-package target/collabora/package.zip
 //   node scripts/collabora-sheet-host.js --file path/to/workbook.xlsx
 //   node scripts/collabora-sheet-host.js --package "..." --cool-url http://collabora:9980 --wopi-base "http://$(hostname):8099"
+//   node scripts/collabora-sheet-host.js --workbooks-of videos/course-h-618-3583.json
+// --workbooks-of serves every package of that scene script's "workbooks" map, each at its own path:
+// http://localhost:8099/L2/?workbook=Sales.xlsx.
 // Options: --port 8099 (WOPI host and start page), --cool-port 9980, --image <ref> (default: the pinned CODE image digest)
 
 import http from "http";
@@ -42,7 +45,7 @@ import fs from "fs";
 import path from "path";
 import { spawn, execFileSync } from "child_process";
 import { readZipEntries, workbookEntries } from "./lib/video/packageZip.js";
-import { createSheetHost } from "./lib/video/sheetHost.js";
+import { createSheetHost, mountSheetHosts } from "./lib/video/sheetHost.js";
 
 const SPREADSHEETS_ZIPS = "https://spreadsheets.diyaccounting.co.uk/zips/";
 const CONTAINER = "video-collabora";
@@ -57,6 +60,7 @@ function parseArgs(argv) {
     const next = () => argv[++i];
     if (argv[i] === "--package") args.packageName = next();
     else if (argv[i] === "--file") args.file = next();
+    else if (argv[i] === "--workbooks-of") args.workbooksOf = next();
     else if (argv[i] === "--port") args.port = Number(next());
     else if (argv[i] === "--cool-port") args.coolPort = Number(next());
     else if (argv[i] === "--image") args.image = next();
@@ -65,7 +69,10 @@ function parseArgs(argv) {
     else if (argv[i] === "--saved-package") args.savedPackage = next();
     else throw new Error(`unknown argument ${argv[i]}`);
   }
-  if (!args.packageName === !args.file) throw new Error("give exactly one of --package <name> or --file <zip or xlsx>");
+  if ([args.packageName, args.file, args.workbooksOf].filter(Boolean).length !== 1) {
+    throw new Error("give exactly one of --package <name>, --file <zip or xlsx> or --workbooks-of <scene script>");
+  }
+  if (args.workbooksOf && args.savedPackage) throw new Error("--saved-package writes one package, so it takes --package or --file");
   return args;
 }
 
@@ -80,6 +87,12 @@ async function packageEntries(packageName) {
 function fileEntries(file) {
   const bytes = fs.readFileSync(file);
   return file.toLowerCase().endsWith(".zip") ? readZipEntries(bytes) : [{ name: path.basename(file), bytes }];
+}
+
+function scriptWorkbooks(scriptPath) {
+  const { workbooks } = JSON.parse(fs.readFileSync(scriptPath, "utf8"));
+  if (!workbooks) throw new Error(`${scriptPath} has no "workbooks"`);
+  return Object.entries(workbooks);
 }
 
 // The container reaches this host by host.docker.internal: Docker Desktop defines it, and the
@@ -141,8 +154,10 @@ function editUrlFor(discovery, coolUrl) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const entries = args.file ? fileEntries(path.resolve(args.file)) : await packageEntries(args.packageName);
-  const workbooks = workbookEntries(entries);
+  // Each package served, at its path; one package alone is at the root.
+  const packages = args.workbooksOf
+    ? scriptWorkbooks(args.workbooksOf).map(([key, file]) => ({ key, entries: fileEntries(path.resolve(file)) }))
+    : [{ key: null, entries: args.file ? fileEntries(path.resolve(args.file)) : await packageEntries(args.packageName) }];
   const savedPackagePath = args.savedPackage ? path.resolve(args.savedPackage) : null;
   const coolUrl = args.coolUrl || `http://localhost:${args.coolPort}`;
   const wopiBase = args.wopiBase || `http://host.docker.internal:${args.port}`;
@@ -168,11 +183,23 @@ async function main() {
   }
 
   const editUrl = editUrlFor(await waitForDiscovery(coolUrl, 180000), coolUrl);
-  const host = createSheetHost({ entries, workbooks, editUrl, wopiBase, savedPackagePath });
+  const hosts = new Map(
+    packages.map(({ key, entries }) => [
+      key,
+      createSheetHost({
+        entries,
+        workbooks: workbookEntries(entries),
+        editUrl,
+        wopiBase: key ? `${wopiBase}/${key}` : wopiBase,
+        savedPackagePath,
+      }),
+    ]),
+  );
+  const handle = args.workbooksOf ? mountSheetHosts(hosts) : hosts.get(null).handle;
 
   http
     .createServer((req, res) => {
-      host.handle(req, res).catch((error) => {
+      handle(req, res).catch((error) => {
         console.error(error);
         res.statusCode = 500;
         res.end();
@@ -184,7 +211,9 @@ async function main() {
     })
     .listen(args.port, () =>
       console.log(
-        `collabora sheet host ready on http://localhost:${args.port} serving ${workbooks.map((workbook) => workbook.name).join(", ")}`,
+        `collabora sheet host ready on http://localhost:${args.port} serving ${packages
+          .flatMap(({ key, entries }) => workbookEntries(entries).map(({ name }) => (key ? `${key}/${name}` : name)))
+          .join(", ")}`,
       ),
     );
 }

@@ -52,6 +52,7 @@ import {
   readEvents,
 } from "./lib/video/overlay.js";
 import { executeAction, formSectionOf, SceneStepError } from "./lib/video/actions.js";
+import { fillScriptFromCells } from "./lib/video/workbookCells.js";
 import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
 import { loadNextOnPath } from "./lib/video/paths.js";
 import { createWaitPhase, WAIT_CAPABLE_ACTIONS } from "./lib/video/waitPhase.js";
@@ -229,6 +230,8 @@ function describeStep(step, waitMs, values, now) {
       return `hides columns ${step.columns.join(", ")} of ${step.sheet}`;
     case "sheetFormatAmounts":
       return `shows ${step.cells} as amounts`;
+    case "sheetClear":
+      return `empties ${step.cells}`;
     case "sheetWidenColumns":
       return `widens columns ${step.columns.join(", ")} of ${step.sheet} to ${step.widthMm} mm`;
     case "sheetCell":
@@ -287,7 +290,7 @@ async function main() {
   // The engagement steps play as caption and hold steps with a banner or an end card, so everything
   // after this line sees only steps it already knows. The "Next:" line and the end card name the next
   // video on the path that youtube.toml gives this one.
-  const validScript = validateScript(rawScript);
+  const validScript = fillScriptFromCells(validateScript(rawScript));
   const script = expandEngagementSteps(validScript, needsPath(validScript) ? loadNextOnPath(validScript.name) : null);
 
   // A scene script whose target is not the submit site at all (an MCP Inspector session, say)

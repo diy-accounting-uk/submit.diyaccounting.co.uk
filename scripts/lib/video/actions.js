@@ -24,6 +24,8 @@ import {
   hideColumns,
   widenColumns,
   formatAmounts,
+  clearCells,
+  refuseCompletion,
   goToCell,
   libreOfficeReference,
   cellCursorRect,
@@ -861,6 +863,11 @@ async function doSheetFormatAmounts(page, step) {
   return { waitMs: 0, rect: null };
 }
 
+async function doSheetClear(page, step) {
+  await clearCells(page, step.cells);
+  return { waitMs: 0, rect: null };
+}
+
 async function doSheetWidenColumns(page, step) {
   await widenColumns(page, step.sheet, step.columns, step.widthMm);
   return { waitMs: 0, rect: null };
@@ -899,6 +906,7 @@ async function doSheetType(page, step, ctx) {
       nextCharacterDueMs += ctx.pacing.perCharMs;
       await new Promise((resolve) => setTimeout(resolve, Math.max(0, nextCharacterDueMs - Date.now())));
     }
+    await refuseCompletion(page);
   }
   if (step.then) await pressKeyToNextCell(page, step.then);
   return { waitMs: 0, rect };
@@ -918,6 +926,7 @@ const HANDLERS = {
   sheetHideColumns: doSheetHideColumns,
   sheetWidenColumns: doSheetWidenColumns,
   sheetFormatAmounts: doSheetFormatAmounts,
+  sheetClear: doSheetClear,
   sheetCell: doSheetCell,
   sheetType: doSheetType,
   sheetPoint: (page, step, ctx) => doSheetCell(page, { ...step, dwellMs: step.dwellMs ?? 600 }, ctx),

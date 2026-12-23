@@ -27,6 +27,7 @@ import path from "path";
 import { spawnSync } from "child_process";
 import { pathToFileURL } from "url";
 import { validateScript } from "./lib/video/scriptSchema.js";
+import { fillScriptFromCells } from "./lib/video/workbookCells.js";
 import { expandEngagementSteps, needsPath } from "./lib/video/engagement.js";
 import { loadNextOnPath } from "./lib/video/paths.js";
 import { resolveFfmpegBinary } from "./lib/video/encode.js";
@@ -163,7 +164,7 @@ function runStatic(names) {
         .map((n) => path.join("videos", n));
   const failures = [];
   for (const file of files) {
-    const script = validateScript(readJson(file));
+    const script = fillScriptFromCells(validateScript(readJson(file)));
     for (const failure of checkFinalCaptionTail(estimateTimeline(script), script)) failures.push({ script: file, ...failure });
   }
   if (failures.length > 0) {
@@ -184,7 +185,7 @@ function main() {
   const outDir = path.dirname(timelinePath);
   const name = path.basename(timelinePath).replace(/\.timeline\.json$/, "");
   const scriptPath = path.join("videos", `${name}.json`);
-  const script = validateScript(readJson(scriptPath));
+  const script = fillScriptFromCells(validateScript(readJson(scriptPath)));
 
   const { steps: timelineSteps } = readJson(timelinePath);
   const overlayEventsPath = path.join(outDir, `${name}.overlay-events.json`);

@@ -68,6 +68,7 @@ on:
           - 'manual-company'
           - 'manual-taxi-driver'
           - 'manual-payslip'
+          - 'course-h-618-3583'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'

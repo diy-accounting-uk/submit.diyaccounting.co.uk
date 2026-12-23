@@ -116,3 +116,22 @@ export function createSheetHost({ entries, workbooks, editUrl, wopiBase, savedPa
 
   return { handle, saved, savedPackage };
 }
+
+/**
+ * One request handler for several packages, each at a path of its own: hosts is
+ * Map("L2", createSheetHost(...)), and /L2/?workbook=Sales.xlsx opens a workbook of that one. Two
+ * packages can hold workbooks of the same name. Each host's wopiBase ends with its path.
+ */
+export function mountSheetHosts(hosts) {
+  return async function handle(req, res) {
+    const [, key, rest] = /^\/([^/?]+)(\/.*)$/.exec(req.url) ?? [];
+    const host = hosts.get(key);
+    if (!host) {
+      res.statusCode = 404;
+      res.setHeader("content-type", "text/plain");
+      res.end(`no package at ${req.url}; there is ${[...hosts.keys()].map((each) => `/${each}/`).join(", ")}`);
+      return;
+    }
+    await host.handle({ url: rest, method: req.method, [Symbol.asyncIterator]: () => req[Symbol.asyncIterator]() }, res);
+  };
+}

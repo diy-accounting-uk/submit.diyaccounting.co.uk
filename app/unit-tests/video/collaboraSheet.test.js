@@ -182,12 +182,15 @@ describe("sheetType", () => {
   }
   const ctx = { sceneId: "april", stepIndex: 1, values: {}, now: new Date(), pacing: { perCharMs: 0 }, onTargetRect: null };
 
-  test("types each character and the key through the document socket", async () => {
+  test("types each character, refuses the offered completion, and presses the key, all through the document socket", async () => {
     const page = fakePage();
     await executeAction(page, { action: "sheetType", text: "a/b", then: "Tab" }, ctx);
     const text = page.sent.filter((m) => m.startsWith("textinput")).map((m) => decodeURIComponent(m.split("text=")[1]));
     expect(text).toEqual(["a", "/", "b"]);
-    expect(page.sent.filter((m) => m.startsWith("key type=input"))).toEqual(["key type=input char=9 key=1282"]);
+    expect(page.sent.filter((m) => m.startsWith("key type=input"))).toEqual([
+      "key type=input char=0 key=1286",
+      "key type=input char=9 key=1282",
+    ]);
     expect(page.keyboard.type).not.toHaveBeenCalled();
     expect(page.keyboard.press).not.toHaveBeenCalled();
   });
