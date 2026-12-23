@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: every row of W1 is built, and kestrel gates the last head. Spreadsheets: every page and workbook row is built, jetty gates the join, and the look (W7) runs.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: every row of W1 is built, and kestrel gates the last head. Spreadsheets: the joined pages and workbooks are gated and landed (49ad61da8); the look (W7), the walkthrough pages and the manuals' pictures are left.
 
 ## The goal
 
@@ -90,7 +90,7 @@ DGU12 also takes the rest of F11 (two slices named "Other", the ring of an empty
 | frame | DGU11, then DGU13 with BMN14's item 5 | Opus | `public/shell.js`, the five pages, `public/products/*.js`, `cloud.js`, `diya-gl.css` |
 | ladder | BMN5, then BMN6 | Sonnet | `guides/ladder/` (new), the guides' pictures and their links, `app/lib/help-page.js` |
 
-BMN5 captures with Submit's tooling (`scripts/collabora-sheet-host.js`) from the ladder workbooks that this branch's engine writes: `npm pack` in `diya-gl/`, installed in a Submit worktree. Its scene scripts land in submit W2 course. State: building. The pictures come from jetty's join 32a37fe93, L3's last; kelp builds BMN6's pages and linden replaces the manuals' old pictures, both from 2026-12-23 13:25Z.
+BMN5 captures with Submit's tooling (`scripts/collabora-sheet-host.js`) from the ladder workbooks that this branch's engine writes: `npm pack` in `diya-gl/`, installed in a Submit worktree. Its scene scripts land in submit W2 course. State: building. The eight picture sets are taken from jetty's join 32a37fe93; kelp builds BMN6's pages and linden replaces the manuals' old pictures, both from 2026-12-23 13:25Z.
 
 **W5**
 
