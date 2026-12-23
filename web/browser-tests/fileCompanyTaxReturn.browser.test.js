@@ -447,8 +447,10 @@ test.describe("File Company Tax Return entry form", () => {
     };
     await openForm(page, [], submission);
     const accountsFilings = [];
+    const accountsBodies = [];
     await page.route("**/api/v1/companies-house/accounts", async (route) => {
       accountsFilings.push(route.request().method());
+      accountsBodies.push(route.request().postData());
       await new Promise((resolve) => setTimeout(resolve, 300));
       await route.fulfill({
         status: 200,
@@ -488,6 +490,24 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#returnResult")).toContainText("Return CORRFOLLOW is waiting to be checked", { timeout: 30_000 });
     expect(submission.requests).toHaveLength(1);
     expect(accountsFilings).toEqual(["POST"]);
+
+    const [accountsBody] = accountsBodies;
+    expect(accountsBody.length).toBeLessThan(5000);
+    const accounts = JSON.parse(accountsBody);
+    expect(accounts).toEqual(
+      expect.objectContaining({
+        companyNumber: expect.any(String),
+        companyAuthCode: "ABC123",
+        periodEnd: expect.any(String),
+        director: expect.any(Object),
+        statementsAccepted: expect.any(Object),
+        jointFilingId: expect.any(String),
+      }),
+    );
+    for (const field of ["formValues", "figures", "utr", "declarant", "declarationAccepted", "tradeName"]) {
+      expect(accounts).not.toHaveProperty(field);
+    }
+    expect(submission.requests[0].formValues).toEqual(expect.objectContaining({ utr: expect.any(String) }));
   });
 
   async function fileAndFail(page, reply) {

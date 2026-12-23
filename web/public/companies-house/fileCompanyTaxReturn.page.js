@@ -3414,15 +3414,18 @@ function scenarioHeaders() {
   return scenario ? { "Gov-Test-Scenario": scenario } : {};
 }
 
+// The tax figures and the form's answers go to HMRC with the return, whose receipt keeps them. The accounts
+// route reads none of them, and the site's firewall refuses a request to it of more than 8 KB.
+const RETURN_ONLY_FIELDS = new Set(["tradeName", "figures", "utr", "declarant", "declarationAccepted"]);
+
 function companiesHouseRequest(companyAuthCode) {
   const smallCompany = previewRequest.smallCompany
     ? { smallCompany: { ...previewRequest.smallCompany, filleted: sending.copy === "filleted" } }
     : {};
   return {
-    ...previewRequest,
+    ...Object.fromEntries(Object.entries(previewRequest).filter(([field]) => !RETURN_ONLY_FIELDS.has(field))),
     ...smallCompany,
     companyAuthCode,
-    formValues: reviewedValues,
     jointFilingId: sending.jointFilingId,
     ...(sending.revision ? { revision: sending.revision } : {}),
   };
