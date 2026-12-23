@@ -195,7 +195,8 @@ describe("fetchWithIdToken polling", () => {
     await vi.advanceTimersByTimeAsync(61000);
 
     const response = await promise;
-    expect(response.status).toBe(202); // Returns the last 202 response
+    expect(response.status).toBe(504);
+    expect(await response.json()).toEqual({ message: "The answer has not come back yet.", code: "ANSWER_NOT_RECEIVED" });
     expect(errorSpy).toHaveBeenCalledWith(
       expect.stringMatching(/timed out async request \[POST \/api\/v1\/bundle\] \(poll #\d+, elapsed: \d+ms, timeout: 60000ms\)/),
     );

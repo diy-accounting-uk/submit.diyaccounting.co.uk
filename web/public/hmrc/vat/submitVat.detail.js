@@ -10,7 +10,16 @@
 
 import { VAT_BOX_FIELDS, noticeUrl } from "../../lib/vat-fields.js";
 import { addPicturedCells, parseSheetCells, sourceDisclosure } from "../../lib/field-detail.js";
-import { classifyHmrcVatFailure, FAILURE_KINDS, isRefusedByHmrc, showFailureDetail } from "../../lib/filing-failure.js";
+import {
+  classifyHmrcVatFailure,
+  FAILURE_KINDS,
+  hmrcFaultCause,
+  isAlreadyFiled,
+  isHmrcFault,
+  isKnownNotFiled,
+  isRefusedByHmrc,
+  showFailureDetail,
+} from "../../lib/filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -69,6 +78,33 @@ function showFailure(error, sent) {
   return showFailureDetail(document, { sent, answers: answersText(), failure: classifyHmrcVatFailure(error) });
 }
 
+// The status message for a return that HMRC may have: the panel below it says what to check first.
+function notKnownStatus(error) {
+  return {
+    title: siteText("vat-submit.outcome-not-known", "Submit does not know yet whether HMRC has your VAT return"),
+    cause: isHmrcFault(error) ? hmrcFaultCause() : siteText("vat-submit.outcome-not-known-cause", "HMRC's answer has not reached Submit."),
+    next: { label: siteText("vat.failure-receipts", "See your receipts"), href: "/hmrc/receipt/receipts.html" },
+  };
+}
+
+// The status message for a period that HMRC already has a return for. The panel below it links the receipts.
+function alreadyFiledStatus() {
+  return {
+    title: siteText("vat-submit.already-filed", "HMRC already has a return for this period"),
+    cause: siteText("vat-submit.already-filed-cause", "Nothing more was filed."),
+    next: { label: siteText("vat-submit.already-filed-next", "See your VAT obligations"), href: "/hmrc/vat/vatObligations.html" },
+  };
+}
+
+/**
+ * The status message for a return whose failure does not say that nothing was filed, or null: HMRC already has a
+ * return for the period, or it is not known whether HMRC has this one.
+ */
+function outcomeStatus(error) {
+  if (isAlreadyFiled(error)) return alreadyFiledStatus();
+  return isKnownNotFiled(error) ? null : notKnownStatus(error);
+}
+
 /**
  * The status message's cause and next step for a return that HMRC refused, or null for any other
  * failure: a sign-in to renew and HMRC being busy keep the message that every page shows for them.
@@ -79,15 +115,12 @@ function refusalStatus(error) {
   const { kind, next } = classifyHmrcVatFailure(error);
   if (kind !== FAILURE_KINDS.businessError && kind !== FAILURE_KINDS.submitFault) return null;
   return {
-    cause:
-      error.code === "DUPLICATE_SUBMISSION"
-        ? siteText("vat-submit.already-submitted", "This VAT return has already been submitted.")
-        : siteText("widget.failure-hmrc-refused", "HMRC refused the request."),
+    cause: siteText("widget.failure-hmrc-refused", "HMRC refused the request."),
     next: next ?? { label: siteText("widget.check-and-try-again", "Check the details and try again"), href: globalThis.location.pathname },
   };
 }
 
-window.vatFilingFailure = { show: showFailure, isRefusedByHmrc, refusalStatus };
+window.vatFilingFailure = { show: showFailure, isAlreadyFiled, isKnownNotFiled, outcomeStatus, refusalStatus };
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => addBoxDetail(document));
 else addBoxDetail(document);

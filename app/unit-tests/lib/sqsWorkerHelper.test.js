@@ -93,7 +93,11 @@ describe("processSqsRecords on a retryable HMRC error", () => {
     return { ...record({}, "req-503"), attributes: { ApproximateReceiveCount: String(receiveCount) } };
   }
 
-  async function runWith(receiveCount, logger) {
+  const NEVER_LAST = async () => {
+    throw new Error("a retryable error is not terminal before the last receive");
+  };
+
+  async function runWith(receiveCount, logger, onTerminalError = NEVER_LAST) {
     return processSqsRecords(
       { Records: [hmrcRecord(receiveCount)] },
       {
@@ -103,9 +107,7 @@ describe("processSqsRecords on a retryable HMRC error", () => {
         processRecord: async () => {
           throw new Error("HMRC temporary error 503");
         },
-        onTerminalError: async () => {
-          throw new Error("a retryable error is not terminal");
-        },
+        onTerminalError,
       },
     );
   }
@@ -127,11 +129,17 @@ describe("processSqsRecords on a retryable HMRC error", () => {
     }
   });
 
-  it("re-throws on the record's last receive, so the Lambda errors alarm counts it", async () => {
+  it("gives the last receive's error to onTerminalError, then re-throws it, so the Lambda errors alarm counts it", async () => {
     vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
     try {
       const { calls, logger } = recordingLogger();
-      await expect(runWith(3, logger)).rejects.toThrow("HMRC temporary error 503");
+      const onTerminalError = vi.fn(async () => {});
+      await expect(runWith(3, logger, onTerminalError)).rejects.toThrow("HMRC temporary error 503");
+      expect(onTerminalError).toHaveBeenCalledTimes(1);
+      expect(onTerminalError.mock.calls[0]).toEqual([
+        expect.objectContaining({ message: "HMRC temporary error 503" }),
+        expect.objectContaining({ userId: "sub-1", requestId: "req-503" }),
+      ]);
       expect(calls.error).toEqual([expect.objectContaining({ error: "HMRC temporary error 503", receiveCount: 3, maxReceiveCount: 3 })]);
     } finally {
       vi.unstubAllEnvs();

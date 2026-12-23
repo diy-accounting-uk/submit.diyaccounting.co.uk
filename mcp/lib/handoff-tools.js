@@ -117,6 +117,7 @@ export async function prepareVatReturn(session, params = {}) {
     link,
     period,
     figures,
+    ratesNote: derived.ratesNote,
     instruction: instructionFor(session, VAT_FILING_SENTENCE),
   };
 }

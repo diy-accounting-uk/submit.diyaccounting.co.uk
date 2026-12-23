@@ -19,8 +19,13 @@ describe("filedAnswer", () => {
     expect(answer).toEqual({ id: "adj-1", correlationId: "corr-1", receiptId: "r-1" });
   });
 
-  test("answers a null correlation id and no receipt id when the result holds neither", () => {
-    expect(filedAnswer({ id: "adj-2" }, {})).toEqual({ id: "adj-2", correlationId: null });
+  test("answers a null correlation id and no receipt id when HMRC's answer holds no reference and there is no receipt", () => {
+    expect(filedAnswer({ id: "adj-2" }, { hmrcResponse: { headers: {} } })).toEqual({ id: "adj-2", correlationId: null });
+  });
+
+  test("answers a failure when the result holds no answer from HMRC", () => {
+    expect(filedAnswer(undefined, {})).toEqual({ statusCode: 500, message: "Internal server error" });
+    expect(filedAnswer({ id: "adj-3" }, { receiptId: "r-3" }).statusCode).toBe(500);
   });
 
   test("imports nothing, so a Lambda that only shapes its answer needs no receipts table", () => {

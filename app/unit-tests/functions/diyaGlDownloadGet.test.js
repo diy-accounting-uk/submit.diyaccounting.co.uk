@@ -4,20 +4,23 @@
 import { describe, test, expect, beforeEach, vi } from "vitest";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withFlatRateScheme } from "../../services/vatFlatRate.js";
 import { buildJwtAuthorizerContext, buildLambdaEvent } from "../../test-helpers/eventBuilders.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // A DIYA-GL zip as the storage route holds one: the Precision Code book with its report.
-async function storedZipOf(dir) {
+async function storedZipOf(dir, changed = (book) => book) {
   const { loadDiyaGlData } = await import("@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js");
   const { writeDiyaGlZip } = await import("@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js");
   const { buildFileReportDocument } = await import("@diy-accounting-uk/diya-gl/dist/app/bin/export.js");
   const { productModule } = await import("@diy-accounting-uk/diya-gl/dist/app/lib/products.js");
-  const { book, lines } = loadDiyaGlData(dir);
+  const { book: read, lines } = loadDiyaGlData(dir);
+  const book = changed(read);
   const report = buildFileReportDocument(book, lines, "ltd", productModule("ltd"));
   return Buffer.from(await writeDiyaGlZip({ book, lines, report }));
 }
-const FIXTURE_ZIP = await storedZipOf(path.join(__dirname, "../../../fixtures/diya-gl/precision-code-ltd"));
+const FIXTURE_BOOK = path.join(__dirname, "../../../fixtures/diya-gl/precision-code-ltd");
+const FIXTURE_ZIP = await storedZipOf(FIXTURE_BOOK);
 
 const mockS3Send = vi.fn();
 vi.mock("@aws-sdk/client-s3", () => {
@@ -77,14 +80,14 @@ function metadata(overrides = {}) {
   };
 }
 
-function storeHolding(stored, sub = "test-sub") {
+function storeHolding(stored, { sub = "test-sub", zip = FIXTURE_ZIP } = {}) {
   const prefix = `users/${hashSub(sub)}/books/${BOOK_ID}/`;
   mockS3Send.mockImplementation(async (command) => {
     if (command.kind === "get" && command.input.Key === `${prefix}metadata.json`) {
       return { Body: { transformToString: async () => JSON.stringify(stored) }, ETag: '"meta"' };
     }
     if (command.kind === "get" && command.input.Key.startsWith(`${prefix}v`)) {
-      return { Body: { transformToByteArray: async () => FIXTURE_ZIP }, ETag: '"zip"' };
+      return { Body: { transformToByteArray: async () => zip }, ETag: '"zip"' };
     }
     if (command.kind === "get") {
       const error = new Error("not found");
@@ -131,6 +134,21 @@ describe("diyaGlDownloadGet", () => {
     expect(mockS3Send.mock.calls.filter(([command]) => command.kind === "put")).toHaveLength(0);
   });
 
+  test("refuses the spreadsheet package of a book on the VAT Flat Rate Scheme, and still gives its DIYA-GL zip and its JSON", async () => {
+    storeHolding(metadata(), { zip: await storedZipOf(FIXTURE_BOOK, withFlatRateScheme) });
+
+    const refused = await ingestHandler(downloadEvent({ format: "zip" }));
+    expect(refused.statusCode).toBe(422);
+    expect(JSON.parse(refused.body)).toMatchObject({ code: "flat-rate-package", message: expect.stringContaining("VAT Flat Rate Scheme") });
+    expect(mockS3Send.mock.calls.filter(([command]) => command.kind === "put")).toHaveLength(0);
+    expect(mockPublishActivityEvent).not.toHaveBeenCalled();
+
+    expect((await ingestHandler(downloadEvent({ format: "diya-gl-zip" }))).statusCode).toBe(200);
+    expect((await ingestHandler(downloadEvent({ format: "json" }))).statusCode).toBe(200);
+    const [put] = mockS3Send.mock.calls.filter(([command]) => command.kind === "put");
+    expect(JSON.parse(Buffer.from(put[0].input.Body).toString("utf8")).book.tax.vat.flatRateScheme).toBe(true);
+  });
+
   test("builds a DIYA-GL book as JSON from a named version, keeps it under downloads/ and links it", async () => {
     storeHolding(metadata());
 
@@ -165,7 +183,7 @@ describe("diyaGlDownloadGet", () => {
   });
 
   test("404s a book another account holds, since the key is under the caller's own prefix", async () => {
-    storeHolding(metadata(), "owner-sub");
+    storeHolding(metadata(), { sub: "owner-sub" });
     const result = await ingestHandler(downloadEvent({ format: "json", sub: "someone-else" }));
     expect(result.statusCode).toBe(404);
     expect(mockGetSignedUrl).not.toHaveBeenCalled();

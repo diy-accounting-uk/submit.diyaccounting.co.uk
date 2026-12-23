@@ -3165,6 +3165,58 @@ cy = '''Yn cadw llyfr DIYA-GL yn barod? <a id="vatOpenBookLink" href="/cy/accoun
 hash = "ebb085f8905e"
 cy = '''Eich cofnodion ar gyfer y Ffurflen hon'''
 
+[strings."vat.statement-emptied"]
+hash = "72c888c85495"
+cy = '''Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer {form}. Mae’r blychau nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.'''
+
+[strings."vat.statement-emptied-no-period"]
+hash = "9501f15bf1a4"
+cy = '''Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac nid oes cyfnod TAW cyflawn ar y ffurflen. Mae’r blychau nawr yn wag: dewiswch y cyfnod, yna llwythwch eich cofnodion.'''
+
+[strings."vat.statement-emptied-unnamed-period"]
+hash = "099d551e2160"
+cy = '''Nid yw’r ffigurau a gadwyd gyda’r ffurflen hon yn dweud ar gyfer pa gyfnod TAW y maent. Mae’r blychau’n wag: llwythwch eich cofnodion eto.'''
+
+[strings."vat.statement-other-period"]
+hash = "856194a842f6"
+cy = '''Mae’r blychau’n dal y ffigurau ar gyfer {filled}, ond mae’r ffurflen ar gyfer {form}. Llwythwch eich cofnodion ar gyfer cyfnod y ffurflen'''
+
+[strings."vat.statement-unnamed-period"]
+hash = "c6fdf1067a3c"
+cy = '''cyfnod nad ydynt yn ei enwi'''
+
+[strings."vat.own-period-first"]
+hash = "ef64df974a57"
+cy = '''Dewiswch y cyfnod TAW yn gyntaf, yna Llenwi’r blychau. Dim wedi’i lenwi.'''
+
+[strings."vat.own-period-first-csv"]
+hash = "b5ed4bb1eed8"
+cy = '''Dewiswch y cyfnod TAW yn gyntaf, yna llwythwch {file} eto. Dim wedi’i lenwi.'''
+
+[strings."vat-submit.already-filed"]
+hash = "c9454666e71a"
+cy = '''Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod'''
+
+[strings."vat-submit.already-filed-cause"]
+hash = "cf4e9abef8d8"
+cy = '''Ni chyflwynwyd dim byd arall.'''
+
+[strings."vat-submit.already-filed-next"]
+hash = "f9042fd7567e"
+cy = '''Gweld eich rhwymedigaethau TAW'''
+
+[strings."vat-submit.failure-sent-already-filed"]
+hash = "927c91cde666"
+cy = '''Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod, ac ni chyflwynwyd dim byd arall. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW.'''
+
+[strings."vat.failure-hmrc-fault"]
+hash = "46315be900e0"
+cy = '''Atebodd CThEF gyda nam ar ei ochr ei hun, felly nid yw’n hysbys a yw’r Ffurflen ganddo.'''
+
+[strings."vat.statement-figures-other-dates"]
+hash = "0ecf25707157"
+cy = '''Mae’r ffigurau hyn ar gyfer {filled}, ac mae’r Ffurflen hon ar gyfer {form}. Cyn i chi ei hanfon, gwiriwch fod y ffigurau’n cynnwys popeth sydd wedi’i ddyddio yng nghyfnod y Ffurflen a dim byd y tu allan iddo.'''
+
 [strings."vat.statement-fill-first"]
 hash = "e5c9713ac43c"
 cy = '''Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau'''
@@ -4091,9 +4143,41 @@ cy = '''Blwch 5 yn {cell} yw {value}, ond y gwahaniaeth rhwng blychau 3 a 4 yw {
 hash = "59682edf9b21"
 cy = '''Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.'''
 
+[strings."vat.flat-rate-cannot"]
+hash = "edc9129f1474"
+cy = '''Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit gyfrifo’r Ffurflen honno ohonynt eto. Ni lenwyd dim.'''
+
+[strings."vat.flat-rate-tab"]
+hash = "d5062c2abbae"
+cy = '''Mae’r naw blwch yn eich gweithlyfr TAW {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch y ddalen {sheet}, a G9 fel y gell sy’n dal blwch 1.'''
+
+[strings."vat.flat-rate-any-tab"]
+hash = "a3498f60a66e"
+cy = '''Mae’r naw blwch yn y gweithlyfr TAW yr ydych yn ei gadw, {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.'''
+
+[strings."vat.flat-rate-note"]
+hash = "b63192f36634"
+cy = '''Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: cymerwch y naw blwch o ddalen TAW eich gweithlyfr.'''
+
+[strings."vat.own-tab-no-date"]
+hash = "6a1077a0f15c"
+cy = '''Nid oes dyddiad yn G5 ar y ddalen {sheet}, felly does dim yn dweud ar gyfer pa chwarter y mae. Ni lenwyd dim.'''
+
+[strings."vat.own-tab-other-quarter"]
+hash = "41281e5d951f"
+cy = '''Mae’r ddalen {sheet} ar gyfer y chwarter sy’n dod i ben ar {tab}, ac mae’r Ffurflen yn dod i ben ar {form}. Dewiswch ddalen chwarter y Ffurflen. Ni lenwyd dim.'''
+
+[strings."vat.flat-rate-changed"]
+hash = "0ae9ad48847d"
+cy = '''Nid yw dalennau misol eich gweithlyfr gwerthiannau i gyd yn dal yr un gyfradd unffurf, felly gwiriwch flychau 6 a 7 yn erbyn gwerthiannau a phryniannau’r chwarter cyn i chi anfon y Ffurflen.'''
+
+[strings."vat.flat-rate-package"]
+hash = "f09222a712da"
+cy = '''Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit ysgrifennu eu pecyn taenlenni eto. Defnyddiwch y gweithlyfr yr ydych yn ei gadw. Gellir cadw’r cofnodion o hyd fel zip DIYA-GL neu fel JSON.'''
+
 [strings."vat.own-hint"]
-hash = "8c26db988254"
-cy = '''Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.'''
+hash = "29daecea6d30"
+cy = '''Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Ar ddalen VATQtr yng ngweithlyfr TAW DIY Accounting, rhowch G9, a darllenir y blychau o resi’r ddalen ei hun. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.'''
 
 [strings."vat.own-file"]
 hash = "666d35970ed1"
@@ -5430,6 +5514,34 @@ cy = '''Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {f
 [strings."widget.books-nothing-filled"]
 hash = "8d7bd3ec8bae"
 cy = '''Ni lenwyd dim.'''
+
+[strings."vat.books-named-not-registered"]
+hash = "4f71cfdee26e"
+cy = '''Nid yw’r llyfr yn dweud bod {business} wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo'''
+
+[strings."vat.books-no-such-period"]
+hash = "7f2d0836cb0b"
+cy = '''Nid oes cyfnod TAW yn y llyfr sy’n dod i ben ar {end}; mae’n ateb cyfnodau sy’n dod i ben ar {ends}'''
+
+[strings."vat.books-not-a-quarter"]
+hash = "75a5aca6db22"
+cy = '''Mae’r llyfr yn ateb cyfnodau o dri mis sy’n dod i ben ar ddiwedd mis; nid yw {start} hyd at {end} yn un, ac mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
+
+[strings."vat.books-not-registered"]
+hash = "8869b0fc906e"
+cy = '''Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo'''
+
+[strings."vat.books-period-too-early"]
+hash = "5fe6a39ff958"
+cy = '''Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}'''
+
+[strings."vat.books-periods-ending"]
+hash = "51be32b4e478"
+cy = '''cyfnodau sy’n dod i ben ar {ends}'''
+
+[strings."vat.books-wrong-product"]
+hash = "4b2d2f6308fd"
+cy = '''Dim ond o lyfr Hunangyflogedig neu lyfr Cwmni y daw ffurflen TAW, ac nid yw’r llyfr hwn yn un o’r rheini'''
 
 [strings."vat.books-filled"]
 hash = "465d6d1078a2"
@@ -30979,8 +31091,8 @@ hash = "93e39e82df6d"
 cy = '''Wrthi’n aros am ateb CThEF...'''
 
 [strings."vat-submit.failure-sent-unknown"]
-hash = "cecaf7931987"
-cy = '''Ni chafodd Submit ateb CThEF, felly ni all ddweud a oes gan CThEF y Ffurflen. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.'''
+hash = "24806c432dd9"
+cy = '''Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.'''
 
 [strings."vat-submit.failure-sent-refused"]
 hash = "52f54e9dc977"
@@ -30999,8 +31111,8 @@ hash = "40f62754dd00"
 cy = '''Nid yw CThEF yn gwybod am y cyfnod TAW hwn. Dewiswch y cyfnod o gyfnodau agored CThEF ac anfonwch eto.'''
 
 [strings."vat.failure-duplicate"]
-hash = "fdeeb1aab211"
-cy = '''Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod. Mae eich derbynneb ar y dudalen derbynebau. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.'''
+hash = "d1eb9a5b60d5"
+cy = '''Os anfonoch chi’r Ffurflen honno gyda Submit, chwiliwch am ei derbynneb ar y dudalen derbynebau. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF hi. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.'''
 
 [strings."vat.failure-receipts"]
 hash = "ab780dfb3ddb"
@@ -37107,6 +37219,18 @@ cy = '''Blwyddyn dreth'''
 hash = "6164ad73de30"
 cy = '''Beth i’w wneud nesaf'''
 
+[strings."widget.failure-not-answered"]
+hash = "01f48d264567"
+cy = '''Nid yw {service} wedi ateb eto.'''
+
+[strings."widget.hmrc-not-answered"]
+hash = "dc36abf60fd2"
+cy = '''Nid yw CThEF wedi ateb eto.'''
+
+[strings."widget.not-answered"]
+hash = "35b2f32e1f4f"
+cy = '''Nid yw’r ateb wedi dod yn ôl eto.'''
+
 [strings."itsa.result-rental-income"]
 hash = "59e791fcf101"
 cy = '''Incwm rhent'''
@@ -37301,10 +37425,6 @@ cy = '''Eich llyfr DIYA-GL ar gyfer y ffurflen hon'''
 hash = "604e785d9451"
 cy = '''Mae cyfrifon diwygiedig rydych yn eu ffeilio yma yn mynd i efelychydd Tŷ’r Cwmnïau. Nid oes dim yn cyrraedd Tŷ’r Cwmnïau.'''
 
-[strings."vat-submit.already-submitted"]
-hash = "4430a6e4e392"
-cy = '''Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.'''
-
 [strings."vat.fill-source-named-book"]
 hash = "989c4d0c695a"
 cy = '''O’ch ffeil {file}'''
@@ -37494,3 +37614,47 @@ cy = '''Cyfrifyddu: eich llyfrau DIYA-GL - DIY Accounting Submit'''
 [strings."accounting.og-description-9d2f47"]
 hash = "9d2f47f7c2f4"
 cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd.'''
+
+[strings."vat-submit.change-the-source-3afe4a"]
+hash = "3afe4ad5c9f5"
+cy = '''Newid y ffynhonnell'''
+
+[strings."vat-submit.outcome-not-known"]
+hash = "8ea512d28380"
+cy = '''Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF'''
+
+[strings."vat-submit.outcome-not-known-cause"]
+hash = "78ebfbc109c5"
+cy = '''Nid yw ateb CThEF wedi cyrraedd Submit.'''
+
+[strings."vat-submit.receipt-missing"]
+hash = "39a811e0e66d"
+cy = '''Mae eich Ffurflen gan CThEF, ond ni allai Submit gadw’r dderbynneb. Argraffwch y dudalen hon neu ysgrifennwch rif bwndel y ffurflen.'''
+
+[strings."vat-submit.receipt-missing-no-reference"]
+hash = "98c6b0fee56c"
+cy = '''Mae eich Ffurflen gan CThEF, ond ni chyrhaeddodd rhif bwndel y ffurflen Submit, felly nid oes derbynneb. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF y Ffurflen.'''
+
+[strings."vat.statement-loaded-totals"]
+hash = "03d9c14b13c3"
+cy = '''Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.'''
+
+[strings."vat.statement-loaded-file"]
+hash = "1c516091707e"
+cy = '''Mae’r blychau wedi’u llenwi o {file}.'''
+
+[strings."vat.picture-example"]
+hash = "d029f87e3d80"
+cy = '''Enghraifft'''
+
+[strings."vat.failure-in-progress"]
+hash = "db57257bc246"
+cy = '''Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.'''
+
+[strings."widget.arrival-nothing-filled"]
+hash = "1ed6633bea53"
+cy = '''Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.'''
+
+[strings."widget.arrival-see-why"]
+hash = "f415ce5d69a2"
+cy = '''Gweld pam, a beth i’w wneud nesaf'''

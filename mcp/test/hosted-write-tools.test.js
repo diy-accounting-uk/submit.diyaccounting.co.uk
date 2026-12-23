@@ -9,6 +9,7 @@ import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
+import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
 import { z } from "zod";
@@ -684,6 +685,18 @@ describe("the hosted write tools", () => {
     expect(store.books.get(priorBookId).metadata.latestVersion).toBe(1);
     expect(Array.isArray(answer.failedRollChecks)).toBe(true);
   });
+
+  it.each([true, false])(
+    "roll_forward gives the next year's book the VAT Flat Rate Scheme that the open book declares: %s",
+    async (onScheme) => {
+      const session = await openSavedBook(store);
+      if (onScheme) session.book = withFlatRateScheme(session.book);
+      await HOSTED_WRITE_OVERRIDES.roll_forward.handler(session, {});
+      const put = store.calls.find((call) => call.method === "PUT");
+      const { book } = await readBookSource(Buffer.from(put.body.zipBase64, "base64"), "next.zip", { products: PRODUCTS });
+      expect(declaresFlatRateScheme(book)).toBe(onScheme);
+    },
+  );
 
   it("undo_book_change saves the version before the latest as the next version, with the latest etag", async () => {
     const session = await openSavedBook(store);

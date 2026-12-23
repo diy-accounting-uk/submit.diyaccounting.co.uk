@@ -22,6 +22,7 @@ import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workb
 import { PRODUCTS, productModule } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { BANK_STATEMENT_PRESETS, importStatement, xlsxStatementRows } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
+import { declaresFlatRateScheme, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { listBookMetadata, loadedBookSummary, newCloudBookId, putCloudZip, readCloudVersion, saveBook } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { ADDS_OUTSIDE, CHANGES_OUTSIDE, CHANGES_OUTSIDE_UNDOABLE, READS, REMOVES_OUTSIDE } from "./tool-annotations.js";
@@ -634,8 +635,10 @@ async function newBook(session, { product, businessName, yearEnd, vatRegistered,
 async function rollForward(session) {
   const { bookId: priorBookId, clientId } = requireCloudBook(session);
   const rolled = await DIYA_GL_TOOLS.roll_forward.handler({ book: null, lines: null }, { book: session.book, lines: session.lines });
+  // The library's next year has the tax tables of its own year and drops what the book says of the VAT scheme.
+  const book = declaresFlatRateScheme(session.book) ? withFlatRateScheme(rolled.book) : rolled.book;
   return {
-    ...(await saveNewBook(session, rolled.book, rolled.lines, { clientId, change: { tool: "roll_forward" } })),
+    ...(await saveNewBook(session, book, rolled.lines, { clientId, change: { tool: "roll_forward" } })),
     priorBookId,
     failedRollChecks: rolled.rollChecks.filter((check) => check.result !== "pass"),
   };

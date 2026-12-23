@@ -87,7 +87,7 @@ const mockFetch = setupFetchMock();
 const TEST_PERIOD_START = "2017-04-01";
 const TEST_PERIOD_END = "2017-06-30";
 // The VAT form fills the boxes from records and sends how; the route refuses a return that names none.
-const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodEnd: TEST_PERIOD_END };
+const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END };
 const TEST_VRN = "111222333";
 
 function mockObligationsSuccess(periodKey = "18A2") {
@@ -151,7 +151,13 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
 
   test("a successful submission's event and receipt carry the route its boxes were filled by", async () => {
     mockHmrcSuccess(mockFetch, { formBundleNumber: "123456789012", processingDate: "2023-01-01T12:00:00.000Z" });
-    const fillSource = { route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: "c".repeat(64), periodEnd: TEST_PERIOD_END };
+    const fillSource = {
+      route: "spreadsheet",
+      fileName: "Vatreturns.xlsx",
+      fileSha256: "c".repeat(64),
+      periodStart: TEST_PERIOD_START,
+      periodEnd: TEST_PERIOD_END,
+    };
     const event = buildHmrcEvent({
       headers: hmrcGrantHeader("test-token"),
       body: { vatNumber: TEST_VRN, periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END, vatDue: 100, fillSource },
@@ -355,7 +361,7 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
     // No email on the token here (the case a token carries no email claim at all), so the
     // requestId prefix is the only signal resolveActorClass() has to go on.
     const noEmailAuthorizer = buildAuthorizerContext("test-sub", "test", "");
-    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1" }, noEmailAuthorizer));
+    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1", "x-initial-request": "true" }, noEmailAuthorizer));
 
     const receipts = await storedReceiptItems();
     expect(receipts).toHaveLength(1);
@@ -366,7 +372,7 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
     mockHmrcError(mockFetch, 503, { code: "SERVICE_UNAVAILABLE", message: "Service temporarily unavailable" });
 
     const noEmailAuthorizer = buildAuthorizerContext("test-sub", "test", "");
-    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1" }, noEmailAuthorizer));
+    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1", "x-initial-request": "true" }, noEmailAuthorizer));
 
     expect(failureEventsWithCategory("hmrc-rejected")[0][0].actor).toBe("test-user");
     expect(metricCalls("VatSubmissionFailure")[0][0].dimensions).toEqual({ Actor: "test-user" });

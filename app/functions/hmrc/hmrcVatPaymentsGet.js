@@ -25,7 +25,7 @@ import {
   serializeResponseHeaders,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
-import { processSqsRecords } from "../../lib/sqsWorkerHelper.js";
+import { HmrcTemporaryError, isRetriedByQueue, processSqsRecords } from "../../lib/sqsWorkerHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
   UnauthorizedTokenError,
@@ -228,7 +228,7 @@ export async function ingestHandler(event) {
       if (persistedRequest.status === "completed") {
         result = persistedRequest.data;
       } else if (persistedRequest.status === "failed") {
-        throw new asyncApiServices.RequestFailedError(persistedRequest.data);
+        throw asyncApiServices.storedFailureError(persistedRequest.data);
       }
       // If processing, result stays null and we skip initiation
     } else {
@@ -277,6 +277,8 @@ export async function ingestHandler(event) {
       });
     }
   } catch (error) {
+    const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+    if (storedAnswer) return storedAnswer;
     if (error instanceof asyncApiServices.RequestFailedError) {
       result = error.data;
     } else {
@@ -350,11 +352,7 @@ export async function workerHandler(event) {
       const result = { payments, hmrcResponse: serializableHmrcResponse };
 
       if (!hmrcResponse.ok) {
-        // Distinguish retryable errors (e.g. 429, 503, 504)
-        const isRetryable = [429, 503, 504].includes(hmrcResponse.status);
-        if (isRetryable) {
-          throw new Error(`HMRC temporary error ${hmrcResponse.status}`);
-        }
+        if (isRetriedByQueue(hmrcResponse.status)) throw new HmrcTemporaryError(result);
 
         await asyncApiServices.complete({
           asyncRequestsTableName,

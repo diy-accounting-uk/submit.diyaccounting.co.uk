@@ -51,6 +51,7 @@ function getHeader(headers, name) {
 }
 import { getHmrcErrorMessage, extractHmrcErrorCode } from "../lib/hmrcValidation.js";
 import { loggedQueryOf, loggedUrlOf } from "../lib/loggedPath.js";
+import { keptFilingAnswer, markFilingSent, settleFilingAnswer, settleFilingSendError } from "./hmrcFiling.js";
 
 const logger = createLogger({ source: "app/services/hmrcApi.js" });
 
@@ -691,6 +692,10 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     ...httpRequest,
   });
 
+  const kept = keptFilingAnswer(method, hmrcRequestUrl);
+  if (kept) return kept;
+  await markFilingSent(method, hmrcRequestUrl);
+
   let duration;
   const controller = new AbortController();
   const timeoutMs = hmrcRequestTimeoutMillis(HMRC_WORKER_WRITE_TIMEOUT_MS);
@@ -700,6 +705,7 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     hmrcResponse = await sendToHmrc(hmrcRequestUrl, { ...httpRequest, signal: controller.signal });
     duration = Date.now() - startTime;
   } catch (error) {
+    await settleFilingSendError({ method, url: hmrcRequestUrl, error });
     await auditHmrcRequest(auditForUserSub, {
       url: hmrcRequestUrl,
       httpRequest,
@@ -732,6 +738,14 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     });
   }
 
+  const answer = await settleFilingAnswer({
+    method,
+    url: hmrcRequestUrl,
+    headers: responseHeadersObj,
+    hmrcResponse,
+    hmrcResponseBody,
+  });
+
   logger.info({
     message: `Response from ${method} ${loggedUrlOf(hmrcRequestUrl)}`,
     url: loggedUrlOf(hmrcRequestUrl),
@@ -755,7 +769,7 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     });
   }
 
-  return { hmrcResponse, hmrcResponseBody };
+  return answer;
 }
 
 export function generateHmrcErrorResponseWithRetryAdvice(

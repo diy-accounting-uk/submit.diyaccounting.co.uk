@@ -578,7 +578,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('Filled the nine boxes')",
+          "until": "#vatLoadedLine:not(:empty)",
           "label": "Reading the workbooks",
           "timeoutMs": 60000,
           "caption": "The nine boxes fill from your workbooks. They cannot be typed in.",

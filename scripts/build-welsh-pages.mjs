@@ -504,10 +504,13 @@ export function siteScriptPaths(dir = PUBLIC_DIR, prefix = "") {
   return paths.sort();
 }
 
+// The modules under app/ whose words the pages have through the books bundle.
+const SHARED_SCRIPTS = ["../../app/services/vatFlatRate.js"];
+
 const SITE_TEXT_PATTERN = /\bsiteText\(\s*"([a-z0-9][a-z0-9.-]*)"\s*,\s*"((?:[^"\\\n]|\\.)*)"/g;
 
 // Every siteText("<id>", "<English>") call in the site's scripts, as { id, source, file }.
-export function scriptStrings(paths = siteScriptPaths()) {
+export function scriptStrings(paths = [...siteScriptPaths(), ...SHARED_SCRIPTS]) {
   const found = [];
   for (const file of paths) {
     const text = readFileSync(join(PUBLIC_DIR, file), "utf-8");

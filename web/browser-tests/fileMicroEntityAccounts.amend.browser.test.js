@@ -156,6 +156,7 @@ async function openAmend(
   await serveSiteStyles(page);
   await serveFile(page, "**/lib/prior-year-column.js", "lib/prior-year-column.js");
   await serveFile(page, "**/widgets/books-import.js", "widgets/books-import.js");
+  await serveFile(page, "**/widgets/handoff-arrival.js", "widgets/handoff-arrival.js");
   await serveFile(page, "**/lib/books-bundle.js", "lib/books-bundle.js");
   await serveFile(page, "**/lib/accounts-revision.js", "lib/accounts-revision.js");
   await serveFile(page, "**/lib/revision-downloads.js", "lib/revision-downloads.js");

@@ -64,6 +64,33 @@ describe("the polling client's Still processing message", () => {
     expect(texts()).toEqual([]);
   });
 
+  it("asks again when the gateway answers a poll with 429, and gives the answer that comes after it", async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{"message":"Too Many Requests"}', { status: 429 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    const ending = executeAsyncRequestPolling(accepted(), URL_PATH, {}, new Headers());
+    await vi.advanceTimersByTimeAsync(10_000);
+    const res = await ending;
+    expect(res.status).toBe(200);
+    expect(res.answersPoll).toBe(true);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    expect(globalThis.fetch.mock.calls[1][1].headers.get("x-request-id")).toBe("req-123");
+  });
+
+  it("ends as an error that names HMRC, never as the last 202, when the wait ends with no answer", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async () => accepted());
+    const ending = executeAsyncRequestPolling(accepted(), URL_PATH, { pollSuccessMessage: "Calculation ready." }, new Headers());
+    await vi.advanceTimersByTimeAsync(70_000);
+    const res = await ending;
+    expect(res.ok).toBe(false);
+    expect(res.status).toBe(504);
+    expect(res.headers.get("x-request-id")).toBe("req-123");
+    expect(new URL(res.url).pathname).toBe(URL_PATH);
+    expect(await res.json()).toEqual({ message: "HMRC has not answered yet.", code: "ANSWER_NOT_RECEIVED" });
+    expect(texts()).toEqual([]);
+  });
+
   it("keeps the page's own progress message, which the caller replaces", async () => {
     showStatus("Calculating...", "info");
     await poll(new Response("{}", { status: 200 }));

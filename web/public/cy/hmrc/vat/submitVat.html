@@ -163,7 +163,23 @@
               (gwerthiannau, pryniannau a llinellau banc un busnes), neu rhowch gyfansymiau’r chwarter yn yr adran Cyfrifyddu, sy’n creu
               llyfr DIYA-GL ohonynt.
             </p>
-            <div class="vat-routes">
+            <div class="vat-loaded">
+              <p id="vatLoadedLine" class="vat-loaded__line" role="status"></p>
+              <button
+                data-i18n="vat-submit.change-the-source-3afe4a"
+                type="button"
+                id="vatChangeSourceButton"
+                class="secondary-button"
+                aria-expanded="false"
+                aria-controls="vatRoutes"
+                hidden
+              >
+                Newid y ffynhonnell
+              </button>
+            </div>
+            <p id="vatPeriodNote" class="vat-note" role="status"></p>
+            <p id="vatRatesNote" class="vat-note" role="status"></p>
+            <div id="vatRoutes" class="vat-routes">
               <section
                 class="vat-route-card vat-route-card--records"
                 aria-label="Eich taenlen DIY Accounting"
@@ -535,6 +551,7 @@
           </svg>
           <span data-i18n="vat-submit.vat-return-submitted-successfully-89c74a">Rydych wedi cyflwyno Ffurflen TAW</span>
         </h3>
+        <p id="receiptMissingNote" hidden></p>
         <div class="receipt-details">
           <div class="receipt-item">
             <span data-i18n="vat-submit.processing-date-2d3ed7"><strong>Dyddiad prosesu</strong></span>

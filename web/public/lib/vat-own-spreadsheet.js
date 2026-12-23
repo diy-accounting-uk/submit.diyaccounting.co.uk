@@ -4,7 +4,7 @@
 // web/public/lib/vat-own-spreadsheet.js
 // The VAT form's fill from the person's own spreadsheet. From a workbook (.xlsx) the person chooses
 // the sheet and the cell that holds box 1, and boxes 1 to 9 are that cell and the eight cells below
-// it: the DIY Accounting VAT tabs stack the boxes down one column in the same way. A nine-box CSV
+// it; on a DIY Accounting VAT tab, G9 gives the nine boxes from the tab's own rows. A nine-box CSV
 // fills the form too: one box a line, or a header row and a row of the nine values. The file is read
 // in this browser and never uploaded. Each box names the cell it came from; a cell that is not a
 // number refuses the fill and names the cell.
@@ -68,12 +68,52 @@ function cellNumber(value, cell) {
   throw new OwnSpreadsheetRefusal(held);
 }
 
+// A quarter tab of the DIY Accounting VAT workbook holds the boxes in rows of its own. Its boxes 6 to 9 can hold pence,
+// which HMRC does not take, and a Self Employed tab has no box 8 or 9, which are then nil.
+const VAT_TAB_ROWS = [9, 11, 13, 15, 17, 21, 23, 34, 36];
+const FIRST_WHOLE_POUNDS_BOX = 6;
+
+const BOX_1_OF_VAT_TAB = `G${VAT_TAB_ROWS[0]}`;
+
+const dayText = (isoDate) => globalThis.longDate.dayText(isoDate);
+
+// A quarter tab says in G5 which quarter it is for, so it fills that quarter's return and no other.
+function refuseOtherQuarter(sheet, tab, periodEnd) {
+  if (!tab.periodEnd) {
+    throw new OwnSpreadsheetRefusal(
+      siteText("vat.own-tab-no-date", "The sheet {sheet} has no date in G5, so nothing says which quarter it is for. Nothing filled.", {
+        sheet,
+      }),
+    );
+  }
+  if (tab.periodEnd === periodEnd) return;
+  throw new OwnSpreadsheetRefusal(
+    siteText(
+      "vat.own-tab-other-quarter",
+      "The sheet {sheet} is for the quarter that ends on {tab}, and the return ends on {form}. Choose the sheet of the return's quarter. Nothing filled.",
+      { sheet, tab: dayText(tab.periodEnd), form: dayText(periodEnd) },
+    ),
+  );
+}
+
+function boxesFromVatTab(workbook, sheet, tab) {
+  const hasBoxes8And9 = tab.isCompany;
+  return VAT_TAB_ROWS.map((row, index) => {
+    const box = index + 1;
+    const cell = `${sheet}!G${row}`;
+    if (box > 7 && !hasBoxes8And9) return { box, cell: sheet, value: 0 };
+    const value = cellNumber(workbook.cell(sheet, `G${row}`), cell);
+    return { box, cell, value: box < FIRST_WHOLE_POUNDS_BOX ? value : Math.round(value) };
+  });
+}
+
 /**
- * Boxes 1 to 9 from a workbook: the box 1 cell and the eight cells below it.
- * @param {{sheetNames: string[], cell: (sheet: string, ref: string) => unknown}} workbook
+ * Boxes 1 to 9 from a workbook: the box 1 cell and the eight cells below it, or the rows of a DIY Accounting VAT tab.
+ * @param {{sheetNames: string[], cell: (sheet: string, ref: string) => unknown, vatTab: (sheet: string) => object|null}} workbook
+ * @param {string} periodEnd - the return's period end, which a VAT tab must be for
  * @returns {{box: number, cell: string, value: number}[]}
  */
-export function boxesFromWorkbook(workbook, sheet, firstCell) {
+export function boxesFromWorkbook(workbook, sheet, firstCell, periodEnd) {
   if (!workbook.sheetNames.includes(sheet)) {
     throw new OwnSpreadsheetRefusal(siteText("vat.own-no-sheet", "The workbook has no sheet {sheet}. Nothing filled.", { sheet }));
   }
@@ -84,6 +124,11 @@ export function boxesFromWorkbook(workbook, sheet, firstCell) {
         cell: String(firstCell ?? "").slice(0, 20),
       }),
     );
+  }
+  const tab = `${first.column}${first.row}` === BOX_1_OF_VAT_TAB ? workbook.vatTab(sheet) : null;
+  if (tab) {
+    refuseOtherQuarter(sheet, tab, periodEnd);
+    return boxesFromVatTab(workbook, sheet, tab);
   }
   return BOX_FIELDS.map((field, index) => {
     const ref = `${first.column}${first.row + index}`;
@@ -183,7 +228,7 @@ function element(tag, attributes = {}, text) {
 /**
  * The "own spreadsheet" part of the VAT card.
  * @param {HTMLElement} container
- * @param {{setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void}} page - recordFill takes the cell of each box by field id
+ * @param {{fieldValue: Function, setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void}} page - recordFill takes the cell of each box by field id
  */
 export function mountOwnSpreadsheet(container, page) {
   const section = element("details", { id: "ownSpreadsheet", class: "own-spreadsheet" });
@@ -194,7 +239,7 @@ export function mountOwnSpreadsheet(container, page) {
       { id: "ownSpreadsheetHint", class: "hint" },
       siteText(
         "vat.own-hint",
-        "Boxes 1 to 9 are read from that cell and the eight cells below it. A CSV of the nine boxes fills the form too: one box a line, or a header row and a row of the nine values. The file is read in this browser and never uploaded.",
+        "Boxes 1 to 9 are read from that cell and the eight cells below it. On a VATQtr tab of the DIY Accounting VAT workbook, give G9, and the boxes are read from the tab's own rows. A CSV of the nine boxes fills the form too: one box a line, or a header row and a row of the nine values. The file is read in this browser and never uploaded.",
       ),
     ),
   );
@@ -230,13 +275,23 @@ export function mountOwnSpreadsheet(container, page) {
   let workbook = null;
   let file = null;
 
-  function fill(boxes) {
-    checkCalculatedBoxes(boxes);
+  function fill(read) {
+    const [periodStart, periodEnd] = [page.fieldValue("periodStart"), page.fieldValue("periodEnd")];
+    if (!periodStart || !periodEnd) {
+      throw new OwnSpreadsheetRefusal(
+        workbook
+          ? siteText("vat.own-period-first", "Choose the VAT period first, then Fill the boxes. Nothing filled.")
+          : siteText("vat.own-period-first-csv", "Choose the VAT period first, then load {file} again. Nothing filled.", {
+              file: file.name,
+            }),
+      );
+    }
+    const boxes = checkCalculatedBoxes(read(periodEnd));
     boxes.forEach((entry, index) => {
       if (!CALCULATED_BOXES.has(entry.box)) page.setField(BOX_FIELDS[index], page.figureText(entry.value));
     });
     page.recordFill(
-      { route: "own-spreadsheet", fileName: file.name, fileSha256: file.sha256 },
+      { route: "own-spreadsheet", fileName: file.name, fileSha256: file.sha256, periodStart, periodEnd },
       Object.fromEntries(boxes.map((entry, index) => [BOX_FIELDS[index], entry.cell])),
     );
     cells.replaceChildren(
@@ -276,7 +331,9 @@ export function mountOwnSpreadsheet(container, page) {
     cells.replaceChildren();
     if (/\.csv$/i.test(chosen.name)) {
       workbookControls.hidden = true;
-      attempt(() => fill(boxesFromCsv(new TextDecoder().decode(bytes))));
+      // A CSV fills as it is chosen, so the same file must count as a new choice after the period changes.
+      fileInput.value = "";
+      attempt(() => fill(() => boxesFromCsv(new TextDecoder().decode(bytes))));
       return;
     }
     try {
@@ -288,12 +345,15 @@ export function mountOwnSpreadsheet(container, page) {
       return;
     }
     sheetSelect.replaceChildren(...workbook.sheetNames.map((name) => element("option", { value: name }, name)));
+    const periodEnd = page.fieldValue("periodEnd");
+    const quarterSheet = periodEnd && workbook.sheetNames.find((name) => workbook.vatTab(name)?.periodEnd === periodEnd);
+    if (quarterSheet) sheetSelect.value = quarterSheet;
     workbookControls.hidden = false;
     status.textContent = siteText("vat.own-choose-cell", "Choose the sheet and the cell that holds box 1, then Fill the boxes.");
   });
 
   fillButton.addEventListener("click", () => {
     if (!workbook) return;
-    attempt(() => fill(boxesFromWorkbook(workbook, sheetSelect.value, cellInput.value)));
+    attempt(() => fill((periodEnd) => boxesFromWorkbook(workbook, sheetSelect.value, cellInput.value, periodEnd)));
   });
 }

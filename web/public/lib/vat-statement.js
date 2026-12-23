@@ -5,7 +5,8 @@
 // The nine boxes of the VAT form as a statement of the person's records. Before a fill each box says
 // "Fills from your records" and no box looks typeable; after one the boxes show the figures, box 5
 // large with its pay-by date, one line that names where they came from, the cell of each box for a
-// spreadsheet route, and the links back to the records. The quick entry links carry the period.
+// spreadsheet route, and the links back to the records. The two load cards close to a line that names
+// the file, with a button that opens them again. The quick entry links carry the period.
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
 import { vatFillSourceText } from "./vat-return-record.js";
@@ -137,6 +138,45 @@ export function recordsLinks(fillSource, { afterFiling = false, book = null } = 
   return links;
 }
 
+function loadedText({ route, fileName }) {
+  if (route === "summary-entry" || !fileName) {
+    return siteText("vat.statement-loaded-totals", "The boxes are filled from the quarter's totals you entered.");
+  }
+  return siteText("vat.statement-loaded-file", "The boxes are filled from {file}.", { file: fileName });
+}
+
+function setRoutesOpen(open) {
+  document.getElementById("vatRoutes").hidden = !open;
+  document.getElementById("vatChangeSourceButton").setAttribute("aria-expanded", String(open));
+}
+
+function scrollIntoViewWhenOutside(target) {
+  const { top, bottom } = target.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) target.scrollIntoView({ block: "center" });
+}
+
+/**
+ * Closes the two load cards to one line that names the file, and keeps the reader's place when it was in a card.
+ * The cards stay open while one of them says why a file or a link filled nothing.
+ */
+function closeRoutes(fillSource) {
+  const button = document.getElementById("vatChangeSourceButton");
+  const readerWasInACard = document.getElementById("vatRoutes").contains(document.activeElement);
+  document.getElementById("vatLoadedLine").textContent = loadedText(fillSource);
+  button.hidden = false;
+  button.onclick = () => setRoutesOpen(document.getElementById("vatRoutes").hidden);
+  const cardSaysWhyNothingFilled = Boolean(document.querySelector("#vatRoutes [data-nothing-filled]"));
+  setRoutesOpen(cardSaysWhyNothingFilled);
+  if (!readerWasInACard || cardSaysWhyNothingFilled) return;
+  button.focus({ preventScroll: true });
+  scrollIntoViewWhenOutside(button);
+}
+
+/** Opens the two load cards, so the reader can load again or read why a file filled nothing. */
+export function openRoutes() {
+  setRoutesOpen(true);
+}
+
 function linkList(links) {
   const list = element("ul", { class: "vat-records-links-list" });
   links.forEach((link) => {
@@ -145,6 +185,7 @@ function linkList(links) {
     if (link.href === "#booksImport") {
       anchor.addEventListener("click", (event) => {
         event.preventDefault();
+        openRoutes();
         document.getElementById("booksImport").scrollIntoView({ block: "start" });
         document.getElementById("booksImportChoose")?.focus();
       });
@@ -183,9 +224,42 @@ export function showEmpty() {
     }
   });
   document.getElementById("vatPayBy")?.remove();
+  document.getElementById("vatLoadedLine").textContent = "";
+  showRatesNote("typed");
+  document.getElementById("vatChangeSourceButton").hidden = true;
+  openRoutes();
   const detail = document.getElementById("vatFillSourceDetail");
   detail.replaceChildren();
   detail.hidden = true;
+}
+
+/** Says beside the boxes that their figures' dates are not the return's, or nothing when text is empty. */
+export function showPeriodNote(text) {
+  const note = document.getElementById("vatPeriodNote");
+  if (note.textContent !== text) note.textContent = text;
+}
+
+// The routes whose boxes the engine works out from records that may not say that the business is on the VAT Flat Rate
+// Scheme. A spreadsheet package is one: a package written from a DIYA-GL book has only what the book said of the scheme.
+const WORKED_OUT_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link", "spreadsheet"]);
+
+// The line that a business on the VAT Flat Rate Scheme needs beside boxes that were worked out, or nothing for boxes read
+// from cells of the person's own.
+function showRatesNote(route) {
+  const text = WORKED_OUT_ROUTES.has(route)
+    ? siteText(
+        "vat.flat-rate-note",
+        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",
+      )
+    : "";
+  const note = document.getElementById("vatRatesNote");
+  if (note.textContent !== text) note.textContent = text;
+}
+
+/** Shows the boxes empty after a change of period, with the line that names the period they were filled for and the form's. */
+export function showEmptied(message) {
+  showEmpty();
+  document.getElementById("vatLoadedLine").textContent = message;
 }
 
 /**
@@ -195,6 +269,7 @@ export function showEmpty() {
  * @param {{periodStart?: string, periodEnd: string, dateText: (isoDate: string) => string}} page
  */
 export async function showFilled(fillSource, cells, { periodStart, periodEnd, dateText }) {
+  showRatesNote(fillSource.route);
   fillsShown += 1;
   const thisFill = fillsShown;
   const section = document.getElementById("vatBoxes");
@@ -202,6 +277,7 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   section.classList.add("vat-boxes--filled");
   // forms.css shows the "In DIY Accounting's spreadsheets" disclosures for the spreadsheet route only.
   section.dataset.fillRoute = fillSource.route;
+  closeRoutes(fillSource);
   const showsCells = SPREADSHEET_ROUTES.has(fillSource.route);
   STATEMENT_BOXES.forEach((id) => {
     const cell = figureCell(id);

@@ -115,7 +115,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('for the period')",
+          "until": "#vatLoadedLine:not(:empty)",
           "timeoutMs": 30000,
           "label": "the form to fill"
         },

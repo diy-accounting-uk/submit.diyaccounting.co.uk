@@ -350,6 +350,23 @@ async function validateAndSubmitForm(event) {
     });
   }
 
+  const filledFor = window.booksImport.vatFillSource();
+  if (!unfilled && periodStart && periodEnd && !isForPeriod(filledFor, { periodStart, periodEnd })) {
+    vatStatement().then((statement) => statement.openRoutes());
+    errors.push({
+      input: document.getElementById("booksImportChoose"),
+      message: siteText(
+        "vat.statement-other-period",
+        "The boxes hold the figures for {filled}, but the form is for {form}. Load your records for the form's period",
+        {
+          filled: periodText(filledFor) || siteText("vat.statement-unnamed-period", "a period they do not name"),
+          form: periodText(formPeriod()),
+        },
+      ),
+      passes: () => isForPeriod(window.booksImport.vatFillSource(), formPeriod()),
+    });
+  }
+
   errorSink = errors;
   try {
     if (!unfilled) validateAll9BoxFields();
@@ -560,8 +577,10 @@ async function sendPendingReturn() {
       return;
     }
 
-    // Hide form while submitting
+    // Hide form while submitting. The line at the top that says to file the figures is done once they are sent: a
+    // person who reads it beside the outcome could file them again.
     hideForm();
+    window.handoffArrival.clear();
     showLoading();
     hideStatus(); // Clear stale banners from an earlier failed attempt before showing the new one
     document.getElementById("failureDetail")?.remove();
@@ -592,9 +611,12 @@ async function sendPendingReturn() {
     const refusedForNoPass = isBundleRefusal(error);
     if (refusedForNoPass) showPassNeeded();
     else {
-      const refusal = window.vatFilingFailure?.refusalStatus(error);
-      if (refusal) error.failure = refusal;
-      showFailure(error, siteText("vat-submit.could-not-submit", "Could not submit the VAT return"));
+      const outcome = window.vatFilingFailure?.outcomeStatus(error) ?? null;
+      // The client's own message for a refused poll says what a first call's refusal means.
+      if (outcome) hideStatus();
+      const failure = outcome ?? window.vatFilingFailure?.refusalStatus(error);
+      if (failure) error.failure = failure;
+      showFailure(error, outcome?.title ?? siteText("vat-submit.could-not-submit", "Could not submit the VAT return"));
       window.vatFilingFailure?.show(error, returnSentText(error));
     }
     // Auto-expand form on error so user can retry. A submission only starts once the
@@ -677,10 +699,109 @@ let filledCells = {};
 let workbookPicture = Promise.resolve(null);
 
 function showStatement(fillSource, cells) {
+  emptied = null;
   filledCells = cells;
   const periodStart = document.getElementById("periodStart").value;
   const periodEnd = document.getElementById("periodEnd").value;
   vatStatement().then((statement) => statement.showFilled(fillSource, cells, { periodStart, periodEnd, dateText: formatReceiptDate }));
+  showPeriodNote();
+}
+
+// The boxes hold the figures of the period they were filled for, and the form files them for no other. The fill
+// that another period emptied, {fill, cells, boxes}, goes back in when its own period returns.
+let emptied = null;
+
+function formPeriod() {
+  return { periodStart: document.getElementById("periodStart").value, periodEnd: document.getElementById("periodEnd").value };
+}
+
+function isForPeriod(fill, period) {
+  return window.vatPeriodChoice.isFillForPeriod(fill, period);
+}
+
+function periodText({ periodStart, periodEnd }) {
+  if (!periodStart || !periodEnd) return "";
+  return siteText("widget.date-range", "{start} to {end}", { start: formatReceiptDate(periodStart), end: formatReceiptDate(periodEnd) });
+}
+
+// A link's figures can be for dates a little away from the return's, and nothing on the page can say whether that
+// changes them, so the person reads both periods beside the boxes.
+function showPeriodNote() {
+  const fill = window.booksImport.vatFillSource();
+  const form = formPeriod();
+  const differs = fill.figuresOnly && (fill.periodStart !== form.periodStart || fill.periodEnd !== form.periodEnd);
+  const text = differs
+    ? siteText(
+        "vat.statement-figures-other-dates",
+        "These figures are for {filled}, and this return is for {form}. Before you send it, check that the figures hold everything dated in the return's period and nothing outside it.",
+        { filled: periodText(fill), form: periodText(form) },
+      )
+    : "";
+  vatStatement().then((statement) => statement.showPeriodNote(text));
+}
+
+function emptiedMessage(fill, period) {
+  const filled = periodText(fill);
+  const form = periodText(period);
+  if (!filled) {
+    return siteText(
+      "vat.statement-emptied-unnamed-period",
+      "The figures saved with this form do not say which VAT period they are for. The boxes are empty: load your records again.",
+    );
+  }
+  if (!form) {
+    return siteText(
+      "vat.statement-emptied-no-period",
+      "The boxes held the figures for {filled}, and the form has no complete VAT period. The boxes are now empty: choose the period, then load your records.",
+      { filled },
+    );
+  }
+  return siteText(
+    "vat.statement-emptied",
+    "The boxes held the figures for {filled}, and the form is now for {form}. The boxes are now empty: load your records for this period.",
+    { filled, form },
+  );
+}
+
+function sayEmptied(fillTaken) {
+  emptied = fillTaken;
+  showPeriodNote();
+  const message = emptiedMessage(fillTaken.fill, formPeriod());
+  vatStatement().then((statement) => {
+    if (emptied === fillTaken) statement.showEmptied(message);
+  });
+}
+
+function putBackEmptied() {
+  const { fill, cells, boxes } = emptied;
+  for (const id of STATEMENT_BOX_FIELDS) document.getElementById(id).value = boxes[id] ?? "";
+  calculateTotalVatDue();
+  window.booksImport.restoreVatFill(fill, cells);
+  showStatement(fill, cells);
+  window.saveFormDraft?.();
+}
+
+// Runs on every change of the period. A book the card still holds fills the boxes again after this.
+function emptyBoxesOfAnotherPeriod() {
+  const fill = window.booksImport.vatFillSource();
+  if (fill.route === "typed") {
+    if (!emptied) return;
+    if (isForPeriod(emptied.fill, formPeriod())) putBackEmptied();
+    else sayEmptied(emptied);
+    return;
+  }
+  if (isForPeriod(fill, formPeriod())) {
+    showPeriodNote();
+    return;
+  }
+  const boxes = Object.fromEntries(STATEMENT_BOX_FIELDS.map((id) => [id, document.getElementById(id).value]));
+  window.booksImport.dropVatFill();
+  window.handoffArrival.clear();
+  for (const id of [...STATEMENT_BOX_FIELDS, "totalVatDue", "netVatDue"]) document.getElementById(id).value = "";
+  // Each card's line that a file filled the boxes is no longer so.
+  for (const id of ["booksImportStatus", "ownSpreadsheetStatus", "ownSpreadsheetCells"]) document.getElementById(id)?.replaceChildren();
+  sayEmptied({ fill, cells: filledCells, boxes });
+  window.saveFormDraft?.();
 }
 
 function formatReceiptDate(isoDate) {
@@ -736,6 +857,22 @@ function showFiledReturn(filed) {
 }
 
 // The link below the receipt opens the stored receipt of this return when the answer names it.
+// HMRC has the return and Submit holds no receipt for it: the page is the only record, or HMRC's own list is.
+function showReceiptMissing(isMissing, { formBundleNumber } = {}) {
+  const note = document.getElementById("receiptMissingNote");
+  note.hidden = !isMissing;
+  if (!isMissing) return;
+  note.textContent = formBundleNumber
+    ? siteText(
+        "vat-submit.receipt-missing",
+        "HMRC has your return, but Submit could not store the receipt. Print this page or write down the form bundle number.",
+      )
+    : siteText(
+        "vat-submit.receipt-missing-no-reference",
+        "HMRC has your return, but its form bundle number did not reach Submit, so there is no receipt. Your VAT obligations show the date HMRC received the return.",
+      );
+}
+
 function showReceiptLink(receiptId) {
   const link = document.getElementById("receiptLink");
   if (!link) return;
@@ -829,6 +966,7 @@ function displayReceipt(response, filed) {
 
   showFiledReturn(filed);
   showReceiptLink(response.receiptId);
+  showReceiptMissing(response.receiptMissing === true, receipt);
   showPaymentAfterReceipt(receipt, filed);
 
   // Show the receipt, with the way back to the form below it
@@ -836,6 +974,9 @@ function displayReceipt(response, filed) {
   const toggleButtons = document.querySelector(".form-toggle-buttons");
   if (toggleButtons) receiptDisplay.after(toggleButtons);
   document.getElementById("cancelRequestBtn").style.display = "none";
+  // The form that the reader pressed Submit at the foot of is gone, so the screen can stand below the whole receipt.
+  const { top, bottom } = receiptDisplay.querySelector("h3").getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) receiptDisplay.scrollIntoView({ block: "start" });
 }
 
 // Global variables
@@ -887,14 +1028,23 @@ function showObligationStatus(message) {
   document.getElementById("obligationStatus").textContent = message;
 }
 
-// What a failed return left at HMRC: a refusal from HMRC or from Submit means HMRC does not have it;
-// a fault at HMRC or in Submit, or no answer, leaves it unknown.
+// Whether HMRC may have the return after a failure. A refusal from HMRC or from Submit means that it
+// does not; a fault at HMRC or in Submit, or no answer, leaves it unknown.
+function mayBeWithHmrc(error) {
+  return !window.vatFilingFailure?.isKnownNotFiled(error);
+}
+
 function returnSentText(error) {
-  const refused = window.vatFilingFailure?.isRefusedByHmrc(error);
-  if (!refused && (typeof error?.status !== "number" || error.status >= 500)) {
+  if (window.vatFilingFailure?.isAlreadyFiled(error)) {
+    return siteText(
+      "vat-submit.failure-sent-already-filed",
+      "HMRC already has a return for this period, and nothing more was filed. Check your receipts and your VAT obligations.",
+    );
+  }
+  if (mayBeWithHmrc(error)) {
     return siteText(
       "vat-submit.failure-sent-unknown",
-      "Submit did not get HMRC's answer, so it cannot say whether HMRC has the return. Check your receipts before you send it again.",
+      "Submit does not know yet whether HMRC has the return. Check your receipts and your VAT obligations before you send it again.",
     );
   }
   return siteText("vat-submit.failure-sent-refused", "HMRC did not take the return. Nothing was filed.");
@@ -905,6 +1055,8 @@ function bundlesPageHref() {
 }
 
 function isBundleRefusal(error) {
+  // Once Submit took the return, a refusal of a poll does not say that nothing was sent.
+  if (error?.afterAccepted) return false;
   return (
     error?.code === "BUNDLE_ENTITLEMENT_REQUIRED" ||
     (error?.status === 403 && error?.reason !== "tokens_exhausted" && /bundle entitlement/i.test(error?.message || ""))
@@ -1262,7 +1414,11 @@ onDOMReady(async function () {
   };
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
-  periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
+  periodInputs.forEach((input) => {
+    input.addEventListener("change", showPeriod);
+    input.addEventListener("input", emptyBoxesOfAnotherPeriod);
+    input.addEventListener("change", emptyBoxesOfAnotherPeriod);
+  });
   fillFromAddress();
   restoreTestScenario(document.getElementById("testScenario"));
 
@@ -1407,7 +1563,10 @@ onDOMReady(async function () {
     try {
       const draft = JSON.parse(draftJson);
       // A box is restored only with the fill it came from: the boxes take no typing.
-      const fill = draft._fill?.source?.route && draft._fill.source.route !== "typed" ? draft._fill : null;
+      const keptFill = draft._fill?.source?.route && draft._fill.source.route !== "typed" ? draft._fill : null;
+      // The address can name a date that the draft does not hold, so the fill must be for the period that results.
+      const [periodStart, periodEnd] = periodInputs.map((input) => input.value || draft[input.id] || "");
+      const fill = keptFill && isForPeriod(keptFill.source, { periodStart, periodEnd }) ? keptFill : null;
       let restored = false;
       for (const fieldId of persistableFields) {
         if (!fill && STATEMENT_BOX_FIELDS.includes(fieldId)) continue;
@@ -1427,6 +1586,9 @@ onDOMReady(async function () {
         if (fill && window.booksImport.vatFillSource().route === "typed") {
           window.booksImport.restoreVatFill(fill.source, fill.cells ?? {});
           showStatement(fill.source, fill.cells ?? {});
+        }
+        if (keptFill && !fill && window.booksImport.vatFillSource().route === "typed") {
+          sayEmptied({ fill: keptFill.source, cells: keptFill.cells ?? {}, boxes: draft });
         }
         console.log("Restored form draft from", draft._savedAt);
       }
@@ -1502,6 +1664,8 @@ onDOMReady(() => {
       document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
       window.saveFormDraft?.();
     },
+    // The card's message says why nothing filled, so the cards open to show it.
+    onNothingFilled: () => vatStatement().then((statement) => statement.openRoutes()),
   });
   workbookPicture = import("../../lib/vat-workbook-picture.js")
     .then((picture) =>

@@ -67,6 +67,23 @@
     return closest;
   }
 
+  // Whether the two periods are the same one to the server: each boundary within the tolerance.
+  function isSamePeriod(one, other) {
+    return Boolean(findCloseObligation([{ start: one.periodStart, end: one.periodEnd }], other.periodStart, other.periodEnd));
+  }
+
+  /**
+   * Whether a fill's figures can go in the return for a period: the fill's own dates, or, for a link's figures that came
+   * without their lines, dates within the tolerance, which the form then says.
+   * @param {{periodStart?: string, periodEnd?: string, figuresOnly?: boolean}} fill
+   * @param {{periodStart: string, periodEnd: string}} period
+   */
+  function isFillForPeriod(fill, period) {
+    if (!fill.periodStart || !fill.periodEnd) return false;
+    if (fill.periodStart === period.periodStart && fill.periodEnd === period.periodEnd) return true;
+    return Boolean(fill.figuresOnly) && isSamePeriod(fill, period);
+  }
+
   // HMRC allows a search window of at most 366 days; the window ends today.
   function obligationSearchWindow(today) {
     const to = new Date(today);
@@ -175,6 +192,7 @@
     obligationLabel,
     findMatchingObligation,
     findCloseObligation,
+    isFillForPeriod,
     obligationSearchWindow,
     bindChoice,
     chosenObligation,
