@@ -18,11 +18,11 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: W1 is on `claude/solstice-w01` (7c09b0a4e) and has passed its last gate (unit, mcp, Java, browser, Welsh, every filing simulator suite, the image). TD73 and BMN7 follow the spreadsheets release, then `main` is merged, which conflicts in `NEXT.md` and this file only. Spreadsheets: everything is on `claude/solstice-w01` (bb8d666f2, then `main`'s dependency update as ee0343c99); the last gate has passed (jetty, fb9d6540e), and the set is spreadsheets pull request #268 (`claude/solstice-set`, a8afd27ab). Its ci deploy is up. One smoke check failed because it read the taxi's year total with pence; 702bc124a corrects it, and all 23 pass on ci. The ci proofs of "The push" have passed there (139 page tests; a download is made by Submit after a sign-in, so its proof is on prod). Next: push 702bc124a when the first test run has ended, then the checks, `/auto-merge`.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 (`claude/solstice-set`, 14ef07112). Every check passed on 7f81bb04a; 14ef07112 corrects three CodeQL alerts of the pull request. GitHub had stopped the browser and calc tests at 60 minutes, so they run in parts since 7f81bb04a. The ci proofs have passed. Submit: pull request #1001 (`claude/solstice-set`, ea86219ab), opened 2026-12-23 18:03Z with every gate and the three proxy suites passed. It merges after spreadsheets is on prod. TD73, BMN7 and TD62's release follow in a second Submit pull request (operator, 2026-12-23: "Open Submit's pull request now", "agreed"). The videos have their own track in `PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and solstice ends when the second Submit release is on prod.
 
 ## The goal
 
-Build and test in the cloud workers and on the laptop, then pay for one ci deployment and one prod deployment for each repository. Only a set branch is pushed. Spreadsheets goes first, because Submit pins the diya-gl release that it makes, reads the help pages that it publishes, and serves its pages under `/accounting/`.
+Build and test in the cloud workers and on the laptop, then pay for one ci deployment and one prod deployment for each repository, and one more of each for Submit's second pull request. Only a set branch is pushed. Spreadsheets goes first, because Submit pins the diya-gl release that it makes, reads the help pages that it publishes, and serves its pages under `/accounting/`.
 
 Estimate: 24 hours from the start to Submit on prod, then about 6 hours for the videos. The chain that sets it is the 19 tasks of the batches that own `public/shell.js`, one after another, then the two pushes in order.
 
@@ -173,25 +173,23 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 1. **Spreadsheets.** Push `claude/solstice-set` and open one pull request. ci proofs on ci.diya-gl.co.uk and the ci spreadsheets site: a book of each kind started, edited and downloaded; Back and reload; a statement imported; the eight example zips; the search; the ladder pages. No Submit ci set stands then, so `/accounting/` has its proof in `diya-gl-embedded`, and on prod in step 2.
 2. `/auto-merge` with `--merge`. Prod proofs: the same list, and `/accounting/` on Submit with a test sign-in: a book opens in Submit's chrome, offline too, and its filing reaches the VAT form. The package generators then commit to `main`. Dispatch them at once: the guides that go live with the merge no longer give the 0.01 way round the sale of an asset with no tax value left, and until the packages are generated again their workbooks still show #VALUE! there. The Self Employed loss correction reaches people with the same run. Every Self Employed package from 2020-21 to 2026-27 has the loss fault, so all seven years are generated, and `SE Full!O179` of each starts with `MAX(` before the next step. No article and no entry on the recently updated page is written about a corrected fault (operator, 2026-12-23: "No don't write an article about an old bug."); the page's entry for this release names what is new.
 3. **The release.** When all four generators have ended: `excel.sh --sweep` on each workbook that they changed, the commit status `excel-sweep` on the head of `main`, then a dispatch of `publish-diya-gl.yml`. Wait until npm serves the version.
-4. **Submit.** Build W4, gate the set branch, push `claude/solstice-set`, open one pull request. ci proofs, inside the set's self-destruct delay:
+4. **Submit, first pull request** (#1001), beside steps 1 to 3 and merged after step 2: W1 and W2. ci proofs, inside the set's self-destruct delay:
    - TD74: the native sign-in, the MCP and the DIYA-GL suites on ci, and no `ci-env-diya-gl-client`. The environment deploy of this branch removes the client from ci, and a deploy from a branch without TD74 then fails at its lookup: no other Submit branch deploys between that deploy and the merge.
    - TD66: a forced worker failure answers 500 on the first poll after it.
    - DMR1, DMR2: a run of the check with a failing and an unreadable fixture sends one email to the SES simulator. The run is also the first proof of the parser's child process in the Lambda image, so read its log: no `The parser stopped` line for a good report.
    - NMK23, NMK24, NMK25: `submitVatBehaviour-ci` and `bundleBehaviour-ci`.
-   - TD73: `mcpHostedBehaviour-ci`.
-5. `/auto-merge` with `--merge`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
-6. Prod proofs: TD74's client and role are gone; NMK23 to NMK25 and NMK29 read on prod; BMN7's `find_help` answers from the ladder pages; `npx @diy-accounting-uk/diya-submit@0.1.9` opens the current book.
+5. `/auto-merge` with `--merge`. Prod proofs: TD74's client and role are gone; NMK23 to NMK25 and NMK29 read on prod.
+6. **Submit, second pull request**, after step 3: W4 (TD73, then BMN7), with VPB1 to VPB4 of `PLAN_OPS_VIDEO_PUBLISHING.md` when they are ready. ci proof of TD73: `mcpHostedBehaviour-ci`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
+7. Prod proofs: BMN7's `find_help` answers from the ladder pages; `npx @diy-accounting-uk/diya-submit@0.1.9` opens the current book.
 
 
 ## After the deploy
 
 - **The analytics address:** one GA4 page view on prod, on each of the two sites, holds no parameter but the campaign tags and click ids. The data collected before holds one VAT number (4 events of one browser on 2026-10-22) and used sign-in and pass codes (`ga4_bq_events`, read 2026-12-23): they stay (operator, 2026-12-23).
 - **DMR1, DMR2:** the first daily run on prod reads GoDaddy's report. Then **DMR3**, one pull request in root.
-- **TD75, item 2:** the description sync, inside a day's YouTube quota.
-- **EDG9:** eight videos recorded again on prod's pages, reviewed and uploaded; the old ones unlisted.
-- **BMN9:** the course videos go up after `visual-review` (approved by the operator, 2026-12-23): four public, 23 parts unlisted, over as many days as the quota needs. Then **BMN10**, the course pages with their videos, with EDG9's ids, as static content. The page of unit H posts the deliveries to Delivery (5001) and the L5 workbook puts them under Purchases Sub Contractors, as the video says: BMN10 gives the page the workbook's name.
+- **The videos** (TD75's item 2, TD62's item 5, EDG9, BMN9, BMN10) are the video track of `PLAN_OPS_VIDEO_PUBLISHING.md`.
+- **BMN9**, on that track: the course videos go up after `visual-review` (approved by the operator, 2026-12-23): four public, 23 parts unlisted, over as many days as the quota needs. Then **BMN10**, the course pages with their videos, with EDG9's ids, as static content. The page of unit H posts the deliveries to Delivery (5001) and the L5 workbook puts them under Purchases Sub Contractors, as the video says: BMN10 gives the page the workbook's name.
 - **EDG5:** once Submit's `tokens.css` with the dark chart colours (a2fec30e7) is on `main`, `--refresh-submit-styles` moves the pin in spreadsheets `scripts/submit-styles.json`. Until then diya-gl.co.uk's charts keep the light colours when the page's switch is dark on a light device; they are 3.08:1 or better.
-- **TD62, item 5:** the two server videos, when the deploy's own recording failed.
 
 ## When a set branch fails
 
