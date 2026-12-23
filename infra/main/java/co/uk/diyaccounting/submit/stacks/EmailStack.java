@@ -450,6 +450,7 @@ public class EmailStack extends Stack {
                 .toList();
         var dmarcEnv = new PopulatedMap<String, String>()
                 .with("ENVIRONMENT_NAME", props.envName())
+                .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
                 .with("DMARC_REPORTS_BUCKET_NAME", names.dmarcReportsBucketName)
                 .with("DMARC_DOMAIN", domain)
                 .with("DMARC_SES_DKIM_SELECTORS", Fn.join(",", sesDkimSelectors));
@@ -488,6 +489,12 @@ public class EmailStack extends Stack {
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:PutObject"))
                 .resources(List.of(this.dmarcReportsBucket.arnForObjects("weekly/*")))
+                .build());
+        this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .sid("PutDmarcNotice")
+                .effect(Effect.ALLOW)
+                .actions(List.of("events:PutEvents"))
+                .resources(List.of(activityBus.getEventBusArn()))
                 .build());
         Rule.Builder.create(this, prefix + "-DmarcWeeklySchedule")
                 .ruleName(names.dmarcLambdaFunctionName + "-schedule")

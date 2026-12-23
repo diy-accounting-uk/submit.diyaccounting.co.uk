@@ -10,6 +10,7 @@ import {
   classifyRow,
   evaluateReports,
   parseAggregateReport,
+  reportEmailHeaders,
   reportFromEmail,
   REPORT_EMAIL_MAX_BYTES,
   REPORT_MAX_BYTES,
@@ -121,6 +122,14 @@ describe("dmarcReport fixtures", () => {
     expect(week.ourMailFailing).toBe(0);
     expect(week.newPassingSource).toBe(0);
     expect(week.spoofs).toBe(0);
+  });
+
+  it("reads a report whose XML declaration is in single quotes", async () => {
+    const report = await parseAggregateReport(fixture("godaddy-single-quoted-declaration.xml"));
+    expect(report).toMatchObject({ orgName: "GoDaddy", reportId: "example-godaddy-1", domain: "example.com" });
+    const week = evaluateReports([report], { domain: "example.com", sesSelectors: [] });
+    expect(week.messages).toEqual({ google: 2, ses: 0, other: 0 });
+    expect(week.ourMailFailing + week.newPassingSource + week.spoofs).toBe(0);
   });
 
   it("counts a forged-selector spoof as a spoof beside an SES pass", async () => {
@@ -315,6 +324,12 @@ describe("dmarcReport attachments", () => {
     expect(() => reportFromEmail(Buffer.alloc(REPORT_EMAIL_MAX_BYTES + 1, 0x41))).toThrow(RangeError);
   });
 
+  it("refuses a report that declares entities after a declaration in single quotes, or after none", async () => {
+    const entities = `<!DOCTYPE f [<!ENTITY a "aaaaaaaaaa">]><feedback><report_metadata><org_name>&a;</org_name></report_metadata></feedback>`;
+    await expect(parseAggregateReport(`<?xml version='1.0'?>${entities}`)).rejects.toThrow();
+    await expect(parseAggregateReport(entities)).rejects.toThrow();
+  });
+
   it("refuses a report that declares entities, so none can expand", async () => {
     const entities = `<?xml version="1.0"?><!DOCTYPE f [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]><feedback><report_metadata><org_name>&b;</org_name></report_metadata></feedback>`;
     await expect(parseAggregateReport(entities)).rejects.toThrow();
@@ -328,6 +343,21 @@ describe("dmarcReport attachments", () => {
   it("refuses a message with no report attachment", async () => {
     const email = `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hello\r\nContent-Type: text/plain\r\n\r\nhello`;
     expect(() => reportFromEmail(email)).toThrow(/no DMARC report attachment/);
+  });
+});
+
+describe("reportEmailHeaders", () => {
+  it("gives the sender, date and subject, unfolded and cut to 200 characters", () => {
+    const email = `From: a@example.net\r\nDate: Tue, 15 Dec 2026 01:00:00 +0000\r\nSubject: Report\r\n for ${"x".repeat(5000)}\r\n\r\nbody`;
+    const headers = reportEmailHeaders(Buffer.from(email));
+    expect(headers.from).toBe("a@example.net");
+    expect(headers.date).toBe("Tue, 15 Dec 2026 01:00:00 +0000");
+    expect(headers.subject).toHaveLength(200);
+    expect(headers.subject.startsWith("Report for x")).toBe(true);
+  });
+
+  it("gives nothing for a header the email does not have", () => {
+    expect(reportEmailHeaders("no headers")).toEqual({ from: undefined, date: undefined, subject: undefined });
   });
 });
 

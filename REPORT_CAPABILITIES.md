@@ -3828,12 +3828,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-219 Check the week's DMARC reports
 
 - **Use when:** the weekly DMARC check needs a change, or a DMARC alarm fired and its weekly file must be read.
-- **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm, the spoof sources and the emails it could not read, among them any whose sender SES did not authenticate.
+- **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm, the spoof sources and the emails it could not read, among them any whose sender SES did not authenticate. When it could not read an email, it asks for one operator notice that lists them.
 - **Run:** no command; EmailStack's weekly schedule invokes it
 - **Entry:** `app/functions/ops/dmarcWeeklyCheck.js:handler`
 - **Files:** app/functions/ops/dmarcWeeklyCheck.js, app/unit-tests/functions/dmarcWeeklyCheck.test.js
 - **Keywords:** dmarc, weekly check, aggregate report, s3, emf, alarm, our mail failing, new passing source
-- **Related:** OPS-182, OPS-218
+- **Related:** OPS-182, OPS-218, SITE-27
 
 ### Data protection and privacy (OPS)
 

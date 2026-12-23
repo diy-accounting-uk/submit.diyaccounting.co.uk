@@ -5,7 +5,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runWeeklyCheck, weekWindow } from "@app/functions/ops/dmarcWeeklyCheck.js";
+const mockRequestCustomerEmail = vi.fn();
+vi.mock("@app/lib/customerEmailRequest.js", () => ({ requestCustomerEmail: (...args) => mockRequestCustomerEmail(...args) }));
+
+import { NOTICE_MAX_UNREADABLE, runWeeklyCheck, weekWindow } from "@app/functions/ops/dmarcWeeklyCheck.js";
 import { REPORT_EMAIL_MAX_BYTES } from "@app/lib/dmarcReport.js";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "dmarc-aggregate");
@@ -76,6 +79,8 @@ describe("dmarcWeeklyCheck", () => {
       "DMARC_SES_DKIM_SELECTORS",
       "ghgpz2igzwcjaaz3jb2x6gbwoxw46wsj,vscv63exiqplxjk7dwfj4vfgivs3ly6w,xtljigdv6euzbquludjntmw5zj2347kx",
     );
+    vi.stubEnv("ACTIVITY_BUS_NAME", "ci-env-activity-bus");
+    mockRequestCustomerEmail.mockReset().mockResolvedValue({ requested: true });
     logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
   });
 
@@ -164,7 +169,7 @@ describe("dmarcWeeklyCheck", () => {
       "inbound/huge": { modified: new Date(NOW.getTime() - DAY), body: "x".repeat(REPORT_EMAIL_MAX_BYTES + 1) },
     });
     const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
-    expect(result.unreadable).toEqual([{ key: "inbound/huge", error: expect.stringMatching(/larger than/) }]);
+    expect(result.unreadable).toMatchObject([{ key: "inbound/huge", error: expect.stringMatching(/larger than/) }]);
   });
 
   it("skips an email whose virus verdict is not PASS, and lists an unreadable one", async () => {
@@ -177,7 +182,9 @@ describe("dmarcWeeklyCheck", () => {
     });
     const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
     expect(result.reportsRead).toBe(0);
-    expect(result.unreadable).toEqual([{ key: "inbound/junk", error: expect.stringMatching(/no DMARC report attachment/) }]);
+    expect(result.unreadable).toMatchObject([
+      { key: "inbound/junk", subject: "hi", error: expect.stringMatching(/no DMARC report attachment/) },
+    ]);
   });
 
   it("lists a report email whose sender SES did not authenticate as unreadable, and reads none of it", async () => {
@@ -193,6 +200,66 @@ describe("dmarcWeeklyCheck", () => {
     const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
     expect(result.reportsRead).toBe(1);
     expect(result.spoofs).toBe(0);
-    expect(result.unreadable).toEqual([{ key: "inbound/forged", error: expect.stringMatching(/did not authenticate/) }]);
+    expect(result.unreadable).toMatchObject([{ key: "inbound/forged", error: expect.stringMatching(/did not authenticate/) }]);
+  });
+
+  const junkEmail = (subject) =>
+    `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nDate: Sun, 06 Dec 2026 01:00:00 +0000\r\nSubject: ${subject}\r\n\r\nno attachment`;
+
+  it("asks for one operator notice that lists each email it could not read", async () => {
+    const modified = new Date(NOW.getTime() - DAY);
+    const s3 = s3Double({
+      "inbound/a": { modified, body: emailOf("google-2026-12-03-all-pass.xml") },
+      "inbound/b": { modified, body: junkEmail("first") },
+      "inbound/c": { modified, body: junkEmail("second") },
+    });
+    await runWeeklyCheck({ s3Client: s3, now: NOW });
+    expect(mockRequestCustomerEmail).toHaveBeenCalledTimes(1);
+    const unread = {
+      from: "noreply-dmarc-support@google.com",
+      date: "Sun, 06 Dec 2026 01:00:00 +0000",
+      error: expect.stringMatching(/no DMARC report attachment/),
+    };
+    expect(mockRequestCustomerEmail.mock.calls[0][0]).toEqual({
+      kind: "dmarc-check",
+      hashedSub: "dmarc-check",
+      data: {
+        from: "2026-11-30T00:00:00.000Z",
+        to: "2026-12-07T00:00:00.000Z",
+        unreadableCount: 2,
+        unreadable: [
+          { ...unread, subject: "first" },
+          { ...unread, subject: "second" },
+        ],
+      },
+    });
+  });
+
+  it("asks for no notice when it read every email", async () => {
+    const s3 = s3Double({
+      "inbound/a": { modified: new Date(NOW.getTime() - DAY), body: emailOf("google-2026-12-03-all-pass.xml") },
+    });
+    await runWeeklyCheck({ s3Client: s3, now: NOW });
+    expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
+  });
+
+  it("limits the emails a notice lists and gives the full count", async () => {
+    const count = NOTICE_MAX_UNREADABLE + 5;
+    const modified = new Date(NOW.getTime() - DAY);
+    const s3 = s3Double(
+      Object.fromEntries(Array.from({ length: count }, (_, i) => [`inbound/${i}`, { modified, body: junkEmail(`email ${i}`) }])),
+    );
+    const result = await runWeeklyCheck({ s3Client: s3, now: NOW });
+    const { data } = mockRequestCustomerEmail.mock.calls[0][0];
+    expect(data.unreadable).toHaveLength(NOTICE_MAX_UNREADABLE);
+    expect(data.unreadableCount).toBe(count);
+    expect(result.unreadable).toHaveLength(count);
+  });
+
+  it("fails after it writes the weekly file when the notice cannot be requested", async () => {
+    mockRequestCustomerEmail.mockResolvedValue({ requested: false });
+    const s3 = s3Double({ "inbound/b": { modified: new Date(NOW.getTime() - DAY), body: junkEmail("first") } });
+    await expect(runWeeklyCheck({ s3Client: s3, now: NOW })).rejects.toThrow(/could not be requested/);
+    expect(s3.puts).toHaveLength(1);
   });
 });

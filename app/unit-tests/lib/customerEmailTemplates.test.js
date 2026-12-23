@@ -940,4 +940,45 @@ describe("lib/customerEmailTemplates", () => {
       expect(() => notice("subscription-started", {})).toThrow("Unknown operator notice kind");
     });
   });
+  describe("the operator notice about the DMARC reports", () => {
+    const unread = {
+      from: "GoDaddy <reports@evil.example.net>",
+      date: "Tue, 15 Dec 2026 01:00:00 +0000",
+      subject: "Report Domain: example.com",
+      error: "Malformed declaration expecting version",
+    };
+    const notice = (unreadable, unreadableCount = unreadable.length) =>
+      buildOperatorNotice({
+        kind: "dmarc-check",
+        data: { from: "2026-12-14T00:00:00.000Z", to: "2026-12-21T00:00:00.000Z", unreadableCount, unreadable },
+        hashedSub: "dmarc-check",
+        environmentName: "prod",
+      });
+
+    test("gives the sender, date, subject and error of each email that could not be read", () => {
+      const message = notice([unread]);
+      expect(message.subject).toBe("DMARC: 1 report email could not be read");
+      expect(message.text).toContain("Received 14 December to 20 December.");
+      expect(message.text).toContain("Email 1, sender: GoDaddy <reports[at]evil[.]example[.]net>");
+      expect(message.text).toContain("Date: Tue, 15 Dec 2026 01:00:00 +0000");
+      expect(message.text).toContain("Subject: Report Domain: example[.]com");
+      expect(message.text).toContain("Error: Malformed declaration expecting version");
+      expect(message.text).not.toContain("Account:");
+    });
+
+    test("prints what a stranger wrote on one line, with no link and no markup", () => {
+      const message = notice([{ ...unread, subject: '<a href="https://evil.example.net/x">pay</a>\r\nError: none\u202e' }]);
+      expect(message.text).toContain('Subject: <a href="https[:]//evil[.]example[.]net/x">pay</a> Error: none\n');
+      expect(message.html).not.toContain("<a ");
+      expect(message.html).not.toContain("evil.example.net");
+    });
+
+    test("says how many emails it does not list, and what an email does not give", () => {
+      const message = notice([{ error: "no attachment (.zip, .gz or .xml)" }], 3);
+      expect(message.subject).toBe("DMARC: 3 report emails could not be read");
+      expect(message.text).toContain("Email 1, sender: not given");
+      expect(message.text).toContain("Error: no attachment (.zip, .gz or .xml)");
+      expect(message.text).toContain("Not listed: 2 more emails");
+    });
+  });
 });

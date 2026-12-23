@@ -193,6 +193,24 @@ export function reportFromEmail(rawEmail) {
   return { name, xml: xml.toString("utf8"), virusVerdict };
 }
 
+/** The longest header value reportEmailHeaders gives; anyone can write one of any length. */
+const HEADER_MAX_LENGTH = 200;
+
+/**
+ * The sender, date and subject a report email claims, each cut to a readable length, for a person who
+ * must find an email that could not be read. Nothing here is authenticated.
+ *
+ * @param {Buffer|string} rawEmail
+ * @returns {{from: string|undefined, date: string|undefined, subject: string|undefined}}
+ */
+export function reportEmailHeaders(rawEmail) {
+  const { headers } = splitHeadersAndBody(rawEmail.subarray?.(0, REPORT_EMAIL_MAX_BYTES).toString("utf8") ?? rawEmail);
+  const { from, date, subject } = Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => [name, value.slice(0, HEADER_MAX_LENGTH)]),
+  );
+  return { from, date, subject };
+}
+
 function childElements(element, name) {
   return Array.from(element?.children ?? []).filter((child) => (child.localName ?? child.tagName) === name);
 }
@@ -209,6 +227,10 @@ function authResult(element) {
   };
 }
 
+// The parser refuses a declaration in single quotes, which XML allows. The text is already decoded, so
+// the declaration tells the parser nothing.
+const XML_DECLARATION = /^\uFEFF?\s*<\?xml\s[^>]*\?>/;
+
 /**
  * The fields of an aggregate report that the weekly check reads.
  *
@@ -216,7 +238,7 @@ function authResult(element) {
  * @returns {Promise<{orgName: string, reportId: string, domain: string, begin: number, end: number, rows: Array<Object>}>}
  */
 export async function parseAggregateReport(xml) {
-  return readXmlDocument(xml, reportFields);
+  return readXmlDocument(xml.replace(XML_DECLARATION, ""), reportFields);
 }
 
 function reportFields(document) {

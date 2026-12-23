@@ -409,6 +409,8 @@ class EmailStackTest {
                             Match.objectLike(Map.of(
                                     "Variables",
                                     Match.objectLike(Map.of(
+                                            "ACTIVITY_BUS_NAME",
+                                            Match.anyValue(),
                                             "DMARC_REPORTS_BUCKET_NAME",
                                             envName + "-env-dmarc-reports-111111111111",
                                             "DMARC_DOMAIN",
@@ -457,6 +459,17 @@ class EmailStackTest {
         assertTrue(String.valueOf(
                         policyStatementWithSid(template, "WriteWeeklySummary").get("Resource"))
                 .contains("/weekly/*"));
+    }
+
+    @Test
+    void theDmarcLambdaPutsEventsOnTheActivityBusOnly() {
+        Template template = Template.fromStack(synthEmailStack("ci", ""));
+
+        var put = policyStatementWithSid(template, "PutDmarcNotice");
+        assertEquals("events:PutEvents", put.get("Action"));
+        assertEquals(
+                policyStatementWithSid(template, "PutActivityEvents").get("Resource"),
+                put.get("Resource"));
     }
 
     @Test

@@ -936,7 +936,7 @@ export function buildOperatorCopy({ kind, data = {}, address, environmentName, c
 }
 
 /** Kinds that go to the operator only: no customer address is looked up for them. */
-export const OPERATOR_ONLY_KINDS = new Set(["filing-fee-paid", "filing-fee-cap", "fee-dispute", "early-fraud-warning"]);
+export const OPERATOR_ONLY_KINDS = new Set(["filing-fee-paid", "filing-fee-cap", "fee-dispute", "early-fraud-warning", "dmarc-check"]);
 
 function poundsFromPence(pence) {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(Number(pence ?? 0) / 100);
@@ -956,18 +956,66 @@ function filingFeeCapSubject({ cap, threshold }) {
   return threshold < 1 ? `Filing fees at ${Math.round(threshold * 100)}% of the environment cap` : "Filing fee environment cap reached";
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The days a check covers, from its first instant to the instant after its last.
+function dayRange(from, to) {
+  const lastDay = new Date(new Date(to).getTime() - DAY_MS);
+  const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const [first, last] = [format.format(new Date(from)), format.format(lastDay)];
+  return first === last ? first : `${first} to ${last}`;
+}
+
+// Text a stranger wrote, on one line, with each address broken so that no mail client makes it a link.
+function unlinkedText(value) {
+  return String(value ?? "not given")
+    .replace(/[\p{C}\p{Z}]+/gu, " ")
+    .replace(/:\/\//g, "[:]//")
+    .replace(/(?<=[\p{L}\p{N}-])\.(?=[\p{L}\p{N}])/gu, "[.]")
+    .replace(/@/g, "[at]")
+    .trim();
+}
+
+function counted(count, singular, plural) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function unreadableReportRows({ unreadable, unreadableCount }) {
+  const rows = unreadable.flatMap((report, index) => [
+    { label: `Email ${index + 1}, sender`, value: unlinkedText(report.from) },
+    { label: "Date", value: unlinkedText(report.date) },
+    { label: "Subject", value: unlinkedText(report.subject) },
+    { label: "Error", value: unlinkedText(report.error) },
+  ]);
+  const unlisted = unreadableCount - unreadable.length;
+  return unlisted > 0 ? [...rows, { label: "Not listed", value: counted(unlisted, "more email", "more emails") }] : rows;
+}
+
+function buildDmarcNotice(data, environmentName) {
+  const subject = `DMARC: ${counted(data.unreadableCount, "report email", "report emails")} could not be read`;
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: subject,
+    intro: `Received ${dayRange(data.from, data.to)}. Anyone can write to the report address, so check a sender before you trust it.`,
+    rows: [{ label: "Environment", value: environmentName }, ...unreadableReportRows(data)],
+    reason: OPERATOR_REASON,
+  });
+}
+
 /**
- * Build a notice for the operator about a filing fee: a payment, a cap reached, a dispute or an
- * early fraud warning. The subject names no customer address, card or name.
+ * Build a notice for the operator about a filing fee (a payment, a cap reached, a dispute or an early
+ * fraud warning) or about the DMARC reports. The subject names no customer address, card or name.
  *
  * @param {Object} params
- * @param {"filing-fee-paid"|"filing-fee-cap"|"fee-dispute"|"early-fraud-warning"} params.kind
+ * @param {"filing-fee-paid"|"filing-fee-cap"|"fee-dispute"|"early-fraud-warning"|"dmarc-check"} params.kind
  * @param {Object} [params.data]
  * @param {string} [params.hashedSub]
  * @param {string} params.environmentName
  * @returns {{subject: string, text: string, html: string}}
  */
 export function buildOperatorNotice({ kind, data = {}, hashedSub, environmentName }) {
+  if (kind === "dmarc-check") return buildDmarcNotice(data, environmentName);
   const common = [
     { label: "Environment", value: environmentName },
     { label: "Account", value: accountReference(hashedSub) },
