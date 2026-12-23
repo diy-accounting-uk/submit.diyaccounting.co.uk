@@ -159,7 +159,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 
 ## Gates
 
-- Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict, split by tier, with the browser tier cut by Playwright's `--shard`. A later wave may branch before the gate ends, and takes the gate's fixes before it lands.
+- Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict, split by tier, with the browser tier cut by Playwright's `--shard`. A later wave may branch before the gate ends, and takes the gate's fixes before it lands. A worker runs its own gate in parts too, each with its own log (gates and unit, calc, four browser shards, infra), and a part that passed on the same head stands after a container restart: restarts stopped the runs of husky and kelp near their end on 2026-12-23.
 - Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. TD66 reaches every suite that calls HMRC, so W1 runs them all.
 - The submit set branch, on the laptop: the docker build; then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
 - The templates: `excel.sh --sweep` on each changed workbook before the spreadsheets push. It closes every open workbook, so the operator hears of it first.
