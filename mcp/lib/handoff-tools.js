@@ -6,15 +6,16 @@
 // - **Does:** prepareVatReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts and prepareCompanyTaxReturn in mcp/lib/handoff-tools.js derive the figures again from the loaded book and build the link to the form with them in the URL fragment as "#books=<base64url JSON>", after a query that names the assistant as the campaign source ("?utm_source=<client kind>&utm_medium=mcp"). They file nothing and call no service; the fragment never reaches a server. prepareVatPayment answers what a return leaves to pay, the link to the VAT liabilities page and HMRC's bank details with the 9-digit VAT registration number as the reference; it pays nothing.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `mcp/lib/handoff-tools.js:prepareVatReturn`; `mcp/lib/handoff-tools.js:prepareVatPayment`; `mcp/lib/handoff-tools.js:prepareMicroEntityAccounts`; `mcp/lib/handoff-tools.js:prepareSmallCompanyAccounts`; `mcp/lib/handoff-tools.js:prepareCompanyTaxReturn`; `mcp/lib/handoff-tools.js:handoffLink`
-// - **Files:** mcp/lib/handoff-tools.js, mcp/test/handoff-tools.test.js, mcp/lib/vat-payment-links.js, mcp/test/vat-payment.test.js, web/public/widgets/books-import.js
+// - **Files:** mcp/lib/handoff-tools.js, mcp/test/handoff-tools.test.js, mcp/lib/vat-payment-links.js, mcp/test/vat-payment.test.js, web/public/widgets/handoff-arrival.js, web/public/widgets/books-import.js
 // - **Keywords:** prepare_vat_return, prepare_micro_entity_accounts, prepare_small_company_accounts, prepare_company_tax_return, prepare_vat_payment, pay VAT, hand off, books fragment, form link, file in the browser
 // - **Related:** MCP-05
 // @end-capability
 
 // handoff-tools.js -- prepare_vat_return, prepare_micro_entity_accounts, prepare_small_company_accounts
 // and prepare_company_tax_return: the links that open each form with the figures filled in. The page
-// decodes the fragment in web/public/lib/auth-url-builder.js and fills the form in
-// web/public/widgets/books-import.js; this module writes what those two read.
+// decodes the fragment in web/public/lib/auth-url-builder.js, checks the figures in
+// web/public/widgets/handoff-arrival.js and fills the form in web/public/widgets/books-import.js; this
+// module writes what they read.
 
 import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-version.js";
 import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";

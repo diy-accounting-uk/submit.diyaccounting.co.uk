@@ -1301,7 +1301,7 @@
       const recordFill = (...fill) => {
         loaded = null;
         say("");
-        window.handoffArrival?.clear();
+        window.handoffArrival.clear();
         recordVatFill(...fill);
       };
       const ownPage = { fieldValue, setField, figureText, loadBundle, recordFill };
@@ -1340,9 +1340,7 @@
       }
       say(message);
       statusLine.dataset.nothingFilled = "true";
-      if (!bringIntoView || !options.onNothingFilled || !message) return;
-      const { top, bottom } = statusLine.getBoundingClientRect();
-      if (top < 0 || bottom > window.innerHeight) statusLine.scrollIntoView({ block: "center" });
+      if (bringIntoView && options.onNothingFilled && message) window.handoffArrival.bringIntoView(statusLine);
     }
 
     // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
@@ -1359,7 +1357,7 @@
       statusSaid += 1;
       delete statusLine.dataset.nothingFilled;
       const status = await filler.fill({ bundle, ...loaded, hooks: options });
-      window.handoffArrival?.clear();
+      window.handoffArrival.clear();
       refillWaits = false;
       return status;
     }
@@ -1478,6 +1476,13 @@
       }
     }
 
+    // The panel at the top leads to the card's line, so the line has its text and the page has opened the card first.
+    async function sayHandoffFilledNothing(message) {
+      window.handoffArrival.clear();
+      await sayNothingFilled(message);
+      if (statusLine.dataset.nothingFilled) window.handoffArrival.showNothingFilled(statusLine);
+    }
+
     // Figures a DIYA-GL page or an assistant's link sent: kept through sign-in in sessionStorage,
     // filled once the customer is signed in (and, on a company's form, once the company is looked
     // up), and dropped from storage once used or refused.
@@ -1493,8 +1498,7 @@
       } catch (error) {
         if (!(error instanceof HandoffProblem)) throw error;
         sessionStorage.removeItem(HANDOFF_KEY);
-        window.handoffArrival?.showNothingFilled(statusLine.id);
-        sayNothingFilled(
+        await sayHandoffFilledNothing(
           siteText(
             "widget.books-handoff-unusable",
             "The figures sent from your DIYA-GL book could not be used: {reason}. Nothing filled.",
@@ -1537,12 +1541,15 @@
       delete statusLine.dataset.nothingFilled;
       try {
         say(await filler.applyHandoff(handoff, options));
-      } catch (error) {
-        if (!(error instanceof Refusal)) throw error;
-        window.handoffArrival?.showNothingFilled(statusLine.id);
-        sayNothingFilled(error.message);
-      } finally {
         sessionStorage.removeItem(HANDOFF_KEY);
+      } catch (error) {
+        // A part of the page that did not load: the figures stay kept, and go in when the page loads again.
+        if (!(error instanceof Refusal)) {
+          window.handoffArrival.showNotPutIn();
+          throw error;
+        }
+        sessionStorage.removeItem(HANDOFF_KEY);
+        await sayHandoffFilledNothing(error.message);
       }
     }
     // A practice filing for a client sees that client's saved books; the chosen version is read as a dropped file is.

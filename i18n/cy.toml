@@ -37786,3 +37786,11 @@ cy = '''Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.'''
 [strings."widget.arrival-see-why"]
 hash = "f415ce5d69a2"
 cy = '''Gweld pam, a beth i’w wneud nesaf'''
+
+[strings."widget.arrival-not-put-in"]
+hash = "e8a6486d39f6"
+cy = '''Nid oedd modd rhoi’r ffigurau yn y ffurflen hon.'''
+
+[strings."widget.arrival-load-again"]
+hash = "1541db21ea8a"
+cy = '''Llwythwch y dudalen eto i’w rhoi i mewn.'''

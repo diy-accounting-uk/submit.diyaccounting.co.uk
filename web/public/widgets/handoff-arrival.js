@@ -328,25 +328,60 @@
     anchor().before(panel);
   }
 
-  /** Says at the top of the page that the figures filled nothing, with a link to the line that says why. */
-  function showNothingFilled(reasonId) {
+  // The panel for figures that did not go in: one line with a warning, and what to do about it.
+  function showWarning(text, next) {
     clear();
-    // The line stands in the form, which a visitor who is not signed in does not see.
-    if (!isSignedIn()) return;
     const panel = document.createElement("section");
     panel.id = "handoffArrival";
     panel.className = "handoff-arrival handoff-arrival--sample";
     panel.setAttribute("aria-label", siteText("widget.arrival-label", "Figures from your records"));
     const line = document.createElement("p");
     line.className = "handoff-arrival-next";
-    line.textContent = siteText("widget.arrival-nothing-filled", "The figures sent to this form filled nothing.");
-    const next = document.createElement("p");
-    const link = document.createElement("a");
-    link.href = `#${reasonId}`;
-    link.textContent = siteText("widget.arrival-see-why", "See why, and what to do next");
-    next.append(link);
-    panel.append(line, next);
+    line.textContent = text;
+    const nextLine = document.createElement("p");
+    nextLine.append(next);
+    panel.append(line, nextLine);
     anchor().before(panel);
+  }
+
+  /** Scrolls to a line that is off the screen, or under the cookie banner, which lies over the foot of it. */
+  function bringIntoView(line) {
+    const { top, bottom, height } = line.getBoundingClientRect();
+    const room = window.innerHeight - (document.getElementById("consent-banner")?.offsetHeight ?? 0);
+    // The page's scroll padding keeps the banner's height out of the middle. A line taller than the room shows its start.
+    if (top < 0 || bottom > room) line.scrollIntoView({ block: height > room ? "start" : "center" });
+  }
+
+  function linkTo(reasonLine) {
+    const link = document.createElement("a");
+    link.href = `#${reasonLine.id}`;
+    link.textContent = siteText("widget.arrival-see-why", "See why, and what to do next");
+    // The address stays as it is: a page with views of its own reads a new one as Back or Forward.
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      reasonLine.setAttribute("tabindex", "-1");
+      reasonLine.focus({ preventScroll: true });
+      bringIntoView(reasonLine);
+    });
+    return link;
+  }
+
+  /**
+   * Says at the top of the page that the figures filled nothing, with a link to the line that says why, or with the
+   * reason itself where that line cannot be seen: a form waits for the sign-in, its company or its tax year.
+   * @param {HTMLElement} reasonLine - the card's line, which holds the reason
+   */
+  function showNothingFilled(reasonLine) {
+    const reason = reasonLine.checkVisibility() ? linkTo(reasonLine) : reasonLine.textContent;
+    showWarning(siteText("widget.arrival-nothing-filled", "The figures sent to this form filled nothing."), reason);
+  }
+
+  /** Says that the figures are still to go in, because a part of the page did not load. */
+  function showNotPutIn() {
+    showWarning(
+      siteText("widget.arrival-not-put-in", "The figures could not be put in this form."),
+      siteText("widget.arrival-load-again", "Load the page again to put them in."),
+    );
   }
 
   /** Takes the panel away, once the form no longer holds the figures it names or has sent them. */
@@ -357,6 +392,8 @@
   window.handoffArrival = {
     show,
     showNothingFilled,
+    showNotPutIn,
+    bringIntoView,
     clear,
     parseHandoff,
     storedHandoff,

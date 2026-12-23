@@ -32,7 +32,7 @@ const CONTENT_TYPES = {
 const JUNE_QUARTER = { periodStart: "2025-04-01", periodEnd: "2025-06-30" };
 
 // The site signed in with an HMRC grant and a pass, the API answered here; answers the bodies of the returns sent.
-async function openVatForm(page, { language = "en", address = "" } = {}) {
+async function openVatForm(page, { language = "en", address = "", withoutBundle = false, asksConsent = false } = {}) {
   const sent = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -46,6 +46,7 @@ async function openVatForm(page, { language = "en", address = "" } = {}) {
       }
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
     }
+    if (withoutBundle && url.pathname.endsWith("/lib/books-bundle.js")) return route.abort();
     const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
     if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return route.fulfill({ status: 404, body: "Not found" });
     return route.fulfill({
@@ -54,9 +55,9 @@ async function openVatForm(page, { language = "en", address = "" } = {}) {
       body: fs.readFileSync(filePath),
     });
   });
+  if (!asksConsent) await page.addInitScript(() => localStorage.setItem("consent.analytics", "declined"));
   await page.addInitScript((siteLanguage) => {
     localStorage.setItem("siteLanguage", siteLanguage);
-    localStorage.setItem("consent.analytics", "declined");
     localStorage.setItem("cognitoIdToken", "test-id-token");
     localStorage.setItem("userInfo", JSON.stringify({ sub: "user1" }));
     sessionStorage.setItem("hmrcGrantId", "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f");
@@ -179,6 +180,51 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
     });
   }
 
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [320, 800],
+  ]) {
+    test(`the reason a chosen file filled nothing stands clear of the open cookie banner at ${width} pixels`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const packageBytes = await packageWithFlatRate("ltd", { rate: 12.5 });
+      await openVatForm(page, { asksConsent: true });
+      const banner = page.locator("#consent-banner");
+      await expect(banner).toBeVisible();
+      await enterPeriod(page, JUNE_QUARTER);
+      const status = page.locator("#booksImportStatus");
+      await expect(page.locator("#vatWorkbookPictureImage")).toBeVisible();
+      // The line's place, still empty, is on the screen and under the banner.
+      await status.evaluate((line) => line.scrollIntoView({ block: "center" }));
+      await page.evaluate(() => {
+        const line = document.getElementById("booksImportStatus").getBoundingClientRect();
+        window.scrollBy(0, line.top - (window.innerHeight - 20));
+      });
+      await page.locator("#booksImportFile").setInputFiles({ name: "package.zip", mimeType: "application/zip", buffer: packageBytes });
+      await expect(status).toContainText("Choose the sheet VATQtr1");
+      const bottomOf = (locator) => locator.evaluate((node) => node.getBoundingClientRect());
+      await expect.poll(async () => (await bottomOf(status)).bottom <= (await bottomOf(banner)).top).toBe(true);
+      expect((await bottomOf(status)).top).toBeGreaterThanOrEqual(0);
+    });
+  }
+
+  test("the reason stands clear of the banner when the screen could hold it only under the banner", async ({ page }) => {
+    await openVatForm(page, { asksConsent: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator("#consent-banner")).toBeVisible();
+    const clear = await page.evaluate(() => {
+      const line = document.getElementById("booksImportStatus");
+      const banner = document.getElementById("consent-banner");
+      line.textContent = "One line. Nothing filled.";
+      line.scrollIntoView({ block: "center" });
+      window.scrollBy(0, line.getBoundingClientRect().bottom - (window.innerHeight - 10));
+      const wasUnder = line.getBoundingClientRect().bottom > banner.getBoundingClientRect().top;
+      window.handoffArrival.bringIntoView(line);
+      return [wasUnder, line.getBoundingClientRect().bottom <= banner.getBoundingClientRect().top];
+    });
+    expect(clear).toEqual([true, true]);
+  });
+
   test("the VAT workbook alone on the first card says the same, before a period is chosen too", async ({ page }) => {
     const workbook = await workbookOf(await packageWithFlatRate("ltd", { rate: 12.5 }), "Vatreturns.xlsx");
     await openVatForm(page);
@@ -217,6 +263,26 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       await expect(note).toHaveText("");
     });
   }
+
+  test("a link whose DIYA-GL book needs the books bundle, which does not load, says to load the page again", async ({ page }) => {
+    const { book, lines } = loadDiyaGlData(BOOK_DIR);
+    const carried = { format: "diya-gl", version: 1, product: "ltd", book: withFlatRateScheme(book), lines: lines.slice(0, 3) };
+    const names = ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod", "totalValueSalesExVAT", "totalValuePurchasesExVAT"];
+    const figures = Object.fromEntries([...names, "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"].map((field) => [field, 1]));
+    const link = {
+      kind: "vat",
+      sourceFileName: "harbour.diya-gl.zip",
+      packageVersion: "1.0.0",
+      period: JUNE_QUARTER,
+      product: "ltd",
+      figures,
+    };
+    const bookDeflated = deflateRawSync(Buffer.from(JSON.stringify(carried), "utf8")).toString("base64url");
+    await openVatForm(page, { address: handoffAddress({ ...link, bookDeflated }), withoutBundle: true });
+    await expect(page.locator("#handoffArrival")).toContainText("Load the page again to put them in.");
+    await expect(page.locator("#handoffArrival")).not.toContainText("file it");
+    await expectNothingFilled(page);
+  });
 
   for (const [language, words, nothing] of [
     ["en", "These records use the VAT Flat Rate Scheme", "The figures sent to this form filled nothing."],

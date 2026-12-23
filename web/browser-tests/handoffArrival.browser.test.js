@@ -274,16 +274,94 @@ test.describe("the figures a page received, named at the top", () => {
     await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText("Mewngofnodwch i’w gwirio a’i ffeilio.");
   });
 
-  test("figures for another kind of filing show no panel, and neither do figures that cannot be used", async ({ page }) => {
+  for (const { name, page: pagePath, handoff } of KINDS) {
+    const waits = ["ct600", "micro-entity-accounts", "small-company-accounts", "itsa-annual"].includes(handoff.kind);
+    test(`a damaged link to the ${name} page ${waits ? "says why in the panel, because the form waits" : "leads to the reason in the form"}`, async ({
+      page,
+    }) => {
+      await serveSite(page);
+      await page.addInitScript(() => localStorage.setItem("cognitoIdToken", "mock-id-token"));
+      await page.goto(`${SITE}${pagePath}#books=not%20encoded!`, { waitUntil: "load" });
+      const panel = page.locator("#handoffArrival");
+      await expect(panel).toContainText("The figures sent to this form filled nothing.");
+      if (waits) {
+        await expect(page.locator("#booksImportStatus")).toBeHidden();
+        await expect(panel).toContainText("could not be used");
+        await expect(panel.getByRole("link")).toHaveCount(0);
+      } else {
+        await panel.getByRole("link", { name: "See why, and what to do next" }).click();
+        await expect(page.locator("#booksImportStatus")).toBeInViewport({ ratio: 0.99 });
+        await expect(page.locator("#booksImportStatus")).toContainText("could not be used");
+        await expect(page.locator("#booksImportStatus")).toBeFocused();
+        expect(new URL(page.url()).hash).toBe("");
+      }
+    });
+  }
+
+  test("when the script that fills the form does not load, the panel says to load the page again, which puts the figures in", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await page.addInitScript(() => localStorage.setItem("cognitoIdToken", "mock-id-token"));
+    await page.route("**/lib/vat-fill.js", (route) => route.abort());
+    await page.goto(SITE + KINDS[0].page + fragmentOf(KINDS[0].handoff), { waitUntil: "load" });
+    const panel = page.locator("#handoffArrival");
+    await expect(panel).toContainText("The figures could not be put in this form.");
+    await expect(panel).toContainText("Load the page again to put them in.");
+    await expect(panel).not.toContainText("file it");
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
+
+    await page.unroute("**/lib/vat-fill.js");
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("#vatDueSales")).toHaveValue("2,304.50");
+    await expect(panel).toContainText(KINDS[0].signedIn);
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
+  });
+
+  test("on the Company Tax form the link to the reason keeps the form on the screen and the address as it is", async ({ page }) => {
+    await serveSite(page);
+    await page.addInitScript(() => localStorage.setItem("cognitoIdToken", "mock-id-token"));
+    await page.goto(`${SITE}/companies-house/fileCompanyTaxReturn.html`, { waitUntil: "load" });
+    await expect(page.locator("#booksImportStatus")).toBeAttached();
+    // The form as it stands once the company is looked up, with a line that says why the figures filled nothing.
+    await page.evaluate(() => {
+      document.getElementById("companyView").style.display = "none";
+      document.getElementById("formView").style.display = "block";
+      const line = document.getElementById("booksImportStatus");
+      line.textContent = "The figures are for another period. Nothing filled.";
+      window.handoffArrival.showNothingFilled(line);
+    });
+    const address = page.url();
+    await page.locator("#handoffArrival").getByRole("link", { name: "See why, and what to do next" }).click();
+    await expect(page.locator("#booksImportStatus")).toBeFocused();
+    await expect(page.locator("#booksImportStatus")).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator("#formView")).toBeVisible();
+    await expect(page.locator("#companyView")).toBeHidden();
+    expect(page.url()).toBe(address);
+  });
+
+  test("figures for another kind of filing show no panel", async ({ page }) => {
     await serveSite(page);
     await page.goto(SITE + "/hmrc/itsa/selfEmploymentPeriod.html" + fragmentOf(KINDS[0].handoff), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#signedOutPanel")).toBeVisible();
     await expect(page.locator("#handoffArrival")).toHaveCount(0);
-
-    await page.goto(SITE + "/hmrc/vat/submitVat.html#books=not%20encoded!", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("#signedOutPanel")).toBeVisible();
-    await expect(page.locator("#handoffArrival")).toHaveCount(0);
   });
+
+  for (const [language, prefix, words] of [
+    ["en", "", ["The figures sent to this form filled nothing.", "could not be used"]],
+    ["cy", "/cy", ["Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim."]],
+  ]) {
+    test(`a visitor who is not signed in reads why a damaged link filled nothing, above the sign-in (${language})`, async ({ page }) => {
+      await serveSite(page);
+      await page.addInitScript((siteLanguage) => localStorage.setItem("siteLanguage", siteLanguage), language);
+      await page.goto(`${SITE}${prefix}/hmrc/vat/submitVat.html#books=not%20encoded!`, { waitUntil: "load" });
+      await expect(page.locator("#signedOutPanel")).toBeVisible();
+      const panel = page.locator("#handoffArrival");
+      for (const text of words) await expect(panel).toContainText(text);
+      await expect(panel.getByRole("link")).toHaveCount(0);
+      expect(await followingId(page)).toBe("signedOutPanel");
+    });
+  }
 
   for (const width of [1440, 390, 320]) {
     for (const scheme of ["light", "dark"]) {
