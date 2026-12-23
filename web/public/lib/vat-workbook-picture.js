@@ -5,8 +5,8 @@
 // The picture beside the VAT form's load button: the quarter tab of the DIY Accounting VAT workbook
 // with the cells of the return's boxes framed, for Self Employed (Vat.xlsx) or Company
 // (Vatreturns.xlsx). Two buttons switch the product; a fill from a spreadsheet switches it to the
-// product the spreadsheet is. The inline picture is 480 pixels wide; a press opens the 980 pixel
-// picture in a dialog, where its labels read at about the size of body text.
+// product the spreadsheet is. The word "Example" stands over the picture, because its figures are a
+// sample's. A press on the inline picture opens the full-size one in a dialog.
 
 const IMAGES = new URL("../images/spreadsheets/", import.meta.url);
 
@@ -16,10 +16,11 @@ function siteText(id, english, values) {
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 }
 
-// The size of each picture, so the page keeps its layout while a picture loads.
+// The width and height of each picture, in the order of a shot's files: the inline one, then the
+// full-size one. The page keeps its layout while a picture loads.
 const PICTURE_SIZES = {
-  se: { 480: [480, 316], 980: [980, 644] },
-  ltd: { 480: [480, 385], 980: [980, 786] },
+  se: { inline: [480, 316], full: [980, 644] },
+  ltd: { inline: [480, 385], full: [980, 786] },
 };
 
 const PRODUCTS = {
@@ -96,6 +97,8 @@ export async function mountVatWorkbookPicture(anchor, { periodEnd } = {}) {
     { "type": "button", "id": "vatWorkbookPictureOpen", "class": "workbook-picture__open", "aria-haspopup": "dialog" },
     inline,
   );
+  const exampleLabel = () => element("p", { class: "workbook-picture__example" }, siteText("vat.picture-example", "Example"));
+  const frame = element("div", { class: "workbook-picture__frame" }, exampleLabel(), openButton);
   const caption = element("figcaption", { id: "vatWorkbookPictureCaption", class: "hint" });
   const large = element("img", { id: "vatWorkbookPictureLarge", decoding: "async" });
   const closeButton = element(
@@ -110,11 +113,12 @@ export async function mountVatWorkbookPicture(anchor, { periodEnd } = {}) {
     element(
       "div",
       { "class": "workbook-picture__scroll", "tabindex": "0", "role": "region", "aria-labelledby": "vatWorkbookPictureDialogHeading" },
+      exampleLabel(),
       large,
     ),
     closeButton,
   );
-  const figure = element("figure", { id: "vatWorkbookPicture", class: "workbook-picture" }, productSwitch, openButton, caption, dialog);
+  const figure = element("figure", { id: "vatWorkbookPicture", class: "workbook-picture" }, productSwitch, frame, caption, dialog);
 
   function render() {
     const { product } = shown;
@@ -122,10 +126,11 @@ export async function mountVatWorkbookPicture(anchor, { periodEnd } = {}) {
     const shot = shotFor(shotsOf[product].shots, shown.periodEnd);
     const [small, big] = shot.files.map((file) => new URL(file, IMAGES).pathname);
     const alt = PRODUCTS[product].alt(shot.sheet, workbook);
-    const [[smallWidth, smallHeight], [bigWidth, bigHeight]] = [PICTURE_SIZES[product][480], PICTURE_SIZES[product][980]];
+    const [smallWidth, smallHeight] = PICTURE_SIZES[product].inline;
+    const [bigWidth, bigHeight] = PICTURE_SIZES[product].full;
     Object.entries({
       src: small,
-      srcset: `${small} 480w, ${big} 980w`,
+      srcset: `${small} ${smallWidth}w, ${big} ${bigWidth}w`,
       sizes: "(min-width: 30rem) 20rem, 100vw",
       alt,
       width: smallWidth,

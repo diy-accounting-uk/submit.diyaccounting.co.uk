@@ -372,7 +372,7 @@
           "keyWord": "File",
           "frame": { "rows": [0, 980] }
         },
-        { "action": "await", "until": "#booksImportStatus:has-text('for the period')", "label": "Filling the nine boxes" },
+        { "action": "await", "until": "#vatLoadedLine:not(:empty)", "label": "Filling the nine boxes" },
         {
           "action": "testScenario",
           "value": "QUARTERLY_2026_Q3_OPEN",

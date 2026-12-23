@@ -116,7 +116,20 @@
               book (one business's sales, purchases and bank lines), or enter the quarter's totals in Accounting, which makes a DIYA-GL book
               from them.
             </p>
-            <div class="vat-routes">
+            <div class="vat-loaded">
+              <p id="vatLoadedLine" class="vat-loaded__line" role="status"></p>
+              <button
+                type="button"
+                id="vatChangeSourceButton"
+                class="secondary-button"
+                aria-expanded="false"
+                aria-controls="vatRoutes"
+                hidden
+              >
+                Change the source
+              </button>
+            </div>
+            <div id="vatRoutes" class="vat-routes">
               <section class="vat-route-card vat-route-card--records" aria-label="Your DIY Accounting spreadsheet">
                 <div id="booksImport"></div>
               </section>
