@@ -64,6 +64,8 @@
     <main id="mainContent">
       <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
 
+      <p id="continueToForm" class="continue-to-form" hidden></p>
+
       <div id="loadingSpinner" class="spinner" hidden></div>
 
       <div class="form-container">
@@ -90,6 +92,28 @@
             <!-- generated:bundle-list:start -->
             <!-- generated:bundle-list:end -->
           </div>
+          <details id="totalsHelp" class="page-fold totals-help" open>
+            <summary data-i18n="bundles.do-you-have-only-the-quarter-782cd7">Ai dim ond cyfansymiau’r chwarter sydd gennych?</summary>
+            <p data-i18n="bundles.you-can-file-a-vat-return-3d4dd0">
+              Gallwch gyflwyno Ffurflen TAW o gyfansymiau, heb daenlen. Ar y ffurflen TAW, dewiswch Rhowch eich ffigurau. Rhowch gyfanswm
+              net a chyfanswm TAW ym mhob rhes sy’n berthnasol:
+            </p>
+            <dl class="totals-help__rows">
+              <dt data-i18n="bundles.all-uk-sales-87dc22">Holl werthiannau’r DU (All UK sales)</dt>
+              <dd data-i18n="bundles.sales-to-customers-in-the-uk-e0b997">Gwerthiannau i gwsmeriaid yn y DU.</dd>
+              <dt data-i18n="bundles.all-eu-sales-a51edc">Holl werthiannau’r UE (All EU sales)</dt>
+              <dd data-i18n="bundles.sales-to-customers-in-eu-member-afec38">Gwerthiannau i gwsmeriaid yn aelod-wladwriaethau’r UE.</dd>
+              <dt data-i18n="bundles.all-uk-costs-2c9aa5">Holl gostau’r DU (All UK costs)</dt>
+              <dd data-i18n="bundles.purchases-and-expenses-from-uk-suppliers-677109">Pryniannau a threuliau gan gyflenwyr yn y DU.</dd>
+              <dt data-i18n="bundles.all-eu-costs-0901e8">Holl gostau’r UE (All EU costs)</dt>
+              <dd data-i18n="bundles.purchases-from-suppliers-in-eu-member-1a6ef8">
+                Pryniannau gan gyflenwyr yn aelod-wladwriaethau’r UE.
+              </dd>
+            </dl>
+            <p data-i18n="bundles.the-nine-boxes-of-the-return-03a4a5">
+              Mae naw blwch y Ffurflen TAW yn cael eu llenwi o’r cyfansymiau hyn.
+            </p>
+          </details>
         </div>
 
         <div class="bundles-section">
@@ -254,6 +278,7 @@
     <script src="../lib/qrcode.min.js"></script>
     <script src="../lib/pass-card.js"></script>
     <script src="../lib/guard-once.js"></script>
+    <script src="../lib/post-login-redirect.js"></script>
     <script src="../bundles.page.js"></script>
   </body>
 </html>

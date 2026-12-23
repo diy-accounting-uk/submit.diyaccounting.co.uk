@@ -110,7 +110,10 @@ async function expectPassNeeded(page) {
   const message = page.locator("#statusMessagesContainer .status-message.status-error");
   await expect(message).toContainText("You need a pass to submit a VAT return");
   await expect(message).toContainText("Nothing has been sent to HMRC.");
-  await expect(message.getByRole("link", { name: "Get a day pass" })).toHaveAttribute("href", "/bundles.html");
+  await expect(message.getByRole("link", { name: "Get a day pass" })).toHaveAttribute(
+    "href",
+    "/bundles.html?next=%2Fhmrc%2Fvat%2FsubmitVat.html",
+  );
 }
 
 test.describe("VAT return period check after the HMRC sign-in", () => {
@@ -226,7 +229,10 @@ test.describe("VAT return pass check", () => {
 
     const status = page.locator("#obligationStatus");
     await expect(status).toContainText("You need a pass to read your open VAT periods from HMRC");
-    await expect(status.getByRole("link", { name: "Get a day pass" })).toHaveAttribute("href", "/bundles.html");
+    await expect(status.getByRole("link", { name: "Get a day pass" })).toHaveAttribute(
+      "href",
+      "/bundles.html?next=%2Fhmrc%2Fvat%2FsubmitVat.html",
+    );
     expect(hmrcRequests).toEqual([]);
   });
 

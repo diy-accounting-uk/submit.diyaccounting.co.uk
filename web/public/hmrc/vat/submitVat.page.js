@@ -900,8 +900,11 @@ function returnSentText(error) {
   return siteText("vat-submit.failure-sent-refused", "HMRC did not take the return. Nothing was filed.");
 }
 
+// The Bundles page takes this form's path as next and offers the way back. The form's draft in this
+// tab keeps the period and the figures, so the address carries no VAT number.
 function bundlesPageHref() {
-  return window.siteLanguage?.chrome() === "cy" ? "/cy/bundles.html" : "/bundles.html";
+  const page = window.siteLanguage?.chrome() === "cy" ? "/cy/bundles.html" : "/bundles.html";
+  return `${page}?${new URLSearchParams({ next: window.location.pathname })}`;
 }
 
 function isBundleRefusal(error) {

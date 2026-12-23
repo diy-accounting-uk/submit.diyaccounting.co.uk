@@ -14,6 +14,67 @@ const siteText = (id, english, values) =>
 const unknownError = () => siteText("bundles.unknown-error", "Unknown error");
 const manageSubscriptionText = () => siteText("bundles.manage-subscription", "Manage Subscription");
 
+// A form sends the reader here with its path as next, and gets them back once they hold a bundle that
+// opens it. The path is untrusted: only one that postLoginRedirectTarget accepts, a path on this site, is kept.
+const NEXT_FORM_KEY = "bundlesNextForm";
+const FORM_CONTINUE_TEXT = {
+  "/hmrc/vat/submitVat.html": () => siteText("bundles.continue-submit-vat", "Continue to Submit VAT return"),
+};
+const formPathOnThisSite = (path) => (path && window.postLoginRedirectTarget?.(path) === path ? path : "");
+const englishPath = (path) => path.split(/[?#]/)[0].replace(/^\/cy\//, "/");
+
+const __nextForm = readNextForm();
+
+// Stripe's return address carries no next, so the trip to the checkout keeps it in this tab.
+function readNextForm() {
+  const url = new URL(window.location.href);
+  const fromAddress = formPathOnThisSite(url.searchParams.get("next"));
+  if (fromAddress || !url.searchParams.has("checkout")) return fromAddress;
+  try {
+    const kept = formPathOnThisSite(sessionStorage.getItem(NEXT_FORM_KEY));
+    sessionStorage.removeItem(NEXT_FORM_KEY);
+    if (kept) {
+      url.searchParams.set("next", kept);
+      window.history.replaceState(null, "", url);
+    }
+    return kept;
+  } catch {
+    return "";
+  }
+}
+
+function keepNextFormForCheckout() {
+  try {
+    if (__nextForm) sessionStorage.setItem(NEXT_FORM_KEY, __nextForm);
+    else sessionStorage.removeItem(NEXT_FORM_KEY);
+  } catch {}
+}
+
+// The pass form sends the reader to the pass page, which reads next too.
+if (__nextForm) {
+  const nextField = document.createElement("input");
+  Object.assign(nextField, { type: "hidden", name: "next", value: __nextForm });
+  document.getElementById("passEntryForm")?.append(nextField);
+}
+
+// Whether a bundle opens the form, itself or through a bundle it includes. A form that the catalogue lists under no activity opens with any.
+function bundleOpensNextForm(bundleId) {
+  const activities = (__catalogueData?.activities || []).filter((a) => (a.paths || []).includes(englishPath(__nextForm).slice(1)));
+  if (activities.length === 0) return true;
+  const held = [bundleId, ...(__aggregates ? __aggregates.includedBundleIds(__catalogueData, bundleId) : [])];
+  return activities.some((a) => (a.bundles || []).some((id) => held.includes(id)));
+}
+
+function offerNextForm(bundleIds) {
+  const holder = document.getElementById("continueToForm");
+  if (!__nextForm || !holder || !holder.hidden || !bundleIds.some(bundleOpensNextForm)) return;
+  const name = FORM_CONTINUE_TEXT[englishPath(__nextForm)]?.() ?? siteText("bundles.continue-to-form", "Continue");
+  const link = domEl("a", { id: "continueToFormLink", class: "btn", href: __nextForm }, name);
+  holder.replaceChildren(link);
+  holder.hidden = false;
+  link.focus();
+}
+
 // The Welsh of each listed bundle's catalogue description, keyed by the catalogue's English. A
 // description the catalogue has since changed is not in this map and shows as the catalogue writes it.
 const BUNDLE_DESCRIPTIONS = {
@@ -278,6 +339,7 @@ async function requestBundle(bundleId, bundleName, qualifiers = {}) {
         } catch {}
         // Notify developer mode toggle to refresh
         window.dispatchEvent(new CustomEvent("bundle-changed"));
+        offerNextForm([bundleId]);
         return true;
       } else {
         showStatus(siteText("bundles.request-unexpected", "Bundle {id} request failed: unexpected response", { id: bundleId }), "error");
@@ -574,6 +636,7 @@ async function askStripeForCheckout(btn) {
     });
   }
 
+  keepNextFormForCheckout();
   const { goToStripe } = await import("/lib/stripe-checkout.js");
   return goToStripe("bundleCheckout", {
     headers: window.siteLanguage && window.siteLanguage.current() === "cy" ? { "X-Site-Language": "cy" } : {},
@@ -619,6 +682,17 @@ function isListedInCurrentEnvironment(b) {
   return __catalogService.isBundleShown(b, __currentEnv, __viewer);
 }
 
+// The help for a person who has only totals stands under the card of the first bundle that files a VAT return.
+const totalsHelp = document.getElementById("totalsHelp");
+function placeTotalsHelp(container) {
+  if (!totalsHelp) return;
+  const vatBundles = (__catalogueData.activities || []).find((a) => a.id === "submit-vat")?.bundles || [];
+  const vatCard = Array.from(container.children).find((card) =>
+    vatBundles.includes(card.querySelector("[data-bundle-id]")?.getAttribute("data-bundle-id")),
+  );
+  if (vatCard) vatCard.after(totalsHelp);
+}
+
 // --- render catalogue bundles (reusable, reads from __catalogueData)
 function renderCatalogueBundles() {
   const container = document.getElementById("catalogBundles");
@@ -645,6 +719,7 @@ function renderCatalogueBundles() {
     .sort((a, b) => (a.allocation === "on-request") - (b.allocation === "on-request"))
     .map(cardEl);
   container.replaceChildren(...(cards.length > 0 ? cards : [messageEl(siteText("bundles.no-bundles", "No bundles available."))]));
+  placeTotalsHelp(container);
   updateBundleStatus();
 }
 
@@ -1747,10 +1822,13 @@ function initPage() {
       } catch {}
       window.dispatchEvent(new CustomEvent("bundle-changed"));
     };
+    const offerNextFormWhenHeld = async () => {
+      await __catalogueReady;
+      offerNextForm(__fullBundleData.filter((b) => b.allocated).map((b) => b.bundleId));
+    };
     // First attempt immediately, then retry after 3s if bundle not yet granted by webhook
-    refreshBundles().then(() => {
-      setTimeout(refreshBundles, 3000);
-    });
+    const refreshThenOffer = () => refreshBundles().then(offerNextFormWhenHeld);
+    refreshThenOffer().then(() => setTimeout(refreshThenOffer, 3000));
   } else if (checkoutResult === "canceled") {
     showStatus(siteText("bundles.checkout-canceled", "Checkout was canceled. You can try again when you're ready."), "info");
     const url = new URL(window.location);

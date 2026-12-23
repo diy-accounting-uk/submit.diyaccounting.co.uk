@@ -56,6 +56,8 @@
     <main id="mainContent">
       <div id="statusMessagesContainer" role="status" aria-live="polite"></div>
 
+      <p id="continueToForm" class="continue-to-form" hidden></p>
+
       <div id="loadingSpinner" class="spinner" hidden></div>
 
       <div class="form-container">
@@ -80,6 +82,24 @@
             <!-- generated:bundle-list:start -->
             <!-- generated:bundle-list:end -->
           </div>
+          <details id="totalsHelp" class="page-fold totals-help" open>
+            <summary>Do you have only the quarter's totals?</summary>
+            <p>
+              You can file a VAT return from totals, with no spreadsheet. On the VAT form, choose Enter your figures. Enter a net total and
+              a VAT total in each row that applies:
+            </p>
+            <dl class="totals-help__rows">
+              <dt>All UK sales</dt>
+              <dd>Sales to customers in the UK.</dd>
+              <dt>All EU sales</dt>
+              <dd>Sales to customers in EU member states.</dd>
+              <dt>All UK costs</dt>
+              <dd>Purchases and expenses from UK suppliers.</dd>
+              <dt>All EU costs</dt>
+              <dd>Purchases from suppliers in EU member states.</dd>
+            </dl>
+            <p>The nine boxes of the return fill from these totals.</p>
+          </details>
         </div>
 
         <div class="bundles-section">
@@ -195,6 +215,7 @@
     <script src="lib/qrcode.min.js"></script>
     <script src="lib/pass-card.js"></script>
     <script src="lib/guard-once.js"></script>
+    <script src="lib/post-login-redirect.js"></script>
     <script src="bundles.page.js"></script>
   </body>
 </html>

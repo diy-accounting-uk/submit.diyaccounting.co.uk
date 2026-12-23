@@ -26,5 +26,26 @@ describe("post-login-redirect", () => {
     expect(window.postLoginRedirectTarget("https://evil.example/")).toBe("/");
     expect(window.postLoginRedirectTarget("bundles.html")).toBe("/");
     expect(window.postLoginRedirectTarget(null)).toBe("/");
+    expect(window.postLoginRedirectTarget("javascript:alert(1)")).toBe("/");
+  });
+
+  it("sends a path that a browser or a proxy would read as another host to the home page", () => {
+    for (const path of [
+      "/\t/evil.example",
+      "/\n/evil.example",
+      "\t//evil.example",
+      "/%2Fevil.example",
+      "/%2f%2fevil.example",
+      "/%5Cevil.example",
+      "/bundles\\..\\evil.html",
+    ]) {
+      expect(window.postLoginRedirectTarget(path)).toBe("/");
+    }
+  });
+
+  it("keeps a query that carries an encoded path", () => {
+    expect(window.postLoginRedirectTarget("/bundles.html?next=%2Fhmrc%2Fvat%2FsubmitVat.html")).toBe(
+      "/bundles.html?next=%2Fhmrc%2Fvat%2FsubmitVat.html",
+    );
   });
 });

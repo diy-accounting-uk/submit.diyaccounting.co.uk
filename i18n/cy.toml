@@ -37550,3 +37550,55 @@ cy = '''I ffeilio Ffurflen TAW o’ch pecyn, gweler <a href="vat-return-from-a-s
 [strings."help.at-the-end-of-the-year-769b69"]
 hash = "769b6951f7ab"
 cy = '''Ar ddiwedd y flwyddyn, dechreuwch weithlyfr y flwyddyn nesaf: <a href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-next-year" target="_blank" rel="noopener">Self Employed</a> (yn Saesneg), <a href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-next-year" target="_blank" rel="noopener">Company</a> (yn Saesneg) neu <a href="https://spreadsheets.diyaccounting.co.uk/guides/taxi.html#taxi-next-year" target="_blank" rel="noopener">Taxi Driver</a> (yn Saesneg).'''
+
+[strings."bundles.do-you-have-only-the-quarter-782cd7"]
+hash = "782cd7a84fac"
+cy = '''Ai dim ond cyfansymiau’r chwarter sydd gennych?'''
+
+[strings."bundles.you-can-file-a-vat-return-3d4dd0"]
+hash = "3d4dd094c807"
+cy = '''Gallwch gyflwyno Ffurflen TAW o gyfansymiau, heb daenlen. Ar y ffurflen TAW, dewiswch Rhowch eich ffigurau. Rhowch gyfanswm net a chyfanswm TAW ym mhob rhes sy’n berthnasol:'''
+
+[strings."bundles.all-uk-sales-87dc22"]
+hash = "87dc226ad084"
+cy = '''Holl werthiannau’r DU (All UK sales)'''
+
+[strings."bundles.sales-to-customers-in-the-uk-e0b997"]
+hash = "e0b99798035c"
+cy = '''Gwerthiannau i gwsmeriaid yn y DU.'''
+
+[strings."bundles.all-eu-sales-a51edc"]
+hash = "a51edced6214"
+cy = '''Holl werthiannau’r UE (All EU sales)'''
+
+[strings."bundles.sales-to-customers-in-eu-member-afec38"]
+hash = "afec38ee6cd2"
+cy = '''Gwerthiannau i gwsmeriaid yn aelod-wladwriaethau’r UE.'''
+
+[strings."bundles.all-uk-costs-2c9aa5"]
+hash = "2c9aa5ceadc5"
+cy = '''Holl gostau’r DU (All UK costs)'''
+
+[strings."bundles.purchases-and-expenses-from-uk-suppliers-677109"]
+hash = "677109a08e34"
+cy = '''Pryniannau a threuliau gan gyflenwyr yn y DU.'''
+
+[strings."bundles.all-eu-costs-0901e8"]
+hash = "0901e8788c38"
+cy = '''Holl gostau’r UE (All EU costs)'''
+
+[strings."bundles.purchases-from-suppliers-in-eu-member-1a6ef8"]
+hash = "1a6ef879344e"
+cy = '''Pryniannau gan gyflenwyr yn aelod-wladwriaethau’r UE.'''
+
+[strings."bundles.the-nine-boxes-of-the-return-03a4a5"]
+hash = "03a4a5a46009"
+cy = '''Mae naw blwch y Ffurflen TAW yn cael eu llenwi o’r cyfansymiau hyn.'''
+
+[strings."bundles.continue-submit-vat"]
+hash = "34a1d52d4baf"
+cy = '''Parhau i Gyflwyno Ffurflen TAW'''
+
+[strings."bundles.continue-to-form"]
+hash = "31fbef162594"
+cy = '''Parhau'''

@@ -147,6 +147,8 @@ window.WELSH_TEXT = {
   "bundles.checkout-canceled": "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
   "bundles.checkout-success": "Mae’r tanysgrifiad yn weithredol! Mae eich Bundle wedi’i ychwanegu.",
   "bundles.config-set-note": "Wedi’i osod ar gyfer eich cyfrif gan DIY Accounting",
+  "bundles.continue-submit-vat": "Parhau i Gyflwyno Ffurflen TAW",
+  "bundles.continue-to-form": "Parhau",
   "bundles.day-pass-note": "Un diwrnod, dim cerdyn. I ddal ati i ffeilio ar ôl heddiw, dewiswch gynllun uchod.",
   "bundles.delete-selected-count": "Dileu’r rhai a ddewiswyd ({count})",
   "bundles.delete-selected-d2ab5d": "Dileu’r rhai a ddewiswyd",
