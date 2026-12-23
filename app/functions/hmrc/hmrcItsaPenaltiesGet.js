@@ -195,7 +195,7 @@ export async function ingestHandler(event) {
       if (persistedRequest.status === "completed") {
         result = persistedRequest.data;
       } else if (persistedRequest.status === "failed") {
-        throw new asyncApiServices.RequestFailedError(persistedRequest.data);
+        throw asyncApiServices.storedFailureError(persistedRequest.data);
       }
       // If processing, result stays null and we skip initiation
     } else {
@@ -248,6 +248,8 @@ export async function ingestHandler(event) {
       result = await asyncApiServices.check({ userId: userSub, requestId, tableName: asyncRequestsTableName });
     }
   } catch (error) {
+    const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+    if (storedAnswer) return storedAnswer;
     if (error instanceof asyncApiServices.RequestFailedError) {
       result = error.data;
     } else {

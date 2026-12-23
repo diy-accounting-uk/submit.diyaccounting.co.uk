@@ -288,7 +288,7 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
     try {
       const persisted = isInitialRequest ? null : await getAsyncRequest(userSub, requestId, tableName);
       if (persisted?.status === "completed") result = persisted.data;
-      else if (persisted?.status === "failed") throw new asyncApiServices.RequestFailedError(persisted.data);
+      else if (persisted?.status === "failed") throw asyncApiServices.storedFailureError(persisted.data);
       else if (!persisted) {
         result = await asyncApiServices.initiateProcessing({
           processor: send,
@@ -306,8 +306,9 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
       if (!result && waitTimeMs > 0) result = await asyncApiServices.wait({ userId: userSub, requestId, waitTimeMs, tableName });
       if (!result) result = await asyncApiServices.check({ userId: userSub, requestId, tableName });
     } catch (error) {
-      // A failure stored without HMRC's answer is our worker's own, so the caller gets an error, not another 202.
-      if (error instanceof asyncApiServices.RequestFailedError && error.data?.hmrcResponse) {
+      const storedAnswer = asyncApiServices.storedFailureAnswer({ error, request, requestId, responseHeaders });
+      if (storedAnswer) return storedAnswer;
+      if (error instanceof asyncApiServices.RequestFailedError) {
         result = error.data;
       } else {
         logger.error({ message: "Unexpected error in an Income Tax add-on request", error: error.message, stack: error.stack });
