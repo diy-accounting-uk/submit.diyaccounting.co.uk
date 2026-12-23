@@ -12,23 +12,11 @@
 
 // Usage: node scripts/build-go-links.mjs   (npm run build:go-links)
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import prettier from "prettier";
-import { escapeHtml } from "./page-markers.mjs";
+import { loadPublishList, renderShortLinkPage, uniqueVideos, writeShortLinkPage } from "./lib/video/shortLinkPage.mjs";
 import { taggedLink, SUBMIT_ORIGIN } from "./lib/video/youtubeMetadata.js";
 import { goPath } from "./lib/video/engagement.js";
 import { GO_LINK_OTHER_HOSTS } from "../web/public/lib/go-link.js";
-import { GROUP_LABELS } from "../web/public/widgets/video-pages.js";
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const PUBLISH_LIST_PATH = join(ROOT, "web", "public", "videos", "publish.json");
-export const GO_PAGE_PATH = join(ROOT, "web", "public", "go", "index.html");
-
-export function loadPublishList(path = PUBLISH_LIST_PATH) {
-  return JSON.parse(readFileSync(path, "utf8"));
-}
 
 /**
  * True when the landing path is an https address on one of the other sites a short link may lead to.
@@ -58,10 +46,7 @@ export function goTarget(video) {
 
 /** The short links, one per video, in the order of the publish list. */
 export function goLinks(publishList) {
-  const seen = new Set();
-  return publishList.videos.map((video) => {
-    if (seen.has(video.id)) throw new Error(`videos/publish.json lists "${video.id}" twice`);
-    seen.add(video.id);
+  return uniqueVideos(publishList).map((video) => {
     if (video.landingPath !== undefined && !/^\/(?!\/)[^?#\s\\]*$/.test(video.landingPath) && !isOtherSiteLanding(video.landingPath)) {
       throw new Error(
         `${video.id}: landingPath "${video.landingPath}" is not a path on this site or an https page of ${GO_LINK_OTHER_HOSTS.join(" or ")}`,
@@ -71,82 +56,13 @@ export function goLinks(publishList) {
   });
 }
 
-async function formatPage(html, path) {
-  const config = (await prettier.resolveConfig(path)) ?? {};
-  return prettier.format(html, { ...config, filepath: path });
+export function renderGoPage(publishList = loadPublishList()) {
+  return renderShortLinkPage({
+    kind: "go",
+    heading: "The page for this video",
+    subtitle: "Choose the video you watched to open the page where you do the task.",
+    links: goLinks(publishList),
+  });
 }
 
-// The order the page lists the families in, as the site's menus do.
-const GROUP_ORDER = ["vat", "companies-house", "itsa", "accounting", "account"];
-
-/** A title as the list shows it: without the site's name, which every title ends with. */
-export function goLinkTitle(title) {
-  return title.replace(/ \| DIY Accounting(?: Submit)?$/, "");
-}
-
-/** The links of the page, one section per family of videos. */
-export function goLinkSections(links) {
-  const groups = [...new Set([...GROUP_ORDER, ...links.map((link) => link.group)])];
-  return groups
-    .map((group) => ({ group, heading: GROUP_LABELS[group] ?? "Other videos", links: links.filter((link) => link.group === group) }))
-    .filter((section) => section.links.length > 0);
-}
-
-export async function renderGoPage(publishList = loadPublishList()) {
-  const items = goLinkSections(goLinks(publishList))
-    .map(
-      (section) => `<section class="form-container go-links-group">
-<h2>${escapeHtml(section.heading)}</h2>
-<ul>
-${section.links
-  .map(
-    (link) =>
-      `<li><a data-go-id="${escapeHtml(link.id)}" href="${escapeHtml(link.target)}">${escapeHtml(goLinkTitle(link.title))}</a></li>`,
-  )
-  .join("\n")}
-</ul>
-</section>`,
-    )
-    .join("\n");
-  const html = `<!doctype html>
-<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
-<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
-<!-- Written by scripts/build-go-links.mjs from web/public/videos/publish.json: run npm run build:go-links. -->
-<html lang="en-GB">
-<head>
-<meta charset="UTF-8" />
-<title>The page for this video - DIY Accounting Submit</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="robots" content="noindex, follow" />
-<link rel="canonical" href="https://submit.diyaccounting.co.uk/videos.html" />
-<link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/submit.css" />
-<script type="module" src="/lib/go-link.js"></script>
-</head>
-<body>
-<a href="#mainContent" class="skip-link">Skip to main content</a>
-<header>
-<p class="chrome-fallback"><a href="/">DIY Accounting Submit</a></p>
-<h1>The page for this video</h1>
-<p class="subtitle" id="goStatus">Choose the video you watched to open the page where you do the task.</p>
-</header>
-<main id="mainContent">
-<div id="goLinks">
-${items}
-</div>
-<p><a href="/videos.html">All the walkthrough videos</a></p>
-</main>
-<footer></footer>
-<script src="/widgets/page-chrome.js"></script>
-</body>
-</html>
-`;
-  return formatPage(html, GO_PAGE_PATH);
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  mkdirSync(dirname(GO_PAGE_PATH), { recursive: true });
-  writeFileSync(GO_PAGE_PATH, await renderGoPage());
-  console.log(`Wrote ${GO_PAGE_PATH}`);
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) writeShortLinkPage("go", await renderGoPage());

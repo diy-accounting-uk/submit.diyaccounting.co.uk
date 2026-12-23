@@ -215,7 +215,8 @@ describe("the video a task page embeds", () => {
       const html = readFileSync(join("web/public", file), "utf8");
       const chosen = taskPageVideo(file, manifest);
       if (chosen) {
-        expect(html, file).toContain(`data-video-id="${chosen.videoId}"`);
+        expect(html, file).toContain(`data-video="${chosen.id}"`);
+        expect(html, file).toContain(`href="watch/${chosen.id}"`);
         expect(html, file).toContain(`href="guide.html#${chosen.id}"`);
         expect(html, file).not.toContain("<iframe");
       } else {

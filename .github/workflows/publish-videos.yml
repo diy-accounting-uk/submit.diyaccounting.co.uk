@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# Copyright (C) 2006-2026 DIY Accounting Limited
+
+# @capability OPS-226 Publish the videos from main when a video file changes
+# - **Use when:** a new recording, its frames or a videos page has merged to `main` and must reach the live site without a release.
+# - **Does:** publish-videos.yml waits for a deploy.yml run on `main` to end, because a release carries the same list, then checks out `main` and runs scripts/publish-videos.mjs with the role and the GitHub environment of the release's own upload. On prod it then runs video-embed-check.js. A run by hand is a dry run until `dry-run` is cleared.
+# - **Run:** `gh workflow run publish-videos.yml -f environment-name=prod`; `gh workflow run publish-videos.yml -f environment-name=prod -f dry-run=false`
+# - **Entry:** `.github/workflows/publish-videos.yml`
+# - **Files:** .github/workflows/publish-videos.yml, scripts/publish-videos.mjs, .github/actions/wait-for-main-deploy/action.yml
+# - **Keywords:** publish videos workflow, light publish, video change on main, dry run, embed check
+# - **Related:** OPS-24, OPS-138, OPS-225
+# @end-capability
+
+name: publish videos
+run-name: "publish videos to ${{ inputs.environment-name || 'prod' }}${{ inputs.dry-run && ' (dry run)' || '' }}"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'videos/publish.json'
+      - 'web/public/videos/**'
+      - 'web/public/videos.html'
+      - 'web/public/videos-account.html'
+      - 'web/public/videos-accounting.html'
+      - 'web/public/videos-ch.html'
+      - 'web/public/videos-hmrc-itsa.html'
+      - 'web/public/videos-hmrc-vat.html'
+      - 'web/public/cy/videos.html'
+      - 'web/public/cy/videos-account.html'
+      - 'web/public/cy/videos-accounting.html'
+      - 'web/public/cy/videos-ch.html'
+      - 'web/public/cy/videos-hmrc-itsa.html'
+      - 'web/public/cy/videos-hmrc-vat.html'
+      - 'web/public/go/index.html'
+      - 'web/public/watch/index.html'
+  workflow_dispatch:
+    inputs:
+      environment-name:
+        description: 'The environment whose live site takes the videos'
+        required: true
+        default: 'prod'
+        type: choice
+        options:
+          - ci
+          - prod
+      dry-run:
+        description: 'Print what the run would upload, and change nothing'
+        required: true
+        default: true
+        type: boolean
+      allow-removals:
+        description: 'Let the list lose more than three published videos of the live list'
+        required: true
+        default: false
+        type: boolean
+
+# One publish at a time for an environment, and never one stopped part-way through its upload. GitHub keeps one waiting
+# run of a group and cancels the others, so a dry run has a group of its own.
+concurrency:
+  group: publish-videos-${{ inputs.environment-name || 'prod' }}${{ inputs.dry-run && '-dry-run' || '' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: 'eu-west-2'
+  ENVIRONMENT_NAME: ${{ inputs.environment-name || 'prod' }}
+
+jobs:
+  wait:
+    name: wait for a release in progress
+    runs-on: ubuntu-24.04
+    timeout-minutes: 190
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Wait for a deploy.yml run on main to end
+        id: wait
+        uses: ./.github/actions/wait-for-main-deploy
+        with:
+          github-token: ${{ github.token }}
+          until: run-ends
+          max-wait-minutes: '180'
+
+      - name: Stop when a release is still in progress
+        if: ${{ steps.wait.outputs.deploy-in-progress == 'true' }}
+        shell: bash
+        env:
+          GATING_RUN_IDS: ${{ steps.wait.outputs.gating-run-ids }}
+        run: |
+          echo "::error::deploy.yml is still running on main (run ${GATING_RUN_IDS}), so nothing was published. A release that started before the change to the videos does not carry it. Run this workflow again when that release has ended: it uploads only what the live site lacks."
+          exit 1
+
+  publish:
+    name: publish the videos
+    needs: wait
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.environment-name || 'prod' }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      # main as it is after the wait. The whole history gives each video the date of its first upload.
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up the toolchain
+        timeout-minutes: 6
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Assume the AWS actions and deploy roles
+        uses: ./.github/actions/aws-role
+        with:
+          actions-role-arn: ${{ vars.SUBMIT_ACTIONS_ROLE_ARN }}
+          deploy-role-arn: ${{ vars.SUBMIT_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Publish the videos
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+          ALLOW_REMOVALS: ${{ inputs.allow-removals && '--allow-removals' || '' }}
+        run: node scripts/publish-videos.mjs --environment "${ENVIRONMENT_NAME}" ${DRY_RUN} ${ALLOW_REMOVALS}
+
+      # The check reads the channel with the credentials that only the prod account holds.
+      - name: Install Chromium for the embed check
+        if: ${{ env.ENVIRONMENT_NAME == 'prod' && !inputs.dry-run }}
+        run: scripts/playwright-install-chromium.sh
+
+      - name: Check that each public video plays from a page of the site
+        if: ${{ env.ENVIRONMENT_NAME == 'prod' && !inputs.dry-run }}
+        run: node scripts/video-embed-check.js

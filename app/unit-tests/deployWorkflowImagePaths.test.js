@@ -5,7 +5,7 @@
 // path in its `push.paths` list. The Dockerfile copies source into the Lambda image, so a COPY
 // source that the list does not cover changes the image without starting a deploy. This test
 // checks that every COPY source of the Dockerfile is covered, and that the DEPLOY_PATHSPECS
-// variable (the same list as git pathspecs) matches `push.paths`.
+// variable, which the nightly run reads, holds every path that `push.paths` takes in.
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,8 +21,15 @@ function readWorkflow() {
   return loadYaml(readFileSync(resolve(ROOT, ".github/workflows/deploy.yml"), "utf8"));
 }
 
+// The paths the list takes in, and the video files it takes out again.
 function pushPaths() {
-  return readWorkflow().on.push.paths;
+  return readWorkflow().on.push.paths.filter((path) => !path.startsWith("!"));
+}
+
+function pushExclusions() {
+  return readWorkflow()
+    .on.push.paths.filter((path) => path.startsWith("!"))
+    .map((path) => path.slice(1));
 }
 
 function deployPathspecs() {
@@ -56,12 +63,13 @@ describe("deploy.yml push paths cover the Lambda image inputs", () => {
     const globs = pushPaths();
     const uncovered = dockerfileCopySources().filter((source) => {
       const probe = isDirectory(source) ? `${source}/probe.js` : source;
-      return !globs.some((glob) => minimatch(probe, glob, { dot: true }));
+      const matches = (glob) => minimatch(probe, glob, { dot: true });
+      return !globs.some(matches) || pushExclusions().some(matches);
     });
     expect(uncovered, `Dockerfile COPY sources not covered by deploy.yml push.paths: ${uncovered.join(", ")}`).toEqual([]);
   });
 
-  it("keeps DEPLOY_PATHSPECS identical to push.paths", () => {
+  it("keeps DEPLOY_PATHSPECS identical to the paths that push.paths takes in", () => {
     const specs = deployPathspecs().map((spec) => spec.replace(/^:\(glob\)/, ""));
     expect([...specs].sort()).toEqual([...pushPaths()].sort());
   });

@@ -1888,9 +1888,9 @@ cy = '''cynhyrchu (production)'''
 hash = "e737f71674c1"
 cy = '''ddim ar gael'''
 
-[strings."mtd-calendar.web-form-guide-video-mcp-bd3937"]
-hash = "bd3937c8b9c1"
-cy = '''<a href="hmrc/vat/submitVat.html" data-activity="submit-vat">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=KV7VBPcqkMo" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-mcp-4702cc"]
+hash = "4702ccdda029"
+cy = '''<a href="hmrc/vat/submitVat.html" data-activity="submit-vat">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/submit-return">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.hmrc-income-tax-mtd-af49d6"]
 hash = "af49d6d15973"
@@ -1912,9 +1912,9 @@ cy = '''Ffurflen Dreth y Cwmni CThEF (CT600)'''
 hash = "ed0557d967ec"
 cy = '''Cyfrifon Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
 
-[strings."mtd-calendar.web-form-guide-video-mcp-23509f"]
-hash = "23509f7994a9"
-cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-micro-entity-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=QcUw4ohqQ_I" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-mcp-1d4423"]
+hash = "1d4423c348a5"
+cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-micro-entity-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/file-micro-entity-accounts">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.companies-house-confirmation-statement-afa872"]
 hash = "afa872a4f861"
@@ -1924,17 +1924,17 @@ cy = '''Datganiad cadarnhau Tŷ’r Cwmnïau'''
 hash = "a728e0bd84f5"
 cy = '''Datganiad dilysu PSC Tŷ’r Cwmnïau'''
 
-[strings."mtd-calendar.guide-video-fda265"]
-hash = "fda265306639"
-cy = '''<a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=zYER5A-yzgk" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.guide-video-910eba"]
+hash = "910eba35c5e9"
+cy = '''<a href="guide.html">Canllaw</a>, <a href="watch/file-psc-verification-statement">Fideo</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.companies-house-registered-office-and-registered-4084e9"]
 hash = "4084e96d19ce"
 cy = '''Swyddfa gofrestredig a chyfeiriad e-bost cofrestredig Tŷ’r Cwmnïau'''
 
-[strings."mtd-calendar.web-form-guide-video-1924c2"]
-hash = "1924c2978f0b"
-cy = '''<a href="companies-house/changeRegisteredOffice.html" data-activity="change-registered-office">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=1dLr2i1tzUk" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-2f9082"]
+hash = "2f90829e281a"
+cy = '''<a href="companies-house/changeRegisteredOffice.html" data-activity="change-registered-office">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/change-registered-office">Fideo</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.accounts-at-companies-house-and-ct600-d1399f"]
 hash = "d1399f34f121"
@@ -17904,9 +17904,9 @@ cy = '''Cyfrifon diwygiedig Tŷ’r Cwmnïau (micro-endid, cwmni bach, segur)'''
 hash = "c653930bf6f6"
 cy = '''cynhyrchu (production) <span class="calendar-date">o ffeilio a dderbyniwyd</span>'''
 
-[strings."mtd-calendar.web-form-guide-video-f97468"]
-hash = "f974681bcdb5"
-cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=SIBt4Mg7ZAo" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-808724"]
+hash = "8087240089d2"
+cy = '''<a href="companies-house/fileMicroEntityAccounts.html" data-activity="file-revised-accounts">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/amend-company-accounts">Fideo</a> (yn Saesneg)'''
 
 [strings."ch-micro-entity.you-are-revising-the-accounts-filed-372107"]
 hash = "372107377421"
@@ -29822,9 +29822,9 @@ hash = "e007f9d11f5a"
 cy = '''Wrthi’n anfon y newid at Dŷ’r Cwmnïau...'''
 # == The Company Tax Return row's MCP cell: the hosted connector works out figures only ==
 
-[strings."mtd-calendar.web-form-guide-video-mcp-44bd60"]
-hash = "44bd60696d12"
-cy = '''<a href="companies-house/fileCompanyTaxReturn.html" data-activity="file-company-tax-return">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=2-Em1dKQD0g" rel="noopener">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-mcp-31e7f0"]
+hash = "31e7f05f73ab"
+cy = '''<a href="companies-house/fileCompanyTaxReturn.html" data-activity="file-company-tax-return">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/file-company-tax-return-book">Fideo</a>, <a href="mcp.html">MCP</a> (yn Saesneg)'''
 
 # == The privacy policy's hosted MCP part, eleven tools ==
 
@@ -31342,17 +31342,17 @@ cy = '''cynhyrchu (production) <span class="calendar-date">yn cyfrifo’r ffigur
 hash = "6a887d366e01"
 cy = '''cynhyrchu (production) <span class="calendar-date">yn llenwi o’ch cofnodion</span>'''
 
-[strings."mtd-calendar.web-form-guide-video-bed877"]
-hash = "bed877807209"
-cy = '''<a href="hmrc/itsa/dashboard.html" data-activity="self-employed">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=xTA24rIopbQ" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-e86fc1"]
+hash = "e86fc19559a9"
+cy = '''<a href="hmrc/itsa/dashboard.html" data-activity="self-employed">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/itsa-quarterly-update">Fideo</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.production-micro-entity-and-small-company-43562d"]
 hash = "43562d539ae8"
 cy = '''cynhyrchu (production) <span class="calendar-date">micro-endid a chwmni bach; yn cysylltu â’r ffurflen ar y we</span>'''
 
-[strings."mtd-calendar.web-form-guide-video-e8059b"]
-hash = "e8059b27da61"
-cy = '''<a href="companies-house/fileConfirmationStatement.html" data-activity="file-confirmation-statement">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="https://www.youtube.com/watch?v=OExNkU6FYOE" rel="noopener">Fideo</a> (yn Saesneg)'''
+[strings."mtd-calendar.web-form-guide-video-02a047"]
+hash = "02a04743876e"
+cy = '''<a href="companies-house/fileConfirmationStatement.html" data-activity="file-confirmation-statement">Ffurflen ar y we</a>, <a href="guide.html">Canllaw</a>, <a href="watch/file-confirmation-statement">Fideo</a> (yn Saesneg)'''
 
 [strings."mtd-calendar.contains-public-sector-information-licensed-under-0773d3"]
 hash = "0773d3399efd"

@@ -70,9 +70,10 @@ function handler(event) {
     request.uri = "/cy/companies-house/companySearch.html";
     return request;
   }
-  // Every video's short link is one page, which reads the video id from its path.
-  if (uri.indexOf("/go/") === 0 && uri.indexOf(".") === -1) {
-    request.uri = "/go/index.html";
+  // Every video's task link and every video's permanent address is one page, which reads the video id from its path.
+  const shortLink = /^\/(go|watch)\/[^.]*$/.exec(uri);
+  if (shortLink) {
+    request.uri = "/" + shortLink[1] + "/index.html";
     return request;
   }
   const path = uri.slice(1);

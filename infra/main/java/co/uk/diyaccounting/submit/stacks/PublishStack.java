@@ -23,6 +23,8 @@ import static co.uk.diyaccounting.submit.utils.KindCdk.cfnOutput;
 import static co.uk.diyaccounting.submit.utils.KindCdk.ensureLogGroupWithDependency;
 
 import co.uk.diyaccounting.submit.SubmitSharedNames;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -44,10 +46,16 @@ import software.amazon.awscdk.services.s3.Bucket;
 import software.amazon.awscdk.services.s3.IBucket;
 import software.amazon.awscdk.services.s3.assets.AssetOptions;
 import software.amazon.awscdk.services.s3.deployment.BucketDeployment;
+import software.amazon.awscdk.services.s3.deployment.CacheControl;
 import software.amazon.awscdk.services.s3.deployment.Source;
 import software.constructs.Construct;
 
 public class PublishStack extends Stack {
+
+    /** The list of videos, which scripts/publish-videos.mjs also uploads, with the same Cache-Control. */
+    static final String VIDEO_LIST_FILE = "videos/publish.json";
+
+    static final String VIDEO_LIST_CACHE_CONTROL = "max-age=300";
 
     public final BucketDeployment webDeployment;
 
@@ -220,8 +228,23 @@ public class PublishStack extends Stack {
                         .exclude(List.of(
                                 "auth/loginWithMockCallback.html",
                                 "auth/login-mock-addon.js",
-                                "auth/login-native-addon.js"))
+                                "auth/login-native-addon.js",
+                                VIDEO_LIST_FILE))
                         .build());
+
+        // The list of videos gets its own deployment, because a deployment gives every file of its
+        // source one Cache-Control. The two share one Lambda: its memory and storage are the same.
+        BucketDeployment videoListDeployment = BucketDeployment.Builder.create(
+                        this, props.resourceNamePrefix() + "-VideoListToWebOriginDeployment")
+                .sources(List.of(Source.data(VIDEO_LIST_FILE, readFile(publicDir.resolve(VIDEO_LIST_FILE)))))
+                .destinationBucket(originBucket)
+                .retainOnDelete(true)
+                .logGroup(webDeploymentLogGroup)
+                .cacheControl(List.of(CacheControl.fromString(VIDEO_LIST_CACHE_CONTROL)))
+                .prune(false)
+                .memoryLimit(1024)
+                .ephemeralStorageSize(Size.gibibytes(2))
+                .build();
         var webDeploymentBuilder = BucketDeployment.Builder.create(
                         this, props.resourceNamePrefix() + "-DocRootToWebOriginDeployment")
                 .sources(List.of(webDocRootSource))
@@ -245,10 +268,20 @@ public class PublishStack extends Stack {
             webDeploymentBuilder.distribution(distribution).distributionPaths(List.of("/*"));
         }
         this.webDeployment = webDeploymentBuilder.build();
+        // The web deployment invalidates the distribution when it ends, so the list goes first.
+        this.webDeployment.getNode().addDependency(videoListDeployment);
 
         // Outputs
         cfnOutput(this, "BaseUrl", props.sharedNames().baseUrl);
 
         infof("PublishStack %s created successfully for %s", this.getNode().getId(), props.resourceNamePrefix());
+    }
+
+    private static String readFile(final Path path) {
+        try {
+            return Files.readString(path);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + path, e);
+        }
     }
 }

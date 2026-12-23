@@ -70,7 +70,7 @@ export function extractPageVideoIds({ iframeSrcs, facadeIds }) {
  *
  * @param {{
  *   channelVideos: {videoId: string, title?: string, privacyStatus: string}[],
- *   manifestVideos: {id: string, group?: string, videoId?: string|null}[],
+ *   manifestVideos: {id: string, title?: string, group?: string, videoId?: string|null}[],
  *   areaPages: string[],
  *   embeds: Map<string, string>,
  *   oembedStatus: Map<string, number>,
@@ -84,6 +84,7 @@ export function compareEmbeds({ channelVideos, manifestVideos, areaPages, embeds
   const notes = [];
   const rows = [];
   const manifestById = new Map(manifestVideos.filter((v) => v.videoId).map((v) => [v.videoId, v]));
+  const listed = manifestVideos.filter((v) => v.videoId && listedIds.has(v.id));
   const isHeldBack = (entry) => entry !== undefined && !listedIds.has(entry.id);
 
   for (const video of channelVideos.filter((v) => v.privacyStatus === "public")) {
@@ -93,12 +94,17 @@ export function compareEmbeds({ channelVideos, manifestVideos, areaPages, embeds
       notes.push(
         `public channel video ${video.videoId} (${entry.id}) is held back: ${environmentName} does not list ${entry.catalogueActivity}`,
       );
+      continue;
+    }
+    const successor = listed.find((each) => !entry && each.title && each.title === video.title);
+    if (successor) {
+      notes.push(`public channel video ${video.videoId} is an earlier recording of ${successor.id}: make it unlisted`);
     } else {
       problems.push(`public channel video ${video.videoId} (${video.title ?? "untitled"}) is embedded on no page`);
     }
   }
 
-  for (const entry of manifestVideos.filter((v) => v.videoId && listedIds.has(v.id))) {
+  for (const entry of listed) {
     const page = embeds.get(entry.videoId) ?? null;
     const status = oembedStatus.get(entry.videoId);
     let ok = true;

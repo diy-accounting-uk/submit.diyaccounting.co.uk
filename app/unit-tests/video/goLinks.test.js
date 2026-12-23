@@ -5,11 +5,14 @@
 
 import fs from "node:fs";
 import { describe, test, expect } from "vitest";
-import { GO_PAGE_PATH, goLinks, goTarget, loadPublishList, renderGoPage } from "../../../scripts/build-go-links.mjs";
-import { GO_LINK_OTHER_HOSTS, goIdOf, goTargetOf, isGoLinkDestination } from "../../../web/public/lib/go-link.js";
+import { goLinks, goTarget, renderGoPage } from "../../../scripts/build-go-links.mjs";
+import { loadPublishList, shortLinkPagePath } from "../../../scripts/lib/video/shortLinkPage.mjs";
+import { GO_LINK_OTHER_HOSTS, goTargetOf, isGoLinkDestination } from "../../../web/public/lib/go-link.js";
+import { shortLinkIdOf } from "../../../web/public/lib/video-short-link.js";
 import { engagementStepsOf } from "../../../scripts/lib/video/engagement.js";
 
 const publishList = loadPublishList();
+const GO_PAGE_PATH = shortLinkPagePath("go");
 const PAGE_ORIGIN = "https://submit.diyaccounting.co.uk";
 
 function sceneScriptOf(id) {
@@ -119,11 +122,13 @@ describe("where a short link leads", () => {
 
 describe("the page's script", () => {
   test("reads the video id from the path, with or without a closing slash", () => {
-    expect(goIdOf("/go/view-obligations")).toBe("view-obligations");
-    expect(goIdOf("/go/view-obligations/")).toBe("view-obligations");
-    expect(goIdOf("/go/")).toBe(null);
-    expect(goIdOf("/go/View")).toBe(null);
-    expect(goIdOf("/guide.html")).toBe(null);
+    expect(shortLinkIdOf("go", "/go/view-obligations")).toBe("view-obligations");
+    expect(shortLinkIdOf("go", "/go/view-obligations/")).toBe("view-obligations");
+    expect(shortLinkIdOf("go", "/go/")).toBe(null);
+    expect(shortLinkIdOf("go", "/go/View")).toBe(null);
+    expect(shortLinkIdOf("go", "/guide.html")).toBe(null);
+    expect(shortLinkIdOf("go", "/watch/view-obligations")).toBe(null);
+    expect(shortLinkIdOf("watch", "/watch/view-obligations")).toBe("view-obligations");
   });
 
   test("sends the reader to the link of the id, and nowhere for an id it does not list", () => {

@@ -151,20 +151,22 @@ under `web/public/videos/<id>/`, and writes the `walkthrough` array into `videos
 its `web/public/` copy. Commit the images and both manifests on a `claude/*` branch. The twistie
 under the video on the site shows nothing until this is done.
 
-Then rebuild the pages that copy a video's YouTube id, length or image size out of `publish.json`,
-and commit them with the manifests. A new `videoId` or walkthrough without this rebuild fails
-seven committed-equals-render tests on `main`, and the calendar links a deleted video:
+Then rebuild the pages that copy a video's id, title, length or image size out of `publish.json`,
+and commit them with the manifests. A new `videoId` without this rebuild fails the tests of the watch
+page, and `publish-videos.yml` refuses to publish it:
 
 ```bash
 node scripts/build-mtd-calendar.mjs
 node scripts/build-filing-pages.mjs
 node scripts/build-static-content.mjs
 node scripts/build-marketing-site.mjs
+node scripts/build-go-links.mjs
+node scripts/build-watch-links.mjs
 node scripts/build-welsh-pages.mjs
 ```
 
 The Welsh build reports a calendar entry as missing and its old one as unused when the English
-text holds a new id. Rename the old `[strings."<id>"]` entry and its `hash` to the new ones the
+text names another video. Rename the old `[strings."<id>"]` entry and its `hash` to the new ones the
 build prints, change the id inside its `cy` text, and run the build again until it prints
 nothing. Gate: `npm run test:web-unit` (after `npm run bundle` in a worktree).
 
@@ -174,9 +176,15 @@ Then check the site embeds every public video:
 AWS_PROFILE=diya-submit-prod npm run video:embed-check
 ```
 
-Run it after every publish and again after the deploy that ships a new `publish.json`. It lists
+The merge of a new `publish.json` to `main` puts the videos on the live site without a release:
+`publish-videos.yml` waits for a release in progress to end, uploads the video files that differ and
+runs this check on prod. To see what it would upload, run
+`gh workflow run publish-videos.yml -f environment-name=prod`, which is a dry run.
+
+Run the check after every publish. It lists
 the channel's public uploads, loads `videos.html` and its area pages, and fails when a public
-video is embedded nowhere, a manifest group has no area page, or oEmbed does not answer 200.
+video is embedded nowhere, a manifest group has no area page, or oEmbed does not answer 200. The earlier recording of a video, with
+its title and another id, is a NOTE line until it is unlisted.
 It applies the pages' listing rule: a video whose catalogue activity the site's environment does
 not list is held back from the pages on purpose, and a public one is printed as a NOTE line, not
 a failure. Fix a failure before the run is called done.
@@ -209,7 +217,26 @@ reason in `publish.json`.
 
 ## Re-publishing a changed recording
 
-A new recording of an existing video is a new YouTube video: set the entry's `videoId` back
-to `null`, update `sourceRun`, run Steps 1, 1a and 5, then, once the new video is public, delete
-the old one through the API (`DELETE https://www.googleapis.com/youtube/v3/videos?id=<id>`,
-50 quota units) and note its id in the commit message.
+A new recording of an existing video is a new YouTube video, and the old one stays on the channel as
+unlisted. Nothing is deleted.
+
+1. Note the old YouTube id. Set the entry's `videoId` back to `null`, update `sourceRun`, and run Steps 1, 1a and 5.
+2. Merge the new `publish.json` to `main`, and wait for the `publish-videos.yml` run that the merge starts.
+3. Read its "Publish the videos" step. Go on only when it prints "The live videos/publish.json is the one that this run
+   uploaded." Until then the live pages and `/watch/<id>` lead to the old recording.
+4. Make the old recording unlisted (50 quota units):
+
+```bash
+AWS_PROFILE=diya-submit-prod node --input-type=module -e '
+import { readFileSync } from "node:fs";
+import { obtainAccessToken, setVideoStatus } from "./scripts/youtube-upload.js";
+const { status, videos } = JSON.parse(readFileSync("videos/publish.json", "utf8"));
+const videoId = process.argv[1];
+if (videos.some((video) => video.videoId === videoId)) throw new Error(`${videoId} is a current recording`);
+const declaredStatus = { ...status, privacyStatus: "unlisted" };
+console.log(await setVideoStatus({ videoId, declaredStatus, privacyStatus: "unlisted", accessToken: await obtainAccessToken() }));
+' -- <old YouTube id>
+```
+
+5. Run `AWS_PROFILE=diya-submit-prod npm run video:embed-check`. Between steps 3 and 4 it prints a NOTE for the old
+   recording. The NOTE is gone now.

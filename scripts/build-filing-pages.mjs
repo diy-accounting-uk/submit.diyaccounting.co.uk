@@ -21,6 +21,7 @@ import prettier from "prettier";
 import TOML from "@iarna/toml";
 import { getActivityPrices, getBundlePrices, isActivityListedInEnvironment, parseCatalog } from "../app/services/productCatalog.js";
 import { AREA_PAGES } from "../web/public/widgets/video-pages.js";
+import { watchPath } from "./lib/video/engagement.js";
 import { videoPosterSrc, VIDEO_POSTER_WIDTH, VIDEO_POSTER_HEIGHT } from "../web/public/widgets/video-walkthrough.js";
 import { videoHeading } from "../web/public/lib/guide-journeys.js";
 import { AVAILABILITY, QUARTERLY_FACT, availabilityStatus } from "./build-mtd-calendar.mjs";
@@ -178,7 +179,6 @@ function routeStepHtml(step, id, manifest) {
   return `<li class="guide-step" id="${id}"><div class="guide-step-header"><h3 class="guide-step-title">${escapeHtml(step.headline)}</h3></div>${pictures}<p class="guide-caption">${inlineHtml(step.text)}</p></li>`;
 }
 
-const YOUTUBE_WATCH_BASE = "https://www.youtube.com/watch?v=";
 const TASK_VIDEO_SECTION = { id: "watch-the-video", heading: "Watch the video" };
 
 // The catalogue activity of each task page that embeds a video. The page embeds the first
@@ -218,17 +218,16 @@ function taskVideoHtml(video) {
   if (!existsSync(join(PUBLIC_DIRECTORY, poster)))
     throw new Error(`${poster} is missing for the embedded video: run npm run video:posters`);
   const title = escapeHtml(videoHeading(video.title.replace(/ \| DIY Accounting Submit$/, "")));
-  const id = escapeHtml(encodeURIComponent(video.videoId));
   return `
       <div class="form-container task-video">
         <h2 id="${TASK_VIDEO_SECTION.id}">${TASK_VIDEO_SECTION.heading}</h2>
         <div class="video-frame">
-          <button type="button" class="video-facade" data-video-id="${id}" data-video-title="${title}" aria-label="Play video: ${title}">
+          <button type="button" class="video-facade" data-video="${escapeHtml(video.id)}" data-video-title="${title}" aria-label="Play video: ${title}">
             <img src="${escapeHtml(poster)}" alt="" loading="lazy" width="${VIDEO_POSTER_WIDTH}" height="${VIDEO_POSTER_HEIGHT}" />
             <span class="video-facade-play" aria-hidden="true"></span>
           </button>
         </div>
-        <p>The same steps, with screenshots, are in the <a href="guide.html#${escapeHtml(video.id)}">guide</a>. You can also <a href="${YOUTUBE_WATCH_BASE}${id}" rel="noopener">watch it on YouTube</a>.</p>
+        <p>The same steps, with screenshots, are in the <a href="guide.html#${escapeHtml(video.id)}">guide</a>. You can also <a href="${watchPath(video.id).slice(1)}">watch it on YouTube</a>.</p>
       </div>
 `;
 }

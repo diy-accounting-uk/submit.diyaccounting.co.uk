@@ -256,6 +256,20 @@
   border-color: transparent transparent transparent #fff;
 }
 
+/* A pressed facade that waits for its video shows three dots in place of the triangle. */
+.video-facade[aria-busy="true"] {
+  cursor: progress;
+}
+
+.video-facade[aria-busy="true"] .video-facade-play::after {
+  content: "\2022\2022\2022";
+  transform: translate(-50%, -50%);
+  border: 0;
+  color: #fff;
+  font-size: 1.4em;
+  letter-spacing: 0.15em;
+}
+
 /* YouTube's own play-button red, on the video's black frame. */
 .video-facade:hover .video-facade-play,
 .video-facade:focus-visible .video-facade-play {

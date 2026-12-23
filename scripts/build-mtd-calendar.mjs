@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import prettier from "prettier";
 import { loadSources, formatIsoDate, escapeHtml, sourcesQuoteHtml, SOURCE_LICENCE_HTML, SOURCES_INTRO_HTML } from "./tax-sources.mjs";
 import { alternateLinksHtml } from "./build-welsh-pages.mjs";
+import { watchPath } from "./lib/video/engagement.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const PAGE_PATH = join(ROOT, "web", "public", "mtd-calendar.html");
@@ -361,11 +362,11 @@ function cellHtml([status, note]) {
 
 const PUBLISH_JSON = join(ROOT, "web/public/videos/publish.json");
 
-/** The YouTube id of a published video, by its entry id in publish.json. */
-export function publishedVideoId(entryId, publish = JSON.parse(readFileSync(PUBLISH_JSON, "utf-8"))) {
+/** The entry of a published video in publish.json, by its id there. */
+export function publishedVideo(entryId, publish = JSON.parse(readFileSync(PUBLISH_JSON, "utf-8"))) {
   const entry = publish.videos.find((video) => video.id === entryId);
   if (!entry?.publish || !entry.videoId) throw new Error(`publish.json has no published video ${entryId}`);
-  return entry.videoId;
+  return entry;
 }
 
 export function availabilityClass(status) {
@@ -377,7 +378,7 @@ function availabilityHtml() {
     const links = [
       row.web ? `<a href="${row.web}" data-activity="${row.activity}">Web form</a>` : "",
       `<a href="guide.html">Guide</a>`,
-      row.videoEntry ? `<a href="https://www.youtube.com/watch?v=${publishedVideoId(row.videoEntry)}" rel="noopener">Video</a>` : "",
+      row.videoEntry ? `<a href="${watchPath(publishedVideo(row.videoEntry).id).slice(1)}">Video</a>` : "",
     ]
       .filter(Boolean)
       .join(", ");

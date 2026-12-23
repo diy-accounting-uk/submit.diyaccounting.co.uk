@@ -4,7 +4,8 @@
 // app/unit-tests/scripts/deployApp.test.js
 
 import { describe, test, expect } from "vitest";
-import { parseEnvText, blankedSettings, blankedSettingsMessage } from "../../../scripts/deploy-app.js";
+import { webSyncCommands, parseEnvText, blankedSettings, blankedSettingsMessage } from "../../../scripts/deploy-app.js";
+import { VIDEO_LIST_CACHE_CONTROL } from "../../../scripts/lib/video/videoSiteFiles.mjs";
 
 const LIVE = ["COGNITO_CLIENT_ID=abc123", "", "GOOGLE_DRIVE_CLIENT_ID=drive-client", "GOOGLE_DRIVE_PICKER_API_KEY=live-key-value", ""].join(
   "\n",
@@ -56,5 +57,15 @@ describe("blankedSettingsMessage", () => {
     expect(message).toContain("GOOGLE_DRIVE_CLIENT_ID");
     expect(message).toContain("Set GOOGLE_DRIVE_CLIENT_ID in this run's environment");
     expect(message).not.toContain("gh variable get");
+  });
+});
+
+describe("webSyncCommands", () => {
+  test("sends the web root without the list of videos, then the list with the light publish's cache time", () => {
+    const [sync, list, ...others] = webSyncCommands("/tmp/web", "the-bucket");
+    expect(sync).toMatch(/^aws s3 sync \/tmp\/web s3:\/\/the-bucket\/ .*--exclude "videos\/publish\.json"/);
+    expect(list).toMatch(/^aws s3 cp \/tmp\/web\/videos\/publish\.json s3:\/\/the-bucket\/videos\/publish\.json /);
+    expect(list).toContain(`--cache-control ${VIDEO_LIST_CACHE_CONTROL}`);
+    expect(others).toEqual([]);
   });
 });
