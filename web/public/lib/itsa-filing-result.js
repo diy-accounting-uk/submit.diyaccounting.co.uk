@@ -65,7 +65,7 @@ export function receiptHrefOf(receiptId) {
  * Draws HMRC's acceptance of an Income Tax filing into the page's result container.
  * @param {HTMLElement} container - the page's result container
  * @param {{heading: string, filed?: string, filing?: {nino?: string, businessId?: string, taxYear?: string,
- *   periodStart?: string, periodEnd?: string}, result?: {correlationId?: string, receiptId?: string},
+ *   periodStart?: string, periodEnd?: string}, result?: {correlationId?: string, receiptId?: string, receiptMissing?: boolean},
  *   figures?: {label: string, amount: number}[], idReference?: {label: string, value?: string}}} details
  * @returns {HTMLElement} the panel
  */
@@ -85,5 +85,6 @@ export function renderItsaFilingResult(container, { heading, filed, filing = {},
       { by: "HMRC", value: result?.correlationId },
     ],
     receiptHref: receiptHrefOf(result?.receiptId),
+    receiptMissing: result?.receiptMissing === true,
   });
 }

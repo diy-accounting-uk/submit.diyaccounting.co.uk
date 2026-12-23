@@ -67,7 +67,7 @@ describe("the id Submit gives a DIYA-GL book", () => {
     expect(isValidBookId(fillSource.bookId)).toBe(true);
     expect(saved).toEqual([expect.objectContaining({ bookId: fillSource.bookId, product: "se", source: "handoff" })]);
     const errors = [];
-    expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+    expect(validatedVatFillSource(fillSource, errors, fillSource)).toEqual(fillSource);
     expect(errors).toEqual([]);
     expect(filedBook(fillSource)).toEqual({ bookId: fillSource.bookId, product: "se", fileName: "se.diya-gl.zip" });
   });
@@ -84,9 +84,16 @@ describe("the id Submit gives a DIYA-GL book", () => {
   test("an older base64url id still passes every check and opens as before", async () => {
     const old = "q2Xk9_TzR-1mVb3hN0aYwA";
     expect(await validBookFields({ bookId: old, product: "se" })).toEqual({ bookId: old, product: "se" });
-    const fillSource = { route: "diya-gl-book", fileName: "book.diya-gl.zip", bookId: old, product: "se" };
+    const fillSource = {
+      route: "diya-gl-book",
+      fileName: "book.diya-gl.zip",
+      bookId: old,
+      product: "se",
+      periodStart: "2026-01-01",
+      periodEnd: "2026-03-31",
+    };
     const errors = [];
-    expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+    expect(validatedVatFillSource(fillSource, errors, fillSource)).toEqual(fillSource);
     expect(errors).toEqual([]);
     expect(filedBook(fillSource)).toEqual({ bookId: old, product: "se", fileName: "book.diya-gl.zip" });
     expect(savedBookAddress("se", old)).toBe(`/accounting/se.html?open=${old}`);

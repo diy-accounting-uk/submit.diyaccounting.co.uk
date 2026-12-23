@@ -20,7 +20,7 @@ import {
   serializeResponseHeaders,
 } from "./httpResponseHelper.js";
 import { validateEnv } from "./env.js";
-import { processSqsRecords } from "./sqsWorkerHelper.js";
+import { HmrcTemporaryError, isRetriedByQueue, processSqsRecords } from "./sqsWorkerHelper.js";
 import { registerLambdaRoute } from "./httpServerToLambdaAdaptor.js";
 import {
   UnauthorizedTokenError,
@@ -328,9 +328,7 @@ export function createAssistHandlers({ sourceName, route, asyncTableEnvName, ope
       processRecord: async (payload, { userId: userSub, requestId }) => {
         const result = await runCall(payload);
 
-        if (!result.hmrcResponse.ok && [429, 503, 504].includes(result.hmrcResponse.status)) {
-          throw new Error(`HMRC temporary error ${result.hmrcResponse.status}`);
-        }
+        if (!result.hmrcResponse.ok && isRetriedByQueue(result.hmrcResponse.status)) throw new HmrcTemporaryError(result);
 
         await asyncApiServices.complete({ asyncRequestsTableName, requestId, userSub, result });
         handlerLogger.info({ message: "Successfully processed SQS message", requestId });

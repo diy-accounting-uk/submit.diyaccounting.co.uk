@@ -304,7 +304,8 @@
    * @returns {boolean}
    */
   function isBundleRefusal(error) {
-    if (!error) return false;
+    // A refused poll says nothing about the request that was taken before it.
+    if (!error || error.afterAccepted) return false;
     if (error.code === "BUNDLE_ENTITLEMENT_REQUIRED" || error.code === "BUNDLE_FORBIDDEN") return true;
     if (error.reason === "BUNDLE_ENTITLEMENT_REQUIRED" || error.reason === "BUNDLE_FORBIDDEN") return true;
     return error.status === 403 && /bundle/i.test(error.message || "");

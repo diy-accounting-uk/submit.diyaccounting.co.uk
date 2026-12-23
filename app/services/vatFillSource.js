@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
+import { isSamePeriodWithinTolerance } from "../lib/obligationFormatter.js";
+
 // How the nine boxes of a VAT return were filled on the form: the route, and the file, engine version,
 // period, and DIYA-GL book id and product where the route has them. The VAT form sends it with the return; the
 // receipt and the activity event keep it. The boxes fill only from records: HMRC's VAT Notice 700/22
@@ -14,6 +16,19 @@ export const MISSING_FILL_SOURCE =
 export const TYPED_FILL_SOURCE =
   "The nine boxes were typed. HMRC does not permit typed figures in a VAT return: fill the boxes from your records and send the return again";
 
+const NO_FILL_PERIOD =
+  "The return does not say which VAT period its figures are for. Reload the page, fill the boxes from your records for the return's period and send it again";
+
+function longDateText(isoDate) {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** The refusal of a return whose figures are another period's. */
+export function otherPeriodFillSource(filled, period) {
+  const text = ({ periodStart, periodEnd }) => `${longDateText(periodStart)} to ${longDateText(periodEnd)}`;
+  return `The nine boxes hold the figures for ${text(filled)}, but the return is for ${text(period)}. Nothing has been sent to HMRC: fill the boxes from your records for the return's period and send it again`;
+}
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FIELD_CHECKS = {
   route: (value) => VAT_FILL_ROUTES.includes(value),
@@ -24,15 +39,26 @@ const FIELD_CHECKS = {
   periodEnd: (value) => typeof value === "string" && ISO_DATE.test(value),
   bookId: (value) => typeof value === "string" && /^[A-Za-z0-9._-]{1,128}$/.test(value),
   product: (value) => ["se", "ltd", "bst", "taxi"].includes(value),
+  figuresOnly: (value) => value === true,
 };
+// The routes whose figures come by a link, which can carry no lines.
+const LINK_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
+
+// A link's figures that came without their lines may be for dates near the return's, which the form says to the person.
+// Any other figures are recorded for the return's own dates.
+function isForReturnPeriod(fillSource, period) {
+  if (fillSource.periodStart === period.periodStart && fillSource.periodEnd === period.periodEnd) return true;
+  return Boolean(fillSource.figuresOnly) && isSamePeriodWithinTolerance(fillSource, period);
+}
 
 /**
  * The fill source of a VAT return request, checked. Each fault goes to errorMessages and the answer is null.
  * @param {unknown} fillSource - the request body's fillSource
  * @param {string[]} errorMessages - each fault is pushed here
+ * @param {{periodStart?: string, periodEnd?: string}} period - the return's period, which the figures must be for
  * @returns {{route: string, fileName?: string, fileSha256?: string, diyaGlVersion?: string, periodStart?: string, periodEnd?: string, bookId?: string, product?: string} | null}
  */
-export function validatedVatFillSource(fillSource, errorMessages) {
+export function validatedVatFillSource(fillSource, errorMessages, period) {
   if (fillSource === undefined || fillSource === null) {
     errorMessages.push(MISSING_FILL_SOURCE);
     return null;
@@ -48,6 +74,15 @@ export function validatedVatFillSource(fillSource, errorMessages) {
     const check = FIELD_CHECKS[field];
     if (!check) faults.push(`Unknown fillSource field '${String(field).slice(0, 40)}'`);
     else if (!check(value) && !(field === "route" && value === "typed")) faults.push(`Invalid fillSource.${field}`);
+  }
+  if (faults.length === 0 && fillSource.figuresOnly && !LINK_ROUTES.includes(fillSource.route)) {
+    faults.push("Invalid fillSource.figuresOnly");
+  }
+  // A period that is missing or malformed has its own message, on the return or on the fill source.
+  if (faults.length === 0 && !(fillSource.periodStart && fillSource.periodEnd)) faults.push(NO_FILL_PERIOD);
+  const comparable = faults.length === 0 && ISO_DATE.test(period.periodStart) && ISO_DATE.test(period.periodEnd);
+  if (comparable && !isForReturnPeriod(fillSource, period)) {
+    faults.push(otherPeriodFillSource(fillSource, period));
   }
   errorMessages.push(...faults);
   return faults.length === 0 ? { ...fillSource } : null;

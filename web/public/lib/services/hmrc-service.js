@@ -4,7 +4,7 @@
 // HMRC service for VAT submission and fraud prevention headers
 
 import { authorizedFetch } from "./api-client.js";
-import { classifyFilingFailure, hmrcErrorOf, showFailureDetail } from "../filing-failure.js";
+import { classifyFilingFailure, hmrcErrorOf, isAlreadyFiled, isKnownNotFiled, showFailureDetail } from "../filing-failure.js";
 
 // page-chrome.js gives the text in the reader's language; under Node, and without it, the English stands.
 function siteText(id, english, values) {
@@ -30,13 +30,37 @@ export function hmrcWritePollOptions() {
   return hmrcWritesInFlight > 0 ? { pollPendingMessage: hmrcWaitingMessage(), pollStage: true } : {};
 }
 
+function alreadyFiledText() {
+  return siteText("itsa.already-filed", "HMRC already has this for the period, and nothing more was sent. Check your receipts.");
+}
+
 /**
  * Show the failure panel for a write to HMRC that failed.
  * @param {Error & {status?: number, body?: object, reason?: string, requestId?: string}} error - as hmrcRequestFailure builds it
  * @param {{notSent: string, answers: string}} words - what HMRC has not got, and where the person's answers are
  */
 export function showHmrcFailure(error, { notSent, answers }) {
-  return showFailureDetail(document, { sent: notSent, answers, failure: classifyFilingFailure(error, { service: "hmrc" }) });
+  let sent = notSent;
+  if (isAlreadyFiled(error)) sent = alreadyFiledText();
+  else if (!isKnownNotFiled(error)) {
+    sent = siteText(
+      "itsa.outcome-not-known",
+      "Submit does not know yet whether HMRC has this. Check your receipts and HMRC's own record before you send it again.",
+    );
+  }
+  return showFailureDetail(document, { sent, answers, failure: classifyFilingFailure(error, { service: "hmrc" }) });
+}
+
+/**
+ * The status line for a failed request: the page's own words, or, for a write that HMRC has or may have, that
+ * it has it or that Submit does not know.
+ * @param {Error & {mayBeWithHmrc?: boolean}} error - mayBeWithHmrc is set by fileWithHmrc
+ * @param {string} failedText - the page's words, e.g. "Failed to file the quarterly update: ..."
+ * @returns {string}
+ */
+export function hmrcOutcomeText(error, failedText) {
+  if (isAlreadyFiled(error)) return alreadyFiledText();
+  return error?.mayBeWithHmrc ? siteText("itsa.outcome-not-known-status", "Submit does not know yet whether HMRC has this.") : failedText;
 }
 
 /**
@@ -59,6 +83,7 @@ export async function fileWithHmrc({ sending, notSent, answers }, send) {
   try {
     return await send();
   } catch (error) {
+    error.mayBeWithHmrc = !isKnownNotFiled(error);
     // A refusal for want of a pass is the page's to show, with the pass panel.
     if (!window.EntitlementStatus?.isBundleRefusal?.(error)) showHmrcFailure(error, { notSent, answers });
     throw error;
@@ -2126,6 +2151,7 @@ if (typeof window !== "undefined") {
   window.putTaxLiabilityAdjustments = putTaxLiabilityAdjustments;
   window.fileWithHmrc = fileWithHmrc;
   window.hmrcWritePollOptions = hmrcWritePollOptions;
+  window.hmrcOutcomeText = hmrcOutcomeText;
   window.hmrcRequestFailure = hmrcRequestFailure;
   window.showHmrcFailure = showHmrcFailure;
   window.hmrcWaitingMessage = hmrcWaitingMessage;
@@ -2139,12 +2165,11 @@ if (typeof window !== "undefined") {
  * @param {object} responseJson
  */
 export function hmrcRequestFailure(message, response, responseJson) {
-  const error = new Error(message);
+  const error = Object.assign(new Error(message), { body: responseJson, afterAccepted: response.answersPoll === true });
   error.status = response.status;
   error.service = "hmrc";
   error.code = hmrcErrorOf(responseJson?.responseBody)?.code || responseJson?.code || "";
   error.reason = responseJson?.reason || responseJson?.error?.code;
-  error.body = responseJson;
   const requestId = response.headers?.get?.("x-request-id");
   if (requestId) error.requestId = requestId;
   return error;

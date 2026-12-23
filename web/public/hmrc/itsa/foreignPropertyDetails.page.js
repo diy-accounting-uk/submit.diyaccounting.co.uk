@@ -239,7 +239,8 @@ async function runRequest(request, hmrcGrantId) {
   } catch (error) {
     // A failed save is told in the failure panel, so the page adds no message of its own.
     if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
-    else if (request.action !== "save") showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+    else if (request.action !== "save")
+      showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
   } finally {
     hideLoading();
   }

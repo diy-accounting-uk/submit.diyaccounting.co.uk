@@ -341,6 +341,8 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
     const sent = await serveSite(page);
     await page.goto(VAT_URL, { waitUntil: "load" });
     await expect(page.locator("#ownSpreadsheet")).toBeAttached();
+    await page.fill("#periodStart", "2026-01-01");
+    await page.fill("#periodEnd", "2026-03-31");
     await page.locator("#ownSpreadsheet summary").click();
     return sent;
   }
@@ -367,13 +369,17 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
     await expectStatementFilled(page, "my-vat.xlsx");
 
     await page.fill("#vatNumber", "123456789");
-    await page.fill("#periodStart", "2026-01-01");
-    await page.fill("#periodEnd", "2026-03-31");
     await page.check("#declaration");
     await page.locator("#submitBtn").click();
     await expect(page.locator("#receiptDisplay")).toBeVisible();
-    expect(sent[0].fillSource).toEqual({ route: "own-spreadsheet", fileName: "my-vat.xlsx", fileSha256: await sha256Hex(bytes) });
-    await expect(page.locator("#filedFillSource")).toHaveText("From your own spreadsheet my-vat.xlsx.");
+    expect(sent[0].fillSource).toEqual({
+      route: "own-spreadsheet",
+      fileName: "my-vat.xlsx",
+      fileSha256: await sha256Hex(bytes),
+      periodStart: "2026-01-01",
+      periodEnd: "2026-03-31",
+    });
+    await expect(page.locator("#filedFillSource")).toHaveText("From your own spreadsheet my-vat.xlsx, 1 January 2026 to 31 March 2026.");
   });
 
   test("a cell that is not a number fills nothing and names the cell", async ({ page }) => {

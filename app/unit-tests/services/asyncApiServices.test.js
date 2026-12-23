@@ -86,6 +86,15 @@ describe("initiateProcessing", () => {
     expect(processorStarted).toBe(true);
   });
 
+  it("does not start a request whose processing marker cannot be stored, because no poll could find it", async () => {
+    putAsyncRequest.mockRejectedValue(new Error("Throttled"));
+    const processor = vi.fn();
+    const request = { processor, userId: "user1", requestId: "req1", waitTimeMs: 0, payload: {}, tableName: "table", queueUrl: "none" };
+    await expect(initiateProcessing(request)).rejects.toThrow("Throttled");
+    expect(processor).not.toHaveBeenCalled();
+    putAsyncRequest.mockReset();
+  });
+
   it("writes the processing marker before the processor's own completion write, so a fast processor cannot revert a completed status back to processing", async () => {
     const writeOrder = [];
     let resolveProcessingWrite;

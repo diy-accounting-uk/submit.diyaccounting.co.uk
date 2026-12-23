@@ -155,9 +155,9 @@ test.describe("the VAT statement for each route", () => {
     await expect(page.locator("#vatDueSales-source dl")).toContainText("VATQtr1");
   });
 
-  test("with no period, box 5 says who pays, and the pay-by date comes with the period", async ({ page }) => {
+  test("with no period, box 5 says who pays, and the pay-by date comes with a fill for the period", async ({ page }) => {
     await openVatPage(page);
-    const fillWith = async (sales, reclaimed) => {
+    const fillWith = async (sales, reclaimed, period = {}) => {
       await page.evaluate(
         ([box1, box4]) => {
           for (const [id, value] of Object.entries({ vatDueSales: box1, vatDueAcquisitions: "0", vatReclaimedCurrPeriod: box4 })) {
@@ -168,19 +168,22 @@ test.describe("the VAT statement for each route", () => {
         },
         [sales, reclaimed],
       );
-      await fillAs(page, OWN_SPREADSHEET_FILL, OWN_SPREADSHEET_CELLS);
+      await fillAs(page, { ...OWN_SPREADSHEET_FILL, ...period }, OWN_SPREADSHEET_CELLS);
     };
+    const period = { periodStart: "2026-07-01", periodEnd: "2026-09-30" };
     await fillWith("1200.50", "300.25");
     await expect(page.locator("#vatPayBy")).toHaveText("You pay this to HMRC");
-    await page.fill("#periodStart", "2026-07-01");
-    await page.fill("#periodEnd", "2026-09-30");
+    await page.fill("#periodStart", period.periodStart);
+    await page.fill("#periodEnd", period.periodEnd);
     await page.locator("#periodEnd").dispatchEvent("change");
+    await expect(page.locator("#vatPayBy")).toHaveCount(0);
+    await fillWith("1200.50", "300.25", period);
     await expect(page.locator("#vatPayBy")).toHaveText("Pay HMRC by 7 November 2026");
     await expect(page.locator("#vatPayBy")).toHaveCount(1);
 
-    await fillWith("300.25", "1200.50");
+    await fillWith("300.25", "1200.50", period);
     await expect(page.locator("#vatPayBy")).toHaveText("HMRC repays this to you");
-    await fillWith("300.25", "300.25");
+    await fillWith("300.25", "300.25", period);
     await expect(page.locator("#vatPayBy")).toHaveText("Nothing to pay or reclaim");
   });
 

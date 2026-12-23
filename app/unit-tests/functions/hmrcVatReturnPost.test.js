@@ -101,7 +101,7 @@ const mockFetch = setupFetchMock();
 const TEST_PERIOD_START = "2017-04-01";
 const TEST_PERIOD_END = "2017-06-30";
 // The VAT form fills the boxes from records and sends how; the route refuses a return that names none.
-const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodEnd: TEST_PERIOD_END };
+const RECORDS_FILL = { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodStart: TEST_PERIOD_START, periodEnd: TEST_PERIOD_END };
 const TEST_PERIOD_KEY = "18A2";
 
 // Helper to set up mock obligations response
@@ -347,7 +347,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: "2017-04-02",
         periodEnd: "2017-07-01",
         vatDue: 100,
-        fillSource: RECORDS_FILL,
+        fillSource: { ...RECORDS_FILL, periodStart: "2017-04-02", periodEnd: "2017-07-01" },
       },
     });
     const response = await hmrcVatReturnPostHandler(event);
@@ -715,7 +715,7 @@ describe("hmrcVatReturnPost ingestHandler", () => {
         periodStart: "2026-02-01",
         periodEnd: "2026-04-30",
         vatDue: 100,
-        fillSource: RECORDS_FILL,
+        fillSource: { ...RECORDS_FILL, periodStart: "2026-02-01", periodEnd: "2026-04-30" },
       },
     });
 
@@ -893,13 +893,19 @@ describe("hmrcVatReturnPost extractAndValidateParameters fillSource", () => {
   };
 
   test("passes on the form's fill source", () => {
-    const fillSource = { route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: "b".repeat(64) };
+    const fillSource = { ...RECORDS_FILL, route: "spreadsheet", fileName: "Vatreturns.xlsx", fileSha256: "b".repeat(64) };
     expect(extractAndValidateParameters(buildHmrcEvent({ body: { ...body, fillSource } }), []).fillSource).toEqual(fillSource);
   });
 
   for (const [name, fillSource, reason] of [
     ["no fill source", undefined, "The return does not say which records the nine boxes came from"],
     ["a typed fill source", { route: "typed" }, "The nine boxes were typed. HMRC does not permit typed figures"],
+    [
+      "figures for another period",
+      { ...RECORDS_FILL, periodStart: "2016-10-01", periodEnd: "2016-12-31" },
+      "The nine boxes hold the figures for 1 October 2016 to 31 December 2016, but the return is for",
+    ],
+    ["figures for no named period", { route: "own-spreadsheet", fileName: "my-vat.csv" }, "The return does not say which VAT period"],
   ]) {
     test(`a return with ${name} is a 400 that names the reason, and nothing reaches HMRC`, async () => {
       Object.assign(process.env, setupTestEnv());

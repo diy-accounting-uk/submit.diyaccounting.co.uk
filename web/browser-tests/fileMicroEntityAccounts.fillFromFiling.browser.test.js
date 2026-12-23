@@ -133,7 +133,7 @@ test.describe("File micro-entity accounts page - fill from a filing you made", (
       "your accounts filed at Companies House for 1 April 2025 to 31 March 2026",
       { timeout: 60_000 },
     );
-    expect(requestedUrls).toContain(`/api/v1/hmrc/receipt/${ACCOUNTS_NAME}`);
+    await expect.poll(() => requestedUrls).toContain(`/api/v1/hmrc/receipt/${ACCOUNTS_NAME}`);
     await expect(page.locator("#periodStart")).toHaveValue("2025-04-01");
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
     await expect(page.locator("#currentFixedAssets")).toHaveValue(String(MICRO_INPUT.balanceSheet.current.fixedAssets));

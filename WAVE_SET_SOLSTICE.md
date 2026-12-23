@@ -16,7 +16,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23. Held until the operator starts it.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building wave 1 in both repositories.
 
 ## The goal
 
@@ -30,8 +30,6 @@ The briefs are in `PLAN_PRODUCT_USABILITY.md` and `PLAN_OPS_DMARC_REPORTS.md`; T
 
 - **spreadsheets, one pull request (33 tasks):** DGU3 to DGU15, DGU17, DGU20 to DGU23, NMK20, NMK22, NMK27, NMK28, BMN3, BMN4, BMN6, BMN12 to BMN16, LDF1, EDG5, TD72; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
 - **submit, one pull request (11 tasks):** BMN7, BMN8, BMN17, NMK25, DMR1, DMR2, TD62, TD66, TD73, TD74, TD75; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
-- **homebrew-diya-gl, one small pull request:** TD70. It starts no deployment.
-- **Beside, with no pull request:** TD69.
 - **After the deploy:** EDG9, BMN9, BMN10, DMR3, and the runs of TD62 and TD75.
 
 Left out:
@@ -61,7 +59,7 @@ Left out:
 | period | DGU23, NMK23's picture builder | Sonnet | `public/summary-entry.js`, `public/bundle-resources.js`, `app/bin/build-workbook-screenshots.js` |
 | upkeep | SEC18, TD71 | Sonnet | `package.json`, `package-lock.json`, `web/browser-tests/diya-gl-embedded.browser.test.js` |
 
-A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: pending.
+A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45, DGU23 as 0b6ab92d4, TD72 as e92f409ac, DGU9 as 38e5dbf84, NMK23's builder as 877d40577, LDF1 as 7e73bc9ce, BMN14 (items 1 to 4) as 95f0c1f0c, DGU10 as 889bc7d80, DGU3 as b87116f71. After DGU3, husky corrects two checks that DGU10's worker found (`app/lib/book-checks.js:156`: the period check says that a line outside the year lands on a month tab; "Every month has an entry" lists each month up to one wrong date in 2031), and the list and counts of `LICENSING.md`, "The engine boundary".
 
 **W2**
 
@@ -71,7 +69,7 @@ A workbook is a binary file and does not merge, so one batch owns all of them in
 | packages | DGU21, then BMN15 | Opus, then Sonnet | `app/templates/` with the Basic Sole Trader guides, `app/lib/calculators/se.js`, `se-derivations.js`, `bst.js`, `app/lib/diya-gl-new-book.js`, `app/lib/book-checks/se.js`, `app/lib/package-builder.js`, `app/lib/guide.js` |
 | help | BMN3, BMN4 | Sonnet | `app/lib/manual.js`, `app/lib/help-page.js`, `app/lib/product-pages.js`, `app/bin/build-manuals.js`, `spreadsheets.css`, the new landing pages |
 
-State: pending.
+State: lines (DGU4 to DGU6) and help (BMN3, BMN4) are queued on 2026-12-23 01:22Z behind their workers' W1 tasks, apex and kelp, each on its own branch; the integrator joins them. packages is pending.
 
 **W3**
 
@@ -81,7 +79,7 @@ State: pending.
 | labels | NMK24's part | Sonnet | `public/summary-entry.js`, `public/filing-link.js`, `public/products/se.js`, `se-forms.js`, `ltd-forms.js` |
 | search | BMN16, then BMN12 | Sonnet | `app/bin/build-knowledge-base.js`, `app/data/knowledge-base-search.toml`, `app/lib/knowledge-base.js`, `lib/kb-search.js`, the articles, `app/lib/help-page.js`, the guides, the deploy step that writes the example zips |
 
-State: pending.
+DGU12 also takes the rest of F11 (two slices named "Other", the ring of an empty book, the month chart's scale) and the hidden chart table that makes the taxi Summary 353 px wide at 320. State: pending.
 
 **W4**
 
@@ -106,7 +104,7 @@ State: pending.
 |---|---|---|---|
 | words | DGU14, NMK20, NMK27, NMK28, NMK29's DIYA-GL part | Sonnet; NMK20 Opus | `public/shell.js`, `public/products/*.js`, `cloud.js`, `autosave.js`, `summary-entry.js`, `filing-link.js`, `diya-gl.css`, the five pages, `scripts/example-books.json` |
 
-State: pending.
+Two faults of the VAT quick entry, which DGU23's worker found, ride in words: a period that does not end on a month end (`to=2020-04-06`) prints "The book carries no VAT period ending ..." in the boxes panel (`app/lib/derivations/vat-return.js`), and a year after the last tax file (`se-2027-2028`) still prints "cannot read resource". State: pending.
 
 **W7 (look wave)**
 
@@ -132,7 +130,7 @@ State: pending.
 | guides | BMN17 | Sonnet | `scripts/filing-pages.toml`, `web/public/guide.page.js`, `web/public/lib/guide-journeys.js`, `web/public/spreadsheets.html`, `web/public/faqs.toml` |
 | server | TD62, items 3 and 4 | Sonnet | `videos/fixtures/mcp-inspector-config-*.json`, `videos/mcp-cli.json`, `videos/mcp-docker.json`, `videos/books/brickwork-pro-ltd-vat.json` and its writer test |
 
-form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: pending.
+form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: building since 2026-12-23 00:55Z from f06053c9a (submit workers): upkeep anvil, workers bugle, client cyclone, dmarc dusk, youtube flint, form garnet, pages harbour, guides indigo, server jasper; integrator kestrel. TD71 landed as f06053c9a, TD75 (item 1) as 7156ecdb0, TD62 (items 3 and 4) as f1e2cccf2, DMR1 as 68b168d14, SEC18 as 4d6369600, NMK23 as 442179465, TD66 as 040a55e8e, BMN17 as 98791b367 (kestrel's tree), NMK29 as 0b64cb93d, DMR2 as 51819d046, TD66's follow-on as 393b9da71, BMN17's links as d35dbbe87. NMK25 as acb1d9bf3, NMK29's notes as 8c965d836. NMK29's leftovers as 5ae3ab93a, the analytics address as 7f0286291, the DMARC fixes of the review as b6fc7fe3e. anvil's review of DMR1 and NMK23 found VPD1 (bugle) and the DMARC fixes (anvil); dusk's review of NMK25 and TD66 found FIL1 (dusk) and three faults of NMK25 (garnet). VPD1 and FIL1's VAT commits are built to go to prod alone, when the operator says so.
 
 **W2**
 
@@ -141,7 +139,7 @@ form, pages and guides append to `i18n/cy.toml`: the integrator joins them and r
 | labels | NMK24's part | Sonnet | `submitVat.html`, `web/public/lib/vat-return-record.js`, the receipt page, `i18n/cy.toml` |
 | course | BMN5's scene scripts, then BMN8 | Sonnet | `videos/course-*.json` and the ladder scripts (new), their fixtures |
 
-NMK24's two halves take their labels from one table that both briefs carry. BMN8 records on a worker with ci credentials for the narration, from the workbooks of spreadsheets W1's engine. State: pending.
+NMK24's two halves take their labels from one table that both briefs carry. BMN8 records on a worker with ci credentials for the narration, from the workbooks of spreadsheets W1's engine. State: flint writes BMN8's scripts and jasper BMN5's from 2026-12-23 01:00Z, ahead of the wave, because the files are new; the rest is pending.
 
 **W3 (look wave)**
 
@@ -161,7 +159,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 
 ## Gates
 
-- Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict, split by tier, with the browser tier cut by Playwright's `--shard`. A later wave may branch before the gate ends, and takes the gate's fixes before it lands.
+- Each spreadsheets wave branch: `npm test` (the router) with a `PASS` verdict, split by tier, with the browser tier cut by Playwright's `--shard`. A later wave may branch before the gate ends, and takes the gate's fixes before it lands. A worker runs its own gate in parts too, each with its own log (gates and unit, calc, four browser shards, infra), and a part that passed on the same head stands after a container restart: restarts stopped the runs of husky and kelp near their end on 2026-12-23.
 - Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. TD66 reaches every suite that calls HMRC, so W1 runs them all.
 - The submit set branch, on the laptop: the docker build; then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
 - The templates: `excel.sh --sweep` on each changed workbook before the spreadsheets push. It closes every open workbook, so the operator hears of it first.
@@ -175,16 +173,16 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 4. **Submit.** Build W4, gate the set branch, push `claude/solstice-set`, open one pull request. ci proofs, inside the set's self-destruct delay:
    - TD74: the native sign-in, the MCP and the DIYA-GL suites on ci, and no `ci-env-diya-gl-client`.
    - TD66: a forced worker failure answers 500 on the first poll after it.
-   - DMR1, DMR2: a run of the check with a failing and an unreadable fixture sends one email to the SES simulator.
+   - DMR1, DMR2: a run of the check with a failing and an unreadable fixture sends one email to the SES simulator. The run is also the first proof of the parser's child process in the Lambda image, so read its log: no `The parser stopped` line for a good report.
    - NMK23, NMK24, NMK25: `submitVatBehaviour-ci` and `bundleBehaviour-ci`.
    - TD73: `mcpHostedBehaviour-ci`.
 5. `/auto-merge` with `--merge`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
 6. Prod proofs: TD74's client and role are gone; NMK23 to NMK25 and NMK29 read on prod; BMN7's `find_help` answers from the ladder pages; `npx @diy-accounting-uk/diya-submit@0.1.9` opens the current book.
 
-TD69 and TD70 can run on any day of the set.
 
 ## After the deploy
 
+- **The analytics address:** one GA4 page view on prod, on each of the two sites, holds no parameter but the campaign tags and click ids. The data collected before holds one VAT number (4 events of one browser on 2026-10-22) and used sign-in and pass codes (`ga4_bq_events`, read 2026-12-23): the operator decides whether they are deleted from GA4 and the lake.
 - **DMR1, DMR2:** the first daily run on prod reads GoDaddy's report. Then **DMR3**, one pull request in root.
 - **TD75, item 2:** the description sync, after OYT1 and YT10, inside a day's YouTube quota.
 - **EDG9:** eight videos recorded again on prod's pages, reviewed and uploaded; the old ones unlisted.

@@ -82,8 +82,6 @@
   const ACCEPTED_ACCOUNTS_FILES = `${ACCEPTED_FILES},.xhtml,.html,.htm,.xml,application/xhtml+xml,text/html,text/xml,application/xml`;
   const IXBRL_FILE_NAME = /\.(xhtml|html|htm|xml)$/i;
   const ZIP_FILE_NAME = /\.zip$/i;
-  // The receiptKind of each stored receipt that can fill a form: Company Tax Returns and the three kinds of accounts.
-  const FILLING_RECEIPT_KIND_LIST = "company-tax-return,micro-entity-accounts,small-company-accounts,accounts";
   const MAX_UNMAPPED_SHOWN = 12;
 
   let bundlePromise = null;
@@ -1386,30 +1384,8 @@
     },
   };
 
-  const FILED_RECEIPT_KINDS = {
-    "company-tax-return": () => siteText("widget.books-filed-kind-ct600", "Company Tax Return"),
-    "companies-house-accounts": () => siteText("widget.books-filed-kind-accounts", "Accounts filed at Companies House"),
-  };
-
   function dayText(isoDate) {
     return window.longDate.dayText(isoDate);
-  }
-
-  function filedReceiptLabel(receipt) {
-    return siteText("widget.books-filed-option", "{kind}, {start} to {end}, filed {date}", {
-      kind: FILED_RECEIPT_KINDS[receipt.kind](),
-      start: dayText(receipt.periodStart),
-      end: dayText(receipt.periodEnd),
-      date: dayText(receipt.timestamp),
-    });
-  }
-
-  // How the status line names the filing the figures came from.
-  function filedReceiptName(receipt) {
-    const dates = { start: dayText(receipt.periodStart), end: dayText(receipt.periodEnd) };
-    return receipt.kind === "company-tax-return"
-      ? siteText("widget.books-filed-name-ct600", "your Company Tax Return for {start} to {end}", dates)
-      : siteText("widget.books-filed-name-accounts", "your accounts filed at Companies House for {start} to {end}", dates);
   }
 
   function element(tag, attributes = {}, text = "") {
@@ -1514,7 +1490,12 @@
     section.append(heading, hint, dropZone, savedBooks, filedReceipts, fileInput, statusLine, unplacedFacts);
     container.replaceChildren(section);
     if (kind === "vat") {
-      const ownPage = { setField, figureText, loadBundle, recordFill: recordVatFill };
+      const recordFill = (...fill) => {
+        loaded = null;
+        say("");
+        recordVatFill(...fill);
+      };
+      const ownPage = { fieldValue, setField, figureText, loadBundle, recordFill };
       import("../lib/vat-own-spreadsheet.js")
         .then((own) => own.mountOwnSpreadsheet(section, ownPage))
         .catch((error) => console.error("The own spreadsheet reader did not load", error));
@@ -1522,9 +1503,14 @@
 
     let loaded = null;
     let working = false;
+    // The period changed during a read or a fill, so the source fills again when that one ends.
+    let refillWaits = false;
+    let statusSaid = 0;
 
     // A status is text, or text with the names of the facts a document holds that the form has no field for.
     function say(status) {
+      statusSaid += 1;
+      delete statusLine.dataset.nothingFilled;
       const { text, unplaced = [] } = typeof status === "string" ? { text: status } : status;
       statusLine.textContent = text;
       unplacedList.replaceChildren(...unplaced.map((name) => element("li", {}, name)));
@@ -1532,10 +1518,17 @@
       unplacedFacts.hidden = unplaced.length === 0;
     }
 
-    // A page that closes the card after a fill opens it again (options.onNothingFilled) for a message that follows no fill.
-    function sayNothingFilled(message) {
-      options.onNothingFilled?.();
+    // The page opens a closed card first (options.onNothingFilled): a screen reader reads a line that shows before its text.
+    async function sayNothingFilled(message) {
+      const said = ++statusSaid;
+      statusLine.dataset.nothingFilled = "true";
+      if (options.onNothingFilled) {
+        await options.onNothingFilled();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (said !== statusSaid) return;
+      }
       say(message);
+      statusLine.dataset.nothingFilled = "true";
     }
 
     // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
@@ -1548,7 +1541,11 @@
       }
       const bundle = await loadBundle();
       stopIfReplaced();
-      return filler.fill({ bundle, ...loaded, hooks: options });
+      statusSaid += 1;
+      delete statusLine.dataset.nothingFilled;
+      const status = await filler.fill({ bundle, ...loaded, hooks: options });
+      refillWaits = false;
+      return status;
     }
 
     // A page mounts the card again when it changes company: what the card before it still reads fills nothing.
@@ -1556,7 +1553,13 @@
       if (mountedCard !== card) throw new Refusal("");
     }
 
+    function endWork() {
+      working = false;
+      if (refillWaits) refill();
+    }
+
     async function refill() {
+      refillWaits = working;
       if (!loaded || working || mountedCard !== card) return;
       working = true;
       try {
@@ -1571,7 +1574,7 @@
               }),
         );
       } finally {
-        working = false;
+        endWork();
       }
     }
 
@@ -1656,8 +1659,8 @@
               }),
         );
       } finally {
-        working = false;
         fileInput.value = "";
+        endWork();
       }
     }
 
@@ -1714,6 +1717,8 @@
         );
         return;
       }
+      loaded = null;
+      delete statusLine.dataset.nothingFilled;
       try {
         say(await filler.applyHandoff(handoff, options));
       } catch (error) {
@@ -1801,23 +1806,19 @@
       filedReceiptsListed = [];
       if (!takesIxbrl(kind) || !companyNumber) return null;
       try {
-        const clientQuery = clientId ? `clientId=${encodeURIComponent(clientId)}&` : "";
-        const url = `/api/v1/hmrc/receipt?${clientQuery}receiptKind=${FILLING_RECEIPT_KIND_LIST}`;
-        const response = await window.fetchWithIdToken(url, {});
-        if (request !== filedReceiptsRequest || !response.ok) return null;
-        const body = await response.json();
-        const { receiptsForForm } = await import("../lib/filed-receipts.js");
-        if (request !== filedReceiptsRequest) return null;
-        filedReceiptsListed = receiptsForForm(body.receipts, {
+        const { fetchFillingReceipts, filedReceiptLabel, receiptsForForm } = await import("../lib/filed-receipts.js");
+        const receipts = await fetchFillingReceipts(clientId);
+        if (request !== filedReceiptsRequest || !receipts) return null;
+        filedReceiptsListed = receiptsForForm(receipts, {
           companyNumber,
           periodStart: fieldValue("periodStart"),
           periodEnd: fieldValue("periodEnd"),
         });
-        for (const receipt of filedReceiptsListed) {
-          filedReceiptsSelect.append(element("option", { value: receipt.name }, filedReceiptLabel(receipt)));
-        }
+        filedReceiptsSelect.append(
+          ...filedReceiptsListed.map((listed) => element("option", { value: listed.name }, filedReceiptLabel(listed))),
+        );
         filedReceipts.hidden = filedReceiptsListed.length === 0;
-        return body.receipts;
+        return receipts;
       } catch (error) {
         console.warn("Could not list the filings for this company:", error);
         return null;
@@ -1829,13 +1830,13 @@
       if (!receipt || working) return;
       working = true;
       loaded = null;
+      const { filedAccountsDocumentOf, filedBoxesOf, filedReceiptName } = await import("../lib/filed-receipts.js");
       const fileName = filedReceiptName(receipt);
       say(siteText("widget.books-reading", "Reading {file}...", { file: fileName }));
       try {
         const response = await window.fetchWithIdToken(`/api/v1/hmrc/receipt/${encodeURIComponent(receipt.name)}`, {});
         if (!response.ok) throw new Error(`the filing could not be read (${response.status})`);
         const record = await response.json();
-        const { filedAccountsDocumentOf, filedBoxesOf } = await import("../lib/filed-receipts.js");
         const filedDocument = filedAccountsDocumentOf(record);
         if (!filedDocument) {
           throw new Refusal(
@@ -1986,6 +1987,7 @@
     mount,
     vatFillSource: () => ({ ...vatFill }),
     restoreVatFill: recordVatFill,
+    dropVatFill: () => (vatFill = TYPED_FILL),
     parseHandoff,
     applyPendingHandoff,
     showSavedBooksFor,

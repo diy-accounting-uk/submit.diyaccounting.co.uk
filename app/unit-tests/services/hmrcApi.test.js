@@ -115,6 +115,22 @@ describe("services/hmrcApi", () => {
     expect(mockFetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
+  it("a worker gives up on HMRC before its own Lambda stops, and names the shorter limit", async () => {
+    const { context } = await import("@app/lib/logger.js");
+    const { hmrcHttpPut } = await import("@app/services/hmrcApi.js");
+    const abort = Object.assign(new Error("This operation was aborted"), { name: "AbortError" });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abort));
+    vi.stubEnv("WORKER_TIMEOUT_MS", "120000");
+    const put = () => hmrcHttpPut("https://test-api.service.hmrc.gov.uk/x", {}, {}, {}, "user-sub-1").catch((error) => error);
+    try {
+      const inWorker = await context.run(new Map([["sqsWorker", true]]), put);
+      expect(inWorker).toBeInstanceOf(HmrcTimeoutError);
+      expect(inWorker.timeoutMs).toBe(110000);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("hmrcHttpPost throws HmrcTimeoutError when the request is aborted", async () => {
     const { hmrcHttpPost } = await import("@app/services/hmrcApi.js");
     const abort = Object.assign(new Error("This operation was aborted"), { name: "AbortError" });

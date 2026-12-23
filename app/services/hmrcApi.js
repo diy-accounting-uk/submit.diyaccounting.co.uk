@@ -51,6 +51,7 @@ function getHeader(headers, name) {
 }
 import { getHmrcErrorMessage, extractHmrcErrorCode } from "../lib/hmrcValidation.js";
 import { loggedQueryOf, loggedUrlOf } from "../lib/loggedPath.js";
+import { keptFilingAnswer, markFilingSent, settleFilingAnswer, settleFilingSendError } from "./hmrcFiling.js";
 
 const logger = createLogger({ source: "app/services/hmrcApi.js" });
 
@@ -634,7 +635,7 @@ export async function hmrcHttpGet(
 // An API Gateway request is cut at 29 s and the ingest Lambda at 28 s. A call to HMRC made
 // inline in an ingest Lambda is aborted at 25 s, leaving time to audit the call and answer JSON.
 export const HMRC_INGEST_REQUEST_TIMEOUT_MS = 25000;
-// An SQS worker Lambda has its own, longer timeout.
+// An SQS worker Lambda has its own, longer timeout, and a call in it waits at most this long.
 const HMRC_WORKER_READ_TIMEOUT_MS = 115000;
 const HMRC_WORKER_WRITE_TIMEOUT_MS = 295000;
 
@@ -646,8 +647,15 @@ export class HmrcTimeoutError extends Error {
   }
 }
 
+// What a worker keeps of its own time after a call to HMRC, to audit the call and store its outcome.
+const WORKER_TIME_AFTER_HMRC_MS = 10000;
+
+// A worker Lambda that stops before its call does stores nothing, and the queue then sends the filing
+// again: the call ends first. WORKER_TIMEOUT_MS is the Lambda's own limit, from its stack.
 function hmrcRequestTimeoutMillis(workerTimeoutMillis) {
-  return context.get("sqsWorker") ? workerTimeoutMillis : HMRC_INGEST_REQUEST_TIMEOUT_MS;
+  if (!context.get("sqsWorker")) return HMRC_INGEST_REQUEST_TIMEOUT_MS;
+  const lambdaTimeoutMillis = Number(process.env.WORKER_TIMEOUT_MS ?? "") || Infinity;
+  return Math.min(workerTimeoutMillis, lambdaTimeoutMillis - WORKER_TIME_AFTER_HMRC_MS);
 }
 
 function toHmrcTimeoutError(error, method, url, timeoutMs) {
@@ -691,6 +699,10 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     ...httpRequest,
   });
 
+  const kept = keptFilingAnswer(method, hmrcRequestUrl);
+  if (kept) return kept;
+  await markFilingSent(method, hmrcRequestUrl);
+
   let duration;
   const controller = new AbortController();
   const timeoutMs = hmrcRequestTimeoutMillis(HMRC_WORKER_WRITE_TIMEOUT_MS);
@@ -700,6 +712,7 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     hmrcResponse = await sendToHmrc(hmrcRequestUrl, { ...httpRequest, signal: controller.signal });
     duration = Date.now() - startTime;
   } catch (error) {
+    await settleFilingSendError({ method, url: hmrcRequestUrl, error });
     await auditHmrcRequest(auditForUserSub, {
       url: hmrcRequestUrl,
       httpRequest,
@@ -732,6 +745,14 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     });
   }
 
+  const answer = await settleFilingAnswer({
+    method,
+    url: hmrcRequestUrl,
+    headers: responseHeadersObj,
+    hmrcResponse,
+    hmrcResponseBody,
+  });
+
   logger.info({
     message: `Response from ${method} ${loggedUrlOf(hmrcRequestUrl)}`,
     url: loggedUrlOf(hmrcRequestUrl),
@@ -755,7 +776,7 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     });
   }
 
-  return { hmrcResponse, hmrcResponseBody };
+  return answer;
 }
 
 export function generateHmrcErrorResponseWithRetryAdvice(

@@ -35,9 +35,9 @@ On the manuals and the Accounting area:
 
 ## Status
 
-Held off the board by the operator (2026-12-15 for the manuals, 2026-12-17 for diya-gl.co.uk): no task starts or goes on `NEXT.md` until the operator says so. Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/` with every finished task and its proof: `PLAN_PRODUCT_DIYA_GL_USABILITY.md` and `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. The labels are unchanged. NMK20 and NMK22 came the same day from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`. Not reviewed by `plan-review-loop`.
+Started by the operator on 2026-12-23 as wave set `solstice`; a task goes on `NEXT.md` when its batch is dispatched. Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/` with every finished task and its proof: `PLAN_PRODUCT_DIYA_GL_USABILITY.md` and `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. The labels are unchanged. NMK20 and NMK22 came the same day from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`. Not reviewed by `plan-review-loop`.
 
-Wave set `solstice` (`WAVE_SET_SOLSTICE.md`, defined 2026-12-23, held until the operator starts it) carries every task of this plan but DGU19, DGU27 and NMK26, each of which waits for another plan.
+Wave set `solstice` (`WAVE_SET_SOLSTICE.md`) carries every task of this plan but DGU19, DGU27 and NMK26, each of which waits for another plan.
 
 Wave set `raven` (`../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_RAVEN.md`) is on prod since 2026-12-22. It changed `shell.js`, `cloud.js` and the five pages of diya-gl.co.uk, and the line numbers here follow that. Raven makes diya-gl.co.uk an anonymous site for one book, and puts the signed-in site under `/accounting/` on Submit. Both show the same pages, so a DGU task improves both.
 

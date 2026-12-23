@@ -25,12 +25,21 @@ import {
   http409ConflictResponse,
   http500ServerErrorResponse,
   http504GatewayTimeoutResponse,
+  extractUserFromAuthorizerContext,
   getHeader,
   serializeResponseHeaders,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
-import { processSqsRecords } from "../../lib/sqsWorkerHelper.js";
-import { recordFiledReceipt, receiptPeriodOf } from "../../services/filedReceipt.js";
+import { HmrcTemporaryError, isRetriedByQueue, processSqsRecords } from "../../lib/sqsWorkerHelper.js";
+import {
+  FilingOutcomeUnknownError,
+  filingAcceptedAt,
+  filingMayBeWithHmrc,
+  oncePerFiling,
+  storedFilingResult,
+} from "../../services/hmrcFiling.js";
+import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
+import { receiptPeriodOf } from "../../services/filedReceipt.js";
 import { closeVatReturnRow } from "../../data/dynamoDbDueListRepository.js";
 import {
   getAsyncRequest,
@@ -138,6 +147,17 @@ async function recordSubmissionFailure({ failure, summary, userSub, detail = {},
     actor,
     clientId,
     detail,
+  });
+}
+
+async function recordHmrcRefusal({ status, userSub, clientId }) {
+  await recordSubmissionFailure({
+    failure: "hmrc-rejected",
+    summary: "VAT return rejected by HMRC",
+    userSub,
+    detail: { hmrcStatus: status },
+    emitMetric: shouldEmitFailureMetric(status),
+    clientId,
   });
 }
 
@@ -344,7 +364,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     allowSyntheticObligations: allowSyntheticObligationsBool,
     declarationConfirmed,
     language: language === "cy" ? "cy" : "en",
-    fillSource: validatedVatFillSource(fillSource, errorMessages),
+    fillSource: validatedVatFillSource(fillSource, errorMessages, { periodStart, periodEnd }),
   };
 }
 
@@ -458,7 +478,8 @@ async function resolvePeriodKeyFromObligations({
         error: {
           reason: "obligation_already_fulfilled",
           userMessage: `The VAT period ${period} has already been submitted to HMRC, so it cannot be submitted again.${receivedOn}`,
-          actionAdvice: "Your receipt is on the receipts page. To change a submitted return, contact HMRC.",
+          actionAdvice:
+            "If you sent it with Submit, look for its receipt on the receipts page. To change a submitted return, contact HMRC.",
           periodStart,
           periodEnd,
           received: matchedObligation.received,
@@ -490,19 +511,8 @@ async function resolvePeriodKeyFromObligations({
 
 // One filing per VAT number and period at a time: a second request, from a second press or a
 // second tab, is refused with 409 before it reaches HMRC, so HMRC never sees the twin. Answers
-// the refusal, or null when this request now holds the lock or is a poll of a request already
-// under way.
-async function refuseWhileFilingInProgress({
-  persistedRequest,
-  userSub,
-  vatNumber,
-  periodKey,
-  requestId,
-  tableName,
-  request,
-  responseHeaders,
-}) {
-  if (persistedRequest) return null;
+// the refusal, or null when this request now holds the lock.
+async function refuseWhileFilingInProgress({ userSub, vatNumber, periodKey, requestId, tableName, request, responseHeaders }) {
   const lockId = vatSubmissionLockId(vatNumber, periodKey);
   const lock = await claimSubmissionLock(userSub, lockId, requestId, tableName);
   if (lock.claimed) return null;
@@ -520,7 +530,8 @@ async function refuseWhileFilingInProgress({
       reason: "submission_in_progress",
       requestId: lock.heldBy,
       userMessage: "This VAT return is already being sent to HMRC. Nothing more has been sent.",
-      actionAdvice: "Wait for the receipt of the return already on its way. It will be on the receipts page.",
+      actionAdvice:
+        "Wait for HMRC's answer to the return already on its way. Then check your receipts and your VAT obligations before you send it again.",
     },
   });
 }
@@ -547,9 +558,13 @@ function releasingSubmissionLock(tableName, processPayload) {
   };
 }
 
-// The send of one VAT return to HMRC and, when HMRC files it, its receipt and the due list row it
-// closes. The processor of a request handled within its own invocation.
-async function submitAndRecordVatReturn(payload) {
+// A request that failed before its filing started gives back the lock it took.
+async function releaseUnstartedFiling({ payload, tableName }) {
+  await releaseSubmissionLock(payload.userSub, vatSubmissionLockId(payload.vatNumber, payload.periodKey), payload.requestId, tableName);
+}
+
+// The send of one VAT return to HMRC, and the receipt that it keeps when HMRC files it.
+async function sendVatReturn(payload) {
   const { receipt, hmrcResponse, hmrcResponseBody } = await submitVat(
     payload.periodKey,
     payload.vatReturnData,
@@ -567,45 +582,41 @@ async function submitAndRecordVatReturn(payload) {
     payload.fillSource,
   );
 
-  const serializableHmrcResponse = {
-    ok: hmrcResponse.ok,
-    status: hmrcResponse.status,
-    statusText: hmrcResponse.statusText,
-    headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
-  };
-
-  const resultData = {
-    receipt,
-    hmrcResponse: serializableHmrcResponse,
-    hmrcResponseBody,
-    periodKey: payload.periodKey, // Include resolved periodKey in response
-  };
-
-  if (!hmrcResponse.ok) {
-    return resultData;
-  }
-
   const formBundleNumber = receipt?.formBundleNumber ?? receipt?.formBundle;
-  let receiptId;
-  if (payload.userSub && formBundleNumber) {
-    const timestamp = new Date().toISOString();
-    receiptId = `${timestamp}-${formBundleNumber}`;
-    await recordFiledReceipt({
-      userSub: payload.userSub,
-      receiptId,
-      receipt: { ...receipt, vrn: payload.vatNumber, fillSource: payload.fillSource },
-      actor: resolveActorClass(),
-      clientId: payload.clientId,
-      receiptKind: "vat-return",
-      receiptPeriod: receiptPeriodOf(payload.periodStart, payload.periodEnd),
-      synthetic: payload.hmrcAccount === "synthetic",
-      language: payload.language,
-    });
-    resultData.receiptId = receiptId;
-    await closeDueListVatRow(payload.userSub, payload.periodEnd, payload.clientId);
-  }
+  return {
+    result: {
+      receipt,
+      hmrcResponse: {
+        ok: hmrcResponse.ok,
+        status: hmrcResponse.status,
+        statusText: hmrcResponse.statusText,
+        headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
+      },
+      hmrcResponseBody,
+      periodKey: payload.periodKey, // Include resolved periodKey in response
+      vatNumber: payload.vatNumber,
+    },
+    userSub: payload.userSub,
+    clientId: payload.clientId,
+    receiptKind: "vat-return",
+    receipt: formBundleNumber
+      ? {
+          receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${formBundleNumber}`,
+          receipt: { ...receipt, vrn: payload.vatNumber, fillSource: payload.fillSource },
+          actor: resolveActorClass(),
+          receiptPeriod: receiptPeriodOf(payload.periodStart, payload.periodEnd),
+          synthetic: payload.hmrcAccount === "synthetic",
+          language: payload.language,
+        }
+      : null,
+  };
+}
 
-  return resultData;
+// The processor of a request handled within its own invocation.
+async function submitAndRecordVatReturn(payload) {
+  const result = await sendFiling({ send: () => sendVatReturn(payload) });
+  if (result.hmrcResponse.ok) await closeDueListVatRow(payload.userSub, payload.periodEnd, payload.clientId);
+  return result;
 }
 
 // Token enforcement: a caller with no tokens for VAT submission (the "value action") is
@@ -652,6 +663,36 @@ async function refuseWhenOutOfTokens({ isInitialRequest, userSub, clientId, requ
   return null;
 }
 
+// The answer to a call from what is known of its return: HMRC's refusal, the result, or a 202 when there is none yet.
+function answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken, vrn }) {
+  if (result?.hmrcResponse && !result.hmrcResponse.ok) {
+    return generateHmrcErrorResponseWithRetryAdvice(
+      request,
+      result.hmrcResponse,
+      result.hmrcResponseBody,
+      hmrcAccessToken,
+      responseHeaders,
+      { vrn },
+    );
+  }
+  return asyncApiServices.respond({ request, requestId, responseHeaders, data: result });
+}
+
+function isPollOfFiling(event) {
+  return event?.requestContext?.http?.method !== "HEAD" && asyncApiServices.isPoll(event.headers);
+}
+
+async function answerPoll({ event, request, requestId, userSub, tableName }) {
+  const responseHeaders = {};
+  const stored = await getAsyncRequest(userSub, requestId, tableName);
+  if (!stored) return asyncApiServices.lostFilingAnswer({ request, requestId, responseHeaders });
+  logger.info({ message: "Found persisted request", requestId, status: stored.status });
+  const filed = storedFilingResult(stored);
+  const result = filed?.hmrcResponse?.ok ? { receipt: filed.hmrcResponseBody, ...filed } : filed;
+  const vrn = result?.vatNumber ?? parseRequestBody(event)?.vatNumber;
+  return answerOfResult({ result, request, requestId, responseHeaders, vrn });
+}
+
 // HTTP request/response, aware Lambda ingestHandler function
 export async function ingestHandler(event) {
   await initializeSalt();
@@ -672,6 +713,11 @@ export async function ingestHandler(event) {
   const sqsQueueUrl = process.env.SQS_QUEUE_URL;
 
   let errorMessages = [];
+
+  // A poll reads the stored request and nothing else: a check of a first call that fails now says nothing about a
+  // return that may be with HMRC.
+  const pollingUser = isPollOfFiling(event) ? extractUserFromAuthorizerContext(event) : null;
+  if (pollingUser?.sub) return answerPoll({ event, request, requestId, userSub: pollingUser.sub, tableName: asyncRequestsTableName });
 
   // A practice acting for a client names the client instead of a VRN; read early so it can be
   // passed into bundle enforcement's own practice check.
@@ -742,7 +788,7 @@ export async function ingestHandler(event) {
   errorMessages = errorMessages.concat(govClientErrorMessages || []);
 
   // periodKey will be resolved from obligations
-  let normalizedPeriodKey = null;
+  let normalizedPeriodKey;
 
   const responseHeaders = { ...govClientHeaders };
 
@@ -783,64 +829,54 @@ export async function ingestHandler(event) {
     });
   }
 
-  // Detect poll vs initial request, and look up any persisted async record before doing
-  // any work that depends on live HMRC state (periodKey resolution, token consumption).
-  // After a successful submission HMRC flips the obligation status O→F, so re-resolving
-  // the periodKey on a poll would 404 and surface a spurious error to the customer.
   const isInitialRequest = getHeader(event.headers, "x-initial-request") === "true";
-  let persistedRequest = null;
-  if (!isInitialRequest) {
-    persistedRequest = await getAsyncRequest(userSub, requestId, asyncRequestsTableName);
-  }
 
-  if (!persistedRequest) {
-    try {
-      const resolution = await resolvePeriodKeyFromObligations({
-        request,
-        responseHeaders,
-        vatNumber: resolvedVatNumber,
-        periodStart,
-        periodEnd,
-        hmrcAccessToken,
-        govClientHeaders,
-        govTestScenarioHeader,
-        hmrcAccount,
-        allowSyntheticObligations,
-        userSub,
-        runFraudPreventionHeaderValidation,
-        requestId,
-        traceparent,
-        correlationId,
-        clientId,
-      });
-      if (resolution.response) {
-        return resolution.response;
-      }
-      normalizedPeriodKey = resolution.periodKey.toUpperCase();
-      logger.info({ message: "Resolved periodKey from date range", periodStart, periodEnd, resolvedPeriodKey: normalizedPeriodKey });
-    } catch (error) {
-      logger.error({ message: "Error resolving periodKey from obligations", error: error.message });
-      if (error instanceof HmrcTimeoutError) {
-        await recordSubmissionFailure({
-          failure: "hmrc-timeout",
-          summary: "VAT return blocked: HMRC did not answer the obligation lookup in time",
-          userSub,
-          clientId,
-        });
-        return http504GatewayTimeoutResponse({ request, headers: { ...responseHeaders }, message: HMRC_TIMEOUT_MESSAGE });
-      }
-      await recordSubmissionFailure({
-        failure: "internal-error",
-        summary: "VAT return failed while resolving the obligation period",
-        userSub,
-        clientId,
-      });
-      return http500ServerErrorResponse({
-        request,
-        headers: { ...responseHeaders },
-        message: `Failed to resolve period key: ${error.message}`,
-      });
+  try {
+    const resolution = await resolvePeriodKeyFromObligations({
+      request,
+      responseHeaders,
+      vatNumber: resolvedVatNumber,
+      periodStart,
+      periodEnd,
+      hmrcAccessToken,
+      govClientHeaders,
+      govTestScenarioHeader,
+      hmrcAccount,
+      allowSyntheticObligations,
+      userSub,
+      runFraudPreventionHeaderValidation,
+      requestId,
+      traceparent,
+      correlationId,
+      clientId,
+    });
+    if (resolution.response) {
+      return resolution.response;
     }
+    normalizedPeriodKey = resolution.periodKey.toUpperCase();
+    logger.info({ message: "Resolved periodKey from date range", periodStart, periodEnd, resolvedPeriodKey: normalizedPeriodKey });
+  } catch (error) {
+    logger.error({ message: "Error resolving periodKey from obligations", error: error.message });
+    if (error instanceof HmrcTimeoutError) {
+      await recordSubmissionFailure({
+        failure: "hmrc-timeout",
+        summary: "VAT return blocked: HMRC did not answer the obligation lookup in time",
+        userSub,
+        clientId,
+      });
+      return http504GatewayTimeoutResponse({ request, headers: { ...responseHeaders }, message: HMRC_TIMEOUT_MESSAGE });
+    }
+    await recordSubmissionFailure({
+      failure: "internal-error",
+      summary: "VAT return failed while resolving the obligation period",
+      userSub,
+      clientId,
+    });
+    return http500ServerErrorResponse({
+      request,
+      headers: { ...responseHeaders },
+      message: `Failed to resolve period key: ${error.message}`,
+    });
   }
 
   const outOfTokens = await refuseWhenOutOfTokens({ isInitialRequest, userSub, clientId, request, responseHeaders });
@@ -880,7 +916,6 @@ export async function ingestHandler(event) {
   logger.info({ message: "Handler entry", waitTimeMs, requestId, isInitialRequest });
 
   const refusal = await refuseWhileFilingInProgress({
-    persistedRequest,
     userSub,
     vatNumber: resolvedVatNumber,
     periodKey: normalizedPeriodKey,
@@ -891,40 +926,31 @@ export async function ingestHandler(event) {
   });
   if (refusal) return refusal;
 
-  let result = null;
+  let result;
   try {
-    if (persistedRequest) {
-      logger.info({ message: "Found persisted request", requestId, status: persistedRequest.status });
-      if (persistedRequest.status === "completed") {
-        result = persistedRequest.data;
-      } else if (persistedRequest.status === "failed") {
-        throw new asyncApiServices.RequestFailedError(persistedRequest.data);
-      }
-      // If processing, result stays null and we skip initiation
-    } else {
-      logger.info({ message: "Initiating new processing", requestId });
-      // trace: 3
-      const processor = releasingSubmissionLock(asyncRequestsTableName, submitAndRecordVatReturn);
+    logger.info({ message: "Initiating new processing", requestId });
+    // trace: 3
+    const processor = releasingSubmissionLock(asyncRequestsTableName, submitAndRecordVatReturn);
 
-      // trace: 4
-      result = await asyncApiServices.initiateProcessing({
-        processor,
-        userId: userSub,
-        requestId,
-        traceparent,
-        correlationId,
-        waitTimeMs,
-        payload,
-        tableName: asyncRequestsTableName,
-        queueUrl: sqsQueueUrl,
-        maxWaitMs: MAX_WAIT_MS,
-      });
-    }
+    // trace: 4
+    result = await asyncApiServices.initiateProcessing({
+      processor,
+      userId: userSub,
+      requestId,
+      traceparent,
+      correlationId,
+      waitTimeMs,
+      payload,
+      tableName: asyncRequestsTableName,
+      queueUrl: sqsQueueUrl,
+      maxWaitMs: MAX_WAIT_MS,
+    });
   } catch (error) {
     if (error instanceof asyncApiServices.RequestFailedError) {
       result = error.data;
     } else {
       logger.error({ message: "Unexpected error during VAT submission", error: error.message, stack: error.stack });
+      await releaseUnstartedFiling({ payload, tableName: asyncRequestsTableName });
       if (error instanceof HmrcTimeoutError) {
         await recordSubmissionFailure({
           failure: "hmrc-timeout",
@@ -949,23 +975,7 @@ export async function ingestHandler(event) {
     }
   }
 
-  if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
-    return generateHmrcErrorResponseWithRetryAdvice(
-      request,
-      result.hmrcResponse,
-      result.hmrcResponseBody,
-      hmrcAccessToken,
-      responseHeaders,
-      { vrn: resolvedVatNumber },
-    );
-  }
-
-  return asyncApiServices.respond({
-    request,
-    requestId,
-    responseHeaders,
-    data: result,
-  });
+  return answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken, vrn: resolvedVatNumber });
 }
 
 // SQS worker Lambda ingestHandler function
@@ -982,83 +992,16 @@ export async function workerHandler(event) {
     ],
     logger,
     errorPolicy: "classify",
+    filingTableName: asyncRequestsTableName,
     processRecord: async (payload, { userId: userSub, requestId }) => {
-      const { receipt, hmrcResponse, hmrcResponseBody } = await submitVat(
-        payload.periodKey,
-        payload.vatReturnData,
-        payload.vatNumber,
-        payload.hmrcAccount,
-        payload.hmrcAccessToken,
-        payload.govClientHeaders,
-        payload.userSub,
-        payload.govTestScenarioHeader,
-        payload.runFraudPreventionHeaderValidation,
-        payload.requestId,
-        payload.traceparent,
-        payload.correlationId,
-        payload.clientId,
-        payload.fillSource,
-      );
-
-      const serializableHmrcResponse = {
-        ok: hmrcResponse.ok,
-        status: hmrcResponse.status,
-        statusText: hmrcResponse.statusText,
-        headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
-      };
-
-      const result = {
-        receipt,
-        hmrcResponse: serializableHmrcResponse,
-        hmrcResponseBody,
-        periodKey: payload.periodKey, // Include resolved periodKey in response
-      };
-
-      if (!hmrcResponse.ok) {
-        // Distinguish retryable errors (e.g. 429, 503, 504)
-        const isRetryable = [429, 503, 504].includes(hmrcResponse.status);
-        if (isRetryable) {
-          throw new Error(`HMRC temporary error ${hmrcResponse.status}: ${JSON.stringify(hmrcResponseBody)}`);
-        }
-
-        await asyncApiServices.complete({
-          asyncRequestsTableName,
-          requestId,
-          userSub,
-          result,
-        });
+      const result = await processFiling({ asyncRequestsTableName, requestId, userSub, send: () => sendVatReturn(payload) });
+      if (!result.hmrcResponse.ok) {
         await releaseSubmissionLock(userSub, vatSubmissionLockId(payload.vatNumber, payload.periodKey), requestId, asyncRequestsTableName);
         return;
       }
-
-      const formBundleNumber = receipt?.formBundleNumber ?? receipt?.formBundle;
-      let receiptId;
-      if (userSub && formBundleNumber) {
-        const timestamp = new Date().toISOString();
-        receiptId = `${timestamp}-${formBundleNumber}`;
-        await recordFiledReceipt({
-          userSub,
-          receiptId,
-          receipt: { ...receipt, vrn: payload.vatNumber, fillSource: payload.fillSource },
-          actor: resolveActorClass(),
-          clientId: payload.clientId,
-          receiptKind: "vat-return",
-          receiptPeriod: receiptPeriodOf(payload.periodStart, payload.periodEnd),
-          synthetic: payload.hmrcAccount === "synthetic",
-          language: payload.language,
-        });
-        result.receiptId = receiptId;
-      }
-
-      await asyncApiServices.complete({
-        asyncRequestsTableName,
-        requestId,
-        userSub,
-        result,
-      });
       // The filed period keeps its lock for the hold, as the request path keeps it.
       // After the request is marked completed, so the due list cannot hold back the filing's answer.
-      if (receiptId) await closeDueListVatRow(userSub, payload.periodEnd, payload.clientId);
+      await closeDueListVatRow(userSub, payload.periodEnd, payload.clientId);
 
       logger.info({ message: "Successfully processed SQS message", requestId });
     },
@@ -1066,11 +1009,22 @@ export async function workerHandler(event) {
       if (payload) {
         await releaseSubmissionLock(userSub, vatSubmissionLockId(payload.vatNumber, payload.periodKey), requestId, asyncRequestsTableName);
       }
-      await recordSubmissionFailure({
-        failure: "internal-error",
-        summary: "VAT return failed in the background worker",
-        userSub,
-      });
+      if (error instanceof HmrcTemporaryError) {
+        await recordHmrcRefusal({ status: error.result.hmrcResponse.status, userSub, clientId: payload?.clientId });
+      } else if (error instanceof FilingOutcomeUnknownError) {
+        await recordSubmissionFailure({
+          failure: "hmrc-timeout",
+          summary: "VAT return not confirmed: HMRC did not answer a try",
+          userSub,
+          clientId: payload?.clientId,
+        });
+      } else {
+        await recordSubmissionFailure({
+          failure: "internal-error",
+          summary: "VAT return failed in the background worker",
+          userSub,
+        });
+      }
       await asyncApiServices.error({
         asyncRequestsTableName,
         requestId,
@@ -1165,27 +1119,21 @@ export async function submitVat(
   await warmOperators();
   const actor = resolveActorClass();
   if (hmrcResponse.ok) {
-    emitSubmissionMetric("VatSubmissionSuccess", actor);
-    await publishActivityEvent({
-      event: "vat-return-submitted",
-      summary: "VAT return submitted",
-      actor,
-      userSub: auditForUserSub,
-      clientId,
-      detail: { fillSource: fillSource?.route },
+    await oncePerFiling("charge", async () => {
+      emitSubmissionMetric("VatSubmissionSuccess", actor);
+      await publishActivityEvent({
+        event: "vat-return-submitted",
+        summary: "VAT return submitted",
+        actor,
+        userSub: auditForUserSub,
+        clientId,
+        detail: { fillSource: fillSource?.route },
+      });
+      const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
+      await chargeTokenOnSuccess(auditForUserSub, "submit-vat");
     });
-    const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
-    await chargeTokenOnSuccess(auditForUserSub, "submit-vat");
-  } else {
-    const shouldEmitMetric = shouldEmitFailureMetric(hmrcResponse.status);
-    await recordSubmissionFailure({
-      failure: "hmrc-rejected",
-      summary: "VAT return rejected by HMRC",
-      userSub: auditForUserSub,
-      detail: { hmrcStatus: hmrcResponse.status },
-      emitMetric: shouldEmitMetric,
-      clientId,
-    });
+  } else if (!isRetriedByQueue(hmrcResponse.status) && !filingMayBeWithHmrc()) {
+    await recordHmrcRefusal({ status: hmrcResponse.status, userSub: auditForUserSub, clientId });
   }
 
   return { hmrcRequestBody, receipt: hmrcResponseBody, hmrcResponse, hmrcResponseBody, hmrcRequestUrl };

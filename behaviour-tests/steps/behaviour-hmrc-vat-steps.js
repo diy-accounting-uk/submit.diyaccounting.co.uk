@@ -17,7 +17,7 @@ import {
 import { waitForScenarioError, waitForSuccessOrError } from "../helpers/waitForSuccessOrError.js";
 
 /** The number that a box of the VAT form shows, without its commas. */
-async function boxFigure(page, boxId) {
+export async function boxFigure(page, boxId) {
   return Number((await page.locator(`#${boxId}`).inputValue()).replaceAll(",", ""));
 }
 
@@ -322,7 +322,7 @@ export async function completeVat(page, baseUrl, testScenario = null, screenshot
       // fails within seconds - SLOW_10S is excluded above - so a bounded timeout turns a
       // genuine stall into a fast, attributable failure instead of quietly spending the
       // whole test timeout on it.
-      await expect(statusContainer).toContainText(/failed|error|could not/i, { timeout: 90_000 });
+      await expect(statusContainer).toContainText(/failed|error|could not|does not know yet|already has a return/i, { timeout: 90_000 });
       await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-verify-vat-error.png`, readerView: true });
       await expect(page.locator("#receiptDisplay")).toBeHidden();
     });
@@ -433,7 +433,7 @@ export async function verifyVatSubmission(page, testScenario = null, screenshotP
       // fails within seconds - SLOW_10S is excluded above - so a bounded timeout turns a
       // genuine stall into a fast, attributable failure instead of quietly spending the
       // whole test timeout on it.
-      await expect(statusContainer).toContainText(/failed|error|could not/i, { timeout: 90_000 });
+      await expect(statusContainer).toContainText(/failed|error|could not|does not know yet|already has a return/i, { timeout: 90_000 });
       await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-verify-vat-error.png`, readerView: true });
       await expect(page.locator("#receiptDisplay")).toBeHidden();
     });

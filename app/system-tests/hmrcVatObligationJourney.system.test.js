@@ -258,7 +258,7 @@ describe("System Journey: HMRC VAT Obligation-Based Flow", () => {
         periodStart: periodStartToSubmit,
         periodEnd: periodEndToSubmit,
         vatDue: 2750.0,
-        fillSource: { route: "diya-gl-book", fileName: "book.diya-gl.zip" },
+        fillSource: { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodStart: periodStartToSubmit, periodEnd: periodEndToSubmit },
       },
       headers: {
         ...buildGovClientHeaders(),

@@ -25,7 +25,7 @@ import {
   getHeader,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
-import { processSqsRecords } from "../../lib/sqsWorkerHelper.js";
+import { isRetriedByQueue, processSqsRecords, workerFailureOf } from "../../lib/sqsWorkerHelper.js";
 import { buildHttpResponseFromLambdaResult, buildLambdaEventFromHttpRequest } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
   UnauthorizedTokenError,
@@ -42,8 +42,10 @@ import {
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidIsoDate, isValidTaxYear, resolveItsaSubmissionModel } from "../../lib/hmrcValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
+import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
+import { polledFiling } from "../../services/hmrcFilingOutcome.js";
+import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "../../services/filedReceipt.js";
 import { filedAnswer } from "../../services/filedAnswer.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -264,6 +266,80 @@ export function extractAndValidateParameters(event, errorMessages) {
   };
 }
 
+// The send of one filing to HMRC, and the receipt that it keeps when HMRC accepts it.
+async function sendToHmrc(payload) {
+  const { periodSummary, hmrcResponse, hmrcResponseBody } = await createSelfEmploymentPeriod(
+    payload.nino,
+    payload.businessId,
+    payload.taxYear,
+    {
+      periodStartDate: payload.periodStartDate,
+      periodEndDate: payload.periodEndDate,
+      periodIncome: payload.periodIncome,
+      periodExpenses: payload.periodExpenses,
+      periodDisallowableExpenses: payload.periodDisallowableExpenses,
+    },
+    payload.hmrcAccessToken,
+    payload.govClientHeaders,
+    payload.testScenario,
+    payload.hmrcAccount,
+    payload.userSub,
+    payload.runFraudPreventionHeaderValidation,
+    payload.requestId,
+    payload.traceparent,
+    payload.correlationId,
+  );
+
+  const serializableHmrcResponse = {
+    ok: hmrcResponse.ok,
+    status: hmrcResponse.status,
+    statusText: hmrcResponse.statusText,
+    headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
+  };
+
+  const result = { periodSummary, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
+
+  const receiptKey = periodSummary?.periodId || payload.taxYear;
+  return {
+    result,
+    userSub: payload.userSub,
+    receiptKind: "itsa-period-self-employment",
+    receipt: {
+      receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${receiptKey}`,
+      receipt: periodSummary,
+      actor: resolveActorClass(),
+      synthetic: payload.hmrcAccount === "synthetic",
+    },
+  };
+}
+
+// The answer to a call from what is known of its filing: HMRC's refusal, what HMRC accepted, or a 202 while there is neither.
+function answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken }) {
+  // Map HMRC error responses to our HTTP responses. A 400 is the caller's to fix (a
+  // malformed period, not a system fault), so it comes back as a 400 carrying HMRC's own
+  // message, the way hmrcVatPaymentsGet.js and its siblings map their 400s.
+  if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
+    if (result.hmrcResponse.status === 400) {
+      result.hmrcResponse.data = result.hmrcResponseBody;
+      return http400BadRequestFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
+    }
+    return generateHmrcErrorResponseWithRetryAdvice(
+      request,
+      result.hmrcResponse,
+      result.hmrcResponseBody,
+      hmrcAccessToken,
+      responseHeaders,
+    );
+  }
+
+  return asyncApiServices.respond({
+    request,
+    requestId,
+    responseHeaders,
+    data: result ? filedAnswer(result.periodSummary, result) : null,
+  });
+}
+
 // HTTP request/response, aware Lambda ingestHandler function
 export async function ingestHandler(event) {
   await initializeSalt();
@@ -282,6 +358,9 @@ export async function ingestHandler(event) {
 
   const asyncRequestsTableName = process.env.HMRC_ITSA_SELF_EMPLOYMENT_PERIOD_POST_ASYNC_REQUESTS_TABLE_NAME;
   const sqsQueueUrl = process.env.SQS_QUEUE_URL;
+
+  const polled = await polledFiling({ event, request, requestId, tableName: asyncRequestsTableName });
+  if (polled) return polled.answer ?? answerOfResult({ result: polled.result, request, requestId, responseHeaders: {} });
 
   let errorMessages = [];
 
@@ -438,62 +517,7 @@ export async function ingestHandler(event) {
       // If processing, result stays null and we skip initiation
     } else {
       logger.info({ message: "Initiating new processing", requestId });
-      const processor = async (payload) => {
-        const { periodSummary, hmrcResponse, hmrcResponseBody } = await createSelfEmploymentPeriod(
-          payload.nino,
-          payload.businessId,
-          payload.taxYear,
-          {
-            periodStartDate: payload.periodStartDate,
-            periodEndDate: payload.periodEndDate,
-            periodIncome: payload.periodIncome,
-            periodExpenses: payload.periodExpenses,
-            periodDisallowableExpenses: payload.periodDisallowableExpenses,
-          },
-          payload.hmrcAccessToken,
-          payload.govClientHeaders,
-          payload.testScenario,
-          payload.hmrcAccount,
-          payload.userSub,
-          payload.runFraudPreventionHeaderValidation,
-          payload.requestId,
-          payload.traceparent,
-          payload.correlationId,
-        );
-
-        const serializableHmrcResponse = {
-          ok: hmrcResponse.ok,
-          status: hmrcResponse.status,
-          statusText: hmrcResponse.statusText,
-          headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
-        };
-
-        const resultData = { periodSummary, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
-
-        if (!hmrcResponse.ok) {
-          return resultData;
-        }
-
-        // The dated create answers a periodId to key the receipt on; the cumulative
-        // create-or-amend answers nothing (204), so the receipt keys on the tax year instead.
-        // Either way a successful write gets a receipt.
-        const receiptKey = periodSummary?.periodId || payload.taxYear;
-        if (payload.userSub && receiptKey) {
-          const timestamp = new Date().toISOString();
-          const receiptId = `${timestamp}-${receiptKey}`;
-          await recordFiledReceipt({
-            userSub: payload.userSub,
-            receiptId,
-            receipt: periodSummary,
-            actor: resolveActorClass(),
-            receiptKind: "itsa-period-self-employment",
-            synthetic: payload.hmrcAccount === "synthetic",
-          });
-          resultData.receiptId = receiptId;
-        }
-
-        return resultData;
-      };
+      const processor = (payload) => sendFiling({ send: () => sendToHmrc(payload) });
 
       result = await asyncApiServices.initiateProcessing({
         processor,
@@ -539,29 +563,7 @@ export async function ingestHandler(event) {
     }
   }
 
-  // Map HMRC error responses to our HTTP responses. A 400 is the caller's to fix (a
-  // malformed period, not a system fault), so it comes back as a 400 carrying HMRC's own
-  // message, the way hmrcVatPaymentsGet.js and its siblings map their 400s.
-  if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
-    if (result.hmrcResponse.status === 400) {
-      result.hmrcResponse.data = result.hmrcResponseBody;
-      return http400BadRequestFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
-    }
-    return generateHmrcErrorResponseWithRetryAdvice(
-      request,
-      result.hmrcResponse,
-      result.hmrcResponseBody,
-      hmrcAccessToken,
-      responseHeaders,
-    );
-  }
-
-  return asyncApiServices.respond({
-    request,
-    requestId,
-    responseHeaders,
-    data: result ? filedAnswer(result.periodSummary, result) : null,
-  });
+  return answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken });
 }
 
 // SQS worker Lambda ingestHandler function
@@ -579,81 +581,14 @@ export async function workerHandler(event) {
     ],
     logger,
     errorPolicy: "classify",
+    filingTableName: asyncRequestsTableName,
     processRecord: async (payload, { userId: userSub, requestId }) => {
-      const { periodSummary, hmrcResponse, hmrcResponseBody } = await createSelfEmploymentPeriod(
-        payload.nino,
-        payload.businessId,
-        payload.taxYear,
-        {
-          periodStartDate: payload.periodStartDate,
-          periodEndDate: payload.periodEndDate,
-          periodIncome: payload.periodIncome,
-          periodExpenses: payload.periodExpenses,
-          periodDisallowableExpenses: payload.periodDisallowableExpenses,
-        },
-        payload.hmrcAccessToken,
-        payload.govClientHeaders,
-        payload.testScenario,
-        payload.hmrcAccount,
-        payload.userSub,
-        payload.runFraudPreventionHeaderValidation,
-        payload.requestId,
-        payload.traceparent,
-        payload.correlationId,
-      );
-
-      const serializableHmrcResponse = {
-        ok: hmrcResponse.ok,
-        status: hmrcResponse.status,
-        statusText: hmrcResponse.statusText,
-        headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
-      };
-
-      const result = { periodSummary, hmrcResponse: serializableHmrcResponse, hmrcResponseBody };
-
-      if (!hmrcResponse.ok) {
-        // Distinguish retryable errors (e.g. 429, 503, 504)
-        const isRetryable = [429, 503, 504].includes(hmrcResponse.status);
-        if (isRetryable) {
-          throw new Error(`HMRC temporary error ${hmrcResponse.status}`);
-        }
-
-        await asyncApiServices.complete({
-          asyncRequestsTableName,
-          requestId,
-          userSub,
-          result,
-        });
-        return;
-      }
-
-      const receiptKey = periodSummary?.periodId || payload.taxYear;
-      if (userSub && receiptKey) {
-        const timestamp = new Date().toISOString();
-        const receiptId = `${timestamp}-${receiptKey}`;
-        await recordFiledReceipt({
-          userSub,
-          receiptId,
-          receipt: periodSummary,
-          actor: resolveActorClass(),
-          receiptKind: "itsa-period-self-employment",
-          synthetic: payload.hmrcAccount === "synthetic",
-        });
-        result.receiptId = receiptId;
-      }
-
-      await asyncApiServices.complete({
-        asyncRequestsTableName,
-        requestId,
-        userSub,
-        result,
-      });
-
+      await processFiling({ asyncRequestsTableName, requestId, userSub, send: () => sendToHmrc(payload) });
       logger.info({ message: "Successfully processed SQS message", requestId });
     },
     onTerminalError: async (error, { userId: userSub, requestId }) => {
       await recordSubmissionFailure({
-        failure: "internal-error",
+        ...workerFailureOf(error),
         summary: "ITSA quarterly update failed in the background worker",
         userSub,
       });
@@ -743,22 +678,26 @@ export async function createSelfEmploymentPeriod(
   }
 
   if (!hmrcResponse.ok) {
-    await recordSubmissionFailure({
-      failure: "hmrc-rejected",
-      summary: "ITSA quarterly update rejected by HMRC",
-      userSub: auditForUserSub,
-      detail: { hmrcStatus: hmrcResponse.status },
-    });
+    if (!isRetriedByQueue(hmrcResponse.status) && !filingMayBeWithHmrc()) {
+      await recordSubmissionFailure({
+        failure: "hmrc-rejected",
+        summary: "ITSA quarterly update rejected by HMRC",
+        userSub: auditForUserSub,
+        detail: { hmrcStatus: hmrcResponse.status },
+      });
+    }
     return { hmrcResponse, hmrcResponseBody, periodSummary: null };
   }
-  emitSubmissionMetric("ItsaSubmissionSuccess", resolveActorClass());
-  await publishActivityEvent({
-    event: "itsa-self-employment-period-created",
-    summary: "ITSA self-employment quarterly update filed",
-    userSub: auditForUserSub,
+  await oncePerFiling("charge", async () => {
+    emitSubmissionMetric("ItsaSubmissionSuccess", resolveActorClass());
+    await publishActivityEvent({
+      event: "itsa-self-employment-period-created",
+      summary: "ITSA self-employment quarterly update filed",
+      userSub: auditForUserSub,
+    });
+    const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
+    await chargeTokenOnSuccess(auditForUserSub, "self-employed");
   });
-  const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
-  await chargeTokenOnSuccess(auditForUserSub, "self-employed");
   // Our own response says which model was used and carries the periodId only when HMRC gave
   // one - the dated create does, the cumulative create-or-amend's 204 does not.
   const periodSummary = { model: submissionModel, ...(hmrcResponseBody?.periodId ? { periodId: hmrcResponseBody.periodId } : {}) };

@@ -271,7 +271,7 @@ async function continueAfterOAuth() {
     const refusedForNoPass = window.EntitlementStatus?.isBundleRefusal(error);
     if (refusedForNoPass) window.EntitlementStatus.showPassNeeded("hmrc");
     else if (error.shownInPanel) hideStatus();
-    else showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+    else showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     sessionStorage.removeItem("pendingUkPropertyAnnualLoadRequest");
     sessionStorage.removeItem("pendingUkPropertyAnnualSaveRequest");
     if (!refusedForNoPass) {
@@ -390,7 +390,10 @@ async function handleSaveClick() {
         else if (error.shownInPanel) hideStatus();
         else {
           showStatus(
-            siteText("itsa.annual-save-failed", "Failed to save the annual submission: {reason}", { reason: error.message }),
+            window.hmrcOutcomeText(
+              error,
+              siteText("itsa.annual-save-failed", "Failed to save the annual submission: {reason}", { reason: error.message }),
+            ),
             "error",
           );
         }

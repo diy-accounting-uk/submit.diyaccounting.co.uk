@@ -11,6 +11,7 @@ import {
   classifyHmrcVatFailure,
   classifyStripeFailure,
   hmrcErrorOf,
+  isKnownNotFiled,
   isRefusedByHmrc,
 } from "../public/lib/filing-failure.js";
 
@@ -273,7 +274,7 @@ describe("the kind of a VAT return's failure", () => {
   test("a duplicate return is a business error that points to the receipts", () => {
     const failure = classifyHmrcVatFailure(vatAnswer(403, "DUPLICATE_SUBMISSION"));
     expect(failure).toMatchObject({ kind: FAILURE_KINDS.businessError, service: "hmrc", next: { href: "/hmrc/receipt/receipts.html" } });
-    expect(failure.cause).toContain("HMRC already has a return for this period.");
+    expect(failure.cause).toContain("If you sent that return with Submit, look for its receipt on the receipts page.");
   });
 
   test("a period HMRC already has, refused by Submit before HMRC, reads as the same duplicate", () => {
@@ -311,7 +312,7 @@ describe("the kind of a VAT return's failure", () => {
     const error = answer(403, { hmrcResponseCode: 403, responseBody });
     error.code = hmrcErrorOf(responseBody).code;
     const failure = classifyHmrcVatFailure(error);
-    expect(failure.cause).toContain("HMRC already has a return for this period.");
+    expect(failure.cause).toContain("If you sent that return with Submit, look for its receipt on the receipts page.");
     expect(failure.errors).toEqual(["The VAT return was already submitted for the given period."]);
   });
 
@@ -332,6 +333,115 @@ describe("the kind of a VAT return's failure", () => {
     expect(isRefusedByHmrc(answer(500, { hmrcResponseCode: 503 }))).toBe(false);
     expect(isRefusedByHmrc(answer(500, { message: "no answer" }))).toBe(false);
     expect(isRefusedByHmrc(new Error("network"))).toBe(false);
+  });
+
+  test("a return is known not filed after a refusal or when HMRC could not take it, and unknown after anything else", () => {
+    for (const notFiled of [
+      answer(400, { hmrcResponseCode: 400 }),
+      answer(500, { hmrcResponseCode: 429 }),
+      answer(500, { hmrcResponseCode: 503 }),
+      answer(400, { message: "Submit refused it" }),
+    ]) {
+      expect(isKnownNotFiled(notFiled)).toBe(true);
+    }
+    for (const unknown of [
+      answer(500, { hmrcResponseCode: 500 }),
+      answer(500, { hmrcResponseCode: 504 }),
+      answer(500, { message: "Internal server error" }),
+      Object.assign(answer(504, {}), { code: "ANSWER_NOT_RECEIVED" }),
+      Object.assign(answer(409, {}), { reason: "submission_in_progress" }),
+      new Error("network"),
+      ...[400, 401, 403, 409, 429].map((status) => Object.assign(answer(status, { message: "a poll refused" }), { afterAccepted: true })),
+    ]) {
+      expect(isKnownNotFiled(unknown)).toBe(false);
+    }
+  });
+
+  test("a filing with the gateway's own errors, or whose company could not be read, is known not filed", () => {
+    expect(isKnownNotFiled(answer(502, { error: { errors: [{ number: "9999", text: "Refused" }] } }))).toBe(true);
+    expect(isKnownNotFiled(answer(502, { code: "company-unread" }))).toBe(true);
+    expect(isKnownNotFiled(answer(502, { message: "The gateway did not answer" }))).toBe(false);
+  });
+
+  test("HMRC's status and words are read at the top of the body, as the routes send them", () => {
+    const responseBody = { code: "RULE_X", message: "HMRC's words" };
+    const refused = classifyFilingFailure(answer(400, { hmrcResponseCode: 400, responseBody }), { service: "hmrc" });
+    expect(refused.kind).toBe(FAILURE_KINDS.businessError);
+    expect(refused.errors.join()).toContain("HMRC's words");
+    const fault = classifyFilingFailure(answer(500, { hmrcResponseCode: 500 }), { service: "hmrc" });
+    expect(fault.cause).toBe("HMRC answered with a fault of its own.");
+  });
+
+  test("names HMRC when it could not take the return or has not answered, and a return already on its way", () => {
+    expect(classifyHmrcVatFailure(answer(500, { hmrcResponseCode: 503 })).kind).toBe(FAILURE_KINDS.serviceUnavailable);
+    const late = classifyHmrcVatFailure(Object.assign(answer(504, {}), { code: "ANSWER_NOT_RECEIVED" }));
+    expect(late).toMatchObject({ kind: FAILURE_KINDS.notAnswering, cause: "HMRC has not answered yet." });
+    const twin = classifyHmrcVatFailure(Object.assign(answer(409, {}), { reason: "submission_in_progress" }));
+    expect(twin).toMatchObject({ kind: FAILURE_KINDS.notAnswering, next: { href: "/hmrc/receipt/receipts.html" } });
+  });
+
+  test("a refused poll says that HMRC has not answered, and HMRC's own refusal in a poll keeps its kind", () => {
+    for (const status of [400, 401, 403, 429]) {
+      const refusedPoll = Object.assign(answer(status, { message: "a poll refused", reason: "BUNDLE_ENTITLEMENT_REQUIRED" }), {
+        afterAccepted: true,
+      });
+      expect(classifyHmrcVatFailure(refusedPoll)).toMatchObject({
+        kind: FAILURE_KINDS.notAnswering,
+        cause: "HMRC has not answered yet.",
+      });
+    }
+    const refusal = Object.assign(vatAnswer(400, "VAT_TOTAL_VALUE"), { afterAccepted: true });
+    refusal.body.hmrcResponseCode = 400;
+    expect(isKnownNotFiled(refusal)).toBe(true);
+    expect(classifyHmrcVatFailure(refusal).kind).toBe(FAILURE_KINDS.businessError);
+  });
+
+  test("each filing that HMRC or Companies House already has is said as that, and never as not filed", () => {
+    for (const code of ["RULE_DUPLICATE_SUBMISSION", "RULE_FINAL_DECLARATION_RECEIVED", "RULE_ALREADY_ADJUSTED"]) {
+      const error = Object.assign(answer(400, { hmrcResponseCode: 400, responseBody: { code } }), { code });
+      expect(isKnownNotFiled(error)).toBe(false);
+      expect(classifyFilingFailure(error, { service: "hmrc" }).cause).toBe("HMRC already has this filing, or it is on its way.");
+    }
+    for (const [code, service] of [
+      ["CT_RETURN_IN_PROGRESS", "hmrc"],
+      ["COMPANIES_HOUSE_TRANSACTION_CLOSED", "companiesHouse"],
+    ]) {
+      const error = answer(409, { code });
+      expect(isKnownNotFiled(error)).toBe(false);
+      expect(classifyFilingFailure(error, { service }).cause).toContain("already has this filing");
+    }
+  });
+
+  test("a refused poll of any filing says that the service has not answered", () => {
+    for (const status of [400, 401, 403, 429]) {
+      const refusedPoll = Object.assign(answer(status, { message: "a poll refused" }), { afterAccepted: true });
+      expect(classifyFilingFailure(refusedPoll, { service: "hmrc" }).cause).toBe("HMRC has not answered yet.");
+    }
+  });
+
+  test("a period HMRC already has is not known as not filed", () => {
+    expect(isKnownNotFiled(Object.assign(answer(409, {}), { reason: "obligation_already_fulfilled" }))).toBe(false);
+    const duplicate = vatAnswer(403, "DUPLICATE_SUBMISSION");
+    duplicate.body.hmrcResponseCode = 403;
+    expect(isKnownNotFiled(duplicate)).toBe(false);
+  });
+
+  test("a fault that HMRC answers with is HMRC's, and never a fault in Submit", () => {
+    for (const hmrcResponseCode of [500, 502]) {
+      expect(classifyHmrcVatFailure(answer(500, { hmrcResponseCode, message: "HMRC request failed" }))).toMatchObject({
+        kind: FAILURE_KINDS.serviceUnavailable,
+        service: "hmrc",
+        cause: "HMRC answered with a fault of its own, so it is not known whether it has the return.",
+      });
+    }
+    expect(classifyHmrcVatFailure(answer(500, { message: "Internal server error" })).kind).toBe(FAILURE_KINDS.submitFault);
+  });
+
+  test("a period HMRC already has, and a return on its way, promise no receipt", () => {
+    const twin = classifyHmrcVatFailure(Object.assign(answer(409, {}), { reason: "submission_in_progress" }));
+    const filed = classifyHmrcVatFailure(Object.assign(answer(409, {}), { reason: "obligation_already_fulfilled" }));
+    expect(twin.cause).toContain("Check your receipts and your VAT obligations");
+    expect(filed.cause).toContain("If you sent that return with Submit, look for its receipt");
   });
 
   test("a code the map does not name falls to the kinds every filing shares", () => {

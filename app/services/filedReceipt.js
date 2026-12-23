@@ -30,6 +30,8 @@ import { requestCustomerEmail } from "../lib/customerEmailRequest.js";
  * @param {{start?: string, end: string}} [params.receiptPeriod] - the period the filing refers to, when the receipt itself does not hold it
  * @param {boolean} params.synthetic - True when a test or sandbox flow caused the filing
  * @param {"en"|"cy"} [params.language] - "cy" when the reader filed with the Welsh choice: the email is in Welsh
+ * @param {(ask: () => Promise<void>) => Promise<void>} [params.askForEmail] - runs the email request, for a filing
+ *   whose receipt can be stored more than once under the same id
  */
 export async function recordFiledReceipt({
   userSub,
@@ -41,9 +43,10 @@ export async function recordFiledReceipt({
   receiptPeriod,
   synthetic,
   language,
+  askForEmail = (ask) => ask(),
 }) {
   await putReceipt(userSub, receiptId, withReceiptKind(receipt, receiptKind, receiptPeriod), actor, clientId);
-  await requestReceiptEmail({ userSub, receiptId, clientId, receiptKind, synthetic, language });
+  await askForEmail(() => requestReceiptEmail({ userSub, receiptId, clientId, receiptKind, synthetic, language }));
 }
 
 /**

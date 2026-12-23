@@ -193,7 +193,7 @@ async function continueAfterOAuth() {
   } catch (error) {
     const refusedForNoPass = window.EntitlementStatus?.isBundleRefusal(error);
     if (refusedForNoPass) window.EntitlementStatus.showPassNeeded("hmrc");
-    else showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+    else showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     sessionStorage.removeItem("pendingAdjustmentsLoadRequest");
     sessionStorage.removeItem("pendingAdjustmentsSaveRequest");
     if (!refusedForNoPass) window.hmrcScopeCheck.clearHmrcToken();
@@ -315,7 +315,10 @@ async function handleSaveClick() {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else
           showStatus(
-            siteText("itsa-tla.save-failed", "Failed to save tax liability adjustments: {reason}", { reason: error.message }),
+            window.hmrcOutcomeText(
+              error,
+              siteText("itsa-tla.save-failed", "Failed to save tax liability adjustments: {reason}", { reason: error.message }),
+            ),
             "error",
           );
       } finally {

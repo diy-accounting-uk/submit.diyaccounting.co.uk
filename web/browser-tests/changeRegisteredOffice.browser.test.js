@@ -459,7 +459,7 @@ test.describe("Change Registered Office Address page", () => {
     await expect(page.locator("#reviewView")).toBeVisible();
   }
 
-  test("a fault in Submit at the close shows the panel: the change is held open, the answers stay, and sending again files it", async ({
+  test("a fault in Submit at the close shows the panel: Submit does not know if it is filed, the answers stay, and sending again files it", async ({
     page,
   }) => {
     await reachReviewWith(page, () => {
@@ -481,7 +481,7 @@ test.describe("Change Registered Office Address page", () => {
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute("data-kind", "submit-fault");
     await expect(panel.locator('[data-part="sent"]')).toHaveText(
-      "Companies House holds the change in an open transaction. It has not been filed.",
+      "Submit does not know yet whether Companies House has filed the change. Check your filings before you send it again.",
     );
     await expect(panel.locator('[data-part="answers"]')).toHaveText(
       "Your answers are still on this page. Sending again carries on from where the filing stopped.",

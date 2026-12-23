@@ -154,15 +154,26 @@ function setRoutesOpen(open) {
   document.getElementById("vatChangeSourceButton").setAttribute("aria-expanded", String(open));
 }
 
-/** Closes the two load cards to one line that names the file, and keeps the reader's place when it was in a card. */
+function scrollIntoViewWhenOutside(target) {
+  const { top, bottom } = target.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) target.scrollIntoView({ block: "center" });
+}
+
+/**
+ * Closes the two load cards to one line that names the file, and keeps the reader's place when it was in a card.
+ * The cards stay open while one of them says why a file or a link filled nothing.
+ */
 function closeRoutes(fillSource) {
   const button = document.getElementById("vatChangeSourceButton");
   const readerWasInACard = document.getElementById("vatRoutes").contains(document.activeElement);
   document.getElementById("vatLoadedLine").textContent = loadedText(fillSource);
   button.hidden = false;
   button.onclick = () => setRoutesOpen(document.getElementById("vatRoutes").hidden);
-  setRoutesOpen(false);
-  if (readerWasInACard) button.focus({ preventScroll: true });
+  const cardSaysWhyNothingFilled = Boolean(document.querySelector("#vatRoutes [data-nothing-filled]"));
+  setRoutesOpen(cardSaysWhyNothingFilled);
+  if (!readerWasInACard || cardSaysWhyNothingFilled) return;
+  button.focus({ preventScroll: true });
+  scrollIntoViewWhenOutside(button);
 }
 
 /** Opens the two load cards, so the reader can load again or read why a file filled nothing. */
@@ -238,6 +249,18 @@ export function showEmpty() {
   const detail = document.getElementById("vatFillSourceDetail");
   detail.replaceChildren();
   detail.hidden = true;
+}
+
+/** Says beside the boxes that their figures' dates are not the return's, or nothing when text is empty. */
+export function showPeriodNote(text) {
+  const note = document.getElementById("vatPeriodNote");
+  if (note.textContent !== text) note.textContent = text;
+}
+
+/** Shows the boxes empty after a change of period, with the line that names the period they were filled for and the form's. */
+export function showEmptied(message) {
+  showEmpty();
+  document.getElementById("vatLoadedLine").textContent = message;
 }
 
 /**

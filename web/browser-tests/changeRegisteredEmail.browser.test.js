@@ -268,4 +268,29 @@ test.describe("Change Registered Email Address page", () => {
     ]);
     await expect(page.locator("#validationErrors")).not.toContainText("registered_email_address");
   });
+
+  test("a transaction that is closed already says that Companies House has the change, never that it is not filed", async ({ page }) => {
+    await setupRoutes(page);
+    await page.addInitScript(() => {
+      window.closeCompaniesHouseTransaction = () =>
+        Promise.reject(
+          Object.assign(new Error("The transaction is already closed"), {
+            status: 409,
+            body: { code: "COMPANIES_HOUSE_TRANSACTION_CLOSED" },
+            service: "companiesHouse",
+          }),
+        );
+    });
+    await loadPage(page);
+    await page.fill("#companyNumber", "1");
+    await page.click("#companyLookupBtn");
+    await page.fill("#registeredEmailAddress", NEW_EMAIL);
+    await page.check("#acceptEmailStatement");
+    await page.click("#continueBtn");
+    await page.click("#submitFilingBtn");
+
+    const panel = page.locator("#failureDetail");
+    await expect(panel).toContainText("Companies House already has the change, and nothing more was sent.");
+    await expect(panel).not.toContainText("It has not been filed");
+  });
 });

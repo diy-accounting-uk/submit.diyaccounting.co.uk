@@ -189,6 +189,14 @@ function failureCause(error) {
   const status = error?.status;
   const code = error?.code || "";
   const hmrc = error?.service === "hmrc";
+  if (code === "ANSWER_NOT_RECEIVED") {
+    return {
+      cause: hmrc
+        ? siteText("widget.hmrc-not-answered", "HMRC has not answered yet.")
+        : siteText("widget.not-answered", "The answer has not come back yet."),
+      next: { label: siteText("widget.try-again", "Try again"), href: window.location.pathname },
+    };
+  }
   if (status === 401 && hmrc)
     return {
       cause: siteText("widget.failure-hmrc-expired", "Your HMRC connection has expired."),

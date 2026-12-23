@@ -125,7 +125,7 @@ export function resultRows({ filed, period, taxYear, business = [], figures = []
  * @param {HTMLElement} container - the page's result container; its buttons (File another) stay below the panel
  * @param {{heading: string, filed?: string, period?: {start?: string, end?: string}, taxYear?: string,
  *   business?: {label: string, value: string}[], figures?: {label: string, amount: number}[],
- *   references?: {by: "HMRC"|"Companies House", label?: string, value: string}[], receiptHref?: string}} result
+ *   references?: {by: "HMRC"|"Companies House", label?: string, value: string}[], receiptHref?: string, receiptMissing?: boolean}} result - receiptMissing: accepted, with no receipt stored
  * @returns {HTMLElement} the panel
  */
 export function renderFilingResult(container, result) {
@@ -148,6 +148,21 @@ export function renderFilingResult(container, result) {
     details.className = "receipt-details";
     group.forEach((entry) => details.append(row(document, entry.label, entry.value, { figure: entry.figure })));
     panel.append(details);
+  }
+
+  if (result.receiptMissing) {
+    const note = document.createElement("p");
+    note.className = "filing-result-note";
+    note.textContent = (result.references ?? []).some((reference) => present(reference?.value))
+      ? siteText(
+          "widget.result-receipt-missing",
+          "HMRC has this filing, but Submit could not store the receipt. Print this page or write down the reference.",
+        )
+      : siteText(
+          "widget.result-receipt-missing-no-reference",
+          "HMRC has this filing, but its reference did not reach Submit, so there is no receipt.",
+        );
+    heading.after(note);
   }
 
   if (present(result.receiptHref)) {

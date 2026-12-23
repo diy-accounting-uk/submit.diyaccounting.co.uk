@@ -5,7 +5,14 @@
 
 import { createLogger, context } from "../lib/logger.js";
 import { putAsyncRequest, getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { http200OkResponse, http202AcceptedResponse, http500ServerErrorResponse } from "../lib/httpResponseHelper.js";
+import {
+  getHeader,
+  http200OkResponse,
+  http202AcceptedResponse,
+  http500ServerErrorResponse,
+  http504GatewayTimeoutResponse,
+} from "../lib/httpResponseHelper.js";
+import { ANSWER_NOT_RECEIVED } from "./hmrcFiling.js";
 
 const logger = createLogger({ source: "app/services/asyncApiServices.js" });
 
@@ -95,6 +102,36 @@ export function storedFailureAnswer({ error, request, requestId, responseHeaders
 }
 
 /**
+ * Whether a call asks for the answer of a request made before it: it names a request and does not say
+ * that it is the first call.
+ * @param {Object} headers - The request's headers.
+ * @returns {boolean}
+ */
+export function isPoll(headers) {
+  return getHeader(headers, "x-initial-request") !== "true" && Boolean(getHeader(headers, "x-request-id"));
+}
+
+/**
+ * The answer to a poll of a filing that has no record: whether it was filed is not known. A poll never
+ * starts a filing, because the request it asks about may have reached HMRC.
+ *
+ * @param {Object} params
+ * @param {Object} params.request - The normalized request object.
+ * @param {string} params.requestId - The request ID.
+ * @param {Object} params.responseHeaders - Base headers for the response.
+ * @returns {Object} A Lambda response.
+ */
+export function lostFilingAnswer({ request, requestId, responseHeaders }) {
+  logger.error({ message: "A poll named a filing that has no record", requestId });
+  return http504GatewayTimeoutResponse({
+    request,
+    headers: { ...responseHeaders, "x-request-id": requestId },
+    message: "Submit does not know whether HMRC has this filing.",
+    error: { code: ANSWER_NOT_RECEIVED },
+  });
+}
+
+/**
  * Initiates processing for a request, either synchronously or asynchronously.
  *
  * @param {Object} params - The parameters for initiation.
@@ -127,11 +164,8 @@ export async function initiateProcessing({
     // write were left unawaited (fire-and-forget) it could reach DynamoDB after a fast processor
     // already wrote "completed"/"failed", silently reverting the item back to "processing" and
     // stranding every future poll on a 202 that never resolves.
-    try {
-      await putAsyncRequest(userId, requestId, "processing", null, tableName);
-    } catch (error) {
-      logger.error({ message: "Error storing processing request", error: error.message, requestId, tableName });
-    }
+    // A request with no record cannot be polled, so an error here stops it before it starts.
+    await putAsyncRequest(userId, requestId, "processing", null, tableName);
   }
 
   // Synchronous path: wait time header is large or no async tracking table is configured
@@ -317,7 +351,8 @@ export async function complete({ asyncRequestsTableName, requestId, userSub, res
 }
 
 /**
- * Marks an asynchronous request as failed with an error.
+ * Marks an asynchronous request as failed with an error. An error that holds a result with HMRC's answer
+ * stores that result, so a poll gives HMRC's answer.
  *
  * @param {Object} params - The parameters for failure.
  * @param {string} params.asyncRequestsTableName - The DynamoDB table name.
@@ -328,10 +363,13 @@ export async function complete({ asyncRequestsTableName, requestId, userSub, res
 export async function error({ asyncRequestsTableName, requestId, userSub, error }) {
   logger.info({ message: "Marking async request as failed", requestId, userSub, asyncRequestsTableName, error: error.message || error });
   // respond answers a stored result with no status as 200, so a failure always stores one.
-  const errorData = {
-    message: error.message || error,
-    statusCode: error.statusCode || 500,
-    ...(error.data ? { data: error.data } : {}),
-  };
+  const errorData = error.result?.hmrcResponse
+    ? error.result
+    : {
+        message: error.message || error,
+        statusCode: error.statusCode || 500,
+        ...(error.answerCode ? { code: error.answerCode } : {}),
+        ...(error.data ? { data: error.data } : {}),
+      };
   await putAsyncRequest(userSub, requestId, "failed", errorData, asyncRequestsTableName);
 }

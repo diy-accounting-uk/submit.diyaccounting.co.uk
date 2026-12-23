@@ -213,7 +213,10 @@ async function handleTriggerFormSubmission(event) {
       try {
         await runTrigger(calculationDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
       } catch (error) {
-        showStatus(siteText("itsa-calculation.failed", "Failed to calculate: {reason}", { reason: error.message }), "error");
+        showStatus(
+          window.hmrcOutcomeText(error, siteText("itsa-calculation.failed", "Failed to calculate: {reason}", { reason: error.message })),
+          "error",
+        );
       } finally {
         hideLoading();
       }
@@ -236,7 +239,7 @@ async function continueAfterOAuth() {
     sessionStorage.removeItem("currentActivity");
     sessionStorage.removeItem("oauth_state");
   } catch (error) {
-    showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+    showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     sessionStorage.removeItem("pendingCalculationTriggerRequest");
     window.hmrcScopeCheck.clearHmrcToken();
     sessionStorage.removeItem("hmrcTokenScope");

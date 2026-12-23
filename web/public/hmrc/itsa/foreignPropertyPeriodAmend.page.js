@@ -196,7 +196,7 @@ async function runRequest(request, hmrcGrantId) {
       hideStatus();
       window.SubmissionCost?.refresh();
     } else if (!told) {
-      showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+      showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     }
     if (request.action === "submit") showSearchCriteria();
   } finally {

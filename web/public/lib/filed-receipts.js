@@ -9,6 +9,47 @@
 
 export const FILLING_RECEIPT_KINDS = ["company-tax-return", "companies-house-accounts"];
 
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+function siteText(id, english, values) {
+  if (globalThis.siteText) return globalThis.siteText(id, english, values);
+  return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
+}
+
+const FILED_RECEIPT_KINDS = {
+  "company-tax-return": () => siteText("widget.books-filed-kind-ct600", "Company Tax Return"),
+  "companies-house-accounts": () => siteText("widget.books-filed-kind-accounts", "Accounts filed at Companies House"),
+};
+
+const dayText = (isoDate) => globalThis.longDate.dayText(isoDate);
+
+/** The receipt as an option of the list of filings. */
+export function filedReceiptLabel(receipt) {
+  return siteText("widget.books-filed-option", "{kind}, {start} to {end}, filed {date}", {
+    kind: FILED_RECEIPT_KINDS[receipt.kind](),
+    start: dayText(receipt.periodStart),
+    end: dayText(receipt.periodEnd),
+    date: dayText(receipt.timestamp),
+  });
+}
+
+/** How the card's status line names the filing the figures came from. */
+export function filedReceiptName(receipt) {
+  const dates = { start: dayText(receipt.periodStart), end: dayText(receipt.periodEnd) };
+  return receipt.kind === "company-tax-return"
+    ? siteText("widget.books-filed-name-ct600", "your Company Tax Return for {start} to {end}", dates)
+    : siteText("widget.books-filed-name-accounts", "your accounts filed at Companies House for {start} to {end}", dates);
+}
+
+// The receiptKind of each stored receipt that can fill a form: Company Tax Returns and the three kinds of accounts.
+const FILLING_RECEIPT_KIND_LIST = "company-tax-return,micro-entity-accounts,small-company-accounts,accounts";
+
+/** The person's or a client's receipts that can fill a form, or null when the list cannot be read. */
+export async function fetchFillingReceipts(clientId) {
+  const clientQuery = clientId ? `clientId=${encodeURIComponent(clientId)}&` : "";
+  const response = await globalThis.fetchWithIdToken(`/api/v1/hmrc/receipt?${clientQuery}receiptKind=${FILLING_RECEIPT_KIND_LIST}`, {});
+  return response.ok ? (await response.json()).receipts : null;
+}
+
 const normalisedNumber = (number) =>
   String(number ?? "")
     .trim()

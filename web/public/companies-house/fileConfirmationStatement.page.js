@@ -1305,19 +1305,31 @@ async function handlePscVerificationSubmit(index, matches) {
         "error",
       ),
     );
+    const name = [entry.director.forename, entry.director.surname].filter(Boolean).join(" ") || entry.psc.name;
     await showFilingFailure(
       error,
-      window.siteText(
-        "ch.cs.failure-sent-psc-none",
-        "Companies House did not take the verification statement for {name}. Nothing was filed.",
-        {
-          name: [entry.director.forename, entry.director.surname].filter(Boolean).join(" ") || entry.psc.name,
-        },
-      ),
+      (await filingFailure).isKnownNotFiled(error)
+        ? window.siteText(
+            "ch.cs.failure-sent-psc-none",
+            "Companies House did not take the verification statement for {name}. Nothing was filed.",
+            { name },
+          )
+        : window.siteText(
+            "ch.cs.psc-outcome-not-known",
+            "Submit does not know yet whether Companies House has the verification statement for {name}. Check your filings before you send it again.",
+            { name },
+          ),
     );
   } finally {
     hideLoading();
   }
+}
+
+function statementOutcomeNotKnownText() {
+  return window.siteText(
+    "ch.cs.outcome-not-known",
+    "Submit does not know yet whether Companies House has the confirmation statement. Check your filings before you send it again.",
+  );
 }
 
 // The result line from a text with {name} places: each place holds its value in bold.
@@ -1506,7 +1518,9 @@ async function handleSubmitFiling() {
     showStatus(
       await submissionErrorText(
         error,
-        window.siteText("ch.cs.file-failed", "Failed to file the confirmation statement with Companies House."),
+        submission || (await filingFailure).isKnownNotFiled(error)
+          ? window.siteText("ch.cs.file-failed", "Failed to file the confirmation statement with Companies House.")
+          : statementOutcomeNotKnownText(),
       ),
       "error",
     );
@@ -1516,7 +1530,9 @@ async function handleSubmitFiling() {
         ? window.siteText("ch.cs.failure-sent-held", "Companies House has the statement (submission {number}).", {
             number: submission.submissionNumber,
           })
-        : window.siteText("ch.cs.failure-sent-none", "Companies House did not take the confirmation statement. Nothing was filed."),
+        : (await filingFailure).isKnownNotFiled(error)
+          ? window.siteText("ch.cs.failure-sent-none", "Companies House did not take the confirmation statement. Nothing was filed.")
+          : statementOutcomeNotKnownText(),
     );
   } finally {
     hideLoading();

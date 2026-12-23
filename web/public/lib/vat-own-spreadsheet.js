@@ -184,7 +184,7 @@ function element(tag, attributes = {}, text) {
 /**
  * The "own spreadsheet" part of the VAT card.
  * @param {HTMLElement} container
- * @param {{setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void}} page - recordFill takes the cell of each box by field id
+ * @param {{fieldValue: Function, setField: Function, figureText: Function, loadBundle: () => Promise<object>, recordFill: (fillSource: object, cells: object) => void}} page - recordFill takes the cell of each box by field id
  */
 export function mountOwnSpreadsheet(container, page) {
   const section = element("details", { id: "ownSpreadsheet", class: "own-spreadsheet" });
@@ -232,12 +232,22 @@ export function mountOwnSpreadsheet(container, page) {
   let file = null;
 
   function fill(boxes) {
+    const [periodStart, periodEnd] = [page.fieldValue("periodStart"), page.fieldValue("periodEnd")];
+    if (!periodStart || !periodEnd) {
+      throw new OwnSpreadsheetRefusal(
+        workbook
+          ? siteText("vat.own-period-first", "Choose the VAT period first, then Fill the boxes. Nothing filled.")
+          : siteText("vat.own-period-first-csv", "Choose the VAT period first, then load {file} again. Nothing filled.", {
+              file: file.name,
+            }),
+      );
+    }
     checkCalculatedBoxes(boxes);
     boxes.forEach((entry, index) => {
       if (!CALCULATED_BOXES.has(entry.box)) page.setField(BOX_FIELDS[index], page.figureText(entry.value));
     });
     page.recordFill(
-      { route: "own-spreadsheet", fileName: file.name, fileSha256: file.sha256 },
+      { route: "own-spreadsheet", fileName: file.name, fileSha256: file.sha256, periodStart, periodEnd },
       Object.fromEntries(boxes.map((entry, index) => [BOX_FIELDS[index], entry.cell])),
     );
     cells.replaceChildren(
@@ -277,6 +287,8 @@ export function mountOwnSpreadsheet(container, page) {
     cells.replaceChildren();
     if (/\.csv$/i.test(chosen.name)) {
       workbookControls.hidden = true;
+      // A CSV fills as it is chosen, so the same file must count as a new choice after the period changes.
+      fileInput.value = "";
       attempt(() => fill(boxesFromCsv(new TextDecoder().decode(bytes))));
       return;
     }

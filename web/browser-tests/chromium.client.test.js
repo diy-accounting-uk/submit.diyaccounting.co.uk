@@ -97,10 +97,10 @@ test.describe("Client System Test - VAT Flow in Browser", () => {
     await page.addScriptTag({ content: submitJsContent });
     await page.addScriptTag({ content: hmrcDisplayFormatJsContent });
     await page.addScriptTag({ path: "web/public/lib/guard-once.js" });
-    // The fill-from-records card is not loaded here: a card with no fill stands in for it.
+    // The fill-from-records card is not loaded here: a card that filled for the form's period stands in for it.
     await page.addScriptTag({
       content:
-        'window.booksImport = { vatFillSource: () => ({ route: "diya-gl-book", fileName: "book.diya-gl.zip" }), mount() {}, restoreVatFill() {}, applyPendingHandoff() {} };',
+        'window.booksImport = { vatFillSource: () => ({ route: "diya-gl-book", fileName: "book.diya-gl.zip", periodStart: document.getElementById("periodStart").value, periodEnd: document.getElementById("periodEnd").value }), mount() {}, restoreVatFill() {}, applyPendingHandoff() {} };',
     });
     await page.addScriptTag({ content: submitVatPageJsContent });
   });

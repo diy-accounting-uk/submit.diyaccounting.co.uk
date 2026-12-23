@@ -229,7 +229,10 @@ async function requestYearEndSummary(event) {
         else if (error.shownInPanel) hideStatus();
         else {
           showStatus(
-            siteText("itsa.year-end-request-failed", "Failed to request the year-end summary: {reason}", { reason: error.message }),
+            window.hmrcOutcomeText(
+              error,
+              siteText("itsa.year-end-request-failed", "Failed to request the year-end summary: {reason}", { reason: error.message }),
+            ),
             "error",
           );
         }
@@ -288,7 +291,7 @@ async function continueAfterOAuth() {
     const refusedForNoPass = window.EntitlementStatus?.isBundleRefusal(error);
     if (refusedForNoPass) window.EntitlementStatus.showPassNeeded("hmrc");
     else if (error.shownInPanel) hideStatus();
-    else showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+    else showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     sessionStorage.removeItem("pendingUkPropertyBsasTriggerRequest");
     sessionStorage.removeItem("pendingUkPropertyBsasAdjustRequest");
     if (!refusedForNoPass) window.hmrcScopeCheck.clearHmrcToken();
@@ -346,7 +349,13 @@ async function fileAdjustment(zeroAdjustments) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else if (error.shownInPanel) hideStatus();
         else
-          showStatus(siteText("itsa.adjustment-failed", "Failed to submit the adjustment: {reason}", { reason: error.message }), "error");
+          showStatus(
+            window.hmrcOutcomeText(
+              error,
+              siteText("itsa.adjustment-failed", "Failed to submit the adjustment: {reason}", { reason: error.message }),
+            ),
+            "error",
+          );
       } finally {
         hideLoading();
       }

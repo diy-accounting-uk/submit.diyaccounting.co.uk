@@ -147,7 +147,7 @@ export async function ingestHandler(event) {
       request,
       headers: { ...responseHeaders },
       message: "The transaction is already closed",
-      error: { transactionId },
+      error: { code: "COMPANIES_HOUSE_TRANSACTION_CLOSED", transactionId },
     });
   }
 

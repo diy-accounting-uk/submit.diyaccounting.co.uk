@@ -29,6 +29,14 @@ const logger = createLogger({ source: "app/lib/httpResponseHelper.js" });
 // merged into the response by httpResponse() below, so callers only need to pass through
 // any headers of their own plus status-specific extras (Retry-After, Location).
 
+// The fields of an error that go in an answer. An error given as text is a message for the log: it can
+// name a table or a host, and a spread would make a field of each of its letters.
+function errorFields(error) {
+  if (typeof error !== "string") return error;
+  logger.error({ message: "The error behind an answer", error });
+  return {};
+}
+
 export function http200OkResponse({ request, headers, data }) {
   return httpResponse({
     statusCode: 200,
@@ -79,7 +87,7 @@ export function http400BadRequestResponse({ request, headers, message, error }) 
     statusCode: 400,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -89,7 +97,7 @@ export function http500ServerErrorResponse({ request, headers, message, error })
     statusCode: 500,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.error.bind(logger),
   });
 }
@@ -99,7 +107,7 @@ export function http502BadGatewayResponse({ request, headers, message, error }) 
     statusCode: 502,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.error.bind(logger),
   });
 }
@@ -109,7 +117,7 @@ export function http504GatewayTimeoutResponse({ request, headers, message, error
     statusCode: 504,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.error.bind(logger),
   });
 }
@@ -119,7 +127,7 @@ export function http403ForbiddenResponse({ request, headers, message, error }) {
     statusCode: 403,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -129,7 +137,7 @@ export function http402PaymentRequiredResponse({ request, headers, message, erro
     statusCode: 402,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -139,7 +147,7 @@ export function http409ConflictResponse({ request, headers, message, error }) {
     statusCode: 409,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -149,7 +157,7 @@ export function http404NotFoundResponse({ request, headers, message, error }) {
     statusCode: 404,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -159,7 +167,7 @@ export function http412PreconditionFailedResponse({ request, headers, message, e
     statusCode: 412,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -169,7 +177,7 @@ export function http413PayloadTooLargeResponse({ request, headers, message, erro
     statusCode: 413,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -181,7 +189,7 @@ export function http429TooManyRequestsResponse({ request, headers, message, erro
     statusCode: 429,
     request,
     headers: merged,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }
@@ -191,7 +199,7 @@ export function http401UnauthorizedResponse({ request, headers, message, error }
     statusCode: 401,
     request,
     headers,
-    data: { message, ...error },
+    data: { message, ...errorFields(error) },
     levelledLogger: logger.warn.bind(logger),
   });
 }

@@ -6,7 +6,7 @@
 // Act 2006 behind each field, with its note, and the failure panel when a filing call fails.
 
 import { labelWithReference, noteOf } from "./field-detail.js";
-import { classifyFilingFailure, showFailureDetail } from "./filing-failure.js";
+import { classifyFilingFailure, isAlreadyFiled, isKnownNotFiled, showFailureDetail } from "./filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -134,12 +134,25 @@ export function validationErrorText(form, entry) {
 
 // What reached Companies House before the failure, from the steps the filing has taken: the
 // transaction opened, the change added to it, the transaction closed.
-function sentText(filing) {
+function sentText(filing, error) {
   if (!filing?.transactionId) return siteText("ch.change.failure-sent-nothing", "Nothing reached Companies House.");
   if (!filing.resourceAdded) {
     return siteText(
       "ch.change.failure-sent-transaction",
       "Companies House opened a transaction for the change but did not receive the change. Nothing has been filed.",
+    );
+  }
+  if (isAlreadyFiled(error)) {
+    return siteText(
+      "ch.change.already-filed",
+      "Companies House already has the change, and nothing more was sent. Check your filings to see when it is filed.",
+    );
+  }
+  // The step after the change is received files it, so an answer that did not come leaves it unknown.
+  if (!isKnownNotFiled(error)) {
+    return siteText(
+      "ch.change.outcome-not-known",
+      "Submit does not know yet whether Companies House has filed the change. Check your filings before you send it again.",
     );
   }
   return siteText("ch.change.failure-sent-change", "Companies House holds the change in an open transaction. It has not been filed.");
@@ -162,5 +175,5 @@ export function showRegisteredChangeFailure(doc, error, filing, { answersKept, e
         "Your answers are still on this page. Sending again carries on from where the filing stopped.",
       )
     : siteText("ch.change.failure-answers-new", "Choose Start a new filing and enter the answers again with the correction.");
-  return showFailureDetail(doc, { sent: sentText(filing), answers, failure });
+  return showFailureDetail(doc, { sent: sentText(filing, error), answers, failure });
 }

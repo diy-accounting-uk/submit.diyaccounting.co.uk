@@ -324,6 +324,9 @@ window.WELSH_TEXT = {
   "ch.accounts.not-going-concern-basis": "Dywedwch y sail y mae’r cyfrifon wedi eu paratoi arni yn lle busnes gweithredol",
   "ch.accounts.not-going-concern-reason":
     "Dywedwch yn y datganiad busnes gweithredol pam nad yw’r cyfarwyddwyr yn ystyried bod y cwmni’n fusnes gweithredol",
+  "ch.accounts.outcome-not-known":
+    "Nid yw Submit yn gwybod eto a yw’r cyfrifon gan Dŷ’r Cwmnïau. Gwiriwch eich ffeiliadau cyn i chi eu hanfon eto.",
+  "ch.accounts.outcome-not-known-status": "Nid yw Submit yn gwybod eto a yw’r cyfrifon gan Dŷ’r Cwmnïau.",
   "ch.accounts.period-end-after-today":
     "Mae’r cyfnod yn dod i ben ar {date}, ar ôl heddiw. Dim ond ar gyfer cyfnod sydd wedi dod i ben y mae Tŷ’r Cwmnïau yn derbyn cyfrifon, felly ffeiliwch nhw ar ôl y dyddiad hwnnw.",
   "ch.accounts.preview-failed": "Methwyd â chreu’r rhagolwg o’r cyfrifon.",
@@ -662,6 +665,8 @@ window.WELSH_TEXT = {
   "ch.change-psc.review-psc": "Person â rheolaeth arwyddocaol",
   "ch.change-psc.shares": "Cyfranddaliadau: {band}",
   "ch.change-psc.votes": "Hawliau pleidleisio: {band}",
+  "ch.change.already-filed":
+    "Mae’r newid gan Dŷ’r Cwmnïau yn barod, ac ni anfonwyd dim mwy. Gwiriwch eich ffeiliadau i weld pryd y caiff ei ffeilio.",
   "ch.change.check-failed":
     "Anfonwyd y newid i Dŷ’r Cwmnïau, ac nid yw ei ganlyniad yn hysbys eto: methodd y gwiriad statws ({message}). Dewiswch Gwirio eto i ofyn am y canlyniad.",
   "ch.change.failure-answers-kept": "Mae eich atebion yn dal ar y dudalen hon. Mae anfon eto yn parhau o’r man lle stopiodd y ffeilio.",
@@ -673,6 +678,8 @@ window.WELSH_TEXT = {
   "ch.change.field-error": "{label}: {error}",
   "ch.change.file-failed": "Methwyd â ffeilio’r newid gyda Thŷ’r Cwmnïau.",
   "ch.change.invalid-value": "gwerth annilys",
+  "ch.change.outcome-not-known":
+    "Nid yw Submit yn gwybod eto a yw Tŷ’r Cwmnïau wedi ffeilio’r newid. Gwiriwch eich ffeiliadau cyn i chi ei anfon eto.",
   "ch.change.processing": "Mae Tŷ’r Cwmnïau yn dal i brosesu’r newid.",
   "ch.change.rejected": "Gwrthododd Tŷ’r Cwmnïau y newid.",
   "ch.change.rejected-reasons": "Wedi’i wrthod: {reasons}",
@@ -764,6 +771,8 @@ window.WELSH_TEXT = {
   "ch.cs.other-forenames": "Enwau cyntaf eraill",
   "ch.cs.other-forenames-hint":
     "Pob enw canol ar y gofrestr. Mae Tŷ’r Cwmnïau yn paru’r cyfarwyddwr yn ôl yr enw llawn - mae gadael un allan yn gwrthod y ffeilio.",
+  "ch.cs.outcome-not-known":
+    "Nid yw Submit yn gwybod eto a yw’r datganiad cadarnhau gan Dŷ’r Cwmnïau. Gwiriwch eich ffeiliadau cyn i chi ei anfon eto.",
   "ch.cs.pay-and-submit": "Talu a chyflwyno",
   "ch.cs.payment-not-completed": "Ni chwblhawyd y taliad. Dewiswch Talu a chyflwyno eto pan fyddwch yn barod.",
   "ch.cs.payment-received": "Daeth y taliad am y ffeilio hwn i law. Rhowch god dilysu’r cwmni i’w orffen.",
@@ -782,6 +791,8 @@ window.WELSH_TEXT = {
   "ch.cs.psc-name-other-forenames": "enwau cyntaf eraill",
   "ch.cs.psc-name-surname": "cyfenw",
   "ch.cs.psc-name-title": "teitl",
+  "ch.cs.psc-outcome-not-known":
+    "Nid yw Submit yn gwybod eto a yw’r datganiad dilysu ar gyfer {name} gan Dŷ’r Cwmnïau. Gwiriwch eich ffeiliadau cyn i chi ei anfon eto.",
   "ch.cs.psc-submit": "Cyflwyno datganiad gwirio PRhA",
   "ch.cs.read-failed": "Methwyd â darllen data ffeilio’r datganiad cadarnhau.",
   "ch.cs.remove": "Dileu",
@@ -1904,6 +1915,8 @@ window.WELSH_TEXT = {
   "ch.form.line-break": "toriad llinell",
   "ch.form.not-filed": "Ni ffeiliwyd y ffurflen. Mae “Beth ddigwyddodd” uchod yn dweud pam a beth i’w wneud nesaf.",
   "ch.form.outcome": "Statws cyflwyniad {number}: {status}.",
+  "ch.form.outcome-not-known":
+    "Nid yw Submit yn gwybod eto a yw’r ffurflen gan Dŷ’r Cwmnïau. Gwiriwch eich ffeiliadau cyn i chi ei hanfon eto.",
   "ch.form.result-company-name": "Enw’r cwmni",
   "ch.form.result-company-number": "Rhif y cwmni",
   "ch.form.result-heading": "Wedi’i ffeilio gyda Thŷ’r Cwmnïau",
@@ -2906,6 +2919,8 @@ window.WELSH_TEXT = {
   "consent.reject": "Gwrthod",
   "consent.shared":
     "Rydym yn defnyddio cwcis i fesur sut mae’r wefan hon yn perfformio ac yn cael ei defnyddio, dim ond os byddwch yn derbyn. Gweler ein",
+  "ct.already-filed":
+    "Mae gan CThEF Ffurflen Treth Cwmni ar gyfer y cwmni a’r cyfnod hwn yn barod, neu mae ar ei ffordd. Nid oes dim mwy wedi’i anfon.",
   "ct.failure-answers-in-form": "Mae eich atebion yn dal yn y ffurflen hon.",
   "ct.failure-answers-not-saved":
     "Mae eich atebion yn dal yn y ffurflen hon. Nid ydynt wedi’u cadw yn y porwr hwn: fe wnaethoch ddewis peidio â’u cadw.",
@@ -2939,6 +2954,9 @@ window.WELSH_TEXT = {
   "ct.narrate-sending-return": "Wrthi’n anfon y Ffurflen Dreth at CThEF...",
   "ct.narrate-waiting-ch": "Wrthi’n aros am ateb Tŷ’r Cwmnïau...",
   "ct.narrate-waiting-hmrc": "Wrthi’n aros am ateb CThEF...",
+  "ct.outcome-not-known": "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich ffeiliadau cyn i chi ei hanfon eto.",
+  "ct.outcome-not-known-accounts":
+    "Nid yw Submit yn gwybod eto a yw’r cyfrifon gan Dŷ’r Cwmnïau, ac ni anfonwyd y Ffurflen at CThEF. Gwiriwch eich ffeiliadau cyn i chi eu hanfon eto.",
   "ct.section-video-link": "Gwyliwch o {time}",
   "ct.section-video-summary": "Gwyliwch y rhan hon",
   "due-list.a-bundle": "bwndel",
@@ -3826,6 +3844,7 @@ window.WELSH_TEXT = {
   "itsa.allowances-itemised": "Lwfansau wedi’u rhestru",
   "itsa.allowances-neither": "Dim un",
   "itsa.allowances-which": "Pa lwfansau ydych chi’n eu hawlio?",
+  "itsa.already-filed": "Mae hwn gan CThEF ar gyfer y cyfnod yn barod, ac ni anfonwyd dim mwy. Gwiriwch eich derbynebau.",
   "itsa.amount-pounds": "Swm (£)",
   "itsa.annual-load-failed": "Methwyd â llwytho’r cyflwyniad blynyddol: {reason}",
   "itsa.annual-loading": "Wrthi’n llwytho’r cyflwyniad blynyddol...",
@@ -3915,6 +3934,7 @@ window.WELSH_TEXT = {
   "itsa.failure-answers-form": "Mae eich ffigurau yn dal yn y ffurflen.",
   "itsa.failure-hmrc-authorisation":
     "Ni dderbyniodd CThEF yr awdurdodiad sydd gan Submit ar eich rhan. Anfonwch eto, a mewngofnodwch i CThEF pan fydd yn gofyn.",
+  "itsa.failure-hmrc-fault": "Atebodd CThEF gyda nam ar ei ochr ei hun.",
   "itsa.failure-hmrc-unavailable": "Ni allai CThEF dderbyn y cais ar hyn o bryd. Rhowch gynnig arall arni nes ymlaen.",
   "itsa.failure-not-sent-adjustment": "Nid yw CThEF wedi cael yr addasiad.",
   "itsa.failure-not-sent-amendment": "Nid yw CThEF wedi cael y diwygiad; nid yw’r crynodeb o’r cyfnod sydd ganddo wedi newid.",
@@ -4098,6 +4118,9 @@ window.WELSH_TEXT = {
     "Mae {count} rhwymedigaeth chwarterol ar gyfer y busnes hwn yn dal i fod yn agored. Cyflwynwch bob diweddariad chwarterol ar gyfer y flwyddyn cyn gofyn am y crynodeb diwedd blwyddyn.",
   "itsa.other-details": "Manylion eraill",
   "itsa.other-income-ytd": "Incwm arall (y flwyddyn hyd yma)",
+  "itsa.outcome-not-known":
+    "Nid yw Submit yn gwybod eto a yw hwn gan CThEF. Gwiriwch eich derbynebau a chofnod CThEF ei hun cyn i chi ei anfon eto.",
+  "itsa.outcome-not-known-status": "Nid yw Submit yn gwybod eto a yw hwn gan CThEF.",
   "itsa.period-amend-failed": "Methwyd â diwygio’r crynodeb o’r cyfnod.",
   "itsa.period-amend-failed-fallback": "Methwyd â diwygio’r crynodeb o’r cyfnod",
   "itsa.period-amend-failed-reason": "Methwyd â diwygio’r crynodeb o’r cyfnod: {reason}",
@@ -4759,7 +4782,9 @@ window.WELSH_TEXT = {
   "vat-penalties.status-posted": "Wedi’i godi",
   "vat-penalties.threshold": "Trothwy pwyntiau cosb",
   "vat-read.status-sandbox-text": "Mae hyn yn darllen gwasanaeth prawf CThEF, nid eich cofnodion go iawn.",
-  "vat-submit.already-submitted": "Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.",
+  "vat-submit.already-filed": "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod",
+  "vat-submit.already-filed-cause": "Ni chyflwynwyd dim byd arall.",
+  "vat-submit.already-filed-next": "Gweld eich rhwymedigaethau TAW",
   "vat-submit.assist-failure-sent": "Ni chafodd dim ei ffeilio. Mae HMRC Assist yn darllen y ffigurau ac nid yw’n ffeilio dim.",
   "vat-submit.assist-unavailable": "Nid yw adborth HMRC Assist ar gael ar hyn o bryd. Gallwch gyflwyno’ch Ffurflen TAW o hyd.",
   "vat-submit.box-name-1": "y TAW sy’n ddyledus ar werthiannau",
@@ -4779,9 +4804,11 @@ window.WELSH_TEXT = {
   "vat-submit.enter-box-8": "Nodwch gyfanswm gwerth y nwyddau a anfonwyd i’r UE",
   "vat-submit.enter-box-9": "Nodwch gyfanswm y caffaeliadau o’r UE",
   "vat-submit.error-prefix": "Gwall:",
+  "vat-submit.failure-sent-already-filed":
+    "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod, ac ni chyflwynwyd dim byd arall. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW.",
   "vat-submit.failure-sent-refused": "Ni dderbyniodd CThEF y Ffurflen. Ni chafodd dim ei ffeilio.",
   "vat-submit.failure-sent-unknown":
-    "Ni chafodd Submit ateb CThEF, felly ni all ddweud a oes gan CThEF y Ffurflen. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.",
+    "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.",
   "vat-submit.get-day-pass": "Cael tocyn diwrnod",
   "vat-submit.hmrc-owes-you": "Mae {amount} yn ddyledus i chi gan CThEF.",
   "vat-submit.narrate-checking": "Wrthi’n gwirio eich atebion...",
@@ -4792,6 +4819,8 @@ window.WELSH_TEXT = {
   "vat-submit.net-valid": "Mae’n rhaid i’r TAW net sy’n ddyledus fod yn rhif dilys",
   "vat-submit.no-open-periods": "Nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn. Nodwch y dyddiadau isod.",
   "vat-submit.no-tokens": "Dim credydau (tokens) ar ôl.",
+  "vat-submit.outcome-not-known": "Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF",
+  "vat-submit.outcome-not-known-cause": "Nid yw ateb CThEF wedi cyrraedd Submit.",
   "vat-submit.pass-needed-cause":
     "Nid oes dim wedi’i anfon at CThEF. Nid oes gan eich cyfrif docyn na Bundle sy’n gadael i chi gyflwyno Ffurflen TAW.",
   "vat-submit.pass-needed-title": "Mae angen tocyn arnoch i gyflwyno Ffurflen TAW",
@@ -4801,6 +4830,10 @@ window.WELSH_TEXT = {
   "vat-submit.periods-unreadable": "Nid oedd modd darllen rhestr CThEF o gyfnodau TAW agored. Nodwch y dyddiadau isod.",
   "vat-submit.range-pence": "Mae’n rhaid i’r swm ar gyfer {label} fod rhwng £-9,999,999,999,999.99 a £9,999,999,999,999.99",
   "vat-submit.range-whole": "Mae’n rhaid i’r swm ar gyfer {label} fod rhwng £-9,999,999,999,999 a £9,999,999,999,999",
+  "vat-submit.receipt-missing":
+    "Mae eich Ffurflen gan CThEF, ond ni allai Submit gadw’r dderbynneb. Argraffwch y dudalen hon neu ysgrifennwch rif bwndel y ffurflen.",
+  "vat-submit.receipt-missing-no-reference":
+    "Mae eich Ffurflen gan CThEF, ond ni chyrhaeddodd rhif bwndel y ffurflen Submit, felly nid oes derbynneb. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF y Ffurflen.",
   "vat-submit.see-this-receipt": "Gweld y dderbynneb hon",
   "vat-submit.status-sandbox": "Statws: amgylchedd prawf (sandbox).",
   "vat-submit.status-sandbox-text":
@@ -4841,6 +4874,16 @@ window.WELSH_TEXT = {
   "vat.another-period": "Cyfnod arall",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
   "vat.books-filled": "Llenwyd y naw blwch o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
+  "vat.books-named-not-registered":
+    "Nid yw’r llyfr yn dweud bod {business} wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
+  "vat.books-no-such-period": "Nid oes cyfnod TAW yn y llyfr sy’n dod i ben ar {end}; mae’n ateb cyfnodau sy’n dod i ben ar {ends}",
+  "vat.books-not-a-quarter":
+    "Mae’r llyfr yn ateb cyfnodau o dri mis sy’n dod i ben ar ddiwedd mis; nid yw {start} hyd at {end} yn un, ac mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}",
+  "vat.books-not-registered": "Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
+  "vat.books-period-too-early":
+    "Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}",
+  "vat.books-periods-ending": "cyfnodau sy’n dod i ben ar {ends}",
+  "vat.books-wrong-product": "Dim ond o lyfr Hunangyflogedig neu lyfr Cwmni y daw ffurflen TAW, ac nid yw’r llyfr hwn yn un o’r rheini",
   "vat.box-1": "TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill",
   "vat.box-1-definition":
     "Rhowch y TAW sy’n ddyledus ar yr holl nwyddau a gwasanaethau a gyflenwyd gennych yn y cyfnod y mae’r Ffurflen TAW yn ei gwmpasu.",
@@ -4871,7 +4914,10 @@ window.WELSH_TEXT = {
   "vat.failure-box-3": "Ni dderbyniodd CThEF flwch 3: rhaid iddo fod yn flwch 1 a blwch 2 gyda’i gilydd.",
   "vat.failure-box-5": "Ni dderbyniodd CThEF flwch 5: rhaid iddo fod y gwahaniaeth rhwng blychau 3 a 4.",
   "vat.failure-duplicate":
-    "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod. Mae eich derbynneb ar y dudalen derbynebau. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
+    "Os anfonoch chi’r Ffurflen honno gyda Submit, chwiliwch am ei derbynneb ar y dudalen derbynebau. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF hi. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
+  "vat.failure-hmrc-fault": "Atebodd CThEF gyda nam ar ei ochr ei hun, felly nid yw’n hysbys a yw’r Ffurflen ganddo.",
+  "vat.failure-in-progress":
+    "Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.",
   "vat.failure-insolvent": "Nid yw CThEF yn derbyn Ffurflen ar-lein gan fasnachwr y mae’n ei restru’n fethdalwr. Cysylltwch â CThEF.",
   "vat.failure-not-authorised":
     "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
@@ -4907,6 +4953,8 @@ window.WELSH_TEXT = {
     "Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.",
   "vat.own-no-sheet": "Nid oes gan y gweithlyfr ddalen {sheet}. Dim wedi’i lenwi.",
   "vat.own-not-workbook": "Nid yw {file} yn weithlyfr .xlsx nac yn CSV. Dim wedi’i lenwi.",
+  "vat.own-period-first": "Dewiswch y cyfnod TAW yn gyntaf, yna Llenwi’r blychau. Dim wedi’i lenwi.",
+  "vat.own-period-first-csv": "Dewiswch y cyfnod TAW yn gyntaf, yna llwythwch {file} eto. Dim wedi’i lenwi.",
   "vat.own-sheet": "Dalen",
   "vat.own-summary": "Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.",
   "vat.period-label": "{start} hyd at {end}",
@@ -4944,17 +4992,28 @@ window.WELSH_TEXT = {
   "vat.statement-choose-spreadsheet": "Dewiswch eich taenlen",
   "vat.statement-correct-spreadsheet": "Cywirwch ef yn eich taenlen a’i llwytho eto",
   "vat.statement-download-book": "Lawrlwythwch y llyfr DIYA-GL",
+  "vat.statement-emptied":
+    "Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer {form}. Mae’r blychau nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
+  "vat.statement-emptied-no-period":
+    "Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac nid oes cyfnod TAW cyflawn ar y ffurflen. Mae’r blychau nawr yn wag: dewiswch y cyfnod, yna llwythwch eich cofnodion.",
+  "vat.statement-emptied-unnamed-period":
+    "Nid yw’r ffigurau a gadwyd gyda’r ffurflen hon yn dweud ar gyfer pa gyfnod TAW y maent. Mae’r blychau’n wag: llwythwch eich cofnodion eto.",
+  "vat.statement-figures-other-dates":
+    "Mae’r ffigurau hyn ar gyfer {filled}, ac mae’r Ffurflen hon ar gyfer {form}. Cyn i chi ei hanfon, gwiriwch fod y ffigurau’n cynnwys popeth sydd wedi’i ddyddio yng nghyfnod y Ffurflen a dim byd y tu allan iddo.",
   "vat.statement-fill-first": "Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau",
   "vat.statement-loaded-file": "Mae’r blychau wedi’u llenwi o {file}.",
   "vat.statement-loaded-totals": "Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.",
   "vat.statement-nothing-due": "Dim i’w dalu na’i adhawlio",
   "vat.statement-open-book": "Agorwch ef yn eich llyfr DIYA-GL",
+  "vat.statement-other-period":
+    "Mae’r blychau’n dal y ffigurau ar gyfer {filled}, ond mae’r ffurflen ar gyfer {form}. Llwythwch eich cofnodion ar gyfer cyfnod y ffurflen",
   "vat.statement-pay": "Rydych yn talu hyn i CThEF",
   "vat.statement-pay-by": "Talwch CThEF erbyn {date}",
   "vat.statement-pending": "Yn llenwi o’ch cofnodion",
   "vat.statement-records-heading": "Eich cofnodion ar gyfer y Ffurflen hon",
   "vat.statement-repay": "Mae CThEF yn ad-dalu hwn i chi",
   "vat.statement-spreadsheet-heading": "Eich taenlen DIY Accounting",
+  "vat.statement-unnamed-period": "cyfnod nad ydynt yn ei enwi",
   "vat.status-accepted": "Derbyniwyd gan CThEF",
   "vat.status-undecided": "Statws: wrthi’n gwirio’ch cyfrif.",
   "vat.status-undecided-text":
@@ -5100,6 +5159,7 @@ window.WELSH_TEXT = {
   "widget.failed-save-period-summary": "Methu cadw’r crynodeb o’r cyfnod.",
   "widget.failed-save-property": "Methu cadw’r eiddo.",
   "widget.failed-submit-year-end-adjustment": "Methu cyflwyno’r addasiad diwedd blwyddyn.",
+  "widget.failure-already-filed": "Mae’r ffeiliad hwn gan {service} yn barod, neu mae ar ei ffordd.",
   "widget.failure-firewall": "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn.",
   "widget.failure-firewall-reference": "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn. Cyfeirnod: {reference}.",
   "widget.failure-forbidden": "Nid oes gennych fynediad at y dudalen hon.",
@@ -5113,6 +5173,7 @@ window.WELSH_TEXT = {
   "widget.failure-insolvent": "Ni fydd CThEF yn rhyddhau cofnodion masnachwr y mae’n ei restru fel ansolfent.",
   "widget.failure-no-bundle": "Nid oes gan eich cyfrif Bundle sy’n caniatáu hyn.",
   "widget.failure-no-tokens": "Nid oes gennych gredydau (tokens) ar ôl.",
+  "widget.failure-not-answered": "Nid yw {service} wedi ateb eto.",
   "widget.failure-not-found": "Nid oes dim yma ar gyfer y manylion hyn.",
   "widget.failure-refused": "Gwrthodwyd y cais.",
   "widget.failure-server": "Nid oedd modd cwblhau’r cais.",
@@ -5131,6 +5192,7 @@ window.WELSH_TEXT = {
   "widget.hmrc-auth-failed": "Methodd y mewngofnodi: {reason}",
   "widget.hmrc-auth-redirecting": "Yn eich anfon i CThEF i fewngofnodi yn {url}...",
   "widget.hmrc-auth-starting": "Yn dechrau mewngofnodi gyda CThEF...",
+  "widget.hmrc-not-answered": "Nid yw CThEF wedi ateb eto.",
   "widget.hmrc-scope-insufficient":
     "Nid yw’ch awdurdodiad CThEF yn cynnwys y caniatâd sydd ei angen. Rhowch gynnig arall arni i awdurdodi eto.",
   "widget.money-check-negative": "Ni all y swm fod yn negyddol. Gwiriwch: {labels}.",
@@ -5140,6 +5202,7 @@ window.WELSH_TEXT = {
   "widget.money-pounds-pence": "Nodwch swm mewn punnoedd a cheiniogau, fel £600 neu £193.54. Gwiriwch {label}.",
   "widget.money-whole-pounds": "Nodwch swm mewn punnoedd cyfan, fel £600 neu £1,200. Gwiriwch {label}.",
   "widget.no": "Na",
+  "widget.not-answered": "Nid yw’r ateb wedi dod yn ôl eto.",
   "widget.pass-needed-cause-companies-house":
     "Nid oes dim wedi’i anfon at Dŷ’r Cwmnïau. Nid oes gan eich cyfrif docyn na Bundle sy’n caniatáu hyn.",
   "widget.pass-needed-cause-hmrc": "Nid oes dim wedi’i anfon at CThEF. Nid oes gan eich cyfrif docyn na Bundle sy’n caniatáu hyn.",
@@ -5177,6 +5240,10 @@ window.WELSH_TEXT = {
   "widget.result-period": "Cyfnod",
   "widget.result-period-span": "{start} hyd at {end}",
   "widget.result-period-to": "Hyd at {end}",
+  "widget.result-receipt-missing":
+    "Mae’r ffeiliad hwn gan CThEF, ond ni allai Submit gadw’r dderbynneb. Argraffwch y dudalen hon neu ysgrifennwch y cyfeirnod.",
+  "widget.result-receipt-missing-no-reference":
+    "Mae’r ffeiliad hwn gan CThEF, ond ni chyrhaeddodd ei gyfeirnod Submit, felly nid oes derbynneb.",
   "widget.result-reference-companies-house": "Cyfeirnod Tŷ’r Cwmnïau",
   "widget.result-reference-hmrc": "Cyfeirnod CThEF",
   "widget.result-see-receipt": "Gweld y dderbynneb",

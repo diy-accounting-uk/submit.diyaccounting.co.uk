@@ -306,11 +306,15 @@ test("a fault in Submit while sending shows the failure panel under the status m
   const panel = page.locator("#statusMessagesContainer + #failureDetail");
   await expect(panel).toHaveAttribute("data-kind", "submit-fault", { timeout: 15000 });
   await expect(panel.locator("h2")).toHaveText("What happened");
-  await expect(panel.locator('[data-part="sent"]')).toHaveText("Companies House holds no submission of this form. Nothing was filed.");
+  await expect(panel.locator('[data-part="sent"]')).toHaveText(
+    "Submit does not know yet whether Companies House has the form. Check your filings before you send it again.",
+  );
   await expect(panel.locator('[data-part="answers"]')).toHaveText("Your answers are still in this form.");
   await expect(panel.locator('[data-part="kind"]')).toHaveText("This is a fault in Submit, not in your answers or your sign-in.");
   await expect(panel.locator('[data-part="next"] a')).toHaveAttribute("href", "/help.html");
-  await expect(page.locator("#filingResult")).toHaveText("The form was not filed. “What happened” above says why and what to do next.");
+  await expect(page.locator("#filingResult")).toHaveText(
+    "Submit does not know yet whether Companies House has the form. Check your filings before you send it again.",
+  );
   await expect(panel.locator('[data-part="technical"] summary')).toHaveText("Technical detail");
   await expect(panel.locator('[data-part="technical"] p')).toHaveText("Internal server error");
   await shoot(page, "failure-submit-fault");
@@ -371,13 +375,13 @@ test("the failure panel is in Welsh on the Welsh page", async ({ page }) => {
   await page.getByRole("button", { name: "Ffeilio gyda Thŷ’r Cwmnïau" }).click();
   const panel = page.locator("#failureDetail");
   await expect(panel.locator('[data-part="sent"]')).toHaveText(
-    "Nid oes gan Dŷ’r Cwmnïau unrhyw gyflwyniad o’r ffurflen hon. Ni chafodd dim ei ffeilio.",
+    "Nid yw Submit yn gwybod eto a yw’r ffurflen gan Dŷ’r Cwmnïau. Gwiriwch eich ffeiliadau cyn i chi ei hanfon eto.",
     { timeout: 15000 },
   );
   await expect(panel.locator('[data-part="answers"]')).toHaveText("Mae eich atebion yn dal yn y ffurflen hon.");
   await expect(page.locator("#filingResult")).not.toContainText("Internal server error");
   await expect(page.locator("#filingResult")).toHaveText(
-    "Ni ffeiliwyd y ffurflen. Mae “Beth ddigwyddodd” uchod yn dweud pam a beth i’w wneud nesaf.",
+    "Nid yw Submit yn gwybod eto a yw’r ffurflen gan Dŷ’r Cwmnïau. Gwiriwch eich ffeiliadau cyn i chi ei hanfon eto.",
   );
   await expect(panel.locator('[data-part="technical"] p')).toHaveText("Internal server error");
   await shoot(page, "failure-submit-fault-cy");

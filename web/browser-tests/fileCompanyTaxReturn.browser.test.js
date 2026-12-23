@@ -1389,6 +1389,23 @@ test.describe("File Company Tax Return entry form", () => {
     expect(new URL(page.url()).hash).toBe("#review");
   });
 
+  test("a return that HMRC already has, or that is on its way, says so and never that it was not sent", async ({ page }) => {
+    const submission = { requests: [], status: 409, body: { message: "Already with HMRC", code: "CT_RETURN_IN_PROGRESS" } };
+    await openForm(page, [], submission);
+    await dropBook(page);
+    await completeTheAnswersTheBookLeaves(page);
+    await page.locator("#previewBtn").click();
+    await expect(page.locator("#previewView")).toBeVisible();
+    await page.locator("#gatewayUserId").fill("gateway-user");
+    await page.locator("#gatewayPassword").fill("gateway-password");
+    await page.locator("#submitReturnBtn").click();
+
+    const words = "HMRC already has a Company Tax Return for this company and period, or it is on its way.";
+    await expect(page.locator("#statusMessagesContainer")).toContainText(words);
+    await expect(page.locator("#failureDetail")).toContainText(words);
+    await expect(page.locator("#failureDetail")).not.toContainText("refused before anything was sent");
+  });
+
   // The receipt of an accepted filing carries the answers it was made from: the form of a
   // filled book, read back from the page the way the page reads it to send.
   const AMEND_RECEIPT_NAME = "2026-10-24T11:30:00.000Z-ABCDEF0123456789.json";
@@ -2587,9 +2604,10 @@ test.describe("File Company Tax Return entry form", () => {
     });
   }
 
-  // A joint filing whose accounts Companies House accepts and whose return then fails to reach HMRC.
-  async function failJointReturn(page) {
-    await openForm(page, [], { requests: [], reply: () => ({ status: 502, body: { message: "HMRC did not answer" } }) });
+  // A joint filing whose accounts Companies House accepts and whose return then gets this answer.
+  const RETURN_REFUSED = { status: 400, body: { message: "Submit refused the return" } };
+  async function failJointReturn(page, answer = RETURN_REFUSED) {
+    await openForm(page, [], { requests: [], reply: () => answer });
     await page.route("**/api/v1/companies-house/accounts", (route) =>
       route.fulfill({
         status: 200,
@@ -2642,6 +2660,15 @@ test.describe("File Company Tax Return entry form", () => {
     });
   }
 
+  test("a joint filing whose return got no answer says that Submit does not know, and can be sent again", async ({ page }) => {
+    const notKnown = "Submit does not know yet whether HMRC has the return. Check your filings before you send it again.";
+    await failJointReturn(page, { status: 502, body: { message: "The request to HMRC failed" } });
+    await expect(page.locator("#returnResult .outcome__title")).toHaveText(notKnown);
+    await expect(page.locator("#returnResult")).not.toContainText("was not sent to HMRC");
+    await expect(page.locator("#failureDetail")).toContainText(notKnown);
+    await expect(page.locator("#tryAgainBtn")).toBeVisible();
+  });
+
   for (const [width, height] of [
     [1280, 720],
     [390, 900],
@@ -2652,7 +2679,7 @@ test.describe("File Company Tax Return entry form", () => {
       await expect(page.locator("#loadingSpinner")).toBeHidden();
       const bubble = page.locator(".status-bubble");
       await expect(bubble).toBeVisible();
-      await expect(bubble).toContainText("HMRC did not answer");
+      await expect(bubble).toContainText("Submit refused the return");
       const heading = page.locator("#resultView > h2");
       await expect
         .poll(async () => {

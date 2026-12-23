@@ -104,11 +104,19 @@
     return error?.body?.message || error?.message;
   }
 
+  function outcomeNotKnownText() {
+    return siteText(
+      "ch.form.outcome-not-known",
+      "Submit does not know yet whether Companies House has the form. Check your filings before you send it again.",
+    );
+  }
+
   // The result line of a form that was not sent: the page's own words for the refusals the route
   // names, or the page's sentence that points to the failure panel, which holds the route's message.
-  function notSentText(error) {
+  function notSentText(error, isNotFiled) {
     const ids = error?.body?.messageIds;
     if (Array.isArray(ids) && ids.length > 0 && ids.every((id) => pageMessages.has(id))) return errorText(error);
+    if (!isNotFiled) return outcomeNotKnownText();
     return siteText("ch.form.not-filed", "The form was not filed. “What happened” above says why and what to do next.");
   }
 
@@ -246,16 +254,17 @@
         return null;
       }
       if (onRefusal && onRefusal(error)) return null;
-      result.replaceChildren(paragraph(notSentText(error), "error-message"));
-      await showFailurePanel(
-        error,
-        error?.body?.submissionNumber
-          ? siteText("ch.form.failure-sent-refused", "The gateway refused the form (submission {number}). Nothing was filed.", {
-              number: error.body.submissionNumber,
-            })
-          : siteText("ch.form.failure-sent-none", "Companies House holds no submission of this form. Nothing was filed."),
-        error?.body?.message || error?.message,
-      );
+      const { isKnownNotFiled } = await import("./filing-failure.js");
+      const isNotFiled = isKnownNotFiled(error);
+      result.replaceChildren(paragraph(notSentText(error, isNotFiled), "error-message"));
+      let sent = siteText("ch.form.failure-sent-none", "Companies House holds no submission of this form. Nothing was filed.");
+      if (!isNotFiled) sent = outcomeNotKnownText();
+      else if (error?.body?.submissionNumber) {
+        sent = siteText("ch.form.failure-sent-refused", "The gateway refused the form (submission {number}). Nothing was filed.", {
+          number: error.body.submissionNumber,
+        });
+      }
+      await showFailurePanel(error, sent, error?.body?.message || error?.message);
       return null;
     }
     result.replaceChildren(

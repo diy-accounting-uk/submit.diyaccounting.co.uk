@@ -75,7 +75,7 @@ import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts
 import { hasRegisterEntry, labelWithReference, noteOf, sourceDisclosure } from "../lib/field-detail.js";
 import { ct600RecordHtml } from "../lib/filing-record.js";
 import { addSectionVideos } from "../lib/section-video.js";
-import { classifyFilingFailure, showFailureDetail } from "../lib/filing-failure.js";
+import { classifyFilingFailure, isAlreadyFiled, isKnownNotFiled, showFailureDetail } from "../lib/filing-failure.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
@@ -2954,6 +2954,22 @@ function answersWhereText() {
 
 // What was sent and what was not, at the stage the failure came: the preview sends nothing; a joint
 // filing says which part reached which service; HMRC's part gives the server's own words.
+function returnFailedText(error) {
+  if (isAlreadyFiled(error)) {
+    return siteText(
+      "ct.already-filed",
+      "HMRC already has a Company Tax Return for this company and period, or it is on its way. Nothing more has been sent.",
+    );
+  }
+  if (!isKnownNotFiled(error)) {
+    return siteText(
+      "ct.outcome-not-known",
+      "Submit does not know yet whether HMRC has the return. Check your filings before you send it again.",
+    );
+  }
+  return error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC.");
+}
+
 function sentText(stage, error) {
   if (stage === "preview") {
     return siteText("ct.failure-sent-preview", "Nothing was sent to HMRC or Companies House. The review is built before anything is sent.");
@@ -2962,7 +2978,14 @@ function sentText(stage, error) {
   const accounts = sending.companiesHouse;
   if (sending.mode === "both") {
     if (!accounts) {
-      parts.push(siteText("ct.failure-sent-ch-none", "The accounts did not reach Companies House, and the return was not sent to HMRC."));
+      parts.push(
+        isKnownNotFiled(error)
+          ? siteText("ct.failure-sent-ch-none", "The accounts did not reach Companies House, and the return was not sent to HMRC.")
+          : siteText(
+              "ct.outcome-not-known-accounts",
+              "Submit does not know yet whether Companies House has the accounts, and the return was not sent to HMRC. Check your filings before you send them again.",
+            ),
+      );
     } else if (accounts.statusCode === "ACCEPT") {
       parts.push(
         siteText("ct.failure-sent-ch-accepted", "Companies House accepted the accounts (submission {number}).", {
@@ -2977,7 +3000,7 @@ function sentText(stage, error) {
       );
     }
   }
-  if (stage === "hmrc") parts.push(error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC."));
+  if (stage === "hmrc") parts.push(returnFailedText(error));
   return parts.join(" ");
 }
 
@@ -3963,6 +3986,7 @@ async function sendAccountsToCompaniesHouse(headers, companyAuthCode) {
 }
 
 function companiesHouseErrorText(error) {
+  if (!isKnownNotFiled(error)) return sentText("companiesHouse", error);
   const gatewayErrors = error.body?.error?.errors;
   const text = gatewayErrors?.length ? window.describeGovTalkErrors(gatewayErrors).join(" ") : error.message;
   return siteText("ch.ct.ch-file-failed", "{text} Nothing was filed. Check the answers and send again.", {
@@ -4281,10 +4305,18 @@ async function runSend(send) {
       return;
     }
     if (error.status === 409) showView("previewView");
-    window.showStatus(error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC."), "error");
     const stage = error.service ?? (sending.mode === "both" && !sending.companiesHouse ? "companiesHouse" : "hmrc");
+    const isRefusalWithWords = isKnownNotFiled(error) || (error.status === 409 && !isAlreadyFiled(error));
+    window.showStatus(
+      isRefusalWithWords
+        ? error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC.")
+        : stage === "hmrc"
+          ? returnFailedText(error)
+          : companiesHouseErrorText(error),
+      "error",
+    );
     showFilingFailure(error, stage);
-    if (stage === "hmrc" && error.status !== 409) showReturnNotSent();
+    if (stage === "hmrc" && error.status !== 409) showReturnNotSent(error);
   } finally {
     window.hideLoading();
   }
@@ -4292,10 +4324,17 @@ async function runSend(send) {
   if (failed && currentView === "resultView") element("resultView").scrollIntoView({ block: "start" });
 }
 
-// A joint filing whose Company Tax Return never reached HMRC: the result says so under HMRC, beside what
+// A joint filing whose Company Tax Return did not go through: HMRC may have it after a lost answer, and the
+// result says that Submit does not know. One that never reached HMRC: the result says so under HMRC, beside what
 // Companies House did with the accounts, and offers the way to send the return.
-function showReturnNotSent() {
+function showReturnNotSent(error) {
   if (sending.mode !== "both" || !sending.companiesHouse || sending.taxReturnSent || sending.longPeriod) return;
+  if (!isKnownNotFiled(error)) {
+    setOutcome("error");
+    element("returnResult").replaceChildren(outcomeTitle(returnFailedText(error)));
+    element("tryAgainBtn").style.display = companiesHouseAccepted() ? "inline-block" : "none";
+    return;
+  }
   const accepted = companiesHouseAccepted();
   setOutcome("error");
   element("returnResult").replaceChildren(

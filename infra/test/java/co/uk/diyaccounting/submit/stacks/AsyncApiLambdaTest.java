@@ -60,7 +60,7 @@ class AsyncApiLambdaTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void eachWorkerThatReportsBatchItemFailuresKnowsItsOwnQueuesReceiveLimit() {
+    void eachWorkerThatReportsBatchItemFailuresKnowsItsQueuesReceiveLimitAndItsOwnTimeLimit() {
         Map<String, Map<String, Object>> resources =
                 (Map<String, Map<String, Object>>) TEMPLATE.toJSON().get("Resources");
         var reportingMappings = resources.values().stream()
@@ -85,6 +85,11 @@ class AsyncApiLambdaTest {
                     queueLimit,
                     variables.get("SQS_MAX_RECEIVE_COUNT"),
                     "the worker of queue " + queueId + " carries its queue's maxReceiveCount");
+            long timeoutMillis = ((Number) function.get("Timeout")).longValue() * 1000;
+            assertEquals(
+                    String.valueOf(timeoutMillis),
+                    variables.get("WORKER_TIMEOUT_MS"),
+                    "the worker of queue " + queueId + " carries its own time limit");
         }
     }
 

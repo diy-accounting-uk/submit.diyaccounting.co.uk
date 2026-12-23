@@ -232,8 +232,8 @@ test.describe("books import on the VAT return page", () => {
 
     await chooseFile(page, "brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
 
-    await expect(page.locator("#booksImportStatus")).toContainText("The book carries no VAT period ending 2024-06-30");
-    await expect(page.locator("#booksImportStatus")).toContainText("2026-03-31");
+    await expect(page.locator("#booksImportStatus")).toContainText("The book carries no VAT period ending 30 June 2024");
+    await expect(page.locator("#booksImportStatus")).toContainText("31 March 2026");
     await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
     await expect(page.locator("#vatDueSales")).toHaveValue("");
   });
@@ -243,7 +243,7 @@ test.describe("books import on the VAT return page", () => {
 
     await chooseFile(page, "brickwork.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
     await expect(page.locator("#booksImportStatus")).toContainText("Choose the VAT period first");
-    await expect(page.locator("#booksImportStatus")).toContainText("periods ending 2025-02-28");
+    await expect(page.locator("#booksImportStatus")).toContainText("periods ending 28 February 2025");
 
     await page.locator("#periodEnd").fill("2025-12-31");
     await page.locator("#periodEnd").dispatchEvent("change");

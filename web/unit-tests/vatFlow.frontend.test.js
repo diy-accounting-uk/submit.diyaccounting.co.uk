@@ -180,11 +180,16 @@ describe("VAT Flow Frontend JavaScript", () => {
     new Function("window", "document", formErrorsSource)(window, window.document);
 
     // Execute the page script to define page-specific functions; the books import widget is not under test here,
-    // so its stand-in answers that the boxes filled from a DIYA-GL book
+    // so its stand-in answers that the boxes filled from a DIYA-GL book for the form's period
     window.booksImport = {
       mount() {},
       restoreVatFill() {},
-      vatFillSource: () => ({ route: "diya-gl-book", fileName: "book.diya-gl.zip" }),
+      vatFillSource: () => ({
+        route: "diya-gl-book",
+        fileName: "book.diya-gl.zip",
+        periodStart: document.getElementById("periodStart").value,
+        periodEnd: document.getElementById("periodEnd").value,
+      }),
     };
     // developer-mode.js, which settles the HMRC account from the bundles, is not loaded here
     window.readHmrcAccount = () => Promise.resolve(sessionStorage.getItem("hmrcAccount"));

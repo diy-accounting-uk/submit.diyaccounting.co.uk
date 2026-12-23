@@ -67,7 +67,8 @@ export function serviceErrorsOf(error) {
 // HMRC's MTD APIs answer {code, message} or {code, message, errors: [{code, message}]}, which the
 // server passes on as error.responseBody beside HMRC's status.
 function hmrcApiErrorsOf(error) {
-  const body = error?.body?.error?.responseBody;
+  // A route puts HMRC's status and answer at the top of its body, or together under error.
+  const body = error?.body?.hmrcResponseCode ? error.body.responseBody : error?.body?.error?.responseBody;
   if (!body || typeof body !== "object") return [];
   let entries = [];
   if (Array.isArray(body.errors) && body.errors.length > 0) entries = body.errors;
@@ -119,6 +120,70 @@ function yourCredentials(service, cause, next) {
   return { kind: FAILURE_KINDS.yourCredentials, service, cause, next };
 }
 
+// HMRC's status for the filing, from the top of a route's body or from its error.
+function hmrcStatusOf(error) {
+  return error?.body?.hmrcResponseCode ?? error?.body?.error?.hmrcResponseCode;
+}
+
+// The answers that say a filing is on its way, or that the wait for it ended.
+const OUTCOME_NOT_KNOWN_CODES = new Set(["ANSWER_NOT_RECEIVED", "submission_in_progress"]);
+
+// The answers that say HMRC or Companies House already has a filing of this kind for the period or the transaction.
+const ALREADY_FILED_CODES = new Set([
+  "obligation_already_fulfilled",
+  "DUPLICATE_SUBMISSION",
+  "RULE_DUPLICATE_SUBMISSION",
+  "RULE_FINAL_DECLARATION_RECEIVED",
+  "RULE_ALREADY_ADJUSTED",
+  "CT_RETURN_IN_PROGRESS",
+  "COMPANIES_HOUSE_TRANSACTION_CLOSED",
+]);
+
+/**
+ * Whether the answer says that HMRC or Companies House already has the filing: this one from an earlier send, or
+ * another for the same period. Nothing more was filed.
+ * @param {{code?: string, reason?: string, body?: {code?: string}}} error
+ * @returns {boolean}
+ */
+export function isAlreadyFiled(error) {
+  return [error?.reason, error?.code, error?.body?.code].some((code) => ALREADY_FILED_CODES.has(code));
+}
+
+// An answer to a poll with nothing from HMRC in it refuses the poll, and says nothing about the filing.
+function isRefusedPoll(error) {
+  return Boolean(error?.afterAccepted) && typeof hmrcStatusOf(error) !== "number" && error.status < 500;
+}
+
+/** Whether HMRC answered with a fault of its own, which does not say whether it took the filing. */
+export function isHmrcFault(error) {
+  const hmrcStatus = hmrcStatusOf(error);
+  return typeof hmrcStatus === "number" && hmrcStatus >= 500 && hmrcStatus !== 503;
+}
+
+/** The words for a fault at HMRC, for the status message and for the panel below it. */
+export function hmrcFaultCause() {
+  return siteText("vat.failure-hmrc-fault", "HMRC answered with a fault of its own, so it is not known whether it has the return.");
+}
+
+/**
+ * Whether a failed filing is known not to be filed: HMRC refused it or could not take it, or Submit
+ * refused it before it went. A fault with no refusal, or no answer, leaves it unknown, and so does any answer without
+ * HMRC's status once Submit took the filing: it refuses a poll.
+ * @param {{status?: number, code?: string, reason?: string, body?: object, afterAccepted?: boolean}} error
+ * @returns {boolean}
+ */
+export function isKnownNotFiled(error) {
+  if (OUTCOME_NOT_KNOWN_CODES.has(error?.code) || OUTCOME_NOT_KNOWN_CODES.has(error?.reason)) return false;
+  if (isAlreadyFiled(error)) return false;
+  const hmrcStatus = hmrcStatusOf(error);
+  if (typeof hmrcStatus === "number") return (hmrcStatus >= 400 && hmrcStatus < 500) || hmrcStatus === 503;
+  // The gateway's own errors are a refusal, whatever status Submit gives them, and a company that could not be read had nothing sent.
+  const gatewayErrors = error?.body?.error?.errors ?? error?.body?.errors;
+  if (gatewayErrors?.length > 0 || error?.body?.code === COMPANY_UNREAD) return true;
+  if (error?.afterAccepted) return false;
+  return typeof error?.status === "number" && error.status < 500;
+}
+
 /**
  * The kind of a filing's failure and its next step.
  * @param {{status?: number, reason?: string, message?: string, body?: object, requestId?: string}} error - the client's error for the
@@ -131,8 +196,19 @@ export function classifyFilingFailure(error, { service }) {
   const reason = error?.reason ?? error?.body?.reason;
   const errors = serviceErrorsOf(error);
   const numbers = errors.map((entry) => String(entry?.number ?? ""));
-  const hmrcStatus = error?.body?.error?.hmrcResponseCode;
+  const hmrcStatus = hmrcStatusOf(error);
 
+  if (isAlreadyFiled(error)) {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service,
+      cause: siteText("widget.failure-already-filed", "{service} already has this filing, or it is on its way.", {
+        service: serviceName(service),
+      }),
+      next: null,
+    };
+  }
+  if (isRefusedPoll(error) && errors.length === 0) return notAnswered(service);
   if (
     service === "hmrc" &&
     (reason === "hmrc_scope_insufficient" ||
@@ -152,7 +228,9 @@ export function classifyFilingFailure(error, { service }) {
     return {
       kind: FAILURE_KINDS.serviceUnavailable,
       service,
-      cause: siteText("itsa.failure-hmrc-unavailable", "HMRC could not take the request just now. Try again later."),
+      cause: isKnownNotFiled(error)
+        ? siteText("itsa.failure-hmrc-unavailable", "HMRC could not take the request just now. Try again later.")
+        : siteText("itsa.failure-hmrc-fault", "HMRC answered with a fault of its own."),
       next: null,
       errors: errors.map(errorText).filter(Boolean),
     };
@@ -226,6 +304,7 @@ export function classifyFilingFailure(error, { service }) {
       next: null,
     };
   }
+  if (error?.code === "ANSWER_NOT_RECEIVED") return notAnswered(service);
   // No answer at all, or a 5xx: nothing says the answers were refused, so it is not a refusal.
   if (typeof status !== "number" || status >= 500) return submitFault(error);
   return {
@@ -234,6 +313,15 @@ export function classifyFilingFailure(error, { service }) {
     cause: siteText("ct.failure-refused", "The answers were refused before anything was sent. Correct them and send again."),
     next: null,
     errors: error?.message ? [error.message] : [],
+  };
+}
+
+function notAnswered(service) {
+  return {
+    kind: FAILURE_KINDS.notAnswering,
+    service,
+    cause: siteText("widget.failure-not-answered", "{service} has not answered yet.", { service: serviceName(service) }),
+    next: null,
   };
 }
 
@@ -458,11 +546,20 @@ const HMRC_VAT_ERRORS = {
     vatBusinessError(
       siteText(
         "vat.failure-duplicate",
-        "HMRC already has a return for this period. Your receipt is on the receipts page. To change a submitted return, contact HMRC.",
+        "If you sent that return with Submit, look for its receipt on the receipts page. Your VAT obligations show the date HMRC received it. To change a submitted return, contact HMRC.",
       ),
       error,
       { label: siteText("vat.failure-receipts", "See your receipts"), href: VAT_RECEIPTS_HREF },
     ),
+  submission_in_progress: () => ({
+    kind: FAILURE_KINDS.notAnswering,
+    service: "hmrc",
+    cause: siteText(
+      "vat.failure-in-progress",
+      "This return is already on its way to HMRC. Check your receipts and your VAT obligations before you send it again.",
+    ),
+    next: { label: siteText("vat.failure-receipts", "See your receipts"), href: VAT_RECEIPTS_HREF },
+  }),
   TAX_PERIOD_NOT_ENDED: (error) =>
     vatBusinessError(
       siteText("vat.failure-not-ended", "The VAT period has not ended. Send the return after the period's end date."),
@@ -496,7 +593,7 @@ HMRC_VAT_ERRORS.RULE_INSOLVENT_TRADER = HMRC_VAT_ERRORS.INSOLVENT_TRADER;
  * @param {{body?: {hmrcResponseCode?: number}}} error
  */
 export function isRefusedByHmrc(error) {
-  const hmrcStatus = error?.body?.hmrcResponseCode;
+  const hmrcStatus = hmrcStatusOf(error);
   return typeof hmrcStatus === "number" && hmrcStatus >= 400 && hmrcStatus < 500;
 }
 
@@ -506,16 +603,11 @@ export function isRefusedByHmrc(error) {
  * @param {{status?: number, code?: string, reason?: string, message?: string, body?: object}} error
  */
 export function classifyHmrcVatFailure(error) {
-  const code = error?.reason === "obligation_already_fulfilled" ? "DUPLICATE_SUBMISSION" : error?.code;
+  if (isRefusedPoll(error)) return notAnswered("hmrc");
+  const codeOfReason = { obligation_already_fulfilled: "DUPLICATE_SUBMISSION", submission_in_progress: "submission_in_progress" };
+  const code = codeOfReason[error?.reason] ?? error?.code;
   const byCode = HMRC_VAT_ERRORS[code];
   if (byCode) return byCode(error);
-  // The VAT route puts HMRC's status and answer at the top of its body, where the shared kinds read them under error.
-  if (isRefusedByHmrc(error)) {
-    const { hmrcResponseCode, responseBody } = error.body;
-    return classifyFilingFailure(
-      { ...error, message: error.message, body: { ...error.body, error: { hmrcResponseCode, responseBody } } },
-      { service: "hmrc" },
-    );
-  }
+  if (isHmrcFault(error)) return { kind: FAILURE_KINDS.serviceUnavailable, service: "hmrc", cause: hmrcFaultCause(), next: null };
   return classifyFilingFailure(error, { service: "hmrc" });
 }
