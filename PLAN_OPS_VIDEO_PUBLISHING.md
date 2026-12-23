@@ -5,7 +5,7 @@
 
 A new recording of a video reaches both sites without a release of either.
 
-Status: approved 2026-12-23. VPB1 to VPB4 are built and reviewed, and go out with solstice's second Submit pull request. VPB5 is in work and follows them on prod.
+Status: approved 2026-12-23. VPB1 to VPB4 are on `main` (PR #1002, d4b628276), and their prod release runs. VPB5 is in work and follows them on prod.
 
 ## Operator assertions (verbatim)
 
