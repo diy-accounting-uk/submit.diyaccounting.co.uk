@@ -274,7 +274,7 @@ async function continueAfterOAuth() {
   } catch (error) {
     const refusedForNoPass = window.EntitlementStatus?.isBundleRefusal(error);
     if (refusedForNoPass) window.EntitlementStatus.showPassNeeded("hmrc");
-    else showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+    else showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     sessionStorage.removeItem("pendingLossesLoadRequest");
     sessionStorage.removeItem("pendingLossesSaveRequest");
     if (!refusedForNoPass) {
@@ -405,7 +405,13 @@ async function handleSaveClick() {
       } catch (error) {
         if (window.EntitlementStatus?.isBundleRefusal(error)) window.EntitlementStatus.showPassNeeded("hmrc");
         else
-          showStatus(siteText("itsa-losses.save-failed", "Failed to save losses and claims: {reason}", { reason: error.message }), "error");
+          showStatus(
+            window.hmrcOutcomeText(
+              error,
+              siteText("itsa-losses.save-failed", "Failed to save losses and claims: {reason}", { reason: error.message }),
+            ),
+            "error",
+          );
       } finally {
         hideLoading();
       }

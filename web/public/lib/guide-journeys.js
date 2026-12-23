@@ -48,6 +48,8 @@ export const GROUPS = [
       { video: "view-obligations", showsPeriods: true },
       { video: "vat-return-due-date", showsPeriods: true },
       { video: "submit-return" },
+      { video: "vat-from-excel-self-employed" },
+      { video: "vat-from-excel-company" },
       { video: "vat-from-books", showsPeriods: true },
       { video: "vat-hmrc-assist" },
       { video: "view-return", showsPeriods: true },
@@ -172,14 +174,13 @@ export const GROUPS = [
   },
 ];
 
-const CHANNEL_SUFFIX = "| DIY Accounting Submit";
+const CHANNEL_SUFFIX = / \| DIY Accounting(?: Submit)?$/;
 
 // "DIY Accounting Submit: view your VAT obligations (sandbox example)" becomes the title and a note.
 
 export function splitTitle(raw) {
   const colon = raw.indexOf(":");
-  let title = (colon === -1 ? raw : raw.slice(colon + 1)).trim();
-  if (title.endsWith(CHANNEL_SUFFIX)) title = title.slice(0, -CHANNEL_SUFFIX.length).trim();
+  let title = (colon === -1 ? raw : raw.slice(colon + 1)).trim().replace(CHANNEL_SUFFIX, "");
   let note = "";
   const open = title.lastIndexOf("(");
   if (open !== -1 && title.endsWith(")")) {

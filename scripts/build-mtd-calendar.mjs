@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import prettier from "prettier";
-import { loadSources, formatIsoDate, escapeHtml, sourcesQuoteHtml, SOURCE_LICENCE_HTML } from "./tax-sources.mjs";
+import { loadSources, formatIsoDate, escapeHtml, sourcesQuoteHtml, SOURCE_LICENCE_HTML, SOURCES_INTRO_HTML } from "./tax-sources.mjs";
 import { alternateLinksHtml } from "./build-welsh-pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -501,7 +501,7 @@ export function renderCalendarHtml(sources) {
 
       <div class="form-container">
         <h2>Dates</h2>
-        <p>Each entry shows the words from the gov.uk page it comes from and the day we read that page.</p>
+        ${SOURCES_INTRO_HTML}
         <ol class="calendar">${dated}</ol>
       </div>
 

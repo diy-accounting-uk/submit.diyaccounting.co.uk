@@ -43,6 +43,7 @@ async function openPage(page, pagePath, { answers = {}, session = {} } = {}) {
     if (url.pathname.startsWith("/api/")) {
       const method = route.request().method();
       let answer = answers[`${method} ${url.pathname}`] || { status: 200, body: {} };
+      if (Array.isArray(answer)) answer = answer.length > 1 ? answer.shift() : answer[0];
       if (url.pathname === "/api/v1/bundle") answer = { status: 200, body: { bundles: HELD_PASSES } };
       if (method !== "GET" && url.pathname.startsWith("/api/v1/hmrc/itsa/")) {
         writes.push(`${method} ${url.pathname}`);
@@ -209,4 +210,143 @@ test.describe("Income Tax filings sent once", () => {
 
     expect(await writesAfterSettling(page, writes)).toEqual(["POST /api/v1/hmrc/itsa/foreign-property/details"]);
   });
+});
+
+test.describe("Income Tax filings whose outcome is not known", () => {
+  const NOT_KNOWN = "Submit does not know yet whether HMRC has this.";
+  const WAITING = { status: 202, body: { message: "Request accepted for processing" } };
+  const FAULT = { status: 500, body: { message: "Internal server error" } };
+  const ALREADY_FILED = (code) => ({
+    status: 400,
+    body: { message: "HMRC request failed", hmrcResponseCode: 400, responseBody: { code, message: "Already submitted" } },
+  });
+  const FILED_WITHOUT_RECEIPT = { status: 200, body: { correlationId: "hmrc-reference-1", receiptMissing: true } };
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-27T12:00:00Z"));
+  });
+
+  async function sendDeclaration(page, answer) {
+    const calculation = {
+      metadata: { calculationType: "intent-to-finalise" },
+      calculation: { taxCalculation: { totalIncomeTaxAndNicsDue: 1234.5 } },
+    };
+    await openPage(page, "/hmrc/itsa/finalDeclaration.html", {
+      session: grantSession(),
+      answers: {
+        "GET /api/v1/hmrc/itsa/calculation": { status: 200, body: calculation },
+        "POST /api/v1/hmrc/itsa/final-declaration": answer,
+      },
+    });
+    await page.fill("#nino", NINO);
+    await page.selectOption("#taxYear", "2025-26");
+    await page.fill("#calculationId", "f2e1d0c9-b8a7-4655-9433-221100ffeedd");
+    await page.locator("#retrieveBtn").click();
+    await page.check("#declarationTick");
+    await page.locator("#submitDeclarationBtn").click();
+  }
+
+  async function sendPeriod(page, answer) {
+    await openPage(page, "/hmrc/itsa/selfEmploymentPeriod.html", {
+      session: grantSession(),
+      answers: { "POST /api/v1/hmrc/itsa/self-employment/period": answer },
+    });
+    await fillIdentity(page);
+    await page.fill("#turnover", "1000");
+    await page.locator("#submitBtn").click();
+  }
+
+  const NOT_ANSWERED = { status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } };
+
+  test("an adjustment and a property, which keep no receipt, never send the person to the receipts", async ({ page }) => {
+    const session = grantSession();
+    await openPage(page, "/hmrc/itsa/adjustments.html", {
+      session,
+      answers: {
+        "POST /api/v1/hmrc/itsa/bsas/trigger": { status: 200, body: { calculationId: "c1a2b3d4-0000-4000-8000-000000000001" } },
+        "POST /api/v1/hmrc/itsa/bsas/self-employment/adjust": NOT_ANSWERED,
+      },
+    });
+    await fillIdentity(page);
+    await page.fill("#accountingPeriodStartDate", "2025-04-06");
+    await page.fill("#accountingPeriodEndDate", "2026-04-05");
+    await page.locator("#triggerBtn").click();
+    await page.locator("#zeroAdjustmentsBtn").click({ timeout: 30000 });
+    const panel = page.locator("#failureDetail");
+    await expect(panel).toContainText("An adjustment has no receipt. HMRC takes one adjustment to a summary and refuses a second");
+    await expect(panel).not.toContainText("your receipts");
+
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await openPage(page, "/hmrc/itsa/foreignPropertyDetails.html", {
+      session,
+      answers: { "POST /api/v1/hmrc/itsa/foreign-property/details": NOT_ANSWERED },
+    });
+    await fillIdentity(page, "2026-27");
+    await page.locator("#loadBtn").click();
+    await page.locator("#addPropertyBtn").click();
+    await page.fill("#propertyName", "Flat in Lyon");
+    await page.selectOption("#propertyCountry", "FRA");
+    await page.locator("#savePropertyBtn").click();
+    await expect(panel).toContainText("A property has no receipt. Load your properties again");
+    await expect(panel).not.toContainText("your receipts");
+  });
+
+  for (const [name, send, filed, alreadyFiledCode] of [
+    ["final declaration", sendDeclaration, "Final declaration filed", "RULE_FINAL_DECLARATION_RECEIVED"],
+    ["quarterly update", sendPeriod, "Quarterly update filed", "RULE_DUPLICATE_SUBMISSION"],
+  ]) {
+    test(`a ${name} that HMRC already has is not shown as one that it has not got`, async ({ page }) => {
+      await send(page, ALREADY_FILED(alreadyFiledCode));
+      for (const place of ["#failureDetail", "#statusMessagesContainer"]) {
+        await expect(page.locator(place)).toContainText("HMRC already has this for the period, and nothing more was sent.");
+        await expect(page.locator(place)).not.toContainText("HMRC has not got");
+      }
+      await expect(page.locator("#statusMessagesContainer")).not.toContainText("Failed to");
+    });
+
+    for (const [refusal, body] of [
+      ["pass", { message: "Forbidden: bundle entitlement", code: "BUNDLE_ENTITLEMENT_REQUIRED" }],
+      ["sign-in", { message: "Unauthorized" }],
+    ]) {
+      test(`a ${name} whose poll is refused for its ${refusal} says that Submit does not know yet`, async ({ page }) => {
+        await send(page, [WAITING, { status: 403, body }]);
+        await expect(page.locator("#failureDetail")).toContainText(NOT_KNOWN, { timeout: 15000 });
+        await expect(page.locator("#failureDetail")).toContainText("HMRC has not answered yet.");
+        await expect(page.locator("main")).not.toContainText("HMRC has not got", { useInnerText: true });
+        for (const wrong of ["Nothing has been sent", "You cannot use this yet"]) {
+          await expect(page.locator("main")).not.toContainText(wrong, { useInnerText: true });
+        }
+      });
+    }
+
+    test(`a ${name} with no answer when the wait ends is not shown as filed`, async ({ page }) => {
+      await send(page, WAITING);
+      await expect(page.locator("#statusMessagesContainer")).toContainText("Waiting for HMRC's answer");
+      await page.clock.setFixedTime(new Date("2026-11-27T13:00:00Z"));
+
+      await expect(page.locator("#failureDetail")).toContainText(NOT_KNOWN);
+      await expect(page.locator("#failureDetail")).toContainText("HMRC has not answered yet.");
+      await expect(page.locator("#failureDetail")).toContainText(
+        "If HMRC takes it after this page stops waiting, your receipts show it. Check your receipts and HMRC's own record",
+      );
+      await expect(page.locator("#statusMessagesContainer")).toContainText(NOT_KNOWN);
+      await expect(page.locator("main")).not.toContainText(filed, { useInnerText: true });
+      await expect(page.locator("main")).not.toContainText("Accepted by HMRC", { useInnerText: true });
+    });
+
+    test(`a ${name} that Submit failed on does not say that HMRC has not got it`, async ({ page }) => {
+      await send(page, FAULT);
+      await expect(page.locator("#failureDetail")).toContainText(NOT_KNOWN);
+      await expect(page.locator("#failureDetail")).not.toContainText("HMRC has not got");
+      await expect(page.locator("#statusMessagesContainer")).not.toContainText("Failed to");
+    });
+
+    test(`a filed ${name} with no stored receipt gives HMRC's reference and says so`, async ({ page }) => {
+      await send(page, FILED_WITHOUT_RECEIPT);
+      const result = page.locator(".filing-result");
+      await expect(result).toContainText(filed);
+      await expect(result).toContainText("hmrc-reference-1");
+      await expect(result).toContainText("HMRC has this filing, but Submit could not store the receipt.");
+    });
+  }
 });

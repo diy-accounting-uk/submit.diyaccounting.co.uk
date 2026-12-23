@@ -1,0 +1,16 @@
+{
+  "step": "L8",
+  "package": "videos/fixtures/ladder/L8/TaxiDriver.xlsx",
+  "layout": "TaxiDriver",
+  "first": {
+    "month": "Apr",
+    "take": ["businessDetails", "vehicle", "sales", "purchases"]
+  },
+  "yearEnd": {
+    "month": "Mar",
+    "take": ["sales", "purchases", "capitalAllowances"]
+  },
+  "results": {
+    "take": ["profitAndLoss", "incomeTax", "taxReturnIncome", "taxReturnProfit"]
+  }
+}

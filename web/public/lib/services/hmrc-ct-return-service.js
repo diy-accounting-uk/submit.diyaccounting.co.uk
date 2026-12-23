@@ -67,13 +67,15 @@ export async function submitCtReturn(returnRequest, extraHeaders = {}) {
  * @param {string} correlationId
  * @param {object} [extraHeaders] - e.g. the Gov-Test-Scenario sent with the submission
  * @param {string} [clientId] - the practice's client, when the return was filed for one
- * @returns {Promise<object>} statusCode is PENDING, ACCEPT or REJECT
+ * @returns {Promise<object>} statusCode is PENDING, ACCEPT or REJECT; an error says afterAccepted, because HMRC has
+ *   the return, and names its correlationId
  */
 export async function pollCtReturn(correlationId, extraHeaders = {}, clientId) {
   const query = clientId ? `?clientId=${encodeURIComponent(clientId)}` : "";
-  const response = await fetchWithIdToken(`/api/v1/hmrc/ct/return/${correlationId}${query}`, {
-    method: "GET",
-    headers: extraHeaders,
-  });
-  return readJsonOrThrow(response);
+  try {
+    const response = await fetchWithIdToken(`/api/v1/hmrc/ct/return/${correlationId}${query}`, { method: "GET", headers: extraHeaders });
+    return await readJsonOrThrow(response);
+  } catch (error) {
+    throw Object.assign(error, { afterAccepted: true, correlationId });
+  }
 }

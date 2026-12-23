@@ -4,68 +4,12 @@
 // HMRC service for VAT submission and fraud prevention headers
 
 import { authorizedFetch } from "./api-client.js";
-import { classifyFilingFailure, hmrcErrorOf, showFailureDetail } from "../filing-failure.js";
+import { hmrcRequestFailure, hmrcWritePollOptions } from "./hmrc-write.js";
 
 // page-chrome.js gives the text in the reader's language; under Node, and without it, the English stands.
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
-}
-
-// The number of fileWithHmrc writes in flight. While one is, a write's poll shows its waiting
-// message as the submission's stage; outside one, a write polls as it always has.
-let hmrcWritesInFlight = 0;
-
-/** The waiting stage of a write to HMRC. */
-export function hmrcWaitingMessage() {
-  return siteText("ct.narrate-waiting-hmrc", "Waiting for HMRC's answer...");
-}
-
-/**
- * The poll options of a write to HMRC, for a page that sends the write itself with
- * authorizedFetch inside fileWithHmrc. Empty outside fileWithHmrc.
- * @returns {{pollPendingMessage?: string, pollStage?: boolean}}
- */
-export function hmrcWritePollOptions() {
-  return hmrcWritesInFlight > 0 ? { pollPendingMessage: hmrcWaitingMessage(), pollStage: true } : {};
-}
-
-/**
- * Show the failure panel for a write to HMRC that failed.
- * @param {Error & {status?: number, body?: object, reason?: string, requestId?: string}} error - as hmrcRequestFailure builds it
- * @param {{notSent: string, answers: string}} words - what HMRC has not got, and where the person's answers are
- */
-export function showHmrcFailure(error, { notSent, answers }) {
-  return showFailureDetail(document, { sent: notSent, answers, failure: classifyFilingFailure(error, { service: "hmrc" }) });
-}
-
-/**
- * One write to HMRC from an Income Tax page: the sending stage, then HMRC's waiting stage while
- * the request polls, and on a failure the panel that says what happened. The stage ends however
- * the write ends.
- * @template T
- * @param {{sending: string, notSent: string, answers: string}} words - the sending stage, e.g.
- *   "Sending the quarterly update to HMRC..."; what a failure leaves HMRC without, e.g. "HMRC has
- *   not got the quarterly update."; and where the answers are, e.g. "Your figures are still in the form."
- * @param {() => Promise<T>} send - the write: a function of this module, or authorizedFetch with
- *   hmrcWritePollOptions() whose failure is thrown as hmrcRequestFailure
- * @returns {Promise<T>} what send returns; a failure is shown and thrown on
- */
-export async function fileWithHmrc({ sending, notSent, answers }, send) {
-  // A panel from an earlier try would read as this try's answer.
-  document.getElementById("failureDetail")?.remove();
-  window.narrateStage?.(sending);
-  hmrcWritesInFlight += 1;
-  try {
-    return await send();
-  } catch (error) {
-    // A refusal for want of a pass is the page's to show, with the pass panel.
-    if (!window.EntitlementStatus?.isBundleRefusal?.(error)) showHmrcFailure(error, { notSent, answers });
-    throw error;
-  } finally {
-    hmrcWritesInFlight -= 1;
-    window.endStage?.();
-  }
 }
 
 /**
@@ -2124,29 +2068,6 @@ if (typeof window !== "undefined") {
   window.putLossesAndClaims = putLossesAndClaims;
   window.getTaxLiabilityAdjustments = getTaxLiabilityAdjustments;
   window.putTaxLiabilityAdjustments = putTaxLiabilityAdjustments;
-  window.fileWithHmrc = fileWithHmrc;
-  window.hmrcWritePollOptions = hmrcWritePollOptions;
-  window.hmrcRequestFailure = hmrcRequestFailure;
-  window.showHmrcFailure = showHmrcFailure;
-  window.hmrcWaitingMessage = hmrcWaitingMessage;
-}
-
-/**
- * The error of a write or read HMRC, or Submit in front of it, did not take: the status, the
- * server's JSON body and the request id, as the failure panel reads them.
- * @param {string} message
- * @param {Response} response
- * @param {object} responseJson
- */
-export function hmrcRequestFailure(message, response, responseJson) {
-  const error = Object.assign(new Error(message), { body: responseJson, afterAccepted: response.answersPoll === true });
-  error.status = response.status;
-  error.service = "hmrc";
-  error.code = hmrcErrorOf(responseJson?.responseBody)?.code || responseJson?.code || "";
-  error.reason = responseJson?.reason || responseJson?.error?.code;
-  const requestId = response.headers?.get?.("x-request-id");
-  if (requestId) error.requestId = requestId;
-  return error;
 }
 
 function failureReason(responseJson) {

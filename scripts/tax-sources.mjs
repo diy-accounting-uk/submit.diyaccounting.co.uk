@@ -102,6 +102,10 @@ export function sourceQuoteHtml(source) {
   return sourcesQuoteHtml([source]);
 }
 
+/** What each entry of a page's sources shows: one with a sentence quotes it, one with a table or a list gives its link line alone. */
+export const SOURCES_INTRO_HTML =
+  "<p>Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words.</p>";
+
 /** The attribution that the licence of GOV.UK and legislation.gov.uk text asks for, once on each page that quotes them. */
 export const SOURCE_LICENCE_HTML =
   `<p>Contains public sector information licensed under the ` +

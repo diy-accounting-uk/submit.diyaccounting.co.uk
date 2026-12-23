@@ -14,6 +14,116 @@ const siteText = (id, english, values) =>
 const unknownError = () => siteText("bundles.unknown-error", "Unknown error");
 const manageSubscriptionText = () => siteText("bundles.manage-subscription", "Manage Subscription");
 
+// A form sends the reader here with its path as next, and gets them back once they hold a bundle that
+// opens it. lib/next-form.js checks the path against the catalogue, so nothing uses next before that has loaded.
+const NEXT_FORM_KEY = "bundlesNextForm";
+const nextFromAddress = readNextFromAddress();
+let __nextFormRules = null; // lib/next-form.js, loaded with the catalogue
+let __nextForm = "";
+
+// Stripe's return address carries no next, so the trip to the checkout keeps it in this tab.
+function readNextFromAddress() {
+  const url = new URL(window.location.href);
+  const next = url.searchParams.get("next");
+  if (next || !url.searchParams.has("checkout")) return next;
+  try {
+    const kept = sessionStorage.getItem(NEXT_FORM_KEY);
+    sessionStorage.removeItem(NEXT_FORM_KEY);
+    if (kept) {
+      url.searchParams.set("next", kept);
+      window.history.replaceState(null, "", url);
+    }
+    return kept;
+  } catch {
+    return null;
+  }
+}
+
+function keepNextFormForCheckout() {
+  try {
+    if (__nextForm) sessionStorage.setItem(NEXT_FORM_KEY, __nextForm);
+    else sessionStorage.removeItem(NEXT_FORM_KEY);
+  } catch {}
+}
+
+async function initNextForm() {
+  if (!nextFromAddress) return;
+  __nextFormRules = await import("/lib/next-form.js");
+  __nextForm = __nextFormRules.formPathFrom(nextFromAddress, __catalogueData);
+  if (!__nextForm) return;
+  // The pass form sends the reader to the pass page, which reads next too.
+  document.getElementById("passEntryForm")?.append(domEl("input", { type: "hidden", name: "next", value: __nextForm }));
+  await offerNextForm(__fullBundleData.filter((b) => b.allocated));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) lookForNextFormBundle();
+  });
+  watchForPaidBundle();
+}
+
+const nextFormOffered = () => document.getElementById("continueToForm")?.hidden === false;
+
+async function offerNextForm(heldBundles, { focus = false } = {}) {
+  if (!__nextForm || nextFormOffered() || !__nextFormRules.bundlesOpenForm(__catalogueData, __nextForm, heldBundles)) return;
+  const name = await __nextFormRules.formName(__nextForm);
+  if (nextFormOffered()) return;
+  const text = name
+    ? siteText("bundles.continue-to-named-form", "Continue to {name}", { name })
+    : siteText("bundles.continue-to-form", "Continue");
+  const link = domEl("a", { id: "continueToFormLink", class: "btn", href: __nextForm }, text);
+  const holder = document.getElementById("continueToForm");
+  holder.replaceChildren(link);
+  holder.hidden = false;
+  if (focus) link.focus();
+}
+
+// A bundle can arrive after the page has read the list: from Stripe's notice, or from another tab. A
+// failed read says nothing and the next look tries again.
+async function lookForNextFormBundle() {
+  const idToken = getIdToken();
+  if (!__nextForm || nextFormOffered() || !idToken || window.isTokenExpired?.(idToken)) return;
+  try {
+    const response = await window.fetchWithIdToken("/api/v1/bundle", {});
+    if (!response.ok) return;
+    const held = ((await response.json()).bundles || []).filter((b) => b.allocated);
+    if (!__nextFormRules.bundlesOpenForm(__catalogueData, __nextForm, held)) return;
+    await refreshBundles();
+    await offerNextForm(held);
+  } catch (err) {
+    console.warn("Could not look for the new bundle:", err);
+  }
+}
+
+// Stripe sends the notice of a payment within seconds as a rule, and tries again for up to 3 days when
+// it is not taken. The time of the checkout stays in the tab, so a reload goes on looking.
+const PAID_AT_KEY = "bundlesPaidAt";
+const NOTICE_CAN_TAKE_MS = 3 * 24 * 60 * 60 * 1000;
+const LOOK_OFTEN_FOR_MS = 2 * 60 * 1000;
+
+function paidAt() {
+  try {
+    return Number(sessionStorage.getItem(PAID_AT_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function watchForPaidBundle() {
+  const since = Date.now() - paidAt();
+  if (nextFormOffered() || since > NOTICE_CAN_TAKE_MS) {
+    try {
+      sessionStorage.removeItem(PAID_AT_KEY);
+    } catch {}
+    return;
+  }
+  setTimeout(
+    async () => {
+      if (!document.hidden) await lookForNextFormBundle();
+      watchForPaidBundle();
+    },
+    since < LOOK_OFTEN_FOR_MS ? 3000 : 30000,
+  );
+}
+
 // The Welsh of each listed bundle's catalogue description, keyed by the catalogue's English. A
 // description the catalogue has since changed is not in this map and shows as the catalogue writes it.
 const BUNDLE_DESCRIPTIONS = {
@@ -278,6 +388,7 @@ async function requestBundle(bundleId, bundleName, qualifiers = {}) {
         } catch {}
         // Notify developer mode toggle to refresh
         window.dispatchEvent(new CustomEvent("bundle-changed"));
+        offerNextForm([{ bundleId }], { focus: true });
         return true;
       } else {
         showStatus(siteText("bundles.request-unexpected", "Bundle {id} request failed: unexpected response", { id: bundleId }), "error");
@@ -574,6 +685,7 @@ async function askStripeForCheckout(btn) {
     });
   }
 
+  keepNextFormForCheckout();
   const { goToStripe } = await import("/lib/stripe-checkout.js");
   return goToStripe("bundleCheckout", {
     headers: window.siteLanguage && window.siteLanguage.current() === "cy" ? { "X-Site-Language": "cy" } : {},
@@ -619,6 +731,17 @@ function isListedInCurrentEnvironment(b) {
   return __catalogService.isBundleShown(b, __currentEnv, __viewer);
 }
 
+// The help for a person who has only totals stands under the card of the first bundle that files a VAT return.
+const totalsHelp = document.getElementById("totalsHelp");
+function placeTotalsHelp(container) {
+  if (!totalsHelp) return;
+  const vatBundles = (__catalogueData.activities || []).find((a) => a.id === "submit-vat")?.bundles || [];
+  const vatCard = Array.from(container.children).find((card) =>
+    vatBundles.includes(card.querySelector("[data-bundle-id]")?.getAttribute("data-bundle-id")),
+  );
+  if (vatCard) vatCard.after(totalsHelp);
+}
+
 // --- render catalogue bundles (reusable, reads from __catalogueData)
 function renderCatalogueBundles() {
   const container = document.getElementById("catalogBundles");
@@ -645,6 +768,7 @@ function renderCatalogueBundles() {
     .sort((a, b) => (a.allocation === "on-request") - (b.allocation === "on-request"))
     .map(cardEl);
   container.replaceChildren(...(cards.length > 0 ? cards : [messageEl(siteText("bundles.no-bundles", "No bundles available."))]));
+  placeTotalsHelp(container);
   updateBundleStatus();
 }
 
@@ -692,6 +816,7 @@ const __catalogueReady = (async function () {
     renderCurrentBundles();
     renderGeneratedPassesEmptyText();
     releaseReservedHeight();
+    initNextForm().catch((err) => console.warn("The way back to the form could not be offered:", err));
   } catch (err) {
     try {
       console.error("[bundles.html] Catalog bootstrap error:", err && (err.stack || err.message || err));
@@ -1684,9 +1809,28 @@ document.getElementById("loadMorePassesBtn")?.addEventListener("click", () => {
   fetchMyGeneratedPasses(true);
 });
 
+// Read the held bundles again, past every cache, and draw the page from them.
+async function refreshBundles() {
+  invalidate("/api/v1/bundle");
+  try {
+    const uij = localStorage.getItem("userInfo");
+    const uid = uij && JSON.parse(uij)?.sub;
+    if (uid) await window.bundleCache.clearBundles(uid);
+  } catch {}
+  await fetchUserBundles();
+  try {
+    renderCurrentBundles();
+  } catch {}
+  try {
+    renderCatalogueBundles();
+  } catch {}
+  window.dispatchEvent(new CustomEvent("bundle-changed"));
+}
+
 // --- page init
 try {
   sessionStorage.removeItem("currentActivity");
+  if (new URLSearchParams(window.location.search).get("checkout") === "success") sessionStorage.setItem(PAID_AT_KEY, String(Date.now()));
 } catch {}
 
 // Initialize page - wait for submit.js module to be ready
@@ -1730,27 +1874,8 @@ function initPage() {
       })();
     }
 
-    // Invalidate bundle cache and re-fetch (retry if webhook hasn't fired yet)
-    const refreshBundles = async () => {
-      invalidate("/api/v1/bundle");
-      try {
-        const uij = localStorage.getItem("userInfo");
-        const uid = uij && JSON.parse(uij)?.sub;
-        if (uid) await window.bundleCache.clearBundles(uid);
-      } catch {}
-      await fetchUserBundles();
-      try {
-        renderCurrentBundles();
-      } catch {}
-      try {
-        renderCatalogueBundles();
-      } catch {}
-      window.dispatchEvent(new CustomEvent("bundle-changed"));
-    };
     // First attempt immediately, then retry after 3s if bundle not yet granted by webhook
-    refreshBundles().then(() => {
-      setTimeout(refreshBundles, 3000);
-    });
+    refreshBundles().then(() => setTimeout(refreshBundles, 3000));
   } else if (checkoutResult === "canceled") {
     showStatus(siteText("bundles.checkout-canceled", "Checkout was canceled. You can try again when you're ready."), "info");
     const url = new URL(window.location);

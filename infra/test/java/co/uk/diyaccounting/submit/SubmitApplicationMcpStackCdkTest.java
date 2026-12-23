@@ -6,6 +6,8 @@
 package co.uk.diyaccounting.submit;
 
 import static co.uk.diyaccounting.submit.SubmitApplicationCdkSupport.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -22,6 +24,32 @@ import software.amazon.awscdk.assertions.Template;
 class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironment {
 
     @Test
+    @SetEnvironmentVariable(key = "ENVIRONMENT_NAME", value = "ci")
+    void aCiSynthWithNoMcpClientIdIsRefusedAndNamesTheLookup() throws IOException {
+        assertBlankMcpClientIdIsRefused("ci");
+    }
+
+    @Test
+    @SetEnvironmentVariable(key = "ENVIRONMENT_NAME", value = "prod")
+    @SetEnvironmentVariable(key = "COGNITO_MCP_CLIENT_ID", value = "")
+    void aProdSynthWithABlankMcpClientIdIsRefusedAndNamesTheLookup() throws IOException {
+        assertBlankMcpClientIdIsRefused("prod");
+    }
+
+    private static void assertBlankMcpClientIdIsRefused(String envName) throws IOException {
+        Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
+        Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
+        App app = new App(AppProps.builder().context(ctx).build());
+        SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
+
+        var refusal = assertThrows(IllegalStateException.class, () -> new SubmitApplication(app, appProps));
+
+        assertTrue(refusal.getMessage().contains("COGNITO_MCP_CLIENT_ID"), refusal.getMessage());
+        assertTrue(refusal.getMessage().contains(".github/actions/lookup-resources"), refusal.getMessage());
+        assertTrue(refusal.getMessage().contains(envName + "-env-mcp-client"), refusal.getMessage());
+    }
+
+    @Test
     void mcpUserPoolClientIdStaysEmptyWhenNotSet() throws IOException {
         Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
         Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
@@ -29,9 +57,9 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
         SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
 
         // No COGNITO_MCP_CLIENT_ID is set by the class-level environment variables above, and
-        // mcpUserPoolClientId is blank in cdk.json, so this must synth without throwing (unlike
-        // the DIYA-GL client id above) and the books authoriser's audience must carry only the
-        // DIYA-GL and Submit web client ids, with no blank entry added for the unset MCP one.
+        // mcpUserPoolClientId is blank in cdk.json, so this must synth without throwing and
+        // the books authoriser's audience must carry only the Submit web client id, with no blank
+        // entry added for the unset MCP one.
         var submitApplication = new SubmitApplication(app, appProps);
         Template apiStackTemplate = Template.fromStack(submitApplication.apiStack);
 
@@ -39,9 +67,7 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
                 "AWS::ApiGatewayV2::Authorizer",
                 Match.objectLike(Map.of(
                         "JwtConfiguration",
-                        Match.objectLike(Map.of(
-                                "Audience",
-                                List.of("tt-witheight-cognito-books-client-id", "tt-witheight-cognito-client-id"))))));
+                        Match.objectLike(Map.of("Audience", List.of("tt-witheight-cognito-client-id"))))));
     }
 
     @Test
@@ -61,10 +87,7 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
                         "JwtConfiguration",
                         Match.objectLike(Map.of(
                                 "Audience",
-                                List.of(
-                                        "tt-witheight-cognito-books-client-id",
-                                        "tt-witheight-cognito-client-id",
-                                        "tt-witheight-cognito-mcp-client-id"))))));
+                                List.of("tt-witheight-cognito-client-id", "tt-witheight-cognito-mcp-client-id"))))));
     }
 
     @Test

@@ -44,15 +44,15 @@ question = "What goes in each VAT return box (1-9)?"
 answer = """
 | Box | Description |
 |-----|-------------|
-| 1 | VAT due on sales and other outputs |
-| 2 | VAT due on acquisitions from EU (usually £0 post-Brexit) |
-| 3 | Total VAT due (Box 1 plus Box 2), calculated automatically |
-| 4 | VAT reclaimed on purchases and other inputs |
-| 5 | Net VAT to pay or reclaim (Box 3 minus Box 4), calculated automatically |
-| 6 | Total value of sales excluding VAT (whole pounds) |
-| 7 | Total value of purchases excluding VAT (whole pounds) |
-| 8 | Total value of supplies to EU excluding VAT (usually £0 post-Brexit) |
-| 9 | Total value of acquisitions from EU excluding VAT (usually £0 post-Brexit) |
+| 1 | VAT due in the period on sales and other outputs |
+| 2 | VAT due in the period on acquisitions of goods made in Northern Ireland from EU member states (usually £0 since Brexit) |
+| 3 | Total VAT due (Box 1 plus Box 2, calculated automatically) |
+| 4 | VAT reclaimed in the period on purchases and other inputs (including acquisitions from the EU) |
+| 5 | Net VAT to pay to HMRC or reclaim (the difference between Box 3 and Box 4, calculated automatically) |
+| 6 | Total value of sales and all other outputs excluding any VAT (whole pounds) |
+| 7 | Total value of purchases and all other inputs excluding any VAT (whole pounds) |
+| 8 | Total value of all supplies of goods and related costs, excluding any VAT, to EU member states (whole pounds, usually £0 since Brexit) |
+| 9 | Total value of all acquisitions of goods and related costs, excluding any VAT, from EU member states (whole pounds, usually £0 since Brexit) |
 
 When you choose your records file, Submit takes Boxes 1, 2, 4, 6, 7, 8 and 9 from it. Boxes 3 and 5 are always calculated for you.
 """
@@ -177,9 +177,25 @@ These causes explain most mismatches:
 3. Boxes 1 to 5 hold VAT amounts. Boxes 6 to 9 hold net values that exclude VAT.
 4. Boxes 6 to 9 are whole pounds with no pence.
 5. The period dates must match the obligation exactly. Check that your spreadsheet covers the same dates.
+
+The guide of each DIY Accounting package goes from the workbook to the VAT form: [Self Employed, filing the return](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing) and [Company, VAT returns](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat).
 """
 keywords = ["figures", "don't match", "doesn't match", "wrong", "different", "spreadsheet", "mismatch", "numbers", "calculation"]
 priority = 11
+
+[[faq]]
+id = "use-the-spreadsheet"
+category = "submission"
+question = "How do I use the spreadsheet?"
+answer = """
+The [Help page of the spreadsheets site](https://spreadsheets.diyaccounting.co.uk/guides/) holds a guide for each DIY Accounting package, worked examples and videos.
+
+At the end of the year, start next year's workbook: [Self Employed](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-next-year), [Company](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-next-year) or [Taxi Driver](https://spreadsheets.diyaccounting.co.uk/guides/taxi.html#taxi-next-year).
+
+To file a VAT return from your package, see [How to file a VAT return from a spreadsheet](vat-return-from-a-spreadsheet.html).
+"""
+keywords = ["use the spreadsheet", "spreadsheet guide", "manual", "user guide", "instructions", "excel", "workbook", "package", "sole trader spreadsheet", "how to use", "next year", "new year"]
+priority = 12
 
 [[faq]]
 id = "flat-rate-scheme"

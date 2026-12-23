@@ -1,0 +1,1207 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "course-h-618-3583",
+  "title": "Introduction to Bookkeeping: the AAT unit H/618/3583 in five lessons",
+  "description": "The five lessons of the AAT Level 2 unit Introduction to Bookkeeping (H/618/3583), on the records of a cheese shop: set up bookkeeping systems, process customer transactions, process supplier transactions, process receipts and payments, and post transactions to the ledger accounts. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The course is mapped to AAT's learning outcomes; AAT has not written or approved it.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "videos/fixtures/ladder/L1/BasicSoleTrader.xlsx",
+    "videos/fixtures/ladder/L2/SelfEmployed.zip",
+    "videos/fixtures/ladder/L5/Company.zip"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "workbooks": {
+    "L1": "videos/fixtures/ladder/L1/BasicSoleTrader.xlsx",
+    "L2": "videos/fixtures/ladder/L2/SelfEmployed.zip",
+    "L5": "videos/fixtures/ladder/L5/Company.zip"
+  },
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --workbooks-of videos/course-h-618-3583.json ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 60,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "unit-setup",
+      "chapter": "Introduction to Bookkeeping",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L1/"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Home!B2"
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "chapter": "Introduction to Bookkeeping",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Home!B2",
+          "caption": "This video teaches the AAT unit H/618/3583, Introduction to Bookkeeping.",
+          "headline": "Introduction to Bookkeeping",
+          "keyWord": "Bookkeeping"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Home!B4",
+          "caption": "Each lesson takes one learning outcome, on the records of a cheese shop.",
+          "headline": "One lesson for each outcome",
+          "keyWord": "lesson"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Home!B8",
+          "caption": "AAT has not written or approved this course. You take AAT's assessments through AAT.",
+          "headline": "Mapped to AAT outcomes",
+          "keyWord": "AAT"
+        }
+      ]
+    },
+    {
+      "id": "systems-setup",
+      "chapter": "Lesson 1: Set up bookkeeping systems",
+      "lesson": "introduction-to-bookkeeping-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L1/"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "SalesApr!A4:F7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "PurchasesApr!A5:G9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Business Details!C5"
+        }
+      ]
+    },
+    {
+      "id": "systems-details",
+      "chapter": "Lesson 1: Set up bookkeeping systems",
+      "lesson": "introduction-to-bookkeeping-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Business Details!C5",
+          "caption": "A bookkeeping system starts with the business's details: name, trade and postcode.",
+          "headline": "The business's details",
+          "keyWord": "details",
+          "instruction": "Enter the business's name, trade and postcode on the Business Details sheet."
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!A4",
+          "caption": "Each month has a sales sheet, and each sale takes one row.",
+          "headline": "A sales sheet each month",
+          "keyWord": "sales"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!E4",
+          "caption": "A purchases sheet takes the costs. Each cost has a code letter.",
+          "headline": "A code for each cost",
+          "keyWord": "code",
+          "instruction": "Look at the code letters in row 4 of the purchases sheet."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!J4",
+          "caption": "The letters are the chart of accounts. {{capital:L1!PurchasesApr!J4}} is stock, and each one has its own column.",
+          "headline": "The chart of accounts",
+          "keyWord": "chart"
+        }
+      ]
+    },
+    {
+      "id": "systems-entries",
+      "chapter": "Lesson 1: Set up bookkeeping systems",
+      "lesson": "introduction-to-bookkeeping-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!A4"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L1!SalesApr!A4}}",
+          "then": "Tab",
+          "caption": "The first sale is on {{day:L1!SalesApr!A4}}: a week's cheese sold over the counter.",
+          "headline": "The first week's takings",
+          "keyWord": "takings",
+          "instruction": "Enter the date of the sale on the SalesApr sheet."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!SalesApr!B4}}",
+          "then": "Tab",
+          "caption": "Shop takings stand for all the customers at the counter.",
+          "headline": "Shop takings",
+          "keyWord": "takings"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!SalesApr!C4}}",
+          "then": "Tab",
+          "caption": "Give each sale a reference, so you can find its record again.",
+          "headline": "A reference for each sale",
+          "keyWord": "reference"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!SalesApr!D4}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L1!SalesApr!F4}}",
+          "then": "Enter",
+          "caption": "The week's takings are {{pounds:L1!SalesApr!F4}}.",
+          "headline": "Takings of {{pounds:L1!SalesApr!F4}}",
+          "instruction": "Enter the amount of the sale."
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A5",
+          "caption": "On {{day:L1!PurchasesApr!A5}} the shop pays its rent. That goes on the purchases sheet.",
+          "headline": "The shop pays its rent",
+          "keyWord": "rent"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L1!PurchasesApr!A5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!B5}}",
+          "then": "Tab",
+          "caption": "Enter the supplier and the invoice reference.",
+          "headline": "The supplier",
+          "keyWord": "supplier"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!D5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!E5}}",
+          "then": "Tab",
+          "caption": "The code letter for rent is {{capital:L1!PurchasesApr!E5}}, for premises.",
+          "headline": "Letter {{capital:L1!PurchasesApr!E5}}: premises",
+          "keyWord": "premises",
+          "instruction": "Enter the code letter for the cost."
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L1!PurchasesApr!G5}}",
+          "then": "Enter",
+          "caption": "The rent is {{pounds:L1!PurchasesApr!G5}}.",
+          "headline": "Rent of {{pounds:L1!PurchasesApr!G5}}",
+          "keyWord": "Rent"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!M5",
+          "caption": "The letter sends the {{pounds:L1!PurchasesApr!M5}} to the Premises Costs column. That is the code at work.",
+          "headline": "Sorted by its code",
+          "keyWord": "code"
+        }
+      ]
+    },
+    {
+      "id": "customers-setup",
+      "chapter": "Lesson 2: Process customer transactions",
+      "lesson": "introduction-to-bookkeeping-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L2/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A8:G9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "chapter": "Lesson 2: Process customer transactions",
+      "lesson": "introduction-to-bookkeeping-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8",
+          "caption": "A customer pays at the counter, or gets an invoice and pays later. Both are sales.",
+          "headline": "Two kinds of customer",
+          "keyWord": "customer"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Sales.xlsx!Apr!A8}}",
+          "then": "Tab",
+          "caption": "On {{day:L2/Sales.xlsx!Apr!A8}} the shop enters the week's takings from the counter.",
+          "headline": "The week's takings",
+          "keyWord": "takings",
+          "instruction": "Enter the counter sales on the next empty row of the Apr sheet in Sales.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!F8}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L2/Sales.xlsx!Apr!F8}} is the shop's code for cheese sales.",
+          "headline": "Letter {{capital:L2/Sales.xlsx!Apr!F8}}: cheese",
+          "keyWord": "cheese"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Sales.xlsx!Apr!G8}}",
+          "then": "Enter",
+          "caption": "The takings are {{pounds:L2/Sales.xlsx!Apr!G8}}, already paid at the counter.",
+          "headline": "Takings of {{pounds:L2/Sales.xlsx!Apr!G8}}"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A9",
+          "caption": "The same day, the shop invoices a cafe, {{text:L2/Sales.xlsx!Apr!B9}}, for its cheese.",
+          "headline": "An invoice to a cafe",
+          "keyWord": "invoice",
+          "instruction": "Enter the invoice on the next row."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Sales.xlsx!Apr!A9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!B9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!C9}}",
+          "then": "Tab",
+          "caption": "Each invoice has its own number.",
+          "headline": "The invoice number",
+          "keyWord": "number"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!E9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Sales.xlsx!Apr!F9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Sales.xlsx!Apr!G9}}",
+          "then": "Enter",
+          "caption": "The invoice is for {{pounds:L2/Sales.xlsx!Apr!G9}}. It is a sale now, before the money comes in.",
+          "headline": "Invoice for {{pounds:L2/Sales.xlsx!Apr!G9}}",
+          "keyWord": "Invoice"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G1",
+          "caption": "April's sales come to {{pounds:L2/Sales.xlsx!Apr!G1}}, counted by the date of each sale.",
+          "headline": "April's sales total",
+          "keyWord": "total"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!M9",
+          "caption": "Until the cafe pays, it is a debtor: it owes the shop {{pounds:L2/Sales.xlsx!Apr!M9}}.",
+          "headline": "A debtor owes you money",
+          "keyWord": "debtor"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!K1",
+          "caption": "These blue columns are your own notes. The money itself goes on the bank and cash sheets.",
+          "headline": "Record the money separately",
+          "keyWord": "money"
+        }
+      ]
+    },
+    {
+      "id": "suppliers-setup",
+      "chapter": "Lesson 3: Process supplier transactions",
+      "lesson": "introduction-to-bookkeeping-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L1/"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "PurchasesApr!A6:G9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A6"
+        }
+      ]
+    },
+    {
+      "id": "suppliers",
+      "chapter": "Lesson 3: Process supplier transactions",
+      "lesson": "introduction-to-bookkeeping-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A6",
+          "caption": "A supplier's invoice records what the business owes for what it buys.",
+          "headline": "A supplier's invoice",
+          "keyWord": "invoice"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L1!PurchasesApr!A6}}",
+          "then": "Tab",
+          "caption": "This one is dated {{day:L1!PurchasesApr!A6}}. Use the date on the invoice.",
+          "headline": "The invoice date",
+          "keyWord": "date",
+          "instruction": "Enter the date on the supplier's invoice."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!B6}}",
+          "then": "Tab",
+          "caption": "{{text:L1!PurchasesApr!B6}} sells the shop the cheese it sells on.",
+          "headline": "The supplier",
+          "keyWord": "supplier"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!C6}}",
+          "then": "Tab",
+          "caption": "Copy the supplier's invoice number, so you can match it to a payment.",
+          "headline": "The supplier's invoice number",
+          "keyWord": "number"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!D6}}",
+          "then": "Tab",
+          "caption": "Say how you paid. Leave this empty until you pay, and the sheet shows it as owed.",
+          "headline": "How you paid",
+          "keyWord": "paid"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!E6}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L1!PurchasesApr!E6}} is for stock, the goods you buy to sell.",
+          "headline": "Letter {{capital:L1!PurchasesApr!E6}}: stock",
+          "keyWord": "stock",
+          "instruction": "Enter the code letter for stock."
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L1!PurchasesApr!G6}}",
+          "then": "Enter",
+          "caption": "The month's cheese costs {{pounds:L1!PurchasesApr!G6}}, the shop's largest cost.",
+          "headline": "Cheese for {{pounds:L1!PurchasesApr!G6}}",
+          "keyWord": "Cheese"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PurchasesApr!J6",
+          "caption": "It goes in the Stock Purchases column, and from there to cost of sales.",
+          "headline": "Stock is cost of sales",
+          "keyWord": "Stock"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Debtors & Creditors!F3",
+          "caption": "What you owed suppliers when the year started goes here: {{pounds:L1!Debtors & Creditors!F3}}.",
+          "headline": "Owed at the start",
+          "keyWord": "Owed",
+          "instruction": "Enter what you owed suppliers at the start of the year on Debtors & Creditors."
+        }
+      ]
+    },
+    {
+      "id": "bank-setup",
+      "chapter": "Lesson 4: Process receipts and payments",
+      "lesson": "introduction-to-bookkeeping-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L2/?workbook=Bank.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A7:F8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!O7:T8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A1"
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "chapter": "Lesson 4: Process receipts and payments",
+      "lesson": "introduction-to-bookkeeping-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A1",
+          "caption": "The bank sheet starts with the opening balance: {{pounds:L2/Bank.xlsx!Apr!A1}}.",
+          "headline": "The opening bank balance",
+          "keyWord": "opening"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7",
+          "caption": "Receipts are money in. They go on the left of the sheet.",
+          "headline": "Receipts: money in",
+          "keyWord": "Receipts",
+          "instruction": "Enter each receipt on the left of the Apr sheet in Bank.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!D7}}",
+          "then": "Tab",
+          "caption": "Card takings and customers' payments for the month come in together.",
+          "headline": "Card takings and payments",
+          "keyWord": "Card"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!E7}}",
+          "then": "Tab",
+          "caption": "The code {{text:L2/Bank.xlsx!Apr!E7}} is for debtors: money from customers.",
+          "headline": "Code {{text:L2/Bank.xlsx!Apr!E7}}: customers",
+          "keyWord": "customers"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!F7}}",
+          "then": "Enter",
+          "caption": "Customers paid {{pounds:L2/Bank.xlsx!Apr!F7}}.",
+          "headline": "Customers paid {{pounds:L2/Bank.xlsx!Apr!F7}}",
+          "keyWord": "Customers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!E8}}",
+          "then": "Tab",
+          "caption": "The code {{text:L2/Bank.xlsx!Apr!E8}} is for a transfer: this is the shop's own cash, from the till.",
+          "headline": "Code {{text:L2/Bank.xlsx!Apr!E8}}: a transfer",
+          "keyWord": "transfer"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!F8}}",
+          "then": "Enter",
+          "caption": "{{pounds:L2/Bank.xlsx!Apr!F8}} of cash takings is paid in.",
+          "headline": "{{pounds:L2/Bank.xlsx!Apr!F8}} paid in"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O7",
+          "caption": "Payments are money out. They go on the right.",
+          "headline": "Payments: money out",
+          "keyWord": "Payments",
+          "instruction": "Enter each payment on the right of the sheet."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!O7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!P7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!Q7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!R7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!S7}}",
+          "then": "Tab",
+          "caption": "The code {{text:L2/Bank.xlsx!Apr!S7}} is for creditors: the suppliers you pay.",
+          "headline": "Code {{text:L2/Bank.xlsx!Apr!S7}}: suppliers",
+          "keyWord": "suppliers"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!T7}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L2/Bank.xlsx!Apr!T7}}.",
+          "headline": "Suppliers paid {{pounds:L2/Bank.xlsx!Apr!T7}}",
+          "keyWord": "Suppliers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!O8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!P8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!Q8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!R8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!S8}}",
+          "then": "Tab",
+          "caption": "The code {{text:L2/Bank.xlsx!Apr!S8}} here is drawings: money the owner takes out. It is not a cost.",
+          "headline": "Code {{text:L2/Bank.xlsx!Apr!S8}}: drawings",
+          "keyWord": "drawings"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!T8}}",
+          "then": "Enter",
+          "caption": "The owner, {{text:L2/Bank.xlsx!Apr!P8}}, takes {{pounds:L2/Bank.xlsx!Apr!T8}}.",
+          "headline": "Drawings of {{pounds:L2/Bank.xlsx!Apr!T8}}",
+          "keyWord": "Drawings"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A2",
+          "caption": "The closing balance is {{pounds:L2/Bank.xlsx!Apr!A2}}: the opening balance, plus money in, less money out.",
+          "headline": "The closing bank balance",
+          "keyWord": "closing"
+        }
+      ]
+    },
+    {
+      "id": "cash-setup",
+      "chapter": "Lesson 4: Process receipts and payments",
+      "lesson": "introduction-to-bookkeeping-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L2/?workbook=Cash.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!L6:Q6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A1"
+        }
+      ]
+    },
+    {
+      "id": "cash",
+      "chapter": "Lesson 4: Process receipts and payments",
+      "lesson": "introduction-to-bookkeeping-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6",
+          "caption": "The till has a cash sheet of its own, set out the same way.",
+          "headline": "The cash book",
+          "keyWord": "cash",
+          "instruction": "Open Cash.xlsx and enter the month's cash takings."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Cash.xlsx!Apr!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Cash.xlsx!Apr!F6}}",
+          "then": "Enter",
+          "caption": "The cash takings are {{pounds:L2/Cash.xlsx!Apr!F6}}.",
+          "headline": "Cash takings of {{pounds:L2/Cash.xlsx!Apr!F6}}",
+          "keyWord": "Cash"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!L6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Cash.xlsx!Apr!L6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!M6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!N6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!O6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!P6}}",
+          "then": "Tab",
+          "caption": "The code {{text:L2/Cash.xlsx!Apr!P6}} is for cash paid into the bank.",
+          "headline": "Code {{text:L2/Cash.xlsx!Apr!P6}}: to the bank",
+          "keyWord": "bank"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Cash.xlsx!Apr!Q6}}",
+          "then": "Enter",
+          "caption": "The same amount goes out of the till and into the bank.",
+          "headline": "Out of the till",
+          "keyWord": "till"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A2",
+          "caption": "The till closes the month with {{pounds:L2/Cash.xlsx!Apr!A2}}, the amount it started with.",
+          "headline": "The closing cash balance",
+          "keyWord": "closing"
+        }
+      ]
+    },
+    {
+      "id": "ledger-bank-setup",
+      "chapter": "Lesson 5: Process transactions into the ledger accounts",
+      "lesson": "introduction-to-bookkeeping-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!S6:X6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S6"
+        }
+      ]
+    },
+    {
+      "id": "ledger-bank",
+      "chapter": "Lesson 5: Process transactions into the ledger accounts",
+      "lesson": "introduction-to-bookkeeping-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S6",
+          "caption": "The shop is a company now. Each line you enter posts to a ledger account.",
+          "headline": "Each line posts",
+          "keyWord": "posts"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Currentaccount.xlsx!Apr!S6}}",
+          "then": "Tab",
+          "caption": "On {{day:L5/Currentaccount.xlsx!Apr!S6}} the company pays an invoice from before the year started.",
+          "headline": "Paying last year's invoice",
+          "keyWord": "invoice",
+          "instruction": "Enter the payment on the Apr sheet of Currentaccount.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!U6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!V6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!W6}}",
+          "then": "Tab",
+          "caption": "The code {{text:L5/Currentaccount.xlsx!Apr!W6}} names the other account: Trade Creditors, what suppliers are owed.",
+          "headline": "The other account",
+          "keyWord": "account"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Currentaccount.xlsx!Apr!X6}}",
+          "then": "Enter",
+          "caption": "{{pounds:L5/Currentaccount.xlsx!Apr!X6}} leaves the bank, and the company owes its supplier {{pounds:L5/Currentaccount.xlsx!Apr!X6}} less.",
+          "headline": "Two accounts move",
+          "keyWord": "Two"
+        }
+      ]
+    },
+    {
+      "id": "ledger-costs-setup",
+      "chapter": "Lesson 5: Process transactions into the ledger accounts",
+      "lesson": "introduction-to-bookkeeping-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Purchases.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A8:F9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        }
+      ]
+    },
+    {
+      "id": "ledger-costs",
+      "chapter": "Lesson 5: Process transactions into the ledger accounts",
+      "lesson": "introduction-to-bookkeeping-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8",
+          "caption": "Two new costs come in the same day. The first is the week's deliveries.",
+          "headline": "Two new costs",
+          "keyWord": "costs",
+          "instruction": "Enter the costs on the Apr sheet of Purchases.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Purchases.xlsx!Apr!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!E8}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L5/Purchases.xlsx!Apr!E8}} posts it to Purchases Sub Contractors.",
+          "headline": "Letter {{capital:L5/Purchases.xlsx!Apr!E8}}: subcontractors",
+          "keyWord": "subcontractors"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Purchases.xlsx!Apr!F8}}",
+          "then": "Enter",
+          "caption": "The deliveries cost {{pounds:L5/Purchases.xlsx!Apr!F8}}. The cost goes up, and so does what is owed.",
+          "headline": "Deliveries for {{pounds:L5/Purchases.xlsx!Apr!F8}}",
+          "keyWord": "Deliveries"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Purchases.xlsx!Apr!A9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!B9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!C9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!D9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Purchases.xlsx!Apr!E9}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L5/Purchases.xlsx!Apr!E9}} posts the shop's insurance to Insurance Costs.",
+          "headline": "Letter {{capital:L5/Purchases.xlsx!Apr!E9}}: insurance",
+          "keyWord": "insurance"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Purchases.xlsx!Apr!F9}}",
+          "then": "Enter",
+          "caption": "The insurance is {{pounds:L5/Purchases.xlsx!Apr!F9}}.",
+          "headline": "Insurance for {{pounds:L5/Purchases.xlsx!Apr!F9}}",
+          "keyWord": "Insurance"
+        }
+      ]
+    },
+    {
+      "id": "ledger-balance-setup",
+      "chapter": "Lesson 5: Process transactions into the ledger accounts",
+      "lesson": "introduction-to-bookkeeping-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B28"
+        }
+      ]
+    },
+    {
+      "id": "ledger-balance",
+      "chapter": "Lesson 5: Process transactions into the ledger accounts",
+      "lesson": "introduction-to-bookkeeping-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B28",
+          "caption": "The trial balance lists the ledger accounts. This is the whole of April.",
+          "headline": "The trial balance",
+          "keyWord": "trial",
+          "instruction": "Open the TrialBalance sheet of Financialaccounts.xlsx."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!D28",
+          "caption": "Trade Creditors started at {{pounds:L5/Financialaccounts.xlsx!TrialBalance!D28}}, the invoice the company has now paid.",
+          "headline": "Trade Creditors at the start",
+          "keyWord": "Creditors"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!O28",
+          "caption": "New invoices put {{pounds:L5/Financialaccounts.xlsx!TrialBalance!G28}} on, payments took {{pounds:L5/Financialaccounts.xlsx!TrialBalance!H28}} off, and it ends April at nil.",
+          "headline": "Nothing owed at the end",
+          "keyWord": "Nothing"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!O61",
+          "caption": "The deliveries add up to {{pounds:L5/Financialaccounts.xlsx!TrialBalance!O61}} for April, in their own account.",
+          "headline": "The deliveries account",
+          "keyWord": "deliveries"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!O78",
+          "caption": "The insurance stands at {{pounds:L5/Financialaccounts.xlsx!TrialBalance!O78}} in Insurance Costs.",
+          "headline": "The insurance account",
+          "keyWord": "insurance"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!B91",
+          "caption": "Each entry goes into two accounts, so every column adds up to nil. This row checks it.",
+          "headline": "The columns add to nil",
+          "keyWord": "nil"
+        }
+      ]
+    },
+    {
+      "id": "next-unit",
+      "chapter": "Practise the lessons",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B4",
+          "caption": "Make these entries yourself on the course page. The link is below.",
+          "headline": "Practise on the course page",
+          "keyWord": "Practise"
+        },
+        {
+          "action": "hold",
+          "ms": 3000
+        },
+        {
+          "action": "subscribeAsk"
+        }
+      ]
+    }
+  ]
+}

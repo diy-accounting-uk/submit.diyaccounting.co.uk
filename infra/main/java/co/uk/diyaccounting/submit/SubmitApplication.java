@@ -107,7 +107,6 @@ public class SubmitApplication {
         public String publishInvalidatesDistribution;
         public String userPoolArn;
         public String userPoolClientId;
-        public String diyaGlUserPoolClientId;
         public String mcpUserPoolClientId;
         public String bundlesTableArn;
         public String hostedZoneId;
@@ -216,18 +215,21 @@ public class SubmitApplication {
         var cognitoUserPoolArn = envOr("COGNITO_USER_POOL_ARN", appProps.userPoolArn, "(from userPoolArn in cdk.json)");
         var cognitoUserPoolClientId =
                 envOr("COGNITO_CLIENT_ID", appProps.userPoolClientId, "(from userPoolClientId in cdk.json)");
-        var cognitoBooksUserPoolClientId = envOr(
-                "COGNITO_DIYA_GL_CLIENT_ID",
-                appProps.diyaGlUserPoolClientId,
-                "(from diyaGlUserPoolClientId in cdk.json)");
         // The submission MCP's own client (ApiStack's booksJwtAuthorizer joins its id onto the
-        // books audience when set). Unlike cognitoBooksUserPoolClientId, blank stays valid here:
-        // ApiStack only adds it to the audience list when non-blank, so a not-yet-looked-up value
-        // changes nothing rather than failing synth.
+        // books audience when set).
         var cognitoMcpUserPoolClientId = envOr(
                 "COGNITO_MCP_CLIENT_ID",
                 appProps.mcpUserPoolClientId != null ? appProps.mcpUserPoolClientId : "",
                 "(from mcpUserPoolClientId in cdk.json)");
+        // With a blank id every authoriser refuses the MCP client's tokens, the MCP stack is left
+        // out, and the deploy still succeeds.
+        if (List.of("ci", "prod").contains(envName)
+                && (cognitoMcpUserPoolClientId == null || cognitoMcpUserPoolClientId.isBlank())) {
+            throw new IllegalStateException("COGNITO_MCP_CLIENT_ID is blank for the " + envName
+                    + " environment. A workflow sets it from the cognito-mcp-client-id output of"
+                    + " .github/actions/lookup-resources, with lookup-cognito 'true'. IdentityStack creates the client, "
+                    + envName + "-env-mcp-client, in the environment deploy.");
+        }
         var booksAllowedOrigins = booksAllowedOrigins(envName);
         // A checkout or portal returnTo is allowed from the DIYA-GL pages' origins (the same
         // list the books routes use) plus this deployment's own origin, since bundles.html lives
@@ -863,16 +865,6 @@ public class SubmitApplication {
                 "Synthesizing stack %s for deployment %s to environment %s",
                 sharedNames.apiStackId, deploymentName, envName);
 
-        // The books authorizer's JWT audience cannot be blank (AWS::ApiGatewayV2::Authorizer
-        // rejects an empty audience value at deploy time). Fail synth here instead, naming the
-        // env var and the SSM parameter IdentityStack writes it to during the environment deploy.
-        if (cognitoBooksUserPoolClientId == null || cognitoBooksUserPoolClientId.isBlank()) {
-            throw new IllegalStateException(
-                    "COGNITO_DIYA_GL_CLIENT_ID is not set and diyaGlUserPoolClientId is blank in cdk.json. Set it "
-                            + "from the /submit/" + envName + "/spreadsheets-diya-gl-app-client-id SSM parameter, "
-                            + "written by IdentityStack during the environment deploy.");
-        }
-
         // The API's routes are split across ApiStack and ApiRoutesStack, each under CloudFormation's
         // 500-resource limit, grouped by the stack that owns the Lambda so a route never moves
         // between the two API stacks on a later deploy (a move into the stack deployed first would
@@ -911,7 +903,6 @@ public class SubmitApplication {
                         .lambdaFunctions(lambdaFunctions)
                         .userPoolId(cognitoUserPoolId)
                         .userPoolClientId(cognitoUserPoolClientId)
-                        .booksUserPoolClientId(cognitoBooksUserPoolClientId)
                         .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
                         .booksAllowedOrigins(booksAllowedOrigins)
                         .customAuthorizerLambdaArn(authStack.customAuthorizerLambda.getFunctionArn())
@@ -945,7 +936,6 @@ public class SubmitApplication {
                         .lambdaFunctions(routesStackLambdaFunctions)
                         .userPoolId(cognitoUserPoolId)
                         .userPoolClientId(cognitoUserPoolClientId)
-                        .booksUserPoolClientId(cognitoBooksUserPoolClientId)
                         .mcpUserPoolClientId(cognitoMcpUserPoolClientId)
                         .customAuthorizerLambdaArn(authStack.customAuthorizerLambda.getFunctionArn())
                         .build());

@@ -135,6 +135,58 @@ test.describe("the VAT statement for each route", () => {
     await expect(page.locator("#vatBoxes .vat-box-cell")).toHaveCount(0);
   });
 
+  for (const [product, fileName, workbook] of [
+    ["se", "GB Accounts Self Employed.zip", "Vat.xlsx"],
+    ["ltd", "GB Accounts Company.zip", "Vatreturns.xlsx"],
+  ]) {
+    test(`a fill from the ${product} package names ${workbook} under each box`, async ({ page }) => {
+      await openVatPage(page);
+      await fillAs(page, { ...SPREADSHEET_FILL, fileName, product });
+      await expect(page.locator("#vatBoxes [data-workbook]")).toHaveText(Array(7).fill(workbook));
+    });
+  }
+
+  test("a fill that does not say which package it came from names no workbook", async ({ page }) => {
+    await openVatPage(page);
+    await fillAs(page, { ...SPREADSHEET_FILL, fileName: "accounts.zip" });
+    await page.locator("#vatDueSales-source summary").click();
+    await expect(page.locator("#vatDueSales-source dt").filter({ hasText: "File" })).toBeHidden();
+    await expect(page.locator("#vatDueSales-source dl")).not.toContainText(".xlsx");
+    await expect(page.locator("#vatDueSales-source dl")).toContainText("VATQtr1");
+  });
+
+  test("with no period, box 5 says who pays, and the pay-by date comes with a fill for the period", async ({ page }) => {
+    await openVatPage(page);
+    const fillWith = async (sales, reclaimed, period = {}) => {
+      await page.evaluate(
+        ([box1, box4]) => {
+          for (const [id, value] of Object.entries({ vatDueSales: box1, vatDueAcquisitions: "0", vatReclaimedCurrPeriod: box4 })) {
+            const box = document.getElementById(id);
+            box.value = value;
+            box.dispatchEvent(new Event("input"));
+          }
+        },
+        [sales, reclaimed],
+      );
+      await fillAs(page, { ...OWN_SPREADSHEET_FILL, ...period }, OWN_SPREADSHEET_CELLS);
+    };
+    const period = { periodStart: "2026-07-01", periodEnd: "2026-09-30" };
+    await fillWith("1200.50", "300.25");
+    await expect(page.locator("#vatPayBy")).toHaveText("You pay this to HMRC");
+    await page.fill("#periodStart", period.periodStart);
+    await page.fill("#periodEnd", period.periodEnd);
+    await page.locator("#periodEnd").dispatchEvent("change");
+    await expect(page.locator("#vatPayBy")).toHaveCount(0);
+    await fillWith("1200.50", "300.25", period);
+    await expect(page.locator("#vatPayBy")).toHaveText("Pay HMRC by 7 November 2026");
+    await expect(page.locator("#vatPayBy")).toHaveCount(1);
+
+    await fillWith("300.25", "1200.50", period);
+    await expect(page.locator("#vatPayBy")).toHaveText("HMRC repays this to you");
+    await fillWith("300.25", "300.25", period);
+    await expect(page.locator("#vatPayBy")).toHaveText("Nothing to pay or reclaim");
+  });
+
   test("an own spreadsheet fill names the cell of each box once, with no DIY Accounting disclosure", async ({ page }) => {
     await openVatPage(page);
     await fillAs(page, OWN_SPREADSHEET_FILL, OWN_SPREADSHEET_CELLS);
@@ -178,11 +230,12 @@ test.describe("the VAT statement for each route", () => {
     expect(fillSource.fileSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(fillSource.periodEnd).toBe(await page.locator("#periodEnd").inputValue());
 
-    const sales = Number(await page.locator("#vatDueSales").inputValue());
-    const reclaimed = Number(await page.locator("#vatReclaimedCurrPeriod").inputValue());
+    const figure = async (id) => Number((await page.locator(`#${id}`).inputValue()).replaceAll(",", ""));
+    const sales = await figure("vatDueSales");
+    const reclaimed = await figure("vatReclaimedCurrPeriod");
     expect(sales).toBeGreaterThan(0);
-    expect(Number(await page.locator("#totalValueSalesExVAT").inputValue())).toBe(sales * 5);
-    expect(Number(await page.locator("#netVatDue").inputValue())).toBeCloseTo(sales - reclaimed, 2);
+    expect(await figure("totalValueSalesExVAT")).toBe(sales * 5);
+    expect(await figure("netVatDue")).toBeCloseTo(sales - reclaimed, 2);
     await expect(page.locator("#allowSyntheticObligations")).toBeChecked();
     await expect(page.locator("#declaration")).toBeChecked();
     await expect(page.locator("#vatBoxes .field-source:visible")).toHaveCount(0);

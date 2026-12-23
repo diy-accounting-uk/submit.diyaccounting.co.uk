@@ -58,7 +58,6 @@ describe("sessionSignOutPost", () => {
     _setTestSalt("test-salt");
     mockSsmSend.mockImplementation((command) => {
       if (command.input.Name === "/submit/ci/submit-app-client-id") return Promise.resolve(ssmParam("submit-client-id"));
-      if (command.input.Name === "/submit/ci/spreadsheets-diya-gl-app-client-id") return Promise.resolve(ssmParam("books-client-id"));
       if (command.input.Name === "/submit/ci/mcp-app-client-id") return Promise.resolve(ssmParam("mcp-client-id"));
       return Promise.reject(new Error("unexpected parameter"));
     });
@@ -72,20 +71,20 @@ describe("sessionSignOutPost", () => {
   test("publishes logout with the resolved app client and the session's id, then deletes the session item", async () => {
     mockGetSignInSession.mockResolvedValue({ sessionId: "session-abc", lastIssuedAt: 1, sessionStartedAt: 1 });
 
-    const response = await ingestHandler(buildSignOutEvent({ clientId: "books-client-id" }));
+    const response = await ingestHandler(buildSignOutEvent({ clientId: "submit-client-id" }));
 
     expect(response.statusCode).toBe(200);
-    expect(mockGetSignInSession).toHaveBeenCalledWith(hashSub("test-sub"), "books");
+    expect(mockGetSignInSession).toHaveBeenCalledWith(hashSub("test-sub"), "submit");
     expect(mockPublishActivityEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         event: "logout",
-        appClient: "books",
+        appClient: "submit",
         sessionId: "session-abc",
         userSub: "test-sub",
         actor: "customer",
       }),
     );
-    expect(mockDeleteSignInSession).toHaveBeenCalledWith(hashSub("test-sub"), "books");
+    expect(mockDeleteSignInSession).toHaveBeenCalledWith(hashSub("test-sub"), "submit");
   });
 
   test("classifies the app client from the mcp client id", async () => {

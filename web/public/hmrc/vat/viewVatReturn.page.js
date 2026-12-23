@@ -441,12 +441,12 @@ function copyStatus(finalised) {
 }
 
 // What each box means: HMRC's guidance for the box, with a link to it. Outside the record.
-function boxDefinitions() {
+function boxDefinitions(vatBox) {
   const items = HmrcFieldTable.VAT_RETURN_BOXES.map((box) =>
     element(
       "div",
       { class: "box-definition-item" },
-      element("dt", {}, siteText("vat.box-row", "Box {box}: {label}", { box: box.box, label: box.label })),
+      element("dt", {}, siteText("vat.box-row", "Box {box}: {label}", { box: box.box, label: vatBox(box.field).label })),
       element(
         "dd",
         {},
@@ -477,9 +477,10 @@ function boxDefinitions() {
 
 async function displayReturn(returnData) {
   const detailsContainer = document.getElementById("returnDetails");
-  const [{ customerCopyHtml }, { vatReturnRecordSections, vatReturnReceiptFor }] = await Promise.all([
+  const [{ customerCopyHtml }, { vatReturnRecordSections, vatReturnReceiptFor }, { vatBox }] = await Promise.all([
     import("../../lib/submission-record.js"),
     import("../../lib/vat-return-record.js"),
+    import("../../lib/vat-box-labels.js"),
   ]);
 
   const period = periodText(returnData);
@@ -487,7 +488,6 @@ async function displayReturn(returnData) {
   const finalised = receipt ? true : returnData.finalised;
   const sections = vatReturnRecordSections({
     data: returnData,
-    boxes: HmrcFieldTable.VAT_RETURN_BOXES,
     vatNumber: document.getElementById("vrn").value,
     periodHtml: `<strong>${HmrcFieldTable.escapeHtml(period)}</strong>`,
     declarationHtml: declarationLine(finalised),
@@ -522,7 +522,7 @@ async function displayReturn(returnData) {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   detailsContainer.replaceChildren(
     ...parsed.body.childNodes,
-    boxDefinitions(),
+    boxDefinitions(vatBox),
     element(
       "p",
       { class: "field-table-source" },

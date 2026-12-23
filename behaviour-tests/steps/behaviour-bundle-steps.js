@@ -5,6 +5,7 @@
 
 import { expect, test } from "@playwright/test";
 import { loggedClick, timestamp, takeScreenshot } from "../helpers/behaviour-helpers.js";
+import { stripeLocator, waitForStripeSubmitButton } from "../helpers/stripeCheckoutPage.js";
 import { getStripeClient } from "@app/lib/stripeClient.js";
 import { loadCatalogFromRoot } from "@app/services/productCatalog.js";
 
@@ -387,24 +388,6 @@ export async function ensureBundleViaPassApi(page, bundleId, screenshotPath = de
 }
 
 /**
- * Stripe's hosted checkout page draws its form in the page itself or in a frame of the page.
- * Returns a locator for the selector in the first frame that holds a match, the main frame
- * included. Waits up to `timeout` milliseconds for a match, then answers the page's own locator.
- */
-async function stripeLocator(page, selector, timeout = 0) {
-  const deadline = Date.now() + timeout;
-  for (;;) {
-    for (const frame of page.frames()) {
-      const locator = frame.locator(selector);
-      const matches = await locator.count().catch(() => 0);
-      if (matches > 0) return locator;
-    }
-    if (Date.now() >= deadline) return page.locator(selector);
-    await page.waitForTimeout(500);
-  }
-}
-
-/**
  * Fills in a Stripe test card (4242 4242 4242 4242 unless `cardNumber` says otherwise) on a real Stripe Checkout hosted page and
  * submits it. Stripe Checkout is a JS SPA with an accordion UI for payment methods: card inputs
  * are not rendered until the "Card" accordion item is clicked/expanded, and after expansion
@@ -418,8 +401,7 @@ export async function fillAndSubmitStripeTestCard(page, screenshotPath = default
     console.log("Stripe test checkout: waiting for Stripe form to render...");
 
     // Wait for the submit button (proves the SPA has loaded).
-    const submitButton = await stripeLocator(page, '[data-testid="hosted-payment-submit-button"], button[type="submit"]', 60_000);
-    await submitButton.first().waitFor({ state: "visible", timeout: 60_000 });
+    const submitButton = await waitForStripeSubmitButton(page);
     console.log("Stripe checkout form rendered (submit button visible)");
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-checkout-04-stripe-loaded.png`, readerView: true });
 

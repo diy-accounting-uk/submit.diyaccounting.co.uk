@@ -30,23 +30,58 @@ async function apiErrorBody(response) {
   }
 }
 
+/** The code of the answer a caller gets when the site's firewall refused the request. */
+export const REQUEST_BLOCKED = "REQUEST_BLOCKED";
+
+// The firewall's own log holds a request under CloudFront's identifier.
+function firewallReference(response) {
+  return response.headers?.get?.("x-request-id") || response.headers?.get?.("x-amz-cf-id") || "";
+}
+
+function firewallCause(reference) {
+  return reference
+    ? siteText(
+        "widget.failure-firewall-reference",
+        "The site refused this request because of its size or its content. Reference: {reference}.",
+        { reference },
+      )
+    : siteText("widget.failure-firewall", "The site refused this request because of its size or its content.");
+}
+
 /**
- * Say that the site's firewall blocked the request, with the reference the firewall's log holds
- * for it when the response carries one.
+ * Say that the site's firewall refused the request, with the reference the firewall's log holds
+ * for it when the response carries one. The same request would be refused again, so the next step is support.
  * @param {Response} response - Fetch response
  */
 function showFirewallBlock(response) {
-  const reference = response.headers?.get?.("x-request-id") || response.headers?.get?.("x-amz-cf-id") || "";
-  const cause = reference
-    ? siteText("widget.failure-firewall-reference", "The site's firewall blocked this request. Reference: {reference}.", { reference })
-    : siteText("widget.failure-firewall", "The site's firewall blocked this request.");
+  const reference = firewallReference(response);
   console.warn("403 Forbidden by the firewall:", reference);
   if (typeof window !== "undefined" && window.showFailure) {
     window.showFailure(
-      { status: 403, failure: { cause, next: { label: siteText("widget.try-again", "Try again"), href: window.location.pathname } } },
+      {
+        status: 403,
+        failure: {
+          cause: firewallCause(reference),
+          next: { label: siteText("widget.write-to-support", "Write to support"), href: "/help.html" },
+        },
+      },
       siteText("widget.request-blocked", "Request blocked"),
     );
   }
+}
+
+// The firewall answers with an HTML page, which every caller would fail to read as JSON. This answer says the
+// same in the shape of an API error, with the firewall's reference as the request's.
+async function readableRefusal(response) {
+  if (response.status !== 403 || (await apiErrorBody(response.clone()))) return response;
+  const reference = firewallReference(response);
+  const readable = new Response(JSON.stringify({ message: firewallCause(reference), code: REQUEST_BLOCKED }), {
+    status: 403,
+    headers: { "Content-Type": "application/json", ...(reference ? { "x-request-id": reference } : {}) },
+  });
+  // A made response has no address, and the failure message names HMRC by the address.
+  Object.defineProperty(readable, "url", { value: response.url });
+  return response.answersPoll ? asPollAnswer(readable) : readable;
 }
 
 /**
@@ -216,7 +251,7 @@ export async function executeAsyncRequestPolling(res, input, init, currentHeader
   console.log(`finished async request ${requestDesc} (poll #${pollCount}, elapsed: ${Date.now() - startTime}ms, status: ${res.status})`);
   if (typeof window !== "undefined" && window.showStatus && res.ok && init.pollSuccessMessage) {
     window.showStatus(init.pollSuccessMessage, "success", { requestId: statusRequestId });
-  } else if (typeof window !== "undefined" && window.showStatus && !res.ok && init.pollErrorMessage) {
+  } else if (typeof window !== "undefined" && window.showStatus && !res.ok && init.pollErrorMessage && !init.pollStage) {
     window.showStatus(init.pollErrorMessage, "error", { requestId: statusRequestId });
   } else {
     dismissPendingStatus();
@@ -331,7 +366,7 @@ async function authorizedFetchOnce(input, init) {
   const authorizerDeny = first.status === 403 && (await isAuthorizerDeny(first));
   if (first.status === 403 && !authorizerDeny) {
     await handle403Error(first.clone());
-    return first; // Return the 403 response with body still readable for caller
+    return readableRefusal(first); // Return the 403 response with body still readable for caller
   }
 
   // Handle 401 Unauthorized - token expired or invalid
@@ -375,7 +410,7 @@ async function authorizedFetchOnce(input, init) {
   if (second.status === 401) sendToSignIn();
   if (second.status === 403) await handle403Error(second.clone());
 
-  return second;
+  return readableRefusal(second);
 }
 
 async function isUpstreamRejection(response) {
@@ -427,7 +462,7 @@ export async function fetchWithIdToken(input, init = {}) {
   // Handle 403 Forbidden - likely missing bundle entitlement
   if (response.status === 403) {
     await handle403Error(response.clone());
-    return response; // Return the 403 response with body still readable for caller
+    return readableRefusal(response); // Return the 403 response with body still readable for caller
   }
 
   // Handle 401 Unauthorized - token expired or invalid
@@ -467,7 +502,7 @@ export async function fetchWithIdToken(input, init = {}) {
   const retried = await executeFetch(headers2);
   // A 401 after a real refresh means the session cannot be repaired here
   if (retried.status === 401 && !(await isUpstreamRejection(retried))) sendToSignIn();
-  return retried;
+  return readableRefusal(retried);
 }
 
 // Export on window for backward compatibility

@@ -82,7 +82,7 @@ function http403ForbiddenFromBundleEnforcement(error, request, headers) {
       request,
       headers,
       message: "Authorization failure while checking entitlements",
-      error: { detail: error.message || String(error) },
+      error: error.message || String(error),
     });
   }
   logger.warn({ message: "Forbidden - bundle entitlement missing or insufficient", error: error.message, details: error.details });

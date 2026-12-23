@@ -27,6 +27,7 @@ import {
 } from "../../services/companiesHouseFilingApi.js";
 import { publishActivityEvent } from "../../lib/activityAlert.js";
 import { initializeSalt } from "../../services/subHasher.js";
+import { ANSWER_NOT_RECEIVED } from "../../services/hmrcFiling.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseTransactionPut.js" });
 
@@ -142,12 +143,24 @@ export async function ingestHandler(event) {
     });
   }
 
+  // Companies House gives a 403 to a change of a closed transaction, and its body has no published form. A 403 that
+  // does not say "closed" can be a refusal of the call, so the outcome is not known and the page reads the transaction.
+  if (chResponse.status === 403 && !saysClosed(chResponse.data)) {
+    logger.warn({ message: "Companies House refused the transaction close without saying that it is closed", transactionId });
+    return http504GatewayTimeoutResponse({
+      request,
+      headers: { ...responseHeaders },
+      message: "Companies House did not say whether the transaction is closed",
+      error: { code: ANSWER_NOT_RECEIVED, transactionId, companiesHouseResponseCode: chResponse.status },
+    });
+  }
+
   if (chResponse.status === 403) {
     return http409ConflictResponse({
       request,
       headers: { ...responseHeaders },
       message: "The transaction is already closed",
-      error: { transactionId },
+      error: { code: "COMPANIES_HOUSE_TRANSACTION_CLOSED", transactionId },
     });
   }
 
@@ -167,6 +180,8 @@ export async function ingestHandler(event) {
     data: { transactionId, status: "closed" },
   });
 }
+
+const saysClosed = (answer) => /\bclosed\b/i.test(JSON.stringify(answer ?? ""));
 
 // Service adaptor aware of the downstream service but not the consuming Lambda's incoming/outgoing HTTP request/response
 export async function closeTransaction(accessToken, transactionId) {

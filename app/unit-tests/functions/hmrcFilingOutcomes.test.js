@@ -105,6 +105,57 @@ const ROUTES = {
   },
 };
 
+const IDENTITY = { nino: "AB123456C", businessId: "XAIS12345678910", taxYear: "2025-26" };
+const itsaRoute = (route) => ({
+  payload: route.body,
+  accepted: { status: 204 },
+  reference: (answer) => answer.correlationId,
+  ...route,
+  table: `HMRC_ITSA_${route.table}_ASYNC_REQUESTS_TABLE_NAME`,
+});
+
+Object.assign(ROUTES, {
+  "self-employment period": itsaRoute({
+    file: "hmrcItsaSelfEmploymentPeriodPost",
+    table: "SELF_EMPLOYMENT_PERIOD_POST",
+    body: { ...IDENTITY, periodIncome: { turnover: 1000 }, periodExpenses: {}, periodDisallowableExpenses: {} },
+    failureEvent: "itsa-self-employment-period-failed",
+  }),
+  "dated UK property period": itsaRoute({
+    file: "hmrcItsaUkPropertyPeriodPost",
+    table: "UK_PROPERTY_PERIOD_POST",
+    body: {
+      ...IDENTITY,
+      taxYear: "2023-24",
+      fromDate: "2023-04-06",
+      toDate: "2023-07-05",
+      ukNonFhlProperty: { income: { periodAmount: 1000 } },
+    },
+    accepted: { status: 201, body: { submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c" } },
+    alreadyFiled: { status: 400, body: { code: "RULE_DUPLICATE_SUBMISSION", message: "Already submitted" } },
+    failureEvent: "itsa-uk-property-period-failed",
+  }),
+  "losses and claims": itsaRoute({
+    file: "hmrcItsaLossesAndClaimsPut",
+    table: "LOSSES_AND_CLAIMS_PUT",
+    body: { ...IDENTITY, losses: { broughtForwardLosses: 100 } },
+    failureEvent: "itsa-losses-and-claims-failed",
+  }),
+  "final declaration": itsaRoute({
+    file: "hmrcItsaFinalDeclarationPost",
+    table: "FINAL_DECLARATION_POST",
+    body: {
+      nino: IDENTITY.nino,
+      taxYear: IDENTITY.taxYear,
+      calculationId: "f2fb30e5-4ab6-4a29-b3c1-c7264259ff1c",
+      calculationType: "final-declaration",
+      totalIncomeTaxAndNicsDue: 1900,
+    },
+    alreadyFiled: { status: 400, body: { code: "RULE_FINAL_DECLARATION_RECEIVED", message: "Already received" } },
+    failureEvent: "itsa-final-declaration-failed",
+  }),
+});
+
 const failingWith = (message, extra) => Object.assign(new Error(message), extra);
 const CONNECTION_LOST = () => failingWith("socket hang up", { code: "ECONNRESET" });
 
@@ -155,8 +206,8 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
   }
 
   // The queue delivers the message until the worker is done with it, at most as often as it may.
-  async function work() {
-    for (let receive = 1; receive <= MAX_RECEIVES; receive += 1) {
+  async function work({ from = 1 } = {}) {
+    for (let receive = from; receive <= MAX_RECEIVES; receive += 1) {
       const answer = await deliver(receive).catch((error) => error);
       if (answer === undefined) return "done";
       if (answer instanceof Error) return "gave up";
@@ -250,18 +301,21 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     expect(hmrcCalls).toBe(1);
   });
 
-  test("the answer is lost and HMRC has it on the retry: a poll says that it is filed, with no reference and no receipt", async () => {
-    hmrcWillAnswer(CONNECTION_LOST(), route.alreadyFiled);
-    expect(await work()).toBe("done");
-    const { status, body } = await poll();
-    expect(status).toBe(200);
-    expect(body.receiptMissing).toBe(true);
-    expect(seen.receipts).toEqual([]);
-    expect(seen.charges).toHaveLength(1);
-    expect(seen.failures).toEqual(["filing-receipt-missing: hmrc-reference-lost"]);
-  });
+  test.skipIf(!route.alreadyFiled)(
+    "the answer is lost and HMRC has it on the retry: a poll says that it is filed, with no reference and no receipt",
+    async () => {
+      hmrcWillAnswer(CONNECTION_LOST(), route.alreadyFiled);
+      expect(await work()).toBe("done");
+      const { status, body } = await poll();
+      expect(status).toBe(200);
+      expect(body.receiptMissing).toBe(true);
+      expect(seen.receipts).toEqual([]);
+      expect(seen.charges).toHaveLength(1);
+      expect(seen.failures).toEqual(["filing-receipt-missing: hmrc-reference-lost"]);
+    },
+  );
 
-  test("HMRC has one from before on the first try: it is a refusal", async () => {
+  test.skipIf(!route.alreadyFiled)("HMRC has one from before on the first try: it is a refusal", async () => {
     hmrcWillAnswer(route.alreadyFiled);
     expect(await work()).toBe("done");
     expect((await poll()).status).toBe(route.alreadyFiled.status);
@@ -322,39 +376,45 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     }
   });
 
-  test("HMRC could not take the first try and has one on the retry: somebody else filed, so it is a refusal", async () => {
-    hmrcWillAnswer({ status: 503, body: { code: "SERVER_ERROR" } }, route.alreadyFiled);
-    expect(await work()).toBe("done");
-    expect((await poll()).status).toBe(route.alreadyFiled.status);
-    expect(seen.charges).toEqual([]);
-    expect(seen.successes).toEqual([]);
-  });
+  test.skipIf(!route.alreadyFiled)(
+    "HMRC could not take the first try and has one on the retry: somebody else filed, so it is a refusal",
+    async () => {
+      hmrcWillAnswer({ status: 503, body: { code: "SERVER_ERROR" } }, route.alreadyFiled);
+      expect(await work()).toBe("done");
+      expect((await poll()).status).toBe(route.alreadyFiled.status);
+      expect(seen.charges).toEqual([]);
+      expect(seen.successes).toEqual([]);
+    },
+  );
 
-  test("the connection never opened and HMRC has one on the retry: it is a refusal", async () => {
+  test.skipIf(!route.alreadyFiled)("the connection never opened and HMRC has one on the retry: it is a refusal", async () => {
     hmrcWillAnswer(failingWith("getaddrinfo ENOTFOUND", { code: "ENOTFOUND" }), route.alreadyFiled);
     expect(await work()).toBe("done");
     expect((await poll()).status).toBe(route.alreadyFiled.status);
     expect(seen.charges).toEqual([]);
   });
 
-  test("a worker stopped while it waits for HMRC leaves the mark, and the next try reads it as filed", async () => {
-    let markWhileWaiting;
-    setupFetchMock().mockImplementation(async () => {
-      markWhileWaiting = structuredClone(seen.store.get(REQUEST_ID));
-      return new Response(JSON.stringify(route.accepted.body), { status: route.accepted.status });
-    });
-    await work();
-    expect(markWhileWaiting.data.unanswered).toHaveLength(1);
+  test.skipIf(!route.alreadyFiled)(
+    "a worker stopped while it waits for HMRC leaves the mark, and the next try reads it as filed",
+    async () => {
+      let markWhileWaiting;
+      setupFetchMock().mockImplementation(async () => {
+        markWhileWaiting = structuredClone(seen.store.get(REQUEST_ID));
+        return new Response(JSON.stringify(route.accepted.body), { status: route.accepted.status });
+      });
+      await work();
+      expect(markWhileWaiting.data.unanswered).toHaveLength(1);
 
-    seen.charges.length = 0;
-    seen.store.set(REQUEST_ID, markWhileWaiting);
-    setupFetchMock().mockImplementation(
-      async () => new Response(JSON.stringify(route.alreadyFiled.body), { status: route.alreadyFiled.status }),
-    );
-    await work();
-    expect(await poll()).toMatchObject({ status: 200, body: { receiptMissing: true } });
-    expect(seen.charges).toHaveLength(1);
-  });
+      seen.charges.length = 0;
+      seen.store.set(REQUEST_ID, markWhileWaiting);
+      setupFetchMock().mockImplementation(
+        async () => new Response(JSON.stringify(route.alreadyFiled.body), { status: route.alreadyFiled.status }),
+      );
+      await work({ from: 2 });
+      expect(await poll()).toMatchObject({ status: 200, body: { receiptMissing: true } });
+      expect(seen.charges).toHaveLength(1);
+    },
+  );
 
   test("the mark of a send cannot be stored: nothing goes to HMRC until it can", async () => {
     hmrcWillAnswer(route.accepted);
@@ -406,4 +466,20 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     seen.store.set(REQUEST_ID, { ...stored, updatedAt: new Date(Date.now() - 60_000).toISOString() });
     expect((await poll()).status).toBe(200);
   });
+});
+
+test("a deletion whose answer was lost is done when HMRC has nothing to delete on the retry, with one charge and no word of a receipt", async () => {
+  process.env.HMRC_ITSA_LOSSES_AND_CLAIMS_DELETE_ASYNC_REQUESTS_TABLE_NAME = "async-requests";
+  seen.store.set(REQUEST_ID, { status: "processing", data: null });
+  hmrcWillAnswer(CONNECTION_LOST(), { status: 404, body: { code: "MATCHING_RESOURCE_NOT_FOUND" } });
+  const { ingestHandler, workerHandler } = await import("../../functions/hmrc/hmrcItsaLossesAndClaimsDelete.js");
+  const payload = { ...IDENTITY, hmrcAccessToken: "token", govClientHeaders: {}, hmrcAccount: "live", userSub: "user-1" };
+  for (const receive of ["1", "2"]) {
+    const body = JSON.stringify({ userId: "user-1", requestId: REQUEST_ID, payload });
+    await workerHandler({ Records: [{ messageId: "message-1", body, attributes: { ApproximateReceiveCount: receive } }] });
+  }
+  const answer = await ingestHandler(buildHmrcEvent({ headers: { "x-wait-time-ms": "0", "x-request-id": REQUEST_ID }, body: {} }));
+  expect(answer.statusCode).toBe(200);
+  expect(JSON.parse(answer.body)).toEqual({ deleted: true });
+  expect(seen.charges).toHaveLength(1);
 });

@@ -725,9 +725,9 @@ public class DiyaGlStack extends Stack {
     }
 
     /**
-     * Grants the Lambda role permission to read the three app-client-id parameters written by
-     * IdentityStack, to map the caller's verified client id to "submit", "spreadsheets-diya-gl" or
-     * "mcp" (app/lib/appClientResolver.js).
+     * Grants the Lambda role permission to read the two app-client-id parameters written by
+     * IdentityStack, to map the caller's verified client id to "submit" or "mcp"
+     * (app/lib/appClientResolver.js).
      */
     private static void grantAppClientIdParameterAccess(
             Function lambda, String region, String account, String envName) {
@@ -737,8 +737,6 @@ public class DiyaGlStack extends Stack {
                 .actions(List.of("ssm:GetParameter"))
                 .resources(List.of(
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/submit-app-client-id"
-                                .formatted(region, account, envName),
-                        "arn:aws:ssm:%s:%s:parameter/submit/%s/spreadsheets-diya-gl-app-client-id"
                                 .formatted(region, account, envName),
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/mcp-app-client-id".formatted(region, account, envName)))
                 .build());

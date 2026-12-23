@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { createSession, openBook } from "../mcp/lib/book-tools.js";
 import { callHarnessTool } from "../mcp/lib/harness.js";
+import { vatBox, vatBoxFigure } from "../web/public/lib/vat-box-labels.js";
 import {
   addOnPageLogging,
   createHmrcTestUser,
@@ -161,13 +162,11 @@ test("the assistant derives a VAT return, hands the figures to the browser, and 
     );
     await expect(page.locator("#periodStart")).toHaveValue(prepared.period.periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(prepared.period.periodEnd);
-    // Boxes 1, 2 and 4 show pounds and pence; boxes 6 to 9 show whole pounds
-    const penceBoxes = ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"];
     for (const [field, figure] of Object.entries(prepared.figures)) {
-      await expect(page.locator(`#${field}`)).toHaveValue(penceBoxes.includes(field) ? figure.toFixed(2) : String(figure));
+      await expect(page.locator(`#${field}`)).toHaveValue(vatBoxFigure(vatBox(field).box, figure));
     }
-    await expect(page.locator("#totalVatDue")).toHaveValue(derived.hmrc.totalVatDue.toFixed(2));
-    await expect(page.locator("#netVatDue")).toHaveValue(derived.hmrc.netVatDue.toFixed(2));
+    await expect(page.locator("#totalVatDue")).toHaveValue(vatBoxFigure(3, derived.hmrc.totalVatDue));
+    await expect(page.locator("#netVatDue")).toHaveValue(vatBoxFigure(5, derived.hmrc.netVatDue));
     await page.screenshot({ path: `${screenshotPath}/handoff-form-filled.png` });
   });
 

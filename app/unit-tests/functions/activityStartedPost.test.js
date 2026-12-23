@@ -50,8 +50,6 @@ describe("activityStartedPost ingestHandler", () => {
     _setTestSalt("test-salt");
     mockSsmSend.mockImplementation((command) => {
       if (command.input.Name === "/submit/ci/submit-app-client-id") return Promise.resolve({ Parameter: { Value: "submit-client-id" } });
-      if (command.input.Name === "/submit/ci/spreadsheets-diya-gl-app-client-id")
-        return Promise.resolve({ Parameter: { Value: "books-client-id" } });
       if (command.input.Name === "/submit/ci/mcp-app-client-id") return Promise.resolve({ Parameter: { Value: "mcp-client-id" } });
       return Promise.reject(new Error("unexpected parameter"));
     });
@@ -108,9 +106,9 @@ describe("activityStartedPost ingestHandler", () => {
     expect(call[0]).not.toHaveProperty("actor");
   });
 
-  test("classifies the app client from the books client id", async () => {
-    await ingestHandler(buildActivityStartedEvent({ activityId: "submit-vat", clientId: "books-client-id" }));
-    expect(mockPublishActivityEvent).toHaveBeenCalledWith(expect.objectContaining({ appClient: "books" }));
+  test("classifies the app client from the mcp client id", async () => {
+    await ingestHandler(buildActivityStartedEvent({ activityId: "submit-vat", clientId: "mcp-client-id" }));
+    expect(mockPublishActivityEvent).toHaveBeenCalledWith(expect.objectContaining({ appClient: "mcp" }));
   });
 
   test("publishes activity-completed for a page-only activity", async () => {

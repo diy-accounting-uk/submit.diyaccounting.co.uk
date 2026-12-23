@@ -184,7 +184,7 @@ describe("a handler that records a failed submission", () => {
 describe("a completed result with no answer from HMRC", () => {
   const FILING_HANDLERS = HANDLERS.filter((name) => /data: result \? filedAnswer\(/.test(sourceOf(name)));
 
-  test("reaches twelve handlers that answer what was filed", () => expect(FILING_HANDLERS).toHaveLength(12));
+  test("reaches seventeen handlers that answer what was filed", () => expect(FILING_HANDLERS).toHaveLength(17));
 
   test.each(FILING_HANDLERS)("%s answers it 500, never as filed", async (name) => {
     expect((await answerTo(name, { receiptId: "r-1" }, "completed")).status).toBe(500);

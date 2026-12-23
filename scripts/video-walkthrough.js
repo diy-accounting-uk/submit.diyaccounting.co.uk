@@ -68,6 +68,7 @@ import { captionTextForStep } from "./lib/video/captions.js";
 import { findStepStill } from "./lib/video/stepStill.js";
 import { imageSize } from "./lib/video/imageSize.js";
 import { findCutRegion, frameHasCard, pickCardFreeMs } from "./lib/video/frameCut.js";
+import { fillScriptFromCells } from "./lib/video/workbookCells.js";
 import { loadPublishList, savePublishList } from "./youtube-upload.js";
 import { copyVideosManifest } from "./copy-videos-manifest.js";
 
@@ -605,7 +606,7 @@ export function buildForEntry(entry, { ffmpeg = resolveFfmpegBinary(), outRoot =
   const dir = ensureArtifact(entry);
   const mp4Path = path.join(dir, `${entry.id}.mp4`);
   const timeline = JSON.parse(fs.readFileSync(path.join(dir, `${entry.id}.timeline.json`), "utf8"));
-  const script = JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8"));
+  const script = fillScriptFromCells(JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8")));
   const plan = planWalkthrough({ script, timeline, videoDurationMs: ffmpegProbeDurationMs(ffmpeg, mp4Path) });
   const trimsFrames = !script.fullWidthFrames || Boolean(script.localApp);
   const fullWidth = keepsFullFrame(script) ? FULL_WIDTH : COLUMN_FULL_WIDTH;
@@ -714,7 +715,7 @@ export function main(argv = process.argv.slice(2)) {
         if (entry.awaitingRecording) continue;
         built = { walkthrough: withFrameSizes(entry.walkthrough), bytes: 0, awaitingRecording: false };
       } else if (textOnly) {
-        const script = JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8"));
+        const script = fillScriptFromCells(JSON.parse(fs.readFileSync(path.resolve("videos", `${entry.id}.json`), "utf8")));
         built = { ...textWalkthrough(entry, script), bytes: 0 };
       } else {
         built = { ...buildForEntry(entry), awaitingRecording: false };

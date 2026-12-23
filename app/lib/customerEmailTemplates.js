@@ -936,7 +936,7 @@ export function buildOperatorCopy({ kind, data = {}, address, environmentName, c
 }
 
 /** Kinds that go to the operator only: no customer address is looked up for them. */
-export const OPERATOR_ONLY_KINDS = new Set(["filing-fee-paid", "filing-fee-cap", "fee-dispute", "early-fraud-warning"]);
+export const OPERATOR_ONLY_KINDS = new Set(["filing-fee-paid", "filing-fee-cap", "fee-dispute", "early-fraud-warning", "dmarc-check"]);
 
 function poundsFromPence(pence) {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(Number(pence ?? 0) / 100);
@@ -956,18 +956,151 @@ function filingFeeCapSubject({ cap, threshold }) {
   return threshold < 1 ? `Filing fees at ${Math.round(threshold * 100)}% of the environment cap` : "Filing fee environment cap reached";
 }
 
+// The days from one instant to another, in UTC: "15 December", "14 to 20 December" or "29 November to 5 December".
+function dayRange(first, last) {
+  const text = (date, options) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(date);
+  const dayAndMonth = { day: "numeric", month: "long" };
+  const end = text(last, dayAndMonth);
+  if (text(first, dayAndMonth) === end) return end;
+  const sameMonth = text(first, { month: "long" }) === text(last, { month: "long" });
+  return `${text(first, sameMonth ? { day: "numeric" } : dayAndMonth)} to ${end}`;
+}
+
+// The characters a browser reads as the dot of a host name.
+const HOST_DOTS = "[.\u3002\uFF0E\uFF61\u2024\uFE52]";
+const DOT_INSIDE_A_WORD = new RegExp(`(?<=[^\\s(])${HOST_DOTS}(?=[^\\s])`, "gu");
+
+// A colon inside a word, as in "https:" or "mailto:"; the colons of a time, between digits, stay.
+const COLON_OF_A_SCHEME = /(?<!\d):(?=\S)|:(?=[^\s\d])/g;
+
+// Text a stranger wrote, on one line, with each address broken so that no mail client makes it a link. A
+// host name may hold any script or an emoji, so every dot inside a word is broken, whatever is beside it.
+function unlinkedText(value) {
+  return String(value ?? "not given")
+    .replace(/[\p{C}\p{Z}]+/gu, " ")
+    .replace(COLON_OF_A_SCHEME, "[:]")
+    .replace(/\\(?=\\)/g, "[\\]")
+    .replace(DOT_INSIDE_A_WORD, "[.]")
+    .replace(/[@\uFF20\uFE6B]/g, "[at]")
+    .trim();
+}
+
+// An IP address, which the report reader checked: the colons of an IPv6 address stay.
+function unlinkedAddress(address) {
+  return address.replaceAll(".", "[.]");
+}
+
+function counted(count, singular, plural) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+const DMARC_FINDINGS = {
+  "google-failing": {
+    subject: ({ count }) => `${count} of our emails failed, sent by Google Workspace`,
+    result: "failed DKIM",
+    nextStep: "Check the Google Workspace DKIM record",
+  },
+  "ses-failing": {
+    subject: ({ count }) => `${count} of our emails failed, sent by Amazon SES`,
+    result: "failed DKIM",
+    nextStep: "Check the Amazon SES DKIM record",
+  },
+  "unknown-passing": {
+    subject: (finding) => `${counted(finding.count, "email", "emails")} passed as ours, sent by ${unknownSender(finding)}`,
+    result: "passed as ours, from a sender we do not know",
+    nextStep: "Find out who the sender is, and remove its access if it is not ours",
+  },
+  "both-failing": {
+    subject: (finding) => `${counted(finding.count, "email", "emails")} failed SPF and DKIM, sent by ${unknownSender(finding)}`,
+    result: "failed both SPF and DKIM",
+    nextStep: "Check whether the sending server is ours",
+  },
+};
+
+function unknownSender({ servers, serverCount }) {
+  return serverCount === 1 ? unlinkedAddress(servers[0]) : `${serverCount} servers`;
+}
+
+// A list of names cut to the ones the request carries, with the number it leaves out.
+function namesList(names, total) {
+  return total > names.length ? `${names.join(", ")} and ${total - names.length} more` : names.join(", ");
+}
+
+function dmarcFindingRows(finding, { messages, begin, end }) {
+  const { result, nextStep } = DMARC_FINDINGS[finding.kind];
+  // A reporter may end its period at midnight, which belongs to the day before.
+  const days = dayRange(new Date(begin * 1000), new Date(Math.max(begin, end - 1) * 1000));
+  const reporters = finding.reporters.map(({ name, count }) => `${unlinkedText(name)} (${count})`);
+  return [
+    { label: "Result", value: `${finding.count} of ${counted(messages, "email", "emails")} ${result}, ${days}` },
+    { label: "Reported by", value: namesList(reporters, finding.reporterCount) },
+    {
+      label: finding.serverCount === 1 ? "Sending server" : "Sending servers",
+      value: namesList(finding.servers.map(unlinkedAddress), finding.serverCount),
+    },
+    { label: "Next step", value: nextStep },
+  ];
+}
+
+function unreadableSenderRows({ from, date, subject, authenticatedDomain, virusVerdict, error, count }, index) {
+  const rows = [
+    { label: `Sender ${index + 1}`, value: unlinkedText(from) },
+    {
+      label: "Sender check",
+      value: authenticatedDomain ? `Amazon SES authenticated ${unlinkedText(authenticatedDomain)}` : "Not authenticated",
+    },
+    { label: "Virus verdict", value: unlinkedText(virusVerdict) },
+    { label: "Date", value: unlinkedText(date) },
+    { label: "Subject", value: unlinkedText(subject) },
+    { label: "Error", value: unlinkedText(error) },
+  ];
+  return count > 1 ? [...rows, { label: "Repeats", value: counted(count - 1, "more email", "more emails") }] : rows;
+}
+
+function unreadableReportRows({ unreadable, unreadableCount, receivedFrom, receivedTo, dailyFile }) {
+  if (unreadableCount === 0) return [];
+  const days = dayRange(new Date(receivedFrom), new Date(new Date(receivedTo).getTime() - 1));
+  const rows = [
+    { label: "Not read", value: `${counted(unreadableCount, "report email", "report emails")}, received ${days}` },
+    ...unreadable.flatMap(unreadableSenderRows),
+  ];
+  const unlisted = unreadableCount - unreadable.reduce((sum, { count }) => sum + count, 0);
+  if (unlisted > 0) rows.push({ label: "Not listed", value: counted(unlisted, "more email", "more emails") });
+  return [...rows, { label: "Every email", value: dailyFile }];
+}
+
+function buildDmarcNotice(data, environmentName) {
+  const { findings, unreadableCount } = data;
+  const parts = findings.map((finding) => DMARC_FINDINGS[finding.kind].subject(finding));
+  if (unreadableCount > 0) parts.push(`${counted(unreadableCount, "report email", "report emails")} could not be read`);
+  const subject = `DMARC: ${parts.join("; ")}`;
+  return renderEmail({
+    subject,
+    preheader: subject,
+    heading: subject,
+    rows: [
+      ...findings.flatMap((finding) => dmarcFindingRows(finding, data)),
+      ...unreadableReportRows(data),
+      { label: "Environment", value: environmentName },
+    ],
+    notes: unreadableCount > 0 ? ["Anyone can write to the report address. Check a sender before you trust its email."] : [],
+    reason: OPERATOR_REASON,
+  });
+}
+
 /**
- * Build a notice for the operator about a filing fee: a payment, a cap reached, a dispute or an
- * early fraud warning. The subject names no customer address, card or name.
+ * Build a notice for the operator about a filing fee (a payment, a cap reached, a dispute or an early
+ * fraud warning) or about the DMARC reports. The subject names no customer address, card or name.
  *
  * @param {Object} params
- * @param {"filing-fee-paid"|"filing-fee-cap"|"fee-dispute"|"early-fraud-warning"} params.kind
+ * @param {"filing-fee-paid"|"filing-fee-cap"|"fee-dispute"|"early-fraud-warning"|"dmarc-check"} params.kind
  * @param {Object} [params.data]
  * @param {string} [params.hashedSub]
  * @param {string} params.environmentName
  * @returns {{subject: string, text: string, html: string}}
  */
 export function buildOperatorNotice({ kind, data = {}, hashedSub, environmentName }) {
+  if (kind === "dmarc-check") return buildDmarcNotice(data, environmentName);
   const common = [
     { label: "Environment", value: environmentName },
     { label: "Account", value: accountReference(hashedSub) },

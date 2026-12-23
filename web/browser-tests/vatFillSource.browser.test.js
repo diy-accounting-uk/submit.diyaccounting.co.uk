@@ -13,6 +13,8 @@ import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
+import { VAT_BOXES, vatBoxPounds } from "../public/lib/vat-box-labels.js";
+import { vatBoxText } from "./vatBoxesFromRecords.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const BOOKS_DIR = path.join(process.cwd(), "mcp/test/fixtures");
@@ -167,7 +169,9 @@ test.describe("the route figures sent in the URL fragment record", () => {
 
     await page.goto(VAT_URL + toFragment({ ...handoff, route: "pasted" }), { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#booksImportStatus")).toContainText('the route "pasted" is not one this site knows');
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "holds something that this form does not know. Nothing filled. Make a new link",
+    );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
   });
 });
@@ -226,11 +230,23 @@ test.describe("the source of a VAT return's figures, from the fill to the receip
     await page.keyboard.type("999");
     await expect(page.locator("#vatDueSales")).toHaveValue(filled);
 
+    await page.locator("#vatNumber").dispatchEvent("input");
+    const draft = await page.evaluate(() => JSON.parse(sessionStorage.getItem("vat_form_draft")));
+
     await page.check("#declaration");
     await page.locator("#submitBtn").click();
     await expect(page.locator("#receiptDisplay")).toBeVisible();
     expect(sent[0].fillSource.route).toBe("diya-gl-book");
-    expect(sent[0].vatDueSales).toBe(Number(filled));
+    const { derived } = await vatHandoffFor("brickwork-pro-ltd-vat", "2026-03-31");
+    expect(filled).toBe(vatBoxText("vatDueSales", derived.hmrc.vatDueSales));
+    expect(filled).toContain(",");
+    for (const { box, field, label } of VAT_BOXES) {
+      expect(sent[0][field], `${field} as sent`).toBe(derived.hmrc[field]);
+      expect(draft[field] ?? "").not.toContain(",");
+      const line = page.locator("#filedFigures .receipt-item").nth(box - 1);
+      await expect(line.locator("span").first()).toHaveText(`Box ${box}: ${label}`);
+      await expect(line.locator(".receipt-figure")).toHaveText(vatBoxPounds(box, derived.hmrc[field]));
+    }
   });
 
   test("the stored receipt shows where the figures came from, in English and in Welsh", async ({ browser }) => {
@@ -313,11 +329,11 @@ async function ownWorkbook(boxes) {
 
 const OWN_BOXES = [1200.5, 0, 1200.5, 300.25, 900.25, 6000, 1500, 0, 0];
 const FILLED_IDS = {
-  vatDueSales: "1200.50",
+  vatDueSales: "1,200.50",
   vatDueAcquisitions: "0.00",
   vatReclaimedCurrPeriod: "300.25",
-  totalValueSalesExVAT: "6000",
-  totalValuePurchasesExVAT: "1500",
+  totalValueSalesExVAT: "6,000",
+  totalValuePurchasesExVAT: "1,500",
   totalValueGoodsSuppliedExVAT: "0",
   totalAcquisitionsExVAT: "0",
 };
@@ -348,10 +364,10 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
       "Filled the nine boxes from my-vat.xlsx. Check each one against its cell, then submit.",
     );
     for (const [id, value] of Object.entries(FILLED_IDS)) await expect(page.locator(`#${id}`)).toHaveValue(value);
-    await expect(page.locator("#totalVatDue")).toHaveValue("1200.50");
+    await expect(page.locator("#totalVatDue")).toHaveValue("1,200.50");
     await expect(page.locator("#netVatDue")).toHaveValue("900.25");
-    await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from My VAT!C4: 1200.50");
-    await expect(page.locator("#ownSpreadsheetCells li").last()).toHaveText("Box 9 from My VAT!C12: 0");
+    await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from My VAT!C4: £1,200.50");
+    await expect(page.locator("#ownSpreadsheetCells li").last()).toHaveText("Box 9 from My VAT!C12: £0");
     await expectStatementFilled(page, "my-vat.xlsx");
 
     await page.fill("#vatNumber", "123456789");
@@ -392,7 +408,7 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
       "Filled the nine boxes from boxes.csv. Check each one against its cell, then submit.",
     );
     for (const [id, value] of Object.entries(FILLED_IDS)) await expect(page.locator(`#${id}`)).toHaveValue(value);
-    await expect(page.locator("#ownSpreadsheetCells li").nth(3)).toHaveText("Box 4 from B4: 300.25");
+    await expect(page.locator("#ownSpreadsheetCells li").nth(3)).toHaveText("Box 4 from B4: £300.25");
     expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("own-spreadsheet");
 
     const headed = `Box 1,Box 2,Box 3,Box 4,Box 5,Box 6,Box 7,Box 8,Box 9\n${[500, 0, 500, 100, 400, 2500, 500, 0, 0].join(",")}\n`;
@@ -401,6 +417,6 @@ test.describe("the person's own spreadsheet on the VAT card", () => {
       "Filled the nine boxes from row.csv. Check each one against its cell, then submit.",
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("500.00");
-    await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from A2: 500");
+    await expect(page.locator("#ownSpreadsheetCells li").first()).toHaveText("Box 1 from A2: £500.00");
   });
 });

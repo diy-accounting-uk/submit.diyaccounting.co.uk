@@ -11,7 +11,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import toml from "@iarna/toml";
 import prettier from "prettier";
-import { loadSources, escapeHtml, sourceQuoteHtml, SOURCE_LICENCE_HTML } from "./tax-sources.mjs";
+import { loadSources, escapeHtml, sourceQuoteHtml, SOURCE_LICENCE_HTML, SOURCES_INTRO_HTML } from "./tax-sources.mjs";
 import { RATES_FACT_IDS, TAX_YEAR_COLUMNS, FINANCIAL_YEAR_COLUMNS } from "./rates-fact-ids.mjs";
 import { alternateLinksHtml } from "./build-welsh-pages.mjs";
 
@@ -606,7 +606,7 @@ export function renderRatesHtml(sources) {
 
       <div class="form-container">
         <h2>Sources</h2>
-        <p>Each entry shows the words from the gov.uk page it comes from and the day we read that page.</p>
+        ${SOURCES_INTRO_HTML}
         <ol class="rate-sources">${sourceItems}</ol>
         ${SOURCE_LICENCE_HTML}
       </div>

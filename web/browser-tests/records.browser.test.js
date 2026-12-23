@@ -256,6 +256,23 @@ test.describe("the records page", () => {
     });
   }
 
+  for (const width of [1440, 390, 320]) {
+    test(`the download buttons stand 16 pixels apart at ${width} pixels`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await serveSite(page);
+      await page.goto(RECORDS_URL, { waitUntil: "load" });
+      await expect(page.locator("#bookList button")).not.toHaveCount(0);
+      const boxes = await page
+        .locator("#bookList .record-downloads button")
+        .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON()));
+      for (const [index, box] of boxes.slice(1).entries()) {
+        const before = boxes[index];
+        const gap = box.top >= before.bottom ? box.top - before.bottom : box.left - before.right;
+        expect(gap).toBeGreaterThanOrEqual(16);
+      }
+    });
+  }
+
   test("the every-version button downloads the book's versions file", async ({ page }) => {
     const calls = await serveSite(page);
     await page.goto(RECORDS_URL, { waitUntil: "domcontentloaded" });

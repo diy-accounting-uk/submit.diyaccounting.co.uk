@@ -21,6 +21,11 @@
   margin-bottom: 0;
 }
 
+/* An address shown as link text has no space to break at, so it breaks where the line ends. */
+.mcp-intro p a {
+  overflow-wrap: anywhere;
+}
+
 .mcp-intro code {
   overflow-wrap: anywhere;
 }

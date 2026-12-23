@@ -85,6 +85,20 @@ describe("the guide page", () => {
     expect(html).not.toContain("| DIY Accounting Submit</a>");
   });
 
+  test("a journey title and its note drop the shorter site name too", () => {
+    expect(splitTitle("File a company VAT return from an Excel spreadsheet, MTD (sandbox) | DIY Accounting")).toEqual({
+      title: "File a company VAT return from an Excel spreadsheet, MTD",
+      note: "sandbox",
+    });
+  });
+
+  test("the guide holds a journey for a VAT return from each DIY Accounting package, after the VAT return journey", () => {
+    const html = readFileSync(GUIDE_PAGE_PATH, "utf8");
+    const ids = [...html.matchAll(/<details class="guide-journey" id="([^"]+)"/g)].map((match) => match[1]);
+    const at = ids.indexOf("submit-return");
+    expect(ids.slice(at + 1, at + 3)).toEqual(["vat-from-excel-self-employed", "vat-from-excel-company"]);
+  });
+
   test("a journey whose frames show periods carries the line about HMRC's test periods, and hmrc-authorise does not", () => {
     const html = renderGuideJourneys(loadManifest(), catalog);
     const journey = (id) => html.slice(html.indexOf(`<details class="guide-journey" id="${id}"`)).split("</details>")[0];

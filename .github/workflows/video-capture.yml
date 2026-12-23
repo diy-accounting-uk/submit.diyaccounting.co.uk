@@ -68,6 +68,10 @@ on:
           - 'manual-company'
           - 'manual-taxi-driver'
           - 'manual-payslip'
+          - 'course-h-618-3583'
+          - 'course-k-618-3584'
+          - 'course-r-618-3580'
+          - 'course-y-618-3581'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'
@@ -448,7 +452,7 @@ jobs:
         run: scripts/playwright-install-chromium.sh
 
       - name: Pull the MCP image
-        run: docker pull ghcr.io/diy-accounting-uk/diya-submit-mcp:0.1.1
+        run: docker pull ghcr.io/diy-accounting-uk/diya-submit-mcp:0.1.9
 
       - name: Assume the AWS actions and deploy roles (for the capture)
         uses: ./.github/actions/aws-role

@@ -118,6 +118,9 @@ public class AsyncApiLambda extends ApiLambda {
                 .reportBatchItemFailures(true)
                 .build());
         this.workerLambda.addEnvironment("SQS_MAX_RECEIVE_COUNT", String.valueOf(props.workerMaxReceiveCount()));
+        // The worker ends a call to HMRC before its own time does, so that it can store the outcome.
+        this.workerLambda.addEnvironment(
+                "WORKER_TIMEOUT_MS", String.valueOf(props.workerLambdaTimeout().toMilliseconds()));
 
         // Grant API Lambda permission to send messages to the queue
         this.queue.grantSendMessages(this.ingestLambda);

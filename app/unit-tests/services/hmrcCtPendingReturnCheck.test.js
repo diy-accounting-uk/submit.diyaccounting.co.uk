@@ -21,11 +21,18 @@ vi.mock("@app/data/dynamoDbCtPendingReturnRepository.js", () => ({
     markers.delete(correlationId);
   },
 }));
+vi.mock("@app/data/ctPendingReturnMarker.js", () => ({
+  getUnrecordedCtReturn: async (correlationId) => {
+    const marker = markers.get(correlationId);
+    return marker?.sent ? { ...marker.sent, sentAt: marker.sentAt } : null;
+  },
+}));
 
 const asyncRequests = new Map();
 const asyncPuts = [];
 vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
-  putAsyncRequest: async (userSub, requestId, status, data, tableName, retention) => {
+  putAsyncRequest: async (userSub, requestId, status, data, tableName, retention, { onlyIfNew = false } = {}) => {
+    if (onlyIfNew && asyncRequests.has(`${userSub}/${requestId}`)) return false;
     asyncPuts.push({ userSub, requestId, status, data, retention });
     const existing = asyncRequests.get(`${userSub}/${requestId}`);
     asyncRequests.set(`${userSub}/${requestId}`, { status, data, createdAt: existing?.createdAt ?? new Date().toISOString() });
@@ -196,6 +203,23 @@ describe("checkPendingCtReturns", () => {
     sendReturn("AAA1", "filer-a", { sentDaysAgo: 30 + 10 / (24 * 60) });
     const { outcomes } = await checkPendingCtReturns();
     expect(outcomes).toEqual([{ correlationId: "AAA1", outcome: "NO_ANSWER" }]);
+  });
+
+  test("a return whose pending request could not be stored is found from its marker, and its acceptance is recorded once", async () => {
+    sendReturn("AAA1", "filer-a");
+    const { pollUrl, nextPollAt, pollIntervalSeconds, ...returnToSend } = asyncRequests.get("filer-a/AAA1").data;
+    asyncRequests.clear();
+    asyncRequests.set("filer-a/request-1", { status: "sending", data: returnToSend, createdAt: new Date().toISOString() });
+    const sent = { requestId: "request-1", acknowledged: { pollUrl, nextPollAt, pollIntervalSeconds } };
+    markers.set("AAA1", { ...markers.get("AAA1"), sent });
+
+    expect(await pollCtSubmission({ userSub: "filer-b", correlationId: "AAA1" })).toMatchObject({ notFound: true });
+    mockPost.mockResolvedValueOnce(success("AAA1")).mockResolvedValueOnce(deleteResponse("AAA1"));
+    const { outcomes } = await checkPendingCtReturns();
+    expect(outcomes).toEqual([{ correlationId: "AAA1", outcome: "ACCEPT" }]);
+    expect(asyncRequests.get("filer-a/AAA1").status).toBe("completed");
+    expect(mockPutReceipt).toHaveBeenCalledTimes(1);
+    expect(chargeTokenOnSuccess).toHaveBeenCalledTimes(1);
   });
 
   test("a marker whose request is gone is dropped", async () => {

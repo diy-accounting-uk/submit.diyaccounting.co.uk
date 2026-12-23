@@ -19,6 +19,7 @@
 import { createLogger } from "../../lib/logger.js";
 import { extractRequest, parseRequestBody, buildValidationError, http200OkResponse } from "../../lib/httpResponseHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { refuseOversizedBody } from "../../lib/requestBodyLimit.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { http403ForbiddenFromBundleEnforcement } from "../../services/companiesHouseApi.js";
 import { refuseRevisionWhenNotEnabled } from "../../services/ctClientScope.js";
@@ -42,6 +43,8 @@ export async function ingestHandler(event) {
   await initializeSalt();
 
   const { request } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return oversized;
   const responseHeaders = { "Content-Type": "application/json" };
 
   let userSub;

@@ -199,7 +199,10 @@ async function continueLoadCurrentTotal() {
       showStatus(siteText("itsa.current-total-token-expired", "Access token expired. Please try loading the total again."), "error");
     } else {
       showStatus(
-        siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+        window.hmrcOutcomeText(
+          error,
+          siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+        ),
         "error",
       );
     }
@@ -265,7 +268,10 @@ async function handleLoadCurrentTotal() {
         showStatus(siteText("itsa-se-amend.current-total-none", "HMRC has no total on file yet for this tax year."), "info");
       } else {
         showStatus(
-          siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+          window.hmrcOutcomeText(
+            error,
+            siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+          ),
           "error",
         );
       }
@@ -393,7 +399,10 @@ async function continuePeriodAmend() {
       window.SubmissionCost?.refresh();
     } else {
       showStatus(
-        siteText("itsa.period-amend-failed-reason", "Failed to amend the period summary: {reason}", { reason: error.message }),
+        window.hmrcOutcomeText(
+          error,
+          siteText("itsa.period-amend-failed-reason", "Failed to amend the period summary: {reason}", { reason: error.message }),
+        ),
         "error",
       );
     }
@@ -502,7 +511,10 @@ async function fileAmendment(event) {
         window.SubmissionCost?.refresh();
       } else {
         showStatus(
-          siteText("itsa.period-amend-failed-reason", "Failed to amend the period summary: {reason}", { reason: error.message }),
+          window.hmrcOutcomeText(
+            error,
+            siteText("itsa.period-amend-failed-reason", "Failed to amend the period summary: {reason}", { reason: error.message }),
+          ),
           "error",
         );
       }

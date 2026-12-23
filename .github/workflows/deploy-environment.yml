@@ -26,7 +26,7 @@ concurrency:
   #
   # deploy.yml's `wait-for-environment-deploy` job polls this workflow's runs (by workflow file
   # name and this same branch-based environment resolution) before its own `names` job reads
-  # anything this workflow creates, e.g. the DIYA-GL Cognito client IdentityStack creates below —
+  # anything this workflow creates, e.g. the MCP Cognito client IdentityStack creates below —
   # see that job's comment in deploy.yml. It re-derives this group's resolution independently
   # rather than sharing it, so changing how an environment name is resolved here needs the same
   # change on that side.

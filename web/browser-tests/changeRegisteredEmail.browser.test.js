@@ -268,4 +268,50 @@ test.describe("Change Registered Email Address page", () => {
     ]);
     await expect(page.locator("#validationErrors")).not.toContainText("registered_email_address");
   });
+
+  test("a transaction that an earlier try closed is read back, and its outcome shows", async ({ page }) => {
+    await setupRoutes(page);
+    await page.addInitScript(() => {
+      window.closeCompaniesHouseTransaction = () =>
+        Promise.reject(
+          Object.assign(new Error("The transaction is already closed"), {
+            status: 409,
+            body: { code: "COMPANIES_HOUSE_TRANSACTION_CLOSED" },
+            service: "companiesHouse",
+          }),
+        );
+    });
+    await loadPage(page);
+    await page.fill("#companyNumber", "1");
+    await page.click("#companyLookupBtn");
+    await page.fill("#registeredEmailAddress", NEW_EMAIL);
+    await page.check("#acceptEmailStatement");
+    await page.click("#continueBtn");
+    await page.click("#submitFilingBtn");
+
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted", { timeout: 15000 });
+    await expect(page.locator("#failureDetail")).toHaveCount(0);
+  });
+
+  test("a change that Companies House holds from an earlier try is said as held, and filing again finishes it", async ({ page }) => {
+    await setupRoutes(page);
+    await page.addInitScript(() => {
+      window.putRegisteredEmailAddress = () =>
+        Promise.reject(
+          Object.assign(new Error("refused"), { status: 409, body: { code: "COMPANIES_HOUSE_CHANGE_HELD" }, service: "companiesHouse" }),
+        );
+    });
+    await loadPage(page);
+    await page.fill("#companyNumber", "1");
+    await page.click("#companyLookupBtn");
+    await page.fill("#registeredEmailAddress", NEW_EMAIL);
+    await page.check("#acceptEmailStatement");
+    await page.click("#continueBtn");
+    await page.click("#submitFilingBtn");
+    await expect(page.locator('#failureDetail [data-part="sent"]')).toHaveText(
+      "Companies House holds the change in an open transaction. It has not been filed.",
+    );
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted", { timeout: 15000 });
+  });
 });

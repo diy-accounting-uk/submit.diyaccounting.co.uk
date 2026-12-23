@@ -14,6 +14,7 @@
 const KEY_CODES = {
   Enter: { char: 13, key: 1280 },
   Tab: { char: 9, key: 1282 },
+  Delete: { char: 0, key: 1286 },
 };
 
 // A scene script names a cell the way a spreadsheet user reads it: SalesApr!A4, or
@@ -96,6 +97,27 @@ export async function formatAmounts(page, range) {
   await page.waitForTimeout(300);
 }
 
+// Empties a block of cells and keeps their formats, so a scene can type entries the workbook already
+// holds into the rows a person would find empty. GoToCell to a block on a sheet that is not showing
+// can end with its first cell alone selected, because the sheet's own cursor comes back after the
+// switch. So the cursor goes to the first cell, settles, and then selects the block on that sheet.
+export async function clearCells(page, range) {
+  const match = /^(.+)!([A-Z]{1,3}[0-9]{1,7}):([A-Z]{1,3}[0-9]{1,7})$/.exec(range);
+  if (!match) throw new Error(`"${range}" is not a block of cells like SalesApr!A4:F7`);
+  const [, sheet, from, to] = match;
+  const first = libreOfficeReference(`${sheet}!${from}`);
+  await goToCell(page, first);
+  await page.waitForTimeout(500);
+  if (to !== from) {
+    await goToCell(page, `${first}:${to}`);
+    await page.waitForTimeout(300);
+    const selected = await page.inputValue("#pos_window-input-address");
+    if (selected !== `${from}:${to}`) throw new Error(`clearing ${range}: the sheet has ${selected} selected`);
+  }
+  await page.evaluate(() => window.app.map.sendUnoCommand(".uno:ClearContents"));
+  await page.waitForTimeout(500);
+}
+
 // Hides each column of the sheet, so a crop over the columns either side of it shows them side by side.
 // The cursor visits each column and LibreOffice hides the column the cursor is in.
 export async function hideColumns(page, sheet, columns) {
@@ -112,7 +134,7 @@ export async function waitForWorkbook(page, { timeoutMs = 120000 } = {}) {
 }
 
 // Off camera, once per load: hides the "what's new" panel CODE shows on a first visit and the
-// "links to external content" toast a linked workbook raises, recalculates every formula
+// "links to external content" toast a linked workbook raises, its "send us your feedback" toast, recalculates every formula
 // (LibreOffice keeps an xlsx's cached values on load, so the package's month headers and tax
 // year label read the template's year until a hard recalculation), and turns off the spelling
 // underline. The toast's Allow cannot load a linked workbook, because Collabora opens each one
@@ -125,7 +147,7 @@ export async function prepareWorkbook(page) {
         if (panel.style.display !== "none") panel.style.display = "none";
       });
       document.querySelectorAll("#snackbar").forEach((toast) => {
-        if (toast.style.display !== "none" && /external content/i.test(toast.textContent)) toast.style.display = "none";
+        if (toast.style.display !== "none" && /external content|feedback/i.test(toast.textContent)) toast.style.display = "none";
       });
     };
     hide();
@@ -194,6 +216,14 @@ export async function pressKey(page, name) {
     window.app.socket.sendMessage(`key type=input char=${char} key=${key}`);
     window.app.socket.sendMessage(`key type=up char=0 key=${key}`);
   }, code);
+}
+
+// Refuses the word that LibreOffice's AutoInput offers for the text just typed: "Suppliers" under a
+// column headed "Suppliers paid" would else become the heading. The offer is the selected end of the
+// text, which Delete removes; with no offer, Delete at the end of the text changes nothing.
+// Collabora has no command that turns AutoInput off.
+export async function refuseCompletion(page) {
+  await pressKey(page, "Delete");
 }
 
 // Presses Tab or Enter and waits until the address box names another cell, so the next command

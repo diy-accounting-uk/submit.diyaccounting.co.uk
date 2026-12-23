@@ -33,7 +33,7 @@ const isoDay = (value) => (/^\d{4}-\d{2}-\d{2}/.test(value ?? "") ? value.slice(
 
 /** The address of a DIYA-GL page under /accounting/. */
 export function accountingHref(product, parameters) {
-  return `/accounting/${product}.html?${new URLSearchParams(parameters)}`;
+  return `/accounting/${encodeURIComponent(product)}.html?${new URLSearchParams(parameters)}`;
 }
 
 function accountCopy(book) {

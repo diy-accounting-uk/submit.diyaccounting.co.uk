@@ -19,7 +19,11 @@ import {
   getHeader,
 } from "../lib/httpResponseHelper.js";
 import { validateEnv } from "../lib/env.js";
-import { processSqsRecords } from "../lib/sqsWorkerHelper.js";
+import { refuseOversizedBody } from "../lib/requestBodyLimit.js";
+import { isRetriedByQueue, processSqsRecords } from "../lib/sqsWorkerHelper.js";
+import { FilingOutcomeUnknownError, filingAcceptedAt, wasFilingUnanswered } from "./hmrcFiling.js";
+import { polledFiling } from "./hmrcFilingOutcome.js";
+import { processFiling, sendFiling } from "./hmrcFilingSend.js";
 import {
   UnauthorizedTokenError,
   validateHmrcAccessToken,
@@ -42,7 +46,6 @@ import { loadCatalogFromRoot, isActivityListedInEnvironment } from "./productCat
 import { isValidNino, isValidTaxYear } from "../lib/hmrcValidation.js";
 import * as asyncApiServices from "./asyncApiServices.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "./filedReceipt.js";
 import { filedAnswer } from "./filedAnswer.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../lib/buildFraudHeaders.js";
 import { initializeSalt } from "./subHasher.js";
@@ -51,7 +54,6 @@ import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js
 const logger = createLogger({ source: "app/services/itsaAddOnRequest.js" });
 
 const MAX_WAIT_MS = 25000;
-const RETRYABLE_HMRC_STATUSES = [429, 503, 504];
 const COMMON_ENV = ["HMRC_BASE_URI", "HMRC_SANDBOX_BASE_URI", "BUNDLE_DYNAMODB_TABLE_NAME", "HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME"];
 
 /**
@@ -107,20 +109,43 @@ function serializable(hmrcResponse) {
   };
 }
 
+// Before a create goes a second time, after a try with no answer: a read of what HMRC holds. HMRC has no code for a
+// second one of these, and the read cannot say which send made what it shows, so a likely match stops the send with
+// the outcome not known, and only a list without one lets it go.
+async function refuseSecondCreate({ path, mayHold }, read) {
+  let held;
+  try {
+    held = await read(path);
+  } catch (error) {
+    logger.warn({ message: "Could not read what HMRC holds before a second create", errorName: error.name });
+    throw new FilingOutcomeUnknownError({ reason: "HMRC did not say what it holds after a try with no answer", retryable: true });
+  }
+  if (!held.ok && held.status !== 404) {
+    const reason = `HMRC answered ${held.status} to a read of what it holds after a try with no answer`;
+    throw new FilingOutcomeUnknownError({ reason, retryable: isRetriedByQueue(held.status) });
+  }
+  if (held.ok && mayHold(held.data)) {
+    throw new FilingOutcomeUnknownError({ reason: "HMRC holds one like it after a try with no answer", retryable: false });
+  }
+}
+
 /**
- * One call to an add-on API, made the same way from the ingest handler and the worker.
+ * One call to an add-on API, made the same way from the ingest handler and the worker, which give it to
+ * sendFiling to keep the receipt of a write.
  * @param {object} payload - the request as the ingest handler queued it
  * @param {object} call
  * @param {"GET"|"POST"|"PUT"|"DELETE"} call.method
  * @param {string} call.path - HMRC's path, starting /individuals/
  * @param {string} call.version - the API version HMRC's Accept header names, e.g. "3.0"
  * @param {object} [call.body] - the JSON a write sends
+ * @param {(held: object) => boolean} [call.mayHold] - for a create that HMRC takes twice: whether HMRC's answer to a GET of the
+ *   same path may show this one
  * @param {string} call.event - the activity event a success publishes
  * @param {string} [call.receiptKind] - for a write, the kind its submission record carries
  * @param {boolean} [call.suspendTemporalValidations] - asks HMRC's sandbox to take a write for a tax year that has not ended; production ignores it
- * @returns {Promise<{hmrcResponse: object, data: object|null}>}
+ * @returns {Promise<{result: {hmrcResponse: object, data: object|null}, userSub: string, receiptKind?: string, receipt?: object}>}
  */
-export async function callAddOnApi(payload, { method, path, version, body, event, receiptKind, suspendTemporalValidations }) {
+export async function callAddOnApi(payload, { method, path, version, body, mayHold, event, receiptKind, suspendTemporalValidations }) {
   const { hmrcAccessToken, govClientHeaders, testScenario, hmrcAccount, userSub, requestId, traceparent, correlationId } = payload;
   if (hmrcAccount === "synthetic" && payload.runFraudPreventionHeaderValidation) {
     try {
@@ -133,7 +158,7 @@ export async function callAddOnApi(payload, { method, path, version, body, event
   /* v8 ignore start */
   if (testScenario === "SUBMIT_HMRC_API_HTTP_500" || testScenario === "SUBMIT_HMRC_API_HTTP_503") {
     logger.error({ message: `Simulated HMRC failure for testing scenario: ${testScenario}` });
-    return { hmrcResponse: { ok: false, status: testScenario.endsWith("500") ? 500 : 503, headers: {} }, data: null };
+    return { result: { hmrcResponse: { ok: false, status: testScenario.endsWith("500") ? 500 : 503, headers: {} }, data: null }, userSub };
   }
   /* v8 ignore stop */
 
@@ -146,6 +171,11 @@ export async function callAddOnApi(payload, { method, path, version, body, event
     data = hmrcResponse.data;
   } else {
     const base = hmrcAccount === "synthetic" ? process.env.HMRC_SANDBOX_BASE_URI : process.env.HMRC_BASE_URI;
+    if (mayHold && wasFilingUnanswered(method, `${base}${path}`)) {
+      await refuseSecondCreate({ path, mayHold }, (listPath) =>
+        hmrcHttpGet(listPath, headers, govClientHeaders, testScenario, hmrcAccount, {}, userSub),
+      );
+    }
     const write = { POST: hmrcHttpPost, PUT: hmrcHttpPut, DELETE: hmrcHttpDelete }[method];
     const result =
       method === "DELETE"
@@ -157,13 +187,17 @@ export async function callAddOnApi(payload, { method, path, version, body, event
   }
 
   const answer = serializable(hmrcResponse);
-  if (!answer.ok) return { hmrcResponse: answer, data: null };
+  if (!answer.ok) return { result: { hmrcResponse: answer, data: null }, userSub };
 
-  if (receiptKind && userSub) {
-    const receiptId = [new Date().toISOString(), receiptKind, payload.taxYear].filter(Boolean).join("-");
-    await recordFiledReceipt({
-      userSub,
-      receiptId,
+  await publishActivityEvent({ event, summary: `${event} (${method})`, userSub });
+  const result = { hmrcResponse: answer, data };
+  if (!receiptKind || !userSub) return { result, userSub };
+  return {
+    result,
+    userSub,
+    receiptKind,
+    receipt: {
+      receiptId: [filingAcceptedAt() ?? new Date().toISOString(), receiptKind, payload.taxYear].filter(Boolean).join("-"),
       receipt: {
         request: body ?? null,
         response: data,
@@ -172,13 +206,15 @@ export async function callAddOnApi(payload, { method, path, version, body, event
         correlationId: answer.headers["x-correlationid"] ?? null,
       },
       actor: resolveActorClass(),
-      receiptKind,
       synthetic: hmrcAccount === "synthetic",
-    });
-    data = filedAnswer(data, { hmrcResponse: answer, receiptId });
-  }
-  await publishActivityEvent({ event, summary: `${event} (${method})`, userSub });
-  return { hmrcResponse: answer, data };
+    },
+  };
+}
+
+// The answer to the page: HMRC's data, and for a filing its reference and receipt.
+function addOnAnswer(result) {
+  const isFiling = Boolean(result?.receiptId || result?.receiptMissing);
+  return isFiling ? filedAnswer(result.data, result) : (result?.data ?? null);
 }
 
 function hmrcFailureResponse(request, hmrcAccessToken, hmrcResponse, responseHeaders) {
@@ -202,13 +238,19 @@ function hmrcFailureResponse(request, hmrcAccessToken, hmrcResponse, responseHea
   return http500ServerErrorFromHmrcResponse(request, hmrcResponse, responseHeaders);
 }
 
+function answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken }) {
+  if (result?.hmrcResponse && !result.hmrcResponse.ok)
+    return hmrcFailureResponse(request, hmrcAccessToken, result.hmrcResponse, responseHeaders);
+  return asyncApiServices.respond({ request, requestId, responseHeaders, data: addOnAnswer(result) });
+}
+
 /**
  * The ingest handler of one add-on route.
  * @param {object} route
  * @param {string} route.tableEnv - the environment variable naming the route's async-requests table
  * @param {(event: object, errorMessages: string[]) => object} route.extractParameters - the route's
  *   parameters, built on addOnParameters
- * @param {(payload: object) => Promise<{hmrcResponse: object, data: object|null}>} route.send - the route's HMRC call
+ * @param {(payload: object) => Promise<object>} route.send - the route's HMRC call
  * @param {string} [route.activityId] - the catalogue activity that must be listed in this environment; when it is not, the route answers 404
  * @returns {(event: object) => Promise<object>}
  */
@@ -218,7 +260,13 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
     await detectVendorPublicIp();
     validateEnv([...COMMON_ENV, tableEnv, "SQS_QUEUE_URL"]);
     const { request, requestId, traceparent, correlationId } = extractRequest(event);
+    const oversized = refuseOversizedBody(event, request);
+    if (oversized) return oversized;
     const tableName = process.env[tableEnv];
+
+    // A poll of a read may ask HMRC again; a poll of a write reads its stored request.
+    const polled = event?.requestContext?.http?.method === "GET" ? null : await polledFiling({ event, request, requestId, tableName });
+    if (polled) return polled.answer ?? answerOfResult({ result: polled.result, request, requestId, responseHeaders: {} });
 
     if (activityId) {
       const activity = loadCatalogFromRoot().activities.find((candidate) => candidate.id === activityId);
@@ -291,7 +339,7 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
       else if (persisted?.status === "failed") throw asyncApiServices.storedFailureError(persisted.data);
       else if (!persisted) {
         result = await asyncApiServices.initiateProcessing({
-          processor: send,
+          processor: (queued) => sendFiling({ send: () => send(queued) }),
           userId: userSub,
           requestId,
           traceparent,
@@ -321,9 +369,7 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
       }
     }
 
-    if (result?.hmrcResponse && !result.hmrcResponse.ok)
-      return hmrcFailureResponse(request, hmrcAccessToken, result.hmrcResponse, responseHeaders);
-    return asyncApiServices.respond({ request, requestId, responseHeaders, data: result ? result.data : null });
+    return answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken });
   };
 }
 
@@ -332,7 +378,7 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
  * temporary HMRC failure through the queue, and records any other answer for the ingest handler.
  * @param {object} route
  * @param {string} route.tableEnv
- * @param {(payload: object) => Promise<{hmrcResponse: object, data: object|null}>} route.send
+ * @param {(payload: object) => Promise<object>} route.send
  * @returns {(event: object) => Promise<object>}
  */
 export function addOnWorkerHandler({ tableEnv, send }) {
@@ -342,12 +388,9 @@ export function addOnWorkerHandler({ tableEnv, send }) {
       requiredEnv: [...COMMON_ENV, tableEnv],
       logger,
       errorPolicy: "classify",
+      filingTableName: asyncRequestsTableName,
       processRecord: async (payload, { userId: userSub, requestId }) => {
-        const result = await send(payload);
-        if (!result.hmrcResponse.ok && RETRYABLE_HMRC_STATUSES.includes(result.hmrcResponse.status)) {
-          throw new Error(`HMRC temporary error ${result.hmrcResponse.status}`);
-        }
-        await asyncApiServices.complete({ asyncRequestsTableName, requestId, userSub, result });
+        await processFiling({ asyncRequestsTableName, requestId, userSub, send: () => send(payload) });
       },
       onTerminalError: async (error, { userId: userSub, requestId }) => {
         await asyncApiServices.error({ asyncRequestsTableName, requestId, userSub, error });

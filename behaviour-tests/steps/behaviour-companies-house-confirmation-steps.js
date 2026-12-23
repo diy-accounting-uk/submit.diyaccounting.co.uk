@@ -255,8 +255,11 @@ export async function payAndSubmitViaSimulatorCheckout(
 ) {
   await test.step("The user pays the confirmation statement fee via the simulator checkout and resumes the filing", async () => {
     await resetConfirmationStatementCharge(page, companyNumber, reviewDate);
-    await loggedClick(page, "#submitFilingBtn", "Starting the checkout for the confirmation statement fee", { screenshotPath });
-    await page.waitForURL(/checkout=success/, { timeout: 30000 });
+    // The page takes checkout=success out of its address as it resumes, so the wait starts before the click.
+    await Promise.all([
+      page.waitForURL(/checkout=success/, { timeout: 30000 }),
+      loggedClick(page, "#submitFilingBtn", "Starting the checkout for the confirmation statement fee", { screenshotPath }),
+    ]);
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-checkout-returned.png`, readerView: true });
 
     await expect(page.locator("#authView")).toBeVisible({ timeout: 15000 });

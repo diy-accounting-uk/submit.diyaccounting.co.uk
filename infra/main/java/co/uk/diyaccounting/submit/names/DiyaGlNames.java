@@ -102,7 +102,7 @@ public class DiyaGlNames {
 
     public DiyaGlNames(SubmitSharedNames.SubmitSharedNamesProps props, SubmitSharedNames root) {
 
-        // DIYA-GL List GET Lambda (DIYA-GL JWT auth, scoped to the DIYA-GL app client)
+        // DIYA-GL List GET Lambda (DIYA-GL JWT auth: the main and MCP app clients)
         this.diyaGlListGetLambdaHttpMethod = HttpMethod.GET;
         this.diyaGlListGetLambdaUrlPath = "/api/v1/diya-gl";
         this.diyaGlListGetBooksUrlPath = "/api/v1/books";

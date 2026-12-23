@@ -22,6 +22,7 @@ import {
   toolCards,
   comparisonTools,
   yearPence,
+  renderFilingPage,
   renderFilingPages,
   renderCt600ScopePages,
   TASK_PAGE_VIDEO_ACTIVITIES,
@@ -92,8 +93,29 @@ describe("filing pages", () => {
 
   test("the VAT page says its pictures come from a practice run with made-up records and the other pages do not", () => {
     const note = "These pictures come from a practice run with made-up records. Your screen shows your own periods and figures.";
-    expect(read("web/public/vat-return-from-a-spreadsheet.html")).toContain(note);
+    expect(read("web/public/vat-return-from-a-spreadsheet.html").replace(/\s+/g, " ")).toContain(note);
     expect(read("web/public/micro-entity-accounts.html")).not.toContain("practice run");
+  });
+
+  test("the VAT page's first step drops a DIY Accounting package, with a picture of each package, and the own spreadsheet is the second route", () => {
+    const html = read("web/public/vat-return-from-a-spreadsheet.html").replace(/\s+/g, " ");
+    const [, packageRoute, ownRoute] = html.split(/<h2 id="from-(?:a-diy-accounting-package|your-own-spreadsheet)">/);
+    const firstStep = packageRoute.split('<li class="guide-step"')[1];
+    expect(firstStep).toContain('<h3 class="guide-step-title">Drop your package on the VAT form</h3>');
+    expect(firstStep).toContain("videos/vat-from-excel-self-employed/import-package-2.webp");
+    expect(firstStep).toContain("videos/vat-from-excel-company/import-package-3.webp");
+    expect(packageRoute.split('<li class="guide-step"')[2]).toContain('<h3 class="guide-step-title">Check the nine boxes</h3>');
+    expect(packageRoute).toContain('href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing"');
+    expect(packageRoute).toContain('href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat"');
+    expect(ownRoute).toContain("Choose the cell that holds box 1");
+  });
+
+  test("a route step that names a walkthrough step the video does not hold stops the build", () => {
+    const page = pages.find((candidate) => candidate.file === "vat-return-from-a-spreadsheet.html");
+    const route = { ...page.route[0], steps: [{ video: "vat-from-excel-company", scene: "import-package", step: 99 }] };
+    expect(() => renderFilingPage({ ...page, route: [route] }, pages, catalog, loadManifest(), loadSources())).toThrow(
+      "vat-from-excel-company has no walkthrough step import-package 99",
+    );
   });
 
   test("the VAT page leads with the import of the customer's records file and gives no step that types a box", () => {
@@ -101,7 +123,6 @@ describe("filing pages", () => {
     expect(html).toContain(
       "On the VAT form you choose that file, Submit takes the nine figures from it, and you check them before you file.",
     );
-    expect(html).toContain('<h3 class="guide-step-title">Drop your spreadsheet</h3>');
     expect(html).not.toMatch(/guide-caption">\s*Enter box/);
     expect(html).not.toMatch(/work out the boxes|enter the figures/i);
   });

@@ -51,7 +51,9 @@ describe("web/public/lib/analytics.js", () => {
       getItem: vi.fn(() => null),
     };
 
-    global.location = { search: "" };
+    global.location = { search: "", href: "https://submit.diyaccounting.co.uk/" };
+    global.history = { pushState: vi.fn(), replaceState: vi.fn() };
+    global.addEventListener = vi.fn();
 
     // Node defines a getter-only global.navigator; vi.stubGlobal replaces it safely for the test.
     vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15" });
@@ -64,6 +66,7 @@ describe("web/public/lib/analytics.js", () => {
         appendChild: vi.fn((el) => headScripts.push(el)),
       },
       createElement: vi.fn(() => ({ async: false, src: "" })),
+      referrer: "",
     };
 
     // The script assigns to bare `dataLayer` (relying on `window === globalThis`, true in a
@@ -122,6 +125,51 @@ describe("web/public/lib/analytics.js", () => {
     });
   });
 
+  describe("the address it measures", () => {
+    const settings = () => Array.from(global.dataLayer).filter((entry) => entry[0] === "set" && typeof entry[1] === "object");
+
+    it("keeps the path, the campaign tags and the advertising click ids, and drops every other parameter and the hash", () => {
+      global.location.href =
+        "https://submit.diyaccounting.co.uk/accounting/?open=book-1&vrn=123456789&utm_source=news&utm_id=7&gclid=g1&gbraid=b1&wbraid=w1&msclkid=m1&code=pass&state=s&next=%2Fdue.html#books=abc";
+      global.document.referrer = "https://submit.diyaccounting.co.uk/auth/loginWithCognitoCallback.html?code=oauth&state=s1#x";
+      eval(scriptContent);
+
+      expect(settings()[0][1]).toEqual({
+        page_location: "https://submit.diyaccounting.co.uk/accounting/?utm_source=news&utm_id=7&gclid=g1&gbraid=b1&wbraid=w1&msclkid=m1",
+        page_referrer: "https://submit.diyaccounting.co.uk/auth/loginWithCognitoCallback.html",
+      });
+      expect(global.document.referrer).toBe("https://submit.diyaccounting.co.uk/auth/loginWithCognitoCallback.html");
+    });
+
+    it("sets the address before the first config, and leaves an empty referrer empty", async () => {
+      eval(scriptContent);
+      acceptBannerThenFire();
+      await flushPromises();
+
+      const kinds = Array.from(global.dataLayer).map((entry) =>
+        typeof entry[1] === "object" ? `${entry[0]}:${Object.keys(entry[1])[0]}` : entry[0],
+      );
+      expect(kinds.indexOf("set:page_location")).toBeLessThan(kinds.indexOf("config"));
+      expect(global.document.referrer).toBe("");
+    });
+
+    it("measures a changed address with the last one as its referrer, and not a change that only drops a value", () => {
+      global.location.href = "https://submit.diyaccounting.co.uk/companies-house/companySearch.html?companyNumber=06846849";
+      const changeTo = (href) => () => (global.location.href = `https://submit.diyaccounting.co.uk${href}`);
+      global.history.replaceState = vi.fn(changeTo("/companies-house/companySearch.html"));
+      global.history.pushState = vi.fn(changeTo("/companies-house/company/06846849?tab=1"));
+      eval(scriptContent);
+
+      global.history.replaceState({}, "", "ignored");
+      expect(settings()).toHaveLength(1);
+      global.history.pushState({}, "", "ignored");
+      expect(settings()[1][1]).toEqual({
+        page_location: "https://submit.diyaccounting.co.uk/companies-house/company/06846849",
+        page_referrer: "https://submit.diyaccounting.co.uk/companies-house/companySearch.html",
+      });
+    });
+  });
+
   describe("Microsoft Advertising UET", () => {
     beforeEach(() => {
       fetchResponseText = "GA4_MEASUREMENT_ID=G-TESTMEASURE\nUET_TAG_ID=187012345\n";
@@ -154,8 +202,8 @@ describe("web/public/lib/analytics.js", () => {
         this.push = vi.fn();
       };
       uetScript.onload();
-      expect(options).toMatchObject({ ti: "187012345", enableAutoSpaTracking: true, q: queued });
-      expect(global.uetq.push).toHaveBeenCalledWith("pageLoad");
+      expect(options).toEqual({ ti: "187012345", q: queued });
+      expect(global.uetq.push).toHaveBeenCalledWith("event", "page_view", { page_location: "https://submit.diyaccounting.co.uk/" });
     });
 
     it("does not load bat.js when the tag id is blank", async () => {

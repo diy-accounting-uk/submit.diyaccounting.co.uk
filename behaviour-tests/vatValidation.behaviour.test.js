@@ -23,7 +23,7 @@ import {
 import { consentToDataCollection, goToHomePage, goToHomePageExpectNotLoggedIn } from "./steps/behaviour-steps.js";
 import { clickLogIn, loginWithCognitoOrMockAuth, verifyLoggedInStatus } from "./steps/behaviour-login-steps.js";
 import { ensureBundlePresent, goToBundlesPage } from "./steps/behaviour-bundle-steps.js";
-import { initSubmitVat, fillInVat9Box, submitFormVat } from "./steps/behaviour-hmrc-vat-steps.js";
+import { boxFigure, initSubmitVat, fillInVat9Box, submitFormVat } from "./steps/behaviour-hmrc-vat-steps.js";
 import { goToHmrcAuth, initHmrcAuth, fillInHmrcAuth, submitHmrcAuth, grantPermissionHmrcAuth } from "./steps/behaviour-hmrc-steps.js";
 
 dotenvConfigIfNotBlank({ path: ".env" });
@@ -131,7 +131,7 @@ async function openFormFilledFromBook(page, boxes) {
   await page.goto(linkOnOrigin(prepared.link, page.url()), { waitUntil: "domcontentloaded" });
   if (new URL(page.url()).hash.startsWith("#books=")) await page.reload({ waitUntil: "domcontentloaded" });
   for (const [boxId, wanted] of Object.entries(prepared.figures)) {
-    await expect.poll(async () => Number(await page.locator(`#${boxId}`).inputValue()), { message: `${boxId} from the book` }).toBe(wanted);
+    await expect.poll(() => boxFigure(page, boxId), { message: `${boxId} from the book` }).toBe(wanted);
   }
 }
 
@@ -143,8 +143,8 @@ test.describe("9-Box VAT Validation Error Tests", () => {
     await openFormFilledFromBook(page, generateValid9BoxData());
 
     for (const id of ["totalValueSalesExVAT", "totalValuePurchasesExVAT", "totalValueGoodsSuppliedExVAT", "totalAcquisitionsExVAT"]) {
-      const value = await page.locator(`#${id}`).inputValue();
-      expect(Number.isInteger(Number(value)), `${id} holds ${value}`).toBe(true);
+      const value = await boxFigure(page, id);
+      expect(Number.isInteger(value), `${id} holds ${value}`).toBe(true);
       expect(await page.locator(`#${id}`).evaluate((input) => input.checkValidity()), `${id} valid`).toBe(true);
     }
     const readOnly = await page.evaluate((ids) => ids.map((id) => document.getElementById(id).readOnly), BOX_FIELDS);
@@ -166,7 +166,7 @@ test.describe("9-Box VAT Validation Error Tests", () => {
       netVatDue: 400.0,
     });
 
-    await expect.poll(async () => Number(await page.locator("#netVatDue").inputValue())).toBe(400);
+    await expect(page.locator("#netVatDue")).toHaveValue("400.00");
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box5-nonnegative.png`, readerView: true });
   });
@@ -176,7 +176,7 @@ test.describe("9-Box VAT Validation Error Tests", () => {
 
     await openFormFilledFromBook(page, generateValid9BoxData());
 
-    await expect.poll(async () => Number(await page.locator("#totalVatDue").inputValue())).toBe(1200);
+    await expect(page.locator("#totalVatDue")).toHaveValue("1,200.00");
     expect(await page.locator("#totalVatDue").getAttribute("readonly")).not.toBeNull();
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box3-calculation.png`, readerView: true });

@@ -164,6 +164,15 @@
   --c-records-tint: #12302d;
   --c-scrim: rgb(0 0 0 / 0.72);
   --shadow-card: none;
+
+  --chart-1: #56b4e9;
+  --chart-2: #ff8a4c;
+  --chart-3: #3ed6a3;
+  --chart-4: #d2a6ff;
+  --chart-5: #f2c14e;
+  --chart-6: #8fd3ff;
+  --chart-7: #f0a6ca;
+  --chart-8: #b8bec9;
 }
 
 @media (max-width: 600px) {

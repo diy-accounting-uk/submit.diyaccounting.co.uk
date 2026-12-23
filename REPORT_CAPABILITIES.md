@@ -319,8 +319,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc) Renew the local TLS certificate by GitHub OIDC: use when the Let's Encrypt certificate for local.submit.diyaccounting.co.uk is within 30 days of expiry, or you want to prove that renewal works without an SSO session.
     - [OPS-38](#ops-38-run-the-weekly-compliance-test-check) Run the weekly compliance-test check: use when a compliance commitment's status needs re-checking, or a new commitment needs adding to compliance.toml.
     - [OPS-39](#ops-39-generate-a-software-bill-of-materials) Generate a software bill of materials: use when a dependency inventory of the shipped application is needed.
-    - [OPS-218](#ops-218-read-dmarc-aggregate-reports) Read DMARC aggregate reports: use when code must read a DMARC aggregate report from a received email, or decide whether a week of reports shows our own mail failing.
-    - [OPS-219](#ops-219-check-the-weeks-dmarc-reports) Check the week's DMARC reports: use when the weekly DMARC check needs a change, or a DMARC alarm fired and its weekly file must be read.
+    - [OPS-218](#ops-218-read-dmarc-aggregate-reports) Read DMARC aggregate reports: use when code must read a DMARC aggregate report from a received email, or decide whether a day of reports shows our own mail failing.
+    - [OPS-219](#ops-219-check-the-days-dmarc-reports) Check the day's DMARC reports: use when the daily DMARC check needs a change, or a DMARC alarm fired and its daily file must be read.
   - [Data protection and privacy](#data-protection-and-privacy-ops)
     - [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure) Delete a customer's data for GDPR erasure: use when a customer has exercised their GDPR right to erasure.
     - [OPS-41](#ops-41-export-a-customers-gdpr-subject-access-data) Export a customer's GDPR subject-access data: use when a customer has made a GDPR subject-access request.
@@ -361,6 +361,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site) Check every public video is embedded on the site: use when a video was published, replaced or deleted, or a new `publish.json` shipped, and every public channel video must still play from a page linked off videos.html.
     - [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video) Build the walkthrough panel under each video: use when a video was published or re-recorded and its page needs the scene screenshots, text and share links.
     - [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online) Record a real spreadsheet workbook in Collabora Online: use when a video needs a downloadable package's workbooks (the Basic Sole Trader workbook, the nine Self Employed workbooks) shown being filled in, with their own formulas working, and the saved package handed to a Submit page.
+    - [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson) Cut a course video into one video for each lesson: use when a course video (videos/course-*.json) has been recorded, and the course page needs each lesson as a video of its own.
+    - [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks) Take the ladder walkthrough's pictures from its workbooks: use when a guide page needs a still of each entry or result sheet of a ladder step's Excel workbooks, or the ladder workbooks are written again.
     - [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows) Generate WCAG accessibility compliance rows: use when WCAG manual and automated review results need turning into rows for the compliance dashboard.
     - [OPS-96](#ops-96-scan-pages-for-accessibility-violations) Scan pages for accessibility violations: use when a page set needs an axe-core accessibility scan or a WCAG 1.4.12 text-spacing check.
     - [OPS-97](#ops-97-compile-the-compliance-audit-report) Compile the compliance audit report: use when WCAG, fraud-header and VAT-logic test results need aggregating into one pass/fail compliance report.
@@ -642,7 +644,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SS-24](#ss-24-compile-the-redirect-engine) Compile the redirect engine: use when a URL on either site must redirect, or a site's redirects.toml has changed.
     - [SS-25](#ss-25-generate-sitemaps) Generate sitemaps: use when either site's sitemap.xml must reflect the current catalogue or knowledge base.
     - [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell) Serve the DIYA-GL product pages and shell: use when one of the four DIYA-GL product pages (bst, se, taxi, ltd) needs its page shell, views or per-product manifest changed.
-    - [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store) Save and load books locally and via Submit's cloud store: use when a DIYA-GL book must be saved to a download, autosaved in the browser, or signed in and saved to the reader's account.
+    - [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store) Save and load books locally and via Submit's cloud store: use when a DIYA-GL book must be saved to a download, autosaved in the browser, or saved to the reader's account in Submit.
     - [SS-28](#ss-28-store-books-in-google-drive) Store books in Google Drive: use when a reader wants a second, Google Drive-backed store for a DIYA-GL book, alongside Submit's cloud store.
     - [SS-29](#ss-29-serve-diya-gl-as-an-offline-pwa) Serve DIYA-GL as an offline PWA: use when a DIYA-GL page must keep working offline once it has been opened online, or the service worker's cache scope changes.
     - [SS-30](#ss-30-serve-the-holding-page-and-failover) Serve the holding page and failover: use when live spreadsheets.diyaccounting.co.uk traffic must move onto a maintenance page and back.
@@ -2314,10 +2316,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### BILL-58 Pass link landing page
 
 - **Use when:** a person opens a pass link and must see what the pass gives, redeem it with one click, and see the bundle that it added.
-- **Does:** pass.html reads `?pass=`, checks it with the public `GET /api/v1/pass`, and shows the bundle, its passSummary from submit.catalogue.toml, its tokens and its end date. "Redeem pass" posts to `/api/v1/pass`, and the server decides: an account that holds the bundle on terms at least as good gets the already_held state from the answer, and a pass that would give better terms replaces the held bundle. A signed-out click stores `postLoginRedirect` and `passAddOnReturn` in sessionStorage and goes to the sign-in page. A link from an activity page adds `next=<path>`; a path on this site becomes the "Continue" button of the redeemed state, and the page never follows it without a click. "Sign out and use another account" stores the pass link in `passReturnAfterSignOut`, and signed-out.html forwards to it once. On return the page posts once when `passAddOnReturn` equals the code in the URL, and never posts on load without that flag. The result for the code stays in sessionStorage, so a reload makes no call. Each refusal reason has one sentence and one next step. bundles.html with `?pass=` forwards here.
+- **Does:** pass.html reads `?pass=`, checks it with the public `GET /api/v1/pass`, and shows the bundle, its passSummary from submit.catalogue.toml, its tokens and its end date. "Redeem pass" posts to `/api/v1/pass`, and the server decides: an account that holds the bundle on terms at least as good gets the already_held state from the answer, and a pass that would give better terms replaces the held bundle. A signed-out click stores `postLoginRedirect` and `passAddOnReturn` in sessionStorage and goes to the sign-in page. A link from an activity page or from Bundles adds `next=<path>`; the path of a page that the catalogue lists becomes the "Continue" button of the redeemed and already_held states when the bundle opens that page (web/public/lib/next-form.js), the link to Bundles carries it on, and the page never follows it without a click. "Sign out and use another account" stores the pass link in `passReturnAfterSignOut`, and signed-out.html forwards to it once. On return the page posts once when `passAddOnReturn` equals the code in the URL, and never posts on load without that flag. The result for the code stays in sessionStorage, so a reload makes no call. Each refusal reason has one sentence and one next step. bundles.html with `?pass=` forwards here.
 - **Run:** open `/pass.html?pass=<code>`; `npx playwright test --project=browser-tests web/browser-tests/pass.browser.test.js`
 - **Entry:** `web/public/pass.page.js`
-- **Files:** web/public/pass.html, web/public/pass.page.js, web/public/widgets/pass-redeemer.js, web/public/auth/signed-out.page.js, web/public/css/pass-page.css, web/browser-tests/pass.browser.test.js
+- **Files:** web/public/pass.html, web/public/pass.page.js, web/public/widgets/pass-redeemer.js, web/public/lib/next-form.js, web/public/auth/signed-out.page.js, web/public/css/pass-page.css, web/browser-tests/pass.browser.test.js
 - **Keywords:** pass link, pass landing, redeem pass, pass.html, passAddOnReturn, passSummary
 - **Related:** BILL-08, BILL-10
 
@@ -2806,9 +2808,9 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [Deploy pipeline](#deploy-pipeline-ops): [OPS-01](#ops-01-cancel-superseded-push-triggered-deploys) Cancel superseded push-triggered deploys · [OPS-02](#ops-02-derive-environment-and-deployment-names-from-a-branch) Derive environment and deployment names from a branch · [OPS-03](#ops-03-look-up-aws-resources-by-domain-convention) Look up AWS resources by domain convention · [OPS-04](#ops-04-update-route53cloudfront-origins-for-a-domain) Update Route53/CloudFront origins for a domain · [OPS-05](#ops-05-promote-a-ci-deployment-to-the-ci-apex) Promote a CI deployment to the CI apex · [OPS-06](#ops-06-run-the-full-deployment-pipeline) Run the full deployment pipeline · [OPS-07](#ops-07-lean-deploy-app-code-to-lambda-and-s3) Lean-deploy app code to Lambda and S3 · [OPS-08](#ops-08-deploy-a-single-cdk-stack-on-demand) Deploy a single CDK stack on demand · [OPS-09](#ops-09-deploy-environment-stacks-and-populate-secrets) Deploy environment stacks and populate secrets · [OPS-156](#ops-156-build-an-environment-image-and-deploy-one-environment-stack) Build an environment image and deploy one environment stack · [OPS-157](#ops-157-write-an-environments-secrets-into-aws-secrets-manager) Write an environment's secrets into AWS Secrets Manager · [OPS-182](#ops-182-provision-the-customer-email-sender) Provision the customer email sender · [OPS-131](#ops-131-serve-the-404-page-and-extensionless-paths-at-the-edge) Serve the 404 page and extensionless paths at the edge · [OPS-132](#ops-132-enable-dynamodb-pitr-on-deploy) Enable DynamoDB PITR on deploy · [OPS-133](#ops-133-serve-the-root-domain-holding-page) Serve the root-domain holding page · [OPS-134](#ops-134-monitor-github-actions-ci-from-the-cli) Monitor GitHub Actions CI from the CLI · [OPS-135](#ops-135-look-up-the-cloudfront-distribution-serving-an-origin) Look up the CloudFront distribution serving an origin · [OPS-136](#ops-136-retrieve-cloudformation-stack-outputs) Retrieve CloudFormation stack outputs · [OPS-137](#ops-137-export-cognito-users-for-reporting-or-backup) Export Cognito users for reporting or backup · [OPS-143](#ops-143-remove-unlisted-pages-from-the-published-sitemap) Remove unlisted pages from the published sitemap · [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment) Write the videos, the bundles and the home activity list into the deployed pages for the environment · [OPS-144](#ops-144-set-up-node-npm-dependencies-and-optionally-java-for-a-job) Set up Node, npm dependencies and optionally Java for a job · [OPS-145](#ops-145-assume-an-aws-role-by-oidc-with-an-optional-chained-deploy-role) Assume an AWS role by OIDC, with an optional chained deploy role · [OPS-147](#ops-147-deploy-the-application-stacks-of-a-deployment) Deploy the application stacks of a deployment · [OPS-148](#ops-148-stop-a-stack-deploy-when-one-resource-stalls-with-no-physical-id) Stop a stack deploy when one resource stalls with no physical id · [OPS-149](#ops-149-finish-a-deployment) Finish a deployment · [OPS-150](#ops-150-build-a-deployment) Build a deployment · [OPS-221](#ops-221-check-the-accounts-iam-role-headroom-before-a-deploy) Check the account's IAM role headroom before a deploy
 - [ci slot pool and sweep](#ci-slot-pool-and-sweep-ops): [OPS-10](#ops-10-claim-release-and-track-a-ci-deployment-slot) Claim, release and track a CI deployment slot · [OPS-11](#ops-11-queue-ci-branch-deploys-in-creation-order) Queue CI branch deploys in creation order · [OPS-12](#ops-12-clean-up-expired-test-users) Clean up expired test users · [OPS-13](#ops-13-auto-destroy-stale-ci-deployments) Auto-destroy stale CI deployments · [OPS-14](#ops-14-destroy-a-named-prod-deployment-on-demand) Destroy a named prod deployment on demand · [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks) Wait for a CI slot, then sweep stale stacks · [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves) Delete a deployment's app stacks in parallel waves · [OPS-15](#ops-15-serialize-lane-test-user-rotation-jobs) Serialize lane test-user rotation jobs · [OPS-16](#ops-16-run-dynamodb-data-migrations) Run DynamoDB data migrations
 - [Alarms, triage and probes](#alarms-triage-and-probes-ops): [OPS-17](#ops-17-redact-and-gate-unattended-agent-output-before-publishing) Redact and gate unattended-agent output before publishing · [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone) Alarm when the image of the live deployment is gone · [OPS-18](#ops-18-run-alarm-triage) Run alarm triage · [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows) Kill-switch to stop unattended agent workflows · [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths) Enforce daily run budgets for agent paths · [OPS-21](#ops-21-auto-close-resolved-alarm-issues) Auto-close resolved alarm issues · [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope) Verify a triage draft-PR stays in scope · [OPS-23](#ops-23-raise-an-issue-from-a-probe-test-failure) Raise an issue from a probe-test failure · [OPS-24](#ops-24-gate-probes-on-the-main-apex-deploy) Gate probes on the main apex deploy · [OPS-25](#ops-25-record-dora-and-probe-metrics) Record DORA and probe metrics · [OPS-26](#ops-26-run-the-automated-test-suite-in-ci) Run the automated test suite in CI · [OPS-159](#ops-159-run-the-unit-system-and-browser-test-tiers-in-ci) Run the unit, system and browser test tiers in CI · [OPS-160](#ops-160-synth-the-cdk-app-for-the-ci-and-prod-environments-in-ci) Synth the CDK app for the ci and prod environments in CI · [OPS-161](#ops-161-run-the-simulator-proxy-and-exploratory-crawl-behaviour-tests-in-ci) Run the simulator, proxy and exploratory crawl behaviour tests in CI · [OPS-162](#ops-162-bundle-submitcss-at-publish-time) Bundle submit.css at publish time · [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily) Submit the declared sitemaps to Search Console daily · [OPS-197](#ops-197-check-the-runners-browser-install-in-one-job) Check the runner's browser install in one job · [OPS-27](#ops-27-run-probe-tests-against-deployed-environments) Run probe tests against deployed environments · [OPS-70](#ops-70-forward-operational-activity-events-to-telegram) Forward operational activity events to Telegram · [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms) Create GitHub issues from CloudWatch alarms · [OPS-185](#ops-185-open-private-github-issues-from-trusted-aws-and-companies-house-events) Open private GitHub issues from trusted AWS and Companies House events · [OPS-186](#ops-186-verify-a-trusted-event-issue-against-its-source-record) Verify a trusted-event issue against its source record · [OPS-187](#ops-187-check-a-trusted-event-issue-against-its-source-and-label-the-result) Check a trusted-event issue against its source and label the result · [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod) Prove the trusted event path on ci and prod · [OPS-191](#ops-191-render-the-operator-dashboard-without-a-browser-session) Render the operator dashboard without a browser session · [OPS-192](#ops-192-judge-the-operator-dashboard-each-night-and-write-the-report) Judge the operator dashboard each night and write the report · [OPS-193](#ops-193-review-the-operator-dashboard-each-night) Review the operator dashboard each night · [OPS-194](#ops-194-run-a-read-only-nova-agent) Run a read-only Nova agent · [OPS-195](#ops-195-replay-the-alarm-triage-prompt-over-invented-alarms) Replay the alarm triage prompt over invented alarms · [OPS-72](#ops-72-forward-bedrock-budget-alerts) Forward Bedrock budget alerts · [OPS-73](#ops-73-detect-404-scan-rate-attacks) Detect 404 scan-rate attacks · [OPS-74](#ops-74-detect-waf-blocked-scan-attacks) Detect WAF-blocked scan attacks · [OPS-75](#ops-75-run-nightly-security-lake-analysis) Run nightly Security Lake analysis · [OPS-76](#ops-76-gather-alarm-evidence-for-investigation) Gather alarm evidence for investigation · [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm) Look up the customer behind a submission-failure alarm · [OPS-77](#ops-77-silence-alarms-during-deployment-teardown) Silence alarms during deployment teardown · [OPS-78](#ops-78-verify-an-alarm-issues-claimed-transition) Verify an alarm issue's claimed transition · [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget) Track an alarm family's daily remedy budget · [OPS-80](#ops-80-build-aws-console-deep-links-for-operators) Build AWS console deep links for operators
-- [Security and compliance](#security-and-compliance-ops): [OPS-28](#ops-28-enforce-commit-identity-allowlist) Enforce commit identity allowlist · [OPS-29](#ops-29-verify-commit-signatures-on-pull-requests) Verify commit signatures on pull requests · [OPS-30](#ops-30-run-codeql-security-scanning) Run CodeQL security scanning · [OPS-32](#ops-32-detect-cloudformation-drift) Detect CloudFormation drift · [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants) Enforce workflow-to-workflow permission grants · [OPS-222](#ops-222-limit-the-size-of-tracked-code-files) Limit the size of tracked code files · [OPS-34](#ops-34-validate-github-actions-workflow-files) Validate GitHub Actions workflow files · [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state) Verify third-party console configuration against declared state · [OPS-36](#ops-36-configure-dependabot-dependency-updates) Configure Dependabot dependency updates · [OPS-37](#ops-37-check-https-certificate-expiry) Check HTTPS certificate expiry · [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc) Renew the local TLS certificate by GitHub OIDC · [OPS-38](#ops-38-run-the-weekly-compliance-test-check) Run the weekly compliance-test check · [OPS-39](#ops-39-generate-a-software-bill-of-materials) Generate a software bill of materials · [OPS-218](#ops-218-read-dmarc-aggregate-reports) Read DMARC aggregate reports · [OPS-219](#ops-219-check-the-weeks-dmarc-reports) Check the week's DMARC reports
+- [Security and compliance](#security-and-compliance-ops): [OPS-28](#ops-28-enforce-commit-identity-allowlist) Enforce commit identity allowlist · [OPS-29](#ops-29-verify-commit-signatures-on-pull-requests) Verify commit signatures on pull requests · [OPS-30](#ops-30-run-codeql-security-scanning) Run CodeQL security scanning · [OPS-32](#ops-32-detect-cloudformation-drift) Detect CloudFormation drift · [OPS-33](#ops-33-enforce-workflow-to-workflow-permission-grants) Enforce workflow-to-workflow permission grants · [OPS-222](#ops-222-limit-the-size-of-tracked-code-files) Limit the size of tracked code files · [OPS-34](#ops-34-validate-github-actions-workflow-files) Validate GitHub Actions workflow files · [OPS-35](#ops-35-verify-third-party-console-configuration-against-declared-state) Verify third-party console configuration against declared state · [OPS-36](#ops-36-configure-dependabot-dependency-updates) Configure Dependabot dependency updates · [OPS-37](#ops-37-check-https-certificate-expiry) Check HTTPS certificate expiry · [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc) Renew the local TLS certificate by GitHub OIDC · [OPS-38](#ops-38-run-the-weekly-compliance-test-check) Run the weekly compliance-test check · [OPS-39](#ops-39-generate-a-software-bill-of-materials) Generate a software bill of materials · [OPS-218](#ops-218-read-dmarc-aggregate-reports) Read DMARC aggregate reports · [OPS-219](#ops-219-check-the-days-dmarc-reports) Check the day's DMARC reports
 - [Data protection and privacy](#data-protection-and-privacy-ops): [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure) Delete a customer's data for GDPR erasure · [OPS-41](#ops-41-export-a-customers-gdpr-subject-access-data) Export a customer's GDPR subject-access data · [OPS-42](#ops-42-guide-icogdpr-compliance) Guide ICO/GDPR compliance · [OPS-43](#ops-43-rotate-stored-email-address-hashes) Rotate stored email-address hashes · [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data) Roll the MCP blob key without breaking sealed data · [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap) Replace a Google refresh token or OAuth client without a gap · [OPS-184](#ops-184-run-a-full-key-rotation-with-the-operator) Run a full key rotation with the operator · [OPS-44](#ops-44-hash-and-rotate-the-subject-id-salt) Hash and rotate the subject-ID salt · [OPS-165](#ops-165-check-every-secret-against-its-rotation-schedule) Check every secret against its rotation schedule · [OPS-215](#ops-215-list-every-github-secret-and-variable-in-the-readme) List every GitHub secret and variable in the README · [OPS-45](#ops-45-manage-aws-secrets-manager-entries-and-rotation-tags) Manage AWS Secrets Manager entries and rotation tags · [OPS-166](#ops-166-roll-one-secret-without-an-environment-deploy) Roll one secret without an environment deploy · [OPS-169](#ops-169-rotate-the-user-sub-hash-salt-and-re-key-every-store) Rotate the user sub hash salt and re-key every store · [OPS-196](#ops-196-clear-test-records-out-of-the-customer-tables) Clear test records out of the customer tables · [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds) Expire the test items a table already holds · [OPS-170](#ops-170-check-public-surfaces-for-keys-in-the-rotation-set) Check public surfaces for keys in the rotation set · [OPS-210](#ops-210-scan-every-repository-and-branch-for-secrets) Scan every repository and branch for secrets · [OPS-211](#ops-211-report-the-security-state-of-every-repository-in-one-ranked-report) Report the security state of every repository in one ranked report · [OPS-46](#ops-46-query-and-persist-per-consumer-security-state-records) Query and persist per-consumer security-state records · [OPS-47](#ops-47-check-fraud-prevention-header-record-freshness) Check fraud-prevention header record freshness · [OPS-212](#ops-212-check-the-listing-register-against-the-bundle-catalogue-monthly) Check the listing register against the bundle catalogue monthly · [OPS-214](#ops-214-write-llmstxt-llms-fulltxt-and-a-markdown-copy-of-each-page-into-the-deployed-web-root) Write llms.txt, llms-full.txt and a Markdown copy of each page into the deployed web root · [OPS-48](#ops-48-verify-backup-health-daily) Verify backup health daily · [OPS-49](#ops-49-request-a-site-or-holding-page-certificate) Request a site or holding-page certificate · [OPS-50](#ops-50-drill-and-test-pitr-database-restoration) Drill and test PITR database restoration
-- [Video, publishing and accessibility](#video-publishing-and-accessibility-ops): [OPS-51](#ops-51-publish-build-artifacts-and-documentation) Publish build artifacts and documentation · [OPS-52](#ops-52-auto-record-demo-videos-on-prod-deploy) Auto-record demo videos on prod deploy · [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly) Verify YouTube channel consistency weekly · [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys) Orchestrate demo-video recording journeys · [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video) Overlay pointer and caption cues on video · [OPS-90](#ops-90-encode-captured-video-frames-and-captions) Encode captured video frames and captions · [OPS-91](#ops-91-validate-video-scene-scripts-and-timing) Validate video scene scripts and timing · [OPS-92](#ops-92-redact-secrets-from-video-artefacts) Redact secrets from video artefacts · [OPS-93](#ops-93-publish-demo-videos-to-youtube) Publish demo videos to YouTube · [OPS-94](#ops-94-play-demo-videos-on-the-public-site) Play demo videos on the public site · [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site) Check every public video is embedded on the site · [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video) Build the walkthrough panel under each video · [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online) Record a real spreadsheet workbook in Collabora Online · [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows) Generate WCAG accessibility compliance rows · [OPS-96](#ops-96-scan-pages-for-accessibility-violations) Scan pages for accessibility violations · [OPS-97](#ops-97-compile-the-compliance-audit-report) Compile the compliance audit report
+- [Video, publishing and accessibility](#video-publishing-and-accessibility-ops): [OPS-51](#ops-51-publish-build-artifacts-and-documentation) Publish build artifacts and documentation · [OPS-52](#ops-52-auto-record-demo-videos-on-prod-deploy) Auto-record demo videos on prod deploy · [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly) Verify YouTube channel consistency weekly · [OPS-88](#ops-88-orchestrate-demo-video-recording-journeys) Orchestrate demo-video recording journeys · [OPS-89](#ops-89-overlay-pointer-and-caption-cues-on-video) Overlay pointer and caption cues on video · [OPS-90](#ops-90-encode-captured-video-frames-and-captions) Encode captured video frames and captions · [OPS-91](#ops-91-validate-video-scene-scripts-and-timing) Validate video scene scripts and timing · [OPS-92](#ops-92-redact-secrets-from-video-artefacts) Redact secrets from video artefacts · [OPS-93](#ops-93-publish-demo-videos-to-youtube) Publish demo videos to YouTube · [OPS-94](#ops-94-play-demo-videos-on-the-public-site) Play demo videos on the public site · [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site) Check every public video is embedded on the site · [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video) Build the walkthrough panel under each video · [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online) Record a real spreadsheet workbook in Collabora Online · [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson) Cut a course video into one video for each lesson · [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks) Take the ladder walkthrough's pictures from its workbooks · [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows) Generate WCAG accessibility compliance rows · [OPS-96](#ops-96-scan-pages-for-accessibility-violations) Scan pages for accessibility violations · [OPS-97](#ops-97-compile-the-compliance-audit-report) Compile the compliance audit report
 - [Agent workflows](#agent-workflows-ops): [OPS-54](#ops-54-define-specialized-claude-code-sub-agent-personas) Define specialized Claude Code sub-agent personas · [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup) Configure GitHub Copilot review and workspace setup · [OPS-56](#ops-56-structure-github-issues-prs-and-funding-links) Structure GitHub issues, PRs and funding links · [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator) Relay signed messages from cloud workers to the coordinator
 - [Environment and accounts](#environment-and-accounts-ops): [OPS-60](#ops-60-guide-github-repository-configuration) Guide GitHub repository configuration · [OPS-61](#ops-61-design-ci-branch-deploys-off-the-apex) Design CI branch deploys off the apex · [OPS-62](#ops-62-report-accessibility-penetration-testing) Report accessibility penetration testing · [OPS-64](#ops-64-runbook-information-security-operations) Runbook information-security operations · [OPS-65](#ops-65-document-security-policy-and-disclosure) Document security policy and disclosure · [OPS-66](#ops-66-create-an-hmrc-sandbox-test-user) Create an HMRC sandbox test user · [OPS-67](#ops-67-apply-google-cloud--ga4-infrastructure) Apply Google Cloud / GA4 infrastructure · [OPS-68](#ops-68-provision-and-assume-roles-for-test-user-provisioning) Provision and assume roles for test-user provisioning · [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials) Assume and clear local AWS deployment credentials · [OPS-103](#ops-103-bootstrap-a-new-aws-account-for-cdk) Bootstrap a new AWS account for CDK
 - [Shared runtime libraries](#shared-runtime-libraries-ops): [OPS-81](#ops-81-mask-and-redact-sensitive-data-from-logs) Mask and redact sensitive data from logs · [OPS-164](#ops-164-record-an-outbound-call-to-hmrc-companies-house-or-stripe) Record an outbound call to HMRC, Companies House or Stripe · [OPS-167](#ops-167-read-a-secrets-manager-secret-with-a-five-minute-cache-and-a-forced-refresh) Read a Secrets Manager secret with a five minute cache and a forced refresh · [OPS-82](#ops-82-provide-a-shared-dynamodb-client) Provide a shared DynamoDB client · [OPS-83](#ops-83-emit-cloudwatch-emf-metrics) Emit CloudWatch EMF metrics · [OPS-84](#ops-84-validate-required-environment-variables-at-startup) Validate required environment variables at startup · [OPS-85](#ops-85-obtain-and-use-github-app-api-tokens) Obtain and use GitHub App API tokens · [OPS-86](#ops-86-provide-structured-pii-redacting-logging) Provide structured PII-redacting logging · [OPS-87](#ops-87-process-sqs-message-batches-in-lambda-workers) Process SQS message batches in Lambda workers
@@ -2963,7 +2965,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-182 Provision the customer email sender
 
 - **Use when:** the SES identity, the DNS records for mail, the customer email queue or its workers need a change.
-- **Does:** EmailStack.java is an environment stack. It creates the SES domain identity with DKIM and a custom MAIL FROM domain, and the Route53 records through the root role. It also creates the request queue, the send worker and the bounce and complaint handler. For DMARC reports it creates the reports bucket, the weekly check Lambda with its Monday schedule and two alarms, and in prod the SES receipt rule set for rua@dmarc, its activation and the dmarc MX record.
+- **Does:** EmailStack.java is an environment stack. It creates the SES domain identity with DKIM and a custom MAIL FROM domain, and the Route53 records through the root role. It also creates the request queue, the send worker and the bounce and complaint handler. For DMARC reports it creates the reports bucket, the daily check Lambda with its schedule and two alarms, and in prod the SES receipt rule set for rua@dmarc, its activation and the dmarc MX record.
 - **Run:** no command; deploy-environment.yml runs its deploy-email job
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/EmailStack.java:EmailStack`
 - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/EmailStack.java, infra/main/java/co/uk/diyaccounting/submit/names/EmailNames.java, infra/test/java/co/uk/diyaccounting/submit/stacks/EmailStackTest.java
@@ -3683,7 +3685,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [OPS-38](#ops-38-run-the-weekly-compliance-test-check) Run the weekly compliance-test check
 - [OPS-39](#ops-39-generate-a-software-bill-of-materials) Generate a software bill of materials
 - [OPS-218](#ops-218-read-dmarc-aggregate-reports) Read DMARC aggregate reports
-- [OPS-219](#ops-219-check-the-weeks-dmarc-reports) Check the week's DMARC reports
+- [OPS-219](#ops-219-check-the-days-dmarc-reports) Check the day's DMARC reports
 <!-- /generated:group security-and-compliance-ops -->
 
 #### OPS-28 Enforce commit identity allowlist
@@ -3817,23 +3819,23 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### OPS-218 Read DMARC aggregate reports
 
-- **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a week of reports shows our own mail failing.
-- **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals the week: our mail failing DKIM, a new source that passes, and spoofs.
+- **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a day of reports shows our own mail failing.
+- **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size and on the markup), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals a run: our mail failing DKIM, a new source that passes, and spoofs. findingsOf groups those rows by sender for the operator notice.
 - **Run:** no command; see Does and Entry
-- **Entry:** `app/lib/dmarcReport.js:evaluateReports`
-- **Files:** app/lib/dmarcReport.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/fixtures/dmarc-aggregate/
+- **Entry:** `app/lib/dmarcReport.js:evaluateReports`; `app/lib/dmarcReport.js:findingsOf`
+- **Files:** app/lib/dmarcReport.js, app/lib/dmarcReportProcess.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/lib/dmarcReportProcess.test.js, app/unit-tests/fixtures/dmarc-aggregate/
 - **Keywords:** dmarc, aggregate report, rua, dkim, spf, alignment, spoof, google workspace, amazon ses
 - **Related:** OPS-182, OPS-219
 
-#### OPS-219 Check the week's DMARC reports
+#### OPS-219 Check the day's DMARC reports
 
-- **Use when:** the weekly DMARC check needs a change, or a DMARC alarm fired and its weekly file must be read.
-- **Does:** dmarcWeeklyCheck.js runs every Monday from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix in the 7 UTC days before the run's day, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes weekly/<run date>.json with the rows that raise an alarm, the spoof sources and the emails it could not read, among them any whose sender SES did not authenticate.
-- **Run:** no command; EmailStack's weekly schedule invokes it
-- **Entry:** `app/functions/ops/dmarcWeeklyCheck.js:handler`
-- **Files:** app/functions/ops/dmarcWeeklyCheck.js, app/unit-tests/functions/dmarcWeeklyCheck.test.js
-- **Keywords:** dmarc, weekly check, aggregate report, s3, emf, alarm, our mail failing, new passing source
-- **Related:** OPS-182, OPS-218
+- **Use when:** the daily DMARC check needs a change, or a DMARC alarm fired and its daily file must be read.
+- **Does:** dmarcDailyCheck.js runs every morning from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix the UTC day before, and any that no earlier run read, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes daily/<run date>.json with the rows that raise an alarm, the spoof sources and each email it could not read, with the virus verdict and the sender SES authenticated. When it finds a failure or could not read an email, it asks for one operator notice with the facts. When S3 does not give an email, or the time runs out, it writes daily/<run date>.incomplete.json in place of that file and fails, and the next run reads the same time again.
+- **Run:** no command; EmailStack's daily schedule invokes it
+- **Entry:** `app/functions/ops/dmarcDailyCheck.js:handler`
+- **Files:** app/functions/ops/dmarcDailyCheck.js, app/unit-tests/functions/dmarcDailyCheck.test.js
+- **Keywords:** dmarc, daily check, aggregate report, s3, emf, alarm, our mail failing, new passing source
+- **Related:** OPS-182, OPS-218, SITE-27
 
 ### Data protection and privacy (OPS)
 
@@ -4131,6 +4133,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site) Check every public video is embedded on the site
 - [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video) Build the walkthrough panel under each video
 - [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online) Record a real spreadsheet workbook in Collabora Online
+- [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson) Cut a course video into one video for each lesson
+- [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks) Take the ladder walkthrough's pictures from its workbooks
 - [OPS-95](#ops-95-generate-wcag-accessibility-compliance-rows) Generate WCAG accessibility compliance rows
 - [OPS-96](#ops-96-scan-pages-for-accessibility-violations) Scan pages for accessibility violations
 - [OPS-97](#ops-97-compile-the-compliance-audit-report) Compile the compliance audit report
@@ -4219,7 +4223,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** youtube-upload.js uploads a local video file to YouTube, unlisted or public. It reads title, description, tags, landing page, chapters, translations and caption file per video from videos/publish.json, documented in videos/PUBLISH.md, and uses selectPendingUploads to skip videos already published. Each description link to our sites carries utm_campaign=<the video's id>. --sync-metadata plans and writes the snippet and translations; --sync-channel plans and writes the channel description and the family playlists of infra/google/gcp/youtube.toml. youtube-chapters.mjs stores each video's chapters from its caption file. copy-videos-manifest.js keeps the video manifest in sync between source and destination directories.
 - **Run:** `npm run video:publish`; `npm run video:publish -- --public`; `npm run video:publish -- --check`; `node scripts/youtube-upload.js --sync-metadata`; `node scripts/youtube-upload.js --sync-channel`; `node scripts/youtube-chapters.mjs --check`; `npm run videos:manifest`; `npm run video:stale`; `npm run video:stale -- --dispatch`
 - **Entry:** `scripts/youtube-upload.js`; `scripts/youtube-chapters.mjs`; `scripts/copy-videos-manifest.js`; `scripts/video-stale.js`
-- **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUpload.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
+- **Files:** scripts/youtube-upload.js, scripts/youtube-chapters.mjs, scripts/lib/video/youtubeMetadata.js, scripts/video-stale.js, scripts/lib/video/pipelineVersion.js, app/unit-tests/video/pipelineVersion.test.js, app/unit-tests/scripts/youtubeUploads.test.js, app/unit-tests/scripts/youtubeTokens.test.js, app/unit-tests/scripts/youtubeStatusSync.test.js, app/unit-tests/scripts/youtubeMetadataSync.test.js, app/unit-tests/scripts/youtubeCaptions.test.js, app/unit-tests/scripts/youtubeChannelSync.test.js, app/unit-tests/scripts/youtubeThumbnails.test.js, app/unit-tests/video/youtubeMetadata.test.js, scripts/copy-videos-manifest.js, videos/PUBLISH.md, web/unit-tests/videos-manifest.test.js
 - **Keywords:** youtube upload, publish video, unlisted, public video, publish.json, video manifest, pipelineVersion, stale video, re-record, utm_campaign, youtube chapters, playlists, channel description, localizations
 - **Related:** OPS-88, OPS-94
 
@@ -4262,6 +4266,26 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Files:** scripts/collabora-sheet-host.js, scripts/lib/video/sheetHost.js, scripts/lib/video/packageZip.js, scripts/lib/video/collabora.js, scripts/lib/video/actions.js, videos/accounting-spreadsheet-profit.json, videos/vat-from-excel-self-employed.json, app/unit-tests/video/collaboraSheet.test.js, app/unit-tests/video/sheetHost.test.js, .github/workflows/video-capture.yml, _developers/DESIGN_SPREADSHEET_VIDEO.md
 - **Keywords:** collabora, libreoffice, xlsx, workbook, spreadsheet video, wopi, sole trader, self employed, package zip, excel
 - **Related:** OPS-93, OPS-139
+
+#### OPS-223 Cut a course video into one video for each lesson
+
+- **Use when:** a course video (videos/course-*.json) has been recorded, and the course page needs each lesson as a video of its own.
+- **Does:** video-lesson-parts.mjs reads a recording's timeline and its scene script, finds where each scene group with the same `lesson` starts and ends, and cuts the mp4 there. Each part has its own .vtt, timed from the part's start, and transcript, named by the lesson's anchor on the course page. parts.json lists the parts with each one's start in the full video. The recording itself is not changed.
+- **Run:** `npm run video:record -- course-h-618-3583 simulator`, then `node scripts/video-lesson-parts.mjs target/videos/course-h-618-3583`
+- **Entry:** `scripts/video-lesson-parts.mjs`
+- **Files:** scripts/video-lesson-parts.mjs, scripts/lib/video/chapters.js, scripts/lib/video/encode.js, scripts/lib/video/captions.js, scripts/lib/video/workbookCells.js, videos/course-h-618-3583.json, app/unit-tests/video/courseScripts.test.js, app/unit-tests/video/lessonParts.test.js
+- **Keywords:** course video, lesson, chapter, cut, split, part video, bookkeeping course, ladder workbook
+- **Related:** OPS-88, OPS-140
+
+#### OPS-224 Take the ladder walkthrough's pictures from its workbooks
+
+- **Use when:** a guide page needs a still of each entry or result sheet of a ladder step's Excel workbooks, or the ladder workbooks are written again.
+- **Does:** ladder-pictures.mjs opens a step's workbooks in Collabora Online through collabora-sheet-host.js. planShots reads the entries of the first month and the year-end month from the workbook. The run writes one WebP for each entry and result sheet. manifest.json names each picture's workbook, sheet, cells, typed values and totals. The run fails at its end when a recalculation changes a figure that the workbook was saved with.
+- **Run:** `node scripts/ladder-pictures.mjs --step L1`; `node scripts/ladder-pictures.mjs --step L4 --period first`
+- **Entry:** `scripts/ladder-pictures.mjs`; `scripts/lib/video/ladderShots.js:planShots`
+- **Files:** scripts/ladder-pictures.mjs, scripts/lib/video/ladderShots.js, scripts/lib/video/workbookSheets.js, videos/ladder/README.md, app/unit-tests/video/ladderPictures.test.js
+- **Keywords:** ladder, walkthrough, screenshots, stills, workbook, excel, collabora, webp, manifest, cheese shop
+- **Related:** OPS-140
 
 #### OPS-95 Generate WCAG accessibility compliance rows
 
@@ -5808,7 +5832,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** prepareVatReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts and prepareCompanyTaxReturn in mcp/lib/handoff-tools.js derive the figures again from the loaded book and build the link to the form with them in the URL fragment as "#books=<base64url JSON>", after a query that names the assistant as the campaign source ("?utm_source=<client kind>&utm_medium=mcp"). They file nothing and call no service; the fragment never reaches a server. prepareVatPayment answers what a return leaves to pay, the link to the VAT liabilities page and HMRC's bank details with the 9-digit VAT registration number as the reference; it pays nothing.
 - **Run:** no command; see Does and Entry
 - **Entry:** `mcp/lib/handoff-tools.js:prepareVatReturn`; `mcp/lib/handoff-tools.js:prepareVatPayment`; `mcp/lib/handoff-tools.js:prepareMicroEntityAccounts`; `mcp/lib/handoff-tools.js:prepareSmallCompanyAccounts`; `mcp/lib/handoff-tools.js:prepareCompanyTaxReturn`; `mcp/lib/handoff-tools.js:handoffLink`
-- **Files:** mcp/lib/handoff-tools.js, mcp/test/handoff-tools.test.js, mcp/lib/vat-payment-links.js, mcp/test/vat-payment.test.js, web/public/widgets/books-import.js
+- **Files:** mcp/lib/handoff-tools.js, mcp/test/handoff-tools.test.js, mcp/lib/vat-payment-links.js, mcp/test/vat-payment.test.js, web/public/widgets/handoff-arrival.js, web/public/widgets/books-import.js
 - **Keywords:** prepare_vat_return, prepare_micro_entity_accounts, prepare_small_company_accounts, prepare_company_tax_return, prepare_vat_payment, pay VAT, hand off, books fragment, form link, file in the browser
 - **Related:** MCP-05
 
@@ -7161,12 +7185,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### SS-27 Save and load books locally and via Submit's cloud store
 
-- **Use when:** a DIYA-GL book must be saved to a download, autosaved in the browser, or signed in and saved to the reader's account.
-- **Does:** save.js writes the current book as a diya-gl zip or JSON download through diya-gl-interchange.js. autosave.js keeps the working book in IndexedDB only, with no network call. cloud.js signs the reader into Submit's Cognito pool (a public OAuth client id set in cloud-config.js, the BooksUserPoolClientId output of Submit's IdentityStack) and calls Submit's four /api/v1/books routes (BILL-17..BILL-23), showing a choice card on any conflict rather than merging or overwriting silently.
+- **Use when:** a DIYA-GL book must be saved to a download, autosaved in the browser, or saved to the reader's account in Submit.
+- **Does:** save.js writes the current book as a diya-gl zip or JSON download through diya-gl-interchange.js. autosave.js keeps the working book in IndexedDB only, with no network call. cloud.js works only where Submit serves the pages, under its own /accounting/: it uses Submit's sign-in and calls Submit's four /api/v1/books routes (BILL-17..BILL-23), showing a choice card on any conflict rather than merging or overwriting silently. On diya-gl.co.uk there is no account and no sign-in, and cloud-config.js holds only the links to Submit.
 - **Run:** no command; see Does and Entry
 - **Entry:** `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/save.js`; `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/autosave.js`; `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud.js`
 - **Files:** ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/save.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/autosave.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud-config.js
-- **Keywords:** save book, autosave, indexeddb, cloud sign-in, cognito, pkce, books api, conflict card
+- **Keywords:** save book, autosave, indexeddb, submit account, accounting page, books api, conflict card
 - **Related:** SS-26, SS-28, BILL-17, BILL-23, BILL-39, MCP-03
 
 #### SS-28 Store books in Google Drive
@@ -7548,6 +7572,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - account settings: [SITE-24](#site-24-change-an-account-setting)
 - account source: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)
 - account stack: [BILL-36](#bill-36-cdk-account-stack)
+- accounting page: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - accounting year-end: [DATA-50](#data-50-resolve-finance-staging-directory-paths)
 - accounts data product: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - accounts document: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
@@ -7604,14 +7629,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - agent runs daily: [DATA-31](#data-31-sql-views-dora-and-operations)
 - agent services: [HMRC-24](#hmrc-24-verify-hmrc-agent-authorisation-for-a-client)
 - agent.md: [OPS-54](#ops-54-define-specialized-claude-code-sub-agent-personas)
-- aggregate report: [OPS-218](#ops-218-read-dmarc-aggregate-reports), [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- aggregate report: [OPS-218](#ops-218-read-dmarc-aggregate-reports), [OPS-219](#ops-219-check-the-days-dmarc-reports)
 - aggregate tables: [DATA-05](#data-05-pull-ga4-daily-bigquery-aggregate-tables)
 - ai agent: [SITE-04](#site-04-track-visits-via-session-beacon)
 - ai assistant vat return: [MCP-15](#mcp-15-explain-the-mcp-connector-and-servers-on-the-public-site)
 - ai crawler ranges: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - ai fetches: [DATA-75](#data-75-refresh-the-ai-vendors-published-address-ranges-in-the-lake-each-day)
 - ai-agent crawler: [DATA-23](#data-23-classify-visitor-kind-as-human-bot-or-synthetic)
-- alarm: [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- alarm: [OPS-219](#ops-219-check-the-days-dmarc-reports)
 - alarm evidence: [OPS-76](#ops-76-gather-alarm-evidence-for-investigation)
 - alarm family: [OPS-21](#ops-21-auto-close-resolved-alarm-issues), [OPS-22](#ops-22-verify-a-triage-draft-pr-stays-in-scope), [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms), [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget), [DATA-03](#data-03-transform-alarm-state-changes-into-lake-rows)
 - alarm fixtures: [OPS-195](#ops-195-replay-the-alarm-triage-prompt-over-invented-alarms)
@@ -7835,6 +7860,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - book_loaded: [SS-33](#ss-33-send-diya-gl-ga4-events)
 - book_saved: [SS-33](#ss-33-send-diya-gl-ga4-events)
 - bookkeeping: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
+- bookkeeping course: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - books api: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - books fragment: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - bootstrap account: [OPS-103](#ops-103-bootstrap-a-new-aws-account-for-cdk)
@@ -7967,6 +7993,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - channel handle: [DATA-46](#data-46-configure-the-youtube-channel-as-code)
 - channel state: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
 - channel uploads: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
+- chapter: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - charge history: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
 - charge no activation: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - charge reference: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
@@ -7983,6 +8010,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - checkout.session.completed: [BILL-28](#bill-28-process-stripe-webhook-events)
 - checkpass: [BILL-08](#bill-08-check-a-passs-validity)
 - checkpoint: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
+- cheese shop: [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - chromium install: [OPS-197](#ops-197-check-the-runners-browser-install-in-one-job)
 - ci: [OPS-188](#ops-188-prove-the-trusted-event-path-on-ci-and-prod)
 - ci apex: [OPS-05](#ops-05-promote-a-ci-deployment-to-the-ci-apex)
@@ -8033,7 +8061,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cloud book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - cloud offload: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - cloud session: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
-- cloud sign-in: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - cloud sign-in event: [SS-33](#ss-33-send-diya-gl-ga4-events)
 - cloud worker: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - cloud worker role: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
@@ -8074,7 +8101,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - codesentryid: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - coding agent: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - coding out: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
-- cognito: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh), [OPS-110](#ops-110-force-logout-all-users-during-a-security-incident), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
+- cognito: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh), [OPS-110](#ops-110-force-logout-all-users-during-a-security-incident), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - cognito client id: [DATA-44](#data-44-assert-google-oauth-client-configuration)
 - cognito export: [OPS-137](#ops-137-export-cognito-users-for-reporting-or-backup)
 - cognito list-users: [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure)
@@ -8088,7 +8115,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cold start outage: [OPS-220](#ops-220-alarm-when-the-image-of-the-live-deployment-is-gone)
 - collab branch: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - collab loop: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
-- collabora: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
+- collabora: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - collaborate: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator), [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - commission: [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines), [BILL-47](#bill-47-release-held-commission-lines-daily), [BILL-57](#bill-57-show-a-referrer-the-callers-own-commission-totals), [BILL-51](#bill-51-pay-referral-commission-as-stripe-balance-credit), [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect), [BILL-55](#bill-55-run-the-commission-journeys-on-ci-with-stripe-test-mode-events), [DATA-68](#data-68-sql-view-campaign-results-by-place)
 - commissions: [DATA-04](#data-04-stream-dynamodb-table-changes-into-the-lake)
@@ -8213,6 +8240,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - country change: [SITE-02](#site-02-verify-jwts-at-the-api-gateway)
 - country code: [HMRC-39](#hmrc-39-submit-and-manage-foreign-property-periodic-updates-and-property-details)
 - course: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
+- course video: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - coverage drop: [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks)
 - coverage thresholds: [DEV-23](#dev-23-configure-the-test-and-lint-toolchains)
 - cowork: [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book)
@@ -8279,14 +8307,14 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - customer lookup: [OPS-141](#ops-141-look-up-the-customer-behind-a-submission-failure-alarm), [DEV-42](#dev-42-look-up-a-vat-submission-failure-alarms-customer)
 - customer paid no bundle: [DEV-53](#dev-53-repair-a-paid-stripe-charge-that-has-no-activation)
 - customer portal: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal)
-- cut: [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
+- cut: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson), [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
 - cutover: [OPS-169](#ops-169-rotate-the-user-sub-hash-salt-and-re-key-every-store)
 - cy: [SITE-30](#site-30-build-the-welsh-pages)
 - cy pages: [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site)
 - cymraeg: [SITE-30](#site-30-build-the-welsh-pages), [SITE-35](#site-35-prove-the-welsh-pages-read-in-welsh-on-a-running-site)
 - daily budget: [OPS-79](#ops-79-track-an-alarm-familys-daily-remedy-budget), [DATA-35](#data-35-forecast-google-ads-keyword-performance)
 - daily cap: [OPS-20](#ops-20-enforce-daily-run-budgets-for-agent-paths)
-- daily check: [OPS-48](#ops-48-verify-backup-health-daily)
+- daily check: [OPS-219](#ops-219-check-the-days-dmarc-reports), [OPS-48](#ops-48-verify-backup-health-daily)
 - daily cron: [SS-41](#ss-41-run-the-scheduled-dependency-and-tax-data-update-workflow)
 - daily job: [SITE-41](#site-41-send-the-due-lists-reminder-emails), [SITE-43](#site-43-send-the-month-end-alert-emails)
 - daily sitemap: [OPS-163](#ops-163-submit-the-declared-sitemaps-to-search-console-daily)
@@ -8443,7 +8471,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - diya_gl_snapshot: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
 - diyaccounting.co.uk: [OPS-133](#ops-133-serve-the-root-domain-holding-page)
 - dkim: [OPS-182](#ops-182-provision-the-customer-email-sender), [OPS-218](#ops-218-read-dmarc-aggregate-reports)
-- dmarc: [OPS-182](#ops-182-provision-the-customer-email-sender), [OPS-218](#ops-218-read-dmarc-aggregate-reports), [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- dmarc: [OPS-182](#ops-182-provision-the-customer-email-sender), [OPS-218](#ops-218-read-dmarc-aggregate-reports), [OPS-219](#ops-219-check-the-days-dmarc-reports)
 - dns cname token: [DATA-67](#data-67-sync-search-console-domain-properties-and-their-verification)
 - dns validation: [SS-37](#ss-37-request-acm-certificates)
 - dns-01: [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc)
@@ -8535,7 +8563,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - emailhashsecrethelper: [OPS-43](#ops-43-rotate-stored-email-address-hashes)
 - embedded metric format: [OPS-83](#ops-83-emit-cloudwatch-emf-metrics)
 - embedded videos: [OPS-138](#ops-138-check-every-public-video-is-embedded-on-the-site)
-- emf: [OPS-219](#ops-219-check-the-weeks-dmarc-reports), [OPS-83](#ops-83-emit-cloudwatch-emf-metrics)
+- emf: [OPS-219](#ops-219-check-the-days-dmarc-reports), [OPS-83](#ops-83-emit-cloudwatch-emf-metrics)
 - employment: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
 - employments: [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
 - empty form: [DEV-47](#dev-47-capture-a-screenshot-of-every-site-page)
@@ -8591,7 +8619,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - evidence links: [OPS-97](#ops-97-compile-the-compliance-audit-report)
 - example accounts: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - examples directory: [SS-10](#ss-10-extract-reconciliation-scenarios-from-master-books)
-- excel: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
+- excel: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - excel skill: [SS-58](#ss-58-excel-xml-manipulation-reference)
 - exclude paths: [OPS-30](#ops-30-run-codeql-security-scanning)
 - execute-api: [SITE-26](#site-26-check-that-an-api-request-came-through-cloudfront)
@@ -9091,6 +9119,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - knowledge base: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector), [SS-23](#ss-23-serve-knowledge-base-article-and-community-content)
 - kpi review: [DEV-55](#dev-55-review-the-operator-dashboard)
 - kyc: [BILL-52](#bill-52-start-an-affiliate-application-through-stripe-connect)
+- ladder: [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
+- ladder workbook: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - lake bucket: [DATA-12](#data-12-provision-the-analytics-lake-and-athena-workgroup)
 - lake keys: [OPS-217](#ops-217-expire-the-test-items-a-table-already-holds)
 - lambda: [CH-14](#ch-14-provision-the-companies-house-cdk-stack)
@@ -9132,6 +9162,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - ledger book: [BILL-17](#bill-17-upload-a-diya-gl-book), [BILL-18](#bill-18-delete-a-diya-gl-book), [BILL-19](#bill-19-list-a-users-diya-gl-books), [BILL-20](#bill-20-fetch-a-versioned-diya-gl-book)
 - legacy vatdue: [HMRC-07](#hmrc-07-build-and-validate-9-box-vat-return-data)
 - legal declaration: [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration)
+- lesson: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - lets encrypt: [OPS-37](#ops-37-check-https-certificate-expiry), [OPS-171](#ops-171-renew-the-local-tls-certificate-by-github-oidc)
 - liabilities: [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - libreoffice: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online), [SS-58](#ss-58-excel-xml-manipulation-reference)
@@ -9217,6 +9248,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - manage subscription: [BILL-26](#bill-26-open-the-stripe-customer-billing-portal)
 - manage-secrets workflow: [OPS-45](#ops-45-manage-aws-secrets-manager-entries-and-rotation-tags)
 - management account: [DATA-08](#data-08-copy-the-aws-focus-cost-export), [DATA-17](#data-17-export-aws-billing-data-in-focus-format)
+- manifest: [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - manifest.toml: [SS-18](#ss-18-archive-a-cut-of-packages-to-diy-accounting-archive)
 - manual: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - manual adjustment: [HMRC-18](#hmrc-18-manage-itsa-tax-liability-adjustments)
@@ -9339,7 +9371,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - never torn down: [BILL-38](#bill-38-cdk-billing-webhook-stack)
 - new account: [OPS-103](#ops-103-bootstrap-a-new-aws-account-for-cdk)
 - new applicant: [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
-- new passing source: [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- new passing source: [OPS-219](#ops-219-check-the-days-dmarc-reports)
 - new-session: [DATA-68](#data-68-sql-view-campaign-results-by-place)
 - newsletters: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
 - next accounts: [SITE-39](#site-39-keep-the-due-lists-companies-house-rows-current)
@@ -9467,7 +9499,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - original approval date: [CH-24](#ch-24-file-revised-accounts-to-companies-house)
 - originfor tag: [OPS-135](#ops-135-look-up-the-cloudfront-distribution-serving-an-origin), [OPS-116](#ops-116-provision-the-holding-page-stack)
 - other income: [HMRC-46](#hmrc-46-manage-a-persons-dividends-savings-employment-and-pensions-income-for-income-tax)
-- our mail failing: [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- our mail failing: [OPS-219](#ops-219-check-the-days-dmarc-reports)
 - outbound call: [CH-10](#ch-10-fetch-http-with-a-timeout)
 - outbound call record: [OPS-164](#ops-164-record-an-outbound-call-to-hmrc-companies-house-or-stripe)
 - outlook: [SITE-40](#site-40-publish-the-due-list-as-a-calendar-feed)
@@ -9507,6 +9539,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - parallel delete: [OPS-146](#ops-146-delete-a-deployments-app-stacks-in-parallel-waves)
 - parquet: [DATA-02](#data-02-transform-activity-events-into-lake-rows)
 - parseisodurationtodate: [BILL-42](#bill-42-parse-iso-8601-durations-for-expiry)
+- part video: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - partial batch failure: [OPS-87](#ops-87-process-sqs-message-batches-in-lambda-workers)
 - partition registration: [DATA-11](#data-11-run-glue-data-quality-checks)
 - pass: [BILL-06](#bill-06-generate-a-token-charged-pass), [BILL-07](#bill-07-admin-issue-a-pass), [BILL-08](#bill-08-check-a-passs-validity), [BILL-09](#bill-09-list-a-users-issued-passes), [BILL-56](#bill-56-delete-generated-passes), [BILL-45](#bill-45-release-a-pass-held-for-review), [BILL-50](#bill-50-list-the-passes-held-for-review), [BILL-10](#bill-10-redeem-a-pass), [BILL-11](#bill-11-generate-admin-passes-from-cli-or-workflow)
@@ -9579,7 +9612,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - pitr restore: [OPS-50](#ops-50-drill-and-test-pitr-database-restoration)
 - pitr status: [OPS-48](#ops-48-verify-backup-health-daily)
 - pixelmatch: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
-- pkce: [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
+- pkce: [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
 - plain english: [DEV-38](#dev-38-write-plain-human-prose)
 - plain prose: [DEV-38](#dev-38-write-plain-human-prose)
 - plain-prose skill: [SS-57](#ss-57-write-plain-human-prose)
@@ -9962,7 +9995,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - runner setup: [OPS-197](#ops-197-check-the-runners-browser-install-in-one-job)
 - runtime config: [SITE-16](#site-16-configure-the-frontend-via-toml-and-env-libraries)
 - runtime lifecycle: [OPS-130](#ops-130-track-runtime-and-dependency-lifecycle)
-- s3: [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- s3: [OPS-219](#ops-219-check-the-days-dmarc-reports)
 - s3 bucket grant: [BILL-39](#bill-39-cdk-diya-gl-stack)
 - s3 buckets: [OPS-113](#ops-113-provision-the-dynamodb-and-s3-data-stack)
 - s3 cloudfront: [SS-35](#ss-35-cdk-spreadsheetsstack)
@@ -10030,7 +10063,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - screenshot captions: [DEV-19](#dev-19-provide-shared-behaviour-test-fixtures-and-steps)
 - screenshot comparison: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
 - screenshot review: [DEV-46](#dev-46-judge-screenshots-as-a-reader-sees-them)
-- screenshots: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video), [SS-17](#ss-17-build-reconciliation-pages-and-record-releases)
+- screenshots: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks), [SS-17](#ss-17-build-reconciliation-pages-and-record-releases)
 - screenshots in memory: [OPS-191](#ops-191-render-the-operator-dashboard-without-a-browser-session)
 - scripted chat: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
 - sdst: [HMRC-38](#hmrc-38-check-readiness-for-the-itsa-recognition-email), [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
@@ -10189,6 +10222,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - spec.html: [SS-07](#ss-07-publish-the-diya-gl-format-specification-page)
 - specialist agent: [DEV-25](#dev-25-maintain-the-specialist-agent-prompt-library)
 - spf: [OPS-218](#ops-218-read-dmarc-aggregate-reports)
+- split: [OPS-223](#ops-223-cut-a-course-video-into-one-video-for-each-lesson)
 - spoof: [OPS-218](#ops-218-read-dmarc-aggregate-reports)
 - spotless: [DEV-44](#dev-44-check-a-batch-against-every-ci-gate-locally)
 - spreadsheet video: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
@@ -10258,6 +10292,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - steady-state target: [DATA-30](#data-30-sql-views-cost)
 - step definitions: [HMRC-36](#hmrc-36-provide-itsa-behaviour-test-step-helpers)
 - step functions: [DATA-22](#data-22-orchestrate-the-nightly-ingestion-workflow)
+- stills: [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - stop agents: [OPS-19](#ops-19-kill-switch-to-stop-unattended-agent-workflows)
 - stop hook: [DEV-27](#dev-27-render-the-open-work-board)
 - stop rule: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
@@ -10302,6 +10337,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - submission receipt: [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy)
 - submission record: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - submissions daily: [DATA-29](#data-29-sql-views-submission-and-compliance)
+- submit account: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - submit vat: [HMRC-01](#hmrc-01-submit-a-vat-return)
 - submit-cloud: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator), [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - submit.bundle.js: [BILL-43](#bill-43-build-the-frontend-test-bundle)
@@ -10627,7 +10663,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - wait for slot: [OPS-14a](#ops-14a-wait-for-a-ci-slot-then-sweep-stale-stacks)
 - wake: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator), [DEV-36](#dev-36-resume-normal-work-from-cool-down)
 - wake skill: [SS-55](#ss-55-resume-normal-work-from-cool-down)
-- walkthrough: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does), [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video)
+- walkthrough: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does), [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - warm container: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data), [OPS-167](#ops-167-read-a-secrets-manager-secret-with-a-five-minute-cache-and-a-forced-refresh)
 - warm route: [SITE-13](#site-13-warm-backend-routes-via-prefetch-scripts)
 - watch: [DEV-31](#dev-31-watch-github-ci-to-green)
@@ -10657,11 +10693,11 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - webhook stack: [BILL-38](#bill-38-cdk-billing-webhook-stack)
 - webhooks: [OPS-60](#ops-60-guide-github-repository-configuration)
 - webmaster email: [DEV-61](#dev-61-optimise-the-sites-from-the-two-webmaster-tools-and-local-checks)
-- webp: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video)
+- webp: [OPS-139](#ops-139-build-the-walkthrough-panel-under-each-video), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - websocket: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator)
 - webvtt: [OPS-90](#ops-90-encode-captured-video-frames-and-captions)
 - week on week: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
-- weekly check: [SITE-33](#site-33-check-the-tax-sources-each-week), [OPS-219](#ops-219-check-the-weeks-dmarc-reports)
+- weekly check: [SITE-33](#site-33-check-the-tax-sources-each-week)
 - weekly crawl: [DEV-51](#dev-51-crawl-the-deployed-site-blind-every-sunday)
 - weekly schedule: [OPS-38](#ops-38-run-the-weekly-compliance-test-check)
 - weekly verification: [OPS-53](#ops-53-verify-youtube-channel-consistency-weekly)
@@ -10676,7 +10712,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - withdraw invite: [BILL-14](#bill-14-cancel-a-pending-client-authorisation-invite)
 - wopi: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
 - work repository: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
-- workbook: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online)
+- workbook: [OPS-140](#ops-140-record-a-real-spreadsheet-workbook-in-collabora-online), [OPS-224](#ops-224-take-the-ladder-walkthroughs-pictures-from-its-workbooks)
 - workbook set: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set), [SS-03](#ss-03-read-and-write-diya-gl-interchange-formats)
 - worker: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
 - worker handler: [HMRC-30](#hmrc-30-persist-async-hmrc-api-request-state)

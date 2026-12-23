@@ -6,7 +6,7 @@
 // left behind, in the failure panel of filing-failure.js: what reached Companies House, where the
 // answers are, and the kind of failure with its next step.
 
-import { classifyFilingFailure, showFailureDetail } from "./filing-failure.js";
+import { classifyFilingFailure, FAILURE_KINDS, isKnownNotFiled, showFailureDetail } from "./filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -16,19 +16,37 @@ function siteText(id, english, values) {
 export const ACCOUNTS_FAILURE_STAGES = { preview: "preview", filing: "filing" };
 
 /**
- * What a failure at a stage sent: the preview sends nothing; a filing that failed was not taken by
- * Companies House, so nothing was filed.
+ * What a failure at a stage sent: the preview sends nothing; a filing that Companies House or Submit
+ * refused was not filed; after any other failure of a filing, Submit does not know.
  * @param {"preview"|"filing"} stage
+ * @param {object} error - the client's error for the answer
  * @returns {string}
  */
-export function accountsSentText(stage) {
+export function accountsSentText(stage, error) {
   if (stage === ACCOUNTS_FAILURE_STAGES.preview) {
     return siteText(
       "ch.accounts.failure-sent-preview",
       "Nothing was sent to Companies House. The preview is built before anything is sent.",
     );
   }
+  if (!isKnownNotFiled(error)) {
+    return siteText(
+      "ch.accounts.outcome-not-known",
+      "Submit does not know yet whether Companies House has the accounts. Check your filings before you send them again.",
+    );
+  }
   return siteText("ch.accounts.failure-sent-not-filed", "Companies House did not take the accounts, and nothing was filed.");
+}
+
+/**
+ * The status line for accounts that did not go through, in the page's language.
+ * @param {object} error - the client's error for the answer
+ * @returns {string}
+ */
+export function accountsFailedText(error) {
+  return isKnownNotFiled(error)
+    ? siteText("ch.accounts.file-failed", "Failed to file the accounts with Companies House.")
+    : siteText("ch.accounts.outcome-not-known-status", "Submit does not know yet whether Companies House has the accounts.");
 }
 
 /**
@@ -51,12 +69,13 @@ export function noTokensText() {
 export function showAccountsFailure(doc, error, stage) {
   const failure = classifyFilingFailure(error, { service: "companiesHouse" });
   const panel = showFailureDetail(doc, {
-    sent: accountsSentText(stage),
+    sent: accountsSentText(stage, error),
     answers: siteText("ct.failure-answers-in-form", "Your answers are still in this form."),
     failure,
   });
   const message = String(error?.message ?? "").trim();
-  if (message && !failure.errors?.includes(message)) panel.querySelector(".failure-detail__close").before(technicalDetail(doc, message));
+  if (message && failure.kind !== FAILURE_KINDS.blocked && !failure.errors?.includes(message))
+    panel.querySelector(".failure-detail__close").before(technicalDetail(doc, message));
   return panel;
 }
 

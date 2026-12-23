@@ -689,6 +689,26 @@ details.form-fold > summary > h4.form-fold__title {
   background: none;
 }
 
+/* The own spreadsheet's controls and the line that answers them: labels stay with their boxes, and each step stands apart. */
+.own-spreadsheet #ownSpreadsheetWorkbook:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  margin-top: var(--space-4);
+}
+
+.own-spreadsheet #ownSpreadsheetWorkbook > :is(select, input) {
+  width: 100%;
+  margin-bottom: var(--space-4);
+}
+
+.own-spreadsheet #ownSpreadsheetFill {
+  margin: 0;
+}
+
+.own-spreadsheet #ownSpreadsheetStatus:not(:empty) {
+  margin: var(--space-4) 0;
+}
+
 .vat-hmrc-notice {
   border-left: 4px solid var(--c-info);
   padding-left: var(--space-3);
@@ -696,6 +716,13 @@ details.form-fold > summary > h4.form-fold__title {
 
 .vat-boxes--empty .input-prefix {
   display: none;
+}
+
+.vat-box-number {
+  display: block;
+  color: var(--c-ink-muted);
+  font-size: 0.875rem;
+  font-weight: var(--weight-text);
 }
 
 .vat-box-pending {
@@ -897,4 +924,57 @@ details.form-fold > summary > h4.form-fold__title {
 .workbook-picture__scroll img {
   display: block;
   max-width: none;
+}
+
+/* ============================================
+   The Bundles page: the way back to the form, and the help for a person who has only totals
+   ============================================ */
+
+.continue-to-form {
+  margin: 0 0 var(--space-4);
+}
+
+details.totals-help {
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--c-rule-subtle);
+  border-left: 4px solid var(--c-records);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+}
+
+.totals-help p {
+  margin: var(--space-2) 0;
+}
+
+.totals-help__rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0;
+}
+
+.totals-help__rows dt {
+  font-weight: var(--weight-strong);
+}
+
+.totals-help__rows dd {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .totals-help__rows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .totals-help__rows dd {
+    margin-bottom: var(--space-2);
+  }
+}
+
+/* The records page: the downloads of a saved DIYA-GL book, which wrap on a phone. */
+.record-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }

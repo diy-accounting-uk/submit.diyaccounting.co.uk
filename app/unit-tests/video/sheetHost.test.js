@@ -20,7 +20,7 @@ vi.mock("../../../scripts/lib/video/overlay.js", () => ({
 }));
 
 import { readZipEntries, workbookEntries, writeZip, packageWithSaves } from "../../../scripts/lib/video/packageZip.js";
-import { createSheetHost } from "../../../scripts/lib/video/sheetHost.js";
+import { createSheetHost, mountSheetHosts } from "../../../scripts/lib/video/sheetHost.js";
 import { consentAnswerFor } from "../../../scripts/lib/video/consentAnswer.js";
 import { validateScript } from "../../../scripts/lib/video/scriptSchema.js";
 import { executeAction } from "../../../scripts/lib/video/actions.js";
@@ -149,6 +149,53 @@ describe("the sheet host", () => {
 
   test("a file id for a workbook the package does not hold answers 404", async () => {
     expect((await fetch(`${base}/wopi/files/9-1`)).status).toBe(404);
+  });
+});
+
+describe("several packages on one sheet host", () => {
+  let server;
+  let base;
+
+  beforeEach(async () => {
+    const hostFor = (key, text) => {
+      const entries = [{ name: "Sales.xlsx", bytes: Buffer.from(text) }];
+      return createSheetHost({
+        entries,
+        workbooks: workbookEntries(entries),
+        editUrl: "http://collabora:9980/browser/dist/cool.html?",
+        wopiBase: `http://host.docker.internal:8099/${key}`,
+      });
+    };
+    const handle = mountSheetHosts(
+      new Map([
+        ["L2", hostFor("L2", "sole trader sales")],
+        ["L5", hostFor("L5", "company sales")],
+      ]),
+    );
+    server = http.createServer((req, res) => handle(req, res));
+    await new Promise((resolve) => server.listen(0, resolve));
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  afterEach(() => new Promise((resolve) => server.close(resolve)));
+
+  test.each([
+    ["L2", "sole trader sales"],
+    ["L5", "company sales"],
+  ])("%s opens its own workbook of a name both have, and keeps its own save", async (key, text) => {
+    const page = await (await fetch(`${base}/${key}/?workbook=Sales.xlsx`)).text();
+    const wopiPath = new URL(decodeURIComponent(/WOPISrc=([^&"]+)/.exec(page)[1])).pathname;
+    expect(wopiPath.startsWith(`/${key}/wopi/files/`)).toBe(true);
+    expect(await (await fetch(`${base}${wopiPath}/contents`)).text()).toBe(text);
+    expect((await fetch(`${base}${wopiPath}/contents`, { method: "POST", body: "typed" })).status).toBe(200);
+    const served = readZipEntries(Buffer.from(await (await fetch(`${base}/${key}/package.zip`)).arrayBuffer()));
+    expect(served[0].bytes.toString()).toBe("typed");
+  });
+
+  test("a path of no package answers 404 with the ones there are", async () => {
+    const response = await fetch(`${base}/L9/`);
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe("no package at /L9/; there is /L2/, /L5/");
   });
 });
 

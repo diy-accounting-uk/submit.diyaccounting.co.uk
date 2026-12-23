@@ -226,7 +226,10 @@ async function continueLoadCurrentTotal() {
       showStatus(siteText("itsa.current-total-token-expired", "Access token expired. Please try loading the total again."), "error");
     } else {
       showStatus(
-        siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+        window.hmrcOutcomeText(
+          error,
+          siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+        ),
         "error",
       );
     }
@@ -295,7 +298,10 @@ async function handleLoadCurrentTotal() {
         );
       } else {
         showStatus(
-          siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+          window.hmrcOutcomeText(
+            error,
+            siteText("itsa.current-total-failed-reason", "Failed to load the current total: {reason}", { reason: error.message }),
+          ),
           "error",
         );
       }

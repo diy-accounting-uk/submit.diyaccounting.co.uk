@@ -8,10 +8,10 @@
 import { createLogger } from "../lib/logger.js";
 import { emitMetric } from "../lib/emfMetrics.js";
 import { publishActivityFailureEvent, resolveActorClass } from "../lib/activityAlert.js";
-import { HmrcTemporaryError, isRetriedByQueue, isRetryableError } from "../lib/sqsWorkerHelper.js";
-import * as asyncApiServices from "./asyncApiServices.js";
+import { isRetryableError } from "../lib/sqsWorkerHelper.js";
 import { recordFiledReceipt } from "./filedReceipt.js";
-import { AcceptedFilingError, FilingOutcomeUnknownError, filingMayBeWithHmrc, oncePerFiling, openedFiling } from "./hmrcFiling.js";
+import { AcceptedFilingError, oncePerFiling, openedFiling } from "./hmrcFiling.js";
+import { filingOutcome, storeFilingResult } from "./hmrcFilingOutcome.js";
 
 const logger = createLogger({ source: "app/services/hmrcFilingSend.js" });
 
@@ -66,19 +66,9 @@ async function withReceipt({ result, receipt, receiptKind, userSub, clientId }, 
  * @returns {Promise<{hmrcResponse: {ok: boolean, status: number}, receiptId?: string, receiptMissing?: boolean}>} the result, refused or accepted
  */
 export async function sendFiling({ send, isRetryable = () => false }) {
-  const filing = openedFiling();
-  let outcome = filing?.kept.outcome;
-  if (!outcome) {
-    try {
-      outcome = await send();
-    } catch (error) {
-      if (filing?.kept.acceptance) throw new AcceptedFilingError(error);
-      throw error;
-    }
-    if (!outcome.result.hmrcResponse.ok) return outcome.result;
-    await filing?.keep({ outcome });
-  }
-  return withReceipt(outcome, { filing, isRetryable });
+  const outcome = await filingOutcome(send);
+  if (!outcome.result.hmrcResponse.ok) return outcome.result;
+  return withReceipt(outcome, { filing: openedFiling(), isRetryable });
 }
 
 /**
@@ -94,14 +84,5 @@ export async function sendFiling({ send, isRetryable = () => false }) {
  */
 export async function processFiling({ asyncRequestsTableName, requestId, userSub, send }) {
   const result = await sendFiling({ send, isRetryable: isRetryableError });
-  const { ok, status } = result.hmrcResponse;
-  // After a try with no answer, no refusal says that HMRC has nothing.
-  if (!ok && filingMayBeWithHmrc()) throw new FilingOutcomeUnknownError({ status, retryable: isRetriedByQueue(status) });
-  if (!ok && isRetriedByQueue(status)) throw new HmrcTemporaryError(result);
-  try {
-    await asyncApiServices.complete({ asyncRequestsTableName, requestId, userSub, result });
-  } catch (error) {
-    throw ok ? new AcceptedFilingError(error) : error;
-  }
-  return result;
+  return storeFilingResult({ asyncRequestsTableName, requestId, userSub, result });
 }

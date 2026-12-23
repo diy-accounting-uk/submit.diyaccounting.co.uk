@@ -10,6 +10,7 @@
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
 import { vatFillSourceText } from "./vat-return-record.js";
+import { vatBox, vatBoxFigure } from "./vat-box-labels.js";
 import { readBook } from "./book-store.js";
 import { keptBookAddress } from "./diya-gl-link.js";
 import { readersSite, savedBookAddress } from "./diya-gl-site.js";
@@ -33,6 +34,9 @@ export const STATEMENT_BOXES = [
 ];
 
 const SPREADSHEET_ROUTES = new Set(["spreadsheet", "own-spreadsheet"]);
+
+// The workbook of each package that holds the VAT return, by the DIYA-GL product of the fill.
+const VAT_WORKBOOKS = { se: "Vat.xlsx", ltd: "Vatreturns.xlsx" };
 
 function element(tag, attributes = {}, text) {
   const node = document.createElement(tag);
@@ -150,11 +154,6 @@ function setRoutesOpen(open) {
   document.getElementById("vatChangeSourceButton").setAttribute("aria-expanded", String(open));
 }
 
-function scrollIntoViewWhenOutside(target) {
-  const { top, bottom } = target.getBoundingClientRect();
-  if (top < 0 || bottom > window.innerHeight) target.scrollIntoView({ block: "center" });
-}
-
 /**
  * Closes the two load cards to one line that names the file, and keeps the reader's place when it was in a card.
  * The cards stay open while one of them says why a file or a link filled nothing.
@@ -169,7 +168,7 @@ function closeRoutes(fillSource) {
   setRoutesOpen(cardSaysWhyNothingFilled);
   if (!readerWasInACard || cardSaysWhyNothingFilled) return;
   button.focus({ preventScroll: true });
-  scrollIntoViewWhenOutside(button);
+  window.handoffArrival.bringIntoView(button);
 }
 
 /** Opens the two load cards, so the reader can load again or read why a file filled nothing. */
@@ -200,9 +199,23 @@ function linkList(links) {
 function payByLine(periodEnd, dateText) {
   const net = Math.round((pounds("totalVatDue") - pounds("vatReclaimedCurrPeriod")) * 100) / 100;
   if (net > 0 && periodEnd) return siteText("vat.statement-pay-by", "Pay HMRC by {date}", { date: dateText(payByDate(periodEnd)) });
+  if (net > 0) return siteText("vat.statement-pay", "You pay this to HMRC");
   if (net < 0) return siteText("vat.statement-repay", "HMRC repays this to you");
   return siteText("vat.statement-nothing-due", "Nothing to pay or reclaim");
 }
+
+/** Names the workbook in each box's spreadsheet disclosure, or leaves its file row out when the fill does not say which it is. */
+function nameWorkbook({ product, fileName }) {
+  const workbook = VAT_WORKBOOKS[product] ?? Object.values(VAT_WORKBOOKS).find((name) => name === fileName);
+  document.querySelectorAll("#vatBoxes [data-workbook]").forEach((file) => {
+    file.textContent = workbook ?? "";
+    file.hidden = !workbook;
+    file.previousElementSibling.hidden = !workbook;
+  });
+}
+
+// The pay-by line of the fill on show, drawn again when the form's period changes; null while the form is empty.
+let drawPayBy = null;
 
 // Counts the fills and empties drawn, so a book link that arrives late lands only on its own fill.
 let fillsShown = 0;
@@ -223,6 +236,7 @@ export function showEmpty() {
       cell.append(element("span", { class: "vat-box-pending" }, siteText("vat.statement-pending", "Fills from your records")));
     }
   });
+  drawPayBy = null;
   document.getElementById("vatPayBy")?.remove();
   document.getElementById("vatLoadedLine").textContent = "";
   showRatesNote("typed");
@@ -248,8 +262,8 @@ const WORKED_OUT_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link", 
 function showRatesNote(route) {
   const text = WORKED_OUT_ROUTES.has(route)
     ? siteText(
-        "vat.flat-rate-note",
-        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",
+        "vat.flat-rate-form-note",
+        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: your VAT workbook has the nine boxes. Choose “Change the source”, open “Your own spreadsheet?” and load Vat.xlsx, or Vatreturns.xlsx for a company. Choose the sheet of your quarter, from VATQtr1 to VATQtr5, and G9 as the cell that holds box 1.",
       )
     : "";
   const note = document.getElementById("vatRatesNote");
@@ -278,6 +292,11 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   // forms.css shows the "In DIY Accounting's spreadsheets" disclosures for the spreadsheet route only.
   section.dataset.fillRoute = fillSource.route;
   closeRoutes(fillSource);
+  // The boxes show their figures with commas; whatever reads a box takes the commas out.
+  STATEMENT_BOXES.forEach((id) => {
+    const input = document.getElementById(id);
+    if (input.value !== "") input.value = vatBoxFigure(vatBox(id).box, pounds(id));
+  });
   const showsCells = SPREADSHEET_ROUTES.has(fillSource.route);
   STATEMENT_BOXES.forEach((id) => {
     const cell = figureCell(id);
@@ -286,10 +305,13 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
     if (showsCells && cells[id])
       cell.append(element("span", { class: "vat-box-cell" }, siteText("vat.statement-cell", "Cell {cell}", { cell: cells[id] })));
   });
-  document.getElementById("vatPayBy")?.remove();
-  figureCell("netVatDue").append(
-    element("p", { id: "vatPayBy", class: "vat-pay-by" }, payByLine(fillSource.periodEnd ?? periodEnd, dateText)),
-  );
+  nameWorkbook(fillSource);
+  drawPayBy = (formPeriodEnd) => {
+    document.getElementById("vatPayBy")?.remove();
+    const line = payByLine(fillSource.periodEnd ?? formPeriodEnd, dateText);
+    figureCell("netVatDue").append(element("p", { id: "vatPayBy", class: "vat-pay-by" }, line));
+  };
+  drawPayBy(periodEnd);
 
   const detail = document.getElementById("vatFillSourceDetail");
   detail.replaceChildren(
@@ -303,8 +325,9 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   detail.querySelector(".vat-records-links-list").replaceWith(linkList(recordsLinks(fillSource, { book })));
 }
 
-/** Points the quick entry links at the reader's site and the period the form names. */
+/** Points the quick entry links at the reader's site and the period the form names, and dates the pay-by line from it. */
 export function showPeriod(periodStart, periodEnd) {
+  drawPayBy?.(periodEnd);
   document.getElementById("vatQuickEntryLink").href = quickEntryHref("se", periodStart, periodEnd);
   document.getElementById("vatQuickEntryCompanyLink").href = quickEntryHref("ltd", periodStart, periodEnd);
 }

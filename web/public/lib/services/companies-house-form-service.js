@@ -13,6 +13,7 @@ function formErrorFromResponse(response, body) {
   const error = new Error(body?.message || `Request failed with status ${response.status}`);
   error.status = response.status;
   error.body = body;
+  error.requestId = response.headers?.get?.("x-request-id") ?? undefined;
   return error;
 }
 

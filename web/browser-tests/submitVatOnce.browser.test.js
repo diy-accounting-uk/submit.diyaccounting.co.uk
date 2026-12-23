@@ -280,21 +280,42 @@ test.describe("VAT return sent once", () => {
 
 test.describe("VAT return that did not go through", () => {
   const REFUSED = "HMRC did not take the return. Nothing was filed.";
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 844],
-    [320, 568],
+  // The last banner is tall enough to lie over the place where the heading stands with no scroll.
+  for (const [width, height, bannerHeight] of [
+    [1440, 900, 130],
+    [390, 844, 130],
+    [320, 568, 130],
+    [1440, 900, 560],
   ]) {
-    test(`the receipt's heading is on the screen after a return is filed at ${width} pixels`, async ({ page }) => {
+    test(`the receipt's heading is on the screen, clear of the cookie banner, of ${bannerHeight} pixels, after a return is filed at ${width}`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height });
       await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
       await fillReturn(page);
+      await page.evaluate((bannerPixels) => {
+        const banner = Object.assign(document.createElement("div"), { id: "consent-banner" });
+        banner.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:${bannerPixels}px;background:#fff;pointer-events:none;z-index:9`;
+        document.body.append(banner);
+        document.documentElement.style.setProperty("--consent-banner-height", `${bannerPixels}px`);
+      }, bannerHeight);
       await page.locator("#submitBtn").click();
       await expect(page.locator("#formBundleNumber")).toHaveText("123456789012");
       // The ways to pay come in below the receipt after it shows, and must not move it off the screen.
       await expect(page.locator("#receiptWaysToPay")).not.toBeEmpty();
       await page.waitForTimeout(500);
       await expect(page.locator("#receiptDisplay h3").first()).toBeInViewport({ ratio: 0.99 });
+      const [heading, banner] = await page.evaluate(() =>
+        ["#receiptDisplay h3", "#consent-banner"].map((selector) => document.querySelector(selector).getBoundingClientRect().toJSON()),
+      );
+      expect(heading.bottom).toBeLessThanOrEqual(banner.top);
+      const [links, waysToPay, card, showForm] = await page.evaluate(() =>
+        ["#receiptDisplay .next-steps", "#receiptWaysToPay h2", "#receiptDisplay", "#toggleFormBtn"].map((selector) =>
+          document.querySelector(selector).getBoundingClientRect().toJSON(),
+        ),
+      );
+      expect(waysToPay.top - links.bottom).toBeGreaterThanOrEqual(16);
+      expect(showForm.top - card.bottom).toBeGreaterThanOrEqual(16);
       await expect(page.locator("#receiptDisplay h3").first()).toContainText("VAT return submitted successfully");
     });
   }

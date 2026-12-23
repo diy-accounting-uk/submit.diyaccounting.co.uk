@@ -460,7 +460,10 @@ async function fileFinalDeclaration() {
           window.SubmissionCost?.refresh();
         } else {
           showStatus(
-            siteText("itsa-final.submit-failed", "Failed to submit the final declaration: {reason}", { reason: error.message }),
+            window.hmrcOutcomeText(
+              error,
+              siteText("itsa-final.submit-failed", "Failed to submit the final declaration: {reason}", { reason: error.message }),
+            ),
             "error",
           );
         }
@@ -536,7 +539,7 @@ async function continueAfterOAuth() {
       hideStatus();
       window.SubmissionCost?.refresh();
     } else {
-      showStatus(siteText("itsa.failed", "Failed: {reason}", { reason: error.message }), "error");
+      showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     }
     sessionStorage.removeItem("pendingFinalDeclarationRetrieveRequest");
     sessionStorage.removeItem("pendingFinalDeclarationSubmitRequest");

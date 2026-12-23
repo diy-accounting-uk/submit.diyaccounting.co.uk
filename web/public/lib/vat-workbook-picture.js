@@ -19,8 +19,8 @@ function siteText(id, english, values) {
 // The width and height of each picture, in the order of a shot's files: the inline one, then the
 // full-size one. The page keeps its layout while a picture loads.
 const PICTURE_SIZES = {
-  se: { inline: [480, 316], full: [980, 644] },
-  ltd: { inline: [480, 385], full: [980, 786] },
+  se: { inline: [480, 282], full: [980, 575] },
+  ltd: { inline: [480, 356], full: [980, 726] },
 };
 
 const PRODUCTS = {

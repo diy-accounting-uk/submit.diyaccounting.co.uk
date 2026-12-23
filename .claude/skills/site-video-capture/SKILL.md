@@ -101,6 +101,20 @@ not plain HTML: a Mantine switch's accessible `role=switch` element sits under a
 intercepts a direct click, so that scene's target is a CSS selector on the label instead
 (`.mantine-Switch-root`), with a `note` explaining why.
 
+## Step 1c — a course video
+
+`videos/course-h-618-3583.json` teaches one page of the bookkeeping course. Its `workbooks` map names
+the ladder workbooks it shows, and `scripts/collabora-sheet-host.js --workbooks-of <script>` serves
+each at its own path (`/L2/?workbook=Sales.xlsx`). Its captions, headlines and typed entries read
+their figures from the cells: `{{pounds:L2/Sales.xlsx!Apr!G9}}` is spoken as £720
+(`scripts/lib/video/workbookCells.js` lists the forms). An off-camera `sheetClear` step empties the
+rows that the scene then types. Each scene names its `lesson`, the anchor on the course page.
+After the recording, cut it into one video for each lesson at the chapter marks:
+
+```bash
+node scripts/video-lesson-parts.mjs target/videos/course-h-618-3583
+```
+
 ## Step 2 — iterate locally against a local instance
 
 Serve `web/public` statically and point the script at it. No Docker, no AWS:

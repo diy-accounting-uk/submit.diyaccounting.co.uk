@@ -53,9 +53,6 @@ on:
       cognito-client-id:
         type: string
         required: true
-      cognito-diya-gl-client-id:
-        type: string
-        required: true
       cognito-mcp-client-id:
         type: string
         required: true
@@ -521,7 +518,6 @@ jobs:
           # Looked up from Cognito domain convention in names job
           COGNITO_USER_POOL_ARN: ${{ inputs.cognito-user-pool-arn }}
           COGNITO_CLIENT_ID: ${{ inputs.cognito-client-id }}
-          COGNITO_DIYA_GL_CLIENT_ID: ${{ inputs.cognito-diya-gl-client-id }}
           COGNITO_MCP_CLIENT_ID: ${{ inputs.cognito-mcp-client-id }}
           # ApiStack builds its routes from the AccountStack's Lambda list, and AccountStack
           # builds the support ticket Lambda only when the diya-ops GitHub App id is set, so this
@@ -883,7 +879,6 @@ jobs:
           # Looked up from Cognito domain convention in names job
           COGNITO_USER_POOL_ARN: ${{ inputs.cognito-user-pool-arn }}
           COGNITO_CLIENT_ID: ${{ inputs.cognito-client-id }}
-          COGNITO_DIYA_GL_CLIENT_ID: ${{ inputs.cognito-diya-gl-client-id }}
           COGNITO_MCP_CLIENT_ID: ${{ inputs.cognito-mcp-client-id }}
 
   deploy-ops:

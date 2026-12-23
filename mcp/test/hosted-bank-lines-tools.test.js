@@ -163,6 +163,23 @@ describe("the hosted add_bank_lines tool", () => {
     expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
   });
 
+  it("prints an overdrawn opening balance with the minus before the pound sign", async () => {
+    const session = await openSavedBook(store);
+    await addBankLines(session, STATEMENT);
+
+    const answer = await addBankLines(session, {
+      bankAccountID: "1200",
+      openingBalance: -100,
+      closingBalance: -110,
+      lines: [
+        { date: "2026-03-12", description: "Fuel", paidOut: 40 },
+        { date: "2026-03-14", description: "Refund", paidIn: 30 },
+      ],
+    });
+
+    expect(answer.refusal).toMatch(/give as openingBalance -£140\.00, the balance after the last of them\.$/);
+  });
+
   it("when a line the book holds sits after a new one, gives the opening balance that the remaining lines need", async () => {
     const session = await openSavedBook(store);
     await addBankLines(session, STATEMENT);

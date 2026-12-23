@@ -25,14 +25,15 @@ describe("handle403Error", () => {
     );
 
     expect(shown()).toContain("Request blocked");
-    expect(shown()).toContain("The site's firewall blocked this request. Reference: cf-ref-123.");
-    expect(shown()).not.toMatch(/bundle/i);
+    expect(shown()).toContain("The site refused this request because of its size or its content. Reference: cf-ref-123.");
+    expect(document.querySelector(".status-message-next").textContent).toBe("Write to support");
+    expect(shown()).not.toMatch(/bundle|try again/i);
   });
 
   it("reads a 403 whose body is not JSON as a firewall block when it carries no reference", async () => {
     await handle403Error(new Response("Forbidden", { status: 403 }));
 
-    expect(shown()).toContain("The site's firewall blocked this request.");
+    expect(shown()).toContain("The site refused this request because of its size or its content.");
     expect(shown()).not.toContain("Reference");
   });
 
@@ -57,6 +58,52 @@ const jwtExpiringIn = (seconds) => {
 };
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+describe("a call the site's firewall refuses", () => {
+  const firewallPage = () =>
+    new Response("<html><body><h1>403 ERROR</h1></body></html>", {
+      status: 403,
+      headers: { "content-type": "text/html", "x-amz-cf-id": "cf-ref-9" },
+    });
+
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="statusMessagesContainer"></div>';
+    window.showFailure = showFailure;
+    localStorage.clear();
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["authorizedFetch", authorizedFetch],
+    ["fetchWithIdToken", fetchWithIdToken],
+  ])("%s gives its caller JSON with a code of its own and the firewall's reference", async (name, call) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => firewallPage()),
+    );
+
+    const response = await call("/api/v1/companies-house/accounts", { method: "POST", body: "{}" });
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("x-request-id")).toBe("cf-ref-9");
+    expect(response.answersPoll).toBeUndefined();
+    expect(await response.json()).toMatchObject({ code: "REQUEST_BLOCKED" });
+  });
+
+  it("keeps the mark of a poll, so a refused poll does not say that the request was not taken", async () => {
+    const answers = [new Response("{}", { status: 202, headers: { "x-request-id": "r1" } }), firewallPage()];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => answers.shift()),
+    );
+
+    const response = await fetchWithIdToken("/api/v1/companies-house/accounts", { method: "POST", body: "{}" });
+
+    expect((await response.json()).code).toBe("REQUEST_BLOCKED");
+    expect(response.answersPoll).toBe(true);
+  });
+});
 
 describe("a call made on an expired sign-in", () => {
   const FRESH_ACCESS = jwtExpiringIn(3600);

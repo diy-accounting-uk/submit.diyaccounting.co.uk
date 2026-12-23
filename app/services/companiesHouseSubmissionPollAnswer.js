@@ -31,7 +31,7 @@ export async function answerSubmissionPoll({ request, responseHeaders, poll }) {
       request,
       headers: { ...responseHeaders },
       message: "The status of this submission could not be read from Companies House",
-      error: { submissionNumber, detail: error.message },
+      error: { submissionNumber },
     });
   }
   if (result.notFound) {

@@ -94,6 +94,10 @@ test.describe("Submission cost widget", () => {
         });
       });
     }
+    await page.route("**/lib/bundles-href.js", async (route) => {
+      const body = fs.readFileSync(path.join(process.cwd(), "web/public/lib/bundles-href.js"), "utf-8");
+      await route.fulfill({ status: 200, contentType: "application/javascript", body });
+    });
     await page.route("**/widgets/submission-cost.js", async (route) => {
       await route.fulfill({ status: 200, contentType: "application/javascript", body: submissionCostJsContent });
     });

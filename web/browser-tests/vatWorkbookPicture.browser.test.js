@@ -126,6 +126,30 @@ test.describe("the picture beside the VAT load button", () => {
     await expect(page.locator("#vatWorkbookPictureCaption")).toContainText("or Vatreturns.xlsx with the other workbooks");
   });
 
+  test("gives each picture the size its file has, and stands Example clear of the first row", async ({ page }) => {
+    await openVatPage(page);
+    for (const product of ["Self Employed", "Company"]) {
+      await page.getByRole("button", { name: product }).click();
+      for (const id of ["#vatWorkbookPictureImage", "#vatWorkbookPictureLarge"]) {
+        const size = await page.locator(id).evaluate(async (img) => {
+          const file = new Image();
+          file.src = img.getAttribute("src");
+          await file.decode();
+          return {
+            file: [file.naturalWidth, file.naturalHeight],
+            page: [Number(img.getAttribute("width")), Number(img.getAttribute("height"))],
+          };
+        });
+        expect(size.page).toEqual(size.file);
+      }
+      const gap = await page.evaluate(() => {
+        const example = document.querySelector(".workbook-picture__frame .workbook-picture__example").getBoundingClientRect();
+        return document.getElementById("vatWorkbookPictureImage").getBoundingClientRect().top - example.bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   test("shows the quarter tab whose period ends in the month the form's period ends", async ({ page }) => {
     await openVatPage(page);
     await page.fill("#periodStart", "2026-07-01");

@@ -29,6 +29,7 @@ import {
   INVALID_COMPANY_AUTHENTICATION_CODE_REASON,
 } from "../lib/companiesHouseGatewayErrors.js";
 import { validateEnv } from "../lib/env.js";
+import { refuseOversizedBody } from "../lib/requestBodyLimit.js";
 import { isValidIsoDate } from "../lib/hmrcValidation.js";
 import { enforceBundles } from "./bundleManagement.js";
 import { isValidCompanyNumber, http403ForbiddenFromBundleEnforcement } from "./companiesHouseApi.js";
@@ -156,11 +157,13 @@ export async function fileCompaniesHouseForm(event, kind) {
 
 async function fileForm(event, kind, lock) {
   const { label, gatewayClass, formIdentifier, fee } = COMPANIES_HOUSE_FORMS[kind];
-  const { buildFormXml, buildDocument, checkCompany } = GATEWAY_FORM_BUILDERS[kind];
+  const { buildFormXml, buildDocument, checkCompany, maxBodyBytes } = GATEWAY_FORM_BUILDERS[kind];
   await initializeSalt();
   validateEnv(["COMPANIES_HOUSE_XMLGW_URI", "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", "COMPANIES_HOUSE_PACKAGE_REFERENCE"]);
 
   const { request, requestId } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request, maxBodyBytes);
+  if (oversized) return oversized;
   const responseHeaders = { "Content-Type": "application/json" };
 
   let userSub;
@@ -366,7 +369,7 @@ async function fileForm(event, kind, lock) {
       return http201CreatedResponse({ request, headers: { ...responseHeaders }, data: { submissionNumber } });
     }
     if (submissionNumber) {
-      await putAsyncRequest(userSub, submissionNumber, "failed", { message: error.message, kind }, asyncRequestsTableName);
+      await putAsyncRequest(userSub, submissionNumber, "failed", { message: "Internal server error", kind }, asyncRequestsTableName);
     }
     await recordSubmissionFailure({
       kind,
@@ -378,7 +381,7 @@ async function fileForm(event, kind, lock) {
       request,
       headers: { ...responseHeaders },
       message: "Internal server error",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

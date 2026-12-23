@@ -389,7 +389,7 @@ class AccountStackTest {
                     && String.valueOf(resource).contains("mcp-app-client-id");
         });
         assertEquals(
-                true, readsAppClientIdParameters, "the sign-out Lambda must read the three app-client-id parameters");
+                true, readsAppClientIdParameters, "the sign-out Lambda must read the two app-client-id parameters");
 
         boolean deletesSessionItem = statementsForRole.stream()
                 .anyMatch(statement -> String.valueOf(statement.get("Action")).contains("dynamodb:DeleteItem"));

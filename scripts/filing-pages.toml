@@ -14,17 +14,46 @@ title = "VAT return from a spreadsheet - DIY Accounting Submit"
 heading = "How to file a VAT return from a spreadsheet"
 subtitle = "Send the nine boxes from your spreadsheet to HMRC under Making Tax Digital"
 description = "How to file a VAT return from a spreadsheet with HMRC under Making Tax Digital: what you need, the steps with screenshots, the price and the free pass."
-summary = "Submit sends the nine boxes of your VAT return to HMRC. You keep your records in a DIY Accounting spreadsheet or a DIYA-GL book: one business's sales, purchases and bank lines. On the VAT form you choose that file, Submit takes the nine figures from it, and you check them before you file. HMRC sends back a receipt with a Form Bundle Number."
+summary = "Submit sends the nine boxes of your VAT return to HMRC. You keep your records in a DIY Accounting spreadsheet or a DIYA-GL book: one business's sales, purchases and bank lines. On the VAT form you choose that file, Submit takes the nine figures from it, and you check them before you file. Your own spreadsheet works too: you choose the cell that holds box 1. HMRC sends back a receipt with a Form Bundle Number."
 action = { label = "File a VAT return", href = "hmrc/vat/submitVat.html" }
 compared_in = "mtd-vat-bridging-software-compared.html"
-pictures_note = "These pictures come from a practice run with made-up records. Your screen shows your own periods and figures."
 before = [
   "Your VAT registration number.",
-  "Your records for the period, saved in a DIY Accounting spreadsheet, a package zip or a DIYA-GL book.",
+  "Your records for the period, saved in a DIY Accounting package or a DIYA-GL book, or your own spreadsheet with the nine boxes in one column.",
   "A Government Gateway user ID and password, to give Submit permission to send your returns to HMRC.",
   "A Google or Microsoft account to sign in to Submit.",
 ]
 deadline = { source = "vat-mtd-all-registered", text = "Every VAT-registered business sends its returns to HMRC through Making Tax Digital software." }
+
+[[page.route]]
+id = "from-a-diy-accounting-package"
+heading = "From a DIY Accounting package"
+videos = ["vat-from-excel-self-employed", "vat-from-excel-company"]
+notes = [
+  "The Self Employed and Company packages work out the nine boxes for each quarter. The guide of each package goes from the workbook to this form: [Self Employed guide, filing the return](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing) and [Company guide, VAT returns](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat).",
+  "These pictures come from a practice run with made-up records. Your screen shows your own periods and figures. Choose a picture to open it at full size.",
+]
+steps = [
+  { headline = "Drop your package on the VAT form", text = "Enter your VAT registration number and the period end date. Zip your saved package and drop the zip on the box that says Drop a file here. Vat.xlsx or Vatreturns.xlsx on its own is not read.", pictures = [{ label = "Self Employed", video = "vat-from-excel-self-employed", scene = "import-package", step = 2 }, { label = "Company", video = "vat-from-excel-company", scene = "import-package", step = 3 }] },
+  { headline = "Check the nine boxes", text = "Check each box against your workbook. The line under the boxes names the file they came from. The boxes are read-only: to change a figure, correct the spreadsheet and load it again.", pictures = [{ label = "Self Employed", video = "vat-from-excel-self-employed", scene = "import-package", step = 5 }, { label = "Company", video = "vat-from-excel-company", scene = "import-package", step = 6 }] },
+  { video = "vat-from-excel-self-employed", scene = "import-package", step = 11 },
+  { video = "vat-from-excel-self-employed", scene = "submit" },
+  { video = "vat-from-excel-self-employed", scene = "receipt" },
+]
+
+[[page.route]]
+id = "from-your-own-spreadsheet"
+heading = "From your own spreadsheet"
+notes = [
+  "Put the nine boxes in one column of your spreadsheet, box 1 at the top and box 9 eight cells below it, with a number in each cell. HMRC does not let you type the boxes into the form.",
+]
+steps = [
+  { headline = "Open the cell choice", text = "On the VAT form, enter your VAT registration number and the period dates. Under the box for a DIY Accounting spreadsheet, open Your own spreadsheet? Choose the cell that holds box 1." },
+  { headline = "Choose your file", text = "Choose an .xlsx workbook. A CSV of the nine boxes fills the form at once: one box a line, or a header row and a row of the nine values. The file is read in your browser and is not uploaded." },
+  { headline = "Name the cell of box 1", text = "Choose the sheet, enter the cell that holds box 1, for example C10, and choose Fill the boxes." },
+  { headline = "Check the nine boxes", text = "The form lists the cell that each box came from. Check each figure against that cell. When a cell holds no number, or box 3 or box 5 does not add up, nothing fills and the form names the cell." },
+  { headline = "Submit to HMRC", text = "Tick the declaration, choose Submit VAT return, then sign in to HMRC and give permission. Note the form bundle number on the receipt." },
+]
 
 [[page]]
 file = "micro-entity-accounts.html"

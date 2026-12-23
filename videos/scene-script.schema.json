@@ -103,6 +103,13 @@
       "type": "boolean",
       "description": "True keeps the whole width of each walkthrough frame, for a site page wider than the content column. Absent: the frame is cropped to the content column. A script with localApp always keeps the whole width."
     },
+    "workbooks": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z0-9]+$" },
+      "additionalProperties": { "type": "string", "pattern": "\\.(xlsx|zip)$" },
+      "description": "The workbooks this script shows, a short name to each repo-relative .xlsx or package .zip. scripts/collabora-sheet-host.js --workbooks-of serves each at its short name, and a step's text reads a cell of one as {{pounds:L2/Sales.xlsx!Apr!G9}}; the forms are in scripts/lib/video/workbookCells.js."
+    },
     "localApp": {
       "type": "object",
       "additionalProperties": false,
@@ -165,6 +172,11 @@
         "fastForward": {
           "type": "boolean",
           "description": "Runs the scene's steps with zero pacing, the same treatment a CLI --scene run gives an unselected scene, but stays on camera: frames keep capturing, and the chapter label and any caption or headline still show, each held for only its minimum. No still is taken, same as a CLI-selected fast-forward. For a preamble every video repeats, such as signing in and taking a day pass, so the viewer sees it happen, faster, rather than sitting through it at full pace again."
+        },
+        "lesson": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "The anchor of the course page's lesson this scene teaches, such as introduction-to-bookkeeping-1. A lesson's scenes follow each other and are one chapter, and scripts/video-lesson-parts.mjs cuts the recording into one video for each lesson."
         },
         "framePerCaption": {
           "type": "boolean",
@@ -679,6 +691,21 @@
               "sheet": { "type": "string", "minLength": 1 },
               "columns": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z]{1,3}$" } },
               "widthMm": { "type": "number", "exclusiveMinimum": 0, "maximum": 600 },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "action": { "const": "sheetClear" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["action", "cells"],
+            "description": "Empties a block of cells and keeps their formats, off camera, so a scene can type entries that the workbook already holds.",
+            "properties": {
+              "action": {},
+              "crop": { "$ref": "#/definitions/crop" },
+              "frame": { "$ref": "#/definitions/frame" },
+              "cells": { "type": "string", "pattern": "^.+![A-Z]{1,3}[0-9]{1,7}:[A-Z]{1,3}[0-9]{1,7}$" },
               "note": { "type": "string" }
             }
           }

@@ -1,0 +1,41 @@
+{
+  "step": "L2",
+  "package": "videos/fixtures/ladder/L2/SelfEmployed.zip",
+  "layout": "SelfEmployed",
+  "first": {
+    "month": "Apr",
+    "take": [
+      "businessDetails",
+      "openingDebtors",
+      "openingCreditors",
+      "openingStock",
+      "openingAssets",
+      "openingBank",
+      "openingCash",
+      "sales",
+      "purchases",
+      "bankReceipts",
+      "bankPayments",
+      "cashReceipts",
+      "cashPayments"
+    ]
+  },
+  "yearEnd": {
+    "month": "Mar",
+    "take": [
+      "sales",
+      "purchases",
+      "bankReceipts",
+      "bankPayments",
+      "cashReceipts",
+      "cashPayments",
+      "closingStock",
+      "closingDebtors",
+      "closingCreditors",
+      "depreciation"
+    ]
+  },
+  "results": {
+    "take": ["profitAndLoss", "incomeTax", "taxReturnIncome", "taxReturnProfit"]
+  }
+}

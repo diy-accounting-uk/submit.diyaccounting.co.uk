@@ -34,6 +34,22 @@
     },
     {
       "source": "Submit guide",
+      "title": "File a VAT return from an Excel spreadsheet, self employed, MTD (sandbox)",
+      "section": "VAT",
+      "summary": "Download the Self Employed package from the spreadsheets site and open Sales.xlsx. Enter the date of the sale in the first empty row of the month's sheet. Enter the customer and the job.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#vat-from-excel-self-employed",
+      "text": "VAT Your Sales workbook Date of the sale The customer Letter A: sales Amount: £1,200 VAT: £200 A sale in August Save A purchase Letter S: materials Amount: £480 Save Your bank lines DR: a customer paid A payment CR: you paid a supplier Your records are ready The VAT return Your VATQtr1 tab Drop your spreadsheet The boxes fill Box 1: £300 Box 4: £80 Box 5: £220 to pay From your records Confirm the declaration Submit to HMRC Submitted Download the Self Employed package from the spreadsheets site and open Sales.xlsx. Enter the date of the sale in the first empty row of the month's sheet. Enter the customer and the job. Enter the income code letter, such as a for your main sales. Enter the amount of the sale, including VAT. Read the VAT the workbook works out for the sale. Enter each sale on its month's sheet. Save Sales.xlsx in the folder of your package. Open Purchases.xlsx and choose the month's sheet. Enter the expense letter, such as s for materials. Enter the amount of the purchase, including VAT. Save Purchases.xlsx in the folder of your package. Open Bank.xlsx and enter each receipt and payment from your bank statement. Enter DR for money a customer paid you. Enter each payment in the payments columns. Enter CR for a payment to a supplier. Save the workbook. Enter the Period end date of the quarter you are filing. Look at the picture beside the load button: the VATQtr1 tab of Vat.xlsx in the Self Employed package, with the nine boxes marked. Zip your saved package and dro"
+    },
+    {
+      "source": "Submit guide",
+      "title": "File a company VAT return from an Excel spreadsheet, MTD (sandbox)",
+      "section": "VAT",
+      "summary": "Download the Company package from the spreadsheets site and open Sales.xlsx. Enter the date of the sale in the first empty row of the month's sheet. Enter the customer. Enter the income code letter, such as a for your main sales.",
+      "url": "https://submit.diyaccounting.co.uk/guide.html#vat-from-excel-company",
+      "text": "VAT Your Sales workbook Date of the sale The customer Letter A: sales Amount: £2,400 VAT: £400 A sale in August Save A purchase Letter S: materials Amount: £720 Save Your bank lines DR: a customer paid A payment CR: you paid a supplier Your records are ready The VAT return The Company package Your VATQtr1 tab Drop your spreadsheet The boxes fill Box 1: £600 Box 4: £120 Box 5: £480 to pay From your records Confirm the declaration Submit to HMRC Submitted Download the Company package from the spreadsheets site and open Sales.xlsx. Enter the date of the sale in the first empty row of the month's sheet. Enter the customer. Enter the income code letter, such as a for your main sales. Enter the amount of the sale, including VAT. Read the VAT the workbook works out for the sale. Enter each sale on its month's sheet. Save Sales.xlsx in the folder of your package. Open Purchases.xlsx and choose the month's sheet. Enter the expense letter, such as s for materials. Enter the amount of the purchase, including VAT. Save Purchases.xlsx in the folder of your package. Open Currentaccount.xlsx and enter each receipt and payment from the bank statement. Enter DR for money a customer paid. Enter each payment in the payments columns. Enter CR for a payment to a supplier. Save the workbook. Enter the Period end date of the quarter you are filing. Above the picture, choose Company. Look at the picture beside the load button: the VATQtr1 tab of Vatreturns.xlsx in the Company package, with the nine "
+    },
+    {
+      "source": "Submit guide",
       "title": "Fill in a VAT return from your records, a DIYA-GL book, Making Tax Digital (sandbox)",
       "section": "VAT",
       "summary": "Enter your VAT registration number, then enter the Period end date of the return. Drop your DIYA-GL book, one business's sales, purchases and bank lines, on the box that says Drop a file here.",
@@ -290,7 +306,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Record sales and purchases and see your profit, DIYA-GL bookkeeping | DIY Accounting",
+      "title": "Record sales and purchases and see your profit, DIYA-GL bookkeeping",
       "section": "Your records (diya-gl)",
       "summary": "Open a Basic Sole Trader DIYA-GL book. In the open month, find the add row for sales and the one for purchases. Enter the date the customer paid you in the new sales entry. Enter what the sale was in Detail.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#accounting-diya-gl-profit",
@@ -298,7 +314,7 @@
     },
     {
       "source": "Submit guide",
-      "title": "Sales, purchases and profit | DIY Accounting",
+      "title": "Sales, purchases and profit",
       "section": "Your records (diya-gl)",
       "summary": "Download the Basic Sole Trader workbook from the spreadsheets site and open it; each month has a sheet for sales and one for purchases. Choose the sheet for April's sales. Enter the date the customer paid you in the first empty row.",
       "url": "https://submit.diyaccounting.co.uk/guide.html#accounting-spreadsheet-profit",
@@ -428,9 +444,9 @@
       "source": "Submit guide",
       "title": "Rates and allowances: Sources",
       "section": "Rates and allowances",
-      "summary": "Each entry shows the words from the gov.uk page it comes from and the day we read that page. The AIA amount is £1 million.",
+      "summary": "Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words. The AIA amount is £1 million.",
       "url": "https://submit.diyaccounting.co.uk/rates.html",
-      "text": "Each entry shows the words from the gov.uk page it comes from and the day we read that page. The AIA amount is £1 million. Source: GOV.UK, Claim capital allowances: Annual investment allowance (checked 24 November 2026) Source: GOV.UK, Claim capital allowances: First year allowances (checked 24 November 2026) The main rate of writing down allowance changed from 18% to 14% on: 1 April 2026 for Corporation Tax 6 April 2026 for Income Tax Source: GOV.UK, Work out your writing down allowances: Rates and pools (checked 24 November 2026) Source: GOV.UK, Work out your writing down allowances: Rates and pools (checked 24 November 2026) Source: GOV.UK, What you must do as a Construction Industry Scheme (CIS) subcontractor: Get paid (checked 24 November 2026) If you have gross payment status, the contractor will not take deductions from your payments. Source: GOV.UK, What you must do as a Construction Industry Scheme (CIS) subcontractor: Get paid (checked 24 November 2026) Rate 2026 2025 2024 2023 2022 Small profits rate (companies with profits under £50,000) 19% 19 % 19% 19% — Main rate (companies with profits over £250,000) 25% 25% 25% 25% — Main rate (all profits except ring fence profits) — — — — 19% Marginal Relief lower limit £50,000 £50,000 £50,000 £50,000 — Marginal Relief upper limit £250,000 £250,000 £250,000 £250,000 — Standard fraction 3/200 3/200 3/200 3/200 — Source: GOV.UK, Corporation Tax rates and allowances (checked 24 November 2026) Rate 2026 2025 2024 2023 2022 Smal"
+      "text": "Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words. The AIA amount is £1 million. Source: GOV.UK, Claim capital allowances: Annual investment allowance (checked 24 November 2026) Source: GOV.UK, Claim capital allowances: First year allowances (checked 24 November 2026) Source: GOV.UK, Work out your writing down allowances: Rates and pools (checked 24 November 2026) Source: GOV.UK, Work out your writing down allowances: Rates and pools (checked 24 November 2026) Source: GOV.UK, What you must do as a Construction Industry Scheme (CIS) subcontractor: Get paid (checked 24 November 2026) If you have gross payment status, the contractor will not take deductions from your payments. Source: GOV.UK, What you must do as a Construction Industry Scheme (CIS) subcontractor: Get paid (checked 24 November 2026) Source: GOV.UK, Corporation Tax rates and allowances (checked 24 November 2026) Source: GOV.UK, Corporation Tax rates and allowances (checked 24 November 2026) Source: GOV.UK, Income Tax rates and allowances for current and previous tax years (checked 24 November 2026) Source: GOV.UK, Income Tax rates and allowances for current and previous tax years (checked 24 November 2026) Source: GOV.UK, Income Tax rates and allowances for current and previous tax years (checked 24 November 2026) Source: GOV.UK, Income Tax rates and allowances for current and previous tax years (checked 24 November 2026) Source: GOV.UK, Travel — milea"
     },
     {
       "source": "Submit guide",
@@ -452,9 +468,9 @@
       "source": "Submit guide",
       "title": "MTD calendar: Dates",
       "section": "MTD calendar",
-      "summary": "Each entry shows the words from the gov.uk page it comes from and the day we read that page. 1 April 2022 VAT: every VAT-registered business All VAT-registered businesses use Making Tax Digital for VAT, whatever their turnover.",
+      "summary": "Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words.",
       "url": "https://submit.diyaccounting.co.uk/mtd-calendar.html",
-      "text": "Each entry shows the words from the gov.uk page it comes from and the day we read that page. 1 April 2022 VAT: every VAT-registered business All VAT-registered businesses use Making Tax Digital for VAT, whatever their turnover. Your first VAT period starting on or after 1 April 2022 is the first one under the rule. Relevant for: every business type in the table, once it is VAT registered. Work out a VAT return due date and your penalty points Businesses need to have signed up to Making Tax Digital for their first VAT return starting on or after 1 April 2022. Source: GOV.UK, Making Tax Digital for VAT is coming – are you ready? (checked 24 November 2026) 18 November 2025 Companies House: director and PSC identity verification Identity verification is a legal requirement for directors and for people with significant control (PSCs). A new director gives the Companies House personal code as part of the appointment filing, or when the company is incorporated. A new PSC gives the personal code when first added to the Companies House register, or within 14 days of being added. Relevant for: Owner-managed company with one director, Property company, Small company. If you become a director, you’ll need to provide it as part of your appointment filing or when you incorporate a company. If you’re a director or PSC, you’ll need to use your Companies House personal code to connect your verified identity to our records for each role you hold. This is part of the legal requirement to verify"
+      "text": "Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words. 1 April 2022 VAT: every VAT-registered business All VAT-registered businesses use Making Tax Digital for VAT, whatever their turnover. Your first VAT period starting on or after 1 April 2022 is the first one under the rule. Relevant for: every business type in the table, once it is VAT registered. Work out a VAT return due date and your penalty points Businesses need to have signed up to Making Tax Digital for their first VAT return starting on or after 1 April 2022. Source: GOV.UK, Making Tax Digital for VAT is coming – are you ready? (checked 24 November 2026) 18 November 2025 Companies House: director and PSC identity verification Identity verification is a legal requirement for directors and for people with significant control (PSCs). A new director gives the Companies House personal code as part of the appointment filing, or when the company is incorporated. A new PSC gives the personal code when first added to the Companies House register, or within 14 days of being added. Relevant for: Owner-managed company with one director, Property company, Small company. If you become a director, you’ll need to provide it as part of your appointment filing or when you incorporate a company. If you’re a director or PSC, you’ll need to use your Companies House personal code to connect your verified identity to our records for each role you hold. This is part of the legal "
     },
     {
       "source": "Submit guide",

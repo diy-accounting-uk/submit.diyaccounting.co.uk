@@ -555,6 +555,7 @@ async function displayReceiptTable(data, name) {
     dataToDisplay = rest;
   }
 
+  const { vatBox, vatBoxPounds } = await import("../../lib/vat-box-labels.js");
   const vatBoxes = Object.fromEntries(HmrcFieldTable.VAT_RETURN_BOXES.map((box) => [box.field, box]));
   const dataRows = receiptRows(dataToDisplay).map((entry) => {
     const isAmount = typeof entry.value === "number" && Number.isFinite(entry.value);
@@ -563,7 +564,9 @@ async function displayReceiptTable(data, name) {
     const isTimestamp = typeof entry.value === "string" && ISO_TIMESTAMP.test(entry.value);
     const value = isTimestamp ? HmrcDisplayFormat.formatDateTime(entry.value) : entry.value;
     const row = { ...entry, value, kind: isAmount ? "money" : "text" };
-    return box ? { ...row, label: box.label, definition: box.definition, source: box.source } : row;
+    if (!box) return row;
+    const figure = isAmount ? { value: vatBoxPounds(box.box, value), kind: "text" } : {};
+    return { ...row, ...figure, label: vatBox(box.field).label, definition: box.definition, source: box.source };
   });
   const rows = [{ field: "receiptName", label: siteText("receipts.field-file-name", "File name"), value: name, kind: "text" }, ...dataRows];
 

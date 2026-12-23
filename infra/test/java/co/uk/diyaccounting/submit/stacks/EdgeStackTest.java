@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import software.amazon.awscdk.App;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.assertions.Match;
@@ -132,62 +134,86 @@ class EdgeStackTest {
                 Match.objectLike(Map.of("DistributionConfig", Match.objectLike(Map.of("WebACLId", Match.anyValue())))));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "POST,/api/v1/hmrc/ct/return",
+        "POST,/api/v1/hmrc/ct/return/preview",
+        "POST,/api/v1/companies-house/accounts",
+        "POST,/api/v1/companies-house/accounts/render",
+        "POST,/api/v1/companies-house/confirmation-statement",
+        "POST,/api/v1/companies-house/confirmation-statement/render",
+        "POST,/api/v1/companies-house/allotment-of-shares",
+        "POST,/api/v1/companies-house/change-of-name",
+        "POST,/api/v1/hmrc/itsa/foreign-property/period",
+        "PUT,/api/v1/hmrc/itsa/foreign-property/period",
+        "PUT,/api/v1/hmrc/itsa/foreign-property/annual",
+        "POST,/api/v1/hmrc/itsa/bsas/foreign-property/adjust",
+        "PUT,/api/v1/hmrc/itsa/self-employment/annual",
+        "PUT,/api/v1/hmrc/itsa/uk-property/annual",
+        "PUT,/api/v1/hmrc/itsa/pensions-income",
+        "POST,/api/v1/due-list/rows"
+    })
+    void oversizedBodyRuleLetsALargeFormThroughAndBlocksThePathsAndMethodsBesideIt(String method, String path) {
+        var rule = oversizedBodyStatement();
+
+        assertFalse(matches(rule, method, path, 9_744), "a large form must pass");
+        assertTrue(matches(rule, method, path + "/other", 9_744), "a path under it must stay blocked");
+        assertTrue(matches(rule, method, path + "s", 9_744), "a path beside it must stay blocked");
+        assertTrue(matches(rule, "DELETE", path, 9_744), "another method must stay blocked");
+    }
+
     @Test
+    void oversizedBodyRuleBlocksAnyOtherRouteOnlyOverEightKilobytes() {
+        var rule = oversizedBodyStatement();
+
+        assertTrue(matches(rule, "POST", "/api/v1/companies-house/officer-appointment", 8_193));
+        assertFalse(matches(rule, "POST", "/api/v1/companies-house/officer-appointment", 8_192));
+        assertTrue(matches(rule, "PUT", "/api/v1/companies-house/accounts", 8_193));
+        assertTrue(matches(rule, "POST", "/api/v1/hmrc/itsa/foreign-property/annual", 8_193));
+    }
+
     @SuppressWarnings("unchecked")
-    void oversizedBodyRuleExemptsACt600PostUnderTheCtReturnPath() {
-        Template template = Template.fromStack(synthEdgeStack("prod"));
-        var webAcl = (Map<String, Object>) template.findResources("AWS::WAFv2::WebACL").values().stream()
-                .findFirst()
-                .orElseThrow();
+    private Map<String, Object> oversizedBodyStatement() {
+        var webAcl = (Map<String, Object>)
+                Template.fromStack(synthEdgeStack("prod")).findResources("AWS::WAFv2::WebACL").values().stream()
+                        .findFirst()
+                        .orElseThrow();
         var rules = (List<Map<String, Object>>) ((Map<String, Object>) webAcl.get("Properties")).get("Rules");
-        var oversizedBody = rules.stream()
+        return (Map<String, Object>) rules.stream()
                 .filter(rule -> "OversizedBodyOutsideBookWrite".equals(rule.get("Name")))
                 .findFirst()
-                .orElseThrow();
-        var conditions = (List<Map<String, Object>>)
-                ((Map<String, Object>) ((Map<String, Object>) oversizedBody.get("Statement")).get("AndStatement"))
-                        .get("Statements");
+                .orElseThrow()
+                .get("Statement");
+    }
 
-        var ctExemption = conditions.stream()
-                .map(condition -> (Map<String, Object>) condition.get("NotStatement"))
-                .filter(notStatement -> notStatement != null)
-                .map(notStatement -> (Map<String, Object>) notStatement.get("Statement"))
-                .map(statement -> (Map<String, Object>) statement.get("AndStatement"))
-                .filter(andStatement -> andStatement != null)
-                .map(andStatement -> (List<Map<String, Object>>) andStatement.get("Statements"))
-                .filter(parts -> parts.get(0).get("OrStatement") != null
-                        && ((List<Map<String, Object>>)
-                                        ((Map<String, Object>) parts.get(0).get("OrStatement")).get("Statements"))
-                                .stream().anyMatch(part -> "/api/v1/hmrc/ct/return"
-                                        .equals(((Map<String, Object>) part.get("ByteMatchStatement"))
-                                                .get("SearchString"))))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("expected a NOT exemption for the CT600 return paths"));
-
-        assertEquals(2, ctExemption.size());
-        var uriMatches = (List<Map<String, Object>>)
-                ((Map<String, Object>) ctExemption.get(0).get("OrStatement")).get("Statements");
-        assertEquals(
-                List.of("/api/v1/hmrc/ct/return", "/api/v1/hmrc/ct/return/preview"),
-                uriMatches.stream()
-                        .map(part ->
-                                (String) ((Map<String, Object>) part.get("ByteMatchStatement")).get("SearchString"))
-                        .toList());
-        for (var part : uriMatches) {
-            var uriMatch = (Map<String, Object>) part.get("ByteMatchStatement");
-            assertEquals("EXACTLY", uriMatch.get("PositionalConstraint"));
-            assertTrue(((Map<String, Object>) uriMatch.get("FieldToMatch")).containsKey("UriPath"));
-            assertEquals(
-                    List.of("URL_DECODE", "LOWERCASE"),
-                    ((List<Map<String, Object>>) uriMatch.get("TextTransformations"))
-                            .stream()
-                                    .map(transformation -> transformation.get("Type"))
-                                    .toList());
-        }
-        var methodMatch = (Map<String, Object>) ctExemption.get(1).get("ByteMatchStatement");
-        assertTrue(((Map<String, Object>) methodMatch.get("FieldToMatch")).containsKey("Method"));
-        assertEquals("EXACTLY", methodMatch.get("PositionalConstraint"));
-        assertEquals("POST", methodMatch.get("SearchString"));
+    /** Whether a WAF statement matches a request, for the statement types the oversized-body rule uses. */
+    @SuppressWarnings("unchecked")
+    private static boolean matches(Map<String, Object> statement, String method, String path, long bodyBytes) {
+        var type = statement.keySet().iterator().next();
+        var body = (Map<String, Object>) statement.get(type);
+        return switch (type) {
+            case "AndStatement" ->
+                ((List<Map<String, Object>>) body.get("Statements"))
+                        .stream().allMatch(part -> matches(part, method, path, bodyBytes));
+            case "OrStatement" ->
+                ((List<Map<String, Object>>) body.get("Statements"))
+                        .stream().anyMatch(part -> matches(part, method, path, bodyBytes));
+            case "NotStatement" -> !matches((Map<String, Object>) body.get("Statement"), method, path, bodyBytes);
+            case "SizeConstraintStatement" -> {
+                assertEquals("GT", body.get("ComparisonOperator"));
+                yield bodyBytes > ((Number) body.get("Size")).longValue();
+            }
+            case "ByteMatchStatement" -> {
+                var value = ((Map<String, Object>) body.get("FieldToMatch")).containsKey("Method") ? method : path;
+                var searched = (String) body.get("SearchString");
+                yield switch ((String) body.get("PositionalConstraint")) {
+                    case "EXACTLY" -> value.equals(searched);
+                    case "STARTS_WITH" -> value.startsWith(searched);
+                    default -> throw new AssertionError("unexpected constraint " + body.get("PositionalConstraint"));
+                };
+            }
+            default -> throw new AssertionError("unexpected statement " + type);
+        };
     }
 
     @Test
@@ -216,7 +242,7 @@ class EdgeStackTest {
                                 ((Map<String, Object>) notStatement.get("Statement")).get("AndStatement"))
                         .get("Statements"))
                 .toList();
-        assertEquals(3, exemptions.size());
+        assertEquals(4, exemptions.size());
 
         var mcpExemption = exemptions.stream()
                 .filter(parts -> parts.get(0).get("ByteMatchStatement") != null

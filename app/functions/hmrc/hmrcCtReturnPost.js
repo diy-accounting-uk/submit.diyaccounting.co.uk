@@ -83,13 +83,56 @@ export function apiEndpoint(app) {
 }
 /* v8 ignore stop */
 
+// The request stored before a send is only needed until a poll or the scheduled check has read it.
+const SENDING_RETENTION = { days: 2 };
+
+// HMRC has the return, so nothing here stops its answer: the pending request that the polls read, and the marker of the
+// scheduled check. When the request cannot be stored, the marker names the one stored before the send, and the first
+// poll or check that asks for the return makes the pending request from it.
+async function recordPendingReturn({
+  userSub,
+  clientId,
+  requestId,
+  correlationId,
+  transactionId,
+  sentAt,
+  returnToSend,
+  acknowledged,
+  asyncRequestsTableName,
+}) {
+  let sent;
+  try {
+    const pending = { ...returnToSend, ...acknowledged };
+    await putAsyncRequest(userSub, correlationId, "pending", pending, asyncRequestsTableName, ctPendingRetention(sentAt));
+  } catch (error) {
+    logger.error({
+      message: "The pending request of a Company Tax Return that HMRC has could not be stored",
+      hmrcCorrelationId: correlationId,
+      error: error.message,
+    });
+    sent = { requestId, acknowledged };
+    await recordSubmissionFailure({
+      failure: "pending-return-not-recorded",
+      summary: "HMRC has a Company Tax Return whose pending request is not stored",
+      userSub,
+      clientId,
+      detail: { correlationId, transactionId },
+    });
+  }
+  await handToScheduledCheck({ correlationId, userSub, sentAt, sent });
+}
+
 // The scheduled status check asks HMRC for the answer when no page is open. HMRC has the return by
 // the time this runs, so a failure here is logged and the page's own poll still records the answer.
-async function handToScheduledCheck({ correlationId, userSub, sentAt }) {
+async function handToScheduledCheck({ correlationId, userSub, sentAt, sent }) {
   try {
-    await putPendingCtReturn({ correlationId, userSub, sentAt });
+    await putPendingCtReturn({ correlationId, userSub, sentAt, sent });
   } catch (error) {
-    logger.error({ message: "The scheduled status check could not be given this Company Tax Return", error: error.message });
+    logger.error({
+      message: "The scheduled status check could not be given this Company Tax Return",
+      hmrcCorrelationId: correlationId,
+      error: error.message,
+    });
   }
 }
 
@@ -156,6 +199,32 @@ async function refuseWhileReturnInProgress({ lock, request, responseHeaders }) {
     message: "A Company Tax Return for this company and period is already with HMRC, or on its way. Nothing more has been sent.",
     error: { code: "CT_RETURN_IN_PROGRESS", reference: claim.heldBy },
   });
+}
+
+// HMRC has the return, so its lock holds while the answer is pending, under the reference the status checks know. The
+// claim is given up only once the hold is stored: when it cannot be, the claim stands and the next status poll takes the
+// hold from it. An amendment's lock covers only its send.
+async function holdLockWhilePending({ lock, amended, correlationId, sentAt }) {
+  if (amended) {
+    lock.outcomeUnknown = false;
+    return;
+  }
+  try {
+    lock.kept = await holdSubmissionLock(
+      lock.userSub,
+      lock.lockId,
+      lock.requestId,
+      { holder: correlationId, lockedUntil: ctPendingLockUntil(sentAt) },
+      lock.tableName,
+    );
+    lock.outcomeUnknown = false;
+  } catch (error) {
+    logger.error({
+      message: "The lock of a Company Tax Return that HMRC has could not be held; its claim stands until a status poll holds it",
+      hmrcCorrelationId: correlationId,
+      error: error.message,
+    });
+  }
 }
 
 // HTTP request/response, aware Lambda ingestHandler function. A lock the filing claimed and did
@@ -268,6 +337,8 @@ async function fileCtReturn(event, lock) {
   const gatewayTest = process.env.HMRC_CT_GATEWAY_TEST === "true";
   const asyncRequestsTableName = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
 
+  // What the failure event names once HMRC has the return.
+  const sentReference = {};
   try {
     const { xml, irmark, transactionId } = buildCt600SubmissionRequest({
       senderId: returnRequest.gatewayUserId,
@@ -289,6 +360,27 @@ async function fileCtReturn(event, lock) {
     const submissionUrl = getTransactionEngineSubmissionUrl({ gatewayTest });
     const extraHeaders = govTestScenario ? { "Gov-Test-Scenario": govTestScenario } : {};
     const attemptedAt = new Date();
+    const returnToSend = {
+      kind: CT_RETURN_KIND,
+      irmark: irmark.base32,
+      utr: returnRequest.utr,
+      ...(clientId ? { clientId } : {}),
+      gatewayTest,
+      messageClass: CT600_CLASS,
+      ...jointFilingFields(jointFilingId),
+      ...longPeriodFields(longPeriod && longPeriodRecord(longPeriod, returnRequest.figures.periodStart, returnRequest.figures.periodEnd)),
+      ...amendedFields(returnRequest.amended),
+      ...formRequestFields(formRequest),
+      filed: {
+        boxes: documents.boxes,
+        ct600a: documents.ct600a,
+        computationsIxbrl: documents.computationsIxbrl,
+        accountsIxbrl: documents.accountsIxbrl,
+      },
+    };
+    // Stored before the send, so a return that HMRC takes is never only in this call: a return that cannot be stored
+    // does not go, and one whose pending request fails to store is found from here by its marker.
+    await putAsyncRequest(userSub, requestId, "sending", returnToSend, asyncRequestsTableName, SENDING_RETENTION);
     let parsed;
     lock.outcomeUnknown = true;
     try {
@@ -363,49 +455,26 @@ async function fileCtReturn(event, lock) {
     }
 
     context.set("hmrcCorrelationId", correlationId);
+    Object.assign(sentReference, { correlationId, transactionId });
     const sentAt = new Date();
-    // HMRC has the return: the lock holds while its answer is pending, under the reference the status
-    // checks know, before anything below can fail and give it back. An amendment's lock covers only
-    // its send.
-    lock.outcomeUnknown = false;
-    if (!returnRequest.amended) {
-      lock.kept = await holdSubmissionLock(
-        userSub,
-        lock.lockId,
-        requestId,
-        { holder: correlationId, lockedUntil: ctPendingLockUntil(sentAt) },
-        asyncRequestsTableName,
-      );
-    }
-    await putAsyncRequest(
+    // Before anything below can fail and give the lock back.
+    await holdLockWhilePending({ lock, amended: returnRequest.amended, correlationId, sentAt });
+    await recordPendingReturn({
       userSub,
+      clientId,
+      requestId,
       correlationId,
-      "pending",
-      {
-        kind: CT_RETURN_KIND,
+      transactionId,
+      sentAt,
+      returnToSend,
+      acknowledged: {
         pollUrl,
         pollIntervalSeconds,
         nextPollAt: new Date(Date.now() + pollIntervalSeconds * 1000).toISOString(),
-        irmark: irmark.base32,
-        utr: returnRequest.utr,
-        ...(clientId ? { clientId } : {}),
-        gatewayTest,
-        messageClass: CT600_CLASS,
-        ...jointFilingFields(jointFilingId),
-        ...longPeriodFields(longPeriod && longPeriodRecord(longPeriod, returnRequest.figures.periodStart, returnRequest.figures.periodEnd)),
-        ...amendedFields(returnRequest.amended),
-        ...formRequestFields(formRequest),
-        filed: {
-          boxes: documents.boxes,
-          ct600a: documents.ct600a,
-          computationsIxbrl: documents.computationsIxbrl,
-          accountsIxbrl: documents.accountsIxbrl,
-        },
+        ...(lock.outcomeUnknown ? { lockClaimedBy: requestId } : {}),
       },
       asyncRequestsTableName,
-      ctPendingRetention(sentAt),
-    );
-    await handToScheduledCheck({ correlationId, userSub, sentAt });
+    });
 
     await publishActivityEvent({
       event: "hmrc-ct-return-submitted",
@@ -444,12 +513,12 @@ async function fileCtReturn(event, lock) {
       summary: "HMRC Company Tax Return submission failed unexpectedly",
       userSub,
       clientId,
+      detail: sentReference,
     });
     return http500ServerErrorResponse({
       request,
       headers: { ...responseHeaders },
       message: "Internal server error",
-      error: { detail: error.message },
     });
   }
 }

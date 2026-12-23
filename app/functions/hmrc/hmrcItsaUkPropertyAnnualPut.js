@@ -14,8 +14,9 @@ import {
   getHeader,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
-import { processSqsRecords } from "../../lib/sqsWorkerHelper.js";
+import { isRetriedByQueue, processSqsRecords, workerFailureOf } from "../../lib/sqsWorkerHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { refuseOversizedBody } from "../../lib/requestBodyLimit.js";
 import {
   UnauthorizedTokenError,
   validateHmrcAccessToken,
@@ -30,8 +31,10 @@ import {
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidTaxYear } from "../../lib/hmrcValidation.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
+import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
+import { polledFiling } from "../../services/hmrcFilingOutcome.js";
+import { processFiling, sendFiling } from "../../services/hmrcFilingSend.js";
 import { getAsyncRequest } from "../../data/dynamoDbAsyncRequestRepository.js";
-import { recordFiledReceipt } from "../../services/filedReceipt.js";
 import { filedAnswer } from "../../services/filedAnswer.js";
 import { buildFraudHeaders, detectVendorPublicIp } from "../../lib/buildFraudHeaders.js";
 import { initializeSalt } from "../../services/subHasher.js";
@@ -305,6 +308,82 @@ export function extractAndValidateParameters(event, errorMessages) {
   };
 }
 
+// The send of one filing to HMRC, and the receipt that it keeps when HMRC accepts it.
+async function sendToHmrc(payload) {
+  const { annualSubmission, hmrcResponse, hmrcResponseBody, receiptBody } = await putItsaUkPropertyAnnual(
+    payload.nino,
+    payload.businessId,
+    payload.taxYear,
+    {
+      adjustments: payload.adjustments,
+      allowances: payload.allowances,
+    },
+    payload.hmrcAccessToken,
+    payload.govClientHeaders,
+    payload.testScenario,
+    payload.hmrcAccount,
+    payload.userSub,
+    payload.runFraudPreventionHeaderValidation,
+    payload.requestId,
+    payload.traceparent,
+    payload.correlationId,
+  );
+
+  const serializableHmrcResponse = {
+    ok: hmrcResponse.ok,
+    status: hmrcResponse.status,
+    statusText: hmrcResponse.statusText,
+    headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
+  };
+
+  const result = {
+    annualSubmission,
+    hmrcResponse: serializableHmrcResponse,
+    hmrcResponseBody,
+    correlationId: serializableHmrcResponse.headers["x-correlationid"] ?? null,
+  };
+
+  return {
+    result,
+    userSub: payload.userSub,
+    receiptKind: "itsa-annual-uk-property",
+    receipt: {
+      receiptId: `${filingAcceptedAt() ?? new Date().toISOString()}-${payload.businessId}-${payload.taxYear}`,
+      receipt: receiptBody,
+      actor: resolveActorClass(),
+      synthetic: payload.hmrcAccount === "synthetic",
+    },
+  };
+}
+
+// The answer to a call from what is known of its filing: HMRC's refusal, what HMRC accepted, or a 202 while there is neither.
+function answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken }) {
+  // Map HMRC error responses to our HTTP responses. A 400 is the caller's to fix (a
+  // malformed submission, not a system fault), so it comes back as a 400 carrying HMRC's own
+  // message, the way hmrcItsaUkPropertyPeriodPut.js's amendUkPropertyPeriod does.
+  if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
+    if (result.hmrcResponse.status === 400) {
+      result.hmrcResponse.data = result.hmrcResponseBody;
+      return http400BadRequestFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
+    }
+    return generateHmrcErrorResponseWithRetryAdvice(
+      request,
+      result.hmrcResponse,
+      result.hmrcResponseBody,
+      hmrcAccessToken,
+      responseHeaders,
+    );
+  }
+
+  return asyncApiServices.respond({
+    request,
+    requestId,
+    responseHeaders,
+    // HMRC answers the save with no body, so the id the page shows rides beside whatever HMRC sent.
+    data: result ? filedAnswer(result.annualSubmission, result) : null,
+  });
+}
+
 // HTTP request/response, aware Lambda ingestHandler function
 export async function ingestHandler(event) {
   await initializeSalt();
@@ -320,9 +399,14 @@ export async function ingestHandler(event) {
   ]);
 
   const { request, requestId, traceparent, correlationId } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return oversized;
 
   const asyncRequestsTableName = process.env.HMRC_ITSA_UK_PROPERTY_ANNUAL_PUT_ASYNC_REQUESTS_TABLE_NAME;
   const sqsQueueUrl = process.env.SQS_QUEUE_URL;
+
+  const polled = await polledFiling({ event, request, requestId, tableName: asyncRequestsTableName });
+  if (polled) return polled.answer ?? answerOfResult({ result: polled.result, request, requestId, responseHeaders: {} });
 
   let errorMessages = [];
 
@@ -458,60 +542,7 @@ export async function ingestHandler(event) {
       // If processing, result stays null and we skip initiation
     } else {
       logger.info({ message: "Initiating new processing", requestId });
-      const processor = async (payload) => {
-        const { annualSubmission, hmrcResponse, hmrcResponseBody, receiptBody } = await putItsaUkPropertyAnnual(
-          payload.nino,
-          payload.businessId,
-          payload.taxYear,
-          {
-            adjustments: payload.adjustments,
-            allowances: payload.allowances,
-          },
-          payload.hmrcAccessToken,
-          payload.govClientHeaders,
-          payload.testScenario,
-          payload.hmrcAccount,
-          payload.userSub,
-          payload.runFraudPreventionHeaderValidation,
-          payload.requestId,
-          payload.traceparent,
-          payload.correlationId,
-        );
-
-        const serializableHmrcResponse = {
-          ok: hmrcResponse.ok,
-          status: hmrcResponse.status,
-          statusText: hmrcResponse.statusText,
-          headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
-        };
-
-        const resultData = {
-          annualSubmission,
-          hmrcResponse: serializableHmrcResponse,
-          hmrcResponseBody,
-          correlationId: serializableHmrcResponse.headers["x-correlationid"] ?? null,
-        };
-
-        if (!hmrcResponse.ok) {
-          return resultData;
-        }
-
-        if (payload.userSub && payload.businessId && payload.taxYear) {
-          const timestamp = new Date().toISOString();
-          const receiptId = `${timestamp}-${payload.businessId}-${payload.taxYear}`;
-          await recordFiledReceipt({
-            userSub: payload.userSub,
-            receiptId,
-            receipt: receiptBody,
-            actor: resolveActorClass(),
-            receiptKind: "itsa-annual-uk-property",
-            synthetic: payload.hmrcAccount === "synthetic",
-          });
-          resultData.receiptId = receiptId;
-        }
-
-        return resultData;
-      };
+      const processor = (payload) => sendFiling({ send: () => sendToHmrc(payload) });
 
       result = await asyncApiServices.initiateProcessing({
         processor,
@@ -557,30 +588,7 @@ export async function ingestHandler(event) {
     }
   }
 
-  // Map HMRC error responses to our HTTP responses. A 400 is the caller's to fix (a
-  // malformed submission, not a system fault), so it comes back as a 400 carrying HMRC's own
-  // message, the way hmrcItsaUkPropertyPeriodPut.js's amendUkPropertyPeriod does.
-  if (result && result.hmrcResponse && !result.hmrcResponse.ok) {
-    if (result.hmrcResponse.status === 400) {
-      result.hmrcResponse.data = result.hmrcResponseBody;
-      return http400BadRequestFromHmrcResponse(request, result.hmrcResponse, responseHeaders);
-    }
-    return generateHmrcErrorResponseWithRetryAdvice(
-      request,
-      result.hmrcResponse,
-      result.hmrcResponseBody,
-      hmrcAccessToken,
-      responseHeaders,
-    );
-  }
-
-  return asyncApiServices.respond({
-    request,
-    requestId,
-    responseHeaders,
-    // HMRC answers the save with no body, so the id the page shows rides beside whatever HMRC sent.
-    data: result?.annualSubmission ? filedAnswer(result.annualSubmission, result) : null,
-  });
+  return answerOfResult({ result, request, requestId, responseHeaders, hmrcAccessToken });
 }
 
 // SQS worker Lambda ingestHandler function
@@ -598,82 +606,14 @@ export async function workerHandler(event) {
     ],
     logger,
     errorPolicy: "classify",
+    filingTableName: asyncRequestsTableName,
     processRecord: async (payload, { userId: userSub, requestId }) => {
-      const { annualSubmission, hmrcResponse, hmrcResponseBody, receiptBody } = await putItsaUkPropertyAnnual(
-        payload.nino,
-        payload.businessId,
-        payload.taxYear,
-        {
-          adjustments: payload.adjustments,
-          allowances: payload.allowances,
-        },
-        payload.hmrcAccessToken,
-        payload.govClientHeaders,
-        payload.testScenario,
-        payload.hmrcAccount,
-        payload.userSub,
-        payload.runFraudPreventionHeaderValidation,
-        payload.requestId,
-        payload.traceparent,
-        payload.correlationId,
-      );
-
-      const serializableHmrcResponse = {
-        ok: hmrcResponse.ok,
-        status: hmrcResponse.status,
-        statusText: hmrcResponse.statusText,
-        headers: Object.fromEntries(serializeResponseHeaders(hmrcResponse.headers)),
-      };
-
-      const result = {
-        annualSubmission,
-        hmrcResponse: serializableHmrcResponse,
-        hmrcResponseBody,
-        correlationId: serializableHmrcResponse.headers["x-correlationid"] ?? null,
-      };
-
-      if (!hmrcResponse.ok) {
-        // Distinguish retryable errors (e.g. 429, 503, 504)
-        const isRetryable = [429, 503, 504].includes(hmrcResponse.status);
-        if (isRetryable) {
-          throw new Error(`HMRC temporary error ${hmrcResponse.status}`);
-        }
-
-        await asyncApiServices.complete({
-          asyncRequestsTableName,
-          requestId,
-          userSub,
-          result,
-        });
-        return;
-      }
-
-      if (userSub && payload.businessId && payload.taxYear) {
-        const timestamp = new Date().toISOString();
-        const receiptId = `${timestamp}-${payload.businessId}-${payload.taxYear}`;
-        await recordFiledReceipt({
-          userSub,
-          receiptId,
-          receipt: receiptBody,
-          actor: resolveActorClass(),
-          receiptKind: "itsa-annual-uk-property",
-          synthetic: payload.hmrcAccount === "synthetic",
-        });
-        result.receiptId = receiptId;
-      }
-
-      await asyncApiServices.complete({
-        asyncRequestsTableName,
-        requestId,
-        userSub,
-        result,
-      });
-
+      await processFiling({ asyncRequestsTableName, requestId, userSub, send: () => sendToHmrc(payload) });
       logger.info({ message: "Successfully processed SQS message", requestId });
     },
     onTerminalError: async (error, { userId: userSub, requestId }) => {
       await recordSubmissionFailure({
-        failure: "internal-error",
+        ...workerFailureOf(error),
         summary: "ITSA UK property annual submission failed in the background worker",
         userSub,
       });
@@ -753,12 +693,14 @@ export async function putItsaUkPropertyAnnual(
   }
 
   if (!hmrcResponse.ok) {
-    await recordSubmissionFailure({
-      failure: "hmrc-rejected",
-      summary: "ITSA UK property annual submission rejected by HMRC",
-      userSub: auditForUserSub,
-      detail: { hmrcStatus: hmrcResponse.status },
-    });
+    if (!isRetriedByQueue(hmrcResponse.status) && !filingMayBeWithHmrc()) {
+      await recordSubmissionFailure({
+        failure: "hmrc-rejected",
+        summary: "ITSA UK property annual submission rejected by HMRC",
+        userSub: auditForUserSub,
+        detail: { hmrcStatus: hmrcResponse.status },
+      });
+    }
     return { hmrcResponse, hmrcResponseBody, annualSubmission: null };
   }
 
@@ -770,13 +712,15 @@ export async function putItsaUkPropertyAnnual(
     correlationId: responseHeaderEntries["x-correlationid"],
   };
 
-  emitSubmissionMetric("ItsaSubmissionSuccess", resolveActorClass());
-  await publishActivityEvent({
-    event: "itsa-uk-property-annual-submission-filed",
-    summary: "ITSA UK property annual submission filed",
-    userSub: auditForUserSub,
+  await oncePerFiling("charge", async () => {
+    emitSubmissionMetric("ItsaSubmissionSuccess", resolveActorClass());
+    await publishActivityEvent({
+      event: "itsa-uk-property-annual-submission-filed",
+      summary: "ITSA UK property annual submission filed",
+      userSub: auditForUserSub,
+    });
+    const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
+    await chargeTokenOnSuccess(auditForUserSub, "self-employed-year-end");
   });
-  const { chargeTokenOnSuccess } = await import("../../services/tokenEnforcement.js");
-  await chargeTokenOnSuccess(auditForUserSub, "self-employed-year-end");
   return { hmrcResponse, hmrcResponseBody, annualSubmission: hmrcResponseBody, receiptBody, hmrcRequestUrl };
 }

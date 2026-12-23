@@ -18,6 +18,7 @@ import {
   buildValidationError,
 } from "../../lib/httpResponseHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { refuseOversizedBody } from "../../lib/requestBodyLimit.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { DueListBusinessMissingError, DueListBusyError, DueListFullError, putRows } from "../../data/dynamoDbDueListRepository.js";
 import { DUE_LIST_ROW_CAP, http403ForbiddenFromBundleEnforcement, validateHmrcRows } from "../../services/dueList.js";
@@ -34,6 +35,8 @@ export function apiEndpoint(app) {
 export async function ingestHandler(event) {
   await initializeSalt();
   const { request } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return oversized;
   const responseHeaders = { "Content-Type": "application/json" };
 
   let userSub;

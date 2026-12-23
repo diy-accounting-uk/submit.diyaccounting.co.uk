@@ -189,13 +189,13 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       "Filled the nine boxes from brickwork.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,760.00");
     await expect(page.locator("#vatDueAcquisitions")).toHaveValue("0.00");
-    await expect(page.locator("#totalVatDue")).toHaveValue("5760.00");
-    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679.00");
-    await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
-    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
-    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
+    await expect(page.locator("#totalVatDue")).toHaveValue("5,760.00");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2,679.00");
+    await expect(page.locator("#netVatDue")).toHaveValue("3,081.00");
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28,800");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13,395");
     await expect(page.locator("#totalValueGoodsSuppliedExVAT")).toHaveValue("0");
     await expect(page.locator("#totalAcquisitionsExVAT")).toHaveValue("0");
     await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
@@ -219,11 +219,11 @@ test.describe("books import on the VAT return page", () => {
       "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
       { timeout: 60_000 },
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
-    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679.00");
-    await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
-    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
-    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,760.00");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2,679.00");
+    await expect(page.locator("#netVatDue")).toHaveValue("3,081.00");
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28,800");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13,395");
   });
 
   test("a period end the book does not carry names the periods the book covers and fills nothing", async ({ page }) => {
@@ -956,7 +956,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "The figures sent from your DIYA-GL book could not be used: the VAT figures vatDueSales is not a number. Nothing filled.",
+      "The link that opened this form is damaged or not complete. Nothing filled. Open the whole link again, or make a new one",
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
@@ -995,7 +995,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
 
     await page.goto(VAT_URL + "#books=not%20encoded!", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#booksImportStatus")).toContainText("The figures sent from your DIYA-GL book could not be used:");
+    await expect(page.locator("#booksImportStatus")).toContainText("The link that opened this form is damaged or not complete.");
     expect(await page.evaluate(() => location.hash)).toBe("");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
   });
@@ -1152,7 +1152,7 @@ test.describe("books import from Google Drive", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       "Filled the nine boxes from brickwork.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,760.00");
     expect(downloads).toEqual([
       { url: "https://www.googleapis.com/drive/v3/files/picked-1?alt=media", authorization: "Bearer fake-drive-token" },
     ]);
@@ -2365,7 +2365,7 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await arriveWithLink(page, MICRO_URL + toFragment(fragment), answer.companyNumber);
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "The figures sent from your DIYA-GL book could not be used: the figures are for another period than the link names. Nothing filled.",
+      "The link that opened this form names one period, and its figures are for another. Nothing filled. Make a new link for the period that you want to file.",
     );
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
   });

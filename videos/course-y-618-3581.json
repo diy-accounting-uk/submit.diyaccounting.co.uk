@@ -1,0 +1,2685 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "course-y-618-3581",
+  "title": "Tax Processes for Businesses: the AAT unit Y/618/3581 in five lessons",
+  "description": "The five lessons of the AAT Level 3 unit Tax Processes for Businesses (Y/618/3581), on the records of a cheese shop: VAT legislation, calculate VAT, review and verify VAT returns, the principles of payroll, and report information within the organisation. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The course is mapped to AAT's learning outcomes; AAT has not written or approved it.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "videos/fixtures/ladder/L3/SelfEmployed.zip",
+    "videos/fixtures/ladder/L4/SelfEmployed.zip",
+    "videos/fixtures/ladder/L6/Company.zip",
+    "videos/fixtures/ladder/L7/Company.zip"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "workbooks": {
+    "L3": "videos/fixtures/ladder/L3/SelfEmployed.zip",
+    "L4": "videos/fixtures/ladder/L4/SelfEmployed.zip",
+    "L6": "videos/fixtures/ladder/L6/Company.zip",
+    "L7": "videos/fixtures/ladder/L7/Company.zip"
+  },
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --workbooks-of videos/course-y-618-3581.json ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 60,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "unit-setup",
+      "chapter": "Tax Processes for Businesses",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L3/?workbook=Vat.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!B2"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!B2"
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "chapter": "Tax Processes for Businesses",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!B2",
+          "caption": "This video teaches the AAT unit Y/618/3581, Tax Processes for Businesses.",
+          "headline": "Tax Processes for Businesses",
+          "keyWord": "Tax",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!B9",
+          "caption": "Each lesson takes one learning outcome, on the records of a cheese shop.",
+          "headline": "One lesson for each outcome",
+          "keyWord": "lesson",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!B17",
+          "caption": "AAT has not written or approved this course. You take AAT's assessments through AAT.",
+          "headline": "Mapped to AAT outcomes",
+          "keyWord": "AAT",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        }
+      ]
+    },
+    {
+      "id": "legislation-setup",
+      "chapter": "Lesson 1: VAT legislation",
+      "lesson": "tax-processes-for-businesses-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L3/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A5:H5"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A6:G6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A5"
+        }
+      ]
+    },
+    {
+      "id": "legislation",
+      "chapter": "Lesson 1: VAT legislation",
+      "lesson": "tax-processes-for-businesses-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A5",
+          "caption": "A business must register for VAT when its taxable turnover goes over the threshold.",
+          "headline": "When to register for VAT",
+          "keyWord": "register",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Sales.xlsx!Apr!A5}}",
+          "then": "Tab",
+          "caption": "This shop is registered. Its first VAT week ends on {{day:L3/Sales.xlsx!Apr!A5}}.",
+          "headline": "The first VAT week",
+          "keyWord": "first",
+          "instruction": "Enter the week's sales on the Apr sheet in Sales.xlsx.",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!B5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!E5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!F5}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L3/Sales.xlsx!Apr!F5}} is cheese. Most cheese is food, so it is zero rated.",
+          "headline": "Letter {{capital:L3/Sales.xlsx!Apr!F5}}: zero-rated cheese",
+          "keyWord": "cheese",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!G5}}",
+          "then": "Tab",
+          "caption": "The cheese sales come to {{pounds:L3/Sales.xlsx!Apr!G5}}.",
+          "headline": "Cheese sales of {{pounds:L3/Sales.xlsx!Apr!G5}}",
+          "keyWord": "Cheese",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!H5}}",
+          "then": "Enter",
+          "caption": "Zero rated is still taxable, at a rate of nil. Enter nil in the VAT column.",
+          "headline": "Nil in the VAT column",
+          "keyWord": "Nil",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Sales.xlsx!Apr!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!F6}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L3/Sales.xlsx!Apr!F6}} is wine. Wine is standard rated.",
+          "headline": "Letter {{capital:L3/Sales.xlsx!Apr!F6}}: standard-rated wine",
+          "keyWord": "wine",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!G6}}",
+          "then": "Enter",
+          "caption": "The wine sales come to {{pounds:L3/Sales.xlsx!Apr!G6}}, with the VAT in the price.",
+          "headline": "Wine sales of {{pounds:L3/Sales.xlsx!Apr!G6}}",
+          "keyWord": "Wine",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H6",
+          "caption": "The sheet works out the VAT in that price: {{pounds:L3/Sales.xlsx!Apr!H6}}.",
+          "headline": "VAT of {{pounds:L3/Sales.xlsx!Apr!H6}}",
+          "keyWord": "VAT",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!I1",
+          "caption": "Both kinds of sale count. Each month, add up the last twelve months.",
+          "headline": "Check your taxable turnover",
+          "keyWord": "turnover",
+          "crop": {
+            "cells": "Apr!B1:I12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "calculate-purchases-setup",
+      "chapter": "Lesson 2: Calculate VAT",
+      "lesson": "tax-processes-for-businesses-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L3/?workbook=Purchases.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A8:G8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A9:H10"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A11:G11"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        }
+      ]
+    },
+    {
+      "id": "calculate-purchases",
+      "chapter": "Lesson 2: Calculate VAT",
+      "lesson": "tax-processes-for-businesses-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8",
+          "caption": "VAT is worked out line by line, from each line's net amount and its rate.",
+          "headline": "VAT, line by line",
+          "keyWord": "line",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Purchases.xlsx!Apr!A8}}",
+          "then": "Tab",
+          "caption": "On {{day:L3/Purchases.xlsx!Apr!A8}} the shop buys wine for resale.",
+          "headline": "Wine for resale",
+          "keyWord": "Wine",
+          "instruction": "Enter the purchases on the Apr sheet in Purchases.xlsx.",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!F8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!G8}}",
+          "then": "Enter",
+          "caption": "The invoice is {{pounds:L3/Purchases.xlsx!Apr!G8}} with VAT.",
+          "headline": "Invoice for {{pounds:L3/Purchases.xlsx!Apr!G8}}",
+          "keyWord": "Invoice",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!I8",
+          "caption": "The net amount is {{pounds:L3/Purchases.xlsx!Apr!I8}}.",
+          "headline": "Net amount of {{pounds:L3/Purchases.xlsx!Apr!I8}}",
+          "keyWord": "Net",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H8",
+          "caption": "The standard rate on that is {{pounds:L3/Purchases.xlsx!Apr!H8}}, and the shop claims it back.",
+          "headline": "VAT of {{pounds:L3/Purchases.xlsx!Apr!H8}}",
+          "keyWord": "VAT",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Purchases.xlsx!Apr!A9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!B9}}",
+          "then": "Tab",
+          "caption": "{{text:L3/Purchases.xlsx!Apr!B9}} delivers to the cafes.",
+          "headline": "The week's deliveries",
+          "keyWord": "deliveries",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!C9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!E9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!F9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!G9}}",
+          "then": "Tab",
+          "caption": "The deliveries cost {{pounds:L3/Purchases.xlsx!Apr!G9}}.",
+          "headline": "Deliveries: {{pounds:L3/Purchases.xlsx!Apr!G9}}",
+          "keyWord": "Deliveries",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!H9}}",
+          "then": "Enter",
+          "caption": "There is no VAT on this line, so there is none to claim.",
+          "headline": "No VAT to claim",
+          "keyWord": "No",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Purchases.xlsx!Apr!A10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!B10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!C10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!E10}}",
+          "then": "Tab",
+          "caption": "Insurance is exempt. An exempt line has no VAT and no rate.",
+          "headline": "Insurance is exempt",
+          "keyWord": "exempt",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!F10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!G10}}",
+          "then": "Tab",
+          "caption": "The insurance costs {{pounds:L3/Purchases.xlsx!Apr!G10}}.",
+          "headline": "Insurance of {{pounds:L3/Purchases.xlsx!Apr!G10}}",
+          "keyWord": "Insurance",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!H10}}",
+          "then": "Enter",
+          "caption": "Enter nil here too. The price holds no VAT.",
+          "headline": "Nil for an exempt line",
+          "keyWord": "exempt",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A11"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Purchases.xlsx!Apr!A11}}",
+          "then": "Tab",
+          "caption": "On {{day:L3/Purchases.xlsx!Apr!A11}} the shop buys kitchenware, at the standard rate.",
+          "headline": "Kitchenware for resale",
+          "keyWord": "Kitchenware",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!B11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!C11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!E11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Purchases.xlsx!Apr!F11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!G11}}",
+          "then": "Enter",
+          "caption": "It costs {{pounds:L3/Purchases.xlsx!Apr!G11}} with VAT.",
+          "headline": "Invoice for {{pounds:L3/Purchases.xlsx!Apr!G11}}",
+          "keyWord": "Invoice",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H11",
+          "caption": "{{pounds:L3/Purchases.xlsx!Apr!H11}} of that is VAT.",
+          "headline": "VAT of {{pounds:L3/Purchases.xlsx!Apr!H11}}",
+          "keyWord": "VAT",
+          "crop": {
+            "cells": "Apr!A2:I16"
+          }
+        }
+      ]
+    },
+    {
+      "id": "calculate-sales-setup",
+      "chapter": "Lesson 2: Calculate VAT",
+      "lesson": "tax-processes-for-businesses-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L3/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A7:H7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A8:G8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        }
+      ]
+    },
+    {
+      "id": "calculate-sales",
+      "chapter": "Lesson 2: Calculate VAT",
+      "lesson": "tax-processes-for-businesses-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7",
+          "caption": "Sales work the same way.",
+          "headline": "The week's sales",
+          "keyWord": "sales",
+          "instruction": "Enter the sales on the Apr sheet in Sales.xlsx.",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Sales.xlsx!Apr!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!F7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!G7}}",
+          "then": "Tab",
+          "caption": "Cheese comes to {{pounds:L3/Sales.xlsx!Apr!G7}}, zero rated.",
+          "headline": "Cheese sales of {{pounds:L3/Sales.xlsx!Apr!G7}}",
+          "keyWord": "Cheese",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!H7}}",
+          "then": "Enter",
+          "caption": "The VAT is nil.",
+          "headline": "Nil VAT",
+          "keyWord": "Nil",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Sales.xlsx!Apr!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Sales.xlsx!Apr!F8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!G8}}",
+          "then": "Enter",
+          "caption": "Wine comes to {{pounds:L3/Sales.xlsx!Apr!G8}}, standard rated.",
+          "headline": "Wine sales of {{pounds:L3/Sales.xlsx!Apr!G8}}",
+          "keyWord": "Wine",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H8",
+          "caption": "The shop owes HMRC the {{pounds:L3/Sales.xlsx!Apr!H8}} of VAT in it.",
+          "headline": "VAT of {{pounds:L3/Sales.xlsx!Apr!H8}}",
+          "keyWord": "VAT",
+          "crop": {
+            "cells": "Apr!A2:I12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!G1",
+          "caption": "The flat rate scheme is a different method: one percentage of the gross turnover.",
+          "headline": "The flat rate scheme",
+          "keyWord": "flat",
+          "crop": {
+            "cells": "Apr!B1:I12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "calculate-bank-setup",
+      "chapter": "Lesson 2: Calculate VAT",
+      "lesson": "tax-processes-for-businesses-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L3/?workbook=Bank.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!O6:T6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O6"
+        }
+      ]
+    },
+    {
+      "id": "calculate-bank",
+      "chapter": "Lesson 2: Calculate VAT",
+      "lesson": "tax-processes-for-businesses-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O6",
+          "caption": "Paying a supplier has no VAT of its own. The VAT was on the invoice.",
+          "headline": "The VAT was on the invoice",
+          "keyWord": "invoice",
+          "instruction": "Enter the payment on the right of the Apr sheet in Bank.xlsx.",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L3/Bank.xlsx!Apr!O6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Bank.xlsx!Apr!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Bank.xlsx!Apr!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Bank.xlsx!Apr!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L3/Bank.xlsx!Apr!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Bank.xlsx!Apr!T6}}",
+          "then": "Enter",
+          "caption": "The shop pays {{text:L3/Bank.xlsx!Apr!P6}} the {{pounds:L3/Bank.xlsx!Apr!T6}} it owed.",
+          "headline": "{{pounds:L3/Bank.xlsx!Apr!T6}} paid",
+          "keyWord": "paid",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-bank-setup",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!A6:F7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!S7:S7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!U7:X7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!S8:X8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        }
+      ]
+    },
+    {
+      "id": "return-bank",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6",
+          "caption": "Finish the quarter's entries before you work out the VAT return.",
+          "headline": "Finish the quarter first",
+          "keyWord": "quarter",
+          "crop": {
+            "cells": "Jun!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!A6}}",
+          "then": "Tab",
+          "caption": "The last ones are dated {{day:L6/Currentaccount.xlsx!Jun!A6}}.",
+          "headline": "The quarter's last lines",
+          "keyWord": "last",
+          "instruction": "Enter the receipts on the left of the Jun sheet in Currentaccount.xlsx.",
+          "crop": {
+            "cells": "Jun!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!F6}}",
+          "then": "Enter",
+          "caption": "Customers pay {{pounds:L6/Currentaccount.xlsx!Jun!F6}}.",
+          "headline": "Customers pay {{pounds:L6/Currentaccount.xlsx!Jun!F6}}",
+          "keyWord": "Customers",
+          "crop": {
+            "cells": "Jun!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!F7}}",
+          "then": "Enter",
+          "caption": "The till's cash is {{pounds:L6/Currentaccount.xlsx!Jun!F7}}.",
+          "headline": "Cash paid in: {{pounds:L6/Currentaccount.xlsx!Jun!F7}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Jun!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!S7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!S7",
+          "caption": "The payments go on the right.",
+          "headline": "The quarter's last payments",
+          "keyWord": "payments",
+          "instruction": "Enter the payments on the right of the sheet.",
+          "crop": {
+            "cells": "Jun!S1:X12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!S7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!U7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!V7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!W7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!X7}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L6/Currentaccount.xlsx!Jun!X7}}.",
+          "headline": "Suppliers paid {{pounds:L6/Currentaccount.xlsx!Jun!X7}}",
+          "keyWord": "Suppliers",
+          "crop": {
+            "cells": "Jun!S1:X12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!S8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!S8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!T8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!U8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!V8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!W8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!X8}}",
+          "then": "Enter",
+          "caption": "{{text:L6/Currentaccount.xlsx!Jun!T8}} is paid {{pounds:L6/Currentaccount.xlsx!Jun!X8}} in net wages. Wages have no VAT.",
+          "headline": "Net wages of {{pounds:L6/Currentaccount.xlsx!Jun!X8}}",
+          "keyWord": "wages",
+          "crop": {
+            "cells": "Jun!S1:X12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-cash-setup",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Cashaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!P6:U6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        }
+      ]
+    },
+    {
+      "id": "return-cash",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6",
+          "caption": "The cash account takes the till's side.",
+          "headline": "The cash account",
+          "keyWord": "cash",
+          "instruction": "Enter the cash lines on the Jun sheet in Cashaccount.xlsx.",
+          "crop": {
+            "cells": "Jun!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Cashaccount.xlsx!Jun!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Cashaccount.xlsx!Jun!F6}}",
+          "then": "Enter",
+          "caption": "The till took {{pounds:L6/Cashaccount.xlsx!Jun!F6}}.",
+          "headline": "Cash takings of {{pounds:L6/Cashaccount.xlsx!Jun!F6}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Jun!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!P6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!P6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Cashaccount.xlsx!Jun!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Cashaccount.xlsx!Jun!U6}}",
+          "then": "Enter",
+          "caption": "All {{pounds:L6/Cashaccount.xlsx!Jun!U6}} goes to the bank.",
+          "headline": "Cash paid to the bank",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "Jun!P1:V12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-payroll-setup",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!M61:M61"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!F61"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!F61"
+        }
+      ]
+    },
+    {
+      "id": "return-payroll",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!M61",
+          "caption": "Payroll takes the gross pay of {{text:L6/Payslips.xlsx!Jun!F61}}.",
+          "headline": "The director's gross pay",
+          "keyWord": "gross",
+          "instruction": "Enter the gross pay in the monthly payroll on the Jun sheet in Payslips.xlsx.",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!M61}}",
+          "then": "Enter",
+          "caption": "It is {{pounds:L6/Payslips.xlsx!Jun!M61}} for the month.",
+          "headline": "Gross pay of {{pounds:L6/Payslips.xlsx!Jun!M61}}",
+          "keyWord": "Gross",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-sales-setup",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!G1"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!G1"
+        }
+      ]
+    },
+    {
+      "id": "return-sales",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!G1",
+          "caption": "The VAT comes from the sales and purchases sheets. June's sales hold {{pounds:L6/Sales.xlsx!Jun!G1}} of it.",
+          "headline": "VAT on June's sales",
+          "keyWord": "sales",
+          "instruction": "Look at the VAT total at the top of each month's Sales sheet.",
+          "crop": {
+            "cells": "Jun!B1:H16"
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-boxes-setup",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Vatreturns.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!G5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!G5"
+        }
+      ]
+    },
+    {
+      "id": "return-boxes",
+      "chapter": "Lesson 3: Review and verify VAT returns",
+      "lesson": "tax-processes-for-businesses-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "VATQtr1!G5",
+          "caption": "This sheet adds up the quarter to {{day:L6/Vatreturns.xlsx!VATQtr1!G5}}.",
+          "headline": "The VAT return",
+          "keyWord": "return",
+          "instruction": "Open the first quarter's sheet of Vatreturns.xlsx.",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G9",
+          "caption": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F9}} is the VAT on the quarter's sales: {{pounds:L6/Vatreturns.xlsx!VATQtr1!G9}}. Check it against the sales sheets.",
+          "headline": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F9}}: VAT on sales",
+          "keyWord": "sales",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G13",
+          "caption": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F13}} is the total VAT due, {{pounds:L6/Vatreturns.xlsx!VATQtr1!G13}}, because box {{number:L6/Vatreturns.xlsx!VATQtr1!F11}} is nil here.",
+          "headline": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F13}}: total VAT due",
+          "keyWord": "total",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G15",
+          "caption": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F15}} is the VAT claimed back on purchases: {{pounds:L6/Vatreturns.xlsx!VATQtr1!G15}}.",
+          "headline": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F15}}: VAT claimed back",
+          "keyWord": "claimed",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G17",
+          "caption": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F17}} is the difference. The company pays HMRC {{pounds:L6/Vatreturns.xlsx!VATQtr1!G17}}.",
+          "headline": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F17}}: {{pounds:L6/Vatreturns.xlsx!VATQtr1!G17}} to pay",
+          "keyWord": "pay",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G21",
+          "caption": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F21}} is the sales without VAT: {{pounds:L6/Vatreturns.xlsx!VATQtr1!G21}}. It includes the zero-rated cheese.",
+          "headline": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F21}}: net sales",
+          "keyWord": "sales",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G23",
+          "caption": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F23}} is the purchases without VAT: {{pounds:L6/Vatreturns.xlsx!VATQtr1!G23}}.",
+          "headline": "Box {{number:L6/Vatreturns.xlsx!VATQtr1!F23}}: net purchases",
+          "keyWord": "purchases",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "VATQtr1!G7",
+          "caption": "The return is due by {{day:L6/Vatreturns.xlsx!VATQtr1!G7}}. DIY Accounting Submit files it with HMRC.",
+          "headline": "Check, then file",
+          "keyWord": "file",
+          "crop": {
+            "cells": "VATQtr1!B2:G23"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payroll-setup",
+      "chapter": "Lesson 4: Principles of payroll",
+      "lesson": "tax-processes-for-businesses-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L4/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!M61:O61"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!F61"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!F61"
+        }
+      ]
+    },
+    {
+      "id": "payroll",
+      "chapter": "Lesson 4: Principles of payroll",
+      "lesson": "tax-processes-for-businesses-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!M61",
+          "caption": "A pay run starts with gross pay, and works down to net pay.",
+          "headline": "From gross pay to net pay",
+          "keyWord": "gross",
+          "instruction": "Enter the pay run in the monthly payroll on the Jun sheet in Payslips.xlsx.",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Payslips.xlsx!Jun!M61}}",
+          "then": "Tab",
+          "caption": "{{text:L4/Payslips.xlsx!Jun!F61}}, the shop assistant, earns {{pounds:L4/Payslips.xlsx!Jun!M61}} gross in June.",
+          "headline": "Gross pay of {{pounds:L4/Payslips.xlsx!Jun!M61}}",
+          "keyWord": "Gross",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Payslips.xlsx!Jun!N61}}",
+          "then": "Tab",
+          "caption": "Income Tax takes {{pounds:L4/Payslips.xlsx!Jun!N61}}. The tax code sets how much pay is free of tax.",
+          "headline": "Income Tax of {{pounds:L4/Payslips.xlsx!Jun!N61}}",
+          "keyWord": "Tax",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Payslips.xlsx!Jun!O61}}",
+          "then": "Enter",
+          "caption": "Employee's National Insurance takes {{pounds:L4/Payslips.xlsx!Jun!O61}}.",
+          "headline": "National Insurance of {{pounds:L4/Payslips.xlsx!Jun!O61}}",
+          "keyWord": "Insurance",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Jun!R61",
+          "caption": "What is left is the net pay: {{pounds:L4/Payslips.xlsx!Jun!R61}}.",
+          "headline": "Net pay of {{pounds:L4/Payslips.xlsx!Jun!R61}}",
+          "keyWord": "Net",
+          "crop": {
+            "cells": "Jun!B57:R66"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!T61"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!T61",
+          "caption": "The employer pays National Insurance as well: {{pounds:L4/Payslips.xlsx!Jun!T61}}, on top of the gross pay.",
+          "headline": "The employer pays too",
+          "keyWord": "employer",
+          "crop": {
+            "cells": "Jun!J57:T66"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payroll-bank-setup",
+      "chapter": "Lesson 4: Principles of payroll",
+      "lesson": "tax-processes-for-businesses-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L4/?workbook=Bank.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!A6:F7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!O6:T6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!O7:O7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!Q7:T7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!O8:T8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!O6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!O6"
+        }
+      ]
+    },
+    {
+      "id": "payroll-bank",
+      "chapter": "Lesson 4: Principles of payroll",
+      "lesson": "tax-processes-for-businesses-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!O6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!O6",
+          "caption": "The net pay leaves the bank on the same day.",
+          "headline": "Net pay leaves the bank",
+          "keyWord": "bank",
+          "instruction": "Enter the payments on the right of the Jun sheet in Bank.xlsx.",
+          "crop": {
+            "cells": "Jun!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Bank.xlsx!Jun!O6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!S6}}",
+          "then": "Tab",
+          "caption": "The code {{text:L4/Bank.xlsx!Jun!S6}} is for wages.",
+          "headline": "Code {{text:L4/Bank.xlsx!Jun!S6}}: wages",
+          "keyWord": "wages",
+          "crop": {
+            "cells": "Jun!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Bank.xlsx!Jun!T6}}",
+          "then": "Enter",
+          "caption": "{{text:L4/Bank.xlsx!Jun!P6}} is paid {{pounds:L4/Bank.xlsx!Jun!T6}}. The tax and insurance go to HMRC later.",
+          "headline": "{{pounds:L4/Bank.xlsx!Jun!T6}} paid",
+          "keyWord": "paid",
+          "crop": {
+            "cells": "Jun!O1:T12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!O7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Bank.xlsx!Jun!O7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!Q7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!R7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!S7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Bank.xlsx!Jun!T7}}",
+          "then": "Enter",
+          "caption": "The suppliers are paid {{pounds:L4/Bank.xlsx!Jun!T7}}.",
+          "headline": "Suppliers paid {{pounds:L4/Bank.xlsx!Jun!T7}}",
+          "keyWord": "Suppliers",
+          "crop": {
+            "cells": "Jun!O1:T12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!O8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Bank.xlsx!Jun!O8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!P8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!Q8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!R8}}",
+          "then": "Tab",
+          "caption": "The owner is not on the payroll. An owner takes drawings.",
+          "headline": "The owner takes drawings",
+          "keyWord": "drawings",
+          "crop": {
+            "cells": "Jun!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!S8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Bank.xlsx!Jun!T8}}",
+          "then": "Enter",
+          "caption": "{{text:L4/Bank.xlsx!Jun!P8}} draws {{pounds:L4/Bank.xlsx!Jun!T8}}.",
+          "headline": "Drawings of {{pounds:L4/Bank.xlsx!Jun!T8}}",
+          "keyWord": "Drawings",
+          "crop": {
+            "cells": "Jun!O1:T12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6",
+          "caption": "Now the month's receipts.",
+          "headline": "The month's receipts",
+          "keyWord": "receipts",
+          "instruction": "Enter the receipts on the left of the sheet.",
+          "crop": {
+            "cells": "Jun!A1:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Bank.xlsx!Jun!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Bank.xlsx!Jun!F6}}",
+          "then": "Enter",
+          "caption": "Customers pay {{pounds:L4/Bank.xlsx!Jun!F6}}.",
+          "headline": "Customers pay {{pounds:L4/Bank.xlsx!Jun!F6}}",
+          "keyWord": "Customers",
+          "crop": {
+            "cells": "Jun!A1:H12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Bank.xlsx!Jun!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Bank.xlsx!Jun!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Bank.xlsx!Jun!F7}}",
+          "then": "Enter",
+          "caption": "The till's cash is {{pounds:L4/Bank.xlsx!Jun!F7}}.",
+          "headline": "Cash paid in: {{pounds:L4/Bank.xlsx!Jun!F7}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Jun!A1:H12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "payroll-cash-setup",
+      "chapter": "Lesson 4: Principles of payroll",
+      "lesson": "tax-processes-for-businesses-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L4/?workbook=Cash.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!L6:Q6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        }
+      ]
+    },
+    {
+      "id": "payroll-cash",
+      "chapter": "Lesson 4: Principles of payroll",
+      "lesson": "tax-processes-for-businesses-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6",
+          "caption": "The cash sheet takes the till's side.",
+          "headline": "The cash sheet",
+          "keyWord": "cash",
+          "instruction": "Enter the cash lines on the Jun sheet in Cash.xlsx.",
+          "crop": {
+            "cells": "Jun!A1:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Cash.xlsx!Jun!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Cash.xlsx!Jun!F6}}",
+          "then": "Enter",
+          "caption": "The till took {{pounds:L4/Cash.xlsx!Jun!F6}}.",
+          "headline": "Cash takings of {{pounds:L4/Cash.xlsx!Jun!F6}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Jun!A1:H12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!L6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!L6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L4/Cash.xlsx!Jun!L6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!M6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!N6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!O6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L4/Cash.xlsx!Jun!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L4/Cash.xlsx!Jun!Q6}}",
+          "then": "Enter",
+          "caption": "All {{pounds:L4/Cash.xlsx!Jun!Q6}} goes to the bank.",
+          "headline": "Cash paid to the bank",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "Jun!L1:R12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report-bank-setup",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!A7:F8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!S8:S8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!U8:X8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!S9:X11"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A7"
+        }
+      ]
+    },
+    {
+      "id": "report-bank",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A7",
+          "caption": "Management reports tell the directors how the company is doing. First, finish the month.",
+          "headline": "Finish the month first",
+          "keyWord": "month",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Feb!A7}}",
+          "then": "Tab",
+          "caption": "February's last lines are dated {{day:L7/Currentaccount.xlsx!Feb!A7}}.",
+          "headline": "February's last lines",
+          "keyWord": "last",
+          "instruction": "Enter the receipts on the left of the Feb sheet in Currentaccount.xlsx.",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Feb!F7}}",
+          "then": "Enter",
+          "caption": "Customers pay {{pounds:L7/Currentaccount.xlsx!Feb!F7}}.",
+          "headline": "Customers pay {{pounds:L7/Currentaccount.xlsx!Feb!F7}}",
+          "keyWord": "Customers",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Feb!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Feb!F8}}",
+          "then": "Enter",
+          "caption": "The till's cash is {{pounds:L7/Currentaccount.xlsx!Feb!F8}}.",
+          "headline": "Cash paid in: {{pounds:L7/Currentaccount.xlsx!Feb!F8}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!S8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!S8",
+          "caption": "The payments go on the right.",
+          "headline": "The month's payments",
+          "keyWord": "payments",
+          "instruction": "Enter the payments on the right of the sheet.",
+          "crop": {
+            "cells": "Feb!S1:X12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Feb!S8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!U8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!V8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!W8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Feb!X8}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L7/Currentaccount.xlsx!Feb!X8}}.",
+          "headline": "Suppliers paid {{pounds:L7/Currentaccount.xlsx!Feb!X8}}",
+          "keyWord": "Suppliers",
+          "crop": {
+            "cells": "Feb!S1:X12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!S9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Feb!S9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!T9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!U9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!V9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!W9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Feb!X9}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Feb!T9}} is paid {{pounds:L7/Currentaccount.xlsx!Feb!X9}} in net wages.",
+          "headline": "{{text:L7/Currentaccount.xlsx!Feb!T9}}: {{pounds:L7/Currentaccount.xlsx!Feb!X9}}",
+          "crop": {
+            "cells": "Feb!S1:X12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!S10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Feb!S10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!T10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!U10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!V10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!W10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Feb!X10}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Feb!T10}} is paid {{pounds:L7/Currentaccount.xlsx!Feb!X10}}.",
+          "headline": "{{text:L7/Currentaccount.xlsx!Feb!T10}}: {{pounds:L7/Currentaccount.xlsx!Feb!X10}}",
+          "crop": {
+            "cells": "Feb!S1:X12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!S11"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Feb!S11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!T11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!U11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!V11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Feb!W11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Feb!X11}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Feb!T11}} is paid {{pounds:L7/Currentaccount.xlsx!Feb!X11}}.",
+          "headline": "{{text:L7/Currentaccount.xlsx!Feb!T11}}: {{pounds:L7/Currentaccount.xlsx!Feb!X11}}",
+          "crop": {
+            "cells": "Feb!S1:X12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A2"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A2",
+          "caption": "The bank starts the month at {{pounds:L7/Currentaccount.xlsx!Feb!A1}} and ends it at {{pounds:L7/Currentaccount.xlsx!Feb!A2}}.",
+          "headline": "The cash in the bank",
+          "keyWord": "cash",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report-cash-setup",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Cashaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!P6:U6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A6"
+        }
+      ]
+    },
+    {
+      "id": "report-cash",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Feb!A6",
+          "caption": "The cash account takes the till's side.",
+          "headline": "The cash account",
+          "keyWord": "cash",
+          "instruction": "Enter the cash lines on the Feb sheet in Cashaccount.xlsx.",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Cashaccount.xlsx!Feb!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Cashaccount.xlsx!Feb!F6}}",
+          "then": "Enter",
+          "caption": "The till took {{pounds:L7/Cashaccount.xlsx!Feb!F6}}.",
+          "headline": "Cash takings of {{pounds:L7/Cashaccount.xlsx!Feb!F6}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Feb!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!P6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!P6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Cashaccount.xlsx!Feb!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Feb!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Cashaccount.xlsx!Feb!U6}}",
+          "then": "Enter",
+          "caption": "All {{pounds:L7/Cashaccount.xlsx!Feb!U6}} goes to the bank.",
+          "headline": "Cash paid to the bank",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "Feb!P1:V12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report-payroll-setup",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Feb!M51:M53"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!F51"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Feb!F51"
+        }
+      ]
+    },
+    {
+      "id": "report-payroll",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Feb!M51",
+          "caption": "The payroll takes each person's gross pay.",
+          "headline": "Gross pay",
+          "keyWord": "Gross",
+          "instruction": "Enter each person's gross pay in the monthly payroll on the Feb sheet in Payslips.xlsx.",
+          "crop": {
+            "cells": "Feb!B47:R56"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Feb!M51}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Payslips.xlsx!Feb!F51}} earns {{pounds:L7/Payslips.xlsx!Feb!M51}}.",
+          "headline": "{{text:L7/Payslips.xlsx!Feb!F51}}: {{pounds:L7/Payslips.xlsx!Feb!M51}}",
+          "crop": {
+            "cells": "Feb!B47:R56"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Feb!M52}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Payslips.xlsx!Feb!F52}} earns {{pounds:L7/Payslips.xlsx!Feb!M52}}.",
+          "headline": "{{text:L7/Payslips.xlsx!Feb!F52}}: {{pounds:L7/Payslips.xlsx!Feb!M52}}",
+          "crop": {
+            "cells": "Feb!B47:R56"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Feb!M53}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Payslips.xlsx!Feb!F53}} earns {{pounds:L7/Payslips.xlsx!Feb!M53}}.",
+          "headline": "{{text:L7/Payslips.xlsx!Feb!F53}}: {{pounds:L7/Payslips.xlsx!Feb!M53}}",
+          "crop": {
+            "cells": "Feb!B47:R56"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report-month-setup",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetHideColumns",
+          "sheet": "MnthP&L",
+          "columns": ["C", "D", "E", "F", "G", "H", "I", "J", "K"],
+          "note": "April to December sit between the row names and February; hidden, the crop shows January and February beside the names."
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!A1"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!A1"
+        }
+      ]
+    },
+    {
+      "id": "report-month",
+      "chapter": "Lesson 5: Report information within the organisation",
+      "lesson": "tax-processes-for-businesses-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!M9",
+          "caption": "The monthly accounts are the report. February's sales are {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M9}}.",
+          "headline": "February's sales",
+          "keyWord": "sales",
+          "instruction": "Open the MnthP&L sheet of Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "MnthP&L!L9",
+          "caption": "Put a figure beside another month's. January's sales were {{pounds:L7/Financialaccounts.xlsx!MnthP&L!L9}}.",
+          "headline": "Compare with January",
+          "keyWord": "Compare",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "MnthP&L!M16",
+          "caption": "After the cost of sales, February's gross profit is {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M16}}.",
+          "headline": "Gross profit of {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M16}}",
+          "keyWord": "Gross",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!M41"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!M41",
+          "caption": "The running costs are {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M41}}.",
+          "headline": "Costs of {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M41}}",
+          "keyWord": "Costs",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!M45"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!M45",
+          "caption": "The month's profit before tax is {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M45}}.",
+          "headline": "Profit of {{pounds:L7/Financialaccounts.xlsx!MnthP&L!M45}}",
+          "keyWord": "Profit",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "MnthP&L!A45",
+          "caption": "Sales, costs, profit and cash make the month's pack for the directors.",
+          "headline": "The month's management pack",
+          "keyWord": "pack",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-unit",
+      "chapter": "Practise the lessons",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!A1"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "MnthP&L!A1",
+          "caption": "Make these entries yourself on the course page. The link is below.",
+          "headline": "Practise on the course page",
+          "keyWord": "Practise",
+          "crop": {
+            "cells": "MnthP&L!A1:M45"
+          }
+        },
+        {
+          "action": "hold",
+          "ms": 3000
+        },
+        {
+          "action": "subscribeAsk"
+        }
+      ]
+    }
+  ]
+}

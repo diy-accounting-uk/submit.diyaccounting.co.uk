@@ -114,6 +114,15 @@ function runOrThrow(bin, args, opts = {}) {
 // keeps a 4K source. A scene laid out at a narrower viewport than the frame sits centred in it at
 // its own proportions. The rest follows YouTube's recommended upload settings: H.264 High, CABAC,
 // closed GOP of half the frame rate, BT.709, yuv420p, faststart.
+function x264Args({ fps, crf, preset, tune }) {
+  const gop = String(Math.round(fps / 2));
+  return [
+    ...["-c:v", "libx264", "-profile:v", "high", "-preset", preset, "-tune", tune, "-crf", String(crf)],
+    ...["-g", gop, "-keyint_min", gop, "-sc_threshold", "0", "-bf", "2", "-coder", "1"],
+    ...["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"],
+  ];
+}
+
 export function buildEncodeArgs({ manifestPath, outputPath, fps, width, height, crf = 22, preset = "medium", tune = "animation" }) {
   return [
     "-y",
@@ -129,32 +138,7 @@ export function buildEncodeArgs({ manifestPath, outputPath, fps, width, height, 
     String(fps),
     "-vf",
     `scale=${width}:${height}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2:color=white,format=yuv420p`,
-    "-c:v",
-    "libx264",
-    "-profile:v",
-    "high",
-    "-preset",
-    preset,
-    "-tune",
-    tune,
-    "-crf",
-    String(crf),
-    "-g",
-    String(Math.round(fps / 2)),
-    "-keyint_min",
-    String(Math.round(fps / 2)),
-    "-sc_threshold",
-    "0",
-    "-bf",
-    "2",
-    "-coder",
-    "1",
-    "-color_primaries",
-    "bt709",
-    "-color_trc",
-    "bt709",
-    "-colorspace",
-    "bt709",
+    ...x264Args({ fps, crf, preset, tune }),
     "-movflags",
     "+faststart",
     outputPath,
@@ -163,6 +147,23 @@ export function buildEncodeArgs({ manifestPath, outputPath, fps, width, height, 
 
 export function encodeVideo({ ffmpegBin, ...options }) {
   return runOrThrow(ffmpegBin, buildEncodeArgs(options));
+}
+
+// One stretch of an encoded video as a video of its own. The frames are encoded again, because a
+// copied stream can start only at a key frame, up to half a second from the chapter mark. A silent
+// recording has no audio stream, so the audio map is optional.
+export function buildPartArgs({ videoPath, outputPath, startMs, endMs, fps, crf = 22, preset = "medium", tune = "animation" }) {
+  return [
+    ...["-y", "-ss", (startMs / 1000).toFixed(3)],
+    ...(endMs === null ? [] : ["-t", ((endMs - startMs) / 1000).toFixed(3)]),
+    ...["-i", videoPath, "-map", "0:v:0", "-map", "0:a:0?"],
+    ...x264Args({ fps, crf, preset, tune }),
+    ...["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputPath],
+  ];
+}
+
+export function encodePart({ ffmpegBin, ...options }) {
+  return runOrThrow(ffmpegBin, buildPartArgs(options));
 }
 
 // A 3-across montage of the per-scene stills, so the operator reviews one image instead of nine.

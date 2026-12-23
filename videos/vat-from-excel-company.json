@@ -204,7 +204,7 @@
           "caption": "Save the workbook.",
           "headline": "Save",
           "keyWord": "Save",
-          "instruction": "Save the workbook."
+          "instruction": "Save Sales.xlsx in the folder of your package."
         }
       ]
     },
@@ -291,7 +291,8 @@
           "action": "sheetSave",
           "caption": "Save the workbook.",
           "headline": "Save",
-          "keyWord": "Save"
+          "keyWord": "Save",
+          "instruction": "Save Purchases.xlsx in the folder of your package."
         }
       ]
     },

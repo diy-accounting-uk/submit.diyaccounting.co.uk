@@ -34,22 +34,16 @@ inputs:
     description: "Look up Cognito User Pool from domain"
     required: false
     default: "true"
+  mcp-client-required:
+    description: "'true' retries the MCP client lookup and fails without it; 'false' makes one attempt and goes on with an empty id. Only a destroy workflow passes 'false'."
+    required: false
+    default: "true"
   lookup-api-gateway:
     description: "Look up API Gateway from deployment custom domain"
     required: false
     default: "false"
   lookup-cloudfront:
     description: "Look up CloudFront distribution from OriginFor tag"
-    required: false
-    default: "false"
-  lenient-diya-gl-client-lookup:
-    description: >-
-      Return an empty cognito-diya-gl-client-id instead of failing when the DIYA-GL app client
-      cannot be found, after a short single attempt with no retry. Set to 'true' only from a
-      destroy workflow, where the client may legitimately be gone already and a transient lookup
-      problem must not abort stack cleanup. Every other caller needs the retry-and-fail-loud
-      default: a deploy cannot proceed without a real client id, and failing fast here beats
-      failing deep inside CDK synth several minutes later.
     required: false
     default: "false"
 
@@ -63,11 +57,8 @@ outputs:
   cognito-client-id:
     description: "Cognito User Pool Client ID (the main app client, selected by ClientName)"
     value: ${{ steps.cognito.outputs.CLIENT_ID }}
-  cognito-diya-gl-client-id:
-    description: "Cognito User Pool Client ID for the spreadsheets DIYA-GL pages (selected by ClientName)"
-    value: ${{ steps.cognito.outputs.DIYA_GL_CLIENT_ID }}
   cognito-mcp-client-id:
-    description: "Cognito User Pool Client ID for the submission MCP (selected by ClientName); empty when not found"
+    description: "Cognito User Pool Client ID for the submission MCP (selected by ClientName); empty only when mcp-client-required is false and it is not found"
     value: ${{ steps.cognito.outputs.MCP_CLIENT_ID }}
   http-api-id:
     description: "API Gateway HTTP API ID"
@@ -88,6 +79,7 @@ runs:
       shell: bash
       env:
         COGNITO_DOMAIN: "${{ inputs.environment-name }}-auth.${{ inputs.hosted-zone-name }}"
+        MCP_CLIENT_REQUIRED: "${{ inputs.mcp-client-required }}"
       run: |
         set -euo pipefail
         echo "Looking up Cognito User Pool from domain: ${COGNITO_DOMAIN}"
@@ -118,8 +110,8 @@ runs:
           --output text)
         echo "Found User Pool ARN: ${USER_POOL_ARN}"
 
-        # Select by ClientName, not list position: the pool carries a second client (the
-        # spreadsheets DIYA-GL pages), so array order is not a stable way to find the app client.
+        # Select by ClientName, not list position: the pool carries a second client (the submission
+        # MCP's), so array order is not a stable way to find the app client.
         CLIENT_NAME="${{ inputs.environment-name }}-env-client"
         CLIENT_ID=$(aws cognito-idp list-user-pool-clients \
           --user-pool-id "${USER_POOL_ID}" \
@@ -131,73 +123,51 @@ runs:
         fi
         echo "Found Client ID: ${CLIENT_ID}"
 
-        # The DIYA-GL client is created by IdentityStack during the environment deploy
-        # (deploy-environment.yml), a separate workflow from the one that reads it here. Both
-        # fire off the same push, so a deploy that starts before IdentityStack has finished
-        # creating the client would otherwise see it missing when it is only late. Retry with
-        # backoff for long enough to ride out that ordinary race, then fail loudly and early —
-        # here, before the deploy spends minutes on a build and CDK synth it cannot finish, not
-        # nine minutes from now inside SubmitApplication.java's own check for this value.
+        # The submission MCP's own client, created by IdentityStack during the environment deploy
+        # (deploy-environment.yml), a separate workflow from the one that reads it here. Both fire
+        # off the same push, so a deploy that starts before IdentityStack has finished creating the
+        # client would see it missing when it is only late. Retry for long enough to ride out that
+        # race, then fail: with an empty id every API route refuses the MCP client's tokens, and the
+        # deploy that did it is green.
         #
-        # A destroy workflow passes lenient-diya-gl-client-lookup: 'true' to opt back out: there
-        # the client may legitimately already be gone, and a transient lookup problem must not
-        # abort stack cleanup, so it keeps the single quick attempt with no retry and no failure.
-        DIYA_GL_CLIENT_NAME="${{ inputs.environment-name }}-env-diya-gl-client"
-        DIYA_GL_LOOKUP_QUERY="UserPoolClients[?ClientName=='${DIYA_GL_CLIENT_NAME}'].ClientId | [0]"
-
-        if [ "${{ inputs.lenient-diya-gl-client-lookup }}" = "true" ]; then
-          DIYA_GL_CLIENT_ID=$(aws cognito-idp list-user-pool-clients \
-            --user-pool-id "${USER_POOL_ID}" \
-            --query "${DIYA_GL_LOOKUP_QUERY}" \
-            --output text 2>/dev/null || echo "")
-          if [ "$DIYA_GL_CLIENT_ID" = "None" ]; then
-            DIYA_GL_CLIENT_ID=""
-          fi
-          echo "Found DIYA-GL Client ID: ${DIYA_GL_CLIENT_ID:-<not found, proceeding leniently>}"
-        else
-          DIYA_GL_CLIENT_ID=""
-          DIYA_GL_MAX_ATTEMPTS=30
-          DIYA_GL_SLEEP_SECONDS=15
-          for ATTEMPT in $(seq 1 "${DIYA_GL_MAX_ATTEMPTS}"); do
-            DIYA_GL_LOOKUP_OUTPUT=$(aws cognito-idp list-user-pool-clients \
-              --user-pool-id "${USER_POOL_ID}" \
-              --query "${DIYA_GL_LOOKUP_QUERY}" \
-              --output text 2>&1) || DIYA_GL_LOOKUP_OUTPUT=""
-            if [ -n "$DIYA_GL_LOOKUP_OUTPUT" ] && [ "$DIYA_GL_LOOKUP_OUTPUT" != "None" ]; then
-              DIYA_GL_CLIENT_ID="$DIYA_GL_LOOKUP_OUTPUT"
-              break
-            fi
-            echo "  DIYA-GL client not found yet (attempt ${ATTEMPT}/${DIYA_GL_MAX_ATTEMPTS}); IdentityStack's environment deploy may still be creating it. Retrying in ${DIYA_GL_SLEEP_SECONDS}s."
-            sleep "${DIYA_GL_SLEEP_SECONDS}"
-          done
-
-          if [ -z "$DIYA_GL_CLIENT_ID" ]; then
-            echo "ERROR: No Cognito User Pool Client named ${DIYA_GL_CLIENT_NAME} found in pool ${USER_POOL_ID} after ${DIYA_GL_MAX_ATTEMPTS} attempts." >&2
-            echo "  Set it from the /submit/${{ inputs.environment-name }}/spreadsheets-diya-gl-app-client-id SSM parameter, written by IdentityStack during the environment deploy." >&2
-            echo "  If a 'deploy environment' run for ${{ inputs.environment-name }} is still in progress, wait for it to finish and re-run this deploy." >&2
-            exit 1
-          fi
-          echo "Found DIYA-GL Client ID: ${DIYA_GL_CLIENT_ID}"
-        fi
-
-        # The submission MCP's own client, created by IdentityStack alongside the DIYA-GL one.
-        # Its audience entry is optional (ApiStack's booksJwtAuthorizer only adds it when
-        # non-blank), so unlike the DIYA-GL lookup above this one never retries or fails the
-        # workflow: a not-yet-created or not-found client simply resolves to an empty id.
+        # A destroy workflow passes mcp-client-required: 'false'. There the client may already be
+        # gone, and a lookup problem must not stop the stack cleanup, so it makes one attempt.
         MCP_CLIENT_NAME="${{ inputs.environment-name }}-env-mcp-client"
-        MCP_CLIENT_ID=$(aws cognito-idp list-user-pool-clients \
-          --user-pool-id "${USER_POOL_ID}" \
-          --query "UserPoolClients[?ClientName=='${MCP_CLIENT_NAME}'].ClientId | [0]" \
-          --output text 2>/dev/null || echo "")
-        if [ "$MCP_CLIENT_ID" = "None" ]; then
-          MCP_CLIENT_ID=""
+        MCP_CLIENT_ID=""
+        MCP_LOOKUP_ERRORS=$(mktemp)
+        MCP_MAX_ATTEMPTS=30
+        MCP_SLEEP_SECONDS=15
+        if [ "$MCP_CLIENT_REQUIRED" = "false" ]; then
+          MCP_MAX_ATTEMPTS=1
         fi
-        echo "Found MCP Client ID: ${MCP_CLIENT_ID:-<not found, proceeding leniently>}"
+        for ATTEMPT in $(seq 1 "${MCP_MAX_ATTEMPTS}"); do
+          MCP_CLIENT_ID=$(aws cognito-idp list-user-pool-clients \
+            --user-pool-id "${USER_POOL_ID}" \
+            --query "UserPoolClients[?ClientName=='${MCP_CLIENT_NAME}'].ClientId | [0]" \
+            --output text 2>"$MCP_LOOKUP_ERRORS") || MCP_CLIENT_ID=""
+          if [ "$MCP_CLIENT_ID" = "None" ]; then
+            MCP_CLIENT_ID=""
+          fi
+          if [ -n "$MCP_CLIENT_ID" ]; then
+            break
+          fi
+          echo "  No client named ${MCP_CLIENT_NAME} (attempt ${ATTEMPT}/${MCP_MAX_ATTEMPTS}). AWS error: $(cat "$MCP_LOOKUP_ERRORS")"
+          if [ "${ATTEMPT}" -lt "${MCP_MAX_ATTEMPTS}" ]; then
+            sleep "${MCP_SLEEP_SECONDS}"
+          fi
+        done
+
+        if [ -z "$MCP_CLIENT_ID" ] && [ "$MCP_CLIENT_REQUIRED" != "false" ]; then
+          echo "ERROR: No Cognito User Pool Client named ${MCP_CLIENT_NAME} found in pool ${USER_POOL_ID} after ${MCP_MAX_ATTEMPTS} attempts." >&2
+          echo "  Last AWS error: $(cat "$MCP_LOOKUP_ERRORS")" >&2
+          echo "  If a 'deploy environment' run for ${{ inputs.environment-name }} is still in progress, wait for it to finish and re-run this workflow." >&2
+          exit 1
+        fi
+        echo "Found MCP Client ID: ${MCP_CLIENT_ID:-<not found, and this caller does not require it>}"
 
         echo "USER_POOL_ID=${USER_POOL_ID}" >> "$GITHUB_OUTPUT"
         echo "USER_POOL_ARN=${USER_POOL_ARN}" >> "$GITHUB_OUTPUT"
         echo "CLIENT_ID=${CLIENT_ID}" >> "$GITHUB_OUTPUT"
-        echo "DIYA_GL_CLIENT_ID=${DIYA_GL_CLIENT_ID}" >> "$GITHUB_OUTPUT"
         echo "MCP_CLIENT_ID=${MCP_CLIENT_ID}" >> "$GITHUB_OUTPUT"
 
     - name: Lookup API Gateway from custom domain

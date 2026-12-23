@@ -21,6 +21,7 @@ vi.mock("@aws-sdk/lib-dynamodb", () => {
     UpdateCommand: command("UpdateCommand"),
     QueryCommand: command("QueryCommand"),
     DeleteCommand: command("DeleteCommand"),
+    GetCommand: command("GetCommand"),
     ScanCommand: command("ScanCommand"),
   };
 });
@@ -41,8 +42,8 @@ import {
   openPendingCtFiler,
   claimPendingCtCheck,
   deletePendingCtReturn,
-  CT_PENDING_PARTITION,
 } from "@app/data/dynamoDbCtPendingReturnRepository.js";
+import { getUnrecordedCtReturn, CT_PENDING_PARTITION } from "@app/data/ctPendingReturnMarker.js";
 
 const TABLE = "test-ch-async-requests";
 const sent = () => mockSend.mock.calls.map(([command]) => command);
@@ -52,6 +53,19 @@ describe("dynamoDbCtPendingReturnRepository", () => {
     vi.clearAllMocks();
     mockSend.mockResolvedValue({});
     process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME = TABLE;
+  });
+
+  test("a marker of a return with no pending request names the request stored before the send, and another marker names none", async () => {
+    const sentAt = new Date("2026-03-01T10:00:00.000Z");
+    const sentReturn = { requestId: "request-1", acknowledged: { pollUrl: "https://example.test/poll" } };
+    await putPendingCtReturn({ correlationId: "ABC123", userSub: "filer-sub", sentAt, sent: sentReturn });
+    expect(sent()[0].input.ExpressionAttributeValues[":sent"]).toEqual(sentReturn);
+
+    mockSend.mockResolvedValueOnce({ Item: { sentAt: sentAt.toISOString(), sent: sentReturn } });
+    expect(await getUnrecordedCtReturn("ABC123")).toEqual({ ...sentReturn, sentAt: sentAt.toISOString() });
+    expect(sent()[1].input.Key).toEqual({ hashedSub: CT_PENDING_PARTITION, requestId: "ABC123" });
+    mockSend.mockResolvedValueOnce({ Item: { sentAt: sentAt.toISOString() } });
+    expect(await getUnrecordedCtReturn("ABC123")).toBeNull();
   });
 
   test("a marker holds the sealed filer and when the return was sent, and outlives the pending request by a day", async () => {
@@ -93,6 +107,7 @@ describe("dynamoDbCtPendingReturnRepository", () => {
   test("no module of the scheduled check builds a Scan", () => {
     for (const file of [
       "app/data/dynamoDbCtPendingReturnRepository.js",
+      "app/data/ctPendingReturnMarker.js",
       "app/services/hmrcCtPendingReturnCheck.js",
       "app/functions/hmrc/hmrcCtReturnStatusCheck.js",
     ]) {

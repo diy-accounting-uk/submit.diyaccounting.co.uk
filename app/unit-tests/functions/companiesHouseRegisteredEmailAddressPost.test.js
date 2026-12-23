@@ -183,6 +183,20 @@ describe("companiesHouseRegisteredEmailAddressPost ingestHandler", () => {
     expect(response.statusCode).toBe(409);
     const body = parseResponseBody(response);
     expect(body.responseBody).toEqual({ errors: [{ error: "transaction-closed" }] });
+    expect(body.code).toBe("COMPANIES_HOUSE_TRANSACTION_CLOSED");
+  });
+
+  test("a company with no email address to change is not said as a closed transaction", async () => {
+    mockChResponse(mockFetch, { ok: false, status: 403, body: { errors: [{ error: "no-registered-email-address-exists" }] } });
+    const body = parseResponseBody(await companiesHouseRegisteredEmailAddressPostHandler(buildEvent()));
+    expect(body).not.toHaveProperty("code");
+  });
+
+  test("maps a 409 to our 409 with the code of a change that is held", async () => {
+    mockChResponse(mockFetch, { ok: false, status: 409, body: { errors: [{ error: "registered-email-address-already-exists" }] } });
+    const response = await companiesHouseRegisteredEmailAddressPostHandler(buildEvent());
+    expect(response.statusCode).toBe(409);
+    expect(parseResponseBody(response).code).toBe("COMPANIES_HOUSE_CHANGE_HELD");
   });
 
   test("maps a 401 from Companies House to our 401", async () => {

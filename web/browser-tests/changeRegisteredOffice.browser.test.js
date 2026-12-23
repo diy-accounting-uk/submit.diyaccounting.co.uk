@@ -459,7 +459,7 @@ test.describe("Change Registered Office Address page", () => {
     await expect(page.locator("#reviewView")).toBeVisible();
   }
 
-  test("a fault in Submit at the close shows the panel: the change is held open, the answers stay, and sending again files it", async ({
+  test("a fault in Submit at the close shows the panel: Submit does not know if it is filed, the answers stay, and sending again files it", async ({
     page,
   }) => {
     await reachReviewWith(page, () => {
@@ -481,7 +481,7 @@ test.describe("Change Registered Office Address page", () => {
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute("data-kind", "submit-fault");
     await expect(panel.locator('[data-part="sent"]')).toHaveText(
-      "Companies House holds the change in an open transaction. It has not been filed.",
+      "Submit does not know yet whether Companies House has filed the change. Check your filings before you send it again.",
     );
     await expect(panel.locator('[data-part="answers"]')).toHaveText(
       "Your answers are still on this page. Sending again carries on from where the filing stopped.",
@@ -491,7 +491,7 @@ test.describe("Change Registered Office Address page", () => {
     await expect(panel.locator('[data-part="next"]')).toContainText("Quote the reference req-close-1 when you ask for help.");
     await expect(page.locator("#reviewView")).toBeVisible();
     const errors = await page.evaluate(() => window.__statusMessages.filter(({ type }) => type === "error"));
-    expect(errors).toEqual([{ message: "Failed to file the change with Companies House.", type: "error" }]);
+    expect(errors).toEqual([{ message: "Submit does not know yet whether Companies House has filed the change.", type: "error" }]);
 
     await page.click("#submitFilingBtn");
 
@@ -530,5 +530,60 @@ test.describe("Change Registered Office Address page", () => {
 
     await page.click("#startAgainBtn");
     await expect(page.locator("#failureDetail")).toHaveCount(0);
+  });
+
+  const refusedPut = (code) => ({
+    content: `window.putRegisteredOfficeAddress = () => Promise.reject(Object.assign(new Error("refused"), {
+      status: 409, service: "companiesHouse", body: { message: "refused", code: "${code}" } }));`,
+  });
+
+  test("a change that Companies House holds from an earlier try is said as held, and filing again finishes it", async ({ page }) => {
+    await reachReviewWith(page, refusedPut("COMPANIES_HOUSE_CHANGE_HELD"));
+    await page.click("#submitFilingBtn");
+
+    const panel = page.locator("#failureDetail");
+    await expect(panel.locator('[data-part="sent"]')).toHaveText(
+      "Companies House holds the change in an open transaction. It has not been filed.",
+    );
+    await expect(panel.locator('[data-part="kind"]')).toContainText("File again to finish it.");
+    await expect(panel).not.toContainText("did not receive");
+    await expect(panel).not.toContainText("refused before anything was sent");
+    const errors = await page.evaluate(() => window.__statusMessages.filter(({ type }) => type === "error"));
+    expect(errors).toEqual([{ message: "Companies House holds the change, and it is not filed yet.", type: "error" }]);
+
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted the new registered office address.", {
+      timeout: 15000,
+    });
+  });
+
+  test("the outcome is in the window when the change is filed, on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await reachReviewWith(page, () => {});
+    await page.locator("#submitFilingBtn").scrollIntoViewIfNeeded();
+    await page.click("#submitFilingBtn");
+    await expect(page.locator("#filingResult")).toContainText("Companies House accepted", { timeout: 15000 });
+    await expect(page.locator("#filingResult")).toBeInViewport({ ratio: 1 });
+  });
+
+  test("a transaction that is closed says so, and offers a new filing", async ({ page }) => {
+    await reachReviewWith(page, refusedPut("COMPANIES_HOUSE_TRANSACTION_CLOSED"));
+    await page.click("#submitFilingBtn");
+
+    const panel = page.locator("#failureDetail");
+    await expect(panel.locator('[data-part="sent"]')).toContainText("is closed, so it did not take the change.");
+    await expect(panel).not.toContainText("Nothing has been filed");
+    await expect(page.locator("#startAgainBtn")).toBeVisible();
+  });
+
+  test("no answer to the change says that Submit does not know if it was received", async ({ page }) => {
+    await reachReviewWith(page, () => {
+      window.putRegisteredOfficeAddress = () =>
+        Promise.reject(Object.assign(new Error("Request failed with status 500"), { status: 500, body: {}, service: "companiesHouse" }));
+    });
+    await page.click("#submitFilingBtn");
+    await expect(page.locator('#failureDetail [data-part="sent"]')).toHaveText(
+      "Submit does not know yet whether Companies House received the change. Nothing has been filed.",
+    );
   });
 });

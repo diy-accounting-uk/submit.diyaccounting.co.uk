@@ -199,6 +199,18 @@ describe("prior-year fill", () => {
     expect(note.textContent).toContain("Left at 0, with no figure in those accounts: Provisions for liabilities, Trade debtors.");
   });
 
+  it("tells two empty lines of one name apart by the line each is part of", async () => {
+    const part = (id) => row(id, "Of which, deferred tax").replace('<th scope="row"', '<th scope="row" class="ledger__part"');
+    const form = MICRO_FORM.replace(
+      "</table>",
+      `${part("priorDeferredTax")}</table><table>${row("priorTax", "Tax on profit")}${part("priorDeferredTaxCharge")}</table>`,
+    ).replace(row("priorCapitalAndReserves", "Capital and reserves"), "");
+    const { note } = await fill(form, { outcome: "mapped", set: SET, accounts: MICRO_ACCOUNTS });
+    expect(note.textContent).toContain(
+      "Left at 0, with no figure in those accounts: Provisions for liabilities, Deferred tax (profit and loss account), Tax on profit, Deferred tax (tax on profit).",
+    );
+  });
+
   it("keeps a prior-year figure already entered", async () => {
     await fill(MICRO_FORM, { outcome: "mapped", set: SET, accounts: MICRO_ACCOUNTS }, { typed: { priorFixedAssets: "1234" } });
     expect(value("priorFixedAssets")).toBe("1234");

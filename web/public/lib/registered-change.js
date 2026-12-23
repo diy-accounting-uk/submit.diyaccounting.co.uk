@@ -6,7 +6,7 @@
 // Act 2006 behind each field, with its note, and the failure panel when a filing call fails.
 
 import { labelWithReference, noteOf } from "./field-detail.js";
-import { classifyFilingFailure, showFailureDetail } from "./filing-failure.js";
+import { classifyFilingFailure, isKnownNotFiled, showFailureDetail } from "./filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -132,17 +132,75 @@ export function validationErrorText(form, entry) {
   return label ? siteText("ch.change.field-error", "{label}: {error}", { label, error }) : error;
 }
 
+export const TRANSACTION_CLOSED_CODE = "COMPANIES_HOUSE_TRANSACTION_CLOSED";
+
+/**
+ * Whether Companies House answered that the transaction holds the change already: an earlier try put it there and
+ * its answer was lost. A transaction is opened for one set of answers, so the change it holds is this one.
+ */
+export function isChangeHeld(error) {
+  return error?.body?.code === "COMPANIES_HOUSE_CHANGE_HELD";
+}
+
 // What reached Companies House before the failure, from the steps the filing has taken: the
 // transaction opened, the change added to it, the transaction closed.
-function sentText(filing) {
+function sentText(filing, error) {
   if (!filing?.transactionId) return siteText("ch.change.failure-sent-nothing", "Nothing reached Companies House.");
   if (!filing.resourceAdded) {
+    if (error?.body?.code === TRANSACTION_CLOSED_CODE) {
+      return siteText(
+        "ch.change.failure-sent-closed",
+        "The transaction at Companies House is closed, so it did not take the change. Check your filings before you start a new filing.",
+      );
+    }
+    // Nothing is filed until the transaction closes, whether or not the change is in it.
+    if (!isKnownNotFiled(error)) {
+      return siteText(
+        "ch.change.failure-sent-transaction-unknown",
+        "Submit does not know yet whether Companies House received the change. Nothing has been filed.",
+      );
+    }
     return siteText(
       "ch.change.failure-sent-transaction",
       "Companies House opened a transaction for the change but did not receive the change. Nothing has been filed.",
     );
   }
+  // The step after the change is received files it, so an answer that did not come leaves it unknown.
+  if (!isKnownNotFiled(error)) {
+    return siteText(
+      "ch.change.outcome-not-known",
+      "Submit does not know yet whether Companies House has filed the change. Check your filings before you send it again.",
+    );
+  }
   return siteText("ch.change.failure-sent-change", "Companies House holds the change in an open transaction. It has not been filed.");
+}
+
+/**
+ * The status line for a filing call that failed: that Companies House holds the change, or that
+ * Submit does not know, when the change may be filed.
+ * @param {Error} error
+ * @param {{transactionId?: string, resourceAdded?: boolean}} filing
+ */
+export function registeredChangeStatusText(error, filing) {
+  if (isChangeHeld(error)) {
+    return siteText("ch.change.held-status", "Companies House holds the change, and it is not filed yet.");
+  }
+  return filing?.resourceAdded && !isKnownNotFiled(error)
+    ? siteText("ch.change.outcome-not-known-status", "Submit does not know yet whether Companies House has filed the change.")
+    : siteText("ch.change.file-failed", "Failed to file the change with Companies House.");
+}
+
+function causeOf(error) {
+  if (isChangeHeld(error)) {
+    return siteText(
+      "ch.change.held-cause",
+      "An earlier try got the change to Companies House, and the answer did not reach Submit. File again to finish it.",
+    );
+  }
+  if (error?.body?.code === TRANSACTION_CLOSED_CODE) {
+    return siteText("ch.change.closed-cause", "Companies House takes no more changes in a transaction that is closed.");
+  }
+  return null;
 }
 
 /**
@@ -150,17 +208,21 @@ function sentText(filing) {
  * @param {Document} doc
  * @param {Error} error - the filing client's error
  * @param {{transactionId?: string, resourceAdded?: boolean}} filing - the steps the filing has taken
- * @param {{answersKept: boolean, errorsListedOnPage?: boolean}} options - whether the answers stay on
+ * @param {{answersKept?: boolean, errorsListedOnPage?: boolean}} options - whether the answers stay on
  *   the page for sending again, and whether the page lists Companies House's errors itself
  */
 export function showRegisteredChangeFailure(doc, error, filing, { answersKept, errorsListedOnPage = false }) {
   const classified = classifyFilingFailure(error, { service: "companiesHouse" });
-  const failure = errorsListedOnPage ? { ...classified, errors: [] } : classified;
-  const answers = answersKept
-    ? siteText(
-        "ch.change.failure-answers-kept",
-        "Your answers are still on this page. Sending again carries on from where the filing stopped.",
-      )
-    : siteText("ch.change.failure-answers-new", "Choose Start a new filing and enter the answers again with the correction.");
-  return showFailureDetail(doc, { sent: sentText(filing), answers, failure });
+  const cause = causeOf(error);
+  const failure = { ...classified, ...(cause ? { cause } : {}), ...(cause || errorsListedOnPage ? { errors: [] } : {}) };
+  let answers = siteText("ch.change.failure-answers-new", "Choose Start a new filing and enter the answers again with the correction.");
+  if (error?.body?.code === TRANSACTION_CLOSED_CODE) {
+    answers = siteText("ch.change.closed-answers", "To send the change again, choose Start a new filing and enter the answers again.");
+  } else if (answersKept) {
+    answers = siteText(
+      "ch.change.failure-answers-kept",
+      "Your answers are still on this page. Sending again carries on from where the filing stopped.",
+    );
+  }
+  return showFailureDetail(doc, { sent: sentText(filing, error), answers, failure });
 }

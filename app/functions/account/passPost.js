@@ -379,7 +379,7 @@ export async function ingestHandler(event) {
       request,
       headers: responseHeaders,
       message: "Failed to redeem pass",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

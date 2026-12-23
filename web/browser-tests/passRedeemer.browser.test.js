@@ -72,14 +72,12 @@ test.describe("Pass Redeemer widget on an activity page", () => {
       expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
     });
 
-    test(`${who}: other query parameters stay in next and the pass parameter does not`, async ({ page }) => {
+    test(`${who}: next is the path of the page, with none of its query parameters`, async ({ page }) => {
       const posts = await setup(page, { signedIn });
       await page.goto("http://localhost:3000/activity.html?vrn=123456789&pass=word-word-word-word&period=18A1", {
         waitUntil: "domcontentloaded",
       });
-      await expect(page).toHaveURL(
-        "http://localhost:3000/pass.html?pass=word-word-word-word&next=" + encodeURIComponent("/activity.html?vrn=123456789&period=18A1"),
-      );
+      await expect(page).toHaveURL("http://localhost:3000/pass.html?pass=word-word-word-word&next=" + encodeURIComponent("/activity.html"));
       expect(posts).toEqual([]);
       expect(await page.evaluate(() => window.__storageWrites)).toEqual([]);
     });

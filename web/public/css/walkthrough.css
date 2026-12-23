@@ -144,6 +144,11 @@
   scroll-margin-top: var(--space-4);
 }
 
+/* A video's summary can hold the address of the page it shows, which has no space to break at. */
+.video-section > p {
+  overflow-wrap: anywhere;
+}
+
 .video-section:target {
   outline: 3px solid var(--c-brand);
   outline-offset: 2px;

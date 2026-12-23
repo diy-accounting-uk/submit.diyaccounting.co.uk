@@ -489,7 +489,7 @@ test.describe("pass.html sign-in round trip", () => {
 });
 
 test.describe("pass.html with a next page from an activity page", () => {
-  const NEXT = "/vat-obligations.html?vrn=123456789";
+  const NEXT = "/hmrc/vat/vatObligations.html";
   const link = (next) => `?pass=${CODE}&next=${encodeURIComponent(next)}`;
 
   test("a path on this site becomes Continue, and Go to your activities stays a link", async ({ page }) => {
@@ -519,7 +519,12 @@ test.describe("pass.html with a next page from an activity page", () => {
     ["a protocol-relative address", "//evil.example/x"],
     ["a javascript address", "javascript:alert(1)"],
     ["a path with a backslash", "/\\evil.example"],
-    ["a relative path", "vat-obligations.html"],
+    ["a relative path", "hmrc/vat/vatObligations.html"],
+    ["the sign-out page", "/auth/signed-out.html"],
+    ["a page the catalogue does not list", "/guide.html"],
+    ["a form with a query, which could replace the person's own draft", "/hmrc/vat/submitVat.html?vrn=123456789"],
+    ["a form with a hash", "/hmrc/vat/submitVat.html#books=abc"],
+    ["the Bundles page", "/bundles.html"],
   ];
   for (const [label, next] of REFUSED) {
     test(`next to ${label} is ignored`, async ({ page }) => {
@@ -531,6 +536,72 @@ test.describe("pass.html with a next page from an activity page", () => {
       await expect(page.getByRole("link", { name: "Go to your activities" })).toBeVisible();
     });
   }
+
+  test("a pass for a bundle the account already holds offers Continue", async ({ page }) => {
+    await serveRealSite(page, { redeem: { redeemed: false, reason: "already_held", bundleId: "resident-pro" } });
+    await open(page, 375, link(NEXT));
+    await page.getByRole("button", { name: "Redeem pass" }).click();
+    await expect(heading(page)).toHaveText("You already have this bundle");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(`${SITE}${NEXT}`);
+  });
+
+  for (const language of ["en", "cy"]) {
+    for (const width of [1440, 390, 320]) {
+      for (const scheme of ["light", "dark"]) {
+        test(`the held state with Continue passes axe and fits at ${width} px in ${scheme}, ${language}`, async ({ page }) => {
+          await serveRealSite(page, { redeem: { redeemed: false, reason: "already_held", bundleId: "resident-pro" } });
+          await page.addInitScript((siteLanguage) => localStorage.setItem("siteLanguage", siteLanguage), language);
+          await page.emulateMedia({ colorScheme: scheme });
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(`${SITE}/${language === "cy" ? "cy/" : ""}pass.html${link(NEXT)}`, { waitUntil: "load" });
+          await expect(page.locator("#passRedeemBtn")).toBeEnabled();
+          await page.locator("#passRedeemBtn").click();
+          await expect(page.locator("#passRedeemBtn")).toHaveText(language === "cy" ? "Parhau" : "Continue");
+          await page.addScriptTag({ path: path.join(process.cwd(), "node_modules/axe-core/axe.min.js") });
+          const violations = await page.evaluate(async () => {
+            const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+            const results = await window.axe.run({ include: [["#mainContent"]] }, { runOnly: { type: "tag", values: tags } });
+            return results.violations.map((violation) => violation.id);
+          });
+          expect(violations).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+          await page.screenshot({ path: `target/browser-test-results/pass-held/held-${language}-${width}-${scheme}.png` });
+        });
+      }
+    }
+  }
+
+  for (const [state, redeem] of [
+    ["redeemed", { redeemed: true, bundleId: "resident-ltd", expiry: null }],
+    ["already held", { redeemed: false, reason: "already_held", bundleId: "resident-ltd" }],
+  ]) {
+    test(`a pass whose bundle does not open the form offers no Continue when ${state}`, async ({ page }) => {
+      await serveRealSite(page, { check: { valid: true, bundleId: "resident-ltd" }, redeem });
+      await open(page, 375, link(NEXT));
+      await page.getByRole("button", { name: "Redeem pass" }).click();
+      await expect(page.getByRole("link", { name: "See your bundles" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
+    });
+  }
+
+  test("a campaign pass offers Continue when its second bundle opens the form", async ({ page }) => {
+    await serveRealSite(page, {
+      check: { valid: true, bundleId: "resident-ltd", grants: [{ bundleId: "resident-ltd" }, { bundleId: "resident-vat" }] },
+      redeem: { redeemed: true, bundleId: "resident-ltd", expiry: null },
+    });
+    await open(page, 375, link(NEXT));
+    await page.getByRole("button", { name: "Redeem pass" }).click();
+    await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  });
+
+  test("a pass that needs a subscription takes the form along to Bundles", async ({ page }) => {
+    await serveRealSite(page, { redeem: { requiresSubscription: true, bundleId: "resident-pro" } });
+    await open(page, 375, link(NEXT));
+    await page.getByRole("button", { name: "Redeem pass" }).click();
+    await page.getByRole("link", { name: "See your bundles" }).click();
+    await expect(page).toHaveURL(`${SITE}/bundles.html?next=${encodeURIComponent(NEXT)}`);
+  });
 
   test("next survives the sign-in round trip in the stored return address", async ({ page }) => {
     await serveRealSite(page, { signedIn: false });

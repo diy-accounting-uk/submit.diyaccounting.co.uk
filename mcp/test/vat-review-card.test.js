@@ -16,6 +16,7 @@ import { createServer } from "../lib/server.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames } from "../lib/hosted-tools.js";
 import { prepareVatReturn } from "../lib/handoff-tools.js";
 import { deriveVatReturn } from "../lib/vat-tools.js";
+import { VAT_BOXES, vatBoxPounds } from "../../web/public/lib/vat-box-labels.js";
 import { MCP_APP_MIME_TYPE, VAT_REVIEW_CARD_URI, vatReviewCardHtml } from "../lib/vat-review-card.js";
 
 const FIXTURES = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -133,6 +134,16 @@ describe("the review card page", () => {
       button.click();
       const open = posted.find((message) => message.method === "ui/open-link");
       expect(open.params.url).toBe(prepared.link);
+    });
+
+    it("prints a repayment and a negative box with the minus before the pound sign, as the receipt does", () => {
+      const figures = [-1200, 0, -1200, 483.5, 1683.5, -6000, 2417, 0, -5];
+      const { window, deliver } = openCard();
+      const boxes = Object.fromEntries(figures.map((figure, index) => [`box${index + 1}`, figure]));
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent: { boxes } } });
+      const amounts = [...window.document.querySelectorAll("tbody tr")].map((row) => row.lastElementChild.textContent);
+      expect(amounts).toEqual(["-£1,200.00", "£0.00", "-£1,200.00", "£483.50", "£1,683.50", "-£6,000", "£2,417", "£0", "-£5"]);
+      expect(amounts).toEqual(VAT_BOXES.map(({ box }) => vatBoxPounds(box, figures[box - 1])));
     });
 
     it("ignores a message that does not come from its parent", async () => {

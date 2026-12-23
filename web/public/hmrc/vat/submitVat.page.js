@@ -669,18 +669,6 @@ function setReceiptReference(elementId, value) {
   reference.closest(".receipt-item").style.display = hasValue ? "" : "none";
 }
 
-const RECEIPT_FIGURES = [
-  ["vatDueSales", siteText("vat-submit.receipt-box-1", "Box 1: VAT due on sales"), true],
-  ["vatDueAcquisitions", siteText("vat-submit.receipt-box-2", "Box 2: VAT due on acquisitions"), true],
-  ["totalVatDue", siteText("vat-submit.receipt-box-3", "Box 3: Total VAT due"), true],
-  ["vatReclaimedCurrPeriod", siteText("vat-submit.receipt-box-4", "Box 4: VAT reclaimed"), true],
-  ["netVatDue", siteText("vat-submit.receipt-box-5", "Box 5: Net VAT to pay or reclaim"), true],
-  ["totalValueSalesExVAT", siteText("vat-submit.receipt-box-6", "Box 6: Total sales excluding VAT"), false],
-  ["totalValuePurchasesExVAT", siteText("vat-submit.receipt-box-7", "Box 7: Total purchases excluding VAT"), false],
-  ["totalValueGoodsSuppliedExVAT", siteText("vat-submit.receipt-box-8", "Box 8: Goods supplied to the EU"), false],
-  ["totalAcquisitionsExVAT", siteText("vat-submit.receipt-box-9", "Box 9: Acquisitions from the EU"), false],
-];
-
 // The nine boxes as a statement of the person's records (lib/vat-statement.js).
 // One load of the module, so its calls run in the order the page makes them.
 let vatStatementLoad;
@@ -819,6 +807,25 @@ async function showFillSource(fillSource) {
   document.getElementById("filedFillSourceItem").style.display = text ? "" : "none";
 }
 
+async function showFiledFigures(filed) {
+  const { VAT_BOXES, vatBoxPounds } = await import("../../lib/vat-box-labels.js");
+  const rows = document.getElementById("filedFigures");
+  rows.replaceChildren();
+  for (const { box, field, label } of VAT_BOXES) {
+    const raw = filed[field];
+    if (raw === undefined || raw === null || raw === "") continue;
+    const row = document.createElement("div");
+    row.className = "receipt-item";
+    const name = document.createElement("span");
+    name.textContent = siteText("vat.box-row", "Box {box}: {label}", { box, label });
+    const value = document.createElement("span");
+    value.className = "receipt-figure";
+    value.textContent = vatBoxPounds(box, raw);
+    row.append(name, value);
+    rows.appendChild(row);
+  }
+}
+
 // The period and the figures filed, from what the customer submitted, so the receipt answers
 // "which return did I just file" without opening the form again.
 function showFiledReturn(filed) {
@@ -835,24 +842,7 @@ function showFiledReturn(filed) {
   document.getElementById("filedPeriodItem").style.display = period ? "" : "none";
   document.getElementById("filedVrn").textContent = filed.vatNumber || "";
   showFillSource(filed.fillSource);
-  const rows = document.getElementById("filedFigures");
-  rows.replaceChildren();
-  for (const [key, label, isMoney] of RECEIPT_FIGURES) {
-    const raw = filed[key];
-    if (raw === undefined || raw === null || raw === "") continue;
-    const amount = Number(raw);
-    const row = document.createElement("div");
-    row.className = "receipt-item";
-    const name = document.createElement("span");
-    name.textContent = label;
-    const value = document.createElement("span");
-    value.className = "receipt-figure";
-    value.textContent = isMoney
-      ? `£${amount.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-      : `£${amount.toLocaleString("en-GB")}`;
-    row.append(name, value);
-    rows.appendChild(row);
-  }
+  showFiledFigures(filed);
   filedSection.style.display = "";
 }
 
@@ -975,8 +965,7 @@ function displayReceipt(response, filed) {
   if (toggleButtons) receiptDisplay.after(toggleButtons);
   document.getElementById("cancelRequestBtn").style.display = "none";
   // The form that the reader pressed Submit at the foot of is gone, so the screen can stand below the whole receipt.
-  const { top, bottom } = receiptDisplay.querySelector("h3").getBoundingClientRect();
-  if (top < 0 || bottom > window.innerHeight) receiptDisplay.scrollIntoView({ block: "start" });
+  window.handoffArrival.bringIntoView(receiptDisplay.querySelector("h3"), { toStartOf: receiptDisplay });
 }
 
 // Global variables
@@ -1050,10 +1039,6 @@ function returnSentText(error) {
   return siteText("vat-submit.failure-sent-refused", "HMRC did not take the return. Nothing was filed.");
 }
 
-function bundlesPageHref() {
-  return window.siteLanguage?.chrome() === "cy" ? "/cy/bundles.html" : "/bundles.html";
-}
-
 function isBundleRefusal(error) {
   // Once Submit took the return, a refusal of a poll does not say that nothing was sent.
   if (error?.afterAccepted) return false;
@@ -1071,7 +1056,7 @@ function showPassNeeded() {
           "vat-submit.pass-needed-cause",
           "Nothing has been sent to HMRC. Your account has no pass or bundle that lets you submit a VAT return.",
         ),
-        next: { label: siteText("vat-submit.get-day-pass", "Get a day pass"), href: bundlesPageHref() },
+        next: { label: siteText("vat-submit.get-day-pass", "Get a day pass"), href: window.bundlesHref() },
       },
     },
     siteText("vat-submit.pass-needed-title", "You need a pass to submit a VAT return"),
@@ -1080,7 +1065,7 @@ function showPassNeeded() {
 
 function showObligationPassNeeded() {
   const link = document.createElement("a");
-  link.href = bundlesPageHref();
+  link.href = window.bundlesHref();
   link.textContent = siteText("vat-submit.get-day-pass", "Get a day pass");
   document
     .getElementById("obligationStatus")
@@ -1544,7 +1529,7 @@ onDOMReady(async function () {
     for (const fieldId of persistableFields) {
       const field = document.getElementById(fieldId);
       if (field && field.value) {
-        draft[fieldId] = field.value;
+        draft[fieldId] = STATEMENT_BOX_FIELDS.includes(fieldId) ? stripCommas(field.value) : field.value;
       }
     }
     const fill = window.booksImport.vatFillSource();
@@ -1655,17 +1640,16 @@ onDOMReady(() => {
     chooseClass: "btn",
     onVatFill: (fillSource, cells, product) => {
       if (fillSource.route === "spreadsheet" && product) workbookPicture.then((picture) => picture?.showProductOf(product));
-      for (const id of ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"]) {
-        const box = document.getElementById(id);
-        if (box.value !== "") box.value = Number(box.value).toFixed(2);
-      }
       showStatement(fillSource, cells);
       // The error summary clears a line on its field's change event; a fill is the change for the choose button.
       document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
       window.saveFormDraft?.();
     },
     // The card's message says why nothing filled, so the cards open to show it.
-    onNothingFilled: () => vatStatement().then((statement) => statement.openRoutes()),
+    onNothingFilled: (spreadsheetProduct) => {
+      if (spreadsheetProduct) workbookPicture.then((picture) => picture?.showProductOf(spreadsheetProduct));
+      return vatStatement().then((statement) => statement.openRoutes());
+    },
   });
   workbookPicture = import("../../lib/vat-workbook-picture.js")
     .then((picture) =>

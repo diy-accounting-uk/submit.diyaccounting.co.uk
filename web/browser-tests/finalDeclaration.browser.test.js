@@ -477,7 +477,7 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
     expect(sent).toEqual({ retrieve: "UK_SE_GIFTAID_EXAMPLE", submit: "FINAL_DECLARATION_RECEIVED" });
   });
 
-  test("a fault in Submit while sending the declaration shows the panel: HMRC has not got it, and the calculation stays on the page", async ({
+  test("a fault in Submit while sending the declaration shows the panel: Submit does not know if HMRC has it, and the calculation stays on the page", async ({
     page,
   }) => {
     await serveSiteStyles(page);
@@ -514,7 +514,7 @@ window.getGovClientHeaders = window.getGovClientHeaders || function(){ return Pr
 
     const panel = page.locator("#failureDetail");
     await expect(panel).toHaveAttribute("data-kind", "submit-fault");
-    await expect(panel.locator('[data-part="sent"]')).toHaveText("HMRC has not got the final declaration.");
+    await expect(panel.locator('[data-part="sent"]')).toContainText("Submit does not know yet whether HMRC has this.");
     await expect(panel.locator('[data-part="answers"]')).toHaveText("The calculation and your declaration are still on this page.");
     await expect(panel.locator('[data-part="next"]')).toContainText("Quote the reference req-final-1 when you ask for help.");
     await expect(page.locator("#declarationContainer")).toBeVisible();

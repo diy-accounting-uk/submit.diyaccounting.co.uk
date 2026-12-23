@@ -270,3 +270,11 @@ dd {
     line-height: 1.15;
   }
 }
+
+/* On the narrowest phones a third of the row is a little less than "Spreadsheets" in the current link's
+   bold, so the first column, which holds it, takes the room that the other two can spare. */
+@media (max-width: 360px) {
+  .main-nav {
+    grid-template-columns: minmax(0, 1.06fr) repeat(2, minmax(0, 1fr));
+  }
+}

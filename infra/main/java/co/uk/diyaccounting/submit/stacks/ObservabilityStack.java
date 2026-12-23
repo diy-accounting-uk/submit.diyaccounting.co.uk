@@ -38,12 +38,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.immutables.value.Value;
+import software.amazon.awscdk.Acknowledgment;
+import software.amazon.awscdk.Annotations;
 import software.amazon.awscdk.ArnComponents;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.RemovalPolicy;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.Validations;
 import software.amazon.awscdk.customresources.AwsCustomResource;
 import software.amazon.awscdk.customresources.AwsSdkCall;
 import software.amazon.awscdk.customresources.PhysicalResourceId;
@@ -329,6 +332,11 @@ public class ObservabilityStack extends Stack {
             CfnTrail cfnTrail = (CfnTrail) this.trail.getNode().getDefaultChild();
             cfnTrail.addPropertyOverride("CloudWatchLogsLogGroupArn", "");
             cfnTrail.addPropertyOverride("CloudWatchLogsRoleArn", "");
+            Validations.of(cfnTrail)
+                    .acknowledge(Acknowledgment.builder()
+                            .id("CloudFormation-Validate::E1156")
+                            .reason("CloudTrail reads an empty CloudWatchLogsRoleArn as no delivery to CloudWatch Logs")
+                            .build());
             // GetRecords is excluded: the analytics Lambda's DynamoDB Streams event-source mapping
             // polls GetRecords constantly (around 1.3 million events/day), no detector reads it, and
             // it dwarfs every other DynamoDB call combined. Advanced event selectors replace basic
@@ -1543,7 +1551,7 @@ public class ObservabilityStack extends Stack {
             alarmToGithubIssue = Optional.of(issueLambda);
         }
 
-        Rule.Builder.create(this, props.resourceNamePrefix() + "-AlarmStateChangeRule")
+        var alarmStateChangeRule = Rule.Builder.create(this, props.resourceNamePrefix() + "-AlarmStateChangeRule")
                 .ruleName(props.sharedNames().observability.envAlarmStateChangeRuleName)
                 .description("Environment alarm state changes to Telegram and, in prod, to a GitHub issue")
                 .eventPattern(EventPattern.builder()
@@ -1555,6 +1563,10 @@ public class ObservabilityStack extends Stack {
                         .build())
                 .targets(targets)
                 .build();
+        Annotations.of(alarmStateChangeRule)
+                .acknowledgeWarning(
+                        "@aws-cdk/aws-events:ruleUnresolvedEnvironment",
+                        "This stack has no explicit environment; the forwarder is in the account and region it deploys to");
         return alarmToGithubIssue;
     }
 

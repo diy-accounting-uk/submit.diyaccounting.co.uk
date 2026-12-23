@@ -28,6 +28,7 @@ import {
 } from "../../lib/companiesHouseGatewayErrors.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { refuseOversizedBody } from "../../lib/requestBodyLimit.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { applyCodesEntry } from "../../services/companiesHouseCodesEntry.js";
 import {
@@ -278,6 +279,8 @@ async function fileConfirmationStatement(event, lock) {
   validateEnv(["COMPANIES_HOUSE_XMLGW_URI", "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", "COMPANIES_HOUSE_PACKAGE_REFERENCE"]);
 
   const { request, requestId } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return oversized;
   const responseHeaders = { "Content-Type": "application/json" };
 
   let userSub;
@@ -511,7 +514,7 @@ async function fileConfirmationStatement(event, lock) {
     if (envelopeSent && !gatewayRequestNotDelivered(error))
       return submittedWithOutcomeUnknown({ request, responseHeaders, submissionNumber, userSub, error, data: inProgressData, lock });
     if (submissionNumber) {
-      await putAsyncRequest(userSub, submissionNumber, "failed", { message: error.message }, asyncRequestsTableName);
+      await putAsyncRequest(userSub, submissionNumber, "failed", { message: "Internal server error" }, asyncRequestsTableName);
     }
     await recordSubmissionFailure({
       failure: "internal-error",
@@ -522,7 +525,7 @@ async function fileConfirmationStatement(event, lock) {
       request,
       headers: { ...responseHeaders },
       message: "Internal server error",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

@@ -4,6 +4,7 @@
 // app/unit-tests/functions/hmrcCtReturnPreviewPost.test.js
 import { describe, test, beforeAll, beforeEach, expect, vi } from "vitest";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { FORM_BODY_MAX_BYTES } from "@app/lib/requestBodyLimit.js";
 import { buildLambdaEvent } from "@app/test-helpers/eventBuilders.js";
 import { setupTestEnv, parseResponseBody } from "@app/test-helpers/mockHelpers.js";
 import {
@@ -343,5 +344,11 @@ describe("hmrcCtReturnPreviewPost ingestHandler", () => {
     const response = await hmrcCtReturnPreviewPostHandler(buildEvent({ method: "HEAD" }));
     expect(response.statusCode).toBe(200);
     expect(parseResponseBody(response)).toEqual({});
+  });
+
+  test("refuses a body over the form limit with a 413", async () => {
+    const response = await hmrcCtReturnPreviewPostHandler(buildEvent({ body: { ...baseBody, padding: "a".repeat(FORM_BODY_MAX_BYTES) } }));
+    expect(response.statusCode).toBe(413);
+    expect(parseResponseBody(response).code).toBe("request-too-large");
   });
 });

@@ -89,9 +89,9 @@ describe("the trip to a Stripe page", () => {
     expect(page.location.href).toBe("https://billing.stripe.test/p/1");
   });
 
-  test("the firewall's HTML page on the bundle checkout is a blocked request, with the firewall's reference", async () => {
+  test("the firewall's refusal of the bundle checkout is a blocked request, with the firewall's reference", async () => {
     page.fetchWithIdToken.mockResolvedValue(
-      new Response("<html>Request blocked</html>", { status: 403, headers: { "content-type": "text/html", "x-amz-cf-id": "cf-9" } }),
+      new Response(JSON.stringify({ code: "REQUEST_BLOCKED" }), { status: 403, headers: { "x-request-id": "cf-9" } }),
     );
     expect(await goToStripe("bundleCheckout", { body: { bundleId: "resident-pro" } })).toBe(false);
     const panel = document.getElementById("failureDetail");

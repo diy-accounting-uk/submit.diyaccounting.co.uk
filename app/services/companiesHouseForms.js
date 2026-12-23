@@ -333,6 +333,8 @@ function extractRecordLocation(body, errorMessages) {
 // A supporting letter is a PDF of at most this many bytes: the request reaches a Lambda, whose
 // payload holds 6 MB, and the letter travels in it as base64.
 const MAX_SUPPORTING_DOCUMENT_BYTES = 3_000_000;
+// The letter as base64, and the form's own answers beside it.
+const CHANGE_OF_NAME_BODY_MAX_BYTES = Math.ceil(MAX_SUPPORTING_DOCUMENT_BYTES / 3) * 4 + 64 * 1024;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 function readSupportingDocument(value, errorMessages) {
@@ -1008,6 +1010,7 @@ export const GATEWAY_FORM_BUILDERS = {
   },
   "change-of-name": {
     extractAndValidate: extractChangeOfName,
+    maxBodyBytes: CHANGE_OF_NAME_BODY_MAX_BYTES,
     buildFormXml: (form) => buildChangeOfNameBody(form),
     buildDocument: (form) =>
       form.supportingDocument ? supportingDocumentFor({ ...form.supportingDocument, date: form.dateSigned }) : undefined,

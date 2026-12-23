@@ -1,0 +1,1925 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "course-k-618-3584",
+  "title": "Principles of Bookkeeping Controls: the AAT unit K/618/3584 in four lessons",
+  "description": "The four lessons of the AAT Level 2 unit Principles of Bookkeeping Controls (K/618/3584), on the records of a cheese shop that is now a company: use control accounts, reconcile a bank statement with the cash book, use the journal, and produce trial balances. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The course is mapped to AAT's learning outcomes; AAT has not written or approved it.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "videos/fixtures/ladder/L5/Company.zip",
+    "videos/fixtures/ladder/L6/Company.zip",
+    "videos/fixtures/ladder/L7/Company.zip"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "workbooks": {
+    "L5": "videos/fixtures/ladder/L5/Company.zip",
+    "L6": "videos/fixtures/ladder/L6/Company.zip",
+    "L7": "videos/fixtures/ladder/L7/Company.zip"
+  },
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --workbooks-of videos/course-k-618-3584.json ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 60,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "unit-setup",
+      "chapter": "Principles of Bookkeeping Controls",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B4"
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "chapter": "Principles of Bookkeeping Controls",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B4",
+          "caption": "This video teaches the AAT unit K/618/3584, Principles of Bookkeeping Controls.",
+          "headline": "Principles of Bookkeeping Controls",
+          "keyWord": "Controls"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!B20",
+          "caption": "Each lesson takes one learning outcome, on the records of a cheese shop.",
+          "headline": "One lesson for each outcome",
+          "keyWord": "lesson"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!B28",
+          "caption": "AAT has not written or approved this course. You take AAT's assessments through AAT.",
+          "headline": "Mapped to AAT outcomes",
+          "keyWord": "AAT"
+        }
+      ]
+    },
+    {
+      "id": "control-bank-setup",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!A6:F7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!S7:X8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        }
+      ]
+    },
+    {
+      "id": "control-bank",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6",
+          "caption": "A control account holds one total: what all customers owe, or all suppliers are owed.",
+          "headline": "One total for a ledger",
+          "keyWord": "total"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!A6}}",
+          "then": "Tab",
+          "caption": "At the month end, {{day:L6/Currentaccount.xlsx!Jun!A6}}, the shop enters its receipts and payments.",
+          "headline": "The month end",
+          "keyWord": "month",
+          "instruction": "Enter the month's receipts on the Jun sheet of Currentaccount.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!E6}}",
+          "then": "Tab",
+          "caption": "The code {{text:L6/Currentaccount.xlsx!Jun!E6}} posts this receipt to Trade Debtors, the customers' control account.",
+          "headline": "Code {{text:L6/Currentaccount.xlsx!Jun!E6}}: Trade Debtors",
+          "keyWord": "Debtors"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!F6}}",
+          "then": "Enter",
+          "caption": "Customers pay {{pounds:L6/Currentaccount.xlsx!Jun!F6}} into the bank, so they owe the shop that much less.",
+          "headline": "Customers pay {{pounds:L6/Currentaccount.xlsx!Jun!F6}}",
+          "keyWord": "Customers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!F7}}",
+          "then": "Enter",
+          "caption": "{{pounds:L6/Currentaccount.xlsx!Jun!F7}} comes in from the till. This moves cash, and no control account changes.",
+          "headline": "Cash from the till",
+          "keyWord": "Cash"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!S7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!S7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!T7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!U7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!V7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!W7}}",
+          "then": "Tab",
+          "caption": "The code {{text:L6/Currentaccount.xlsx!Jun!W7}} posts a payment to Trade Creditors, the suppliers' control account.",
+          "headline": "Code {{text:L6/Currentaccount.xlsx!Jun!W7}}: Trade Creditors",
+          "keyWord": "Creditors",
+          "instruction": "Enter the payments on the right of the sheet."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!X7}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L6/Currentaccount.xlsx!Jun!X7}}.",
+          "headline": "Suppliers paid {{pounds:L6/Currentaccount.xlsx!Jun!X7}}",
+          "keyWord": "Suppliers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!S8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Currentaccount.xlsx!Jun!S8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!T8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!U8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!V8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Currentaccount.xlsx!Jun!W8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Currentaccount.xlsx!Jun!X8}}",
+          "then": "Enter",
+          "caption": "The director's net wages are {{pounds:L6/Currentaccount.xlsx!Jun!X8}}.",
+          "headline": "Net wages of {{pounds:L6/Currentaccount.xlsx!Jun!X8}}",
+          "keyWord": "wages"
+        }
+      ]
+    },
+    {
+      "id": "control-cash-setup",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Cashaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!P6:U6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        }
+      ]
+    },
+    {
+      "id": "control-cash",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Cashaccount.xlsx!Jun!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Cashaccount.xlsx!Jun!F6}}",
+          "then": "Enter",
+          "caption": "Customers also pay {{pounds:L6/Cashaccount.xlsx!Jun!F6}} in cash. It comes off what customers owe too.",
+          "headline": "Cash takings of {{pounds:L6/Cashaccount.xlsx!Jun!F6}}",
+          "keyWord": "Cash",
+          "instruction": "Enter the cash takings on the Jun sheet of Cashaccount.xlsx."
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!P6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Cashaccount.xlsx!Jun!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Cashaccount.xlsx!Jun!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Cashaccount.xlsx!Jun!U6}}",
+          "then": "Enter",
+          "caption": "The till's cash then goes to the bank.",
+          "headline": "Cash paid into the bank",
+          "keyWord": "bank"
+        }
+      ]
+    },
+    {
+      "id": "control-pay-setup",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Jun!M61:R61"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!M75"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Jun!M61"
+        }
+      ]
+    },
+    {
+      "id": "control-pay",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Jun!M61"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!M61}}",
+          "then": "Tab",
+          "caption": "{{text:L6/Payslips.xlsx!Jun!F61}}'s gross pay for the month is {{pounds:L6/Payslips.xlsx!Jun!M61}}.",
+          "headline": "Gross pay of {{pounds:L6/Payslips.xlsx!Jun!M61}}",
+          "keyWord": "Gross",
+          "instruction": "Enter the gross pay, deductions and net pay on the Jun sheet of Payslips.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!N61}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!O61}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!P61}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!Q61}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Payslips.xlsx!Jun!R61}}",
+          "then": "Enter",
+          "caption": "No tax or National Insurance comes off it, so the net pay is the same.",
+          "headline": "Net pay",
+          "keyWord": "Net"
+        }
+      ]
+    },
+    {
+      "id": "control-accounts-setup",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!AK20"
+        }
+      ]
+    },
+    {
+      "id": "control-accounts",
+      "chapter": "Lesson 1: Use control accounts",
+      "lesson": "principles-of-bookkeeping-controls-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!AK20",
+          "caption": "Trade Debtors: June's sales of {{pounds:L6/Financialaccounts.xlsx!TrialBalance!AB20}} went on, and receipts took it all off.",
+          "headline": "Debtors: all paid",
+          "keyWord": "Debtors",
+          "instruction": "Read the control accounts on the TrialBalance sheet of Financialaccounts.xlsx."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!AK28",
+          "caption": "Trade Creditors: {{pounds:L6/Financialaccounts.xlsx!TrialBalance!AC28}} of invoices went on, and the same amount was paid.",
+          "headline": "Creditors: all paid",
+          "keyWord": "Creditors"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!AK33",
+          "caption": "VAT: at the end of May HMRC owed the shop {{pounds:L6/Financialaccounts.xlsx!TrialBalance!Z33}}. After June the shop owes {{pounds:L6/Financialaccounts.xlsx!TrialBalance!AK33}}.",
+          "headline": "VAT owed: {{pounds:L6/Financialaccounts.xlsx!TrialBalance!AK33}}",
+          "keyWord": "VAT"
+        }
+      ]
+    },
+    {
+      "id": "reconcile-cash-setup",
+      "chapter": "Lesson 2: Reconcile a bank statement with the cash book",
+      "lesson": "principles-of-bookkeeping-controls-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Cashaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!P6:U6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        }
+      ]
+    },
+    {
+      "id": "reconcile-cash",
+      "chapter": "Lesson 2: Reconcile a bank statement with the cash book",
+      "lesson": "principles-of-bookkeeping-controls-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Cashaccount.xlsx!Apr!A6}}",
+          "then": "Tab",
+          "caption": "A reconciliation checks your records against the bank's. First, finish the month's entries.",
+          "headline": "Finish the month's entries",
+          "keyWord": "entries"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Cashaccount.xlsx!Apr!F6}}",
+          "then": "Enter",
+          "caption": "The till took {{pounds:L7/Cashaccount.xlsx!Apr!F6}} in cash.",
+          "headline": "Cash takings of {{pounds:L7/Cashaccount.xlsx!Apr!F6}}",
+          "keyWord": "Cash"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!P6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Cashaccount.xlsx!Apr!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Apr!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Cashaccount.xlsx!Apr!U6}}",
+          "then": "Enter",
+          "caption": "All of it is paid into the bank.",
+          "headline": "Cash paid into the bank",
+          "keyWord": "bank"
+        }
+      ]
+    },
+    {
+      "id": "reconcile-pay-setup",
+      "chapter": "Lesson 2: Reconcile a bank statement with the cash book",
+      "lesson": "principles-of-bookkeeping-controls-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!M51:R53"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M70"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M51"
+        }
+      ]
+    },
+    {
+      "id": "reconcile-pay",
+      "chapter": "Lesson 2: Reconcile a bank statement with the cash book",
+      "lesson": "principles-of-bookkeeping-controls-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M51"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!M51}}",
+          "then": "Tab",
+          "caption": "The payroll gives the net wages. The directors, on {{pounds:L7/Payslips.xlsx!Apr!M51}} each, pay no tax.",
+          "headline": "The directors' pay",
+          "keyWord": "directors",
+          "instruction": "Enter each person's pay on the Apr sheet of Payslips.xlsx."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!N51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!O51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!P51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!Q51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!R51}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M52"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!M52}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!N52}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!O52}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!P52}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!Q52}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!R52}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M53"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!M53}}",
+          "then": "Tab",
+          "caption": "{{text:L7/Payslips.xlsx!Apr!F53}} earns {{pounds:L7/Payslips.xlsx!Apr!M53}}.",
+          "headline": "The employee's gross pay",
+          "keyWord": "gross"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!N53}}",
+          "then": "Tab",
+          "caption": "Income Tax of {{pounds:L7/Payslips.xlsx!Apr!N53}} comes off.",
+          "headline": "Income Tax",
+          "keyWord": "Tax"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!O53}}",
+          "then": "Tab",
+          "caption": "So does National Insurance of {{pounds:L7/Payslips.xlsx!Apr!O53}}.",
+          "headline": "National Insurance",
+          "keyWord": "Insurance"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!P53}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!Q53}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Apr!R53}}",
+          "then": "Enter",
+          "caption": "That leaves {{pounds:L7/Payslips.xlsx!Apr!R53}} to pay from the bank.",
+          "headline": "Net pay of {{pounds:L7/Payslips.xlsx!Apr!R53}}",
+          "keyWord": "Net"
+        }
+      ]
+    },
+    {
+      "id": "reconcile-setup",
+      "chapter": "Lesson 2: Reconcile a bank statement with the cash book",
+      "lesson": "principles-of-bookkeeping-controls-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A3:A3"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A7:F8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!S9:X12"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        }
+      ]
+    },
+    {
+      "id": "reconcile",
+      "chapter": "Lesson 2: Reconcile a bank statement with the cash book",
+      "lesson": "principles-of-bookkeeping-controls-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!F7}}",
+          "then": "Enter",
+          "caption": "On the bank sheet, customers pay in {{pounds:L7/Currentaccount.xlsx!Apr!F7}}.",
+          "headline": "Customers pay {{pounds:L7/Currentaccount.xlsx!Apr!F7}}",
+          "keyWord": "Customers",
+          "instruction": "Enter the month's receipts on the Apr sheet of Currentaccount.xlsx."
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!F8}}",
+          "then": "Enter",
+          "caption": "The cash from the till arrives.",
+          "headline": "Cash from the till",
+          "keyWord": "Cash"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!S9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!T9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!U9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!V9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!W9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!X9}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L7/Currentaccount.xlsx!Apr!X9}}.",
+          "headline": "Suppliers paid {{pounds:L7/Currentaccount.xlsx!Apr!X9}}",
+          "keyWord": "Suppliers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!S10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!T10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!U10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!V10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!W10}}",
+          "then": "Tab",
+          "caption": "The code {{text:L7/Currentaccount.xlsx!Apr!W10}} is for net wages. Each person has a line, as on the statement.",
+          "headline": "Code {{text:L7/Currentaccount.xlsx!Apr!W10}}: net wages",
+          "keyWord": "wages"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!X10}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S11"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!S11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!T11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!U11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!V11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!W11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!X11}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S12"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!S12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!T12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!U12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!V12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!W12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!X12}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A2",
+          "caption": "Your records say the bank holds {{pounds:L7/Currentaccount.xlsx!Apr!A2}} at the month end.",
+          "headline": "The balance in your records",
+          "keyWord": "records"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A3",
+          "caption": "Now take the closing balance from the bank's own statement, and type it here.",
+          "headline": "The statement's balance",
+          "keyWord": "statement",
+          "instruction": "Type the closing balance of the bank statement in cell A3."
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!A3}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!B4",
+          "caption": "The difference is nil, so your records and the bank agree.",
+          "headline": "The difference is nil",
+          "keyWord": "nil"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!B7",
+          "caption": "If it is not nil, look for a line missing on one side, or a wrong amount.",
+          "headline": "Find what is different",
+          "keyWord": "different"
+        }
+      ]
+    },
+    {
+      "id": "journal-setup",
+      "chapter": "Lesson 3: Use the journal",
+      "lesson": "principles-of-bookkeeping-controls-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Journals!A5:G10"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5"
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "chapter": "Lesson 3: Use the journal",
+      "lesson": "principles-of-bookkeeping-controls-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5",
+          "caption": "The journal records what no sale, purchase or bank line records.",
+          "headline": "The journal",
+          "keyWord": "journal",
+          "instruction": "Open the Journals sheet of Financialaccounts.xlsx."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Journals!D4",
+          "caption": "Each entry has a debit and a credit of the same amount, under one reference.",
+          "headline": "A debit and a credit",
+          "keyWord": "debit"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B5}}",
+          "then": "Tab",
+          "caption": "The first is a prepayment: van insurance paid now for part of next year.",
+          "headline": "A prepayment",
+          "keyWord": "prepayment"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D5}}",
+          "then": "Tab",
+          "caption": "{{pounds:L7/Financialaccounts.xlsx!Journals!D5}} is a debit to Prepayments: a cost carried into next year.",
+          "headline": "Prepayments: {{pounds:L7/Financialaccounts.xlsx!Journals!D5}}",
+          "keyWord": "Prepayments"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G5}}",
+          "then": "Enter",
+          "caption": "It reverses on {{day:L7/Financialaccounts.xlsx!Journals!G5}}, so the cost lands in the year it belongs to.",
+          "headline": "It reverses next year",
+          "keyWord": "reverses",
+          "instruction": "Enter the date on which the entry reverses."
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B6}}",
+          "then": "Tab",
+          "caption": "The next is an accrual: a cost of this year with no invoice yet.",
+          "headline": "An accrual",
+          "keyWord": "accrual"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E6}}",
+          "then": "Tab",
+          "caption": "The accountant's fee, {{pounds:L7/Financialaccounts.xlsx!Journals!E6}}, is a credit to Accruals: owed at the year end.",
+          "headline": "Accruals: {{pounds:L7/Financialaccounts.xlsx!Journals!E6}}",
+          "keyWord": "Accruals"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G6}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E7}}",
+          "then": "Tab",
+          "caption": "National Insurance on the directors' benefits, {{pounds:L7/Financialaccounts.xlsx!Journals!E7}}, is owed as well.",
+          "headline": "National Insurance owed",
+          "keyWord": "owed"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G7}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D8}}",
+          "then": "Tab",
+          "caption": "Its other half: a debit of {{pounds:L7/Financialaccounts.xlsx!Journals!D8}} to Directors Wages, the cost.",
+          "headline": "The debit is the cost",
+          "keyWord": "debit"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G8}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E9}}",
+          "then": "Tab",
+          "caption": "The prepayment's other half takes {{pounds:L7/Financialaccounts.xlsx!Journals!E9}} out of this year's insurance.",
+          "headline": "The prepayment's credit",
+          "keyWord": "credit"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G9}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D10}}",
+          "then": "Tab",
+          "caption": "And the accountant's fee becomes a cost: {{pounds:L7/Financialaccounts.xlsx!Journals!D10}} to legal and professional fees.",
+          "headline": "The fee is a cost",
+          "keyWord": "cost"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G10}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Journals!J5",
+          "caption": "Debits show as plus and credits as minus. Every reference adds up to nil.",
+          "headline": "Each entry adds to nil",
+          "keyWord": "nil"
+        }
+      ]
+    },
+    {
+      "id": "trial-cash-setup",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Cashaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!P6:U6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        }
+      ]
+    },
+    {
+      "id": "trial-cash",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Cashaccount.xlsx!Apr!A6}}",
+          "then": "Tab",
+          "caption": "A trial balance lists every ledger account. Enter the whole month before you read it.",
+          "headline": "Enter the whole month",
+          "keyWord": "month"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Cashaccount.xlsx!Apr!F6}}",
+          "then": "Enter",
+          "caption": "Cash takings are {{pounds:L5/Cashaccount.xlsx!Apr!F6}}.",
+          "headline": "Cash takings of {{pounds:L5/Cashaccount.xlsx!Apr!F6}}",
+          "keyWord": "Cash"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!P6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Cashaccount.xlsx!Apr!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Cashaccount.xlsx!Apr!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Cashaccount.xlsx!Apr!U6}}",
+          "then": "Enter",
+          "caption": "The cash goes to the bank.",
+          "headline": "Cash paid into the bank",
+          "keyWord": "bank"
+        }
+      ]
+    },
+    {
+      "id": "trial-pay-setup",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!M51:R51"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M70"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M51"
+        }
+      ]
+    },
+    {
+      "id": "trial-pay",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!M51"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Payslips.xlsx!Apr!M51}}",
+          "then": "Tab",
+          "caption": "The director's gross pay is {{pounds:L5/Payslips.xlsx!Apr!M51}}.",
+          "headline": "Gross pay of {{pounds:L5/Payslips.xlsx!Apr!M51}}",
+          "keyWord": "Gross"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Payslips.xlsx!Apr!N51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Payslips.xlsx!Apr!O51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Payslips.xlsx!Apr!P51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Payslips.xlsx!Apr!Q51}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Payslips.xlsx!Apr!R51}}",
+          "then": "Enter",
+          "caption": "Nothing comes off it, so the net pay is the same.",
+          "headline": "Net pay",
+          "keyWord": "Net"
+        }
+      ]
+    },
+    {
+      "id": "trial-bank-setup",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A7:F8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!S8:X9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        }
+      ]
+    },
+    {
+      "id": "trial-bank",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Currentaccount.xlsx!Apr!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Currentaccount.xlsx!Apr!F7}}",
+          "then": "Enter",
+          "caption": "Customers pay {{pounds:L5/Currentaccount.xlsx!Apr!F7}} into the bank.",
+          "headline": "Customers pay {{pounds:L5/Currentaccount.xlsx!Apr!F7}}",
+          "keyWord": "Customers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Currentaccount.xlsx!Apr!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Currentaccount.xlsx!Apr!F8}}",
+          "then": "Enter",
+          "caption": "The cash from the till arrives.",
+          "headline": "Cash from the till",
+          "keyWord": "Cash"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Currentaccount.xlsx!Apr!S8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!T8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!U8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!V8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!W8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Currentaccount.xlsx!Apr!X8}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L5/Currentaccount.xlsx!Apr!X8}}.",
+          "headline": "Suppliers paid {{pounds:L5/Currentaccount.xlsx!Apr!X8}}",
+          "keyWord": "Suppliers"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Currentaccount.xlsx!Apr!S9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!T9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!U9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!V9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Currentaccount.xlsx!Apr!W9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Currentaccount.xlsx!Apr!X9}}",
+          "then": "Enter",
+          "caption": "And the director's net wages, {{pounds:L5/Currentaccount.xlsx!Apr!X9}}.",
+          "headline": "Net wages of {{pounds:L5/Currentaccount.xlsx!Apr!X9}}",
+          "keyWord": "wages"
+        }
+      ]
+    },
+    {
+      "id": "trial-setup",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B22"
+        }
+      ]
+    },
+    {
+      "id": "trial",
+      "chapter": "Lesson 4: Produce trial balances",
+      "lesson": "principles-of-bookkeeping-controls-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B22",
+          "caption": "The trial balance takes each line you entered to its account.",
+          "headline": "The trial balance",
+          "keyWord": "trial",
+          "instruction": "Open the TrialBalance sheet of Financialaccounts.xlsx."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!O22",
+          "caption": "The bank ends April at {{pounds:L5/Financialaccounts.xlsx!TrialBalance!O22}}. A plus here is a debit.",
+          "headline": "The bank is a debit",
+          "keyWord": "debit"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!O39",
+          "caption": "The company owes its director {{pounds:L5/Financialaccounts.xlsx!TrialBalance!O39}}. A minus is a credit.",
+          "headline": "A loan is a credit",
+          "keyWord": "credit"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!O66",
+          "caption": "Lower down are the costs, such as directors' wages of {{pounds:L5/Financialaccounts.xlsx!TrialBalance!O66}}.",
+          "headline": "The costs",
+          "keyWord": "costs"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!B91",
+          "caption": "The debits equal the credits, so the check at the foot is nil.",
+          "headline": "Debits equal credits",
+          "keyWord": "equal"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!B66",
+          "caption": "If it is not nil, one side of an entry is missing or wrong. Look there first.",
+          "headline": "When the check fails",
+          "keyWord": "fails"
+        }
+      ]
+    },
+    {
+      "id": "next-unit",
+      "chapter": "Practise the lessons",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B4",
+          "caption": "Make these entries yourself on the course page. The link is below.",
+          "headline": "Practise on the course page",
+          "keyWord": "Practise"
+        },
+        {
+          "action": "hold",
+          "ms": 3000
+        },
+        {
+          "action": "subscribeAsk"
+        }
+      ]
+    }
+  ]
+}

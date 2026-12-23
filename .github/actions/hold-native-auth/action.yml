@@ -33,7 +33,7 @@ inputs:
     required: false
     default: ''
   client:
-    description: "Which UserPoolClient(s) to toggle: 'app', 'diya-gl' or 'both'."
+    description: "Which UserPoolClient(s) to toggle: 'app', 'mcp' or 'both'."
     required: false
     default: 'both'
   stale-after-hours:

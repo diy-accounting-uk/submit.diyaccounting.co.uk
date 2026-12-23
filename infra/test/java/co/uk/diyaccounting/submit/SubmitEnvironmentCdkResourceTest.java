@@ -383,7 +383,7 @@ class SubmitEnvironmentCdkResourceTest {
         SubmitApplicationCdkSupport.assertEnvironmentStackAlarms(activity, null, envRoutedPrefixes);
 
         // 8d) Email stack: the SES sender, the request queue, the worker, the event handler and the
-        // weekly DMARC check with its schedule.
+        // daily DMARC check with its schedule.
         Template email = Template.fromStack(env.emailStack);
         email.resourceCountIs("AWS::SES::EmailIdentity", 1);
         email.resourceCountIs("AWS::SQS::Queue", 2);

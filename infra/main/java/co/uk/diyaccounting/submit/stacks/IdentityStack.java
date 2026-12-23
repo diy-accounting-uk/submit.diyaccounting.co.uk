@@ -71,7 +71,6 @@ public class IdentityStack extends Stack {
     public ISecret googleClientSecretsManagerSecret;
     public UserPool userPool;
     public UserPoolClient userPoolClient;
-    public UserPoolClient booksUserPoolClient;
     public UserPoolClient mcpUserPoolClient;
     public ISecret microsoftClientSecretsManagerSecret;
     public UserPoolIdentityProviderGoogle googleIdentityProvider;
@@ -374,38 +373,8 @@ public class IdentityStack extends Stack {
                 .stringValue(this.userPoolClient.getUserPoolClientId())
                 .build();
 
-        // Books User Pool Client
-        // A second client on the same pool for the spreadsheets site's DIYA-GL pages. Sign-in stays
-        // on this pool's hosted UI (same Google IdP, no native Cognito login), then redirects back
-        // to the spreadsheets host - so this client needs no USER_PASSWORD_AUTH/USER_SRP_AUTH flow,
-        // only the authorization-code grant the hosted UI redirect uses.
-        this.booksUserPoolClient = UserPoolClient.Builder.create(
-                        this, props.resourceNamePrefix() + "-BooksUserPoolClient")
-                .userPool(userPool)
-                .userPoolClientName(props.resourceNamePrefix() + "-diya-gl-client")
-                .generateSecret(false)
-                .preventUserExistenceErrors(true)
-                .oAuth(OAuthSettings.builder()
-                        .flows(OAuthFlows.builder().authorizationCodeGrant(true).build())
-                        .scopes(List.of(OAuthScope.EMAIL, OAuthScope.OPENID, OAuthScope.PROFILE))
-                        .callbackUrls(buildBooksUrls(props.envName()))
-                        .logoutUrls(buildBooksUrls(props.envName()))
-                        .build())
-                .supportedIdentityProviders(allProviders)
-                .build();
-        this.identityProviders
-                .values()
-                .forEach(idp -> this.booksUserPoolClient.getNode().addDependency(idp));
-
-        var booksUserPoolClientIdParameterName =
-                "/submit/%s/spreadsheets-diya-gl-app-client-id".formatted(props.envName());
-        StringParameter.Builder.create(this, props.resourceNamePrefix() + "-BooksUserPoolClientIdParameter")
-                .parameterName(booksUserPoolClientIdParameterName)
-                .stringValue(this.booksUserPoolClient.getUserPoolClientId())
-                .build();
-
         // MCP User Pool Client
-        // A third client on the same pool for the submission MCP's stdio and hosted surfaces.
+        // A second client on the same pool for the submission MCP's stdio and hosted surfaces.
         // Uses authorization code with PKCE on a loopback redirect, the flow every CLI uses, no
         // client secret. Cognito needs an exact callback URL match, so every port in the loopback
         // listener's range is registered on both hostnames a listener can bind (127.0.0.1 and
@@ -485,144 +454,14 @@ public class IdentityStack extends Stack {
         cfnOutput(this, "UserPoolId", this.userPool.getUserPoolId());
         cfnOutput(this, "UserPoolArn", this.userPool.getUserPoolArn());
         cfnOutput(this, "UserPoolClientId", this.userPoolClient.getUserPoolClientId());
-        // BooksUserPoolClientId is the key toggle-cognito-native-auth.js and probe-test.yml read
-        // today; DiyaGlUserPoolClientId is added alongside it so a deployed stack carries the new
-        // key before either reader switches to it. Once both readers use the new key, this old
-        // one goes.
-        cfnOutput(this, "BooksUserPoolClientId", this.booksUserPoolClient.getUserPoolClientId());
-        cfnOutput(this, "DiyaGlUserPoolClientId", this.booksUserPoolClient.getUserPoolClientId());
         cfnOutput(this, "McpUserPoolClientId", this.mcpUserPoolClient.getUserPoolClientId());
         cfnOutput(this, "UserPoolDomainName", this.userPoolDomain.getDomainName());
         cfnOutput(this, "UserPoolDomainARecord", this.userPoolDomainARecordName);
         cfnOutput(this, "UserPoolDomainAaaaRecord", this.userPoolDomainAaaaRecordName);
         cfnOutput(this, "CognitoGoogleIdpId", this.googleIdentityProvider.getProviderName());
 
-        // Role the spreadsheets repository's GitHub Actions assumes to mint and rotate its own
-        // Cognito test user against this pool, purge that user's DynamoDB data between runs, and
-        // give that user a test pass's bundle: ensure-cognito-test-user.js, delete-user-data.js
-        // and redeem-test-pass.js. The role name is fixed so the spreadsheets workflow can
-        // reference the ARN without reading a CloudFormation output from this repository's stacks.
-        var spreadsheetsBehaviourRoleName = props.envName() + "-env-spreadsheets-behaviour-role";
         var githubOidcProviderArn =
                 "arn:aws:iam::" + props.getEnv().getAccount() + ":oidc-provider/token.actions.githubusercontent.com";
-        var spreadsheetsBehaviourRole = Role.Builder.create(
-                        this, props.resourceNamePrefix() + "-SpreadsheetsBehaviourRole")
-                .roleName(spreadsheetsBehaviourRoleName)
-                .assumedBy(new WebIdentityPrincipal(
-                        githubOidcProviderArn,
-                        Map.of(
-                                "StringEquals",
-                                Map.of("token.actions.githubusercontent.com:aud", "sts.amazonaws.com"),
-                                "StringLike",
-                                Map.of(
-                                        "token.actions.githubusercontent.com:sub",
-                                        "repo:diy-accounting-uk/spreadsheets.diyaccounting.co.uk:*"))))
-                .build();
-
-        // scripts/ensure-cognito-test-user.js: create the durable test user, rotate its password,
-        // and enrol its TOTP device. It calls InitiateAuth, not AdminInitiateAuth, because the
-        // user pool client has ALLOW_USER_PASSWORD_AUTH but not ALLOW_ADMIN_USER_PASSWORD_AUTH.
-        // InitiateAuth and RespondToAuthChallenge are both unauthenticated Cognito APIs (callable
-        // with only the app client id, no IAM permission enforced), listed here for the same
-        // reason InitiateAuth already was: documenting what the script actually calls.
-        // AdminDeleteUser is a real admin action, needed for the one-time path where the user
-        // already has a device enrolled but this script has no stored secret to answer its
-        // challenge with, so the user is recreated instead.
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of(
-                        "cognito-idp:AdminCreateUser",
-                        "cognito-idp:AdminDeleteUser",
-                        "cognito-idp:AdminGetUser",
-                        "cognito-idp:AdminSetUserPassword",
-                        "cognito-idp:AdminSetUserMFAPreference",
-                        "cognito-idp:AssociateSoftwareToken",
-                        "cognito-idp:VerifySoftwareToken",
-                        "cognito-idp:InitiateAuth",
-                        "cognito-idp:RespondToAuthChallenge"))
-                .resources(List.of(this.userPool.getUserPoolArn()))
-                .build());
-
-        // scripts/ensure-cognito-test-user.js stores each lane's current TOTP secret in Secrets
-        // Manager so a later run can answer the pool's SOFTWARE_TOKEN_MFA challenge instead of
-        // guessing. Scoped to the test-secret namespace only, not the HMRC/Stripe/Google secrets
-        // this role has no other reason to touch.
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of(
-                        "secretsmanager:CreateSecret",
-                        "secretsmanager:PutSecretValue",
-                        "secretsmanager:GetSecretValue",
-                        "secretsmanager:DescribeSecret"))
-                .resources(List.of(String.format(
-                        "arn:aws:secretsmanager:%s:%s:secret:%s/submit/test/*",
-                        props.getEnv().getRegion(), props.getEnv().getAccount(), props.envName())))
-                .build());
-
-        // The spreadsheets ci behaviour run toggles native sign-in on the DIYA-GL (books) app
-        // client itself, the same way this repository's own toggle-cognito-native-auth.js does.
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("cognito-idp:DescribeUserPoolClient", "cognito-idp:UpdateUserPoolClient"))
-                .resources(List.of(this.userPool.getUserPoolArn()))
-                .build());
-
-        // scripts/ensure-cognito-test-user.js looks up the pool and client ids from this stack's
-        // outputs rather than hardcoding them.
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("cloudformation:DescribeStacks"))
-                .resources(List.of(String.format(
-                        "arn:aws:cloudformation:%s:%s:stack/%s/*",
-                        props.getEnv().getRegion(), props.getEnv().getAccount(), props.sharedNames().identityStackId)))
-                .build());
-
-        // scripts/delete-user-data.js purges the eight tables it queries by hashedSub: a Query on
-        // each, then a delete on seven and, on receipts, an anonymizing update before the delete.
-        var purgedTableNames = List.of(
-                props.sharedNames().data.receiptsTableName,
-                props.sharedNames().data.bundlesTableName,
-                props.sharedNames().data.hmrcApiRequestsTableName,
-                props.sharedNames().data.bundlePostAsyncRequestsTableName,
-                props.sharedNames().data.bundleDeleteAsyncRequestsTableName,
-                props.sharedNames().data.hmrcVatReturnPostAsyncRequestsTableName,
-                props.sharedNames().data.hmrcVatReturnGetAsyncRequestsTableName,
-                props.sharedNames().data.hmrcVatObligationGetAsyncRequestsTableName);
-        var purgedTableArns = purgedTableNames.stream()
-                .map(tableName -> String.format(
-                        "arn:aws:dynamodb:%s:%s:table/%s",
-                        props.getEnv().getRegion(), props.getEnv().getAccount(), tableName))
-                .toList();
-
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("dynamodb:Query", "dynamodb:DeleteItem"))
-                .resources(purgedTableArns)
-                .build());
-
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("dynamodb:UpdateItem"))
-                .resources(List.of(String.format(
-                        "arn:aws:dynamodb:%s:%s:table/%s",
-                        props.getEnv().getRegion(),
-                        props.getEnv().getAccount(),
-                        props.sharedNames().data.receiptsTableName)))
-                .build());
-
-        // scripts/redeem-test-pass.js writes one test pass for the lane user to redeem through the
-        // API, so that the user holds the bundle a DIYA-GL book save needs.
-        spreadsheetsBehaviourRole.addToPolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("dynamodb:PutItem"))
-                .resources(List.of(String.format(
-                        "arn:aws:dynamodb:%s:%s:table/%s",
-                        props.getEnv().getRegion(),
-                        props.getEnv().getAccount(),
-                        props.sharedNames().data.passesTableName)))
-                .build());
-
-        cfnOutput(this, "SpreadsheetsBehaviourRoleArn", spreadsheetsBehaviourRole.getRoleArn());
 
         if (CLOUD_WORKER_ENV_NAME.equals(props.envName())) {
             var cloudWorkerRole = createCloudWorkerRole(githubOidcProviderArn, props);
@@ -1084,41 +923,6 @@ public class IdentityStack extends Stack {
         for (int port = MCP_LOOPBACK_PORT_FIRST; port <= MCP_LOOPBACK_PORT_LAST; port++) {
             urls.add("http://127.0.0.1:" + port + "/callback");
             urls.add("http://localhost:" + port + "/callback");
-        }
-        return urls;
-    }
-
-    private static final List<String> BOOKS_PAGE_NAMES = List.of("bst.html", "se.html", "taxi.html", "ltd.html");
-
-    // The DIYA-GL pages live at the root of their own hosts: diya-gl.co.uk (prod only) and
-    // ci.diya-gl.co.uk (every environment). Cognito requires an exact match per callback/logout URL.
-    private static final List<String> ROOT_PATH_PREFIXES = List.of("/");
-
-    // DIYA Ledger signs in from its shell at the root of ledger.diyaccounting.co.uk (prod only)
-    // and ci-ledger.diyaccounting.co.uk (every environment).
-    private static List<String> ledgerHosts(String envName) {
-        return "prod".equals(envName)
-                ? List.of("https://ledger.diyaccounting.co.uk", "https://ci-ledger.diyaccounting.co.uk")
-                : List.of("https://ci-ledger.diyaccounting.co.uk");
-    }
-
-    private static List<String> buildBooksUrls(String envName) {
-        var diyaGlHosts = "prod".equals(envName)
-                ? List.of("https://diya-gl.co.uk", "https://ci.diya-gl.co.uk")
-                : List.of("https://ci.diya-gl.co.uk", "http://localhost:3001");
-        var urls = new java.util.ArrayList<String>();
-        for (var host : diyaGlHosts) {
-            for (var prefix : ROOT_PATH_PREFIXES) {
-                urls.add(host + prefix);
-                urls.add(host + prefix + "index.html");
-                for (var page : BOOKS_PAGE_NAMES) {
-                    urls.add(host + prefix + page);
-                }
-            }
-        }
-        for (var host : ledgerHosts(envName)) {
-            urls.add(host + "/");
-            urls.add(host + "/index.html");
         }
         return urls;
     }

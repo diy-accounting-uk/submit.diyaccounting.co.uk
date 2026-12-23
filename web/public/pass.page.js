@@ -3,10 +3,10 @@
 
 // @capability BILL-58 Pass link landing page
 // - **Use when:** a person opens a pass link and must see what the pass gives, redeem it with one click, and see the bundle that it added.
-// - **Does:** pass.html reads `?pass=`, checks it with the public `GET /api/v1/pass`, and shows the bundle, its passSummary from submit.catalogue.toml, its tokens and its end date. "Redeem pass" posts to `/api/v1/pass`, and the server decides: an account that holds the bundle on terms at least as good gets the already_held state from the answer, and a pass that would give better terms replaces the held bundle. A signed-out click stores `postLoginRedirect` and `passAddOnReturn` in sessionStorage and goes to the sign-in page. A link from an activity page adds `next=<path>`; a path on this site becomes the "Continue" button of the redeemed state, and the page never follows it without a click. "Sign out and use another account" stores the pass link in `passReturnAfterSignOut`, and signed-out.html forwards to it once. On return the page posts once when `passAddOnReturn` equals the code in the URL, and never posts on load without that flag. The result for the code stays in sessionStorage, so a reload makes no call. Each refusal reason has one sentence and one next step. bundles.html with `?pass=` forwards here.
+// - **Does:** pass.html reads `?pass=`, checks it with the public `GET /api/v1/pass`, and shows the bundle, its passSummary from submit.catalogue.toml, its tokens and its end date. "Redeem pass" posts to `/api/v1/pass`, and the server decides: an account that holds the bundle on terms at least as good gets the already_held state from the answer, and a pass that would give better terms replaces the held bundle. A signed-out click stores `postLoginRedirect` and `passAddOnReturn` in sessionStorage and goes to the sign-in page. A link from an activity page or from Bundles adds `next=<path>`; the path of a page that the catalogue lists becomes the "Continue" button of the redeemed and already_held states when the bundle opens that page (web/public/lib/next-form.js), the link to Bundles carries it on, and the page never follows it without a click. "Sign out and use another account" stores the pass link in `passReturnAfterSignOut`, and signed-out.html forwards to it once. On return the page posts once when `passAddOnReturn` equals the code in the URL, and never posts on load without that flag. The result for the code stays in sessionStorage, so a reload makes no call. Each refusal reason has one sentence and one next step. bundles.html with `?pass=` forwards here.
 // - **Run:** open `/pass.html?pass=<code>`; `npx playwright test --project=browser-tests web/browser-tests/pass.browser.test.js`
 // - **Entry:** `web/public/pass.page.js`
-// - **Files:** web/public/pass.html, web/public/pass.page.js, web/public/widgets/pass-redeemer.js, web/public/auth/signed-out.page.js, web/public/css/pass-page.css, web/browser-tests/pass.browser.test.js
+// - **Files:** web/public/pass.html, web/public/pass.page.js, web/public/widgets/pass-redeemer.js, web/public/lib/next-form.js, web/public/auth/signed-out.page.js, web/public/css/pass-page.css, web/browser-tests/pass.browser.test.js
 // - **Keywords:** pass link, pass landing, redeem pass, pass.html, passAddOnReturn, passSummary
 // - **Related:** BILL-08, BILL-10
 // @end-capability
@@ -132,12 +132,33 @@ const afterGallwch = (summary) => {
   return mutation ? mutation[1] + summary.slice(mutation[0].length) : summary;
 };
 
-// A pass link from an activity page carries that page as `next`. Only a path on this site is kept.
-const readNext = () => {
+// A pass link from an activity page, and the Bundles page, carry the form's path as `next`. lib/next-form.js
+// checks it against the catalogue. The link to Bundles and the box for another pass take it along.
+async function readNextForm() {
   const next = new URLSearchParams(window.location.search).get("next");
-  if (!next || next.includes("\\") || typeof window.postLoginRedirectTarget !== "function") return "";
-  return window.postLoginRedirectTarget(next) === next ? next : "";
-};
+  if (!next) return;
+  nextFormRules = await import("/lib/next-form.js");
+  nextPath = nextFormRules.formPathFrom(next, catalogue);
+  if (!nextPath) return;
+  el("passBundlesLink").href = `bundles.html?${new URLSearchParams({ next: nextPath })}`;
+  const nextField = document.createElement("input");
+  Object.assign(nextField, { type: "hidden", name: "next", value: nextPath });
+  el("passForm").append(nextField);
+}
+
+// "Continue" to the form, when one of the bundles opens it.
+function continueTo(bundleIds) {
+  if (
+    !nextPath ||
+    !nextFormRules.bundlesOpenForm(
+      catalogue,
+      nextPath,
+      bundleIds.map((bundleId) => ({ bundleId })),
+    )
+  )
+    return null;
+  return { label: siteText("pass.continue", "Continue"), leaves: true, onClick: () => window.location.assign(nextPath) };
+}
 
 // The sign-out returns to a fixed address, which forwards here once from this key.
 const signOutAndReturn = () => {
@@ -147,7 +168,9 @@ const signOutAndReturn = () => {
   window.logout?.();
 };
 
+let catalogue = null;
 let catalogueBundles = [];
+let nextFormRules = null;
 let currentCode = "";
 let nextPath = "";
 let passCheck = null;
@@ -158,10 +181,12 @@ const loadCatalogue = async () => {
     const res = await fetch("/submit.catalogue.toml");
     const text = await res.text();
     const { parseCatalogueText } = await import("/lib/services/catalog-service.js");
-    catalogueBundles = parseCatalogueText(text)?.bundles || [];
+    catalogue = parseCatalogueText(text);
+    catalogueBundles = catalogue?.bundles || [];
   } catch {
     catalogueBundles = [];
   }
+  await readNextForm().catch((err) => console.warn("The way back to the form could not be read:", err));
 };
 
 const bundleInfo = (bundleId) => {
@@ -288,9 +313,6 @@ function showError(reason, { email = getSignedInEmail() } = {}) {
 }
 
 function showRedeemed(result) {
-  const goOn = nextPath
-    ? { label: siteText("pass.continue", "Continue"), leaves: true, onClick: () => window.location.assign(nextPath) }
-    : null;
   const info = bundleInfo(result.bundleId);
   const tokens = tokensWords(info.tokensGranted);
   const ends = endDateWords(result.expiry, info.timeout);
@@ -311,7 +333,7 @@ function showRedeemed(result) {
     heading: siteText("pass.heading-redeemed", "Pass redeemed"),
     message: sentences.join(" "),
     card: bundleCardEl(info, noteParts),
-    redeem: goOn,
+    redeem: continueTo(result.bundleIds ?? [result.bundleId]),
     home: true,
     bundles: true,
   });
@@ -325,6 +347,7 @@ function showHeld(info) {
       "Your account already has {name} on terms at least as good as this pass gives. This pass is still unused, so you can give it to someone else.",
       { name: info.name },
     ),
+    redeem: continueTo([info.id]),
     home: true,
     bundles: true,
   });
@@ -456,7 +479,9 @@ async function redeem() {
           sessionStorage.setItem("hmrcAccount", "synthetic");
         } catch {}
       }
-      const result = { bundleId: body.bundleId, expiry: body.expiry || null };
+      // A campaign pass adds each bundle it grants; any of them can open the form.
+      const bundleIds = [body.bundleId, ...(passCheck.grants || []).map((grant) => grant.bundleId)];
+      const result = { bundleId: body.bundleId, bundleIds, expiry: body.expiry || null };
       storeResult(currentCode, result);
       await refreshEntitlement();
       showRedeemed(result);
@@ -510,12 +535,12 @@ function showEntry() {
 async function start() {
   const params = new URLSearchParams(window.location.search);
   currentCode = (params.get("pass") || "").trim().toLowerCase();
-  nextPath = readNext();
   try {
     sessionStorage.removeItem(SIGN_OUT_RETURN_KEY);
   } catch {}
   if (!currentCode) {
     showEntry();
+    await loadCatalogue();
     return;
   }
 

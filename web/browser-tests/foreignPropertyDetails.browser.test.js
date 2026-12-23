@@ -168,6 +168,7 @@ test.describe("foreign property details", () => {
         sending: "Sending the property to HMRC...",
         notSent: "HMRC has not got the property.",
         answers: "Your answers are still in this form.",
+        noReceipt: "A property has no receipt. Load your properties again: the list shows it when HMRC has it.",
       },
     ]);
   });

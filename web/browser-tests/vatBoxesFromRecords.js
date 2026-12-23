@@ -6,6 +6,7 @@
 // sends: the boxes are read-only and take no typing. The page must be signed in and mounted.
 
 import { expect } from "@playwright/test";
+import { vatBox, vatBoxFigure } from "../public/lib/vat-box-labels.js";
 
 /** The boxes a fill writes; the form works out boxes 3 and 5 from them. */
 export const FILLED_BOXES = [
@@ -39,16 +40,16 @@ export async function fillVatBoxesFromRecords(page, boxes, period, route = "diya
     window.booksImport.applyPendingHandoff();
   }, JSON.stringify(handoff));
   await expect.poll(() => page.evaluate(() => window.booksImport.vatFillSource().route)).toBe(route);
-  await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue(figures.vatReclaimedCurrPeriod.toFixed(2));
+  await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue(vatBoxText("vatReclaimedCurrPeriod", figures.vatReclaimedCurrPeriod));
 }
 
 /**
- * The text a box shows once filled: boxes 1, 2 and 4 in pounds and pence, boxes 6 to 9 in whole pounds.
+ * The text a box shows once filled, beside its pound sign: commas, with pence in boxes 1 to 5.
  * @param {string} id - the box's field id
  * @param {number} value
  */
 export function vatBoxText(id, value) {
-  return ["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"].includes(id) ? value.toFixed(2) : String(value);
+  return vatBoxFigure(vatBox(id).box, value);
 }
 
 /**

@@ -1,0 +1,456 @@
+{
+  "companyDetails": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "OpenAccounts",
+    "columns": ["C:Q"],
+    "cells": ["E2", "E3", "E4", "E5", "E8", "J3", "J4", "N6", "O3"],
+    "labels": {
+      "J3": "J2",
+      "J4": "J2",
+      "O3": "O2"
+    },
+    "show": {
+      "rows": ["2:8"]
+    }
+  },
+  "openingBalanceSheet": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "OpenAccounts",
+    "columns": ["C:R"],
+    "cells": ["E13", "E15", "E16", "E18", "E20", "E33"],
+    "show": {
+      "rows": ["10:37"]
+    }
+  },
+  "openingDebtors": {
+    "workbook": "Sales.xlsx",
+    "sheet": "OpeningDebtors",
+    "columns": ["A:H"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1
+  },
+  "openingCreditors": {
+    "workbook": "Purchases.xlsx",
+    "sheet": "OpeningCreditors",
+    "columns": ["A:H"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1
+  },
+  "openingAssets": {
+    "workbook": "Fixedassets.xlsx",
+    "sheet": "Schedule",
+    "columns": ["B:K"],
+    "rows": {
+      "headings": ["1:4"],
+      "from": 7,
+      "to": 56
+    },
+    "context": 4,
+    "typed": ["C", "E", "F"],
+    "dates": [],
+    "amount": ["E"],
+    "totalRow": 1,
+    "sectionRow": true
+  },
+  "openingBank": {
+    "workbook": "Currentaccount.xlsx",
+    "sheet": "Apr",
+    "columns": ["A:C"],
+    "cells": ["A1"],
+    "labels": {
+      "A1": "B1",
+      "A2": "B2"
+    },
+    "show": {
+      "rows": ["1:4"]
+    },
+    "totals": ["A2"]
+  },
+  "openingCash": {
+    "workbook": "Cashaccount.xlsx",
+    "sheet": "Apr",
+    "columns": ["A:C"],
+    "cells": ["A1"],
+    "labels": {
+      "A1": "B1",
+      "A2": "B2"
+    },
+    "show": {
+      "rows": ["1:4"]
+    },
+    "totals": ["A2"]
+  },
+  "sales": {
+    "workbook": "Sales.xlsx",
+    "sheet": "{month}",
+    "columns": ["A:H", "K:L"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F", "G", "K"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1,
+    "code": {
+      "column": "E",
+      "row": 4
+    },
+    "widen": {
+      "D5": 72
+    }
+  },
+  "purchases": {
+    "workbook": "Purchases.xlsx",
+    "sheet": "{month}",
+    "columns": ["A:H", "K:L"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F", "G", "K"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1,
+    "code": {
+      "column": "E",
+      "row": 4
+    },
+    "widen": {
+      "B5": 46,
+      "D5": 80,
+      "K5": 36
+    }
+  },
+  "bankReceipts": {
+    "workbook": "Currentaccount.xlsx",
+    "sheet": "{month}",
+    "columns": ["A:F"],
+    "rows": {
+      "headings": ["1:5"],
+      "from": 6
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1,
+    "code": {
+      "column": "E",
+      "row": 5
+    },
+    "labels": {
+      "B": "B5"
+    },
+    "widen": {
+      "C6": 32,
+      "D6": 72,
+      "F6": 90
+    }
+  },
+  "bankPayments": {
+    "workbook": "Currentaccount.xlsx",
+    "sheet": "{month}",
+    "columns": ["S:X"],
+    "rows": {
+      "headings": ["1:5"],
+      "from": 6
+    },
+    "context": 4,
+    "typed": ["S", "T", "U", "V", "W", "X"],
+    "dates": ["S"],
+    "amount": ["X"],
+    "totalRow": 1,
+    "code": {
+      "column": "W",
+      "row": 5
+    },
+    "widen": {
+      "U6": 44,
+      "V6": 72,
+      "X6": 90
+    }
+  },
+  "statementBalance": {
+    "workbook": "Currentaccount.xlsx",
+    "sheet": "Apr",
+    "columns": ["A:C"],
+    "cells": ["A3"],
+    "labels": {
+      "A3": "B3",
+      "A2": "B2"
+    },
+    "show": {
+      "rows": ["1:4"]
+    },
+    "totals": ["A2"]
+  },
+  "cashReceipts": {
+    "workbook": "Cashaccount.xlsx",
+    "sheet": "{month}",
+    "columns": ["A:F"],
+    "rows": {
+      "headings": ["1:5"],
+      "from": 6
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1,
+    "code": {
+      "column": "E",
+      "row": 5
+    },
+    "labels": {
+      "B": "B5"
+    },
+    "widen": {
+      "C6": 32,
+      "D6": 60,
+      "F6": 38
+    }
+  },
+  "cashPayments": {
+    "workbook": "Cashaccount.xlsx",
+    "sheet": "{month}",
+    "columns": ["P:U"],
+    "rows": {
+      "headings": ["1:5"],
+      "from": 6
+    },
+    "context": 4,
+    "typed": ["P", "Q", "R", "S", "T", "U"],
+    "dates": ["P"],
+    "amount": ["U"],
+    "totalRow": 1,
+    "code": {
+      "column": "T",
+      "row": 5
+    },
+    "widen": {
+      "R6": 32,
+      "S6": 60,
+      "U6": 38
+    }
+  },
+  "payroll": {
+    "workbook": "Payslips.xlsx",
+    "sheet": "{month}",
+    "columns": ["B:F", "M:R", "T"],
+    "rows": {
+      "Apr": {
+        "headings": ["1:6", "48:49"],
+        "from": 51,
+        "to": 55
+      },
+      "Mar": {
+        "headings": ["1:6", "68:69"],
+        "from": 71,
+        "to": 75
+      }
+    },
+    "once": {
+      "Apr": ["M49"],
+      "Mar": ["M69"]
+    },
+    "context": 4,
+    "typed": ["D", "F", "M", "N", "O", "R", "T"],
+    "dates": [],
+    "amount": ["M"],
+    "totalRow": 1,
+    "labels": {
+      "M49": "O48",
+      "M69": "O68"
+    },
+    "widen": {
+      "D51": 16,
+      "F51": 40
+    }
+  },
+  "employmentAllowanceFirst": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "WagesInterface",
+    "columns": ["B:C", "H", "P"],
+    "cells": ["P4"],
+    "labels": {
+      "P4": "P2"
+    },
+    "show": {
+      "rows": ["2:4"]
+    }
+  },
+  "employmentAllowanceLast": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "WagesInterface",
+    "columns": ["B:C", "H", "P"],
+    "cells": ["P15"],
+    "labels": {
+      "P15": "P2"
+    },
+    "show": {
+      "rows": ["2:3", "13:15"]
+    }
+  },
+  "closingStock": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "Stock",
+    "columns": ["B:D", "AB"],
+    "cells": ["AB30"],
+    "labels": {
+      "AB30": "AB2"
+    },
+    "show": {
+      "headings": ["2:3"],
+      "rows": ["26:30"]
+    },
+    "totals": ["MnthP&L!B11"]
+  },
+  "closingDebtors": {
+    "workbook": "Sales.xlsx",
+    "sheet": "ClosingDebtors",
+    "columns": ["A:H"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1
+  },
+  "closingCreditors": {
+    "workbook": "Purchases.xlsx",
+    "sheet": "ClosingCreditors",
+    "columns": ["A:H"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1
+  },
+  "dividend": {
+    "workbook": "Companysecretary.xlsx",
+    "sheet": "Boardmeeting",
+    "columns": ["A:G"],
+    "cells": ["F2", "E4"],
+    "show": {
+      "rows": ["1:11"]
+    },
+    "widen": {
+      "F2": 60
+    }
+  },
+  "journals": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "Journals",
+    "columns": ["A:G"],
+    "rows": {
+      "headings": ["4"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F", "G"],
+    "dates": ["A", "G"],
+    "amount": ["D", "E"],
+    "widen": {
+      "F5": 130
+    }
+  },
+  "depreciation": {
+    "workbook": "Fixedassets.xlsx",
+    "sheet": "Schedule",
+    "columns": ["B:K"],
+    "show": {
+      "headings": ["1:4"],
+      "rowsWith": {
+        "column": "E",
+        "rows": "7:110"
+      }
+    },
+    "figures": ["E1", "I1", "K1"],
+    "labels": {
+      "E1": "E2",
+      "I1": "I2",
+      "K1": "K2"
+    }
+  },
+  "vatReturn": {
+    "workbook": "Vatreturns.xlsx",
+    "sheet": "VATQtr4",
+    "columns": ["B:G"],
+    "show": {
+      "rows": ["2:23"]
+    },
+    "figures": ["G9", "G13", "G15", "G17", "G21", "G23"],
+    "labels": {
+      "G9": "B9",
+      "G13": "B13",
+      "G15": "B15",
+      "G17": "B17",
+      "G21": "B21",
+      "G23": "B23"
+    }
+  },
+  "monthlyProfitAndLoss": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "MnthP&L",
+    "columns": ["A:C", "N"],
+    "show": {
+      "headings": ["1:3"],
+      "rows": ["4:45"]
+    },
+    "figures": ["B9", "B14", "B16", "B41", "B43", "B45"]
+  },
+  "profitAndLoss": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "PubP&L",
+    "columns": ["A:F"],
+    "show": {
+      "rows": ["2:54"]
+    },
+    "figures": ["F9", "F16", "F18", "F44", "F46", "F49", "F50", "F51", "F54"]
+  },
+  "balanceSheet": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "PubBalSht",
+    "columns": ["A:F"],
+    "show": {
+      "rows": ["1:39"]
+    },
+    "figures": ["F6", "E13", "E20", "F22", "F33", "F37", "F39"]
+  },
+  "corporationTax": {
+    "workbook": "Financialaccounts.xlsx",
+    "sheet": "CorporationTax",
+    "columns": ["A:L"],
+    "show": {
+      "rows": ["2:39"]
+    },
+    "figures": ["K5", "K12", "K20", "K28", "K35", "K39"],
+    "labels": {
+      "K5": "B5"
+    }
+  }
+}

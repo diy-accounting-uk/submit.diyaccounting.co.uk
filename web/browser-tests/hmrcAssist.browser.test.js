@@ -10,6 +10,7 @@ import path from "node:path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { refillVatFormFromFixtureBook } from "../../behaviour-tests/helpers/vat-fixture-book.js";
 import { vatMultipleMessages, vatFeedbackLists } from "@app/http-simulator/scenarios/assist.js";
+import { vatBoxText } from "./vatBoxesFromRecords.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -316,9 +317,7 @@ test.describe("HMRC Assist check on the VAT return, in English and Welsh", () =>
     await page.addInitScript(() => localStorage.setItem("siteLanguage", "cy"));
     const { acknowledgeRequests } = await openForm(page, { report: bilingualReport, pagePath: "/cy/hmrc/vat/submitVat.html" });
     await expect(page.locator("h1")).toHaveText("Cyflwyno Ffurflen TAW");
-    await expect(page.locator('label[for="vatDueSales"]')).toHaveText(
-      "TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill (blwch 1)",
-    );
+    await expect(page.locator('label[for="vatDueSales"]')).toHaveText("TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill");
     await expect(page.locator('label[for="declaration"]')).toContainText(
       "Drwy gyflwyno’r Ffurflen TAW hon, rydych yn gwneud datganiad cyfreithiol",
     );
@@ -662,7 +661,7 @@ test.describe("HMRC Assist check on the VAT return", () => {
       await expect(page.locator("#hmrcAssistHold")).toBeHidden();
       await expect(page.locator("#submitBtn")).toBeEnabled();
       await expect(page.locator("#hmrcAssistCheckBtn")).toBeEnabled();
-      await expect.poll(async () => Number(await page.locator("#vatDueSales").inputValue())).toBe(Number(BOXES.vatDueSales));
+      await expect(page.locator("#vatDueSales")).toHaveValue(vatBoxText("vatDueSales", Number(BOXES.vatDueSales)));
       const panel = page.locator("#failureDetail");
       await expect(panel).toBeVisible();
       await expect(panel.locator('[data-part="sent"]')).toHaveText("Nothing was filed. HMRC Assist reads the figures and files nothing.");

@@ -83,6 +83,23 @@ describe("books handoff validation", () => {
     parseHandoff = window.handoffArrival.parseHandoff;
   });
 
+  it("tells the person what to do for each kind of fault", () => {
+    const personText = (value) => {
+      try {
+        parse(value);
+      } catch (error) {
+        return error.personText;
+      }
+      return null;
+    };
+    expect(personText("not json")).toContain("Open the whole link again, or make a new one");
+    expect(personText({ ...vatHandoff(), route: "pasted" })).toContain("Make a new link in your DIYA-GL book or with your assistant");
+    expect(personText({ ...vatHandoff(), kind: "corporation-tax" })).toContain("holds something that this form does not know");
+    const figures = { periodStart: "2025-04-01", periodEnd: "2026-03-31", profitAndLoss: {} };
+    const otherPeriod = { ...vatHandoff(), kind: "ct600", figures, period: { periodStart: "2025-04-01", periodEnd: "2025-12-31" } };
+    expect(personText(otherPeriod)).toContain("Make a new link for the period that you want to file");
+  });
+
   const parse = (value) => parseHandoff(typeof value === "string" ? value : JSON.stringify(value));
 
   it("accepts a VAT handoff and keeps its figures", () => {

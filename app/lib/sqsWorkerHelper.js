@@ -17,7 +17,7 @@ import { validateEnv } from "./env.js";
 import { context } from "./logger.js";
 import { initializeSalt } from "../services/subHasher.js";
 import { warmOperators } from "./operators.js";
-import { AcceptedFilingError, closeFiling, openFiling } from "../services/hmrcFiling.js";
+import { AcceptedFilingError, closeFiling, FilingOutcomeUnknownError, openFiling } from "../services/hmrcFiling.js";
 
 /** HMRC's statuses that say it could not take the request now, and that a worker's queue tries again. */
 const HMRC_TEMPORARY_STATUSES = [429, 503, 504];
@@ -43,6 +43,18 @@ export class HmrcTemporaryError extends Error {
     this.name = "HmrcTemporaryError";
     this.result = result;
   }
+}
+
+/**
+ * What a worker records about an error that ended its request: HMRC's last "not now", a filing whose
+ * answer was lost, or a failure of its own.
+ * @param {Error} error
+ * @returns {{failure: string, detail?: {hmrcStatus: number}}}
+ */
+export function workerFailureOf(error) {
+  if (error instanceof HmrcTemporaryError) return { failure: "hmrc-rejected", detail: { hmrcStatus: error.result.hmrcResponse.status } };
+  if (error instanceof FilingOutcomeUnknownError) return { failure: "hmrc-timeout" };
+  return { failure: "internal-error" };
 }
 
 /**
@@ -97,6 +109,7 @@ function openFilingOf(record, { userId, requestId, filingTableName, maxReceiveCo
     userId,
     requestId,
     tableName: filingTableName,
+    isFirstTry: receiveCount === 1,
     isLastTry: Boolean(maxReceiveCount) && receiveCount >= maxReceiveCount,
   });
 }
@@ -159,6 +172,7 @@ export async function processSqsRecords(
   event,
   { requiredEnv, logger, errorPolicy, userContextKey = "userSub", processRecord, onTerminalError, filingTableName },
 ) {
+  const workerStartedAt = Date.now();
   await initializeSalt();
   validateEnv(requiredEnv);
 
@@ -202,6 +216,7 @@ export async function processSqsRecords(
         context.enterWith(new Map());
       }
       context.set("sqsWorker", true);
+      context.set("workerStartedAt", workerStartedAt);
       context.set("requestId", requestId);
       context.set("traceparent", traceparent);
       context.set("correlationId", correlationId);

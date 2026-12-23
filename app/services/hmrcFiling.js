@@ -14,6 +14,10 @@ const logger = createLogger({ source: "app/services/hmrcFiling.js" });
 
 const FILING_CONTEXT_KEY = "hmrcFiling";
 
+// How long the state of a filing is kept that HMRC has or may have. A message waits in a queue, or in its dead-letter
+// queue, for at most 14 days, and must still find the state when it is moved back.
+export const FILING_RETENTION = { days: 15 };
+
 /** An error after HMRC accepted the filing. The queue delivers the message again, to go on from the acceptance. */
 export class AcceptedFilingError extends Error {
   constructor(cause) {
@@ -26,11 +30,14 @@ export class AcceptedFilingError extends Error {
 /** The code of an answer that says a filing's outcome is not known. */
 export const ANSWER_NOT_RECEIVED = "ANSWER_NOT_RECEIVED";
 
-/** HMRC refused a filing, or could not take it, after a try whose answer was lost: HMRC may hold that try's filing. */
+/** A try's answer was lost, so HMRC may hold its filing, and nothing since says whether it does. */
 export class FilingOutcomeUnknownError extends Error {
-  /** @param {{status: number, retryable: boolean}} answer - HMRC's status, and whether the queue tries again */
-  constructor({ status, retryable }) {
-    super(`HMRC answered ${status} after a try with no answer, so it is not known whether HMRC has the filing`);
+  /**
+   * @param {{status?: number, reason?: string, retryable?: boolean}} since - HMRC's refusal of a later try, or another
+   *   reason that nothing is known, and whether the queue tries again
+   */
+  constructor({ status, reason = `HMRC answered ${status} after a try with no answer`, retryable = false }) {
+    super(`${reason}, so it is not known whether HMRC has the filing`);
     this.name = "FilingOutcomeUnknownError";
     this.retryable = retryable;
     this.statusCode = 504;
@@ -40,10 +47,11 @@ export class FilingOutcomeUnknownError extends Error {
 
 /**
  * Open the filing that a worker's message is for, with what an earlier delivery stored about it.
- * @param {{userId: string, requestId: string, tableName: string, isLastTry: boolean}} message
- * @returns {Promise<boolean>} false when an earlier delivery finished the filing, so there is nothing to do
+ * @param {{userId: string, requestId: string, tableName: string, isFirstTry: boolean, isLastTry: boolean}} message
+ * @returns {Promise<boolean>} false when an earlier delivery finished the filing, or gave up on one that HMRC may have,
+ *   so there is nothing to do
  */
-export async function openFiling({ userId, requestId, tableName, isLastTry }) {
+export async function openFiling({ userId, requestId, tableName, isFirstTry, isLastTry }) {
   let stored;
   try {
     stored = await getAsyncRequest(userId, requestId, tableName);
@@ -52,6 +60,20 @@ export async function openFiling({ userId, requestId, tableName, isLastTry }) {
     throw Object.assign(error, { retryable: true });
   }
   if (stored?.status === "completed") return false;
+  // A message moved back from the dead-letter queue: its last try gave up, and what it sent may be with HMRC.
+  if (stored?.status === "failed" && stored.data?.mayBeWithHmrc) {
+    logger.warn({ message: "A filing that HMRC may have was delivered again after its last try, so nothing is sent", requestId });
+    return false;
+  }
+
+  // A message moved back counts its tries from one again, and its tries before that were stopped with a write sent.
+  if (isFirstTry && stored?.data?.unanswered?.length && !stored.data.acceptance) {
+    const { message, statusCode, answerCode } = new FilingOutcomeUnknownError({ reason: "The filing's tries ended with no answer" });
+    logger.warn({ message: "A filing that HMRC may have was delivered again as a new message, so nothing is sent", requestId });
+    const failure = { message, statusCode, code: answerCode, mayBeWithHmrc: true };
+    await putAsyncRequest(userId, requestId, "failed", failure, tableName, FILING_RETENTION);
+    return false;
+  }
 
   const kept = {
     // HMRC's acceptance: {at, method, url, status, statusText, headers, body, filedByEarlierTry}
@@ -68,7 +90,7 @@ export async function openFiling({ userId, requestId, tableName, isLastTry }) {
   const filing = { userId, requestId, tableName, isLastTry, kept };
   filing.store = async (part) => {
     Object.assign(kept, part);
-    await putAsyncRequest(userId, requestId, "processing", { ...kept }, tableName);
+    await putAsyncRequest(userId, requestId, "processing", { ...kept }, tableName, FILING_RETENTION);
   };
   filing.keep = async (part) => {
     try {
@@ -94,6 +116,9 @@ const ALREADY_FILED = [
   { method: "POST", path: /^\/organisations\/vat\/[^/]+\/returns$/, code: "DUPLICATE_SUBMISSION" },
   { method: "POST", path: /\/(final-declaration|confirm-amendment)$/, code: "RULE_FINAL_DECLARATION_RECEIVED" },
   { method: "POST", path: /^\/individuals\//, code: "RULE_DUPLICATE_SUBMISSION" },
+  { method: "POST", path: /^\/individuals\/.*\/details\//, code: "RULE_DUPLICATE_PROPERTY_NAME" },
+  { method: "POST", path: /^\/individuals\/savings-income\//, code: "RULE_DUPLICATE_ACCOUNT_NAME" },
+  { method: "POST", path: /^\/individuals\/state-benefits\//, code: "RULE_BENEFIT_TYPE_EXISTS" },
   { method: "POST", path: /\/self-assessment\/adjustable-summary\//, code: "RULE_ALREADY_ADJUSTED" },
   { method: "DELETE", path: /^\/individuals\//, code: "MATCHING_RESOURCE_NOT_FOUND" },
 ];
@@ -138,6 +163,11 @@ export async function markFilingSent(method, url) {
   } catch (error) {
     throw Object.assign(error, { retryable: true });
   }
+}
+
+/** Whether an earlier try sent this write and got no answer. */
+export function wasFilingUnanswered(method, url) {
+  return Boolean(openedFiling()?.kept.unanswered.includes(writeOf(method, url)));
 }
 
 // Takes the mark of this try off, and leaves the mark of an earlier try that got no answer.
@@ -221,6 +251,13 @@ export function filingMayBeWithHmrc() {
   return Boolean(openedFiling()?.kept.unanswered.length);
 }
 
+/** The data of a stored request as an answer may give it, without the mark that a later delivery reads. */
+export function withoutFilingMark(data) {
+  const answered = { ...data };
+  delete answered.mayBeWithHmrc;
+  return answered;
+}
+
 // How long a poll waits for the steps after HMRC's acceptance, which take about a second.
 const SETTLES_WITHIN_MS = 10_000;
 
@@ -231,7 +268,9 @@ const SETTLES_WITHIN_MS = 10_000;
  * @returns {object|null} null while the filing is under way
  */
 export function storedFilingResult(stored) {
-  if (stored.status === "completed" || stored.status === "failed") return stored.data;
+  if (stored.status === "completed" || stored.status === "failed") {
+    return withoutFilingMark(stored.data);
+  }
   const { acceptance, outcome, settled } = stored.data ?? {};
   if (!acceptance) return null;
   if (!settled && Date.now() - Date.parse(stored.updatedAt) < SETTLES_WITHIN_MS) return null;

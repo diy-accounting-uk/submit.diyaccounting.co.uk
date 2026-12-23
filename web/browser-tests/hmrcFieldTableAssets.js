@@ -21,6 +21,7 @@ function serveFile(page, pattern, relativePath, contentType) {
 export async function serveHmrcFieldTableAssets(page) {
   await serveFile(page, "**/lib/money-format.js", "lib/money-format.js", "application/javascript");
   await serveFile(page, "**/lib/hmrc-field-table.js", "lib/hmrc-field-table.js", "application/javascript");
+  await serveFile(page, "**/lib/vat-box-labels.js", "lib/vat-box-labels.js", "application/javascript");
   await serveFile(page, "**/lib/hmrc-field-table.css", "lib/hmrc-field-table.css", "text/css");
   await serveFile(page, "**/lib/long-period.js", "lib/long-period.js", "application/javascript");
   await serveFile(page, "**/lib/receipt-kind.js", "lib/receipt-kind.js", "application/javascript");
@@ -50,6 +51,7 @@ export async function serveRegisteredChange(page) {
     "registered-change",
     "field-detail",
     "filing-failure",
+    "bundles-href",
     "ct600-fields",
     "ct600-source-cells",
     "accounts-page-lines",
@@ -69,6 +71,7 @@ export async function serveRegisteredChange(page) {
 export async function serveHmrcWrite(page) {
   for (const name of [
     "services/hmrc-service",
+    "services/hmrc-write",
     "services/api-client",
     "services/auth-service",
     "services/viewer-settings",
@@ -77,6 +80,7 @@ export async function serveHmrcWrite(page) {
     "utils/crypto-utils",
     "utils/jwt-utils",
     "filing-failure",
+    "bundles-href",
     "itsa-year-end-fields",
     "field-detail",
     "ct600-fields",
@@ -199,6 +203,7 @@ export async function servePageScripts(page) {
   await serveFile(page, "**/lib/accounts-filing-result.js", "lib/accounts-filing-result.js", "application/javascript");
   await serveFile(page, "**/lib/filing-result-panel.js", "lib/filing-result-panel.js", "application/javascript");
   await serveFile(page, "**/lib/filing-failure.js", "lib/filing-failure.js", "application/javascript");
+  await serveFile(page, "**/lib/bundles-href.js", "lib/bundles-href.js", "application/javascript");
   await serveFile(page, "**/lib/company-lookup-failure.js", "lib/company-lookup-failure.js", "application/javascript");
   await serveFile(page, "**/lib/companies-house-labels.js", "lib/companies-house-labels.js", "application/javascript");
   await serveFile(page, "**/lib/company-drill-paths.js", "lib/company-drill-paths.js", "application/javascript");
@@ -212,6 +217,7 @@ export async function servePageScripts(page) {
   await serveFile(page, "**/lib/ct600-agent.js", "lib/ct600-agent.js", "application/javascript");
   await serveFile(page, "**/lib/stripe-checkout.js", "lib/stripe-checkout.js", "application/javascript");
   await serveFile(page, "**/lib/filing-failure.js", "lib/filing-failure.js", "application/javascript");
+  await serveFile(page, "**/lib/bundles-href.js", "lib/bundles-href.js", "application/javascript");
   await serveFormErrors(page);
   return page.route("**/*.page.js", async (route) => {
     const pathname = decodeURIComponent(new URL(route.request().url()).pathname);

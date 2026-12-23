@@ -245,6 +245,7 @@ async function runTriggerAndRetrieve(criteria, hmrcGrantId) {
       sending: siteText("itsa-fp-adjustments.narrate-requesting", "Asking HMRC for the year-end summary..."),
       notSent: siteText("itsa-fp-adjustments.failure-not-requested", "HMRC has not made the year-end summary."),
       answers: siteText("ct.failure-answers-in-form", "Your answers are still in this form."),
+      noReceipt: siteText("itsa.no-receipt-request", "This request files nothing, so you can make it again."),
     },
     () =>
       triggerBsas(
@@ -401,6 +402,10 @@ async function runRequest(request, hmrcGrantId) {
           sending: siteText("itsa-fp-adjustments.narrate-sending", "Sending the adjustment to HMRC..."),
           notSent: siteText("itsa-fp-adjustments.failure-not-sent", "HMRC has not got the adjustment."),
           answers: siteText("ct.failure-answers-in-form", "Your answers are still in this form."),
+          noReceipt: siteText(
+            "itsa.no-receipt-adjustment",
+            "An adjustment has no receipt. HMRC takes one adjustment to a summary and refuses a second, so you can send it again.",
+          ),
         },
         () => sendAdjustment(request, hmrcGrantId),
       );

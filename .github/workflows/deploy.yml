@@ -34,7 +34,7 @@ concurrency:
   # exact group string by accident (both keyed on plain github.ref) until B90 split them so two
   # branches stopped fighting over deploy-environment's shared `{env}-env-*` stacks. That side
   # effect was never written down, so removing it broke deploy.yml's `names` job racing
-  # deploy-environment.yml's `deploy identity` job for the DIYA-GL Cognito client (B94). The
+  # deploy-environment.yml's `deploy identity` job for a Cognito client (B94). The
   # `wait-for-environment-deploy` job below restores that ordering on purpose, by polling instead
   # of a shared group — see its comment for why a shared group is the wrong tool here.
   group: deploy-${{ inputs.deployment-name || (inputs.environment-name && inputs.environment-name != '(auto)' && inputs.environment-name) || (github.ref == 'refs/heads/main' && 'prod') || github.ref }}
@@ -712,7 +712,6 @@ jobs:
       prod-apex-alias: ${{ steps.deployment-config.outputs.prod-apex-alias }}
       cognito-user-pool-arn: ${{ steps.lookup-cognito.outputs.cognito-user-pool-arn }}
       cognito-client-id: ${{ steps.lookup-cognito.outputs.cognito-client-id }}
-      cognito-diya-gl-client-id: ${{ steps.lookup-cognito.outputs.cognito-diya-gl-client-id }}
       cognito-mcp-client-id: ${{ steps.lookup-cognito.outputs.cognito-mcp-client-id }}
       self-destruct-start-datetime: ${{ steps.self-destruct-start.outputs.SELF_DESTRUCT_START_DATETIME }}
       self-destruct-delay-hours: ${{ steps.self-destruct-start.outputs.SELF_DESTRUCT_DELAY_HOURS }}
@@ -946,7 +945,6 @@ jobs:
       base-url: ${{ needs.names.outputs.base-url }}
       cognito-user-pool-arn: ${{ needs.names.outputs.cognito-user-pool-arn }}
       cognito-client-id: ${{ needs.names.outputs.cognito-client-id }}
-      cognito-diya-gl-client-id: ${{ needs.names.outputs.cognito-diya-gl-client-id }}
       cognito-mcp-client-id: ${{ needs.names.outputs.cognito-mcp-client-id }}
       base-image-tag: ${{ needs.build.outputs.base-image-tag }}
       mvn-package-result: ${{ needs.build.outputs.mvn-package-result }}

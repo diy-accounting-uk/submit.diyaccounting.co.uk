@@ -141,6 +141,33 @@ test.describe("File micro-entity accounts page - fill from a filing you made", (
     await expect(page.locator("#currentProfitAndLossAccount")).toHaveValue(String(MICRO_INPUT.balanceSheet.current.profitAndLossAccount));
   });
 
+  test("a filing that cannot be read says so and what to do, and the card reads it on the next try", async ({ page }) => {
+    await openForm(page);
+    await expect(page.locator("#filedReceipts")).toBeVisible();
+    await page.route(
+      `**/api/v1/hmrc/receipt/*.json`,
+      (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
+      {
+        times: 1,
+      },
+    );
+    const status = page.locator("#booksImportStatus");
+    await page.locator("#filedReceiptsUse").click();
+    await expect(status).toContainText("the filing could not be read (500). Choose Fill from this filing to try again.");
+
+    await page.locator("#filedReceiptsUse").click();
+    await expect(page.locator("#currentFixedAssets")).toHaveValue(String(MICRO_INPUT.balanceSheet.current.fixedAssets));
+    await expect(status).not.toContainText("Could not fill");
+  });
+
+  test("the reader of filings failing to load after the list shows leaves the card working", async ({ page }) => {
+    await openForm(page);
+    await expect(page.locator("#filedReceipts")).toBeVisible();
+    await page.route("**/lib/filed-receipts.js*", (route) => route.abort());
+    await page.locator("#filedReceiptsUse").click();
+    await expect(page.locator("#currentFixedAssets")).toHaveValue(String(MICRO_INPUT.balanceSheet.current.fixedAssets));
+  });
+
   test("a company with no filing of its own shows no filing choice", async ({ page }) => {
     await openForm(page);
     await page.evaluate(() => window.booksImport.showFilingsFor("00000005"));

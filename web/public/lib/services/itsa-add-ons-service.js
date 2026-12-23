@@ -4,10 +4,10 @@
 // web/public/lib/services/itsa-add-ons-service.js
 // The browser client of the Income Tax add-on routes (CIS deductions, reliefs and benefits, year to date income). Each
 // call carries the HMRC grant and the fraud prevention headers, and a refusal is thrown as the
-// failure panel of hmrc-service.js reads it.
+// failure panel of hmrc-write.js reads it.
 
 import { authorizedFetch } from "./api-client.js";
-import { hmrcRequestFailure, hmrcWritePollOptions } from "./hmrc-service.js";
+import { hmrcRequestFailure, hmrcWritePollOptions } from "./hmrc-write.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);

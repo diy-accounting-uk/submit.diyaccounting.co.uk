@@ -758,20 +758,6 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
     }
 
     @Test
-    @SetEnvironmentVariable(key = "COGNITO_DIYA_GL_CLIENT_ID", value = "")
-    void shouldThrowWhenDiyaGlUserPoolClientIdIsBlank() throws IOException {
-        Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
-        Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
-        App app = new App(AppProps.builder().context(ctx).build());
-        SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
-
-        IllegalStateException thrown = org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalStateException.class, () -> new SubmitApplication(app, appProps));
-        org.junit.jupiter.api.Assertions.assertTrue(thrown.getMessage().contains("COGNITO_DIYA_GL_CLIENT_ID"));
-        org.junit.jupiter.api.Assertions.assertTrue(thrown.getMessage().contains("spreadsheets-diya-gl-app-client-id"));
-    }
-
-    @Test
     @SetEnvironmentVariable(key = "ENVIRONMENT_NAME", value = "ci")
     @SetEnvironmentVariable(key = "DEPLOYMENT_NAME", value = "ci-set1")
     @SetEnvironmentVariable(key = "COGNITO_MCP_CLIENT_ID", value = "ci-set1-cognito-mcp-client-id")

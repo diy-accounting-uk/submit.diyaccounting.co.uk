@@ -123,7 +123,8 @@ async function expectPassNeeded(page, service = "Companies House") {
   const message = page.locator("#statusMessagesContainer .status-message.status-error");
   await expect(message).toContainText("You need a pass for this");
   await expect(message).toContainText(`Nothing has been sent to ${service}.`);
-  await expect(message.getByRole("link", { name: "Get a day pass" })).toHaveAttribute("href", "/bundles.html");
+  const wayBack = new URLSearchParams({ next: new URL(page.url()).pathname });
+  await expect(message.getByRole("link", { name: "Get a day pass" })).toHaveAttribute("href", `/bundles.html?${wayBack}`);
 }
 
 // The accounts and confirmation statement pages are built over several steps from register data; the

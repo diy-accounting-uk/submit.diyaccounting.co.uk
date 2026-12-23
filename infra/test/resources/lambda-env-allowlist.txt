@@ -20,6 +20,7 @@
 
 # --- set by the Lambda runtime ---
 AWS_LAMBDA_FUNCTION_NAME   the Lambda runtime sets it on every function
+LD_LIBRARY_PATH            the Lambda Node.js image sets it on every function; app/lib/dmarcReportProcess.js passes it to the process that parses a report
 
 # --- logging / environment feature flags (bucket a) ---
 LOG_TO_CONSOLE     app/lib/logger.js:54, `!== "false"` -- defaults to console logging on

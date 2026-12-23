@@ -45,6 +45,12 @@ function showView(name) {
   });
 }
 
+// The button that files is lower on the page than the result, so the result comes to the top of the window.
+function showResult() {
+  showView("resultView");
+  document.getElementById("resultView").scrollIntoView({ block: "start" });
+}
+
 function savePendingFiling() {
   sessionStorage.setItem(PENDING_KEY, JSON.stringify(filing));
 }
@@ -243,7 +249,7 @@ async function showTransactionOutcome() {
       ),
     );
     checkAgain.style.display = "inline-block";
-    showView("resultView");
+    showResult();
     return;
   }
   renderFilingResult(transaction);
@@ -262,7 +268,7 @@ async function showTransactionOutcome() {
     );
     checkAgain.style.display = "inline-block";
   }
-  showView("resultView");
+  showResult();
 }
 
 async function checkTransactionAgain() {
@@ -342,9 +348,10 @@ async function sendFilingSequence() {
     try {
       await window.closeCompaniesHouseTransaction(filing.transactionId);
     } catch (closeError) {
-      // A 504 means Companies House did not answer in time; the transaction may still be processing,
-      // so read it back instead of failing the filing.
-      if (closeError.status !== 504) throw closeError;
+      // A 504 means Companies House did not answer in time; the transaction may still be processing. One that
+      // is closed already was closed by an earlier try. Read it back instead of failing the filing.
+      const { TRANSACTION_CLOSED_CODE } = await import("../lib/registered-change.js");
+      if (closeError.status !== 504 && closeError.body?.code !== TRANSACTION_CLOSED_CODE) throw closeError;
     }
     await showTransactionOutcome();
     clearPendingFiling();
@@ -355,7 +362,8 @@ async function sendFilingSequence() {
       redirectToAuthorise(scope);
       return;
     }
-    const { showRegisteredChangeFailure, validationErrorText } = await import("../lib/registered-change.js");
+    const registeredChange = await import("../lib/registered-change.js");
+    const { showRegisteredChangeFailure, validationErrorText } = registeredChange;
     if (error.status === 422) {
       renderValidationErrors(error.body?.errors, validationErrorText);
       document.getElementById("startAgainBtn").style.display = "inline-block";
@@ -365,9 +373,20 @@ async function sendFilingSequence() {
       return;
     }
     console.error("Companies House filing failed:", error);
-    // The panel gives the detail, so the status line says only that the filing failed.
-    showStatus(window.siteText("ch.change.file-failed", "Failed to file the change with Companies House."), "error");
+    if (registeredChange.isChangeHeld(error)) {
+      filing.resourceAdded = true;
+      savePendingFiling();
+    }
+    // The panel gives the detail, so the status line says only how the filing stands.
+    showStatus(registeredChange.registeredChangeStatusText(error, filing), "error");
+    if (error.body?.code === registeredChange.TRANSACTION_CLOSED_CODE) {
+      document.getElementById("startAgainBtn").style.display = "inline-block";
+      showView("resultView");
+    }
     showRegisteredChangeFailure(document, error, filing, { answersKept: true });
+    if (error.body?.code === registeredChange.TRANSACTION_CLOSED_CODE) {
+      document.getElementById("statusMessagesContainer")?.scrollIntoView({ block: "start" });
+    }
   } finally {
     hideLoading();
   }

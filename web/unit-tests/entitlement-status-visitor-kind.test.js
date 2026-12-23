@@ -127,12 +127,13 @@ describe("entitlement widget pass refusal", () => {
   it("shows in Welsh that nothing reached Companies House, with a link to a day pass", () => {
     const { window } = loadWidget({ language: "cy" });
     window.showFailure = vi.fn();
+    window.bundlesHref = () => "/cy/bundles.html?next=%2Fcy%2Fcompanies-house%2FfileMicroEntityAccounts.html";
 
     window.EntitlementStatus.showPassNeeded("companiesHouse");
 
     const [error, title] = window.showFailure.mock.calls[0];
     expect(title).toBe("Mae angen tocyn arnoch ar gyfer hyn");
     expect(error.failure.cause).toMatch(/^Nid oes dim wedi’i anfon at Dŷ’r Cwmnïau\./);
-    expect(error.failure.next).toEqual({ label: "Cael tocyn diwrnod", href: "/cy/bundles.html" });
+    expect(error.failure.next).toEqual({ label: "Cael tocyn diwrnod", href: window.bundlesHref() });
   });
 });

@@ -147,11 +147,28 @@ export function markPriorYearSource(doc, placed, madeUpTo) {
   }
 }
 
-/** The lines whose prior-year field the form shows and that neither the fill nor anyone else filled, by their names. */
+// The name of the line that a part belongs to: the nearest row above it that is not itself a part.
+function wholeLineName(input) {
+  let row = input.closest("tr").previousElementSibling;
+  while (row?.querySelector("th.ledger__part")) row = row.previousElementSibling;
+  const whole = row?.querySelector('input[id^="prior"]');
+  return whole ? lineName(whole) : null;
+}
+
+/**
+ * The lines whose prior-year field the form shows and that neither the fill nor anyone else filled, by
+ * their names. Two lines of one name, such as the deferred tax in the profit and loss account and in the
+ * balance sheet, each carry the name of the line they are part of.
+ */
 export function emptyLines(doc, placed) {
-  return shownPriorFields(doc)
-    .filter((input) => !placed.includes(input.id) && isUntouched(input))
-    .map(lineName);
+  const fields = shownPriorFields(doc);
+  const names = fields.map(lineName);
+  const isShared = (name) => names.indexOf(name) !== names.lastIndexOf(name);
+  return fields.flatMap((input, index) => {
+    if (placed.includes(input.id) || !isUntouched(input)) return [];
+    const whole = isShared(names[index]) ? wholeLineName(input) : null;
+    return [whole ? `${names[index]} (${whole.charAt(0).toLowerCase()}${whole.slice(1)})` : names[index]];
+  });
 }
 
 // The small company form shows the prior year only with its comparatives, and its profit and loss

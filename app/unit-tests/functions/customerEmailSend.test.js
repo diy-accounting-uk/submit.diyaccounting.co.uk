@@ -234,6 +234,28 @@ describe("functions/email/customerEmailSend", () => {
       expect(mocks.sendCustomerEmail.mock.calls[0][0]).toMatchObject({ to: "sink@example.com", actor: "test-user" });
     });
 
+    test("about the DMARC reports goes to the operator's address", async () => {
+      const data = {
+        findings: [],
+        messages: 0,
+        begin: null,
+        end: null,
+        receivedFrom: "2026-12-20T00:00:00.000Z",
+        receivedTo: "2026-12-21T00:00:00.000Z",
+        unreadableCount: 1,
+        unreadable: [{ from: "a@example.net", date: "Tue, 15 Dec 2026", subject: "Report", error: "no attachment", count: 1 }],
+        dailyFile: "daily/2026-12-21.json in ci-env-dmarc-reports-111111111111",
+      };
+      await handler(sqsEvent({ kind: "dmarc-check", hashedSub: "dmarc-check", data }, "dmarc-check"));
+      expect(mocks.cognitoSend).not.toHaveBeenCalled();
+      expect(mocks.sendCustomerEmail.mock.calls[0][0]).toMatchObject({
+        to: "ops@example.com",
+        kind: "dmarc-check",
+        actor: "operator",
+        subject: "DMARC: 1 report email could not be read",
+      });
+    });
+
     test("is suppressed with no operator address set", async () => {
       delete process.env.CUSTOMER_EMAIL_OPERATOR_COPY_TO;
       await handler(sqsEvent({ kind: "early-fraud-warning", hashedSub: "h1", data: { chargeId: "ch_1" } }, "h1"));

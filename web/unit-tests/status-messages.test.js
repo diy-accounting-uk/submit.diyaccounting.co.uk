@@ -76,6 +76,18 @@ describe("failure message", () => {
     expect(document.querySelector("a.status-message-next").textContent).toBe("Connect to HMRC again");
   });
 
+  it("offers support and no other try for a request that the site's firewall refused", async () => {
+    const { showFailure, requestError } = await import("../public/lib/utils/dom-utils.js");
+    showFailure(
+      requestError({ status: 403, url: "/api/v1/hmrc/vat/obligation" }, { code: "REQUEST_BLOCKED" }, "x"),
+      "Could not retrieve VAT obligations",
+    );
+    expect(document.querySelector(".status-message-cause").textContent).toBe(
+      "The site refused this request because of its size or its content.",
+    );
+    expect(document.querySelector("a.status-message-next").textContent).toBe("Write to support");
+  });
+
   it("names the VAT number HMRC's sign-in does not hold when the server gives it", async () => {
     const { showFailure, requestError } = await import("../public/lib/utils/dom-utils.js");
     showFailure(

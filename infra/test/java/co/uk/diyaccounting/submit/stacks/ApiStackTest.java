@@ -23,7 +23,6 @@ import software.amazon.awscdk.services.apigatewayv2.HttpMethod;
 class ApiStackTest {
 
     private static final String USER_POOL_CLIENT_ID = "main-client-id";
-    private static final String BOOKS_USER_POOL_CLIENT_ID = "books-client-id";
     private static final String MCP_USER_POOL_CLIENT_ID = "mcp-client-id";
     private static final String BOOKS_ALLOWED_ORIGINS =
             "https://ci-spreadsheets.diyaccounting.co.uk,http://localhost:3000";
@@ -150,7 +149,6 @@ class ApiStackTest {
                                 sessionSignOutRoute))
                         .userPoolId("eu-west-2_123456789")
                         .userPoolClientId(USER_POOL_CLIENT_ID)
-                        .booksUserPoolClientId(BOOKS_USER_POOL_CLIENT_ID)
                         .mcpUserPoolClientId(mcpUserPoolClientId)
                         .booksAllowedOrigins(BOOKS_ALLOWED_ORIGINS)
                         .customAuthorizerLambdaArn(
@@ -162,29 +160,33 @@ class ApiStackTest {
     }
 
     @Test
-    void createsFourJwtAuthorisersScopedToMainBooksBillingAndAllClientIds() {
-        ApiStack stack = synthApiStack();
-        Template template = Template.fromStack(stack);
+    void createsFourJwtAuthorisersThatAcceptTheMainClientAloneWithNoMcpClientId() {
+        Template template = Template.fromStack(synthApiStack());
 
         template.resourceCountIs("AWS::ApiGatewayV2::Authorizer", 4);
-        template.hasResourceProperties(
-                "AWS::ApiGatewayV2::Authorizer",
-                Match.objectLike(Map.of(
-                        "JwtConfiguration", Match.objectLike(Map.of("Audience", List.of(USER_POOL_CLIENT_ID))))));
-        template.hasResourceProperties(
-                "AWS::ApiGatewayV2::Authorizer",
-                Match.objectLike(Map.of(
-                        "JwtConfiguration",
-                        Match.objectLike(
-                                Map.of("Audience", List.of(BOOKS_USER_POOL_CLIENT_ID, USER_POOL_CLIENT_ID))))));
-        template.hasResourceProperties(
-                "AWS::ApiGatewayV2::Authorizer",
-                Match.objectLike(Map.of(
-                        "JwtConfiguration",
-                        Match.objectLike(
-                                Map.of("Audience", List.of(USER_POOL_CLIENT_ID, BOOKS_USER_POOL_CLIENT_ID))))));
-        // The billing and all-clients authorisers share this same two-client audience until an
-        // mcpUserPoolClientId is configured, but both still count toward the 4 asserted above.
+        for (String name : List.of(
+                "CognitoAuthorizer",
+                "BooksCognitoAuthorizer",
+                "BillingCognitoAuthorizer",
+                "AllClientsCognitoAuthorizer")) {
+            assertEquals(
+                    List.of(USER_POOL_CLIENT_ID), jwtAudienceOf(template, authorizerLogicalId(template, name)), name);
+        }
+    }
+
+    @Test
+    void anMcpClientIdJoinsEveryJwtAuthoriserButTheBillingOne() {
+        Template template = Template.fromStack(synthApiStack(MCP_USER_POOL_CLIENT_ID));
+
+        for (String name : List.of("CognitoAuthorizer", "BooksCognitoAuthorizer", "AllClientsCognitoAuthorizer")) {
+            assertEquals(
+                    List.of(USER_POOL_CLIENT_ID, MCP_USER_POOL_CLIENT_ID),
+                    jwtAudienceOf(template, authorizerLogicalId(template, name)),
+                    name);
+        }
+        assertEquals(
+                List.of(USER_POOL_CLIENT_ID),
+                jwtAudienceOf(template, authorizerLogicalId(template, "BillingCognitoAuthorizer")));
     }
 
     @Test
@@ -192,21 +194,7 @@ class ApiStackTest {
         ApiStack stack = synthApiStack(MCP_USER_POOL_CLIENT_ID);
         Template template = Template.fromStack(stack);
 
-        var allClientsAuthorizers = template.findResources(
-                "AWS::ApiGatewayV2::Authorizer",
-                Map.of(
-                        "Properties",
-                        Map.of(
-                                "JwtConfiguration",
-                                Map.of(
-                                        "Audience",
-                                        List.of(
-                                                USER_POOL_CLIENT_ID,
-                                                BOOKS_USER_POOL_CLIENT_ID,
-                                                MCP_USER_POOL_CLIENT_ID)))));
-        assertEquals(1, allClientsAuthorizers.size(), "expected exactly one all-clients authoriser");
-        String allClientsAuthorizerId =
-                allClientsAuthorizers.keySet().iterator().next();
+        String allClientsAuthorizerId = authorizerLogicalId(template, "AllClientsCognitoAuthorizer");
 
         var signOutRoutes = template.findResources(
                 "AWS::ApiGatewayV2::Route", Map.of("Properties", Map.of("RouteKey", "POST /api/v1/session/sign-out")));
@@ -221,9 +209,8 @@ class ApiStackTest {
         ApiStack stack = synthApiStack();
         Template template = Template.fromStack(stack);
 
-        String mainAuthorizerId = authorizerLogicalIdForAudience(template, List.of(USER_POOL_CLIENT_ID));
-        String booksAuthorizerId =
-                authorizerLogicalIdForAudience(template, List.of(BOOKS_USER_POOL_CLIENT_ID, USER_POOL_CLIENT_ID));
+        String mainAuthorizerId = authorizerLogicalId(template, "CognitoAuthorizer");
+        String booksAuthorizerId = authorizerLogicalId(template, "BooksCognitoAuthorizer");
 
         var putRoutes = template.findResources(
                 "AWS::ApiGatewayV2::Route", Map.of("Properties", Map.of("RouteKey", "PUT /api/v1/books/{bookId}")));
@@ -241,7 +228,7 @@ class ApiStackTest {
     }
 
     @Test
-    void aBillingRouteIsAuthorisedByItsOwnAuthoriserAcceptingBothAudiencesSeparateFromTheAllClientsOne() {
+    void aBillingRouteIsAuthorisedByItsOwnAuthoriserSeparateFromTheAllClientsOne() {
         ApiStack stack = synthApiStack();
         Template template = Template.fromStack(stack);
 
@@ -250,12 +237,11 @@ class ApiStackTest {
         assertEquals(1, checkoutRoutes.size());
         String billingAuthorizerId =
                 refOf(((Map<?, ?>) checkoutRoutes.values().iterator().next()).get("Properties"), "AuthorizerId");
-        assertEquals(
-                List.of(USER_POOL_CLIENT_ID, BOOKS_USER_POOL_CLIENT_ID), jwtAudienceOf(template, billingAuthorizerId));
+        assertEquals(authorizerLogicalId(template, "BillingCognitoAuthorizer"), billingAuthorizerId);
 
-        // Without an mcpUserPoolClientId configured, the all-clients authoriser accepts this
-        // same pair of audiences, but it must still be a construct of its own: two routes each
-        // get their own authoriser even when today's audience lists happen to match.
+        // Without an mcpUserPoolClientId configured, the all-clients authoriser accepts the same
+        // audience, but it must still be a construct of its own: an MCP client id joins it and
+        // never the billing one.
         var signOutRoutes = template.findResources(
                 "AWS::ApiGatewayV2::Route", Map.of("Properties", Map.of("RouteKey", "POST /api/v1/session/sign-out")));
         assertEquals(1, signOutRoutes.size());
@@ -264,57 +250,6 @@ class ApiStackTest {
         assertTrue(
                 !billingAuthorizerId.equals(allClientsAuthorizerId),
                 "expected the billing and all-clients routes to use distinct authoriser resources");
-    }
-
-    @Test
-    void aBooksRouteAcceptsTheBooksTheSubmitOrTheMcpClientOnceAnMcpClientIdIsConfigured() {
-        ApiStack stack = synthApiStack(MCP_USER_POOL_CLIENT_ID);
-        Template template = Template.fromStack(stack);
-
-        var booksAuthorizers = template.findResources(
-                "AWS::ApiGatewayV2::Authorizer",
-                Map.of(
-                        "Properties",
-                        Map.of(
-                                "JwtConfiguration",
-                                Map.of(
-                                        "Audience",
-                                        List.of(
-                                                BOOKS_USER_POOL_CLIENT_ID,
-                                                USER_POOL_CLIENT_ID,
-                                                MCP_USER_POOL_CLIENT_ID)))));
-        assertEquals(1, booksAuthorizers.size(), "expected exactly one books authoriser accepting the three audiences");
-        String booksAuthorizerId = booksAuthorizers.keySet().iterator().next();
-
-        var putRoutes = template.findResources(
-                "AWS::ApiGatewayV2::Route", Map.of("Properties", Map.of("RouteKey", "PUT /api/v1/books/{bookId}")));
-        assertEquals(1, putRoutes.size());
-        assertEquals(
-                booksAuthorizerId,
-                refOf(((Map<?, ?>) putRoutes.values().iterator().next()).get("Properties"), "AuthorizerId"));
-    }
-
-    @Test
-    void aRegularRouteAcceptsEitherTheMainOrTheMcpClientOnceAnMcpClientIdIsConfigured() {
-        ApiStack stack = synthApiStack(MCP_USER_POOL_CLIENT_ID);
-        Template template = Template.fromStack(stack);
-
-        var mainAuthorizers = template.findResources(
-                "AWS::ApiGatewayV2::Authorizer",
-                Map.of(
-                        "Properties",
-                        Map.of(
-                                "JwtConfiguration",
-                                Map.of("Audience", List.of(USER_POOL_CLIENT_ID, MCP_USER_POOL_CLIENT_ID)))));
-        assertEquals(1, mainAuthorizers.size(), "expected exactly one main authoriser accepting both audiences");
-        String mainAuthorizerId = mainAuthorizers.keySet().iterator().next();
-
-        var regularRoutes = template.findResources(
-                "AWS::ApiGatewayV2::Route", Map.of("Properties", Map.of("RouteKey", "GET /api/v1/regular")));
-        assertEquals(1, regularRoutes.size());
-        assertEquals(
-                mainAuthorizerId,
-                refOf(((Map<?, ?>) regularRoutes.values().iterator().next()).get("Properties"), "AuthorizerId"));
     }
 
     @Test
@@ -496,12 +431,15 @@ class ApiStackTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static String authorizerLogicalIdForAudience(Template template, List<String> audience) {
-        var authorizers = template.findResources(
-                "AWS::ApiGatewayV2::Authorizer",
-                Map.of("Properties", Map.of("JwtConfiguration", Map.of("Audience", audience))));
-        assertEquals(1, authorizers.size(), "expected exactly one authorizer with audience " + audience);
-        return authorizers.keySet().iterator().next();
+    private static String authorizerLogicalId(Template template, String name) {
+        var authorizers = template.findResources("AWS::ApiGatewayV2::Authorizer").entrySet().stream()
+                .filter(authorizer -> {
+                    var properties = (Map<String, Object>) authorizer.getValue().get("Properties");
+                    return String.valueOf(properties.get("Name")).endsWith("-app-" + name);
+                })
+                .toList();
+        assertEquals(1, authorizers.size(), "expected exactly one authorizer named " + name);
+        return authorizers.get(0).getKey();
     }
 
     @SuppressWarnings("unchecked")

@@ -246,7 +246,7 @@ export async function ingestHandler(event) {
 
     // Resolve periodKey from obligations using the period date range (only if not provided directly)
     if (!normalizedPeriodKey) {
-      logger.info({ message: "Resolving periodKey from date range", periodStart, periodEnd, vrn });
+      logger.info({ message: "Resolving periodKey from date range", periodStart, periodEnd });
       try {
         // Query every obligation in the window, whatever its status: an obligation still marked
         // open tells the customer their return has not been filed yet, which beats a bare miss.
@@ -354,7 +354,7 @@ export async function ingestHandler(event) {
         return http500ServerErrorResponse({
           request,
           headers: { ...responseHeaders },
-          message: `Failed to resolve period key: ${error.message}`,
+          message: "Failed to resolve period key",
         });
       }
     }

@@ -13,7 +13,7 @@ import {
   serializeResponseHeaders,
 } from "../../lib/httpResponseHelper.js";
 import { validateEnv } from "../../lib/env.js";
-import { processSqsRecords } from "../../lib/sqsWorkerHelper.js";
+import { HmrcTemporaryError, isRetriedByQueue, processSqsRecords } from "../../lib/sqsWorkerHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
   UnauthorizedTokenError,
@@ -324,11 +324,7 @@ export async function workerHandler(event) {
       const result = { calculation, hmrcResponse: serializableHmrcResponse };
 
       if (!hmrcResponse.ok) {
-        // Distinguish retryable errors (e.g. 429, 503, 504)
-        const isRetryable = [429, 503, 504].includes(hmrcResponse.status);
-        if (isRetryable) {
-          throw new Error(`HMRC temporary error ${hmrcResponse.status}`);
-        }
+        if (isRetriedByQueue(hmrcResponse.status)) throw new HmrcTemporaryError(result);
 
         await asyncApiServices.complete({
           asyncRequestsTableName,

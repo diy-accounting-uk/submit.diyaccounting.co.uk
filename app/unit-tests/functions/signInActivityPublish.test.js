@@ -62,7 +62,6 @@ describe("signInActivityPublish", () => {
     };
     mockSsmSend.mockImplementation((command) => {
       if (command.input.Name === "/submit/ci/submit-app-client-id") return Promise.resolve(ssmParam("submit-client-id"));
-      if (command.input.Name === "/submit/ci/spreadsheets-diya-gl-app-client-id") return Promise.resolve(ssmParam("books-client-id"));
       if (command.input.Name === "/submit/ci/mcp-app-client-id") return Promise.resolve(ssmParam("mcp-client-id"));
       return Promise.reject(new Error("unexpected parameter"));
     });
@@ -157,20 +156,6 @@ describe("signInActivityPublish", () => {
         "submit",
         expect.objectContaining({ sessionId: detail.sessionId }),
       );
-    });
-
-    test("publishes login for a fresh sign-in on the books client", async () => {
-      mockGetSignInSession.mockResolvedValue(null);
-
-      await handler({
-        triggerSource: "TokenGeneration_HostedAuth",
-        clientId: "books-client-id",
-        sub: "sub-2",
-        email: "customer@example.com",
-      });
-
-      const detail = JSON.parse(mockEventBridgeSend.mock.calls[0][0].input.Entries[0].Detail);
-      expect(detail.appClient).toBe("books");
     });
 
     test("publishes login for a fresh sign-in on the mcp client", async () => {

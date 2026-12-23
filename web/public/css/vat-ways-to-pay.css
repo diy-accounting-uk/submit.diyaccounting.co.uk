@@ -2,6 +2,10 @@
 /* Copyright (C) 2006-2026 DIY Accounting Limited */
 
 /* The VAT ways-to-pay panel (widgets/vat-ways-to-pay.js) */
+.vat-ways-to-pay > h2 {
+  margin-top: 1.5rem;
+}
+
 .vat-ways-to-pay section {
   margin-bottom: 1.5rem;
 }

@@ -1216,17 +1216,6 @@ public class EdgeStack extends Stack {
                 .build();
     }
 
-    /** Matches the CT600 file route and its preview route exactly, and no path under or beside them. */
-    private static CfnWebACL.StatementProperty ct600ReturnRouteUriStatement() {
-        return CfnWebACL.StatementProperty.builder()
-                .orStatement(CfnWebACL.OrStatementProperty.builder()
-                        .statements(List.of(
-                                uriPathExactlyStatement("/api/v1/hmrc/ct/return"),
-                                uriPathExactlyStatement("/api/v1/hmrc/ct/return/preview")))
-                        .build())
-                .build();
-    }
-
     /** Matches the hosted MCP endpoint's own path exactly, and no path under or beside it. */
     private static CfnWebACL.StatementProperty mcpEndpointUriStatement() {
         return uriPathExactlyStatement("/mcp");
@@ -1342,7 +1331,7 @@ public class EdgeStack extends Stack {
                 .build();
     }
 
-    private static CfnWebACL.StatementProperty uriPathExactlyStatement(String path) {
+    static CfnWebACL.StatementProperty uriPathExactlyStatement(String path) {
         return CfnWebACL.StatementProperty.builder()
                 .byteMatchStatement(CfnWebACL.ByteMatchStatementProperty.builder()
                         .fieldToMatch(CfnWebACL.FieldToMatchProperty.builder()
@@ -1363,7 +1352,7 @@ public class EdgeStack extends Stack {
                 .build();
     }
 
-    private static CfnWebACL.StatementProperty methodStatement(String method) {
+    static CfnWebACL.StatementProperty methodStatement(String method) {
         return CfnWebACL.StatementProperty.builder()
                 .byteMatchStatement(CfnWebACL.ByteMatchStatementProperty.builder()
                         .fieldToMatch(CfnWebACL.FieldToMatchProperty.builder()
@@ -1462,7 +1451,7 @@ public class EdgeStack extends Stack {
                 .scope("CLOUDFRONT")
                 .ipAddressVersion("IPV4")
                 .addresses(manualBlockV4)
-                .description("Hand-applied IPv4 block list, see RUNBOOK_INFORMATION_SECURITY.md section 7.5")
+                .description("Hand-applied IPv4 block list, see section 7.5 of the information security runbook")
                 .build();
 
         CfnIPSet wafManualBlockIpv6Set = CfnIPSet.Builder.create(
@@ -1471,7 +1460,7 @@ public class EdgeStack extends Stack {
                 .scope("CLOUDFRONT")
                 .ipAddressVersion("IPV6")
                 .addresses(manualBlockV6)
-                .description("Hand-applied IPv6 block list, see RUNBOOK_INFORMATION_SECURITY.md section 7.5")
+                .description("Hand-applied IPv6 block list, see section 7.5 of the information security runbook")
                 .build();
 
         // AWS WAF WebACL for CloudFront protection against common attacks and rate limiting
@@ -1668,18 +1657,16 @@ public class EdgeStack extends Stack {
                                         .sampledRequestsEnabled(true)
                                         .build())
                                 .build(),
-                        // Replaces SizeRestrictions_BODY everywhere except a DIYA-GL book write, a CT600
-                        // and a hosted MCP call.
+                        // Replaces SizeRestrictions_BODY everywhere except a DIYA-GL book write, a large
+                        // form and a hosted MCP call.
                         // oversizeHandling MATCH means "the body is larger than CloudFront let WAF
                         // see", which is the same 8KB the managed rule enforced, so no other route
                         // loses that protection. A PUT under /api/v1/diya-gl/* or its permanent
                         // second path /api/v1/books/* is the one request shape that legitimately
                         // carries megabytes, and it is authenticated by the books JWT authoriser
                         // before diyaGlPut.js checks the decoded size against DIYA_GL_MAX_BYTES.
-                        // A POST to /api/v1/hmrc/ct/return or /api/v1/hmrc/ct/return/preview carries a
-                        // CT600 whose return, computations and accounts travel in the body, well past
-                        // 8KB; it is authenticated before the handler reads it. Both paths match
-                        // exactly, so no path under or beside them is exempt.
+                        // The forms that LargeFormRoutes names carry lists, notes or a letter past 8KB. The managed
+                        // rules still inspect the first 8KB of each.
                         // A POST to /mcp is a JSON-RPC message, and a tool call that attaches a
                         // person's records (book.toml with lines.jsonl, or a file in base64) carries
                         // them in its body, past 8KB for any real book. mcpHttp.js refuses a body over
@@ -1735,23 +1722,9 @@ public class EdgeStack extends Stack {
                                                                                         .build())
                                                                         .build())
                                                                 .build(),
-                                                        CfnWebACL.StatementProperty.builder()
-                                                                .notStatement(CfnWebACL.NotStatementProperty.builder()
-                                                                        .statement(
-                                                                                CfnWebACL.StatementProperty.builder()
-                                                                                        .andStatement(
-                                                                                                CfnWebACL
-                                                                                                        .AndStatementProperty
-                                                                                                        .builder()
-                                                                                                        .statements(
-                                                                                                                List.of(
-                                                                                                                        ct600ReturnRouteUriStatement(),
-                                                                                                                        methodStatement(
-                                                                                                                                "POST")))
-                                                                                                        .build())
-                                                                                        .build())
-                                                                        .build())
-                                                                .build(),
+                                                        LargeFormRoutes.notALargeForm(
+                                                                LargeFormRoutes.POST_PATHS, "POST"),
+                                                        LargeFormRoutes.notALargeForm(LargeFormRoutes.PUT_PATHS, "PUT"),
                                                         CfnWebACL.StatementProperty.builder()
                                                                 .notStatement(CfnWebACL.NotStatementProperty.builder()
                                                                         .statement(

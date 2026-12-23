@@ -1,0 +1,3175 @@
+{
+  "$schema": "./scene-script.schema.json",
+  "name": "course-r-618-3580",
+  "title": "Preparing Financial Statements: the AAT unit R/618/3580 in nine lessons",
+  "description": "The nine lessons of the AAT Level 3 unit Financial Accounting: Preparing Financial Statements (R/618/3580), on the records of a cheese shop: accounting principles, a director's loan, non-current assets bought and sold, depreciation, period end adjustments, the extended trial balance, the accounts of sole traders and partnerships, profitability ratios and incomplete records. The workbooks are shown in Collabora Online, which runs the real .xlsx files. The course is mapped to AAT's learning outcomes; AAT has not written or approved it.",
+  "auth": "none",
+  "environments": ["simulator"],
+  "pages": [
+    "scripts/collabora-sheet-host.js",
+    "scripts/lib/video/collabora.js",
+    "videos/fixtures/ladder/L1/BasicSoleTrader.xlsx",
+    "videos/fixtures/ladder/L2/SelfEmployed.zip",
+    "videos/fixtures/ladder/L5/Company.zip",
+    "videos/fixtures/ladder/L6/Company.zip",
+    "videos/fixtures/ladder/L7/Company.zip"
+  ],
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 2,
+  "fps": 30,
+  "workbooks": {
+    "L1": "videos/fixtures/ladder/L1/BasicSoleTrader.xlsx",
+    "L2": "videos/fixtures/ladder/L2/SelfEmployed.zip",
+    "L5": "videos/fixtures/ladder/L5/Company.zip",
+    "L6": "videos/fixtures/ladder/L6/Company.zip",
+    "L7": "videos/fixtures/ladder/L7/Company.zip"
+  },
+  "localApp": {
+    "command": "node scripts/collabora-sheet-host.js --workbooks-of videos/course-r-618-3580.json ${COLLABORA_URL:+--cool-url $COLLABORA_URL --wopi-base http://$(hostname -i | cut -d' ' -f1):8099}",
+    "url": "http://localhost:8099",
+    "readyPattern": "collabora sheet host ready",
+    "readyTimeoutMs": 240000
+  },
+  "pacing": {
+    "perCharMs": 60,
+    "betweenActionsMs": 500,
+    "aroundMotionMs": 500,
+    "minResidualMs": 120,
+    "timerThresholdMs": 250,
+    "timerFullScaleMs": 5000,
+    "waitCompressionAfterMs": 6000,
+    "waitCompressionFactor": 8
+  },
+  "captions": {
+    "fontPx": 40,
+    "lineHeightPx": 56,
+    "maxLines": 2,
+    "maxCharsPerLine": 46,
+    "charsPerSecond": 16,
+    "minMs": 1200,
+    "fadeMs": 200,
+    "safeArea": {
+      "topPct": 5,
+      "bottomPct": 5,
+      "sidePct": 12.5
+    }
+  },
+  "suppress": ["#syntheticIndicator", "#feedbackEngagementBanner", "#feedbackEngagementSection"],
+  "finalHoldMs": 2500,
+  "scenes": [
+    {
+      "id": "unit-setup",
+      "chapter": "Preparing Financial Statements",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C2"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C2"
+        }
+      ]
+    },
+    {
+      "id": "unit",
+      "chapter": "Preparing Financial Statements",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C2",
+          "caption": "AAT unit R/618/3580, Financial Accounting: Preparing Financial Statements.",
+          "headline": "Preparing Financial Statements",
+          "keyWord": "Statements",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PubP&L!C7",
+          "caption": "Each lesson takes one learning outcome, on the records of a cheese shop.",
+          "headline": "One lesson for each outcome",
+          "keyWord": "lesson",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PubP&L!C18",
+          "caption": "AAT has not written or approved this course. You take AAT's assessments through AAT.",
+          "headline": "Mapped to AAT outcomes",
+          "keyWord": "AAT",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        }
+      ]
+    },
+    {
+      "id": "principles-setup",
+      "chapter": "Lesson 1: Accounting principles",
+      "lesson": "financial-accounting-preparing-financial-statements-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A5:F5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A5"
+        }
+      ]
+    },
+    {
+      "id": "principles",
+      "chapter": "Lesson 1: Accounting principles",
+      "lesson": "financial-accounting-preparing-financial-statements-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A5",
+          "caption": "The accruals principle puts income in its own period, whenever the money moves.",
+          "headline": "The accruals principle",
+          "keyWord": "accruals",
+          "crop": {
+            "cells": "Apr!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L5/Sales.xlsx!Apr!A5}}",
+          "then": "Tab",
+          "caption": "The shop's first week of the year ends on {{day:L5/Sales.xlsx!Apr!A5}}.",
+          "headline": "The first week's sales",
+          "keyWord": "sales",
+          "instruction": "Enter the week's sales on the first row of the Apr sheet in Sales.xlsx.",
+          "crop": {
+            "cells": "Apr!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Sales.xlsx!Apr!B5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Sales.xlsx!Apr!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Sales.xlsx!Apr!D5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L5/Sales.xlsx!Apr!E5}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L5/Sales.xlsx!Apr!E5}} is the code for cheese sales.",
+          "headline": "Letter {{capital:L5/Sales.xlsx!Apr!E5}}: cheese",
+          "keyWord": "cheese",
+          "crop": {
+            "cells": "Apr!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L5/Sales.xlsx!Apr!F5}}",
+          "then": "Enter",
+          "caption": "The week's cheese sales come to {{pounds:L5/Sales.xlsx!Apr!F5}}.",
+          "headline": "Sales of {{pounds:L5/Sales.xlsx!Apr!F5}}",
+          "keyWord": "Sales",
+          "crop": {
+            "cells": "Apr!A2:H12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H1",
+          "caption": "This makes April's sales {{pounds:L5/Sales.xlsx!Apr!H1}}, whenever the cash is banked.",
+          "headline": "April's sales",
+          "keyWord": "April's",
+          "crop": {
+            "cells": "Apr!B1:H12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "principles-bank-setup",
+      "chapter": "Lesson 1: Accounting principles",
+      "lesson": "financial-accounting-preparing-financial-statements-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        }
+      ]
+    },
+    {
+      "id": "principles-bank",
+      "chapter": "Lesson 1: Accounting principles",
+      "lesson": "financial-accounting-preparing-financial-statements-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!F7",
+          "caption": "The bank shows card takings on {{day:L5/Currentaccount.xlsx!Apr!A7}}, in one amount. That is when the money moves.",
+          "headline": "When the money moves",
+          "keyWord": "money",
+          "crop": {
+            "cells": "Apr!A1:J12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!F8",
+          "caption": "The till's cash reaches the bank the same day: {{pounds:L5/Currentaccount.xlsx!Apr!F8}}.",
+          "headline": "The cash is banked later",
+          "keyWord": "later",
+          "crop": {
+            "cells": "Apr!A1:J12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "principles-accounts-setup",
+      "chapter": "Lesson 1: Accounting principles",
+      "lesson": "financial-accounting-preparing-financial-statements-1",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L5/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubBalSht!C2"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubBalSht!C2"
+        }
+      ]
+    },
+    {
+      "id": "principles-accounts",
+      "chapter": "Lesson 1: Accounting principles",
+      "lesson": "financial-accounting-preparing-financial-statements-1",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PubBalSht!E10"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubBalSht!E10",
+          "caption": "Prudence keeps assets from being overstated. Stock of {{pounds:L5/Financialaccounts.xlsx!PubBalSht!E10}} is an asset.",
+          "headline": "Prudence",
+          "keyWord": "Prudence",
+          "crop": {
+            "cells": "PubBalSht!A1:F22"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PubBalSht!C10",
+          "caption": "Value stock at its cost, or at what it will sell for when that is less.",
+          "headline": "Stock at the lower value",
+          "keyWord": "lower",
+          "crop": {
+            "cells": "PubBalSht!A1:F22"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loan-setup",
+      "chapter": "Lesson 2: Advanced double-entry",
+      "lesson": "financial-accounting-preparing-financial-statements-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!S8:X8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S8"
+        }
+      ]
+    },
+    {
+      "id": "loan",
+      "chapter": "Lesson 2: Advanced double-entry",
+      "lesson": "financial-accounting-preparing-financial-statements-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!S8",
+          "caption": "Money a director draws from the company is not pay or a dividend. It is a loan.",
+          "headline": "A loan to the director",
+          "keyWord": "loan",
+          "crop": {
+            "cells": "Apr!S1:X12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Apr!S8}}",
+          "then": "Tab",
+          "caption": "On {{day:L7/Currentaccount.xlsx!Apr!S8}} the director draws money from the bank.",
+          "headline": "The director draws money",
+          "keyWord": "director",
+          "instruction": "Enter the payment on the right of the Apr sheet in Currentaccount.xlsx.",
+          "crop": {
+            "cells": "Apr!S1:X12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!T8}}",
+          "then": "Tab",
+          "caption": "The director is {{text:L7/Currentaccount.xlsx!Apr!T8}}.",
+          "headline": "Paid to {{text:L7/Currentaccount.xlsx!Apr!T8}}",
+          "keyWord": "Paid",
+          "crop": {
+            "cells": "Apr!S1:X12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!U8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!V8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Apr!W8}}",
+          "then": "Tab",
+          "caption": "The code {{text:L7/Currentaccount.xlsx!Apr!W8}} is for the director's loan account.",
+          "headline": "Code {{text:L7/Currentaccount.xlsx!Apr!W8}}: director's loan",
+          "keyWord": "loan",
+          "crop": {
+            "cells": "Apr!S1:X12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Apr!X8}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Apr!T8}} draws {{pounds:L7/Currentaccount.xlsx!Apr!X8}}.",
+          "headline": "{{pounds:L7/Currentaccount.xlsx!Apr!X8}} drawn",
+          "keyWord": "drawn",
+          "crop": {
+            "cells": "Apr!S1:X12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loan-ledger-setup",
+      "chapter": "Lesson 2: Advanced double-entry",
+      "lesson": "financial-accounting-preparing-financial-statements-2",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B39"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B39"
+        }
+      ]
+    },
+    {
+      "id": "loan-ledger",
+      "chapter": "Lesson 2: Advanced double-entry",
+      "lesson": "financial-accounting-preparing-financial-statements-2",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!H39",
+          "caption": "Double entry puts it in two accounts. The loan account goes up by {{pounds:L7/Financialaccounts.xlsx!TrialBalance!H39}}.",
+          "headline": "The loan account goes up",
+          "keyWord": "loan",
+          "instruction": "Open the TrialBalance sheet of Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "TrialBalance!B1:O40"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!H22",
+          "caption": "The bank account goes down by the same amount, with April's other payments.",
+          "headline": "The bank account goes down",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "TrialBalance!B1:O40"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ39"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ39",
+          "caption": "The director draws each month, and at the year end owes the company {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EJ39}}.",
+          "headline": "The loan at the year end",
+          "keyWord": "loan"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!EJ39",
+          "caption": "If the loan is still owed nine months after the year end, it costs the company tax.",
+          "headline": "Repay it in nine months",
+          "keyWord": "Repay"
+        }
+      ]
+    },
+    {
+      "id": "van-setup",
+      "chapter": "Lesson 3: Acquisition and disposal of non-current assets",
+      "lesson": "financial-accounting-preparing-financial-statements-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Purchases.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Oct!A5:F6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A5"
+        }
+      ]
+    },
+    {
+      "id": "van",
+      "chapter": "Lesson 3: Acquisition and disposal of non-current assets",
+      "lesson": "financial-accounting-preparing-financial-statements-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A5",
+          "caption": "The company replaces its van. A van is an asset. Its insurance is a cost of the year.",
+          "headline": "An asset, or a cost",
+          "keyWord": "asset",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Purchases.xlsx!Oct!A5}}",
+          "then": "Tab",
+          "caption": "The insurance starts on {{day:L7/Purchases.xlsx!Oct!A5}}.",
+          "headline": "The van's insurance",
+          "keyWord": "insurance",
+          "instruction": "Enter both purchases on the Oct sheet in Purchases.xlsx.",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!B5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!D5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!E5}}",
+          "then": "Tab",
+          "caption": "The letter {{capital:L7/Purchases.xlsx!Oct!E5}} is insurance. It goes to the profit and loss account.",
+          "headline": "Letter {{capital:L7/Purchases.xlsx!Oct!E5}}: insurance",
+          "keyWord": "insurance",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Purchases.xlsx!Oct!F5}}",
+          "then": "Enter",
+          "caption": "The insurance costs {{pounds:L7/Purchases.xlsx!Oct!F5}} for a year.",
+          "headline": "Insurance of {{pounds:L7/Purchases.xlsx!Oct!F5}}",
+          "keyWord": "Insurance",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Purchases.xlsx!Oct!A6}}",
+          "then": "Tab",
+          "caption": "The same day, the company buys the van.",
+          "headline": "The van",
+          "keyWord": "van",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!Oct!E6}}",
+          "then": "Tab",
+          "caption": "The code {{capital:L7/Purchases.xlsx!Oct!E6}} is for fixed assets. It keeps the van out of the year's costs.",
+          "headline": "Code {{capital:L7/Purchases.xlsx!Oct!E6}}: a fixed asset",
+          "keyWord": "asset",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Purchases.xlsx!Oct!F6}}",
+          "then": "Enter",
+          "caption": "The van costs {{pounds:L7/Purchases.xlsx!Oct!F6}} with VAT.",
+          "headline": "A van for {{pounds:L7/Purchases.xlsx!Oct!F6}}",
+          "keyWord": "van",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Oct!H6",
+          "caption": "The company claims the VAT back, so the asset's cost is {{pounds:L7/Purchases.xlsx!Oct!H6}}.",
+          "headline": "Cost without VAT: {{pounds:L7/Purchases.xlsx!Oct!H6}}",
+          "keyWord": "Cost",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "van-sold-setup",
+      "chapter": "Lesson 3: Acquisition and disposal of non-current assets",
+      "lesson": "financial-accounting-preparing-financial-statements-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Oct!A5:F5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A5"
+        }
+      ]
+    },
+    {
+      "id": "van-sold",
+      "chapter": "Lesson 3: Acquisition and disposal of non-current assets",
+      "lesson": "financial-accounting-preparing-financial-statements-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Oct!A5",
+          "caption": "The old van goes in part exchange. That is a sale of an asset, not of stock.",
+          "headline": "The old van is sold",
+          "keyWord": "sold",
+          "instruction": "Enter the sale on the Oct sheet in Sales.xlsx.",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Sales.xlsx!Oct!A5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Sales.xlsx!Oct!B5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Sales.xlsx!Oct!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Sales.xlsx!Oct!D5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Sales.xlsx!Oct!E5}}",
+          "then": "Tab",
+          "caption": "The code {{capital:L7/Sales.xlsx!Oct!E5}} is for a fixed asset sold.",
+          "headline": "Code {{capital:L7/Sales.xlsx!Oct!E5}}: an asset sold",
+          "keyWord": "sold",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Sales.xlsx!Oct!F5}}",
+          "then": "Enter",
+          "caption": "The garage allows {{pounds:L7/Sales.xlsx!Oct!F5}} for it, with VAT.",
+          "headline": "{{pounds:L7/Sales.xlsx!Oct!F5}} in part exchange",
+          "keyWord": "exchange",
+          "crop": {
+            "cells": "Oct!A2:H12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "van-register-setup",
+      "chapter": "Lesson 3: Acquisition and disposal of non-current assets",
+      "lesson": "financial-accounting-preparing-financial-statements-3",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Fixedassets.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C50"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C50"
+        }
+      ]
+    },
+    {
+      "id": "van-register",
+      "chapter": "Lesson 3: Acquisition and disposal of non-current assets",
+      "lesson": "financial-accounting-preparing-financial-statements-3",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C50",
+          "caption": "The Schedule sheet is the fixed assets register. The old van cost {{pounds:L7/Fixedassets.xlsx!Schedule!E50}}.",
+          "headline": "The fixed assets register",
+          "keyWord": "register",
+          "crop": {
+            "cells": "Schedule!B43:K57"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!K50",
+          "caption": "All of its cost is already written off, so its value here is nil.",
+          "headline": "Written down to nil",
+          "keyWord": "nil",
+          "crop": {
+            "cells": "Schedule!B43:K57"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!V50"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!V50",
+          "caption": "The sale without VAT is {{pounds:L7/Fixedassets.xlsx!Schedule!V50}}. Above a value of nil, all of it is profit on disposal.",
+          "headline": "Profit on disposal",
+          "keyWord": "Profit",
+          "crop": {
+            "cells": "Schedule!Q43:Z57"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!E103"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!E103",
+          "caption": "The new van joins the register at {{pounds:L7/Fixedassets.xlsx!Schedule!E103}}.",
+          "headline": "The new van joins",
+          "keyWord": "new",
+          "crop": {
+            "cells": "Schedule!B96:K110"
+          }
+        }
+      ]
+    },
+    {
+      "id": "depreciation-setup",
+      "chapter": "Lesson 4: Depreciation",
+      "lesson": "financial-accounting-preparing-financial-statements-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Purchases.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "May!A10:F10"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "May!A10"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "May!A10"
+        }
+      ]
+    },
+    {
+      "id": "depreciation",
+      "chapter": "Lesson 4: Depreciation",
+      "lesson": "financial-accounting-preparing-financial-statements-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "May!A10",
+          "caption": "Depreciation spreads an asset's cost over the years that the business uses it.",
+          "headline": "Spread the cost",
+          "keyWord": "Spread",
+          "crop": {
+            "cells": "May!A2:H14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Purchases.xlsx!May!A10}}",
+          "then": "Tab",
+          "caption": "On {{day:L7/Purchases.xlsx!May!A10}} the shop buys a refrigerated counter and a cold room.",
+          "headline": "A refrigerated counter",
+          "keyWord": "counter",
+          "instruction": "Enter the purchase on the May sheet in Purchases.xlsx.",
+          "crop": {
+            "cells": "May!A2:H14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!May!B10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!May!C10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!May!D10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Purchases.xlsx!May!E10}}",
+          "then": "Tab",
+          "caption": "The code {{capital:L7/Purchases.xlsx!May!E10}} makes it a fixed asset.",
+          "headline": "Code {{capital:L7/Purchases.xlsx!May!E10}}: a fixed asset",
+          "keyWord": "asset",
+          "crop": {
+            "cells": "May!A2:H14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Purchases.xlsx!May!F10}}",
+          "then": "Enter",
+          "caption": "The invoice is {{pounds:L7/Purchases.xlsx!May!F10}} with VAT.",
+          "headline": "Invoice for {{pounds:L7/Purchases.xlsx!May!F10}}",
+          "keyWord": "Invoice",
+          "crop": {
+            "cells": "May!A2:H14"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "May!H10",
+          "caption": "The cost to spread is {{pounds:L7/Purchases.xlsx!May!H10}}, the price without VAT.",
+          "headline": "A cost of {{pounds:L7/Purchases.xlsx!May!H10}}",
+          "keyWord": "cost",
+          "crop": {
+            "cells": "May!A2:H14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "depreciation-schedule-setup",
+      "chapter": "Lesson 4: Depreciation",
+      "lesson": "financial-accounting-preparing-financial-statements-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Fixedassets.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C67"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!C67"
+        }
+      ]
+    },
+    {
+      "id": "depreciation-schedule",
+      "chapter": "Lesson 4: Depreciation",
+      "lesson": "financial-accounting-preparing-financial-statements-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Schedule!E67",
+          "caption": "The counter is on the Schedule sheet, under plant and machinery, at {{pounds:L7/Fixedassets.xlsx!Schedule!E67}}.",
+          "headline": "The counter on the Schedule",
+          "keyWord": "Schedule",
+          "instruction": "Open the Schedule sheet of Fixedassets.xlsx.",
+          "crop": {
+            "cells": "Schedule!B59:K75"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!H67",
+          "caption": "This column holds the company's policy: the rate for each kind of asset.",
+          "headline": "The depreciation rate",
+          "keyWord": "rate",
+          "crop": {
+            "cells": "Schedule!B59:K75"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!I67",
+          "caption": "The rate times the cost gives this year's charge: {{pounds:L7/Fixedassets.xlsx!Schedule!I67}}.",
+          "headline": "A charge of {{pounds:L7/Fixedassets.xlsx!Schedule!I67}}",
+          "keyWord": "charge",
+          "crop": {
+            "cells": "Schedule!B59:K75"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Schedule!K67",
+          "caption": "The cost less the charge leaves a value of {{pounds:L7/Fixedassets.xlsx!Schedule!K67}} at the year end.",
+          "headline": "The value at the year end",
+          "keyWord": "value",
+          "crop": {
+            "cells": "Schedule!B59:K75"
+          }
+        }
+      ]
+    },
+    {
+      "id": "depreciation-accounts-setup",
+      "chapter": "Lesson 4: Depreciation",
+      "lesson": "financial-accounting-preparing-financial-statements-4",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C43"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C43"
+        }
+      ]
+    },
+    {
+      "id": "depreciation-accounts",
+      "chapter": "Lesson 4: Depreciation",
+      "lesson": "financial-accounting-preparing-financial-statements-4",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!E43",
+          "caption": "The charges for every asset come to {{pounds:L7/Financialaccounts.xlsx!PubP&L!E43}}, a cost in the profit and loss account.",
+          "headline": "Depreciation is a cost",
+          "keyWord": "Depreciation",
+          "crop": {
+            "cells": "PubP&L!A28:F47"
+          }
+        }
+      ]
+    },
+    {
+      "id": "journals-setup",
+      "chapter": "Lesson 5: Period end adjustments",
+      "lesson": "financial-accounting-preparing-financial-statements-5",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Journals!A5:G10"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5"
+        }
+      ]
+    },
+    {
+      "id": "journals",
+      "chapter": "Lesson 5: Period end adjustments",
+      "lesson": "financial-accounting-preparing-financial-statements-5",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A5",
+          "caption": "The year end needs adjustments. Each one is a journal: a debit and an equal credit.",
+          "headline": "Journals at the year end",
+          "keyWord": "Journals",
+          "instruction": "Open the Journals sheet of Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A5}}",
+          "then": "Tab",
+          "caption": "Date each one {{day:L7/Financialaccounts.xlsx!Journals!A5}}, the last day of the year.",
+          "headline": "The last day of the year",
+          "keyWord": "last",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C5}}",
+          "then": "Tab",
+          "caption": "The van's insurance was paid for a year, but half of that year is still to come.",
+          "headline": "Insurance paid ahead",
+          "keyWord": "ahead",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D5}}",
+          "then": "Tab",
+          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D5}} to prepayments: a cost paid for next year.",
+          "headline": "Prepayment of {{pounds:L7/Financialaccounts.xlsx!Journals!D5}}",
+          "keyWord": "Prepayment",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G5}}",
+          "then": "Enter",
+          "caption": "On this date the entry reverses, because the cost belongs to the new year.",
+          "headline": "It reverses next year",
+          "keyWord": "reverses",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A9}}",
+          "then": "Tab",
+          "caption": "The other side takes the same amount out of this year's insurance.",
+          "headline": "The other side",
+          "keyWord": "other",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E9}}",
+          "then": "Tab",
+          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E9}} to insurance.",
+          "headline": "Credit insurance {{pounds:L7/Financialaccounts.xlsx!Journals!E9}}",
+          "keyWord": "Credit",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G9}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A6}}",
+          "then": "Tab",
+          "caption": "An accrual adds a cost that is owed but not yet invoiced: here, the accountant's fee.",
+          "headline": "An accrual",
+          "keyWord": "accrual",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E6}}",
+          "then": "Tab",
+          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E6}} to accruals: the company owes it.",
+          "headline": "Accrual of {{pounds:L7/Financialaccounts.xlsx!Journals!E6}}",
+          "keyWord": "Accrual",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G6}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D10}}",
+          "then": "Tab",
+          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D10}} to legal and professional fees.",
+          "headline": "Debit fees {{pounds:L7/Financialaccounts.xlsx!Journals!D10}}",
+          "keyWord": "Debit",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G10}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A7}}",
+          "then": "Tab",
+          "caption": "National Insurance on the directors' car and van is owed at the year end too.",
+          "headline": "National Insurance owed",
+          "keyWord": "owed",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!E7}}",
+          "then": "Tab",
+          "caption": "Credit {{pounds:L7/Financialaccounts.xlsx!Journals!E7}} to accruals.",
+          "headline": "Accrual of {{pounds:L7/Financialaccounts.xlsx!Journals!E7}}",
+          "keyWord": "Accrual",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G7}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Journals!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Financialaccounts.xlsx!Journals!D8}}",
+          "then": "Tab",
+          "caption": "Debit {{pounds:L7/Financialaccounts.xlsx!Journals!D8}} to directors' wages. The debits now equal the credits.",
+          "headline": "Debits equal credits",
+          "keyWord": "equal",
+          "crop": {
+            "cells": "Journals!A1:G14"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Financialaccounts.xlsx!Journals!F8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Financialaccounts.xlsx!Journals!G8}}",
+          "then": "Enter"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!E14"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!E14",
+          "caption": "The stock count adjusts too. {{pounds:L7/Financialaccounts.xlsx!PubP&L!E14}} of closing stock comes out of the cost of sales.",
+          "headline": "The closing stock count",
+          "keyWord": "stock",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        }
+      ]
+    },
+    {
+      "id": "month-end-bank-setup",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Currentaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!A6:F7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!S9:S9"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!U9:X9"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!S10:X12"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6"
+        }
+      ]
+    },
+    {
+      "id": "month-end-bank",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6",
+          "caption": "Enter the last month's lines first. Then read the trial balance and the accounts.",
+          "headline": "The last month's lines",
+          "keyWord": "last",
+          "crop": {
+            "cells": "Mar!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Mar!A6}}",
+          "then": "Tab",
+          "caption": "On {{day:L7/Currentaccount.xlsx!Mar!A6}} the customers' payments come in.",
+          "headline": "Customers' payments",
+          "keyWord": "payments",
+          "instruction": "Enter the month's receipts on the left of the Mar sheet in Currentaccount.xlsx.",
+          "crop": {
+            "cells": "Mar!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Mar!F6}}",
+          "then": "Enter",
+          "caption": "Customers pay {{pounds:L7/Currentaccount.xlsx!Mar!F6}}, code {{text:L7/Currentaccount.xlsx!Mar!E6}}.",
+          "headline": "Customers pay {{pounds:L7/Currentaccount.xlsx!Mar!F6}}",
+          "keyWord": "Customers",
+          "crop": {
+            "cells": "Mar!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Mar!A7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Mar!F7}}",
+          "then": "Enter",
+          "caption": "The till's cash is {{pounds:L7/Currentaccount.xlsx!Mar!F7}}. Code {{text:L7/Currentaccount.xlsx!Mar!E7}} marks a transfer from the cash account.",
+          "headline": "Cash paid in: {{pounds:L7/Currentaccount.xlsx!Mar!F7}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Mar!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!S9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!S9",
+          "caption": "Payments go on the right.",
+          "headline": "Payments",
+          "keyWord": "Payments",
+          "instruction": "Enter the month's payments on the right of the sheet.",
+          "crop": {
+            "cells": "Mar!S1:X13"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Mar!S9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!U9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!V9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!W9}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Mar!X9}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L7/Currentaccount.xlsx!Mar!X9}}, code {{text:L7/Currentaccount.xlsx!Mar!W9}}.",
+          "headline": "Suppliers paid {{pounds:L7/Currentaccount.xlsx!Mar!X9}}",
+          "keyWord": "Suppliers",
+          "crop": {
+            "cells": "Mar!S1:X13"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!S10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Mar!S10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!T10}}",
+          "then": "Tab",
+          "caption": "Then the net wages, code {{text:L7/Currentaccount.xlsx!Mar!W10}}, one line for each person.",
+          "headline": "The net wages",
+          "keyWord": "wages",
+          "crop": {
+            "cells": "Mar!S1:X13"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!U10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!V10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!W10}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Mar!X10}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Mar!T10}} is paid {{pounds:L7/Currentaccount.xlsx!Mar!X10}}.",
+          "headline": "{{text:L7/Currentaccount.xlsx!Mar!T10}}: {{pounds:L7/Currentaccount.xlsx!Mar!X10}}",
+          "crop": {
+            "cells": "Mar!S1:X13"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!S11"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Mar!S11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!T11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!U11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!V11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!W11}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Mar!X11}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Mar!T11}} is paid {{pounds:L7/Currentaccount.xlsx!Mar!X11}}.",
+          "headline": "{{text:L7/Currentaccount.xlsx!Mar!T11}}: {{pounds:L7/Currentaccount.xlsx!Mar!X11}}",
+          "crop": {
+            "cells": "Mar!S1:X13"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!S12"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Currentaccount.xlsx!Mar!S12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!T12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!U12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!V12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Currentaccount.xlsx!Mar!W12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Currentaccount.xlsx!Mar!X12}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Currentaccount.xlsx!Mar!T12}} is paid {{pounds:L7/Currentaccount.xlsx!Mar!X12}}.",
+          "headline": "{{text:L7/Currentaccount.xlsx!Mar!T12}}: {{pounds:L7/Currentaccount.xlsx!Mar!X12}}",
+          "crop": {
+            "cells": "Mar!S1:X13"
+          }
+        }
+      ]
+    },
+    {
+      "id": "month-end-cash-setup",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Cashaccount.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!P6:U6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6"
+        }
+      ]
+    },
+    {
+      "id": "month-end-cash",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!A6",
+          "caption": "The cash account takes the other side of the transfer.",
+          "headline": "The cash account",
+          "keyWord": "cash",
+          "instruction": "Enter the cash lines on the Mar sheet in Cashaccount.xlsx.",
+          "crop": {
+            "cells": "Mar!A1:J12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Cashaccount.xlsx!Mar!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Cashaccount.xlsx!Mar!F6}}",
+          "then": "Enter",
+          "caption": "The till took {{pounds:L7/Cashaccount.xlsx!Mar!F6}} in cash in the month.",
+          "headline": "Cash takings of {{pounds:L7/Cashaccount.xlsx!Mar!F6}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Mar!A1:J12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!P6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!P6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L7/Cashaccount.xlsx!Mar!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!Q6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!R6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!S6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L7/Cashaccount.xlsx!Mar!T6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Cashaccount.xlsx!Mar!U6}}",
+          "then": "Enter",
+          "caption": "The same {{pounds:L7/Cashaccount.xlsx!Mar!U6}} goes out to the bank, code {{text:L7/Cashaccount.xlsx!Mar!T6}}.",
+          "headline": "Cash paid to the bank",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "Mar!P1:V12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "month-end-payroll-setup",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Payslips.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Mar!M71:M73"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!F71"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Mar!F71"
+        }
+      ]
+    },
+    {
+      "id": "month-end-payroll",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Mar!M71",
+          "caption": "Payroll holds the gross pay: what each person earns before tax.",
+          "headline": "Gross pay",
+          "keyWord": "Gross",
+          "instruction": "Enter each person's gross pay in the monthly payroll on the Mar sheet in Payslips.xlsx.",
+          "crop": {
+            "cells": "Mar!B67:R76"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Mar!M71}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Payslips.xlsx!Mar!F71}} earns {{pounds:L7/Payslips.xlsx!Mar!M71}}, a director's wage.",
+          "headline": "{{text:L7/Payslips.xlsx!Mar!F71}}: {{pounds:L7/Payslips.xlsx!Mar!M71}}",
+          "crop": {
+            "cells": "Mar!B67:R76"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Mar!M72}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Payslips.xlsx!Mar!F72}} earns {{pounds:L7/Payslips.xlsx!Mar!M72}}, a director's wage with a bonus.",
+          "headline": "{{text:L7/Payslips.xlsx!Mar!F72}}: {{pounds:L7/Payslips.xlsx!Mar!M72}}",
+          "crop": {
+            "cells": "Mar!B67:R76"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L7/Payslips.xlsx!Mar!M73}}",
+          "then": "Enter",
+          "caption": "{{text:L7/Payslips.xlsx!Mar!F73}} earns {{pounds:L7/Payslips.xlsx!Mar!M73}}, a wage in wages and salaries.",
+          "headline": "{{text:L7/Payslips.xlsx!Mar!F73}}: {{pounds:L7/Payslips.xlsx!Mar!M73}}",
+          "crop": {
+            "cells": "Mar!B67:R76"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trial-balance-setup",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L7/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B22"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!B22"
+        }
+      ]
+    },
+    {
+      "id": "trial-balance",
+      "chapter": "Lesson 6: Produce and extend the trial balance",
+      "lesson": "financial-accounting-preparing-financial-statements-6",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ22"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ22",
+          "caption": "The last column is the trial balance at the year end, one row for each account.",
+          "headline": "The final balances",
+          "keyWord": "final",
+          "instruction": "Open the TrialBalance sheet of Financialaccounts.xlsx and go to its last column."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!EJ22",
+          "caption": "An asset or a debt goes to the balance sheet. The bank account holds {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EJ22}}.",
+          "headline": "To the balance sheet",
+          "keyWord": "balance"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ53"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EJ53",
+          "caption": "Income and costs go to the profit and loss account. Cheese sales are {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EJ53}}.",
+          "headline": "To profit and loss",
+          "keyWord": "profit"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!A1"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F9",
+          "caption": "The profit and loss account adds up the sales: {{pounds:L7/Financialaccounts.xlsx!PubP&L!F9}}.",
+          "headline": "The profit and loss account",
+          "keyWord": "profit",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PubP&L!F18",
+          "caption": "Less the cost of sales, the gross profit is {{pounds:L7/Financialaccounts.xlsx!PubP&L!F18}}.",
+          "headline": "Gross profit of {{pounds:L7/Financialaccounts.xlsx!PubP&L!F18}}",
+          "keyWord": "profit",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubBalSht!E12"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubBalSht!E12",
+          "caption": "The balance sheet takes the bank and the cash together: {{pounds:L7/Financialaccounts.xlsx!PubBalSht!E12}}.",
+          "headline": "The balance sheet",
+          "keyWord": "sheet",
+          "crop": {
+            "cells": "PubBalSht!A1:F22"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trader-bank-setup",
+      "chapter": "Lesson 7: Financial statements for sole traders and partnerships",
+      "lesson": "financial-accounting-preparing-financial-statements-7",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L2/?workbook=Bank.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A7:F8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!O7:O7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!Q7:T7"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!O8:T8"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7"
+        }
+      ]
+    },
+    {
+      "id": "trader-bank",
+      "chapter": "Lesson 7: Financial statements for sole traders and partnerships",
+      "lesson": "financial-accounting-preparing-financial-statements-7",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A7",
+          "caption": "A sole trader and a partnership keep the same records. They differ in who takes the profit.",
+          "headline": "One owner, or partners",
+          "keyWord": "partners",
+          "crop": {
+            "cells": "Apr!A1:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!A7}}",
+          "then": "Tab",
+          "caption": "The month's receipts go in first.",
+          "headline": "The month's receipts",
+          "keyWord": "receipts",
+          "instruction": "Enter the receipts on the left of the Apr sheet in Bank.xlsx.",
+          "crop": {
+            "cells": "Apr!A1:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!B7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!E7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!F7}}",
+          "then": "Enter",
+          "caption": "Customers paid {{pounds:L2/Bank.xlsx!Apr!F7}}.",
+          "headline": "Customers paid {{pounds:L2/Bank.xlsx!Apr!F7}}",
+          "keyWord": "Customers",
+          "crop": {
+            "cells": "Apr!A1:H12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!A8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!F8}}",
+          "then": "Enter",
+          "caption": "The till's cash is {{pounds:L2/Bank.xlsx!Apr!F8}}, a transfer.",
+          "headline": "Cash paid in: {{pounds:L2/Bank.xlsx!Apr!F8}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Apr!A1:H12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O7",
+          "caption": "The payments go on the right.",
+          "headline": "The month's payments",
+          "keyWord": "payments",
+          "instruction": "Enter the payments on the right of the sheet.",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!O7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!Q7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!R7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!S7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!T7}}",
+          "then": "Enter",
+          "caption": "Suppliers are paid {{pounds:L2/Bank.xlsx!Apr!T7}}.",
+          "headline": "Suppliers paid {{pounds:L2/Bank.xlsx!Apr!T7}}",
+          "keyWord": "Suppliers",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!O8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Bank.xlsx!Apr!O8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!P8}}",
+          "then": "Tab",
+          "caption": "A drawings line names the person who takes the money. In a partnership, that is one partner.",
+          "headline": "Name who drew it",
+          "keyWord": "Name",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!Q8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!R8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Bank.xlsx!Apr!S8}}",
+          "then": "Tab",
+          "caption": "The code {{text:L2/Bank.xlsx!Apr!S8}} is for drawings. They are a share of the profit, not a cost.",
+          "headline": "Code {{text:L2/Bank.xlsx!Apr!S8}}: drawings",
+          "keyWord": "drawings",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Bank.xlsx!Apr!T8}}",
+          "then": "Enter",
+          "caption": "{{text:L2/Bank.xlsx!Apr!P8}} draws {{pounds:L2/Bank.xlsx!Apr!T8}}.",
+          "headline": "Drawings of {{pounds:L2/Bank.xlsx!Apr!T8}}",
+          "keyWord": "Drawings",
+          "crop": {
+            "cells": "Apr!O1:T12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trader-cash-setup",
+      "chapter": "Lesson 7: Financial statements for sole traders and partnerships",
+      "lesson": "financial-accounting-preparing-financial-statements-7",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L2/?workbook=Cash.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A6:F6"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!L6:Q6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6"
+        }
+      ]
+    },
+    {
+      "id": "trader-cash",
+      "chapter": "Lesson 7: Financial statements for sole traders and partnerships",
+      "lesson": "financial-accounting-preparing-financial-statements-7",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A6",
+          "caption": "The cash sheet takes the cash takings.",
+          "headline": "The cash sheet",
+          "keyWord": "cash",
+          "instruction": "Enter the cash lines on the Apr sheet in Cash.xlsx.",
+          "crop": {
+            "cells": "Apr!A1:H12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Cash.xlsx!Apr!A6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!B6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!C6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!D6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!E6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Cash.xlsx!Apr!F6}}",
+          "then": "Enter",
+          "caption": "The till took {{pounds:L2/Cash.xlsx!Apr!F6}} in cash.",
+          "headline": "Cash takings of {{pounds:L2/Cash.xlsx!Apr!F6}}",
+          "keyWord": "Cash",
+          "crop": {
+            "cells": "Apr!A1:H12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!L6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!L6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L2/Cash.xlsx!Apr!L6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!M6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!N6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!O6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L2/Cash.xlsx!Apr!P6}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Cash.xlsx!Apr!Q6}}",
+          "then": "Enter",
+          "caption": "All {{pounds:L2/Cash.xlsx!Apr!Q6}} of it goes to the bank.",
+          "headline": "Cash paid to the bank",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "Apr!L1:R12"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trader-accounts-setup",
+      "chapter": "Lesson 7: Financial statements for sole traders and partnerships",
+      "lesson": "financial-accounting-preparing-financial-statements-7",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L2/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!A2"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!A2"
+        }
+      ]
+    },
+    {
+      "id": "trader-accounts",
+      "chapter": "Lesson 7: Financial statements for sole traders and partnerships",
+      "lesson": "financial-accounting-preparing-financial-statements-7",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!B19"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!B19",
+          "caption": "The profit and loss account covers the year. The gross profit is {{pounds:L2/Financialaccounts.xlsx!Profit & Loss Account!B19}}.",
+          "headline": "The year's gross profit",
+          "keyWord": "gross",
+          "instruction": "Open the Profit & Loss Account sheet of Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "Profit & Loss Account!A2:F45"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!B37"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!B37",
+          "caption": "Less the running costs, the profit is {{pounds:L2/Financialaccounts.xlsx!Profit & Loss Account!B37}}.",
+          "headline": "Profit of {{pounds:L2/Financialaccounts.xlsx!Profit & Loss Account!B37}}",
+          "keyWord": "Profit",
+          "crop": {
+            "cells": "Profit & Loss Account!A2:F45"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!B42"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Account!B42",
+          "caption": "Drawings of {{pounds:L2/Financialaccounts.xlsx!Profit & Loss Account!B42}} come below the profit. They do not change it.",
+          "headline": "Drawings are not a cost",
+          "keyWord": "Drawings",
+          "crop": {
+            "cells": "Profit & Loss Account!A18:F45"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Profit & Loss Account!B37",
+          "caption": "One owner takes all of this profit. Partners divide it in the shares they have agreed.",
+          "headline": "Partners share the profit",
+          "keyWord": "share",
+          "crop": {
+            "cells": "Profit & Loss Account!A18:F45"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SE Short!D106"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SE Short!D106",
+          "caption": "The Self Assessment page starts from that profit. The taxable profit is {{pounds:L2/Financialaccounts.xlsx!SE Short!D106}}.",
+          "headline": "The taxable profit",
+          "keyWord": "taxable",
+          "crop": {
+            "cells": "SE Short!A87:L107"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "SE Short!C103",
+          "caption": "Each partner puts their own share on their own tax return.",
+          "headline": "A share on each return",
+          "keyWord": "share",
+          "crop": {
+            "cells": "SE Short!A87:L107"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ratios-setup",
+      "chapter": "Lesson 8: Profitability ratios",
+      "lesson": "financial-accounting-preparing-financial-statements-8",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Sales.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!A12:F14"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A12"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A12"
+        }
+      ]
+    },
+    {
+      "id": "ratios",
+      "chapter": "Lesson 8: Profitability ratios",
+      "lesson": "financial-accounting-preparing-financial-statements-8",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A12",
+          "caption": "Margins measure profit as a share of sales. Enter the last week's sales first.",
+          "headline": "Profit as a share of sales",
+          "keyWord": "share",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Sales.xlsx!Apr!A12}}",
+          "then": "Tab",
+          "caption": "The week ends on {{day:L6/Sales.xlsx!Apr!A12}}.",
+          "headline": "The week's sales",
+          "keyWord": "sales",
+          "instruction": "Enter the sales on the Apr sheet in Sales.xlsx.",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!B12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!C12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!D12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!E12}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Sales.xlsx!Apr!F12}}",
+          "then": "Enter",
+          "caption": "Cheese over the counter comes to {{pounds:L6/Sales.xlsx!Apr!F12}}.",
+          "headline": "Cheese sales of {{pounds:L6/Sales.xlsx!Apr!F12}}",
+          "keyWord": "Cheese",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A13"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Sales.xlsx!Apr!A13}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!B13}}",
+          "then": "Tab",
+          "caption": "The {{text:L6/Sales.xlsx!Apr!B13}} gets an invoice for the month.",
+          "headline": "An invoice for a cafe",
+          "keyWord": "invoice",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!C13}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!D13}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!E13}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Sales.xlsx!Apr!F13}}",
+          "then": "Enter",
+          "caption": "Its cheese comes to {{pounds:L6/Sales.xlsx!Apr!F13}}.",
+          "headline": "An invoice for {{pounds:L6/Sales.xlsx!Apr!F13}}",
+          "keyWord": "invoice",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!A14"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L6/Sales.xlsx!Apr!A14}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!B14}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!C14}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!D14}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L6/Sales.xlsx!Apr!E14}}",
+          "then": "Tab",
+          "caption": "Wine has its own code, {{capital:L6/Sales.xlsx!Apr!E14}}, and it carries VAT.",
+          "headline": "Letter {{capital:L6/Sales.xlsx!Apr!E14}}: wine",
+          "keyWord": "wine",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L6/Sales.xlsx!Apr!F14}}",
+          "then": "Enter",
+          "caption": "The wine comes to {{pounds:L6/Sales.xlsx!Apr!F14}} with VAT.",
+          "headline": "Wine sales of {{pounds:L6/Sales.xlsx!Apr!F14}}",
+          "keyWord": "Wine",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Apr!H14",
+          "caption": "Only {{pounds:L6/Sales.xlsx!Apr!H14}} of that is a sale. The rest is VAT, so it stays out of the margin.",
+          "headline": "Sales without VAT",
+          "keyWord": "without",
+          "crop": {
+            "cells": "Apr!A2:H16"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ratios-accounts-setup",
+      "chapter": "Lesson 8: Profitability ratios",
+      "lesson": "financial-accounting-preparing-financial-statements-8",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L6/?workbook=Financialaccounts.xlsx"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C2"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!C2"
+        }
+      ]
+    },
+    {
+      "id": "ratios-accounts",
+      "chapter": "Lesson 8: Profitability ratios",
+      "lesson": "financial-accounting-preparing-financial-statements-8",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F9"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F9",
+          "caption": "For the year, sales are {{pounds:L6/Financialaccounts.xlsx!PubP&L!F9}}.",
+          "headline": "Sales of {{pounds:L6/Financialaccounts.xlsx!PubP&L!F9}}",
+          "keyWord": "Sales",
+          "instruction": "Open the PubP&L sheet of Financialaccounts.xlsx.",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PubP&L!F18",
+          "caption": "Gross profit is {{pounds:L6/Financialaccounts.xlsx!PubP&L!F18}}: sales less the cost of sales.",
+          "headline": "Gross profit of {{pounds:L6/Financialaccounts.xlsx!PubP&L!F18}}",
+          "keyWord": "Gross",
+          "crop": {
+            "cells": "PubP&L!A1:F18"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Report!D89"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Report!D89",
+          "caption": "Divide the two for the gross margin. Each pound of sales leaves {{pounds:L6/Financialaccounts.xlsx!Report!D89}} of gross profit.",
+          "headline": "The gross margin",
+          "keyWord": "gross",
+          "crop": {
+            "cells": "Report!A87:I89"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Report!I89",
+          "caption": "Last year each pound left {{pounds:L6/Financialaccounts.xlsx!Report!I89}}. Compare the two years, then look for the reason.",
+          "headline": "Compare the two years",
+          "keyWord": "Compare",
+          "crop": {
+            "cells": "Report!A87:I89"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F50"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F49"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PubP&L!F49",
+          "caption": "Take off the running costs and the profit before tax is {{pounds:L6/Financialaccounts.xlsx!PubP&L!F49}}.",
+          "headline": "Net profit of {{pounds:L6/Financialaccounts.xlsx!PubP&L!F49}}",
+          "keyWord": "Net"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "PubP&L!F49",
+          "caption": "Divide that by the same sales for the net margin.",
+          "headline": "The net margin",
+          "keyWord": "net"
+        }
+      ]
+    },
+    {
+      "id": "incomplete-setup",
+      "chapter": "Lesson 9: Incomplete records",
+      "lesson": "financial-accounting-preparing-financial-statements-9",
+      "offCamera": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "http://localhost:8099/L1/"
+        },
+        {
+          "action": "sheetPrepare"
+        },
+        {
+          "action": "sheetZoom",
+          "percent": 150
+        },
+        {
+          "action": "sheetClear",
+          "cells": "PurchasesApr!A7:E8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "PurchasesApr!G7:G8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "SalesApr!A5:F5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A7"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A7"
+        }
+      ]
+    },
+    {
+      "id": "incomplete",
+      "chapter": "Lesson 9: Incomplete records",
+      "lesson": "financial-accounting-preparing-financial-statements-9",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A7",
+          "caption": "With incomplete records, rebuild the year from what there is: start with the bank statement.",
+          "headline": "Start with the bank statement",
+          "keyWord": "bank",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L1!PurchasesApr!A7}}",
+          "then": "Tab",
+          "caption": "The statement shows a payment on {{day:L1!PurchasesApr!A7}}.",
+          "headline": "A payment on the statement",
+          "keyWord": "payment",
+          "instruction": "Enter each payment on the statement as a purchase on the PurchasesApr sheet.",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!B7}}",
+          "then": "Tab",
+          "caption": "It names {{text:L1!PurchasesApr!B7}}.",
+          "headline": "Who was paid",
+          "keyWord": "Who",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!C7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!D7}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!E7}}",
+          "then": "Tab",
+          "caption": "It is the shop's insurance. The code {{capital:L1!PurchasesApr!E7}} is other expenses.",
+          "headline": "Letter {{capital:L1!PurchasesApr!E7}}: other expenses",
+          "keyWord": "expenses",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L1!PurchasesApr!G7}}",
+          "then": "Enter",
+          "caption": "The payment is {{pounds:L1!PurchasesApr!G7}}.",
+          "headline": "Insurance of {{pounds:L1!PurchasesApr!G7}}",
+          "keyWord": "Insurance",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesApr!A8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L1!PurchasesApr!A8}}",
+          "then": "Tab",
+          "caption": "On {{day:L1!PurchasesApr!A8}} there is a payment for diesel.",
+          "headline": "Diesel for the van",
+          "keyWord": "van",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!B8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!C8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!D8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!PurchasesApr!E8}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L1!PurchasesApr!G8}}",
+          "then": "Enter",
+          "caption": "That is {{pounds:L1!PurchasesApr!G8}} of motor expenses, code {{capital:L1!PurchasesApr!E8}}.",
+          "headline": "Fuel of {{pounds:L1!PurchasesApr!G8}}",
+          "keyWord": "Fuel",
+          "crop": {
+            "cells": "PurchasesApr!A1:G12"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!A5"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "SalesApr!A5",
+          "caption": "The takings come from the statement and the till.",
+          "headline": "The takings",
+          "keyWord": "takings",
+          "instruction": "Enter the takings on the SalesApr sheet.",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetType",
+          "text": "{{date:L1!SalesApr!A5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!SalesApr!B5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!SalesApr!C5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{text:L1!SalesApr!D5}}",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "",
+          "then": "Tab"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L1!SalesApr!F5}}",
+          "then": "Enter",
+          "caption": "The week to {{day:L1!SalesApr!A5}} took {{pounds:L1!SalesApr!F5}}.",
+          "headline": "Takings of {{pounds:L1!SalesApr!F5}}",
+          "keyWord": "Takings",
+          "crop": {
+            "cells": "SalesApr!A1:F10"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesStock!D30"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "PurchasesStock!D30",
+          "caption": "A bank statement cannot show the stock. The count at the year end gives {{pounds:L1!PurchasesStock!D30}}.",
+          "headline": "Count the stock",
+          "keyWord": "Count",
+          "instruction": "Enter the stock count on the PurchasesStock sheet.",
+          "crop": {
+            "cells": "PurchasesStock!A1:E30"
+          }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Acc!C6"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Acc!C6",
+          "caption": "Purchases, adjusted for that count, make the cost of sales: {{pounds:L1!Profit & Loss Acc!C6}}.",
+          "headline": "The cost of sales",
+          "keyWord": "cost",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:H24"
+          }
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "Profit & Loss Acc!C24",
+          "caption": "With the rest of the year entered, the net profit is {{pounds:L1!Profit & Loss Acc!C24}}.",
+          "headline": "Net profit of {{pounds:L1!Profit & Loss Acc!C24}}",
+          "keyWord": "profit",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:H24"
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-unit",
+      "chapter": "Practise the lessons",
+      "still": true,
+      "steps": [
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Acc!A1"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Profit & Loss Acc!A1",
+          "caption": "Make these entries yourself on the course page. The link is below.",
+          "headline": "Practise on the course page",
+          "keyWord": "Practise",
+          "crop": {
+            "cells": "Profit & Loss Acc!A1:H24"
+          }
+        },
+        {
+          "action": "hold",
+          "ms": 3000
+        },
+        {
+          "action": "subscribeAsk"
+        }
+      ]
+    }
+  ]
+}

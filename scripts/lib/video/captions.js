@@ -64,6 +64,30 @@ export function buildVtt(captionEvents) {
   return `WEBVTT\n\n${cues.join("\n")}`;
 }
 
+/** The cues of a .vtt this module wrote that start inside a stretch of the video, timed from the stretch's own start. */
+export function vttBetween(vtt, startMs, endMs) {
+  const toMs = (stamp) => {
+    const [hours, minutes, seconds] = stamp.split(":");
+    return Math.round((Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000);
+  };
+  const cues = [...vtt.matchAll(/^(\d\d:\d\d:\d\d\.\d{3}) --> (\d\d:\d\d:\d\d\.\d{3})\n([\s\S]*?)(?=\n\n|\n*$(?![\s\S]))/gm)]
+    .map(([, start, end, text]) => ({ start: toMs(start), end: toMs(end), lines: text.trimEnd().split("\n") }))
+    .filter((cue) => cue.start >= startMs && (endMs === null || cue.start < endMs))
+    .map((cue, i) => buildVttCue(i + 1, cue.start - startMs, (endMs === null ? cue.end : Math.min(cue.end, endMs)) - startMs, cue.lines));
+  return `WEBVTT\n\n${cues.join("\n")}`;
+}
+
+/** The sections of a transcript this module wrote that have the chapter's heading, joined under one heading. */
+export function transcriptOfChapter(transcript, chapter) {
+  const [, ...sections] = transcript.split(/^## /m);
+  const bodies = sections
+    .map((section) => [section.slice(0, section.indexOf("\n")), section.slice(section.indexOf("\n")).trim()])
+    .filter(([heading]) => heading === chapter)
+    .map(([, body]) => body);
+  if (bodies.length === 0) throw new Error(`the transcript has no section "${chapter}"`);
+  return `# ${chapter}\n\n${bodies.join("\n")}\n`;
+}
+
 // sceneRecords: [{ id, chapter, entries: [{ caption, description, note }] }]. `description` is
 // a plain-language account of the step's action ("clicks the Bundles link"); `note` is the
 // script author's own note (never shown on screen). Every caption that appears in the video

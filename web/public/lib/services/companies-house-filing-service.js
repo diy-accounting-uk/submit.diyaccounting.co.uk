@@ -251,7 +251,8 @@ export async function submitMicroEntityAccounts(accounts, extraHeaders = {}) {
  * @param {string} submissionNumber
  * @param {object} [extraHeaders] - e.g. a developer-mode Gov-Test-Scenario override, so the
  *   simulator scenario chosen for the submission also applies to the polls that follow it
- * @returns {Promise<object>} - statusCode is PENDING, PARKED, ACCEPT or REJECT
+ * @returns {Promise<object>} - statusCode is PENDING, PARKED, ACCEPT or REJECT; an error says afterAccepted, because
+ *   the gateway has the accounts
  */
 export async function pollMicroEntityAccounts(submissionNumber, extraHeaders = {}) {
   const response = await fetchWithIdToken(`/api/v1/companies-house/accounts/${submissionNumber}`, {
@@ -260,7 +261,7 @@ export async function pollMicroEntityAccounts(submissionNumber, extraHeaders = {
   });
   const body = await readJsonAnswer(response);
   if (!response.ok) {
-    throw filingErrorFromResponse(response, body);
+    throw Object.assign(filingErrorFromResponse(response, body), { afterAccepted: true });
   }
   return body;
 }

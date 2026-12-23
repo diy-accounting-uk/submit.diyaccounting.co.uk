@@ -60,6 +60,7 @@ const STEP_REQUIRED_FIELDS = {
   sheetHideColumns: ["sheet", "columns"],
   sheetWidenColumns: ["sheet", "columns", "widthMm"],
   sheetFormatAmounts: ["cells"],
+  sheetClear: ["cells"],
   sheetCell: ["cell"],
   sheetType: ["text"],
   sheetPoint: ["cell"],
@@ -215,7 +216,7 @@ function validateStep(step, scenePath, sceneId, stepIndex, auth, stepCount) {
     fail(`${path}.widthMm`, "must be a width in millimetres, more than 0 and at most 600");
   }
   if (
-    step.action === "sheetFormatAmounts" &&
+    (step.action === "sheetFormatAmounts" || step.action === "sheetClear") &&
     !(typeof step.cells === "string" && /^.+![A-Z]{1,3}[0-9]{1,7}:[A-Z]{1,3}[0-9]{1,7}$/.test(step.cells))
   ) {
     fail(`${path}.cells`, "must be a block of cells, such as PurchasesApr!F5:F40");
@@ -321,6 +322,9 @@ function validateScene(scene, index, auth) {
   requireKeys(scene, ["id", "chapter", "steps"], path);
   if ("offCamera" in scene && typeof scene.offCamera !== "boolean") fail(`${path}.offCamera`, "must be a boolean");
   if ("fastForward" in scene && typeof scene.fastForward !== "boolean") fail(`${path}.fastForward`, "must be a boolean");
+  if ("lesson" in scene && !(typeof scene.lesson === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(scene.lesson))) {
+    fail(`${path}.lesson`, "must be the anchor of a course page's lesson, such as introduction-to-bookkeeping-1");
+  }
   if ("framePerCaption" in scene && typeof scene.framePerCaption !== "boolean") fail(`${path}.framePerCaption`, "must be a boolean");
   if ("viewport" in scene) {
     const { viewport } = scene;
@@ -379,6 +383,16 @@ export function validateScript(script) {
     }
     if ("besideSite" in script.localApp && typeof script.localApp.besideSite !== "boolean") {
       fail(`${localAppPath}.besideSite`, "must be true or false");
+    }
+  }
+
+  if ("workbooks" in script) {
+    const { workbooks } = script;
+    const files = workbooks && typeof workbooks === "object" && !Array.isArray(workbooks) ? Object.entries(workbooks) : [];
+    if (files.length === 0) fail("workbooks", "must map a short name to each workbook file");
+    for (const [key, file] of files) {
+      if (!/^[A-Za-z0-9]+$/.test(key)) fail(`workbooks.${key}`, "a short name is letters and digits only");
+      if (typeof file !== "string" || !/\.(xlsx|zip)$/.test(file)) fail(`workbooks.${key}`, "must be a repo-relative .xlsx or .zip");
     }
   }
 
