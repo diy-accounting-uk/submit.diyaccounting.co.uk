@@ -83,6 +83,66 @@ for (const [file, heading] of FILING_PAGES) {
   });
 }
 
+test("the VAT page shows the package route with a picture of each package, then the own spreadsheet route", async ({ page }) => {
+  await serveRealSite(page);
+  await page.goto("http://localhost:3000/vat-return-from-a-spreadsheet.html", { waitUntil: "load" });
+  await expect(page.locator("main h2[id^='from-']")).toHaveText(["From a DIY Accounting package", "From your own spreadsheet"]);
+  const firstStep = page.locator("#route-1-step-1");
+  await expect(firstStep.locator("img")).toHaveCount(2);
+  await expect(firstStep.locator("strong")).toHaveText(["Self Employed", "Company"]);
+  await expect(page.locator("main .guide-step a:has(> img)")).toHaveCount(await page.locator("main .guide-step img").count());
+  await expect(firstStep.locator("a:has(> img)").first()).toHaveAttribute("href", /import-package-2\.webp$/);
+  for (const image of await page.locator(".guide-step img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node) => node.complete && node.naturalWidth > 0)).toBe(true);
+  }
+  await page.locator("nav a[href='#from-your-own-spreadsheet']").click();
+  await expect(page.locator("#from-your-own-spreadsheet")).toBeInViewport();
+});
+
+const PRODUCT_GUIDES = [
+  ["BasicSoleTrader", "bst"],
+  ["SelfEmployed", "se"],
+  ["Company", "ltd"],
+  ["TaxiDriver", "taxi"],
+  ["Payslip05", "payslip"],
+];
+
+for (const [file, words] of [
+  ["spreadsheets.html", "Read the guide"],
+  ["cy/spreadsheets.html", "Darllen y canllaw"],
+]) {
+  test(`${file} links each product's guide beside its download link, each with a name of its own`, async ({ page }) => {
+    await serveRealSite(page);
+    await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+    const names = new Set();
+    for (const [product, guide] of PRODUCT_GUIDES) {
+      const block = page.locator(".product", { has: page.locator(`h3 a[href$="product=${product}"]`) });
+      const link = block.locator(`a[href="https://spreadsheets.diyaccounting.co.uk/guides/${guide}.html"]`);
+      await expect(link).toBeVisible();
+      await expect(link).toContainText(words);
+      names.add(await link.textContent());
+    }
+    expect(names.size).toBe(PRODUCT_GUIDES.length);
+  });
+}
+
+for (const file of ["help.html", "cy/help.html"]) {
+  test(`${file} answers how to use the spreadsheet with the Help page, and a mismatch with each guide's VAT section`, async ({ page }) => {
+    await serveRealSite(page);
+    await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+    const guides = "https://spreadsheets.diyaccounting.co.uk/guides/";
+    for (const [id, targets] of [
+      ["use-the-spreadsheet", [guides]],
+      ["figures-dont-match", [`${guides}se.html#se-vat-return`, `${guides}ltd.html#ltd-filing-vat`]],
+    ]) {
+      const item = page.locator(`.faq-item[data-id="${id}"]`);
+      await item.locator(".faq-question").click();
+      for (const target of targets) await expect(item.locator(`a[href="${target}"]`)).toBeVisible();
+    }
+  });
+}
+
 test("the home page links to each filing page", async ({ page }) => {
   await serveRealSite(page);
   await page.goto("http://localhost:3000/index.html", { waitUntil: "domcontentloaded" });

@@ -37510,3 +37510,39 @@ cy = '''Mae’r blychau wedi’u llenwi o {file}.'''
 [strings."vat.picture-example"]
 hash = "d029f87e3d80"
 cy = '''Enghraifft'''
+
+[strings."spreadsheets.read-the-guide-to-basic-sole-69558a"]
+hash = "69558a5b8530"
+cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/guides/bst.html" target="_blank" rel="noopener">Darllen y canllaw<span class="visually-hidden"> i Basic Sole Trader</span></a> (yn Saesneg)'''
+
+[strings."spreadsheets.read-the-guide-to-self-employed-0fe509"]
+hash = "0fe509378a68"
+cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/guides/se.html" target="_blank" rel="noopener">Darllen y canllaw<span class="visually-hidden"> i Self Employed</span></a> (yn Saesneg)'''
+
+[strings."spreadsheets.read-the-guide-to-company-accounts-d211ec"]
+hash = "d211ec8984fa"
+cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html" target="_blank" rel="noopener">Darllen y canllaw<span class="visually-hidden"> i Company Accounts</span></a> (yn Saesneg)'''
+
+[strings."spreadsheets.read-the-guide-to-taxi-driver-813afe"]
+hash = "813afecf3142"
+cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/guides/taxi.html" target="_blank" rel="noopener">Darllen y canllaw<span class="visually-hidden"> i Taxi Driver</span></a> (yn Saesneg)'''
+
+[strings."spreadsheets.read-the-guide-to-payslips-86c61e"]
+hash = "86c61e681a14"
+cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/guides/payslip.html" target="_blank" rel="noopener">Darllen y canllaw<span class="visually-hidden"> i Payslips</span></a> (yn Saesneg)'''
+
+[strings."help.the-guide-of-each-diy-accounting-41362c"]
+hash = "41362c36c189"
+cy = '''Mae canllaw pob pecyn DIY Accounting yn dangos cell pob blwch: <a href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-return" target="_blank" rel="noopener">Self Employed, Read a VAT Return</a> (yn Saesneg) a <a href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat" target="_blank" rel="noopener">Company, VAT returns</a> (yn Saesneg).'''
+
+[strings."help.how-do-i-use-the-spreadsheet-76dcc1"]
+hash = "76dcc109f4e7"
+cy = '''Sut ydw i’n defnyddio’r daenlen?'''
+
+[strings."help.the-help-page-of-the-spreadsheets-7a489b"]
+hash = "7a489b7f8aa6"
+cy = '''Mae <a href="https://spreadsheets.diyaccounting.co.uk/guides/" target="_blank" rel="noopener">tudalen Help y safle taenlenni</a> (yn Saesneg) yn cynnwys canllaw ar gyfer pob pecyn DIY Accounting, enghreifftiau wedi’u gweithio a fideos.'''
+
+[strings."help.to-file-a-vat-return-from-1dd77b"]
+hash = "1dd77b9d4887"
+cy = '''I ffeilio Ffurflen TAW o’ch pecyn, gweler <a href="vat-return-from-a-spreadsheet.html" target="_blank" rel="noopener">Sut i ffeilio Ffurflen TAW o daenlen</a> (yn Saesneg).'''

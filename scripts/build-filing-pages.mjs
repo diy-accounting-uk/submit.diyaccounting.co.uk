@@ -146,11 +146,36 @@ function summaryFactsHtml(page, catalog, video) {
   return `<ul class="page-facts"><li><strong>Price:</strong> ${bundlePriceText(bundle)} for the ${escapeHtml(bundle.name)} bundle${withoutPresenter}.</li><li><strong>Due:</strong> ${escapeHtml(page.deadline.text)}</li><li><a href="#what-you-need-before-you-start">What you need before you start</a></li></ul>`;
 }
 
-function stepHtml(scene, id) {
-  const image = scene.thumb
-    ? `<img src="${escapeHtml(scene.thumb)}" srcset="${escapeHtml(scene.thumb)} ${scene.thumbWidth}w, ${escapeHtml(scene.full)} ${scene.fullWidth}w" sizes="(min-width: 700px) 480px, 92vw" width="${scene.thumbWidth}" height="${scene.thumbHeight}" alt="Screenshot: ${escapeHtml(scene.headline)}" loading="lazy" />`
-    : "";
+function stepImageHtml(scene, alt) {
+  return `<img src="${escapeHtml(scene.thumb)}" srcset="${escapeHtml(scene.thumb)} ${scene.thumbWidth}w, ${escapeHtml(scene.full)} ${scene.fullWidth}w" sizes="(min-width: 700px) 480px, 92vw" width="${scene.thumbWidth}" height="${scene.thumbHeight}" alt="Screenshot: ${escapeHtml(alt)}" loading="lazy" />`;
+}
+
+function fullSizeImageHtml(scene, alt) {
+  return `<a href="${escapeHtml(scene.full)}">${stepImageHtml(scene, alt)}</a>`;
+}
+
+function stepHtml(scene, id, imageHtml = stepImageHtml) {
+  const image = scene.thumb ? imageHtml(scene, scene.headline) : "";
   return `<li class="guide-step" id="${id}"><div class="guide-step-header"><h3 class="guide-step-title">${escapeHtml(scene.headline)}</h3></div>${image}<p class="guide-caption">${escapeHtml(scene.instruction ?? scene.caption)}</p></li>`;
+}
+
+function walkthroughScene({ video: videoId, scene, step }, manifest) {
+  const video = manifest.videos.find((candidate) => candidate.id === videoId);
+  const found = video?.walkthrough?.find((candidate) => candidate.scene === scene && candidate.step === step);
+  if (!found) throw new Error(`video ${videoId} has no walkthrough step ${scene} ${step ?? ""}`);
+  return found;
+}
+
+// A route's step is a walkthrough step as it stands, or a headline and text with a labelled picture from each video it names.
+function routeStepHtml(step, id, manifest) {
+  if (step.scene) return stepHtml(walkthroughScene(step, manifest), id, fullSizeImageHtml);
+  const pictures = (step.pictures ?? [])
+    .map(
+      (picture) =>
+        `<p class="guide-caption"><strong>${escapeHtml(picture.label)}</strong></p>${fullSizeImageHtml(walkthroughScene(picture, manifest), `${step.headline}, ${picture.label}`)}`,
+    )
+    .join("");
+  return `<li class="guide-step" id="${id}"><div class="guide-step-header"><h3 class="guide-step-title">${escapeHtml(step.headline)}</h3></div>${pictures}<p class="guide-caption">${inlineHtml(step.text)}</p></li>`;
 }
 
 const YOUTUBE_WATCH_BASE = "https://www.youtube.com/watch?v=";
@@ -214,7 +239,7 @@ function taskVideoScript(video) {
 
 function videoLinkHtml(video) {
   const areaPage = AREA_PAGES[video.group];
-  const title = video.title.replace(/ \| DIY Accounting Submit$/, "");
+  const title = videoHeading(video.title);
   return `<p>Watch the video: <a href="${areaPage}#${escapeHtml(video.id)}">${escapeHtml(title)}</a>.</p>`;
 }
 
@@ -324,6 +349,32 @@ function correctHtml(page) {
 `;
 }
 
+function stepsSectionHtml({ id, heading }, notes, stepsHtml, videos) {
+  return `
+      <div class="form-container">
+        <h2 id="${id}">${escapeHtml(heading)}</h2>${notes.map((note) => `<p>${inlineHtml(note)}</p>`).join("")}
+        <ol class="guide-steps-list">${stepsHtml.join("")}</ol>
+        ${videos.map(videoLinkHtml).join("")}
+      </div>
+`;
+}
+
+/** The one section of steps of a page that follows its video from start to end. */
+function videoStepsSection(page, video) {
+  const section = { id: "the-steps", heading: "The steps" };
+  const scenes = [...(page.lead_steps ?? []), ...video.walkthrough];
+  const steps = scenes.map((scene, index) => stepHtml(scene, `step-${index + 1}`));
+  return { ...section, html: stepsSectionHtml(section, [], steps, [video]) };
+}
+
+/** The section of one route of a page that has several ways to file, in the order of the data file. */
+function routeSection(route, index, manifest) {
+  const section = { id: route.id, heading: route.heading };
+  const steps = route.steps.map((step, stepIndex) => routeStepHtml(step, `route-${index + 1}-step-${stepIndex + 1}`, manifest));
+  const videos = (route.videos ?? []).map((id) => manifest.videos.find((video) => video.id === id));
+  return { ...section, html: stepsSectionHtml(section, route.notes, steps, videos) };
+}
+
 /**
  * The HTML of one filing page, before formatting.
  * @param {object} page an entry of filing-pages.toml
@@ -332,13 +383,14 @@ function correctHtml(page) {
 export function renderFilingPage(page, pages, catalog, manifest, sources, comparisons = [], articles = []) {
   const video = manifest.videos.find((candidate) => candidate.id === page.video);
   if (!video || !Array.isArray(video.walkthrough)) throw new Error(`${page.file}: no walkthrough for video ${page.video}`);
-  const scenes = [...(page.lead_steps ?? []), ...video.walkthrough];
-  const steps = scenes.map((scene, index) => stepHtml(scene, `step-${index + 1}`)).join("");
+  const stepSections = page.route
+    ? page.route.map((route, index) => routeSection(route, index, manifest))
+    : [videoStepsSection(page, video)];
   const embedded = taskPageVideo(page.file, manifest);
   const sections = [
     ...(embedded ? [TASK_VIDEO_SECTION] : []),
     { id: "what-you-need-before-you-start", heading: "What you need before you start" },
-    { id: "the-steps", heading: "The steps" },
+    ...stepSections,
     { id: "price", heading: "Price" },
     { id: "when-it-is-due", heading: "When it is due" },
     ...(page.correct ? [{ id: "correct-accounts-you-have-filed", heading: "Correct accounts you have filed" }] : []),
@@ -356,12 +408,7 @@ ${taskVideoHtml(embedded)}
         <h2 id="what-you-need-before-you-start">What you need before you start</h2>
         <ul>${page.before.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
       </div>
-
-      <div class="form-container">
-        <h2 id="the-steps">The steps</h2>${page.pictures_note ? `<p>${escapeHtml(page.pictures_note)}</p>` : ""}
-        <ol class="guide-steps-list">${steps}</ol>
-        ${videoLinkHtml(video)}
-      </div>
+${stepSections.map((section) => section.html).join("")}
 
       <div class="form-container">
         <h2 id="price">Price</h2>

@@ -13736,7 +13736,7 @@
       "walkthrough": [
         {
           "scene": "sales",
-          "step": 0,
+          "step": 1,
           "headline": "Your Sales workbook",
           "caption": "This is the Sales workbook of the Self Employed package, one sheet a month.",
           "instruction": "Download the Self Employed package from the spreadsheets site and open Sales.xlsx.",
@@ -13750,7 +13750,7 @@
         },
         {
           "scene": "sales",
-          "step": 1,
+          "step": 2,
           "headline": "Date of the sale",
           "caption": "Type the date of the sale.",
           "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
@@ -13764,7 +13764,7 @@
         },
         {
           "scene": "sales",
-          "step": 2,
+          "step": 3,
           "headline": "The customer",
           "caption": "Then the customer and the job.",
           "instruction": "Enter the customer and the job.",
@@ -13778,7 +13778,7 @@
         },
         {
           "scene": "sales",
-          "step": 6,
+          "step": 7,
           "headline": "Letter A: sales",
           "caption": "The income letter sorts it. A is your main sales.",
           "instruction": "Enter the income code letter, such as a for your main sales.",
@@ -13792,7 +13792,7 @@
         },
         {
           "scene": "sales",
-          "step": 7,
+          "step": 8,
           "headline": "Amount: £1,200",
           "caption": "And the amount with VAT: £1,200.",
           "instruction": "Enter the amount of the sale, including VAT.",
@@ -13806,7 +13806,7 @@
         },
         {
           "scene": "sales",
-          "step": 8,
+          "step": 9,
           "headline": "VAT: £200",
           "caption": "The workbook works out the VAT in it: £200.",
           "instruction": "Read the VAT the workbook works out for the sale.",
@@ -13820,7 +13820,7 @@
         },
         {
           "scene": "sales",
-          "step": 9,
+          "step": 10,
           "headline": "A sale in August",
           "caption": "A second sale, in August: £600 for bathroom tiling.",
           "instruction": "Enter each sale on its month's sheet.",
@@ -13834,10 +13834,10 @@
         },
         {
           "scene": "sales",
-          "step": 17,
+          "step": 18,
           "headline": "Save",
           "caption": "Save the workbook.",
-          "instruction": "Save the workbook.",
+          "instruction": "Save Sales.xlsx in the folder of your package.",
           "startSeconds": 67,
           "thumb": "videos/vat-from-excel-self-employed/sales-17-thumb.webp",
           "full": "videos/vat-from-excel-self-employed/sales-17.webp",
@@ -13893,6 +13893,7 @@
           "step": 8,
           "headline": "Save",
           "caption": "Save the workbook.",
+          "instruction": "Save Purchases.xlsx in the folder of your package.",
           "startSeconds": 102,
           "thumb": "videos/vat-from-excel-self-employed/purchases-8-thumb.webp",
           "full": "videos/vat-from-excel-self-employed/purchases-8.webp",
@@ -14202,7 +14203,7 @@
       "walkthrough": [
         {
           "scene": "sales",
-          "step": 0,
+          "step": 1,
           "headline": "Your Sales workbook",
           "caption": "This is the Sales workbook of the Company package, one sheet a month.",
           "instruction": "Download the Company package from the spreadsheets site and open Sales.xlsx.",
@@ -14216,7 +14217,7 @@
         },
         {
           "scene": "sales",
-          "step": 1,
+          "step": 2,
           "headline": "Date of the sale",
           "caption": "Type the date of the sale.",
           "instruction": "Enter the date of the sale in the first empty row of the month's sheet.",
@@ -14230,7 +14231,7 @@
         },
         {
           "scene": "sales",
-          "step": 2,
+          "step": 3,
           "headline": "The customer",
           "caption": "Then the customer.",
           "instruction": "Enter the customer.",
@@ -14244,7 +14245,7 @@
         },
         {
           "scene": "sales",
-          "step": 5,
+          "step": 6,
           "headline": "Letter A: sales",
           "caption": "The income letter sorts it. A is your main sales.",
           "instruction": "Enter the income code letter, such as a for your main sales.",
@@ -14258,7 +14259,7 @@
         },
         {
           "scene": "sales",
-          "step": 6,
+          "step": 7,
           "headline": "Amount: £2,400",
           "caption": "And the amount with VAT: £2,400.",
           "instruction": "Enter the amount of the sale, including VAT.",
@@ -14272,7 +14273,7 @@
         },
         {
           "scene": "sales",
-          "step": 7,
+          "step": 8,
           "headline": "VAT: £400",
           "caption": "The workbook works out the VAT in it: £400.",
           "instruction": "Read the VAT the workbook works out for the sale.",
@@ -14286,7 +14287,7 @@
         },
         {
           "scene": "sales",
-          "step": 8,
+          "step": 9,
           "headline": "A sale in August",
           "caption": "A second sale, in August: £1,200 to Mill Lane Bakery.",
           "instruction": "Enter each sale on its month's sheet.",
@@ -14300,10 +14301,10 @@
         },
         {
           "scene": "sales",
-          "step": 15,
+          "step": 16,
           "headline": "Save",
           "caption": "Save the workbook.",
-          "instruction": "Save the workbook.",
+          "instruction": "Save Sales.xlsx in the folder of your package.",
           "startSeconds": 64,
           "thumb": "videos/vat-from-excel-company/sales-15-thumb.webp",
           "full": "videos/vat-from-excel-company/sales-15.webp",
@@ -14359,6 +14360,7 @@
           "step": 7,
           "headline": "Save",
           "caption": "Save the workbook.",
+          "instruction": "Save Purchases.xlsx in the folder of your package.",
           "startSeconds": 99,
           "thumb": "videos/vat-from-excel-company/purchases-7-thumb.webp",
           "full": "videos/vat-from-excel-company/purchases-7.webp",
