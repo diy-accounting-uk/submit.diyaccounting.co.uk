@@ -130,7 +130,7 @@ State: pending.
 | guides | BMN17 | Sonnet | `scripts/filing-pages.toml`, `web/public/guide.page.js`, `web/public/lib/guide-journeys.js`, `web/public/spreadsheets.html`, `web/public/faqs.toml` |
 | server | TD62, items 3 and 4 | Sonnet | `videos/fixtures/mcp-inspector-config-*.json`, `videos/mcp-cli.json`, `videos/mcp-docker.json`, `videos/books/brickwork-pro-ltd-vat.json` and its writer test |
 
-form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: building since 2026-12-23 00:55Z from f06053c9a (submit workers): upkeep anvil, workers bugle, client cyclone, dmarc dusk, youtube flint, form garnet, pages harbour, guides indigo, server jasper; integrator kestrel. TD71 landed as f06053c9a.
+form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: building since 2026-12-23 00:55Z from f06053c9a (submit workers): upkeep anvil, workers bugle, client cyclone, dmarc dusk, youtube flint, form garnet, pages harbour, guides indigo, server jasper; integrator kestrel. TD71 landed as f06053c9a, TD75 (item 1) as 7156ecdb0, TD62 (items 3 and 4) next to it.
 
 **W2**
 
@@ -139,7 +139,7 @@ form, pages and guides append to `i18n/cy.toml`: the integrator joins them and r
 | labels | NMK24's part | Sonnet | `submitVat.html`, `web/public/lib/vat-return-record.js`, the receipt page, `i18n/cy.toml` |
 | course | BMN5's scene scripts, then BMN8 | Sonnet | `videos/course-*.json` and the ladder scripts (new), their fixtures |
 
-NMK24's two halves take their labels from one table that both briefs carry. BMN8 records on a worker with ci credentials for the narration, from the workbooks of spreadsheets W1's engine. State: pending.
+NMK24's two halves take their labels from one table that both briefs carry. BMN8 records on a worker with ci credentials for the narration, from the workbooks of spreadsheets W1's engine. State: flint writes BMN8's scripts and jasper BMN5's from 2026-12-23 01:00Z, ahead of the wave, because the files are new; the rest is pending.
 
 **W3 (look wave)**
 
