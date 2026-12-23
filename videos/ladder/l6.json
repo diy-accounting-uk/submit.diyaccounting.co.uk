@@ -1,0 +1,45 @@
+{
+  "step": "L6",
+  "package": "videos/fixtures/ladder/L6/Company.zip",
+  "layout": "Company",
+  "first": {
+    "month": "Apr",
+    "take": [
+      "companyDetails",
+      "openingBalanceSheet",
+      "openingDebtors",
+      "openingCreditors",
+      "openingAssets",
+      "openingBank",
+      "openingCash",
+      "sales",
+      "purchases",
+      "bankReceipts",
+      "bankPayments",
+      "cashReceipts",
+      "cashPayments",
+      "payroll"
+    ]
+  },
+  "yearEnd": {
+    "month": "Mar",
+    "take": [
+      "sales",
+      "purchases",
+      "bankReceipts",
+      "bankPayments",
+      "cashReceipts",
+      "cashPayments",
+      "payroll",
+      "dividend",
+      "closingStock",
+      "closingDebtors",
+      "closingCreditors",
+      "depreciation",
+      "vatReturn"
+    ]
+  },
+  "results": {
+    "take": ["monthlyProfitAndLoss", "profitAndLoss", "balanceSheet", "corporationTax"]
+  }
+}

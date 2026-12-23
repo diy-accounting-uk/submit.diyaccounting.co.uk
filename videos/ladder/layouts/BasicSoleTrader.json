@@ -1,0 +1,156 @@
+{
+  "businessDetails": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Business Details",
+    "columns": ["A:W"],
+    "cells": ["C5", "O5", "C8", "C17"],
+    "labels": {
+      "C5": "C3",
+      "O5": "N3",
+      "C8": "C7",
+      "C17": "C15"
+    },
+    "show": {
+      "rows": ["1:17"]
+    },
+    "widen": {
+      "C5": 40,
+      "O5": 30
+    }
+  },
+  "openingStock": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "PurchasesStock",
+    "columns": ["B:D"],
+    "cells": ["D5"],
+    "show": {
+      "headings": ["2:4"],
+      "rows": ["5:7"]
+    },
+    "totals": ["Profit & Loss Acc!C6"]
+  },
+  "openingDebts": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Debtors & Creditors",
+    "columns": ["B:F"],
+    "cells": ["C3", "F3"],
+    "show": {
+      "headings": ["1:2"],
+      "rows": ["3:5", "29"]
+    },
+    "totals": ["C29", "F29"]
+  },
+  "sales": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Sales{month}",
+    "columns": ["A:F"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 4
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1
+  },
+  "purchases": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Purchases{month}",
+    "columns": ["A:G"],
+    "rows": {
+      "headings": ["1:4"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F", "G"],
+    "dates": ["A"],
+    "amount": ["G"],
+    "code": {
+      "column": "E",
+      "row": 4
+    },
+    "totalRow": 1,
+    "widen": {
+      "B5": 50
+    }
+  },
+  "closingStock": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "PurchasesStock",
+    "columns": ["B:D"],
+    "cells": ["D30"],
+    "show": {
+      "headings": ["2"],
+      "rows": ["25:30"]
+    },
+    "totals": ["Profit & Loss Acc!C6"]
+  },
+  "closingDebts": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Debtors & Creditors",
+    "columns": ["B:F"],
+    "show": {
+      "headings": ["1:2"],
+      "rows": ["3", "25:29"]
+    },
+    "figures": ["C27", "F27", "C29", "F29"]
+  },
+  "capitalAllowances": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Fixed Assets",
+    "columns": ["B:M"],
+    "show": {
+      "headings": ["1:4"],
+      "rows": ["59", "102:103", "108:110"]
+    },
+    "figures": ["E110", "K110"]
+  },
+  "profitAndLoss": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Profit & Loss Acc",
+    "columns": ["A:D", "O"],
+    "show": {
+      "headings": ["1:2"],
+      "rows": ["3:35"]
+    },
+    "figures": ["C4", "C6", "C9", "C22", "C24", "C26", "C28", "C35"]
+  },
+  "incomeTax": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "Income Tax",
+    "columns": ["B:F"],
+    "show": {
+      "rows": ["2:27"]
+    },
+    "figures": ["E5", "E11", "E15", "E18", "E26", "E27"]
+  },
+  "taxReturnIncome": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "SE Short",
+    "columns": ["A:W"],
+    "show": {
+      "rows": ["33:71"]
+    },
+    "labels": {
+      "D38": "C35",
+      "O64": "N62",
+      "D71": "C68"
+    },
+    "figures": ["D38", "O64", "D71"]
+  },
+  "taxReturnProfit": {
+    "workbook": "BasicSoleTrader.xlsx",
+    "sheet": "SE Short",
+    "columns": ["A:W"],
+    "show": {
+      "rows": ["73:106"]
+    },
+    "labels": {
+      "D80": "C78",
+      "D99": "C96",
+      "D106": "C103"
+    },
+    "figures": ["D80", "D99", "D106"]
+  }
+}

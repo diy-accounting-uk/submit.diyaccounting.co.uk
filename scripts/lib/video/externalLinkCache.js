@@ -11,6 +11,7 @@
 
 import path from "path";
 import { readZipEntries, writeZip } from "./packageZip.js";
+import { readWorkbookSheets } from "./workbookSheets.js";
 
 const ZIP_LOCAL_HEADER = 0x04034b50;
 const XML_ENTITIES = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'", "&amp;": "&" };
@@ -34,42 +35,15 @@ function relationshipTargets(relsXml) {
   return targets;
 }
 
-function sharedStrings(entries) {
-  const entry = entries.get("xl/sharedStrings.xml");
-  if (!entry) return [];
-  return [...entry.toString("utf8").matchAll(/<si>([\s\S]*?)<\/si>/g)].map(([, item]) =>
-    [...item.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(([, text]) => decodeXml(text)).join(""),
-  );
-}
-
 /** The cached value of every cell on each sheet of a workbook: Map(sheet name, Map(cell, {number|string})). */
 export function workbookCellValues(workbookBytes) {
-  const entries = new Map(readZipEntries(workbookBytes).map((entry) => [entry.name, entry.bytes]));
-  const strings = sharedStrings(entries);
-  const sheetPaths = relationshipTargets(entries.get("xl/_rels/workbook.xml.rels").toString("utf8"));
-  const sheets = new Map();
-  for (const [tag] of entries
-    .get("xl/workbook.xml")
-    .toString("utf8")
-    .matchAll(/<sheet\b[^>]*>/g)) {
-    const target = sheetPaths.get(attribute(tag, "r:id"));
-    const sheetXml = entries.get(target.startsWith("/") ? target.slice(1) : `xl/${target}`)?.toString("utf8") ?? "";
-    const cells = new Map();
-    for (const [, open, body] of sheetXml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const value = /<v>([\s\S]*?)<\/v>/.exec(body ?? "");
-      const inline = /<is>[\s\S]*?<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/.exec(body ?? "");
-      const type = attribute(open, "t");
-      const reference = attribute(open, "r");
-      if (type === "inlineStr" && inline) cells.set(reference, { string: decodeXml(inline[1]) });
-      else if (!value) continue;
-      else if (type === "s") cells.set(reference, { string: strings[Number(value[1])] ?? "" });
-      else if (type === "str" || type === "e") cells.set(reference, { string: decodeXml(value[1]) });
-      else if (type === "b") cells.set(reference, { number: value[1] });
-      else cells.set(reference, { number: value[1] });
-    }
-    sheets.set(attribute(tag, "name"), cells);
-  }
-  return sheets;
+  const cachedValue = ({ value }) => (typeof value === "string" ? { string: value } : { number: String(Number(value)) });
+  return new Map(
+    [...readWorkbookSheets(workbookBytes)].map(([name, { cells }]) => [
+      name,
+      new Map([...cells].filter(([, cell]) => cell.value !== null).map(([reference, cell]) => [reference, cachedValue(cell)])),
+    ]),
+  );
 }
 
 function cachedCell(reference, value) {

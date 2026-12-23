@@ -1,0 +1,16 @@
+{
+  "step": "L1",
+  "package": "videos/fixtures/ladder/L1/BasicSoleTrader.xlsx",
+  "layout": "BasicSoleTrader",
+  "first": {
+    "month": "Apr",
+    "take": ["businessDetails", "openingStock", "openingDebts", "sales", "purchases"]
+  },
+  "yearEnd": {
+    "month": "Mar",
+    "take": ["sales", "purchases", "closingStock", "closingDebts", "capitalAllowances"]
+  },
+  "results": {
+    "take": ["profitAndLoss", "incomeTax", "taxReturnIncome", "taxReturnProfit"]
+  }
+}

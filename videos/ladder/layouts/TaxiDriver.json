@@ -1,0 +1,137 @@
+{
+  "businessDetails": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Business Details",
+    "columns": ["A:W"],
+    "cells": ["C5", "O5", "C8", "C17"],
+    "labels": {
+      "C5": "C3",
+      "O5": "N3",
+      "C8": "C7",
+      "C17": "C15"
+    },
+    "widen": {
+      "C5": 40,
+      "O5": 30
+    },
+    "show": {
+      "rows": ["1:17"]
+    }
+  },
+  "vehicle": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Fixed Assets",
+    "columns": ["A:D", "H:K"],
+    "rows": {
+      "headings": ["1:4"],
+      "from": 36,
+      "to": 59
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D"],
+    "dates": ["A"],
+    "amount": ["D"],
+    "totalRow": 1,
+    "sectionRow": true,
+    "datedInMonth": "A"
+  },
+  "sales": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Sales{month}",
+    "columns": ["A:F"],
+    "rows": {
+      "headings": ["1:3"],
+      "from": 5
+    },
+    "context": 2,
+    "typed": ["C", "D", "E", "F"],
+    "dates": [],
+    "amount": ["E", "F"],
+    "totalRow": 1,
+    "widen": {
+      "C6": 40
+    }
+  },
+  "purchases": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Purchases{month}",
+    "columns": ["A:F"],
+    "rows": {
+      "headings": ["1:4"],
+      "from": 5
+    },
+    "context": 4,
+    "typed": ["A", "B", "C", "D", "E", "F"],
+    "dates": ["A"],
+    "amount": ["F"],
+    "totalRow": 1,
+    "code": {
+      "column": "D",
+      "row": 4
+    },
+    "labels": {
+      "B": "B3",
+      "G": "G3"
+    }
+  },
+  "capitalAllowances": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Fixed Assets",
+    "columns": ["A:D", "H:K"],
+    "show": {
+      "headings": ["1:4"],
+      "rows": ["35:36", "44", "62"]
+    },
+    "figures": ["D62", "I62"]
+  },
+  "profitAndLoss": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Profit & Loss Acc",
+    "columns": ["A:C", "N"],
+    "show": {
+      "headings": ["2:3"],
+      "rows": ["4:24"]
+    },
+    "figures": ["B5", "B12", "B13", "B22", "B23"]
+  },
+  "incomeTax": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "Draft Tax calculation",
+    "columns": ["B:F"],
+    "show": {
+      "rows": ["2:26"]
+    },
+    "figures": ["E5", "E6"],
+    "widen": {
+      "C6": 68
+    }
+  },
+  "taxReturnIncome": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "SE Short",
+    "columns": ["A:W"],
+    "show": {
+      "rows": ["33:71"]
+    },
+    "figures": ["D38", "O64", "D71"],
+    "labels": {
+      "D38": "C35",
+      "O64": "N62",
+      "D71": "C68"
+    }
+  },
+  "taxReturnProfit": {
+    "workbook": "TaxiDriver.xlsx",
+    "sheet": "SE Short",
+    "columns": ["A:W"],
+    "show": {
+      "rows": ["73:106"]
+    },
+    "figures": ["D80", "D99", "D106"],
+    "labels": {
+      "D80": "C78",
+      "D99": "C96",
+      "D106": "C103"
+    }
+  }
+}

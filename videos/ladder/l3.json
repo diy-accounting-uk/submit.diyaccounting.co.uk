@@ -1,0 +1,43 @@
+{
+  "step": "L3",
+  "package": "videos/fixtures/ladder/L3/SelfEmployed.zip",
+  "layout": "SelfEmployed",
+  "first": {
+    "month": "Apr",
+    "take": [
+      "businessDetails",
+      "openingDebtors",
+      "openingCreditors",
+      "openingStock",
+      "openingAssets",
+      "openingBank",
+      "openingCash",
+      "vatRate",
+      "sales",
+      "purchases",
+      "bankReceipts",
+      "bankPayments",
+      "cashReceipts",
+      "cashPayments"
+    ]
+  },
+  "yearEnd": {
+    "month": "Mar",
+    "take": [
+      "sales",
+      "purchases",
+      "bankReceipts",
+      "bankPayments",
+      "cashReceipts",
+      "cashPayments",
+      "closingStock",
+      "closingDebtors",
+      "closingCreditors",
+      "depreciation",
+      "vatReturn"
+    ]
+  },
+  "results": {
+    "take": ["profitAndLoss", "incomeTax", "fullReturnExpenses", "fullReturnProfit"]
+  }
+}

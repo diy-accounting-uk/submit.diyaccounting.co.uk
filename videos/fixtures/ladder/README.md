@@ -3,7 +3,7 @@
 
 # Ladder workbooks
 
-The workbooks of diya-gl's sample ladder (the cheese shop, steps L1 to L8), written by diya-gl's `save_workbook` into the spreadsheet package of each step's product. The `manual-*` scene scripts open them with `scripts/collabora-sheet-host.js --file`, and the `course-*` scene scripts with `--workbooks-of`. A `course-*` script reads each figure it speaks and types from these workbooks, so a new set of workbooks changes the video at the next recording.
+The workbooks of diya-gl's sample ladder (the cheese shop, steps L1 to L8), written by diya-gl's `save_workbook` into the spreadsheet package of each step's product. The `manual-*` scene scripts open them with `scripts/collabora-sheet-host.js --file`, and the `course-*` scene scripts with `--workbooks-of`. A `course-*` script reads each figure it speaks and types from these workbooks, so a new set of workbooks changes the video at the next recording. The walkthrough scripts in `videos/ladder/` take their pictures from every step.
 
 Each step's folder holds one file, named for its product. Collabora's title bar shows an .xlsx file's name, so the name is the one a reader knows the product by. A package zip keeps its own workbook names inside, because its workbooks link to each other by them.
 
