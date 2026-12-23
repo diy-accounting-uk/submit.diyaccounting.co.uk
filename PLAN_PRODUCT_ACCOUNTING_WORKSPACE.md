@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0 -->
+<!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
+
 # The Accounting area: layout, filing buttons, the list and storage
 
 Status: written 2026-12-23. ACW6 (the design) is in work; ACW1 to ACW5 are ready; ACW7 follows the operator's choice on ACW6.
