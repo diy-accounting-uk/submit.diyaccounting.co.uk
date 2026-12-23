@@ -194,3 +194,4 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 ## When a set branch fails
 
 Push a prefix: the tip of the last wave whose gates passed. In spreadsheets each wave's end is a whole product: W3 is enough for the entry work and the manuals, and W4 onward can start the next set. TD73 then pins whatever release the prefix made. In submit, W1 needs nothing from spreadsheets; NMK24 needs both halves, or neither.
+- **Dependabot:** alert 157 of spreadsheets opened on 2026-12-23 at 20:06Z, for a development tool: its next pull request takes the fixed version.
