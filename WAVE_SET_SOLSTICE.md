@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: W1 is on `claude/solstice-w01` (7c09b0a4e) and has passed its last gate (unit, mcp, Java, browser, Welsh, every filing simulator suite, the image). TD73 and BMN7 follow the spreadsheets release, then `main` is merged, which conflicts in `NEXT.md` and this file only. Spreadsheets: everything is on `claude/solstice-w01` (bb8d666f2, then `main`'s dependency update as ee0343c99); jetty runs the last gate, and the push follows.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: W1 is on `claude/solstice-w01` (7c09b0a4e) and has passed its last gate (unit, mcp, Java, browser, Welsh, every filing simulator suite, the image). TD73 and BMN7 follow the spreadsheets release, then `main` is merged, which conflicts in `NEXT.md` and this file only. Spreadsheets: everything is on `claude/solstice-w01` (bb8d666f2, then `main`'s dependency update as ee0343c99); the last gate has passed (jetty, fb9d6540e), and the set is spreadsheets pull request #268 (`claude/solstice-set`, a8afd27ab). Next: its checks, the ci proofs of "The push", `/auto-merge`.
 
 ## The goal
 
