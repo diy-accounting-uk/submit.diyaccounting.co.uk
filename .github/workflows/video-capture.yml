@@ -448,7 +448,7 @@ jobs:
         run: scripts/playwright-install-chromium.sh
 
       - name: Pull the MCP image
-        run: docker pull ghcr.io/diy-accounting-uk/diya-submit-mcp:0.1.1
+        run: docker pull ghcr.io/diy-accounting-uk/diya-submit-mcp:0.1.9
 
       - name: Assume the AWS actions and deploy roles (for the capture)
         uses: ./.github/actions/aws-role
