@@ -131,9 +131,19 @@ describe("the diya-submit ChatGPT plugin package", () => {
     }
     const links = JSON.stringify(manifest).match(/https:\/\/submit\.diyaccounting\.co\.uk[^"]*/g);
     expect(links).toContain(listing.websiteURL);
-    for (const link of links.filter((candidate) => candidate !== listing.websiteURL)) {
+    const otherLinks = links.filter((candidate) => ![listing.websiteURL, review.demo_recording_url].includes(candidate));
+    for (const link of otherLinks) {
       expect(link, link).toMatch(/\/(mcp|privacy|terms)\.html(#[a-z]+)?$/);
     }
+  });
+
+  it("names a published video as its demo recording", () => {
+    const { demo_recording_url: recording } = manifest.extensions["com.openai"].review;
+    const { videos } = JSON.parse(readFileSync(new URL("../../videos/publish.json", import.meta.url), "utf8"));
+    const addresses = videos
+      .filter((video) => video.publish && video.videoId)
+      .map((video) => `https://submit.diyaccounting.co.uk/watch/${video.id}`);
+    expect(addresses).toContain(recording);
   });
 
   it("points its logo and composer icon at a file in the package", () => {
