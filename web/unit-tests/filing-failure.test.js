@@ -11,6 +11,7 @@ import {
   classifyHmrcVatFailure,
   classifyStripeFailure,
   hmrcErrorOf,
+  isKnownNotFiled,
   isRefusedByHmrc,
 } from "../public/lib/filing-failure.js";
 
@@ -332,6 +333,35 @@ describe("the kind of a VAT return's failure", () => {
     expect(isRefusedByHmrc(answer(500, { hmrcResponseCode: 503 }))).toBe(false);
     expect(isRefusedByHmrc(answer(500, { message: "no answer" }))).toBe(false);
     expect(isRefusedByHmrc(new Error("network"))).toBe(false);
+  });
+
+  test("a return is known not filed after a refusal or when HMRC could not take it, and unknown after anything else", () => {
+    for (const notFiled of [
+      answer(400, { hmrcResponseCode: 400 }),
+      answer(500, { hmrcResponseCode: 429 }),
+      answer(500, { hmrcResponseCode: 503 }),
+      answer(400, { message: "Submit refused it" }),
+    ]) {
+      expect(isKnownNotFiled(notFiled)).toBe(true);
+    }
+    for (const unknown of [
+      answer(500, { hmrcResponseCode: 500 }),
+      answer(500, { hmrcResponseCode: 504 }),
+      answer(500, { message: "Internal server error" }),
+      Object.assign(answer(504, {}), { code: "ANSWER_NOT_RECEIVED" }),
+      Object.assign(answer(409, {}), { reason: "submission_in_progress" }),
+      new Error("network"),
+    ]) {
+      expect(isKnownNotFiled(unknown)).toBe(false);
+    }
+  });
+
+  test("names HMRC when it could not take the return or has not answered, and a return already on its way", () => {
+    expect(classifyHmrcVatFailure(answer(500, { hmrcResponseCode: 503 })).kind).toBe(FAILURE_KINDS.serviceUnavailable);
+    const late = classifyHmrcVatFailure(Object.assign(answer(504, {}), { code: "ANSWER_NOT_RECEIVED" }));
+    expect(late).toMatchObject({ kind: FAILURE_KINDS.notAnswering, cause: "HMRC has not answered yet." });
+    const twin = classifyHmrcVatFailure(Object.assign(answer(409, {}), { reason: "submission_in_progress" }));
+    expect(twin).toMatchObject({ kind: FAILURE_KINDS.notAnswering, next: { href: "/hmrc/receipt/receipts.html" } });
   });
 
   test("a code the map does not name falls to the kinds every filing shares", () => {

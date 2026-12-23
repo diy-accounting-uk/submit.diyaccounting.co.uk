@@ -241,14 +241,14 @@ test.describe("VAT return stages and failure panel", () => {
     await page.screenshot({ path: `${SCREENSHOTS}/failure-panel-390.png` });
   });
 
-  test("a return with no answer from HMRC says it cannot tell whether HMRC has it", async ({ page }) => {
+  test("a return with no answer from HMRC says that Submit does not know yet whether HMRC has it", async ({ page }) => {
     await openSubmitVat(page, {
       session: { hmrcGrantId: GRANT_ID, hmrcTokenScope: "write:vat read:vat", submission_data: JSON.stringify(STORED_RETURN) },
       returnAnswers: [{ status: 502, body: { message: "Bad gateway" } }],
     });
 
     const panel = page.locator("#failureDetail");
-    await expect(panel.locator('[data-part="sent"]')).toContainText("Submit did not get HMRC's answer");
+    await expect(panel.locator('[data-part="sent"]')).toContainText("Submit does not know yet whether HMRC has the return.");
     await expect(panel.locator('[data-part="kind"]')).toHaveText("This is a fault in Submit, not in your answers or your sign-in.");
   });
 });

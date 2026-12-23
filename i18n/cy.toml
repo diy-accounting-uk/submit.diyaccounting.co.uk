@@ -30979,8 +30979,8 @@ hash = "93e39e82df6d"
 cy = '''Wrthi’n aros am ateb CThEF...'''
 
 [strings."vat-submit.failure-sent-unknown"]
-hash = "cecaf7931987"
-cy = '''Ni chafodd Submit ateb CThEF, felly ni all ddweud a oes gan CThEF y Ffurflen. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.'''
+hash = "24806c432dd9"
+cy = '''Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.'''
 
 [strings."vat-submit.failure-sent-refused"]
 hash = "52f54e9dc977"
@@ -37107,6 +37107,18 @@ cy = '''Blwyddyn dreth'''
 hash = "6164ad73de30"
 cy = '''Beth i’w wneud nesaf'''
 
+[strings."widget.failure-not-answered"]
+hash = "01f48d264567"
+cy = '''Nid yw {service} wedi ateb eto.'''
+
+[strings."widget.hmrc-not-answered"]
+hash = "dc36abf60fd2"
+cy = '''Nid yw CThEF wedi ateb eto.'''
+
+[strings."widget.not-answered"]
+hash = "35b2f32e1f4f"
+cy = '''Nid yw’r ateb wedi dod yn ôl eto.'''
+
 [strings."itsa.result-rental-income"]
 hash = "59e791fcf101"
 cy = '''Incwm rhent'''
@@ -37499,6 +37511,22 @@ cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwi
 hash = "3afe4ad5c9f5"
 cy = '''Newid y ffynhonnell'''
 
+[strings."vat-submit.outcome-not-known"]
+hash = "8ea512d28380"
+cy = '''Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF'''
+
+[strings."vat-submit.outcome-not-known-cause"]
+hash = "78ebfbc109c5"
+cy = '''Nid yw ateb CThEF wedi cyrraedd Submit.'''
+
+[strings."vat-submit.receipt-missing"]
+hash = "39a811e0e66d"
+cy = '''Mae eich Ffurflen gan CThEF, ond ni allai Submit gadw’r dderbynneb. Argraffwch y dudalen hon neu ysgrifennwch rif bwndel y ffurflen.'''
+
+[strings."vat-submit.receipt-missing-no-reference"]
+hash = "98c6b0fee56c"
+cy = '''Mae eich Ffurflen gan CThEF, ond ni chyrhaeddodd rhif bwndel y ffurflen Submit, felly nid oes derbynneb. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF y Ffurflen.'''
+
 [strings."vat.statement-loaded-totals"]
 hash = "03d9c14b13c3"
 cy = '''Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.'''
@@ -37510,3 +37538,7 @@ cy = '''Mae’r blychau wedi’u llenwi o {file}.'''
 [strings."vat.picture-example"]
 hash = "d029f87e3d80"
 cy = '''Enghraifft'''
+
+[strings."vat.failure-in-progress"]
+hash = "709639b0f277"
+cy = '''Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Bydd ei derbynneb ar y dudalen derbynebau.'''

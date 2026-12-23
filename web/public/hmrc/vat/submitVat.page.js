@@ -592,9 +592,10 @@ async function sendPendingReturn() {
     const refusedForNoPass = isBundleRefusal(error);
     if (refusedForNoPass) showPassNeeded();
     else {
-      const refusal = window.vatFilingFailure?.refusalStatus(error);
-      if (refusal) error.failure = refusal;
-      showFailure(error, siteText("vat-submit.could-not-submit", "Could not submit the VAT return"));
+      const notKnown = mayBeWithHmrc(error) ? window.vatFilingFailure?.notKnownStatus() : null;
+      const failure = notKnown ?? window.vatFilingFailure?.refusalStatus(error);
+      if (failure) error.failure = failure;
+      showFailure(error, notKnown?.title ?? siteText("vat-submit.could-not-submit", "Could not submit the VAT return"));
       window.vatFilingFailure?.show(error, returnSentText(error));
     }
     // Auto-expand form on error so user can retry. A submission only starts once the
@@ -736,6 +737,22 @@ function showFiledReturn(filed) {
 }
 
 // The link below the receipt opens the stored receipt of this return when the answer names it.
+// HMRC has the return and Submit holds no receipt for it: the page is the only record, or HMRC's own list is.
+function showReceiptMissing(isMissing, { formBundleNumber } = {}) {
+  const note = document.getElementById("receiptMissingNote");
+  note.hidden = !isMissing;
+  if (!isMissing) return;
+  note.textContent = formBundleNumber
+    ? siteText(
+        "vat-submit.receipt-missing",
+        "HMRC has your return, but Submit could not store the receipt. Print this page or write down the form bundle number.",
+      )
+    : siteText(
+        "vat-submit.receipt-missing-no-reference",
+        "HMRC has your return, but its form bundle number did not reach Submit, so there is no receipt. Your VAT obligations show the date HMRC received the return.",
+      );
+}
+
 function showReceiptLink(receiptId) {
   const link = document.getElementById("receiptLink");
   if (!link) return;
@@ -829,6 +846,7 @@ function displayReceipt(response, filed) {
 
   showFiledReturn(filed);
   showReceiptLink(response.receiptId);
+  showReceiptMissing(response.receiptMissing === true, receipt);
   showPaymentAfterReceipt(receipt, filed);
 
   // Show the receipt, with the way back to the form below it
@@ -887,14 +905,17 @@ function showObligationStatus(message) {
   document.getElementById("obligationStatus").textContent = message;
 }
 
-// What a failed return left at HMRC: a refusal from HMRC or from Submit means HMRC does not have it;
-// a fault at HMRC or in Submit, or no answer, leaves it unknown.
+// Whether HMRC may have the return after a failure. A refusal from HMRC or from Submit means that it
+// does not; a fault at HMRC or in Submit, or no answer, leaves it unknown.
+function mayBeWithHmrc(error) {
+  return !window.vatFilingFailure?.isKnownNotFiled(error);
+}
+
 function returnSentText(error) {
-  const refused = window.vatFilingFailure?.isRefusedByHmrc(error);
-  if (!refused && (typeof error?.status !== "number" || error.status >= 500)) {
+  if (mayBeWithHmrc(error)) {
     return siteText(
       "vat-submit.failure-sent-unknown",
-      "Submit did not get HMRC's answer, so it cannot say whether HMRC has the return. Check your receipts before you send it again.",
+      "Submit does not know yet whether HMRC has the return. Check your receipts and your VAT obligations before you send it again.",
     );
   }
   return siteText("vat-submit.failure-sent-refused", "HMRC did not take the return. Nothing was filed.");

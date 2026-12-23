@@ -83,13 +83,33 @@ export async function handle403Error(response) {
   }
 }
 
+/** The code of the answer a caller gets when the wait for a request ends with no answer. */
+export const ANSWER_NOT_RECEIVED = "ANSWER_NOT_RECEIVED";
+
+// A 202 says that the request is still being worked on. It is ok to fetch, so a caller that got the last
+// one would read it as the answer. This answer is an error that says the outcome is not known.
+function answerNotReceived(lastResponse, urlPath) {
+  const message = urlPath.startsWith("/api/v1/hmrc/")
+    ? siteText("widget.hmrc-not-answered", "HMRC has not answered yet.")
+    : siteText("widget.not-answered", "The answer has not come back yet.");
+  const requestId = lastResponse.headers.get("x-request-id");
+  const response = new Response(JSON.stringify({ message, code: ANSWER_NOT_RECEIVED }), {
+    status: 504,
+    headers: { "Content-Type": "application/json", ...(requestId ? { "x-request-id": requestId } : {}) },
+  });
+  // A made response has no address, and the failure message names HMRC by the address.
+  Object.defineProperty(response, "url", { value: new URL(urlPath, window.location.origin).href });
+  return response;
+}
+
 /**
  * Helper for polling asynchronous requests (HTTP 202 Accepted)
  * @param {Response} res - Initial response
  * @param {string|Request} input - Fetch input
  * @param {object} init - Fetch init options
  * @param {Headers} currentHeaders - Headers to use for polling
- * @returns {Promise<Response>} Final response
+ * @returns {Promise<Response>} Final response: never a 202 but for a caller that stopped the request or
+ *   did not wait. When the wait ends first, a 504 whose body has the code ANSWER_NOT_RECEIVED.
  */
 export async function executeAsyncRequestPolling(res, input, init, currentHeaders) {
   if (init.fireAndForget) return res;
@@ -142,7 +162,7 @@ export async function executeAsyncRequestPolling(res, input, init, currentHeader
     if (elapsed > timeoutMs) {
       console.error(`timed out async request ${requestDesc} (poll #${pollCount}, elapsed: ${elapsed}ms, timeout: ${timeoutMs}ms)`);
       dismissPendingStatus();
-      return res;
+      return answerNotReceived(res, urlPath);
     }
 
     pollCount++;

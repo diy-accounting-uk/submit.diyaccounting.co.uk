@@ -171,14 +171,14 @@ function withTimeout(promise, ms, message) {
 }
 
 const REFUSED = "HMRC did not take the return. Nothing was filed.";
-const UNKNOWN = "Submit did not get HMRC's answer, so it cannot say whether HMRC has the return.";
+const UNKNOWN = "Submit does not know yet whether HMRC has the return.";
 const SUBMIT_FAULT = "This is a fault in Submit, not in your answers or your sign-in.";
 const firstQuarterOf = (year) => ({ periodStart: `${year}-01-01`, periodEnd: `${year}-03-31` });
 
 /**
  * The Gov-Test-Scenario values of HMRC's VAT sandbox for POST /organisations/vat/{vrn}/returns, then
  * Submit's own forced errors, each with the message the page shows for it and what the page says of
- * the return: HMRC did not take one it refused, and nobody can tell after a fault.
+ * the return: HMRC did not take one it refused, and Submit does not know yet after a fault.
  *
  * An accepted return holds the lock of its VAT number and period key, and a second filing of that
  * period is refused by Submit before HMRC reads the scenario. The sandbox's obligations do not

@@ -10,7 +10,7 @@
 
 import { VAT_BOX_FIELDS, noticeUrl } from "../../lib/vat-fields.js";
 import { addPicturedCells, parseSheetCells, sourceDisclosure } from "../../lib/field-detail.js";
-import { classifyHmrcVatFailure, FAILURE_KINDS, isRefusedByHmrc, showFailureDetail } from "../../lib/filing-failure.js";
+import { classifyHmrcVatFailure, FAILURE_KINDS, isKnownNotFiled, isRefusedByHmrc, showFailureDetail } from "../../lib/filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -69,6 +69,15 @@ function showFailure(error, sent) {
   return showFailureDetail(document, { sent, answers: answersText(), failure: classifyHmrcVatFailure(error) });
 }
 
+// The status message for a return that HMRC may have: the panel below it says what to check first.
+function notKnownStatus() {
+  return {
+    title: siteText("vat-submit.outcome-not-known", "Submit does not know yet whether HMRC has your VAT return"),
+    cause: siteText("vat-submit.outcome-not-known-cause", "HMRC's answer has not reached Submit."),
+    next: { label: siteText("vat.failure-receipts", "See your receipts"), href: "/hmrc/receipt/receipts.html" },
+  };
+}
+
 /**
  * The status message's cause and next step for a return that HMRC refused, or null for any other
  * failure: a sign-in to renew and HMRC being busy keep the message that every page shows for them.
@@ -87,7 +96,7 @@ function refusalStatus(error) {
   };
 }
 
-window.vatFilingFailure = { show: showFailure, isRefusedByHmrc, refusalStatus };
+window.vatFilingFailure = { show: showFailure, isKnownNotFiled, notKnownStatus, refusalStatus };
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => addBoxDetail(document));
 else addBoxDetail(document);

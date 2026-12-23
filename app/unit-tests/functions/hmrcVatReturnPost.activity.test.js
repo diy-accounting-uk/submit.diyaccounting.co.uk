@@ -355,7 +355,7 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
     // No email on the token here (the case a token carries no email claim at all), so the
     // requestId prefix is the only signal resolveActorClass() has to go on.
     const noEmailAuthorizer = buildAuthorizerContext("test-sub", "test", "");
-    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1" }, noEmailAuthorizer));
+    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1", "x-initial-request": "true" }, noEmailAuthorizer));
 
     const receipts = await storedReceiptItems();
     expect(receipts).toHaveLength(1);
@@ -366,7 +366,7 @@ describe("hmrcVatReturnPost activity events and business metrics", () => {
     mockHmrcError(mockFetch, 503, { code: "SERVICE_UNAVAILABLE", message: "Service temporarily unavailable" });
 
     const noEmailAuthorizer = buildAuthorizerContext("test-sub", "test", "");
-    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1" }, noEmailAuthorizer));
+    await hmrcVatReturnPostHandler(buildSubmissionEvent({ "x-request-id": "test_run-1", "x-initial-request": "true" }, noEmailAuthorizer));
 
     expect(failureEventsWithCategory("hmrc-rejected")[0][0].actor).toBe("test-user");
     expect(metricCalls("VatSubmissionFailure")[0][0].dimensions).toEqual({ Actor: "test-user" });

@@ -4779,7 +4779,7 @@ window.WELSH_TEXT = {
   "vat-submit.error-prefix": "Gwall:",
   "vat-submit.failure-sent-refused": "Ni dderbyniodd CThEF y Ffurflen. Ni chafodd dim ei ffeilio.",
   "vat-submit.failure-sent-unknown":
-    "Ni chafodd Submit ateb CThEF, felly ni all ddweud a oes gan CThEF y Ffurflen. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.",
+    "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.",
   "vat-submit.get-day-pass": "Cael tocyn diwrnod",
   "vat-submit.hmrc-owes-you": "Mae {amount} yn ddyledus i chi gan CThEF.",
   "vat-submit.narrate-checking": "Wrthi’n gwirio eich atebion...",
@@ -4790,6 +4790,8 @@ window.WELSH_TEXT = {
   "vat-submit.net-valid": "Mae’n rhaid i’r TAW net sy’n ddyledus fod yn rhif dilys",
   "vat-submit.no-open-periods": "Nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn. Nodwch y dyddiadau isod.",
   "vat-submit.no-tokens": "Dim credydau (tokens) ar ôl.",
+  "vat-submit.outcome-not-known": "Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF",
+  "vat-submit.outcome-not-known-cause": "Nid yw ateb CThEF wedi cyrraedd Submit.",
   "vat-submit.pass-needed-cause":
     "Nid oes dim wedi’i anfon at CThEF. Nid oes gan eich cyfrif docyn na Bundle sy’n gadael i chi gyflwyno Ffurflen TAW.",
   "vat-submit.pass-needed-title": "Mae angen tocyn arnoch i gyflwyno Ffurflen TAW",
@@ -4808,6 +4810,10 @@ window.WELSH_TEXT = {
   "vat-submit.receipt-box-7": "Blwch 7: Cyfanswm y pryniannau, heb gynnwys TAW",
   "vat-submit.receipt-box-8": "Blwch 8: Nwyddau a anfonwyd i’r UE",
   "vat-submit.receipt-box-9": "Blwch 9: Caffaeliadau o’r UE",
+  "vat-submit.receipt-missing":
+    "Mae eich Ffurflen gan CThEF, ond ni allai Submit gadw’r dderbynneb. Argraffwch y dudalen hon neu ysgrifennwch rif bwndel y ffurflen.",
+  "vat-submit.receipt-missing-no-reference":
+    "Mae eich Ffurflen gan CThEF, ond ni chyrhaeddodd rhif bwndel y ffurflen Submit, felly nid oes derbynneb. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF y Ffurflen.",
   "vat-submit.see-this-receipt": "Gweld y dderbynneb hon",
   "vat-submit.status-sandbox": "Statws: amgylchedd prawf (sandbox).",
   "vat-submit.status-sandbox-text":
@@ -4879,6 +4885,7 @@ window.WELSH_TEXT = {
   "vat.failure-box-5": "Ni dderbyniodd CThEF flwch 5: rhaid iddo fod y gwahaniaeth rhwng blychau 3 a 4.",
   "vat.failure-duplicate":
     "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod. Mae eich derbynneb ar y dudalen derbynebau. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
+  "vat.failure-in-progress": "Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Bydd ei derbynneb ar y dudalen derbynebau.",
   "vat.failure-insolvent": "Nid yw CThEF yn derbyn Ffurflen ar-lein gan fasnachwr y mae’n ei restru’n fethdalwr. Cysylltwch â CThEF.",
   "vat.failure-not-authorised":
     "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
@@ -5119,6 +5126,7 @@ window.WELSH_TEXT = {
   "widget.failure-insolvent": "Ni fydd CThEF yn rhyddhau cofnodion masnachwr y mae’n ei restru fel ansolfent.",
   "widget.failure-no-bundle": "Nid oes gan eich cyfrif Bundle sy’n caniatáu hyn.",
   "widget.failure-no-tokens": "Nid oes gennych gredydau (tokens) ar ôl.",
+  "widget.failure-not-answered": "Nid yw {service} wedi ateb eto.",
   "widget.failure-not-found": "Nid oes dim yma ar gyfer y manylion hyn.",
   "widget.failure-refused": "Gwrthodwyd y cais.",
   "widget.failure-server": "Nid oedd modd cwblhau’r cais.",
@@ -5137,6 +5145,7 @@ window.WELSH_TEXT = {
   "widget.hmrc-auth-failed": "Methodd y mewngofnodi: {reason}",
   "widget.hmrc-auth-redirecting": "Yn eich anfon i CThEF i fewngofnodi yn {url}...",
   "widget.hmrc-auth-starting": "Yn dechrau mewngofnodi gyda CThEF...",
+  "widget.hmrc-not-answered": "Nid yw CThEF wedi ateb eto.",
   "widget.hmrc-scope-insufficient":
     "Nid yw’ch awdurdodiad CThEF yn cynnwys y caniatâd sydd ei angen. Rhowch gynnig arall arni i awdurdodi eto.",
   "widget.money-check-negative": "Ni all y swm fod yn negyddol. Gwiriwch: {labels}.",
@@ -5146,6 +5155,7 @@ window.WELSH_TEXT = {
   "widget.money-pounds-pence": "Nodwch swm mewn punnoedd a cheiniogau, fel £600 neu £193.54. Gwiriwch {label}.",
   "widget.money-whole-pounds": "Nodwch swm mewn punnoedd cyfan, fel £600 neu £1,200. Gwiriwch {label}.",
   "widget.no": "Na",
+  "widget.not-answered": "Nid yw’r ateb wedi dod yn ôl eto.",
   "widget.pass-needed-cause-companies-house":
     "Nid oes dim wedi’i anfon at Dŷ’r Cwmnïau. Nid oes gan eich cyfrif docyn na Bundle sy’n caniatáu hyn.",
   "widget.pass-needed-cause-hmrc": "Nid oes dim wedi’i anfon at CThEF. Nid oes gan eich cyfrif docyn na Bundle sy’n caniatáu hyn.",

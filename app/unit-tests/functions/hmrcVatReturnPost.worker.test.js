@@ -101,6 +101,15 @@ async function asyncTableUpdateCalls(requestId) {
     .map((call) => call[0]);
 }
 
+// The write that finishes a request, after the ones that keep the filing's progress.
+async function completedUpdate(requestId) {
+  const updates = await asyncTableUpdateCalls(requestId);
+  const completed = updates.filter((update) => update.input.ExpressionAttributeValues[":status"] === "completed");
+  expect(completed).toHaveLength(1);
+  expect(updates.at(-1)).toBe(completed[0]);
+  return completed[0];
+}
+
 async function receiptPutCalls() {
   const lib = await import("@aws-sdk/lib-dynamodb");
   return mockSend.mock.calls
@@ -139,11 +148,9 @@ describe("hmrcVatReturnPost workerHandler", () => {
     expect(receipts[0].input.Item.receipt.formBundleNumber).toBe("123456789012");
     expect(receipts[0].input.Item.receipt.vrn).toBe("111222333");
 
-    const completedUpdates = await asyncTableUpdateCalls(requestId);
-    expect(completedUpdates).toHaveLength(1);
-    expect(completedUpdates[0].input.ExpressionAttributeValues[":status"]).toBe("completed");
-    expect(completedUpdates[0].input.ExpressionAttributeValues[":data"].hmrcResponse.ok).toBe(true);
-    expect(completedUpdates[0].input.ExpressionAttributeValues[":data"].receiptId).toBeDefined();
+    const stored = (await completedUpdate(requestId)).input.ExpressionAttributeValues[":data"];
+    expect(stored.hmrcResponse.ok).toBe(true);
+    expect(stored.receiptId).toBeDefined();
 
     expect(mockRequestCustomerEmail).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -207,7 +214,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
       const closes = mockSend.mock.calls.map(([cmd]) => cmd).filter((cmd) => cmd instanceof MockUpdateCommand && onDueList(cmd));
       expect(closes).toHaveLength(1);
       expect(closes[0].input.Key.sk).toBe(OPEN_ROW.sk);
-      const completedCommand = (await asyncTableUpdateCalls(requestId))[0];
+      const completedCommand = await completedUpdate(requestId);
       expect(await invocationOrderOf(completedCommand)).toBeLessThan(await invocationOrderOf(closes[0]));
     });
 
@@ -216,7 +223,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
       await hmrcVatReturnPostWorker({ Records: [buildSubmissionRecord({ requestId })] });
 
       expect(mockSend.mock.calls.map(([cmd]) => cmd).filter(onDueList)).toHaveLength(0);
-      expect((await asyncTableUpdateCalls(requestId))[0].input.ExpressionAttributeValues[":status"]).toBe("completed");
+      await completedUpdate(requestId);
       expect(await receiptPutCalls()).toHaveLength(1);
     });
 
@@ -233,7 +240,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
         Records: [buildSubmissionRecord({ requestId, payloadOverrides: { periodEnd: "2026-09-30" } })],
       });
 
-      expect((await asyncTableUpdateCalls(requestId))[0].input.ExpressionAttributeValues[":status"]).toBe("completed");
+      await completedUpdate(requestId);
       expect(await receiptPutCalls()).toHaveLength(1);
     });
   });
@@ -245,7 +252,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
     await hmrcVatReturnPostWorker({ Records: [buildSubmissionRecord({ requestId })] });
 
     const receiptCommand = (await receiptPutCalls())[0];
-    const completedCommand = (await asyncTableUpdateCalls(requestId))[0];
+    const completedCommand = await completedUpdate(requestId);
     expect(await invocationOrderOf(receiptCommand)).toBeLessThan(await invocationOrderOf(completedCommand));
   });
 
@@ -267,6 +274,37 @@ describe("hmrcVatReturnPost workerHandler", () => {
     // A retried message must not be left recorded as finished - the next delivery attempt
     // has to run the submission again, not find a stale terminal state.
     expect(await asyncTableUpdateCalls(requestId)).toHaveLength(0);
+  });
+
+  test("stores HMRC's last answer when HMRC cannot take the return on any try, records one failure and gives back the lock", async () => {
+    vi.stubEnv("SQS_MAX_RECEIVE_COUNT", "3");
+    const requestId = "worker-test-last-receive";
+    const receive = (count) => {
+      mockHmrcError(mockFetch, 503, { code: "SERVICE_UNAVAILABLE", message: "Service temporarily unavailable" });
+      const message = { ...buildSubmissionRecord({ requestId }), attributes: { ApproximateReceiveCount: String(count) } };
+      return hmrcVatReturnPostWorker({ Records: [message] });
+    };
+    try {
+      for (const count of [1, 2]) {
+        await expect(receive(count)).resolves.toEqual({ batchItemFailures: [{ itemIdentifier: "msg-1" }] });
+      }
+      expect(mockPublishActivityFailureEvent).not.toHaveBeenCalled();
+      expect(await asyncTableUpdateCalls(requestId)).toHaveLength(0);
+
+      await expect(receive(3)).rejects.toThrow("HMRC temporary error 503");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    const updates = await asyncTableUpdateCalls(requestId);
+    expect(updates).toHaveLength(1);
+    expect(updates[0].input.ExpressionAttributeValues[":status"]).toBe("failed");
+    expect(updates[0].input.ExpressionAttributeValues[":data"]).toMatchObject({
+      hmrcResponse: { ok: false, status: 503 },
+      hmrcResponseBody: { code: "SERVICE_UNAVAILABLE" },
+    });
+    expect(mockPublishActivityFailureEvent).toHaveBeenCalledTimes(1);
+    expect(mockPublishActivityFailureEvent.mock.calls[0][0]).toMatchObject({ failure: "hmrc-rejected", detail: { hmrcStatus: 503 } });
+    expect(await asyncTableUpdateCalls("lock#111222333#18A2")).toHaveLength(1);
   });
 
   test("does not re-throw a terminal HMRC rejection, and records it as completed rather than retrying", async () => {
@@ -308,9 +346,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
     await expect(hmrcVatReturnPostWorker({ Records: [malformed, clean] })).resolves.toBeUndefined();
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    const updates = await asyncTableUpdateCalls(requestId);
-    expect(updates).toHaveLength(1);
-    expect(updates[0].input.ExpressionAttributeValues[":status"]).toBe("completed");
+    await completedUpdate(requestId);
   });
 
   test("a record whose body is not JSON is re-thrown for SQS redelivery instead of being silently dropped", async () => {
