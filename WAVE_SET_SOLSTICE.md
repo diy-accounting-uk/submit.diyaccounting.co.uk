@@ -163,6 +163,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 - Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. TD66 reaches every suite that calls HMRC, so W1 runs them all.
 - The submit set branch, on the laptop: the docker build; then the proxy suites `submitVatBehaviour`, `fileMicroEntityAccountsBehaviour` and `postVatReturnBehaviour`, one at a time.
 - The templates: `excel.sh --sweep` on each changed workbook before the spreadsheets push. It closes every open workbook, so the operator hears of it first.
+- `app/lib/provenance-data.js` is stamped from git history, which a worker's shallow clone does not hold: before the spreadsheets push, run `node scripts/build-provenance-data.mjs` on the laptop on the set's head and commit what it changes.
 - `diya-gl-embedded` runs against Submit's `main`, because spreadsheets reaches prod some hours before Submit does: every change must work with the Submit that is live then.
 
 ## The push
