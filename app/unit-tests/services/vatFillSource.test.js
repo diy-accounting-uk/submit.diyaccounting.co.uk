@@ -79,10 +79,34 @@ describe("validatedVatFillSource", () => {
         "the figures for 1 October 2025 to 31 December 2025, but the return is for 1 January 2026 to 31 March 2026",
       );
     }
-    for (const other of [{ periodStart: "2025-12-01" }, { periodEnd: "2026-04-30" }]) {
+    for (const other of [
+      { periodStart: "2025-12-01" },
+      { periodEnd: "2026-04-30" },
+      { periodStart: "2026-01-05" },
+      { periodEnd: "2026-03-27" },
+    ]) {
       const errors = [];
       expect(validatedVatFillSource({ route: "spreadsheet", ...PERIOD, ...other }, errors, PERIOD)).toBeNull();
       expect(errors).toHaveLength(1);
+    }
+  });
+
+  test("takes a link's figures with no lines within three days of the return's dates, and no other figures", () => {
+    for (const near of [{ periodStart: "2026-01-04" }, { periodStart: "2025-12-29" }, { periodEnd: "2026-04-03" }]) {
+      const errors = [];
+      const fillSource = { route: "mcp-link", figuresOnly: true, ...PERIOD, ...near };
+      expect(validatedVatFillSource(fillSource, errors, PERIOD)).toEqual(fillSource);
+      expect(errors).toEqual([]);
+      for (const route of VAT_FILL_ROUTES) {
+        const refused = [];
+        expect(validatedVatFillSource({ route, ...PERIOD, ...near }, refused, PERIOD)).toBeNull();
+        expect(refused).toHaveLength(1);
+      }
+    }
+    for (const route of ["spreadsheet", "own-spreadsheet"]) {
+      const refused = [];
+      expect(validatedVatFillSource({ route, figuresOnly: true, ...PERIOD }, refused, PERIOD)).toBeNull();
+      expect(refused).toEqual(["Invalid fillSource.figuresOnly"]);
     }
   });
 

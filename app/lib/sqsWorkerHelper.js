@@ -17,8 +17,7 @@ import { validateEnv } from "./env.js";
 import { context } from "./logger.js";
 import { initializeSalt } from "../services/subHasher.js";
 import { warmOperators } from "./operators.js";
-import * as asyncApiServices from "../services/asyncApiServices.js";
-import { AcceptedFilingError, closeFiling, filingMayBeWithHmrc, openFiling, sendFiling } from "../services/hmrcFiling.js";
+import { AcceptedFilingError, closeFiling, openFiling } from "../services/hmrcFiling.js";
 
 /** HMRC's statuses that say it could not take the request now, and that a worker's queue tries again. */
 const HMRC_TEMPORARY_STATUSES = [429, 503, 504];
@@ -92,47 +91,19 @@ function receiveCountOf(record) {
   return Number.parseInt(record.attributes?.ApproximateReceiveCount ?? "", 10);
 }
 
-/**
- * One filing's message in a worker: send it (or go on from an earlier delivery's acceptance), keep the
- * receipt and store the result that a poll reads. For a worker with options.filingTableName.
- *
- * @param {Object} params
- * @param {string} params.asyncRequestsTableName
- * @param {string} params.requestId
- * @param {string} params.userSub
- * @param {Function} params.send - as sendFiling takes it
- * @returns {Promise<object>} the stored result: HMRC's refusal, or its acceptance
- */
-export async function processFiling({ asyncRequestsTableName, requestId, userSub, send }) {
-  const result = await sendFiling({ send, isRetryable: isRetryableError });
-  const { ok, status } = result.hmrcResponse;
-  if (!ok && isRetriedByQueue(status)) {
-    // After a try with no answer, HMRC's "not now" does not say that HMRC has nothing.
-    if (filingMayBeWithHmrc()) throw new Error(`HMRC temporary error ${status} after a try with no answer`);
-    throw new HmrcTemporaryError(result);
-  }
-  try {
-    await asyncApiServices.complete({ asyncRequestsTableName, requestId, userSub, result });
-  } catch (error) {
-    throw ok ? new AcceptedFilingError(error) : error;
-  }
-  return result;
-}
-
 function openFilingOf(record, { userId, requestId, filingTableName, maxReceiveCount }) {
   const receiveCount = receiveCountOf(record);
   return openFiling({
     userId,
     requestId,
     tableName: filingTableName,
-    isRetry: receiveCount > 1,
     isLastTry: Boolean(maxReceiveCount) && receiveCount >= maxReceiveCount,
   });
 }
 
 // Returns when the record goes back to the queue as a batch item failure. Throws the error when the
-// queue does not take one, and on the last receive, after onTerminalError has stored the failure.
-async function handBackOrThrow(error, { record, maxReceiveCount, logger, onTerminalError, ids }) {
+// queue does not take one, and on the last receive, after storeFailure, when there is one, has stored the failure.
+async function handBackOrThrow(error, { record, maxReceiveCount, logger, storeFailure, ids }) {
   const { requestId } = ids;
   if (!maxReceiveCount) {
     logger.warn({ message: "Transient error in worker, re-throwing for SQS retry", error: error.message, requestId });
@@ -150,7 +121,7 @@ async function handBackOrThrow(error, { record, maxReceiveCount, logger, onTermi
   }
   logger.error({ message: "Transient error on the record's last receive, re-throwing", ...logged, receiveCount });
   // An accepted filing is no failure: its request keeps what is known, and a poll gets no wrong answer.
-  if (!(error instanceof AcceptedFilingError)) await onTerminalError(error, ids);
+  if (!(error instanceof AcceptedFilingError)) await storeFailure?.(error, ids);
   throw error;
 }
 
@@ -202,6 +173,8 @@ export async function processSqsRecords(
     let traceparent;
     let correlationId;
     let payload;
+    // An error before a filing is opened says nothing about the filing, so it is never stored over what is known.
+    let filingUnopened = Boolean(filingTableName);
     try {
       let body;
       try {
@@ -249,6 +222,7 @@ export async function processSqsRecords(
         logger.info({ message: "An earlier delivery finished this filing", requestId, messageId: record.messageId });
         continue;
       }
+      filingUnopened = false;
 
       await processRecord(body.payload, { userId, requestId, traceparent, correlationId });
     } catch (error) {
@@ -269,9 +243,10 @@ export async function processSqsRecords(
         throw error;
       }
 
-      if (isRetryableError(error)) {
+      if (filingUnopened || isRetryableError(error)) {
         const ids = { userId, requestId, traceparent, correlationId, payload };
-        await handBackOrThrow(error, { record, maxReceiveCount, logger, onTerminalError, ids });
+        const storeFailure = filingUnopened ? undefined : onTerminalError;
+        await handBackOrThrow(error, { record, maxReceiveCount, logger, storeFailure, ids });
         batchItemFailures.push({ itemIdentifier: record.messageId });
         continue;
       }

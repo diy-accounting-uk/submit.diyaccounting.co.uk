@@ -51,8 +51,9 @@ const STORED_RETURN = {
 };
 
 // The real page with the API answered here. Returns the requests that would reach HMRC.
-async function openSubmitVat(page, { bundles = [], obligation, returnAnswer, session = {} } = {}) {
+async function openSubmitVat(page, { bundles = [], obligation, returnAnswer, pollAnswers, session = {} } = {}) {
   const hmrcRequests = [];
+  let returnCalls = 0;
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "localhost") {
@@ -68,11 +69,16 @@ async function openSubmitVat(page, { bundles = [], obligation, returnAnswer, ses
       }
       if (url.pathname === "/api/v1/hmrc/vat/return") {
         hmrcRequests.push(`${route.request().method()} ${url.pathname}`);
-        answer = returnAnswer || answer;
+        answer = pollAnswers ? pollAnswers[Math.min(returnCalls++, pollAnswers.length - 1)] : returnAnswer || answer;
         // HMRC takes a moment to file, which is when a second press lands.
         await new Promise((resolve) => setTimeout(resolve, 600));
       }
-      await route.fulfill({ status: answer.status, contentType: "application/json", body: JSON.stringify(answer.body) });
+      await route.fulfill({
+        status: answer.status,
+        contentType: "application/json",
+        headers: answer.headers,
+        body: JSON.stringify(answer.body),
+      });
       return;
     }
     const filePath = path.join(PUBLIC_ROOT, decodeURIComponent(url.pathname));
@@ -281,6 +287,23 @@ test.describe("VAT return that did not go through", () => {
     await page.clock.setFixedTime(new Date("2026-11-27T12:00:00Z"));
   });
 
+  const TAKEN = { status: 202, headers: { "x-request-id": "request-1" }, body: { message: "Request accepted for processing" } };
+  const HMRC_FAULT = "HMRC answered with a fault of its own, so it is not known whether it has the return.";
+
+  async function expectAlreadyFiled({ status, panel }) {
+    await expect(status).toContainText("HMRC already has a return for this period");
+    await expect(status.getByRole("link", { name: "See your VAT obligations" })).toBeVisible();
+    await expect(panel.locator('[data-part="sent"]')).toHaveText(
+      "HMRC already has a return for this period, and nothing more was filed. Check your receipts and your VAT obligations.",
+    );
+    await expect(panel.getByRole("link", { name: "See your receipts" })).toBeVisible();
+    for (const place of [status, panel]) {
+      for (const words of ["Could not submit", "Nothing was filed", "did not take the return", "does not know yet"]) {
+        await expect(place).not.toContainText(words);
+      }
+    }
+  }
+
   async function submitAndRead(page, returnAnswer) {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
     await fillReturn(page);
@@ -290,7 +313,7 @@ test.describe("VAT return that did not go through", () => {
     return { status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") };
   }
 
-  test("a duplicate return says that it is already submitted, with the receipts as the next step and no bundle to buy", async ({
+  test("a duplicate return says that HMRC already has one, with the receipts and the obligations as the next steps and no bundle to buy", async ({
     page,
   }) => {
     const { status, panel } = await submitAndRead(page, {
@@ -306,11 +329,8 @@ test.describe("VAT return that did not go through", () => {
       },
     });
 
-    await expect(status).toContainText("This VAT return has already been submitted.");
-    await expect(status.getByRole("link", { name: "See your receipts" })).toBeVisible();
+    await expectAlreadyFiled({ status, panel });
     await expect(status).not.toContainText("Connect to HMRC again");
-    await expect(panel).toContainText(REFUSED);
-    await expect(panel).toContainText("HMRC already has a return for this period.");
     await expect(page.locator("body")).not.toContainText("Your account has no bundle");
   });
 
@@ -348,9 +368,9 @@ test.describe("VAT return that did not go through", () => {
     await expect(panel).toContainText("HMRC could not take the request just now. Try again later.");
   });
 
-  for (const [name, body] of [
-    ["a fault at HMRC", { message: "HMRC request failed", hmrcResponseCode: 500 }],
-    ["an answer that never came", { message: "HMRC did not answer in time" }],
+  for (const [name, body, cause, otherCause] of [
+    ["a fault at HMRC", { message: "HMRC request failed", hmrcResponseCode: 500 }, HMRC_FAULT, "This is a fault in Submit"],
+    ["an answer that never came", { message: "HMRC did not answer in time" }, "HMRC's answer has not reached Submit.", HMRC_FAULT],
   ]) {
     test(`${name} says that Submit does not know yet whether HMRC has the return`, async ({ page }) => {
       const { status, panel } = await submitAndRead(page, { status: 500, body });
@@ -359,8 +379,73 @@ test.describe("VAT return that did not go through", () => {
       await expect(status).not.toContainText("Could not submit");
       await expect(panel).toContainText(UNKNOWN);
       await expect(panel).not.toContainText(REFUSED);
+      await expect(status).toContainText(cause);
+      for (const place of [status, panel]) await expect(place).not.toContainText(otherCause);
     });
   }
+
+  const PERIOD_FILED = {
+    status: 409,
+    body: {
+      message: "The VAT period 1 July 2026 to 30 September 2026 has already been submitted to HMRC.",
+      reason: "obligation_already_fulfilled",
+      userMessage: "The VAT period 1 July 2026 to 30 September 2026 has already been submitted to HMRC, so it cannot be submitted again.",
+      actionAdvice: "To change a submitted return, contact HMRC.",
+    },
+  };
+
+  test("a reload during the wait, after HMRC took the return, never says that nothing was filed", async ({ page }) => {
+    const returnAnswer = { ...TAKEN };
+    const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer, session: grantSession() });
+    await fillReturn(page);
+    await page.locator("#submitBtn").click();
+    await expect.poll(() => hmrcRequests.filter((request) => request.startsWith("POST")).length).toBeGreaterThan(0);
+    page.once("framenavigated", () => Object.assign(returnAnswer, PERIOD_FILED));
+    await page.reload({ waitUntil: "load" });
+    await expectAlreadyFiled({ status: page.locator("#statusMessagesContainer"), panel: page.locator("#failureDetail") });
+    await expect(page.locator("#receiptDisplay")).toBeHidden();
+  });
+
+  test("a second press after an outcome that is not known says that HMRC already has a return", async ({ page }) => {
+    const pollAnswers = [{ status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } }, PERIOD_FILED];
+    await openSubmitVat(page, { bundles: HELD_DAY_PASS, pollAnswers, session: grantSession() });
+    await fillReturn(page);
+    await page.locator("#submitBtn").click();
+    const panel = page.locator("#failureDetail");
+    await expect(panel).toContainText(UNKNOWN);
+    // An outcome that is not known drops the HMRC sign-in, so the second press needs one again.
+    await page.evaluate((session) => Object.entries(session).forEach(([key, value]) => sessionStorage.setItem(key, value)), grantSession());
+    await page.locator("#submitBtn").click();
+    await expectAlreadyFiled({ status: page.locator("#statusMessagesContainer"), panel });
+  });
+
+  for (const [name, refusedPoll] of [
+    ["the HMRC grant is no longer held", { status: 400, body: { message: "Invalid access token provided" } }],
+    ["the pass ended", { status: 403, body: { message: "Forbidden: bundle entitlement", code: "BUNDLE_ENTITLEMENT_REQUIRED" } }],
+  ]) {
+    test(`a poll refused because ${name} says that Submit does not know yet, never that nothing was sent`, async ({ page }) => {
+      await openSubmitVat(page, { bundles: HELD_DAY_PASS, pollAnswers: [TAKEN, refusedPoll], session: grantSession() });
+      await fillReturn(page);
+      await page.locator("#submitBtn").click();
+      await expect(page.locator("#failureDetail")).toContainText("Submit does not know yet whether HMRC has the return.");
+      const statusMessages = page.locator("#statusMessagesContainer");
+      await expect(statusMessages).toContainText("Submit does not know yet whether HMRC has your VAT return");
+      for (const words of ["Nothing was filed", "Nothing has been sent", "refused before anything was sent", "You cannot use this yet"]) {
+        await expect(page.locator("body")).not.toContainText(words);
+      }
+      await expect(page.locator("#receiptDisplay")).toBeHidden();
+    });
+  }
+
+  test("a poll that the gateway answers with 429 is asked again, and the receipt shows", async ({ page }) => {
+    const pollAnswers = [TAKEN, { status: 429, body: { message: "Too Many Requests" } }, FILED];
+    const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, pollAnswers, session: grantSession() });
+    await fillReturn(page);
+    await page.locator("#submitBtn").click();
+    await expect(page.locator("#receiptDisplay")).toContainText("123456789012", { timeout: 15000 });
+    expect(hmrcRequests.filter((request) => request.startsWith("POST"))).toHaveLength(3);
+    await expect(page.locator("#failureDetail")).toHaveCount(0);
+  });
 
   test("a return already on its way says so, and does not say that nothing was filed", async ({ page }) => {
     const { panel } = await submitAndRead(page, {

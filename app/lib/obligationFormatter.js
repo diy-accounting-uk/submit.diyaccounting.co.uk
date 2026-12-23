@@ -119,6 +119,19 @@ function daysApart(oneIsoDay, otherIsoDay) {
   return Math.abs(Date.parse(`${oneIsoDay}T00:00:00Z`) - Date.parse(`${otherIsoDay}T00:00:00Z`)) / MS_PER_DAY;
 }
 
+/**
+ * Whether a period is the other one, within the drift that the obligation match allows on each boundary.
+ * @param {{periodStart: string, periodEnd: string}} one - ISO dates
+ * @param {{periodStart: string, periodEnd: string}} other - ISO dates
+ * @returns {boolean}
+ */
+export function isSamePeriodWithinTolerance(one, other) {
+  return (
+    daysApart(one.periodStart, other.periodStart) <= OBLIGATION_DATE_TOLERANCE_DAYS &&
+    daysApart(one.periodEnd, other.periodEnd) <= OBLIGATION_DATE_TOLERANCE_DAYS
+  );
+}
+
 function shiftIsoDay(isoDay, days) {
   return new Date(Date.parse(`${isoDay}T00:00:00Z`) + days * MS_PER_DAY).toISOString().slice(0, 10);
 }

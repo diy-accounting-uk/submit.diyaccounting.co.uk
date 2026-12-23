@@ -88,6 +88,8 @@ async function openVatForm(page, { language = "en", address = "" } = {}) {
   return sent;
 }
 
+const handoffAddress = (handoff) => "#books=" + Buffer.from(JSON.stringify(handoff), "utf8").toString("base64url");
+
 async function enterPeriod(page, { periodStart, periodEnd }) {
   await page.fill("#periodStart", periodStart);
   await page.fill("#periodEnd", periodEnd);
@@ -252,7 +254,7 @@ test.describe("the period the VAT boxes were filled for", () => {
 
       for (const [index, route] of ["diya-gl-book", "summary-entry", "mcp-link"].entries()) {
         await page.goto("about:blank");
-        const link = "#books=" + Buffer.from(JSON.stringify({ ...HANDOFF, route, period }), "utf8").toString("base64url");
+        const link = handoffAddress({ ...HANDOFF, route, period });
         await page.goto(`http://localhost:3000/hmrc/vat/submitVat.html${link}`, { waitUntil: "load" });
         await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
         await expect(page.locator("#periodStart")).toHaveValue(periodStart);
@@ -277,6 +279,106 @@ test.describe("the period the VAT boxes were filled for", () => {
     await expect(summary).toContainText("1 October 2025 to 31 December 2025");
     expect(sent).toEqual([]);
   });
+
+  test("a period changed and changed back puts the same figures back, with nothing to load again", async ({ page }) => {
+    const sent = await openVatForm(page);
+    await enterPeriod(page, JANUARY_TO_MARCH);
+    await loadOwnCsv(page);
+    await expect(page.locator("#vatDueSales")).toHaveValue("1200.50");
+    const before = await page.evaluate(() => window.booksImport.vatFillSource());
+
+    for (const otherEnd of ["2026-04-30", ""]) {
+      await page.fill("#periodEnd", otherEnd);
+      await expect(page.locator("#vatBoxes")).toHaveClass(/vat-boxes--empty/);
+      await page.fill("#periodEnd", JANUARY_TO_MARCH.periodEnd);
+      await expect(page.locator("#vatDueSales")).toHaveValue("1200.50");
+      await expect(page.locator("#netVatDue")).toHaveValue("900.25");
+      await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("6002");
+      await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from my-vat.csv.");
+      await expect(page.locator("#vatRoutes")).toBeHidden();
+      expect(await page.evaluate(() => window.booksImport.vatFillSource())).toEqual(before);
+    }
+
+    await pressSubmit(page);
+    await expect(page.locator("#receiptDisplay")).toBeVisible();
+    expect(sent[0]).toMatchObject({ ...JANUARY_TO_MARCH, vatDueSales: 1200.5, netVatDue: 900.25, fillSource: before });
+  });
+
+  for (const [kind, near, own] of [
+    ["starts on 3 January", ["2026-01-03", "2026-03-31"], JANUARY_TO_MARCH],
+    ["ends on 2 April", ["2026-01-01", "2026-04-02"], JANUARY_TO_MARCH],
+    ["starts on 30 March", ["2025-03-30", "2025-06-30"], { periodStart: "2025-04-01", periodEnd: "2025-06-30" }],
+  ]) {
+    test(`a return that ${kind} fills nothing from a quarter's book or own spreadsheet, and says why`, async ({ page }) => {
+      const [periodStart, periodEnd] = near;
+      const day = (isoDate) => page.evaluate((date) => window.longDate.dayText(date), isoDate);
+      const sent = await openVatForm(page);
+      await enterPeriod(page, own);
+      await loadBook(page);
+      await enterPeriod(page, { periodStart, periodEnd });
+      await expect(page.locator("#booksImportStatus")).toContainText("Nothing filled.");
+      const periods = [
+        `${await day(own.periodStart)} to ${await day(own.periodEnd)}`,
+        `${await day(periodStart)} to ${await day(periodEnd)}`,
+      ];
+      await expectEmptied(page, ...periods);
+
+      await enterPeriod(page, own);
+      await expect(page.locator("#vatDueSales")).not.toHaveValue("");
+      await page.locator("#vatChangeSourceButton").click();
+      await loadOwnCsv(page);
+      await expect(page.locator("#vatDueSales")).toHaveValue("1200.50");
+      await enterPeriod(page, { periodStart, periodEnd });
+      await expectEmptied(page, ...periods);
+      await expectNothingSent(page, sent);
+    });
+  }
+
+  for (const [language, texts] of [
+    ["en", ["1 January 2026 to 31 March 2026", "2 January 2026 to 31 March 2026"]],
+    ["cy", ["1 Ionawr 2026 hyd at 31 Mawrth 2026", "2 Ionawr 2026 hyd at 31 Mawrth 2026"]],
+  ]) {
+    test(`a link's figures for dates near the return's name both periods beside the boxes (${language})`, async ({ page }) => {
+      const near = { periodStart: "2026-01-02", periodEnd: "2026-03-31" };
+      const sent = await openVatForm(page, { language, address: handoffAddress({ ...HANDOFF, route: "mcp-link" }) });
+      await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
+      // The live region is in the page before its text, with no room taken, so a screen reader speaks the text.
+      const note = page.locator("#vatPeriodNote");
+      await expect(note).toHaveText("");
+      await expect(note).toHaveAttribute("role", "status");
+      expect(await note.evaluate((region) => [getComputedStyle(region).display, region.hidden, region.offsetHeight])).toEqual([
+        "block",
+        false,
+        0,
+      ]);
+      await enterPeriod(page, near);
+      await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
+      await expect(page.locator("#vatPeriodNote")).toBeVisible();
+      for (const text of texts) await expect(page.locator("#vatPeriodNote")).toContainText(text);
+
+      await page.reload({ waitUntil: "load" });
+      await expect(page.locator("#vatPeriodNote")).toContainText(texts[1]);
+      await pressSubmit(page);
+      await expect(page.locator("#receiptDisplay")).toBeVisible();
+      expect(sent[0]).toMatchObject({ ...near, fillSource: { route: "mcp-link", figuresOnly: true, ...JANUARY_TO_MARCH } });
+    });
+  }
+
+  for (const [language, words] of [
+    ["en", "do not say which VAT period they are for. The boxes are empty: load your records again."],
+    ["cy", "llwythwch eich cofnodion eto."],
+  ]) {
+    test(`a draft whose figures name no period opens empty and says why (${language})`, async ({ page }) => {
+      await page.addInitScript((draft) => sessionStorage.setItem("vat_form_draft", JSON.stringify(draft)), {
+        ...JANUARY_TO_MARCH,
+        vatDueSales: "1200.50",
+        _fill: { source: { route: "own-spreadsheet", fileName: "my-vat.csv" }, cells: {} },
+      });
+      await openVatForm(page, { language });
+      await expectEmptied(page, words);
+      await expect(page.locator("#periodEnd")).toHaveValue(JANUARY_TO_MARCH.periodEnd);
+    });
+  }
 
   test("a blank date empties the boxes, and the message follows the period to the end of the typing", async ({ page }) => {
     await openVatForm(page);

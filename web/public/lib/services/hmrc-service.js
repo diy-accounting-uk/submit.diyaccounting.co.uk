@@ -2139,12 +2139,11 @@ if (typeof window !== "undefined") {
  * @param {object} responseJson
  */
 export function hmrcRequestFailure(message, response, responseJson) {
-  const error = new Error(message);
+  const error = Object.assign(new Error(message), { body: responseJson, afterAccepted: response.answersPoll === true });
   error.status = response.status;
   error.service = "hmrc";
   error.code = hmrcErrorOf(responseJson?.responseBody)?.code || responseJson?.code || "";
   error.reason = responseJson?.reason || responseJson?.error?.code;
-  error.body = responseJson;
   const requestId = response.headers?.get?.("x-request-id");
   if (requestId) error.requestId = requestId;
   return error;

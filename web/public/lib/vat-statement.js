@@ -232,6 +232,12 @@ export function showEmpty() {
   detail.hidden = true;
 }
 
+/** Says beside the boxes that their figures' dates are not the return's, or nothing when text is empty. */
+export function showPeriodNote(text) {
+  const note = document.getElementById("vatPeriodNote");
+  if (note.textContent !== text) note.textContent = text;
+}
+
 /** Shows the boxes empty after a change of period, with the line that names the period they were filled for and the form's. */
 export function showEmptied(message) {
   showEmpty();

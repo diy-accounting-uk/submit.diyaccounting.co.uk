@@ -51,7 +51,7 @@ function getHeader(headers, name) {
 }
 import { getHmrcErrorMessage, extractHmrcErrorCode } from "../lib/hmrcValidation.js";
 import { loggedQueryOf, loggedUrlOf } from "../lib/loggedPath.js";
-import { keepFilingUnanswered, keptFilingAnswer, settleFilingAnswer } from "./hmrcFiling.js";
+import { keptFilingAnswer, markFilingSent, settleFilingAnswer, settleFilingSendError } from "./hmrcFiling.js";
 
 const logger = createLogger({ source: "app/services/hmrcApi.js" });
 
@@ -694,6 +694,7 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
 
   const kept = keptFilingAnswer(method, hmrcRequestUrl);
   if (kept) return kept;
+  await markFilingSent(method, hmrcRequestUrl);
 
   let duration;
   const controller = new AbortController();
@@ -704,7 +705,7 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
     hmrcResponse = await sendToHmrc(hmrcRequestUrl, { ...httpRequest, signal: controller.signal });
     duration = Date.now() - startTime;
   } catch (error) {
-    await keepFilingUnanswered();
+    await settleFilingSendError({ method, url: hmrcRequestUrl, error });
     await auditHmrcRequest(auditForUserSub, {
       url: hmrcRequestUrl,
       httpRequest,

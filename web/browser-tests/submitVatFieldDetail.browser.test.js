@@ -210,7 +210,11 @@ test.describe("VAT return stages and failure panel", () => {
         {
           status: 400,
           delayMs: 1500,
-          body: { message: "HMRC rejected the return", responseBody: { code: "VAT_TOTAL_VALUE", message: "Total VAT due is wrong" } },
+          body: {
+            message: "HMRC rejected the return",
+            hmrcResponseCode: 400,
+            responseBody: { code: "VAT_TOTAL_VALUE", message: "Total VAT due is wrong" },
+          },
         },
       ],
     });

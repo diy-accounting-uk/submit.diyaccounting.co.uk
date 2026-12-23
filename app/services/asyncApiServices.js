@@ -12,6 +12,7 @@ import {
   http500ServerErrorResponse,
   http504GatewayTimeoutResponse,
 } from "../lib/httpResponseHelper.js";
+import { ANSWER_NOT_RECEIVED } from "./hmrcFiling.js";
 
 const logger = createLogger({ source: "app/services/asyncApiServices.js" });
 
@@ -99,9 +100,6 @@ export function storedFailureAnswer({ error, request, requestId, responseHeaders
   }
   return null;
 }
-
-/** The code of an answer that says a request's outcome is not known. */
-const ANSWER_NOT_RECEIVED = "ANSWER_NOT_RECEIVED";
 
 /**
  * Whether a call asks for the answer of a request made before it: it names a request and does not say
@@ -370,6 +368,7 @@ export async function error({ asyncRequestsTableName, requestId, userSub, error 
     : {
         message: error.message || error,
         statusCode: error.statusCode || 500,
+        ...(error.answerCode ? { code: error.answerCode } : {}),
         ...(error.data ? { data: error.data } : {}),
       };
   await putAsyncRequest(userSub, requestId, "failed", errorData, asyncRequestsTableName);

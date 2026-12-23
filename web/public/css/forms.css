@@ -618,6 +618,18 @@ details.form-fold > summary > h4.form-fold__title {
   background: var(--c-paper);
 }
 
+/* The note is a live region, so it stays in the page while it is empty and then takes no room. */
+.vat-period-note {
+  margin: 0;
+}
+
+.vat-period-note:not(:empty) {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--c-records);
+  background: var(--c-paper);
+}
+
 .vat-loaded__line {
   flex: 1 1 16rem;
   min-width: 0;

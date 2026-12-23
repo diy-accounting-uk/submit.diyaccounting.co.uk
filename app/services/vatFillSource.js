@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
+import { isSamePeriodWithinTolerance } from "../lib/obligationFormatter.js";
+
 // How the nine boxes of a VAT return were filled on the form: the route, and the file, engine version,
 // period, and DIYA-GL book id and product where the route has them. The VAT form sends it with the return; the
 // receipt and the activity event keep it. The boxes fill only from records: HMRC's VAT Notice 700/22
@@ -37,7 +39,17 @@ const FIELD_CHECKS = {
   periodEnd: (value) => typeof value === "string" && ISO_DATE.test(value),
   bookId: (value) => typeof value === "string" && /^[A-Za-z0-9._-]{1,128}$/.test(value),
   product: (value) => ["se", "ltd", "bst", "taxi"].includes(value),
+  figuresOnly: (value) => value === true,
 };
+// The routes whose figures come by a link, which can carry no lines.
+const LINK_ROUTES = ["diya-gl-book", "summary-entry", "mcp-link"];
+
+// A link's figures that came without their lines may be for dates near the return's, which the form says to the person.
+// Any other figures are recorded for the return's own dates.
+function isForReturnPeriod(fillSource, period) {
+  if (fillSource.periodStart === period.periodStart && fillSource.periodEnd === period.periodEnd) return true;
+  return Boolean(fillSource.figuresOnly) && isSamePeriodWithinTolerance(fillSource, period);
+}
 
 /**
  * The fill source of a VAT return request, checked. Each fault goes to errorMessages and the answer is null.
@@ -63,10 +75,13 @@ export function validatedVatFillSource(fillSource, errorMessages, period) {
     if (!check) faults.push(`Unknown fillSource field '${String(field).slice(0, 40)}'`);
     else if (!check(value) && !(field === "route" && value === "typed")) faults.push(`Invalid fillSource.${field}`);
   }
+  if (faults.length === 0 && fillSource.figuresOnly && !LINK_ROUTES.includes(fillSource.route)) {
+    faults.push("Invalid fillSource.figuresOnly");
+  }
   // A period that is missing or malformed has its own message, on the return or on the fill source.
   if (faults.length === 0 && !(fillSource.periodStart && fillSource.periodEnd)) faults.push(NO_FILL_PERIOD);
   const comparable = faults.length === 0 && ISO_DATE.test(period.periodStart) && ISO_DATE.test(period.periodEnd);
-  if (comparable && (fillSource.periodStart !== period.periodStart || fillSource.periodEnd !== period.periodEnd)) {
+  if (comparable && !isForReturnPeriod(fillSource, period)) {
     faults.push(otherPeriodFillSource(fillSource, period));
   }
   errorMessages.push(...faults);

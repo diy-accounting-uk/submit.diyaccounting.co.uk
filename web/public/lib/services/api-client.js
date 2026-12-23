@@ -88,11 +88,10 @@ export const ANSWER_NOT_RECEIVED = "ANSWER_NOT_RECEIVED";
 
 // A 202 says that the request is still being worked on. It is ok to fetch, so a caller that got the last
 // one would read it as the answer. This answer is an error that says the outcome is not known.
-function answerNotReceived(lastResponse, urlPath) {
+function answerNotReceived(requestId, urlPath) {
   const message = urlPath.startsWith("/api/v1/hmrc/")
     ? siteText("widget.hmrc-not-answered", "HMRC has not answered yet.")
     : siteText("widget.not-answered", "The answer has not come back yet.");
-  const requestId = lastResponse.headers.get("x-request-id");
   const response = new Response(JSON.stringify({ message, code: ANSWER_NOT_RECEIVED }), {
     status: 504,
     headers: { "Content-Type": "application/json", ...(requestId ? { "x-request-id": requestId } : {}) },
@@ -102,13 +101,19 @@ function answerNotReceived(lastResponse, urlPath) {
   return response;
 }
 
+// Marks an answer to a poll: the request was taken before it, so a refusal of the poll says nothing about the request.
+function asPollAnswer(response) {
+  response.answersPoll = true;
+  return response;
+}
+
 /**
  * Helper for polling asynchronous requests (HTTP 202 Accepted)
  * @param {Response} res - Initial response
  * @param {string|Request} input - Fetch input
  * @param {object} init - Fetch init options
  * @param {Headers} currentHeaders - Headers to use for polling
- * @returns {Promise<Response>} Final response: never a 202 but for a caller that stopped the request or
+ * @returns {Promise<Response>} Final response, with answersPoll set: never a 202 but for a caller that stopped the request or
  *   did not wait. When the wait ends first, a 504 whose body has the code ANSWER_NOT_RECEIVED.
  */
 export async function executeAsyncRequestPolling(res, input, init, currentHeaders) {
@@ -151,7 +156,8 @@ export async function executeAsyncRequestPolling(res, input, init, currentHeader
     if (pollCount > 0 && typeof window !== "undefined" && window.dismissStatus) window.dismissStatus(statusRequestId);
   };
 
-  while (res.status === 202) {
+  // The API's gateway answers 429 to a poll that comes too soon, and the request goes on.
+  while (res.status === 202 || res.status === 429) {
     const elapsed = Date.now() - startTime;
     if (init.signal?.aborted) {
       console.log(`aborted async request ${requestDesc} (poll #${pollCount}, elapsed: ${elapsed}ms)`);
@@ -162,7 +168,7 @@ export async function executeAsyncRequestPolling(res, input, init, currentHeader
     if (elapsed > timeoutMs) {
       console.error(`timed out async request ${requestDesc} (poll #${pollCount}, elapsed: ${elapsed}ms, timeout: ${timeoutMs}ms)`);
       dismissPendingStatus();
-      return answerNotReceived(res, urlPath);
+      return asPollAnswer(answerNotReceived(currentHeaders.get("x-request-id"), urlPath));
     }
 
     pollCount++;
@@ -215,7 +221,7 @@ export async function executeAsyncRequestPolling(res, input, init, currentHeader
   } else {
     dismissPendingStatus();
   }
-  return res;
+  return asPollAnswer(res);
 }
 
 /**
@@ -357,6 +363,7 @@ async function authorizedFetchOnce(input, init) {
   }
 
   let second = await fetchWithId(input, { ...init, headers: headers2 });
+  if (lastRequestId) asPollAnswer(second);
 
   if (second.status === 202) {
     const rid = second.headers.get("x-request-id");
@@ -407,6 +414,7 @@ export async function fetchWithIdToken(input, init = {}) {
 
   const executeFetch = async (currentHeaders) => {
     let res = await fetch(input, { ...init, headers: currentHeaders });
+    if (currentHeaders.has("x-request-id") && !currentHeaders.has("x-initial-request")) asPollAnswer(res);
 
     if (res.status === 202) {
       res = await executeAsyncRequestPolling(res, input, init, currentHeaders);

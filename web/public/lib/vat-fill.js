@@ -205,6 +205,8 @@ export async function applyVatHandoff(handoff, page) {
     diyaGlVersion: handoff.packageVersion,
     periodStart: handoff.period.periodStart,
     periodEnd: handoff.period.periodEnd,
+    // No lines came with the figures, so they may go in a return for dates near their own, and the form says so.
+    figuresOnly: book ? undefined : true,
     bookId: keptBookId,
     product,
   });

@@ -17,12 +17,15 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 const seen = vi.hoisted(() => ({
   store: new Map(),
   failingWrites: [],
+  failingReads: [],
+  emails: [],
   receiptErrors: [],
   receipts: [],
   charges: [],
   successes: [],
   failures: [],
   releasedLocks: [],
+  bundleRefusals: [],
 }));
 
 vi.mock("@app/lib/mcpHmrcGrantAccess.js", async (importOriginal) =>
@@ -30,7 +33,10 @@ vi.mock("@app/lib/mcpHmrcGrantAccess.js", async (importOriginal) =>
 );
 vi.mock("@app/services/bundleManagement.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  enforceBundles: vi.fn().mockResolvedValue({ userSub: "user-1", bundleIds: [] }),
+  enforceBundles: vi.fn(async () => {
+    if (seen.bundleRefusals.length > 0) throw seen.bundleRefusals[0];
+    return { userSub: "user-1", bundleIds: [] };
+  }),
 }));
 vi.mock("@app/lib/buildFraudHeaders.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -48,10 +54,11 @@ vi.mock("@app/lib/activityAlert.js", async (importOriginal) => ({
 }));
 vi.mock("@app/services/filedReceipt.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  recordFiledReceipt: async ({ receiptId }) => {
+  recordFiledReceipt: async ({ receiptId, askForEmail }) => {
     const error = seen.receiptErrors.shift();
     if (error) throw error;
     seen.receipts.push(receiptId);
+    await askForEmail(async () => seen.emails.push(receiptId));
   },
 }));
 vi.mock("@app/data/dynamoDbHmrcApiRequestRepository.js", async (importOriginal) => ({
@@ -60,9 +67,13 @@ vi.mock("@app/data/dynamoDbHmrcApiRequestRepository.js", async (importOriginal) 
 }));
 vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  getAsyncRequest: async (userId, requestId) => structuredClone(seen.store.get(requestId) ?? null),
+  getAsyncRequest: async (userId, requestId) => {
+    if (seen.failingReads.length > 0) throw seen.failingReads.shift();
+    return structuredClone(seen.store.get(requestId) ?? null);
+  },
   putAsyncRequest: async (userId, requestId, status, data) => {
-    if (seen.failingWrites[0]?.status === status) throw seen.failingWrites.shift().error;
+    const failing = seen.failingWrites[0];
+    if (failing?.status === status && (!failing.holding || data?.[failing.holding])) throw seen.failingWrites.shift().error;
     seen.store.set(requestId, structuredClone({ status, data }));
   },
   claimSubmissionLock: async () => ({ claimed: true }),
@@ -127,22 +138,26 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     seen.store.set(REQUEST_ID, { status: "processing", data: null });
   });
 
-  async function poll() {
+  async function poll({ headers = {}, body = route.body } = {}) {
     const { ingestHandler } = await import(`../../functions/hmrc/${route.file}.js`);
     const response = await ingestHandler(
-      buildHmrcEvent({ headers: { ...hmrcGrantHeader(), "x-wait-time-ms": "0", "x-request-id": REQUEST_ID }, body: route.body }),
+      buildHmrcEvent({ headers: { ...hmrcGrantHeader(), "x-wait-time-ms": "0", "x-request-id": REQUEST_ID, ...headers }, body }),
     );
     return { status: response.statusCode, body: JSON.parse(response.body) };
   }
 
-  // The queue delivers the message until the worker is done with it, at most as often as it may.
-  async function work() {
+  async function deliver(receive) {
     const { workerHandler } = await import(`../../functions/hmrc/${route.file}.js`);
     const payload = { hmrcAccessToken: "token", govClientHeaders: {}, hmrcAccount: "live", userSub: "user-1", ...route.payload };
     const body = JSON.stringify({ userId: "user-1", requestId: REQUEST_ID, payload });
+    const attributes = { ApproximateReceiveCount: String(receive) };
+    return workerHandler({ Records: [{ messageId: "message-1", body, attributes }] });
+  }
+
+  // The queue delivers the message until the worker is done with it, at most as often as it may.
+  async function work() {
     for (let receive = 1; receive <= MAX_RECEIVES; receive += 1) {
-      const attributes = { ApproximateReceiveCount: String(receive) };
-      const answer = await workerHandler({ Records: [{ messageId: "message-1", body, attributes }] }).catch((error) => error);
+      const answer = await deliver(receive).catch((error) => error);
       if (answer === undefined) return "done";
       if (answer instanceof Error) return "gave up";
     }
@@ -186,7 +201,7 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     hmrcWillAnswer(CONNECTION_LOST(), { status: 503, body: { code: "SERVER_ERROR" } });
     expect(await work()).toBe("gave up");
     const { status, body } = await poll();
-    expect(status).toBe(500);
+    expect({ status, code: body.code }).toEqual({ status: 504, code: "ANSWER_NOT_RECEIVED" });
     expect(body).not.toHaveProperty("hmrcResponseCode");
   });
 
@@ -222,11 +237,15 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     expect(hmrcCalls).toBe(1);
   });
 
-  test("accepted, and the result never stores: a poll never says that it failed", async () => {
+  test("accepted, and the result never stores: a poll says that it is filed, and the receipt email is asked for once", async () => {
     hmrcWillAnswer(route.accepted);
     for (let i = 0; i < MAX_RECEIVES; i += 1) seen.failingWrites.push({ status: "completed", error: failingWith("Throttled") });
     expect(await work()).toBe("gave up");
-    expect((await poll()).status).toBe(202);
+    const answer = await poll();
+    expectFiledOnce(answer);
+    expect(answer.body.receiptId).toBe(seen.receipts[0]);
+    expect(seen.receipts).toHaveLength(1);
+    expect(seen.emails).toHaveLength(1);
     expect(seen.failures).toEqual([]);
     expect(hmrcCalls).toBe(1);
   });
@@ -263,5 +282,128 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
     expect(await poll()).toMatchObject({ status: 504, body: { code: "ANSWER_NOT_RECEIVED" } });
     expect(hmrcCalls).toBe(0);
     expect(seen.store.size).toBe(0);
+  });
+
+  const REFUSED_BUNDLE = () =>
+    failingWith("Forbidden: Activity requires day-guest bundle", { name: "BundleEntitlementError", details: {} });
+  const NOT_KNOWN = { status: 504, body: { code: "ANSWER_NOT_RECEIVED" } };
+
+  describe("a poll reads the stored filing, not the checks of a first call", () => {
+    test.each([
+      ["the pass ended", { refusal: true }],
+      ["the HMRC grant is no longer held", { headers: { "x-mcp-hmrc-grant": "" } }],
+      ["the body does not pass the checks", { body: { ...route.body, periodStart: "not a date" } }],
+      ["the fill names no period", { body: { ...route.body, fillSource: { route: "own-spreadsheet", fileName: "my-vat.csv" } } }],
+      ["the body is empty", { body: {} }],
+    ])("%s: a poll waits, then gives HMRC's acceptance", async (name, { refusal, ...call }) => {
+      if (refusal) seen.bundleRefusals.push(REFUSED_BUNDLE());
+      expect((await poll(call)).status).toBe(202);
+      hmrcWillAnswer(route.accepted);
+      await work();
+      expectFiledOnce(await poll(call));
+    });
+  });
+
+  test.each([
+    ["401", { status: 401, body: { code: "INVALID_CREDENTIALS" } }],
+    ["403", { status: 403, body: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED" } }],
+    ["400", { status: 400, body: { code: "SOME_RULE" } }],
+  ])("no answer, then HMRC refuses the retry with %s: the outcome is not known, and one failure is recorded", async (name, refusal) => {
+    for (const lost of [CONNECTION_LOST(), { status: 504, body: {} }]) {
+      seen.store.set(REQUEST_ID, { status: "processing", data: null });
+      seen.failures.length = 0;
+      hmrcWillAnswer(lost, refusal);
+      await work();
+      const answer = await poll();
+      expect(answer).toMatchObject(NOT_KNOWN);
+      expect(answer.body).not.toHaveProperty("hmrcResponseCode");
+      expect(seen.failures).toEqual([`${route.failureEvent}: hmrc-timeout`]);
+      expect(seen.charges).toEqual([]);
+    }
+  });
+
+  test("HMRC could not take the first try and has one on the retry: somebody else filed, so it is a refusal", async () => {
+    hmrcWillAnswer({ status: 503, body: { code: "SERVER_ERROR" } }, route.alreadyFiled);
+    expect(await work()).toBe("done");
+    expect((await poll()).status).toBe(route.alreadyFiled.status);
+    expect(seen.charges).toEqual([]);
+    expect(seen.successes).toEqual([]);
+  });
+
+  test("the connection never opened and HMRC has one on the retry: it is a refusal", async () => {
+    hmrcWillAnswer(failingWith("getaddrinfo ENOTFOUND", { code: "ENOTFOUND" }), route.alreadyFiled);
+    expect(await work()).toBe("done");
+    expect((await poll()).status).toBe(route.alreadyFiled.status);
+    expect(seen.charges).toEqual([]);
+  });
+
+  test("a worker stopped while it waits for HMRC leaves the mark, and the next try reads it as filed", async () => {
+    let markWhileWaiting;
+    setupFetchMock().mockImplementation(async () => {
+      markWhileWaiting = structuredClone(seen.store.get(REQUEST_ID));
+      return new Response(JSON.stringify(route.accepted.body), { status: route.accepted.status });
+    });
+    await work();
+    expect(markWhileWaiting.data.unanswered).toHaveLength(1);
+
+    seen.charges.length = 0;
+    seen.store.set(REQUEST_ID, markWhileWaiting);
+    setupFetchMock().mockImplementation(
+      async () => new Response(JSON.stringify(route.alreadyFiled.body), { status: route.alreadyFiled.status }),
+    );
+    await work();
+    expect(await poll()).toMatchObject({ status: 200, body: { receiptMissing: true } });
+    expect(seen.charges).toHaveLength(1);
+  });
+
+  test("the mark of a send cannot be stored: nothing goes to HMRC until it can", async () => {
+    hmrcWillAnswer(route.accepted);
+    seen.failingWrites.push({ status: "processing", error: failingWith("Throttled") });
+    await deliver(1);
+    expect(hmrcCalls).toBe(0);
+    expect(await work()).toBe("done");
+    expect(hmrcCalls).toBe(1);
+    expectFiledOnce(await poll());
+  });
+
+  test.each(["acceptance", "outcome", "settled"])(
+    "accepted, the write of the %s fails and the receipt is tried again: one charge, one event and one receipt",
+    async (holding) => {
+      hmrcWillAnswer(route.accepted);
+      seen.failingWrites.push({ status: "processing", holding, error: failingWith("Throttled") });
+      seen.receiptErrors.push(CONNECTION_LOST());
+      expect(await work()).toBe("done");
+      expectFiledOnce(await poll());
+      expect(new Set(seen.receipts).size).toBe(1);
+      expect(seen.emails).toHaveLength(1);
+      expect(hmrcCalls).toBe(1);
+    },
+  );
+
+  test("accepted, and the stored request cannot be read on the last try: the acceptance stays, and a poll gives it", async () => {
+    hmrcWillAnswer(route.accepted);
+    seen.receiptErrors.push(CONNECTION_LOST(), CONNECTION_LOST());
+    await deliver(1);
+    await deliver(2);
+    seen.failingReads.push(failingWith("Throttled"));
+    await expect(deliver(MAX_RECEIVES)).rejects.toThrow("Throttled");
+
+    const answer = await poll();
+    expectFiledOnce(answer);
+    expect(answer.body.receiptMissing).toBe(true);
+    expect(seen.failures).toEqual([]);
+    expect(seen.releasedLocks).toEqual([]);
+  });
+
+  test("a poll in the moment between the acceptance and its receipt waits for the receipt", async () => {
+    hmrcWillAnswer(route.accepted);
+    for (let i = 0; i < MAX_RECEIVES; i += 1) seen.failingWrites.push({ status: "completed", error: failingWith("Throttled") });
+    await work();
+    const stored = seen.store.get(REQUEST_ID);
+    delete stored.data.settled;
+    seen.store.set(REQUEST_ID, { ...stored, updatedAt: new Date().toISOString() });
+    expect((await poll()).status).toBe(202);
+    seen.store.set(REQUEST_ID, { ...stored, updatedAt: new Date(Date.now() - 60_000).toISOString() });
+    expect((await poll()).status).toBe(200);
   });
 });

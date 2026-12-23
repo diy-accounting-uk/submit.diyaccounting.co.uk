@@ -101,6 +101,12 @@ async function asyncTableUpdateCalls(requestId) {
     .map((call) => call[0]);
 }
 
+// The writes that say how a request ended.
+async function finalUpdates(requestId) {
+  const updates = await asyncTableUpdateCalls(requestId);
+  return updates.filter((update) => ["completed", "failed"].includes(update.input.ExpressionAttributeValues[":status"]));
+}
+
 // The write that finishes a request, after the ones that keep the filing's progress.
 async function completedUpdate(requestId) {
   const updates = await asyncTableUpdateCalls(requestId);
@@ -273,7 +279,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
 
     // A retried message must not be left recorded as finished - the next delivery attempt
     // has to run the submission again, not find a stale terminal state.
-    expect(await asyncTableUpdateCalls(requestId)).toHaveLength(0);
+    expect(await finalUpdates(requestId)).toHaveLength(0);
   });
 
   test("stores HMRC's last answer when HMRC cannot take the return on any try, records one failure and gives back the lock", async () => {
@@ -289,13 +295,13 @@ describe("hmrcVatReturnPost workerHandler", () => {
         await expect(receive(count)).resolves.toEqual({ batchItemFailures: [{ itemIdentifier: "msg-1" }] });
       }
       expect(mockPublishActivityFailureEvent).not.toHaveBeenCalled();
-      expect(await asyncTableUpdateCalls(requestId)).toHaveLength(0);
+      expect(await finalUpdates(requestId)).toHaveLength(0);
 
       await expect(receive(3)).rejects.toThrow("HMRC temporary error 503");
     } finally {
       vi.unstubAllEnvs();
     }
-    const updates = await asyncTableUpdateCalls(requestId);
+    const updates = await finalUpdates(requestId);
     expect(updates).toHaveLength(1);
     expect(updates[0].input.ExpressionAttributeValues[":status"]).toBe("failed");
     expect(updates[0].input.ExpressionAttributeValues[":data"]).toMatchObject({
@@ -316,7 +322,7 @@ describe("hmrcVatReturnPost workerHandler", () => {
     const requestId = "worker-test-terminal";
     await expect(hmrcVatReturnPostWorker({ Records: [buildSubmissionRecord({ requestId })] })).resolves.toBeUndefined();
 
-    const updates = await asyncTableUpdateCalls(requestId);
+    const updates = await finalUpdates(requestId);
     expect(updates).toHaveLength(1);
     expect(updates[0].input.ExpressionAttributeValues[":status"]).toBe("completed");
     expect(updates[0].input.ExpressionAttributeValues[":data"].hmrcResponse.ok).toBe(false);

@@ -4757,7 +4757,9 @@ window.WELSH_TEXT = {
   "vat-penalties.status-posted": "Wedi’i godi",
   "vat-penalties.threshold": "Trothwy pwyntiau cosb",
   "vat-read.status-sandbox-text": "Mae hyn yn darllen gwasanaeth prawf CThEF, nid eich cofnodion go iawn.",
-  "vat-submit.already-submitted": "Mae’r Ffurflen TAW hon eisoes wedi’i chyflwyno.",
+  "vat-submit.already-filed": "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod",
+  "vat-submit.already-filed-cause": "Ni chyflwynwyd dim byd arall.",
+  "vat-submit.already-filed-next": "Gweld eich rhwymedigaethau TAW",
   "vat-submit.assist-failure-sent": "Ni chafodd dim ei ffeilio. Mae HMRC Assist yn darllen y ffigurau ac nid yw’n ffeilio dim.",
   "vat-submit.assist-unavailable": "Nid yw adborth HMRC Assist ar gael ar hyn o bryd. Gallwch gyflwyno’ch Ffurflen TAW o hyd.",
   "vat-submit.box-name-1": "y TAW sy’n ddyledus ar werthiannau",
@@ -4777,6 +4779,8 @@ window.WELSH_TEXT = {
   "vat-submit.enter-box-8": "Nodwch gyfanswm gwerth y nwyddau a anfonwyd i’r UE",
   "vat-submit.enter-box-9": "Nodwch gyfanswm y caffaeliadau o’r UE",
   "vat-submit.error-prefix": "Gwall:",
+  "vat-submit.failure-sent-already-filed":
+    "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod, ac ni chyflwynwyd dim byd arall. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW.",
   "vat-submit.failure-sent-refused": "Ni dderbyniodd CThEF y Ffurflen. Ni chafodd dim ei ffeilio.",
   "vat-submit.failure-sent-unknown":
     "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.",
@@ -4894,8 +4898,10 @@ window.WELSH_TEXT = {
   "vat.failure-box-3": "Ni dderbyniodd CThEF flwch 3: rhaid iddo fod yn flwch 1 a blwch 2 gyda’i gilydd.",
   "vat.failure-box-5": "Ni dderbyniodd CThEF flwch 5: rhaid iddo fod y gwahaniaeth rhwng blychau 3 a 4.",
   "vat.failure-duplicate":
-    "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod. Mae eich derbynneb ar y dudalen derbynebau. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
-  "vat.failure-in-progress": "Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Bydd ei derbynneb ar y dudalen derbynebau.",
+    "Os anfonoch chi’r Ffurflen honno gyda Submit, chwiliwch am ei derbynneb ar y dudalen derbynebau. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF hi. I newid Ffurflen a gyflwynwyd, cysylltwch â CThEF.",
+  "vat.failure-hmrc-fault": "Atebodd CThEF gyda nam ar ei ochr ei hun, felly nid yw’n hysbys a yw’r Ffurflen ganddo.",
+  "vat.failure-in-progress":
+    "Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.",
   "vat.failure-insolvent": "Nid yw CThEF yn derbyn Ffurflen ar-lein gan fasnachwr y mae’n ei restru’n fethdalwr. Cysylltwch â CThEF.",
   "vat.failure-not-authorised":
     "Nid yw’r mewngofnodi CThEF a ddefnyddiwyd gennych yn dal rhif TAW {vrn}. Gwiriwch y rhif TAW, neu mewngofnodwch i CThEF gyda’r Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth y mae’r busnes yn ei ddefnyddio ar gyfer TAW: yr un sy’n dangos y cyfrif TAW yng nghyfrif treth busnes CThEF y busnes. Mae angen awdurdodiad y cleient ar gyfer Troi Treth yn Ddigidol ar gyfer TAW ar asiant yn gyntaf.",
@@ -4974,8 +4980,10 @@ window.WELSH_TEXT = {
     "Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer {form}. Mae’r blychau nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
   "vat.statement-emptied-no-period":
     "Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac nid oes cyfnod TAW cyflawn ar y ffurflen. Mae’r blychau nawr yn wag: dewiswch y cyfnod, yna llwythwch eich cofnodion.",
-  "vat.statement-emptied-same-period":
-    "Roedd y blychau’n dal y ffigurau ar gyfer {filled} a chawsant eu gwagio pan newidiodd y cyfnod. Llwythwch eich cofnodion eto.",
+  "vat.statement-emptied-unnamed-period":
+    "Nid yw’r ffigurau a gadwyd gyda’r ffurflen hon yn dweud ar gyfer pa gyfnod TAW y maent. Mae’r blychau’n wag: llwythwch eich cofnodion eto.",
+  "vat.statement-figures-other-dates":
+    "Mae’r ffigurau hyn ar gyfer {filled}, ac mae’r Ffurflen hon ar gyfer {form}. Cyn i chi ei hanfon, gwiriwch fod y ffigurau’n cynnwys popeth sydd wedi’i ddyddio yng nghyfnod y Ffurflen a dim byd y tu allan iddo.",
   "vat.statement-fill-first": "Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau",
   "vat.statement-loaded-file": "Mae’r blychau wedi’u llenwi o {file}.",
   "vat.statement-loaded-totals": "Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.",
