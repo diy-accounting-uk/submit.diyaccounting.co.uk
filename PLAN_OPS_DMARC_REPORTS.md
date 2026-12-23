@@ -5,7 +5,7 @@
 
 DMARC reports stop reaching support@. Submit reads them, and emails the operator only when a report shows a failure or cannot be read.
 
-Status: planned 2026-12-22. No task is started, and none is on `NEXT.md`.
+Status: planned 2026-12-22. Wave set `solstice` (`WAVE_SET_SOLSTICE.md`, defined 2026-12-23, held until the operator starts it) carries DMR1 and DMR2, and DMR3 after its deploy. None is on `NEXT.md`.
 
 ## Operator assertions (verbatim)
 
@@ -102,6 +102,6 @@ To undo it, put support@ back in the record. Its TTL is 60 seconds.
 | DMR2 | A handler test for each kind of row, for a run with nothing to report (no email), and for a run with a failure and an unreadable report (one email). A ci run with a failing fixture reaches the send worker, whose ci recipient is the SES simulator. |
 | DMR3 | `dig +short TXT _dmarc.diyaccounting.co.uk` shows one address. The next day's reports arrive in `inbound/`, and none arrives in support@ after the providers' caches expire. |
 
-## Decision for the operator
+## Decision (operator, 2026-12-23)
 
-**How often the check runs.** The policy is `p=reject`, so a provider refuses our mail that fails. A weekly run can report that up to 7 days late. A daily run, over the day before, reports it the next morning. Recommended: daily, as part of DMR2. Until the operator decides, the check stays weekly.
+**How often the check runs.** The policy is `p=reject`, so a provider refuses our mail that fails. A weekly run can report that up to 7 days late. A daily run, over the day before, reports it the next morning. **Daily**, as part of DMR2. The schedule, the window (the day before), the `weekly/` prefix and the names that say "weekly" change with it, in the code, the alarm descriptions and the tests. Reports arrive up to a day late, so the run also reads the inbound emails that no earlier run read.
