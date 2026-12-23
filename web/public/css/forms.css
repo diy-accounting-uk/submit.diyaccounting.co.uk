@@ -133,7 +133,9 @@ input[type="radio"] {
   accent-color: var(--c-brand);
 }
 
+/* A file input is as wide as its file name unless told to fit. */
 input[type="file"] {
+  max-width: 100%;
   min-height: var(--control-height);
   font: inherit;
   color: var(--c-ink);
@@ -685,11 +687,6 @@ details.form-fold > summary > h4.form-fold__title {
   padding: 0;
   border: 0;
   background: none;
-}
-
-/* A file input is as wide as its file name unless told to fit. */
-.vat-route-card input[type="file"] {
-  max-width: 100%;
 }
 
 .vat-hmrc-notice {

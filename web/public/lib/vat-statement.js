@@ -239,12 +239,14 @@ export function showPeriodNote(text) {
   if (note.textContent !== text) note.textContent = text;
 }
 
-// The routes whose figures a DIYA-GL book gave, which may not say that the business is on the VAT Flat Rate Scheme.
-const BOOK_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link"]);
+// The routes whose boxes the engine works out from records that may not say that the business is on the VAT Flat Rate
+// Scheme. A spreadsheet package is one: a package written from a DIYA-GL book has only what the book said of the scheme.
+const WORKED_OUT_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link", "spreadsheet"]);
 
-// The line that a business on the VAT Flat Rate Scheme needs beside boxes from a book, or nothing for any other fill.
+// The line that a business on the VAT Flat Rate Scheme needs beside boxes that were worked out, or nothing for boxes read
+// from cells of the person's own.
 function showRatesNote(route) {
-  const text = BOOK_ROUTES.has(route)
+  const text = WORKED_OUT_ROUTES.has(route)
     ? siteText(
         "vat.flat-rate-note",
         "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",

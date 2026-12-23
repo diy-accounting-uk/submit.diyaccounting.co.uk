@@ -134,5 +134,31 @@
     anchor().before(panel);
   }
 
-  window.handoffArrival = { show };
+  /** Says at the top of the page that the figures filled nothing, with a link to the line that says why. */
+  function showNothingFilled(reasonId) {
+    clear();
+    // The line stands in the form, which a visitor who is not signed in does not see.
+    if (!isSignedIn()) return;
+    const panel = document.createElement("section");
+    panel.id = "handoffArrival";
+    panel.className = "handoff-arrival handoff-arrival--sample";
+    panel.setAttribute("aria-label", siteText("widget.arrival-label", "Figures from your records"));
+    const line = document.createElement("p");
+    line.className = "handoff-arrival-next";
+    line.textContent = siteText("widget.arrival-nothing-filled", "The figures sent to this form filled nothing.");
+    const next = document.createElement("p");
+    const link = document.createElement("a");
+    link.href = `#${reasonId}`;
+    link.textContent = siteText("widget.arrival-see-why", "See why, and what to do next");
+    next.append(link);
+    panel.append(line, next);
+    anchor().before(panel);
+  }
+
+  /** Takes the panel away, once the form no longer holds the figures it names or has sent them. */
+  function clear() {
+    document.getElementById("handoffArrival")?.remove();
+  }
+
+  window.handoffArrival = { show, showNothingFilled, clear };
 })();

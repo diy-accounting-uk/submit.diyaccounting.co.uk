@@ -57,7 +57,7 @@ export function flatRateRefusal({ workbook, tabs, rateChanges }, periodEnd) {
         "The VAT workbook that you keep, {workbook}, has the nine boxes. On the VAT form, open “Your own spreadsheet?” and load {workbook}. Choose the sheet of your quarter, from VATQtr1 to VATQtr5, and G9 as the cell that holds box 1.",
         { workbook },
       );
-  // The workbook's own boxes 6 and 7 follow the scheme of its first month in every quarter.
+  // The workbook's own boxes 6 and 7 follow the scheme of the quarter's last month.
   const check = siteText(
     "vat.flat-rate-changed",
     "The month tabs of your sales workbook do not all hold the same flat rate, so check boxes 6 and 7 against the sales and purchases of the quarter before you send the return.",

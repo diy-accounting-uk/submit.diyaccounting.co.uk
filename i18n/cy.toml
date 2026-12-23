@@ -37650,3 +37650,11 @@ cy = '''Enghraifft'''
 [strings."vat.failure-in-progress"]
 hash = "db57257bc246"
 cy = '''Mae’r Ffurflen hon eisoes ar ei ffordd i CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.'''
+
+[strings."widget.arrival-nothing-filled"]
+hash = "1ed6633bea53"
+cy = '''Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.'''
+
+[strings."widget.arrival-see-why"]
+hash = "f415ce5d69a2"
+cy = '''Gweld pam, a beth i’w wneud nesaf'''

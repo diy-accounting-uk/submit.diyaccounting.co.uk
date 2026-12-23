@@ -1493,6 +1493,7 @@
       const recordFill = (...fill) => {
         loaded = null;
         say("");
+        window.handoffArrival?.clear();
         recordVatFill(...fill);
       };
       const ownPage = { fieldValue, setField, figureText, loadBundle, recordFill };
@@ -1519,7 +1520,9 @@
     }
 
     // The page opens a closed card first (options.onNothingFilled): a screen reader reads a line that shows before its text.
-    async function sayNothingFilled(message) {
+    // After a file is chosen or dropped the line comes onto the screen, because it stands under the page's picture. A
+    // change of period says it too, and there the reader stays at the date.
+    async function sayNothingFilled(message, { bringIntoView = false } = {}) {
       const said = ++statusSaid;
       statusLine.dataset.nothingFilled = "true";
       if (options.onNothingFilled) {
@@ -1529,6 +1532,9 @@
       }
       say(message);
       statusLine.dataset.nothingFilled = "true";
+      if (!bringIntoView || !options.onNothingFilled || !message) return;
+      const { top, bottom } = statusLine.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) statusLine.scrollIntoView({ block: "center" });
     }
 
     // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
@@ -1544,6 +1550,7 @@
       statusSaid += 1;
       delete statusLine.dataset.nothingFilled;
       const status = await filler.fill({ bundle, ...loaded, hooks: options });
+      window.handoffArrival?.clear();
       refillWaits = false;
       return status;
     }
@@ -1654,6 +1661,7 @@
                 file: file.name,
                 reason: withoutFinalStop(error.message),
               }),
+          { bringIntoView: true },
         );
       } finally {
         fileInput.value = "";
@@ -1675,6 +1683,7 @@
       } catch (error) {
         if (!(error instanceof HandoffProblem)) throw error;
         sessionStorage.removeItem(HANDOFF_KEY);
+        window.handoffArrival?.showNothingFilled(statusLine.id);
         sayNothingFilled(
           siteText(
             "widget.books-handoff-unusable",
@@ -1720,6 +1729,7 @@
         say(await filler.applyHandoff(handoff, options));
       } catch (error) {
         if (!(error instanceof Refusal)) throw error;
+        window.handoffArrival?.showNothingFilled(statusLine.id);
         sayNothingFilled(error.message);
       } finally {
         sessionStorage.removeItem(HANDOFF_KEY);

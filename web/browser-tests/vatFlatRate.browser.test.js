@@ -139,14 +139,43 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       });
     });
 
-    test(`a ${product} package at the standard rate fills as before`, async ({ page }) => {
+    test(`a ${product} package at the standard rate fills, and says who does not send its boxes`, async ({ page }) => {
       const packageBytes = await packageWithFlatRate(product, { rate: 0 });
       await openVatForm(page);
       await enterPeriod(page, JUNE_QUARTER);
       await drop(page, "package.zip", packageBytes);
       await expect(page.locator("#vatDueSales")).toHaveValue("5610.00");
       await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from package.zip.");
-      await expect(page.locator("#vatRatesNote")).toHaveText("");
+      await expect(page.locator("#vatRatesNote")).toBeVisible();
+      await expect(page.locator("#vatRatesNote")).toContainText("If your business is on the VAT Flat Rate Scheme, do not send them");
+    });
+  }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [320, 568],
+  ]) {
+    test(`the reason a chosen file filled nothing comes onto the screen at ${width} pixels, and a change of period moves nothing`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const packageBytes = await packageWithFlatRate("ltd", { rate: 12.5 });
+      await openVatForm(page);
+      await enterPeriod(page, JUNE_QUARTER);
+      await expect(page.locator("#vatWorkbookPictureImage")).toBeVisible();
+      await page.locator("#booksImportChoose").evaluate((button) => button.scrollIntoView({ block: "center" }));
+      const status = page.locator("#booksImportStatus");
+      await drop(page, "package.zip", packageBytes);
+      await expect(status).toContainText("Choose the sheet VATQtr1");
+      await expect(status).toBeInViewport({ ratio: 0.99 });
+
+      await page.locator("#periodEnd").evaluate((input) => input.scrollIntoView({ block: "center" }));
+      const before = await page.evaluate(() => window.scrollY);
+      await page.fill("#periodEnd", "2025-09-30");
+      await expect(status).toContainText("Choose the sheet VATQtr2");
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(1);
+      await expect(page.locator("#periodEnd")).toBeInViewport();
     });
   }
 
@@ -189,9 +218,9 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
     });
   }
 
-  for (const [language, words] of [
-    ["en", "These records use the VAT Flat Rate Scheme"],
-    ["cy", "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW"],
+  for (const [language, words, nothing] of [
+    ["en", "These records use the VAT Flat Rate Scheme", "The figures sent to this form filled nothing."],
+    ["cy", "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW", "Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim."],
   ]) {
     test(`a link that carries a DIYA-GL book on the scheme fills nothing (${language})`, async ({ page }) => {
       const { book, lines } = loadDiyaGlData(BOOK_DIR);
@@ -219,6 +248,14 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       await expect(page.locator("#booksImportStatus")).toBeVisible();
       await expect(page.locator("#booksImportStatus")).toContainText(words);
       await expectNothingFilled(page);
+      // The top of the page, where the reader stands, says so and leads to the reason, with no return named to file.
+      const arrival = page.locator("#handoffArrival");
+      await expect(arrival).toBeInViewport();
+      await expect(arrival).toContainText(nothing);
+      await expect(arrival).not.toContainText("£");
+      await expect(page.locator("#booksImportStatus")).not.toBeInViewport();
+      await arrival.getByRole("link").click();
+      await expect(page.locator("#booksImportStatus")).toBeInViewport({ ratio: 0.99 });
     });
   }
 });
