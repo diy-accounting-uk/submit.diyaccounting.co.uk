@@ -37587,9 +37587,9 @@ cy = '''Pryniannau gan gyflenwyr yn aelod-wladwriaethau’r UE.'''
 hash = "03a4a5a46009"
 cy = '''Mae naw blwch y Ffurflen TAW yn cael eu llenwi o’r cyfansymiau hyn.'''
 
-[strings."bundles.continue-submit-vat"]
-hash = "34a1d52d4baf"
-cy = '''Parhau i Gyflwyno Ffurflen TAW'''
+[strings."bundles.continue-to-named-form"]
+hash = "4758be5a5a57"
+cy = '''Parhau i’r dudalen “{name}”'''
 
 [strings."bundles.continue-to-form"]
 hash = "31fbef162594"

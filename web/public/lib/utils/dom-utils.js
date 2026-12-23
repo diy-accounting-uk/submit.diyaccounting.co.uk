@@ -3,6 +3,8 @@
 
 // DOM utility functions for status messages and UI helpers
 
+import { bundlesHref } from "../bundles-href.js";
+
 // page-chrome.js gives the text in the chosen language; without it the English stands.
 function siteText(id, english, values) {
   if (typeof window !== "undefined" && window.siteText) return window.siteText(id, english, values);
@@ -206,13 +208,13 @@ function failureCause(error) {
   if (code === "tokens_exhausted") {
     return {
       cause: siteText("widget.failure-no-tokens", "You have no tokens left."),
-      next: { label: siteText("widget.add-a-bundle", "Add a bundle"), href: "/bundles.html" },
+      next: { label: siteText("widget.add-a-bundle", "Add a bundle"), href: bundlesHref() },
     };
   }
   if (code === "BUNDLE_ENTITLEMENT_REQUIRED" || (status === 403 && /bundle/i.test(error.message))) {
     return {
       cause: siteText("widget.failure-no-bundle", "Your account has no bundle that allows this."),
-      next: { label: siteText("widget.add-a-bundle", "Add a bundle"), href: "/bundles.html" },
+      next: { label: siteText("widget.add-a-bundle", "Add a bundle"), href: bundlesHref() },
     };
   }
   if (status === 403 && hmrc && code === "CLIENT_OR_AGENT_NOT_AUTHORISED") {

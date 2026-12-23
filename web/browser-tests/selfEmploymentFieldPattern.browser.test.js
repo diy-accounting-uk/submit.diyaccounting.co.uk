@@ -39,6 +39,7 @@ const REAL_MODULES = [
   "lib/self-employment-fields.js",
   "lib/self-employment-field-detail.js",
   "lib/filing-failure.js",
+  "lib/bundles-href.js",
   "lib/services/hmrc-service.js",
   "lib/utils/dom-utils.js",
   "widgets/status-messages.js",

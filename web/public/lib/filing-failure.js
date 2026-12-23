@@ -10,6 +10,8 @@
 // its kind by its error numbers; an MTD API's answer takes it by HMRC's status and codes. A Stripe
 // journey adds two kinds: no answer from Submit at all, and a request the site's firewall blocked.
 
+import { bundlesHref } from "./bundles-href.js";
+
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
@@ -88,7 +90,7 @@ function signInNext() {
 }
 
 function bundlesNext() {
-  return { label: siteText("widget.add-a-bundle", "Add a bundle"), href: "/bundles.html" };
+  return { label: siteText("widget.add-a-bundle", "Add a bundle"), href: bundlesHref() };
 }
 
 function helpNext() {

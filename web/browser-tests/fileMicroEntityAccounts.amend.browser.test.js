@@ -195,6 +195,7 @@ async function openAmend(
   const pagePath = welsh ? `cy/${PAGE_PATH}` : PAGE_PATH;
   // The site's own failure message, which the page script gets from the shared dom utilities.
   await serveFile(page, "**/lib/utils/dom-utils.js", "lib/utils/dom-utils.js");
+  await serveFile(page, "**/lib/bundles-href.js", "lib/bundles-href.js");
   const html = fs
     .readFileSync(path.join(PUBLIC_DIR, pagePath), "utf-8")
     .replace("</head>", '<script type="module" src="/lib/utils/dom-utils.js"></script></head>');

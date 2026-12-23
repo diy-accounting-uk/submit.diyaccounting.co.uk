@@ -160,6 +160,42 @@ test.describe("from the VAT form to a bundle and back", () => {
     });
   }
 
+  for (const [form, bundleId, name] of [
+    ["/companies-house/fileMicroEntityAccounts.html", "resident-ltd", "Continue to File micro-entity accounts"],
+    ["/hmrc/itsa/selfEmploymentPeriod.html", "day-guest", "Continue to File a quarterly update"],
+    ["/hmrc/vat/viewVatReturn.html", "day-guest", "Continue to View VAT return"],
+  ]) {
+    test(`the button to ${form} carries that page's own name`, async ({ page }) => {
+      await serveAccount(page, { held: [HELD(bundleId, { stripeSubscriptionId: "sub_1" })] });
+      await page.goto(bundlesUrl(form, "&checkout=success"), { waitUntil: "load" });
+      await expect(continueLink(page)).toHaveText(name);
+      await expect(continueLink(page)).toHaveAttribute("href", form);
+    });
+  }
+
+  test("a reader of Welsh sent from an English form reads the form's Welsh name", async ({ page }) => {
+    await serveAccount(page, { language: "cy" });
+    await page.goto(`${SITE_ORIGIN}/cy/bundles.html?next=${encodeURIComponent("/hmrc/vat/vatPayments.html")}`, { waitUntil: "load" });
+    await dayPassButton(page).click();
+    await expect(continueLink(page)).toHaveText("Parhau i’r dudalen “Taliadau TAW”");
+  });
+
+  test("a form with no bundle links to Bundles with its path, and the button leads back", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(`${SITE_ORIGIN}/hmrc/vat/vatPayments.html`, { waitUntil: "load" });
+    await declineConsent(page);
+    await page.evaluate(async () => {
+      const { showFailure } = await import("/lib/utils/dom-utils.js");
+      showFailure({ status: 403, code: "BUNDLE_ENTITLEMENT_REQUIRED", message: "Forbidden" }, "Could not retrieve VAT payments");
+    });
+    await page.locator("#statusMessagesContainer").getByRole("link", { name: "Add a bundle" }).click();
+    await expect(page).toHaveURL(bundlesUrl("/hmrc/vat/vatPayments.html"));
+    await dayPassButton(page).click();
+    await expect(continueLink(page)).toHaveText("Continue to VAT payments");
+    await continueLink(page).click();
+    await expect(page).toHaveURL(`${SITE_ORIGIN}/hmrc/vat/vatPayments.html`);
+  });
+
   test("a page the site does not name gets a plain Continue", async ({ page }) => {
     await serveAccount(page);
     await page.goto(bundlesUrl("/guide.html"), { waitUntil: "load" });
@@ -194,7 +230,7 @@ test.describe("the help for a person who has only the quarter's totals", () => {
           await expect(dayPassButton(page)).toBeEnabled();
           await dayPassButton(page).click();
           await expect(continueLink(page)).toHaveText(
-            language === "cy" ? "Parhau i Gyflwyno Ffurflen TAW" : "Continue to Submit VAT return",
+            language === "cy" ? "Parhau i’r dudalen “Cyflwyno Ffurflen TAW”" : "Continue to Submit VAT return",
           );
           await expect(continueLink(page)).toHaveAttribute("href", prefix + FORM);
           expect(await axeViolations(page)).toEqual([]);

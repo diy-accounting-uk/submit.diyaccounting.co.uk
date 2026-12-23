@@ -49,6 +49,7 @@ async function serveFieldDetailAndFailurePanel(page) {
     "ct600-source-cells.js",
     "accounts-page-lines.js",
     "filing-failure.js",
+    "bundles-href.js",
     "filing-fee-gate.js",
     "companies-house-held-filing.js",
   ]) {

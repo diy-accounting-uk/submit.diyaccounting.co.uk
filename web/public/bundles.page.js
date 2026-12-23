@@ -17,9 +17,6 @@ const manageSubscriptionText = () => siteText("bundles.manage-subscription", "Ma
 // A form sends the reader here with its path as next, and gets them back once they hold a bundle that
 // opens it. The path is untrusted: only one that postLoginRedirectTarget accepts, a path on this site, is kept.
 const NEXT_FORM_KEY = "bundlesNextForm";
-const FORM_CONTINUE_TEXT = {
-  "/hmrc/vat/submitVat.html": () => siteText("bundles.continue-submit-vat", "Continue to Submit VAT return"),
-};
 const formPathOnThisSite = (path) => (path && window.postLoginRedirectTarget?.(path) === path ? path : "");
 const englishPath = (path) => path.split(/[?#]/)[0].replace(/^\/cy\//, "/");
 
@@ -57,19 +54,41 @@ if (__nextForm) {
   document.getElementById("passEntryForm")?.append(nextField);
 }
 
+const nextFormActivities = () =>
+  (__catalogueData?.activities || []).filter((a) => (a.paths || []).includes(englishPath(__nextForm).slice(1)));
+
+// The form's own name: the heading of its page, from the Welsh copy for a reader of Welsh. Empty for a page the catalogue does not list.
+async function nextFormName() {
+  if (nextFormActivities().length === 0) return "";
+  const page = englishPath(__nextForm).slice(1);
+  const welsh = window.siteLanguage?.chrome?.() === "cy" && (window.WELSH_COPIES || []).includes(page);
+  try {
+    const response = await fetch(`${welsh ? "/cy/" : "/"}${page}`);
+    if (!response.ok) return "";
+    const heading = new DOMParser().parseFromString(await response.text(), "text/html").querySelector("h1");
+    return heading?.textContent.replace(/\s+/g, " ").trim() ?? "";
+  } catch {
+    return "";
+  }
+}
+
 // Whether a bundle opens the form, itself or through a bundle it includes. A form that the catalogue lists under no activity opens with any.
 function bundleOpensNextForm(bundleId) {
-  const activities = (__catalogueData?.activities || []).filter((a) => (a.paths || []).includes(englishPath(__nextForm).slice(1)));
+  const activities = nextFormActivities();
   if (activities.length === 0) return true;
   const held = [bundleId, ...(__aggregates ? __aggregates.includedBundleIds(__catalogueData, bundleId) : [])];
   return activities.some((a) => (a.bundles || []).some((id) => held.includes(id)));
 }
 
-function offerNextForm(bundleIds) {
+async function offerNextForm(bundleIds) {
   const holder = document.getElementById("continueToForm");
   if (!__nextForm || !holder || !holder.hidden || !bundleIds.some(bundleOpensNextForm)) return;
-  const name = FORM_CONTINUE_TEXT[englishPath(__nextForm)]?.() ?? siteText("bundles.continue-to-form", "Continue");
-  const link = domEl("a", { id: "continueToFormLink", class: "btn", href: __nextForm }, name);
+  const name = await nextFormName();
+  if (!holder.hidden) return;
+  const text = name
+    ? siteText("bundles.continue-to-named-form", "Continue to {name}", { name })
+    : siteText("bundles.continue-to-form", "Continue");
+  const link = domEl("a", { id: "continueToFormLink", class: "btn", href: __nextForm }, text);
   holder.replaceChildren(link);
   holder.hidden = false;
   link.focus();

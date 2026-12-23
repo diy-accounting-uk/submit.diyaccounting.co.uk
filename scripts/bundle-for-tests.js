@@ -35,6 +35,7 @@ const moduleFiles = [
   "lib/utils/jwt-utils.js",
   "lib/utils/crypto-utils.js",
   "lib/utils/storage-utils.js",
+  "lib/bundles-href.js",
   "lib/utils/dom-utils.js",
   "lib/utils/correlation-utils.js",
   "lib/utils/visitor-kind.js",
