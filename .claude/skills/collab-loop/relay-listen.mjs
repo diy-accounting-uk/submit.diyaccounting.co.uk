@@ -27,7 +27,7 @@ const coordinatorKey = process.env.COLLAB_COORDINATOR_KEY || join(homedir(), ".s
 const TEXT_LIMIT = 600;
 const opened = (body) =>
   new Promise((resolve) => {
-    const age = execFile("age", ["-d", "-i", coordinatorKey], (error, stdout) => {
+    const age = execFile("/usr/bin/env", ["age", "-d", "-i", coordinatorKey], (error, stdout) => {
       if (error) return resolve("(the text did not open; read the worker's branch and its session)");
       const line = [...stdout].map((char) => (/\p{Cc}/u.test(char) ? " " : char)).join("").trim();
       resolve(line.length > TEXT_LIMIT ? `${line.slice(0, TEXT_LIMIT)}…` : line);
@@ -35,6 +35,11 @@ const opened = (body) =>
     age.stdin.on("error", () => {});
     age.stdin.end(String(body ?? ""));
   });
+async function report(message, earlier) {
+  await earlier;
+  console.log(`relay ${message.from} ${message.id} ${await opened(message.body)}`);
+  await acknowledge(message.id);
+}
 const ws = new WebSocket(process.argv[2]);
 ws.onmessage = (event) => {
   let message;
@@ -44,10 +49,7 @@ ws.onmessage = (event) => {
     return;
   }
   if (message.type !== "message" || !/^\d{16}\.[a-z]+$/.test(message.id ?? "")) return;
-  acks = acks.then(async () => {
-    console.log(`relay ${message.from} ${message.id} ${await opened(message.body)}`);
-    await acknowledge(message.id);
-  });
+  acks = report(message, acks);
 };
 ws.onclose = (event) => {
   console.log(`relay closed ${event.code}`);

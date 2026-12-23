@@ -71,7 +71,7 @@ Model and size for each task, the human step split out, and the order. Facts the
 | YT6 | Opus (drives Studio) | Studio only | the operator's sign-in and a yes per save | after YT21's end cards; website links only in the description and the pinned comment until 500 subscribers |
 | YT7 | — | 0 files (the code is on prod) | **OYT7**: the operator runs `node scripts/google-reconsent.js --token youtube` and says yes to the token's write to prod | any time |
 | YT8 | Haiku | `videos/publish.json` | the sync's yes | as each video is recorded again |
-| YT10 | Sonnet | ~2 files and the images | the sync's yes | before YT18 |
+| YT10 | Sonnet | done: 74 thumbnails set on 2026-12-23 | — | before YT18 |
 | YT11 | Sonnet | ~6 pages and the widget | — | with BMN14 (one agent, or the second lands on the first) |
 | YT12 | Opus (drives Studio) | Studio only | a yes per save | after YT4 |
 | YT13 | Sonnet | ~3 scene scripts | — | with YT3 |
