@@ -257,7 +257,7 @@ export function createAssistHandlers({ sourceName, route, asyncTableEnvName, ope
         if (persistedRequest.status === "completed") {
           result = persistedRequest.data;
         } else if (persistedRequest.status === "failed") {
-          throw new asyncApiServices.RequestFailedError(persistedRequest.data);
+          throw asyncApiServices.storedFailureError(persistedRequest.data);
         }
       } else {
         result = await asyncApiServices.initiateProcessing({
@@ -281,8 +281,7 @@ export function createAssistHandlers({ sourceName, route, asyncTableEnvName, ope
         result = await asyncApiServices.check({ userId: userSub, requestId, tableName: asyncRequestsTableName });
       }
     } catch (error) {
-      // A failure stored without HMRC's answer is our worker's own, so the caller gets an error, not another 202.
-      if (error instanceof asyncApiServices.RequestFailedError && error.data?.hmrcResponse) {
+      if (error instanceof asyncApiServices.RequestFailedError) {
         result = error.data;
       } else {
         handlerLogger.error({ message: `Unexpected error during ${operationName}`, error: error.message, stack: error.stack });

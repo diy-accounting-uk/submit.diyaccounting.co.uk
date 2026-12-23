@@ -51,6 +51,19 @@ export class RequestFailedError extends Error {
 }
 
 /**
+ * Makes the error for a stored failure. A caller answers a RequestFailedError from its data, so only
+ * HMRC's answer or a refusal with its own status is one. Any other stored failure is the worker's
+ * own, and its plain Error is answered as 500, never as still processing or as done.
+ *
+ * @param {Object} data - The data stored with the "failed" status.
+ * @returns {Error}
+ */
+export function storedFailureError(data) {
+  if (data?.hmrcResponse || (data?.statusCode && data.statusCode !== 500)) return new RequestFailedError(data);
+  return new Error(data?.message || data?.error || "Request processing failed");
+}
+
+/**
  * Initiates processing for a request, either synchronously or asynchronously.
  *
  * @param {Object} params - The parameters for initiation.
@@ -162,20 +175,14 @@ export async function wait({ userId, requestId, waitTimeMs, tableName }) {
   let pollIntervalMs = INITIAL_POLL_INTERVAL_MS;
 
   while (Date.now() - start < waitTimeMs) {
+    let persistedRequest = null;
     try {
-      const persistedRequest = await getAsyncRequest(userId, requestId, tableName);
-      if (persistedRequest?.status === "completed") {
-        return persistedRequest.data;
-      } else if (persistedRequest?.status === "failed") {
-        throw new RequestFailedError(persistedRequest.data);
-      }
+      persistedRequest = await getAsyncRequest(userId, requestId, tableName);
     } catch (error) {
-      // Re-throw if it's a terminal processing failure
-      if (error instanceof RequestFailedError) {
-        throw error;
-      }
       logger.warn({ message: "Error checking request status during wait", error: error.message, requestId });
     }
+    if (persistedRequest?.status === "completed") return persistedRequest.data;
+    if (persistedRequest?.status === "failed") throw storedFailureError(persistedRequest.data);
 
     // Sleep for dynamic duration to avoid busy-waiting (with exponential back-off)
     await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
@@ -201,20 +208,14 @@ export async function check({ userId, requestId, tableName }) {
   }
 
   logger.info({ message: "Checking persisted request status", requestId, tableName });
+  let persistedRequest = null;
   try {
-    const persistedRequest = await getAsyncRequest(userId, requestId, tableName);
-    if (persistedRequest?.status === "completed") {
-      return persistedRequest.data;
-    } else if (persistedRequest?.status === "failed") {
-      throw new RequestFailedError(persistedRequest.data);
-    }
+    persistedRequest = await getAsyncRequest(userId, requestId, tableName);
   } catch (error) {
-    // Re-throw if it's a terminal processing failure
-    if (error instanceof RequestFailedError) {
-      throw error;
-    }
     logger.warn({ message: "Error checking persisted request status", error: error.message, requestId });
   }
+  if (persistedRequest?.status === "completed") return persistedRequest.data;
+  if (persistedRequest?.status === "failed") throw storedFailureError(persistedRequest.data);
 
   return null;
 }
