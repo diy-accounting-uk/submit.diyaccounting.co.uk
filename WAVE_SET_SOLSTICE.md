@@ -196,3 +196,5 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 ## When a set branch fails
 
 Push a prefix: the tip of the last wave whose gates passed. In spreadsheets each wave's end is a whole product: W3 is enough for the entry work and the manuals, and W4 onward can start the next set. TD73 then pins whatever release the prefix made. In submit, W1 needs nothing from spreadsheets; NMK24 needs both halves, or neither.
+
+- A Basic Sole Trader line on diya-gl.co.uk cannot be changed to paid: the person removes it and enters it again. everest's `changeLinePayment` (c64eb6e9, on the dropped `everest-dgu21` branch) does it with no workbook change.
