@@ -30,7 +30,6 @@ The briefs are in `PLAN_PRODUCT_USABILITY.md` and `PLAN_OPS_DMARC_REPORTS.md`; T
 
 - **spreadsheets, one pull request (33 tasks):** DGU3 to DGU15, DGU17, DGU20 to DGU23, NMK20, NMK22, NMK27, NMK28, BMN3, BMN4, BMN6, BMN12 to BMN16, LDF1, EDG5, TD72; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
 - **submit, one pull request (11 tasks):** BMN7, BMN8, BMN17, NMK25, DMR1, DMR2, TD62, TD66, TD73, TD74, TD75; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
-- **homebrew-diya-gl, one small pull request:** TD70. It starts no deployment.
 - **After the deploy:** EDG9, BMN9, BMN10, DMR3, and the runs of TD62 and TD75.
 
 Left out:
@@ -180,7 +179,6 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 5. `/auto-merge` with `--merge`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
 6. Prod proofs: TD74's client and role are gone; NMK23 to NMK25 and NMK29 read on prod; BMN7's `find_help` answers from the ladder pages; `npx @diy-accounting-uk/diya-submit@0.1.9` opens the current book.
 
-TD70 can run on any day of the set.
 
 ## After the deploy
 
