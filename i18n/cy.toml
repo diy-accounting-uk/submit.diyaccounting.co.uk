@@ -37494,3 +37494,19 @@ cy = '''Cyfrifyddu: eich llyfrau DIYA-GL - DIY Accounting Submit'''
 [strings."accounting.og-description-9d2f47"]
 hash = "9d2f47f7c2f4"
 cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd.'''
+
+[strings."vat-submit.change-the-source-3afe4a"]
+hash = "3afe4ad5c9f5"
+cy = '''Newid y ffynhonnell'''
+
+[strings."vat.statement-loaded-totals"]
+hash = "03d9c14b13c3"
+cy = '''Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.'''
+
+[strings."vat.statement-loaded-file"]
+hash = "1c516091707e"
+cy = '''Mae’r blychau wedi’u llenwi o {file}.'''
+
+[strings."vat.picture-example"]
+hash = "d029f87e3d80"
+cy = '''Enghraifft'''

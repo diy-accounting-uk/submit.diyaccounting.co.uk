@@ -1532,6 +1532,12 @@
       unplacedFacts.hidden = unplaced.length === 0;
     }
 
+    // A page that closes the card after a fill opens it again (options.onNothingFilled) for a message that follows no fill.
+    function sayNothingFilled(message) {
+      options.onNothingFilled?.();
+      say(message);
+    }
+
     // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
     async function fillFromLoaded() {
       const book = loaded.source.book;
@@ -1556,7 +1562,7 @@
       try {
         say(await fillFromLoaded());
       } catch (error) {
-        say(
+        sayNothingFilled(
           error instanceof Refusal
             ? error.message
             : siteText("widget.books-could-not-fill", "Could not fill from {file}: {reason}.", {
@@ -1641,7 +1647,7 @@
           say(await fillFromLoaded());
         }
       } catch (error) {
-        say(
+        sayNothingFilled(
           error instanceof Refusal
             ? error.message
             : siteText("widget.books-could-not-import", "Could not import {file}: {reason}.", {
@@ -1669,7 +1675,7 @@
       } catch (error) {
         if (!(error instanceof HandoffProblem)) throw error;
         sessionStorage.removeItem(HANDOFF_KEY);
-        say(
+        sayNothingFilled(
           siteText(
             "widget.books-handoff-unusable",
             "The figures sent from your DIYA-GL book could not be used: {reason}. Nothing filled.",
@@ -1682,14 +1688,14 @@
       }
       if (handoff.kind !== kind) return;
       if (!localStorage.getItem("cognitoIdToken")) {
-        say(
+        sayNothingFilled(
           siteText("widget.books-handoff-sign-in", "Sign in and the figures from {file} fill this form.", { file: handoff.sourceFileName }),
         );
         return;
       }
       if (handoff.sample && !(await inSyntheticMode())) {
         sessionStorage.removeItem(HANDOFF_KEY);
-        say(sampleBookRefusal(handoff.sourceFileName));
+        sayNothingFilled(sampleBookRefusal(handoff.sourceFileName));
         return;
       }
       if (kind === "itsa-annual" && !options.taxYear()) {
@@ -1712,7 +1718,7 @@
         say(await filler.applyHandoff(handoff, options));
       } catch (error) {
         if (!(error instanceof Refusal)) throw error;
-        say(error.message);
+        sayNothingFilled(error.message);
       } finally {
         sessionStorage.removeItem(HANDOFF_KEY);
       }

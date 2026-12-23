@@ -601,6 +601,48 @@ details.form-fold > summary > h4.form-fold__title {
    and links back to the records in the records colour (teal).
    ============================================ */
 
+.vat-loaded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.vat-boxes--filled .vat-loaded {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--c-rule-subtle);
+  border-left: 4px solid var(--c-records);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--c-paper);
+}
+
+.vat-loaded__line {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.vat-loaded button {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.vat-loaded button::after {
+  content: " ▾" / "";
+}
+
+.vat-loaded button[aria-expanded="true"]::after {
+  content: " ▴" / "";
+}
+
+.vat-routes[hidden] {
+  display: none;
+}
+
 .vat-routes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -631,6 +673,11 @@ details.form-fold > summary > h4.form-fold__title {
   padding: 0;
   border: 0;
   background: none;
+}
+
+/* A file input is as wide as its file name unless told to fit. */
+.vat-route-card input[type="file"] {
+  max-width: 100%;
 }
 
 .vat-hmrc-notice {
@@ -680,6 +727,12 @@ details.form-fold > summary > h4.form-fold__title {
 
 .vat-boxes[data-fill-route="spreadsheet"] .field-source {
   display: block;
+}
+
+/* The phone layout puts the ledger's figure last in its cell (ledger.css); the cell's name goes under it. */
+.vat-box-cell,
+.vat-pay-by {
+  order: 2;
 }
 
 .vat-box-cell {
@@ -735,8 +788,9 @@ details.form-fold > summary > h4.form-fold__title {
    The picture of the VAT workbook's quarter tab under the load button
 
    Two buttons switch between the Self Employed and the Company workbook.
-   The picture is a button: a press opens it at 980 pixels in a dialog,
-   which scrolls sideways on a phone so its labels stay readable.
+   The picture is a button: a press opens the full-size one in a dialog,
+   which scrolls sideways on a phone so its labels stay readable. The word
+   "Example" heads the picture, inside its frame, so it hides no cell.
    ============================================ */
 
 .workbook-picture {
@@ -768,12 +822,30 @@ details.form-fold > summary > h4.form-fold__title {
   font-weight: var(--weight-strong);
 }
 
+.workbook-picture__frame {
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+}
+
+.workbook-picture__example {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--c-records-tint);
+  color: var(--c-ink);
+  font-weight: var(--weight-strong);
+}
+
+.workbook-picture__scroll .workbook-picture__example {
+  position: sticky;
+  left: 0;
+}
+
 .workbook-picture__open {
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid var(--c-rule-subtle);
-  border-radius: var(--radius-card);
+  border: 0;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   background: none;
   cursor: zoom-in;
 }
@@ -791,7 +863,7 @@ details.form-fold > summary > h4.form-fold__title {
 
 .workbook-picture__dialog {
   margin: auto;
-  max-width: min(100vw, calc(980px + 2 * var(--space-4)));
+  max-width: 100vw;
   max-height: 100vh;
   padding: var(--space-4);
   border: 0;

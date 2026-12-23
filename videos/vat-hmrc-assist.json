@@ -345,7 +345,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('for the period')",
+          "until": "#vatLoadedLine:not(:empty)",
           "label": "Filling the nine boxes",
           "headline": "The form fills from the book",
           "keyWord": "fills"

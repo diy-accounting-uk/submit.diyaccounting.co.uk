@@ -95,6 +95,8 @@ test.describe("the picture beside the VAT load button", () => {
   test("shows the Self Employed VATQtr1 tab first, and the Company tab when Company is pressed", async ({ page }) => {
     await openVatPage(page);
     const picture = page.locator("#vatWorkbookPictureImage");
+    await expect(page.locator(".workbook-picture__frame .workbook-picture__example")).toHaveText("Example");
+    await expect(page.locator(".workbook-picture__frame .workbook-picture__example")).toBeVisible();
     // The picture sits in the spreadsheet card, right after the load button's drop zone.
     expect(await page.evaluate(() => document.getElementById("booksImportDrop").nextElementSibling.id)).toBe("vatWorkbookPicture");
     await expect(picture).toHaveAttribute("src", `${IMAGES}diyaccounting-spreadsheets-vat-se-vatqtr1-480.webp`);
@@ -141,6 +143,7 @@ test.describe("the picture beside the VAT load button", () => {
     await page.evaluate(() =>
       window.booksImport.restoreVatFill({ route: "spreadsheet", fileName: "Company.zip", periodEnd: "2027-05-31" }, {}, "Company"),
     );
+    await page.locator("#vatChangeSourceButton").click();
     await expect(page.getByRole("button", { name: "Company" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#vatWorkbookPicture")).toHaveAttribute("data-product", "ltd");
 
@@ -158,6 +161,7 @@ test.describe("the picture beside the VAT load button", () => {
       "Tab VATQtr1 yn Vat.xlsx ym mhecyn Hunangyflogedig DIY Accounting. Mae blychau 1 i 7 y Ffurflen TAW wedi’u marcio.",
     );
     await expect(page.getByRole("button", { name: "Cwmni" })).toBeVisible();
+    await expect(page.locator(".workbook-picture__frame .workbook-picture__example")).toHaveText("Enghraifft");
   });
 
   for (const width of [390, 320]) {
@@ -169,6 +173,7 @@ test.describe("the picture beside the VAT load button", () => {
         await page.locator("#vatWorkbookPictureOpen").tap();
         const dialog = page.locator("#vatWorkbookPictureDialog");
         await expect(dialog).toBeVisible();
+        await expect(dialog.locator(".workbook-picture__example")).toBeVisible();
         const large = page.locator("#vatWorkbookPictureLarge");
         await expect(large).toHaveAttribute("src", `${IMAGES}diyaccounting-spreadsheets-vat-se-vatqtr1-980.webp`);
         await expectPictureLoaded(large);

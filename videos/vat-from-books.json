@@ -183,7 +183,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('Filled the nine boxes')",
+          "until": "#vatLoadedLine:not(:empty)",
           "label": "Reading the book",
           "timeoutMs": 30000,
           "caption": "The nine boxes fill from the book's own figures. They cannot be typed in.",

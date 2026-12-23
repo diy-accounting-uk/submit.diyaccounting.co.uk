@@ -1502,6 +1502,8 @@ onDOMReady(() => {
       document.getElementById("booksImportChoose")?.dispatchEvent(new Event("change"));
       window.saveFormDraft?.();
     },
+    // The card's message says why nothing filled, so the cards open to show it.
+    onNothingFilled: () => vatStatement().then((statement) => statement.openRoutes()),
   });
   workbookPicture = import("../../lib/vat-workbook-picture.js")
     .then((picture) =>
