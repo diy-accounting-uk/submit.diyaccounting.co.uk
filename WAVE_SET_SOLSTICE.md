@@ -3,6 +3,8 @@
 
 # WAVE SET: solstice
 
+**Spreadsheets on hold** (operator, 2026-12-23): no added complexity in the stable spreadsheets. DGU21 is out of the set. No file under `app/templates` changes, and no package generator runs, until the operator answers whether the corrections of existing formulas and labels stay or the 12 changed workbooks go back to `main`'s copies. Either way these come out: the reverse charge column (NMK22, 2a9203e87), the land depreciation column, the Flat Rate change inside a quarter, and the Help links in the workbooks.
+
 ## Operator assertions (verbatim)
 
 > /wave-set PLAN_PRODUCT_USABILITY.md + PLAN_OPS_DMARC_REPORTS.md + TD69 + TD70 + TD71 + TD75 + TD72 + SEC18 + TD73 + TD62 + TD74 + TD66 (operator, 2026-12-23)
@@ -66,7 +68,7 @@ From 2026-12-23 04:10Z four workers change `public/shell.js` at the same time, e
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
 | lines | DGU4, DGU5, then DGU6 | Sonnet, then Opus | `public/shell.js`, `index.html`, `edits.js`, `data.js`, `company-book.js`, `diya-gl.css`, the `newBook` and `emptyState` parts of `public/products/*.js` |
-| packages | DGU21, then BMN15 | Opus, then Sonnet | `app/templates/` with the Basic Sole Trader guides, `app/lib/calculators/se.js`, `se-derivations.js`, `bst.js`, `app/lib/diya-gl-new-book.js`, `app/lib/book-checks/se.js`, `app/lib/package-builder.js`, `app/lib/guide.js` |
+| packages | BMN15 | Sonnet | `app/templates/` with the Basic Sole Trader guides, `app/lib/calculators/se.js`, `se-derivations.js`, `bst.js`, `app/lib/diya-gl-new-book.js`, `app/lib/book-checks/se.js`, `app/lib/package-builder.js`, `app/lib/guide.js` |
 | help | BMN3, BMN4 | Sonnet | `app/lib/manual.js`, `app/lib/help-page.js`, `app/lib/product-pages.js`, `app/bin/build-manuals.js`, `spreadsheets.css`, the new landing pages |
 
 State: lines (DGU4 to DGU6) and help (BMN3, BMN4) are queued on 2026-12-23 01:22Z behind their workers' W1 tasks, apex and kelp, each on its own branch; the integrator joins them. packages is pending.
