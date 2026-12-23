@@ -5,7 +5,7 @@
 
 DMARC reports stop reaching support@. Submit reads them, and emails the operator only when a report shows a failure or cannot be read.
 
-Status: planned 2026-12-22. Wave set `solstice` (`WAVE_SET_SOLSTICE.md`) carries DMR1 (68b168d14) and DMR2 (51819d046), which are built and wait for the set's deploy, and DMR3 after it.
+Status: DMR1 (68b168d14) and DMR2 (51819d046) are on prod since 2026-12-23 20:31Z (wave set `solstice`, PR #1001). Left: the ci run and the first prod run of the daily check on 2026-12-24, then DMR3.
 
 ## Operator assertions (verbatim)
 
