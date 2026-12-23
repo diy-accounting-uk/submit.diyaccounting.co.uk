@@ -19,7 +19,7 @@ with no such field is in no set. Anything touching code goes through a `claude/*
 the operator merges.
 
 **Prod runs deployment prod-36d363c** (main 36d363cc1: PR #997, wave set raven; deploy run 51180108527, live since 2026-12-22 22:48Z). The analytics buckets are in submit-lake (240256170924).
-**ci**: ci-set1 is being removed at the operator's word (run 51205587934, started 2026-12-23 00:12Z). After it no ci set stands, and the next ci deploy makes one.
+**ci**: no ci set stands (the operator had ci-set1 removed on 2026-12-23, run 51205587934). The next ci deploy makes one.
 
 The board runs in five sections, in this order: **in flight** (a branch, a pull request or a run
 in motion, each named in the row), **machine-only**, **machine-ask**, **human-driven**,
