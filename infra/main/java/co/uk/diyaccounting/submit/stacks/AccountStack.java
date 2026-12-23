@@ -334,8 +334,7 @@ public class AccountStack extends Stack {
         }
 
         // The sign-out route's own CORS allow-list (DiyaGlStack's DIYA_GL_ALLOWED_ORIGINS, see
-        // diyaGlCors.js): the books client calls it cross-origin from the DIYA-GL pages, so it
-        // needs the same allow-list those routes use.
+        // diyaGlCors.js).
         // The live Stripe secret the commission credit payout reads to write customer balances.
         @Value.Default
         default String stripeSecretKeyArn() {

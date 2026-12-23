@@ -7,7 +7,7 @@
 // durable Cognito user, so that the lane holds the pass's bundle for its run.
 //
 // Usage: TEST_AUTH_PASSWORD=<password> node scripts/redeem-test-pass.js <environment-name> <test-lane> <pass-type>
-// Example: TEST_AUTH_PASSWORD=... node scripts/redeem-test-pass.js prod spreadsheetsBehaviour resident-pro-test-pass
+// Example: TEST_AUTH_PASSWORD=... node scripts/redeem-test-pass.js ci submitVatBehaviour resident-pro-test-pass
 //
 // Run it after scripts/ensure-cognito-test-user.js for the same lane and environment: that script
 // sets the password and stores the TOTP secret this one signs in with. This script answers the
@@ -18,16 +18,9 @@
 // ensure-cognito-test-user.js removes it, so a lane that needs a bundle redeems a fresh pass on
 // each run.
 //
-// The spreadsheets repository fetches this file, scripts/ensure-cognito-test-user.js and
-// app/lib/passphrase.js by raw URL at a pinned commit, into the same relative layout, and runs
-// them with only the AWS SDK and otpauth installed. So this file imports nothing else from this
-// repository. buildTestPassRecord writes the record that passService.buildPassRecord writes for a
-// test pass, and TEST_PASS_TYPES copies the test pass types of submit.passes.toml; the unit test
-// fails when either one drifts.
-//
-// The role that the spreadsheets repository assumes (spreadsheetsBehaviourRole in
-// IdentityStack.java) grants dynamodb:PutItem on the passes table for this script. A new AWS call
-// here needs the matching grant there.
+// buildTestPassRecord writes the record that passService.buildPassRecord writes for a test pass,
+// and TEST_PASS_TYPES copies the test pass types of submit.passes.toml; the unit test fails when
+// either one drifts.
 
 import { CloudFormationClient, DescribeStacksCommand } from "@aws-sdk/client-cloudformation";
 import { CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";

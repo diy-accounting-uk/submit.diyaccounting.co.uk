@@ -139,12 +139,12 @@ describe("redeemPassCode", () => {
 
 describe("main", () => {
   test("refuses to run without the environment, lane, pass type and password", async () => {
-    await expect(main(["prod", "spreadsheetsBehaviour", "resident-pro-test-pass"], {})).rejects.toThrow(/Usage/);
-    await expect(main(["prod", "spreadsheetsBehaviour"], { TEST_AUTH_PASSWORD: "p" })).rejects.toThrow(/Usage/);
+    await expect(main(["prod", "submitVatBehaviour", "resident-pro-test-pass"], {})).rejects.toThrow(/Usage/);
+    await expect(main(["prod", "submitVatBehaviour"], { TEST_AUTH_PASSWORD: "p" })).rejects.toThrow(/Usage/);
   });
 
   test("refuses a pass type that is not a test pass before it writes anything", async () => {
-    await expect(main(["prod", "spreadsheetsBehaviour", "resident-pro-pass"], { TEST_AUTH_PASSWORD: "p" })).rejects.toThrow(
+    await expect(main(["prod", "submitVatBehaviour", "resident-pro-pass"], { TEST_AUTH_PASSWORD: "p" })).rejects.toThrow(
       /Not a test pass type/,
     );
   });

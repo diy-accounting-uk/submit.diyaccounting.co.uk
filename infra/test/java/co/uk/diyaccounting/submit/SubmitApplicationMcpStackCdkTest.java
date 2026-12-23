@@ -29,9 +29,9 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
         SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
 
         // No COGNITO_MCP_CLIENT_ID is set by the class-level environment variables above, and
-        // mcpUserPoolClientId is blank in cdk.json, so this must synth without throwing (unlike
-        // the DIYA-GL client id above) and the books authoriser's audience must carry only the
-        // DIYA-GL and Submit web client ids, with no blank entry added for the unset MCP one.
+        // mcpUserPoolClientId is blank in cdk.json, so this must synth without throwing and
+        // the books authoriser's audience must carry only the Submit web client id, with no blank
+        // entry added for the unset MCP one.
         var submitApplication = new SubmitApplication(app, appProps);
         Template apiStackTemplate = Template.fromStack(submitApplication.apiStack);
 
