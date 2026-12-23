@@ -42,7 +42,7 @@ function isPoundsAndPence(value) {
   return value === undefined || Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 }
 
-const pounds = (pence) => `£${(pence / 100).toFixed(2)}`;
+const pounds = (pence) => `${pence < 0 ? "-" : ""}£${(Math.abs(pence) / 100).toFixed(2)}`;
 
 // Each line checked before the engine sees it: a real day, money either in or out, and amounts in
 // pounds and pence.

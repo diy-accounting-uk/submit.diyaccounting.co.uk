@@ -134,7 +134,8 @@
         }
 
         function money(value, decimals) {
-          return "£" + value.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+          var figure = value.toLocaleString("en-GB", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+          return figure.charAt(0) === "-" ? "-£" + figure.slice(1) : "£" + figure;
         }
 
         function pence(value) {

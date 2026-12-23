@@ -176,7 +176,7 @@
   }
 
   function poundsText(value) {
-    return `£${figureText(value)}`;
+    return `${value < 0 ? "-" : ""}£${figureText(Math.abs(value))}`;
   }
 
   function namedList(names) {
