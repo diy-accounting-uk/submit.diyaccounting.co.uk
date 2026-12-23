@@ -6,6 +6,7 @@ import { describe, test, expect } from "vitest";
 import { MISSING_FILL_SOURCE, TYPED_FILL_SOURCE, VAT_FILL_ROUTES, validatedVatFillSource } from "@app/services/vatFillSource.js";
 
 const SHA = "a".repeat(64);
+const PERIOD = { periodStart: "2026-01-01", periodEnd: "2026-03-31" };
 
 describe("validatedVatFillSource", () => {
   test("keeps a spreadsheet fill with its file, version and period", () => {
@@ -18,15 +19,15 @@ describe("validatedVatFillSource", () => {
       periodStart: "2026-01-01",
       periodEnd: "2026-03-31",
     };
-    expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+    expect(validatedVatFillSource(fillSource, errors, PERIOD)).toEqual(fillSource);
     expect(errors).toEqual([]);
   });
 
   test("keeps a DIYA-GL book fill with its book id and product", () => {
     for (const product of ["se", "ltd", "bst", "taxi"]) {
       const errors = [];
-      const fillSource = { route: "diya-gl-book", fileName: "book.diya-gl.zip", bookId: "kept_Book-01", product };
-      expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+      const fillSource = { route: "diya-gl-book", fileName: "book.diya-gl.zip", bookId: "kept_Book-01", product, ...PERIOD };
+      expect(validatedVatFillSource(fillSource, errors, PERIOD)).toEqual(fillSource);
       expect(errors, product).toEqual([]);
     }
   });
@@ -34,7 +35,7 @@ describe("validatedVatFillSource", () => {
   test("keeps every route the form can send", () => {
     for (const route of VAT_FILL_ROUTES) {
       const errors = [];
-      expect(validatedVatFillSource({ route }, errors)).toEqual({ route });
+      expect(validatedVatFillSource({ route, ...PERIOD }, errors, PERIOD)).toEqual({ route, ...PERIOD });
       expect(errors, route).toEqual([]);
     }
   });
@@ -42,11 +43,11 @@ describe("validatedVatFillSource", () => {
   test("refuses a request with no fill source, and one whose route is typed, naming the reason", () => {
     for (const absent of [undefined, null]) {
       const errors = [];
-      expect(validatedVatFillSource(absent, errors)).toBeNull();
+      expect(validatedVatFillSource(absent, errors, PERIOD)).toBeNull();
       expect(errors).toEqual([MISSING_FILL_SOURCE]);
     }
     const errors = [];
-    expect(validatedVatFillSource({ route: "typed" }, errors)).toBeNull();
+    expect(validatedVatFillSource({ route: "typed" }, errors, PERIOD)).toBeNull();
     expect(errors).toEqual([TYPED_FILL_SOURCE]);
     expect(VAT_FILL_ROUTES).not.toContain("typed");
   });
@@ -64,8 +65,42 @@ describe("validatedVatFillSource", () => {
     ];
     for (const [fillSource, message] of cases) {
       const errors = [];
-      expect(validatedVatFillSource(fillSource, errors)).toBeNull();
+      expect(validatedVatFillSource(fillSource, errors, PERIOD)).toBeNull();
       expect(errors, JSON.stringify(fillSource)).toContain(message);
+    }
+  });
+
+  test("refuses figures of another period, naming both periods, for each route and each date that differs", () => {
+    for (const route of VAT_FILL_ROUTES) {
+      const errors = [];
+      expect(validatedVatFillSource({ route, periodStart: "2025-10-01", periodEnd: "2025-12-31" }, errors, PERIOD)).toBeNull();
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).toContain(
+        "the figures for 1 October 2025 to 31 December 2025, but the return is for 1 January 2026 to 31 March 2026",
+      );
+    }
+    for (const other of [{ periodStart: "2025-12-01" }, { periodEnd: "2026-04-30" }]) {
+      const errors = [];
+      expect(validatedVatFillSource({ route: "spreadsheet", ...PERIOD, ...other }, errors, PERIOD)).toBeNull();
+      expect(errors).toHaveLength(1);
+    }
+  });
+
+  test("refuses figures that name no whole period, for every route", () => {
+    for (const route of VAT_FILL_ROUTES) {
+      for (const named of [{}, { periodStart: PERIOD.periodStart }, { periodEnd: PERIOD.periodEnd }]) {
+        const errors = [];
+        expect(validatedVatFillSource({ route, ...named }, errors, PERIOD)).toBeNull();
+        expect(errors).toEqual([expect.stringContaining("does not say which VAT period its figures are for")]);
+      }
+    }
+  });
+
+  test("leaves a return with no usable period of its own to the return's own message", () => {
+    for (const period of [{}, { periodStart: "invalid-date", periodEnd: PERIOD.periodEnd }]) {
+      const errors = [];
+      validatedVatFillSource({ route: "spreadsheet", ...PERIOD }, errors, period);
+      expect(errors).toEqual([]);
     }
   });
 });

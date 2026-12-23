@@ -437,7 +437,7 @@ describe("submit-tools", () => {
         bookId: "book-01HZX7",
       });
       const errors = [];
-      expect(validatedVatFillSource(fillSource, errors)).toEqual(fillSource);
+      expect(validatedVatFillSource(fillSource, errors, { periodStart: "2025-04-01", periodEnd: "2025-06-30" })).toEqual(fillSource);
       expect(errors).toEqual([]);
     });
 

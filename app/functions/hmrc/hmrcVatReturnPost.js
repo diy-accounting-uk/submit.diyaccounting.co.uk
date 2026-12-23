@@ -356,7 +356,7 @@ export function extractAndValidateParameters(event, errorMessages) {
     allowSyntheticObligations: allowSyntheticObligationsBool,
     declarationConfirmed,
     language: language === "cy" ? "cy" : "en",
-    fillSource: validatedVatFillSource(fillSource, errorMessages),
+    fillSource: validatedVatFillSource(fillSource, errorMessages, { periodStart, periodEnd }),
   };
 }
 

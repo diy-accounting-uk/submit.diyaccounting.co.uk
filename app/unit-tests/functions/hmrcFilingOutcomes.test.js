@@ -81,7 +81,7 @@ const ROUTES = {
       periodStart: "2026-07-01",
       periodEnd: "2026-09-30",
       vatDue: 100,
-      fillSource: { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodEnd: "2026-09-30" },
+      fillSource: { route: "diya-gl-book", fileName: "book.diya-gl.zip", periodStart: "2026-07-01", periodEnd: "2026-09-30" },
     },
     payload: { vatNumber: "111222333", periodKey: "18A2", periodEnd: "2026-09-30", vatReturnData: { vatDueSales: 100 } },
     accepted: { status: 201, body: { formBundleNumber: "123456789012", processingDate: "2026-11-27T12:00:00.000Z" } },

@@ -350,6 +350,23 @@ async function validateAndSubmitForm(event) {
     });
   }
 
+  const filledFor = window.booksImport.vatFillSource();
+  if (!unfilled && periodStart && periodEnd && !isForPeriod(filledFor, { periodStart, periodEnd })) {
+    vatStatement().then((statement) => statement.openRoutes());
+    errors.push({
+      input: document.getElementById("booksImportChoose"),
+      message: siteText(
+        "vat.statement-other-period",
+        "The boxes hold the figures for {filled}, but the form is for {form}. Load your records for the form's period",
+        {
+          filled: periodText(filledFor) || siteText("vat.statement-unnamed-period", "a period they do not name"),
+          form: periodText(formPeriod()),
+        },
+      ),
+      passes: () => isForPeriod(window.booksImport.vatFillSource(), formPeriod()),
+    });
+  }
+
   errorSink = errors;
   try {
     if (!unfilled) validateAll9BoxFields();
@@ -678,10 +695,76 @@ let filledCells = {};
 let workbookPicture = Promise.resolve(null);
 
 function showStatement(fillSource, cells) {
+  emptiedFill = null;
   filledCells = cells;
   const periodStart = document.getElementById("periodStart").value;
   const periodEnd = document.getElementById("periodEnd").value;
   vatStatement().then((statement) => statement.showFilled(fillSource, cells, { periodStart, periodEnd, dateText: formatReceiptDate }));
+}
+
+// The boxes hold the figures of the period they were filled for, and the form files them for no other.
+let emptiedFill = null;
+
+function formPeriod() {
+  return { periodStart: document.getElementById("periodStart").value, periodEnd: document.getElementById("periodEnd").value };
+}
+
+function isForPeriod(fill, period) {
+  return (fill.periodStart ?? "") === period.periodStart && (fill.periodEnd ?? "") === period.periodEnd;
+}
+
+function periodText({ periodStart, periodEnd }) {
+  if (!periodStart || !periodEnd) return "";
+  return siteText("widget.date-range", "{start} to {end}", { start: formatReceiptDate(periodStart), end: formatReceiptDate(periodEnd) });
+}
+
+function emptiedMessage(fill, period) {
+  const filled = periodText(fill);
+  const form = periodText(period);
+  if (!filled) return "";
+  if (!form) {
+    return siteText(
+      "vat.statement-emptied-no-period",
+      "The boxes held the figures for {filled}, and the form has no complete VAT period. The boxes are now empty: choose the period, then load your records.",
+      { filled },
+    );
+  }
+  if (isForPeriod(fill, period)) {
+    return siteText(
+      "vat.statement-emptied-same-period",
+      "The boxes held the figures for {filled} and emptied when the period changed. Load your records again.",
+      { filled },
+    );
+  }
+  return siteText(
+    "vat.statement-emptied",
+    "The boxes held the figures for {filled}, and the form is now for {form}. The boxes are now empty: load your records for this period.",
+    { filled, form },
+  );
+}
+
+function sayEmptied(fill) {
+  emptiedFill = fill;
+  const message = emptiedMessage(fill, formPeriod());
+  vatStatement().then((statement) => {
+    if (emptiedFill === fill) statement.showEmptied(message);
+  });
+}
+
+// Runs on every change of the period. A book the card still holds fills the boxes again after this.
+function emptyBoxesOfAnotherPeriod() {
+  const fill = window.booksImport.vatFillSource();
+  if (fill.route === "typed") {
+    if (emptiedFill) sayEmptied(emptiedFill);
+    return;
+  }
+  if (isForPeriod(fill, formPeriod())) return;
+  window.booksImport.dropVatFill();
+  for (const id of [...STATEMENT_BOX_FIELDS, "totalVatDue", "netVatDue"]) document.getElementById(id).value = "";
+  // Each card's line that a file filled the boxes is no longer so.
+  for (const id of ["booksImportStatus", "ownSpreadsheetStatus", "ownSpreadsheetCells"]) document.getElementById(id)?.replaceChildren();
+  sayEmptied(fill);
+  window.saveFormDraft?.();
 }
 
 function formatReceiptDate(isoDate) {
@@ -1283,7 +1366,11 @@ onDOMReady(async function () {
   };
   vatStatement().then((statement) => statement.showEmpty());
   showPeriod();
-  periodInputs.forEach((input) => input.addEventListener("change", showPeriod));
+  periodInputs.forEach((input) => {
+    input.addEventListener("change", showPeriod);
+    input.addEventListener("input", emptyBoxesOfAnotherPeriod);
+    input.addEventListener("change", emptyBoxesOfAnotherPeriod);
+  });
   fillFromAddress();
   restoreTestScenario(document.getElementById("testScenario"));
 
@@ -1428,7 +1515,10 @@ onDOMReady(async function () {
     try {
       const draft = JSON.parse(draftJson);
       // A box is restored only with the fill it came from: the boxes take no typing.
-      const fill = draft._fill?.source?.route && draft._fill.source.route !== "typed" ? draft._fill : null;
+      const keptFill = draft._fill?.source?.route && draft._fill.source.route !== "typed" ? draft._fill : null;
+      // The address can name a date that the draft does not hold, so the fill must be for the period that results.
+      const [periodStart, periodEnd] = periodInputs.map((input) => input.value || draft[input.id] || "");
+      const fill = keptFill && isForPeriod(keptFill.source, { periodStart, periodEnd }) ? keptFill : null;
       let restored = false;
       for (const fieldId of persistableFields) {
         if (!fill && STATEMENT_BOX_FIELDS.includes(fieldId)) continue;
@@ -1449,6 +1539,7 @@ onDOMReady(async function () {
           window.booksImport.restoreVatFill(fill.source, fill.cells ?? {});
           showStatement(fill.source, fill.cells ?? {});
         }
+        if (keptFill && !fill && window.booksImport.vatFillSource().route === "typed") sayEmptied(keptFill.source);
         console.log("Restored form draft from", draft._savedAt);
       }
       return restored;

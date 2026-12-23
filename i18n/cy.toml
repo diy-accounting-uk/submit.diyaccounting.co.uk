@@ -3165,6 +3165,34 @@ cy = '''Yn cadw llyfr DIYA-GL yn barod? <a id="vatOpenBookLink" href="/cy/accoun
 hash = "ebb085f8905e"
 cy = '''Eich cofnodion ar gyfer y Ffurflen hon'''
 
+[strings."vat.statement-emptied"]
+hash = "72c888c85495"
+cy = '''Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer {form}. Mae’r blychau nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.'''
+
+[strings."vat.statement-emptied-no-period"]
+hash = "9501f15bf1a4"
+cy = '''Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac nid oes cyfnod TAW cyflawn ar y ffurflen. Mae’r blychau nawr yn wag: dewiswch y cyfnod, yna llwythwch eich cofnodion.'''
+
+[strings."vat.statement-emptied-same-period"]
+hash = "f5b1954ae530"
+cy = '''Roedd y blychau’n dal y ffigurau ar gyfer {filled} a chawsant eu gwagio pan newidiodd y cyfnod. Llwythwch eich cofnodion eto.'''
+
+[strings."vat.statement-other-period"]
+hash = "856194a842f6"
+cy = '''Mae’r blychau’n dal y ffigurau ar gyfer {filled}, ond mae’r ffurflen ar gyfer {form}. Llwythwch eich cofnodion ar gyfer cyfnod y ffurflen'''
+
+[strings."vat.statement-unnamed-period"]
+hash = "c6fdf1067a3c"
+cy = '''cyfnod nad ydynt yn ei enwi'''
+
+[strings."vat.own-period-first"]
+hash = "ef64df974a57"
+cy = '''Dewiswch y cyfnod TAW yn gyntaf, yna Llenwi’r blychau. Dim wedi’i lenwi.'''
+
+[strings."vat.own-period-first-csv"]
+hash = "b5ed4bb1eed8"
+cy = '''Dewiswch y cyfnod TAW yn gyntaf, yna llwythwch {file} eto. Dim wedi’i lenwi.'''
+
 [strings."vat.statement-fill-first"]
 hash = "e5c9713ac43c"
 cy = '''Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau'''
@@ -5430,6 +5458,34 @@ cy = '''Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {f
 [strings."widget.books-nothing-filled"]
 hash = "8d7bd3ec8bae"
 cy = '''Ni lenwyd dim.'''
+
+[strings."vat.books-named-not-registered"]
+hash = "4f71cfdee26e"
+cy = '''Nid yw’r llyfr yn dweud bod {business} wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo'''
+
+[strings."vat.books-no-such-period"]
+hash = "7f2d0836cb0b"
+cy = '''Nid oes cyfnod TAW yn y llyfr sy’n dod i ben ar {end}; mae’n ateb cyfnodau sy’n dod i ben ar {ends}'''
+
+[strings."vat.books-not-a-quarter"]
+hash = "75a5aca6db22"
+cy = '''Mae’r llyfr yn ateb cyfnodau o dri mis sy’n dod i ben ar ddiwedd mis; nid yw {start} hyd at {end} yn un, ac mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}'''
+
+[strings."vat.books-not-registered"]
+hash = "8869b0fc906e"
+cy = '''Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo'''
+
+[strings."vat.books-period-too-early"]
+hash = "5fe6a39ff958"
+cy = '''Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}'''
+
+[strings."vat.books-periods-ending"]
+hash = "51be32b4e478"
+cy = '''cyfnodau sy’n dod i ben ar {ends}'''
+
+[strings."vat.books-wrong-product"]
+hash = "4b2d2f6308fd"
+cy = '''Dim ond o lyfr Hunangyflogedig neu lyfr Cwmni y daw ffurflen TAW, ac nid yw’r llyfr hwn yn un o’r rheini'''
 
 [strings."vat.books-filled"]
 hash = "465d6d1078a2"

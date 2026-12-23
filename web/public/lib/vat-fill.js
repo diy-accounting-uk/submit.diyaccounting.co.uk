@@ -62,15 +62,73 @@ function coveredSentence(covered) {
   return covered ? " " + siteText("widget.books-covers", "This book covers {covered}.", { covered }) : "";
 }
 
-// The periods a company book answers, in the words of the package's own refusal for an end date
+const dayText = (isoDate) => globalThis.longDate.dayText(isoDate);
+const dayList = (isoDates) => isoDates.split(", ").map(dayText).join(", ");
+
+// The engine refuses in English with ISO dates, so the page says each refusal again in the reader's language.
+const ENGINE_REFUSALS = [
+  [
+    /^The book carries no VAT period ending (\S+); it answers periods ending (.+)$/,
+    (end, ends) =>
+      siteText("vat.books-no-such-period", "The book carries no VAT period ending {end}; it answers periods ending {ends}", {
+        end: dayText(end),
+        ends: dayList(ends),
+      }),
+  ],
+  [
+    /^The period ending (\S+) is before the book's accounting year; the earliest quarter this book answers ends (\S+)$/,
+    (end, earliest) =>
+      siteText(
+        "vat.books-period-too-early",
+        "The period ending {end} is before the book's accounting year; the earliest quarter this book answers ends {earliest}",
+        { end: dayText(end), earliest: dayText(earliest) },
+      ),
+  ],
+  [
+    /^The book answers three-month periods ending on a month end; (\S+) to (\S+) is not one, the quarter ending \S+ starts (\S+)$/,
+    (start, end, quarterStart) =>
+      siteText(
+        "vat.books-not-a-quarter",
+        "The book answers three-month periods ending on a month end; {start} to {end} is not one, the quarter ending {end} starts {quarter}",
+        { start: dayText(start), end: dayText(end), quarter: dayText(quarterStart) },
+      ),
+  ],
+  [
+    /^The book does not declare (.+) VAT registered \(/,
+    (business) =>
+      business === "the business"
+        ? siteText("vat.books-not-registered", "The book does not say that the business is VAT registered, so it carries no VAT return")
+        : siteText(
+            "vat.books-named-not-registered",
+            "The book does not say that {business} is VAT registered, so it carries no VAT return",
+            {
+              business,
+            },
+          ),
+  ],
+  [
+    /; a VAT return is derived only for a Self Employed or a Company book$/,
+    () => siteText("vat.books-wrong-product", "A VAT return comes only from a Self Employed or a Company book, and this book is neither"),
+  ],
+];
+
+function refusalText(engineMessage) {
+  for (const [pattern, text] of ENGINE_REFUSALS) {
+    const match = pattern.exec(engineMessage);
+    if (match) return text(...match.slice(1));
+  }
+  return engineMessage;
+}
+
+// The periods a company book answers, read from the package's own refusal for an end date
 // the book does not carry. Empty when the book cannot say, for example because it is not VAT
 // registered.
 async function vatPeriodsCovered(bundle, book, lines) {
   try {
     await bundle.deriveVatReturn(book, lines, { periodEnd: PERIOD_PROBE_END });
   } catch (error) {
-    const match = /it answers (periods ending .*)$/.exec(error.message);
-    return match ? match[1] : "";
+    const match = /it answers periods ending (.*)$/.exec(error.message);
+    return match ? siteText("vat.books-periods-ending", "periods ending {ends}", { ends: dayList(match[1]) }) : "";
   }
   return "";
 }
@@ -78,8 +136,8 @@ async function vatPeriodsCovered(bundle, book, lines) {
 function filledMessage(file, start, end) {
   return siteText("vat.books-filled", "Filled the nine boxes from {file} for the period {start} to {end}. Check them, then submit.", {
     file,
-    start: globalThis.longDate.dayText(start),
-    end: globalThis.longDate.dayText(end),
+    start: dayText(start),
+    end: dayText(end),
   });
 }
 
@@ -103,11 +161,15 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
   } catch (error) {
     const covered = error.message.includes("it answers periods ending") ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
     throw page.refusal(
-      `${page.withoutFinalStop(error.message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
+      `${page.withoutFinalStop(refusalText(error.message))}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
     );
   }
-  page.boxes.forEach((id) => page.setField(id, page.figureText(derived.hmrc[id])));
+  const keptBookId = await keepReadBook(bundle, source, bookId);
+  // The period can change while the book is read: these figures are then another period's, and the card fills again.
+  if (page.fieldValue("periodEnd") !== periodEnd || page.fieldValue("periodStart") !== periodStart) throw page.refusal("");
+  // The period goes in before the boxes: a period that is not the last fill's empties them.
   if (!periodStart) page.setField("periodStart", derived.periodStart);
+  page.boxes.forEach((id) => page.setField(id, page.figureText(derived.hmrc[id])));
   const vatNumberField = document.getElementById("vatNumber");
   if (vatNumberField && !vatNumberField.value.trim() && /^\d{9}$/.test(derived.vatRegistrationNumber || "")) {
     page.setField("vatNumber", derived.vatRegistrationNumber);
@@ -119,7 +181,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
     diyaGlVersion: bundle.stampBook(source.book).documentInfo?.["diya-gl:engineVersion"],
     periodStart: derived.periodStart,
     periodEnd: derived.periodEnd,
-    bookId: await keepReadBook(bundle, source, bookId),
+    bookId: keptBookId,
     product: BOOK_PRODUCTS.includes(source.product) ? source.product : undefined,
   });
   const product = source.book.entityInformation?.["diya-gl:product"];
@@ -134,9 +196,9 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
 export async function applyVatHandoff(handoff, page) {
   const { bookId, product, book } = await validBookFields(handoff.carried);
   const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
-  page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
   page.setField("periodStart", handoff.period.periodStart);
   page.setField("periodEnd", handoff.period.periodEnd);
+  page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
   const fillSource = withoutEmptyFields({
     route: handoff.route,
     fileName: handoff.sourceFileName,

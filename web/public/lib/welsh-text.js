@@ -4854,6 +4854,16 @@ window.WELSH_TEXT = {
   "vat.another-period": "Cyfnod arall",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
   "vat.books-filled": "Llenwyd y naw blwch o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
+  "vat.books-named-not-registered":
+    "Nid yw’r llyfr yn dweud bod {business} wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
+  "vat.books-no-such-period": "Nid oes cyfnod TAW yn y llyfr sy’n dod i ben ar {end}; mae’n ateb cyfnodau sy’n dod i ben ar {ends}",
+  "vat.books-not-a-quarter":
+    "Mae’r llyfr yn ateb cyfnodau o dri mis sy’n dod i ben ar ddiwedd mis; nid yw {start} hyd at {end} yn un, ac mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}",
+  "vat.books-not-registered": "Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
+  "vat.books-period-too-early":
+    "Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}",
+  "vat.books-periods-ending": "cyfnodau sy’n dod i ben ar {ends}",
+  "vat.books-wrong-product": "Dim ond o lyfr Hunangyflogedig neu lyfr Cwmni y daw ffurflen TAW, ac nid yw’r llyfr hwn yn un o’r rheini",
   "vat.box-1": "TAW sy’n ddyledus yn y cyfnod ar werthiannau ac allbynnau eraill",
   "vat.box-1-definition":
     "Rhowch y TAW sy’n ddyledus ar yr holl nwyddau a gwasanaethau a gyflenwyd gennych yn y cyfnod y mae’r Ffurflen TAW yn ei gwmpasu.",
@@ -4921,6 +4931,8 @@ window.WELSH_TEXT = {
     "Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.",
   "vat.own-no-sheet": "Nid oes gan y gweithlyfr ddalen {sheet}. Dim wedi’i lenwi.",
   "vat.own-not-workbook": "Nid yw {file} yn weithlyfr .xlsx nac yn CSV. Dim wedi’i lenwi.",
+  "vat.own-period-first": "Dewiswch y cyfnod TAW yn gyntaf, yna Llenwi’r blychau. Dim wedi’i lenwi.",
+  "vat.own-period-first-csv": "Dewiswch y cyfnod TAW yn gyntaf, yna llwythwch {file} eto. Dim wedi’i lenwi.",
   "vat.own-sheet": "Dalen",
   "vat.own-summary": "Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.",
   "vat.period-label": "{start} hyd at {end}",
@@ -4958,16 +4970,25 @@ window.WELSH_TEXT = {
   "vat.statement-choose-spreadsheet": "Dewiswch eich taenlen",
   "vat.statement-correct-spreadsheet": "Cywirwch ef yn eich taenlen a’i llwytho eto",
   "vat.statement-download-book": "Lawrlwythwch y llyfr DIYA-GL",
+  "vat.statement-emptied":
+    "Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer {form}. Mae’r blychau nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
+  "vat.statement-emptied-no-period":
+    "Roedd y blychau’n dal y ffigurau ar gyfer {filled}, ac nid oes cyfnod TAW cyflawn ar y ffurflen. Mae’r blychau nawr yn wag: dewiswch y cyfnod, yna llwythwch eich cofnodion.",
+  "vat.statement-emptied-same-period":
+    "Roedd y blychau’n dal y ffigurau ar gyfer {filled} a chawsant eu gwagio pan newidiodd y cyfnod. Llwythwch eich cofnodion eto.",
   "vat.statement-fill-first": "Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau",
   "vat.statement-loaded-file": "Mae’r blychau wedi’u llenwi o {file}.",
   "vat.statement-loaded-totals": "Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.",
   "vat.statement-nothing-due": "Dim i’w dalu na’i adhawlio",
   "vat.statement-open-book": "Agorwch ef yn eich llyfr DIYA-GL",
+  "vat.statement-other-period":
+    "Mae’r blychau’n dal y ffigurau ar gyfer {filled}, ond mae’r ffurflen ar gyfer {form}. Llwythwch eich cofnodion ar gyfer cyfnod y ffurflen",
   "vat.statement-pay-by": "Talwch CThEF erbyn {date}",
   "vat.statement-pending": "Yn llenwi o’ch cofnodion",
   "vat.statement-records-heading": "Eich cofnodion ar gyfer y Ffurflen hon",
   "vat.statement-repay": "Mae CThEF yn ad-dalu hwn i chi",
   "vat.statement-spreadsheet-heading": "Eich taenlen DIY Accounting",
+  "vat.statement-unnamed-period": "cyfnod nad ydynt yn ei enwi",
   "vat.status-accepted": "Derbyniwyd gan CThEF",
   "vat.status-undecided": "Statws: wrthi’n gwirio’ch cyfrif.",
   "vat.status-undecided-text":

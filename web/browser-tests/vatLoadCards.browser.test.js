@@ -128,6 +128,8 @@ test.describe("the VAT form's load cards", () => {
 
   test("a second load closes the cards again, names the new file and keeps the keyboard's place", async ({ page }) => {
     await openVatPage(page);
+    await page.fill("#periodStart", "2026-07-01");
+    await page.fill("#periodEnd", "2026-09-30");
     await loadOwnCsv(page, "first.csv");
     await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from first.csv.");
     await expect(page.locator("#vatRoutes")).toBeHidden();
