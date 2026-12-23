@@ -7,13 +7,13 @@
 
 > Plese split the SE elements of PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md into a new plan PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md: (operator, 2026-12-22)
 
-> Please extend PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md to cover Income Tax and give me suggestions that are as close as possible to the current journey. (the first sentence of the operator's request of 2026-12-19; the whole request is in `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`)
+> Please extend PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md to cover Income Tax and give me suggestions that are as close as possible to the current journey. (the first sentence of the operator's request of 2026-12-19; the whole request is in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`)
 
 > classify PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md in Part 2d — Plans held off the board (for the blocked tasks not part of pulsar). (operator, 2026-12-21)
 
 ## Status
 
-Held off the board by the operator (2026-12-21): NMK10 to NMK15 and NMK21 start on the operator's word. Split on 2026-12-22 from `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, which holds the VAT part, the penalties, the other packages and the shared design. It covers every Income Tax task there, property included, because one summary entry (NMK10) and one set of read-only forms (NMK11) serve self-employment and property. The labels are unchanged; NMK21 is the Income Tax half of NMK7.
+Held off the board by the operator (2026-12-21): NMK10 to NMK15 and NMK21 start on the operator's word. Split on 2026-12-22 from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, which holds the VAT part, the penalties, the other packages and the shared design. It covers every Income Tax task there, property included, because one summary entry (NMK10) and one set of read-only forms (NMK11) serve self-employment and property. The labels are unchanged; NMK21 is the Income Tax half of NMK7.
 
 NMK3, NMK4, NMK6 and DGU1, which these tasks build on, are on prod. The Income Tax pages are not listed on prod.
 
@@ -121,7 +121,7 @@ Other facts:
 
 ## The design
 
-The period and annual forms keep their layout. The figure boxes become read-only and fill from records by the three routes that the VAT form has on prod: (1) a DIY Accounting spreadsheet loaded on the form, (2) a DIYA-GL book handed off from diya-gl.co.uk, and (3) a one-page summary entry on diya-gl.co.uk. `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, "The recommended design", describes the routes, the links back and the sparse book. This plan adds what Income Tax needs.
+The period and annual forms keep their layout. The figure boxes become read-only and fill from records by the three routes that the VAT form has on prod: (1) a DIY Accounting spreadsheet loaded on the form, (2) a DIYA-GL book handed off from diya-gl.co.uk, and (3) a one-page summary entry on diya-gl.co.uk. `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, "The recommended design", describes the routes, the links back and the sparse book. This plan adds what Income Tax needs.
 
 ### The summary entry for Income Tax
 
