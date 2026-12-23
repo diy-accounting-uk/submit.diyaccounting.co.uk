@@ -178,7 +178,7 @@ These causes explain most mismatches:
 4. Boxes 6 to 9 are whole pounds with no pence.
 5. The period dates must match the obligation exactly. Check that your spreadsheet covers the same dates.
 
-The guide of each DIY Accounting package shows the cell of each box: [Self Employed, Read a VAT Return](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-return) and [Company, VAT returns](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat).
+The guide of each DIY Accounting package goes from the workbook to the VAT form: [Self Employed, filing the return](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing) and [Company, VAT returns](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat).
 """
 keywords = ["figures", "don't match", "doesn't match", "wrong", "different", "spreadsheet", "mismatch", "numbers", "calculation"]
 priority = 11
@@ -190,9 +190,11 @@ question = "How do I use the spreadsheet?"
 answer = """
 The [Help page of the spreadsheets site](https://spreadsheets.diyaccounting.co.uk/guides/) holds a guide for each DIY Accounting package, worked examples and videos.
 
+At the end of the year, start next year's workbook: [Self Employed](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-next-year), [Company](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-next-year) or [Taxi Driver](https://spreadsheets.diyaccounting.co.uk/guides/taxi.html#taxi-next-year).
+
 To file a VAT return from your package, see [How to file a VAT return from a spreadsheet](vat-return-from-a-spreadsheet.html).
 """
-keywords = ["use the spreadsheet", "spreadsheet guide", "manual", "user guide", "instructions", "excel", "workbook", "package", "sole trader spreadsheet", "how to use"]
+keywords = ["use the spreadsheet", "spreadsheet guide", "manual", "user guide", "instructions", "excel", "workbook", "package", "sole trader spreadsheet", "how to use", "next year", "new year"]
 priority = 12
 
 [[faq]]

@@ -133,8 +133,11 @@ for (const file of ["help.html", "cy/help.html"]) {
     await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
     const guides = "https://spreadsheets.diyaccounting.co.uk/guides/";
     for (const [id, targets] of [
-      ["use-the-spreadsheet", [guides]],
-      ["figures-dont-match", [`${guides}se.html#se-vat-return`, `${guides}ltd.html#ltd-filing-vat`]],
+      [
+        "use-the-spreadsheet",
+        [guides, `${guides}se.html#se-next-year`, `${guides}ltd.html#ltd-next-year`, `${guides}taxi.html#taxi-next-year`],
+      ],
+      ["figures-dont-match", [`${guides}se.html#se-vat-filing`, `${guides}ltd.html#ltd-filing-vat`]],
     ]) {
       const item = page.locator(`.faq-item[data-id="${id}"]`);
       await item.locator(".faq-question").click();

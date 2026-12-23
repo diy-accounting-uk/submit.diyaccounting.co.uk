@@ -30,7 +30,7 @@ id = "from-a-diy-accounting-package"
 heading = "From a DIY Accounting package"
 videos = ["vat-from-excel-self-employed", "vat-from-excel-company"]
 notes = [
-  "The Self Employed and Company packages work out the nine boxes for each quarter. The guide of each package shows where to read them: [Self Employed guide, Read a VAT Return](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-return) and [Company guide, VAT returns](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat).",
+  "The Self Employed and Company packages work out the nine boxes for each quarter. The guide of each package goes from the workbook to this form: [Self Employed guide, filing the return](https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing) and [Company guide, VAT returns](https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat).",
   "These pictures come from a practice run with made-up records. Your screen shows your own periods and figures. Choose a picture to open it at full size.",
 ]
 steps = [

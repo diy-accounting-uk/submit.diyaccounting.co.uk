@@ -105,7 +105,7 @@ describe("filing pages", () => {
     expect(firstStep).toContain("videos/vat-from-excel-self-employed/import-package-2.webp");
     expect(firstStep).toContain("videos/vat-from-excel-company/import-package-3.webp");
     expect(packageRoute.split('<li class="guide-step"')[2]).toContain('<h3 class="guide-step-title">Check the nine boxes</h3>');
-    expect(packageRoute).toContain('href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-return"');
+    expect(packageRoute).toContain('href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing"');
     expect(packageRoute).toContain('href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat"');
     expect(ownRoute).toContain("Choose the cell that holds box 1");
   });

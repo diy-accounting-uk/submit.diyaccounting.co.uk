@@ -37531,9 +37531,9 @@ cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/gu
 hash = "86c61e681a14"
 cy = '''<a class="link-target" href="https://spreadsheets.diyaccounting.co.uk/guides/payslip.html" target="_blank" rel="noopener">Darllen y canllaw<span class="visually-hidden"> i Payslips</span></a> (yn Saesneg)'''
 
-[strings."help.the-guide-of-each-diy-accounting-41362c"]
-hash = "41362c36c189"
-cy = '''Mae canllaw pob pecyn DIY Accounting yn dangos cell pob blwch: <a href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-return" target="_blank" rel="noopener">Self Employed, Read a VAT Return</a> (yn Saesneg) a <a href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat" target="_blank" rel="noopener">Company, VAT returns</a> (yn Saesneg).'''
+[strings."help.the-guide-of-each-diy-accounting-0521f2"]
+hash = "0521f20f57d6"
+cy = '''Mae canllaw pob pecyn DIY Accounting yn mynd o’r gweithlyfr i’r ffurflen TAW: <a href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-vat-filing" target="_blank" rel="noopener">Self Employed, ffeilio’r Ffurflen TAW</a> (yn Saesneg) a <a href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-filing-vat" target="_blank" rel="noopener">Company, Ffurflenni TAW</a> (yn Saesneg).'''
 
 [strings."help.how-do-i-use-the-spreadsheet-76dcc1"]
 hash = "76dcc109f4e7"
@@ -37546,3 +37546,7 @@ cy = '''Mae <a href="https://spreadsheets.diyaccounting.co.uk/guides/" target="_
 [strings."help.to-file-a-vat-return-from-1dd77b"]
 hash = "1dd77b9d4887"
 cy = '''I ffeilio Ffurflen TAW o’ch pecyn, gweler <a href="vat-return-from-a-spreadsheet.html" target="_blank" rel="noopener">Sut i ffeilio Ffurflen TAW o daenlen</a> (yn Saesneg).'''
+
+[strings."help.at-the-end-of-the-year-769b69"]
+hash = "769b6951f7ab"
+cy = '''Ar ddiwedd y flwyddyn, dechreuwch weithlyfr y flwyddyn nesaf: <a href="https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-next-year" target="_blank" rel="noopener">Self Employed</a> (yn Saesneg), <a href="https://spreadsheets.diyaccounting.co.uk/guides/ltd.html#ltd-next-year" target="_blank" rel="noopener">Company</a> (yn Saesneg) neu <a href="https://spreadsheets.diyaccounting.co.uk/guides/taxi.html#taxi-next-year" target="_blank" rel="noopener">Taxi Driver</a> (yn Saesneg).'''
