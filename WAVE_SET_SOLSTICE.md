@@ -59,7 +59,7 @@ Left out:
 | period | DGU23, NMK23's picture builder | Sonnet | `public/summary-entry.js`, `public/bundle-resources.js`, `app/bin/build-workbook-screenshots.js` |
 | upkeep | SEC18, TD71 | Sonnet | `package.json`, `package-lock.json`, `web/browser-tests/diya-gl-embedded.browser.test.js` |
 
-A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45, DGU23 as 0b6ab92d4.
+A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45, DGU23 as 0b6ab92d4, TD72 as e92f409ac.
 
 **W2**
 
@@ -69,7 +69,7 @@ A workbook is a binary file and does not merge, so one batch owns all of them in
 | packages | DGU21, then BMN15 | Opus, then Sonnet | `app/templates/` with the Basic Sole Trader guides, `app/lib/calculators/se.js`, `se-derivations.js`, `bst.js`, `app/lib/diya-gl-new-book.js`, `app/lib/book-checks/se.js`, `app/lib/package-builder.js`, `app/lib/guide.js` |
 | help | BMN3, BMN4 | Sonnet | `app/lib/manual.js`, `app/lib/help-page.js`, `app/lib/product-pages.js`, `app/bin/build-manuals.js`, `spreadsheets.css`, the new landing pages |
 
-State: pending.
+State: lines (DGU4 to DGU6) and help (BMN3, BMN4) are queued on 2026-12-23 01:30Z behind their workers' W1 tasks, apex and kelp, each on its own branch; the integrator joins them. packages is pending.
 
 **W3**
 
@@ -130,7 +130,7 @@ State: pending.
 | guides | BMN17 | Sonnet | `scripts/filing-pages.toml`, `web/public/guide.page.js`, `web/public/lib/guide-journeys.js`, `web/public/spreadsheets.html`, `web/public/faqs.toml` |
 | server | TD62, items 3 and 4 | Sonnet | `videos/fixtures/mcp-inspector-config-*.json`, `videos/mcp-cli.json`, `videos/mcp-docker.json`, `videos/books/brickwork-pro-ltd-vat.json` and its writer test |
 
-form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: building since 2026-12-23 00:55Z from f06053c9a (submit workers): upkeep anvil, workers bugle, client cyclone, dmarc dusk, youtube flint, form garnet, pages harbour, guides indigo, server jasper; integrator kestrel. TD71 landed as f06053c9a, TD75 (item 1) as 7156ecdb0, TD62 (items 3 and 4) next to it.
+form, pages and guides append to `i18n/cy.toml`: the integrator joins them and rebuilds. client and dmarc both change counts in `infra/test/java`: each keeps a count in its own commit, named "from -> to". State: building since 2026-12-23 00:55Z from f06053c9a (submit workers): upkeep anvil, workers bugle, client cyclone, dmarc dusk, youtube flint, form garnet, pages harbour, guides indigo, server jasper; integrator kestrel. TD71 landed as f06053c9a, TD75 (item 1) as 7156ecdb0, TD62 (items 3 and 4) as f1e2cccf2, DMR1 as 68b168d14, SEC18 as 4d6369600, NMK23 as 442179465, TD66 as 040a55e8e; kestrel integrates BMN17. anvil reviews DMR1 and NMK23.
 
 **W2**
 
