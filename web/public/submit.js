@@ -379,6 +379,10 @@ function rumReady() {
 // Operator pages send no RUM telemetry, so the web vitals alarms measure customer pages only.
 const OPERATOR_PATH_PREFIX = /^\/operator\//;
 
+// A query can hold a person's own values, so RUM records no request that has one. The first two are
+// the client's own defaults, which this list replaces.
+const RUM_UNRECORDED_REQUESTS = [/cognito-identity\.([^.]*\.)?amazonaws\.com/, /sts\.([^.]*\.)?amazonaws\.com/, /\?/];
+
 async function maybeInitRum() {
   if (!hasConsentChoice()) showConsentBannerIfNeeded();
   if (!window.__RUM_CONFIG__) return;
@@ -410,7 +414,8 @@ async function maybeInitRum() {
       sessionSampleRate: c.sessionSampleRate ?? 1,
       signing: false,
       endpoint: `https://dataplane.rum.${c.region}.amazonaws.com`,
-      telemetries: ["performance", "errors", "http"],
+      telemetries: ["performance", "errors", ["http", { urlsToExclude: RUM_UNRECORDED_REQUESTS }]],
+      recordResourceUrl: false,
       allowCookies: true,
       enableXRay: true,
     });

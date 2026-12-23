@@ -39,6 +39,50 @@ gtag("consent", "default", {
   ad_personalization: "denied",
 });
 
+// Addresses on this site carry a person's own values: the id of a DIYA-GL book, a VAT period, a pass
+// code, a sign-in state. A measured address keeps the path, the campaign tags and the advertising
+// click ids that Google Ads and Microsoft Advertising match conversions on, and nothing else.
+const MEASURED_CLICK_IDS = ["gclid", "gbraid", "wbraid", "msclkid"];
+
+function measuredAddress(address) {
+  try {
+    const url = new URL(address);
+    const kept = [...url.searchParams].filter(([name]) => name.startsWith("utm_") || MEASURED_CLICK_IDS.includes(name));
+    const query = kept.length > 0 ? `?${new URLSearchParams(kept)}` : "";
+    return `${url.protocol}//${url.host}${url.pathname}${query}`;
+  } catch {
+    return "";
+  }
+}
+
+// GA4, UET and CloudWatch RUM each read document.referrer, and RUM has no setting for it, so every
+// script on the page reads the measured address of the previous page.
+const measuredReferrer = measuredAddress(document.referrer);
+Object.defineProperty(document, "referrer", { configurable: true, get: () => measuredReferrer });
+
+let measuredPage = measuredAddress(window.location.href);
+gtag("set", { page_location: measuredPage, page_referrer: measuredReferrer });
+
+// A page that changes its own address (a company opened in the lookup) is a new page view when its
+// measured address changes. This runs before gtag.js sees the change, because it wraps history first.
+function followAddressChange() {
+  const page = measuredAddress(window.location.href);
+  if (page === measuredPage) return;
+  gtag("set", { page_location: page, page_referrer: measuredPage });
+  measuredPage = page;
+  sendUetPageView();
+}
+
+for (const method of ["pushState", "replaceState"]) {
+  const change = window.history[method];
+  window.history[method] = function (...args) {
+    const result = change.apply(this, args);
+    followAddressChange();
+    return result;
+  };
+}
+window.addEventListener("popstate", followAddressChange);
+
 function hasStoredAnalyticsConsent() {
   try {
     return localStorage.getItem("consent.analytics") === "granted";
@@ -201,6 +245,22 @@ function readSubmitEnvValue(envText, key) {
   return "";
 }
 
+// gtag.js reports its own events (an address change, a click on a link to another site, a form)
+// through dataLayer with whole addresses in these fields, whatever page_location is set to.
+const GTAG_ADDRESS_FIELDS = ["gtm.newUrl", "gtm.oldUrl", "gtm.elementUrl"];
+
+function measureGtagAddresses() {
+  const push = dataLayer.push;
+  dataLayer.push = function (...entries) {
+    for (const entry of entries) {
+      for (const field of GTAG_ADDRESS_FIELDS) {
+        if (typeof entry?.[field] === "string") entry[field] = measuredAddress(entry[field]);
+      }
+    }
+    return push.apply(this, entries);
+  };
+}
+
 function startGa4(measurementId) {
   gtag("js", new Date());
   gtag("config", measurementId, { linker: { domains: GA4_LINKER_DOMAINS } });
@@ -209,6 +269,8 @@ function startGa4(measurementId) {
   const script = document.createElement("script");
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  // gtag.js puts its own push on dataLayer when it loads, so this one goes on after it.
+  script.onload = measureGtagAddresses;
   document.head.appendChild(script);
 }
 
@@ -230,7 +292,17 @@ function mirrorGtagEventToUet(args) {
 
 // Microsoft Advertising UET, loaded only after the visitor accepts. The consent default is
 // denied and the accept moves ad_storage to granted before the first page view is sent, so UET
-// sets no cookie before the choice. The queue UET reads on load is window.uetq.
+// sets no cookie before the choice. The queue UET reads on load is window.uetq. Its automatic page
+// load and single-page tracking send the whole address, hash included, so this script sends each page
+// view with the measured one.
+let uetStarted = false;
+
+function sendUetPageView() {
+  if (!uetStarted) return;
+  const { pathname, search } = new URL(measuredPage);
+  window.uetq.push("event", "page_view", { page_location: measuredPage, page_path: pathname + search });
+}
+
 function startUet(tagId) {
   window.uetq = window.uetq || [];
   window.uetq.push("consent", "default", { ad_storage: "denied" });
@@ -239,8 +311,9 @@ function startUet(tagId) {
   script.async = true;
   script.src = UET_SCRIPT_URL;
   script.onload = () => {
-    window.uetq = new window.UET({ ti: tagId, enableAutoSpaTracking: true, q: window.uetq });
-    window.uetq.push("pageLoad");
+    window.uetq = new window.UET({ ti: tagId, q: window.uetq });
+    window.uetq.push("event", "page_view", { page_location: measuredPage });
+    uetStarted = true;
   };
   document.head.appendChild(script);
 }
