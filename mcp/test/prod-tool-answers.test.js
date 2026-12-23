@@ -64,6 +64,7 @@ const ANSWER_FIELDS = {
       "vatDueSales",
       "vatReclaimedCurrPeriod",
     ].map((field) => `hmrc.${field}`),
+    ...["box2", "box8", "box9"].map((box) => `lines.${box}`),
     ...["box1", "box4", "box6", "box7"].flatMap((box) =>
       ["account", "contributes", "counterparty", "date", "gross", "reference"].map((field) => `lines.${box}[].${field}`),
     ),

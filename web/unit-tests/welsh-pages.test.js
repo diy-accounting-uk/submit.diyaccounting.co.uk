@@ -122,7 +122,9 @@ describe.each(WELSH_PAGES)("Welsh page $cy", (page) => {
     for (const [, url] of welsh.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
       if (url === "" || /^(\/|#|\$\{|[a-z][a-z0-9+.-]*:)/i.test(url)) continue;
       const target = path.posix.join(path.posix.dirname(page.cy), url.replace(/[?#].*$/, ""));
-      const file = target.endsWith("/") || url.replace(/[?#].*$/, "") === "" ? path.posix.join(target, "index.html") : target;
+      const folderOrFile = target.endsWith("/") || url.replace(/[?#].*$/, "") === "" ? path.posix.join(target, "index.html") : target;
+      // The page router serves one page for every address of a video.
+      const file = folderOrFile.replace(/^(go|watch)\/[^.]+$/, "$1/index.html");
       if (!fs.existsSync(path.join(PUBLIC_DIR, file))) missing.push(url);
     }
     expect(missing).toEqual([]);

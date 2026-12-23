@@ -16,7 +16,8 @@ function siteText(id, english, values) {
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 }
 
-const PERIOD_PROBE_END = "1900-01-01";
+// A month end that no DIYA-GL book has: the engine's refusal of it names the periods that the book has.
+const PERIOD_PROBE_END = "1900-01-31";
 
 // A workbook or a package zip is the person's spreadsheet; a DIYA-GL zip or a book as JSON is a DIYA-GL book.
 const SPREADSHEET_SOURCE_KINDS = new Set(["workbook", "package-zip", "package-set"]);
@@ -63,17 +64,36 @@ function coveredSentence(covered) {
 }
 
 const dayText = (isoDate) => globalThis.longDate.dayText(isoDate);
-const dayList = (isoDates) => isoDates.split(", ").map(dayText).join(", ");
 
-// The engine refuses in English with ISO dates, so the page says each refusal again in the reader's language.
+const ENGLISH_MONTHS = "January February March April May June July August September October November December".split(" ");
+
+// The day of the engine's English words, "30 June 2024", in the reader's language.
+function dayOfWords(words) {
+  const [day, month, year] = words.split(" ");
+  return dayText(`${year}-${String(ENGLISH_MONTHS.indexOf(month) + 1).padStart(2, "0")}-${day.padStart(2, "0")}`);
+}
+
+const PERIODS_OF_BOOK = /Its VAT periods end on a month end from (\d+ \w+ \d+) to (\d+ \w+ \d+)\.$/;
+
+// The engine refuses in English, so the page says each refusal again in the reader's language.
 const ENGINE_REFUSALS = [
   [
-    /^The book carries no VAT period ending (\S+); it answers periods ending (.+)$/,
-    (end, ends) =>
-      siteText("vat.books-no-such-period", "The book carries no VAT period ending {end}; it answers periods ending {ends}", {
-        end: dayText(end),
-        ends: dayList(ends),
-      }),
+    /^This DIYA-GL book has no VAT period that ends on (\d+ \w+ \d+)\. Its VAT periods end on a month end from (\d+ \w+ \d+) to (\d+ \w+ \d+)\.$/,
+    (end, first, last) =>
+      siteText(
+        "vat.books-no-such-period",
+        "This DIYA-GL book has no VAT period that ends on {end}. Its VAT periods end on a month end from {first} to {last}",
+        { end: dayOfWords(end), first: dayOfWords(first), last: dayOfWords(last) },
+      ),
+  ],
+  [
+    /^DIYA-GL works out VAT periods that end on the last day of a month, and (\d+ \w+ \d+) is not one\. The month ends next to it are (\d+ \w+ \d+) and (\d+ \w+ \d+)\.$/,
+    (end, before, after) =>
+      siteText(
+        "vat.books-not-a-month-end",
+        "DIYA-GL works out VAT periods that end on the last day of a month, and {end} is not one. The month ends next to it are {before} and {after}",
+        { end: dayOfWords(end), before: dayOfWords(before), after: dayOfWords(after) },
+      ),
   ],
   [
     /^The period ending (\S+) is before the book's accounting year; the earliest quarter this book answers ends (\S+)$/,
@@ -85,12 +105,12 @@ const ENGINE_REFUSALS = [
       ),
   ],
   [
-    /^The book answers three-month periods ending on a month end; (\S+) to (\S+) is not one, the quarter ending \S+ starts (\S+)$/,
+    /^DIYA-GL works out VAT periods of three whole months, and (\d+ \w+ \d+) to (\d+ \w+ \d+) is not one\. The quarter that ends on \d+ \w+ \d+ starts on (\d+ \w+ \d+)\.$/,
     (start, end, quarterStart) =>
       siteText(
         "vat.books-not-a-quarter",
-        "The book answers three-month periods ending on a month end; {start} to {end} is not one, the quarter ending {end} starts {quarter}",
-        { start: dayText(start), end: dayText(end), quarter: dayText(quarterStart) },
+        "DIYA-GL works out VAT periods of three whole months, and {start} to {end} is not one. The quarter that ends on {end} starts on {quarter}",
+        { start: dayOfWords(start), end: dayOfWords(end), quarter: dayOfWords(quarterStart) },
       ),
   ],
   [
@@ -127,8 +147,13 @@ async function vatPeriodsCovered(bundle, book, lines) {
   try {
     await bundle.deriveVatReturn(book, lines, { periodEnd: PERIOD_PROBE_END });
   } catch (error) {
-    const match = /it answers periods ending (.*)$/.exec(error.message);
-    return match ? siteText("vat.books-periods-ending", "periods ending {ends}", { ends: dayList(match[1]) }) : "";
+    const match = PERIODS_OF_BOOK.exec(error.message);
+    return match
+      ? siteText("vat.books-periods-ending", "VAT periods that end on a month end from {first} to {last}", {
+          first: dayOfWords(match[1]),
+          last: dayOfWords(match[2]),
+        })
+      : "";
   }
   return "";
 }
@@ -184,7 +209,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
   try {
     derived = await bundle.deriveVatReturn(source.book, source.lines, { periodEnd, ...(periodStart ? { periodStart } : {}) });
   } catch (error) {
-    const covered = error.message.includes("it answers periods ending") ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
+    const covered = PERIODS_OF_BOOK.test(error.message) ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
     throw refusal(
       `${page.withoutFinalStop(refusalText(error.message))}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
     );

@@ -69,7 +69,7 @@ jobs:
   # Simulator behaviour tests - run in parallel without a tunnel, Docker or HMRC.
   # The suites are listed in .github/behaviour-simulator-suites.json.
   simulator-suites:
-    if: ${{ inputs.code == 'true' }}
+    if: ${{ inputs.code == 'true' && inputs.build == 'true' }}
     name: 'simulator suites'
     runs-on: ubuntu-24.04
     outputs:

@@ -5,6 +5,8 @@
 // id among its own and sends the reader on. Without the script, or for an id it does not list, the
 // page shows the links to choose from.
 
+import { shortLinkHrefOf, shortLinkIdOf } from "./video-short-link.js";
+
 // The other sites a short link may lead to: the task of a spreadsheet video starts on the
 // spreadsheets site, and of a DIYA-GL video on diya-gl.co.uk.
 export const GO_LINK_OTHER_HOSTS = ["spreadsheets.diyaccounting.co.uk", "diya-gl.co.uk"];
@@ -21,25 +23,17 @@ export function isGoLinkDestination(href, pageOrigin) {
   return url.protocol === "https:" && GO_LINK_OTHER_HOSTS.includes(url.hostname) && url.port === "";
 }
 
-/** The video id that a /go/ path names, or null. */
-export function goIdOf(pathname) {
-  const match = /^\/go\/([a-z0-9][a-z0-9-]*)\/?$/.exec(pathname);
-  return match ? match[1] : null;
-}
-
 /** The address the page sends the reader to, or null when it lists no link for the id or the link leaves the allowed sites. */
 export function goTargetOf(doc, pathname, pageOrigin) {
-  const id = goIdOf(pathname);
-  if (!id) return null;
-  const link = [...doc.querySelectorAll("a[data-go-id]")].find((anchor) => anchor.dataset.goId === id);
-  return link && isGoLinkDestination(link.href, pageOrigin) ? link.href : null;
+  const href = shortLinkHrefOf("go", doc, pathname);
+  return href && isGoLinkDestination(href, pageOrigin) ? href : null;
 }
 
 if (typeof document !== "undefined" && typeof window !== "undefined" && document.getElementById("goLinks")) {
   const target = goTargetOf(document, window.location.pathname, window.location.origin);
   if (target) {
     window.location.replace(target);
-  } else if (goIdOf(window.location.pathname)) {
+  } else if (shortLinkIdOf("go", window.location.pathname)) {
     const status = document.getElementById("goStatus");
     if (status)
       status.textContent = "This link names no video we know. Choose the video you watched to open the page where you do the task.";

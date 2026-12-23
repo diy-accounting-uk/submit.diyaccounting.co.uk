@@ -11,6 +11,7 @@ import {
   MANUAL_INDEX_URLS,
   OUTPUT_PATH,
   REFERENCES_URL,
+  WORKED_EXAMPLE_URLS,
   bookFormat,
   buildHelpIndex,
   courseEntries,
@@ -23,7 +24,21 @@ import {
   specificationEntries,
   summaryOf,
   textOf,
+  workedExampleEntries,
 } from "../../../scripts/build-mcp-help-index.mjs";
+
+const WORKED_EXAMPLE_URL = "https://spreadsheets.diyaccounting.co.uk/guides/ladder/l2.html";
+const WORKED_EXAMPLE_PAGE = `<html><body><article class="manual ladder-walkthrough">
+<h1>Curdwell Cheese Shop, step L2: Self Employed</h1>
+<p class="manual-links"><a href="../se.html">The Self Employed manual</a></p>
+<p>The shop moves onto the Self Employed workbook.</p>
+<nav class="ladder-contents"><ul><li><a href="#opening">The opening position</a></li></ul></nav>
+<section id="opening" aria-labelledby="opening-title"><h2 id="opening-title">The opening position</h2>
+<p>These are the closing figures of <a href="l1.html">step L1</a>.</p></section>
+<section id="first-month" aria-labelledby="first-month-title"><h2 id="first-month-title">April 2026, entry by entry</h2>
+<details><summary><h3>Sales: the Apr sheet of Sales.xlsx</h3></summary><p>In the manual: <a href="../se.html#se-sales">Sales</a>.</p></details>
+<details><summary><h3>Purchases: the Apr sheet of Purchases.xlsx</h3></summary><p>See <a href="../se.html#se-sales">Sales</a>.</p></details>
+</section></article></body></html>`;
 
 const REFERENCES_TOML = `
 [[reference]]
@@ -278,20 +293,59 @@ A source connector reads records from a service.
     ]);
   });
 
-  test("the published entries read the knowledge base, each manual's and the course's sidecar and the references", async () => {
+  test("a worked example's page gives an entry for its step and one for each section, with its sheets and manual sections", () => {
+    const common = { source: "DIY Accounting manual", section: "Curdwell Cheese Shop, step L2: Self Employed" };
+    expect(workedExampleEntries(WORKED_EXAMPLE_PAGE, WORKED_EXAMPLE_URL)).toEqual([
+      {
+        ...common,
+        title: "Worked example L2: Self Employed",
+        summary: "The shop moves onto the Self Employed workbook.",
+        url: WORKED_EXAMPLE_URL,
+        text: "The shop moves onto the Self Employed workbook.",
+      },
+      {
+        ...common,
+        title: "Worked example L2: The opening position",
+        summary: "These are the closing figures of step L1.",
+        url: `${WORKED_EXAMPLE_URL}#opening`,
+        text: "These are the closing figures of step L1.",
+      },
+      {
+        ...common,
+        title: "Worked example L2: April 2026, entry by entry",
+        summary: "Sales. Purchases.",
+        url: `${WORKED_EXAMPLE_URL}#first-month`,
+        text: "Sales: the Apr sheet of Sales.xlsx Purchases: the Apr sheet of Purchases.xlsx In the manual: Sales. See Sales.",
+        sheets: ["Apr"],
+        manual: ["https://spreadsheets.diyaccounting.co.uk/guides/se.html#se-sales"],
+      },
+    ]);
+  });
+
+  test("a page that is not a worked example stops the build and names the page", () => {
+    expect(() => workedExampleEntries("<html><body>Not found</body></html>", WORKED_EXAMPLE_URL)).toThrow(WORKED_EXAMPLE_URL);
+  });
+
+  test("the published entries read the knowledge base, the manuals, the worked examples, the course and the references", async () => {
     const read = [];
     const fetchText = async (url) => {
       read.push(url);
       if (url === REFERENCES_URL) return REFERENCES_TOML;
       if (url === KNOWLEDGE_BASE_URL) return "";
       if (url === COURSE_INDEX_URL) return JSON.stringify(COURSE_SIDECAR);
+      if (WORKED_EXAMPLE_URLS.includes(url)) return WORKED_EXAMPLE_PAGE;
       return JSON.stringify({ ...BST_SIDECAR, sections: [STOCK_SECTION] });
     };
     const entries = await publishedEntries(fetchText);
-    expect(new Set(read)).toEqual(new Set([REFERENCES_URL, KNOWLEDGE_BASE_URL, COURSE_INDEX_URL, ...MANUAL_INDEX_URLS]));
+    expect(new Set(read)).toEqual(
+      new Set([REFERENCES_URL, KNOWLEDGE_BASE_URL, COURSE_INDEX_URL, ...MANUAL_INDEX_URLS, ...WORKED_EXAMPLE_URLS]),
+    );
+    expect(WORKED_EXAMPLE_URLS).toHaveLength(8);
     expect(MANUAL_INDEX_URLS).toContain("https://spreadsheets.diyaccounting.co.uk/guides/bst.index.json");
     expect(COURSE_INDEX_URL).toBe("https://spreadsheets.diyaccounting.co.uk/courses/bookkeeping.index.json");
-    expect(entries.filter((entry) => entry.source === "DIY Accounting manual")).toHaveLength(MANUAL_INDEX_URLS.length);
+    expect(entries.filter((entry) => entry.source === "DIY Accounting manual")).toHaveLength(
+      MANUAL_INDEX_URLS.length + 3 * WORKED_EXAMPLE_URLS.length,
+    );
     expect(entries.filter((entry) => entry.source === "Bookkeeping course")).toHaveLength(1);
   });
 

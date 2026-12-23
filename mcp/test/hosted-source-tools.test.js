@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
+import { HOSTED_BANK_LINES_OVERRIDES } from "../lib/hosted-bank-lines-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, hostedToolNames, REVIEWER_GROUP } from "../lib/hosted-tools.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES, MAILBOX_ON_HOSTED_MESSAGE } from "../lib/hosted-source-tools.js";
 import { createServer } from "../lib/server.js";
@@ -150,6 +151,42 @@ describe("the hosted source tools", () => {
     expect(JSON.stringify(answer)).not.toContain(STRIPE_KEY);
     expect(answer).not.toHaveProperty("book");
     expect(answer).not.toHaveProperty("bookLines");
+  });
+
+  it.each([
+    ["new", 2],
+    ["held", 1],
+  ])("pull_source asks about a record close to a statement line of the book, and takes the answer %s", async (held, recordsRead) => {
+    const session = await openSavedBook(store, { stripe: { apiKey: STRIPE_KEY } });
+    await HOSTED_BANK_LINES_OVERRIDES.add_bank_lines.handler(session, {
+      bankAccountID: "1200",
+      openingBalance: 0,
+      closingBalance: 50,
+      lines: [{ date: "2025-06-03", description: "Card sale", paidIn: 50 }],
+    });
+    const linesBefore = session.lines.length;
+    const pull = (possiblyInBook) =>
+      HOSTED_SOURCE_OVERRIDES.pull_source.handler(
+        session,
+        z.object(HOSTED_SOURCE_OVERRIDES.pull_source.inputSchema).parse({
+          source: "stripe",
+          from: "2025-06-01",
+          to: "2025-06-30",
+          bankAccountID: "1200",
+          openingBalance: 0,
+          closingBalance: 73.5,
+          possiblyInBook,
+        }),
+      );
+
+    const asked = await pull();
+    expect(asked).toMatchObject({ accepted: false, questions: [{ name: "possiblyInBook", reason: expect.stringContaining("Card sale") }] });
+    expect(session.lines).toHaveLength(linesBefore);
+
+    const answered = await pull({ [asked.questions[0].row]: held });
+    expect(answered.accepted).toBe(true);
+    // Each record adds its own line and its fee's; a held one adds the fee's alone.
+    expect(session.lines).toHaveLength(linesBefore + 2 + recordsRead);
   });
 
   it("pull_source needs a saved book open", async () => {

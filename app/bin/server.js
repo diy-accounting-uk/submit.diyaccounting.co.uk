@@ -455,9 +455,9 @@ app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {
   res.sendFile(path.join(__dirname, "../../web/public", req.params[0] ? "cy" : "", "companies-house/companySearch.html"));
 });
 
-// Every video's short link is one page, as the edge's page router serves it.
-app.get(/^\/go\/[^.]*$/, (req, res) => {
-  res.sendFile(path.join(__dirname, "../../web/public", "go/index.html"));
+// Every video's task link and every video's permanent address is one page, as the edge's page router serves it.
+app.get(/^\/(go|watch)\/[^.]*$/, (req, res) => {
+  res.sendFile(path.join(__dirname, "../../web/public", req.params[0], "index.html"));
 });
 
 // Every path under /accounting/ except the Accounting page itself is the DIYA-GL site's, as the

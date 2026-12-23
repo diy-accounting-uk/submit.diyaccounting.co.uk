@@ -74,7 +74,7 @@
         "release_notes": "Version 0.1.9. The listing names what the plugin files: VAT returns, company accounts and Company Tax Returns, each through a link that opens the form on the Submit site with the figures filled in."
       },
       "review": {
-        "demo_recording_url": "https://youtu.be/9_kkDNZmVMQ",
+        "demo_recording_url": "https://submit.diyaccounting.co.uk/watch/chatgpt-plugin-review-test-cases",
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments. A person signs in to an existing DIY Accounting Submit account and uses what that account already has.",
         "test_cases": {

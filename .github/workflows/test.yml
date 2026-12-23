@@ -112,8 +112,8 @@ env:
 
 jobs:
 
-  # The `build` output is false when the push touched only Markdown, `videos/` or
-  # `web/public/videos/`, which the Maven, CDK, MCP and workflow-lint jobs do not read.
+  # The `build` output is false when the push touched only Markdown and video files, which the
+  # Maven, CDK, MCP, workflow-lint, browser and simulator jobs do not read.
   # Decides whether the push touched anything but Markdown, so the heavy jobs below can skip on
   # a docs-only push while still posting a status check for it. A job GitHub skips via its own
   # `if:` reports 'skipped', and main's ruleset counts a skipped required check as passing — the
@@ -132,9 +132,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Decide whether this push touches anything but Markdown
+      - name: Decide which test tiers this change needs
         id: check
         shell: bash
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
           case "${{ github.event_name }}" in
             workflow_dispatch|workflow_call|schedule)
@@ -144,35 +146,22 @@ jobs:
               ;;
           esac
 
+          # A push to a branch cancels the run of the push before it, and only the last run's checks
+          # count for a merge, so a branch is compared with the merge base of the default branch.
+          default_branch='${{ github.event.repository.default_branch }}'
           before='${{ github.event.before }}'
-          if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ] \
-            && git cat-file -e "${before}^{commit}" 2>/dev/null; then
+          if [ "$BRANCH" = "$default_branch" ] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
             range="${before}..${{ github.sha }}"
           else
-            # A new branch's zero SHA, or a force push whose old tip is no longer fetchable:
-            # fall back to comparing against the default branch.
-            git fetch origin '${{ github.event.repository.default_branch }}' --quiet
-            range="origin/${{ github.event.repository.default_branch }}...HEAD"
-            echo "before SHA unusable; comparing $range instead." >> "$GITHUB_STEP_SUMMARY"
+            git fetch origin "$default_branch" --quiet
+            range="origin/${default_branch}...${{ github.sha }}"
           fi
 
-          changed=$(git diff --name-only $range)
+          changed=$(git diff --name-only --no-renames $range)
           echo "Changed files ($range):" >> "$GITHUB_STEP_SUMMARY"
           echo "$changed" >> "$GITHUB_STEP_SUMMARY"
 
-          non_md=$(printf '%s\n' "$changed" | grep -v -E '\.md$' || true)
-          if [ -z "$changed" ] || [ -n "$non_md" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          non_media=$(printf '%s\n' "$changed" | grep -v -E '\.md$|^videos/|^web/public/videos/' || true)
-          if [ -z "$changed" ] || [ -n "$non_media" ]; then
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "build=false" >> "$GITHUB_OUTPUT"
-          fi
+          printf '%s\n' "$changed" | node scripts/changed-tiers.mjs | tee -a "$GITHUB_OUTPUT"
 
   lint-workflows:
     if: ${{ needs.changes.outputs.code == 'true' && needs.changes.outputs.build == 'true' }}
@@ -346,12 +335,14 @@ jobs:
         run: node scripts/check-file-sizes.mjs
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: ${{ needs.changes.outputs.build == 'true' }}
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
           cache: 'maven'
 
       - name: Check formatting (Spotless)
+        if: ${{ needs.changes.outputs.build == 'true' }}
         run: ./mvnw spotless:check
 
   params:

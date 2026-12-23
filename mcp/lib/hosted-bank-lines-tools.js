@@ -15,7 +15,7 @@ import { z } from "zod";
 import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { importStatement } from "@diy-accounting-uk/diya-gl/dist/app/lib/statement-import.js";
 
-import { adopt, candidateSession, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
+import { adopt, candidateSession, possiblyInBookSchema, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
 import { CHANGES_OUTSIDE_UNDOABLE } from "./tool-annotations.js";
 
 const BANK_LINES_AUTHOR = "DIY Accounting Submit MCP";
@@ -96,7 +96,7 @@ function overlapRefusal(imported) {
 
 async function addBankLines(session, params = {}) {
   const { bookId, clientId } = requireCloudBook(session);
-  const { bankAccountID, openingBalance, closingBalance } = params;
+  const { bankAccountID, openingBalance, closingBalance, possiblyInBook } = params;
   const lines = params.lines ?? [];
   if (lines.length === 0) throw new Error("add_bank_lines needs at least one line");
   if (lines.length > MAX_BANK_LINES) throw new Error(`add_bank_lines takes at most ${MAX_BANK_LINES} lines in one call`);
@@ -109,12 +109,13 @@ async function addBankLines(session, params = {}) {
     session.book,
     session.lines,
     { text: bankLinesCsv(lines), format: "csv", fileName: BANK_LINES_SOURCE },
-    { bankAccountID, dateOrder: "ymd", openingBalance, closingBalance },
+    { bankAccountID, dateOrder: "ymd", openingBalance, closingBalance, possiblyInBook },
   );
   const checks = {
     balanceCheck: imported.balanceCheck,
     overlap: imported.overlap,
     proposedLines: imported.proposedLines,
+    questions: imported.questions,
   };
   if (!imported.accepted) return { accepted: false, refusal: imported.refusal, ...checks, added: 0 };
   if (imported.overlap.alreadyInBook.length > 0) return { accepted: false, refusal: overlapRefusal(imported), ...checks, added: 0 };
@@ -161,8 +162,9 @@ export const HOSTED_BANK_LINES_OVERRIDES = {
       "Adds the lines of a bank statement to the open DIYA-GL book as the statement of a bank account the book declares " +
       "(bankAccountID), from plain fields: each line's date, description, money in or out and, where the statement shows " +
       "it, the running balance, with the statement's opening and closing balances. Before any line is added it checks " +
-      "that the opening balance and the lines come to the closing balance, and that no line is already in the book. When " +
-      "either check fails it adds nothing and answers why. Otherwise the lines come in proposed, the import is logged in " +
+      "that the opening balance and the lines come to the closing balance, and that no line is already in the book. A line " +
+      "close to one of the book comes back as a question, which possiblyInBook answers in a further call. When either " +
+      "check fails it adds nothing and answers why. Otherwise the lines come in proposed, the import is logged in " +
       "the book and its history, and the book is saved as its next version, which undo_book_change takes back. Use this " +
       "when you have read a statement, a screenshot or a pasted page of one. It does not file anything.",
     inputSchema: {
@@ -170,6 +172,7 @@ export const HOSTED_BANK_LINES_OVERRIDES = {
       openingBalance: z.number().describe("The statement's balance in pounds before its first line"),
       closingBalance: z.number().describe("The statement's balance in pounds after its last line"),
       lines: z.array(bankLineSchema).min(1).max(MAX_BANK_LINES).describe("The statement's lines, in the order it shows them"),
+      possiblyInBook: possiblyInBookSchema,
     },
     handler: addBankLines,
   },

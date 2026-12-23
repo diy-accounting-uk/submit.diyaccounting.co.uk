@@ -6,38 +6,49 @@
 import { describe, test, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { AVAILABILITY, publishedVideoId } from "../../scripts/build-mtd-calendar.mjs";
+import { isVideoSourceFile } from "../../scripts/lib/video/videoSiteFiles.mjs";
+import { AVAILABILITY, publishedVideo } from "../../scripts/build-mtd-calendar.mjs";
 
 const PUBLIC_DIR = path.join(process.cwd(), "web/public");
 const publish = JSON.parse(readFileSync(path.join(PUBLIC_DIR, "videos/publish.json"), "utf-8"));
 const publishedIds = new Set(publish.videos.filter((video) => video.publish && video.videoId).map((video) => video.videoId));
 
-// A YouTube id in a watch, embed, shorts or youtu.be link.
-const YOUTUBE_ID = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/g;
-
 function filesUnder(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === "node_modules" ? [] : filesUnder(full);
-    return /\.(html|js)$/.test(entry.name) && !/\.bundle\.js$/.test(entry.name) ? [full] : [];
+    return /\.(html|js|json|md)$/.test(entry.name) && !/\.bundle\.js$/.test(entry.name) ? [full] : [];
   });
 }
 
 describe("the videos the site links", () => {
-  test("every YouTube id a page or the Welsh text names is a published video in publish.json", () => {
-    const sources = [...filesUnder(PUBLIC_DIR), path.join(process.cwd(), "i18n/cy.toml")];
-    const unpublished = sources.flatMap((file) =>
-      [...readFileSync(file, "utf-8").matchAll(YOUTUBE_ID)]
-        .map(([, id]) => id)
-        .filter((id) => !publishedIds.has(id))
-        .map((id) => `${path.relative(process.cwd(), file)}: ${id}`),
+  test("no file that a release alone publishes holds a video's YouTube id", () => {
+    const files = [...filesUnder(PUBLIC_DIR), ...filesUnder("web/marketing"), ...filesUnder("plugins"), "i18n/cy.toml"];
+    const holding = files
+      .map((file) => path.relative(process.cwd(), path.resolve(file)))
+      .filter((file) => !isVideoSourceFile(file))
+      .filter((file) => {
+        const text = readFileSync(file, "utf-8");
+        return [...publishedIds].some((id) => text.includes(id));
+      });
+    expect(holding).toEqual([]);
+  });
+
+  test("every video that a page, the Welsh text, the marketing data or a plugin names by its address is published", () => {
+    const published = new Set(publish.videos.filter((video) => video.publish && video.videoId).map((video) => video.id));
+    const files = [...filesUnder(PUBLIC_DIR), ...filesUnder("web/marketing"), ...filesUnder("plugins"), "i18n/cy.toml"];
+    const named = files.flatMap((file) =>
+      [...readFileSync(file, "utf-8").matchAll(/(?:href="(?:\.\.\/)?|submit\.diyaccounting\.co\.uk\/)watch\/([a-z0-9-]+)/g)].map(
+        ([, id]) => id,
+      ),
     );
-    expect(unpublished).toEqual([]);
+    expect(named.length).toBeGreaterThan(30);
+    expect(named.filter((id) => !published.has(id))).toEqual([]);
   });
 
   test("each calendar row with a video names a published entry of publish.json", () => {
     for (const row of AVAILABILITY.filter((each) => each.videoEntry)) {
-      expect(publishedIds.has(publishedVideoId(row.videoEntry)), row.filing).toBe(true);
+      expect(publishedIds.has(publishedVideo(row.videoEntry).videoId), row.filing).toBe(true);
     }
   });
 
@@ -46,8 +57,8 @@ describe("the videos the site links", () => {
       { id: "draft", publish: false, videoId: "abcdefghijk" },
       { id: "not-uploaded", publish: true, videoId: null },
     ];
-    expect(() => publishedVideoId("draft", { videos })).toThrow(/no published video draft/);
-    expect(() => publishedVideoId("not-uploaded", { videos })).toThrow(/no published video not-uploaded/);
-    expect(() => publishedVideoId("absent", { videos })).toThrow(/no published video absent/);
+    expect(() => publishedVideo("draft", { videos })).toThrow(/no published video draft/);
+    expect(() => publishedVideo("not-uploaded", { videos })).toThrow(/no published video not-uploaded/);
+    expect(() => publishedVideo("absent", { videos })).toThrow(/no published video absent/);
   });
 });

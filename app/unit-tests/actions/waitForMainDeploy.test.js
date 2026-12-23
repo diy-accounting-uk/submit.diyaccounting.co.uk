@@ -5,11 +5,26 @@
 
 import { describe, test, expect, vi } from "vitest";
 
-import { runStillGatesProbes, decidePollOutcome, jobsForRun } from "../../../.github/actions/wait-for-main-deploy/wait-for-main-deploy.mjs";
+import {
+  runStillGates,
+  runStillGatesProbes,
+  decidePollOutcome,
+  jobsForRun,
+} from "../../../.github/actions/wait-for-main-deploy/wait-for-main-deploy.mjs";
 
 function job(name, status) {
   return { name, status };
 }
+
+describe("runStillGates", () => {
+  test("a run past 'set origins' holds a caller that waits for the run to end, and no other", () => {
+    const run = { id: 7, status: "in_progress" };
+    const jobs = [job("set origins", "completed")];
+
+    expect(runStillGates(run, jobs, "run-ends").gates).toBe(true);
+    expect(runStillGates(run, jobs, "apex-settled").gates).toBe(false);
+  });
+});
 
 describe("runStillGatesProbes", () => {
   test("does not gate once 'set origins' is completed and no rollback job exists", () => {

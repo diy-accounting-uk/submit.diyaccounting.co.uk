@@ -89,14 +89,16 @@ describe("page router", () => {
     }
   });
 
-  test("every video's short link is served the one /go/ page, which keeps the query string", () => {
-    for (const uri of ["/go/view-obligations", "/go/view-obligations/", "/go/", "/go/no-such-video"]) {
+  test.each(["go", "watch"])("every /%s/ address of a video is served that kind's one page, which keeps the query string", (kind) => {
+    for (const uri of [`/${kind}/view-obligations`, `/${kind}/view-obligations/`, `/${kind}/`, `/${kind}/no-such-video`]) {
       const request = handler(viewerRequest(uri, { ref: { value: "x" } }));
       expect(request.statusCode, uri).toBeUndefined();
-      expect(request.uri, uri).toBe("/go/index.html");
+      expect(request.uri, uri).toBe(`/${kind}/index.html`);
       expect(request.querystring, uri).toEqual({ ref: { value: "x" } });
     }
-    expect(handler(viewerRequest("/go/index.html")).uri).toBe("/go/index.html");
+    expect(handler(viewerRequest(`/${kind}/index.html`)).uri).toBe(`/${kind}/index.html`);
+    expect(handler(viewerRequest(`/${kind}`)).headers.location.value).toBe(`/${kind}/`);
+    expect(handler(viewerRequest(`/${kind}er/view-obligations`)).statusCode).toBe(404);
   });
 
   test("the drill-down rule leaves the lookup page and its neighbours alone", () => {

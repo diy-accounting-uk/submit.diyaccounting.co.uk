@@ -78,12 +78,43 @@ describe("find_help", () => {
     expect(matches[0].manual.every((url) => url.startsWith("https://spreadsheets.diyaccounting.co.uk/guides/"))).toBe(true);
   });
 
-  it("indexes the five manuals and the twenty-three course lessons", () => {
+  it.each([
+    ["l1", "Is there a worked example of a sole trader's first year with stock and a van?"],
+    ["l2", "worked example of a self employed shop with a till and monthly invoices"],
+    ["l3", "worked example of a business that registers for VAT when its turnover passes the threshold"],
+    ["l4", "worked example of a self employed business with an employee's wages"],
+    ["l5", "worked example of a sole trader who incorporates as a company with ordinary shares"],
+    ["l6", "worked example of a company with VAT"],
+    ["l7", "worked example of a company with employees, directors, plant and machinery"],
+    ["l8", "worked example of a delivery driver's records"],
+  ])("answers a question about step %s of the worked examples with its page", (step, query) => {
+    const { matches } = findHelp(createSession(), { query });
+    expect(matches[0]).toMatchObject({
+      source: "DIY Accounting manual",
+      title: expect.stringMatching(new RegExp(`^Worked example ${step.toUpperCase()}: `)),
+      url: `https://spreadsheets.diyaccounting.co.uk/guides/ladder/${step}.html`,
+    });
+  });
+
+  it("answers a worked example's month with the sheets it fills and the manual sections it cites", () => {
+    const { matches } = findHelp(createSession(), { query: "worked example L1: April 2026, entry by entry", source: "manual" });
+    expect(matches[0]).toMatchObject({
+      url: "https://spreadsheets.diyaccounting.co.uk/guides/ladder/l1.html#first-month",
+      sheets: expect.arrayContaining(["SalesApr", "PurchasesApr"]),
+      manual: expect.arrayContaining(["https://spreadsheets.diyaccounting.co.uk/guides/bst.html#bst-sales-entry"]),
+    });
+  });
+
+  it("indexes the five manuals, the eight worked examples and the twenty-three course lessons", () => {
     const manuals = new Set(
       index.entries.filter((entry) => entry.source === "DIY Accounting manual").map((entry) => new URL(entry.url).pathname),
     );
     expect(manuals).toEqual(
-      new Set(["bst", "bst-getting-started", "se", "ltd", "taxi", "payslip"].map((manual) => `/guides/${manual}.html`)),
+      new Set(
+        ["bst", "bst-getting-started", "se", "ltd", "taxi", "payslip", ...[1, 2, 3, 4, 5, 6, 7, 8].map((step) => `ladder/l${step}`)].map(
+          (page) => `/guides/${page}.html`,
+        ),
+      ),
     );
     expect(index.entries.filter((entry) => entry.source === "Bookkeeping course")).toHaveLength(23);
   });

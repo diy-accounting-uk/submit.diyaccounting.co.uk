@@ -10,7 +10,7 @@
 
 import { z } from "zod";
 import { SOURCE_NAMES, connectSource, pullSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/source-connectors.js";
-import { adopt, candidateSession, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
+import { adopt, candidateSession, possiblyInBookSchema, requireCloudBook, saveCandidate, summaryOf } from "./hosted-write-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { CHANGES_OUTSIDE_UNDOABLE, READS_OUTSIDE } from "./tool-annotations.js";
 
@@ -93,8 +93,9 @@ export const HOSTED_SOURCE_OVERRIDES = {
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description:
       "Reads the connected Stripe or PayPal account's records for a period into the open DIYA-GL book as the statement of " +
-      "a bank account the book declares (bankAccountID): records already in the book are left out, the closing balance " +
-      "the service states is checked against the opening balance and the rows, and the lines are added only when it " +
+      "a bank account the book declares (bankAccountID): records already in the book are left out, a record close to " +
+      "a line of the book comes back as a question and no line is added until possiblyInBook answers it, the closing " +
+      "balance the service states is checked against the opening balance and the rows, and the lines are added only when it " +
       "agrees. Fees come in as their own lines. Every pull is logged in the book's import log and the book is saved as " +
       "its next version, which undo_book_change takes back. The records come back as base64. Use connect_source first " +
       "when the account is not connected. Use this when the person asks for their Stripe or PayPal takings, fees or " +
@@ -106,6 +107,7 @@ export const HOSTED_SOURCE_OVERRIDES = {
       bankAccountID: z.string().optional().describe("The book's bank account the balance is kept in"),
       openingBalance: z.number().optional().describe("The balance in pounds before the first record, when the book does not hold it"),
       closingBalance: z.number().optional().describe("The balance in pounds after the last record, when the service does not state it"),
+      possiblyInBook: possiblyInBookSchema,
       query: z
         .string()
         .optional()

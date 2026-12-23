@@ -359,10 +359,10 @@ describe("the check counts open_book and checks answer", () => {
   // its compliance checks), read from the app at diya-gl.co.uk with each fixture's book.toml and
   // lines.jsonl loaded. The landlord book is one the engine works out only with its tax year's data.
   const APP_TOTALS = {
-    "precision-code-ltd-full": { pass: 1193, attention: 7 },
-    "brickwork-pro-ltd-vat": { pass: 1112, attention: 0 },
-    "brickwork-pro-se-vat": { pass: 892, attention: 0 },
-    "landlord-uk-property": { pass: 676, attention: 2 },
+    "precision-code-ltd-full": { pass: 1200, attention: 7 },
+    "brickwork-pro-ltd-vat": { pass: 1119, attention: 0 },
+    "brickwork-pro-se-vat": { pass: 902, attention: 0 },
+    "landlord-uk-property": { pass: 686, attention: 2 },
   };
 
   it.each(Object.entries(APP_TOTALS))("answers the totals the DIYA-GL app shows for %s", async (dir, appTotals) => {

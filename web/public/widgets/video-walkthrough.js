@@ -34,14 +34,45 @@ export function videoEmbedIframe(videoId, title) {
   return iframe;
 }
 
-// Swaps each facade inside root that carries data-video-id for the video's player when pressed.
+// How long a pressed facade waits for the list before the reader goes to the video's own address.
+const LIST_WAIT_MS = 8000;
+
+const facadeOf = (event) => (event.target instanceof Element ? event.target.closest(".video-facade[data-video]") : null);
+
+// Swaps each facade inside root for the player of its video's current recording when pressed. The facade names the
+// video in data-video, and the list gives the recording; the list is read when the pointer or the focus comes to a
+// facade. A video that the list does not give in time opens at its own address.
 export function wireVideoFacades(root) {
-  root.addEventListener("click", (event) => {
-    const facade = event.target instanceof Element ? event.target.closest(".video-facade[data-video-id]") : null;
-    if (!facade) return;
-    const iframe = videoEmbedIframe(facade.dataset.videoId, facade.dataset.videoTitle ?? "");
+  let list = null;
+  const readList = () => {
+    list ??= fetch("/videos/publish.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then((answer) => {
+        if (!answer) list = null;
+        return answer;
+      });
+    return list;
+  };
+  for (const approach of ["pointerover", "focusin"]) root.addEventListener(approach, (event) => facadeOf(event) && readList());
+
+  root.addEventListener("click", async (event) => {
+    const facade = facadeOf(event);
+    if (!facade || facade.getAttribute("aria-busy") === "true") return;
+    facade.setAttribute("aria-busy", "true");
+    const late = new Promise((resolve) => setTimeout(resolve, LIST_WAIT_MS, null));
+    const answer = await Promise.race([readList(), late]);
+    const videoId = answer?.videos?.find((video) => video.id === facade.dataset.video)?.videoId;
+    if (!videoId) {
+      facade.removeAttribute("aria-busy");
+      window.location.assign(`/watch/${encodeURIComponent(facade.dataset.video)}`);
+      return;
+    }
+    const iframe = videoEmbedIframe(videoId, facade.dataset.videoTitle ?? "");
+    // A reader who went on to another control in the wait keeps their place.
+    const isReaderHere = [facade, document.body].includes(document.activeElement);
     facade.replaceWith(iframe);
-    iframe.focus();
+    if (isReaderHere) iframe.focus();
   });
 }
 

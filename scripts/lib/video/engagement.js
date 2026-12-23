@@ -67,6 +67,16 @@ export function goUrl(videoId) {
   return `https://${goLinkText(videoId)}`;
 }
 
+/** The permanent address of a video on Submit's site, such as /watch/submit-return, which opens its current recording. */
+export function watchPath(videoId) {
+  return `/watch/${requireVideoId(videoId)}`;
+}
+
+/** The permanent address of a video as another site links it. */
+export function watchUrl(videoId) {
+  return `https://${SUBMIT_HOST}${watchPath(videoId)}`;
+}
+
 /** The banner at the moment the task's main action starts. */
 export function callToActionBanner(videoId) {
   return `Do this now: ${goLinkText(videoId)}`;

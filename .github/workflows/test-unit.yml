@@ -167,7 +167,7 @@ jobs:
   # The browser tests run on one worker, so three shards cut the wall time to about a third.
   # `npm-browser-test` below keeps the job name and gathers the shards.
   npm-browser-test-shard:
-    if: ${{ inputs.code == 'true' }}
+    if: ${{ inputs.code == 'true' && inputs.build == 'true' }}
     name: 'npm browser test shard ${{ matrix.shard }}/3'
     runs-on: ubuntu-latest
     strategy:

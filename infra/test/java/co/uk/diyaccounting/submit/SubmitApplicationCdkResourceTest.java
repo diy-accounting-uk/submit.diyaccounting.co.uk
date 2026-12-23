@@ -622,7 +622,7 @@ class SubmitApplicationCdkResourceTest extends SubmitApplicationCdkTestEnvironme
                         "AWS/WAFV2")));
 
         infof("Created stack:", submitApplication.publishStack.getStackName());
-        Template.fromStack(submitApplication.publishStack).resourceCountIs("Custom::CDKBucketDeployment", 1);
+        Template.fromStack(submitApplication.publishStack).resourceCountIs("Custom::CDKBucketDeployment", 2);
 
         if (submitApplication.selfDestructStack != null) {
             infof("Created stack:", submitApplication.selfDestructStack.getStackName());

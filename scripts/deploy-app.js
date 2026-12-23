@@ -38,6 +38,15 @@ import fs from "fs";
 import path from "path";
 import os from "os";
 import { fileURLToPath } from "url";
+import {
+  distributionIdOf,
+  injectRumConfig,
+  invalidatePaths,
+  lastKnownGoodDeployment,
+  originBucketOf,
+  rumConfigOf,
+} from "./lib/liveSite.mjs";
+import { contentTypeOf, VIDEO_LIST_CACHE_CONTROL, VIDEO_LIST_FILE } from "./lib/video/videoSiteFiles.mjs";
 import { publishExperiments } from "./publish-experiments.mjs";
 import { publishSitemap } from "./publish-sitemap.mjs";
 import { publishContent } from "./publish-content.mjs";
@@ -130,9 +139,7 @@ function resolveDeployment(flags) {
   if (!deploymentName && environmentName) {
     console.log(`No deployment name specified, reading from SSM /submit/${environmentName}/last-known-good-deployment...`);
     try {
-      deploymentName = runCapture(
-        `aws ssm get-parameter --name "/submit/${environmentName}/last-known-good-deployment" --query "Parameter.Value" --output text`,
-      );
+      deploymentName = lastKnownGoodDeployment(environmentName);
       console.log(`  Found: ${deploymentName}`);
     } catch {
       console.error("ERROR: Could not read deployment name from SSM. Specify --deployment or set DEPLOYMENT_NAME.");
@@ -171,10 +178,7 @@ function resolveDeployment(flags) {
   const ecrUriUe1 = `${accountId}.dkr.ecr.${AWS_REGION_UE1}.amazonaws.com/${ecrRepoUe1}`;
 
   // S3 bucket: lookup from EdgeStack CloudFormation output
-  const edgeStackName = `${appPrefix}-EdgeStack`;
-  const originBucket = runCapture(
-    `aws cloudformation describe-stacks --stack-name ${edgeStackName} --region ${AWS_REGION_UE1} --query 'Stacks[0].Outputs[?OutputKey==\`OriginBucketName\`].OutputValue' --output text`,
-  );
+  const originBucket = originBucketOf(deploymentName);
 
   const version = JSON.parse(fs.readFileSync("package.json", "utf-8")).version;
 
@@ -319,6 +323,15 @@ async function updateLambdas(config) {
 
 // --- Step 4: Sync web assets to S3 ---
 
+/** The commands that send a web root to a bucket. The list of videos goes last, with a cache time of its own. */
+export function webSyncCommands(webDir, bucket) {
+  const site = `s3://${bucket}/`;
+  return [
+    `aws s3 sync ${webDir} ${site} --exclude "${VIDEO_LIST_FILE}" --region ${AWS_REGION_UE1}`,
+    `aws s3 cp ${webDir}/${VIDEO_LIST_FILE} ${site}${VIDEO_LIST_FILE} --content-type ${contentTypeOf(VIDEO_LIST_FILE)} --cache-control ${VIDEO_LIST_CACHE_CONTROL} --region ${AWS_REGION_UE1}`,
+  ];
+}
+
 function syncWebAssets(config, submitEnv) {
   console.log("=== Step 4: Sync Web Assets to S3 ===\n");
 
@@ -334,21 +347,9 @@ function syncWebAssets(config, submitEnv) {
 
     // Resolve RUM config from ObservabilityStack
     console.log("Resolving RUM config from ObservabilityStack...");
-    const stackName = `${config.environmentName}-env-ObservabilityStack`;
     let rumConfig = {};
     try {
-      const stackJson = runCapture(`aws cloudformation describe-stacks --stack-name ${stackName} --region ${AWS_REGION} --output json`);
-      const outputs = JSON.parse(stackJson).Stacks[0].Outputs || [];
-      for (const output of outputs) {
-        switch (output.OutputKey) {
-          case "RumAppMonitorId":
-            rumConfig.appMonitorId = output.OutputValue;
-            break;
-          case "RumRegion":
-            rumConfig.region = output.OutputValue;
-            break;
-        }
-      }
+      rumConfig = rumConfigOf(config.environmentName);
     } catch {
       console.log("  WARNING: Could not resolve RUM config. HTML placeholders will not be injected.");
     }
@@ -356,20 +357,7 @@ function syncWebAssets(config, submitEnv) {
     // Inject RUM placeholders into HTML files
     if (rumConfig.appMonitorId) {
       console.log("Injecting RUM config into HTML files...");
-      const rumRegion = rumConfig.region || AWS_REGION;
-      const htmlFiles = execSync(`find ${tmpWebDir} -name '*.html' -type f`, {
-        encoding: "utf-8",
-      })
-        .trim()
-        .split("\n")
-        .filter(Boolean);
-
-      for (const htmlFile of htmlFiles) {
-        let content = fs.readFileSync(htmlFile, "utf-8");
-        content = content.replace(/\$\{RUM_APP_MONITOR_ID\}/gi, rumConfig.appMonitorId).replace(/\$\{AWS_REGION\}/gi, rumRegion);
-        fs.writeFileSync(htmlFile, content);
-      }
-      console.log(`  Injected RUM config into ${htmlFiles.length} HTML files`);
+      console.log(`  Injected RUM config into ${injectRumConfig(tmpWebDir, rumConfig)} HTML files`);
     }
 
     console.log("Writing submit.env...");
@@ -390,7 +378,7 @@ function syncWebAssets(config, submitEnv) {
 
     // Sync to S3 (no --delete to match prune(false) in PublishStack)
     console.log(`Syncing to s3://${config.originBucket}/...`);
-    run(`aws s3 sync ${tmpWebDir} s3://${config.originBucket}/ --region ${AWS_REGION_UE1}`);
+    for (const command of webSyncCommands(tmpWebDir, config.originBucket)) run(command);
 
     console.log("\nWeb asset sync complete.\n");
 
@@ -544,37 +532,18 @@ function resolveCognitoClientId(config) {
 function invalidateCloudFront(config) {
   console.log("=== Step 5: CloudFront Invalidation ===\n");
 
-  const originDomain = `${config.deploymentName}.submit.diyaccounting.co.uk`;
-  const edgeStackName = `${config.deploymentName}-app-EdgeStack`;
-  const lookupScript = path.join(path.dirname(fileURLToPath(import.meta.url)), "lookup-cloudfront-distribution.sh");
-
   let distributionId;
   try {
-    distributionId = runCapture(`"${lookupScript}" "${originDomain}" "${edgeStackName}"`);
-    if (!distributionId) {
-      throw new Error("No distribution found");
-    }
+    distributionId = distributionIdOf(config.deploymentName);
     console.log(`  Found distribution: ${distributionId}`);
   } catch {
-    console.error(`ERROR: Could not find CloudFront distribution for ${originDomain}`);
+    console.error(`ERROR: Could not find CloudFront distribution for ${config.deploymentName}`);
     console.error("  The deployment may not have been created yet. Run a full deploy first.");
     process.exit(1);
   }
 
-  // Create invalidation
-  console.log(`Creating invalidation for ${CLOUDFRONT_INVALIDATION_PATHS.join(" ")}...`);
-  const invalidationJson = runCapture(
-    `aws cloudfront create-invalidation --distribution-id ${distributionId} --paths "${CLOUDFRONT_INVALIDATION_PATHS.join('" "')}" --region ${AWS_REGION_UE1} --output json`,
-  );
-  const invalidationId = JSON.parse(invalidationJson).Invalidation.Id;
-  console.log(`  Invalidation created: ${invalidationId}`);
-
-  // Wait for invalidation to complete
-  console.log("  Waiting for invalidation to complete...");
-  run(`aws cloudfront wait invalidation-completed --distribution-id ${distributionId} --id ${invalidationId} --region ${AWS_REGION_UE1}`, {
-    silent: true,
-  });
-  console.log("  Invalidation complete.\n");
+  console.log(`Invalidating ${CLOUDFRONT_INVALIDATION_PATHS.join(" ")} and waiting for it to complete...`);
+  console.log(`  Invalidation ${invalidatePaths(distributionId, CLOUDFRONT_INVALIDATION_PATHS)} complete.\n`);
 }
 
 // --- Main ---

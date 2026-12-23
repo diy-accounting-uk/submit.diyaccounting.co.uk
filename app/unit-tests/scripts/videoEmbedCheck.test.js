@@ -104,6 +104,19 @@ describe("compareEmbeds", () => {
     expect(notes).toEqual(["public channel video fff (itsa-one) is held back: prod does not list self-employed"]);
   });
 
+  it("notes the earlier recording of a listed video, which has its title and another id, until it is unlisted", () => {
+    const base = scenario();
+    const [entry] = base.manifestVideos;
+    const { problems, notes } = compareEmbeds(
+      scenario({
+        manifestVideos: [{ ...entry, title: "VAT one" }, ...base.manifestVideos.slice(1)],
+        channelVideos: [...base.channelVideos, { videoId: "old", title: "VAT one", privacyStatus: "public" }],
+      }),
+    );
+    expect(problems).toEqual([]);
+    expect(notes).toEqual([`public channel video old is an earlier recording of ${entry.id}: make it unlisted`]);
+  });
+
   it("fails a listed manifest video that is embedded nowhere even when another video of its group is held back", () => {
     const base = scenario();
     const { problems } = compareEmbeds(

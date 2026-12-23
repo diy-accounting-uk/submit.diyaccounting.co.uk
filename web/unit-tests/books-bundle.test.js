@@ -205,6 +205,8 @@ describe("books-bundle.js with a v3 book", () => {
   });
 
   it("refuses the v3 fields in a book that states v2", async () => {
-    await expect(zippedBook(bookWithVersion("diya-gl/2"))).rejects.toThrow(/does not conform to the published v2 schemas/);
+    await expect(zippedBook(bookWithVersion("diya-gl/2"))).rejects.toThrow(
+      /made with a newer version of DIYA-GL, or holds a field that no version knows/,
+    );
   });
 });

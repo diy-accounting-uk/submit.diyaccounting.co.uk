@@ -876,7 +876,7 @@ describe("listing packs", () => {
       for (const video of pack.videos) {
         const published = publish.videos.find((v) => v.id === video.id);
         expect(published?.publish, `${pack.id} ${video.id}`).toBe(true);
-        expect(video.url).toBe(`https://www.youtube.com/watch?v=${published.videoId}`);
+        expect(video.url).toBe(`https://submit.diyaccounting.co.uk/watch/${video.id}`);
         expect(Number.isInteger(video.seconds) && video.seconds > 0, `${pack.id} ${video.id}`).toBe(true);
       }
     }

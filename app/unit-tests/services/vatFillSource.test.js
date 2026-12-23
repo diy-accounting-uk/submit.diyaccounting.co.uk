@@ -15,7 +15,7 @@ describe("validatedVatFillSource", () => {
       route: "spreadsheet",
       fileName: "Vatreturns.xlsx",
       fileSha256: SHA,
-      diyaGlVersion: "1.2.119",
+      diyaGlVersion: "1.2.122",
       periodStart: "2026-01-01",
       periodEnd: "2026-03-31",
     };

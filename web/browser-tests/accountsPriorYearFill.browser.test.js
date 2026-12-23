@@ -13,7 +13,8 @@ import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
 import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxbrl.js";
-import { SMALL_COMPANY_CASE_INPUT } from "@app/test-helpers/accountsDocumentCases.js";
+import { buildMicroEntityAccounts } from "@app/services/microEntityAccountsIxbrl.js";
+import { SMALL_COMPANY_CASE_INPUT, microInputFromTestServiceCase } from "@app/test-helpers/accountsDocumentCases.js";
 import { addDays, registerCompany, registerDates, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
@@ -380,6 +381,22 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
     });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
     await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("7");
+  });
+
+  test("a micro-entity document that states the previous period's employees fills the count with them", async ({ page }) => {
+    const cases = JSON.parse(fs.readFileSync(path.resolve("scripts/fixtures/companies-house-test-service-cases.json"), "utf-8"));
+    const input = microInputFromTestServiceCase(cases.find((testCase) => testCase.name === "micro-entity-accounts"));
+    await serveSite(page);
+    await registerHolds(page, input.companyNumber, { ...MICRO_REGISTER_ACCOUNTS, averageEmployees: 9 }, input.periodStart);
+    await lookUp(page, "fileMicroEntityAccounts", input.companyNumber);
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("9");
+    await page.locator("#booksImportFile").setInputFiles({
+      name: "accounts.xhtml",
+      mimeType: "application/xhtml+xml",
+      buffer: Buffer.from(buildMicroEntityAccounts({ ...input, priorAverageNumberOfEmployees: 4 })),
+    });
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+    await expect(page.locator("#averageEmployeesPriorYear")).toHaveValue("4");
   });
 
   test("a document refused for want of a prior year leaves the register's column and its line as they are", async ({ page }) => {

@@ -4,12 +4,12 @@
 // Builds mcp/lib/help-index.json, the data behind the hosted connector's find_help and book_format tools:
 // the Submit guide's journeys and the sections of the MCP, rates and MTD calendar pages, the diya-gl
 // knowledge base's articles, the sections of the DIYA-GL book format's specification an assistant reaches
-// for, the sections of the spreadsheet manuals and the bookkeeping course, the book format from the diya-gl
-// package's v4 schemas, and the CT600 box map from the same package.
+// for, the sections of the spreadsheet manuals, of their worked examples and of the bookkeeping course, the
+// book format from the diya-gl package's v4 schemas, and the CT600 box map from the same package.
 // Usage: node scripts/build-mcp-help-index.mjs [--fetch]   (npm run build:mcp-help-index)
 // The diya-gl package ships the knowledge base's keywords but not its index, and the manuals and the course
 // are published on the spreadsheets site only, so --fetch reads knowledge-base.toml, each manual's and the
-// course's index.json and references.toml from that site; without it the build keeps the entries the
+// course's index.json, the worked examples' pages and references.toml from that site; without it the build keeps the entries the
 // committed file already holds from those sources.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -37,6 +37,8 @@ export const REFERENCES_URL = `${SPREADSHEETS_ORIGIN}/references.toml`;
 export const MANUAL_INDEX_URLS = ["bst", "bst-getting-started", "se", "ltd", "taxi", "payslip"].map(
   (manual) => `${SPREADSHEETS_ORIGIN}/guides/${manual}.index.json`,
 );
+// The manuals' worked examples: one business a page, entered on the workbook step by step. They publish no sidecar.
+export const WORKED_EXAMPLE_URLS = [1, 2, 3, 4, 5, 6, 7, 8].map((step) => `${SPREADSHEETS_ORIGIN}/guides/ladder/l${step}.html`);
 export const COURSE_INDEX_URL = `${SPREADSHEETS_ORIGIN}/courses/bookkeeping.index.json`;
 export const MANUAL_SOURCE = "DIY Accounting manual";
 export const COURSE_SOURCE = "Bookkeeping course";
@@ -191,6 +193,54 @@ export function manualEntries(sidecar, references) {
   }));
 }
 
+// A link before a stop leaves a space where its closing tag was.
+const proseOf = (html) => textOf(html).replace(/ ([.,;:)])/g, "$1");
+const SHEET_HEADING = /^(.+): the (.+) sheet(?: of .+)?$/;
+const unique = (values) => [...new Set(values)];
+
+/**
+ * A worked example's page: one entry for the step, and one for each of its sections with the sheets it fills and the
+ * manual sections it cites. A section's text starts with its headings, because the entries themselves pass the limit.
+ */
+export function workedExampleEntries(html, url) {
+  const article = html.match(/<article[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? "";
+  const heading = textOf(article.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "");
+  const [, step, product] = heading.match(/, step (L\d+): (.+)$/) ?? [];
+  const sections = [...article.matchAll(/<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  if (!step || sections.length === 0) throw new Error(`${url} is not a worked example's page with a step and sections`);
+  const name = `Worked example ${step}`;
+  const intro = [...article.slice(0, sections[0].index).matchAll(/<p>([\s\S]*?)<\/p>/g)]
+    .map((paragraph) => proseOf(paragraph[1]))
+    .join(" ");
+  return [
+    {
+      source: MANUAL_SOURCE,
+      title: `${name}: ${product}`,
+      section: heading,
+      summary: summaryOf(intro),
+      url,
+      text: intro.slice(0, TEXT_LIMIT),
+    },
+    ...sections.map(([, id, body]) => {
+      const title = textOf(body.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? "");
+      const headings = [...body.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map((match) => textOf(match[1]));
+      const content = proseOf(body.replace(/<h[23][^>]*>[\s\S]*?<\/h[23]>|<thead>[\s\S]*?<\/thead>/g, " "));
+      const sheets = unique(headings.map((text) => text.match(SHEET_HEADING)?.[2]).filter(Boolean));
+      const manual = unique([...body.matchAll(/href="(\.\.\/[a-z-]+\.html#[^"]+)"/g)].map((match) => new URL(match[1], url).href));
+      return {
+        source: MANUAL_SOURCE,
+        title: `${name}: ${title}`,
+        section: heading,
+        summary: summaryOf(headings.length > 1 ? `${headings.map((text) => text.match(SHEET_HEADING)?.[1] ?? text).join(". ")}.` : content),
+        url: `${url}#${id}`,
+        text: [...headings, content].join(" ").slice(0, TEXT_LIMIT),
+        ...(sheets.length ? { sheets } : {}),
+        ...(manual.length ? { manual } : {}),
+      };
+    }),
+  ];
+}
+
 /** The course's lessons from its published sidecar: each one's title, anchor address, manual sections and the rest. */
 export function courseEntries(sidecar, references) {
   return sidecar.sections.map((section) => ({
@@ -327,13 +377,14 @@ async function published(url, read) {
   return read(response);
 }
 
-/** The knowledge base's, the manuals' and the course's entries, read from the spreadsheets site. */
+/** The knowledge base's, the manuals', the worked examples' and the course's entries, read from the spreadsheets site. */
 export async function publishedEntries(fetchText = (url) => published(url, (response) => response.text())) {
   const references = referenceSources(await fetchText(REFERENCES_URL));
   const sidecar = async (url) => JSON.parse(await fetchText(url));
   return [
     ...knowledgeBaseEntries(await fetchText(KNOWLEDGE_BASE_URL)),
     ...(await Promise.all(MANUAL_INDEX_URLS.map(sidecar))).flatMap((manual) => manualEntries(manual, references)),
+    ...(await Promise.all(WORKED_EXAMPLE_URLS.map(async (url) => workedExampleEntries(await fetchText(url), url)))).flat(),
     ...courseEntries(await sidecar(COURSE_INDEX_URL), references),
   ];
 }

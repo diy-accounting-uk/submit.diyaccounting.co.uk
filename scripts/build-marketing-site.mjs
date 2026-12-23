@@ -39,6 +39,7 @@ import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { readListings } from "./listings-register.mjs";
 import { configuredOrigin, signIn, startSimulator } from "./site-screenshots.mjs";
 import { captureBrowserEnv } from "./lib/video/browserLocale.js";
+import { watchUrl } from "./lib/video/engagement.js";
 
 const require = createRequire(import.meta.url);
 const TOML = require("@iarna/toml");
@@ -134,7 +135,7 @@ export function packShotFile(packId, shotId) {
   return `brand/packs/${packId}/${shotId}.png`;
 }
 
-/** A published video of videos/publish.json with its YouTube link and its length. */
+/** A published video of videos/publish.json with its permanent address and its length. */
 function publishedVideo(id, publish, seconds) {
   const video = publish.videos.find((v) => v.id === id);
   if (!video || !video.videoId) throw new Error(`videos/publish.json has no published video ${id}`);
@@ -142,8 +143,7 @@ function publishedVideo(id, publish, seconds) {
   return {
     id,
     title: video.title,
-    youtubeId: video.videoId,
-    url: `https://www.youtube.com/watch?v=${video.videoId}`,
+    url: watchUrl(id),
     seconds: seconds[id],
   };
 }

@@ -158,6 +158,23 @@ on:
       - '.github/workflows/test-unit.yml'
       - '.github/workflows/test-cdk.yml'
       - '.github/workflows/test-behaviour.yml'
+      # publish-videos.yml puts these on the live site without a release. A page is named here once the live
+      # site has it: its first publish needs a release, which gives the page router its name.
+      - '!web/public/videos/**'
+      - '!web/public/videos.html'
+      - '!web/public/videos-account.html'
+      - '!web/public/videos-accounting.html'
+      - '!web/public/videos-ch.html'
+      - '!web/public/videos-hmrc-itsa.html'
+      - '!web/public/videos-hmrc-vat.html'
+      - '!web/public/cy/videos.html'
+      - '!web/public/cy/videos-account.html'
+      - '!web/public/cy/videos-accounting.html'
+      - '!web/public/cy/videos-ch.html'
+      - '!web/public/cy/videos-hmrc-itsa.html'
+      - '!web/public/cy/videos-hmrc-vat.html'
+      - '!web/public/go/index.html'
+      - '!web/public/watch/index.html'
   schedule:
     - cron: '11 4 * * *'
 
@@ -404,8 +421,9 @@ jobs:
     runs-on: ubuntu-24.04
     environment: ${{ needs.params.outputs.github-environment }}
     env:
-      # The push trigger's `paths:` list above as git pathspecs, for the two diff checks below;
-      # keep the two lists in step.
+      # The files that the push trigger's `paths:` list above takes, as git pathspecs, for the two diff
+      # checks below; keep the two lists in step. The video files that the trigger leaves out stay in
+      # here, so the nightly run releases them with the sitemap and the Markdown copies of their pages.
       DEPLOY_PATHSPECS: >-
         :(glob)app/data/** :(glob)app/functions/** :(glob)app/lib/** :(glob)app/services/**
         :(glob)mcp/lib/** :(glob)mcp/bin/** mcp/package.json mcp/package-lock.json

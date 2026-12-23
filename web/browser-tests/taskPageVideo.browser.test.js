@@ -97,10 +97,10 @@ for (const file of Object.keys(TASK_PAGE_VIDEO_ACTIVITIES)) {
 
       const facade = page.locator(".task-video .video-facade");
       await expect(facade).toBeVisible();
-      await expect(facade).toHaveAttribute("data-video-id", video.videoId);
+      await expect(facade).toHaveAttribute("data-video", video.id);
       await expect(page.locator(".task-video iframe")).toHaveCount(0);
       await expect(page.locator(".task-video a[href='guide.html#" + video.id + "']")).toHaveText("guide");
-      await expect(page.locator(`.task-video a[href='https://www.youtube.com/watch?v=${video.videoId}']`)).toHaveCount(1);
+      await expect(page.locator(`.task-video a[href='watch/${video.id}']`)).toHaveCount(1);
       await expect(facade.locator("img")).toHaveAttribute("src", `videos/posters/${video.id}.jpg`);
       await facade.locator("img").scrollIntoViewIfNeeded();
       await expect.poll(() => facade.locator("img").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
@@ -117,6 +117,64 @@ for (const file of Object.keys(TASK_PAGE_VIDEO_ACTIVITIES)) {
       await expect(iframe).toHaveCount(1);
       await expect(iframe).toHaveAttribute("src", `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.videoId)}?autoplay=1`);
       await expect(page.locator(".task-video .video-facade")).toHaveCount(0);
+    });
+
+    test("pressing play opens the video's own address when the list cannot be read", async ({ page }) => {
+      await serveRealSite(page);
+      await page.route("**/videos/publish.json", (route) => route.fulfill({ status: 503, body: "" }));
+      await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+      await page.locator(".task-video .video-facade").click();
+      await page.waitForURL(`http://localhost:3000/watch/${video.id}`);
+    });
+
+    test("pointing at the button or moving the focus to it reads the list once, before the press", async ({ page }) => {
+      await serveRealSite(page);
+      const reads = [];
+      page.on("request", (request) => request.url().endsWith("/videos/publish.json") && reads.push(request.url()));
+      await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+      expect(reads).toHaveLength(0);
+      const facade = page.locator(".task-video .video-facade");
+      await facade.focus();
+      await expect.poll(() => reads.length).toBe(1);
+      await facade.hover();
+      await facade.click();
+      await expect(page.locator(".task-video iframe")).toBeFocused();
+      expect(reads).toHaveLength(1);
+    });
+
+    test("while the list is awaited the button is busy, keeps the focus and can be read out", async ({ page }) => {
+      await serveRealSite(page);
+      let answer;
+      const asked = new Promise((resolve) => (answer = resolve));
+      await page.route("**/videos/publish.json", async (route) => {
+        await asked;
+        await route.fallback();
+      });
+      await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+      const facade = page.locator(".task-video .video-facade");
+      await facade.focus();
+      await page.keyboard.press("Enter");
+      await expect(facade).toHaveAttribute("aria-busy", "true");
+      await expect(facade).toBeEnabled();
+      await expect(facade).toBeFocused();
+      await page.keyboard.press("Enter");
+      answer();
+      await expect(page.locator(".task-video iframe")).toHaveCount(1);
+      await expect(page.locator(".task-video iframe")).toBeFocused();
+    });
+
+    test("pressing play opens the video's own address when the list does not come in 8 seconds", async ({ page }) => {
+      await page.clock.install();
+      await serveRealSite(page);
+      await page.route("**/videos/publish.json", () => {});
+      await page.goto(`http://localhost:3000/${file}`, { waitUntil: "load" });
+      const facade = page.locator(".task-video .video-facade");
+      await facade.click();
+      await expect(facade).toHaveAttribute("aria-busy", "true");
+      await page.clock.runFor(7_000);
+      expect(new URL(page.url()).pathname).toBe(`/${file}`);
+      await page.clock.runFor(1_500);
+      await page.waitForURL(`http://localhost:3000/watch/${video.id}`);
     });
 
     for (const width of [320, 390, 1440]) {

@@ -32,6 +32,9 @@
 // check with no sleep, so the lock is never held waiting on a run this job cannot itself
 // unblock (a scheduled probe and a deploy's own probe of the same suite share that lock, and a
 // deploy's own probe is often what needs to reach 'set origins' next).
+//
+// until "run-ends" holds a caller that writes to the live deployment: a run records which
+// deployment is good, and can still roll back, after 'set origins'.
 
 import { appendFileSync } from "node:fs";
 
@@ -112,14 +115,20 @@ export async function jobsForRun(runId) {
   }
 }
 
+/** Whether a run of deploy.yml that has not completed still holds the caller. */
+export function runStillGates(run, jobs, until) {
+  if (until === "run-ends") return { gates: true, reason: `run is ${run.status}` };
+  return runStillGatesProbes(run, jobs);
+}
+
 // Each gating entry carries the run id (for naming the deploy run in a caller's summary) and a
 // human-readable reason.
-async function gatingRuns() {
+async function gatingRuns(until) {
   const runs = await listRunsOnMain();
   const gating = [];
   for (const run of runs) {
     const jobs = run.status === "in_progress" ? await jobsForRun(run.id) : [];
-    const { gates, reason } = runStillGatesProbes(run, jobs);
+    const { gates, reason } = runStillGates(run, jobs, until);
     if (gates) {
       gating.push({ id: run.id, message: `run ${run.id} (${run.status}): ${reason}` });
     } else {
@@ -157,11 +166,13 @@ async function main() {
   if (!token || !repository) {
     throw new Error("GH_TOKEN and GITHUB_REPOSITORY must be set");
   }
+  const until = process.env.WAIT_UNTIL ?? "apex-settled";
+  if (!["apex-settled", "run-ends"].includes(until)) throw new Error(`until must be apex-settled or run-ends, not ${until}`);
   const maxWaitMinutes = Number(process.env.MAX_WAIT_MINUTES ?? DEFAULT_MAX_WAIT_MINUTES);
   const maxWaitSeconds = maxWaitMinutes * 60;
   let waited = 0;
   for (;;) {
-    const gating = await gatingRuns();
+    const gating = await gatingRuns(until);
     const outcome = decidePollOutcome(gating.length, waited, maxWaitSeconds);
     if (outcome.stop) {
       if (!outcome.deployInProgress) {
