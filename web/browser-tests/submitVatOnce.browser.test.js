@@ -291,7 +291,8 @@ test.describe("VAT return that did not go through", () => {
   const HMRC_FAULT = "HMRC answered with a fault of its own, so it is not known whether it has the return.";
 
   async function expectAlreadyFiled({ status, panel }) {
-    await expect(status).toContainText("HMRC already has a return for this period");
+    // A reloaded form reads the pass and HMRC's periods before it sends, which takes about five seconds.
+    await expect(status).toContainText("HMRC already has a return for this period", { timeout: 20_000 });
     await expect(status.getByRole("link", { name: "See your VAT obligations" })).toBeVisible();
     await expect(panel.locator('[data-part="sent"]')).toHaveText(
       "HMRC already has a return for this period, and nothing more was filed. Check your receipts and your VAT obligations.",

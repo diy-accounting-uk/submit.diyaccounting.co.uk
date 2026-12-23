@@ -172,13 +172,15 @@ function withTimeout(promise, ms, message) {
 
 const REFUSED = "HMRC did not take the return. Nothing was filed.";
 const UNKNOWN = "Submit does not know yet whether HMRC has the return.";
+const ALREADY_FILED = "HMRC already has a return for this period, and nothing more was filed.";
 const SUBMIT_FAULT = "This is a fault in Submit, not in your answers or your sign-in.";
+const HMRC_FAULT = "HMRC answered with a fault of its own, so it is not known whether it has the return.";
 const firstQuarterOf = (year) => ({ periodStart: `${year}-01-01`, periodEnd: `${year}-03-31` });
 
 /**
  * The Gov-Test-Scenario values of HMRC's VAT sandbox for POST /organisations/vat/{vrn}/returns, then
  * Submit's own forced errors, each with the message the page shows for it and what the page says of
- * the return: HMRC did not take one it refused, and Submit does not know yet after a fault.
+ * the return: HMRC did not take one it refused, has one it calls a duplicate, and Submit does not know yet after a fault.
  *
  * An accepted return holds the lock of its VAT number and period key, and a second filing of that
  * period is refused by Submit before HMRC reads the scenario. The sandbox's obligations do not
@@ -202,8 +204,8 @@ const FAILING_SCENARIOS = [
   {
     testScenario: "DUPLICATE_SUBMISSION",
     periodDates: firstQuarterOf(2021),
-    message: "HMRC already has a return for this period.",
-    outcome: REFUSED,
+    message: "If you sent that return with Submit, look for its receipt on the receipts page.",
+    outcome: ALREADY_FILED,
   },
   { testScenario: "TAX_PERIOD_NOT_ENDED", periodDates: firstQuarterOf(2022), message: "The VAT period has not ended.", outcome: REFUSED },
   {
@@ -213,7 +215,7 @@ const FAILING_SCENARIOS = [
     outcome: REFUSED,
   },
   { testScenario: "SUBMIT_API_HTTP_500", periodDates: firstQuarterOf(2024), message: SUBMIT_FAULT, outcome: UNKNOWN },
-  { testScenario: "SUBMIT_HMRC_API_HTTP_500", periodDates: firstQuarterOf(2024), message: SUBMIT_FAULT, outcome: UNKNOWN },
+  { testScenario: "SUBMIT_HMRC_API_HTTP_500", periodDates: firstQuarterOf(2024), message: HMRC_FAULT, outcome: UNKNOWN },
 ];
 
 async function requestAndVerifySubmitReturn(
