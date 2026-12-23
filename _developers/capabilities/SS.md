@@ -261,12 +261,12 @@
 @end-capability -->
 
 <!-- @capability SS-27 Save and load books locally and via Submit's cloud store
-- **Use when:** a DIYA-GL book must be saved to a download, autosaved in the browser, or signed in and saved to the reader's account.
-- **Does:** save.js writes the current book as a diya-gl zip or JSON download through diya-gl-interchange.js. autosave.js keeps the working book in IndexedDB only, with no network call. cloud.js signs the reader into Submit's Cognito pool (a public OAuth client id set in cloud-config.js, the BooksUserPoolClientId output of Submit's IdentityStack) and calls Submit's four /api/v1/books routes (BILL-17..BILL-23), showing a choice card on any conflict rather than merging or overwriting silently.
+- **Use when:** a DIYA-GL book must be saved to a download, autosaved in the browser, or saved to the reader's account in Submit.
+- **Does:** save.js writes the current book as a diya-gl zip or JSON download through diya-gl-interchange.js. autosave.js keeps the working book in IndexedDB only, with no network call. cloud.js works only where Submit serves the pages, under its own /accounting/: it uses Submit's sign-in and calls Submit's four /api/v1/books routes (BILL-17..BILL-23), showing a choice card on any conflict rather than merging or overwriting silently. On diya-gl.co.uk there is no account and no sign-in, and cloud-config.js holds only the links to Submit.
 - **Run:** no command; see Does and Entry
 - **Entry:** `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/save.js`; `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/autosave.js`; `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud.js`
 - **Files:** ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/save.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/autosave.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud-config.js
-- **Keywords:** save book, autosave, indexeddb, cloud sign-in, cognito, pkce, books api, conflict card
+- **Keywords:** save book, autosave, indexeddb, submit account, accounting page, books api, conflict card
 - **Related:** SS-26, SS-28, BILL-17, BILL-23, BILL-39, MCP-03
 @end-capability -->
 

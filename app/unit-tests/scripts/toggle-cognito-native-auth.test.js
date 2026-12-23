@@ -3,9 +3,11 @@
 
 // app/unit-tests/scripts/toggle-cognito-native-auth.test.js
 
-import { describe, test, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, test, expect, vi } from "vitest";
+import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
+import { CognitoIdentityProviderClient, DescribeUserPoolClientCommand } from "@aws-sdk/client-cognito-identity-provider";
 
-import { parseArgs, updateClient } from "../../../scripts/toggle-cognito-native-auth.js";
+import { main, parseArgs, updateClient } from "../../../scripts/toggle-cognito-native-auth.js";
 
 describe("parseArgs", () => {
   test("reads the action and environment with the default client", () => {
@@ -121,5 +123,74 @@ describe("updateClient concurrent-update retry", () => {
 
     await updateClient({ send }, "pool-id", "client-id", "TestClient", "enable");
     expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("main", () => {
+  const originalArgv = process.argv;
+  let providers;
+  let updates;
+
+  beforeEach(() => {
+    updates = [];
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(process, "exit").mockImplementation((code) => {
+      throw new Error(`exit ${code}`);
+    });
+    vi.spyOn(CloudFormationClient.prototype, "send").mockImplementation(async (command) => {
+      expect(command.input.StackName).toBe("prod-env-IdentityStack");
+      const outputs = { UserPoolId: "pool-id", UserPoolClientId: "app-id", McpUserPoolClientId: "mcp-id" };
+      return { Stacks: [{ Outputs: Object.entries(outputs).map(([OutputKey, OutputValue]) => ({ OutputKey, OutputValue })) }] };
+    });
+    vi.spyOn(CognitoIdentityProviderClient.prototype, "send").mockImplementation(async (command) => {
+      const { UserPoolId, ClientId, SupportedIdentityProviders } = command.input;
+      expect(UserPoolId).toBe("pool-id");
+      if (command instanceof DescribeUserPoolClientCommand) return { UserPoolClient: { SupportedIdentityProviders: providers } };
+      updates.push([ClientId, SupportedIdentityProviders]);
+      return {};
+    });
+  });
+
+  afterEach(() => {
+    process.argv = originalArgv;
+    vi.restoreAllMocks();
+  });
+
+  function run(...args) {
+    process.argv = ["node", "toggle-cognito-native-auth.js", ...args];
+    return main();
+  }
+
+  test("enable switches native sign-in on for the Submit and the MCP client", async () => {
+    providers = ["Google", "Microsoft"];
+    await run("enable", "prod");
+    expect(updates).toEqual([
+      ["app-id", ["Google", "Microsoft", "COGNITO"]],
+      ["mcp-id", ["Google", "Microsoft", "COGNITO"]],
+    ]);
+  });
+
+  test("disable switches native sign-in off for the Submit and the MCP client", async () => {
+    providers = ["Google", "Microsoft", "COGNITO"];
+    await run("disable", "prod");
+    expect(updates).toEqual([
+      ["app-id", ["Google", "Microsoft"]],
+      ["mcp-id", ["Google", "Microsoft"]],
+    ]);
+  });
+
+  test.each([
+    ["mcp", "mcp-id"],
+    ["app", "app-id"],
+  ])("--client %s switches that client alone", async (client, clientId) => {
+    providers = ["Google"];
+    await run("enable", "prod", "--client", client);
+    expect(updates).toEqual([[clientId, ["Google", "COGNITO"]]]);
+  });
+
+  test("a client it does not know changes nothing", async () => {
+    await expect(run("enable", "prod", "--client", "diya-gl")).rejects.toThrow("exit 1");
+    expect(updates).toEqual([]);
   });
 });

@@ -118,6 +118,7 @@ jobs:
           # Looked up from Cognito domain convention
           COGNITO_USER_POOL_ARN: ${{ steps.lookup.outputs.cognito-user-pool-arn }}
           COGNITO_CLIENT_ID: ${{ steps.lookup.outputs.cognito-client-id }}
+          COGNITO_MCP_CLIENT_ID: ${{ steps.lookup.outputs.cognito-mcp-client-id }}
 
   npm-test-cdk-prod:
     if: ${{ inputs.code == 'true' && inputs.build == 'true' }}
@@ -191,3 +192,4 @@ jobs:
           # Synth only reads these as strings; the ci pool stands in for the prod pool
           COGNITO_USER_POOL_ARN: ${{ steps.lookup.outputs.cognito-user-pool-arn }}
           COGNITO_CLIENT_ID: ${{ steps.lookup.outputs.cognito-client-id }}
+          COGNITO_MCP_CLIENT_ID: ${{ steps.lookup.outputs.cognito-mcp-client-id }}

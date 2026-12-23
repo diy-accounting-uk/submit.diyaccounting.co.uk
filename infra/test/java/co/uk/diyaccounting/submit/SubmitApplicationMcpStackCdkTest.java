@@ -6,6 +6,8 @@
 package co.uk.diyaccounting.submit;
 
 import static co.uk.diyaccounting.submit.SubmitApplicationCdkSupport.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -20,6 +22,32 @@ import software.amazon.awscdk.assertions.Template;
 
 @WithFilingFeeSettings
 class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironment {
+
+    @Test
+    @SetEnvironmentVariable(key = "ENVIRONMENT_NAME", value = "ci")
+    void aCiSynthWithNoMcpClientIdIsRefusedAndNamesTheLookup() throws IOException {
+        assertBlankMcpClientIdIsRefused("ci");
+    }
+
+    @Test
+    @SetEnvironmentVariable(key = "ENVIRONMENT_NAME", value = "prod")
+    @SetEnvironmentVariable(key = "COGNITO_MCP_CLIENT_ID", value = "")
+    void aProdSynthWithABlankMcpClientIdIsRefusedAndNamesTheLookup() throws IOException {
+        assertBlankMcpClientIdIsRefused("prod");
+    }
+
+    private static void assertBlankMcpClientIdIsRefused(String envName) throws IOException {
+        Path cdkJsonPath = Path.of("cdk-application/cdk.json").toAbsolutePath();
+        Map<String, Object> ctx = buildContextPropertyMapFromCdkJsonPath(cdkJsonPath);
+        App app = new App(AppProps.builder().context(ctx).build());
+        SubmitApplication.SubmitApplicationProps appProps = SubmitApplication.loadAppProps(app, "cdk-application/");
+
+        var refusal = assertThrows(IllegalStateException.class, () -> new SubmitApplication(app, appProps));
+
+        assertTrue(refusal.getMessage().contains("COGNITO_MCP_CLIENT_ID"), refusal.getMessage());
+        assertTrue(refusal.getMessage().contains(".github/actions/lookup-resources"), refusal.getMessage());
+        assertTrue(refusal.getMessage().contains(envName + "-env-mcp-client"), refusal.getMessage());
+    }
 
     @Test
     void mcpUserPoolClientIdStaysEmptyWhenNotSet() throws IOException {

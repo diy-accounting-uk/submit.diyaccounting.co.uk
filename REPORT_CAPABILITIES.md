@@ -644,7 +644,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SS-24](#ss-24-compile-the-redirect-engine) Compile the redirect engine: use when a URL on either site must redirect, or a site's redirects.toml has changed.
     - [SS-25](#ss-25-generate-sitemaps) Generate sitemaps: use when either site's sitemap.xml must reflect the current catalogue or knowledge base.
     - [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell) Serve the DIYA-GL product pages and shell: use when one of the four DIYA-GL product pages (bst, se, taxi, ltd) needs its page shell, views or per-product manifest changed.
-    - [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store) Save and load books locally and via Submit's cloud store: use when a DIYA-GL book must be saved to a download, autosaved in the browser, or signed in and saved to the reader's account.
+    - [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store) Save and load books locally and via Submit's cloud store: use when a DIYA-GL book must be saved to a download, autosaved in the browser, or saved to the reader's account in Submit.
     - [SS-28](#ss-28-store-books-in-google-drive) Store books in Google Drive: use when a reader wants a second, Google Drive-backed store for a DIYA-GL book, alongside Submit's cloud store.
     - [SS-29](#ss-29-serve-diya-gl-as-an-offline-pwa) Serve DIYA-GL as an offline PWA: use when a DIYA-GL page must keep working offline once it has been opened online, or the service worker's cache scope changes.
     - [SS-30](#ss-30-serve-the-holding-page-and-failover) Serve the holding page and failover: use when live spreadsheets.diyaccounting.co.uk traffic must move onto a maintenance page and back.
@@ -7185,12 +7185,12 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### SS-27 Save and load books locally and via Submit's cloud store
 
-- **Use when:** a DIYA-GL book must be saved to a download, autosaved in the browser, or signed in and saved to the reader's account.
-- **Does:** save.js writes the current book as a diya-gl zip or JSON download through diya-gl-interchange.js. autosave.js keeps the working book in IndexedDB only, with no network call. cloud.js signs the reader into Submit's Cognito pool (a public OAuth client id set in cloud-config.js, the BooksUserPoolClientId output of Submit's IdentityStack) and calls Submit's four /api/v1/books routes (BILL-17..BILL-23), showing a choice card on any conflict rather than merging or overwriting silently.
+- **Use when:** a DIYA-GL book must be saved to a download, autosaved in the browser, or saved to the reader's account in Submit.
+- **Does:** save.js writes the current book as a diya-gl zip or JSON download through diya-gl-interchange.js. autosave.js keeps the working book in IndexedDB only, with no network call. cloud.js works only where Submit serves the pages, under its own /accounting/: it uses Submit's sign-in and calls Submit's four /api/v1/books routes (BILL-17..BILL-23), showing a choice card on any conflict rather than merging or overwriting silently. On diya-gl.co.uk there is no account and no sign-in, and cloud-config.js holds only the links to Submit.
 - **Run:** no command; see Does and Entry
 - **Entry:** `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/save.js`; `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/autosave.js`; `../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud.js`
 - **Files:** ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/save.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/autosave.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud.js, ../spreadsheets.diyaccounting.co.uk/web/diya-gl.co.uk/public/cloud-config.js
-- **Keywords:** save book, autosave, indexeddb, cloud sign-in, cognito, pkce, books api, conflict card
+- **Keywords:** save book, autosave, indexeddb, submit account, accounting page, books api, conflict card
 - **Related:** SS-26, SS-28, BILL-17, BILL-23, BILL-39, MCP-03
 
 #### SS-28 Store books in Google Drive
@@ -7572,6 +7572,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - account settings: [SITE-24](#site-24-change-an-account-setting)
 - account source: [SITE-37](#site-37-record-the-source-of-an-account-at-its-sign-in)
 - account stack: [BILL-36](#bill-36-cdk-account-stack)
+- accounting page: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - accounting year-end: [DATA-50](#data-50-resolve-finance-staging-directory-paths)
 - accounts data product: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - accounts document: [CH-16](#ch-16-check-an-accounts-ixbrl-document-as-a-reader-sees-it)
@@ -8060,7 +8061,6 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - cloud book: [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp)
 - cloud offload: [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - cloud session: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
-- cloud sign-in: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - cloud sign-in event: [SS-33](#ss-33-send-diya-gl-ga4-events)
 - cloud worker: [OPS-216](#ops-216-relay-signed-messages-from-cloud-workers-to-the-coordinator), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator)
 - cloud worker role: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session)
@@ -8101,7 +8101,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - codesentryid: [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat)
 - coding agent: [OPS-55](#ops-55-configure-github-copilot-review-and-workspace-setup)
 - coding out: [HMRC-45](#hmrc-45-read-the-income-tax-mtd-account-from-hmrc)
-- cognito: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh), [OPS-110](#ops-110-force-logout-all-users-during-a-security-incident), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
+- cognito: [SITE-01](#site-01-sign-customers-in-via-cognito), [BILL-34](#bill-34-prefetch-and-retry-a-cognito-token-refresh), [OPS-110](#ops-110-force-logout-all-users-during-a-security-incident), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [DEV-16](#dev-16-manage-the-durable-cognito-test-user-lifecycle)
 - cognito client id: [DATA-44](#data-44-assert-google-oauth-client-configuration)
 - cognito export: [OPS-137](#ops-137-export-cognito-users-for-reporting-or-backup)
 - cognito list-users: [OPS-40](#ops-40-delete-a-customers-data-for-gdpr-erasure)
@@ -9612,7 +9612,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - pitr restore: [OPS-50](#ops-50-drill-and-test-pitr-database-restoration)
 - pitr status: [OPS-48](#ops-48-verify-backup-health-daily)
 - pixelmatch: [DEV-52](#dev-52-diff-two-weekly-crawls-page-by-page)
-- pkce: [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito), [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
+- pkce: [OPS-183](#ops-183-replace-a-google-refresh-token-or-oauth-client-without-a-gap), [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito)
 - plain english: [DEV-38](#dev-38-write-plain-human-prose)
 - plain prose: [DEV-38](#dev-38-write-plain-human-prose)
 - plain-prose skill: [SS-57](#ss-57-write-plain-human-prose)
@@ -10337,6 +10337,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - submission receipt: [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy)
 - submission record: [SITE-23](#site-23-render-a-submission-record-in-the-house-style)
 - submissions daily: [DATA-29](#data-29-sql-views-submission-and-compliance)
+- submit account: [SS-27](#ss-27-save-and-load-books-locally-and-via-submits-cloud-store)
 - submit vat: [HMRC-01](#hmrc-01-submit-a-vat-return)
 - submit-cloud: [DEV-65](#dev-65-lease-a-cloud-work-repository-and-start-a-worker-session), [DEV-66](#dev-66-work-rows-as-a-cloud-worker-for-the-coordinator), [DEV-67](#dev-67-run-the-delivery-loop-with-the-cloud-workers-doing-the-compute)
 - submit.bundle.js: [BILL-43](#bill-43-build-the-frontend-test-bundle)

@@ -34,6 +34,10 @@ inputs:
     description: "Look up Cognito User Pool from domain"
     required: false
     default: "true"
+  mcp-client-required:
+    description: "'true' retries the MCP client lookup and fails without it; 'false' makes one attempt and goes on with an empty id. Only a destroy workflow passes 'false'."
+    required: false
+    default: "true"
   lookup-api-gateway:
     description: "Look up API Gateway from deployment custom domain"
     required: false
@@ -54,7 +58,7 @@ outputs:
     description: "Cognito User Pool Client ID (the main app client, selected by ClientName)"
     value: ${{ steps.cognito.outputs.CLIENT_ID }}
   cognito-mcp-client-id:
-    description: "Cognito User Pool Client ID for the submission MCP (selected by ClientName); empty when not found"
+    description: "Cognito User Pool Client ID for the submission MCP (selected by ClientName); empty only when mcp-client-required is false and it is not found"
     value: ${{ steps.cognito.outputs.MCP_CLIENT_ID }}
   http-api-id:
     description: "API Gateway HTTP API ID"
@@ -75,6 +79,7 @@ runs:
       shell: bash
       env:
         COGNITO_DOMAIN: "${{ inputs.environment-name }}-auth.${{ inputs.hosted-zone-name }}"
+        MCP_CLIENT_REQUIRED: "${{ inputs.mcp-client-required }}"
       run: |
         set -euo pipefail
         echo "Looking up Cognito User Pool from domain: ${COGNITO_DOMAIN}"
@@ -118,19 +123,47 @@ runs:
         fi
         echo "Found Client ID: ${CLIENT_ID}"
 
-        # The submission MCP's own client, created by IdentityStack during the environment deploy.
-        # Its audience entry is optional (ApiStack's booksJwtAuthorizer only adds it when
-        # non-blank), so this lookup never retries or fails the workflow: a not-yet-created or
-        # not-found client simply resolves to an empty id.
+        # The submission MCP's own client, created by IdentityStack during the environment deploy
+        # (deploy-environment.yml), a separate workflow from the one that reads it here. Both fire
+        # off the same push, so a deploy that starts before IdentityStack has finished creating the
+        # client would see it missing when it is only late. Retry for long enough to ride out that
+        # race, then fail: with an empty id every API route refuses the MCP client's tokens, and the
+        # deploy that did it is green.
+        #
+        # A destroy workflow passes mcp-client-required: 'false'. There the client may already be
+        # gone, and a lookup problem must not stop the stack cleanup, so it makes one attempt.
         MCP_CLIENT_NAME="${{ inputs.environment-name }}-env-mcp-client"
-        MCP_CLIENT_ID=$(aws cognito-idp list-user-pool-clients \
-          --user-pool-id "${USER_POOL_ID}" \
-          --query "UserPoolClients[?ClientName=='${MCP_CLIENT_NAME}'].ClientId | [0]" \
-          --output text 2>/dev/null || echo "")
-        if [ "$MCP_CLIENT_ID" = "None" ]; then
-          MCP_CLIENT_ID=""
+        MCP_CLIENT_ID=""
+        MCP_LOOKUP_ERRORS=$(mktemp)
+        MCP_MAX_ATTEMPTS=30
+        MCP_SLEEP_SECONDS=15
+        if [ "$MCP_CLIENT_REQUIRED" = "false" ]; then
+          MCP_MAX_ATTEMPTS=1
         fi
-        echo "Found MCP Client ID: ${MCP_CLIENT_ID:-<not found, proceeding leniently>}"
+        for ATTEMPT in $(seq 1 "${MCP_MAX_ATTEMPTS}"); do
+          MCP_CLIENT_ID=$(aws cognito-idp list-user-pool-clients \
+            --user-pool-id "${USER_POOL_ID}" \
+            --query "UserPoolClients[?ClientName=='${MCP_CLIENT_NAME}'].ClientId | [0]" \
+            --output text 2>"$MCP_LOOKUP_ERRORS") || MCP_CLIENT_ID=""
+          if [ "$MCP_CLIENT_ID" = "None" ]; then
+            MCP_CLIENT_ID=""
+          fi
+          if [ -n "$MCP_CLIENT_ID" ]; then
+            break
+          fi
+          echo "  No client named ${MCP_CLIENT_NAME} (attempt ${ATTEMPT}/${MCP_MAX_ATTEMPTS}). AWS error: $(cat "$MCP_LOOKUP_ERRORS")"
+          if [ "${ATTEMPT}" -lt "${MCP_MAX_ATTEMPTS}" ]; then
+            sleep "${MCP_SLEEP_SECONDS}"
+          fi
+        done
+
+        if [ -z "$MCP_CLIENT_ID" ] && [ "$MCP_CLIENT_REQUIRED" != "false" ]; then
+          echo "ERROR: No Cognito User Pool Client named ${MCP_CLIENT_NAME} found in pool ${USER_POOL_ID} after ${MCP_MAX_ATTEMPTS} attempts." >&2
+          echo "  Last AWS error: $(cat "$MCP_LOOKUP_ERRORS")" >&2
+          echo "  If a 'deploy environment' run for ${{ inputs.environment-name }} is still in progress, wait for it to finish and re-run this workflow." >&2
+          exit 1
+        fi
+        echo "Found MCP Client ID: ${MCP_CLIENT_ID:-<not found, and this caller does not require it>}"
 
         echo "USER_POOL_ID=${USER_POOL_ID}" >> "$GITHUB_OUTPUT"
         echo "USER_POOL_ARN=${USER_POOL_ARN}" >> "$GITHUB_OUTPUT"

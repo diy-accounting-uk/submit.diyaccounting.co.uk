@@ -216,12 +216,20 @@ public class SubmitApplication {
         var cognitoUserPoolClientId =
                 envOr("COGNITO_CLIENT_ID", appProps.userPoolClientId, "(from userPoolClientId in cdk.json)");
         // The submission MCP's own client (ApiStack's booksJwtAuthorizer joins its id onto the
-        // books audience when set). Blank is valid here: ApiStack only adds it to the audience list
-        // when non-blank, so a not-yet-looked-up value changes nothing rather than failing synth.
+        // books audience when set).
         var cognitoMcpUserPoolClientId = envOr(
                 "COGNITO_MCP_CLIENT_ID",
                 appProps.mcpUserPoolClientId != null ? appProps.mcpUserPoolClientId : "",
                 "(from mcpUserPoolClientId in cdk.json)");
+        // With a blank id every authoriser refuses the MCP client's tokens, the MCP stack is left
+        // out, and the deploy still succeeds.
+        if (List.of("ci", "prod").contains(envName)
+                && (cognitoMcpUserPoolClientId == null || cognitoMcpUserPoolClientId.isBlank())) {
+            throw new IllegalStateException("COGNITO_MCP_CLIENT_ID is blank for the " + envName
+                    + " environment. A workflow sets it from the cognito-mcp-client-id output of"
+                    + " .github/actions/lookup-resources, with lookup-cognito 'true'. IdentityStack creates the client, "
+                    + envName + "-env-mcp-client, in the environment deploy.");
+        }
         var booksAllowedOrigins = booksAllowedOrigins(envName);
         // A checkout or portal returnTo is allowed from the DIYA-GL pages' origins (the same
         // list the books routes use) plus this deployment's own origin, since bundles.html lives
