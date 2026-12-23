@@ -61,9 +61,11 @@ export async function createBook(page, businessName, screenshotPath = defaultScr
   });
 }
 
-/** The Book view's section that says where the book is kept and holds the account's controls. */
+/** The section of Filing and downloads that says where the book is kept and holds the account's controls. */
 export async function showWhereKept(page) {
-  await page.getByRole("navigation", { name: "Book views" }).getByRole("link", { name: "Book", exact: true }).click();
+  const views = page.getByRole("navigation", { name: "Book views" });
+  await views.getByRole("button", { name: "Tax and filing" }).click();
+  await views.getByRole("link", { name: "Filing and downloads" }).click();
   const kept = page.getByRole("region", { name: "Where this book is kept" });
   await expect(kept).toBeVisible();
   return kept;
