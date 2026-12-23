@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "accounting-diya-gl-profit",
   "title": "Record sales and purchases, see your profit",
-  "description": "A sole trader opens diya-gl's example Basic Sole Trader book, a business's year of sales and purchases, enters two sales and two purchases in April and May, and reads the profit from the year table and, at phone width, the P&L.",
+  "description": "A sole trader opens the example Basic Sole Trader DIYA-GL book, a business's year of sales and purchases, enters three sales and two purchases in April and May, and reads the profit from the year table and, at phone width, the P&L.",
   "auth": "none",
   "pages": ["videos/accounting-diya-gl-profit.json"],
   "viewport": {
@@ -69,29 +69,31 @@
           "action": "goto",
           "url": "/bst.html?example=bst-scenario-basic",
           "waitFor": "tr.year-row[data-month=\"2025-04\"]",
-          "caption": "This is diya-gl's Basic Sole Trader book with its example business's year of records.",
+          "caption": "This is a DIYA-GL book: an example sole trader's year of sales and purchases.",
           "headline": "A sole trader's records",
           "keyWord": "records",
-          "instruction": "Open the example Basic Sole Trader book in diya-gl."
+          "instruction": "Open the example Basic Sole Trader DIYA-GL book."
         },
-        { "action": "callToAction" },
+        {
+          "action": "callToAction"
+        },
         {
           "action": "point",
           "target": "tr.year-row[data-month=\"2025-04\"]",
           "dwellMs": 600,
-          "caption": "The year table has a row for every month: its sales, costs and profit.",
+          "caption": "The table has a row for every month: its sales, expenses and profit.",
           "headline": "A row for every month",
           "keyWord": "month",
-          "instruction": "Read the year table: one row for each month."
+          "instruction": "Read the table: one row for each month."
         },
         {
           "action": "point",
-          "target": "tr.entry-add-row[data-add-journal=\"sales\"]",
+          "target": ".entry-add-row[data-add-journal=\"sales\"]",
           "dwellMs": 600,
-          "caption": "April is open below. Sales go in the sales add row, purchases in the purchases row.",
+          "caption": "April is open. New sales go in the row under Sales, purchases in the row under Purchases.",
           "headline": "Add rows for April",
           "keyWord": "April",
-          "instruction": "Open a Basic Sole Trader DIYA-GL book. In the open month, find the add row for sales and the one for purchases."
+          "instruction": "Open a Basic Sole Trader DIYA-GL book. In the open month, find the empty row under Sales and the one under Purchases."
         }
       ]
     },
@@ -103,12 +105,12 @@
         {
           "action": "fill",
           "target": "input[aria-label=\"Date for the new sales entry\"]",
-          "value": "2025-04-10",
-          "caption": "A sale. First, the date the customer paid you.",
+          "value": "10 Apr 2025",
+          "caption": "A sale. First, its date.",
           "headline": "Date of the sale",
           "keyWord": "Date",
-          "instruction": "Enter the date the customer paid you in the new sales entry.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"sales\"])"
+          "instruction": "Enter the date of the sale in the empty row under Sales.",
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
         },
         {
           "action": "type",
@@ -121,7 +123,20 @@
           "headline": "What the sale was",
           "keyWord": "sale",
           "instruction": "Enter what the sale was in Detail.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"sales\"])"
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new sales entry"
+          },
+          "value": "bank-transfer",
+          "caption": "The customer paid into the bank.",
+          "headline": "Paid by: Bank",
+          "keyWord": "Bank",
+          "instruction": "Choose how the customer paid in Paid by, such as Bank.",
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
         },
         {
           "action": "type",
@@ -134,26 +149,31 @@
           "headline": "Amount: £500",
           "keyWord": "500",
           "instruction": "Enter the amount the customer paid.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"sales\"])"
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"sales\"]",
+          "target": "[data-add-entry=\"sales\"]"
+        },
+        {
+          "action": "point",
+          "target": "tr:has(input[data-stored=\"Software licence, Harbour Lane Joinery\"])",
           "caption": "Add it. The book works out every total again.",
-          "headline": "Add the sale",
-          "keyWord": "Add",
-          "instruction": "Choose Add to save the sale.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"sales\"])"
+          "headline": "The sale is added",
+          "keyWord": "added",
+          "instruction": "Choose Add, then find the new sale in the list.",
+          "dwellMs": 400,
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
         },
         {
           "action": "fill",
           "target": "input[aria-label=\"Date for the new sales entry\"]",
-          "value": "2025-04-24",
+          "value": "24 Apr 2025",
           "caption": "A second sale in April: a training day for £300.",
           "headline": "A second sale",
           "keyWord": "second",
-          "instruction": "Enter the date, detail and amount of a second sale, then choose Add.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"sales\"])"
+          "instruction": "Enter the date, detail, how it was paid and the amount of a second sale, then choose Add.",
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
         },
         {
           "action": "type",
@@ -162,6 +182,14 @@
             "name": "Detail for the new sales entry"
           },
           "text": "Training day, Mill Lane Bakery"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new sales entry"
+          },
+          "value": "bank-transfer"
         },
         {
           "action": "type",
@@ -178,12 +206,12 @@
         {
           "action": "fill",
           "target": "input[aria-label=\"Date for the new purchases entry\"]",
-          "value": "2025-04-15",
+          "value": "15 Apr 2025",
           "caption": "Now a purchase: cloud hosting for the software.",
           "headline": "A purchase",
           "keyWord": "purchase",
-          "instruction": "Enter the date of a purchase in the new purchases entry.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "instruction": "Enter the date of a purchase in the empty row under Purchases.",
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "select",
@@ -191,12 +219,12 @@
             "role": "combobox",
             "name": "Account for the new purchases entry"
           },
-          "value": "5000",
-          "caption": "The cost of what you sell goes under cost of sales.",
-          "headline": "Cost of sales",
-          "keyWord": "Cost",
-          "instruction": "Choose the Account for the purchase, such as Other direct costs under cost of sales.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "value": "5002",
+          "caption": "Hosting is a direct cost of what you sell.",
+          "headline": "A direct cost",
+          "keyWord": "direct",
+          "instruction": "Choose the Account for the purchase, such as Other direct costs.",
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "type",
@@ -207,26 +235,39 @@
           "text": "Cloud hosting"
         },
         {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new purchases entry"
+          },
+          "value": "bank-transfer"
+        },
+        {
           "action": "type",
           "target": {
             "role": "textbox",
             "name": "Amount for the new purchases entry"
           },
           "text": "200",
-          "caption": "They cost £200.",
+          "caption": "It cost £200.",
           "headline": "Amount: £200",
           "keyWord": "200",
           "instruction": "Enter the amount you paid.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"purchases\"]",
-          "caption": "Add it.",
-          "headline": "Add the hosting purchase",
-          "keyWord": "Add",
-          "instruction": "Choose Add to save the purchase.",
-          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "target": "[data-add-entry=\"purchases\"]"
+        },
+        {
+          "action": "point",
+          "target": "tr:has(input[data-stored=\"Cloud hosting\"])",
+          "caption": "Add it, and it joins April's purchases.",
+          "headline": "The hosting purchase",
+          "keyWord": "hosting",
+          "instruction": "Choose Add, then find the new purchase in the list.",
+          "dwellMs": 400,
+          "crop": "tr.year-row[data-month=\"2025-04\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "point",
@@ -235,7 +276,7 @@
           "headline": "April's profit: £23,188.75",
           "keyWord": "profit",
           "dwellMs": 600,
-          "instruction": "Read April's row for its sales, costs and profit."
+          "instruction": "Read April's row for its sales, expenses and profit."
         }
       ]
     },
@@ -244,6 +285,14 @@
       "chapter": "May: a sale and a purchase",
       "still": true,
       "steps": [
+        {
+          "action": "click",
+          "target": "#entries-toggle",
+          "caption": "April is done. Hide its entries.",
+          "headline": "Hide April's entries",
+          "keyWord": "April's",
+          "instruction": "Choose Hide entries to close April's lists."
+        },
         {
           "action": "click",
           "target": "tr.year-row[data-month=\"2025-05\"]",
@@ -263,12 +312,12 @@
         {
           "action": "fill",
           "target": "input[aria-label=\"Date for the new sales entry\"]",
-          "value": "2025-05-08",
+          "value": "8 May 2025",
           "caption": "A bigger sale in May: a support contract for £700.",
           "headline": "A sale in May",
           "keyWord": "May",
-          "instruction": "Enter the date, detail and amount of a sale in May, then choose Add.",
-          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"sales\"])"
+          "instruction": "Enter the date, detail, how it was paid and the amount of a sale in May, then choose Add.",
+          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"sales\"])"
         },
         {
           "action": "type",
@@ -277,6 +326,14 @@
             "name": "Detail for the new sales entry"
           },
           "text": "Support contract, Kingfisher Design"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new sales entry"
+          },
+          "value": "bank-transfer"
         },
         {
           "action": "type",
@@ -293,12 +350,12 @@
         {
           "action": "fill",
           "target": "input[aria-label=\"Date for the new purchases entry\"]",
-          "value": "2025-05-12",
+          "value": "12 May 2025",
           "caption": "And leaflets to find new customers.",
           "headline": "A purchase in May",
           "keyWord": "purchase",
           "instruction": "Enter the date of a purchase in May.",
-          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "select",
@@ -311,7 +368,7 @@
           "headline": "Advertising",
           "keyWord": "Advertising",
           "instruction": "Choose Advertising as the Account.",
-          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "type",
@@ -320,6 +377,14 @@
             "name": "Detail for the new purchases entry"
           },
           "text": "Leaflets"
+        },
+        {
+          "action": "select",
+          "target": {
+            "role": "combobox",
+            "name": "Paid by for the new purchases entry"
+          },
+          "value": "bank-transfer"
         },
         {
           "action": "type",
@@ -332,25 +397,30 @@
           "headline": "Amount: £100",
           "keyWord": "100",
           "instruction": "Enter the amount you paid.",
-          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "click",
-          "target": "[data-add-entry=\"purchases\"]",
-          "caption": "Add it.",
-          "headline": "Add the leaflets purchase",
-          "keyWord": "Add",
-          "instruction": "Choose Add to save the purchase.",
-          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(tr.entry-add-row[data-add-journal=\"purchases\"])"
+          "target": "[data-add-entry=\"purchases\"]"
+        },
+        {
+          "action": "point",
+          "target": "tr:has(input[data-stored=\"Leaflets\"])",
+          "caption": "Add it, and it joins May's purchases.",
+          "headline": "The leaflets purchase",
+          "keyWord": "leaflets",
+          "instruction": "Choose Add, then find the new purchase in the list.",
+          "dwellMs": 400,
+          "crop": "tr.year-row[data-month=\"2025-05\"] + tr.month-detail-row table.entries-table:has(.entry-add-row[data-add-journal=\"purchases\"])"
         },
         {
           "action": "point",
           "target": "tr:has(> th:text-is(\"Year total\")) td[data-r-key^=\"cell/Profit & Loss Acc!C24 \"]",
-          "caption": "The year: £410,680 of sales, £125,952 of costs, £265,988 profit.",
+          "caption": "The year: £410,680 of sales and £265,988 of net profit.",
           "headline": "Profit: £265,988",
           "keyWord": "265,988",
           "dwellMs": 600,
-          "instruction": "Read the Year total row for the year's sales, costs and profit."
+          "instruction": "Read the Year total row for the year's sales, expenses and profit."
         }
       ]
     },
@@ -359,14 +429,27 @@
       "chapter": "See the profit",
       "still": true,
       "steps": [
-        { "action": "nextVideo" },
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Reports"
+          },
+          "caption": "Open the Reports menu.",
+          "headline": "Open Reports",
+          "keyWord": "Reports",
+          "instruction": "Choose Reports."
+        },
         {
           "action": "click",
           "target": {
             "role": "link",
             "name": "P&L"
           },
-          "caption": "The P&L tab sets the same figures out as a profit and loss account.",
+          "caption": "P&L sets the same figures out as a profit and loss account.",
           "headline": "Open the P&L",
           "keyWord": "P&L"
         },
@@ -390,7 +473,7 @@
           "headline": "Net profit: £265,988",
           "keyWord": "265,988",
           "dwellMs": 600,
-          "instruction": "Choose the P&L tab, then read Net profit on the profit and loss account.",
+          "instruction": "In Reports, choose P&L, then read Net profit on the profit and loss account.",
           "crop": {
             "from": ".panel-card tr:has([data-r-key^=\"cell/Profit & Loss Acc!C15 \"])",
             "to": ".panel-card tr:has([data-r-key^=\"cell/Profit & Loss Acc!C24 \"])"
@@ -400,8 +483,12 @@
           "action": "hold",
           "ms": 2500
         },
-        { "action": "subscribeAsk" },
-        { "action": "endCard" }
+        {
+          "action": "subscribeAsk"
+        },
+        {
+          "action": "endCard"
+        }
       ],
       "viewport": {
         "width": 480,

@@ -160,7 +160,7 @@
           "keyWord": "200",
           "instruction": "Read the VAT the workbook works out for the sale.",
           "crop": {
-            "cells": "Jul!A1:G8"
+            "cells": "Jul!A1:H8"
           }
         },
         {
@@ -299,7 +299,7 @@
           "keyWord": "480",
           "instruction": "Enter the amount of the purchase, including VAT.",
           "crop": {
-            "cells": "Jul!A1:G8"
+            "cells": "Jul!A1:H8"
           }
         },
         {
@@ -568,10 +568,10 @@
           "action": "point",
           "target": "#vatWorkbookPicture",
           "dwellMs": 800,
-          "caption": "The VATQtr1 tab of Vat.xlsx holds the nine boxes.",
+          "caption": "This example is from the VATQtr1 tab of Vat.xlsx, which works out the boxes.",
           "headline": "Your VATQtr1 tab",
           "keyWord": "VATQtr1",
-          "instruction": "Look at the picture beside the load button: the VATQtr1 tab of Vat.xlsx in the Self Employed package, with the nine boxes marked."
+          "instruction": "Look at the picture beside the load button: an example from the VATQtr1 tab of Vat.xlsx in the Self Employed package, with the box numbers."
         },
         {
           "action": "dropFile",
