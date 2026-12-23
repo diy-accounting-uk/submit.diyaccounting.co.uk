@@ -4958,6 +4958,7 @@ window.WELSH_TEXT = {
   "vat.statement-loaded-totals": "Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.",
   "vat.statement-nothing-due": "Dim i’w dalu na’i adhawlio",
   "vat.statement-open-book": "Agorwch ef yn eich llyfr DIYA-GL",
+  "vat.statement-pay": "Rydych yn talu hyn i CThEF",
   "vat.statement-pay-by": "Talwch CThEF erbyn {date}",
   "vat.statement-pending": "Yn llenwi o’ch cofnodion",
   "vat.statement-records-heading": "Eich cofnodion ar gyfer y Ffurflen hon",

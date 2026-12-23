@@ -526,13 +526,13 @@ export const COVER_SOURCE = path.join(
   "spreadsheets",
   "diyaccounting-spreadsheets-vat-se-vatqtr1-980.webp",
 );
-export const COVER_SOURCE_SIZE = { width: 980, height: 644 };
+export const COVER_SOURCE_SIZE = { width: 980, height: 575 };
 export const COVER_WORDS = "Your spreadsheet, filed with HMRC";
 export const COVER_COLOURS = { background: "#2c5aa0", words: "#ffffff", frame: "#ffffff" };
 
-// The rows of boxes 1 to 5 in the source picture, to "Net VAT to be PAID to HMRC" and its figure,
+// The rows of boxes 1 to 5 in the source picture, to "Net VAT to pay" and its figure,
 // without the picture's own blue border.
-export const COVER_ROWS_1_TO_5 = { x: 12, y: 14, width: 956, height: 380 };
+export const COVER_ROWS_1_TO_5 = { x: 21, y: 22, width: 939, height: 379 };
 
 // Facebook crops an 851 by 315 cover to its middle 640 px on a phone, and LinkedIn puts the page's
 // logo over the lower left of its cover, so each cover keeps its content in a safe box. LinkedIn's
@@ -548,7 +548,15 @@ export const COMPANY_COVERS = [
     marginRatio: 0.03,
     crop: COVER_ROWS_1_TO_5,
   },
-  { id: "facebook", file: "facebook-cover.png", width: 851, height: 315, safe: { left: 106, right: 745 }, wordsInRightHalf: false },
+  {
+    id: "facebook",
+    file: "facebook-cover.png",
+    width: 851,
+    height: 315,
+    safe: { left: 106, right: 745 },
+    wordsInRightHalf: false,
+    marginRatio: 0.14,
+  },
 ];
 
 /** Where the picture of the VAT boxes and the words sit on one cover, in px of the cover. */

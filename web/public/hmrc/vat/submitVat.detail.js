@@ -52,6 +52,8 @@ export function addBoxDetail(doc) {
       { id: field.id, source: field.source },
       { rows: [{ title: siteText("vat.source-first-quarter", "First quarter"), value: field.source.thisYear }] },
     );
+    // The Self Employed and the Company workbook hold a box in the same cell; lib/vat-statement.js names the one that filled the form.
+    details.querySelector(".field-source__cells dd").dataset.workbook = "";
     const later = doc.createElement("p");
     later.className = "field-source__note";
     later.textContent = siteText("vat.source-later-quarters", "Sheets VATQtr2 to VATQtr5 hold the same cell for the later quarters.");

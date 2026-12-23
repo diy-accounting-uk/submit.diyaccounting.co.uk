@@ -177,7 +177,7 @@ test.describe("VAT return box detail", () => {
     const box1 = page.locator("#vatDueSales-source");
     await expect(box1.locator("summary")).toHaveText("In DIY Accounting's spreadsheets");
     await box1.locator("summary").click();
-    await expect(box1.locator("dl")).toContainText("Vatreturns.xlsx");
+    await expect(box1.locator("dl")).toContainText("Vat.xlsx");
     await expect(box1.locator("dl")).toContainText("VATQtr1");
     await expect(box1.locator("dl")).toContainText("G9");
     await expect(box1.locator("dl")).toContainText("VAT due on sales");

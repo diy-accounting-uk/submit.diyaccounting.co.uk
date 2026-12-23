@@ -37602,3 +37602,7 @@ cy = '''Mae pob cofnod yn cysylltu â’r dudalen gov.uk y daw ohoni, yn Saesneg
 [strings."mtd-calendar.each-entry-links-to-the-gov-118b4c"]
 hash = "118b4c85dd52"
 cy = '''Mae pob cofnod yn cysylltu â’r dudalen gov.uk y daw ohoni, yn Saesneg, ac yn nodi’r diwrnod y gwnaethom ddarllen y dudalen honno. Mae rhai hefyd yn dyfynnu ei geiriau.'''
+
+[strings."vat.statement-pay"]
+hash = "2744d8689553"
+cy = '''Rydych yn talu hyn i CThEF'''
