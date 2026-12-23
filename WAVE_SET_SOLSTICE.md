@@ -185,7 +185,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 
 - **The analytics address:** one GA4 page view on prod, on each of the two sites, holds no parameter but the campaign tags and click ids. The data collected before holds one VAT number (4 events of one browser on 2026-10-22) and used sign-in and pass codes (`ga4_bq_events`, read 2026-12-23): they stay (operator, 2026-12-23).
 - **DMR1, DMR2:** the first daily run on prod reads GoDaddy's report. Then **DMR3**, one pull request in root.
-- **TD75, item 2:** the description sync, after OYT1 and YT10, inside a day's YouTube quota.
+- **TD75, item 2:** the description sync, inside a day's YouTube quota.
 - **EDG9:** eight videos recorded again on prod's pages, reviewed and uploaded; the old ones unlisted.
 - **BMN9:** the course videos go up after `visual-review` (approved by the operator, 2026-12-23): four public, 23 parts unlisted, over as many days as the quota needs. Then **BMN10**, the course pages with their videos, with EDG9's ids, as static content. The page of unit H posts the deliveries to Delivery (5001) and the L5 workbook puts them under Purchases Sub Contractors, as the video says: BMN10 gives the page the workbook's name.
 - **EDG5:** once Submit's `tokens.css` with the dark chart colours (a2fec30e7) is on `main`, `--refresh-submit-styles` moves the pin in spreadsheets `scripts/submit-styles.json`. Until then diya-gl.co.uk's charts keep the light colours when the page's switch is dark on a light device; they are 3.08:1 or better.
