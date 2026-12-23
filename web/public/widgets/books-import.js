@@ -211,7 +211,7 @@
   }
 
   async function applyVatHandoff(handoff) {
-    const filled = await (await loadVatFill()).applyVatHandoff(handoff, VAT_PAGE);
+    const filled = await (await loadVatFill()).applyVatHandoff(handoff, { ...VAT_PAGE, loadBundle });
     recordVatFill(filled.fillSource);
     return filled.message;
   }
@@ -1584,13 +1584,9 @@
       const documents = await Promise.all(
         files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })),
       );
-      let read;
-      try {
-        read = await bundle.readBookSources(documents);
-      } catch (error) {
-        if (error && error.name === "IxbrlError") throw refusedSet(error);
-        throw error;
-      }
+      const read = await bundle.readBookSources(documents).catch((error) => {
+        throw error?.name === "IxbrlError" ? refusedSet(error) : error;
+      });
       return read.accounts ? { source: { ixbrl: documents } } : { source: read };
     }
 
@@ -1618,6 +1614,7 @@
         return { source: { ixbrl: bytes } };
       }
       if (takesIxbrl(kind) && ZIP_FILE_NAME.test(file.name)) return readSet(bundle, [file]);
+      if (kind === "vat") return { source: await (await loadVatFill()).readVatSource(bundle, bytes, file.name) };
       return { source: await bundle.readBookSource(bytes, file.name) };
     }
 

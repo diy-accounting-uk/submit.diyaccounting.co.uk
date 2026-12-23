@@ -4143,9 +4143,41 @@ cy = '''Blwch 5 yn {cell} yw {value}, ond y gwahaniaeth rhwng blychau 3 a 4 yw {
 hash = "59682edf9b21"
 cy = '''Eich taenlen eich hun? Dewiswch y gell sy’n dal blwch 1.'''
 
+[strings."vat.flat-rate-cannot"]
+hash = "edc9129f1474"
+cy = '''Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit gyfrifo’r Ffurflen honno ohonynt eto. Ni lenwyd dim.'''
+
+[strings."vat.flat-rate-tab"]
+hash = "d5062c2abbae"
+cy = '''Mae’r naw blwch yn eich gweithlyfr TAW {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch y ddalen {sheet}, a G9 fel y gell sy’n dal blwch 1.'''
+
+[strings."vat.flat-rate-any-tab"]
+hash = "a3498f60a66e"
+cy = '''Mae’r naw blwch yn y gweithlyfr TAW yr ydych yn ei gadw, {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.'''
+
+[strings."vat.flat-rate-note"]
+hash = "b63192f36634"
+cy = '''Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: cymerwch y naw blwch o ddalen TAW eich gweithlyfr.'''
+
+[strings."vat.own-tab-no-date"]
+hash = "6a1077a0f15c"
+cy = '''Nid oes dyddiad yn G5 ar y ddalen {sheet}, felly does dim yn dweud ar gyfer pa chwarter y mae. Ni lenwyd dim.'''
+
+[strings."vat.own-tab-other-quarter"]
+hash = "41281e5d951f"
+cy = '''Mae’r ddalen {sheet} ar gyfer y chwarter sy’n dod i ben ar {tab}, ac mae’r Ffurflen yn dod i ben ar {form}. Dewiswch ddalen chwarter y Ffurflen. Ni lenwyd dim.'''
+
+[strings."vat.flat-rate-changed"]
+hash = "0ae9ad48847d"
+cy = '''Nid yw dalennau misol eich gweithlyfr gwerthiannau i gyd yn dal yr un gyfradd unffurf, felly gwiriwch flychau 6 a 7 yn erbyn gwerthiannau a phryniannau’r chwarter cyn i chi anfon y Ffurflen.'''
+
+[strings."vat.flat-rate-package"]
+hash = "f09222a712da"
+cy = '''Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit ysgrifennu eu pecyn taenlenni eto. Defnyddiwch y gweithlyfr yr ydych yn ei gadw. Gellir cadw’r cofnodion o hyd fel zip DIYA-GL neu fel JSON.'''
+
 [strings."vat.own-hint"]
-hash = "8c26db988254"
-cy = '''Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.'''
+hash = "29daecea6d30"
+cy = '''Darllenir blychau 1 i 9 o’r gell honno a’r wyth cell oddi tani. Ar ddalen VATQtr yng ngweithlyfr TAW DIY Accounting, rhowch G9, a darllenir y blychau o resi’r ddalen ei hun. Mae CSV o’r naw blwch yn llenwi’r ffurflen hefyd: un blwch ym mhob llinell, neu res pennawd a rhes o’r naw gwerth. Darllenir y ffeil yn y porwr hwn ac ni chaiff ei huwchlwytho byth.'''
 
 [strings."vat.own-file"]
 hash = "666d35970ed1"

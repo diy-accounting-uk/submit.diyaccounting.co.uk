@@ -225,6 +225,7 @@ export function showEmpty() {
   });
   document.getElementById("vatPayBy")?.remove();
   document.getElementById("vatLoadedLine").textContent = "";
+  showRatesNote("typed");
   document.getElementById("vatChangeSourceButton").hidden = true;
   openRoutes();
   const detail = document.getElementById("vatFillSourceDetail");
@@ -235,6 +236,21 @@ export function showEmpty() {
 /** Says beside the boxes that their figures' dates are not the return's, or nothing when text is empty. */
 export function showPeriodNote(text) {
   const note = document.getElementById("vatPeriodNote");
+  if (note.textContent !== text) note.textContent = text;
+}
+
+// The routes whose figures a DIYA-GL book gave, which may not say that the business is on the VAT Flat Rate Scheme.
+const BOOK_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link"]);
+
+// The line that a business on the VAT Flat Rate Scheme needs beside boxes from a book, or nothing for any other fill.
+function showRatesNote(route) {
+  const text = BOOK_ROUTES.has(route)
+    ? siteText(
+        "vat.flat-rate-note",
+        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",
+      )
+    : "";
+  const note = document.getElementById("vatRatesNote");
   if (note.textContent !== text) note.textContent = text;
 }
 
@@ -251,6 +267,7 @@ export function showEmptied(message) {
  * @param {{periodStart?: string, periodEnd: string, dateText: (isoDate: string) => string}} page
  */
 export async function showFilled(fillSource, cells, { periodStart, periodEnd, dateText }) {
+  showRatesNote(fillSource.route);
   fillsShown += 1;
   const thisFill = fillsShown;
   const section = document.getElementById("vatBoxes");

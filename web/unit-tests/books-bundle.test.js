@@ -18,7 +18,7 @@ describe("books-bundle.js", () => {
     expect(stamped, "run npm run bundle:books after a diya-gl pin change").toBe(pinned);
   });
 
-  it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations and the workbook cell reader", async () => {
+  it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
       "RegisterBookError",
@@ -29,6 +29,7 @@ describe("books-bundle.js", () => {
       "canonicalBookToml",
       "canonicalLinesJsonl",
       "ct600FiguresFromBook",
+      "declaresFlatRateScheme",
       "deriveCt600FromFigures",
       "deriveItsaAnnualSubmission",
       "deriveItsaQuarterlyUpdate",
@@ -36,6 +37,9 @@ describe("books-bundle.js", () => {
       "deriveUkPropertyAnnual",
       "deriveUkPropertyPeriod",
       "deriveVatReturn",
+      "flatRateRecordsOfBook",
+      "flatRateRefusal",
+      "flatRateWorkbookOf",
       "ltdTaxData",
       "mapIxbrlAccounts",
       "microEntityAccountsFromBook",
@@ -48,6 +52,7 @@ describe("books-bundle.js", () => {
       "splitLongPeriodFigures",
       "stampBook",
       "validateCt600Figures",
+      "withFlatRateScheme",
       "writeBookJson",
       "writeDiyaGlZip",
     ]);

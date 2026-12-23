@@ -43,6 +43,7 @@ import {
   presignDownload,
 } from "../../data/s3DiyaGlRepository.js";
 import { getClient } from "../../data/dynamoDbPracticeClientRepository.js";
+import { declaresFlatRateScheme, flatRatePackageRefusal } from "../../services/vatFlatRate.js";
 
 const logger = createLogger({ source: "app/functions/diyaGl/diyaGlDownloadGet.js" });
 
@@ -82,11 +83,15 @@ function stemOf(title) {
   return words.length ? words.join("-") : "diya-gl-book";
 }
 
+// The library writes a package at the standard rate, so a book on the VAT Flat Rate Scheme has none.
+class FlatRatePackageError extends Error {}
+
 // The built file for a format other than the stored zip.
 async function buildDownload(format, bytes, bookId, stem) {
   const { book, lines } = await readBookSource(bytes, `${bookId}.zip`, { products: PRODUCTS });
   if (format === "json") return { bytes: Buffer.from(writeBookJson(book, lines), "utf8"), filename: `${stem}-diya-gl.json` };
   if (format === "zip") {
+    if (declaresFlatRateScheme(book)) throw new FlatRatePackageError(flatRatePackageRefusal());
     const { zip, filename } = await savePackageZip(book, lines);
     return { bytes: Buffer.from(zip), filename };
   }
@@ -166,6 +171,13 @@ export async function ingestHandler(event) {
               request,
               headers: corsHeaders,
               data: { message: "workbook-set-downloads-as-zip", code: "workbook-set-downloads-as-zip" },
+            });
+          }
+          if (error instanceof FlatRatePackageError) {
+            return http422UnprocessableEntityResponse({
+              request,
+              headers: corsHeaders,
+              data: { message: error.message, code: "flat-rate-package" },
             });
           }
           throw error;

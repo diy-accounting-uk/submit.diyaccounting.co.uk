@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from "vitest";
 
+import { vatTabOf } from "@app/services/vatFlatRate.js";
 import {
   boxesFromCsv,
   boxesFromWorkbook,
@@ -17,7 +18,7 @@ import {
 const NINE = [1200.5, 0, 1200.5, 300.25, 900.25, 6000, 1500, 0, 0];
 
 function workbookWith(cells) {
-  return { sheetNames: ["Notes", "VAT Q1"], cell: (sheet, ref) => cells[`${sheet}!${ref}`] ?? null };
+  return { sheetNames: ["Notes", "VAT Q1"], cell: (sheet, ref) => cells[`${sheet}!${ref}`] ?? null, vatTab: () => null };
 }
 
 const columnOfNine = (sheet, column, firstRow) =>
@@ -55,6 +56,50 @@ describe("vat-own-spreadsheet", () => {
       "VAT Q1!D12",
     ]);
     expect(boxes.map((entry) => entry.value)).toEqual(NINE);
+  });
+
+  // A DIY Accounting VAT tab: each box in a row of its own, boxes 6 and 7 with pence, and its period end in G5.
+  const JUNE = 45838;
+  const VAT_TAB = { G5: JUNE, G9: 4207.5, G11: 0, G13: 4207.5, G15: 0, G17: 4207.5, G21: 33660.4, G23: 12.5 };
+  function vatWorkbook(cells) {
+    const sheetNames = ["VATQtr1", "Vatinterface"];
+    const cell = (sheet, ref) => (sheet === "VATQtr1" ? (cells[ref] ?? null) : null);
+    return { sheetNames, cell, vatTab: (sheet) => vatTabOf(sheetNames, sheet, (ref) => cell(sheet, ref)) };
+  }
+
+  it.each(["box8", 8])("reads the nine boxes of a Company VAT tab whose box 8 is labelled %s, in whole pounds from box 6", (label) => {
+    const boxes = boxesFromWorkbook(vatWorkbook({ ...VAT_TAB, F34: label, G34: 120, F36: 9, G36: 80 }), "VATQtr1", "G9", "2025-06-30");
+    expect(boxes.map((entry) => entry.value)).toEqual([4207.5, 0, 4207.5, 0, 4207.5, 33660, 13, 120, 80]);
+    expect(boxes.map((entry) => entry.cell)).toEqual(
+      ["G9", "G11", "G13", "G15", "G17", "G21", "G23", "G34", "G36"].map((ref) => `VATQtr1!${ref}`),
+    );
+    expect(checkCalculatedBoxes(boxes)).toBe(boxes);
+  });
+
+  it("gives nil for boxes 8 and 9 on a Self Employed VAT tab, which has neither", () => {
+    const boxes = boxesFromWorkbook(vatWorkbook(VAT_TAB), "VATQtr1", "$G$9", "2025-06-30");
+    expect(boxes.slice(7)).toEqual([
+      { box: 8, cell: "VATQtr1", value: 0 },
+      { box: 9, cell: "VATQtr1", value: 0 },
+    ]);
+  });
+
+  it("refuses an empty box of a VAT tab, naming its cell", () => {
+    expect(refusalOf(() => boxesFromWorkbook(vatWorkbook({ ...VAT_TAB, G21: undefined }), "VATQtr1", "G9", "2025-06-30"))).toBe(
+      "Cell VATQtr1!G21 is empty, not a number. Nothing filled.",
+    );
+  });
+
+  it("refuses the tab of another quarter, naming both dates, and a tab with no date to read", () => {
+    globalThis.longDate = { dayText: (isoDate) => isoDate };
+    expect(refusalOf(() => boxesFromWorkbook(vatWorkbook(VAT_TAB), "VATQtr1", "G9", "2025-09-30"))).toBe(
+      "The sheet VATQtr1 is for the quarter that ends on 2025-06-30, and the return ends on 2025-09-30. Choose the sheet of the return's quarter. Nothing filled.",
+    );
+    for (const end of [undefined, "30 June 2025"]) {
+      expect(refusalOf(() => boxesFromWorkbook(vatWorkbook({ ...VAT_TAB, G5: end }), "VATQtr1", "G9", "2025-06-30"))).toContain(
+        "has no date in G5",
+      );
+    }
   });
 
   it("refuses a cell that is not a number, naming the cell", () => {

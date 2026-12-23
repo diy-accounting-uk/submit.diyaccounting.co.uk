@@ -13,6 +13,7 @@ import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 
+import { flatRateWorkbookOf, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
 import { baseUrl } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { TOOLS } from "./server.js";
@@ -134,7 +135,8 @@ export async function readAttachedRecords(params) {
   if (params.base64) {
     const bytes = new Uint8Array(Buffer.from(params.base64, "base64"));
     const read = await readBookSource(bytes, params.fileName || "records.zip", { products: PRODUCTS });
-    return { book: read.book, lines: read.lines };
+    const usesFlatRate = await flatRateWorkbookOf(bytes);
+    return { book: usesFlatRate ? withFlatRateScheme(read.book) : read.book, lines: read.lines };
   }
   if (!params.bookToml || !params.linesJsonl) throw new Error("Attach the records as bookToml with linesJsonl, or as base64.");
   return parseDiyaGlData(params.bookToml, params.linesJsonl);

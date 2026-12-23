@@ -36,6 +36,7 @@ async function answerOf(response) {
   if (!response.ok) {
     const error = new Error(body?.message || body?.code || `HTTP ${response.status}`);
     // A save the account cannot keep names the page where the person subscribes.
+    error.code = body?.code;
     if (typeof body?.subscribeUrl === "string") error.subscribeUrl = body.subscribeUrl;
     throw error;
   }
@@ -97,12 +98,13 @@ export function changeText(change) {
 
 /**
  * The DIYA-GL zip and the fields the storage route takes, from a file the person chose.
- * @param {{readBookSource: Function, writeDiyaGlZip: Function, buildFileReportDocument: Function, productModule: Function}} bundle
+ * @param {{readBookSource: Function, writeDiyaGlZip: Function, buildFileReportDocument: Function, productModule: Function, flatRateWorkbookOf: Function, withFlatRateScheme: Function}} bundle
  * @param {Uint8Array} bytes
  * @param {string} name
  */
 export async function bookUploadOf(bundle, bytes, name) {
-  const { book, lines, product } = await bundle.readBookSource(bytes, name);
+  const { book: read, lines, product } = await bundle.readBookSource(bytes, name);
+  const book = (await bundle.flatRateWorkbookOf(bytes)) ? bundle.withFlatRateScheme(read) : read;
   if (!product) throw new Error(siteText("records.upload-no-product", "This file holds no DIYA-GL book that this site reads."));
   const report = bundle.buildFileReportDocument(book, lines, product, bundle.productModule(product));
   const zip = await bundle.writeDiyaGlZip({ book, lines, report });
@@ -165,6 +167,17 @@ export async function downloadVersion({ bookId, version = "latest", format, clie
   return answer.url;
 }
 
+/** Why a download did not start, in the reader's language where the route's answer has a code for it. */
+export function downloadFailureText(error) {
+  if (error.code === "flat-rate-package") {
+    return siteText(
+      "vat.flat-rate-package",
+      "These records use the VAT Flat Rate Scheme, and Submit cannot write their spreadsheet package yet. Use the workbook that you keep. The records still save as a DIYA-GL zip or as JSON.",
+    );
+  }
+  return siteText("records.download-failed", "The download did not start: {reason}", { reason: error.message });
+}
+
 function formatLabels() {
   return {
     "xlsx": siteText("records.download-xlsx", "Workbook"),
@@ -196,6 +209,9 @@ function bookItem(book, clientId) {
   item.append(period);
 
   const actions = document.createElement("p");
+  const downloadResult = document.createElement("p");
+  downloadResult.className = "record-download-result";
+  downloadResult.setAttribute("role", "status");
   for (const format of formatsFor(book.product)) {
     const button = document.createElement("button");
     button.type = "button";
@@ -203,15 +219,14 @@ function bookItem(book, clientId) {
     button.dataset.format = format;
     button.textContent = formatLabels()[format];
     button.addEventListener("click", () => {
+      downloadResult.textContent = "";
       downloadVersion({ bookId: book.bookId, format, clientId }).catch((error) => {
-        byId("downloadResult").textContent = siteText("records.download-failed", "The download did not start: {reason}", {
-          reason: error.message,
-        });
+        downloadResult.textContent = downloadFailureText(error);
       });
     });
     actions.append(button, " ");
   }
-  item.append(actions);
+  item.append(actions, downloadResult);
 
   const versions = document.createElement("ol");
   versions.className = "record-versions";
@@ -260,9 +275,7 @@ async function init() {
   if (bookId && DOWNLOAD_FORMATS.includes(format)) {
     byId("downloadResult").textContent = siteText("records.download-starting", "Your download is starting.");
     downloadVersion({ bookId, format, clientId }).catch((error) => {
-      byId("downloadResult").textContent = siteText("records.download-failed", "The download did not start: {reason}", {
-        reason: error.message,
-      });
+      byId("downloadResult").textContent = downloadFailureText(error);
     });
   }
   await listBooks(clientId).catch((error) => {

@@ -212,6 +212,31 @@ test.describe("the records page", () => {
     expect(calls.downloads).toEqual([`/api/v1/books/${STORED_BOOK.bookId}/versions/latest/download?format=json`]);
   });
 
+  for (const [prefix, words] of [
+    [
+      "",
+      "These records use the VAT Flat Rate Scheme, and Submit cannot write their spreadsheet package yet. Use the workbook that you keep.",
+    ],
+    ["cy/", "Defnyddiwch y gweithlyfr yr ydych yn ei gadw."],
+  ]) {
+    test(`a package that the scheme keeps back says why beside its button (${prefix || "en"})`, async ({ page }) => {
+      await serveSite(page);
+      await page.route(/\/download\?format=zip/, (route) =>
+        route.fulfill({
+          status: 422,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "flat-rate-package", message: "server words" }),
+        }),
+      );
+      await page.addInitScript((language) => localStorage.setItem("siteLanguage", language), prefix ? "cy" : "en");
+      await page.goto(RECORDS_URL.replace("records.html", `${prefix}records.html`), { waitUntil: "domcontentloaded" });
+      await page.locator('#bookList button[data-format="zip"]').click();
+      const result = page.locator("#bookList .record-download-result");
+      await expect(result).toContainText(words);
+      await expect(result).not.toContainText("server words");
+    });
+  }
+
   test("the every-version button downloads the book's versions file", async ({ page }) => {
     const calls = await serveSite(page);
     await page.goto(RECORDS_URL, { waitUntil: "domcontentloaded" });

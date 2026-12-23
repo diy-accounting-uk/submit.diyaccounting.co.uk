@@ -6,7 +6,7 @@
 // read or from figures a DIYA-GL page or an assistant's link sent, and the record of the fill that
 // the return carries (the route, the file, its SHA-256, the engine version, the period, and the DIYA-GL
 // book's id and product). Each book read or received is kept in lib/book-store.js, so the fill links back to it.
-// The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal }.
+// The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal, loadBundle }.
 
 import { BOOK_PRODUCTS, newBookId, saveBook, validBookFields } from "./book-store.js";
 
@@ -141,6 +141,19 @@ function filledMessage(file, start, end) {
   });
 }
 
+function flatRateRecordsOf(bundle, book) {
+  return bundle.declaresFlatRateScheme(book) ? bundle.flatRateRecordsOfBook(book) : null;
+}
+
+/**
+ * The records of a file for the VAT form. Spreadsheets on the VAT Flat Rate Scheme come back with no book to derive from:
+ * fillVat refuses them, with the workbook that holds the person's own figures.
+ */
+export async function readVatSource(bundle, bytes, fileName) {
+  const flatRate = await bundle.flatRateWorkbookOf(bytes);
+  return flatRate ? { flatRate } : bundle.readBookSource(bytes, fileName);
+}
+
 /**
  * Fills the boxes from a book the card read, for the period end on the form.
  * @returns {Promise<{message: string, fillSource: object, product?: string}>} product: the book's DIYA-GL product name
@@ -148,6 +161,8 @@ function filledMessage(file, start, end) {
 export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, page) {
   const periodEnd = page.fieldValue("periodEnd");
   const periodStart = page.fieldValue("periodStart");
+  const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
+  if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, periodEnd));
   if (!periodEnd) {
     const covered = await vatPeriodsCovered(bundle, source.book, source.lines);
     throw page.refusal(
@@ -195,6 +210,13 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
  */
 export async function applyVatHandoff(handoff, page) {
   const { bookId, product, book } = await validBookFields(handoff.carried);
+  // Only a book that says something of the scheme is worth the books bundle, which is large, to read what it says.
+  const { flatRateScheme, flatRatePercentage } = book?.book.tax?.vat ?? {};
+  if (flatRateScheme || flatRatePercentage) {
+    const bundle = await page.loadBundle();
+    const flatRate = flatRateRecordsOf(bundle, book.book);
+    if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, handoff.period.periodEnd));
+  }
   const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
   page.setField("periodStart", handoff.period.periodStart);
   page.setField("periodEnd", handoff.period.periodEnd);
