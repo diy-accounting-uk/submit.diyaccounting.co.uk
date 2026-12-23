@@ -190,8 +190,8 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 - **The videos** (TD75's item 2, TD62's item 5, EDG9, BMN9, BMN10) are the video track of `PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **BMN9**, on that track: the course videos go up after `visual-review` (approved by the operator, 2026-12-23): four public, 23 parts unlisted, over as many days as the quota needs. Then **BMN10**, the course pages with their videos, with EDG9's ids, as static content. The page of unit H posts the deliveries to Delivery (5001) and the L5 workbook puts them under Purchases Sub Contractors, as the video says: BMN10 gives the page the workbook's name.
 - **EDG5:** once Submit's `tokens.css` with the dark chart colours (a2fec30e7) is on `main`, `--refresh-submit-styles` moves the pin in spreadsheets `scripts/submit-styles.json`. Until then diya-gl.co.uk's charts keep the light colours when the page's switch is dark on a light device; they are 3.08:1 or better.
+- **Dependabot:** alert 157 of spreadsheets opened on 2026-12-23 at 20:06Z, for a development tool: its next pull request takes the fixed version.
 
 ## When a set branch fails
 
 Push a prefix: the tip of the last wave whose gates passed. In spreadsheets each wave's end is a whole product: W3 is enough for the entry work and the manuals, and W4 onward can start the next set. TD73 then pins whatever release the prefix made. In submit, W1 needs nothing from spreadsheets; NMK24 needs both halves, or neither.
-- **Dependabot:** alert 157 of spreadsheets opened on 2026-12-23 at 20:06Z, for a development tool: its next pull request takes the fixed version.
