@@ -3,7 +3,7 @@
 
 # WAVE SET: solstice
 
-**Spreadsheets on hold** (operator, 2026-12-23): no added complexity in the stable spreadsheets. DGU21 is out of the set. No file under `app/templates` changes, and no package generator runs, until the operator answers whether the corrections of existing formulas and labels stay or the 12 changed workbooks go back to `main`'s copies. Either way these come out: the reverse charge column (NMK22, 2a9203e87), the land depreciation column, the Flat Rate change inside a quarter, and the Help links in the workbooks.
+**The workbooks: a closed list** (operator, 2026-12-23: "I don't want you adding complexity to stable spreadsheets", then "keep all 14"). The set changes existing cells only: private use on every asset, the value carried forward after it, those assets kept apart from the pool, the sale of an asset with no tax value left, the six loss cells of `SE Full`, the Company's box 160, `Apr!N5` of the Self Employed Purchases, the rounding of the `TrialBalance` totals, the Basic Sole Trader's ceased-before date, and the labels. Out: DGU21, the reverse charge column (NMK22), the land depreciation column, the Flat Rate change inside a quarter, and the Help links in the workbooks. kelp proves the list cell by cell against `main` before the push.
 
 ## Operator assertions (verbatim)
 
