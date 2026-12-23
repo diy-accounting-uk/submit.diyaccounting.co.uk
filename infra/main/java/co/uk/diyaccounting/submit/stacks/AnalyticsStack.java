@@ -58,6 +58,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.immutables.value.Value;
+import software.amazon.awscdk.Annotations;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Environment;
 import software.amazon.awscdk.RemovalPolicy;
@@ -166,6 +167,10 @@ public class AnalyticsStack extends Stack {
 
     public AnalyticsStack(final Construct scope, final String id, final AnalyticsStackProps props) {
         super(scope, id, props);
+        Annotations.of(this)
+                .acknowledgeWarning(
+                        "@aws-cdk/core:Stack.templateSize",
+                        "The view SQL makes the template large; AnalyticsStackTest fails before CloudFormation's limit");
 
         var sharedNames = props.sharedNames();
         var prefix = props.resourceNamePrefix();

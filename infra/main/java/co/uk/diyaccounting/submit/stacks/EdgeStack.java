@@ -1462,7 +1462,7 @@ public class EdgeStack extends Stack {
                 .scope("CLOUDFRONT")
                 .ipAddressVersion("IPV4")
                 .addresses(manualBlockV4)
-                .description("Hand-applied IPv4 block list, see RUNBOOK_INFORMATION_SECURITY.md section 7.5")
+                .description("Hand-applied IPv4 block list, see section 7.5 of the information security runbook")
                 .build();
 
         CfnIPSet wafManualBlockIpv6Set = CfnIPSet.Builder.create(
@@ -1471,7 +1471,7 @@ public class EdgeStack extends Stack {
                 .scope("CLOUDFRONT")
                 .ipAddressVersion("IPV6")
                 .addresses(manualBlockV6)
-                .description("Hand-applied IPv6 block list, see RUNBOOK_INFORMATION_SECURITY.md section 7.5")
+                .description("Hand-applied IPv6 block list, see section 7.5 of the information security runbook")
                 .build();
 
         // AWS WAF WebACL for CloudFront protection against common attacks and rate limiting
