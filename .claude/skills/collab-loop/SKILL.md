@@ -314,7 +314,9 @@ arrived 9 s after its push.
   makes a new key, so register again after a restart.
 - Connect: a Monitor running `relay-listen.mjs` on a fresh relay URL ("Prime", step 5). On
   connect the relay sends every stored, unacknowledged message, so a restart loses nothing.
-- A message event is a wake signal: run the tick, which reads the state from git.
+- A message event is a wake signal: run the tick, which reads the state from git. The event shows
+  the worker's own line. Most lines name a branch, a commit and a status; a longer one is a warning
+  or a question for the coordinator, so read it and check it against the code.
   `relay-listen.mjs` acknowledges each message as it prints it, so the next connection resends
   nothing. A `relay ack failed <id>` line needs `new-cloud-session.sh relay-ack <id>` by hand.
 - `ping` frames carry nothing.
