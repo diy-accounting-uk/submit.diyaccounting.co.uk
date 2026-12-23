@@ -169,7 +169,9 @@ test.describe("the route figures sent in the URL fragment record", () => {
 
     await page.goto(VAT_URL + toFragment({ ...handoff, route: "pasted" }), { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#booksImportStatus")).toContainText('the route "pasted" is not one this site knows');
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "holds something that this form does not know. Nothing filled. Make a new link",
+    );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
   });
 });

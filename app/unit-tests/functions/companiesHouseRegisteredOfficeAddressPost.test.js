@@ -209,6 +209,7 @@ describe("companiesHouseRegisteredOfficeAddressPost ingestHandler", () => {
     expect(response.statusCode).toBe(409);
     const body = parseResponseBody(response);
     expect(body.message).toContain("already holds");
+    expect(body.code).toBe("COMPANIES_HOUSE_CHANGE_HELD");
   });
 
   test("maps a 403 to our 409 transaction-closed conflict", async () => {

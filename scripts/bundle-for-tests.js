@@ -45,6 +45,7 @@ const moduleFiles = [
   // Services layer
   "lib/services/auth-service.js",
   "lib/services/api-client.js",
+  "lib/services/hmrc-write.js",
   "lib/services/hmrc-service.js",
   "lib/services/catalog-service.js",
   // The reader of an API answer the Companies House services share

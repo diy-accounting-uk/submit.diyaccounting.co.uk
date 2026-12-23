@@ -286,12 +286,12 @@ test.describe("the figures a page received, named at the top", () => {
       await expect(panel).toContainText("The figures sent to this form filled nothing.");
       if (waits) {
         await expect(page.locator("#booksImportStatus")).toBeHidden();
-        await expect(panel).toContainText("could not be used");
+        await expect(panel).toContainText("Open the whole link again");
         await expect(panel.getByRole("link")).toHaveCount(0);
       } else {
         await panel.getByRole("link", { name: "See why, and what to do next" }).click();
         await expect(page.locator("#booksImportStatus")).toBeInViewport({ ratio: 0.99 });
-        await expect(page.locator("#booksImportStatus")).toContainText("could not be used");
+        await expect(page.locator("#booksImportStatus")).toContainText("Open the whole link again");
         await expect(page.locator("#booksImportStatus")).toBeFocused();
         expect(new URL(page.url()).hash).toBe("");
       }
@@ -348,8 +348,8 @@ test.describe("the figures a page received, named at the top", () => {
   });
 
   for (const [language, prefix, words] of [
-    ["en", "", ["The figures sent to this form filled nothing.", "could not be used"]],
-    ["cy", "/cy", ["Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim."]],
+    ["en", "", ["The figures sent to this form filled nothing.", "Open the whole link again, or make a new one"]],
+    ["cy", "/cy", ["Ni lenwodd y ffigurau a anfonwyd i’r ffurflen hon ddim.", "Agorwch y ddolen gyfan eto, neu gwnewch un newydd"]],
   ]) {
     test(`a visitor who is not signed in reads why a damaged link filled nothing, above the sign-in (${language})`, async ({ page }) => {
       await serveSite(page);
@@ -358,8 +358,24 @@ test.describe("the figures a page received, named at the top", () => {
       await expect(page.locator("#signedOutPanel")).toBeVisible();
       const panel = page.locator("#handoffArrival");
       for (const text of words) await expect(panel).toContainText(text);
+      if (language === "cy") await expect(panel).not.toContainText(/\b(the|link|figures)\b/);
       await expect(panel.getByRole("link")).toHaveCount(0);
-      expect(await followingId(page)).toBe("signedOutPanel");
+      expect(await panel.evaluate((node) => node === document.getElementById("mainContent").firstElementChild)).toBe(true);
+    });
+  }
+
+  for (const signedIn of [true, false]) {
+    test(`at 320 pixels the first screen has the line that a link filled nothing (${signedIn ? "signed in" : "not signed in"})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await serveSite(page);
+      if (signedIn) await page.addInitScript(() => localStorage.setItem("cognitoIdToken", "mock-id-token"));
+      await page.goto(`${SITE}/hmrc/vat/submitVat.html#books=not%20encoded!`, { waitUntil: "load" });
+      const line = page.locator("#handoffArrival .handoff-arrival-next");
+      await expect(line).toHaveText("The figures sent to this form filled nothing.");
+      await expect(line).toBeInViewport({ ratio: 0.99 });
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
     });
   }
 

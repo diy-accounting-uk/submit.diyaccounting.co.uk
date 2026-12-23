@@ -6,7 +6,7 @@
 // left behind, in the failure panel of filing-failure.js: what reached Companies House, where the
 // answers are, and the kind of failure with its next step.
 
-import { classifyFilingFailure, isKnownNotFiled, showFailureDetail } from "./filing-failure.js";
+import { classifyFilingFailure, FAILURE_KINDS, isKnownNotFiled, showFailureDetail } from "./filing-failure.js";
 
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
@@ -74,7 +74,8 @@ export function showAccountsFailure(doc, error, stage) {
     failure,
   });
   const message = String(error?.message ?? "").trim();
-  if (message && !failure.errors?.includes(message)) panel.querySelector(".failure-detail__close").before(technicalDetail(doc, message));
+  if (message && failure.kind !== FAILURE_KINDS.blocked && !failure.errors?.includes(message))
+    panel.querySelector(".failure-detail__close").before(technicalDetail(doc, message));
   return panel;
 }
 

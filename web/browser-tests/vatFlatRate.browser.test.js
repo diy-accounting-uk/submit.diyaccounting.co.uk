@@ -100,6 +100,9 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
           "Choose the sheet VATQtr1, and G9 as the cell that holds box 1.",
       );
       await expectNothingFilled(page);
+      // The picture over the message is of the same product, so its caption names the same workbook.
+      await expect(page.locator("#vatWorkbookPicture")).toHaveAttribute("data-product", product);
+      await expect(page.locator("#vatWorkbookPictureCaption")).toContainText(vatWorkbook);
 
       await page.locator("#ownSpreadsheet summary").click();
       await page.locator("#ownSpreadsheetFile").setInputFiles({
@@ -149,6 +152,8 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
       await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from package.zip.");
       await expect(page.locator("#vatRatesNote")).toBeVisible();
       await expect(page.locator("#vatRatesNote")).toContainText("If your business is on the VAT Flat Rate Scheme, do not send them");
+      for (const words of ["“Change the source”", "“Your own spreadsheet?”", vatWorkbook, "G9"])
+        await expect(page.locator("#vatRatesNote")).toContainText(words);
     });
   }
 
@@ -224,6 +229,30 @@ test.describe("records on the VAT Flat Rate Scheme", () => {
     });
     expect(clear).toEqual([true, true]);
   });
+
+  for (const width of [1440, 390, 320]) {
+    test(`the button that fills from an own spreadsheet stands 16 pixels from the lines around it at ${width} pixels`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const workbook = await workbookOf(await packageWithFlatRate("ltd", { rate: 12.5 }), "Vatreturns.xlsx");
+      await openVatForm(page);
+      await enterPeriod(page, JUNE_QUARTER);
+      await page.locator("#ownSpreadsheet summary").click();
+      await expect(page.locator("#ownSpreadsheetFill")).toBeHidden();
+      await page
+        .locator("#ownSpreadsheetFile")
+        .setInputFiles({ name: "Vatreturns.xlsx", mimeType: "application/octet-stream", buffer: workbook });
+      await page.locator("#ownSpreadsheetSheet").selectOption("VATQtr2");
+      await page.locator("#ownSpreadsheetCell").fill("G9");
+      await page.locator("#ownSpreadsheetFill").click();
+      await expect(page.locator("#ownSpreadsheetStatus")).toContainText("Nothing filled");
+      const box = (id) => page.locator(id).evaluate((node) => node.getBoundingClientRect().toJSON());
+      const [cell, button, line] = [await box("#ownSpreadsheetCell"), await box("#ownSpreadsheetFill"), await box("#ownSpreadsheetStatus")];
+      expect(button.top - cell.bottom).toBeGreaterThanOrEqual(16);
+      expect(line.top - button.bottom).toBeGreaterThanOrEqual(16);
+      expect(button.left).toBe(cell.left);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
 
   test("the VAT workbook alone on the first card says the same, before a period is chosen too", async ({ page }) => {
     const workbook = await workbookOf(await packageWithFlatRate("ltd", { rate: 12.5 }), "Vatreturns.xlsx");

@@ -67,9 +67,7 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
                 "AWS::ApiGatewayV2::Authorizer",
                 Match.objectLike(Map.of(
                         "JwtConfiguration",
-                        Match.objectLike(Map.of(
-                                "Audience",
-                                List.of("tt-witheight-cognito-client-id"))))));
+                        Match.objectLike(Map.of("Audience", List.of("tt-witheight-cognito-client-id"))))));
     }
 
     @Test
@@ -89,9 +87,7 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
                         "JwtConfiguration",
                         Match.objectLike(Map.of(
                                 "Audience",
-                                List.of(
-                                        "tt-witheight-cognito-client-id",
-                                        "tt-witheight-cognito-mcp-client-id"))))));
+                                List.of("tt-witheight-cognito-client-id", "tt-witheight-cognito-mcp-client-id"))))));
     }
 
     @Test

@@ -499,10 +499,8 @@ public class EmailStack extends Stack {
         Rule.Builder.create(this, prefix + "-DmarcDailySchedule")
                 .ruleName(names.dmarcLambdaFunctionName + "-schedule")
                 .description("Read the DMARC reports of the day before")
-                .schedule(Schedule.cron(CronOptions.builder()
-                        .minute("0")
-                        .hour("7")
-                        .build()))
+                .schedule(Schedule.cron(
+                        CronOptions.builder().minute("0").hour("7").build()))
                 .targets(List.of(LambdaFunction.Builder.create(this.dmarcLambda.ingestLambda)
                         .build()))
                 .build();

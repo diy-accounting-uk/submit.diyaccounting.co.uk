@@ -71,6 +71,7 @@ export async function serveRegisteredChange(page) {
 export async function serveHmrcWrite(page) {
   for (const name of [
     "services/hmrc-service",
+    "services/hmrc-write",
     "services/api-client",
     "services/auth-service",
     "services/viewer-settings",

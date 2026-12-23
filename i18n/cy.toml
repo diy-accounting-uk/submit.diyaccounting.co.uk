@@ -4112,8 +4112,12 @@ hash = "a3498f60a66e"
 cy = '''Mae’r naw blwch yn y gweithlyfr TAW yr ydych yn ei gadw, {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.'''
 
 [strings."vat.flat-rate-note"]
-hash = "b63192f36634"
-cy = '''Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: cymerwch y naw blwch o ddalen TAW eich gweithlyfr.'''
+hash = "2bec1bcf1ffc"
+cy = '''Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: mae’r naw blwch yn eich gweithlyfr TAW. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch Vat.xlsx, neu Vatreturns.xlsx ar gyfer cwmni. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.'''
+
+[strings."vat.flat-rate-form-note"]
+hash = "f3670e553e41"
+cy = '''Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: mae’r naw blwch yn eich gweithlyfr TAW. Dewiswch “Newid y ffynhonnell”, agorwch “Eich taenlen eich hun?” a llwythwch Vat.xlsx, neu Vatreturns.xlsx ar gyfer cwmni. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.'''
 
 [strings."vat.own-tab-no-date"]
 hash = "6a1077a0f15c"
@@ -5510,10 +5514,6 @@ cy = '''Yn darllen {file}...'''
 [strings."widget.books-could-not-import"]
 hash = "5bfd81210a2f"
 cy = '''Methu mewnforio {file}: {reason}.'''
-
-[strings."widget.books-handoff-unusable"]
-hash = "2d3f91470981"
-cy = '''Nid oedd modd defnyddio’r ffigurau a anfonwyd o’ch llyfr DIYA-GL: {reason}. Ni lenwyd dim.'''
 
 [strings."widget.books-handoff-sign-in"]
 hash = "18044f42ff77"
@@ -19485,10 +19485,6 @@ cy = '''<strong>Cyfrifon a chyfrifiannau</strong>: Y cyfrifon a’r cyfrifiannau
 hash = "a5ce1ac63e3e"
 cy = '''<strong>Derbynebau derbyn CThEF</strong>: Cadarnhad CThEF o’r ffeilio, a gedwir gyda’r ffigurau, y cyfrifon a’r cyfrifiannau a ffeiliwyd'''
 
-[strings."privacy.while-hmrc-processes-a-filing-the-b4f2d6"]
-hash = "b4f2d6cc1a4b"
-cy = '''Tra bo CThEF yn prosesu ffeilio, mae’r UTR, ffigurau’r CT600, y cyfrifon a’r cyfrifiannau yn cael eu cadw am hyd at awr er mwyn i’r dudalen allu dangos y canlyniad.'''
-
 [strings."privacy.hmrc-assist-67a886"]
 hash = "67a886207161"
 cy = '''HMRC Assist'''
@@ -20045,10 +20041,6 @@ cy = '''Ffeilio Treth Gorfforaeth ar y gweill (UTR, CT600, cyfrifon, cyfrifianna
 hash = "f8b8883f0c9d"
 cy = '''1 awr'''
 
-[strings."privacy.showing-the-result-of-the-filing-ad86ee"]
-hash = "ad86eec4f0c8"
-cy = '''Dangos canlyniad y ffeilio'''
-
 [strings."privacy.government-gateway-user-id-and-password-05c5d1"]
 hash = "05c5d16ade68"
 cy = '''Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth a chyfrinair'''
@@ -20108,10 +20100,6 @@ cy = '''28 diwrnod'''
 [strings."privacy.compliance-and-troubleshooting-17ed15"]
 hash = "17ed15284ffd"
 cy = '''Cydymffurfio a datrys problemau'''
-
-[strings."privacy.async-request-tracking-9654f1"]
-hash = "9654f19f3a13"
-cy = '''Olrhain ceisiadau anghydamserol'''
 
 [strings."privacy.request-processing-31d509"]
 hash = "31d5098582cc"
@@ -28592,12 +28580,16 @@ hash = "22d58e03e132"
 cy = '''Cais wedi’i rwystro'''
 
 [strings."widget.failure-firewall"]
-hash = "92d27c9b45db"
-cy = '''Gwnaeth mur gwarchod y wefan rwystro’r cais hwn.'''
+hash = "969f9ca08abb"
+cy = '''Gwrthododd y wefan y cais hwn oherwydd ei faint neu ei gynnwys.'''
+
+[strings."widget.write-to-support"]
+hash = "ed19d73b931b"
+cy = '''Ysgrifennwch at y tîm cymorth'''
 
 [strings."widget.failure-firewall-reference"]
-hash = "fc21e70bd1b7"
-cy = '''Gwnaeth mur gwarchod y wefan rwystro’r cais hwn. Cyfeirnod: {reference}.'''
+hash = "c4708b888c7f"
+cy = '''Gwrthododd y wefan y cais hwn oherwydd ei faint neu ei gynnwys. Cyfeirnod: {reference}.'''
 
 # == The working bubble while a page works, ids widget.working ==
 
@@ -28898,8 +28890,8 @@ hash = "64d808e27d2f"
 cy = '''Mae atebion y Ffurflen ei hun fel y’u ffeiliwyd yn llenwi {count}.'''
 
 [strings."widget.books-filed-failed"]
-hash = "53c063cdfdac"
-cy = '''Ni ellid llenwi o {file}: {reason}.'''
+hash = "483e2361ce19"
+cy = '''Ni ellid llenwi o {file}: {reason}. Dewiswch Llenwi o’r ffeilio hwn i roi cynnig arall arni.'''
 
 # == Starting a Company Tax Return from last year's, ids ch.ct.last-year-* ==
 
@@ -29713,6 +29705,14 @@ cy = '''Mae eich atebion yn dal yn y ffurflen hon.'''
 hash = "72a748ada1a2"
 cy = '''Ni anfonwyd dim at CThEF na Thŷ’r Cwmnïau. Caiff yr adolygiad ei greu cyn i ddim gael ei anfon.'''
 
+[strings."ct.failure-sent-blocked-both"]
+hash = "a9b41ca03350"
+cy = '''Ni chyrhaeddodd y cyfrifon Dŷ’r Cwmnïau ac ni chyrhaeddodd y Ffurflen Dreth CThEF. Ni ffeiliwyd dim.'''
+
+[strings."ct.failure-sent-blocked-return"]
+hash = "7e1b85260033"
+cy = '''Ni chyrhaeddodd Ffurflen Dreth y Cwmni CThEF. Ni ffeiliwyd dim gyda CThEF.'''
+
 [strings."ct.failure-sent-ch-none"]
 hash = "1aa964e24a21"
 cy = '''Ni chyrhaeddodd y cyfrifon Dŷ’r Cwmnïau, ac ni anfonwyd y Ffurflen Dreth at CThEF.'''
@@ -30179,8 +30179,24 @@ hash = "a6c256489063"
 cy = '''Nid yw Submit yn gwybod eto a yw’r cyfrifon gan Dŷ’r Cwmnïau, ac ni anfonwyd y Ffurflen at CThEF. Gwiriwch eich ffeiliadau cyn i chi eu hanfon eto.'''
 
 [strings."ct.already-filed"]
-hash = "1f14dd38d9de"
-cy = '''Mae gan CThEF Ffurflen Treth Cwmni ar gyfer y cwmni a’r cyfnod hwn yn barod, neu mae ar ei ffordd. Nid oes dim mwy wedi’i anfon.'''
+hash = "4cd12533beaa"
+cy = '''Anfonodd Submit Ffurflen Dreth y Cwmni ar gyfer y cwmni a’r cyfnod hwn o’r blaen, ac mae gan CThEF neu gall fod ganddo. Nid oes dim mwy wedi’i anfon. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.'''
+
+[strings."ct.send-unconfirmed"]
+hash = "480aff808320"
+cy = '''Ni allai Submit gadarnhau a gafodd CThEF Ffurflen Dreth y Cwmni. Peidiwch â’i ffeilio eto am y tro. Cysylltwch â chymorth gyda’r cyfeirnod {id}.'''
+
+[strings."ct.not-received"]
+hash = "90f72a34ae0f"
+cy = '''Ni chafodd CThEF Ffurflen Dreth y Cwmni. Ni ffeiliwyd dim, felly gallwch ei ffeilio eto.'''
+
+[strings."ct.check-failed"]
+hash = "fa8a09594371"
+cy = '''Mae Ffurflen Dreth y Cwmni gan CThEF, ID cydberthyniad {id}. Methodd y gwiriad o’i chanlyniad. Peidiwch â’i hanfon eto: mae eich derbynebau yn ei dangos hi a’i chanlyniad.'''
+
+[strings."ct.failure-earlier-send"]
+hash = "dee2a737d8af"
+cy = '''Nid yw Submit yn anfon ail ffurflen tra bo’r gyntaf gan CThEF, neu tra gall fod ganddo.'''
 
 [strings."chform.aa01-period"]
 hash = "6c57439b64bc"
@@ -30529,6 +30545,10 @@ cy = '''Wrthi’n anfon yr eiddo at CThEF...'''
 [strings."itsa-fp-details.failure-not-sent"]
 hash = "848ffdc28647"
 cy = '''Nid yw CThEF wedi cael yr eiddo.'''
+
+[strings."itsa-fp-details.no-receipt"]
+hash = "0c6926a0ae25"
+cy = '''Nid oes derbynneb ar gyfer eiddo. Llwythwch eich eiddo eto: mae’r rhestr yn ei ddangos pan fydd gan CThEF.'''
 
 [strings."itsa-fp-annual.narrate-sending"]
 hash = "887f82e42aca"
@@ -35338,6 +35358,10 @@ cy = '''Cadarnhau dileu’r tâl Budd-dal Plant'''
 hash = "e18234eb9ca2"
 cy = '''Dileu cofnod y Tâl Budd-dal Plant Incwm Uchel ar gyfer {year}? Ni fydd CThEF yn ei ddal mwyach.'''
 
+[strings."itsa-reliefs.no-receipt"]
+hash = "0dcc05ecaf32"
+cy = '''Nid oes derbynneb ar gyfer dileu. Llwythwch y flwyddyn dreth eto: nid yw’r hyn y mae CThEF wedi’i ddileu yno mwyach.'''
+
 [strings."itsa-income.reject-non-uk-without-names"]
 hash = "6fff11555def"
 cy = '''Rydych wedi rhoi swm i elusennau y tu allan i’r DU ond heb enwi’r un. Ychwanegwch o leiaf un enw elusen.'''
@@ -36230,10 +36254,6 @@ cy = '''0 gwall ar 1 Rhagfyr 2026 ar y 75 tudalen o’r wefan a sganiwyd o’r c
 hash = "a52e1ed7ecdc"
 cy = '''Pan na all offeryn ganfod y lliw y tu ôl i destun, fel testun dros bennawd y dudalen, mae’n rhoi’r cyferbyniad i berson ei wirio. Nid oes neb wedi gwirio’r eitemau hynny eto.'''
 
-[strings."privacy.last-updated-7-december-2026-63d970"]
-hash = "63d970ecaf81"
-cy = '''Diweddarwyd ddiwethaf: 7 Rhagfyr 2026'''
-
 [strings."accessibility.last-updated-1-december-2026-7bdcc9"]
 hash = "7bdcc9075575"
 cy = '''Diweddarwyd ddiwethaf: 1 Rhagfyr 2026'''
@@ -36711,6 +36731,38 @@ cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pw
 hash = "4b74c7dfef25"
 cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL</strong>: pan fydd y cleient AI yn gofyn amdano, rydym yn gwneud cyfeiriad e-bost ar gyfer y llyfr DIYA-GL sydd ar agor. Pan fydd post yn cyrraedd y cyfeiriad hwnnw, rydym yn cadw’r neges am saith diwrnod ac yn cadw pob ffeil sydd ynghlwm gyda’r llyfr, cyhyd ag y byddwn yn cadw’r llyfr. Gall unrhyw un sydd â’r cyfeiriad anfon ato. Gofynnwch i’r cleient AI am gyfeiriad newydd i atal yr hen un: yna ni chedwir post i’r hen gyfeiriad.'''
 
+[strings."privacy.last-updated-23-december-2026-c4d13d"]
+hash = "c4d13d9833ed"
+cy = '''Diweddarwyd ddiwethaf: 23 Rhagfyr 2026'''
+
+[strings."privacy.while-hmrc-checks-a-return-we-48d0c3"]
+hash = "48d0c3918476"
+cy = '''Tra bo CThEF yn gwirio Ffurflen, rydym yn dal yr UTR, ffigurau’r CT600, y cyfrifon a’r cyfrifiannau am hyd at 31 diwrnod. Rydym yn eu defnyddio i ddod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, ac fel na chaiff Ffurflen byth ei hanfon ddwywaith. Pan na fydd CThEF yn rhoi ateb terfynol ymhen 30 diwrnod, rydym yn cadw’r UTR, yr atebion a roesoch a ffigurau’r CT600 am 30 diwrnod arall, i ddangos i chi na chafwyd ateb.'''
+
+[strings."privacy.up-to-31-days-while-hmrc-b8f9f9"]
+hash = "b8f9f96acf61"
+cy = '''Hyd at 31 diwrnod tra bo CThEF yn ei gwirio. Heb ateb terfynol gan CThEF, yr UTR, eich atebion a ffigurau’r CT600 am 30 diwrnod arall'''
+
+[strings."privacy.finding-the-outcome-when-hmrc-s-5aea1c"]
+hash = "5aea1c607ad8"
+cy = '''Dod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, a pheidio byth ag anfon y Ffurflen ddwywaith'''
+
+[strings."privacy.vat-or-income-tax-filing-in-30f33d"]
+hash = "30f33d765590"
+cy = '''Ffeilio TAW neu Dreth Incwm ar y gweill (rhif TAW neu rif Yswiriant Gwladol, ffigurau, ateb CThEF)'''
+
+[strings."privacy.1-hour-after-hmrc-s-answer-200063"]
+hash = "2000632a4b16"
+cy = '''1 awr ar ôl ateb CThEF, neu hyd at 15 diwrnod pan na fydd ateb yn cyrraedd'''
+
+[strings."privacy.finding-the-outcome-when-hmrc-s-4a5f2b"]
+hash = "4a5f2bdfcd2b"
+cy = '''Dod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, a pheidio byth â’i anfon ddwywaith'''
+
+[strings."privacy.async-request-tracking-for-a-request-c6fb04"]
+hash = "c6fb04b8027b"
+cy = '''Olrhain ceisiadau anghydamserol, ar gyfer cais nad yw’n ffeilio'''
+
 [strings."spreadsheets-download.title"]
 hash = "ee56125ad78c"
 cy = '''Lawrlwytho taenlenni - DIY Accounting Submit'''
@@ -37136,8 +37188,12 @@ hash = "bb9a3a6af8eb"
 cy = '''Mae’r ffeiliad hwn gan CThEF, ond ni chyrhaeddodd ei gyfeirnod Submit, felly nid oes derbynneb.'''
 
 [strings."widget.failure-already-filed"]
-hash = "e81b2b44b1c9"
-cy = '''Mae’r ffeiliad hwn gan {service} yn barod, neu mae ar ei ffordd.'''
+hash = "7a157b539698"
+cy = '''Mae’r ffeiliad hwn gan {service} yn barod.'''
+
+[strings."widget.failure-not-received"]
+hash = "370d990abaeb"
+cy = '''Nid atebodd {service}, ac yna dywedodd nad oes ganddo gyflwyniad o’r fath.'''
 
 [strings."itsa.result-rental-income"]
 hash = "59e791fcf101"
@@ -37195,10 +37251,6 @@ cy = '''Cyflwyniad blynyddol eiddo yn y DU'''
 hash = "c8a783c1eacb"
 cy = '''Atebodd CThEF gyda nam ar ei ochr ei hun.'''
 
-[strings."itsa.outcome-not-known"]
-hash = "57ffb0f27ca1"
-cy = '''Nid yw Submit yn gwybod eto a yw hwn gan CThEF. Gwiriwch eich derbynebau a chofnod CThEF ei hun cyn i chi ei anfon eto.'''
-
 [strings."itsa.outcome-not-known-status"]
 hash = "57eb1797bdd3"
 cy = '''Nid yw Submit yn gwybod eto a yw hwn gan CThEF.'''
@@ -37206,6 +37258,22 @@ cy = '''Nid yw Submit yn gwybod eto a yw hwn gan CThEF.'''
 [strings."itsa.already-filed"]
 hash = "89e522d64621"
 cy = '''Mae hwn gan CThEF ar gyfer y cyfnod yn barod, ac ni anfonwyd dim mwy. Gwiriwch eich derbynebau.'''
+
+[strings."itsa.no-receipt-request"]
+hash = "ffe5583b5b2b"
+cy = '''Nid yw’r cais hwn yn ffeilio dim, felly gallwch ei wneud eto.'''
+
+[strings."itsa.no-receipt-adjustment"]
+hash = "5650d9954434"
+cy = '''Nid oes derbynneb ar gyfer addasiad. Mae CThEF yn cymryd un addasiad i grynodeb ac yn gwrthod ail un, felly gallwch ei anfon eto.'''
+
+[strings."itsa.already-filed-no-receipt"]
+hash = "f66dd10cc689"
+cy = '''Mae hwn gan CThEF ar gyfer y cyfnod yn barod, ac ni anfonwyd dim mwy.'''
+
+[strings."itsa.outcome-in-receipts"]
+hash = "880f8c17ccf9"
+cy = '''Os bydd CThEF yn ei gymryd ar ôl i’r dudalen hon roi’r gorau i aros, bydd eich derbynebau yn ei ddangos. Gwiriwch eich derbynebau a chofnod CThEF ei hun cyn i chi ei anfon eto.'''
 
 # == The guide's VAT group: why the boxes fill only from records; ids guide.vat-records-note* ==
 
@@ -37389,9 +37457,37 @@ cy = '''Nid yw Submit yn gwybod eto a yw’r ffurflen gan Dŷ’r Cwmnïau. Gwir
 hash = "2d4fd40ee88f"
 cy = '''Nid yw Submit yn gwybod eto a yw Tŷ’r Cwmnïau wedi ffeilio’r newid. Gwiriwch eich ffeiliadau cyn i chi ei anfon eto.'''
 
-[strings."ch.change.already-filed"]
-hash = "5b10d4ef4389"
-cy = '''Mae’r newid gan Dŷ’r Cwmnïau yn barod, ac ni anfonwyd dim mwy. Gwiriwch eich ffeiliadau i weld pryd y caiff ei ffeilio.'''
+[strings."ch.change.failure-sent-closed"]
+hash = "1acde0129bb7"
+cy = '''Mae’r trafodyn yn Nhŷ’r Cwmnïau wedi’i gau, felly ni chymerodd y newid. Gwiriwch eich ffeiliadau cyn i chi ddechrau ffeilio newydd.'''
+
+[strings."ch.change.failure-sent-transaction-unknown"]
+hash = "f8ed764146b6"
+cy = '''Nid yw Submit yn gwybod eto a gafodd Tŷ’r Cwmnïau y newid. Nid oes dim wedi’i ffeilio.'''
+
+[strings."ch.change.outcome-not-known-status"]
+hash = "623bde18c171"
+cy = '''Nid yw Submit yn gwybod eto a yw Tŷ’r Cwmnïau wedi ffeilio’r newid.'''
+
+[strings."ch.change.held-cause"]
+hash = "7af8e39dd2f0"
+cy = '''Cyrhaeddodd y newid Dŷ’r Cwmnïau ar gynnig cynharach, ac ni ddaeth yr ateb i Submit. Ffeiliwch eto i’w orffen.'''
+
+[strings."ch.change.closed-cause"]
+hash = "df603d8859e7"
+cy = '''Nid yw Tŷ’r Cwmnïau yn cymryd rhagor o newidiadau mewn trafodyn sydd wedi’i gau.'''
+
+[strings."ch.change.closed-answers"]
+hash = "d4c2447b5a14"
+cy = '''I anfon y newid eto, dewiswch Dechrau ffeilio newydd a rhowch yr atebion eto.'''
+
+[strings."ch.failure-service-fault"]
+hash = "86db70b77b5f"
+cy = '''Atebodd Tŷ’r Cwmnïau gyda nam ar ei ochr ei hun.'''
+
+[strings."ch.change.held-status"]
+hash = "745f7a47adbf"
+cy = '''Mae’r newid gan Dŷ’r Cwmnïau, ac nid yw wedi’i ffeilio eto.'''
 
 # == The Accounting page and its nav link ==
 
@@ -37794,3 +37890,15 @@ cy = '''Nid oedd modd rhoi’r ffigurau yn y ffurflen hon.'''
 [strings."widget.arrival-load-again"]
 hash = "1541db21ea8a"
 cy = '''Llwythwch y dudalen eto i’w rhoi i mewn.'''
+
+[strings."widget.arrival-link-damaged"]
+hash = "236a3e4076bd"
+cy = '''Mae’r ddolen a agorodd y ffurflen hon wedi’i difrodi neu’n anghyflawn. Ni lenwyd dim. Agorwch y ddolen gyfan eto, neu gwnewch un newydd yn eich llyfr DIYA-GL neu gyda’ch cynorthwyydd.'''
+
+[strings."widget.arrival-link-not-known"]
+hash = "19b88013d8d7"
+cy = '''Mae’r ddolen a agorodd y ffurflen hon yn cynnwys rhywbeth nad yw’r ffurflen yn ei adnabod. Ni lenwyd dim. Gwnewch ddolen newydd yn eich llyfr DIYA-GL neu gyda’ch cynorthwyydd, ac agorwch honno.'''
+
+[strings."widget.arrival-link-other-period"]
+hash = "be1cb3521945"
+cy = '''Mae’r ddolen a agorodd y ffurflen hon yn enwi un cyfnod, ac mae ei ffigurau ar gyfer cyfnod arall. Ni lenwyd dim. Gwnewch ddolen newydd ar gyfer y cyfnod yr ydych am ei ffeilio.'''

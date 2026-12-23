@@ -185,6 +185,7 @@ async function runTrigger(calculationDetails, testScenario, runFraudPreventionHe
       sending: siteText("itsa-calculation.narrate-asking", "Asking HMRC to calculate the tax..."),
       notSent: siteText("itsa-calculation.failure-not-calculated", "HMRC has not calculated the tax."),
       answers: siteText("itsa-calculation.failure-answers", "Your choices are still in the form."),
+      noReceipt: siteText("itsa.no-receipt-request", "This request files nothing, so you can make it again."),
     },
     () => runCalculationTrigger(calculationDetails, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId),
   );

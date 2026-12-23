@@ -73,6 +73,7 @@ function triggerWords() {
     sending: siteText("itsa.narrate-requesting-summary", "Asking HMRC for the year-end summary..."),
     notSent: siteText("itsa.failure-not-sent-summary", "HMRC has not made the year-end summary."),
     answers: siteText("itsa.failure-answers-choices", "Your choices are still in the form."),
+    noReceipt: siteText("itsa.no-receipt-request", "This request files nothing, so you can make it again."),
   };
 }
 
@@ -81,6 +82,10 @@ function adjustmentWords() {
     sending: siteText("itsa.narrate-sending-adjustment", "Sending the adjustment to HMRC..."),
     notSent: siteText("itsa.failure-not-sent-adjustment", "HMRC has not got the adjustment."),
     answers: siteText("itsa.failure-answers-form", "Your figures are still in the form."),
+    noReceipt: siteText(
+      "itsa.no-receipt-adjustment",
+      "An adjustment has no receipt. HMRC takes one adjustment to a summary and refuses a second, so you can send it again.",
+    ),
   };
 }
 

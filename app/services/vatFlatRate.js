@@ -80,7 +80,7 @@ export function flatRatePackageRefusal() {
 export function vatRatesNote() {
   return siteText(
     "vat.flat-rate-note",
-    "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",
+    "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: your VAT workbook has the nine boxes. On the VAT form, open “Your own spreadsheet?” and load Vat.xlsx, or Vatreturns.xlsx for a company. Choose the sheet of your quarter, from VATQtr1 to VATQtr5, and G9 as the cell that holds box 1.",
   );
 }
 

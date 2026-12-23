@@ -129,6 +129,7 @@ async function showEarlierYearFigure() {
         sending: siteText("itsa-tla.narrate-asking-figure", "Asking HMRC for that year's calculation..."),
         notSent: siteText("itsa-tla.failure-figure-not-calculated", "HMRC has not calculated that year's figure."),
         answers: answersInForm(),
+        noReceipt: siteText("itsa.no-receipt-request", "This request files nothing, so you can make it again."),
       },
       () =>
         triggerCalculation({ nino, taxYear, calculationType: "in-year" }, hmrcGrantId, govClientHeaders, false, calculationTestScenario),

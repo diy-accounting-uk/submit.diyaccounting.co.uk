@@ -351,6 +351,13 @@ commands take `--repo spreadsheets` for that pool:
 
 - **When a task goes on the board** (operator, 2026-12-19). A task gets a `NEXT.md` row only when one of these holds: (1) it starts: it is assigned to a cloud session, a sub-agent or a background process, and its row is written in the same commit or tick as that dispatch; (2) it is a machine-ask or human-driven step that must be resolved to unblock a task that is about to start. Every other task stays in its `PLAN_*.md` or `WAVE_SET_*.md`, whatever its readiness. Never board the tasks of a plan or a set ahead of their dispatch. A worker's task that is a gate, a fix round or a review is part of its batch's row and needs no row of its own. A human step goes on the board only when the next task to dispatch waits on it.
 
+- **Stay on the plan** (operator, 2026-12-23). The loop does the tasks of its plan. A serious bug
+  found on the way (a wrong figure, a wrong or double filing, lost records) is fixed in the set, and
+  its fix is the whole response. Every other follow-up goes on the board or in the plan as a task,
+  with no question and no worker. Never write, brief or propose an article, a notice or a customer
+  email about a bug, and never ask the operator about one. Ask the operator only what a task of the
+  plan cannot go on without; never repeat an unanswered question in a report, and never hold or slow
+  the plan for one.
 - `/iterate`'s rules hold, and so do the `CLAUDE.md` rules on merges, removals, AWS writes and
   prose.
 - The coordinator dispatches and never builds a row in the main session. Under this skill a

@@ -30,8 +30,9 @@ final class SubmitApplicationCdkSupport {
      * A DIYA-GL book write carries a zip far larger than the 8KB CloudFront lets WAF inspect, so
      * the managed SizeRestrictions_BODY rule blocked every save before it reached API Gateway. The
      * fix counts that managed rule and blocks an oversized body from our own rule instead, on every
-     * request except a PUT to a book route or a POST to the CT600 return or its preview. This pins both halves: dropping either one silently
-     * restores the block, or drops the size protection from routes that still need it.
+     * request except a PUT to a book route, a large form and a hosted MCP call. This pins both
+     * halves: dropping either one silently restores the block, or drops the size protection from routes
+     * that still need it.
      */
     @SuppressWarnings("unchecked")
     static void assertOversizedBodyBlockedExceptOnABookWrite(Template template) {
@@ -74,7 +75,7 @@ final class SubmitApplicationCdkSupport {
         var conditions = (List<Map<String, Object>>)
                 ((Map<String, Object>) ((Map<String, Object>) oversizedBody.get("Statement")).get("AndStatement"))
                         .get("Statements");
-        org.junit.jupiter.api.Assertions.assertEquals(4, conditions.size());
+        org.junit.jupiter.api.Assertions.assertEquals(5, conditions.size());
 
         var sizeConstraint = (Map<String, Object>) conditions.get(0).get("SizeConstraintStatement");
         org.junit.jupiter.api.Assertions.assertEquals("GT", sizeConstraint.get("ComparisonOperator"));
@@ -111,24 +112,25 @@ final class SubmitApplicationCdkSupport {
         org.junit.jupiter.api.Assertions.assertEquals(
                 "PUT", methodSearchString, "the exemption must be scoped to PUT and nothing wider");
 
-        var ct600Exemption =
-                (Map<String, Object>) ((Map<String, Object>) conditions.get(2).get("NotStatement")).get("Statement");
-        var ct600ExemptionParts = (List<Map<String, Object>>)
-                ((Map<String, Object>) ct600Exemption.get("AndStatement")).get("Statements");
-        org.junit.jupiter.api.Assertions.assertEquals(2, ct600ExemptionParts.size());
-        var ct600PathMatches = (List<Map<String, Object>>)
-                ((Map<String, Object>) ct600ExemptionParts.get(0).get("OrStatement")).get("Statements");
-        org.junit.jupiter.api.Assertions.assertEquals(
-                List.of("/api/v1/hmrc/ct/return|EXACTLY", "/api/v1/hmrc/ct/return/preview|EXACTLY"),
-                ct600PathMatches.stream()
-                        .map(part -> (Map<String, Object>) part.get("ByteMatchStatement"))
-                        .map(match -> match.get("SearchString") + "|" + match.get("PositionalConstraint"))
-                        .toList(),
-                "the CT600 exemption must match its two paths exactly, so no path under or beside them is exempt");
-        org.junit.jupiter.api.Assertions.assertEquals(
-                "POST",
-                ((Map<String, Object>) ct600ExemptionParts.get(1).get("ByteMatchStatement")).get("SearchString"),
-                "the CT600 exemption must be scoped to POST and nothing wider");
+        // The large forms' own paths and methods are checked one by one in EdgeStackTest.
+        for (var largeForms : Map.of(2, "POST", 3, "PUT").entrySet()) {
+            var largeFormExemption = (Map<String, Object>)
+                    ((Map<String, Object>) conditions.get(largeForms.getKey()).get("NotStatement")).get("Statement");
+            var largeFormParts = (List<Map<String, Object>>)
+                    ((Map<String, Object>) largeFormExemption.get("AndStatement")).get("Statements");
+            org.junit.jupiter.api.Assertions.assertEquals(2, largeFormParts.size());
+            for (var path : (List<Map<String, Object>>)
+                    ((Map<String, Object>) largeFormParts.get(0).get("OrStatement")).get("Statements")) {
+                org.junit.jupiter.api.Assertions.assertEquals(
+                        "EXACTLY",
+                        ((Map<String, Object>) path.get("ByteMatchStatement")).get("PositionalConstraint"),
+                        "a large form must match its whole path, so no path under or beside it is exempt");
+            }
+            org.junit.jupiter.api.Assertions.assertEquals(
+                    largeForms.getValue(),
+                    ((Map<String, Object>) largeFormParts.get(1).get("ByteMatchStatement")).get("SearchString"),
+                    "a large form must be exempt for its own method and nothing wider");
+        }
     }
 
     /**

@@ -197,6 +197,12 @@ function failureCause(error) {
       next: { label: siteText("widget.try-again", "Try again"), href: window.location.pathname },
     };
   }
+  if (code === "REQUEST_BLOCKED") {
+    return {
+      cause: siteText("widget.failure-firewall", "The site refused this request because of its size or its content."),
+      next: { label: siteText("widget.write-to-support", "Write to support"), href: "/help.html" },
+    };
+  }
   if (status === 401 && hmrc)
     return {
       cause: siteText("widget.failure-hmrc-expired", "Your HMRC connection has expired."),

@@ -209,6 +209,7 @@ function bookItem(book, clientId) {
   item.append(period);
 
   const actions = document.createElement("p");
+  actions.className = "record-downloads";
   const downloadResult = document.createElement("p");
   downloadResult.className = "record-download-result";
   downloadResult.setAttribute("role", "status");
@@ -224,7 +225,7 @@ function bookItem(book, clientId) {
         downloadResult.textContent = downloadFailureText(error);
       });
     });
-    actions.append(button, " ");
+    actions.append(button);
   }
   item.append(actions, downloadResult);
 

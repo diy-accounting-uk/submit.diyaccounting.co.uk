@@ -52,18 +52,13 @@ export const STRIPE_JOURNEYS = {
   },
 };
 
-function isHtml(response) {
-  return /text\/html/i.test(response.headers?.get?.("content-type") || "");
-}
-
-/** The client's error for a billing route's answer: its status, its JSON body or the firewall's HTML, and its reference. */
+/** The client's error for a billing route's answer: its status, its JSON body and its reference. */
 export function stripeAnswerError(response, body) {
   const error = new Error(body.message || `Request failed with status ${response.status}`);
   error.status = response.status;
   error.reason = body.code;
   error.body = body;
-  error.html = isHtml(response);
-  const requestId = response.headers?.get?.("x-request-id") || response.headers?.get?.("x-amz-cf-id");
+  const requestId = response.headers?.get?.("x-request-id");
   if (requestId) error.requestId = requestId;
   return error;
 }
@@ -86,7 +81,7 @@ export async function goToStripe(journey, { body, headers, beforeRedirect } = {}
       headers: { "Content-Type": "application/json", ...headers },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    if (!isHtml(response)) answer = await response.json().catch(() => ({}));
+    answer = await response.json().catch(() => ({}));
   } catch (error) {
     console.error(`The ${journey} request got no answer:`, error);
   }

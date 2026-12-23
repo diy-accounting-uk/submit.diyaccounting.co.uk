@@ -538,9 +538,7 @@ class DiyaGlStackTest {
 
             var resources = (List<?>) appClientIdStatements.get(0).get("Resource");
             assertEquals(
-                    2,
-                    resources.size(),
-                    functionName + " should have access to exactly two app-client-id parameters");
+                    2, resources.size(), functionName + " should have access to exactly two app-client-id parameters");
 
             var resourceStrings = resources.stream().map(String::valueOf).toList();
             assertTrue(

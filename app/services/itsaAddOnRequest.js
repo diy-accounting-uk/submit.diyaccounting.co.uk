@@ -19,6 +19,7 @@ import {
   getHeader,
 } from "../lib/httpResponseHelper.js";
 import { validateEnv } from "../lib/env.js";
+import { refuseOversizedBody } from "../lib/requestBodyLimit.js";
 import { isRetriedByQueue, processSqsRecords } from "../lib/sqsWorkerHelper.js";
 import { FilingOutcomeUnknownError, filingAcceptedAt, wasFilingUnanswered } from "./hmrcFiling.js";
 import { polledFiling } from "./hmrcFilingOutcome.js";
@@ -259,6 +260,8 @@ export function addOnIngestHandler({ tableEnv, extractParameters, send, activity
     await detectVendorPublicIp();
     validateEnv([...COMMON_ENV, tableEnv, "SQS_QUEUE_URL"]);
     const { request, requestId, traceparent, correlationId } = extractRequest(event);
+    const oversized = refuseOversizedBody(event, request);
+    if (oversized) return oversized;
     const tableName = process.env[tableEnv];
 
     // A poll of a read may ask HMRC again; a poll of a write reads its stored request.

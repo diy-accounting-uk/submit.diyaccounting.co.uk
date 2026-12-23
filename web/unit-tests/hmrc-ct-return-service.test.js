@@ -11,7 +11,7 @@ vi.mock("../public/lib/services/api-client.js", () => ({
 }));
 
 import { fetchWithIdToken } from "../public/lib/services/api-client.js";
-import { submitCtReturn } from "../public/lib/services/hmrc-ct-return-service.js";
+import { pollCtReturn, submitCtReturn } from "../public/lib/services/hmrc-ct-return-service.js";
 
 describe("hmrc-ct-return-service return refusals", () => {
   beforeEach(() => {
@@ -46,5 +46,14 @@ describe("hmrc-ct-return-service return refusals", () => {
     expect(error.message).toBe("The figures changed after you reviewed them");
     expect(error.status).toBe(409);
     expect(error.reason).toBe("boxes_differ");
+  });
+
+  test("a check that is refused or gets no answer says that HMRC took the return, and names it", async () => {
+    fetchWithIdToken.mockResolvedValueOnce({ ok: false, status: 429, json: () => Promise.resolve({ message: "Too Many Requests" }) });
+    fetchWithIdToken.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    for (let i = 0; i < 2; i += 1) {
+      const error = await pollCtReturn("CORR1").catch((caught) => caught);
+      expect(error).toMatchObject({ afterAccepted: true, correlationId: "CORR1" });
+    }
   });
 });

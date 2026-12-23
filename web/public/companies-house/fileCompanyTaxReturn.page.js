@@ -75,7 +75,8 @@ import { applyComparativesRule, companyFromProfile } from "../lib/first-accounts
 import { hasRegisterEntry, labelWithReference, noteOf, sourceDisclosure } from "../lib/field-detail.js";
 import { ct600RecordHtml } from "../lib/filing-record.js";
 import { addSectionVideos } from "../lib/section-video.js";
-import { classifyFilingFailure, isAlreadyFiled, isKnownNotFiled, showFailureDetail } from "../lib/filing-failure.js";
+import { isKnownNotFiled } from "../lib/filing-failure.js";
+import { companyTaxFailure } from "../lib/company-tax-failure.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
@@ -2933,8 +2934,7 @@ function narrateSendingReturn() {
 
 // --- What a failure left behind ----------------------------------------------------------------
 
-// Where the answers are now: saved in this browser until a day, not saved by the person's choice,
-// or only in the form.
+// Where the answers are now: saved in this browser until a day, not saved by choice, or only in the form.
 function answersWhereText() {
   const storage = browserStorage();
   const record = storage && company ? loadDraft(storage, draftScope()) : null;
@@ -2952,66 +2952,18 @@ function answersWhereText() {
   return siteText("ct.failure-answers-in-form", "Your answers are still in this form.");
 }
 
-// What was sent and what was not, at the stage the failure came: the preview sends nothing; a joint
-// filing says which part reached which service; HMRC's part gives the server's own words.
-function returnFailedText(error) {
-  if (isAlreadyFiled(error)) {
-    return siteText(
-      "ct.already-filed",
-      "HMRC already has a Company Tax Return for this company and period, or it is on its way. Nothing more has been sent.",
-    );
-  }
-  if (!isKnownNotFiled(error)) {
-    return siteText(
-      "ct.outcome-not-known",
-      "Submit does not know yet whether HMRC has the return. Check your filings before you send it again.",
-    );
-  }
-  return error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC.");
-}
-
-function sentText(stage, error) {
-  if (stage === "preview") {
-    return siteText("ct.failure-sent-preview", "Nothing was sent to HMRC or Companies House. The review is built before anything is sent.");
-  }
-  const parts = [];
-  const accounts = sending.companiesHouse;
-  if (sending.mode === "both") {
-    if (!accounts) {
-      parts.push(
-        isKnownNotFiled(error)
-          ? siteText("ct.failure-sent-ch-none", "The accounts did not reach Companies House, and the return was not sent to HMRC.")
-          : siteText(
-              "ct.outcome-not-known-accounts",
-              "Submit does not know yet whether Companies House has the accounts, and the return was not sent to HMRC. Check your filings before you send them again.",
-            ),
-      );
-    } else if (accounts.statusCode === "ACCEPT") {
-      parts.push(
-        siteText("ct.failure-sent-ch-accepted", "Companies House accepted the accounts (submission {number}).", {
-          number: accounts.submissionNumber,
-        }),
-      );
-    } else {
-      parts.push(
-        siteText("ct.failure-sent-ch-held", "Companies House has the accounts (submission {number}) and has not decided on them.", {
-          number: accounts.submissionNumber,
-        }),
-      );
-    }
-  }
-  if (stage === "hmrc") parts.push(returnFailedText(error));
-  return parts.join(" ");
-}
-
-function showFilingFailure(error, stage) {
-  const service = stage === "companiesHouse" ? "companiesHouse" : "hmrc";
-  showFailureDetail(document, {
-    sent: sentText(stage, error),
-    answers: answersWhereText(),
-    failure: classifyFilingFailure(error, { service }),
+const { companiesHouseErrorText, renderErrors, returnFailedText, showCheckFailed, showFilingFailure, showReturnNotSent } =
+  companyTaxFailure({
+    sending,
+    answersWhereText,
+    companiesHouseAccepted,
+    renderLongOutcome,
+    setOutcome,
+    outcomeTitle,
+    create,
+    paragraph,
+    element,
   });
-}
 
 function focusReviewRow(fieldId) {
   const row = element(`review-row-${fieldId}`);
@@ -3033,31 +2985,6 @@ function handleChangeClick(event) {
   changing = fieldId;
   showView("formView");
   focusTarget(fieldId);
-}
-
-function renderErrors(outcome) {
-  const container = element("returnErrors");
-  const entries = [...(outcome.errors ?? []), ...(outcome.businessErrors ?? [])];
-  if (entries.length === 0) {
-    container.style.display = "none";
-    return;
-  }
-  container.style.display = "block";
-  container.replaceChildren(
-    ...(outcome.message ? [create("p", { role: "alert" }, outcome.message)] : []),
-    create(
-      "ul",
-      {},
-      ...entries.map((entry) =>
-        create("li", {}, siteText("ch.ct.error-line", "Error {number}: {text}", { number: entry.number, text: entry.text })),
-      ),
-    ),
-    create(
-      "p",
-      {},
-      siteText("ch.ct.check-errors", "Check the answers these errors name, change them in the review, and send the return again."),
-    ),
-  );
 }
 
 function waitSeconds(seconds) {
@@ -3783,6 +3710,13 @@ async function resumeJoint() {
     if (sending.companiesHouse.statusCode === "REJECT") element("tryAgainBtn").style.display = "inline-block";
   } catch (error) {
     console.error("Failed to resume the filing:", error);
+    if (error.correlationId) {
+      window.hideStatus();
+      window.showStatus(returnFailedText(error), "error");
+      showFilingFailure(error, "hmrc");
+      showCheckFailed(error);
+      return;
+    }
     window.showStatus(error.message || siteText("ch.ct.resume-failed", "Failed to resume the filing."), "error");
     showView("formView", { push: false });
   } finally {
@@ -3988,15 +3922,6 @@ async function sendAccountsToCompaniesHouse(headers, companyAuthCode) {
   return waitForCompaniesHouse(headers);
 }
 
-function companiesHouseErrorText(error) {
-  if (!isKnownNotFiled(error)) return sentText("companiesHouse", error);
-  const gatewayErrors = error.body?.error?.errors;
-  const text = gatewayErrors?.length ? window.describeGovTalkErrors(gatewayErrors).join(" ") : error.message;
-  return siteText("ch.ct.ch-file-failed", "{text} Nothing was filed. Check the answers and send again.", {
-    text: text || siteText("ch.accounts.file-failed", "Failed to file the accounts with Companies House."),
-  });
-}
-
 function readGatewayCredentials() {
   const gatewayUserId = element("gatewayUserId").value.trim();
   const gatewayPassword = element("gatewayPassword").value;
@@ -4153,7 +4078,7 @@ function renderLongOutcome() {
           { strong: entry.correlationId },
           siteText("ch.ct.is", " is "),
           { strong: returnStatusWord(entry.statusCode) },
-          siteText("ch.ct.checking-again", ". Checking again..."),
+          entry.checkFailed ? siteText("ch.ct.full-stop", ".") : siteText("ch.ct.checking-again", ". Checking again..."),
         ),
       );
     }
@@ -4286,11 +4211,9 @@ async function runSend(send) {
   hideAmendPanel();
   window.showLoading();
   window.hideStatus();
-  let failed = false;
   try {
     await send();
   } catch (error) {
-    failed = true;
     console.error("Filing failed:", error);
     if (error.reason === "tokens_exhausted") {
       const accountsFiled = sending.companiesHouse?.statusCode === "ACCEPT";
@@ -4308,53 +4231,19 @@ async function runSend(send) {
       return;
     }
     if (error.status === 409) showView("previewView");
+    // The client's own message for a refused check says what a first call's refusal means.
+    if (error.afterAccepted) window.hideStatus();
     const stage = error.service ?? (sending.mode === "both" && !sending.companiesHouse ? "companiesHouse" : "hmrc");
-    const isRefusalWithWords = isKnownNotFiled(error) || (error.status === 409 && !isAlreadyFiled(error));
-    window.showStatus(
-      isRefusalWithWords
-        ? error.message || siteText("ch.ct.hmrc-file-failed", "Failed to file with HMRC.")
-        : stage === "hmrc"
-          ? returnFailedText(error)
-          : companiesHouseErrorText(error),
-      "error",
-    );
+    const accountsText = isKnownNotFiled(error) && error.message ? error.message : companiesHouseErrorText(error);
+    window.showStatus(stage === "hmrc" ? returnFailedText(error) : accountsText, "error");
     showFilingFailure(error, stage);
-    if (stage === "hmrc" && error.status !== 409) showReturnNotSent(error);
+    if (error.correlationId) showCheckFailed(error);
+    else if (stage === "hmrc" && error.status !== 409) showReturnNotSent(error);
   } finally {
     window.hideLoading();
   }
   // The result says what happened to each part; it comes to the top of the window, clear of the message bubble.
-  if (failed && currentView === "resultView") element("resultView").scrollIntoView({ block: "start" });
-}
-
-// A joint filing whose Company Tax Return did not go through: HMRC may have it after a lost answer, and the
-// result says that Submit does not know. One that never reached HMRC: the result says so under HMRC, beside what
-// Companies House did with the accounts, and offers the way to send the return.
-function showReturnNotSent(error) {
-  if (sending.mode !== "both" || !sending.companiesHouse || sending.taxReturnSent || sending.longPeriod) return;
-  if (!isKnownNotFiled(error)) {
-    setOutcome("error");
-    element("returnResult").replaceChildren(outcomeTitle(returnFailedText(error)));
-    element("tryAgainBtn").style.display = companiesHouseAccepted() ? "inline-block" : "none";
-    return;
-  }
-  const accepted = companiesHouseAccepted();
-  setOutcome("error");
-  element("returnResult").replaceChildren(
-    outcomeTitle(siteText("ch.ct.return-not-sent", "The Company Tax Return was not sent to HMRC")),
-    paragraph(
-      accepted
-        ? siteText(
-            "ch.ct.return-not-sent-ch-accepted",
-            "Companies House has the accounts, so they are not sent again. Check the return and send it to HMRC.",
-          )
-        : siteText(
-            "ch.ct.return-not-sent-ch-held",
-            "Companies House has the accounts and has not decided on them. Send the return now, or wait for Companies House.",
-          ),
-    ),
-  );
-  element("tryAgainBtn").style.display = accepted ? "inline-block" : "none";
+  if (currentView === "resultView") element("resultView").scrollIntoView({ block: "start" });
 }
 
 async function handleSubmitReturn() {

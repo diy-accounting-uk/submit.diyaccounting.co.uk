@@ -154,11 +154,6 @@ function setRoutesOpen(open) {
   document.getElementById("vatChangeSourceButton").setAttribute("aria-expanded", String(open));
 }
 
-function scrollIntoViewWhenOutside(target) {
-  const { top, bottom } = target.getBoundingClientRect();
-  if (top < 0 || bottom > window.innerHeight) target.scrollIntoView({ block: "center" });
-}
-
 /**
  * Closes the two load cards to one line that names the file, and keeps the reader's place when it was in a card.
  * The cards stay open while one of them says why a file or a link filled nothing.
@@ -173,7 +168,7 @@ function closeRoutes(fillSource) {
   setRoutesOpen(cardSaysWhyNothingFilled);
   if (!readerWasInACard || cardSaysWhyNothingFilled) return;
   button.focus({ preventScroll: true });
-  scrollIntoViewWhenOutside(button);
+  window.handoffArrival.bringIntoView(button);
 }
 
 /** Opens the two load cards, so the reader can load again or read why a file filled nothing. */
@@ -267,8 +262,8 @@ const WORKED_OUT_ROUTES = new Set(["diya-gl-book", "summary-entry", "mcp-link", 
 function showRatesNote(route) {
   const text = WORKED_OUT_ROUTES.has(route)
     ? siteText(
-        "vat.flat-rate-note",
-        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: take the nine boxes from the VAT tab of your workbook.",
+        "vat.flat-rate-form-note",
+        "These boxes are worked out at the standard, reduced and zero rates of VAT. If your business is on the VAT Flat Rate Scheme, do not send them: your VAT workbook has the nine boxes. Choose “Change the source”, open “Your own spreadsheet?” and load Vat.xlsx, or Vatreturns.xlsx for a company. Choose the sheet of your quarter, from VATQtr1 to VATQtr5, and G9 as the cell that holds box 1.",
       )
     : "";
   const note = document.getElementById("vatRatesNote");

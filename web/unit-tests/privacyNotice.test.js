@@ -78,6 +78,14 @@ describe("the privacy notice", () => {
     expect(welsh).toContain("Ein sail gyfreithlon dros gopïau wrth gefn yw buddiannau cyfreithlon : adfer y gwasanaeth ar ôl methiant.");
   });
 
+  test("says how long a filing in progress is kept, and why, in English and Welsh", () => {
+    expect(notice).toContain("the accounts and the computations for up to 31 days");
+    expect(notice).toContain("1 hour after HMRC's answer, or up to 15 days when no answer arrives");
+    expect(notice).toContain("never sending the filing twice");
+    expect(notice).not.toContain("are held for up to one hour");
+    expect(pageText("web/public/cy/privacy.html")).toContain("hyd at 31 diwrnod");
+  });
+
   test("names exactly the IP detection services the browser calls", () => {
     const item = notice.match(/IP detection services : For fraud prevention, we may use external services \(([^)]*)\)/);
     expect(item).not.toBeNull();

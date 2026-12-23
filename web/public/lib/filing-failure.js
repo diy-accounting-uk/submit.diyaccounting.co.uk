@@ -7,8 +7,8 @@
 // refused; the person's own credentials or account refused; a business error HMRC or Companies
 // House answered; HMRC unable to take the request; Companies House not answering when Submit read
 // the company, before anything was sent. A 502 that carries their errors is their answer and takes
-// its kind by its error numbers; an MTD API's answer takes it by HMRC's status and codes. A Stripe
-// journey adds two kinds: no answer from Submit at all, and a request the site's firewall blocked.
+// its kind by its error numbers; an MTD API's answer takes it by HMRC's status and codes. A request
+// that the site's firewall blocked is a kind of its own. A Stripe journey adds no answer from Submit at all.
 
 import { bundlesHref } from "./bundles-href.js";
 
@@ -125,18 +125,44 @@ function hmrcStatusOf(error) {
   return error?.body?.hmrcResponseCode ?? error?.body?.error?.hmrcResponseCode;
 }
 
+/**
+ * Whether the site's firewall refused the request, so that it reached neither Submit nor the service it was for.
+ * @param {{code?: string, reason?: string, body?: object}} error
+ * @returns {boolean}
+ */
+export function isFirewallBlock(error) {
+  return [error?.code, error?.reason, error?.body?.code].includes("REQUEST_BLOCKED");
+}
+
+/**
+ * What a Company Tax Return that the firewall refused left unfiled; null for any other failure.
+ * @param {object} error
+ * @param {{accountsToo: boolean}} filing - whether the accounts were to go with it and have not gone
+ */
+export function blockedFilingText(error, { accountsToo }) {
+  if (!isFirewallBlock(error)) return null;
+  return accountsToo
+    ? siteText(
+        "ct.failure-sent-blocked-both",
+        "The accounts did not reach Companies House and the return did not reach HMRC. Nothing was filed.",
+      )
+    : siteText("ct.failure-sent-blocked-return", "The Company Tax Return did not reach HMRC. Nothing was filed with HMRC.");
+}
+
 // The answers that say a filing is on its way, or that the wait for it ended.
 const OUTCOME_NOT_KNOWN_CODES = new Set(["ANSWER_NOT_RECEIVED", "submission_in_progress"]);
 
-// The answers that say HMRC or Companies House already has a filing of this kind for the period or the transaction.
+// Submit sent a Company Tax Return for the period before, and holds a second one back: HMRC has the first, or may have it.
+const CT_RETURN_IN_PROGRESS = "CT_RETURN_IN_PROGRESS";
+
+// The answers that say HMRC or Companies House already has a filing of this kind for the period.
 const ALREADY_FILED_CODES = new Set([
   "obligation_already_fulfilled",
   "DUPLICATE_SUBMISSION",
   "RULE_DUPLICATE_SUBMISSION",
   "RULE_FINAL_DECLARATION_RECEIVED",
   "RULE_ALREADY_ADJUSTED",
-  "CT_RETURN_IN_PROGRESS",
-  "COMPANIES_HOUSE_TRANSACTION_CLOSED",
+  CT_RETURN_IN_PROGRESS,
 ]);
 
 /**
@@ -149,9 +175,19 @@ export function isAlreadyFiled(error) {
   return [error?.reason, error?.code, error?.body?.code].some((code) => ALREADY_FILED_CODES.has(code));
 }
 
+/** Whether HMRC, asked after a send with no reply, said that it holds no such submission. */
+function hasNotReceived(error) {
+  return error?.body?.submissionStatus === "not-received";
+}
+
+/** Whether a send had no reply and HMRC did not say whether it holds the submission. */
+export function isUnconfirmedSend(error) {
+  return error?.body?.submissionStatus === "unknown";
+}
+
 // An answer to a poll with nothing from HMRC in it refuses the poll, and says nothing about the filing.
 function isRefusedPoll(error) {
-  return Boolean(error?.afterAccepted) && typeof hmrcStatusOf(error) !== "number" && error.status < 500;
+  return Boolean(error?.afterAccepted) && typeof hmrcStatusOf(error) !== "number" && (error.status ?? 0) < 500;
 }
 
 /** Whether HMRC answered with a fault of its own, which does not say whether it took the filing. */
@@ -175,6 +211,7 @@ export function hmrcFaultCause() {
 export function isKnownNotFiled(error) {
   if (OUTCOME_NOT_KNOWN_CODES.has(error?.code) || OUTCOME_NOT_KNOWN_CODES.has(error?.reason)) return false;
   if (isAlreadyFiled(error)) return false;
+  if (hasNotReceived(error)) return true;
   const hmrcStatus = hmrcStatusOf(error);
   if (typeof hmrcStatus === "number") return (hmrcStatus >= 400 && hmrcStatus < 500) || hmrcStatus === 503;
   // The gateway's own errors are a refusal, whatever status Submit gives them, and a company that could not be read had nothing sent.
@@ -202,13 +239,26 @@ export function classifyFilingFailure(error, { service }) {
     return {
       kind: FAILURE_KINDS.businessError,
       service,
-      cause: siteText("widget.failure-already-filed", "{service} already has this filing, or it is on its way.", {
+      cause:
+        error?.body?.code === CT_RETURN_IN_PROGRESS
+          ? siteText("ct.failure-earlier-send", "Submit sends no second return while HMRC has the first or may have it.")
+          : siteText("widget.failure-already-filed", "{service} already has this filing.", { service: serviceName(service) }),
+      next: null,
+    };
+  }
+  if (hasNotReceived(error)) {
+    return {
+      kind: FAILURE_KINDS.serviceUnavailable,
+      service,
+      cause: siteText("widget.failure-not-received", "{service} did not reply, and then said that it holds no such submission.", {
         service: serviceName(service),
       }),
       next: null,
     };
   }
+  if (isUnconfirmedSend(error)) return { ...notAnswered(service), next: helpNext() };
   if (isRefusedPoll(error) && errors.length === 0) return notAnswered(service);
+  if (isFirewallBlock(error)) return firewallBlock(error);
   if (
     service === "hmrc" &&
     (reason === "hmrc_scope_insufficient" ||
@@ -305,6 +355,14 @@ export function classifyFilingFailure(error, { service }) {
     };
   }
   if (error?.code === "ANSWER_NOT_RECEIVED") return notAnswered(service);
+  if (service === "companiesHouse" && error?.body?.companiesHouseResponseCode >= 500) {
+    return {
+      kind: FAILURE_KINDS.serviceUnavailable,
+      service,
+      cause: siteText("ch.failure-service-fault", "Companies House answered with a fault of its own."),
+      next: null,
+    };
+  }
   // No answer at all, or a 5xx: nothing says the answers were refused, so it is not a refusal.
   if (typeof status !== "number" || status >= 500) return submitFault(error);
   return {
@@ -343,6 +401,17 @@ function submitFault(error) {
     service: "submit",
     cause: siteText("ct.failure-submit-fault", "This is a fault in Submit, not in your answers or your sign-in."),
     next: helpNext(),
+    ...(error?.requestId ? { requestId: error.requestId } : {}),
+  };
+}
+
+// The same request would be refused again, so the next step is support and not another try.
+function firewallBlock(error) {
+  return {
+    kind: FAILURE_KINDS.blocked,
+    service: "submit",
+    cause: siteText("widget.failure-firewall", "The site refused this request because of its size or its content."),
+    next: { label: siteText("widget.write-to-support", "Write to support"), href: HELP_HREF },
     ...(error?.requestId ? { requestId: error.requestId } : {}),
   };
 }
@@ -394,7 +463,7 @@ export function failureDetailElement(doc, { sent, answers, failure, technical })
     panel.append(next);
   }
   // A message the panel already lists among the errors is not repeated.
-  if (technical && !failure.errors?.includes(technical)) {
+  if (technical && failure.kind !== FAILURE_KINDS.blocked && !failure.errors?.includes(technical)) {
     panel.append(
       make(
         "details",
@@ -408,10 +477,17 @@ export function failureDetailElement(doc, { sent, answers, failure, technical })
   return panel;
 }
 
-/** Show a failure's panel after the status messages, in place of an earlier one. */
+/**
+ * Show a failure's panel after the status messages, in place of an earlier one. The panel of a blocked request is the
+ * one message about it: it takes the status messages away and is announced in their place.
+ */
 export function showFailureDetail(doc, detail) {
   doc.getElementById("failureDetail")?.remove();
   const panel = failureDetailElement(doc, detail);
+  if (detail.failure.kind === FAILURE_KINDS.blocked) {
+    globalThis.hideStatus?.();
+    panel.setAttribute("role", "alert");
+  }
   const container = doc.getElementById("statusMessagesContainer");
   if (container) container.after(panel);
   else doc.body.prepend(panel);
@@ -420,8 +496,8 @@ export function showFailureDetail(doc, detail) {
 
 /**
  * The kind of a failure on a Stripe journey (a checkout or the subscription page) and its next step.
- * A billing route answers JSON; the site's firewall answers a blocked request with an HTML page.
- * @param {{status?: number, reason?: string, html?: boolean, requestId?: string}} error - the client's error for the answer
+ * The request layer gives a request that the site's firewall blocked a code of its own.
+ * @param {{status?: number, reason?: string, requestId?: string}} error - the client's error for the answer
  * @returns {{kind: string, service: string, cause: string, next: {label: string, href: string}|null, requestId?: string}}
  */
 export function classifyStripeFailure(error) {
@@ -438,7 +514,7 @@ export function classifyStripeFailure(error) {
   if (status === 401) {
     return yourCredentials("submit", siteText("widget.failure-sign-in-expired", "Your sign-in has expired."), signInNext());
   }
-  if (status === 403 && error.html) {
+  if (isFirewallBlock(error)) {
     return {
       kind: FAILURE_KINDS.blocked,
       service: "submit",

@@ -394,6 +394,7 @@ test.describe("the period the VAT boxes were filled for", () => {
     await openVatForm(page, { language: "cy" });
     await enterPeriod(page, JANUARY_TO_MARCH);
     await loadOwnCsv(page);
+    await expect(page.locator("#vatDueSales")).toHaveValue("1,200.50");
     await enterPeriod(page, OCTOBER_TO_DECEMBER);
     await expect(page.locator("#vatLoadedLine")).toContainText("1 Ionawr 2026 hyd at 31 Mawrth 2026");
     await expect(page.locator("#vatLoadedLine")).toContainText("1 Hydref 2025 hyd at 31 Rhagfyr 2025");
@@ -475,7 +476,7 @@ test.describe("the reason a file or a link filled nothing", () => {
     await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.march);
     await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from brickwork.zip.");
     await expect(page.locator("#booksImportStatus")).toBeVisible();
-    await expect(page.locator("#booksImportStatus")).toContainText("could not be used");
+    await expect(page.locator("#booksImportStatus")).toContainText("Open the whole link again");
     await expect(page.locator("#vatChangeSourceButton")).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#handoffArrival")).toContainText("The figures sent to this form filled nothing.");
 
@@ -524,5 +525,23 @@ for (const width of [390, 320]) {
     await loadOwnCsv(page);
     await expect(page.locator("#vatChangeSourceButton")).toBeFocused();
     await expect(page.locator("#vatChangeSourceButton")).toBeInViewport({ ratio: 1 });
+
+    // The cookie banner lies over the foot of the screen, and the button is under it until the page scrolls.
+    await page.evaluate(() => {
+      const banner = Object.assign(document.createElement("div"), { id: "consent-banner" });
+      banner.style.cssText = "position:fixed;left:0;right:0;bottom:0;height:220px;background:#fff;z-index:9";
+      document.body.append(banner);
+      document.documentElement.style.setProperty("--consent-banner-height", "220px");
+      document.getElementById("vatChangeSourceButton").click();
+      document.getElementById("booksImportChoose").focus({ preventScroll: true });
+      const button = document.getElementById("vatChangeSourceButton");
+      window.scrollBy({ top: button.getBoundingClientRect().bottom - (window.innerHeight - 10), behavior: "instant" });
+      const fill = window.booksImport.vatFillSource();
+      window.booksImport.restoreVatFill(fill, {});
+    });
+    await expect(page.locator("#vatChangeSourceButton")).toBeFocused();
+    const places = () =>
+      page.evaluate(() => ["vatChangeSourceButton", "consent-banner"].map((id) => document.getElementById(id).getBoundingClientRect()));
+    await expect.poll(async () => places().then(([button, banner]) => button.bottom <= banner.top && button.top >= 0)).toBe(true);
   });
 }

@@ -154,6 +154,13 @@ export async function readVatSource(bundle, bytes, fileName) {
   return flatRate ? { flatRate } : bundle.readBookSource(bytes, fileName);
 }
 
+// The DIYA-GL product name of the person's spreadsheet, or undefined for a DIYA-GL book. The refused records of the VAT Flat
+// Rate Scheme have no book, and their VAT workbook's name is the product's.
+function spreadsheetProductOf({ flatRate, kind, book }) {
+  if (flatRate) return flatRate.workbook === "Vatreturns.xlsx" ? "Company" : "SelfEmployed";
+  return SPREADSHEET_SOURCE_KINDS.has(kind) ? book.entityInformation?.["diya-gl:product"] : undefined;
+}
+
 /**
  * Fills the boxes from a book the card read, for the period end on the form.
  * @returns {Promise<{message: string, fillSource: object, product?: string}>} product: the book's DIYA-GL product name
@@ -162,10 +169,13 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
   const periodEnd = page.fieldValue("periodEnd");
   const periodStart = page.fieldValue("periodStart");
   const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
-  if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, periodEnd));
+  const spreadsheetProduct = spreadsheetProductOf(source);
+  // The page shows the picture of the spreadsheet that the message is about.
+  const refusal = (message) => Object.assign(page.refusal(message), { spreadsheetProduct });
+  if (flatRate) throw refusal(bundle.flatRateRefusal(flatRate, periodEnd));
   if (!periodEnd) {
     const covered = await vatPeriodsCovered(bundle, source.book, source.lines);
-    throw page.refusal(
+    throw refusal(
       siteText("vat.books-choose-period", "Choose the VAT period first and the boxes fill from {file}.", { file: fileName }) +
         coveredSentence(covered),
     );
@@ -175,7 +185,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
     derived = await bundle.deriveVatReturn(source.book, source.lines, { periodEnd, ...(periodStart ? { periodStart } : {}) });
   } catch (error) {
     const covered = error.message.includes("it answers periods ending") ? "" : await vatPeriodsCovered(bundle, source.book, source.lines);
-    throw page.refusal(
+    throw refusal(
       `${page.withoutFinalStop(refusalText(error.message))}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
     );
   }

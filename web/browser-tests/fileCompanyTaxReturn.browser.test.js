@@ -16,12 +16,7 @@ import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
-import {
-  buildCtReturnDocuments,
-  buildLongPeriodReturnDocuments,
-  extractAndValidateCtReturnParameters,
-} from "@app/services/hmrcCtReturnRequest.js";
-import { fillRegisteredOffice } from "@app/services/registeredOfficeFill.js";
+import { extractAndValidateCtReturnParameters } from "@app/services/hmrcCtReturnRequest.js";
 import {
   ACCOUNTS_TEXT_FIELDS,
   CT600_FORM_FIELDS,
@@ -31,105 +26,27 @@ import {
   noteId,
 } from "../public/lib/ct600-fields.js";
 import { PEOPLE, registerCompany } from "@app/http-simulator/fixtures/register.js";
-const USER_EMAIL = PEOPLE.samPatel.email;
+import {
+  PAGE_URL,
+  PUBLIC_ROOT,
+  LOAN_BOOK_DIRECTORY,
+  previewAnswer,
+  ACCEPTED_RETURN,
+  ESTABLISHED_PROFILE,
+  FIRST_ACCOUNTS_PROFILE,
+  zippedPrecisionCodeBook,
+  serveRealSite,
+  openForm,
+  dropBook,
+  completeTheAnswersTheBookLeaves,
+  savedDraft,
+} from "./companyTaxReturnForm.js";
+
 const DIRECTOR = `${PEOPLE.samPatel.forename} ${PEOPLE.samPatel.surname}`;
 const PRACTICE_NAME = registerCompany("00000009").name;
 const OTHER_COMPANY_NUMBER = registerCompany("00000003").number;
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
-
-const PAGE_URL = "http://localhost:3000/companies-house/fileCompanyTaxReturn.html";
-const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
-const BOOK_DIRECTORY = path.join(process.cwd(), "fixtures/diya-gl/precision-code-ltd");
-const LOAN_BOOK_DIRECTORY = path.join(process.cwd(), "fixtures/diya-gl/precision-code-ltd-loan");
-const CONTENT_TYPES = {
-  ".html": "text/html",
-  ".js": "application/javascript",
-  ".css": "text/css",
-  ".toml": "text/x-toml",
-  ".txt": "text/plain",
-  ".json": "application/json",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-};
-// The preview route's answer, built by the route's own code from the form's request, so the review's
-// rows, CT600 boxes and computation lines all come from the same figures.
-async function previewAnswer(request, profile) {
-  const errors = [];
-  const returnRequest = extractAndValidateCtReturnParameters({ body: JSON.stringify(request) }, errors, {
-    requireGatewayCredentials: false,
-    requireReviewedBoxes: false,
-    requireLongPeriod: false,
-  });
-  if (errors.length === 0) await fillRegisteredOffice(returnRequest.accounts, errors, { readProfile: async () => ({ profile }) });
-  if (errors.length > 0) return { status: 400, body: { message: errors.join(", ") } };
-  if (returnRequest.figures.accountingPeriods !== undefined) {
-    const parts = buildLongPeriodReturnDocuments(returnRequest);
-    return {
-      status: 200,
-      body: {
-        periodOfAccount: { periodStart: returnRequest.figures.periodStart, periodEnd: returnRequest.figures.periodEnd },
-        accountsIxbrl: parts[0].accountsIxbrl,
-        returns: parts.map((part) => ({
-          part: part.part,
-          periodStart: part.periodStart,
-          periodEnd: part.periodEnd,
-          ct600Xml: part.irEnvelopeXml,
-          computationsIxbrl: part.computationsIxbrl,
-          boxes: part.boxes,
-          ct600a: part.ct600a,
-          computationLines: part.computationLines,
-          losses: part.losses,
-          carryBack: part.carryBack,
-          worked: part.worked,
-          taxDueDate: part.taxDueDate,
-          returnDueDate: part.returnDueDate,
-        })),
-      },
-    };
-  }
-  const documents = buildCtReturnDocuments(returnRequest);
-  return {
-    status: 200,
-    body: {
-      ct600Xml: documents.irEnvelopeXml,
-      computationsIxbrl: documents.computationsIxbrl,
-      accountsIxbrl: documents.accountsIxbrl,
-      boxes: documents.boxes,
-      ct600a: documents.ct600a,
-      computationLines: documents.computationLines,
-      losses: documents.losses,
-      carryBack: documents.carryBack,
-      worked: documents.worked,
-    },
-  };
-}
-
-const ACCEPTED_RETURN = {
-  statusCode: "ACCEPT",
-  correlationId: "ABCDEF0123456789",
-  irmark: "RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S",
-  irmarkReceipt: "RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S",
-  receiptId: "2026-10-24T11:30:00.000Z-ABCDEF0123456789",
-};
-
-// The company profiles the lookup answers: by default a company with accounts on the register, and
-// one whose first accounts start on the precision-code-ltd book's period start.
-const REGISTERED_OFFICE = { addressLine1: "123 High Street", cityOrTown: "Manchester", postalCode: "M1 1AA", country: "England" };
-const ESTABLISHED_PROFILE = {
-  companyNumber: "00000007",
-  companyName: "Precision Code Ltd",
-  dateOfCreation: "2019-04-01",
-  accountsLastPeriodEnd: "2025-03-31",
-  registeredOffice: REGISTERED_OFFICE,
-};
-const FIRST_ACCOUNTS_PROFILE = {
-  companyNumber: "00000007",
-  companyName: "Precision Code Ltd",
-  dateOfCreation: "2025-04-01",
-  registeredOffice: REGISTERED_OFFICE,
-};
 
 const OPTIONAL_CREDITOR_LINES = ["BankLoansOverdrafts", "TaxationSocialSecurity", "BankLoansAfterOneYear"];
 
@@ -212,138 +129,6 @@ test.describe("File Company Tax Return page", () => {
 });
 
 test.describe("File Company Tax Return entry form", () => {
-  async function zippedPrecisionCodeBook(directory = BOOK_DIRECTORY) {
-    const zip = new JSZip();
-    zip.file("book.toml", fs.readFileSync(path.join(directory, "book.toml")));
-    zip.file("lines.jsonl", fs.readFileSync(path.join(directory, "lines.jsonl")));
-    return zip.generateAsync({ type: "nodebuffer" });
-  }
-
-  async function serveRealSite(page, previewRequests = [], submission = { requests: [], status: 409, body: {} }, practice = {}) {
-    await page.addInitScript((email) => {
-      try {
-        localStorage.setItem("consent.analytics", "declined");
-        localStorage.setItem("cognitoIdToken", "mock-id-token");
-        localStorage.setItem("userInfo", JSON.stringify({ sub: "user1", email }));
-      } catch {
-        // storage can be blocked; the page then asks for sign-in
-      }
-    }, USER_EMAIL);
-    await page.route("**/*", async (route) => {
-      const url = new URL(route.request().url());
-      if (url.hostname !== "localhost") {
-        await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
-        return;
-      }
-      if (url.pathname === "/submit.environment-name.txt") {
-        await route.fulfill({ status: 200, contentType: "text/plain", body: "ci" });
-        return;
-      }
-      if (url.pathname === "/api/v1/bundle") {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            bundles: [{ bundleId: "resident-ltd", allocated: true, ...(practice.synthetic ? { qualifiers: { synthetic: true } } : {}) }],
-            tokensRemaining: 0,
-          }),
-        });
-        return;
-      }
-      if (url.pathname === "/api/v1/practice/clients" && practice.clientsStatus) {
-        await route.fulfill({
-          status: practice.clientsStatus,
-          contentType: "application/json",
-          body: JSON.stringify(practice.clientsBody ?? {}),
-        });
-        return;
-      }
-      if (url.pathname === "/api/v1/diya-gl" && practice.books) {
-        practice.requested?.push(url.pathname + url.search);
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ books: practice.books }) });
-        return;
-      }
-      if (url.pathname.startsWith("/api/v1/diya-gl/") && practice.zipBase64) {
-        practice.requested?.push(url.pathname + url.search);
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ zipBase64: practice.zipBase64 }) });
-        return;
-      }
-      if (url.pathname === "/api/v1/companies-house/company/00000007") {
-        const body = submission.profile ?? ESTABLISHED_PROFILE;
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
-        return;
-      }
-      if (url.pathname === "/api/v1/hmrc/ct/return/preview" && submission.previewBody) {
-        previewRequests.push(JSON.parse(route.request().postData()));
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(submission.previewBody) });
-        return;
-      }
-      if (url.pathname === "/api/v1/hmrc/ct/return/preview") {
-        const request = JSON.parse(route.request().postData());
-        previewRequests.push(request);
-        const { status, body } = await previewAnswer(request, submission.profile ?? ESTABLISHED_PROFILE);
-        await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
-        return;
-      }
-      if (url.pathname === "/api/v1/hmrc/ct/return" && route.request().method() === "POST") {
-        const body = JSON.parse(route.request().postData());
-        submission.requests.push(body);
-        submission.headers?.push(route.request().headers());
-        const reply = submission.reply?.(body) ?? { status: submission.status, body: submission.body };
-        await route.fulfill({
-          status: reply.status,
-          contentType: "application/json",
-          headers: reply.headers,
-          body: JSON.stringify(reply.body),
-        });
-        return;
-      }
-      if (url.pathname === "/api/v1/hmrc/receipt" && submission.receiptList) {
-        submission.receiptListSearches = [...(submission.receiptListSearches ?? []), url.search];
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ receipts: submission.receiptList }) });
-        return;
-      }
-      if (url.pathname.startsWith("/api/v1/hmrc/receipt/") && (submission.receipt || submission.receiptsByName)) {
-        const name = decodeURIComponent(url.pathname.split("/").pop());
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify(submission.receiptsByName?.[name] ?? submission.receipt),
-        });
-        return;
-      }
-      if (
-        url.pathname.startsWith("/api/v1/hmrc/ct/return/") &&
-        route.request().method() === "GET" &&
-        (submission.poll || submission.pollBody)
-      ) {
-        const polled = submission.poll?.(url.pathname.split("/").pop()) ?? submission.pollBody;
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(polled) });
-        return;
-      }
-      if (url.pathname.startsWith("/api/")) {
-        await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
-        return;
-      }
-      const pathname = decodeURIComponent(url.pathname);
-      const filePath = path.join(PUBLIC_ROOT, pathname);
-      if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-        const body = fs.readFileSync(filePath);
-        await route.fulfill({ status: 200, contentType: CONTENT_TYPES[path.extname(filePath)] || "application/octet-stream", body });
-      } else {
-        await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
-      }
-    });
-  }
-
-  async function openForm(page, previewRequests, submission) {
-    await serveRealSite(page, previewRequests, submission);
-    await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
-    await page.locator("#companyNumber").fill("00000007");
-    await page.locator("#companyLookupBtn").click();
-    await expect(page.locator("#formView")).toBeVisible();
-  }
-
   test("a standard wording choice replaces another standard wording and never the person's own text", async ({ page }) => {
     await openForm(page);
     const status = page.locator("#declarantStatus");
@@ -359,33 +144,6 @@ test.describe("File Company Tax Return entry form", () => {
       "This box has your own text. Clear it to use standard wording.",
     );
   });
-
-  // The precision-code-ltd book is a micro-entity by size, so the card opens the form on the
-  // micro-entity accounts; most tests file the small company accounts the same book also gives.
-  async function dropBook(page, { regime = "small", directory = BOOK_DIRECTORY } = {}) {
-    await page.locator("#booksImportFile").setInputFiles({
-      name: "precision-code.diya-gl.zip",
-      mimeType: "application/zip",
-      buffer: await zippedPrecisionCodeBook(directory),
-    });
-    await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
-    await page.locator(regime === "micro" ? "#regimeMicro" : "#regimeSmall").check();
-  }
-
-  async function completeTheAnswersTheBookLeaves(page, { regime = "small" } = {}) {
-    await page.locator("#utr").fill("8596148860");
-    await page.locator("#directorDateApproved").fill("2026-09-15");
-    for (const id of [
-      "statementSection477Exemption",
-      "statementMembersNotRequiredAudit",
-      "statementDirectorsResponsibilities",
-      regime === "micro" ? "statementMicroEntityProvisions" : "statementSmallCompaniesRegime",
-      "goingConcernBasisYes",
-      "declarationAccepted",
-    ]) {
-      await page.locator(`#${id}`).check();
-    }
-  }
 
   test("states HMRC's status of a return it has not settled in words, never as its code", async ({ page }) => {
     const submission = {
@@ -508,168 +266,6 @@ test.describe("File Company Tax Return entry form", () => {
       expect(accounts).not.toHaveProperty(field);
     }
     expect(submission.requests[0].formValues).toEqual(expect.objectContaining({ utr: expect.any(String) }));
-  });
-
-  async function fileAndFail(page, reply) {
-    const submission = { requests: [], reply: () => reply };
-    await openForm(page, [], submission);
-    await dropBook(page);
-    await completeTheAnswersTheBookLeaves(page);
-    await expect.poll(async () => (await savedDraft(page))?.values?.utr).toBe("8596148860");
-    await page.locator("#previewBtn").click();
-    await expect(page.locator("#previewView")).toBeVisible();
-    await page.locator("#gatewayUserId").fill("gateway-user");
-    await page.locator("#gatewayPassword").fill("gateway-password");
-    await page.locator("#submitReturnBtn").click();
-    return page.locator("#failureDetail");
-  }
-
-  test("a fault in Submit's filing says so in a panel with Help and the request id, and where the answers are", async ({ page }) => {
-    const panel = await fileAndFail(page, {
-      status: 500,
-      headers: { "x-request-id": "req-ctn2-500" },
-      body: { message: "Internal server error" },
-    });
-    await expect(panel).toHaveAttribute("data-kind", "submit-fault");
-    await expect(page.locator("#statusMessagesContainer .status-info")).toHaveCount(0);
-    await expect(panel.locator("[data-part=kind]")).toHaveText("This is a fault in Submit, not in your answers or your sign-in.");
-    await expect(panel.locator("[data-part=next] a")).toHaveAttribute("href", "/help.html");
-    await expect(panel.locator("[data-part=next]")).toContainText("req-ctn2-500");
-    await expect(panel.locator("[data-part=answers]")).toHaveText(
-      /^Your answers are still in this form and saved in this browser until \d{1,2} [A-Z][a-z]+ \d{4}\.$/,
-    );
-    await expect(page.locator("#statusMessagesContainer + #failureDetail")).toHaveCount(1);
-  });
-
-  test("HMRC refusing the Government Gateway credentials says what to check, after the server's own words", async ({ page }) => {
-    const body = {
-      message: "HMRC did not acknowledge the Company Tax Return",
-      error: { errors: [{ number: "1046", text: "Authentication Failure" }] },
-    };
-    const panel = await fileAndFail(page, { status: 502, body });
-    await expect(panel).toHaveAttribute("data-kind", "your-credentials");
-    await expect(panel.locator("[data-part=sent]")).toHaveText("HMRC did not acknowledge the Company Tax Return");
-    await expect(panel.locator("[data-part=kind]")).toContainText("Government Gateway user ID or password");
-  });
-
-  test("HMRC's business error lists each error, and the panel stays through a new message and goes on a newer failure or its close button", async ({
-    page,
-  }) => {
-    const body = {
-      message: "HMRC did not acknowledge the Company Tax Return",
-      error: { errors: [{ number: "3001", text: "Box 145 must not be negative" }] },
-    };
-    const panel = await fileAndFail(page, { status: 502, body });
-    await expect(panel).toHaveAttribute("data-kind", "business-error");
-    await expect(panel.locator("[data-part=errors] li")).toHaveText(["Box 145 must not be negative"]);
-    await page.evaluate(() => window.showStatus("Still checking", "info"));
-    await expect(panel).toBeVisible();
-    await page.locator("#submitReturnBtn").click();
-    await expect(page.locator("#failureDetail")).toHaveCount(1);
-    await page.locator("#failureDetail .failure-detail__close").click();
-    await expect(page.locator("#failureDetail")).toHaveCount(0);
-  });
-
-  test("Companies House refusing Submit's presenter account on a joint filing says nothing reached either service and the fault is not the person's", async ({
-    page,
-  }) => {
-    await openForm(page, [], { requests: [], status: 200, body: {} });
-    await page.route("**/api/v1/companies-house/accounts", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        body: JSON.stringify({
-          message: "Companies House rejected the accounts submission envelope",
-          error: { submissionNumber: "00001A", errors: [{ number: 5003, text: "Unknown presenter account" }] },
-        }),
-      }),
-    );
-    await dropBook(page);
-    await completeTheAnswersTheBookLeaves(page);
-    await page.locator("#sendToBoth").check();
-    await page.locator("#previewBtn").click();
-    await expect(page.locator("#previewView")).toBeVisible();
-    await page.locator("#companyAuthCode").fill("ABC123");
-    await page.locator("#gatewayUserId").fill("gateway-user");
-    await page.locator("#gatewayPassword").fill("gateway-password");
-    await page.locator("#submitReturnBtn").click();
-    const panel = page.locator("#failureDetail");
-    await expect(panel).toHaveAttribute("data-kind", "submit-credentials");
-    await expect(panel.locator("[data-part=sent]")).toHaveText(
-      "The accounts did not reach Companies House, and the return was not sent to HMRC.",
-    );
-    await expect(panel.locator("[data-part=kind]")).toHaveText(
-      "Companies House refused Submit's own credentials. Nothing is wrong with your account. Try again later.",
-    );
-  });
-
-  test("HMRC's error on a return sent while Companies House holds the accounts names both parts, and takes HMRC's class", async ({
-    page,
-  }) => {
-    const submission = {
-      requests: [],
-      status: 502,
-      body: {
-        message: "HMRC did not acknowledge the Company Tax Return",
-        error: { errors: [{ number: "3001", text: "Box 145 must not be negative" }] },
-      },
-    };
-    await openForm(page, [], submission);
-    await page.route("**/api/v1/companies-house/accounts", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ submissionNumber: "00001A", pollIntervalSeconds: 0 }),
-      }),
-    );
-    await page.route("**/api/v1/companies-house/accounts/00001A", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ statusCode: "PENDING", submissionNumber: "00001A", rejections: [] }),
-      }),
-    );
-    await dropBook(page);
-    await completeTheAnswersTheBookLeaves(page);
-    await page.locator("#sendToBoth").check();
-    await page.locator("#previewBtn").click();
-    await expect(page.locator("#previewView")).toBeVisible();
-    await page.locator("#companyAuthCode").fill("ABC123");
-    await page.locator("#gatewayUserId").fill("gateway-user");
-    await page.locator("#gatewayPassword").fill("gateway-password");
-    await page.locator("#submitReturnBtn").click();
-    await expect(page.locator("#sendCtNowBtn")).toBeVisible({ timeout: 30_000 });
-    await page.locator("#sendCtNowBtn").click();
-    const panel = page.locator("#failureDetail");
-    await expect(panel).toHaveAttribute("data-kind", "business-error");
-    await expect(panel.locator("[data-part=sent]")).toHaveText(
-      "Companies House has the accounts (submission 00001A) and has not decided on them. HMRC did not acknowledge the Company Tax Return",
-    );
-    await expect(panel.locator("[data-part=kind]")).toHaveText(
-      "HMRC answered with this error. Correct the answer it names and send again.",
-    );
-    await expect(panel.locator("[data-part=errors] li")).toHaveText(["Box 145 must not be negative"]);
-  });
-
-  test("a preview that fails says nothing was sent", async ({ page }) => {
-    await openForm(page);
-    await dropBook(page);
-    await completeTheAnswersTheBookLeaves(page);
-    await page.route("**/api/v1/hmrc/ct/return/preview", (route) =>
-      route.fulfill({
-        status: 500,
-        contentType: "application/json",
-        headers: { "x-request-id": "req-preview" },
-        body: JSON.stringify({ message: "Internal server error" }),
-      }),
-    );
-    await page.locator("#previewBtn").click();
-    const panel = page.locator("#failureDetail");
-    await expect(panel.locator("[data-part=sent]")).toHaveText(
-      "Nothing was sent to HMRC or Companies House. The review is built before anything is sent.",
-    );
-    await expect(panel).toHaveAttribute("data-kind", "submit-fault");
-    await expect(panel.locator("[data-part=next]")).toContainText("req-preview");
   });
 
   test("the preview, the send and HMRC's check each say what they are doing, in order, one stage at a time, and no stage outlives the answer", async ({
@@ -1409,23 +1005,6 @@ test.describe("File Company Tax Return entry form", () => {
     expect(new URL(page.url()).hash).toBe("#review");
   });
 
-  test("a return that HMRC already has, or that is on its way, says so and never that it was not sent", async ({ page }) => {
-    const submission = { requests: [], status: 409, body: { message: "Already with HMRC", code: "CT_RETURN_IN_PROGRESS" } };
-    await openForm(page, [], submission);
-    await dropBook(page);
-    await completeTheAnswersTheBookLeaves(page);
-    await page.locator("#previewBtn").click();
-    await expect(page.locator("#previewView")).toBeVisible();
-    await page.locator("#gatewayUserId").fill("gateway-user");
-    await page.locator("#gatewayPassword").fill("gateway-password");
-    await page.locator("#submitReturnBtn").click();
-
-    const words = "HMRC already has a Company Tax Return for this company and period, or it is on its way.";
-    await expect(page.locator("#statusMessagesContainer")).toContainText(words);
-    await expect(page.locator("#failureDetail")).toContainText(words);
-    await expect(page.locator("#failureDetail")).not.toContainText("refused before anything was sent");
-  });
-
   // The receipt of an accepted filing carries the answers it was made from: the form of a
   // filled book, read back from the page the way the page reads it to send.
   const AMEND_RECEIPT_NAME = "2026-10-24T11:30:00.000Z-ABCDEF0123456789.json";
@@ -1567,12 +1146,6 @@ test.describe("File Company Tax Return entry form", () => {
     await page.locator("#submitReturnBtn").click();
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return", { timeout: 30_000 });
     return { submission, accountsPosts };
-  }
-
-  const DRAFT_KEY = "formDraft.ct600.user1.00000007";
-
-  async function savedDraft(page) {
-    return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), DRAFT_KEY);
   }
 
   async function lookUpAgain(page) {

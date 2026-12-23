@@ -15,7 +15,7 @@ const COMPANIES_HOUSE_NOT_ANSWERING = new Set([502, 503, 504]);
 
 /**
  * The page's sentence for a failed company lookup.
- * @param {{status?: number}} error - the lookup client's error, with the route's status when it answered
+ * @param {{status?: number, body?: object}} error - the lookup client's error, with the route's status when it answered
  * @param {string} companyNumber - the number looked up
  * @returns {string}
  */
@@ -32,6 +32,9 @@ export function companyLookupFailureText(error, companyNumber) {
     return siteText("ch.lookup.not-a-number", "That is not a company number. A company number is 8 characters, for example 00000001.");
   }
   if (status === 401) return siteText("widget.failure-sign-in-expired", "Your sign-in has expired.");
+  if (error?.body?.code === "REQUEST_BLOCKED") {
+    return siteText("widget.failure-firewall", "The site refused this request because of its size or its content.");
+  }
   if (status === 403) return siteText("widget.failure-no-bundle", "Your account has no bundle that allows this.");
   if (status === 429) {
     return siteText("ch.lookup.too-many", "Too many Companies House lookups just now. Try again in a few minutes.");

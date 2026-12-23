@@ -227,6 +227,10 @@ async function runRequest(request, hmrcGrantId) {
           sending: siteText("itsa-fp-details.narrate-sending", "Sending the property to HMRC..."),
           notSent: siteText("itsa-fp-details.failure-not-sent", "HMRC has not got the property."),
           answers: siteText("ct.failure-answers-in-form", "Your answers are still in this form."),
+          noReceipt: siteText(
+            "itsa-fp-details.no-receipt",
+            "A property has no receipt. Load your properties again: the list shows it when HMRC has it.",
+          ),
         },
         () => saveProperty(request, hmrcGrantId),
       );

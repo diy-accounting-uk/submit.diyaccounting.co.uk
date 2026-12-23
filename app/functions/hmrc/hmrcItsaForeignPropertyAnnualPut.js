@@ -26,6 +26,7 @@ import {
 import { validateEnv } from "../../lib/env.js";
 import { isRetriedByQueue, processSqsRecords, workerFailureOf } from "../../lib/sqsWorkerHelper.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { refuseOversizedBody } from "../../lib/requestBodyLimit.js";
 import {
   UnauthorizedTokenError,
   validateHmrcAccessToken,
@@ -351,6 +352,8 @@ export async function ingestHandler(event) {
   ]);
 
   const { request, requestId, traceparent, correlationId } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return oversized;
 
   const asyncRequestsTableName = process.env.HMRC_ITSA_FOREIGN_PROPERTY_ANNUAL_PUT_ASYNC_REQUESTS_TABLE_NAME;
   const sqsQueueUrl = process.env.SQS_QUEUE_URL;

@@ -1330,11 +1330,11 @@
     // The page opens a closed card first (options.onNothingFilled): a screen reader reads a line that shows before its text.
     // After a file is chosen or dropped the line comes onto the screen, because it stands under the page's picture. A
     // change of period says it too, and there the reader stays at the date.
-    async function sayNothingFilled(message, { bringIntoView = false } = {}) {
+    async function sayNothingFilled(message, { bringIntoView = false, spreadsheetProduct } = {}) {
       const said = ++statusSaid;
       statusLine.dataset.nothingFilled = "true";
       if (options.onNothingFilled) {
-        await options.onNothingFilled();
+        await options.onNothingFilled(spreadsheetProduct);
         await new Promise((resolve) => setTimeout(resolve, 100));
         if (said !== statusSaid) return;
       }
@@ -1386,6 +1386,7 @@
                 file: loaded.fileName,
                 reason: withoutFinalStop(error.message),
               }),
+          { spreadsheetProduct: error.spreadsheetProduct },
         );
       } finally {
         endWork();
@@ -1468,7 +1469,7 @@
                 file: file.name,
                 reason: withoutFinalStop(error.message),
               }),
-          { bringIntoView: true },
+          { bringIntoView: true, spreadsheetProduct: error.spreadsheetProduct },
         );
       } finally {
         fileInput.value = "";
@@ -1498,15 +1499,8 @@
       } catch (error) {
         if (!(error instanceof HandoffProblem)) throw error;
         sessionStorage.removeItem(HANDOFF_KEY);
-        await sayHandoffFilledNothing(
-          siteText(
-            "widget.books-handoff-unusable",
-            "The figures sent from your DIYA-GL book could not be used: {reason}. Nothing filled.",
-            {
-              reason: error.message,
-            },
-          ),
-        );
+        console.warn("The figures of a link could not be used:", error.message);
+        await sayHandoffFilledNothing(error.personText);
         return;
       }
       if (handoff.kind !== kind) return;
@@ -1630,16 +1624,17 @@
       filedReceiptsListed = [];
       if (!takesIxbrl(kind) || !companyNumber) return null;
       try {
-        const { fetchFillingReceipts, filedReceiptLabel, receiptsForForm } = await import("../lib/filed-receipts.js");
-        const receipts = await fetchFillingReceipts(clientId);
+        const reader = await import("../lib/filed-receipts.js");
+        filedReceiptsUse.onclick = () => useFiledReceipt(reader);
+        const receipts = await reader.fetchFillingReceipts(clientId);
         if (request !== filedReceiptsRequest || !receipts) return null;
-        filedReceiptsListed = receiptsForForm(receipts, {
+        filedReceiptsListed = reader.receiptsForForm(receipts, {
           companyNumber,
           periodStart: fieldValue("periodStart"),
           periodEnd: fieldValue("periodEnd"),
         });
         filedReceiptsSelect.append(
-          ...filedReceiptsListed.map((listed) => element("option", { value: listed.name }, filedReceiptLabel(listed))),
+          ...filedReceiptsListed.map((listed) => element("option", { value: listed.name }, reader.filedReceiptLabel(listed))),
         );
         filedReceipts.hidden = filedReceiptsListed.length === 0;
         return receipts;
@@ -1649,12 +1644,11 @@
       }
     }
 
-    async function useFiledReceipt() {
+    async function useFiledReceipt({ filedAccountsDocumentOf, filedBoxesOf, filedReceiptName }) {
       const receipt = filedReceiptsListed.find((listed) => listed.name === filedReceiptsSelect.value);
       if (!receipt || working) return;
       working = true;
       loaded = null;
-      const { filedAccountsDocumentOf, filedBoxesOf, filedReceiptName } = await import("../lib/filed-receipts.js");
       const fileName = filedReceiptName(receipt);
       say(siteText("widget.books-reading", "Reading {file}...", { file: fileName }));
       try {
@@ -1685,7 +1679,7 @@
         say(
           error instanceof Refusal
             ? error.message
-            : siteText("widget.books-filed-failed", "Could not fill from {file}: {reason}.", {
+            : siteText("widget.books-filed-failed", "Could not fill from {file}: {reason}. Choose Fill from this filing to try again.", {
                 file: fileName,
                 reason: withoutFinalStop(error.message),
               }),
@@ -1694,7 +1688,6 @@
         working = false;
       }
     }
-    filedReceiptsUse.addEventListener("click", useFiledReceipt);
     // A period typed after the lookup narrows the list to the filings of that period.
     for (const id of ["periodStart", "periodEnd"]) {
       document.getElementById(id)?.addEventListener("change", () => {

@@ -145,7 +145,7 @@ export async function ingestHandler(event) {
       request,
       headers: { ...responseHeaders },
       message: "This transaction already holds a registered office address change",
-      error: { transactionId: parameters.transactionId },
+      error: { code: "COMPANIES_HOUSE_CHANGE_HELD", transactionId: parameters.transactionId },
     });
   }
 
@@ -154,7 +154,7 @@ export async function ingestHandler(event) {
       request,
       headers: { ...responseHeaders },
       message: "The transaction is closed",
-      error: { transactionId: parameters.transactionId },
+      error: { code: "COMPANIES_HOUSE_TRANSACTION_CLOSED", transactionId: parameters.transactionId },
     });
   }
 

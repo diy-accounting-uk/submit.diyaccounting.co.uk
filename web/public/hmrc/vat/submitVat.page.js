@@ -965,8 +965,7 @@ function displayReceipt(response, filed) {
   if (toggleButtons) receiptDisplay.after(toggleButtons);
   document.getElementById("cancelRequestBtn").style.display = "none";
   // The form that the reader pressed Submit at the foot of is gone, so the screen can stand below the whole receipt.
-  const { top, bottom } = receiptDisplay.querySelector("h3").getBoundingClientRect();
-  if (top < 0 || bottom > window.innerHeight) receiptDisplay.scrollIntoView({ block: "start" });
+  window.handoffArrival.bringIntoView(receiptDisplay.querySelector("h3"), { toStartOf: receiptDisplay });
 }
 
 // Global variables
@@ -1647,7 +1646,10 @@ onDOMReady(() => {
       window.saveFormDraft?.();
     },
     // The card's message says why nothing filled, so the cards open to show it.
-    onNothingFilled: () => vatStatement().then((statement) => statement.openRoutes()),
+    onNothingFilled: (spreadsheetProduct) => {
+      if (spreadsheetProduct) workbookPicture.then((picture) => picture?.showProductOf(spreadsheetProduct));
+      return vatStatement().then((statement) => statement.openRoutes());
+    },
   });
   workbookPicture = import("../../lib/vat-workbook-picture.js")
     .then((picture) =>

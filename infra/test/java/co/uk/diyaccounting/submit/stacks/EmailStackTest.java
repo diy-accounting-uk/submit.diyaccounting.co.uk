@@ -467,9 +467,7 @@ class EmailStackTest {
 
         var put = policyStatementWithSid(template, "PutDmarcNotice");
         assertEquals("events:PutEvents", put.get("Action"));
-        assertEquals(
-                policyStatementWithSid(template, "PutActivityEvents").get("Resource"),
-                put.get("Resource"));
+        assertEquals(policyStatementWithSid(template, "PutActivityEvents").get("Resource"), put.get("Resource"));
     }
 
     @Test

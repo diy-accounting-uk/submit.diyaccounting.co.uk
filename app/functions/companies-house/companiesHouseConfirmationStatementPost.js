@@ -28,6 +28,7 @@ import {
 } from "../../lib/companiesHouseGatewayErrors.js";
 import { validateEnv } from "../../lib/env.js";
 import { registerLambdaRoute } from "../../lib/httpServerToLambdaAdaptor.js";
+import { refuseOversizedBody } from "../../lib/requestBodyLimit.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { applyCodesEntry } from "../../services/companiesHouseCodesEntry.js";
 import {
@@ -278,6 +279,8 @@ async function fileConfirmationStatement(event, lock) {
   validateEnv(["COMPANIES_HOUSE_XMLGW_URI", "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME", "COMPANIES_HOUSE_PACKAGE_REFERENCE"]);
 
   const { request, requestId } = extractRequest(event);
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return oversized;
   const responseHeaders = { "Content-Type": "application/json" };
 
   let userSub;

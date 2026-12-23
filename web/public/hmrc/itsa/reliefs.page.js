@@ -616,7 +616,10 @@ function writeFor(action) {
 async function performWrite(action, hmrcGrantId, answers) {
   const write = writeFor(action);
   const headers = await govClientHeaders();
-  const result = await window.fileWithHmrc({ sending: write.sending, notSent: write.notSent, answers }, () =>
+  const noReceipt = action.type.startsWith("delete-")
+    ? siteText("itsa-reliefs.no-receipt", "A deletion has no receipt. Load the tax year again: what HMRC has deleted is no longer there.")
+    : undefined;
+  const result = await window.fileWithHmrc({ sending: write.sending, notSent: write.notSent, answers, noReceipt }, () =>
     write.call({
       hmrcGrantId,
       govClientHeaders: headers,

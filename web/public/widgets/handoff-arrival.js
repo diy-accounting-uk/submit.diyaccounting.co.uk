@@ -22,7 +22,32 @@
   const TAX_YEAR = /^\d{4}-\d{2}$/;
   const FIGURE_NAME = /^[A-Za-z][A-Za-z0-9]*$/;
 
-  class HandoffProblem extends Error {}
+  // Why a link's figures cannot be used, and what the person does about it. The error's own message names the
+  // fault for the console, in English.
+  const PROBLEM_TEXTS = {
+    "damaged": () =>
+      siteText(
+        "widget.arrival-link-damaged",
+        "The link that opened this form is damaged or not complete. Nothing filled. Open the whole link again, or make a new one in your DIYA-GL book or with your assistant.",
+      ),
+    "not-known": () =>
+      siteText(
+        "widget.arrival-link-not-known",
+        "The link that opened this form holds something that this form does not know. Nothing filled. Make a new link in your DIYA-GL book or with your assistant, and open that one.",
+      ),
+    "other-period": () =>
+      siteText(
+        "widget.arrival-link-other-period",
+        "The link that opened this form names one period, and its figures are for another. Nothing filled. Make a new link for the period that you want to file.",
+      ),
+  };
+
+  class HandoffProblem extends Error {
+    constructor(message, kind = "damaged") {
+      super(message);
+      this.personText = PROBLEM_TEXTS[kind]();
+    }
+  }
 
   // A sample DIYA-GL book's hand-off carries the book's own marker, as the book.toml does.
   const SAMPLE_MARKER = "diya-gl:sample";
@@ -55,7 +80,8 @@
     if (!isPlainObject(value)) throw new HandoffProblem(`${label} is missing`);
     const copy = {};
     Object.entries(value).forEach(([name, figure]) => {
-      if (!isKnownName(name)) throw new HandoffProblem(`${label} names ${JSON.stringify(name.slice(0, 40))}, which the form does not have`);
+      if (!isKnownName(name))
+        throw new HandoffProblem(`${label} names ${JSON.stringify(name.slice(0, 40))}, which the form does not have`, "not-known");
       if (typeof figure !== "number" || !Number.isFinite(figure)) throw new HandoffProblem(`${label} ${name} is not a number`);
       copy[name] = figure;
     });
@@ -124,7 +150,7 @@
       return Object.fromEntries(
         Object.entries(value).map(([name, entry]) => {
           if (!FIGURE_NAME.test(name))
-            throw new HandoffProblem(`${label} name ${JSON.stringify(name.slice(0, 40))}, which is not a figure name`);
+            throw new HandoffProblem(`${label} name ${JSON.stringify(name.slice(0, 40))}, which is not a figure name`, "not-known");
           return [name, requireFiguresTree(entry, label, depth + 1)];
         }),
       );
@@ -139,7 +165,7 @@
     if (!isPlainObject(figures)) throw new HandoffProblem("the figures are missing");
     const copy = requireFiguresTree(figures, "the figures");
     if (copy.periodStart !== periodStart || copy.periodEnd !== periodEnd) {
-      throw new HandoffProblem("the figures are for another period than the link names");
+      throw new HandoffProblem("the figures are for another period than the link names", "other-period");
     }
     required.forEach((path) => {
       const found = path.split(".").reduce((node, name) => (isPlainObject(node) ? node[name] : undefined), copy);
@@ -169,7 +195,7 @@
   function handoffRoute(route) {
     if (route === undefined) return "diya-gl-book";
     if (!HANDOFF_ROUTES.includes(route))
-      throw new HandoffProblem(`the route ${JSON.stringify(String(route).slice(0, 40))} is not one this site knows`);
+      throw new HandoffProblem(`the route ${JSON.stringify(String(route).slice(0, 40))} is not one this site knows`, "not-known");
     return route;
   }
 
@@ -185,7 +211,10 @@
     if (!isPlainObject(parsed)) throw new HandoffProblem("the figures are not an object");
     const parser = HANDOFF_PARSERS[parsed.kind];
     if (!parser)
-      throw new HandoffProblem(`the kind of filing ${JSON.stringify(String(parsed.kind).slice(0, 40))} is not one this site fills`);
+      throw new HandoffProblem(
+        `the kind of filing ${JSON.stringify(String(parsed.kind).slice(0, 40))} is not one this site fills`,
+        "not-known",
+      );
     if (!isPlainObject(parsed.period)) throw new HandoffProblem("the period is missing");
     return {
       kind: parsed.kind,
@@ -341,15 +370,22 @@
     const nextLine = document.createElement("p");
     nextLine.append(next);
     panel.append(line, nextLine);
-    anchor().before(panel);
+    // Before the page's status line, so that a small phone's first screen has it.
+    document.getElementById("mainContent").prepend(panel);
   }
 
-  /** Scrolls to a line that is off the screen, or under the cookie banner, which lies over the foot of it. */
-  function bringIntoView(line) {
+  /**
+   * Scrolls to a line that is off the screen, or under the cookie banner, which lies over the foot of it.
+   * @param {HTMLElement} line
+   * @param {{toStartOf?: HTMLElement}} [options] - the block that the line heads, to show from its start
+   */
+  function bringIntoView(line, { toStartOf } = {}) {
     const { top, bottom, height } = line.getBoundingClientRect();
     const room = window.innerHeight - (document.getElementById("consent-banner")?.offsetHeight ?? 0);
     // The page's scroll padding keeps the banner's height out of the middle. A line taller than the room shows its start.
-    if (top < 0 || bottom > room) line.scrollIntoView({ block: height > room ? "start" : "center" });
+    if (top >= 0 && bottom <= room) return;
+    if (toStartOf) toStartOf.scrollIntoView({ block: "start" });
+    else line.scrollIntoView({ block: height > room ? "start" : "center" });
   }
 
   function linkTo(reasonLine) {

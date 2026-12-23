@@ -956,7 +956,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "The figures sent from your DIYA-GL book could not be used: the VAT figures vatDueSales is not a number. Nothing filled.",
+      "The link that opened this form is damaged or not complete. Nothing filled. Open the whole link again, or make a new one",
     );
     await expect(page.locator("#vatDueSales")).toHaveValue("");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
@@ -995,7 +995,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
 
     await page.goto(VAT_URL + "#books=not%20encoded!", { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#booksImportStatus")).toContainText("The figures sent from your DIYA-GL book could not be used:");
+    await expect(page.locator("#booksImportStatus")).toContainText("The link that opened this form is damaged or not complete.");
     expect(await page.evaluate(() => location.hash)).toBe("");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
   });
@@ -2365,7 +2365,7 @@ test.describe("figures an assistant's link sends to a company's form", () => {
     await arriveWithLink(page, MICRO_URL + toFragment(fragment), answer.companyNumber);
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "The figures sent from your DIYA-GL book could not be used: the figures are for another period than the link names. Nothing filled.",
+      "The link that opened this form names one period, and its figures are for another. Nothing filled. Make a new link for the period that you want to file.",
     );
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
   });

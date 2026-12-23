@@ -16,6 +16,7 @@ import { enforceBundles } from "./bundleManagement.js";
 import { loadCatalogFromRoot, isActivityListedInEnvironment } from "./productCatalog.js";
 import { previewRunsAgainstSandbox } from "../lib/previewFeatures.js";
 import { http403ForbiddenResponse } from "../lib/httpResponseHelper.js";
+import { refuseOversizedBody } from "../lib/requestBodyLimit.js";
 import { http403ForbiddenFromBundleEnforcement } from "./companiesHouseApi.js";
 
 const PRACTICE_ACTIVITY_ID = "practice";
@@ -29,7 +30,7 @@ function practiceListedInEnvironment() {
 
 /**
  * Enforce the bundles of a Company Tax Return route, with the client scope when the request has
- * one. A client request needs the practice licence, a live client row of this practice, and the
+ * one. A body over the form limit is refused first. A client request needs the practice licence, a live client row of this practice, and the
  * `practice` activity listed in this environment.
  *
  * @param {object} event - the Lambda event
@@ -38,6 +39,8 @@ function practiceListedInEnvironment() {
  * @returns {Promise<{userSub: string, client: object|null, bundleIds: string[]}|{refusal: object}>}
  */
 export async function enforceCtBundles(event, request, clientId) {
+  const oversized = refuseOversizedBody(event, request);
+  if (oversized) return { refusal: oversized };
   if (clientId && !practiceListedInEnvironment()) {
     return {
       refusal: http403ForbiddenResponse({

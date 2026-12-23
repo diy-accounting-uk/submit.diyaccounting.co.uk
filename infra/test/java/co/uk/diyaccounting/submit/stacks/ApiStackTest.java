@@ -165,8 +165,12 @@ class ApiStackTest {
 
         template.resourceCountIs("AWS::ApiGatewayV2::Authorizer", 4);
         for (String name : List.of(
-                "CognitoAuthorizer", "BooksCognitoAuthorizer", "BillingCognitoAuthorizer", "AllClientsCognitoAuthorizer")) {
-            assertEquals(List.of(USER_POOL_CLIENT_ID), jwtAudienceOf(template, authorizerLogicalId(template, name)), name);
+                "CognitoAuthorizer",
+                "BooksCognitoAuthorizer",
+                "BillingCognitoAuthorizer",
+                "AllClientsCognitoAuthorizer")) {
+            assertEquals(
+                    List.of(USER_POOL_CLIENT_ID), jwtAudienceOf(template, authorizerLogicalId(template, name)), name);
         }
     }
 

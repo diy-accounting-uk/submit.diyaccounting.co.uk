@@ -107,14 +107,24 @@ export async function ingestHandler(event) {
 
   // A 403 here carries two different meanings on this resource: the transaction is closed, or
   // the company has no registered email address yet (this API changes an existing address, it
-  // does not set the first one). Both map to our 409, with the upstream body passed through so
-  // the page can tell the user which one happened.
+  // does not set the first one). Both map to our 409, with the upstream body passed through, and a
+  // code for a closed transaction, so the page can tell the user which one happened.
   if (chResponse.status === 403) {
+    const isTransactionClosed = chResponse.data?.errors?.some((entry) => entry.error === "transaction-closed");
     return http409ConflictResponse({
       request,
       headers: { ...responseHeaders },
       message: "The transaction is closed, or the company has no registered email address to change",
-      error: { responseBody: chResponse.data },
+      error: { ...(isTransactionClosed ? { code: "COMPANIES_HOUSE_TRANSACTION_CLOSED" } : {}), responseBody: chResponse.data },
+    });
+  }
+
+  if (chResponse.status === 409) {
+    return http409ConflictResponse({
+      request,
+      headers: { ...responseHeaders },
+      message: "This transaction already holds a registered email address change",
+      error: { code: "COMPANIES_HOUSE_CHANGE_HELD", transactionId: parameters.transactionId },
     });
   }
 

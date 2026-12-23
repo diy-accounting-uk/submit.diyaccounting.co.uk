@@ -190,6 +190,11 @@
   margin-bottom: var(--space-3);
 }
 
+/* After a return is sent, the buttons stand under the receipt's card. */
+#receiptDisplay ~ .form-toggle-buttons {
+  margin-top: var(--space-4);
+}
+
 .form-toggle-buttons .secondary-button,
 .form-toggle-buttons .cancel-button {
   margin-left: 0;

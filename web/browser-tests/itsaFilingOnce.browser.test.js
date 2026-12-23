@@ -256,6 +256,41 @@ test.describe("Income Tax filings whose outcome is not known", () => {
     await page.locator("#submitBtn").click();
   }
 
+  const NOT_ANSWERED = { status: 504, body: { message: "Not known", code: "ANSWER_NOT_RECEIVED" } };
+
+  test("an adjustment and a property, which keep no receipt, never send the person to the receipts", async ({ page }) => {
+    const session = grantSession();
+    await openPage(page, "/hmrc/itsa/adjustments.html", {
+      session,
+      answers: {
+        "POST /api/v1/hmrc/itsa/bsas/trigger": { status: 200, body: { calculationId: "c1a2b3d4-0000-4000-8000-000000000001" } },
+        "POST /api/v1/hmrc/itsa/bsas/self-employment/adjust": NOT_ANSWERED,
+      },
+    });
+    await fillIdentity(page);
+    await page.fill("#accountingPeriodStartDate", "2025-04-06");
+    await page.fill("#accountingPeriodEndDate", "2026-04-05");
+    await page.locator("#triggerBtn").click();
+    await page.locator("#zeroAdjustmentsBtn").click({ timeout: 30000 });
+    const panel = page.locator("#failureDetail");
+    await expect(panel).toContainText("An adjustment has no receipt. HMRC takes one adjustment to a summary and refuses a second");
+    await expect(panel).not.toContainText("your receipts");
+
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await openPage(page, "/hmrc/itsa/foreignPropertyDetails.html", {
+      session,
+      answers: { "POST /api/v1/hmrc/itsa/foreign-property/details": NOT_ANSWERED },
+    });
+    await fillIdentity(page, "2026-27");
+    await page.locator("#loadBtn").click();
+    await page.locator("#addPropertyBtn").click();
+    await page.fill("#propertyName", "Flat in Lyon");
+    await page.selectOption("#propertyCountry", "FRA");
+    await page.locator("#savePropertyBtn").click();
+    await expect(panel).toContainText("A property has no receipt. Load your properties again");
+    await expect(panel).not.toContainText("your receipts");
+  });
+
   for (const [name, send, filed, alreadyFiledCode] of [
     ["final declaration", sendDeclaration, "Final declaration filed", "RULE_FINAL_DECLARATION_RECEIVED"],
     ["quarterly update", sendPeriod, "Quarterly update filed", "RULE_DUPLICATE_SUBMISSION"],
@@ -278,7 +313,9 @@ test.describe("Income Tax filings whose outcome is not known", () => {
         await expect(page.locator("#failureDetail")).toContainText(NOT_KNOWN, { timeout: 15000 });
         await expect(page.locator("#failureDetail")).toContainText("HMRC has not answered yet.");
         await expect(page.locator("main")).not.toContainText("HMRC has not got", { useInnerText: true });
-        await expect(page.locator("main")).not.toContainText("Nothing has been sent", { useInnerText: true });
+        for (const wrong of ["Nothing has been sent", "You cannot use this yet"]) {
+          await expect(page.locator("main")).not.toContainText(wrong, { useInnerText: true });
+        }
       });
     }
 
@@ -289,6 +326,9 @@ test.describe("Income Tax filings whose outcome is not known", () => {
 
       await expect(page.locator("#failureDetail")).toContainText(NOT_KNOWN);
       await expect(page.locator("#failureDetail")).toContainText("HMRC has not answered yet.");
+      await expect(page.locator("#failureDetail")).toContainText(
+        "If HMRC takes it after this page stops waiting, your receipts show it. Check your receipts and HMRC's own record",
+      );
       await expect(page.locator("#statusMessagesContainer")).toContainText(NOT_KNOWN);
       await expect(page.locator("main")).not.toContainText(filed, { useInnerText: true });
       await expect(page.locator("main")).not.toContainText("Accepted by HMRC", { useInnerText: true });

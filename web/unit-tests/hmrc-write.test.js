@@ -12,7 +12,8 @@ vi.mock("../public/lib/services/api-client.js", () => ({
 
 import { authorizedFetch } from "../public/lib/services/api-client.js";
 import { showStatus, dismissStatus, narrateStage, endStage } from "../public/lib/utils/dom-utils.js";
-import { fileWithHmrc, hmrcWritePollOptions, putSelfEmploymentAnnual } from "../public/lib/services/hmrc-service.js";
+import { putSelfEmploymentAnnual } from "../public/lib/services/hmrc-service.js";
+import { fileWithHmrc, hmrcWritePollOptions } from "../public/lib/services/hmrc-write.js";
 
 const WORDS = {
   sending: "Sending the annual submission to HMRC...",
