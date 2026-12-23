@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: every row of W1 is built, every filing simulator suite has passed (2121646e9), and kestrel runs the last gate with CT50. Spreadsheets: the joined pages and workbooks are gated and landed (49ad61da8); the look (W7), the walkthrough pages and the manuals' pictures are left.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), building. Submit: every row of W1 is built, every filing simulator suite has passed (2121646e9), and kestrel runs the last gate with CT50. Spreadsheets: everything is on `claude/solstice-w01` (bb8d666f2, then `main`'s dependency update as ee0343c99); jetty runs the last gate, and the push follows.
 
 ## The goal
 
