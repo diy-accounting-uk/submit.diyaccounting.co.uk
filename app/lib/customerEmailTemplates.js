@@ -966,14 +966,28 @@ function dayRange(first, last) {
   return `${text(first, sameMonth ? { day: "numeric" } : dayAndMonth)} to ${end}`;
 }
 
-// Text a stranger wrote, on one line, with each address broken so that no mail client makes it a link.
+// The characters a browser reads as the dot of a host name.
+const HOST_DOTS = "[.\u3002\uFF0E\uFF61\u2024\uFE52]";
+const DOT_INSIDE_A_WORD = new RegExp(`(?<=[^\\s(])${HOST_DOTS}(?=[^\\s])`, "gu");
+
+// A colon inside a word, as in "https:" or "mailto:"; the colons of a time, between digits, stay.
+const COLON_OF_A_SCHEME = /(?<!\d):(?=\S)|:(?=[^\s\d])/g;
+
+// Text a stranger wrote, on one line, with each address broken so that no mail client makes it a link. A
+// host name may hold any script or an emoji, so every dot inside a word is broken, whatever is beside it.
 function unlinkedText(value) {
   return String(value ?? "not given")
     .replace(/[\p{C}\p{Z}]+/gu, " ")
-    .replace(/:\/\//g, "[:]//")
-    .replace(/(?<=[\p{L}\p{N}-])\.(?=[\p{L}\p{N}])/gu, "[.]")
-    .replace(/@/g, "[at]")
+    .replace(COLON_OF_A_SCHEME, "[:]")
+    .replace(/\\(?=\\)/g, "[\\]")
+    .replace(DOT_INSIDE_A_WORD, "[.]")
+    .replace(/[@\uFF20\uFE6B]/g, "[at]")
     .trim();
+}
+
+// An IP address, which the report reader checked: the colons of an IPv6 address stay.
+function unlinkedAddress(address) {
+  return address.replaceAll(".", "[.]");
 }
 
 function counted(count, singular, plural) {
@@ -1004,7 +1018,7 @@ const DMARC_FINDINGS = {
 };
 
 function unknownSender({ servers, serverCount }) {
-  return serverCount === 1 ? servers[0] : `${serverCount} servers`;
+  return serverCount === 1 ? unlinkedAddress(servers[0]) : `${serverCount} servers`;
 }
 
 // A list of names cut to the ones the request carries, with the number it leaves out.
@@ -1020,25 +1034,39 @@ function dmarcFindingRows(finding, { messages, begin, end }) {
   return [
     { label: "Result", value: `${finding.count} of ${counted(messages, "email", "emails")} ${result}, ${days}` },
     { label: "Reported by", value: namesList(reporters, finding.reporterCount) },
-    { label: finding.serverCount === 1 ? "Sending server" : "Sending servers", value: namesList(finding.servers, finding.serverCount) },
+    {
+      label: finding.serverCount === 1 ? "Sending server" : "Sending servers",
+      value: namesList(finding.servers.map(unlinkedAddress), finding.serverCount),
+    },
     { label: "Next step", value: nextStep },
   ];
 }
 
-function unreadableReportRows({ unreadable, unreadableCount, receivedFrom, receivedTo }) {
+function unreadableSenderRows({ from, date, subject, authenticatedDomain, virusVerdict, error, count }, index) {
+  const rows = [
+    { label: `Sender ${index + 1}`, value: unlinkedText(from) },
+    {
+      label: "Sender check",
+      value: authenticatedDomain ? `Amazon SES authenticated ${unlinkedText(authenticatedDomain)}` : "Not authenticated",
+    },
+    { label: "Virus verdict", value: unlinkedText(virusVerdict) },
+    { label: "Date", value: unlinkedText(date) },
+    { label: "Subject", value: unlinkedText(subject) },
+    { label: "Error", value: unlinkedText(error) },
+  ];
+  return count > 1 ? [...rows, { label: "Repeats", value: counted(count - 1, "more email", "more emails") }] : rows;
+}
+
+function unreadableReportRows({ unreadable, unreadableCount, receivedFrom, receivedTo, dailyFile }) {
   if (unreadableCount === 0) return [];
   const days = dayRange(new Date(receivedFrom), new Date(new Date(receivedTo).getTime() - 1));
   const rows = [
     { label: "Not read", value: `${counted(unreadableCount, "report email", "report emails")}, received ${days}` },
-    ...unreadable.flatMap((report, index) => [
-      { label: `Email ${index + 1}, sender`, value: unlinkedText(report.from) },
-      { label: "Date", value: unlinkedText(report.date) },
-      { label: "Subject", value: unlinkedText(report.subject) },
-      { label: "Error", value: unlinkedText(report.error) },
-    ]),
+    ...unreadable.flatMap(unreadableSenderRows),
   ];
-  const unlisted = unreadableCount - unreadable.length;
-  return unlisted > 0 ? [...rows, { label: "Not listed", value: counted(unlisted, "more email", "more emails") }] : rows;
+  const unlisted = unreadableCount - unreadable.reduce((sum, { count }) => sum + count, 0);
+  if (unlisted > 0) rows.push({ label: "Not listed", value: counted(unlisted, "more email", "more emails") });
+  return [...rows, { label: "Every email", value: dailyFile }];
 }
 
 function buildDmarcNotice(data, environmentName) {

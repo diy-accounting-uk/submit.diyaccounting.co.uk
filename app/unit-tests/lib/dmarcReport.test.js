@@ -16,6 +16,7 @@ import {
   reportFromEmail,
   REPORT_EMAIL_MAX_BYTES,
   REPORT_MAX_BYTES,
+  REPORT_MAX_MARKUP,
 } from "@app/lib/dmarcReport.js";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "dmarc-aggregate");
@@ -209,17 +210,42 @@ describe("dmarcReport alert rules", () => {
     expect(totals.ourMailFailing + totals.newPassingSource).toBe(0);
   });
 
-  it("leaves out a report for another domain", async () => {
+  it("lists a report for another domain and counts none of it", async () => {
     const totals = await totalsOf(onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }), { domain: "example.com" }));
     expect(totals.reportsRead).toBe(0);
     expect(totals.newPassingSource).toBe(0);
+    expect(totals.otherDomainReports).toMatchObject([{ reporter: "example.org", reportId: "r-1", domain: "example.com" }]);
   });
 
-  it("counts the same report id from the same reporter once", async () => {
+  it("counts a report that the same sender sent twice once, and says so", async () => {
     const xml = fixture("google-2026-12-03-all-pass.xml");
     const totals = await totalsOf(xml, xml);
     expect(totals.reportsRead).toBe(1);
+    expect(totals.reportsRepeated).toBe(1);
     expect(totals.messages.ses).toBe(19);
+  });
+
+  const googleFailing = (count) =>
+    record({
+      count,
+      policyDkim: "fail",
+      policySpf: "pass",
+      dkim: [{ domain: "diyaccounting.co.uk", selector: "google", result: "fail" }],
+      spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
+    });
+
+  it.each([
+    ["another sender", { senderDomain: "example.net" }],
+    ["the same sender with other rows", { senderDomain: "example.org" }],
+  ])("counts a report whose id %s used before", async (_, { senderDomain }) => {
+    const first = { ...(await parseAggregateReport(onlyRecord(googleFailing(0)))), senderDomain };
+    const second = { ...(await parseAggregateReport(onlyRecord(googleFailing(7)))), senderDomain: "example.org" };
+    expect(evaluateReports([first, second], SENDERS)).toMatchObject({ reportsRead: 2, reportsRepeated: 0, ourMailFailing: 7 });
+  });
+
+  it("counts two different reports that give no id", async () => {
+    const withoutId = (count) => onlyRecord(googleFailing(count)).replace("<report_id>r-1</report_id>", "");
+    expect((await totalsOf(withoutId(1), withoutId(7))).ourMailFailing).toBe(8);
   });
 
   it("names no sender for a row signed by amazonses.com alone", async () => {
@@ -289,14 +315,15 @@ describe("dmarcReport attachments", () => {
     ["seznam.cz!diyaccounting.co.uk!1796256000!1796342399.xml", "text/xml", () => Buffer.from(xml)],
   ])("reads the report from a %s attachment", async (name, contentType, bytesOf) => {
     const email = emailWith(name, contentType, bytesOf());
-    const { xml: read, virusVerdict } = reportFromEmail(Buffer.from(email, "latin1"));
-    expect(virusVerdict).toBe("PASS");
+    const { xml: read, senderDomain } = reportFromEmail(Buffer.from(email, "latin1"));
+    expect(senderDomain).toBe("google.com");
     expect(await parseAggregateReport(read)).toEqual(await parseAggregateReport(xml));
   });
 
   it("reads a message whose whole body is the zip", async () => {
     const email = [
       SES_AUTHENTICATED,
+      "X-SES-Virus-Verdict: PASS",
       "From: noreply-dmarc-support@google.com",
       "Content-Type: application/zip;",
       ' name="google.com!diyaccounting.co.uk!1!2.zip"',
@@ -343,8 +370,52 @@ describe("dmarcReport attachments", () => {
   });
 
   it("refuses a message with no report attachment", async () => {
-    const email = `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hello\r\nContent-Type: text/plain\r\n\r\nhello`;
+    const email = `${SES_AUTHENTICATED}\r\nX-SES-Virus-Verdict: PASS\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hello\r\nContent-Type: text/plain\r\n\r\nhello`;
     expect(() => reportFromEmail(email)).toThrow(/no DMARC report attachment/);
+  });
+
+  it.each(["FAIL", "GRAY", "PROCESSING_FAILED"])("does not open the attachment of an email whose virus verdict is %s", (verdict) => {
+    const email = emailWith("report.zip", "application/zip", Buffer.from("not a zip"), { verdict });
+    expect(() => reportFromEmail(email)).toThrow(/virus verdict/);
+  });
+
+  it("does not look for an attachment below five levels of multipart", () => {
+    const nested = (levels) => {
+      const attachment = `Content-Type: text/xml; name="r.xml"\r\n\r\n${xml}`;
+      const body = Array.from({ length: levels }, (_, i) => levels - i).reduce(
+        (part, level) => `Content-Type: multipart/mixed; boundary="b${level}"\r\n\r\n--b${level}\r\n${part}\r\n--b${level}--`,
+        attachment,
+      );
+      return `${SES_AUTHENTICATED}\r\nX-SES-Virus-Verdict: PASS\r\nFrom: noreply-dmarc-support@google.com\r\n${body}`;
+    };
+    expect(reportFromEmail(nested(5)).name).toBe("r.xml");
+    expect(() => reportFromEmail(nested(6))).toThrow(/no DMARC report attachment/);
+  });
+
+  it.each([
+    ["empty elements", "<a/>"],
+    ["elements with text", "<a>x</a>"],
+    ["attributes", '<a b=""/>'],
+    ["comments", "<!---->"],
+  ])("refuses a small report with more %s than a report has, before the parse", async (_, markup) => {
+    const report = `<feedback>${markup.repeat(REPORT_MAX_MARKUP)}</feedback>`;
+    expect(report.length).toBeLessThan(REPORT_MAX_BYTES);
+    await expect(parseAggregateReport(report)).rejects.toThrow(/tags and attributes/);
+  });
+
+  it.each(["report_metadata", "policy_published"])("refuses XML with no %s", async (element) => {
+    const other = onlyRecord("").replaceAll(element, "other");
+    await expect(parseAggregateReport(other)).rejects.toThrow(/not a DMARC aggregate report/);
+  });
+
+  it("reads a report of 200 records", async () => {
+    const records = record({
+      policyDkim: "pass",
+      policySpf: "pass",
+      dkim: [{ domain: "diyaccounting.co.uk", selector: "google", result: "pass" }],
+      spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
+    }).repeat(200);
+    expect((await totalsOf(onlyRecord(records))).messages.google).toBe(200);
   });
 });
 
@@ -417,9 +488,15 @@ describe("dmarcReport values", () => {
   it.each([
     ["count", "<count>1<", "<count>many<"],
     ["count", "<count>1<", "<count>-1<"],
+    ["count", "<count>1<", "<count>1.5<"],
+    ["count", "<count>1<", "<count>1e999<"],
+    ["count", "<count>1<", "<count>0x10<"],
+    ["count", "<count>1<", "<count>9007199254740992<"],
+    ["count", "<count>1</count>", ""],
     ["begin", "<begin>1<", "<begin><"],
     ["end", "<end>2<", "<end>99999999999999<"],
     ["source_ip", "203.0.113.5", "http://evil.example.net"],
+    ["source_ip", "203.0.113.5", "fe80::1%evil.example.net"],
   ])("refuses a report whose %s is not a value of its kind", async (name, from, to) => {
     expect(valid).toContain(from);
     await expect(parseAggregateReport(valid.replace(from, to))).rejects.toThrow(name);
@@ -437,7 +514,17 @@ describe("reportEmailHeaders", () => {
   });
 
   it("gives nothing for a header the email does not have", () => {
-    expect(reportEmailHeaders("no headers")).toEqual({ from: undefined, date: undefined, subject: undefined });
+    expect(Object.values(reportEmailHeaders("no headers"))).toEqual([undefined, undefined, undefined, undefined, undefined]);
+  });
+
+  it("gives the domain SES authenticated and not the one a display name shows", () => {
+    const email = [
+      "Authentication-Results: amazonses.com; dkim=pass header.i=@example.net;",
+      "X-SES-Virus-Verdict: GRAY",
+      'From: "reports@example.net" <noreply@example.com>',
+    ].join("\r\n");
+    expect(reportEmailHeaders(email)).toMatchObject({ authenticatedDomain: "example.net", virusVerdict: "GRAY" });
+    expect(reportEmailHeaders(email.replace("dkim=pass", "dkim=fail")).authenticatedDomain).toBeUndefined();
   });
 });
 

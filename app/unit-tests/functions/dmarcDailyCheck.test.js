@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 const mockRequestCustomerEmail = vi.fn();
 vi.mock("@app/lib/customerEmailRequest.js", () => ({ requestCustomerEmail: (...args) => mockRequestCustomerEmail(...args) }));
 
-import { NOTICE_MAX_UNREADABLE, readingWindow, runDailyCheck } from "@app/functions/ops/dmarcDailyCheck.js";
-import { REPORT_EMAIL_MAX_BYTES } from "@app/lib/dmarcReport.js";
+import { NOTICE_MAX_SENDERS, readingWindow, runDailyCheck } from "@app/functions/ops/dmarcDailyCheck.js";
+import { REPORT_EMAIL_MAX_BYTES, REPORT_MAX_MARKUP } from "@app/lib/dmarcReport.js";
 
 const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "dmarc-aggregate");
 const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
@@ -40,7 +40,8 @@ function emailWith(xml, { verdict = "PASS", authentication = SES_AUTHENTICATED }
   ].join("\r\n");
 }
 
-// An S3 client double: objects by key with their LastModified, served over two list pages.
+// An S3 client double: objects by key with their LastModified, served over two list pages. An object with
+// an error cannot be read.
 function s3Double(objects) {
   const puts = [];
   const gets = [];
@@ -53,7 +54,7 @@ function s3Double(objects) {
       if (name === "ListObjectsV2Command") {
         const contents = entries
           .filter(([Key]) => Key.startsWith(command.input.Prefix))
-          .map(([Key, { modified }]) => ({ Key, LastModified: modified }));
+          .map(([Key, { modified, body }]) => ({ Key, LastModified: modified, Size: body?.length }));
         if (!command.input.ContinuationToken) {
           return { Contents: contents.slice(0, 1), IsTruncated: contents.length > 1, NextContinuationToken: "page-2" };
         }
@@ -61,7 +62,10 @@ function s3Double(objects) {
       }
       if (name === "GetObjectCommand") {
         gets.push(command.input.Key);
-        const body = Buffer.from(objects[command.input.Key].body, "latin1");
+        const object = objects[command.input.Key];
+        if (object.error) throw new Error(object.error);
+        const last = /^bytes=0-(\d+)$/.exec(command.input.Range)?.[1];
+        const body = Buffer.from(object.body, "latin1").subarray(0, last ? Number(last) + 1 : undefined);
         return { Body: { transformToByteArray: async () => new Uint8Array(body) } };
       }
       if (name === "PutObjectCommand") {
@@ -172,25 +176,27 @@ describe("dmarcDailyCheck", () => {
 
   it("lists an email too large to be a report as unreadable", async () => {
     const s3 = s3Double({
-      "inbound/huge": { modified: new Date(NOW.getTime() - DAY), body: "x".repeat(REPORT_EMAIL_MAX_BYTES + 1) },
+      "inbound/huge": { modified: new Date(NOW.getTime() - DAY), body: `${junkEmail("huge")}${"x".repeat(2 * REPORT_EMAIL_MAX_BYTES)}` },
     });
     const result = await runDailyCheck({ s3Client: s3, now: NOW });
-    expect(result.unreadable).toMatchObject([{ key: "inbound/huge", error: expect.stringMatching(/larger than/) }]);
+    expect(result.unreadable).toMatchObject([{ key: "inbound/huge", subject: "huge", error: expect.stringMatching(/larger than/) }]);
   });
 
-  it("skips an email whose virus verdict is not PASS, and lists an unreadable one", async () => {
+  it("lists an email whose virus verdict is not PASS with its verdict, beside an unreadable one", async () => {
     const s3 = s3Double({
       "inbound/virus": { modified: new Date(NOW.getTime() - DAY), body: emailOf("google-2026-12-03-all-pass.xml", { verdict: "FAIL" }) },
       "inbound/junk": {
         modified: new Date(NOW.getTime() - DAY),
-        body: `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hi\r\n\r\nno attachment`,
+        body: junkEmail("hi"),
       },
     });
     const result = await runDailyCheck({ s3Client: s3, now: NOW });
     expect(result.reportsRead).toBe(0);
     expect(result.unreadable).toMatchObject([
-      { key: "inbound/junk", subject: "hi", error: expect.stringMatching(/no DMARC report attachment/) },
+      { key: "inbound/virus", virusVerdict: "FAIL", error: expect.stringMatching(/virus verdict/) },
+      { key: "inbound/junk", virusVerdict: "PASS", subject: "hi", error: expect.stringMatching(/no DMARC report attachment/) },
     ]);
+    expect(JSON.parse(s3.puts[0].Body).unreadable).toEqual(JSON.parse(JSON.stringify(result.unreadable)));
   });
 
   it("lists a report email whose sender SES did not authenticate as unreadable, and reads none of it", async () => {
@@ -209,21 +215,22 @@ describe("dmarcDailyCheck", () => {
     expect(result.unreadable).toMatchObject([{ key: "inbound/forged", error: expect.stringMatching(/did not authenticate/) }]);
   });
 
-  const junkEmail = (subject) =>
-    `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nDate: Sun, 06 Dec 2026 01:00:00 +0000\r\nSubject: ${subject}\r\n\r\nno attachment`;
+  const junkEmail = (subject, { domain = "google.com", authentication = "pass" } = {}) =>
+    `Authentication-Results: amazonses.com; dkim=${authentication} header.i=@${domain};\r\nX-SES-Virus-Verdict: PASS\r\nFrom: noreply-dmarc-support@${domain}\r\nDate: Sun, 06 Dec 2026 01:00:00 +0000\r\nSubject: ${subject}\r\n\r\nno attachment`;
 
-  it("asks for one operator notice that lists each email it could not read", async () => {
+  it("asks for one operator notice that lists each sender whose email it could not read", async () => {
     const modified = new Date(NOW.getTime() - DAY);
     const s3 = s3Double({
       ...readBefore,
       "inbound/a": { modified, body: emailOf("google-2026-12-03-all-pass.xml") },
       "inbound/b": { modified, body: junkEmail("first") },
       "inbound/c": { modified, body: junkEmail("second") },
+      "inbound/d": { modified, body: junkEmail("third", { domain: "example.net" }) },
     });
     await runDailyCheck({ s3Client: s3, now: NOW });
     expect(mockRequestCustomerEmail).toHaveBeenCalledTimes(1);
     const unread = {
-      from: "noreply-dmarc-support@google.com",
+      virusVerdict: "PASS",
       date: "Sun, 06 Dec 2026 01:00:00 +0000",
       error: expect.stringMatching(/no DMARC report attachment/),
     };
@@ -237,11 +244,12 @@ describe("dmarcDailyCheck", () => {
         end: 1796342399,
         receivedFrom: "2026-12-06T00:00:00.000Z",
         receivedTo: "2026-12-07T00:00:00.000Z",
-        unreadableCount: 2,
+        unreadableCount: 3,
         unreadable: [
-          { ...unread, subject: "first" },
-          { ...unread, subject: "second" },
+          { ...unread, from: "noreply-dmarc-support@google.com", authenticatedDomain: "google.com", subject: "first", count: 2 },
+          { ...unread, from: "noreply-dmarc-support@example.net", authenticatedDomain: "example.net", subject: "third", count: 1 },
         ],
+        dailyFile: "daily/2026-12-07.json in ci-env-dmarc-reports-367191799875",
       },
     });
   });
@@ -254,17 +262,32 @@ describe("dmarcDailyCheck", () => {
     expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
   });
 
-  it("limits the emails a notice lists and gives the full count", async () => {
-    const count = NOTICE_MAX_UNREADABLE + 5;
+  it("limits the senders a notice lists, puts the ones SES authenticated first, and gives the full count", async () => {
+    const count = NOTICE_MAX_SENDERS + 5;
     const modified = new Date(NOW.getTime() - DAY);
     const s3 = s3Double(
-      Object.fromEntries(Array.from({ length: count }, (_, i) => [`inbound/${i}`, { modified, body: junkEmail(`email ${i}`) }])),
+      Object.fromEntries([
+        ...Array.from({ length: count }, (_, i) => [
+          `inbound/a${i}`,
+          { modified, body: junkEmail(`email ${i}`, { domain: `n${i}.example.net`, authentication: "fail" }) },
+        ]),
+        ...Array.from({ length: count }, (_, i) => [
+          `inbound/b${i}`,
+          { modified, body: junkEmail(`email ${i}`, { domain: "example.net" }) },
+        ]),
+        ["inbound/z", { modified, body: junkEmail("real") }],
+      ]),
     );
     const result = await runDailyCheck({ s3Client: s3, now: NOW });
     const { data } = mockRequestCustomerEmail.mock.calls[0][0];
-    expect(data.unreadable).toHaveLength(NOTICE_MAX_UNREADABLE);
-    expect(data.unreadableCount).toBe(count);
-    expect(result.unreadable).toHaveLength(count);
+    expect(data.unreadable).toHaveLength(NOTICE_MAX_SENDERS);
+    expect(data.unreadable.slice(0, 3)).toMatchObject([
+      { authenticatedDomain: "example.net", count },
+      { authenticatedDomain: "google.com", subject: "real", count: 1 },
+      { from: "noreply-dmarc-support@n0.example.net", count: 1 },
+    ]);
+    expect(data.unreadableCount).toBe(2 * count + 1);
+    expect(result.unreadable).toHaveLength(2 * count + 1);
   });
 
   it("fails and leaves no daily file when the notice cannot be requested, so the next run reads the emails again", async () => {
@@ -312,6 +335,72 @@ describe("dmarcDailyCheck", () => {
     await runDailyCheck({ s3Client: s3, now: NOW });
     expect(mockRequestCustomerEmail).toHaveBeenCalledTimes(1);
     expect(mockRequestCustomerEmail.mock.calls[0][0].data).toMatchObject({ findings: [{ kind: "google-failing" }], unreadableCount: 1 });
+  });
+
+  it("reads the rest of the emails when one holds too much markup to parse", async () => {
+    const modified = new Date(NOW.getTime() - DAY);
+    const s3 = s3Double({
+      "inbound/a": { modified, body: emailWith(`<feedback>${"<a/>".repeat(REPORT_MAX_MARKUP)}</feedback>`) },
+      "inbound/b": { modified, body: emailWith(reportOf(failingRecord({ selector: "google" }))) },
+    });
+    const result = await runDailyCheck({ s3Client: s3, now: NOW });
+    expect(result).toMatchObject({ emailsReceived: 2, reportsRead: 1, ourMailFailing: 2, dailyKey: "daily/2026-12-07.json" });
+    expect(result.unreadable).toMatchObject([{ key: "inbound/a", error: expect.stringMatching(/tags and attributes/) }]);
+  });
+
+  describe("with an email that S3 does not give", () => {
+    const modified = new Date(NOW.getTime() - DAY);
+    const objects = {
+      ...readBefore,
+      "inbound/a": { modified, error: "Access Denied" },
+      "inbound/b": { modified, body: emailWith(reportOf(failingRecord({ selector: "google" }))) },
+    };
+    const incompleteFile = "daily/2026-12-07.incomplete.json";
+
+    it("reads the rest, emits the metrics, asks for the notice and writes the file, then fails", async () => {
+      const s3 = s3Double(objects);
+      await expect(runDailyCheck({ s3Client: s3, now: NOW })).rejects.toThrow(incompleteFile);
+      const metrics = emfLines().map((line) => line._aws.CloudWatchMetrics[0].Metrics[0].Name);
+      expect(metrics).toEqual(["OurMailFailing", "NewPassingSource", "ReportsRead"]);
+      expect(emfLines()[0].OurMailFailing).toBe(2);
+      expect(mockRequestCustomerEmail.mock.calls[0][0].data).toMatchObject({
+        findings: [{ kind: "google-failing", count: 2 }],
+        unreadable: [{ error: "S3 did not give the email: Access Denied", count: 1 }],
+        dailyFile: `${incompleteFile} in ci-env-dmarc-reports-367191799875`,
+      });
+      expect(s3.puts.map(({ Key }) => Key)).toEqual([incompleteFile]);
+      expect(JSON.parse(s3.puts[0].Body)).toMatchObject({ reportsRead: 1, unreadable: [{ key: "inbound/a" }] });
+    });
+
+    it("asks for no second notice when a later attempt on the same day fails too", async () => {
+      const s3 = s3Double({ ...objects, [incompleteFile]: { modified: NOW, body: "{}" } });
+      await expect(runDailyCheck({ s3Client: s3, now: NOW })).rejects.toThrow(incompleteFile);
+      expect(mockRequestCustomerEmail).not.toHaveBeenCalled();
+    });
+
+    it("reads that email in the run of the next day", async () => {
+      const s3 = s3Double({
+        ...objects,
+        [incompleteFile]: { modified: NOW, body: "{}" },
+        "inbound/a": { modified, body: emailOf("google-2026-12-03-all-pass.xml") },
+      });
+      await runDailyCheck({ s3Client: s3, now: new Date(NOW.getTime() + DAY) });
+      expect(s3.gets).toEqual(["inbound/a", "inbound/b"]);
+      expect(s3.puts.map(({ Key }) => Key)).toEqual(["daily/2026-12-08.json"]);
+    });
+  });
+
+  it("stops fetching while there is time to report what it read, and leaves the rest to the next run", async () => {
+    const modified = new Date(NOW.getTime() - DAY);
+    const body = emailWith(reportOf(failingRecord({ selector: "google" })));
+    const s3 = s3Double({ "inbound/a": { modified, body }, "inbound/b": { modified, body } });
+    const timeLeft = vi.fn().mockReturnValueOnce(60_000).mockReturnValue(1_000);
+    await expect(runDailyCheck({ s3Client: s3, now: NOW, timeLeft })).rejects.toThrow(/unfetched/);
+    expect(s3.gets).toEqual(["inbound/a"]);
+    expect(JSON.parse(s3.puts[0].Body)).toMatchObject({
+      ourMailFailing: 2,
+      unreadable: [{ key: "inbound/b", error: expect.stringMatching(/no time/) }],
+    });
   });
 
   it("lists a report with a value that is no number as unreadable, and completes the run", async () => {

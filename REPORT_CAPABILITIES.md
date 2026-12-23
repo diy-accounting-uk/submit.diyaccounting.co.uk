@@ -3818,17 +3818,17 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### OPS-218 Read DMARC aggregate reports
 
 - **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a day of reports shows our own mail failing.
-- **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals a run: our mail failing DKIM, a new source that passes, and spoofs. findingsOf groups those rows by sender for the operator notice.
+- **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size and on the markup), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals a run: our mail failing DKIM, a new source that passes, and spoofs. findingsOf groups those rows by sender for the operator notice.
 - **Run:** no command; see Does and Entry
 - **Entry:** `app/lib/dmarcReport.js:evaluateReports`; `app/lib/dmarcReport.js:findingsOf`
-- **Files:** app/lib/dmarcReport.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/fixtures/dmarc-aggregate/
+- **Files:** app/lib/dmarcReport.js, app/lib/dmarcReportProcess.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/lib/dmarcReportProcess.test.js, app/unit-tests/fixtures/dmarc-aggregate/
 - **Keywords:** dmarc, aggregate report, rua, dkim, spf, alignment, spoof, google workspace, amazon ses
 - **Related:** OPS-182, OPS-219
 
 #### OPS-219 Check the day's DMARC reports
 
 - **Use when:** the daily DMARC check needs a change, or a DMARC alarm fired and its daily file must be read.
-- **Does:** dmarcDailyCheck.js runs every morning from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix the UTC day before, and any that no earlier run read, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes daily/<run date>.json with the rows that raise an alarm, the spoof sources and the emails it could not read, among them any whose sender SES did not authenticate. When it finds a failure or could not read an email, it asks for one operator notice with the facts.
+- **Does:** dmarcDailyCheck.js runs every morning from EmailStack's schedule. It reads the DMARC report emails SES wrote to the bucket's inbound/ prefix the UTC day before, and any that no earlier run read, totals them with evaluateReports, emits OurMailFailing, NewPassingSource and ReportsRead in the Submit/Dmarc namespace (zeros too), and writes daily/<run date>.json with the rows that raise an alarm, the spoof sources and each email it could not read, with the virus verdict and the sender SES authenticated. When it finds a failure or could not read an email, it asks for one operator notice with the facts. When S3 does not give an email, or the time runs out, it writes daily/<run date>.incomplete.json in place of that file and fails, and the next run reads the same time again.
 - **Run:** no command; EmailStack's daily schedule invokes it
 - **Entry:** `app/functions/ops/dmarcDailyCheck.js:handler`
 - **Files:** app/functions/ops/dmarcDailyCheck.js, app/unit-tests/functions/dmarcDailyCheck.test.js

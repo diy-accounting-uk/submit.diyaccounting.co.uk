@@ -243,7 +243,8 @@ describe("functions/email/customerEmailSend", () => {
         receivedFrom: "2026-12-20T00:00:00.000Z",
         receivedTo: "2026-12-21T00:00:00.000Z",
         unreadableCount: 1,
-        unreadable: [{ from: "a@example.net", date: "Tue, 15 Dec 2026", subject: "Report", error: "no attachment" }],
+        unreadable: [{ from: "a@example.net", date: "Tue, 15 Dec 2026", subject: "Report", error: "no attachment", count: 1 }],
+        dailyFile: "daily/2026-12-21.json in ci-env-dmarc-reports-111111111111",
       };
       await handler(sqsEvent({ kind: "dmarc-check", hashedSub: "dmarc-check", data }, "dmarc-check"));
       expect(mocks.cognitoSend).not.toHaveBeenCalled();

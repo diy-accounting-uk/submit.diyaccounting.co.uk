@@ -946,9 +946,12 @@ describe("lib/customerEmailTemplates", () => {
       date: "Tue, 15 Dec 2026 01:00:00 +0000",
       subject: "Report Domain: example.com",
       error: "Malformed declaration expecting version",
+      authenticatedDomain: "evil.example.net",
+      virusVerdict: "PASS",
+      count: 1,
     };
     const seconds = (iso) => Date.parse(iso) / 1000;
-    const notice = (unreadable, { unreadableCount = unreadable.length, findings = [], ...rest } = {}) =>
+    const notice = (unreadable, { unreadableCount = unreadable.reduce((sum, { count }) => sum + count, 0), findings = [], ...rest } = {}) =>
       buildOperatorNotice({
         kind: "dmarc-check",
         data: {
@@ -960,17 +963,22 @@ describe("lib/customerEmailTemplates", () => {
           receivedTo: "2026-12-21T00:00:00.000Z",
           unreadableCount,
           unreadable,
+          dailyFile: "daily/2026-12-21.json in prod-env-dmarc-reports-111111111111",
           ...rest,
         },
         hashedSub: "dmarc-check",
         environmentName: "prod",
       });
 
-    test("gives the sender, date, subject and error of each email that could not be read", () => {
+    test("gives the facts of an email that could not be read, and names the daily file", () => {
       const message = notice([unread]);
       expect(message.subject).toBe("DMARC: 1 report email could not be read");
       expect(message.text).toContain("Not read: 1 report email, received 14 to 20 December");
-      expect(message.text).toContain("Email 1, sender: GoDaddy <reports[at]evil[.]example[.]net>");
+      expect(message.text).toContain("Sender 1: GoDaddy <reports[at]evil[.]example[.]net>");
+      expect(message.text).toContain("Sender check: Amazon SES authenticated evil[.]example[.]net");
+      expect(message.text).toContain("Virus verdict: PASS");
+      expect(message.text).toContain("Every email: daily/2026-12-21.json in prod-env-dmarc-reports-111111111111");
+      expect(message.text).not.toContain("Repeats");
       expect(message.text).toContain("Date: Tue, 15 Dec 2026 01:00:00 +0000");
       expect(message.text).toContain("Subject: Report Domain: example[.]com");
       expect(message.text).toContain("Error: Malformed declaration expecting version");
@@ -984,12 +992,53 @@ describe("lib/customerEmailTemplates", () => {
       expect(message.html).not.toContain("evil.example.net");
     });
 
+    test.each([
+      ["a combining accent", "evil\u0301.com/pay"],
+      ["a vowel sign", "\u092e\u093f.com/pay"],
+      ["an emoji", "i\u2764.ws/pay"],
+      ["an emoji with a variation selector", "i\u2764\ufe0f.ws/pay"],
+      ["an underscore", "a_.com/pay"],
+      ["an ideographic full stop", "evil\u3002com/pay"],
+      ["a full-width full stop", "evil\uff0ecom/pay"],
+      ["a half-width full stop", "evil\uff61com/pay"],
+      ["a full-width at sign", "pay\uff20evil.com"],
+      ["a scheme with backslashes", "http:\\\\evil"],
+      ["a scheme with one slash", "http:/evil"],
+      ["a mail scheme", "mailto:pay"],
+      ["a telephone scheme", "tel:0"],
+      ["a file share", "\\\\evil\\share"],
+      ["an IPv4 address", "192.0.2.1/pay"],
+    ])("breaks an address with %s in every field a stranger writes", (_, address) => {
+      const server = { servers: ["192.0.2.1"], serverCount: 1 };
+      const finding = { kind: "unknown-passing", count: 1, reporters: [{ name: address, count: 1 }], reporterCount: 1, ...server };
+      const fields = {
+        from: address,
+        date: address,
+        subject: address,
+        error: address,
+        authenticatedDomain: address,
+        virusVerdict: address,
+      };
+      const message = notice([{ ...fields, count: 1 }], { findings: [finding] });
+      for (const part of [message.subject, message.text, message.html]) expect(part).not.toContain(address);
+      expect(message.text).not.toMatch(/[^\s(][.\u3002\uff0e\uff61](com|ws|0)|[@\uff20]evil|:[/\\]*(evil|pay|0\b)|\\\\evil/);
+    });
+
     test("says how many emails it does not list, and what an email does not give", () => {
-      const message = notice([{ error: "no attachment (.zip, .gz or .xml)" }], { unreadableCount: 3 });
+      const message = notice([{ error: "no attachment (.zip, .gz or .xml)", count: 1 }], { unreadableCount: 3 });
       expect(message.subject).toBe("DMARC: 3 report emails could not be read");
-      expect(message.text).toContain("Email 1, sender: not given");
+      expect(message.text).toContain("Sender 1: not given");
+      expect(message.text).toContain("Sender check: Not authenticated");
+      expect(message.text).toContain("Virus verdict: not given");
       expect(message.text).toContain("Error: no attachment (.zip, .gz or .xml)");
       expect(message.text).toContain("Not listed: 2 more emails");
+    });
+
+    test("lists a sender once with the number of its other emails, and counts them as listed", () => {
+      const message = notice([{ ...unread, count: 25 }]);
+      expect(message.subject).toBe("DMARC: 25 report emails could not be read");
+      expect(message.text).toContain("Repeats: 24 more emails");
+      expect(message.text).not.toContain("Not listed");
     });
 
     const server = { servers: ["203.0.113.41"], serverCount: 1 };
@@ -1011,7 +1060,7 @@ describe("lib/customerEmailTemplates", () => {
         [
           "Result: 12 of 87 emails failed DKIM, 14 to 20 December",
           "Reported by: Yahoo (9), Microsoft (3)",
-          "Sending server: 203.0.113.41",
+          "Sending server: 203[.]0[.]113[.]41",
           "Next step: Check the Google Workspace DKIM record",
           "Environment: prod",
         ].join("\n"),
@@ -1027,14 +1076,14 @@ describe("lib/customerEmailTemplates", () => {
       expect(ses.subject).toBe("DMARC: 1 of our emails failed, sent by Amazon SES");
       expect(ses.text).toContain("Next step: Check the Amazon SES DKIM record");
       const passing = notice([], { findings: [{ kind: "unknown-passing", ...one }] });
-      expect(passing.subject).toBe("DMARC: 1 email passed as ours, sent by 203.0.113.41");
+      expect(passing.subject).toBe("DMARC: 1 email passed as ours, sent by 203[.]0[.]113[.]41");
       expect(passing.text).toContain("Next step: Find out who the sender is, and remove its access if it is not ours");
       const both = notice([], {
         findings: [{ kind: "both-failing", ...one, count: 2, servers: ["203.0.113.41", "2001:db8::1"], serverCount: 2 }],
       });
       expect(both.subject).toBe("DMARC: 2 emails failed SPF and DKIM, sent by 2 servers");
       expect(both.text).toContain("Result: 2 of 87 emails failed both SPF and DKIM, 14 to 20 December");
-      expect(both.text).toContain("Sending servers: 203.0.113.41, 2001:db8::1");
+      expect(both.text).toContain("Sending servers: 203[.]0[.]113[.]41, 2001:db8::1");
       expect(both.text).toContain("Next step: Check whether the sending server is ours");
     });
 
@@ -1052,7 +1101,7 @@ describe("lib/customerEmailTemplates", () => {
       });
       expect(message.text).toContain("failed DKIM, 15 December\n");
       expect(message.text).toContain("Reported by: evil[.]example[.]net (1) and 3 more");
-      expect(message.text).toContain("Sending servers: 203.0.113.41 and 2 more");
+      expect(message.text).toContain("Sending servers: 203[.]0[.]113[.]41 and 2 more");
     });
 
     test("names both months of a time that crosses a month end", () => {

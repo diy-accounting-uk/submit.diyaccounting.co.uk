@@ -3,10 +3,10 @@
 
 // @capability OPS-218 Read DMARC aggregate reports
 // - **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a day of reports shows our own mail failing.
-// - **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals a run: our mail failing DKIM, a new source that passes, and spoofs. findingsOf groups those rows by sender for the operator notice.
+// - **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size and on the markup), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals a run: our mail failing DKIM, a new source that passes, and spoofs. findingsOf groups those rows by sender for the operator notice.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `app/lib/dmarcReport.js:evaluateReports`; `app/lib/dmarcReport.js:findingsOf`
-// - **Files:** app/lib/dmarcReport.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/fixtures/dmarc-aggregate/
+// - **Files:** app/lib/dmarcReport.js, app/lib/dmarcReportProcess.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/lib/dmarcReportProcess.test.js, app/unit-tests/fixtures/dmarc-aggregate/
 // - **Keywords:** dmarc, aggregate report, rua, dkim, spf, alignment, spoof, google workspace, amazon ses
 // - **Related:** OPS-182, OPS-219
 // @end-capability
@@ -18,12 +18,15 @@ import zlib from "node:zlib";
 import { allElements, firstElement, firstElementText, readXmlDocument } from "./xmlDom.js";
 import { unzipFirstEntry } from "./zipMembers.js";
 
-/**
- * The largest a report attachment may inflate to. Parsing a report takes about 350 bytes of memory
- * per byte of XML, so 512 KB peaks near 280 MB in the 512 MB Lambda; our domain's reports are a few
- * kilobytes.
- */
+/** The largest a report attachment may inflate to; our domain's reports are a few kilobytes. */
 export const REPORT_MAX_BYTES = 512 * 1024;
+
+/**
+ * The most tags and attributes a report may hold, counted before the parse, because the parser's memory
+ * and time grow with these and hardly with the bytes. A record takes about 40, so the limit is near 250
+ * records. A report at the limit parses inside the memory limit of dmarcReportProcess.js.
+ */
+export const REPORT_MAX_MARKUP = 10_000;
 
 /** The largest report email read: a base64 attachment of REPORT_MAX_BYTES plus its headers. */
 export const REPORT_EMAIL_MAX_BYTES = 1024 * 1024;
@@ -37,6 +40,8 @@ export const SES_MAIL_FROM_SUBDOMAIN = "bounce";
 // The authserv-id SES writes at the start of the Authentication-Results header it adds on receipt.
 const SES_AUTHSERV_ID = "amazonses.com";
 const ATTACHMENT_NAME = /\.(zip|gz|xml)$/i;
+// How deep a multipart part may sit in others; a report email has one or two levels.
+const MULTIPART_MAX_DEPTH = 5;
 
 // A header block as a map of lower-case names to unfolded values; the first of a repeated name wins.
 function parseHeaders(text) {
@@ -145,16 +150,16 @@ function senderAuthenticated(headers) {
   return results.spf === "pass" && aligned(results.spfDomain, fromDomain);
 }
 
-function findAttachment(text) {
+function findAttachment(text, depth = 0) {
   const { headers, body } = splitHeadersAndBody(text);
   const contentType = headers["content-type"] ?? "";
   if (/^multipart\//i.test(contentType)) {
     const boundary = headerParameter(contentType, "boundary");
-    if (!boundary) return undefined;
+    if (!boundary || depth >= MULTIPART_MAX_DEPTH) return undefined;
     const parts = body.split(`--${boundary}`).slice(1);
     for (const part of parts) {
       if (part.startsWith("--")) break;
-      const found = findAttachment(part.replace(/^\r?\n/, ""));
+      const found = findAttachment(part.replace(/^\r?\n/, ""), depth + 1);
       if (found) return found;
     }
     return undefined;
@@ -166,12 +171,13 @@ function findAttachment(text) {
 
 /**
  * The report XML a raw email carries: the first part named *.zip, *.gz or *.xml, decoded and
- * inflated with a cap of REPORT_MAX_BYTES. Anyone can mail the report address, so the email is read
- * only when SES authenticated its sender (see senderAuthenticated).
+ * inflated with a cap of REPORT_MAX_BYTES. Anyone can mail the report address, so the attachment is
+ * opened only when SES authenticated the sender (see senderAuthenticated) and found no virus.
  *
  * @param {Buffer|string} rawEmail - the message as SES stored it
- * @returns {{name: string, xml: string, virusVerdict: string|undefined}}
- * @throws {Error} when SES did not authenticate the sender, or the message carries no report attachment
+ * @returns {{name: string, xml: string, senderDomain: string}} senderDomain: the From domain SES authenticated
+ * @throws {Error} when SES did not authenticate the sender, its virus verdict is not PASS, or the message
+ *   carries no report attachment
  * @throws {RangeError} when the email is larger than REPORT_EMAIL_MAX_BYTES or the attachment
  *   inflates beyond REPORT_MAX_BYTES
  */
@@ -182,7 +188,7 @@ export function reportFromEmail(rawEmail) {
   if (!senderAuthenticated(headers)) {
     throw new Error("SES did not authenticate the report email's sender (no DKIM or SPF pass aligned with From)");
   }
-  const virusVerdict = headers["x-ses-virus-verdict"];
+  if (headers["x-ses-virus-verdict"] !== "PASS") throw new Error("The virus verdict of SES is not PASS");
   const attachment = findAttachment(text);
   if (!attachment) throw new Error("The message carries no DMARC report attachment (.zip, .gz or .xml)");
   const { name, bytes } = attachment;
@@ -191,25 +197,30 @@ export function reportFromEmail(rawEmail) {
   else if (/\.gz$/i.test(name)) xml = zlib.gunzipSync(bytes, { maxOutputLength: REPORT_MAX_BYTES });
   else if (bytes.length > REPORT_MAX_BYTES) throw new RangeError(`The report is larger than ${REPORT_MAX_BYTES} bytes`);
   else xml = bytes;
-  return { name, xml: xml.toString("utf8"), virusVerdict };
+  return { name, xml: xml.toString("utf8"), senderDomain: domainOfAddress(headers.from) };
 }
 
 /** The longest header value reportEmailHeaders gives; anyone can write one of any length. */
 const HEADER_MAX_LENGTH = 200;
 
 /**
- * The sender, date and subject a report email claims, each cut to a readable length, for a person who
- * must find an email that could not be read. Nothing here is authenticated.
+ * What a person needs to find and judge an email that could not be read: the sender, date and subject it
+ * claims, and what SES found. authenticatedDomain is the From domain when SES authenticated it; a display
+ * name in from can show another address. Each value is cut to a readable length.
  *
  * @param {Buffer|string} rawEmail
- * @returns {{from: string|undefined, date: string|undefined, subject: string|undefined}}
+ * @returns {{from: string|undefined, date: string|undefined, subject: string|undefined, authenticatedDomain: string|undefined, virusVerdict: string|undefined}}
  */
 export function reportEmailHeaders(rawEmail) {
   const { headers } = splitHeadersAndBody(rawEmail.subarray?.(0, REPORT_EMAIL_MAX_BYTES).toString("utf8") ?? rawEmail);
-  const { from, date, subject } = Object.fromEntries(
-    Object.entries(headers).map(([name, value]) => [name, value.slice(0, HEADER_MAX_LENGTH)]),
-  );
-  return { from, date, subject };
+  const cut = (value) => value?.slice(0, HEADER_MAX_LENGTH);
+  return {
+    from: cut(headers.from),
+    date: cut(headers.date),
+    subject: cut(headers.subject),
+    authenticatedDomain: senderAuthenticated(headers) ? cut(domainOfAddress(headers.from)) : undefined,
+    virusVerdict: cut(headers["x-ses-virus-verdict"]),
+  };
 }
 
 function childElements(element, name) {
@@ -236,9 +247,13 @@ const XML_DECLARATION = /^\uFEFF?\s*<\?xml\s[^>]*\?>/;
  * The fields of an aggregate report that the daily check reads.
  *
  * @param {string} xml
+ * @throws {RangeError} when the report holds more than REPORT_MAX_MARKUP tags and attributes
  * @returns {Promise<{orgName: string, reportId: string, domain: string, begin: number, end: number, rows: Array<Object>}>}
  */
 export async function parseAggregateReport(xml) {
+  if ((xml.match(/[<=]/g) ?? []).length > REPORT_MAX_MARKUP) {
+    throw new RangeError(`The report holds more than ${REPORT_MAX_MARKUP} tags and attributes`);
+  }
   return readXmlDocument(xml.replace(XML_DECLARATION, ""), reportFields);
 }
 
@@ -255,14 +270,16 @@ function wholeNumber(element, name, max = Number.MAX_SAFE_INTEGER) {
 
 function ipAddress(element, name) {
   const text = childText(element, name) ?? "";
-  if (!isIP(text)) throw new Error(`The report's ${name} is not an IP address`);
+  // isIP takes any text after a "%" as the zone of an IPv6 address.
+  if (!isIP(text) || text.includes("%")) throw new Error(`The report's ${name} is not an IP address`);
   return text;
 }
 
 function reportFields(document) {
   const metadata = firstElement(document, "report_metadata");
-  const dateRange = firstElement(metadata, "date_range");
   const published = firstElement(document, "policy_published");
+  if (!metadata || !published) throw new Error("The file is not a DMARC aggregate report");
+  const dateRange = firstElement(metadata, "date_range");
   const rows = allElements(document, "record").map((record) => {
     const row = childElements(record, "row")[0];
     const evaluated = childElements(row, "policy_evaluated")[0];
@@ -326,18 +343,20 @@ function alarmRow(report, row, sender) {
 }
 
 /**
- * Totals the reports of one run. A report for another domain is left out, and a report read twice
- * (the same reporter and report id) counts once.
+ * Totals the reports of one run. A report for another domain is listed and not counted. A report that the
+ * same sender sent twice counts once; one that repeats only the id of another report counts too.
  *
- * @param {Array<Object>} reports - reports of parseAggregateReport
+ * @param {Array<Object>} reports - reports of parseAggregateReport, each with the senderDomain of reportFromEmail
  * @param {{domain: string, sesSelectors: string[]}} senders
- * @returns {{reportsRead: number, begin: number|null, end: number|null, messages: {google: number, ses: number, other: number}, ourMailFailing: number, newPassingSource: number, spoofs: number, spoofSources: string[], alarmRows: Array<Object>, spoofRows: Array<Object>}} begin and end are the first and
+ * @returns {{reportsRead: number, reportsRepeated: number, otherDomainReports: Array<Object>, begin: number|null, end: number|null, messages: {google: number, ses: number, other: number}, ourMailFailing: number, newPassingSource: number, spoofs: number, spoofSources: string[], alarmRows: Array<Object>, spoofRows: Array<Object>}} begin and end are the first and
  *   last second the reports cover
  */
 export function evaluateReports(reports, senders) {
   const seen = new Set();
   const totals = {
     reportsRead: 0,
+    reportsRepeated: 0,
+    otherDomainReports: [],
     begin: null,
     end: null,
     messages: { google: 0, ses: 0, other: 0 },
@@ -349,10 +368,17 @@ export function evaluateReports(reports, senders) {
     spoofRows: [],
   };
   for (const report of reports) {
-    if (report.domain !== senders.domain) continue;
-    const key = `${report.orgName}\u0000${report.reportId}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    if (report.domain !== senders.domain) {
+      const { senderDomain, orgName, reportId, domain } = report;
+      totals.otherDomainReports.push({ senderDomain, reporter: orgName, reportId, domain });
+      continue;
+    }
+    const content = JSON.stringify(report);
+    if (seen.has(content)) {
+      totals.reportsRepeated += 1;
+      continue;
+    }
+    seen.add(content);
     totals.reportsRead += 1;
     totals.begin = Math.min(totals.begin ?? report.begin, report.begin);
     totals.end = Math.max(totals.end ?? report.end, report.end);
