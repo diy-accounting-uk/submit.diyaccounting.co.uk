@@ -10,6 +10,7 @@
 // number refuses the fill and names the cell.
 
 import { sha256Hex } from "./vat-fill.js";
+import { vatBoxPounds } from "./vat-box-labels.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -247,7 +248,7 @@ export function mountOwnSpreadsheet(container, page) {
           siteText("vat.own-box-cell", "Box {box} from {cell}: {value}", {
             box: entry.box,
             cell: entry.cell,
-            value: page.figureText(entry.value),
+            value: vatBoxPounds(entry.box, entry.value),
           }),
         ),
       ),

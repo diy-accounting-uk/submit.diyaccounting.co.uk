@@ -21,6 +21,7 @@ function serveFile(page, pattern, relativePath, contentType) {
 export async function serveHmrcFieldTableAssets(page) {
   await serveFile(page, "**/lib/money-format.js", "lib/money-format.js", "application/javascript");
   await serveFile(page, "**/lib/hmrc-field-table.js", "lib/hmrc-field-table.js", "application/javascript");
+  await serveFile(page, "**/lib/vat-box-labels.js", "lib/vat-box-labels.js", "application/javascript");
   await serveFile(page, "**/lib/hmrc-field-table.css", "lib/hmrc-field-table.css", "text/css");
   await serveFile(page, "**/lib/long-period.js", "lib/long-period.js", "application/javascript");
   await serveFile(page, "**/lib/receipt-kind.js", "lib/receipt-kind.js", "application/javascript");

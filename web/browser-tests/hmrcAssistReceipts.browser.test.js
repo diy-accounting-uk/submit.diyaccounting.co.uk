@@ -35,7 +35,7 @@ const VAT_ASSIST_REPORT = {
     },
     { title: "Second message", body: "Shown after the first.", links: [] },
   ],
-  figures: { vatDueSales: 100 },
+  figures: { vatDueSales: 3690, totalValueSalesExVAT: 21092 },
   requestedAt: "2026-09-30T10:15:00.000Z",
 };
 
@@ -57,8 +57,10 @@ test.describe("Receipts page - HMRC Assist reports", () => {
     await servePageScripts(page);
     await serveHmrcFieldTableAssets(page);
 
-    const modifiedHtml = htmlContent.replace("<head>", '<head><base href="http://localhost:3000/hmrc/receipt/">');
-    await page.setContent(modifiedHtml, { url: "http://localhost:3000/hmrc/receipt/receipts.html", waitUntil: "domcontentloaded" });
+    await page.route("**/hmrc/receipt/receipts.html", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: htmlContent }),
+    );
+    await page.goto("http://localhost:3000/hmrc/receipt/receipts.html", { waitUntil: "domcontentloaded" });
     await delay(200);
     await page.evaluate(
       async ({ receiptName, body }) => {
@@ -137,5 +139,13 @@ test.describe("Receipts page - HMRC Assist reports", () => {
     await expect(content).toContainText("123456789");
     await expect(content).toContainText("Report ID");
     await expect(content).toContainText("12345-report-id");
+    for (const [box, label, figure] of [
+      ["vatDueSales", "VAT due in the period on sales and other outputs", "£3,690.00"],
+      ["totalValueSalesExVAT", "Total value of sales and all other outputs excluding any VAT", "£21,092"],
+    ]) {
+      const row = content.locator(`tr[data-hmrc-field="figures.${box}"]`);
+      await expect(row.locator(".field-name")).toHaveText(label);
+      await expect(row.locator(".field-amount")).toHaveText(figure);
+    }
   });
 });

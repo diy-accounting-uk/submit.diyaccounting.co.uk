@@ -7,13 +7,10 @@ import { describe, it, expect, beforeAll } from "vitest";
 
 describe("vat-return-record", () => {
   let record;
-  let boxes;
 
   beforeAll(async () => {
     globalThis.window = globalThis;
     await import("../public/lib/money-format.js");
-    await import("../public/lib/hmrc-field-table.js");
-    boxes = window.HmrcFieldTable.VAT_RETURN_BOXES;
     record = await import("../public/lib/vat-return-record.js");
   });
 
@@ -32,7 +29,6 @@ describe("vat-return-record", () => {
   const sections = (data) =>
     record.vatReturnRecordSections({
       data,
-      boxes,
       vatNumber: "123456789",
       periodHtml: "<strong>1 Jul 2026 to 30 Sep 2026</strong>",
       declarationHtml: "Finalised: Yes",
@@ -73,7 +69,7 @@ describe("vat-return-record", () => {
   });
 
   it("leaves out the VAT number line when there is none", () => {
-    const { moneyHtml } = record.vatReturnRecordSections({ data: returnData, boxes, vatNumber: "", periodHtml: "x", declarationHtml: "y" });
+    const { moneyHtml } = record.vatReturnRecordSections({ data: returnData, vatNumber: "", periodHtml: "x", declarationHtml: "y" });
     expect(moneyHtml).not.toContain("VAT registration number");
   });
 

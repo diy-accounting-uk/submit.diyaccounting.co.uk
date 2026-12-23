@@ -592,10 +592,10 @@ test("Click through: Submit a VAT return filled from a dropped book", async ({ p
     screenshotPath,
   );
 
-  await expect(page.locator("#vatDueSales")).toHaveValue("5580.00");
-  await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("5364.00");
-  await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("27900");
-  await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("26820");
+  await expect(page.locator("#vatDueSales")).toHaveValue("5,580.00");
+  await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("5,364.00");
+  await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("27,900");
+  await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("26,820");
   await expect(page.locator("#periodStart")).toHaveValue("2025-07-01");
   await page.locator("#declaration").check();
   await allowSyntheticObligationsOnForm(page);

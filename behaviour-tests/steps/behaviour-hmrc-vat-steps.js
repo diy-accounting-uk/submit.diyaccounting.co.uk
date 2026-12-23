@@ -16,6 +16,11 @@ import {
 } from "../helpers/behaviour-helpers.js";
 import { waitForScenarioError, waitForSuccessOrError } from "../helpers/waitForSuccessOrError.js";
 
+/** The number that a box of the VAT form shows, without its commas. */
+async function boxFigure(page, boxId) {
+  return Number((await page.locator(`#${boxId}`).inputValue()).replaceAll(",", ""));
+}
+
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-hmrc-vat-steps";
 
 export async function initSubmitVat(page, screenshotPath = defaultScreenshotPath) {
@@ -102,7 +107,7 @@ export async function fillVatBoxesFromFixtureBook(page, hmrcVatNumber, periodDat
     await expect(page.locator("#periodStart")).toHaveValue(periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(periodEnd);
     for (const [boxId, wanted] of Object.entries(prepared.figures)) {
-      expect(Number(await page.locator(`#${boxId}`).inputValue()), `${boxId} after the VAT number`).toBe(wanted);
+      expect(await boxFigure(page, boxId), `${boxId} after the VAT number`).toBe(wanted);
     }
 
     const declarationCheckbox = page.locator("#declaration");
@@ -228,7 +233,7 @@ export async function fillInVat9Box(
       ["totalVatDue", vatBoxData.totalVatDue],
       ["netVatDue", vatBoxData.netVatDue],
     ]) {
-      if (wanted !== undefined) await expect.poll(async () => Number(await page.locator(`#${boxId}`).inputValue())).toBe(Number(wanted));
+      if (wanted !== undefined) await expect.poll(() => boxFigure(page, boxId)).toBe(Number(wanted));
     }
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-05-fill-in-vat-9box-declaration.png`, readerView: true });
 

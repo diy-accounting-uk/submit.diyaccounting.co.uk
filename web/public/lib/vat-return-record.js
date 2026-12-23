@@ -8,6 +8,7 @@
 
 import { saysDiyaGlBook } from "./diya-gl-book-name.js";
 import { escapeRecordAttribute, escapeRecordText, recordAmount, recordHeading, recordTable } from "./submission-record.js";
+import { VAT_BOXES, vatBoxDecimals } from "./vat-box-labels.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 function siteText(id, english, values) {
@@ -32,31 +33,28 @@ function isAmount(value) {
 // A box HMRC left out shows a dash, never a nought it did not send.
 function boxCell(box, value) {
   if (!isAmount(value)) return { html: ABSENT, bracketed: true };
-  return recordAmount(Number(value), { decimals: box <= MONEY_BOXES_TO ? 2 : 0 });
+  return recordAmount(Number(value), { decimals: vatBoxDecimals(box) });
 }
 
 /**
  * The rows of the boxes from first to last, each labelled with its box number first.
  * @param {object} data - HMRC's VAT return, keyed by field name
- * @param {{box: number, field: string, label: string}[]} boxes - the catalogue of the nine boxes
  * @param {number} first
  * @param {number} last
  */
-export function vatBoxRows(data, boxes, first, last) {
-  return boxes
-    .filter((box) => box.box >= first && box.box <= last)
-    .map((box) => ({
-      label: siteText("vat.box-row", "Box {box}: {label}", { box: box.box, label: box.label }),
-      cells: [boxCell(box.box, data[box.field])],
-      style: ROW_STYLES[box.box],
-      box,
-    }));
+export function vatBoxRows(data, first, last) {
+  return VAT_BOXES.filter((box) => box.box >= first && box.box <= last).map((box) => ({
+    label: siteText("vat.box-row", "Box {box}: {label}", { box: box.box, label: box.label }),
+    cells: [boxCell(box.box, data[box.field])],
+    style: ROW_STYLES[box.box],
+    box,
+  }));
 }
 
 // A table of box rows, with each row carrying the box's field name and a stable id so a test or a
 // link can find it. Each body row of the table is one line that starts with "<tr".
-function boxTable(data, boxes, first, last, columnHeading) {
-  const rows = vatBoxRows(data, boxes, first, last);
+function boxTable(data, first, last, columnHeading) {
+  const rows = vatBoxRows(data, first, last);
   const lines = recordTable({ columns: [columnHeading], rows }).split("\n");
   let index = 0;
   return lines
@@ -73,13 +71,12 @@ function boxTable(data, boxes, first, last, columnHeading) {
  * The record sections of a VAT return.
  * @param {object} options
  * @param {object} options.data - HMRC's VAT return
- * @param {object[]} options.boxes - the nine-box catalogue
  * @param {string} options.vatNumber - may be empty
  * @param {string} options.periodHtml - already escaped, e.g. "<strong>1 Jul 2026 to 30 Sep 2026</strong>"
  * @param {string} options.declarationHtml - already escaped: the closing line of the record
  * @returns {{moneyHtml: string, turnoverHtml: string, declarationHtml: string}}
  */
-export function vatReturnRecordSections({ data, boxes, vatNumber, periodHtml, declarationHtml }) {
+export function vatReturnRecordSections({ data, vatNumber, periodHtml, declarationHtml }) {
   const reference = vatNumber ? [siteText("vat.record-vrn", "VAT registration number {vrn}", { vrn: escapeRecordText(vatNumber) })] : [];
   const heading = recordHeading({
     nameHtml: siteText("vat.record-name", "VAT return"),
@@ -88,9 +85,9 @@ export function vatReturnRecordSections({ data, boxes, vatNumber, periodHtml, de
     subtitleHtml: siteText("vat.record-period", "Period: {period}", { period: periodHtml }),
   });
   return {
-    moneyHtml: page(`${heading}${boxTable(data, boxes, 1, MONEY_BOXES_TO, siteText("vat.record-vat-due", "VAT due"))}`),
+    moneyHtml: page(`${heading}${boxTable(data, 1, MONEY_BOXES_TO, siteText("vat.record-vat-due", "VAT due"))}`),
     turnoverHtml: page(
-      `<h3>${siteText("vat.record-turnover", "Turnover, in whole pounds")}</h3>\n${boxTable(data, boxes, MONEY_BOXES_TO + 1, 9, siteText("vat.record-value", "Value"))}`,
+      `<h3>${siteText("vat.record-turnover", "Turnover, in whole pounds")}</h3>\n${boxTable(data, MONEY_BOXES_TO + 1, 9, siteText("vat.record-value", "Value"))}`,
     ),
     declarationHtml: page(`<p class="approval">${declarationHtml}</p>`),
   };

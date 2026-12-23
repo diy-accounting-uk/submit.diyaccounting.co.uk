@@ -227,11 +227,12 @@ test.describe("the VAT statement for each route", () => {
     expect(fillSource.fileSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(fillSource.periodEnd).toBe(await page.locator("#periodEnd").inputValue());
 
-    const sales = Number(await page.locator("#vatDueSales").inputValue());
-    const reclaimed = Number(await page.locator("#vatReclaimedCurrPeriod").inputValue());
+    const figure = async (id) => Number((await page.locator(`#${id}`).inputValue()).replaceAll(",", ""));
+    const sales = await figure("vatDueSales");
+    const reclaimed = await figure("vatReclaimedCurrPeriod");
     expect(sales).toBeGreaterThan(0);
-    expect(Number(await page.locator("#totalValueSalesExVAT").inputValue())).toBe(sales * 5);
-    expect(Number(await page.locator("#netVatDue").inputValue())).toBeCloseTo(sales - reclaimed, 2);
+    expect(await figure("totalValueSalesExVAT")).toBe(sales * 5);
+    expect(await figure("netVatDue")).toBeCloseTo(sales - reclaimed, 2);
     await expect(page.locator("#allowSyntheticObligations")).toBeChecked();
     await expect(page.locator("#declaration")).toBeChecked();
     await expect(page.locator("#vatBoxes .field-source:visible")).toHaveCount(0);

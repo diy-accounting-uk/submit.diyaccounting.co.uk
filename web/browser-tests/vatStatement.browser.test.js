@@ -142,7 +142,7 @@ test.describe("the nine boxes fill from the records", () => {
         await page.goto("about:blank");
         await page.goto(SITE + "/hmrc/vat/submitVat.html" + fragmentOf(HANDOFF), { waitUntil: "domcontentloaded" });
         await expect(page.locator("#vatBoxes")).toHaveClass(/vat-boxes--filled/);
-        await expect(page.locator("#netVatDue")).toHaveValue("1821.00");
+        await expect(page.locator("#netVatDue")).toHaveValue("1,821.00");
         await expect(page.locator("#vatPayBy")).toContainText("7 May 2026");
         await expect(page.locator("#vatFillSourceLine")).toContainText("harbour-cafe.diya-gl.zip");
         expect(await axeViolations(page, ["#vatBoxes", "#vatFillSourceDetail"])).toEqual([]);

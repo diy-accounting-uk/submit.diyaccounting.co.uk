@@ -220,7 +220,7 @@ const BOX_WAIT_MS = 15000;
 export async function waitForVatBoxes(page, figures) {
   try {
     await page.waitForFunction(
-      (wanted) => Object.entries(wanted).every(([id, figure]) => Number(document.getElementById(id)?.value) === figure),
+      (wanted) => Object.entries(wanted).every(([id, figure]) => Number(document.getElementById(id)?.value.replaceAll(",", "")) === figure),
       figures,
       { timeout: BOX_WAIT_MS },
     );
@@ -230,7 +230,7 @@ export async function waitForVatBoxes(page, figures) {
       Object.keys(figures),
     );
     const differences = Object.entries(figures)
-      .filter(([id, figure]) => Number(shown[id]) !== figure)
+      .filter(([id, figure]) => Number(shown[id]?.replaceAll(",", "")) !== figure)
       .map(([id, figure]) => `${id} shows "${shown[id]}", wanted ${figure}`);
     throw new Error(`The VAT form does not show the figures from the DIYA-GL book: ${differences.join("; ")}`);
   }

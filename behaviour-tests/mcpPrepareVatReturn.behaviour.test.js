@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { createSession, openBook } from "../mcp/lib/book-tools.js";
 import { callHarnessTool } from "../mcp/lib/harness.js";
+import { vatBoxFigure } from "../web/public/lib/vat-box-labels.js";
 import {
   addOnPageLogging,
   createHmrcTestUser,
@@ -166,8 +167,8 @@ test("the assistant derives a VAT return, hands the figures to the browser, and 
     for (const [field, figure] of Object.entries(prepared.figures)) {
       await expect(page.locator(`#${field}`)).toHaveValue(penceBoxes.includes(field) ? figure.toFixed(2) : String(figure));
     }
-    await expect(page.locator("#totalVatDue")).toHaveValue(derived.hmrc.totalVatDue.toFixed(2));
-    await expect(page.locator("#netVatDue")).toHaveValue(derived.hmrc.netVatDue.toFixed(2));
+    await expect(page.locator("#totalVatDue")).toHaveValue(vatBoxFigure(3, derived.hmrc.totalVatDue));
+    await expect(page.locator("#netVatDue")).toHaveValue(vatBoxFigure(5, derived.hmrc.netVatDue));
     await page.screenshot({ path: `${screenshotPath}/handoff-form-filled.png` });
   });
 

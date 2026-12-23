@@ -166,7 +166,7 @@ test.describe("9-Box VAT Validation Error Tests", () => {
       netVatDue: 400.0,
     });
 
-    await expect.poll(async () => Number(await page.locator("#netVatDue").inputValue())).toBe(400);
+    await expect(page.locator("#netVatDue")).toHaveValue("400.00");
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box5-nonnegative.png`, readerView: true });
   });
@@ -176,7 +176,7 @@ test.describe("9-Box VAT Validation Error Tests", () => {
 
     await openFormFilledFromBook(page, generateValid9BoxData());
 
-    await expect.poll(async () => Number(await page.locator("#totalVatDue").inputValue())).toBe(1200);
+    await expect(page.locator("#totalVatDue")).toHaveValue("1,200.00");
     expect(await page.locator("#totalVatDue").getAttribute("readonly")).not.toBeNull();
 
     await takeScreenshot(page, { path: `${screenshotPath}/validation-box3-calculation.png`, readerView: true });

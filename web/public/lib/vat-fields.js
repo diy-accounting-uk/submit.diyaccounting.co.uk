@@ -7,6 +7,8 @@
 // holds the figure. The return form reads this table for each box's note and its "In DIY
 // Accounting's spreadsheets" disclosure.
 
+import { vatBox } from "./vat-box-labels.js";
+
 // page-chrome.js gives the text in the chosen language; without it (under Node, or a test that stubs
 // the chrome) the English stands.
 function siteText(id, english, values) {
@@ -30,7 +32,7 @@ function quarterCell(cell) {
   return `${WORKBOOK}!${FIRST_QUARTER_SHEET}!${cell}`;
 }
 
-export const VAT_BOX_FIELDS = [
+const BOX_SOURCES = [
   {
     id: "vatDueSales",
     box: 1,
@@ -90,6 +92,8 @@ export const VAT_BOX_FIELDS = [
   { id: "totalValueGoodsSuppliedExVAT", box: 8 },
   { id: "totalAcquisitionsExVAT", box: 9 },
 ];
+
+export const VAT_BOX_FIELDS = BOX_SOURCES.map((field) => ({ ...field, label: vatBox(field.id).label }));
 
 /** The field for a form input id, or undefined. */
 export function vatBoxField(id) {

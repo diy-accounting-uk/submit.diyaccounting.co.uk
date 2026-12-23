@@ -34,6 +34,7 @@ const visibleText = (html) =>
 
 describe("the HMRC figures table with the Welsh choice", () => {
   let table;
+  let vatBox;
   let welsh;
 
   beforeAll(async () => {
@@ -47,11 +48,12 @@ describe("the HMRC figures table with the Welsh choice", () => {
     window.siteLanguage = { chrome: () => "cy", current: () => "cy" };
     await import("../public/lib/money-format.js");
     await import("../public/lib/hmrc-field-table.js");
+    ({ vatBox } = await import("../public/lib/vat-box-labels.js"));
     table = window.HmrcFieldTable;
   });
 
   function everyTable() {
-    const vatRows = table.VAT_RETURN_BOXES.map((box) => ({ ...box, field: box.field, value: 100 }));
+    const vatRows = table.VAT_RETURN_BOXES.map((box) => ({ ...box, label: vatBox(box.field).label, value: 100 }));
     const groups = [
       table.taxCalculationRows(withEveryField(Object.keys(table.TAX_CALCULATION_FIELDS))),
       table.allowanceRows(withEveryField(Object.keys(table.ALLOWANCE_FIELDS))),

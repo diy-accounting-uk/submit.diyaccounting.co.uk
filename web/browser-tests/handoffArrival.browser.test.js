@@ -233,9 +233,9 @@ test.describe("the figures a page received, named at the top", () => {
     await page.goto(SITE + vat.page, { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toHaveText(vat.summary);
-    await expect(page.locator("#vatDueSales")).toHaveValue("2304.50");
+    await expect(page.locator("#vatDueSales")).toHaveValue("2,304.50");
     await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("483.50");
-    await expect(page.locator("#netVatDue")).toHaveValue("1821.00");
+    await expect(page.locator("#netVatDue")).toHaveValue("1,821.00");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
   });
 

@@ -18,7 +18,7 @@ import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { savePackageZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import { FILLED_BOXES } from "./vatBoxesFromRecords.js";
+import { FILLED_BOXES, vatBoxText } from "./vatBoxesFromRecords.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
@@ -282,8 +282,8 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     const changed = { ...handoff.figures, vatDueSales: handoff.figures.vatDueSales + 100 };
     await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed }), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
-    await expect(page.locator("#vatDueSales")).toHaveValue(changed.vatDueSales.toFixed(2));
-    await expect(page.locator("#totalVatDue")).toHaveValue((changed.vatDueSales + changed.vatDueAcquisitions).toFixed(2));
+    await expect(page.locator("#vatDueSales")).toHaveValue(vatBoxText("vatDueSales", changed.vatDueSales));
+    await expect(page.locator("#totalVatDue")).toHaveValue(vatBoxText("totalVatDue", changed.vatDueSales + changed.vatDueAcquisitions));
     await expect(page.locator("#periodStart")).toHaveValue(QUARTER.periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(QUARTER.periodEnd);
     await expect(page.locator("#vatOpenFilledBookLink")).toHaveText("Change the figures in your DIYA-GL book");
@@ -295,7 +295,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
 
     await page.goto(VAT_URL + toFragment(handoff), { waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
-    await expect(page.locator("#vatDueSales")).toHaveValue(handoff.figures.vatDueSales.toFixed(2));
+    await expect(page.locator("#vatDueSales")).toHaveValue(vatBoxText("vatDueSales", handoff.figures.vatDueSales));
 
     expect(await keptBooks(page)).toEqual([]);
     await expect(page.locator("#vatOpenFilledBookLink")).toHaveCount(0);

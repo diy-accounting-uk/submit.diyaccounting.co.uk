@@ -68,6 +68,7 @@
       }
       th.box {
         width: 3.5em;
+        white-space: nowrap;
         color: var(--muted);
         font-weight: 600;
       }
@@ -105,15 +106,15 @@
 
         var PROTOCOL_VERSION = "2026-01-26";
         var BOXES = [
-          ["box1", "VAT due on sales and other outputs", 2],
-          ["box2", "VAT due on acquisitions from the EU", 2],
+          ["box1", "VAT due in the period on sales and other outputs", 2],
+          ["box2", "VAT due in the period on acquisitions of goods made in Northern Ireland from EU member states", 2],
           ["box3", "Total VAT due", 2],
-          ["box4", "VAT reclaimed on purchases and other inputs", 2],
-          ["box5", "Net VAT to pay HMRC or reclaim", 2],
-          ["box6", "Total value of sales, excluding VAT", 0],
-          ["box7", "Total value of purchases, excluding VAT", 0],
-          ["box8", "Total value of supplies to the EU, excluding VAT", 0],
-          ["box9", "Total value of acquisitions from the EU, excluding VAT", 0],
+          ["box4", "VAT reclaimed in the period on purchases and other inputs (including acquisitions from the EU)", 2],
+          ["box5", "Net VAT to pay to HMRC or reclaim", 2],
+          ["box6", "Total value of sales and all other outputs excluding any VAT", 0],
+          ["box7", "Total value of purchases and all other inputs excluding any VAT", 0],
+          ["box8", "Total value of all supplies of goods and related costs, excluding any VAT, to EU member states", 0],
+          ["box9", "Total value of all acquisitions of goods and related costs, excluding any VAT, from EU member states", 0],
         ];
 
         var nextId = 1;

@@ -327,12 +327,11 @@
   };
 
   // The nine boxes of a VAT Return, keyed by HMRC's VAT API field name. Each definition quotes
-  // the box's own section of VAT Notice 700/12.
+  // the box's own section of VAT Notice 700/12. The labels are in lib/vat-box-labels.js.
   const VAT_RETURN_BOXES = [
     {
       box: 1,
       field: "vatDueSales",
-      label: siteText("vat.box-1", "VAT due in the period on sales and other outputs"),
       definition: siteText(
         "vat.box-1-definition",
         "Include the VAT due on all goods and services you supplied in the period covered by the return.",
@@ -341,7 +340,6 @@
     {
       box: 2,
       field: "vatDueAcquisitions",
-      label: siteText("vat.box-2", "VAT due in the period on acquisitions of goods made in Northern Ireland from EU member states"),
       definition: siteText(
         "vat.box-2-definition",
         "Box 2 VAT due in the period on acquisitions of goods made in Northern Ireland from EU member states",
@@ -350,25 +348,21 @@
     {
       box: 3,
       field: "totalVatDue",
-      label: siteText("vat.box-3", "Total VAT due"),
       definition: siteText("vat.box-3-definition", "Show the total VAT due, that is, boxes 1 and 2 added together."),
     },
     {
       box: 4,
       field: "vatReclaimedCurrPeriod",
-      label: siteText("vat.box-4", "VAT reclaimed in the period on purchases and other inputs (including acquisitions from the EU)"),
       definition: siteText("vat.box-4-definition", "Show the total amount of deductible VAT charged on your business purchases."),
     },
     {
       box: 5,
       field: "netVatDue",
-      label: siteText("vat.box-5", "Net VAT to pay to HMRC or reclaim"),
       definition: siteText("vat.box-5-definition", "deduct the number in box 4 from the number in box 3"),
     },
     {
       box: 6,
       field: "totalValueSalesExVAT",
-      label: siteText("vat.box-6", "Total value of sales and all other outputs excluding any VAT"),
       definition: siteText(
         "vat.box-6-definition",
         "Show the total value of all your business sales and other specific outputs but leave out any VAT.",
@@ -377,13 +371,11 @@
     {
       box: 7,
       field: "totalValuePurchasesExVAT",
-      label: siteText("vat.box-7", "Total value of purchases and all other inputs excluding any VAT"),
       definition: siteText("vat.box-7-definition", "Show the total value of your purchases and expenses but leave out any VAT."),
     },
     {
       box: 8,
       field: "totalValueGoodsSuppliedExVAT",
-      label: siteText("vat.box-8", "Total value of all supplies of goods and related costs, excluding any VAT, to EU member states"),
       definition: siteText(
         "vat.box-8-definition",
         "Show the total value of all supplies of goods to EU member states and directly related costs, such as freight and insurance, where these form part of the invoice or contract price.",
@@ -392,7 +384,6 @@
     {
       box: 9,
       field: "totalAcquisitionsExVAT",
-      label: siteText("vat.box-9", "Total value of all acquisitions of goods and related costs, excluding any VAT, from EU member states"),
       definition: siteText(
         "vat.box-9-definition",
         "Box 9 total value of all acquisitions goods and related costs, excluding any VAT, from EU member states.",

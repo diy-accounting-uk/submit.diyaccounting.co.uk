@@ -10,6 +10,7 @@
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
 import { vatFillSourceText } from "./vat-return-record.js";
+import { vatBox, vatBoxFigure } from "./vat-box-labels.js";
 import { readBook } from "./book-store.js";
 import { keptBookAddress } from "./diya-gl-link.js";
 import { readersSite, savedBookAddress } from "./diya-gl-site.js";
@@ -254,6 +255,11 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   // forms.css shows the "In DIY Accounting's spreadsheets" disclosures for the spreadsheet route only.
   section.dataset.fillRoute = fillSource.route;
   closeRoutes(fillSource);
+  // The boxes show their figures with commas; whatever reads a box takes the commas out.
+  STATEMENT_BOXES.forEach((id) => {
+    const input = document.getElementById(id);
+    if (input.value !== "") input.value = vatBoxFigure(vatBox(id).box, pounds(id));
+  });
   const showsCells = SPREADSHEET_ROUTES.has(fillSource.route);
   STATEMENT_BOXES.forEach((id) => {
     const cell = figureCell(id);

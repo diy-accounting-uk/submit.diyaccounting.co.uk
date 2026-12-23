@@ -189,13 +189,13 @@ test.describe("books import on the VAT return page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       "Filled the nine boxes from brickwork.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,760.00");
     await expect(page.locator("#vatDueAcquisitions")).toHaveValue("0.00");
-    await expect(page.locator("#totalVatDue")).toHaveValue("5760.00");
-    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679.00");
-    await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
-    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
-    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
+    await expect(page.locator("#totalVatDue")).toHaveValue("5,760.00");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2,679.00");
+    await expect(page.locator("#netVatDue")).toHaveValue("3,081.00");
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28,800");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13,395");
     await expect(page.locator("#totalValueGoodsSuppliedExVAT")).toHaveValue("0");
     await expect(page.locator("#totalAcquisitionsExVAT")).toHaveValue("0");
     await expect(page.locator("#periodStart")).toHaveValue("2026-01-01");
@@ -219,11 +219,11 @@ test.describe("books import on the VAT return page", () => {
       "Filled the nine boxes from brickwork-v3.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
       { timeout: 60_000 },
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
-    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2679.00");
-    await expect(page.locator("#netVatDue")).toHaveValue("3081.00");
-    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28800");
-    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13395");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,760.00");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("2,679.00");
+    await expect(page.locator("#netVatDue")).toHaveValue("3,081.00");
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("28,800");
+    await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("13,395");
   });
 
   test("a period end the book does not carry names the periods the book covers and fills nothing", async ({ page }) => {
@@ -1152,7 +1152,7 @@ test.describe("books import from Google Drive", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(
       "Filled the nine boxes from brickwork.diya-gl.zip for the period 1 January 2026 to 31 March 2026.",
     );
-    await expect(page.locator("#vatDueSales")).toHaveValue("5760.00");
+    await expect(page.locator("#vatDueSales")).toHaveValue("5,760.00");
     expect(downloads).toEqual([
       { url: "https://www.googleapis.com/drive/v3/files/picked-1?alt=media", authorization: "Bearer fake-drive-token" },
     ]);
