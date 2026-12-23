@@ -90,7 +90,7 @@ A section number in these briefs is a section of Part B.
 
 The no manual keying rule holds at every step: the figures come only from the book; no step offers a box to type; a change is made in the records (in the chat or on diya-gl.co.uk), and the link or the page is made again.
 
-Wave set `raven` (on `main` since 2026-12-22) serves the same DIYA-GL pages under `/accounting/` on Submit for a signed-in person. A link from a chat assistant stays on diya-gl.co.uk until AFJ1 decides its landing, with section E of `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` in view.
+Wave set `raven` (on `main` since 2026-12-22) serves the same DIYA-GL pages under `/accounting/` on Submit for a signed-in person. A link from a chat assistant stays on diya-gl.co.uk until AFJ1 decides its landing, with section E of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` in view.
 
 ### Points of confusion to design out
 

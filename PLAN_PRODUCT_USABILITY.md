@@ -37,7 +37,7 @@ On the manuals and the Accounting area:
 
 Held off the board by the operator (2026-12-15 for the manuals, 2026-12-17 for diya-gl.co.uk): no task starts or goes on `NEXT.md` until the operator says so. Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/` with every finished task and its proof: `PLAN_PRODUCT_DIYA_GL_USABILITY.md` and `PLAN_GROWTH_SPREADSHEETS_ACCOUNTING_USABILITY.md`. The labels are unchanged. NMK20 and NMK22 came the same day from `PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`. Not reviewed by `plan-review-loop`.
 
-Wave set `raven` (`WAVE_SET_RAVEN.md`) is on prod since 2026-12-22. It changed `shell.js`, `cloud.js` and the five pages of diya-gl.co.uk, so read the line numbers of every DGU task and BMN14's item 5 again before each starts. Raven makes diya-gl.co.uk an anonymous site for one book, and puts the signed-in site under `/accounting/` on Submit. Both show the same pages, so a DGU task improves both.
+Wave set `raven` (`../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_RAVEN.md`) is on prod since 2026-12-22. It changed `shell.js`, `cloud.js` and the five pages of diya-gl.co.uk, so read the line numbers of every DGU task and BMN14's item 5 again before each starts. Raven makes diya-gl.co.uk an anonymous site for one book, and puts the signed-in site under `/accounting/` on Submit. Both show the same pages, so a DGU task improves both.
 
 Code paths are in `../spreadsheets.diyaccounting.co.uk` unless they start `submit:`. `public/` is `web/diya-gl.co.uk/public/` in Part A. Line numbers are at spreadsheets `a61c09ce1` (checked 2026-12-19).
 
@@ -492,7 +492,7 @@ BMN3 to BMN10 have their brief in the task table and in the design items.
 
 ## Part C. Beside the Accounting area
 
-The direction, the decisions and the facts for these tasks are in `PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`.
+The direction, the decisions and the facts for these tasks are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_EMBEDDED_DIYA_GL.md`.
 
 - [ ] **EDG5. Submit's styles on diya-gl.co.uk.** D1 of the table below (operator, 2026-12-21). **Repository**: spreadsheets. **Model**: Sonnet.
 - [ ] **EDG9. The videos for the Accounting area.** Record again each video whose scene script names diya-gl.co.uk: `accounting-diya-gl-profit`, `short-diya-gl-books`, `short-submit-return`, `submit-return`, `vat-from-books` and `vat-hmrc-assist` (`videos/*.json`), then their frames, `visual-review`, the upload and the ids in `publish.json`. **Repository**: submit. **Model**: Sonnet.
