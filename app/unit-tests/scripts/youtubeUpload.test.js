@@ -1387,6 +1387,68 @@ describe("metadata sync", () => {
     );
   });
 
+  describe("translations against YouTube's own form of them", () => {
+    const fr = { title: "T fr", description: "D fr" };
+    const nl = { title: "T nl", description: "D nl" };
+    const planFor = ({ live, declared = { fr, nl } }) =>
+      planMetadataSync({
+        list: { videos: [{ id: "translated", videoId: "yt-5", title: "T", description: "D", localizations: declared }] },
+        liveSnippetsById: { "yt-5": { title: "T", description: "D", defaultLanguage: "en-GB", localizations: live } },
+      }).map((change) => change.field);
+
+    test("the entry YouTube adds for the default language plans no change", () => {
+      expect(planFor({ live: { "en-GB": { title: "T", description: "D" }, fr, nl } })).toEqual([]);
+    });
+
+    test("languages, and the fields of one, in another order plan no change", () => {
+      expect(planFor({ live: { nl: { description: "D nl", title: "T nl" }, fr } })).toEqual([]);
+    });
+
+    test("whitespace at the end of a declared text plans no change", () => {
+      expect(planFor({ live: { fr, nl }, declared: { fr: { title: "T fr ", description: "D fr\n\n" }, nl } })).toEqual([]);
+    });
+
+    test("a changed title or description in one language plans a change", () => {
+      expect(planFor({ live: { fr, nl: { ...nl, title: "Old" } } })).toEqual(["localizations"]);
+      expect(planFor({ live: { fr, nl: { ...nl, description: "Old" } } })).toEqual(["localizations"]);
+    });
+
+    test("a missing, an extra or a swapped language plans a change", () => {
+      expect(planFor({ live: { "en-GB": { title: "T", description: "D" }, fr } })).toEqual(["localizations"]);
+      expect(planFor({ live: { fr, nl, es: fr } })).toEqual(["localizations"]);
+      expect(planFor({ live: { fr, es: nl } })).toEqual(["localizations"]);
+      expect(planFor({ live: undefined })).toEqual(["localizations"]);
+    });
+  });
+
+  test("with every video as YouTube returns it, the plan lists only the one whose text changed", () => {
+    const real = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos", "publish.json"), "utf8"));
+    const uploaded = real.videos.filter((video) => video.videoId);
+    const asYouTubeReturns = (entry) => {
+      const { snippet, localizations } = buildSnippetUpdate({
+        entry: { ...entry, description: resolveDescription(entry, real) },
+        liveSnippet: { categoryId: "27" },
+        list: real,
+      }).resource;
+      const stored = ({ title, description }) => ({ description: description.trimEnd(), title: title.trimEnd() });
+      const translations = Object.entries(localizations ?? {}).map(([language, text]) => [language, stored(text)]);
+      return {
+        ...snippet,
+        ...stored(snippet),
+        localizations: Object.fromEntries([["en-GB", stored(snippet)], ...translations.reverse()]),
+      };
+    };
+    const live = Object.fromEntries(uploaded.map((entry) => [entry.videoId, asYouTubeReturns(entry)]));
+    expect(planMetadataSync({ list: real, liveSnippetsById: live })).toEqual([]);
+
+    const changed = uploaded.find((entry) => entry.localizations);
+    const [language] = Object.keys(changed.localizations);
+    live[changed.videoId].localizations[language].description = "Earlier text";
+    expect(planMetadataSync({ list: real, liveSnippetsById: live }).map(({ id, field }) => [id, field])).toEqual([
+      [changed.id, "localizations"],
+    ]);
+  });
+
   test("a snippet update carries the declared text and tags, the live categoryId and the en-GB language", () => {
     expect(buildSnippetUpdate({ entry: list.videos[0], liveSnippet: { ...liveSnippetsById["yt-1"], tags: ["live"] } })).toEqual({
       parts: "snippet",

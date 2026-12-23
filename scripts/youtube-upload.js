@@ -819,7 +819,16 @@ function trimEnd(value) {
   return typeof value === "string" ? value.trimEnd() : value;
 }
 
-const sameJson = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// YouTube returns an entry of its own for the default language, orders the languages its own way and
+// trims the end of each text. The default language's text is the snippet's, which is compared apart.
+function sameTranslations(live, declared) {
+  const languagesOf = (localizations) => Object.keys(localizations ?? {}).filter((language) => language !== DEFAULT_LANGUAGE);
+  const declaredLanguages = languagesOf(declared);
+  if (languagesOf(live).length !== declaredLanguages.length) return false;
+  return declaredLanguages.every((language) =>
+    SYNCED_SNIPPET_FIELDS.every((field) => trimEnd(live[language]?.[field]) === trimEnd(declared[language][field])),
+  );
+}
 
 // YouTube returns a video's tags in an order of its own, so tags match when they have the same members.
 function sameTagSet(live, declared) {
@@ -849,7 +858,7 @@ export function planMetadataSync({ list, liveSnippetsById }) {
     if (entry.tags && !sameTagSet(live.tags, entry.tags)) change("tags", live.tags, entry.tags);
     if (live.defaultLanguage !== DEFAULT_LANGUAGE) change("defaultLanguage", live.defaultLanguage, DEFAULT_LANGUAGE);
     const localizations = resolveLocalizations(entry, list);
-    if (localizations && !sameJson(live.localizations, localizations)) change("localizations", live.localizations, localizations);
+    if (localizations && !sameTranslations(live.localizations, localizations)) change("localizations", live.localizations, localizations);
   }
   return plan;
 }
