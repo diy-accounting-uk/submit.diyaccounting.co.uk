@@ -668,7 +668,8 @@ class WorkerTimeSpentError extends Error {
 function hmrcRequestTimeoutMillis(workerTimeoutMillis) {
   if (!context.get("sqsWorker")) return HMRC_INGEST_REQUEST_TIMEOUT_MS;
   const lambdaTimeoutMillis = Number(process.env.WORKER_TIMEOUT_MS ?? "") || Infinity;
-  const spentMillis = Date.now() - (context.get("workerStartedAt") ?? Date.now());
+  const now = Date.now();
+  const spentMillis = now - (context.get("workerStartedAt") ?? now);
   const leftMillis = lambdaTimeoutMillis - spentMillis - WORKER_TIME_AFTER_HMRC_MS;
   if (leftMillis < LEAST_HMRC_CALL_MS) throw new WorkerTimeSpentError();
   return Math.min(workerTimeoutMillis, leftMillis);
