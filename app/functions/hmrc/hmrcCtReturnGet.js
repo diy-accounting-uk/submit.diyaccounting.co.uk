@@ -79,7 +79,7 @@ export async function ingestHandler(event) {
       request,
       headers: { ...responseHeaders },
       message: "HMRC could not be polled for this Company Tax Return",
-      error: { correlationId, detail: error.message },
+      error: { correlationId },
     });
   }
 

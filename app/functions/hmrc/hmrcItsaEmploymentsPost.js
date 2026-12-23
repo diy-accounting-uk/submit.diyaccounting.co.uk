@@ -41,6 +41,16 @@ export function extractAndValidateParameters(event, errorMessages) {
   return { ...parameters, body: undefined, employment };
 }
 
+const normalisedName = (name) =>
+  String(name ?? "")
+    .trim()
+    .toLowerCase();
+
+// HMRC's list names the employer of each custom employment, and neither its dates nor when it was added.
+function mayHold({ customEmployments = [] }, { employerName }) {
+  return customEmployments.some((held) => normalisedName(held.employerName) === normalisedName(employerName));
+}
+
 export const { send, ingestHandler, workerHandler } = defineAddOnRoute({
   tableEnv: "HMRC_ITSA_EMPLOYMENTS_POST_ASYNC_REQUESTS_TABLE_NAME",
   extractParameters: extractAndValidateParameters,
@@ -49,6 +59,7 @@ export const { send, ingestHandler, workerHandler } = defineAddOnRoute({
     path: `/individuals/employments-income/${payload.nino}/${payload.taxYear}`,
     version: EMPLOYMENTS_API_VERSION,
     body: payload.employment,
+    mayHold: (held) => mayHold(held, payload.employment),
     event: "itsa-employment-added",
     receiptKind: "itsa-employments",
     suspendTemporalValidations: payload.suspendTemporalValidations,

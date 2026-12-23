@@ -109,6 +109,7 @@ function openFilingOf(record, { userId, requestId, filingTableName, maxReceiveCo
     userId,
     requestId,
     tableName: filingTableName,
+    isFirstTry: receiveCount === 1,
     isLastTry: Boolean(maxReceiveCount) && receiveCount >= maxReceiveCount,
   });
 }
@@ -171,6 +172,7 @@ export async function processSqsRecords(
   event,
   { requiredEnv, logger, errorPolicy, userContextKey = "userSub", processRecord, onTerminalError, filingTableName },
 ) {
+  const workerStartedAt = Date.now();
   await initializeSalt();
   validateEnv(requiredEnv);
 
@@ -214,6 +216,7 @@ export async function processSqsRecords(
         context.enterWith(new Map());
       }
       context.set("sqsWorker", true);
+      context.set("workerStartedAt", workerStartedAt);
       context.set("requestId", requestId);
       context.set("traceparent", traceparent);
       context.set("correlationId", correlationId);

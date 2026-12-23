@@ -45,10 +45,12 @@ vi.mock("@aws-sdk/lib-dynamodb", () => {
 });
 
 // The writes of the request and its marker, leaving out the lock a filing takes on its company and period.
+// The writes of a return that HMRC has: neither its lock nor the request stored before the send.
 function requestUpdates(lib) {
   return mockSend.mock.calls
     .map(([cmd]) => cmd)
-    .filter((cmd) => cmd instanceof lib.UpdateCommand && !String(cmd.input.Key?.requestId).startsWith("lock#"));
+    .filter((cmd) => cmd instanceof lib.UpdateCommand && !String(cmd.input.Key?.requestId).startsWith("lock#"))
+    .filter((cmd) => cmd.input.ExpressionAttributeValues?.[":status"] !== "sending");
 }
 
 const mockSealFor = vi.fn(async (purpose, value, boundTo) => `sealed(${purpose}|${boundTo}|${value.userSub})`);
@@ -902,13 +904,73 @@ describe("hmrcCtReturnPost ingestHandler", () => {
         return recordPending(cmd);
       });
 
-      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(500);
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
       expect(lockOf().ownerRequestId).toBe(CORRELATION_ID);
 
       mockSend.mockImplementation(recordPending);
       const again = await hmrcCtReturnPostHandler(buildEvent());
       expect(again.statusCode).toBe(409);
       expect(parseResponseBody(again)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS", reference: CORRELATION_ID });
+      expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+    });
+
+    test("a pending request that cannot be stored leaves a marker that names the one stored before the send, and an event with the reference", async () => {
+      const table = mockSend.getMockImplementation();
+      mockSend.mockImplementation(async (cmd) => {
+        if (cmd.input?.ExpressionAttributeValues?.[":status"] === "pending") throw new Error("The table could not be written");
+        return table(cmd);
+      });
+      const response = await hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "first-request" } }));
+      expect(parseResponseBody(response).correlationId).toBe(CORRELATION_ID);
+
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      const writes = mockSend.mock.calls.map(([cmd]) => cmd).filter((cmd) => cmd instanceof lib.UpdateCommand);
+      const beforeSend = writes.find((write) => write.input.ExpressionAttributeValues[":status"] === "sending");
+      expect(beforeSend.input.Key.requestId).toBe("first-request");
+      expect(beforeSend.input.ExpressionAttributeValues[":data"].filed.boxes).toEqual(baseBody.reviewedBoxes);
+      expect(JSON.stringify(beforeSend.input)).not.toContain(PASSWORD);
+      const marker = writes.find((write) => write.input.Key.hashedSub === "hmrc-ct-pending");
+      expect(marker.input.ExpressionAttributeValues[":sent"]).toMatchObject({
+        requestId: "first-request",
+        acknowledged: { pollUrl: "https://test-transaction-engine.tax.service.gov.uk/poll", pollIntervalSeconds: 7 },
+      });
+      const failures = mockEventBridgeSend.mock.calls
+        .flatMap(([command]) => command.input.Entries.map((entry) => JSON.parse(entry.Detail)))
+        .filter((detail) => detail.event === "hmrc-ct-return-failed");
+      expect(failures).toHaveLength(1);
+      expect(JSON.stringify(failures[0])).toContain(CORRELATION_ID);
+    });
+
+    test("a return that cannot be stored before the send does not go, and gives its lock back", async () => {
+      const table = mockSend.getMockImplementation();
+      mockSend.mockImplementation(async (cmd) => {
+        if (cmd.input?.ExpressionAttributeValues?.[":status"] === "sending") throw new Error("Item size has exceeded the maximum");
+        return table(cmd);
+      });
+      const response = await hmrcCtReturnPostHandler(buildEvent());
+      expect(response.statusCode).toBe(500);
+      expect(response.body).not.toContain("Item size");
+      expect(mockPostToTransactionEngine).not.toHaveBeenCalled();
+      expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+    });
+
+    test("a hold that cannot be stored after HMRC acknowledged the return leaves the claim, so no second return goes", async () => {
+      const table = mockSend.getMockImplementation();
+      mockSend.mockImplementation(async (cmd) => {
+        if (cmd.input?.ExpressionAttributeValues?.[":holder"]) throw new Error("The table could not be written");
+        return table(cmd);
+      });
+      const first = await hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "first-request" } }));
+      expect(first.statusCode).toBe(201);
+      expect(lockOf().ownerRequestId).toBe("first-request");
+      expect(Date.parse(lockOf().lockedUntil)).toBeGreaterThan(Date.now());
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      const pending = requestUpdates(lib).find((update) => update.input.ExpressionAttributeValues?.[":status"] === "pending");
+      expect(pending.input.ExpressionAttributeValues[":data"].lockClaimedBy).toBe("first-request");
+
+      mockSend.mockImplementation(table);
+      const again = await hmrcCtReturnPostHandler(buildEvent({ headers: { "x-request-id": "second-request" } }));
+      expect(again.statusCode).toBe(409);
       expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
     });
 

@@ -366,7 +366,7 @@ async function fileForm(event, kind, lock) {
       return http201CreatedResponse({ request, headers: { ...responseHeaders }, data: { submissionNumber } });
     }
     if (submissionNumber) {
-      await putAsyncRequest(userSub, submissionNumber, "failed", { message: error.message, kind }, asyncRequestsTableName);
+      await putAsyncRequest(userSub, submissionNumber, "failed", { message: "Internal server error", kind }, asyncRequestsTableName);
     }
     await recordSubmissionFailure({
       kind,
@@ -378,7 +378,7 @@ async function fileForm(event, kind, lock) {
       request,
       headers: { ...responseHeaders },
       message: "Internal server error",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

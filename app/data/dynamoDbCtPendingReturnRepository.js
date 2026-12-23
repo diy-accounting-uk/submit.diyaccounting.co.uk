@@ -13,21 +13,11 @@
 import { executeDynamoDbCommand } from "../lib/dynamoDbClient.js";
 import { calculateTtl } from "../lib/dateUtils.js";
 import { sealFor, openFor } from "../lib/codesSeal.js";
+import { CT_PENDING_PARTITION, tableName, markerKey } from "./ctPendingReturnMarker.js";
 
-export const CT_PENDING_PARTITION = "hmrc-ct-pending";
 const CT_PENDING_FILER_PURPOSE = "hmrc-ct-pending-filer";
 // The marker outlives the pending request by a day, so the check that records "no answer" finds it.
 const CT_PENDING_MARKER_RETENTION = { days: 31 };
-
-function tableName() {
-  const name = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
-  if (!name) throw new Error("Missing required environment variable COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME");
-  return name;
-}
-
-function markerKey(correlationId) {
-  return { hashedSub: CT_PENDING_PARTITION, requestId: correlationId };
-}
 
 function sealedFor(correlationId) {
   return `${CT_PENDING_PARTITION}#${correlationId}`;
@@ -35,9 +25,11 @@ function sealedFor(correlationId) {
 
 /**
  * Record a Company Tax Return sent to HMRC, so the scheduled check can ask for its answer.
- * @param {{correlationId: string, userSub: string, sentAt: Date}} input
+ * @param {{correlationId: string, userSub: string, sentAt: Date, sent?: {requestId: string, acknowledged: object}}} input - sent
+ *   names the request stored before the send, and what HMRC's acknowledgement adds to it, for a return whose pending request
+ *   could not be stored
  */
-export async function putPendingCtReturn({ correlationId, userSub, sentAt }) {
+export async function putPendingCtReturn({ correlationId, userSub, sentAt, sent }) {
   const sealedFiler = await sealFor(CT_PENDING_FILER_PURPOSE, { userSub }, sealedFor(correlationId));
   const { ttl } = calculateTtl(sentAt, CT_PENDING_MARKER_RETENTION);
   // An update, so the submit Lambda needs no PutItem on the table.
@@ -46,9 +38,14 @@ export async function putPendingCtReturn({ correlationId, userSub, sentAt }) {
       new module.UpdateCommand({
         TableName: tableName(),
         Key: markerKey(correlationId),
-        UpdateExpression: "SET sealedFiler = :sealedFiler, sentAt = :sentAt, #ttl = :ttl",
-        ExpressionAttributeNames: { "#ttl": "ttl" },
-        ExpressionAttributeValues: { ":sealedFiler": sealedFiler, ":sentAt": sentAt.toISOString(), ":ttl": ttl },
+        UpdateExpression: `SET sealedFiler = :sealedFiler, sentAt = :sentAt, #ttl = :ttl${sent ? ", #sent = :sent" : ""}`,
+        ExpressionAttributeNames: { "#ttl": "ttl", ...(sent ? { "#sent": "sent" } : {}) },
+        ExpressionAttributeValues: {
+          ":sealedFiler": sealedFiler,
+          ":sentAt": sentAt.toISOString(),
+          ":ttl": ttl,
+          ...(sent ? { ":sent": sent } : {}),
+        },
       }),
   );
 }

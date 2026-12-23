@@ -35,7 +35,7 @@ export async function practiceEnforcementResponse(event, request, headers) {
       request,
       headers,
       message: "Authorization failure while checking entitlements",
-      error: { detail: error.message || String(error) },
+      error: error.message || String(error),
     });
   }
 }

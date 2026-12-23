@@ -206,8 +206,8 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
   }
 
   // The queue delivers the message until the worker is done with it, at most as often as it may.
-  async function work() {
-    for (let receive = 1; receive <= MAX_RECEIVES; receive += 1) {
+  async function work({ from = 1 } = {}) {
+    for (let receive = from; receive <= MAX_RECEIVES; receive += 1) {
       const answer = await deliver(receive).catch((error) => error);
       if (answer === undefined) return "done";
       if (answer instanceof Error) return "gave up";
@@ -410,7 +410,7 @@ describe.each(Object.entries(ROUTES))("%s", (name, route) => {
       setupFetchMock().mockImplementation(
         async () => new Response(JSON.stringify(route.alreadyFiled.body), { status: route.alreadyFiled.status }),
       );
-      await work();
+      await work({ from: 2 });
       expect(await poll()).toMatchObject({ status: 200, body: { receiptMissing: true } });
       expect(seen.charges).toHaveLength(1);
     },

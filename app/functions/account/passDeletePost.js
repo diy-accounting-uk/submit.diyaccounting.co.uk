@@ -98,7 +98,7 @@ export async function ingestHandler(event) {
       request,
       headers: responseHeaders,
       message: "Failed to delete passes",
-      error: { detail: err.message },
+      error: err.message,
     });
   }
 }

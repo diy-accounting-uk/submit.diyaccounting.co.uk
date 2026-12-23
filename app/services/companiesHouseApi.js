@@ -177,7 +177,7 @@ export function http403ForbiddenFromBundleEnforcement(error, request) {
     return http500ServerErrorResponse({
       request,
       message: "Authorization failure while checking entitlements",
-      error: { detail: error.message || String(error) },
+      error: error.message || String(error),
     });
   }
   logger.warn({ message: "Forbidden - bundle entitlement missing or insufficient", error: error.message, details: error.details });

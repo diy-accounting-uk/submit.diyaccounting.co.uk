@@ -511,7 +511,7 @@ async function fileConfirmationStatement(event, lock) {
     if (envelopeSent && !gatewayRequestNotDelivered(error))
       return submittedWithOutcomeUnknown({ request, responseHeaders, submissionNumber, userSub, error, data: inProgressData, lock });
     if (submissionNumber) {
-      await putAsyncRequest(userSub, submissionNumber, "failed", { message: error.message }, asyncRequestsTableName);
+      await putAsyncRequest(userSub, submissionNumber, "failed", { message: "Internal server error" }, asyncRequestsTableName);
     }
     await recordSubmissionFailure({
       failure: "internal-error",
@@ -522,7 +522,7 @@ async function fileConfirmationStatement(event, lock) {
       request,
       headers: { ...responseHeaders },
       message: "Internal server error",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

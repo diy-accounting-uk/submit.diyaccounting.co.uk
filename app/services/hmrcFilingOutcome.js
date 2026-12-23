@@ -49,9 +49,10 @@ export async function storeFilingResult({ asyncRequestsTableName, requestId, use
   return result;
 }
 
-/** Send one filing that keeps no receipt. */
+/** Send one filing that keeps no receipt. receiptMissing says that HMRC's reference for it was lost with an earlier try. */
 export async function sendWithoutReceipt({ send }) {
-  return (await filingOutcome(send)).result;
+  const { result } = await filingOutcome(send);
+  return openedFiling()?.kept.acceptance?.filedByEarlierTry ? { ...result, receiptMissing: true } : result;
 }
 
 /** One message of a worker whose filing keeps no receipt. For a worker with options.filingTableName. */
@@ -87,5 +88,7 @@ export async function polledFiling({ event, request, requestId, tableName, keeps
   }
   const result = storedFilingResult(stored);
   if (keepsReceipt || !result) return { result };
-  return { result: { ...result, receiptMissing: undefined } };
+  // An acceptance whose later steps did not end has no receipt to miss here, and only a lost reference to say.
+  const referenceLost = stored.status === "completed" ? result.receiptMissing : stored.data.acceptance?.filedByEarlierTry;
+  return { result: { ...result, receiptMissing: referenceLost ? true : undefined } };
 }

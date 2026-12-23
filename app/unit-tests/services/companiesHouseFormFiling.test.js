@@ -601,7 +601,7 @@ describe("the filing route every Companies House form shares", () => {
       const response = await fileCompaniesHouseForm(buildEvent(kind), kind);
 
       expect(response.statusCode).toBe(500);
-      expect(failedItems()).toEqual([{ message: "no package reference", kind }]);
+      expect(failedItems()).toEqual([{ message: "Internal server error", kind }]);
     });
 
     test("keeps the code nowhere when the request is refused", async () => {

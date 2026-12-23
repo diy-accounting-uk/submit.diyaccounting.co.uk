@@ -270,6 +270,16 @@ describe("hmrcCtReturnGet ingestHandler", () => {
       expect(await lockWrites()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID }]);
     });
 
+    test("a poll takes the hold that could not be stored when the return was sent, from the claim of the send", async () => {
+      storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false, lockClaimedBy: "first-request" } });
+      engineReturns(ACKNOWLEDGEMENT);
+      expect(parseResponseBody(await hmrcCtReturnGetHandler(buildEvent())).statusCode).toBe("PENDING");
+      const [hold, ...others] = await lockWrites();
+      expect(others).toEqual([]);
+      expect(hold).toMatchObject({ ":owner": "first-request", ":holder": CORRELATION_ID });
+      expect(Date.parse(hold[":until"])).toBeGreaterThan(Date.now() + 28 * 24 * 60 * 60 * 1000);
+    });
+
     test("an amended return holds no lock to settle", async () => {
       storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false, amended: true } });
       engineReturns(SUCCESS, DELETE_RESPONSE);

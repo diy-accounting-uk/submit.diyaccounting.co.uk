@@ -641,7 +641,7 @@ const HMRC_WORKER_WRITE_TIMEOUT_MS = 295000;
 
 export class HmrcTimeoutError extends Error {
   constructor(method, url, timeoutMs) {
-    super(`HMRC did not answer ${method} ${url} within ${timeoutMs} ms`);
+    super(`HMRC did not answer ${method} ${loggedUrlOf(url)} within ${timeoutMs} ms`);
     this.name = "HmrcTimeoutError";
     this.timeoutMs = timeoutMs;
   }
@@ -650,12 +650,28 @@ export class HmrcTimeoutError extends Error {
 // What a worker keeps of its own time after a call to HMRC, to audit the call and store its outcome.
 const WORKER_TIME_AFTER_HMRC_MS = 10000;
 
+// Less time than this for a call to HMRC is no time to answer it, so the message goes back to the queue for a full run.
+const LEAST_HMRC_CALL_MS = 5000;
+
+/** The worker's run has no time left for a call to HMRC, which has not gone. The queue delivers the message again. */
+class WorkerTimeSpentError extends Error {
+  constructor() {
+    super("The worker's run has no time left for a call to HMRC");
+    this.name = "WorkerTimeSpentError";
+    this.retryable = true;
+  }
+}
+
 // A worker Lambda that stops before its call does stores nothing, and the queue then sends the filing
-// again: the call ends first. WORKER_TIMEOUT_MS is the Lambda's own limit, from its stack.
+// again: the call ends first. WORKER_TIMEOUT_MS is the Lambda's own limit, from its stack, and what the run did before
+// this call (a header check, a read, another message of the batch) has come off it.
 function hmrcRequestTimeoutMillis(workerTimeoutMillis) {
   if (!context.get("sqsWorker")) return HMRC_INGEST_REQUEST_TIMEOUT_MS;
   const lambdaTimeoutMillis = Number(process.env.WORKER_TIMEOUT_MS ?? "") || Infinity;
-  return Math.min(workerTimeoutMillis, lambdaTimeoutMillis - WORKER_TIME_AFTER_HMRC_MS);
+  const spentMillis = Date.now() - (context.get("workerStartedAt") ?? Date.now());
+  const leftMillis = lambdaTimeoutMillis - spentMillis - WORKER_TIME_AFTER_HMRC_MS;
+  if (leftMillis < LEAST_HMRC_CALL_MS) throw new WorkerTimeSpentError();
+  return Math.min(workerTimeoutMillis, leftMillis);
 }
 
 function toHmrcTimeoutError(error, method, url, timeoutMs) {
@@ -701,11 +717,11 @@ async function hmrcHttpWriteRequest(method, hmrcRequestUrl, hmrcRequestHeaders, 
 
   const kept = keptFilingAnswer(method, hmrcRequestUrl);
   if (kept) return kept;
+  const timeoutMs = hmrcRequestTimeoutMillis(HMRC_WORKER_WRITE_TIMEOUT_MS);
   await markFilingSent(method, hmrcRequestUrl);
 
   let duration;
   const controller = new AbortController();
-  const timeoutMs = hmrcRequestTimeoutMillis(HMRC_WORKER_WRITE_TIMEOUT_MS);
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const startTime = Date.now();
   try {
@@ -837,7 +853,7 @@ export function http500ServerErrorFromBundleEnforcement(error, request) {
   return http500ServerErrorResponse({
     request,
     message: "Authorization failure while checking entitlements",
-    error: { detail: error.message || String(error) },
+    error: error.message || String(error),
   });
 }
 

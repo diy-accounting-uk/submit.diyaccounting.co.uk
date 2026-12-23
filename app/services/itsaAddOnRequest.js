@@ -19,8 +19,8 @@ import {
   getHeader,
 } from "../lib/httpResponseHelper.js";
 import { validateEnv } from "../lib/env.js";
-import { processSqsRecords } from "../lib/sqsWorkerHelper.js";
-import { filingAcceptedAt } from "./hmrcFiling.js";
+import { isRetriedByQueue, processSqsRecords } from "../lib/sqsWorkerHelper.js";
+import { FilingOutcomeUnknownError, filingAcceptedAt, wasFilingUnanswered } from "./hmrcFiling.js";
 import { polledFiling } from "./hmrcFilingOutcome.js";
 import { processFiling, sendFiling } from "./hmrcFilingSend.js";
 import {
@@ -108,6 +108,26 @@ function serializable(hmrcResponse) {
   };
 }
 
+// Before a create goes a second time, after a try with no answer: a read of what HMRC holds. HMRC has no code for a
+// second one of these, and the read cannot say which send made what it shows, so a likely match stops the send with
+// the outcome not known, and only a list without one lets it go.
+async function refuseSecondCreate({ path, mayHold }, read) {
+  let held;
+  try {
+    held = await read(path);
+  } catch (error) {
+    logger.warn({ message: "Could not read what HMRC holds before a second create", errorName: error.name });
+    throw new FilingOutcomeUnknownError({ reason: "HMRC did not say what it holds after a try with no answer", retryable: true });
+  }
+  if (!held.ok && held.status !== 404) {
+    const reason = `HMRC answered ${held.status} to a read of what it holds after a try with no answer`;
+    throw new FilingOutcomeUnknownError({ reason, retryable: isRetriedByQueue(held.status) });
+  }
+  if (held.ok && mayHold(held.data)) {
+    throw new FilingOutcomeUnknownError({ reason: "HMRC holds one like it after a try with no answer", retryable: false });
+  }
+}
+
 /**
  * One call to an add-on API, made the same way from the ingest handler and the worker, which give it to
  * sendFiling to keep the receipt of a write.
@@ -117,12 +137,14 @@ function serializable(hmrcResponse) {
  * @param {string} call.path - HMRC's path, starting /individuals/
  * @param {string} call.version - the API version HMRC's Accept header names, e.g. "3.0"
  * @param {object} [call.body] - the JSON a write sends
+ * @param {(held: object) => boolean} [call.mayHold] - for a create that HMRC takes twice: whether HMRC's answer to a GET of the
+ *   same path may show this one
  * @param {string} call.event - the activity event a success publishes
  * @param {string} [call.receiptKind] - for a write, the kind its submission record carries
  * @param {boolean} [call.suspendTemporalValidations] - asks HMRC's sandbox to take a write for a tax year that has not ended; production ignores it
  * @returns {Promise<{result: {hmrcResponse: object, data: object|null}, userSub: string, receiptKind?: string, receipt?: object}>}
  */
-export async function callAddOnApi(payload, { method, path, version, body, event, receiptKind, suspendTemporalValidations }) {
+export async function callAddOnApi(payload, { method, path, version, body, mayHold, event, receiptKind, suspendTemporalValidations }) {
   const { hmrcAccessToken, govClientHeaders, testScenario, hmrcAccount, userSub, requestId, traceparent, correlationId } = payload;
   if (hmrcAccount === "synthetic" && payload.runFraudPreventionHeaderValidation) {
     try {
@@ -148,6 +170,11 @@ export async function callAddOnApi(payload, { method, path, version, body, event
     data = hmrcResponse.data;
   } else {
     const base = hmrcAccount === "synthetic" ? process.env.HMRC_SANDBOX_BASE_URI : process.env.HMRC_BASE_URI;
+    if (mayHold && wasFilingUnanswered(method, `${base}${path}`)) {
+      await refuseSecondCreate({ path, mayHold }, (listPath) =>
+        hmrcHttpGet(listPath, headers, govClientHeaders, testScenario, hmrcAccount, {}, userSub),
+      );
+    }
     const write = { POST: hmrcHttpPost, PUT: hmrcHttpPut, DELETE: hmrcHttpDelete }[method];
     const result =
       method === "DELETE"

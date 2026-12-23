@@ -85,7 +85,7 @@ export async function ingestHandler(event) {
       request,
       headers: responseHeaders,
       message: "Failed to read commission totals",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

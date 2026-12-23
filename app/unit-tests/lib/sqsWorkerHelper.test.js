@@ -2,6 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { context } from "@app/lib/logger.js";
 
 vi.mock("@app/services/subHasher.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -69,6 +70,28 @@ describe("processSqsRecords actor class", () => {
       record({}, "req-2"),
     ]);
     expect(actors).toEqual(["test-user", "customer"]);
+  });
+});
+
+describe("the start of a worker's run", () => {
+  it("is the same for each record of the batch, so a later record knows what the ones before it took", async () => {
+    const starts = [];
+    const before = Date.now();
+    await processSqsRecords(
+      { Records: [record({}, "req-1"), record({}, "req-2")] },
+      {
+        requiredEnv: [],
+        logger: { info() {}, warn() {}, error() {} },
+        errorPolicy: "rethrow",
+        processRecord: async () => {
+          starts.push(context.get("workerStartedAt"));
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        },
+      },
+    );
+    expect(starts).toHaveLength(2);
+    expect(starts[0]).toBeGreaterThanOrEqual(before);
+    expect(starts[1]).toBe(starts[0]);
   });
 });
 

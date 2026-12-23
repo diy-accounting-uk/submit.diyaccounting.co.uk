@@ -12,7 +12,7 @@ import {
   http500ServerErrorResponse,
   http504GatewayTimeoutResponse,
 } from "../lib/httpResponseHelper.js";
-import { ANSWER_NOT_RECEIVED } from "./hmrcFiling.js";
+import { ANSWER_NOT_RECEIVED, FILING_RETENTION, filingMayBeWithHmrc, withoutFilingMark } from "./hmrcFiling.js";
 
 const logger = createLogger({ source: "app/services/asyncApiServices.js" });
 
@@ -68,10 +68,11 @@ class WorkerFailedError extends Error {}
  * @param {Object} data - The data stored with the "failed" status.
  * @returns {Error}
  */
-export function storedFailureError(data) {
-  if (data?.hmrcResponse || (data?.statusCode && data.statusCode !== 500)) return new RequestFailedError(data);
-  const message = data?.message || data?.error || "Request processing failed";
-  return data?.neverQueued ? new Error(message) : new WorkerFailedError(message);
+export function storedFailureError(stored) {
+  const data = withoutFilingMark(stored);
+  if (data.hmrcResponse || (data.statusCode && data.statusCode !== 500)) return new RequestFailedError(data);
+  const message = data.message || data.error || "Request processing failed";
+  return data.neverQueued ? new Error(message) : new WorkerFailedError(message);
 }
 
 /**
@@ -371,5 +372,11 @@ export async function error({ asyncRequestsTableName, requestId, userSub, error 
         ...(error.answerCode ? { code: error.answerCode } : {}),
         ...(error.data ? { data: error.data } : {}),
       };
+  // The mark that a worker's try left with no answer outlives the failure, for a message that comes back later.
+  if (filingMayBeWithHmrc()) {
+    const marked = { ...errorData, mayBeWithHmrc: true };
+    await putAsyncRequest(userSub, requestId, "failed", marked, asyncRequestsTableName, FILING_RETENTION);
+    return;
+  }
   await putAsyncRequest(userSub, requestId, "failed", errorData, asyncRequestsTableName);
 }

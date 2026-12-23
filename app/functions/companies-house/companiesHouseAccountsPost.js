@@ -888,7 +888,7 @@ async function fileAccounts(event, lock) {
         lock,
       });
     if (submissionNumber) {
-      await putAsyncRequest(userSub, submissionNumber, "failed", { message: error.message }, asyncRequestsTableName);
+      await putAsyncRequest(userSub, submissionNumber, "failed", { message: "Internal server error" }, asyncRequestsTableName);
     }
     await recordSubmissionFailure({
       failure: "internal-error",
@@ -900,7 +900,7 @@ async function fileAccounts(event, lock) {
       request,
       headers: { ...responseHeaders },
       message: "Internal server error",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

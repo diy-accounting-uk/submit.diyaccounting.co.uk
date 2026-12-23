@@ -40,6 +40,7 @@ import {
   LOCK_HELD_FOR_GOOD,
   RECORDING_CLAIM_STALE_MINUTES,
 } from "../data/dynamoDbAsyncRequestRepository.js";
+import { getUnrecordedCtReturn } from "../data/ctPendingReturnMarker.js";
 import { recordFiledReceipt } from "./filedReceipt.js";
 import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { jointFilingFields, longPeriodFields, amendedFields, formRequestFields } from "./jointFiling.js";
@@ -144,6 +145,30 @@ export function ctPendingLockUntil(sentAt) {
   return new Date(new Date(sentAt).getTime() + CT_PENDING_RETENTION_DAYS * DAY_MS).toISOString();
 }
 
+function returnLockIdOf(pending) {
+  const boxes = pending.filed?.boxes;
+  if (pending.amended || !pending.utr || !boxes?.[30] || !boxes?.[35]) return null;
+  return ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35] });
+}
+
+// The hold that could not be stored when the return was sent, taken from the send's claim, which runs out in minutes. Once
+// taken, the claim has another owner and a later poll changes nothing.
+async function holdUnheldLock({ userSub, correlationId, pending, sentAt, asyncRequestsTableName }) {
+  const { lockClaimedBy } = pending;
+  const lockId = returnLockIdOf(pending);
+  if (!lockClaimedBy || !lockId) return;
+  try {
+    const hold = { holder: correlationId, lockedUntil: ctPendingLockUntil(sentAt) };
+    await holdSubmissionLock(userSub, lockId, lockClaimedBy, hold, asyncRequestsTableName);
+  } catch (error) {
+    logger.error({
+      message: "The lock of a pending Company Tax Return could not be held; the next poll tries again",
+      hmrcCorrelationId: correlationId,
+      error: error.message,
+    });
+  }
+}
+
 /**
  * Settle the lock a pending return holds once HMRC's answer is final: an accepted return keeps it
  * for good, so no second return for the company and period follows it (one sent to the test
@@ -153,9 +178,8 @@ export function ctPendingLockUntil(sentAt) {
  * @param {{userSub: string, correlationId: string, pending: object, accepted: boolean, asyncRequestsTableName: string}} params
  */
 async function settleReturnLock({ userSub, correlationId, pending, accepted, asyncRequestsTableName }) {
-  const boxes = pending.filed?.boxes;
-  if (pending.amended || !pending.utr || !boxes?.[30] || !boxes?.[35]) return;
-  const lockId = ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35] });
+  const lockId = returnLockIdOf(pending);
+  if (!lockId) return;
   if (accepted && pending.gatewayTest !== true) {
     await holdSubmissionLock(
       userSub,
@@ -280,6 +304,23 @@ async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, se
   return { data: noAnswer };
 }
 
+// The pending request of a return that HMRC acknowledged and whose request could not be stored then: made from the one
+// stored before the send, which only its own filer's key reads. Null for any other correlation ID.
+async function recordUnrecordedReturn({ userSub, correlationId, asyncRequestsTableName }) {
+  const unrecorded = await getUnrecordedCtReturn(correlationId);
+  if (!unrecorded) return null;
+  const sent = await getAsyncRequest(userSub, unrecorded.requestId, asyncRequestsTableName);
+  if (sent?.status !== "sending" || sent.data?.kind !== CT_RETURN_KIND) return null;
+  const pending = { ...sent.data, ...unrecorded.acknowledged };
+  const retention = ctPendingRetention(unrecorded.sentAt);
+  await putAsyncRequest(userSub, correlationId, "pending", pending, asyncRequestsTableName, retention, { onlyIfNew: true });
+  logger.warn({
+    message: "Recorded a pending Company Tax Return from the request stored before its send",
+    hmrcCorrelationId: correlationId,
+  });
+  return getAsyncRequest(userSub, correlationId, asyncRequestsTableName);
+}
+
 /**
  * Poll one Company Tax Return submission and record the outcome.
  *
@@ -292,7 +333,9 @@ async function recordNoAnswer({ userSub, correlationId, pending, jointFiling, se
 export async function pollCtSubmission({ userSub, correlationId, govTestScenario }) {
   context.set("hmrcCorrelationId", correlationId);
   const asyncRequestsTableName = process.env.COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME;
-  const persistedRequest = await getAsyncRequest(userSub, correlationId, asyncRequestsTableName);
+  const persistedRequest =
+    (await getAsyncRequest(userSub, correlationId, asyncRequestsTableName)) ??
+    (await recordUnrecordedReturn({ userSub, correlationId, asyncRequestsTableName }));
 
   if (!persistedRequest || persistedRequest.data?.kind !== CT_RETURN_KIND) {
     logger.warn({ message: "Company Tax Return status poll for a submission this user did not make", hmrcCorrelationId: correlationId });
@@ -317,17 +360,18 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
   }
 
   const pending = persistedRequest.data;
+  const sentAt = persistedRequest.createdAt;
   // Another poll is recording this return's final answer: the reader waits for it.
   if (persistedRequest.status === "recording" && !recordingIsStale(persistedRequest)) {
     return { data: { statusCode: "PENDING", correlationId, irmark: pending.irmark } };
   }
+  await holdUnheldLock({ userSub, correlationId, pending, sentAt, asyncRequestsTableName });
   const jointFiling = {
     ...jointFilingFields(pending.jointFilingId),
     ...longPeriodFields(pending.longPeriod),
     ...amendedFields(pending.amended === true),
   };
   const now = Date.now();
-  const sentAt = persistedRequest.createdAt;
   if (now >= Date.parse(sentAt) + CT_ANSWER_WAIT_DAYS * DAY_MS) {
     return recordNoAnswer({ userSub, correlationId, pending, jointFiling, sentAt, asyncRequestsTableName });
   }

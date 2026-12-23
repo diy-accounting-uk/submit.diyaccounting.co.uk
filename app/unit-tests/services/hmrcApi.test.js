@@ -115,6 +115,25 @@ describe("services/hmrcApi", () => {
     expect(mockFetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
+  it.each([
+    ["GET", "/organisations/vat/123456789/obligations", "/organisations/vat/{vrn}/obligations"],
+    ["PUT", "/individuals/dividends-income/AB123456C/2025-26", "/individuals/dividends-income/{nino}/2025-26"],
+  ])("a timeout of a %s names no number of a person", async (method, path, named) => {
+    const { hmrcHttpGet, hmrcHttpPut } = await import("@app/services/hmrcApi.js");
+    const abort = Object.assign(new Error("This operation was aborted"), { name: "AbortError" });
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(abort));
+    const base = "https://test-api.service.hmrc.gov.uk";
+    const call =
+      method === "GET"
+        ? hmrcHttpGet(path, {}, {}, undefined, "synthetic", {}, "user-sub-1")
+        : hmrcHttpPut(`${base}${path}`, {}, {}, {}, "user-sub-1");
+    const error = await call.catch((caught) => caught);
+    expect(error).toBeInstanceOf(HmrcTimeoutError);
+    expect(error.message).toContain(`${method} `);
+    expect(error.message).toContain(named);
+    expect(error.message).not.toMatch(/\d{9}|AB123456C/);
+  });
+
   it("a worker gives up on HMRC before its own Lambda stops, and names the shorter limit", async () => {
     const { context } = await import("@app/lib/logger.js");
     const { hmrcHttpPut } = await import("@app/services/hmrcApi.js");
@@ -127,6 +146,35 @@ describe("services/hmrcApi", () => {
       expect(inWorker).toBeInstanceOf(HmrcTimeoutError);
       expect(inWorker.timeoutMs).toBe(110000);
     } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("counts a worker's time from the start of its run, and sends nothing when too little is left", async () => {
+    const { context } = await import("@app/lib/logger.js");
+    const { hmrcHttpPut, hmrcHttpGet } = await import("@app/services/hmrcApi.js");
+    const abort = Object.assign(new Error("This operation was aborted"), { name: "AbortError" });
+    const mockFetch = vi.fn().mockRejectedValue(abort);
+    vi.stubGlobal("fetch", mockFetch);
+    vi.stubEnv("WORKER_TIMEOUT_MS", "120000");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const after = (secondsSpent, call) => {
+      const run = new Map([
+        ["sqsWorker", true],
+        ["workerStartedAt", Date.now() - secondsSpent * 1000],
+      ]);
+      return context.run(run, () => call().catch((error) => error));
+    };
+    const put = () => hmrcHttpPut("https://test-api.service.hmrc.gov.uk/x", {}, {}, {}, "user-sub-1");
+    const get = () => hmrcHttpGet("/x", {}, {}, undefined, "synthetic", {}, "user-sub-1");
+    try {
+      expect((await after(20, put)).timeoutMs).toBe(90000);
+      expect((await after(20, get)).timeoutMs).toBe(90000);
+      const calls = mockFetch.mock.calls.length;
+      expect(await after(108, put)).toMatchObject({ name: "WorkerTimeSpentError", retryable: true });
+      expect(mockFetch.mock.calls).toHaveLength(calls);
+    } finally {
+      vi.useRealTimers();
       vi.unstubAllEnvs();
     }
   });
@@ -323,7 +371,7 @@ describe("services/hmrcApi", () => {
       expect(response.statusCode).toBe(500);
       const body = JSON.parse(response.body);
       expect(body.message).toBe("Authorization failure while checking entitlements");
-      expect(body.detail).toBe("Something exploded");
+      expect(response.body).not.toContain("Something exploded");
     });
   });
 

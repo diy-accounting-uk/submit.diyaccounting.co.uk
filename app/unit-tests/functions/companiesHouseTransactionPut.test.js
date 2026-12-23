@@ -190,6 +190,16 @@ describe("companiesHouseTransactionPut ingestHandler", () => {
     expect(body.message).toContain("already closed");
   });
 
+  test.each([
+    ["another reason", { errors: [{ error: "invalid-client", type: "ch:service" }] }],
+    ["no body", {}],
+  ])("a 403 with %s does not say that the transaction is closed, so the outcome is not known", async (_name, body) => {
+    mockChResponse(mockFetch, { ok: false, status: 403, body });
+    const response = await companiesHouseTransactionPutHandler(buildEvent());
+    expect(response.statusCode).toBe(504);
+    expect(parseResponseBody(response)).toMatchObject({ code: "ANSWER_NOT_RECEIVED", transactionId: "017100005912" });
+  });
+
   test("answers 504 when Companies House does not answer the close request in time", async () => {
     const abort = Object.assign(new Error("aborted"), { name: "AbortError" });
     mockFetch.mockRejectedValueOnce(abort);

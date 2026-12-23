@@ -86,7 +86,7 @@ export async function ingestHandler(event) {
       request,
       headers: responseHeaders,
       message: "Failed to read affiliate",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }

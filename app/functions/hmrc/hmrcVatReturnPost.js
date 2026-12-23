@@ -393,7 +393,7 @@ async function resolvePeriodKeyFromObligations({
   correlationId,
   clientId,
 }) {
-  logger.info({ message: "Resolving periodKey from date range", periodStart, periodEnd, vatNumber });
+  logger.info({ message: "Resolving periodKey from date range", periodStart, periodEnd });
 
   const { obligationsScenario, lookupHeaders } = obligationLookupScenario(govClientHeaders, govTestScenarioHeader);
   const { obligations, hmrcResponse } = await getVatObligations(
@@ -875,7 +875,7 @@ export async function ingestHandler(event) {
     return http500ServerErrorResponse({
       request,
       headers: { ...responseHeaders },
-      message: `Failed to resolve period key: ${error.message}`,
+      message: "Failed to resolve period key",
     });
   }
 
@@ -1109,7 +1109,6 @@ export async function submitVat(
       "1.0",
     );
     /* v8 ignore stop */
-    logHmrcRequestDetails(hmrcRequestUrl, hmrcRequestHeaders, govClientHeaders, hmrcRequestBody);
     const httpResult = await hmrcHttpPost(hmrcRequestUrl, hmrcRequestHeaders, govClientHeaders, hmrcRequestBody, auditForUserSub);
     logger.info({ message: `Received HMRC response: ${JSON.stringify(httpResult.hmrcResponse)}`, httpResult });
     hmrcResponse = httpResult.hmrcResponse;
@@ -1137,19 +1136,4 @@ export async function submitVat(
   }
 
   return { hmrcRequestBody, receipt: hmrcResponseBody, hmrcResponse, hmrcResponseBody, hmrcRequestUrl };
-}
-
-function logHmrcRequestDetails(hmrcRequestUrl, hmrcRequestHeaders, govClientHeaders, hmrcRequestBody) {
-  logger.info({
-    message: `Request to POST ${hmrcRequestUrl}`,
-    url: hmrcRequestUrl,
-    headers: {
-      ...hmrcRequestHeaders,
-      ...govClientHeaders,
-    },
-    body: hmrcRequestBody,
-    environment: {
-      // nodeEnv: process.env.NODE_ENV,
-    },
-  });
 }

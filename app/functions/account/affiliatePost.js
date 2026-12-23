@@ -121,7 +121,7 @@ export async function ingestHandler(event) {
       request,
       headers: responseHeaders,
       message: "Failed to set affiliate",
-      error: { detail: error.message },
+      error: error.message,
     });
   }
 }
