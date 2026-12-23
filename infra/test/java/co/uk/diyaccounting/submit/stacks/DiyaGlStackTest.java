@@ -511,7 +511,7 @@ class DiyaGlStackTest {
     }
 
     @Test
-    void eachOfTheFourAppClientIdReaderFunctionsGetsAccessToExactlyTheThreeAppClientIdParameters() {
+    void eachOfTheFourAppClientIdReaderFunctionsGetsAccessToExactlyTheTwoAppClientIdParameters() {
         DiyaGlStack stack = synthDiyaGlStack();
         Template template = Template.fromStack(stack);
 
@@ -538,17 +538,14 @@ class DiyaGlStackTest {
 
             var resources = (List<?>) appClientIdStatements.get(0).get("Resource");
             assertEquals(
-                    3,
+                    2,
                     resources.size(),
-                    functionName + " should have access to exactly three app-client-id parameters");
+                    functionName + " should have access to exactly two app-client-id parameters");
 
             var resourceStrings = resources.stream().map(String::valueOf).toList();
             assertTrue(
                     resourceStrings.stream().anyMatch(r -> r.contains("submit-app-client-id")),
                     functionName + " should have access to submit-app-client-id");
-            assertTrue(
-                    resourceStrings.stream().anyMatch(r -> r.contains("spreadsheets-diya-gl-app-client-id")),
-                    functionName + " should have access to spreadsheets-diya-gl-app-client-id");
             assertTrue(
                     resourceStrings.stream().anyMatch(r -> r.contains("mcp-app-client-id")),
                     functionName + " should have access to mcp-app-client-id");

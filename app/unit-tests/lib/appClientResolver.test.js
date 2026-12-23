@@ -31,7 +31,6 @@ describe("appClientResolver", () => {
     process.env = { ...originalEnv, ENVIRONMENT_NAME: "ci" };
     mockSsmSend.mockImplementation((command) => {
       if (command.input.Name === "/submit/ci/submit-app-client-id") return Promise.resolve(ssmParam("submit-client-id"));
-      if (command.input.Name === "/submit/ci/spreadsheets-diya-gl-app-client-id") return Promise.resolve(ssmParam("books-client-id"));
       if (command.input.Name === "/submit/ci/mcp-app-client-id") return Promise.resolve(ssmParam("mcp-client-id"));
       return Promise.reject(new Error("unexpected parameter"));
     });
@@ -44,11 +43,10 @@ describe("appClientResolver", () => {
   describe("resolveAppClient", () => {
     test("maps each app client id to its name", async () => {
       expect(await resolveAppClient("submit-client-id")).toBe("submit");
-      expect(await resolveAppClient("books-client-id")).toBe("books");
       expect(await resolveAppClient("mcp-client-id")).toBe("mcp");
     });
 
-    test("returns the raw client id when it matches none of the three", async () => {
+    test("returns the raw client id when it matches neither of the two", async () => {
       expect(await resolveAppClient("unknown-client-id")).toBe("unknown-client-id");
     });
 

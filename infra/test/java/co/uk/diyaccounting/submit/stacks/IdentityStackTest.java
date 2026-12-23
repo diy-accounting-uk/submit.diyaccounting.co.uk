@@ -72,12 +72,12 @@ class IdentityStackTest {
     }
 
     @Test
-    void stackCreatesThreeUserPoolClientsOnTheSamePool() {
+    void stackCreatesTwoUserPoolClientsOnTheSamePool() {
         IdentityStack stack = synthIdentityStack("ci");
         Template template = Template.fromStack(stack);
 
         template.resourceCountIs("AWS::Cognito::UserPool", 1);
-        template.resourceCountIs("AWS::Cognito::UserPoolClient", 3);
+        template.resourceCountIs("AWS::Cognito::UserPoolClient", 2);
     }
 
     @Test
@@ -100,40 +100,12 @@ class IdentityStackTest {
     }
 
     @Test
-    void booksClientUsesTheAuthorizationCodeFlowWithNoSecretAndPreventsUserExistenceErrors() {
-        IdentityStack stack = synthIdentityStack("ci");
-        Template template = Template.fromStack(stack);
-
-        // Locate the books client by name rather than relying on synthesis order.
-        var booksClients = template.findResources(
-                "AWS::Cognito::UserPoolClient", Map.of("Properties", Map.of("AllowedOAuthFlows", List.of("code"))));
-        assertEquals(3, booksClients.size(), "the books, MCP and main clients all use the authorization code grant");
-
-        var booksClient = booksClients.values().stream()
-                .filter(resource -> {
-                    @SuppressWarnings("unchecked")
-                    var properties = (Map<String, Object>) resource.get("Properties");
-                    return String.valueOf(properties.get("ClientName")).endsWith("-diya-gl-client");
-                })
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("no books client found"));
-
-        @SuppressWarnings("unchecked")
-        var properties = (Map<String, Object>) booksClient.get("Properties");
-        assertFalse((Boolean) properties.get("GenerateSecret"), "the books client must not generate a client secret");
-        assertEquals("ENABLED", properties.get("PreventUserExistenceErrors"));
-        assertEquals(List.of("code"), properties.get("AllowedOAuthFlows"));
-        assertEquals(List.of("email", "openid", "profile"), properties.get("AllowedOAuthScopes"));
-        assertEquals(List.of("Google", "Microsoft"), properties.get("SupportedIdentityProviders"));
-    }
-
-    @Test
     void microsoftProviderUsesTheConsumersIssuerAndAllClientsOfferGoogleThenMicrosoft() {
         IdentityStack stack = synthIdentityStack("ci");
         Template template = Template.fromStack(stack);
 
         var clients = template.findResources("AWS::Cognito::UserPoolClient");
-        assertEquals(3, clients.size());
+        assertEquals(2, clients.size());
         clients.values().forEach(resource -> {
             @SuppressWarnings("unchecked")
             var clientProperties = (Map<String, Object>) resource.get("Properties");
@@ -167,72 +139,6 @@ class IdentityStackTest {
         IdentityStack stack = synthIdentityStack("ci");
         var json = Template.fromStack(stack).toJSON().toString();
         assertTrue(json.contains("{{resolve:secretsmanager:" + MICROSOFT_CLIENT_SECRET_ARN));
-    }
-
-    @Test
-    void ciBooksClientCallbackAndLogoutUrlsCoverTheCiHostsAndLocalhost() {
-        IdentityStack stack = synthIdentityStack("ci");
-        Template template = Template.fromStack(stack);
-
-        var expectedUrls = List.of(
-                "https://ci.diya-gl.co.uk/",
-                "https://ci.diya-gl.co.uk/index.html",
-                "https://ci.diya-gl.co.uk/bst.html",
-                "https://ci.diya-gl.co.uk/se.html",
-                "https://ci.diya-gl.co.uk/taxi.html",
-                "https://ci.diya-gl.co.uk/ltd.html",
-                "http://localhost:3001/",
-                "http://localhost:3001/index.html",
-                "http://localhost:3001/bst.html",
-                "http://localhost:3001/se.html",
-                "http://localhost:3001/taxi.html",
-                "http://localhost:3001/ltd.html",
-                "https://ci-ledger.diyaccounting.co.uk/",
-                "https://ci-ledger.diyaccounting.co.uk/index.html");
-
-        template.hasResourceProperties(
-                "AWS::Cognito::UserPoolClient",
-                Match.objectLike(Map.of(
-                        "ClientName",
-                        Match.stringLikeRegexp(".*-diya-gl-client$"),
-                        "CallbackURLs",
-                        Match.arrayEquals(expectedUrls),
-                        "LogoutURLs",
-                        Match.arrayEquals(expectedUrls))));
-    }
-
-    @Test
-    void prodBooksClientCallbackAndLogoutUrlsCoverTheDiyaGlAndLedgerProdAndCiHosts() {
-        IdentityStack stack = synthIdentityStack("prod");
-        Template template = Template.fromStack(stack);
-
-        var expectedUrls = List.of(
-                "https://diya-gl.co.uk/",
-                "https://diya-gl.co.uk/index.html",
-                "https://diya-gl.co.uk/bst.html",
-                "https://diya-gl.co.uk/se.html",
-                "https://diya-gl.co.uk/taxi.html",
-                "https://diya-gl.co.uk/ltd.html",
-                "https://ci.diya-gl.co.uk/",
-                "https://ci.diya-gl.co.uk/index.html",
-                "https://ci.diya-gl.co.uk/bst.html",
-                "https://ci.diya-gl.co.uk/se.html",
-                "https://ci.diya-gl.co.uk/taxi.html",
-                "https://ci.diya-gl.co.uk/ltd.html",
-                "https://ledger.diyaccounting.co.uk/",
-                "https://ledger.diyaccounting.co.uk/index.html",
-                "https://ci-ledger.diyaccounting.co.uk/",
-                "https://ci-ledger.diyaccounting.co.uk/index.html");
-
-        template.hasResourceProperties(
-                "AWS::Cognito::UserPoolClient",
-                Match.objectLike(Map.of(
-                        "ClientName",
-                        Match.stringLikeRegexp(".*-diya-gl-client$"),
-                        "CallbackURLs",
-                        Match.arrayEquals(expectedUrls),
-                        "LogoutURLs",
-                        Match.arrayEquals(expectedUrls))));
     }
 
     @Test
@@ -286,18 +192,6 @@ class IdentityStackTest {
             String host = "https://ci-set" + slot + ".submit.example.com/";
             assertTrue(callbackUrls.contains(host), "missing " + host + " from the submit client callback urls");
         }
-    }
-
-    @Test
-    void booksClientIdIsPublishedAsAStackOutputAndAnSsmParameter() {
-        IdentityStack stack = synthIdentityStack("ci");
-        Template template = Template.fromStack(stack);
-
-        template.hasOutput("BooksUserPoolClientId", Match.anyValue());
-        template.hasOutput("DiyaGlUserPoolClientId", Match.anyValue());
-        template.hasResourceProperties(
-                "AWS::SSM::Parameter",
-                Match.objectLike(Map.of("Name", "/submit/ci/spreadsheets-diya-gl-app-client-id")));
     }
 
     @Test
@@ -1219,7 +1113,7 @@ class IdentityStackTest {
         var submitClient = template.findResources("AWS::Cognito::UserPoolClient").values().stream()
                 .filter(resource -> {
                     var properties = (Map<String, Object>) resource.get("Properties");
-                    return !String.valueOf(properties.get("ClientName")).endsWith("-diya-gl-client");
+                    return !String.valueOf(properties.get("ClientName")).endsWith("-mcp-client");
                 })
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("no submit client found"));

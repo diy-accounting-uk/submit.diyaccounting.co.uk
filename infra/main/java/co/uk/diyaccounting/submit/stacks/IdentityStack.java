@@ -71,7 +71,6 @@ public class IdentityStack extends Stack {
     public ISecret googleClientSecretsManagerSecret;
     public UserPool userPool;
     public UserPoolClient userPoolClient;
-    public UserPoolClient booksUserPoolClient;
     public UserPoolClient mcpUserPoolClient;
     public ISecret microsoftClientSecretsManagerSecret;
     public UserPoolIdentityProviderGoogle googleIdentityProvider;
@@ -374,38 +373,8 @@ public class IdentityStack extends Stack {
                 .stringValue(this.userPoolClient.getUserPoolClientId())
                 .build();
 
-        // Books User Pool Client
-        // A second client on the same pool for the spreadsheets site's DIYA-GL pages. Sign-in stays
-        // on this pool's hosted UI (same Google IdP, no native Cognito login), then redirects back
-        // to the spreadsheets host - so this client needs no USER_PASSWORD_AUTH/USER_SRP_AUTH flow,
-        // only the authorization-code grant the hosted UI redirect uses.
-        this.booksUserPoolClient = UserPoolClient.Builder.create(
-                        this, props.resourceNamePrefix() + "-BooksUserPoolClient")
-                .userPool(userPool)
-                .userPoolClientName(props.resourceNamePrefix() + "-diya-gl-client")
-                .generateSecret(false)
-                .preventUserExistenceErrors(true)
-                .oAuth(OAuthSettings.builder()
-                        .flows(OAuthFlows.builder().authorizationCodeGrant(true).build())
-                        .scopes(List.of(OAuthScope.EMAIL, OAuthScope.OPENID, OAuthScope.PROFILE))
-                        .callbackUrls(buildBooksUrls(props.envName()))
-                        .logoutUrls(buildBooksUrls(props.envName()))
-                        .build())
-                .supportedIdentityProviders(allProviders)
-                .build();
-        this.identityProviders
-                .values()
-                .forEach(idp -> this.booksUserPoolClient.getNode().addDependency(idp));
-
-        var booksUserPoolClientIdParameterName =
-                "/submit/%s/spreadsheets-diya-gl-app-client-id".formatted(props.envName());
-        StringParameter.Builder.create(this, props.resourceNamePrefix() + "-BooksUserPoolClientIdParameter")
-                .parameterName(booksUserPoolClientIdParameterName)
-                .stringValue(this.booksUserPoolClient.getUserPoolClientId())
-                .build();
-
         // MCP User Pool Client
-        // A third client on the same pool for the submission MCP's stdio and hosted surfaces.
+        // A second client on the same pool for the submission MCP's stdio and hosted surfaces.
         // Uses authorization code with PKCE on a loopback redirect, the flow every CLI uses, no
         // client secret. Cognito needs an exact callback URL match, so every port in the loopback
         // listener's range is registered on both hostnames a listener can bind (127.0.0.1 and
@@ -485,12 +454,6 @@ public class IdentityStack extends Stack {
         cfnOutput(this, "UserPoolId", this.userPool.getUserPoolId());
         cfnOutput(this, "UserPoolArn", this.userPool.getUserPoolArn());
         cfnOutput(this, "UserPoolClientId", this.userPoolClient.getUserPoolClientId());
-        // BooksUserPoolClientId is the key toggle-cognito-native-auth.js and probe-test.yml read
-        // today; DiyaGlUserPoolClientId is added alongside it so a deployed stack carries the new
-        // key before either reader switches to it. Once both readers use the new key, this old
-        // one goes.
-        cfnOutput(this, "BooksUserPoolClientId", this.booksUserPoolClient.getUserPoolClientId());
-        cfnOutput(this, "DiyaGlUserPoolClientId", this.booksUserPoolClient.getUserPoolClientId());
         cfnOutput(this, "McpUserPoolClientId", this.mcpUserPoolClient.getUserPoolClientId());
         cfnOutput(this, "UserPoolDomainName", this.userPoolDomain.getDomainName());
         cfnOutput(this, "UserPoolDomainARecord", this.userPoolDomainARecordName);
@@ -1084,41 +1047,6 @@ public class IdentityStack extends Stack {
         for (int port = MCP_LOOPBACK_PORT_FIRST; port <= MCP_LOOPBACK_PORT_LAST; port++) {
             urls.add("http://127.0.0.1:" + port + "/callback");
             urls.add("http://localhost:" + port + "/callback");
-        }
-        return urls;
-    }
-
-    private static final List<String> BOOKS_PAGE_NAMES = List.of("bst.html", "se.html", "taxi.html", "ltd.html");
-
-    // The DIYA-GL pages live at the root of their own hosts: diya-gl.co.uk (prod only) and
-    // ci.diya-gl.co.uk (every environment). Cognito requires an exact match per callback/logout URL.
-    private static final List<String> ROOT_PATH_PREFIXES = List.of("/");
-
-    // DIYA Ledger signs in from its shell at the root of ledger.diyaccounting.co.uk (prod only)
-    // and ci-ledger.diyaccounting.co.uk (every environment).
-    private static List<String> ledgerHosts(String envName) {
-        return "prod".equals(envName)
-                ? List.of("https://ledger.diyaccounting.co.uk", "https://ci-ledger.diyaccounting.co.uk")
-                : List.of("https://ci-ledger.diyaccounting.co.uk");
-    }
-
-    private static List<String> buildBooksUrls(String envName) {
-        var diyaGlHosts = "prod".equals(envName)
-                ? List.of("https://diya-gl.co.uk", "https://ci.diya-gl.co.uk")
-                : List.of("https://ci.diya-gl.co.uk", "http://localhost:3001");
-        var urls = new java.util.ArrayList<String>();
-        for (var host : diyaGlHosts) {
-            for (var prefix : ROOT_PATH_PREFIXES) {
-                urls.add(host + prefix);
-                urls.add(host + prefix + "index.html");
-                for (var page : BOOKS_PAGE_NAMES) {
-                    urls.add(host + prefix + page);
-                }
-            }
-        }
-        for (var host : ledgerHosts(envName)) {
-            urls.add(host + "/");
-            urls.add(host + "/index.html");
         }
         return urls;
     }

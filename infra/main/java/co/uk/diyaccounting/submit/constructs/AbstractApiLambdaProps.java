@@ -18,15 +18,15 @@ public interface AbstractApiLambdaProps extends AbstractLambdaProps {
 
     boolean customAuthorizer();
 
-    /** True for a books route: authorised by the second, books-client-scoped JWT authoriser
-     * instead of the main one, regardless of {@link #jwtAuthorizer()}. */
+    /** True for a books route: authorised by the second JWT authoriser instead of the main one,
+     * regardless of {@link #jwtAuthorizer()}. */
     @Value.Default
     default boolean booksJwtAuthorizer() {
         return false;
     }
 
     /** True for a billing checkout or portal route: authorised by the third JWT authoriser,
-     * which accepts both the main app client's and the books client's audience, ahead of
+     * which accepts the main app client's audience alone, ahead of
      * {@link #booksJwtAuthorizer()} and {@link #jwtAuthorizer()}. */
     @Value.Default
     default boolean billingJwtAuthorizer() {
@@ -34,7 +34,7 @@ public interface AbstractApiLambdaProps extends AbstractLambdaProps {
     }
 
     /** True for a route every Cognito app client must reach (the sign-out route): authorised
-     * by the fourth JWT authoriser, which accepts the main, books and MCP client audiences,
+     * by the fourth JWT authoriser, which accepts the main and MCP client audiences,
      * ahead of {@link #booksJwtAuthorizer()} and {@link #jwtAuthorizer()}. */
     @Value.Default
     default boolean allClientsJwtAuthorizer() {

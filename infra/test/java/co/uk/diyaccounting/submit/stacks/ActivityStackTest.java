@@ -194,12 +194,11 @@ class ActivityStackTest {
     }
 
     @Test
-    void signInActivityPublishReadsExactlyTheThreeAppClientIdParameters() {
+    void signInActivityPublishReadsExactlyTheTwoAppClientIdParameters() {
         Template template = Template.fromStack(synthActivityStack());
 
         Set<String> expectedParameterArns = Set.of(
                 "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/ci/submit-app-client-id",
-                "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/ci/spreadsheets-diya-gl-app-client-id",
                 "arn:aws:ssm:eu-west-2:111111111111:parameter/submit/ci/mcp-app-client-id");
 
         Set<String> grantedResources = new HashSet<>();

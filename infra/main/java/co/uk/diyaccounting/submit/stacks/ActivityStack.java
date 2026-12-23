@@ -321,16 +321,14 @@ public class ActivityStack extends Stack {
         // Publish to this stack's own bus. A function role has no events:PutEvents unless granted.
         this.activityBus.grantPutEventsTo(this.signInActivityPublishLambda.ingestLambda);
 
-        // Read the three app-client-id parameters IdentityStack writes, to map a Cognito
-        // client id to "submit", "books" or "mcp".
+        // Read the two app-client-id parameters IdentityStack writes, to map a Cognito
+        // client id to "submit" or "mcp".
         this.signInActivityPublishLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("ReadAppClientIdParameters")
                 .effect(Effect.ALLOW)
                 .actions(List.of("ssm:GetParameter"))
                 .resources(List.of(
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/submit-app-client-id"
-                                .formatted(this.getRegion(), this.getAccount(), props.envName()),
-                        "arn:aws:ssm:%s:%s:parameter/submit/%s/spreadsheets-diya-gl-app-client-id"
                                 .formatted(this.getRegion(), this.getAccount(), props.envName()),
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/mcp-app-client-id"
                                 .formatted(this.getRegion(), this.getAccount(), props.envName())))

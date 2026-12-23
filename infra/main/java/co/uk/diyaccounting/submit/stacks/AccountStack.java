@@ -1395,8 +1395,8 @@ public class AccountStack extends Stack {
         this.activityStartedPostLambdaLogGroup = activityStartedPostApiLambda.logGroup;
         this.lambdaFunctionProps.add(this.activityStartedPostLambdaProps);
 
-        // Read the three app-client-id parameters IdentityStack writes, to map the caller's
-        // verified client id to "submit", "books" or "mcp" (app/lib/appClientResolver.js), the
+        // Read the two app-client-id parameters IdentityStack writes, to map the caller's
+        // verified client id to "submit" or "mcp" (app/lib/appClientResolver.js), the
         // same read the sign-out route grants itself.
         this.activityStartedPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("ReadAppClientIdParameters")
@@ -1404,8 +1404,6 @@ public class AccountStack extends Stack {
                 .actions(List.of("ssm:GetParameter"))
                 .resources(List.of(
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/submit-app-client-id"
-                                .formatted(region, account, props.envName()),
-                        "arn:aws:ssm:%s:%s:parameter/submit/%s/spreadsheets-diya-gl-app-client-id"
                                 .formatted(region, account, props.envName()),
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/mcp-app-client-id"
                                 .formatted(region, account, props.envName())))
@@ -1458,8 +1456,8 @@ public class AccountStack extends Stack {
         this.accountAcquisitionPostLambdaLogGroup = accountAcquisitionPostApiLambda.logGroup;
         this.lambdaFunctionProps.add(this.accountAcquisitionPostLambdaProps);
 
-        // Read the three app-client-id parameters IdentityStack writes, to map the caller's
-        // verified client id to "submit", "books" or "mcp" (app/lib/appClientResolver.js), the
+        // Read the two app-client-id parameters IdentityStack writes, to map the caller's
+        // verified client id to "submit" or "mcp" (app/lib/appClientResolver.js), the
         // same read the sign-out route grants itself.
         this.accountAcquisitionPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("ReadAppClientIdParameters")
@@ -1467,8 +1465,6 @@ public class AccountStack extends Stack {
                 .actions(List.of("ssm:GetParameter"))
                 .resources(List.of(
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/submit-app-client-id"
-                                .formatted(region, account, props.envName()),
-                        "arn:aws:ssm:%s:%s:parameter/submit/%s/spreadsheets-diya-gl-app-client-id"
                                 .formatted(region, account, props.envName()),
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/mcp-app-client-id"
                                 .formatted(region, account, props.envName())))
@@ -2462,16 +2458,14 @@ public class AccountStack extends Stack {
         this.sessionSignOutPostLambdaLogGroup = sessionSignOutPostApiLambda.logGroup;
         this.lambdaFunctionProps.add(this.sessionSignOutPostLambdaProps);
 
-        // Read the three app-client-id parameters IdentityStack writes, to map the caller's
-        // verified client id to "submit", "books" or "mcp" (app/lib/appClientResolver.js).
+        // Read the two app-client-id parameters IdentityStack writes, to map the caller's
+        // verified client id to "submit" or "mcp" (app/lib/appClientResolver.js).
         this.sessionSignOutPostLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("ReadAppClientIdParameters")
                 .effect(Effect.ALLOW)
                 .actions(List.of("ssm:GetParameter"))
                 .resources(List.of(
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/submit-app-client-id"
-                                .formatted(region, account, props.envName()),
-                        "arn:aws:ssm:%s:%s:parameter/submit/%s/spreadsheets-diya-gl-app-client-id"
                                 .formatted(region, account, props.envName()),
                         "arn:aws:ssm:%s:%s:parameter/submit/%s/mcp-app-client-id"
                                 .formatted(region, account, props.envName())))

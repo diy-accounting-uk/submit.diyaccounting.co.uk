@@ -41,7 +41,7 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
                         "JwtConfiguration",
                         Match.objectLike(Map.of(
                                 "Audience",
-                                List.of("tt-witheight-cognito-books-client-id", "tt-witheight-cognito-client-id"))))));
+                                List.of("tt-witheight-cognito-client-id"))))));
     }
 
     @Test
@@ -62,7 +62,6 @@ class SubmitApplicationMcpStackCdkTest extends SubmitApplicationCdkTestEnvironme
                         Match.objectLike(Map.of(
                                 "Audience",
                                 List.of(
-                                        "tt-witheight-cognito-books-client-id",
                                         "tt-witheight-cognito-client-id",
                                         "tt-witheight-cognito-mcp-client-id"))))));
     }

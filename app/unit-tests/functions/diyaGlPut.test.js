@@ -240,20 +240,20 @@ describe("diyaGlPut", () => {
       throw new Error(`Unexpected command ${command.kind} ${command.input.Key}`);
     });
     mockSsmSend.mockImplementation((command) => {
-      if (command.input.Name === "/submit/ci/spreadsheets-diya-gl-app-client-id") {
-        return Promise.resolve({ Parameter: { Value: "books-client-id" } });
+      if (command.input.Name === "/submit/ci/mcp-app-client-id") {
+        return Promise.resolve({ Parameter: { Value: "mcp-client-id" } });
       }
       return Promise.reject(new Error("unexpected parameter"));
     });
     process.env.ENVIRONMENT_NAME = "ci";
 
-    const result = await ingestHandler(buildPutEvent({ appClientId: "books-client-id" }));
+    const result = await ingestHandler(buildPutEvent({ appClientId: "mcp-client-id" }));
 
     expect(result.statusCode).toBe(200);
     expect(mockPublishActivityEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         event: "book-saved",
-        appClient: "books",
+        appClient: "mcp",
         detail: expect.objectContaining({ product: "ltd", retention: "resident", version: 1 }),
       }),
     );
@@ -270,7 +270,6 @@ describe("diyaGlPut", () => {
     beforeEach(() => {
       const clientIds = {
         "/submit/ci/submit-app-client-id": "submit-client-id",
-        "/submit/ci/spreadsheets-diya-gl-app-client-id": "books-client-id",
         "/submit/ci/mcp-app-client-id": "mcp-client-id",
       };
       mockSsmSend.mockImplementation(async (command) => ({ Parameter: { Value: clientIds[command.input.Name] } }));
@@ -307,19 +306,18 @@ describe("diyaGlPut", () => {
     });
 
     test("saves a book it cannot read with no company and the period in the body", async () => {
-      const result = await ingestHandler(buildPutEvent({ appClientId: "books-client-id" }));
+      const result = await ingestHandler(buildPutEvent({ appClientId: "mcp-client-id" }));
 
       expect(result.statusCode).toBe(200);
       expect(storedMetadata()).toMatchObject({
         companyName: null,
         periodCoveredStart: "2025-04-01",
         periodCoveredEnd: "2026-03-31",
-        savedFrom: "books",
+        savedFrom: "mcp",
       });
     });
 
     test.each([
-      ["books-client-id", "books"],
       ["mcp-client-id", "mcp"],
       ["submit-client-id", "submit"],
       ["a-client-id-of-no-known-app", null],

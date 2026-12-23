@@ -86,9 +86,9 @@ const CHANGE_TOOLS = [
   "add_bank_lines",
 ];
 const MAX_EDITS_PER_CHANGE = 50;
-// Where a book was saved from, by the app client the caller signed in on: "books" is the DIYA-GL
-// pages (diya-gl.co.uk), "mcp" the assistant's tools, "submit" this site.
-const SAVING_PLACES = ["books", "mcp", "submit"];
+// Where a book was saved from, by the app client the caller signed in on: "mcp" is the assistant's
+// tools, "submit" this site. A book saved while diya-gl.co.uk had its own sign-in holds "books".
+const SAVING_PLACES = ["mcp", "submit"];
 
 class WriteRaceError extends Error {}
 

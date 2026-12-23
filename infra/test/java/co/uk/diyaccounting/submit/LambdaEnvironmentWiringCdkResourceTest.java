@@ -43,7 +43,7 @@ import software.amazon.awscdk.assertions.Template;
  * app/services}, and asserts the {@code process.env.X} and {@code getResourceName("X")} names the
  * code reads are all set on the function's {@code Environment.Variables}. Handlers that
  * transitively import {@code app/lib/appClientResolver.js} must also have their role granted
- * {@code ssm:GetParameter} on the three app-client-id parameters it reads.
+ * {@code ssm:GetParameter} on the two app-client-id parameters it reads.
  *
  * <p>A function whose {@code ImageConfig} is absent (an edge Lambda, a CDK custom-resource
  * provider, an {@code AwsCustomResource} singleton) carries no application handler file and is
@@ -63,7 +63,7 @@ class LambdaEnvironmentWiringCdkResourceTest {
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
 
     private static final Set<String> APP_CLIENT_ID_PARAMETER_SUFFIXES =
-            Set.of("submit-app-client-id", "spreadsheets-diya-gl-app-client-id", "mcp-app-client-id");
+            Set.of("submit-app-client-id", "mcp-app-client-id");
 
     @Test
     @SetEnvironmentVariable.SetEnvironmentVariables({
@@ -73,7 +73,6 @@ class LambdaEnvironmentWiringCdkResourceTest {
                 key = "COGNITO_USER_POOL_ARN",
                 value = "arn:aws:cognito-idp:eu-west-2:111111111111:userpool/eu-west-2_123456789"),
         @SetEnvironmentVariable(key = "COGNITO_CLIENT_ID", value = "tt-witheight-cognito-client-id"),
-        @SetEnvironmentVariable(key = "COGNITO_DIYA_GL_CLIENT_ID", value = "tt-witheight-cognito-books-client-id"),
         @SetEnvironmentVariable(key = "COGNITO_MCP_CLIENT_ID", value = "tt-witheight-cognito-mcp-client-id"),
         @SetEnvironmentVariable(
                 key = "HMRC_CLIENT_SECRET_ARN",
@@ -377,7 +376,7 @@ class LambdaEnvironmentWiringCdkResourceTest {
         assertTrue(
                 missingSsmGrants.isEmpty(),
                 "Handlers importing app/lib/appClientResolver.js whose role is not granted ssm:GetParameter on all "
-                        + "three app-client-id parameters:\n" + String.join("\n", missingSsmGrants));
+                        + "two app-client-id parameters:\n" + String.join("\n", missingSsmGrants));
     }
 
     private static final String INTEGRATION_CALLS_ENV_NAME = "INTEGRATION_CALLS_DYNAMODB_TABLE_NAME";
@@ -625,7 +624,7 @@ class LambdaEnvironmentWiringCdkResourceTest {
 
     /**
      * True when the function's role is granted {@code ssm:GetParameter} on resources ending in all
-     * three app-client-id parameter names (see {@link #APP_CLIENT_ID_PARAMETER_SUFFIXES}).
+     * two app-client-id parameter names (see {@link #APP_CLIENT_ID_PARAMETER_SUFFIXES}).
      */
     @SuppressWarnings("unchecked")
     private static boolean roleGrantsAppClientIdParameterAccess(

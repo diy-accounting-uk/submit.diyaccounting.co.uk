@@ -95,7 +95,7 @@ public class BillingNames {
         this.envDiyaGlBundleLapseProvisionedConcurrencyAliasArn =
                 "%s:%s".formatted(this.envDiyaGlBundleLapseLambdaArn, root.provisionedConcurrencyAliasName);
 
-        // Billing Checkout POST Lambda (billing JWT auth: main and books client audiences)
+        // Billing Checkout POST Lambda (billing JWT auth: main client audience)
         this.billingCheckoutPostLambdaHttpMethod = HttpMethod.POST;
         this.billingCheckoutPostLambdaUrlPath = "/api/v1/billing/checkout";
         this.billingCheckoutPostLambdaJwtAuthorizer = false;
@@ -166,7 +166,7 @@ public class BillingNames {
                 "getCheckoutSession",
                 List.of(new ApiParameter("id", "path", true, "The Stripe checkout session id"))));
 
-        // Billing Portal GET Lambda (billing JWT auth: main and books client audiences)
+        // Billing Portal GET Lambda (billing JWT auth: main client audience)
         this.billingPortalGetLambdaHttpMethod = HttpMethod.GET;
         this.billingPortalGetLambdaUrlPath = "/api/v1/billing/portal";
         this.billingPortalGetLambdaJwtAuthorizer = false;

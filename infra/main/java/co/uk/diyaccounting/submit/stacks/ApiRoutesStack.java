@@ -67,8 +67,6 @@ public class ApiRoutesStack extends Stack {
 
         String userPoolClientId();
 
-        String booksUserPoolClientId();
-
         @Value.Default
         default String mcpUserPoolClientId() {
             return "";
@@ -104,7 +102,6 @@ public class ApiRoutesStack extends Stack {
                 props.resourceNamePrefix() + "-Routes",
                 props.userPoolId(),
                 props.userPoolClientId(),
-                props.booksUserPoolClientId(),
                 props.mcpUserPoolClientId(),
                 customAuthorizerLambda);
         routes.reserve(props.routeKeysTakenElsewhere());

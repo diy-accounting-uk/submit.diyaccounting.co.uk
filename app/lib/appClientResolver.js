@@ -3,7 +3,7 @@
 
 // app/lib/appClientResolver.js
 //
-// Maps a Cognito app client id to its name ("submit" | "books" | "mcp") from the SSM
+// Maps a Cognito app client id to its name ("submit" | "mcp") from the SSM
 // parameters IdentityStack writes. Shared by every handler that needs to know which client a
 // verified token belongs to: the Pre Token Generation trigger's enrichment Lambda, the sign-out
 // route, and the DIYA-GL book handlers.
@@ -23,9 +23,9 @@ const LOCAL_ENVIRONMENT_NAMES = new Set(["test", "simulator", "proxy"]);
 /**
  * Build the app-client-id map from the client ids a local lane already has in its own
  * environment, the same ones customAuthorizer.js accepts (COGNITO_CLIENT_ID for submit,
- * COGNITO_MCP_CLIENT_ID for mcp). No local lane carries a books client id.
+ * COGNITO_MCP_CLIENT_ID for mcp).
  *
- * @returns {Object<string, string>} clientId -> "submit" | "books" | "mcp"
+ * @returns {Object<string, string>} clientId -> "submit" | "mcp"
  */
 function localAppClientIdMap() {
   const map = {};
@@ -35,13 +35,13 @@ function localAppClientIdMap() {
 }
 
 /**
- * Read the three app-client-id SSM parameters IdentityStack writes and build a map from
+ * Read the two app-client-id SSM parameters IdentityStack writes and build a map from
  * Cognito app client id to the app client name. Read at invocation time rather than cached in
  * an environment variable: a trigger environment variable holding client ids would make a
  * CloudFormation cycle (the trigger's own function is created before the clients it would need
  * to name).
  *
- * @returns {Promise<Object<string, string>>} clientId -> "submit" | "books" | "mcp"
+ * @returns {Promise<Object<string, string>>} clientId -> "submit" | "mcp"
  */
 async function loadAppClientIdMap() {
   const envName = process.env.ENVIRONMENT_NAME;
@@ -51,7 +51,6 @@ async function loadAppClientIdMap() {
 
   const parameterNames = {
     submit: `/submit/${envName}/submit-app-client-id`,
-    books: `/submit/${envName}/spreadsheets-diya-gl-app-client-id`,
     mcp: `/submit/${envName}/mcp-app-client-id`,
   };
 

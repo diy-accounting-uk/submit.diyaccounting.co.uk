@@ -5,20 +5,15 @@
 //
 // Toggle native Cognito authentication on/off for the Hosted UI
 //
-// Usage: node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|diya-gl|mcp|both]
+// Usage: node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|mcp|both]
 // Example: node scripts/toggle-cognito-native-auth.js enable ci
-// Example: node scripts/toggle-cognito-native-auth.js enable prod --client diya-gl
+// Example: node scripts/toggle-cognito-native-auth.js enable prod --client mcp
 //
 // This script adds or removes COGNITO from the UserPoolClients' SupportedIdentityProviders:
 // - UserPoolClient (submit app): native email/password login
-// - BooksUserPoolClient (DIYA-GL pages): native email/password login
 // - McpUserPoolClient (hosted MCP connector sign-in): native email/password login
 //
-// --client selects which client to change (default: both, which covers all three). The spreadsheets repository's ci
-// behaviour run uses --client diya-gl to toggle only the DIYA-GL client, against submit's prod
-// environment, without touching the submit app client's own sign-in state. "books" is still
-// accepted as an alias for "diya-gl" for the spreadsheets repository's existing call, until it
-// switches over.
+// --client selects which client to change (default: both).
 //
 // When COGNITO is present, the Hosted UI shows the native email/password login form.
 // When absent, only federated providers (Google, etc.) are shown.
@@ -29,20 +24,6 @@
 // IMPORTANT: UpdateUserPoolClient replaces ALL settings, not just the ones you specify.
 // This script reads the current config and replays it with only SupportedIdentityProviders modified.
 
-// The spreadsheets repository runs this file. Two steps in its deploy.yml fetch it from our
-// main branch by raw URL during a CI run and execute it. Nothing in this repository records
-// that: there is no import to grep, no test that fails, and no reference a rename would break.
-//
-// So changing what --client accepts, adding a required argument, or changing what this prints
-// breaks a caller you cannot see from here. Give the old form a window first. The "books" alias
-// below is one, live: it accepts their existing spelling while they move to the new one.
-//
-// They have agreed to pin their fetch to a commit rather than track our main, but until that
-// lands on THEIR main every merge here still reaches their runners immediately. Check which is
-// true before you rely on either. Once pinned, a change here reaches them only when they bump
-// that SHA, which turns a surprise into a silence — so a change worth their having needs telling
-// them.
-
 import { fileURLToPath } from "node:url";
 
 import { CloudFormationClient, DescribeStacksCommand } from "@aws-sdk/client-cloudformation";
@@ -52,7 +33,7 @@ import {
   UpdateUserPoolClientCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
-const USAGE = "Usage: node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|diya-gl|mcp|both]";
+const USAGE = "Usage: node scripts/toggle-cognito-native-auth.js <enable|disable> <environment-name> [--client app|mcp|both]";
 
 export function parseArgs(argv) {
   const positional = [];
@@ -64,11 +45,6 @@ export function parseArgs(argv) {
     } else {
       positional.push(argv[i]);
     }
-  }
-  // "books" is the spreadsheets repository's existing spelling; normalise it to "diya-gl" so the
-  // rest of the script only ever deals with one name for the client.
-  if (client === "books") {
-    client = "diya-gl";
   }
   return { action: positional[0], environmentName: positional[1] || "ci", client };
 }
@@ -185,7 +161,7 @@ export async function main() {
     process.exit(1);
   }
 
-  if (!["app", "diya-gl", "mcp", "both"].includes(client)) {
+  if (!["app", "mcp", "both"].includes(client)) {
     console.error(USAGE);
     console.error(`Invalid --client value: ${client}`);
     process.exit(1);
@@ -204,7 +180,6 @@ export async function main() {
   const cfnClient = new CloudFormationClient({});
   let userPoolId;
   let clientId;
-  let diyaGlClientId;
   let mcpClientId;
 
   try {
@@ -227,14 +202,6 @@ export async function main() {
     }
     clientId = clientIdOutput.OutputValue;
 
-    // The stack still emits this output under its old key; that key only renames once the stack
-    // side of the DIYA-GL naming work reaches this environment.
-    const diyaGlClientIdOutput = stack.Outputs?.find((o) => o.OutputKey === "BooksUserPoolClientId");
-    if (!diyaGlClientIdOutput?.OutputValue) {
-      throw new Error(`BooksUserPoolClientId output not found in stack ${stackName}`);
-    }
-    diyaGlClientId = diyaGlClientIdOutput.OutputValue;
-
     const mcpClientIdOutput = stack.Outputs?.find((o) => o.OutputKey === "McpUserPoolClientId");
     if (!mcpClientIdOutput?.OutputValue) {
       throw new Error(`McpUserPoolClientId output not found in stack ${stackName}`);
@@ -243,7 +210,6 @@ export async function main() {
 
     console.log(`User Pool ID: ${userPoolId}`);
     console.log(`Submit Client ID: ${clientId}`);
-    console.log(`DIYA-GL Client ID: ${diyaGlClientId}`);
     console.log(`MCP Client ID: ${mcpClientId}`);
   } catch (error) {
     console.error(`ERROR: Could not find Cognito config for environment: ${environmentName}`);
@@ -255,23 +221,12 @@ export async function main() {
   const cognitoClient = new CognitoIdentityProviderClient({});
 
   const updateApp = client === "app" || client === "both";
-  const updateDiyaGl = client === "diya-gl" || client === "both";
   const updateMcp = client === "mcp" || client === "both";
 
   try {
     console.log("");
     if (updateApp) {
       await updateClient(cognitoClient, userPoolId, clientId, "UserPoolClient (submit app)", action);
-      console.log("");
-    }
-    if (updateDiyaGl) {
-      if (action === "disable" && environmentName === "ci") {
-        // The spreadsheets ci behaviour case signs in on the DIYA-GL client outside this repo's
-        // test window, so ci's DIYA-GL client keeps native sign-in on; prod toggles both clients.
-        console.log("  BooksUserPoolClient (DIYA-GL) on ci keeps native sign-in enabled");
-      } else {
-        await updateClient(cognitoClient, userPoolId, diyaGlClientId, "BooksUserPoolClient (DIYA-GL)", action);
-      }
       console.log("");
     }
     if (updateMcp) {

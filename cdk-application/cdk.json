@@ -17,7 +17,6 @@
     "microsoftClientSecretArn": "",
     "userPoolArn": "",
     "userPoolClientId": "",
-    "diyaGlUserPoolClientId": "",
     "mcpUserPoolClientId": "",
     "cloudTrailEnabled": "true",
     "subDomainName": "submit",

@@ -18,17 +18,7 @@ describe("parseArgs", () => {
     expect(opts.environmentName).toBe("ci");
   });
 
-  test("reads --client diya-gl", () => {
-    const opts = parseArgs(["enable", "prod", "--client", "diya-gl"]);
-    expect(opts.client).toBe("diya-gl");
-  });
-
-  test("normalises --client books to diya-gl", () => {
-    const opts = parseArgs(["enable", "prod", "--client", "books"]);
-    expect(opts.client).toBe("diya-gl");
-  });
-
-  test("leaves --client app, mcp and both unchanged", () => {
+  test("reads --client app, mcp and both", () => {
     expect(parseArgs(["enable", "ci", "--client", "app"]).client).toBe("app");
     expect(parseArgs(["enable", "ci", "--client", "mcp"]).client).toBe("mcp");
     expect(parseArgs(["enable", "ci", "--client", "both"]).client).toBe("both");

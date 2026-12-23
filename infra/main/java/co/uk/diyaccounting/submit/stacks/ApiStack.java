@@ -107,15 +107,9 @@ public class ApiStack extends Stack {
 
         String userPoolClientId();
 
-        @Value.Default
-        default String booksUserPoolClientId() {
-            return "";
-        }
-
         // The submission MCP's own client: its token must reach the same cloud book routes the
-        // books client reaches, so its audience joins the books authoriser's own rather than
-        // getting a route of its own. Blank until the deploy wiring sets it, the same way
-        // booksUserPoolClientId started.
+        // Submit web client reaches, so its audience joins the books authoriser's own rather than
+        // getting a route of its own. Blank until the deploy wiring sets it.
         @Value.Default
         default String mcpUserPoolClientId() {
             return "";
@@ -335,7 +329,6 @@ public class ApiStack extends Stack {
                 props.resourceNamePrefix(),
                 props.userPoolId(),
                 props.userPoolClientId(),
-                props.booksUserPoolClientId(),
                 props.mcpUserPoolClientId(),
                 customAuthorizerLambda);
         routes.addAll(props.lambdaFunctions());

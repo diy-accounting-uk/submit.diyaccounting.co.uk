@@ -65,7 +65,6 @@ final class ApiRoutes {
             String idPrefix,
             String userPoolId,
             String userPoolClientId,
-            String booksUserPoolClientId,
             String mcpUserPoolClientId,
             IFunction customAuthorizerLambda) {
         this.stack = stack;
@@ -84,25 +83,22 @@ final class ApiRoutes {
                 .jwtAudience(mainAudience)
                 .build();
 
-        // A books-client-scoped audience: a books token must never be accepted on the VAT or
-        // Companies House routes. The MCP client reaches the cloud book routes too, and so does the
-        // Submit web client for the records page; the routes authorise by sub, so either reaches
-        // the same person's DIYA-GL books only.
-        var cloudBookAudience = new ArrayList<String>(List.of(booksUserPoolClientId, userPoolClientId));
+        // The cloud book routes: the Submit web client for the Accounting page, and the MCP client.
+        // The routes authorise by sub, so either reaches the same person's DIYA-GL books only.
+        var cloudBookAudience = new ArrayList<String>(List.of(userPoolClientId));
         if (mcpClientSet) cloudBookAudience.add(mcpUserPoolClientId);
         this.booksJwtAuthorizer = HttpJwtAuthorizer.Builder.create(idPrefix + "-BooksCognitoAuthorizer", issuer)
                 .jwtAudience(cloudBookAudience)
                 .build();
 
-        // Checkout and portal accept a token from either client, since a DIYA-GL subscriber
-        // manages their subscription with a books-client token.
+        // Checkout and portal accept the Submit web client's token alone, never the MCP client's.
         this.billingJwtAuthorizer = HttpJwtAuthorizer.Builder.create(idPrefix + "-BillingCognitoAuthorizer", issuer)
-                .jwtAudience(List.of(userPoolClientId, booksUserPoolClientId))
+                .jwtAudience(List.of(userPoolClientId))
                 .build();
 
         // Sign-out is the one route every client must reach, since a token from any client names
         // a session that route has to end.
-        var allClientsAudience = new ArrayList<String>(List.of(userPoolClientId, booksUserPoolClientId));
+        var allClientsAudience = new ArrayList<String>(List.of(userPoolClientId));
         if (mcpClientSet) allClientsAudience.add(mcpUserPoolClientId);
         this.allClientsJwtAuthorizer = HttpJwtAuthorizer.Builder.create(
                         idPrefix + "-AllClientsCognitoAuthorizer", issuer)
@@ -155,9 +151,8 @@ final class ApiRoutes {
     }
 
     private IHttpRouteAuthorizer authorizerFor(AbstractApiLambdaProps apiLambdaProps) {
-        // A billing route is checked first: its authoriser accepts either client's audience. A
-        // books route is checked next: its own authoriser keeps a books token off every other
-        // route regardless of what jwtAuthorizer()/customAuthorizer() say.
+        // A billing route is checked first and a books route next: each has an authoriser of its own,
+        // whatever jwtAuthorizer()/customAuthorizer() say.
         if (apiLambdaProps.billingJwtAuthorizer()) return billingJwtAuthorizer;
         if (apiLambdaProps.booksJwtAuthorizer()) return booksJwtAuthorizer;
         if (apiLambdaProps.allClientsJwtAuthorizer()) return allClientsJwtAuthorizer;
