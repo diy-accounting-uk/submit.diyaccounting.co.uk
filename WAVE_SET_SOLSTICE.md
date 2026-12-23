@@ -59,7 +59,7 @@ Left out:
 | period | DGU23, NMK23's picture builder | Sonnet | `public/summary-entry.js`, `public/bundle-resources.js`, `app/bin/build-workbook-screenshots.js` |
 | upkeep | SEC18, TD71 | Sonnet | `package.json`, `package-lock.json`, `web/browser-tests/diya-gl-embedded.browser.test.js` |
 
-A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45.
+A workbook is a binary file and does not merge, so one batch owns all of them in a wave. A change that LDF1 needs in `app/products/bst.js` or `taxi.js` rides in steps. State: building since 2026-12-23 00:55Z from 66c7c0a45 (spreadsheets workers): steps apex, styles dynamo, settle husky, templates fusion, manuals kelp, download mistral, period linden, upkeep everest; integrator jetty. TD71 landed as 66c7c0a45, DGU23 as 0b6ab92d4.
 
 **W2**
 
@@ -104,7 +104,7 @@ State: pending.
 |---|---|---|---|
 | words | DGU14, NMK20, NMK27, NMK28, NMK29's DIYA-GL part | Sonnet; NMK20 Opus | `public/shell.js`, `public/products/*.js`, `cloud.js`, `autosave.js`, `summary-entry.js`, `filing-link.js`, `diya-gl.css`, the five pages, `scripts/example-books.json` |
 
-State: pending.
+Two faults of the VAT quick entry, which DGU23's worker found, ride in words: a period that does not end on a month end (`to=2020-04-06`) prints "The book carries no VAT period ending ..." in the boxes panel (`app/lib/derivations/vat-return.js`), and a year after the last tax file (`se-2027-2028`) still prints "cannot read resource". State: pending.
 
 **W7 (look wave)**
 
