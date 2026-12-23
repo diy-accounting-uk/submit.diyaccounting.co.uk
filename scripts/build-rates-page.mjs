@@ -606,7 +606,7 @@ export function renderRatesHtml(sources) {
 
       <div class="form-container">
         <h2>Sources</h2>
-        <p>Each entry shows the words from the gov.uk page it comes from and the day we read that page.</p>
+        <p>Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words.</p>
         <ol class="rate-sources">${sourceItems}</ol>
         ${SOURCE_LICENCE_HTML}
       </div>

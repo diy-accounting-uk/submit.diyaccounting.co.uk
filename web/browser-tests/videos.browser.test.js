@@ -97,6 +97,21 @@ async function assertFullContents(page) {
   }
 }
 
+test.describe("a video's summary", () => {
+  for (const pageName of new Set(["videos.html", ...Object.values(AREA_PAGES)]))
+    test(`${pageName} says what each video shows, without the description's call to action`, async ({ page }) => {
+      await serveRealSite(page);
+      await page.goto(`http://localhost:3000/${pageName}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("section.video-section").first()).toBeVisible();
+      const summaries = await page.locator("section.video-section > h2 + p").allTextContents();
+      expect(summaries.length).toBeGreaterThan(0);
+      for (const summary of summaries) {
+        expect(summary).toMatch(/^\w.{40,}/);
+        expect(summary).not.toMatch(/Do this now|\/go\//);
+      }
+    });
+});
+
 test.describe("a video waiting for its recording", () => {
   test("its walkthrough lists the scene script's steps as text, with no screenshot and no share action", async ({ page }) => {
     // No entry waits for its recording now, so submit-return is made to wait, holding its steps as text.

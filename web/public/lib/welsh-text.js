@@ -53,9 +53,9 @@ window.WELSH_TEXT = {
     "Costau’r cyfnod hwn nad ydynt wedi’u hanfonebu eto, ac incwm a gafwyd yn y cyfnod hwn ar gyfer un hwyrach.",
   "accounts-line.accruals-hint":
     "Costau’r cyfnod hwn nad ydynt wedi’u hanfonebu eto, a ddangosir o fewn y credydwyr sy’n ddyledus o fewn 12 mis.",
-  "accounts-line.amounts-owed-to-directors": "O’r rhain, symiau sy’n ddyledus i gyfarwyddwyr",
+  "accounts-line.amounts-owed-to-directors": "O hynny, symiau sy’n ddyledus i gyfarwyddwyr",
   "accounts-line.amounts-owed-to-directors-hint": "Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i’w gyfarwyddwyr.",
-  "accounts-line.amounts-owed-to-group-undertakings": "O’r rhain, symiau sy’n ddyledus i ymgymeriadau grŵp",
+  "accounts-line.amounts-owed-to-group-undertakings": "O hynny, symiau sy’n ddyledus i ymgymeriadau grŵp",
   "accounts-line.amounts-owed-to-group-undertakings-hint": "Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i gwmnïau yn ei grŵp.",
   "accounts-line.called-up-share-capital-not-paid": "Cyfalaf cyfranddaliadau a alwyd heb ei dalu",
   "accounts-line.called-up-share-capital-not-paid-hint":
@@ -80,7 +80,7 @@ window.WELSH_TEXT = {
   "accounts-line.distribution-costs-hint": "Costau gwerthu a danfon nwyddau a gwasanaethau’r cwmni, fel cludiant a hysbysebu.",
   "accounts-line.interest-payable": "Llog taladwy a threuliau tebyg",
   "accounts-line.interest-payable-hint": "Llog a dalodd y cwmni ar fenthyciadau a gorddrafftiau.",
-  "accounts-line.other-debtors": "O’r rhain, dyledwyr eraill",
+  "accounts-line.other-debtors": "O hynny, dyledwyr eraill",
   "accounts-line.other-debtors-hint": "Unrhyw swm arall sy’n ddyledus i’r cwmni.",
   "accounts-line.other-external-charges": "Taliadau allanol eraill",
   "accounts-line.other-external-charges-hint": "Costau eraill a brynwyd o’r tu allan i’r cwmni, fel isgontractwyr a rhent.",
@@ -90,7 +90,7 @@ window.WELSH_TEXT = {
   "accounts-line.other-operating-income-hint": "Incwm o weithrediadau’r cwmni heblaw ei werthiannau, fel rhent a gafwyd neu grantiau.",
   "accounts-line.own-work-capitalised": "Gwaith eich hun a gyfalafwyd",
   "accounts-line.own-work-capitalised-hint": "Cost y gwaith a wnaeth y cwmni ar ei asedau sefydlog ei hun, wedi’i hychwanegu at eu cost.",
-  "accounts-line.prepayments": "O’r rhain, rhagdaliadau ac incwm cronedig",
+  "accounts-line.prepayments": "O hynny, rhagdaliadau ac incwm cronedig",
   "accounts-line.prepayments-accrued-income": "Rhagdaliadau ac incwm cronedig",
   "accounts-line.prepayments-accrued-income-hint":
     "Costau a dalwyd yn y cyfnod hwn ar gyfer un hwyrach, ac incwm a enillwyd yn y cyfnod hwn nad yw wedi’i anfonebu eto.",
@@ -106,7 +106,7 @@ window.WELSH_TEXT = {
     "Cyfranddaliadau y mae’r cwmni wedi’u galw a heb eu talu eto gan y cyfranddalwyr.",
   "accounts-line.staff-costs": "Costau staff",
   "accounts-line.staff-costs-hint": "Cyflogau, Yswiriant Gwladol y cyflogwr a chyfraniadau pensiwn.",
-  "accounts-line.trade-debtors": "O’r rhain, dyledwyr masnach",
+  "accounts-line.trade-debtors": "O hynny, dyledwyr masnach",
   "accounts-line.trade-debtors-hint": "Y rhan o’r dyledwyr sydd gan gwsmeriaid yn ddyledus am werthiannau.",
   "bundles.active-subscription": "Tanysgrifiad gweithredol",
   "bundles.added": "Wedi’i ychwanegu ✓",

@@ -81,9 +81,13 @@ function contentsGroupElements(group) {
   return [heading, list];
 }
 
-// The first two sentences of a description, split on a full stop followed by whitespace.
+// A YouTube description opens with a line that sends the viewer to the video's page on this site.
+const CALL_TO_ACTION_LINE = /^Do this now: \S+\s*/;
+
+// The first two sentences of a description after its call to action, split on a full stop followed by whitespace.
 function firstTwoSentences(description) {
   const sentences = String(description ?? "")
+    .replace(CALL_TO_ACTION_LINE, "")
     .split(/(?<=\.)\s+/)
     .filter(Boolean);
   return sentences.slice(0, 2).join(" ");

@@ -2590,10 +2590,6 @@ cy = '''Gwariant llawn, peiriannau ac offer y brif gronfa'''
 hash = "caf85b0888d7"
 cy = '''Ffynonellau'''
 
-[strings."rates.each-entry-shows-the-words-from-10a645"]
-hash = "10a645e05324"
-cy = '''Mae pob cofnod yn dangos y geiriau o’r dudalen gov.uk y daw ohoni, yn Saesneg, a’r diwrnod y gwnaethom ddarllen y dudalen honno.'''
-
 [strings."rates.more-free-tools-are-on-the-28e172"]
 hash = "28e1728bf9c6"
 cy = '''Mae rhagor o offer am ddim ar y dudalen <a href="tools.html">Offer</a>.'''
@@ -29477,7 +29473,7 @@ cy = '''Llog a dalodd y cwmni ar fenthyciadau a gorddrafftiau.'''
 
 [strings."accounts-line.trade-debtors"]
 hash = "1c26ff4a90ce"
-cy = '''O’r rhain, dyledwyr masnach'''
+cy = '''O hynny, dyledwyr masnach'''
 
 [strings."accounts-line.trade-debtors-hint"]
 hash = "de6f0439773f"
@@ -29485,7 +29481,7 @@ cy = '''Y rhan o’r dyledwyr sydd gan gwsmeriaid yn ddyledus am werthiannau.'''
 
 [strings."accounts-line.other-debtors"]
 hash = "3adaed26bb86"
-cy = '''O’r rhain, dyledwyr eraill'''
+cy = '''O hynny, dyledwyr eraill'''
 
 [strings."accounts-line.other-debtors-hint"]
 hash = "37bdad9833fc"
@@ -29493,7 +29489,7 @@ cy = '''Unrhyw swm arall sy’n ddyledus i’r cwmni.'''
 
 [strings."accounts-line.prepayments"]
 hash = "bd5805b9b40c"
-cy = '''O’r rhain, rhagdaliadau ac incwm cronedig'''
+cy = '''O hynny, rhagdaliadau ac incwm cronedig'''
 
 [strings."accounts-line.prepayments-hint"]
 hash = "1d13b872e662"
@@ -29509,7 +29505,7 @@ cy = '''Costau’r cyfnod hwn nad ydynt wedi’u hanfonebu eto, a ddangosir o fe
 
 [strings."accounts-line.amounts-owed-to-directors"]
 hash = "1c5fcd061911"
-cy = '''O’r rhain, symiau sy’n ddyledus i gyfarwyddwyr'''
+cy = '''O hynny, symiau sy’n ddyledus i gyfarwyddwyr'''
 
 [strings."accounts-line.amounts-owed-to-directors-hint"]
 hash = "b379eb8204af"
@@ -29517,7 +29513,7 @@ cy = '''Y rhan o’r symiau hynny sydd gan y cwmni’n ddyledus i’w gyfarwyddw
 
 [strings."accounts-line.amounts-owed-to-group-undertakings"]
 hash = "253346011d5d"
-cy = '''O’r rhain, symiau sy’n ddyledus i ymgymeriadau grŵp'''
+cy = '''O hynny, symiau sy’n ddyledus i ymgymeriadau grŵp'''
 
 [strings."accounts-line.amounts-owed-to-group-undertakings-hint"]
 hash = "a4aaefc343d0"
@@ -37602,3 +37598,7 @@ cy = '''Parhau i Gyflwyno Ffurflen TAW'''
 [strings."bundles.continue-to-form"]
 hash = "31fbef162594"
 cy = '''Parhau'''
+
+[strings."rates.each-entry-links-to-the-gov-118b4c"]
+hash = "118b4c85dd52"
+cy = '''Mae pob cofnod yn cysylltu â’r dudalen gov.uk y daw ohoni, yn Saesneg, ac yn nodi’r diwrnod y gwnaethom ddarllen y dudalen honno. Mae rhai hefyd yn dyfynnu ei geiriau.'''

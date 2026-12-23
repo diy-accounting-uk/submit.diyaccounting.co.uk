@@ -161,13 +161,26 @@ test.describe("each page fits the screen and passes axe-core", () => {
         });
 });
 
-test.describe("the VAT rates footnote gives its source by its link", () => {
+test.describe("a rates footnote whose source is a table or a list gives its source by its link", () => {
+  const TABLE_SOURCES = {
+    "capital-allowances-main-rate-2026": "The main rate of writing down allowance changed from 18% to 14% on: 1 April 2026",
+    "corporation-tax-marginal-relief": "Rate 2026 2025 2024",
+    "corporation-tax-rates": "Rate 2026 2025 2024",
+    "income-tax-additional-rate": "Higher rate 40% £37,701",
+    "income-tax-basic-rate": "Band Rate Income after allowances",
+    "income-tax-higher-rate": "Band Rate Income after allowances",
+    "income-tax-personal-allowance": "Allowances 2026 to 2027 2025 to 2026",
+    "mileage-rates": "Vehicle type First 10,000 business miles",
+    "vat-standard-rate": "% of VAT What the rate applies to",
+  };
   for (const pagePath of ["rates.html", "cy/rates.html"])
     test(`${pagePath} quotes no table as one run of words`, async ({ page }) => {
       await openPage(page, pagePath, { width: 390 });
-      const footnote = page.locator("#source-vat-standard-rate");
-      await expect(footnote.getByRole("link")).toHaveAttribute("href", "https://www.gov.uk/vat-rates");
-      await expect(footnote.locator("blockquote > p")).toHaveCount(0);
-      await expect(footnote).not.toContainText("% of VAT What the rate applies to");
+      for (const [name, words] of Object.entries(TABLE_SOURCES)) {
+        const footnote = page.locator(`#source-${name}`);
+        await expect(footnote.getByRole("link")).toHaveAttribute("href", /^https:\/\/www\.gov\.uk\//);
+        await expect(footnote.locator("blockquote > p")).toHaveCount(0);
+        await expect(footnote).not.toContainText(words);
+      }
     });
 });

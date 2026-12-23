@@ -547,6 +547,16 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
       await shoot(page, `small-company-left-at-0-${language}`);
     });
 
+  test("the Welsh note names a part of a line without the qualifier its row starts with", async ({ page }) => {
+    await serveSite(page);
+    await lookUp(page, "fileSmallCompanyAccounts", "SC000001", { welsh: true });
+    const note = page.locator("#priorYearNote p").last();
+    await expect(note).toContainText(", Dyledwyr masnach, Dyledwyr eraill, ");
+    await expect(note).toContainText(", Rhagdaliadau ac incwm cronedig, ");
+    await expect(note).toContainText(", Symiau sy’n ddyledus i gyfarwyddwyr, Symiau sy’n ddyledus i ymgymeriadau grŵp, ");
+    await expect(note).not.toContainText(/O’r rhain|O hynny/);
+  });
+
   test("a company with no accounts leaves the prior year at 0 with a note that says why", async ({ page }) => {
     await serveSite(page);
     await lookUp(page, "fileSmallCompanyAccounts", "00000007");
