@@ -23,7 +23,7 @@ The operator's choices on Part B's three decisions are in its section 10.
 
 ## Status
 
-Held off the board by the operator: AMT1 to AMT7 since 2026-12-15, AFJ1 to AFJ5 since 2026-12-21. Each returns to `NEXT.md` on the operator's word. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A has no design yet; AFJ1 writes it. No wave set carries a task of this plan (operator, 2026-12-20: the wave sets lemur, mako, narwhal and olive are dropped).
+Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4 and AFJ5 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A has no design yet; AFJ1 writes it.
 
 Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/`: `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` and `PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`. The task labels are unchanged. The cited lines were checked against submit `main` on 2026-12-22, after wave set `raven`.
 

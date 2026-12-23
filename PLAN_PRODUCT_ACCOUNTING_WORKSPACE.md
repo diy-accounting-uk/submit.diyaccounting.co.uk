@@ -3,7 +3,7 @@
 
 # The Accounting area: layout, filing buttons, the list and storage
 
-Status: the storage design is chosen (2026-12-23). ACW1 to ACW5 and ACW7 to ACW12 are on the board and start when solstice is on prod.
+Status: the storage design is chosen (2026-12-23). Wave set `thistle` (`WAVE_SET_THISTLE.md`) carries ACW1 to ACW5 and ACW7 to ACW12, and starts on the operator's word.
 
 ## The operator's words (2026-12-23)
 
@@ -38,13 +38,7 @@ The screenshots are in `../private.diyaccounting.co.uk/engineering/submit/eviden
 | ACW11 | both | An account copy saves by itself, and the open book shows where it is (S6, S7) | ACW3, ACW7 |
 | ACW12 | submit | "Choose a copy" when two copies differ, then the whole journey tested (S8, S9) | ACW10, ACW11 |
 
-**Delivery.** Nothing starts before solstice is on prod (operator, 2026-12-23). Then three streams run at the same time, each with one worker:
-
-- **A, spreadsheets:** ACW7, ACW1, ACW2, ACW3, then ACW11's part in the app. They change the same files, so they run one after another. ACW7 is small and goes first, because stream C waits for it.
-- **B, submit:** ACW9, then ACW4. Both change the Bundles page.
-- **C, submit:** ACW5, ACW8, ACW10, then ACW11's part in the API and ACW12.
-
-One pull request for each repository carries them. Submit goes to prod first, because ACW3's buttons open forms that ACW4 fills.
+**Delivery.** `WAVE_SET_THISTLE.md` holds the order. ACW7, ACW1 and ACW2 are in the first spreadsheets push; ACW5, ACW9, ACW4, ACW8, ACW10 and ACW11's API part in the first Submit push; ACW3 and ACW11's app part in the second spreadsheets push, because ACW3's buttons open forms that ACW4 fills; ACW12 in the second Submit push.
 
 - [ ] **ACW1. The app sits in Submit's column.** Under `/accounting/`, the File bar, the menu bar and the view start and end where the site's menu bar does (`--content-max`). An Expand button in the File bar gives the app the page's whole width, and the same button takes it back; the browser remembers the choice. A view with a form structure (Business details, Admin, Accounts, Corporation tax, CT600, VAT returns, Payroll, and the other products' tax forms) is centred in the app at each width, on diya-gl.co.uk too. A menu that opens stays inside the window. **Paths**: spreadsheets `embedded.css`, `diya-gl.css`, `shell.js`, `mode.js`. **Proof**: `diya-gl-embedded` measures the left and right edges of the two menu bars at 1280, 1920 and 390; `visual-review`. **Model**: Opus. **Size**: ~8 files.
 - [ ] **ACW2. The table stays a table at the column's width.** The table of #13 is the default inside the column, at Submit's content width, with no sideways scroll. The cards start only where the table does not fit. One rule decides, from the width of the app and not of the window, in place of the 899 px portrait query in the four places. Turning a tablet does not change the layout at the same app width. **Paths**: spreadsheets `shell.js:5611`, `diya-gl.css`, `ltd.css`, `se.css`, `taxi.css`. **Proof**: browser tests at 1280, 935, 801, 768, 600, 390 and 320, portrait and landscape, for the four products, with an entry added at each. **Follows**: ACW1. **Model**: Opus. **Size**: ~10 files.

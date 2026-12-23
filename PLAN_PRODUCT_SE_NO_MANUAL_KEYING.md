@@ -13,7 +13,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-21): NMK10 to NMK15 and NMK21 start on the operator's word. Split on 2026-12-22 from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, which holds the VAT part, the penalties, the other packages and the shared design. It covers every Income Tax task there, property included, because one summary entry (NMK10) and one set of read-only forms (NMK11) serve self-employment and property. The labels are unchanged; NMK21 is the Income Tax half of NMK7.
+Wave set `thistle` (`WAVE_SET_THISTLE.md`) carries NMK10 to NMK15 and NMK21, with PRA1, PRA2, PRA3 and PRA6 of the property accounts plan (operator, 2026-12-23). It starts on the operator's word. Split on 2026-12-22 from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, which holds the VAT part, the penalties, the other packages and the shared design. It covers every Income Tax task there, property included, because one summary entry (NMK10) and one set of read-only forms (NMK11) serve self-employment and property. The labels are unchanged; NMK21 is the Income Tax half of NMK7.
 
 NMK3, NMK4, NMK6 and DGU1, which these tasks build on, are on prod. The Income Tax pages are not listed on prod.
 
