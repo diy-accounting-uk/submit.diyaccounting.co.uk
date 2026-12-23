@@ -69,6 +69,8 @@ on:
           - 'manual-taxi-driver'
           - 'manual-payslip'
           - 'course-h-618-3583'
+          - 'course-r-618-3580'
+          - 'course-y-618-3581'
           - 'short-spreadsheets'
           - 'short-submit-return'
           - 'short-file-micro-entity-accounts'

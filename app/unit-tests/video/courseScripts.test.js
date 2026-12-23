@@ -12,7 +12,11 @@ import { fillScriptFromCells } from "../../../scripts/lib/video/workbookCells.js
 import { captionTextForStep } from "../../../scripts/lib/video/captions.js";
 
 const sidecar = JSON.parse(fs.readFileSync("videos/fixtures/courses/bookkeeping.index.json", "utf8"));
-const COURSES = [{ name: "course-h-618-3583", unit: "introduction-to-bookkeeping" }];
+const COURSES = [
+  { name: "course-h-618-3583", unit: "introduction-to-bookkeeping" },
+  { name: "course-r-618-3580", unit: "financial-accounting-preparing-financial-statements" },
+  { name: "course-y-618-3581", unit: "tax-processes-for-businesses" },
+];
 const CELL_PLACEHOLDER = /\{\{[a-z]+:[^{}]+\}\}/g;
 
 describe.each(COURSES)("$name", ({ name, unit }) => {
@@ -49,7 +53,10 @@ describe.each(COURSES)("$name", ({ name, unit }) => {
     const typed = stepsOf(lesson)
       .filter((step) => step.action === "sheetType")
       .map((step) => step.text);
-    const entries = lesson.text.slice(lesson.text.indexOf("Make each entry below"));
+    // A payroll entry states its one amount twice: the gross pay, and the account it goes to.
+    const entries = lesson.text
+      .slice(lesson.text.indexOf("Make each entry below"))
+      .replace(/gross pay (£[\d,]+\.\d\d), \1 to /g, "gross pay $1 to ");
     const amounts = [...entries.matchAll(/£([\d,]+\.\d\d)/g)].map((match) => String(Number(match[1].replace(/,/g, ""))));
     expect(amounts.length).toBeGreaterThan(0);
     for (const amount of new Set(amounts)) {
