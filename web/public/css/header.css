@@ -277,6 +277,34 @@ header::after {
   min-width: 0;
 }
 
+/* Signed in, from 601px wide, the account name has a line of its own above the tokens and settings, beside
+   Sign out, because one line has no room for an email address with the token count. Both lines fit the
+   band's height. On a phone the name's line is below the controls (navigation.css). */
+@media (min-width: 601px) {
+  .auth-section:has(.settings-cog) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-rows: auto auto;
+    row-gap: 0;
+  }
+
+  .auth-section:has(.settings-cog) .login-status {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+
+  .auth-section:has(.settings-cog) .token-balance {
+    grid-area: 2 / 2;
+  }
+
+  .auth-section:has(.settings-cog) .settings-cog {
+    grid-area: 2 / 3;
+  }
+
+  .auth-section:has(.settings-cog) .login-link {
+    grid-area: 1 / 4 / 3 / 5;
+  }
+}
+
 /* The language link sits in the band after the theme button, at the height of a control. */
 .language-switch {
   display: inline-flex;

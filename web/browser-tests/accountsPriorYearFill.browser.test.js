@@ -527,6 +527,26 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
     await expect(page.locator("#priorPrepaymentsAccruedIncome")).toHaveValue("");
   });
 
+  for (const { language, welsh, names } of [
+    {
+      language: "English",
+      welsh: false,
+      names: ["Deferred tax (tax on profit or loss)", "Deferred tax (provisions for liabilities)"],
+    },
+    {
+      language: "Welsh",
+      welsh: true,
+      names: ["Treth ohiriedig (treth ar elw neu golled)", "Treth ohiriedig (darpariaethau ar gyfer rhwymedigaethau)"],
+    },
+  ])
+    test(`the small company form tells its two deferred tax lines left at 0 apart, in ${language}`, async ({ page }) => {
+      await serveSite(page);
+      await lookUp(page, "fileSmallCompanyAccounts", "SC000001", { welsh });
+      const note = await page.locator("#priorYearNote p").last().textContent();
+      expect(note.match(new RegExp(`${names[0].split(" (")[0]} \\([^)]+\\)|${names[0].split(" (")[0]}`, "g"))).toEqual(names);
+      await shoot(page, `small-company-left-at-0-${language}`);
+    });
+
   test("a company with no accounts leaves the prior year at 0 with a note that says why", async ({ page }) => {
     await serveSite(page);
     await lookUp(page, "fileSmallCompanyAccounts", "00000007");

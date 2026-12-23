@@ -1131,10 +1131,10 @@ hasDark = true
   id = "products"
   source = "diya-gl"
   page = "index.html"
-  selector = "section.home-strip"
+  selector = "#view-root"
   width = 1280
   signedIn = false
-  alt = "The DIYA-GL home strip: the four kinds of DIYA-GL book and where they are kept"
+  alt = "The DIYA-GL start page: open or start a DIYA-GL book, where it is kept, and examples for the four kinds of business"
 
   [[sections.fragments]]
   id = "topbar"
