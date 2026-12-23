@@ -139,7 +139,7 @@ form, pages and guides append to `i18n/cy.toml`: the integrator joins them and r
 | labels | NMK24's part | Sonnet | `submitVat.html`, `web/public/lib/vat-return-record.js`, the receipt page, `i18n/cy.toml` |
 | course | BMN5's scene scripts, then BMN8 | Sonnet | `videos/course-*.json` and the ladder scripts (new), their fixtures |
 
-NMK24's two halves take their labels from one table that both briefs carry. BMN8 records on a worker with ci credentials for the narration, from the workbooks of spreadsheets W1's engine. State: flint writes BMN8's scripts and jasper BMN5's from 2026-12-23 01:00Z, ahead of the wave, because the files are new. Units H, R and Y are on the first wave's branch as 9e2b76760 and 064a9a5e3 (kestrel's tree). BMN5's scripts are 578860be9. flint writes unit K; the rest is pending.
+NMK24's two halves take their labels from one table that both briefs carry. BMN8 records on a worker with ci credentials for the narration, from the workbooks of spreadsheets W1's engine. State: flint writes BMN8's scripts and jasper BMN5's from 2026-12-23 01:00Z, ahead of the wave, because the files are new. Units H, R and Y are on the first wave's branch as 9e2b76760 and 064a9a5e3 (kestrel's tree). BMN5's scripts are 578860be9. kestrel merges unit K. Before the recordings, on the ladder workbooks that fusion corrects: unit K's journal lesson gains a last step that shows the journals in L7's trial balance, which then balances; and each script runs once whole without narration. The rest is pending.
 
 **W3 (look wave)**
 
