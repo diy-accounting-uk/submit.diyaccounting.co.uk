@@ -1948,10 +1948,6 @@ cy = '''<a href="companies-house/fileCompanyTaxReturn.html" data-activity="file-
 hash = "78963905f399"
 cy = '''Dyddiadau'''
 
-[strings."mtd-calendar.each-entry-shows-the-words-from-10a645"]
-hash = "10a645e05324"
-cy = '''Mae pob cofnod yn dangos y geiriau o’r dudalen gov.uk y daw ohoni, yn Saesneg, a’r diwrnod y gwnaethom ddarllen y dudalen honno.'''
-
 [strings."mtd-calendar.1-april-2022-vat-every-vat-cafeb3"]
 hash = "cafeb3e3af3f"
 cy = '''<span class="calendar-date">1 Ebrill 2022</span>TAW: pob busnes sydd wedi’i gofrestru ar gyfer TAW'''
@@ -37600,5 +37596,9 @@ hash = "31fbef162594"
 cy = '''Parhau'''
 
 [strings."rates.each-entry-links-to-the-gov-118b4c"]
+hash = "118b4c85dd52"
+cy = '''Mae pob cofnod yn cysylltu â’r dudalen gov.uk y daw ohoni, yn Saesneg, ac yn nodi’r diwrnod y gwnaethom ddarllen y dudalen honno. Mae rhai hefyd yn dyfynnu ei geiriau.'''
+
+[strings."mtd-calendar.each-entry-links-to-the-gov-118b4c"]
 hash = "118b4c85dd52"
 cy = '''Mae pob cofnod yn cysylltu â’r dudalen gov.uk y daw ohoni, yn Saesneg, ac yn nodi’r diwrnod y gwnaethom ddarllen y dudalen honno. Mae rhai hefyd yn dyfynnu ei geiriau.'''

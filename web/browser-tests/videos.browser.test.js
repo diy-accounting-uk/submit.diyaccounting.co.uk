@@ -112,6 +112,34 @@ test.describe("a video's summary", () => {
     });
 });
 
+test.describe("an address in a video's summary", () => {
+  for (const [id, address] of Object.entries({
+    "accounts-deadline-late-filing-penalty": "https://www.gov.uk/prepare-file-annual-accounts-for-limited-company",
+    "micro-entity-accounts-by-software-2028":
+      "https://www.gov.uk/government/news/companies-house-update-to-accounts-filing-from-april-2028",
+    "vat-return-due-date": "https://www.gov.uk/vat-returns/deadlines",
+  }))
+    test(`${id} links ${address}, and the sentence keeps its words and its full stop`, async ({ page }) => {
+      const { group } = EMBEDDED.find((video) => video.id === id);
+      await serveRealSite(page);
+      await page.goto(`http://localhost:3000/${AREA_PAGES[group]}`, { waitUntil: "domcontentloaded" });
+      const summary = page.locator(`section.video-section#${id} > h2 + p`);
+      await expect(summary.getByRole("link")).toHaveCount(1);
+      const link = summary.getByRole("link", { name: address });
+      await expect(link).toHaveAttribute("href", address);
+      await expect(link).toHaveAttribute("rel", "noopener");
+      expect(await link.evaluate((element) => element.nextSibling.textContent)).toBe(".");
+      expect(await summary.textContent()).toContain(`: ${address}.`);
+    });
+
+  test("a summary with no address has no link", async ({ page }) => {
+    await serveRealSite(page);
+    await page.goto("http://localhost:3000/videos.html", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("section.video-section > h2 + p").first()).toBeVisible();
+    await expect(page.locator("section.video-section > h2 + p a")).toHaveCount(0);
+  });
+});
+
 test.describe("a video waiting for its recording", () => {
   test("its walkthrough lists the scene script's steps as text, with no screenshot and no share action", async ({ page }) => {
     // No entry waits for its recording now, so submit-return is made to wait, holding its steps as text.

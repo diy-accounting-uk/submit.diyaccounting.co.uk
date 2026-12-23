@@ -126,6 +126,8 @@ test.describe("each page fits the screen and passes axe-core", () => {
     "cy/spreadsheets.html",
     "rates.html",
     "cy/rates.html",
+    "mtd-calendar.html",
+    "cy/mtd-calendar.html",
     "mcp.html",
     "videos.html",
     "videos-account.html",
@@ -182,5 +184,26 @@ test.describe("a rates footnote whose source is a table or a list gives its sour
         await expect(footnote.locator("blockquote > p")).toHaveCount(0);
         await expect(footnote).not.toContainText(words);
       }
+    });
+});
+
+test.describe("the calendar and the rates page say what each entry's source shows", () => {
+  const INTRO = "Each entry links to the gov.uk page it comes from and gives the day we read that page. Some also quote its words.";
+  const WELSH_INTRO =
+    "Mae pob cofnod yn cysylltu â’r dudalen gov.uk y daw ohoni, yn Saesneg, ac yn nodi’r diwrnod y gwnaethom ddarllen y dudalen honno. Mae rhai hefyd yn dyfynnu ei geiriau.";
+  for (const [pagePath, intro] of [
+    ["mtd-calendar.html", INTRO],
+    ["rates.html", INTRO],
+    ["cy/mtd-calendar.html", WELSH_INTRO],
+    ["cy/rates.html", WELSH_INTRO],
+  ])
+    test(`${pagePath} has the intro, and every entry has its link`, async ({ page }) => {
+      await openPage(page, pagePath, { width: 390 });
+      await expect(page.locator("main p", { hasText: intro })).toHaveCount(1);
+      const quotes = page.locator("main blockquote.source-quote");
+      expect(await quotes.count()).toBeGreaterThan(10);
+      expect(await quotes.evaluateAll((all) => all.filter((quote) => !quote.querySelector("footer a[href^='https://www.']")).length)).toBe(
+        0,
+      );
     });
 });

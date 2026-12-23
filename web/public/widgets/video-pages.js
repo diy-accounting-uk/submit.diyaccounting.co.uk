@@ -93,6 +93,20 @@ function firstTwoSentences(description) {
   return sentences.slice(0, 2).join(" ");
 }
 
+// The text as nodes, with each web address in it a link whose text is the address. The full stop or
+// comma that ends the sentence or the clause is not part of the address.
+function textWithLinks(text) {
+  return text.split(/(https:\/\/\S*[^\s.,;:)])/).map((part, index) => {
+    if (index % 2 === 0) return document.createTextNode(part);
+    const link = document.createElement("a");
+    link.href = part;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = part;
+    return link;
+  });
+}
+
 // A relative link to the video's own section, valid from any of the six pages.
 function areaLinkHref(video) {
   return `${areaPageForGroup(video.group)}#${video.id}`;
@@ -118,7 +132,7 @@ function sectionElement(video) {
   const heading = document.createElement("h2");
   heading.textContent = videoHeading(video.title);
   const summary = document.createElement("p");
-  summary.textContent = firstTwoSentences(video.description);
+  summary.append(...textWithLinks(firstTwoSentences(video.description)));
 
   const frame = document.createElement("div");
   frame.className = "video-frame";
