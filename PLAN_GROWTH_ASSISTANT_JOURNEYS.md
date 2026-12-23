@@ -23,7 +23,7 @@ The operator's choices on Part B's three decisions are in its section 10.
 
 ## Status
 
-Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4 and AFJ5 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A has no design yet; AFJ1 writes it.
+Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4, AFJ5 and AMT7 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A has no design yet; AFJ1 writes it.
 
 Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/`: `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` and `PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`. The task labels are unchanged. The cited lines were checked against submit `main` on 2026-12-22, after wave set `raven`.
 
