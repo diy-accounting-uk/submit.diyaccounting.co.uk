@@ -57,6 +57,7 @@ import { clipWithin } from "./lib/video/sceneFrame.js";
 const VIEWPORT = { width: 2400, height: 1600 };
 const ZOOM_PERCENT = 120;
 const SETTLE_MS = 400;
+const HIDE_ATTEMPTS = 4;
 
 function parseArgs(argv) {
   const args = { port: 8099 };
@@ -123,12 +124,31 @@ function lastUsed(cells, merges) {
   return { column: Math.max(...used.map(({ column }) => columnNumber(column))), row: Math.max(...used.map(({ row }) => row)) };
 }
 
-// Rows and columns are hidden from cells beyond the sheet's last one, where no merged cell widens the selection.
-async function hide(page, sheet, command, first, last) {
-  const start = libreOfficeReference(`${sheet}!${first}`);
-  await goToCell(page, first === last ? start : `${start}:${last}`);
-  await page.evaluate((name) => window.app.map.sendUnoCommand(name), command);
+// Where a cell starts on the sheet, whatever the scroll.
+async function startOf(page, sheet, cell) {
+  await goToCell(page, libreOfficeReference(`${sheet}!${cell}`));
   await page.waitForTimeout(SETTLE_MS);
+  return page.evaluate(() => {
+    const { pX1, pY1 } = window.app.calc.cellCursorRectangle;
+    return { x: pX1, y: pY1 };
+  });
+}
+
+// Rows and columns are hidden from cells beyond the sheet's last one, where no merged cell widens the selection.
+// Collabora can take the command before the selection has grown from its first cell, and then hides one column or
+// row of the range. The range is hidden when the next cell starts where its first cell did.
+async function hide(page, sheet, command, { first, last, next }) {
+  const start = libreOfficeReference(`${sheet}!${first}`);
+  const from = await startOf(page, sheet, first);
+  for (let attempt = 0; attempt < HIDE_ATTEMPTS; attempt++) {
+    await goToCell(page, first === last ? start : `${start}:${last}`);
+    await page.waitForTimeout(SETTLE_MS);
+    await page.evaluate((name) => window.app.map.sendUnoCommand(name), command);
+    await page.waitForTimeout(SETTLE_MS);
+    const to = await startOf(page, sheet, next);
+    if (Math.abs(to.x - from.x) < 2 && Math.abs(to.y - from.y) < 2) return;
+  }
+  throw new Error(`${sheet}!${first}:${last} is not hidden after ${HIDE_ATTEMPTS} attempts`);
 }
 
 // Makes a column wide enough to read a value that its cell cuts off. ColumnWidth takes hundredths
@@ -175,7 +195,8 @@ class OpenWorkbook {
       // The columns after the picture go too, so a merged heading at its edge closes up.
       for (const [from, to] of gapsBefore([...columns, beyond.column + 1])) {
         const row = beyond.row + MARGIN_CELLS;
-        await hide(this.page, sheet, ".uno:HideColumn", `${columnLetters(from)}${row}`, `${columnLetters(to)}${row}`);
+        const at = (column) => `${columnLetters(column)}${row}`;
+        await hide(this.page, sheet, ".uno:HideColumn", { first: at(from), last: at(to), next: at(to + 1) });
       }
       this.hidden.set(sheet, { rows: new Set(), columns: columns.join(), widened: new Set() });
     }
@@ -190,7 +211,7 @@ class OpenWorkbook {
       while (start <= to && hiddenRows.has(start)) start++;
       if (start > to) continue;
       const column = columnLetters(beyond.column + MARGIN_CELLS);
-      await hide(this.page, sheet, ".uno:HideRow", `${column}${start}`, `${column}${to}`);
+      await hide(this.page, sheet, ".uno:HideRow", { first: `${column}${start}`, last: `${column}${to}`, next: `${column}${to + 1}` });
       for (let row = start; row <= to; row++) hiddenRows.add(row);
     }
   }
