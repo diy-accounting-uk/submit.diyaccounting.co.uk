@@ -2,10 +2,10 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // @capability OPS-218 Read DMARC aggregate reports
-// - **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a week of reports shows our own mail failing.
-// - **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals the week: our mail failing DKIM, a new source that passes, and spoofs.
+// - **Use when:** code must read a DMARC aggregate report from a received email, or decide whether a day of reports shows our own mail failing.
+// - **Does:** dmarcReport.js takes the report attachment out of a raw email whose sender SES authenticated (zip, gzip or plain XML, with a cap on the inflated size), parses the report, sorts each row as Google Workspace, Amazon SES or another source by our own DKIM selectors with SPF as corroboration, and totals a run: our mail failing DKIM, a new source that passes, and spoofs. findingsOf groups those rows by sender for the operator notice.
 // - **Run:** no command; see Does and Entry
-// - **Entry:** `app/lib/dmarcReport.js:evaluateReports`
+// - **Entry:** `app/lib/dmarcReport.js:evaluateReports`; `app/lib/dmarcReport.js:findingsOf`
 // - **Files:** app/lib/dmarcReport.js, app/unit-tests/lib/dmarcReport.test.js, app/unit-tests/fixtures/dmarc-aggregate/
 // - **Keywords:** dmarc, aggregate report, rua, dkim, spf, alignment, spoof, google workspace, amazon ses
 // - **Related:** OPS-182, OPS-219
@@ -13,6 +13,7 @@
 
 // app/lib/dmarcReport.js
 
+import { isIP } from "node:net";
 import zlib from "node:zlib";
 import { allElements, firstElement, firstElementText, readXmlDocument } from "./xmlDom.js";
 import { unzipFirstEntry } from "./zipMembers.js";
@@ -232,13 +233,30 @@ function authResult(element) {
 const XML_DECLARATION = /^\uFEFF?\s*<\?xml\s[^>]*\?>/;
 
 /**
- * The fields of an aggregate report that the weekly check reads.
+ * The fields of an aggregate report that the daily check reads.
  *
  * @param {string} xml
  * @returns {Promise<{orgName: string, reportId: string, domain: string, begin: number, end: number, rows: Array<Object>}>}
  */
 export async function parseAggregateReport(xml) {
   return readXmlDocument(xml.replace(XML_DECLARATION, ""), reportFields);
+}
+
+// The last second of the year 9999, the end of what a date prints as.
+const LATEST_TIME = 253402300799;
+
+// A reporter is anyone whose email SES authenticated, so a value that is no number or address is refused
+// here and never reaches the totals.
+function wholeNumber(element, name, max = Number.MAX_SAFE_INTEGER) {
+  const text = childText(element, name) ?? "";
+  if (!/^\d+$/.test(text) || Number(text) > max) throw new Error(`The report's ${name} is not a whole number in range`);
+  return Number(text);
+}
+
+function ipAddress(element, name) {
+  const text = childText(element, name) ?? "";
+  if (!isIP(text)) throw new Error(`The report's ${name} is not an IP address`);
+  return text;
 }
 
 function reportFields(document) {
@@ -250,8 +268,8 @@ function reportFields(document) {
     const evaluated = childElements(row, "policy_evaluated")[0];
     const auth = childElements(record, "auth_results")[0];
     return {
-      sourceIp: childText(row, "source_ip"),
-      count: Number(childText(row, "count") ?? 0),
+      sourceIp: ipAddress(row, "source_ip"),
+      count: wholeNumber(row, "count"),
       policyDkim: (childText(evaluated, "dkim") ?? "").toLowerCase(),
       policySpf: (childText(evaluated, "spf") ?? "").toLowerCase(),
       dkim: childElements(auth, "dkim").map(authResult),
@@ -262,8 +280,8 @@ function reportFields(document) {
     orgName: firstElementText(metadata, "org_name")?.trim(),
     reportId: firstElementText(metadata, "report_id")?.trim(),
     domain: (childText(published, "domain") ?? "").toLowerCase(),
-    begin: Number(childText(dateRange, "begin") ?? 0),
-    end: Number(childText(dateRange, "end") ?? 0),
+    begin: wholeNumber(dateRange, "begin", LATEST_TIME),
+    end: wholeNumber(dateRange, "end", LATEST_TIME),
     rows,
   };
 }
@@ -308,46 +326,89 @@ function alarmRow(report, row, sender) {
 }
 
 /**
- * Totals a week of reports. A report for another domain is left out, and a report read twice
+ * Totals the reports of one run. A report for another domain is left out, and a report read twice
  * (the same reporter and report id) counts once.
  *
  * @param {Array<Object>} reports - reports of parseAggregateReport
  * @param {{domain: string, sesSelectors: string[]}} senders
- * @returns {{reportsRead: number, messages: {google: number, ses: number, other: number}, ourMailFailing: number, newPassingSource: number, spoofs: number, spoofSources: string[], alarmRows: Array<Object>}}
+ * @returns {{reportsRead: number, begin: number|null, end: number|null, messages: {google: number, ses: number, other: number}, ourMailFailing: number, newPassingSource: number, spoofs: number, spoofSources: string[], alarmRows: Array<Object>, spoofRows: Array<Object>}} begin and end are the first and
+ *   last second the reports cover
  */
 export function evaluateReports(reports, senders) {
   const seen = new Set();
-  const week = {
+  const totals = {
     reportsRead: 0,
+    begin: null,
+    end: null,
     messages: { google: 0, ses: 0, other: 0 },
     ourMailFailing: 0,
     newPassingSource: 0,
     spoofs: 0,
     spoofSources: [],
     alarmRows: [],
+    spoofRows: [],
   };
   for (const report of reports) {
     if (report.domain !== senders.domain) continue;
     const key = `${report.orgName}\u0000${report.reportId}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    week.reportsRead += 1;
+    totals.reportsRead += 1;
+    totals.begin = Math.min(totals.begin ?? report.begin, report.begin);
+    totals.end = Math.max(totals.end ?? report.end, report.end);
     for (const row of report.rows) {
       const sender = classifyRow(row, senders);
-      week.messages[sender] += row.count;
+      totals.messages[sender] += row.count;
       if (sender !== "other") {
         if (row.policyDkim !== "pass") {
-          week.ourMailFailing += row.count;
-          week.alarmRows.push(alarmRow(report, row, sender));
+          totals.ourMailFailing += row.count;
+          totals.alarmRows.push(alarmRow(report, row, sender));
         }
       } else if (row.policyDkim === "pass" || row.policySpf === "pass") {
-        week.newPassingSource += row.count;
-        week.alarmRows.push(alarmRow(report, row, sender));
+        totals.newPassingSource += row.count;
+        totals.alarmRows.push(alarmRow(report, row, sender));
       } else {
-        week.spoofs += row.count;
-        if (!week.spoofSources.includes(row.sourceIp)) week.spoofSources.push(row.sourceIp);
+        totals.spoofs += row.count;
+        totals.spoofRows.push(alarmRow(report, row, sender));
+        if (!totals.spoofSources.includes(row.sourceIp)) totals.spoofSources.push(row.sourceIp);
       }
     }
   }
-  return week;
+  return totals;
+}
+
+/** The most reporters and the most sending servers a finding names. */
+export const FINDING_MAX_NAMES = 10;
+const REPORTER_MAX_LENGTH = 100;
+
+function findingOf(kind, rows) {
+  const byReporter = new Map();
+  for (const row of rows) byReporter.set(row.reporter, (byReporter.get(row.reporter) ?? 0) + row.count);
+  const reporters = [...byReporter].map(([name, count]) => ({ name: name?.slice(0, REPORTER_MAX_LENGTH), count }));
+  const servers = [...new Set(rows.map((row) => row.sourceIp))];
+  return {
+    kind,
+    count: rows.reduce((sum, row) => sum + row.count, 0),
+    reporters: reporters.sort((a, b) => b.count - a.count).slice(0, FINDING_MAX_NAMES),
+    reporterCount: reporters.length,
+    servers: servers.slice(0, FINDING_MAX_NAMES),
+    serverCount: servers.length,
+  };
+}
+
+/**
+ * What the operator must look at in the totals of a run: our own mail failing DKIM, one finding for each
+ * of our senders; mail from a sender we do not know that passes; and mail that fails both checks.
+ *
+ * @param {Object} totals - the answer of evaluateReports
+ * @returns {Array<{kind: "google-failing"|"ses-failing"|"unknown-passing"|"both-failing", count: number, reporters: Array<{name: string|undefined, count: number}>, reporterCount: number, servers: string[], serverCount: number}>}
+ */
+export function findingsOf({ alarmRows, spoofRows }) {
+  const sentBy = (sender) => alarmRows.filter((row) => row.sender === sender);
+  return [
+    findingOf("google-failing", sentBy("google")),
+    findingOf("ses-failing", sentBy("ses")),
+    findingOf("unknown-passing", sentBy("other")),
+    findingOf("both-failing", spoofRows),
+  ].filter((finding) => finding.count > 0);
 }

@@ -9,6 +9,8 @@ import zlib from "node:zlib";
 import {
   classifyRow,
   evaluateReports,
+  FINDING_MAX_NAMES,
+  findingsOf,
   parseAggregateReport,
   reportEmailHeaders,
   reportFromEmail,
@@ -22,7 +24,7 @@ const fixture = (name) => readFileSync(path.join(fixturesDir, name), "utf8");
 const SES_SELECTORS = ["ghgpz2igzwcjaaz3jb2x6gbwoxw46wsj", "vscv63exiqplxjk7dwfj4vfgivs3ly6w", "xtljigdv6euzbquludjntmw5zj2347kx"];
 const SENDERS = { domain: "diyaccounting.co.uk", sesSelectors: SES_SELECTORS };
 
-const weekOf = async (...xmls) => evaluateReports(await Promise.all(xmls.map(parseAggregateReport)), SENDERS);
+const totalsOf = async (...xmls) => evaluateReports(await Promise.all(xmls.map(parseAggregateReport)), SENDERS);
 
 // A zip of one deflated member, enough for unzipFirstEntry, which reads the central directory.
 function zipOf(name, content) {
@@ -116,35 +118,35 @@ function record({ count = 1, policyDkim, policySpf, dkim = [], spf = [] }) {
 
 describe("dmarcReport fixtures", () => {
   it("counts Google Workspace and SES mail in an all-pass report and raises nothing", async () => {
-    const week = await weekOf(fixture("google-2026-12-03-all-pass.xml"));
-    expect(week.reportsRead).toBe(1);
-    expect(week.messages).toEqual({ google: 3, ses: 19, other: 0 });
-    expect(week.ourMailFailing).toBe(0);
-    expect(week.newPassingSource).toBe(0);
-    expect(week.spoofs).toBe(0);
+    const totals = await totalsOf(fixture("google-2026-12-03-all-pass.xml"));
+    expect(totals.reportsRead).toBe(1);
+    expect(totals.messages).toEqual({ google: 3, ses: 19, other: 0 });
+    expect(totals.ourMailFailing).toBe(0);
+    expect(totals.newPassingSource).toBe(0);
+    expect(totals.spoofs).toBe(0);
   });
 
   it("reads a report whose XML declaration is in single quotes", async () => {
     const report = await parseAggregateReport(fixture("godaddy-single-quoted-declaration.xml"));
     expect(report).toMatchObject({ orgName: "GoDaddy", reportId: "example-godaddy-1", domain: "example.com" });
-    const week = evaluateReports([report], { domain: "example.com", sesSelectors: [] });
-    expect(week.messages).toEqual({ google: 2, ses: 0, other: 0 });
-    expect(week.ourMailFailing + week.newPassingSource + week.spoofs).toBe(0);
+    const totals = evaluateReports([report], { domain: "example.com", sesSelectors: [] });
+    expect(totals.messages).toEqual({ google: 2, ses: 0, other: 0 });
+    expect(totals.ourMailFailing + totals.newPassingSource + totals.spoofs).toBe(0);
   });
 
   it("counts a forged-selector spoof as a spoof beside an SES pass", async () => {
-    const week = await weekOf(fixture("google-2026-11-17-spoof-forged-selector.xml"));
-    expect(week.messages).toEqual({ google: 0, ses: 1, other: 2 });
-    expect(week.spoofs).toBe(2);
-    expect(week.spoofSources).toEqual(["192.0.2.10", "198.51.100.20"]);
-    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+    const totals = await totalsOf(fixture("google-2026-11-17-spoof-forged-selector.xml"));
+    expect(totals.messages).toEqual({ google: 0, ses: 1, other: 2 });
+    expect(totals.spoofs).toBe(2);
+    expect(totals.spoofSources).toEqual(["192.0.2.10", "198.51.100.20"]);
+    expect(totals.ourMailFailing + totals.newPassingSource).toBe(0);
   });
 
   it("counts a spoof whose SPF for our domain soft-fails as a spoof", async () => {
-    const week = await weekOf(fixture("google-2026-11-10-spoof-spf-softfail.xml"));
-    expect(week.spoofs).toBe(1);
-    expect(week.messages).toEqual({ google: 0, ses: 0, other: 1 });
-    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+    const totals = await totalsOf(fixture("google-2026-11-10-spoof-spf-softfail.xml"));
+    expect(totals.spoofs).toBe(1);
+    expect(totals.messages).toEqual({ google: 0, ses: 0, other: 1 });
+    expect(totals.ourMailFailing + totals.newPassingSource).toBe(0);
   });
 
   it("reads a report in the DMARC 2.0 namespace", async () => {
@@ -155,9 +157,9 @@ describe("dmarcReport fixtures", () => {
   });
 
   it("raises nothing for forwarded Google Workspace mail whose SPF fails and DKIM passes", async () => {
-    const week = await weekOf(fixture("amazonses-2026-11-15-forwarded.xml"));
-    expect(week.messages).toEqual({ google: 1, ses: 0, other: 0 });
-    expect(week.ourMailFailing + week.newPassingSource + week.spoofs).toBe(0);
+    const totals = await totalsOf(fixture("amazonses-2026-11-15-forwarded.xml"));
+    expect(totals.messages).toEqual({ google: 1, ses: 0, other: 0 });
+    expect(totals.ourMailFailing + totals.newPassingSource + totals.spoofs).toBe(0);
   });
 });
 
@@ -172,52 +174,52 @@ describe("dmarcReport alert rules", () => {
         spf: [{ domain: "diyaccounting.co.uk", result: "pass" }],
       }),
     );
-    const week = await weekOf(xml);
-    expect(week.ourMailFailing).toBe(2);
-    expect(week.alarmRows).toEqual([expect.objectContaining({ sender: "google", count: 2, reportId: "8597073967254743723" })]);
+    const totals = await totalsOf(xml);
+    expect(totals.ourMailFailing).toBe(2);
+    expect(totals.alarmRows).toEqual([expect.objectContaining({ sender: "google", count: 2, reportId: "8597073967254743723" })]);
   });
 
   it("raises our mail failing for an SES row whose DKIM fails while SPF passes", async () => {
     const xml = withFirstRecord((text) =>
       text.replace("<dkim>pass</dkim>", "<dkim>fail</dkim>").replace("<result>pass</result>", "<result>fail</result>"),
     );
-    const week = await weekOf(xml);
-    expect(week.ourMailFailing).toBe(1);
-    expect(week.alarmRows[0].sender).toBe("ses");
+    const totals = await totalsOf(xml);
+    expect(totals.ourMailFailing).toBe(1);
+    expect(totals.alarmRows[0].sender).toBe("ses");
   });
 
   it("raises a new passing source for a selector of ours it does not know that passes", async () => {
-    const week = await weekOf(
+    const totals = await totalsOf(
       onlyRecord(
         record({ policyDkim: "pass", policySpf: "fail", dkim: [{ domain: "diyaccounting.co.uk", selector: "newkey", result: "pass" }] }),
       ),
     );
-    expect(week.newPassingSource).toBe(1);
-    expect(week.ourMailFailing).toBe(0);
-    expect(week.alarmRows[0].sender).toBe("other");
+    expect(totals.newPassingSource).toBe(1);
+    expect(totals.ourMailFailing).toBe(0);
+    expect(totals.alarmRows[0].sender).toBe("other");
   });
 
   it("raises nothing for a forged smtp selector that fails", async () => {
-    const week = await weekOf(
+    const totals = await totalsOf(
       onlyRecord(
         record({ policyDkim: "fail", policySpf: "fail", dkim: [{ domain: "diyaccounting.co.uk", selector: "smtp", result: "fail" }] }),
       ),
     );
-    expect(week.spoofs).toBe(1);
-    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+    expect(totals.spoofs).toBe(1);
+    expect(totals.ourMailFailing + totals.newPassingSource).toBe(0);
   });
 
   it("leaves out a report for another domain", async () => {
-    const week = await weekOf(onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }), { domain: "example.com" }));
-    expect(week.reportsRead).toBe(0);
-    expect(week.newPassingSource).toBe(0);
+    const totals = await totalsOf(onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }), { domain: "example.com" }));
+    expect(totals.reportsRead).toBe(0);
+    expect(totals.newPassingSource).toBe(0);
   });
 
   it("counts the same report id from the same reporter once", async () => {
     const xml = fixture("google-2026-12-03-all-pass.xml");
-    const week = await weekOf(xml, xml);
-    expect(week.reportsRead).toBe(1);
-    expect(week.messages.ses).toBe(19);
+    const totals = await totalsOf(xml, xml);
+    expect(totals.reportsRead).toBe(1);
+    expect(totals.messages.ses).toBe(19);
   });
 
   it("names no sender for a row signed by amazonses.com alone", async () => {
@@ -237,10 +239,10 @@ describe("dmarcReport alert rules", () => {
       "<selector>smtp</selector>",
       `<selector>${selector}</selector>`,
     );
-    const week = await weekOf(xml);
-    expect(week.messages).toEqual({ google: 0, ses: 1, other: 2 });
-    expect(week.spoofs).toBe(2);
-    expect(week.ourMailFailing + week.newPassingSource).toBe(0);
+    const totals = await totalsOf(xml);
+    expect(totals.messages).toEqual({ google: 0, ses: 1, other: 2 });
+    expect(totals.spoofs).toBe(2);
+    expect(totals.ourMailFailing + totals.newPassingSource).toBe(0);
   });
 
   it("raises nothing for a spoof that forges the Google selector when SPF for our domain soft-fails", async () => {
@@ -252,17 +254,17 @@ describe("dmarcReport alert rules", () => {
         spf: [{ domain: "diyaccounting.co.uk", result: "softfail" }],
       }),
     );
-    const week = await weekOf(xml);
-    expect(week.ourMailFailing).toBe(0);
-    expect(week.spoofs).toBe(1);
+    const totals = await totalsOf(xml);
+    expect(totals.ourMailFailing).toBe(0);
+    expect(totals.spoofs).toBe(1);
   });
 
   it("does not name Google for a row whose only signal is SPF passing for our domain", async () => {
     const xml = onlyRecord(record({ policyDkim: "fail", policySpf: "pass", spf: [{ domain: "diyaccounting.co.uk", result: "pass" }] }));
     expect(classifyRow((await parseAggregateReport(xml)).rows[0], SENDERS)).toBe("other");
-    const week = await weekOf(xml);
-    expect(week.ourMailFailing).toBe(0);
-    expect(week.newPassingSource).toBe(1);
+    const totals = await totalsOf(xml);
+    expect(totals.ourMailFailing).toBe(0);
+    expect(totals.newPassingSource).toBe(1);
   });
 
   it("does not count an SES-selector row as SES when only our own domain's SPF passes", async () => {
@@ -343,6 +345,84 @@ describe("dmarcReport attachments", () => {
   it("refuses a message with no report attachment", async () => {
     const email = `${SES_AUTHENTICATED}\r\nFrom: noreply-dmarc-support@google.com\r\nSubject: hello\r\nContent-Type: text/plain\r\n\r\nhello`;
     expect(() => reportFromEmail(email)).toThrow(/no DMARC report attachment/);
+  });
+});
+
+describe("findingsOf", () => {
+  const failing = (selector, spfDomain) => ({
+    policyDkim: "fail",
+    policySpf: "pass",
+    dkim: [{ domain: "diyaccounting.co.uk", selector, result: "fail" }],
+    spf: [{ domain: spfDomain, result: "pass" }],
+  });
+  const reportFrom = (reporter, records, reportId) => onlyRecord(records, { reportId }).replace("example.org", reporter);
+
+  it("finds nothing in a report where all our mail passes", async () => {
+    expect(findingsOf(await totalsOf(fixture("google-2026-12-03-all-pass.xml")))).toEqual([]);
+  });
+
+  it("groups our failing mail by sender, with the count from each reporter, the largest first", async () => {
+    const google = failing("google", "diyaccounting.co.uk");
+    const totals = await totalsOf(
+      reportFrom("Microsoft", record({ ...google, count: 3 }), "r-1"),
+      reportFrom("Yahoo", record({ ...google, count: 9 }) + record({ ...failing(SES_SELECTORS[0], "bounce.diyaccounting.co.uk") }), "r-2"),
+    );
+    const server = { servers: ["203.0.113.5"], serverCount: 1 };
+    expect(findingsOf(totals)).toEqual([
+      {
+        kind: "google-failing",
+        count: 12,
+        reporters: [
+          { name: "Yahoo", count: 9 },
+          { name: "Microsoft", count: 3 },
+        ],
+        reporterCount: 2,
+        ...server,
+      },
+      { kind: "ses-failing", count: 1, reporters: [{ name: "Yahoo", count: 1 }], reporterCount: 1, ...server },
+    ]);
+  });
+
+  it("finds an unknown sender that passes, and mail that fails both checks", async () => {
+    const totals = await totalsOf(
+      onlyRecord(record({ policyDkim: "pass", policySpf: "fail" }) + record({ policyDkim: "fail", policySpf: "fail", count: 4 })),
+    );
+    expect(findingsOf(totals).map(({ kind, count }) => [kind, count])).toEqual([
+      ["unknown-passing", 1],
+      ["both-failing", 4],
+    ]);
+    expect(totals.alarmRows).toHaveLength(1);
+  });
+
+  it("limits the servers it names and gives the full count", async () => {
+    const count = FINDING_MAX_NAMES + 3;
+    const records = Array.from({ length: count }, (_, i) =>
+      record({ policyDkim: "fail", policySpf: "fail" }).replace("203.0.113.5", `203.0.113.${i}`),
+    );
+    const [finding] = findingsOf(await totalsOf(onlyRecord(records.join(""))));
+    expect(finding.servers).toHaveLength(FINDING_MAX_NAMES);
+    expect(finding.serverCount).toBe(count);
+  });
+});
+
+describe("dmarcReport values", () => {
+  const valid = onlyRecord(record({ policyDkim: "pass", policySpf: "pass" }));
+
+  it("gives the first and last second the reports cover", async () => {
+    const totals = await totalsOf(valid, onlyRecord("", { reportId: "r-2" }).replace("<end>2<", "<end>9<"));
+    expect([totals.begin, totals.end]).toEqual([1, 9]);
+    expect(evaluateReports([], SENDERS)).toMatchObject({ begin: null, end: null });
+  });
+
+  it.each([
+    ["count", "<count>1<", "<count>many<"],
+    ["count", "<count>1<", "<count>-1<"],
+    ["begin", "<begin>1<", "<begin><"],
+    ["end", "<end>2<", "<end>99999999999999<"],
+    ["source_ip", "203.0.113.5", "http://evil.example.net"],
+  ])("refuses a report whose %s is not a value of its kind", async (name, from, to) => {
+    expect(valid).toContain(from);
+    await expect(parseAggregateReport(valid.replace(from, to))).rejects.toThrow(name);
   });
 });
 

@@ -393,7 +393,7 @@ class EmailStackTest {
     }
 
     @Test
-    void ciAndProdBothHaveTheReportsBucketWeeklyLambdaAndSchedule() {
+    void ciAndProdBothHaveTheReportsBucketDailyLambdaAndSchedule() {
         for (String envName : List.of("ci", "prod")) {
             Template template = Template.fromStack(synthEmailStack(envName, ""));
 
@@ -404,7 +404,7 @@ class EmailStackTest {
                     "AWS::Lambda::Function",
                     Match.objectLike(Map.of(
                             "FunctionName",
-                            envName + "-env-dmarc-weekly-check",
+                            envName + "-env-dmarc-daily-check",
                             "Environment",
                             Match.objectLike(Map.of(
                                     "Variables",
@@ -421,9 +421,9 @@ class EmailStackTest {
                     "AWS::Events::Rule",
                     Match.objectLike(Map.of(
                             "Name",
-                            envName + "-env-dmarc-weekly-check-schedule",
+                            envName + "-env-dmarc-daily-check-schedule",
                             "ScheduleExpression",
-                            "cron(0 7 ? * MON *)")));
+                            "cron(0 7 * * ? *)")));
         }
     }
 
@@ -447,18 +447,18 @@ class EmailStackTest {
     }
 
     @Test
-    void theWeeklyLambdaListsAndReadsInboundAndWritesWeeklyOnly() {
+    void theDmarcLambdaListsItsTwoPrefixesReadsInboundAndWritesDailyOnly() {
         Template template = Template.fromStack(synthEmailStack("ci", ""));
 
-        var list = policyStatementWithSid(template, "ListInboundReports");
+        var list = policyStatementWithSid(template, "ListReportsAndSummaries");
         assertEquals("s3:ListBucket", list.get("Action"));
-        assertEquals(Map.of("StringEquals", Map.of("s3:prefix", "inbound/")), list.get("Condition"));
+        assertEquals(Map.of("StringEquals", Map.of("s3:prefix", List.of("inbound/", "daily/"))), list.get("Condition"));
         assertTrue(String.valueOf(
                         policyStatementWithSid(template, "ReadInboundReports").get("Resource"))
                 .contains("/inbound/*"));
         assertTrue(String.valueOf(
-                        policyStatementWithSid(template, "WriteWeeklySummary").get("Resource"))
-                .contains("/weekly/*"));
+                        policyStatementWithSid(template, "WriteDailySummary").get("Resource"))
+                .contains("/daily/*"));
     }
 
     @Test

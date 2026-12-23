@@ -77,8 +77,8 @@ public class EmailNames {
         this.dmarcOurMailFailingAlarmName = "%s-dmarc-our-mail-failing".formatted(root.envResourceNamePrefix);
         this.dmarcNewPassingSourceAlarmName = "%s-dmarc-new-passing-source".formatted(root.envResourceNamePrefix);
 
-        this.dmarcLambdaFunctionName = "%s-dmarc-weekly-check".formatted(root.envResourceNamePrefix);
-        this.dmarcLambdaHandler = "app/functions/ops/dmarcWeeklyCheck.handler";
+        this.dmarcLambdaFunctionName = "%s-dmarc-daily-check".formatted(root.envResourceNamePrefix);
+        this.dmarcLambdaHandler = "app/functions/ops/dmarcDailyCheck.handler";
         this.dmarcLambdaArn = "arn:aws:lambda:%s:%s:function:%s"
                 .formatted(props.regionName, props.awsAccount, this.dmarcLambdaFunctionName);
         this.dmarcProvisionedConcurrencyLambdaAliasArn =

@@ -6,7 +6,7 @@
 // spotless:off
 // @capability OPS-182 Provision the customer email sender
 // - **Use when:** the SES identity, the DNS records for mail, the customer email queue or its workers need a change.
-// - **Does:** EmailStack.java is an environment stack. It creates the SES domain identity with DKIM and a custom MAIL FROM domain, and the Route53 records through the root role. It also creates the request queue, the send worker and the bounce and complaint handler. For DMARC reports it creates the reports bucket, the weekly check Lambda with its Monday schedule and two alarms, and in prod the SES receipt rule set for rua@dmarc, its activation and the dmarc MX record.
+// - **Does:** EmailStack.java is an environment stack. It creates the SES domain identity with DKIM and a custom MAIL FROM domain, and the Route53 records through the root role. It also creates the request queue, the send worker and the bounce and complaint handler. For DMARC reports it creates the reports bucket, the daily check Lambda with its schedule and two alarms, and in prod the SES receipt rule set for rua@dmarc, its activation and the dmarc MX record.
 // - **Run:** no command; deploy-environment.yml runs its deploy-email job
 // - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/EmailStack.java:EmailStack`
 // - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/EmailStack.java, infra/main/java/co/uk/diyaccounting/submit/names/EmailNames.java, infra/test/java/co/uk/diyaccounting/submit/stacks/EmailStackTest.java
@@ -376,7 +376,7 @@ public class EmailStack extends Stack {
         this.eventsTopic.addSubscription(new LambdaSubscription(this.eventLambda.ingestLambda));
 
         // ============================================================================
-        // DMARC reports: SES receives rua@dmarc into the bucket; a weekly Lambda reads them
+        // DMARC reports: SES receives rua@dmarc into the bucket; a daily Lambda reads them
         // ============================================================================
         this.dmarcReportsBucket = Bucket.Builder.create(this, prefix + "-DmarcReportsBucket")
                 .bucketName(names.dmarcReportsBucketName)
@@ -393,8 +393,8 @@ public class EmailStack extends Stack {
                                 .expiration(Duration.days(90))
                                 .build(),
                         LifecycleRule.builder()
-                                .id("ExpireWeeklySummaries")
-                                .prefix("weekly/")
+                                .id("ExpireDailySummaries")
+                                .prefix("daily/")
                                 .expiration(Duration.days(400))
                                 .build()))
                 .build();
@@ -472,11 +472,11 @@ public class EmailStack extends Stack {
                         .environment(dmarcEnv)
                         .build());
         this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
-                .sid("ListInboundReports")
+                .sid("ListReportsAndSummaries")
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:ListBucket"))
                 .resources(List.of(this.dmarcReportsBucket.getBucketArn()))
-                .conditions(Map.of("StringEquals", Map.of("s3:prefix", "inbound/")))
+                .conditions(Map.of("StringEquals", Map.of("s3:prefix", List.of("inbound/", "daily/"))))
                 .build());
         this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("ReadInboundReports")
@@ -485,10 +485,10 @@ public class EmailStack extends Stack {
                 .resources(List.of(this.dmarcReportsBucket.arnForObjects("inbound/*")))
                 .build());
         this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
-                .sid("WriteWeeklySummary")
+                .sid("WriteDailySummary")
                 .effect(Effect.ALLOW)
                 .actions(List.of("s3:PutObject"))
-                .resources(List.of(this.dmarcReportsBucket.arnForObjects("weekly/*")))
+                .resources(List.of(this.dmarcReportsBucket.arnForObjects("daily/*")))
                 .build());
         this.dmarcLambda.ingestLambda.addToRolePolicy(PolicyStatement.Builder.create()
                 .sid("PutDmarcNotice")
@@ -496,13 +496,12 @@ public class EmailStack extends Stack {
                 .actions(List.of("events:PutEvents"))
                 .resources(List.of(activityBus.getEventBusArn()))
                 .build());
-        Rule.Builder.create(this, prefix + "-DmarcWeeklySchedule")
+        Rule.Builder.create(this, prefix + "-DmarcDailySchedule")
                 .ruleName(names.dmarcLambdaFunctionName + "-schedule")
-                .description("Read the week's DMARC reports every Monday")
+                .description("Read the DMARC reports of the day before")
                 .schedule(Schedule.cron(CronOptions.builder()
                         .minute("0")
                         .hour("7")
-                        .weekDay("MON")
                         .build()))
                 .targets(List.of(LambdaFunction.Builder.create(this.dmarcLambda.ingestLambda)
                         .build()))
@@ -512,13 +511,13 @@ public class EmailStack extends Stack {
                 prefix + "-DmarcOurMailFailingAlarm",
                 names.dmarcOurMailFailingAlarmName,
                 "OurMailFailing",
-                "Google Workspace or Amazon SES mail failed DKIM in this week's DMARC reports; the rows are in weekly/<run date>.json in "
+                "Google Workspace or Amazon SES mail failed DKIM in the DMARC reports of the day before; the rows are in daily/<run date>.json in "
                         + names.dmarcReportsBucketName);
         dmarcAlarm(
                 prefix + "-DmarcNewPassingSourceAlarm",
                 names.dmarcNewPassingSourceAlarmName,
                 "NewPassingSource",
-                "A sender that is neither Google Workspace nor Amazon SES passed DMARC for the domain this week; the rows are in weekly/<run date>.json in "
+                "A sender that is neither Google Workspace nor Amazon SES passed DMARC for the domain in the reports of the day before; the rows are in daily/<run date>.json in "
                         + names.dmarcReportsBucketName);
 
         // ============================================================================

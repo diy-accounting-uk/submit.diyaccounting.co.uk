@@ -947,10 +947,21 @@ describe("lib/customerEmailTemplates", () => {
       subject: "Report Domain: example.com",
       error: "Malformed declaration expecting version",
     };
-    const notice = (unreadable, unreadableCount = unreadable.length) =>
+    const seconds = (iso) => Date.parse(iso) / 1000;
+    const notice = (unreadable, { unreadableCount = unreadable.length, findings = [], ...rest } = {}) =>
       buildOperatorNotice({
         kind: "dmarc-check",
-        data: { from: "2026-12-14T00:00:00.000Z", to: "2026-12-21T00:00:00.000Z", unreadableCount, unreadable },
+        data: {
+          findings,
+          messages: 87,
+          begin: seconds("2026-12-14T00:00:00Z"),
+          end: seconds("2026-12-21T00:00:00Z"),
+          receivedFrom: "2026-12-14T00:00:00.000Z",
+          receivedTo: "2026-12-21T00:00:00.000Z",
+          unreadableCount,
+          unreadable,
+          ...rest,
+        },
         hashedSub: "dmarc-check",
         environmentName: "prod",
       });
@@ -958,7 +969,7 @@ describe("lib/customerEmailTemplates", () => {
     test("gives the sender, date, subject and error of each email that could not be read", () => {
       const message = notice([unread]);
       expect(message.subject).toBe("DMARC: 1 report email could not be read");
-      expect(message.text).toContain("Received 14 December to 20 December.");
+      expect(message.text).toContain("Not read: 1 report email, received 14 to 20 December");
       expect(message.text).toContain("Email 1, sender: GoDaddy <reports[at]evil[.]example[.]net>");
       expect(message.text).toContain("Date: Tue, 15 Dec 2026 01:00:00 +0000");
       expect(message.text).toContain("Subject: Report Domain: example[.]com");
@@ -974,11 +985,83 @@ describe("lib/customerEmailTemplates", () => {
     });
 
     test("says how many emails it does not list, and what an email does not give", () => {
-      const message = notice([{ error: "no attachment (.zip, .gz or .xml)" }], 3);
+      const message = notice([{ error: "no attachment (.zip, .gz or .xml)" }], { unreadableCount: 3 });
       expect(message.subject).toBe("DMARC: 3 report emails could not be read");
       expect(message.text).toContain("Email 1, sender: not given");
       expect(message.text).toContain("Error: no attachment (.zip, .gz or .xml)");
       expect(message.text).toContain("Not listed: 2 more emails");
+    });
+
+    const server = { servers: ["203.0.113.41"], serverCount: 1 };
+    const googleFailing = {
+      kind: "google-failing",
+      count: 12,
+      reporters: [
+        { name: "Yahoo", count: 9 },
+        { name: "Microsoft", count: 3 },
+      ],
+      reporterCount: 2,
+      ...server,
+    };
+
+    test("gives the count, the sender and the facts when our own mail fails DKIM", () => {
+      const message = notice([], { findings: [googleFailing] });
+      expect(message.subject).toBe("DMARC: 12 of our emails failed, sent by Google Workspace");
+      expect(message.text).toContain(
+        [
+          "Result: 12 of 87 emails failed DKIM, 14 to 20 December",
+          "Reported by: Yahoo (9), Microsoft (3)",
+          "Sending server: 203.0.113.41",
+          "Next step: Check the Google Workspace DKIM record",
+          "Environment: prod",
+        ].join("\n"),
+      );
+      expect(message.text).not.toContain("Not read");
+      expect(message.text).not.toContain("Anyone can write");
+      expect(message.html).not.toContain("<a ");
+    });
+
+    test("names Amazon SES, an unknown sender that passes and mail that fails both checks, each with its next step", () => {
+      const one = { count: 1, reporters: [{ name: "Yahoo", count: 1 }], reporterCount: 1, ...server };
+      const ses = notice([], { findings: [{ kind: "ses-failing", ...one }] });
+      expect(ses.subject).toBe("DMARC: 1 of our emails failed, sent by Amazon SES");
+      expect(ses.text).toContain("Next step: Check the Amazon SES DKIM record");
+      const passing = notice([], { findings: [{ kind: "unknown-passing", ...one }] });
+      expect(passing.subject).toBe("DMARC: 1 email passed as ours, sent by 203.0.113.41");
+      expect(passing.text).toContain("Next step: Find out who the sender is, and remove its access if it is not ours");
+      const both = notice([], {
+        findings: [{ kind: "both-failing", ...one, count: 2, servers: ["203.0.113.41", "2001:db8::1"], serverCount: 2 }],
+      });
+      expect(both.subject).toBe("DMARC: 2 emails failed SPF and DKIM, sent by 2 servers");
+      expect(both.text).toContain("Result: 2 of 87 emails failed both SPF and DKIM, 14 to 20 December");
+      expect(both.text).toContain("Sending servers: 203.0.113.41, 2001:db8::1");
+      expect(both.text).toContain("Next step: Check whether the sending server is ours");
+    });
+
+    test("puts failures and emails that could not be read in one notice", () => {
+      const message = notice([unread], { findings: [googleFailing] });
+      expect(message.subject).toBe("DMARC: 12 of our emails failed, sent by Google Workspace; 1 report email could not be read");
+      expect(message.text.indexOf("Next step: Check the Google")).toBeLessThan(message.text.indexOf("Not read: 1 report email"));
+    });
+
+    test("names one day as one day, and says how many reporters and servers it leaves out", () => {
+      const message = notice([], {
+        begin: seconds("2026-12-15T00:00:00Z"),
+        end: seconds("2026-12-15T23:59:59Z"),
+        findings: [{ ...googleFailing, reporters: [{ name: "evil.example.net", count: 1 }], reporterCount: 4, serverCount: 3 }],
+      });
+      expect(message.text).toContain("failed DKIM, 15 December\n");
+      expect(message.text).toContain("Reported by: evil[.]example[.]net (1) and 3 more");
+      expect(message.text).toContain("Sending servers: 203.0.113.41 and 2 more");
+    });
+
+    test("names both months of a time that crosses a month end", () => {
+      const message = notice([], {
+        begin: seconds("2026-11-29T23:00:00Z"),
+        end: seconds("2026-12-01T23:00:00Z"),
+        findings: [googleFailing],
+      });
+      expect(message.text).toContain("failed DKIM, 29 November to 1 December\n");
     });
   });
 });

@@ -956,14 +956,14 @@ function filingFeeCapSubject({ cap, threshold }) {
   return threshold < 1 ? `Filing fees at ${Math.round(threshold * 100)}% of the environment cap` : "Filing fee environment cap reached";
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-// The days a check covers, from its first instant to the instant after its last.
-function dayRange(from, to) {
-  const lastDay = new Date(new Date(to).getTime() - DAY_MS);
-  const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-  const [first, last] = [format.format(new Date(from)), format.format(lastDay)];
-  return first === last ? first : `${first} to ${last}`;
+// The days from one instant to another, in UTC: "15 December", "14 to 20 December" or "29 November to 5 December".
+function dayRange(first, last) {
+  const text = (date, options) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(date);
+  const dayAndMonth = { day: "numeric", month: "long" };
+  const end = text(last, dayAndMonth);
+  if (text(first, dayAndMonth) === end) return end;
+  const sameMonth = text(first, { month: "long" }) === text(last, { month: "long" });
+  return `${text(first, sameMonth ? { day: "numeric" } : dayAndMonth)} to ${end}`;
 }
 
 // Text a stranger wrote, on one line, with each address broken so that no mail client makes it a link.
@@ -980,25 +980,82 @@ function counted(count, singular, plural) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-function unreadableReportRows({ unreadable, unreadableCount }) {
-  const rows = unreadable.flatMap((report, index) => [
-    { label: `Email ${index + 1}, sender`, value: unlinkedText(report.from) },
-    { label: "Date", value: unlinkedText(report.date) },
-    { label: "Subject", value: unlinkedText(report.subject) },
-    { label: "Error", value: unlinkedText(report.error) },
-  ]);
+const DMARC_FINDINGS = {
+  "google-failing": {
+    subject: ({ count }) => `${count} of our emails failed, sent by Google Workspace`,
+    result: "failed DKIM",
+    nextStep: "Check the Google Workspace DKIM record",
+  },
+  "ses-failing": {
+    subject: ({ count }) => `${count} of our emails failed, sent by Amazon SES`,
+    result: "failed DKIM",
+    nextStep: "Check the Amazon SES DKIM record",
+  },
+  "unknown-passing": {
+    subject: (finding) => `${counted(finding.count, "email", "emails")} passed as ours, sent by ${unknownSender(finding)}`,
+    result: "passed as ours, from a sender we do not know",
+    nextStep: "Find out who the sender is, and remove its access if it is not ours",
+  },
+  "both-failing": {
+    subject: (finding) => `${counted(finding.count, "email", "emails")} failed SPF and DKIM, sent by ${unknownSender(finding)}`,
+    result: "failed both SPF and DKIM",
+    nextStep: "Check whether the sending server is ours",
+  },
+};
+
+function unknownSender({ servers, serverCount }) {
+  return serverCount === 1 ? servers[0] : `${serverCount} servers`;
+}
+
+// A list of names cut to the ones the request carries, with the number it leaves out.
+function namesList(names, total) {
+  return total > names.length ? `${names.join(", ")} and ${total - names.length} more` : names.join(", ");
+}
+
+function dmarcFindingRows(finding, { messages, begin, end }) {
+  const { result, nextStep } = DMARC_FINDINGS[finding.kind];
+  // A reporter may end its period at midnight, which belongs to the day before.
+  const days = dayRange(new Date(begin * 1000), new Date(Math.max(begin, end - 1) * 1000));
+  const reporters = finding.reporters.map(({ name, count }) => `${unlinkedText(name)} (${count})`);
+  return [
+    { label: "Result", value: `${finding.count} of ${counted(messages, "email", "emails")} ${result}, ${days}` },
+    { label: "Reported by", value: namesList(reporters, finding.reporterCount) },
+    { label: finding.serverCount === 1 ? "Sending server" : "Sending servers", value: namesList(finding.servers, finding.serverCount) },
+    { label: "Next step", value: nextStep },
+  ];
+}
+
+function unreadableReportRows({ unreadable, unreadableCount, receivedFrom, receivedTo }) {
+  if (unreadableCount === 0) return [];
+  const days = dayRange(new Date(receivedFrom), new Date(new Date(receivedTo).getTime() - 1));
+  const rows = [
+    { label: "Not read", value: `${counted(unreadableCount, "report email", "report emails")}, received ${days}` },
+    ...unreadable.flatMap((report, index) => [
+      { label: `Email ${index + 1}, sender`, value: unlinkedText(report.from) },
+      { label: "Date", value: unlinkedText(report.date) },
+      { label: "Subject", value: unlinkedText(report.subject) },
+      { label: "Error", value: unlinkedText(report.error) },
+    ]),
+  ];
   const unlisted = unreadableCount - unreadable.length;
   return unlisted > 0 ? [...rows, { label: "Not listed", value: counted(unlisted, "more email", "more emails") }] : rows;
 }
 
 function buildDmarcNotice(data, environmentName) {
-  const subject = `DMARC: ${counted(data.unreadableCount, "report email", "report emails")} could not be read`;
+  const { findings, unreadableCount } = data;
+  const parts = findings.map((finding) => DMARC_FINDINGS[finding.kind].subject(finding));
+  if (unreadableCount > 0) parts.push(`${counted(unreadableCount, "report email", "report emails")} could not be read`);
+  const subject = `DMARC: ${parts.join("; ")}`;
   return renderEmail({
     subject,
     preheader: subject,
     heading: subject,
-    intro: `Received ${dayRange(data.from, data.to)}. Anyone can write to the report address, so check a sender before you trust it.`,
-    rows: [{ label: "Environment", value: environmentName }, ...unreadableReportRows(data)],
+    rows: [
+      ...findings.flatMap((finding) => dmarcFindingRows(finding, data)),
+      ...unreadableReportRows(data),
+      { label: "Environment", value: environmentName },
+    ],
+    notes: unreadableCount > 0 ? ["Anyone can write to the report address. Check a sender before you trust its email."] : [],
     reason: OPERATOR_REASON,
   });
 }
