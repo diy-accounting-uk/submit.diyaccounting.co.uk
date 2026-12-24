@@ -37,7 +37,7 @@ Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the
 
 ## The pages ask Submit what it takes
 
-`thistle` builds the public file and its reader (`WAVE_SET_THISTLE.md`, ACW4 and ACW3). This set adds the kinds `uk-property` and `foreign-property` and the field `handoffMaxCharacters`. Property quick entry and its new-book option show only when the file names them, so spreadsheets can reach prod first: Submit's engine refuses the new schema fields until its own push. Prod names no Income Tax kind, because prod does not list those forms.
+`thistle` builds the public file and its reader (`../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_THISTLE.md`, ACW4 and ACW3). This set adds the kinds `uk-property` and `foreign-property` and the field `handoffMaxCharacters`. Property quick entry and its new-book option show only when the file names them, so spreadsheets can reach prod first: Submit's engine refuses the new schema fields until its own push. Prod names no Income Tax kind, because prod does not list those forms.
 
 ## Facts for the briefs
 
