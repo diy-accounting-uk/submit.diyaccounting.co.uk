@@ -386,7 +386,7 @@
         {
           "action": "click",
           "target": "#submitFilingBtn",
-          "caption": "Submit the confirmation statement to Companies House's sandbox.",
+          "caption": "Submit the confirmation statement to Companies House.",
           "headline": "Submit the statement",
           "keyWord": "Submit"
         },

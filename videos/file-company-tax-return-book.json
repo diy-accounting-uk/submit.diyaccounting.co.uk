@@ -187,7 +187,7 @@
         {
           "action": "type",
           "target": "#companyNumber",
-          "text": "00000001",
+          "text": "00000007",
           "clear": true,
           "caption": "Type the company number.",
           "headline": "Enter the company number",
@@ -238,7 +238,7 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('Filled')",
+          "until": "#booksImportStatus:text-matches('^Filled')",
           "label": "Reading the book",
           "scrollTo": "#booksImportHeading",
           "timeoutMs": 60000,

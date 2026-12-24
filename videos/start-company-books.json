@@ -312,12 +312,19 @@
         {
           "action": "click",
           "target": {
-            "role": "link",
-            "name": "Trial balance"
+            "role": "button",
+            "name": "Reports"
           },
-          "caption": "The DIYA-GL app opens the next year's book in a new tab. Choose Trial balance.",
+          "caption": "The next year's book opens in Accounting, in a new tab. Choose Reports, then Trial balance.",
           "headline": "The book, open",
           "keyWord": "open"
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "link",
+            "name": "Trial balance"
+          }
         },
         {
           "action": "await",
@@ -333,7 +340,7 @@
           "keyWord": "opening",
           "crop": ".panel-card",
           "dwellMs": 800,
-          "instruction": "In the tab that opens, choose Trial balance. Check the opening balances against the last filed accounts."
+          "instruction": "In the tab that opens, choose Reports, then Trial balance. Check the opening balances against the last filed accounts."
         },
         {
           "action": "hold",
