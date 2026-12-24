@@ -127,7 +127,8 @@ test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Ac
     await deleteBookFromAccount(page, businessName, screenshotPath);
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
-    await expect(page.getByRole("row").filter({ hasText: "In your account" })).toHaveCount(0);
+    await expect(accountingRow(page, businessName)).toContainText("Only in this browser");
+    expect((await callSubmitApi(page, "diya-gl")).body.books).toEqual([]);
   } finally {
     await deleteEveryAccountBook(page);
   }
