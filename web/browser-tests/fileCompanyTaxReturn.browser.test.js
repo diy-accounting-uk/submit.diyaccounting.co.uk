@@ -1191,7 +1191,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(notice).toHaveCount(0);
   });
 
-  test("Restore my answers brings back the accounts statements and leaves the declaration unticked", async ({ page }) => {
+  test("Restore my answers asks for the accounts statements and the declaration again, and says why", async ({ page }) => {
     await openForm(page);
     await dropBook(page);
     await completeTheAnswersTheBookLeaves(page);
@@ -1200,9 +1200,14 @@ test.describe("File Company Tax Return entry form", () => {
     await lookUpAgain(page);
     await page.getByRole("button", { name: "Restore my answers" }).click();
     await expect(page.locator("#utr")).toHaveValue("8596148860");
-    await expect(page.locator("#statementSection477Exemption")).toBeChecked();
-    await expect(page.locator("#statementSmallCompaniesRegime")).toBeChecked();
-    await expect(page.locator("#declarationAccepted")).not.toBeChecked();
+    for (const id of ["statementSection477Exemption", "statementSmallCompaniesRegime", "declarationAccepted"])
+      await expect(page.locator(`#${id}`), id).not.toBeChecked();
+    const why = "Tick each statement again. You make them for this filing, so they do not come back with your other answers.";
+    await expect(page.locator("#statementsAgain")).toHaveText(why);
+    await expect(page.locator("#statementSection477Exemption")).toHaveAccessibleDescription(why);
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "Your answers are back. Check them, tick the statements and the declaration, then preview.",
+    );
   });
 
   test("Restore my answers opens the fold that holds a restored answer", async ({ page }) => {

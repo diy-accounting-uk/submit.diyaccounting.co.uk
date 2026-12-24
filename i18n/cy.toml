@@ -27376,8 +27376,8 @@ hash = "91aa3f880a3b"
 cy = '''Llenwyd {count} maes o {file} ar gyfer y cyfnod {start} i {end}.'''
 
 [strings."widget.books-small-next"]
-hash = "322270ea25e9"
-cy = '''Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna gweld y rhagolwg.'''
+hash = "c806dcc6df3d"
+cy = '''Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.'''
 
 [strings."widget.books-small-first-accounts"]
 hash = "c24ae9f607fc"
@@ -27763,8 +27763,8 @@ hash = "47818e36ba48"
 cy = '''Llenwyd {figures} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.'''
 
 [strings."ch.books-filled-ct-book"]
-hash = "03e68202bb83"
-cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
+hash = "46de5be7a8ee"
+cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-filled-ct-figures"]
 hash = "a8cfa492a0d3"
@@ -27775,8 +27775,8 @@ hash = "cef193a5ce07"
 cy = '''Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.'''
 
 [strings."ch.books-advice-ct"]
-hash = "2882977cf1b6"
-cy = '''Gwiriwch y ffigurau, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
+hash = "729b19fe48df"
+cy = '''Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.'''
 
 [strings."ch.books-advice-micro"]
 hash = "60491d706c4a"
@@ -28103,10 +28103,6 @@ hash = "6be4e4274865"
 cy = '''Mae gan {field} nodau nad yw Tŷ’r Cwmnïau yn eu derbyn: {characters}'''
 
 # == First accounts and the books card: figures cleared from prior-year fields, and the fields listed under their lines ==
-
-[strings."widget.books-small-prior-type-lines"]
-hash = "12d7eb74fdec"
-cy = '''Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw: {fields}.'''
 
 [strings."widget.books-small-prior-cleared-lines"]
 hash = "5422be831d0d"
@@ -28643,10 +28639,6 @@ cy = '''Adfer fy atebion'''
 [strings."ch.ct.draft-discard"]
 hash = "962e64b76196"
 cy = '''Dechrau eto'''
-
-[strings."ch.ct.draft-restored"]
-hash = "4e4115bdb4ea"
-cy = '''Mae’ch atebion a gadwyd yn ôl yn y ffurflen.'''
 
 [strings."ch.ct.draft-heading"]
 hash = "bbf68af0db16"
@@ -38164,8 +38156,8 @@ hash = "b8ed85370bc7"
 cy = '''Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.'''
 
 [strings."widget.books-over-micro"]
-hash = "8493d6a222d2"
-cy = '''Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly cyfrifon cwmni bach yw’r rhain.'''
+hash = "9f397b4fcf33"
+cy = '''Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly dyma’r ffurflen cyfrifon cwmni bach. Os oedd yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau, gall ffeilio cyfrifon micro-endid o hyd: teipiwch ei ffigurau yn y ffurflen cyfrifon micro-endid.'''
 
 [strings."widget.arrival-accounts"]
 hash = "5af5ce06496c"
@@ -38784,6 +38776,34 @@ cy = '''Ticiwch bob datganiad eto. Rydych yn eu gwneud ar gyfer y ffeiliad hwn, 
 [strings."ch.books-larger-company"]
 hash = "3b5c1b0465d8"
 cy = '''Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen.'''
+
+[strings."ch.books-ct-no-number"]
+hash = "95d7b925da17"
+cy = '''Nid yw’r llyfr DIYA-GL yn rhoi rhif cwmni. Mae’n enwi {name}: gwiriwch mai dyma’r cwmni y gwnaethoch chwilio amdano.'''
+
+[strings."widget.books-other-company"]
+hash = "ed9073bc8090"
+cy = '''Mae {file} ar gyfer cwmni {book}; mae’r ffurflen hon ar gyfer cwmni {form}. Ni lenwyd dim.'''
+
+[strings."ch.books-larger-company-accounts"]
+hash = "37a9297323fb"
+cy = '''Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen cyfrifon cwmni bach.'''
+
+[strings."ch.books-advice-micro-asked"]
+hash = "8fec7d02cd66"
+cy = '''Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.'''
+
+[strings."ch.books-advice-small-asked"]
+hash = "b04a8e56bf33"
+cy = '''Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.'''
+
+[strings."ch.books-over-micro-file"]
+hash = "bb9ea0f10fe4"
+cy = '''Mae’r cwmni yn {file} dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd. Ffeiliwch gyfrifon cwmni bach, oni bai ei fod yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau.'''
+
+[strings."widget.books-small-prior-type-these"]
+hash = "de44e40d2e3c"
+cy = '''Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw:'''
 
 [strings."accounting.box-browser-text-one"]
 hash = "5a6c5e981666"

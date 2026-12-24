@@ -339,8 +339,8 @@ test.describe("Accounts forms' prior year from the last filed accounts", () => {
     const status = page.locator("#booksImportStatus");
     await expect(status).toContainText("The prior year's balance sheet is filled from the book's opening balances.", { timeout: 60_000 });
     await expect(status).toContainText("The book holds no prior-year figure for these, so type them:");
-    await expect(status).toContainText("Turnover; Cost of sales;");
-    await expect(status).toContainText("Average number of employees in the previous period.");
+    for (const name of ["Turnover", "Cost of sales", "Average number of employees in the previous period"])
+      await expect(status.getByRole("listitem").filter({ hasText: new RegExp(`^${name}$`) }), name).toHaveCount(1);
     await expect(status).not.toContainText("are cleared");
     await expect(page.locator("#priorStocks")).toHaveValue("10000");
     await expect(page.locator("#priorTurnover")).toHaveValue("0");

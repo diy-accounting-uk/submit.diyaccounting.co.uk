@@ -466,17 +466,25 @@
       accounts = await bundle.smallCompanyAccountsFromBook(source.book, source.lines);
       microAccounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
     } catch (error) {
-      throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
+      throw noAccounts(error);
     }
-    refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName);
+    refuseOtherCompany(accounts, fileName);
+    refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName, "ct600");
     const { formEntriesFromBook, applyFormEntries } = await import("../lib/ct600-fields.js");
     const filled = applyFormEntries(formEntriesFromBook(figures, accounts, microAccounts));
     hooks.onFilled(figures.workingSheet);
-    return siteText(
+    const status = siteText(
       "ch.books-filled-ct-book",
-      "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the statements and the declaration, then preview.",
+      "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the going concern answer, the statements and the declaration, then preview.",
       { fields: fieldCount(filled), file: fileName, start: dayText(figures.periodStart), end: dayText(figures.periodEnd) },
     );
+    if (accounts.companyNumber || !accounts.companyName) return status;
+    const named = siteText(
+      "ch.books-ct-no-number",
+      "The DIYA-GL book gives no company number. It names {name}: check that it is the company you looked up.",
+      { name: accounts.companyName },
+    );
+    return `${status} ${named}`;
   }
 
   // The figures file is derive_company_tax_return's answer: { kind: "ct600", sourceFileName, packageVersion, period, figures }.
@@ -484,6 +492,7 @@
     if (!window.handoffArrival.isPlainObject(parsed.figures) || !parsed.figures.periodStart || !parsed.figures.periodEnd) {
       throw new Refusal(`${fileName} names no period in its figures. Nothing filled.`);
     }
+    refuseOtherCompany(parsed.figures, fileName);
     const { formEntriesFromFigures, applyFormEntries } = await import("../lib/ct600-fields.js");
     const filled = applyFormEntries(formEntriesFromFigures(parsed.figures));
     hooks.onFilled(parsed.figures.workingSheet);
@@ -494,16 +503,29 @@
     );
   }
 
-  // Both accounts pages name the company the customer looked up. A book for another company fills nothing.
-  function refuseOtherCompany(accounts, fileName) {
-    const formNumber = (document.getElementById("formCompanyNumber")?.textContent || "").trim().toUpperCase();
-    const bookNumber = String(accounts.companyNumber || "")
+  // Each company form names the company the customer looked up. A source for another company fills nothing.
+  function refuseOtherCompany({ companyNumber }, fileName) {
+    const form = (document.getElementById("formCompanyNumber")?.textContent || "").trim().toUpperCase();
+    const book = String(companyNumber || "")
       .trim()
       .toUpperCase();
-    if (formNumber && bookNumber && formNumber !== bookNumber) {
-      throw new Refusal(`${fileName} is for company ${bookNumber}; this form is for company ${formNumber}. Nothing filled.`);
-    }
+    if (!form || !book || form === book) return;
+    throw new Refusal(
+      siteText("widget.books-other-company", "{file} is for company {book}; this form is for company {form}. Nothing filled.", {
+        file: fileName,
+        book,
+        form,
+      }),
+    );
   }
+
+  // A book or a document that gives no accounts, in the reader's own words for the cause.
+  function noAccounts({ message }) {
+    return new Refusal(`${withoutFinalStop(message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
+  }
+
+  // The preview asks for the going concern answer, which a book does not hold and a document can.
+  const goingConcernAnswered = () => Boolean(document.querySelector('input[name="goingConcernBasis"]:checked'));
 
   // While a form revises filed accounts its period is theirs, so a source for another period fills nothing.
   function refuseOtherPeriod({ periodStart, periodEnd }, fileName) {
@@ -552,15 +574,8 @@
   ];
 
   // Submit files the accounts of a micro-entity or a small company, so a book of a larger company fills nothing.
-  function refuseLargerCompany(size, fileName) {
-    if (size !== "larger") return;
-    throw new Refusal(
-      siteText(
-        "ch.books-larger-company",
-        "The company in {file} is over the small company limits, and Submit files the accounts of micro-entities and small companies only. Nothing filled. In the first year over the limits a company that was small last year is still small: if yours is, type its figures in the form.",
-        { file: fileName },
-      ),
-    );
+  function refuseLargerCompany(size, fileName, kind) {
+    if (size === "larger") throw new Refusal(companySizes.largerCompanyText(fileName, kind));
   }
 
   function showsNoActivity(accounts) {
@@ -586,7 +601,7 @@
       return bundle.mapIxbrlAccounts(input, expect);
     } catch (error) {
       if (Array.isArray(input)) throw refusedSet(error);
-      throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
+      throw noAccounts(error);
     }
   }
 
@@ -645,7 +660,7 @@
       };
       window.showFailure(failure, "Could not read the accounts files");
     }
-    return new Refusal(`${cause} Nothing filled.`);
+    return noAccounts(error);
   }
 
   // Statements the accounts forms make themselves, so a document's own copy of them is not left out.
@@ -713,7 +728,10 @@
       filled,
       fileName,
       mapped,
-      siteText("ch.books-advice-ct", "Check the figures, add the UTR, the statements and the declaration, then preview."),
+      siteText(
+        "ch.books-advice-ct",
+        "Check the figures, add the UTR, the going concern answer, the statements and the declaration, then preview.",
+      ),
       mapped.regime === "small",
     );
   }
@@ -726,12 +744,21 @@
     OtherShareClass1: "otherShares",
   };
 
+  function microAdvice() {
+    return goingConcernAnswered()
+      ? siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.")
+      : siteText(
+          "ch.books-advice-micro-asked",
+          "Check them, add the date approved, the going concern answer and the statements, then preview.",
+        );
+  }
+
   async function fillMicroEntityAccountsFromIxbrl({ bundle, source, fileName }) {
     const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "micro");
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
     const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
     const { filled, clearedSentence } = await fillFormFromIxbrl(fillMicroEntityFormFromMapped, mapped, source.ixbrl, fileName);
-    let advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
+    let advice = microAdvice();
     if (mapped.dormant) {
       advice = `${siteText("ch.books-advice-dormant", "The document is for a dormant company, so the dormant box is ticked: confirm the trading history, share class and nominal value.")} ${advice}`;
     }
@@ -790,10 +817,9 @@
     try {
       accounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
     } catch (error) {
-      throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
+      throw noAccounts(error);
     }
-    refuseLargerCompany(companySizes.sizeOfBookCompany(accounts), fileName);
-    return applyMicroEntityAccounts(accounts, fileName);
+    return applyMicroEntityAccounts(accounts, fileName, companySizes.sizeOfBookCompany(accounts));
   }
 
   // Fills the micro-entity form from the accounts a book derives, read here or sent in a link.
@@ -811,7 +837,8 @@
     }
   }
 
-  function applyMicroEntityAccounts(accounts, fileName) {
+  function applyMicroEntityAccounts(accounts, fileName, size) {
+    refuseLargerCompany(size, fileName);
     refuseOtherCompany(accounts, fileName);
     refuseOtherPeriod(accounts, fileName);
     let filled = 0;
@@ -849,13 +876,14 @@
       start: dayText(accounts.periodStart),
       end: dayText(accounts.periodEnd),
     });
+    const overMicro = size === "micro" ? "" : companySizes.overMicroFileText(fileName);
     const priorSentences = [
       window.priorYearColumn.bookPriorYearSentence(accounts.priorYearSource),
       keepsPrior ? window.priorYearColumn.noPriorYearSentence(fileName) : "",
       clearedSentence,
     ].filter(Boolean);
-    const advice = siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.");
-    return [filledText, dormantText, ...priorSentences, advice].filter(Boolean).join(" ");
+    const advice = microAdvice();
+    return [filledText, overMicro, dormantText, ...priorSentences, advice].filter(Boolean).join(" ");
   }
 
   const SMALL_PROFIT_AND_LOSS_LINES = {
@@ -942,10 +970,15 @@
     refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
     const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
     const { filled, clearedSentence } = await fillFormFromIxbrl(fillSmallCompanyFormFromMapped, mapped, source.ixbrl, fileName);
-    const advice = siteText(
-      "ch.books-advice-small",
-      "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
-    );
+    const advice = goingConcernAnswered()
+      ? siteText(
+          "ch.books-advice-small",
+          "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
+        )
+      : siteText(
+          "ch.books-advice-small-asked",
+          "Check the figures, add the accounting policies, the date approved, the going concern answer and the statements, then preview.",
+        );
     return ixbrlStatus(
       filled + goingConcern.filled,
       fileName,
@@ -1014,7 +1047,7 @@
       accounts = await bundle.smallCompanyAccountsFromBook(source.book, source.lines);
       microAccounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
     } catch (error) {
-      throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
+      throw noAccounts(error);
     }
     refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName);
     return applySmallCompanyAccounts(accounts, fileName);
@@ -1084,25 +1117,22 @@
       setField("directorName", accounts.directorName);
       filled += 1;
     }
-    return [
-      siteText("widget.books-small-filled", "Filled {count} fields from {file} for the period {start} to {end}.", {
-        count: filled,
-        file: fileName,
-        start: dayText(accounts.periodStart),
-        end: dayText(accounts.periodEnd),
-      }),
-      prior.sentence,
-      siteText(
-        "widget.books-small-next",
-        "Check the figures, add the principal activity, the accounting policies, the date approved and the statements, then preview.",
-      ),
-    ].join(" ");
+    const filledText = siteText("widget.books-small-filled", "Filled {count} fields from {file} for the period {start} to {end}.", {
+      count: filled,
+      file: fileName,
+      start: dayText(accounts.periodStart),
+      end: dayText(accounts.periodEnd),
+    });
+    const next = siteText(
+      "widget.books-small-next",
+      "Check the figures, add the principal activity, the accounting policies, the date approved, the going concern answer and the statements, then preview.",
+    );
+    return { text: `${filledText} ${prior.sentence}`, toType: prior.toType, next };
   }
 
   // The prior year of the small company form from the book, when the form shows one: the balance
   // sheet from the book's opening balances, and the profit and loss account where the book holds it.
-  // Answers how many fields it filled and the sentence that names the prior-year fields left for the
-  // reader to type.
+  // Answers how many fields it filled, the sentence about it and the prior-year fields left for the reader to type.
   function fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat, fileName) {
     if (!document.getElementById("includeComparatives")?.checked) {
       return {
@@ -1142,17 +1172,16 @@
         : "";
     const typeSentence =
       unsourced.length > 0
-        ? siteText("widget.books-small-prior-type-lines", "The book holds no prior-year figure for these, so type them: {fields}.", {
-            fields: unsourced.map(window.priorYearColumn.priorFieldName).join("; "),
-          })
+        ? siteText("widget.books-small-prior-type-these", "The book holds no prior-year figure for these, so type them:")
         : "";
     const sourceSentence =
       Object.keys(profitAndLoss).length > 0 ? window.priorYearColumn.bookPriorYearSentence(accounts.priorYearSource) : "";
     return {
       filled,
-      sentence: [filledSentence, sourceSentence, typeSentence, window.priorYearColumn.clearedPriorSentence(typed)]
+      sentence: [filledSentence, sourceSentence, window.priorYearColumn.clearedPriorSentence(typed), typeSentence]
         .filter(Boolean)
         .join(" "),
+      toType: unsourced.map(window.priorYearColumn.priorFieldName),
     };
   }
 
@@ -1215,15 +1244,16 @@
     "micro-entity-accounts": {
       fill: fillMicroEntityAccounts,
       applyHandoff: async ({ figures, sourceFileName }) => {
-        refuseLargerCompany((await import("../lib/company-size.js")).sizeOfBookCompany(figures), sourceFileName);
-        return applyMicroEntityAccounts(figures, sourceFileName);
+        companySizes = await import("../lib/company-size.js");
+        return applyMicroEntityAccounts(figures, sourceFileName, companySizes.sizeOfBookCompany(figures));
       },
       watched: [],
     },
     "small-company-accounts": {
       fill: fillSmallCompanyAccounts,
       applyHandoff: async ({ figures, sourceFileName }) => {
-        refuseLargerCompany((await import("../lib/company-size.js")).sizeOfSmallAccounts(figures), sourceFileName);
+        companySizes = await import("../lib/company-size.js");
+        refuseLargerCompany(companySizes.sizeOfSmallAccounts(figures), sourceFileName);
         return applySmallCompanyAccounts(figures, sourceFileName);
       },
       watched: [],
@@ -1292,7 +1322,7 @@
       "tabindex": "-1",
       "hidden": "",
     });
-    const statusLine = element("p", {
+    const statusLine = element("div", {
       "id": "booksImportStatus",
       "class": "hint books-import-status",
       "role": "status",
@@ -1354,12 +1384,18 @@
     let refillWaits = false;
     let statusSaid = 0;
 
-    // A status is text, or text with the names of the facts a document holds that the form has no field for.
+    // A status is text, or text with a list of the fields to type and what to do next, or text with the names of the
+    // facts a document holds that the form has no field for.
     function say(status) {
       statusSaid += 1;
       delete statusLine.dataset.nothingFilled;
-      const { text, unplaced = [] } = typeof status === "string" ? { text: status } : status;
-      statusLine.textContent = text;
+      const { text, toType = [], next = "", unplaced = [] } = typeof status === "string" ? { text: status } : status;
+      statusLine.textContent = toType.length > 0 || !next ? text : `${text} ${next}`;
+      if (toType.length > 0) {
+        const list = element("ul");
+        list.append(...toType.map((name) => element("li", {}, name)));
+        statusLine.append(list, next);
+      }
       unplacedList.replaceChildren(...unplaced.map((name) => element("li", {}, name)));
       unplacedFacts.open = false;
       unplacedFacts.hidden = unplaced.length === 0;
@@ -1544,9 +1580,9 @@
       try {
         size = companySizes.sizeOfBookCompany(await bundle.microEntityAccountsFromBook(book, lines));
       } catch (error) {
-        throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
+        throw noAccounts(error);
       }
-      refuseLargerCompany(size, fileName);
+      refuseLargerCompany(size, fileName, kind);
       if (kind !== "micro-entity-accounts" || size === "micro") return false;
       const { HANDOFF_KEY } = window.handoffArrival;
       const { text } = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
@@ -1588,11 +1624,7 @@
       }
       loaded = { source: linkedBook, fileName };
       const status = await fillFromLoaded();
-      say(
-        sentOn
-          ? `${siteText("widget.books-over-micro", "The company is over the micro-entity limits this year, or was last year, so these are small company accounts.")} ${status}`
-          : status,
-      );
+      say(sentOn ? { ...status, text: `${companySizes.overMicroLinkText()} ${status.text}` } : status);
       sessionStorage.removeItem(window.handoffArrival.HANDOFF_KEY);
       window.handoffArrival.show(kind, {
         ...handoff,

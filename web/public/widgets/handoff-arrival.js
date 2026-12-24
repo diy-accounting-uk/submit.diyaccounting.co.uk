@@ -433,13 +433,22 @@
     return link;
   }
 
+  // The panel's first line says that nothing filled, so the reason under it does not say it again.
+  function withoutNothingFilled(reason) {
+    return reason
+      .replace(siteText("widget.books-nothing-filled", "Nothing filled."), "")
+      .replace("Nothing filled.", "")
+      .replace(/ {2,}/g, " ")
+      .trim();
+  }
+
   /**
    * Says at the top of the page that the figures filled nothing, with a link to the line that says why, or with the
    * reason itself where that line cannot be seen: a form waits for the sign-in, its company or its tax year.
    * @param {HTMLElement} reasonLine - the card's line, which holds the reason
    */
   function showNothingFilled(reasonLine) {
-    const reason = reasonLine.checkVisibility() ? linkTo(reasonLine) : reasonLine.textContent;
+    const reason = reasonLine.checkVisibility() ? linkTo(reasonLine) : withoutNothingFilled(reasonLine.textContent);
     showWarning(siteText("widget.arrival-nothing-filled", "The figures sent to this form filled nothing."), reason);
   }
 

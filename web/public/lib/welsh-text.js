@@ -767,21 +767,32 @@ window.WELSH_TEXT = {
   "ch.ard.shortened-to": "Wedi’i fyrhau i orffen ar {date}",
   "ch.ard.too-long":
     "Mae hyn yn gwneud y cyfnod yn hwy na 18 mis. Mae Tŷ’r Cwmnïau yn dweud na allwch ymestyn cyfnod y tu hwnt i 18 mis oni bai bod y cwmni yn nwylo gweinyddwyr, felly disgwyliwch iddo wrthod y ffeilio hwn.",
-  "ch.books-advice-ct": "Gwiriwch y ffigurau, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
+  "ch.books-advice-ct":
+    "Gwiriwch y ffigurau, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-advice-dormant":
     "Mae’r ddogfen ar gyfer cwmni segur, felly mae’r blwch segur wedi’i dicio: cadarnhewch yr hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
   "ch.books-advice-micro": "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-advice-micro-asked":
+    "Gwiriwch nhw, ychwanegwch y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-small":
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-advice-small-asked":
+    "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
+  "ch.books-ct-no-number":
+    "Nid yw’r llyfr DIYA-GL yn rhoi rhif cwmni. Mae’n enwi {name}: gwiriwch mai dyma’r cwmni y gwnaethoch chwilio amdano.",
   "ch.books-dormant":
     "Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
   "ch.books-filled-ct-book":
-    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
+    "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
   "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
   "ch.books-larger-company":
     "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen.",
+  "ch.books-larger-company-accounts":
+    "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen cyfrifon cwmni bach.",
+  "ch.books-over-micro-file":
+    "Mae’r cwmni yn {file} dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd. Ffeiliwch gyfrifon cwmni bach, oni bai ei fod yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau.",
   "ch.books.add-capital": "Ychwanegu’r cyfranddalwyr a’r cyfalaf",
   "ch.books.auth-code": "Cod dilysu’r cwmni (dewisol)",
   "ch.books.auth-code-hint":
@@ -1182,7 +1193,6 @@ window.WELSH_TEXT = {
   "ch.ct.draft-none-kept": "Nid yw’ch atebion yn cael eu cadw yn y porwr hwn.",
   "ch.ct.draft-period": "ar gyfer y cyfnod {start} i {end}",
   "ch.ct.draft-restore": "Adfer fy atebion",
-  "ch.ct.draft-restored": "Mae’ch atebion a gadwyd yn ôl yn y ffurflen.",
   "ch.ct.draft-saved-at": "{date} am {time}",
   "ch.ct.enter-gateway": "Rhowch Ddynodydd Defnyddiwr (ID) a chyfrinair Porth y Llywodraeth.",
   "ch.ct.enter-practice": "Rhowch enw’r practis ar gyfer cofnodion CThEF.",
@@ -5425,9 +5435,10 @@ window.WELSH_TEXT = {
   "widget.books-link-not-read":
     "Ni all y ffurflen hon ddarllen y llyfr DIYA-GL yn {file}. Efallai ei fod yn dod o fersiwn mwy newydd o DIYA-GL. Ni lenwyd dim. Llwythwch y dudalen hon eto, neu agorwch y llyfr yn DIYA-GL a’i anfon eto.",
   "widget.books-nothing-filled": "Ni lenwyd dim.",
+  "widget.books-other-company": "Mae {file} ar gyfer cwmni {book}; mae’r ffurflen hon ar gyfer cwmni {form}. Ni lenwyd dim.",
   "widget.books-other-period": "Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.",
   "widget.books-over-micro":
-    "Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly cyfrifon cwmni bach yw’r rhain.",
+    "Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly dyma’r ffurflen cyfrifon cwmni bach. Os oedd yn ficro-endid y llynedd ac mai dyma ei flwyddyn gyntaf dros y terfynau, gall ffeilio cyfrifon micro-endid o hyd: teipiwch ei ffigurau yn y ffurflen cyfrifon micro-endid.",
   "widget.books-prior-entered": "Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.",
   "widget.books-prior-filed": "Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.",
   "widget.books-prior-none": "Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.",
@@ -5442,10 +5453,10 @@ window.WELSH_TEXT = {
   "widget.books-small-filled": "Llenwyd {count} maes o {file} ar gyfer y cyfnod {start} i {end}.",
   "widget.books-small-first-accounts": "Dyma gyfrifon cyntaf y cwmni, felly nid oes blwyddyn flaenorol i’w llenwi.",
   "widget.books-small-next":
-    "Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna gweld y rhagolwg.",
+    "Gwiriwch y ffigurau, ychwanegwch y prif weithgaredd, y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
   "widget.books-small-prior-cleared-lines": "Mae ffigurau’r flwyddyn flaenorol a oedd yn y rhain o’r blaen wedi’u clirio: {fields}.",
   "widget.books-small-prior-filled": "Mae mantolen y flwyddyn flaenorol wedi’i llenwi o falansau agoriadol y llyfr.",
-  "widget.books-small-prior-type-lines": "Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw: {fields}.",
+  "widget.books-small-prior-type-these": "Nid oes gan y llyfr ffigur blwyddyn flaenorol ar gyfer y rhain, felly teipiwch nhw:",
   "widget.books-taxonomy": "tacsonomeg {family} {year}",
   "widget.callback-back": "Yn ôl i {activity}",
   "widget.callback-bad-state": "Cyflwr OAuth annilys. Rhowch gynnig arall arni.",

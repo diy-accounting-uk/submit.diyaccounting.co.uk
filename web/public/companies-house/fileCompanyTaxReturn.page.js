@@ -1388,13 +1388,7 @@ function restoreNotice(storage, record) {
     { type: "button", id: "draftDiscardBtn", class: "secondary-button" },
     siteText("ch.ct.draft-discard", "Start again"),
   );
-  restore.addEventListener("click", () => {
-    fillValues(record.values);
-    setDefaults();
-    refresh();
-    element("draftRestore").remove();
-    window.showStatus(siteText("ch.ct.draft-restored", "Your saved answers are back in the form."), "info");
-  });
+  restore.addEventListener("click", () => putAnswersBack(record.values));
   discard.addEventListener("click", () => {
     deleteDraft(storage, draftScope());
     element("draftRestore").remove();
@@ -2414,22 +2408,28 @@ function companyToKeep() {
   return company && !agentClient && !sending.amendment && !readSavedJoint() ? company.companyNumber : null;
 }
 
-// Puts back the form that this person left for the Bundles page, but for the statements and declaration of its return.
-async function returnFromBundles() {
-  const { keptDraft, dropDraft, askForStatementsAgain } = await bundleTrip;
-  const draft = keptDraft();
-  if (draft?.companyNumber !== company.companyNumber) return;
-  state.workingSheet = draft.workingSheet;
-  fillValues({ ...draft.values, ...Object.fromEntries(STATEMENT_IDS.map((id) => [id, false])) });
+// Puts back answers this browser kept, but for the statements and the declaration, which go with one return.
+async function putAnswersBack(values) {
+  const { askForStatementsAgain } = await bundleTrip;
+  fillValues({ ...values, ...Object.fromEntries(STATEMENT_IDS.map((id) => [id, false])) });
   setDefaults();
   refresh();
   askForStatementsAgain(element("returnForm"));
-  dropDraft();
   element("draftRestore")?.remove();
   window.showStatus(
     siteText("ch.ct.back-from-bundles", "Your answers are back. Check them, tick the statements and the declaration, then preview."),
     "info",
   );
+}
+
+// Puts back the form that this person left for the Bundles page.
+async function returnFromBundles() {
+  const { keptDraft, dropDraft } = await bundleTrip;
+  const draft = keptDraft();
+  if (draft?.companyNumber !== company.companyNumber) return;
+  state.workingSheet = draft.workingSheet;
+  dropDraft();
+  await putAnswersBack(draft.values);
 }
 
 function mountBooksCard() {

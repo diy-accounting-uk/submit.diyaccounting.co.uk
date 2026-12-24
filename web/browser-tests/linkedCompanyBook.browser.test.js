@@ -28,7 +28,7 @@ const COMPANY_NUMBER = "87654321";
 const PERIOD = { periodStart: "2025-04-01", periodEnd: "2026-03-31" };
 const HELD = (bundleId, extra = {}) => ({ bundleId, allocated: true, tokensGranted: 100, tokensRemaining: 100, ...extra });
 const NOT_READ =
-  `This form cannot read the DIYA-GL book in ${FILE_NAME}. It may come from a newer version of DIYA-GL. Nothing filled. ` +
+  `This form cannot read the DIYA-GL book in ${FILE_NAME}. It may come from a newer version of DIYA-GL. ` +
   "Load this page again, or open the book in DIYA-GL and send it again.";
 const AXE_CORE_PATH = path.join(process.cwd(), "node_modules/axe-core/axe.min.js");
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -303,6 +303,96 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     expect(fromLink).toEqual(await splits(filePage));
   });
 
+  for (const [language, prefix, form, words, once] of [
+    ["en", "", CT600, `${FILE_NAME} is for company ${COMPANY_NUMBER}; this form is for company 11223344.`, "Nothing filled."],
+    [
+      "cy",
+      "/cy",
+      CT600,
+      `Mae ${FILE_NAME} ar gyfer cwmni ${COMPANY_NUMBER}; mae’r ffurflen hon ar gyfer cwmni 11223344.`,
+      "Ni lenwyd dim.",
+    ],
+    [
+      "cy",
+      "/cy",
+      MICRO,
+      `Mae ${FILE_NAME} ar gyfer cwmni ${COMPANY_NUMBER}; mae’r ffurflen hon ar gyfer cwmni 11223344.`,
+      "Ni lenwyd dim.",
+    ],
+  ])
+    test(`${prefix}${form} refuses another company's book, as a file and from a link`, async ({ page }) => {
+      await serveAccount(page, { language });
+      const lookUp = async () => {
+        await page.locator("#companyNumber").fill("11223344");
+        await page.locator("#companyLookupBtn").click();
+        await expect(page.locator("#formView")).toBeVisible();
+      };
+      const status = page.locator("#booksImportStatus");
+      await page.goto(SITE_ORIGIN + prefix + form);
+      await lookUp();
+      await page
+        .locator("#booksImportFile")
+        .setInputFiles({ name: FILE_NAME, mimeType: "application/json", buffer: Buffer.from(brickwork) });
+      await expect(status).toHaveText(`${words} ${once}`, { timeout: 60_000 });
+      await expect(page.locator("#periodEnd")).toHaveValue("");
+
+      // The person types another company before the page has looked up the book's own.
+      await page.route("**/lib/book-handoff.js", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        await route.fallback();
+      });
+      await page.goto("about:blank");
+      await page.goto(linkTo(form, { document: bookDocument() }).replace(form, prefix + form));
+      await lookUp();
+      await expect(status).toHaveText(`${words} ${once}`, { timeout: 60_000 });
+      await expect(page.locator("#periodEnd")).toHaveValue("");
+      await expect(page.locator("#formCompanyNumber")).toHaveText("11223344");
+    });
+
+  test("the Company Tax form fills from a book with no company number, and names the company that the book gives", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(SITE_ORIGIN + CT600);
+    await page.locator("#companyNumber").fill(COMPANY_NUMBER);
+    await page.locator("#companyLookupBtn").click();
+    await expect(page.locator("#formView")).toBeVisible();
+    const document = bookDocument(({ book }) => delete book.entityInformation["diya-gl:companyNumber"]);
+    await page
+      .locator("#booksImportFile")
+      .setInputFiles({ name: FILE_NAME, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(document)) });
+    await filled(page);
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "The DIYA-GL book gives no company number. It names BrickWork Pro Ltd: check that it is the company you looked up.",
+    );
+  });
+
+  for (const [language, prefix, words] of [
+    [
+      "en",
+      "",
+      `The company in ${FILE_NAME} is over the micro-entity limits this year, or was last year. File small company accounts, unless`,
+    ],
+    ["cy", "/cy", `Mae’r cwmni yn ${FILE_NAME} dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd.`],
+  ])
+    test(`the micro-entity form says so when a file's company is over its limits (${language})`, async ({ page }) => {
+      await serveAccount(page, { language });
+      await page.goto(SITE_ORIGIN + prefix + MICRO);
+      await page.locator("#companyNumber").fill(COMPANY_NUMBER);
+      await page.locator("#companyLookupBtn").click();
+      await expect(page.locator("#formView")).toBeVisible();
+      const drop = (change) =>
+        page.locator("#booksImportFile").setInputFiles({
+          name: FILE_NAME,
+          mimeType: "application/json",
+          buffer: Buffer.from(JSON.stringify(bookDocument(change))),
+        });
+      await drop(overTheLimits);
+      await expect(page.locator("#booksImportStatus")).toContainText(words, { timeout: 60_000 });
+      await expect(page.locator("#periodEnd")).toHaveValue(PERIOD.periodEnd);
+      await drop();
+      await expect(page.locator("#booksImportStatus")).not.toContainText(words, { timeout: 60_000 });
+      await expect(page.locator("#booksImportStatus")).toContainText(FILE_NAME);
+    });
+
   test("a book waits while a Company Tax filing that a reload brought back is under way", async ({ page }) => {
     await serveAccount(page);
     await page.goto(SITE_ORIGIN + CT600);
@@ -361,10 +451,10 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
   test("a link with no figures and no book is damaged, and a link for another period than its book fills nothing", async ({ page }) => {
     await serveAccount(page);
     await page.goto(linkTo(MICRO, { bookId: "short" }));
-    await expect(page.locator("#handoffArrival")).toContainText("is damaged or not complete. Nothing filled.");
+    await expect(page.locator("#handoffArrival")).toContainText("is damaged or not complete.");
     await page.goto("about:blank");
     await page.goto(linkTo(MICRO, { document: bookDocument(), period: { periodStart: "2024-04-01", periodEnd: "2025-03-31" } }));
-    await expect(page.locator("#handoffArrival")).toContainText("names one period, and its figures are for another. Nothing filled.", {
+    await expect(page.locator("#handoffArrival")).toContainText("names one period, and its figures are for another.", {
       timeout: 60_000,
     });
   });
@@ -381,11 +471,21 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
       const words =
         language === "cy"
           ? `Mae’r cwmni yn ${FILE_NAME} dros y terfynau ar gyfer cwmni bach`
-          : `The company in ${FILE_NAME} is over the small company limits, and Submit files the accounts of micro-entities and small companies only. Nothing filled.`;
+          : `The company in ${FILE_NAME} is over the small company limits, and Submit files the accounts of micro-entities and small companies only.`;
+      const where = {
+        [MICRO]:
+          language === "cy"
+            ? "teipiwch ei ffigurau yn y ffurflen cyfrifon cwmni bach."
+            : "type its figures in the small company accounts form.",
+        [SMALL]: "type its figures in the small company accounts form.",
+        [CT600]: "type its figures in the form.",
+      }[form];
       await serveAccount(page, { language });
       const document = bookDocument(saleOf(20_000_000));
       await page.goto(linkTo(form, { document }).replace(form, prefix + form));
       await expect(page.locator("#handoffArrival")).toContainText(words, { timeout: 60_000 });
+      await expect(page.locator("#handoffArrival")).toContainText(where);
+      await expect(page.locator("#handoffArrival")).not.toContainText(/Nothing filled|Ni lenwyd dim/);
       expect(new URL(page.url()).pathname).toBe(prefix + form);
       await expect(page.locator("#companyView")).toBeVisible();
 
@@ -408,7 +508,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
     await filled(page);
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "The company is over the micro-entity limits this year, or was last year, so these are small company accounts.",
+      "The company is over the micro-entity limits this year, or was last year, so this is the small company accounts form. If it was a micro-entity last year and this is its first year over the limits, it can still file micro-entity accounts: type its figures in the micro-entity accounts form.",
     );
     await expect(page.locator("#currentTurnover")).toHaveValue("2112500");
   });
@@ -517,7 +617,7 @@ test.describe("a book too long for an address, named by its id", () => {
   test("a book that is in no place says so, and an account that does not answer keeps the link for the next load", async ({ page }) => {
     await serveAccount(page);
     await page.goto(linkTo(MICRO));
-    await expect(page.locator("#handoffArrival")).toContainText("is not in this browser and not in your account. Nothing filled.", {
+    await expect(page.locator("#handoffArrival")).toContainText("is not in this browser and not in your account.", {
       timeout: 60_000,
     });
 

@@ -3,7 +3,7 @@
 
 // web/public/lib/company-size.js
 // The size of a company in the words of the Companies Act 2006: a micro-entity (section 384A), a small company
-// (section 382) or a larger one. The accounts forms and the Company Tax form use this one rule.
+// (section 382) or a larger one. The accounts forms and the Company Tax form use this one rule, and its words.
 //
 // A company is within a limit when it meets two or more of the three: turnover, balance sheet total and employees. The
 // balance sheet total is "the aggregate of the amounts shown as assets in the company's balance sheet". The turnover
@@ -109,4 +109,41 @@ export function sizeOfBookCompany(microAccounts) {
       employees: microAccounts.priorAverageNumberOfEmployees,
     },
   });
+}
+
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+const siteText = (id, english, values = {}) =>
+  globalThis.siteText ? globalThis.siteText(id, english, values) : english.replace(/\{([a-z]+)\}/g, (_, name) => values[name]);
+
+/** Why the book of a larger company fills nothing. The Company Tax form takes a small company's figures itself. */
+export function largerCompanyText(fileName, kind) {
+  const file = { file: fileName };
+  return kind === "ct600"
+    ? siteText(
+        "ch.books-larger-company",
+        "The company in {file} is over the small company limits, and Submit files the accounts of micro-entities and small companies only. Nothing filled. In the first year over the limits a company that was small last year is still small: if yours is, type its figures in the form.",
+        file,
+      )
+    : siteText(
+        "ch.books-larger-company-accounts",
+        "The company in {file} is over the small company limits, and Submit files the accounts of micro-entities and small companies only. Nothing filled. In the first year over the limits a company that was small last year is still small: if yours is, type its figures in the small company accounts form.",
+        file,
+      );
+}
+
+/** What the micro-entity form says when it filled from the book of a company over the micro-entity limits. */
+export function overMicroFileText(fileName) {
+  return siteText(
+    "ch.books-over-micro-file",
+    "The company in {file} is over the micro-entity limits this year, or was last year. File small company accounts, unless it was a micro-entity last year and this is its first year over the limits.",
+    { file: fileName },
+  );
+}
+
+/** What the small company form says when a link for the micro-entity form came on to it. */
+export function overMicroLinkText() {
+  return siteText(
+    "widget.books-over-micro",
+    "The company is over the micro-entity limits this year, or was last year, so this is the small company accounts form. If it was a micro-entity last year and this is its first year over the limits, it can still file micro-entity accounts: type its figures in the micro-entity accounts form.",
+  );
 }

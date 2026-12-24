@@ -132,6 +132,7 @@ const siteText = (id, english) => (globalThis.siteText ? globalThis.siteText(id,
  * @param {HTMLFormElement} form
  */
 export function askForStatementsAgain(form) {
+  document.getElementById("statementsAgain")?.remove();
   const statements = Array.from(form.elements).filter((control) => control.type === "checkbox" && isStatement(control));
   const note = Object.assign(document.createElement("p"), {
     id: "statementsAgain",
