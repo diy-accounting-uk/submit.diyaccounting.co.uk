@@ -8,20 +8,25 @@
 
 import { describe, test, expect } from "vitest";
 import fs from "node:fs";
-import { fillScriptFromCells } from "../../../scripts/lib/video/workbookCells.js";
+import { fillFromCells, fillScriptFromCells, readWorkbookCell } from "../../../scripts/lib/video/workbookCells.js";
 import { captionTextForStep } from "../../../scripts/lib/video/captions.js";
 
 const sidecar = JSON.parse(fs.readFileSync("videos/fixtures/courses/bookkeeping.index.json", "utf8"));
 const COURSES = [
   { name: "course-h-618-3583", unit: "introduction-to-bookkeeping" },
-  // A payslip takes the net pay beside the gross, which the page does not state.
-  { name: "course-k-618-3584", unit: "principles-of-bookkeeping-controls", typesNetPay: true },
+  { name: "course-k-618-3584", unit: "principles-of-bookkeeping-controls" },
   { name: "course-r-618-3580", unit: "financial-accounting-preparing-financial-statements" },
   { name: "course-y-618-3581", unit: "tax-processes-for-businesses" },
 ];
+const settledCells = ({ cells }) => {
+  const range = /^(.+)!([KL])(\d+):\2(\d+)$/.exec(cells);
+  if (!range) return [];
+  const [, sheet, column, first, last] = range;
+  return Array.from({ length: last - first + 1 }, (_, index) => `${sheet}!${column}${Number(first) + index}`);
+};
 const CELL_PLACEHOLDER = /\{\{[a-z]+:[^{}]+\}\}/g;
 
-describe.each(COURSES)("$name", ({ name, unit, typesNetPay = false }) => {
+describe.each(COURSES)("$name", ({ name, unit }) => {
   const script = JSON.parse(fs.readFileSync(`videos/${name}.json`, "utf8"));
   const filled = fillScriptFromCells(script);
   const page = sidecar.pages.find((each) => each.unit === unit);
@@ -64,8 +69,8 @@ describe.each(COURSES)("$name", ({ name, unit, typesNetPay = false }) => {
     for (const amount of new Set(amounts)) {
       const stated = amounts.filter((each) => each === amount);
       const entered = typed.filter((text) => text === amount);
-      if (typesNetPay) expect(entered.length).toBeGreaterThanOrEqual(stated.length);
-      else expect(entered).toHaveLength(stated.length);
+      // A sale or a purchase also takes the amount received or paid, and a payslip the net pay: the page states neither.
+      expect(entered.length).toBeGreaterThanOrEqual(stated.length);
     }
   });
 
@@ -82,4 +87,38 @@ describe.each(COURSES)("$name", ({ name, unit, typesNetPay = false }) => {
     const typed = script.scenes.flatMap((scene) => scene.steps).filter((step) => step.action === "sheetType" && step.text);
     expect(typed.filter((step) => step.text.replace(CELL_PLACEHOLDER, "") !== "")).toEqual([]);
   });
+});
+
+// Every other row on these sheets is settled, so a typed row with an empty amount received or paid shows in red.
+test.each(["course-r-618-3580", "course-y-618-3581"])(
+  "%s fills the amount received or paid that it clears, or says that the row is unpaid",
+  (name) => {
+    const { scenes } = JSON.parse(fs.readFileSync(`videos/${name}.json`, "utf8"));
+    let file;
+    let cleared = [];
+    for (const { steps, offCamera } of scenes) {
+      if (offCamera) {
+        file = steps.find((step) => step.action === "goto")?.url ?? file;
+        cleared = /(Sales|Purchases)/.test(file ?? "") ? steps.filter((step) => step.action === "sheetClear").flatMap(settledCells) : [];
+        continue;
+      }
+      for (const cell of cleared) {
+        const [, sheet, column, row] = /^(.+)!([A-Z])(\d+)$/.exec(cell);
+        const typed = steps.some((step) => step.action === "sheetType" && step.text?.endsWith(`!${cell}}}`));
+        const unpaid = `${sheet}!${String.fromCharCode(column.charCodeAt(0) + 1)}${row}`;
+        const pointed = steps.some((step) => step.action === "sheetPoint" && step.cell === unpaid && step.caption);
+        expect(typed || pointed, `${file} ${cell}`).toBe(true);
+      }
+    }
+  },
+);
+
+test("the journal lesson ends on a trial balance whose debits and credits are equal", () => {
+  const script = JSON.parse(fs.readFileSync("videos/course-k-618-3584.json", "utf8"));
+  const lines = script.scenes.find((scene) => scene.id === "journal").steps;
+  const [, debits, credits] = /\{\{debits:([^}]+)\}\}.*\{\{credits:([^}]+)\}\}/.exec(lines.at(-1).caption);
+  expect(debits).toBe(credits);
+  expect(fillFromCells(`{{debits:${debits}}}`, script.workbooks)).toBe(fillFromCells(`{{credits:${credits}}}`, script.workbooks));
+  const check = readWorkbookCell(script.workbooks, debits.replace(/!([A-Z]+)4:.*$/, "!$191"));
+  expect(Number(check.number)).toBe(0);
 });

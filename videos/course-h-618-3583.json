@@ -311,6 +311,10 @@
           "cells": "Apr!A8:G9"
         },
         {
+          "action": "sheetClear",
+          "cells": "Apr!L8:L9"
+        },
+        {
           "action": "sheetCell",
           "cell": "Apr!A8"
         }
@@ -375,6 +379,18 @@
         },
         {
           "action": "sheetCell",
+          "cell": "Apr!L8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L2/Sales.xlsx!Apr!L8}}",
+          "then": "Enter",
+          "caption": "Enter {{pounds:L2/Sales.xlsx!Apr!L8}} as the amount received. Nothing is left to come in.",
+          "headline": "The amount received",
+          "keyWord": "received"
+        },
+        {
+          "action": "sheetCell",
           "cell": "Apr!A9",
           "caption": "The same day, the shop invoices a cafe, {{text:L2/Sales.xlsx!Apr!B9}}, for its cheese.",
           "headline": "An invoice to a cafe",
@@ -432,7 +448,7 @@
         {
           "action": "sheetPoint",
           "cell": "Apr!M9",
-          "caption": "Until the cafe pays, it is a debtor: it owes the shop {{pounds:L2/Sales.xlsx!Apr!M9}}.",
+          "caption": "Until the cafe pays, it is a debtor: it owes the shop {{pounds:L2/Sales.xlsx!Apr!G9}}.",
           "headline": "A debtor owes you money",
           "keyWord": "debtor"
         },
@@ -1009,6 +1025,10 @@
         {
           "action": "sheetClear",
           "cells": "Apr!A8:F9"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!K8:K9"
         },
         {
           "action": "sheetCell",
