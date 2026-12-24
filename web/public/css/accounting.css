@@ -6,7 +6,11 @@
 /* The table and the messages have a display of their own, which would show them while hidden. */
 table.accounting-books[hidden],
 #accountUnread[hidden],
-#browserUnread[hidden] {
+#browserUnread[hidden],
+#booksProblem[hidden],
+#fromFileProblem[hidden],
+#deleteProblem[hidden],
+#deleteEarly[hidden] {
   display: none;
 }
 
@@ -30,7 +34,7 @@ table.accounting-books[hidden],
   font-size: var(--step--1);
 }
 
-/* A site's address does not break at its hyphen. */
+/* A site's address, and the format's name in a heading, do not break at the hyphen. */
 .accounting-address {
   white-space: nowrap;
 }
@@ -39,7 +43,9 @@ table.accounting-books[hidden],
   margin-top: 0;
 }
 
-#booksStatus:empty {
+#booksStatus:empty,
+#booksMessage:empty,
+#fromFileStatus:empty {
   margin: 0;
 }
 
@@ -90,12 +96,184 @@ table.accounting-books[hidden],
   }
 
   .accounting-books td:first-child {
-    width: 24%;
+    width: 20%;
     overflow-wrap: anywhere;
+  }
+
+  /* The first date and the word after it on one line, the second date on the next. */
+  .accounting-books td:nth-child(2) {
+    min-width: 7.5rem;
   }
 
   .accounting-actions {
     white-space: nowrap;
+  }
+}
+
+/* On a phone a row is a block with no labels: the name, the type, the period, the places, then the
+   buttons across the full width. The date alone keeps its label, because a date says nothing by itself. */
+@media (max-width: 40rem) {
+  .results-table.accounting-books:not(.review-table) tr {
+    padding: var(--space-4) 0;
+  }
+
+  .results-table.accounting-books:not(.review-table) tbody tr:first-child {
+    padding-top: 0;
+  }
+
+  .results-table.accounting-books:not(.review-table) td {
+    display: block;
+  }
+
+  .results-table.accounting-books:not(.review-table) td[data-label]:not(.accounting-saved)::before {
+    content: none;
+  }
+
+  .results-table.accounting-books:not(.review-table) td.accounting-saved {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .accounting-books td:first-child strong {
+    font-size: var(--step-1);
+  }
+
+  .accounting-actions {
+    margin-top: var(--space-2);
+  }
+}
+
+.accounting-actions {
+  gap: var(--space-2);
+}
+
+.accounting-actions .secondary-button {
+  width: 100%;
+  margin: 0;
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.accounting-actions .accounting-delete {
+  color: var(--c-error);
+}
+
+.accounting-countdown {
+  margin-top: var(--space-1);
+}
+
+.accounting-clock {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.accounting-countdown--urgent {
+  padding-left: var(--space-2);
+  border-left: 4px solid var(--c-error);
+}
+
+.accounting-countdown--urgent .accounting-clock,
+.accounting-urgent {
+  color: var(--c-error);
+}
+
+.accounting-urgent {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+.accounting-message {
+  margin: 0 0 var(--space-4);
+  font-weight: var(--weight-strong);
+}
+
+.accounting-empty {
+  margin-bottom: var(--space-5);
+}
+
+.accounting-empty h2 {
+  margin-top: 0;
+}
+
+.accounting-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.accounting-buttons .btn {
+  width: auto;
+  margin: 0;
+}
+
+#fromFileStatus,
+#fromFileProblem {
+  margin: var(--space-4) 0 0;
+}
+
+.accounting-found {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+.accounting-found h3 {
+  margin-top: 0;
+}
+
+.accounting-dialog {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-4));
+  margin: auto;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.accounting-dialog::backdrop {
+  background: var(--c-scrim);
+}
+
+.accounting-dialog h2 {
+  margin-top: 0;
+}
+
+.accounting-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+}
+
+.accounting-choice input,
+.accounting-choice label {
+  margin: 0;
+}
+
+.accounting-choice input {
+  flex: none;
+}
+
+.accounting-dialog fieldset {
+  margin: 0 0 var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  .accounting-buttons {
+    flex-direction: column;
+  }
+
+  .accounting-buttons .btn {
+    width: 100%;
   }
 }
 

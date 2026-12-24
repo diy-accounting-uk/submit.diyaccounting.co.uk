@@ -121,8 +121,7 @@ test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Ac
     const row = accountingRow(page, businessName);
     await expect(row).toContainText("Your account");
     await expect(row).toContainText("Basic Sole Trader");
-    await expect(row.getByRole("link", { name: `Download as spreadsheet: ${businessName}` })).toBeVisible();
-    await expect(row.getByRole("link", { name: `Download DIYA-GL book: ${businessName}` })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Delete: ${businessName}` })).toBeVisible();
 
     await openBookFromAccounting(page, businessName, screenshotPath);
     await deleteBookFromAccount(page, businessName, screenshotPath);

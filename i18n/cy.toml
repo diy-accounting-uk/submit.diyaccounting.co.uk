@@ -18290,7 +18290,6 @@ cy = '''Nid yw’r wefan hon yn newid statws y cwmni. I gau’r cwmni, mae Tŷ�
 hash = "f72d4fc1888f"
 cy = '''Ffeilio Ffurflen Dreth Cwmni'''
 
-
 # == Accounts forms' prior year from the last filed accounts: ids ch.prior.* ==
 
 [strings."ch.prior.small-form"]
@@ -27998,15 +27997,11 @@ cy = '''Mae Tŷ’r Cwmnïau yn rhestru {name} ({number}) gyda’r enw hwn. Dim 
 hash = "3e82daa75f16"
 cy = '''Mae’r gofrestr yn dangos person â rheolaeth arwyddocaol nad yw wedi peidio â bod yn un: {names}. Dywedwch wrth Dŷ’r Cwmnïau eu bod wedi peidio cyn i chi ddatgan nad oes gan y cwmni un.'''
 
-
 # == A date after today, refused on the PSC statements page: ch.psc-statements.date-after-today ==
 
 [strings."ch.psc-statements.date-after-today"]
 hash = "da09116b461a"
 cy = '''Ni all y dyddiad perthnasol fod ar ôl heddiw.'''
-
-
-
 
 # The company lookup's accounts type, as the register names the last accounts filed.
 #   micro-entity                    micro-endid
@@ -28135,7 +28130,6 @@ cy = '''ganwyd {month}'''
 hash = "90d625bc064e"
 cy = '''penodwyd {date}'''
 
-
 # == The return of allotment of shares: the warning that the capital before the allotment differs from the register, with both capitals and the confirmation ==
 
 [strings."ch-allot-shares.the-capital-before-the-allotment-differs-94851d"]
@@ -28225,7 +28219,6 @@ cy = '''{nature} drwy ymddiriedolaeth'''
 [strings."ch.drill.nature-as-firm"]
 hash = "9bbca5be3dc0"
 cy = '''{nature} drwy ffyrm'''
-
 
 # == The drill-down's officer roles in Welsh ==
 
@@ -28601,7 +28594,6 @@ cy = '''Gwrthododd y wefan y cais hwn oherwydd ei faint neu ei gynnwys. Cyfeirno
 hash = "a92f0449a9f7"
 cy = '''Wrthi’n gweithio'''
 
-
 # == Answers saved in this browser on the Company Tax Return page, ids ch.ct.draft-* and the privacy page's entry ==
 
 [strings."ch.ct.draft-saved-at"]
@@ -28689,7 +28681,6 @@ cy = '''Adran 413'''
 [strings."ch.ct.advance-terms-needs"]
 hash = "c78d2fbdd8ec"
 cy = ''' yn gofyn am y tri.'''
-
 
 # == A filing Companies House has not decided yet: its row in the receipts, its status page and Start a new filing ==
 
@@ -29843,7 +29834,6 @@ cy = '''<strong>Ffurflen Dreth y Cwmni a gyfrifwyd o lyfr DIYA-GL</strong>: y cy
 [strings."privacy.your-accounts-filings-for-each-set-c71d46"]
 hash = "c71d46a90858"
 cy = '''<strong>Eich ffeilio cyfrifon</strong>: ar gyfer pob set o gyfrifon a ffeiliwyd gennych drwy Submit, enw’r dderbynneb, rhif y cwmni, y cyfnod, math y cyfrifon ac a wnaeth Tŷ’r Cwmnïau eu derbyn. Ar gyfer ffeilio a wrthodwyd, ei rif cyflwyno, y diwrnod y’i gwrthodwyd a rhesymau Tŷ’r Cwmnïau.'''
-
 
 # == The customer wording on the cards, FAQ, guide, terms, privacy and marketing site, from WRD2 to WRD4 ==
 
@@ -31101,7 +31091,6 @@ cy = '''Eich cofnodion'''
 [strings."tools.the-diya-gl-books-saved-in-dbc566"]
 hash = "dbc56620a9e5"
 cy = '''Y llyfrau DIYA-GL sydd wedi’u cadw yn eich cyfrif: uwchlwytho taenlen fel un, lawrlwytho un, a gweld pob fersiwn.'''
-
 
 [strings."privacy.the-figures-and-lines-of-an-5b4f3f"]
 hash = "5b4f3f47f28e"
@@ -36434,7 +36423,6 @@ cy = '''{where}, {country}'''
 hash = "b9f5947ec99b"
 cy = '''Gweithgarwch eich cyfrif (pob mewngofnodi gyda’i ddarparwr a’r wlad y daeth ohoni, a phob bwndel, ffeilio, cadw llyfr DIYA-GL, rhoi neu ddileu mynediad CThEF a rhoi mynediad Tŷ’r Cwmnïau), a ddangosir i chi ar dudalen gweithgarwch y cyfrif. Y wlad yw cod dwy lythyren y wlad y daeth eich cysylltiad ohoni; ni chedwir cyfeiriad IP.'''
 
-
 [strings."account-activity.access-you-give-an-assistant-ends-b58552"]
 hash = "b58552787fa0"
 cy = '''Mae mynediad a roddwch i gynorthwyydd yn dod i ben ohono’i hun ar ôl 24 awr ac nid yw hynny wedi’i restru. Mae mynediad CThEF a roddwch ar y wefan hon hefyd yn dod i ben ohono’i hun ar ôl 24 awr, ac nid yw hynny wedi’i restru chwaith; mae allgofnodi’n ei derfynu ar unwaith, ac mae hynny’n dangos fel mynediad CThEF wedi’i ddileu.'''
@@ -37531,14 +37519,6 @@ cy = '''Cedwir yn'''
 hash = "304ad2c03e59"
 cy = '''Cadwyd ddiwethaf'''
 
-[strings."accounting.open-or-download-b8346d"]
-hash = "b8346da8ec72"
-cy = '''Agor neu lawrlwytho'''
-
-[strings."accounting.you-have-no-diya-gl-books-b60233"]
-hash = "b602333f8fcf"
-cy = '''Nid oes gennych lyfrau DIYA-GL eto. Dechreuwch un isod, neu <a href="../hmrc/vat/submitVat.html">llenwch Ffurflen TAW o’ch taenlen</a>: yna bydd llyfr DIYA-GL y daenlen yn ymddangos yma.'''
-
 [strings."accounting.resident-pro-keeps-your-diya-gl-2bf322"]
 hash = "2bf322ca7402"
 cy = '''Mae Resident Pro yn cadw eich llyfrau DIYA-GL yn eich cyfrif, fel y gallwch eu hagor ar unrhyw ddyfais. <a href="../bundles.html">Cael Resident Pro</a>'''
@@ -37587,10 +37567,6 @@ cy = '''Dechrau’r llyfr DIYA-GL'''
 hash = "0abd22d06cd3"
 cy = '''Mewngofnodwch i weld eich llyfrau DIYA-GL'''
 
-[strings."accounting.sign-in-to-see-your-diya-d6b8fe"]
-hash = "d6b8fe8d06ec"
-cy = '''Mewngofnodwch i weld eich llyfrau DIYA-GL, eu lawrlwytho a dechrau un newydd.'''
-
 [strings."accounting.enter-the-last-day-of-the-e50f67"]
 hash = "e50f6759697d"
 cy = '''Nodwch ddiwrnod olaf y flwyddyn'''
@@ -37631,14 +37607,6 @@ cy = '''Y porwr hwn'''
 hash = "ed077f3d8125"
 cy = '''Agor (yn Saesneg)'''
 
-[strings."accounting.download-spreadsheet"]
-hash = "3902fc87b16b"
-cy = '''Lawrlwytho fel taenlen'''
-
-[strings."accounting.download-book"]
-hash = "f9b689447134"
-cy = '''Lawrlwytho’r llyfr DIYA-GL'''
-
 [strings."accounting.loading"]
 hash = "85cf9ebe8f1a"
 cy = '''Wrthi’n dod o hyd i’ch llyfrau DIYA-GL…'''
@@ -37655,17 +37623,9 @@ cy = '''Rhaid i rif y cwmni fod yn 8 nod, fel 01234567 neu SC123456'''
 hash = "ab48fcf706cb"
 cy = '''Cyfrifyddu'''
 
-[strings."accounting.description-9d2f47"]
-hash = "9d2f47f7c2f4"
-cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd.'''
-
 [strings."accounting.og-title-9131f9"]
 hash = "9131f9ca816a"
 cy = '''Cyfrifyddu: eich llyfrau DIYA-GL - DIY Accounting Submit'''
-
-[strings."accounting.og-description-9d2f47"]
-hash = "9d2f47f7c2f4"
-cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd.'''
 
 [strings."vat-submit.change-the-source-3afe4a"]
 hash = "3afe4ad5c9f5"
@@ -37930,3 +37890,211 @@ cy = '''Newid i {name}, {price} y flwyddyn'''
 [strings."stripe.failure-included-unpaid"]
 hash = "a238537a3b29"
 cy = '''Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.'''
+
+[strings."accounting.actions-ff8059"]
+hash = "ff8059dc6752"
+cy = '''Gweithredoedd'''
+
+[strings."accounting.you-have-no-diya-gl-books-218fd8"]
+hash = "218fd8c89074"
+cy = '''Nid oes gennych lyfrau <span class="accounting-address">DIYA-GL</span> eto.'''
+
+[strings."accounting.start-one-here-or-bring-in-4256c7"]
+hash = "4256c73b42c7"
+cy = '''Dechreuwch un yma, neu dewch â thaenlen, ffeil zip pecyn neu ffeil llyfr DIYA-GL i mewn.'''
+
+[strings."accounting.start-from-a-file-fa0ff7"]
+hash = "fa0ff77904c4"
+cy = '''Dechrau o ffeil'''
+
+[strings."accounting.choose-one-spreadsheet-a-package-zip-a58e78"]
+hash = "a58e78268d97"
+cy = '''Dewiswch un daenlen, ffeil zip pecyn neu ffeil llyfr DIYA-GL. Mae’r porwr hwn yn darllen y ffeil, ac nid yw’r ffeil yn cael ei hanfon atom.'''
+
+[strings."accounting.choose-a-file-3e10c3"]
+hash = "3e10c3cd6e0d"
+cy = '''Dewis ffeil'''
+
+[strings."accounting.it-opens-as-a-new-diya-088e6d"]
+hash = "088e6d320b68"
+cy = '''Mae’n agor fel llyfr DIYA-GL newydd, a gedwir yn y porwr hwn.'''
+
+[strings."accounting.open-this-diya-gl-book-6e886b"]
+hash = "6e886bb88ff8"
+cy = '''Agor y llyfr DIYA-GL hwn (yn Saesneg)'''
+
+[strings."accounting.where-to-delete-it-from-910c13"]
+hash = "910c13de8764"
+cy = '''O ble i’w ddileu'''
+
+[strings."accounting.your-account-with-every-saved-version-18391f"]
+hash = "18391f768329"
+cy = '''Eich cyfrif, gyda phob fersiwn a gadwyd'''
+
+[strings."accounting.this-browser-101f4d"]
+hash = "101f4d95374a"
+cy = '''Y porwr hwn'''
+
+[strings."accounting.you-cannot-undo-this-f8cecd"]
+hash = "f8cecdb80450"
+cy = '''Ni allwch ddadwneud hyn.'''
+
+[strings."accounting.nothing-has-been-deleted-878e3d"]
+hash = "878e3d1036fe"
+cy = '''Nid oes dim wedi’i ddileu.'''
+
+[strings."accounting.description-b689e7"]
+hash = "b689e71593e9"
+cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, dechreuwch un newydd neu dechreuwch o ffeil.'''
+
+[strings."accounting.og-description-b689e7"]
+hash = "b689e71593e9"
+cy = '''Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, dechreuwch un newydd neu dechreuwch o ffeil.'''
+
+[strings."accounting.sign-in-to-see-your-diya-d10ae0"]
+hash = "d10ae001dfa3"
+cy = '''Mewngofnodwch i weld eich llyfrau DIYA-GL, eu hagor a dechrau un newydd.'''
+
+[strings."accounting.file-to-start-from-688383"]
+hash = "68838301dd39"
+cy = '''Y ffeil i ddechrau ohoni'''
+
+[strings."accounting.one-day"]
+hash = "fa665d95d29e"
+cy = '''1 diwrnod'''
+
+[strings."accounting.two-days"]
+hash = "ec13178b9872"
+cy = '''2 ddiwrnod'''
+
+[strings."accounting.day-count"]
+hash = "a2246fbc2542"
+cy = '''{days} diwrnod'''
+
+[strings."accounting.time-left-spoken"]
+hash = "3c8cdc22d49b"
+cy = '''Amser ar ôl cyn dileu: {days}.'''
+
+[strings."accounting.time-left-last-day"]
+hash = "b67bcd9b82cb"
+cy = '''Amser ar ôl cyn dileu: llai nag 1 diwrnod.'''
+
+[strings."accounting.time-left"]
+hash = "bab1d717c417"
+cy = '''Amser ar ôl cyn dileu'''
+
+[strings."accounting.deleted-soon"]
+hash = "55dc7a927e57"
+cy = '''Bydd eich cyfrif yn dileu’r copi hwn yn fuan. Lawrlwythwch gopi i’w gadw.'''
+
+[strings."accounting.kept-until-deleted"]
+hash = "29d344f488fb"
+cy = '''Cedwir nes i chi ei ddileu'''
+
+[strings."accounting.kept-until-cleared"]
+hash = "28fdb3ca2f53"
+cy = '''Cedwir nes i ddata’r porwr hwn gael ei glirio'''
+
+[strings."accounting.delete"]
+hash = "e2d0a54968ea"
+cy = '''Dileu'''
+
+[strings."accounting.download-copy"]
+hash = "5a0ce5f9aa82"
+cy = '''Lawrlwytho copi'''
+
+[strings."accounting.both-places"]
+hash = "393abb82ff28"
+cy = '''eich cyfrif a’r porwr hwn'''
+
+[strings."accounting.the-account"]
+hash = "17a7e5cfee17"
+cy = '''eich cyfrif'''
+
+[strings."accounting.this-browser"]
+hash = "4662c556e5b9"
+cy = '''y porwr hwn'''
+
+[strings."accounting.delete-anyway"]
+hash = "b284e8c439ba"
+cy = '''Dileu beth bynnag'''
+
+[strings."accounting.delete-keep"]
+hash = "4a9f5f23c58b"
+cy = '''Cadw’r llyfr DIYA-GL'''
+
+[strings."accounting.delete-cancel"]
+hash = "19766ed6ccb2"
+cy = '''Canslo'''
+
+[strings."accounting.delete-heading"]
+hash = "3cf8146e529f"
+cy = '''Dileu {name}'''
+
+[strings."accounting.delete-account-only"]
+hash = "b5ef64f66cc8"
+cy = '''Mae yn eich cyfrif, gyda phob fersiwn a gadwyd. Nid yw’r dudalen hon yn dod o hyd i gopi yn y porwr hwn.'''
+
+[strings."accounting.delete-browser-only"]
+hash = "1a58afb3b4a9"
+cy = '''Mae yn y porwr hwn. Nid yw’r dudalen hon yn dod o hyd i gopi yn eich cyfrif.'''
+
+[strings."accounting.delete-account-unread"]
+hash = "12adc6246357"
+cy = '''Mae yn y porwr hwn. Nid oedd modd darllen eich cyfrif, felly gall fod copi yno hefyd.'''
+
+[strings."accounting.delete-browser-unread"]
+hash = "9816a5cae62b"
+cy = '''Mae yn eich cyfrif, gyda phob fersiwn a gadwyd. Nid oedd modd darllen y porwr hwn, felly gall fod copi yno hefyd.'''
+
+[strings."accounting.deleting"]
+hash = "43b5894c3e4e"
+cy = '''Wrthi’n dileu…'''
+
+[strings."accounting.delete-choose"]
+hash = "b6714c534537"
+cy = '''Dewiswch o ble i’w ddileu'''
+
+[strings."accounting.delete-account-failed-both"]
+hash = "318187959fca"
+cy = '''Ni chadarnhaodd eich cyfrif ei fod wedi dileu’r llyfr DIYA-GL. Mae copi’r porwr hwn yn dal yma. Rhowch gynnig arall arni.'''
+
+[strings."accounting.delete-account-failed"]
+hash = "ba635cfd8337"
+cy = '''Ni chadarnhaodd eich cyfrif ei fod wedi dileu’r llyfr DIYA-GL. Rhowch gynnig arall arni.'''
+
+[strings."accounting.delete-browser-failed-both"]
+hash = "0981657263c3"
+cy = '''Mae {name} wedi’i ddileu o’ch cyfrif, ond ni allai’r porwr hwn ddileu ei gopi. Ail-lwythwch y dudalen a rhowch gynnig arall arni.'''
+
+[strings."accounting.delete-browser-failed"]
+hash = "a130d79bf6fc"
+cy = '''Ni allai’r porwr hwn ddileu {name}. Ail-lwythwch y dudalen a rhowch gynnig arall arni.'''
+
+[strings."accounting.deleted"]
+hash = "8010922bc3e9"
+cy = '''Mae {name} wedi’i ddileu. Lle: {places}.'''
+
+[strings."accounting.one-line"]
+hash = "7de203a2e088"
+cy = '''1 llinell'''
+
+[strings."accounting.line-count"]
+hash = "69955e2c682d"
+cy = '''{count} llinell'''
+
+[strings."accounting.file-reading"]
+hash = "f62d3dea1a9c"
+cy = '''Wrthi’n darllen {file}…'''
+
+[strings."accounting.file-no-book"]
+hash = "2d994921b253"
+cy = '''Nid yw’r ffeil hon yn dal llyfr DIYA-GL y mae’r wefan hon yn ei agor.'''
+
+[strings."accounting.file-not-read"]
+hash = "9d141c2d39e5"
+cy = '''Ni ddarllenwyd {file}: {reason}'''
+
+[strings."accounting.file-not-kept"]
+hash = "5645cc6536ff"
+cy = '''Ni allai’r porwr hwn gadw’r llyfr DIYA-GL, felly ni all agor. Gall ffenestr breifat, neu osodiad sy’n rhwystro data gwefannau, achosi hyn.'''

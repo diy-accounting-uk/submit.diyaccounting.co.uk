@@ -9,6 +9,7 @@
 // ?bookId=&format= downloads that book's latest version once the person is signed in; ?clientId= works
 // on a practice client's DIYA-GL books.
 
+import { readBookFile } from "./lib/book-store.js";
 import { saysDiyaGlBook } from "./lib/diya-gl-book-name.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 
@@ -103,8 +104,7 @@ export function changeText(change) {
  * @param {string} name
  */
 export async function bookUploadOf(bundle, bytes, name) {
-  const { book: read, lines, product } = await bundle.readBookSource(bytes, name);
-  const book = (await bundle.flatRateWorkbookOf(bytes)) ? bundle.withFlatRateScheme(read) : read;
+  const { book, lines, product } = await readBookFile(bundle, bytes, name);
   if (!product) throw new Error(siteText("records.upload-no-product", "This file holds no DIYA-GL book that this site reads."));
   const report = bundle.buildFileReportDocument(book, lines, product, bundle.productModule(product));
   const zip = await bundle.writeDiyaGlZip({ book, lines, report });

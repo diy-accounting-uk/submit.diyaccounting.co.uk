@@ -9,8 +9,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd."
-      data-i18n-content="accounting.description-9d2f47"
+      content="Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, dechreuwch un newydd neu dechreuwch o ffeil."
+      data-i18n-content="accounting.description-b689e7"
     />
     <link rel="canonical" href="https://submit.diyaccounting.co.uk/cy/accounting/index.html" />
     <link rel="alternate" hreflang="en-GB" href="https://submit.diyaccounting.co.uk/accounting/" />
@@ -26,8 +26,8 @@
     />
     <meta
       property="og:description"
-      content="Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, ei lawrlwytho fel taenlen neu ddechrau un newydd."
-      data-i18n-content="accounting.og-description-9d2f47"
+      content="Gwelwch eich llyfrau DIYA-GL mewn un lle: y busnes, y cyfnod a ble cedwir pob un. Agorwch un, dechreuwch un newydd neu dechreuwch o ffeil."
+      data-i18n-content="accounting.og-description-b689e7"
     />
     <meta property="og:image" content="https://submit.diyaccounting.co.uk/images/social/og-submit.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -70,13 +70,15 @@
         class="form-container"
         data-requires-sign-in
         data-sign-in-title="Mewngofnodwch i weld eich llyfrau DIYA-GL"
-        data-sign-in-text="Mewngofnodwch i weld eich llyfrau DIYA-GL, eu lawrlwytho a dechrau un newydd."
+        data-sign-in-text="Mewngofnodwch i weld eich llyfrau DIYA-GL, eu hagor a dechrau un newydd."
         data-i18n-data-sign-in-title="accounting.sign-in-to-see-your-diya-0abd22"
-        data-i18n-data-sign-in-text="accounting.sign-in-to-see-your-diya-d6b8fe"
+        data-i18n-data-sign-in-text="accounting.sign-in-to-see-your-diya-d10ae0"
         data-i18n-data-sign-in-title="accounting.sign-in-to-see-your-diya-0abd22"
-        data-i18n-data-sign-in-text="accounting.sign-in-to-see-your-diya-d6b8fe"
+        data-i18n-data-sign-in-text="accounting.sign-in-to-see-your-diya-d10ae0"
       >
         <p id="booksStatus" class="hint" role="status"></p>
+        <p id="booksMessage" class="accounting-message" role="status"></p>
+        <p id="booksProblem" class="status-message status-error" role="alert" hidden></p>
         <p
           data-i18n="accounting.the-diya-gl-books-in-your-36d8a5"
           id="accountUnread"
@@ -103,15 +105,25 @@
               <th data-i18n="accounting.period-6e795d" scope="col">Cyfnod</th>
               <th data-i18n="accounting.kept-in-d02f21" scope="col">Cedwir yn</th>
               <th data-i18n="accounting.last-saved-304ad2" scope="col">Cadwyd ddiwethaf</th>
-              <th data-i18n="accounting.open-or-download-b8346d" scope="col">Agor neu lawrlwytho</th>
+              <th data-i18n="accounting.actions-ff8059" scope="col">Gweithredoedd</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
-        <p data-i18n="accounting.you-have-no-diya-gl-books-b60233" id="noBooks" hidden>
-          Nid oes gennych lyfrau DIYA-GL eto. Dechreuwch un isod, neu
-          <a href="../hmrc/vat/submitVat.html">llenwch Ffurflen TAW o’ch taenlen</a>: yna bydd llyfr DIYA-GL y daenlen yn ymddangos yma.
-        </p>
+        <div id="noBooks" class="accounting-empty" hidden>
+          <h2 data-i18n="accounting.you-have-no-diya-gl-books-218fd8">
+            Nid oes gennych lyfrau <span class="accounting-address">DIYA-GL</span> eto.
+          </h2>
+          <p data-i18n="accounting.start-one-here-or-bring-in-4256c7">
+            Dechreuwch un yma, neu dewch â thaenlen, ffeil zip pecyn neu ffeil llyfr DIYA-GL i mewn.
+          </p>
+          <div class="accounting-buttons">
+            <button data-i18n="accounting.start-a-new-diya-gl-book-3e03ab" type="button" id="noBooksNew" class="btn">
+              Dechrau llyfr DIYA-GL newydd
+            </button>
+            <button data-i18n="accounting.start-from-a-file-fa0ff7" type="button" id="noBooksFile" class="btn">Dechrau o ffeil</button>
+          </div>
+        </div>
         <p data-i18n="accounting.resident-pro-keeps-your-diya-gl-2bf322" id="residentProLine" class="hint" hidden>
           Mae Resident Pro yn cadw eich llyfrau DIYA-GL yn eich cyfrif, fel y gallwch eu hagor ar unrhyw ddyfais.
           <a href="../bundles.html">Cael Resident Pro</a>
@@ -152,6 +164,71 @@
             <button data-i18n="accounting.start-the-diya-gl-book-97d992" type="submit" class="btn">Dechrau’r llyfr DIYA-GL</button>
           </form>
         </section>
+
+        <section class="accounting-new-book" aria-labelledby="fromFileHeading">
+          <h2 data-i18n="accounting.start-from-a-file-fa0ff7" id="fromFileHeading">Dechrau o ffeil</h2>
+          <p data-i18n="accounting.choose-one-spreadsheet-a-package-zip-a58e78" id="fromFileHint" class="hint">
+            Dewiswch un daenlen, ffeil zip pecyn neu ffeil llyfr DIYA-GL. Mae’r porwr hwn yn darllen y ffeil, ac nid yw’r ffeil yn cael ei
+            hanfon atom.
+          </p>
+          <button data-i18n="accounting.choose-a-file-3e10c3" type="button" id="fromFileChoose" class="btn" aria-describedby="fromFileHint">
+            Dewis ffeil
+          </button>
+          <input
+            type="file"
+            id="fromFileInput"
+            accept=".xlsx,.zip,.json"
+            aria-label="Y ffeil i ddechrau ohoni"
+            tabindex="-1"
+            hidden
+            data-i18n-aria-label="accounting.file-to-start-from-688383"
+          />
+          <p id="fromFileStatus" class="hint" role="status"></p>
+          <p id="fromFileProblem" class="status-message status-error" role="alert" hidden></p>
+          <div id="fromFileFound" class="accounting-found" hidden>
+            <h3 id="fromFileName" tabindex="-1"></h3>
+            <p id="fromFileDetails"></p>
+            <p data-i18n="accounting.it-opens-as-a-new-diya-088e6d" class="hint">
+              Mae’n agor fel llyfr DIYA-GL newydd, a gedwir yn y porwr hwn.
+            </p>
+            <button data-i18n="accounting.open-this-diya-gl-book-6e886b" type="button" id="fromFileOpen" class="btn">
+              Agor y llyfr DIYA-GL hwn (yn Saesneg)
+            </button>
+          </div>
+        </section>
+
+        <dialog id="deleteDialog" class="accounting-dialog" aria-labelledby="deleteHeading" aria-describedby="deleteAbout">
+          <h2 id="deleteHeading" tabindex="-1"></h2>
+          <p id="deleteAbout"></p>
+          <div id="deleteQuestion">
+            <fieldset id="deletePlaces">
+              <legend data-i18n="accounting.where-to-delete-it-from-910c13">O ble i’w ddileu</legend>
+              <div class="accounting-choice">
+                <input type="checkbox" id="deleteFromAccount" />
+                <label data-i18n="accounting.your-account-with-every-saved-version-18391f" for="deleteFromAccount"
+                  >Eich cyfrif, gyda phob fersiwn a gadwyd</label
+                >
+              </div>
+              <div class="accounting-choice">
+                <input type="checkbox" id="deleteFromBrowser" />
+                <label data-i18n="accounting.this-browser-101f4d" for="deleteFromBrowser">Y porwr hwn</label>
+              </div>
+            </fieldset>
+            <p id="deleteOnePlace"></p>
+            <p data-i18n="accounting.you-cannot-undo-this-f8cecd">Ni allwch ddadwneud hyn.</p>
+          </div>
+          <div id="deleteEarly" class="status-message status-warning" hidden>
+            <div class="status-message-content">
+              <p data-i18n="accounting.nothing-has-been-deleted-878e3d">Nid oes dim wedi’i ddileu.</p>
+              <p id="deleteEarlyWarning" lang="en"></p>
+            </div>
+          </div>
+          <p id="deleteProblem" class="status-message status-error" role="alert" hidden></p>
+          <div class="accounting-buttons">
+            <button type="button" id="deleteConfirm" class="btn btn-danger-outline"></button>
+            <button type="button" id="deleteCancel" class="btn btn-outline"></button>
+          </div>
+        </dialog>
       </div>
       <aside class="welsh-services" aria-labelledby="welshServicesHeading" data-welsh-services>
         <h2 id="welshServicesHeading">Gwasanaethau Cymraeg CThEF</h2>
