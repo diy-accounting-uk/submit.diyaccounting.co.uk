@@ -156,7 +156,7 @@ test.describe("a period that the DIYA-GL book does not hold whole", () => {
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
     await expect(page.locator("#vatQuestion")).toBeHidden();
     await expect(page.locator("#vatLoadedLine")).toBeFocused();
-    await expect(page.locator("#vatNothingOnLine")).toHaveText(
+    await expect(page.locator("#vatDaysOutsideLine")).toHaveText(
       "You said that the business sold and bought nothing on these days: 1 April 2026 to 30 April 2026.",
     );
     await submit(page);
@@ -330,7 +330,7 @@ test.describe("a link to the VAT form", () => {
     await openVatForm(page, linkOf(handoff));
     await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
     await expect(page.locator("#vatQuestion")).toBeHidden();
-    await expect(page.locator("#vatNothingOnLine")).toContainText("1 April 2026 to 30 April 2026");
+    await expect(page.locator("#vatDaysOutsideLine")).toContainText("1 April 2026 to 30 April 2026");
   });
 });
 
@@ -409,5 +409,63 @@ test.describe("a link that arrives over a return that the form kept", () => {
     await expect(page.locator("#vatNumberNote")).toHaveText(words("376543219"));
     await page.fill("#vatNumber", "239849510");
     await expect(page.locator("#vatNumberNote")).toHaveText("");
+  });
+});
+
+test.describe("a link whose figures hold two files", () => {
+  // The book of the link ends on 31 March; the figures hold its February sale and what another file has for April.
+  const linkOfTwoFiles = async (bookLines, days, figures) => {
+    const { book, lines } = await readBookSource(await zipOf(BOOK_TOML, bookLines), "book.zip", { products: PRODUCTS });
+    const bookDeflated = deflateRawSync(writeBookJson(book, lines)).toString("base64url");
+    const notCovered = [{ ...APRIL[0], confirmed: true, ...days }];
+    const link = figuresLink({ route: "diya-gl-book", notCovered, product: "ltd", bookDeflated });
+    return linkOf({ ...link, figures: { ...link.figures, ...figures } });
+  };
+  const OF_BOTH = { vatDueSales: 1400, vatReclaimedCurrPeriod: 50, totalValueSalesExVAT: 7000, totalValuePurchasesExVAT: 250 };
+  const HELD_IN_APRIL = sale("TXN-0009", "2026-03-31", 120, { "diya-gl:vatPeriodEnd": "2026-04-30" });
+
+  for (const [name, bookLines, lines] of [
+    ["none", [FEBRUARY], 0],
+    ["one", [FEBRUARY, HELD_IN_APRIL], 1],
+  ]) {
+    test(`keeps the figures of both through arrival, a reload and the return, with ${name} of the days' lines in the book`, async ({
+      page,
+    }) => {
+      const sent = await openVatForm(page, await linkOfTwoFiles(bookLines, { lines, linesFromAnotherBook: 12 }, OF_BOTH));
+      for (const again of [false, true]) {
+        if (again) await page.reload({ waitUntil: "load" });
+        await expect(page.locator("#vatDueSales")).toHaveValue("1,400.00");
+        await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("50.00");
+        await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("7,000");
+        await expect(page.locator("#totalValuePurchasesExVAT")).toHaveValue("250");
+        await expect(page.locator("#vatDaysOutsideLine")).toHaveText(
+          "These figures hold 12 lines of another file for these days: 1 April 2026 to 30 April 2026.",
+        );
+        await expect(page.locator("#vatPeriodNote")).toHaveText("");
+        await expect(page.locator("#vatQuestion")).toBeHidden();
+      }
+      // Another period and back puts the same figures in, not the ones of the book alone.
+      await page.fill("#periodEnd", "2026-05-31");
+      await expect(page.locator("#vatDueSales")).toHaveValue("");
+      await page.fill("#periodEnd", OVER_THE_YEAR_END.periodEnd);
+      await expect(page.locator("#vatDueSales")).toHaveValue("1,400.00");
+      await submit(page);
+      expect(sent[0]).toMatchObject({ ...OVER_THE_YEAR_END, ...OF_BOTH, netVatDue: 1350 });
+      expect(sent[0].fillSource).toMatchObject({ otherFileOn: [{ ...APRIL[0], lines: 12 }] });
+      expect(sent[0].fillSource).not.toHaveProperty("nothingOn");
+      expect(sent[0].fillSource).not.toHaveProperty("allHeldOn");
+    });
+  }
+
+  test("is told apart from a book whose own lines for the days are all", async ({ page }) => {
+    const sent = await openVatForm(
+      page,
+      await linkOfTwoFiles([FEBRUARY, HELD_IN_APRIL], { lines: 1 }, { vatDueSales: 220, totalValueSalesExVAT: 1100 }),
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("220.00");
+    await expect(page.locator("#vatDaysOutsideLine")).toContainText("the 1 line in your records is all that the business sold or bought");
+    await submit(page);
+    expect(sent[0].fillSource).toMatchObject({ allHeldOn: [{ ...APRIL[0], lines: 1 }] });
+    expect(sent[0].fillSource).not.toHaveProperty("nothingOn");
   });
 });

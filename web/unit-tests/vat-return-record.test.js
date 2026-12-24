@@ -151,11 +151,25 @@ describe("vat-return-record", () => {
         fillSource: { route: "diya-gl-book", fileName: "a.zip", nothingOn, notRefunds: 2 },
         dateText: (iso) => `[${iso}]`,
       });
-      expect(html).toContain("Days not in your records");
+      expect(html).toContain("Days outside your records");
       expect(html).toContain("You said that the business sold and bought nothing on these days: [2026-04-01] to [2026-04-30].");
       expect(html).toContain("You said that none of the 2 entries on the side of a refund is a refund.");
       expect(record.vatNotRefundsText({ route: "diya-gl-book" })).toBe("");
-      expect(record.vatNothingOnText({ route: "diya-gl-book" })).toBe("");
+      expect(record.vatDaysOutsideText({ route: "diya-gl-book" })).toBe("");
+    });
+
+    it("tells the three ways that the days outside the year are covered apart", () => {
+      const days = { from: "2026-04-01", to: "2026-04-30" };
+      const text = (more) => record.vatDaysOutsideText({ route: "diya-gl-book", ...more });
+      expect(text({ allHeldOn: [{ ...days, lines: 2 }] })).toBe(
+        "You said that the 2 lines in your records are all that the business sold or bought on these days: 2026-04-01 to 2026-04-30.",
+      );
+      expect(text({ otherFileOn: [{ ...days, lines: 12 }] })).toBe(
+        "These figures hold 12 lines of another file for these days: 2026-04-01 to 2026-04-30.",
+      );
+      expect(text({ otherFileOn: [{ ...days, lines: 1 }] })).toContain("hold 1 line of another file");
+      const both = text({ nothingOn: [{ from: "2026-02-01", to: "2026-02-28" }], otherFileOn: [{ ...days, lines: 0 }] });
+      expect(both).toContain("sold and bought nothing on these days: 2026-02-01 to 2026-02-28. These figures hold 0 lines of another file");
     });
 
     it("puts the source and the file's SHA-256 on the receipt record, and nothing for a receipt without them", () => {

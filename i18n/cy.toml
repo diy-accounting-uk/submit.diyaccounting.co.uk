@@ -39691,10 +39691,6 @@ cy = '''Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn d
 hash = "0e2797868b55"
 cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o 2.'''
 
-[strings."receipt.days-not-in-records"]
-hash = "bc43c80bd54a"
-cy = '''Dyddiau nad ydynt yn eich cofnodion'''
-
 [strings."receipt.entries-checked"]
 hash = "36dc3ebc053a"
 cy = '''Cofnodion y gwnaethoch eu gwirio'''
@@ -39980,3 +39976,23 @@ cy = '''Roedd gan y ffurflen ffigurau o {file}. Ni lenwodd y ddolen ddim, felly 
 [strings."vat-submit.number-check"]
 hash = "1a91d0aae8cd"
 cy = '''Daeth y ffigurau hyn o {source}, nad yw’n rhoi rhif cofrestru TAW. Gwiriwch mai {number} yw rhif y busnes hwnnw.'''
+
+[strings."receipt.days-outside-year"]
+hash = "d42e767c6be2"
+cy = '''Dyddiau y tu allan i flwyddyn eich cofnodion'''
+
+[strings."vat.all-held-one"]
+hash = "cd16402a743f"
+cy = '''Dywedoch mai’r 1 llinell sydd yn eich cofnodion yw’r cyfan a werthodd neu a brynodd y busnes ar y dyddiau hyn: {days}.'''
+
+[strings."vat.all-held"]
+hash = "ae1f7e98a846"
+cy = '''Dywedoch mai’r {count} llinell sydd yn eich cofnodion yw’r cyfan a werthodd neu a brynodd y busnes ar y dyddiau hyn: {days}.'''
+
+[strings."vat.other-file-one"]
+hash = "786f4cb09e4a"
+cy = '''Mae’r ffigurau hyn yn cynnwys 1 llinell o ffeil arall ar gyfer y dyddiau hyn: {days}.'''
+
+[strings."vat.other-file-lines"]
+hash = "5c297f364baf"
+cy = '''Mae’r ffigurau hyn yn cynnwys {count} llinell o ffeil arall ar gyfer y dyddiau hyn: {days}.'''

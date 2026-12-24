@@ -8,7 +8,7 @@
 // book's id and product). Each book read or received is kept in lib/book-store.js, so the fill links back to it.
 // The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal, loadBundle }.
 
-import { notesOf, returnOfDerived, wholeReturn } from "./vat-whole-return.js";
+import { holdsAnotherFile, notesOf, returnOfDerived, wholeReturn } from "./vat-whole-return.js";
 import { BOOK_PRODUCTS, keepBook, newBookId, validBookFields } from "./book-store.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -322,7 +322,8 @@ async function returnOfCarriedBook(bundle, document, { periodStart, periodEnd })
 
 /**
  * Fills the boxes, the period and the VAT registration number from what a DIYA-GL page or an assistant's link sent, and
- * keeps the book the hand-off carries. The boxes come from that book where it gives them.
+ * keeps the book the hand-off carries. The boxes come from that book where it gives them, and from the link where its figures
+ * hold another file too.
  * A return that is not whole is refused with a question, as fillVat does it.
  * @returns {Promise<{message: string, fillSource: object, vatNumber?: string, notes: object, figures: object, linkCheck?: {unchecked: boolean, differs: {field: string, link: number, book: number}[]}}>}
  *   figures: what went in the boxes; linkCheck: how the link's figures compare with the book's, when a book came
@@ -337,8 +338,14 @@ export async function applyVatHandoff(handoff, page, answers) {
     const flatRate = flatRateRecordsOf(bundle, book.book);
     if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, handoff.period.periodEnd));
     const worked = await returnOfCarriedBook(bundle, book, handoff.period);
-    linkCheck = { unchecked: !worked, differs: [] };
-    if (worked) {
+    if (holdsAnotherFile(notCovered)) {
+      // The book lacks the other file's lines, so the link's figures stand, and the book says only what is unclear in itself.
+      if (worked && sideUnclearCount === 0) sent = { ...sent, sideUnclear: worked.sideUnclear, sideUnclearCount: worked.sideUnclearCount };
+      if (worked && leftOutCount === 0) sent = { ...sent, leftOut: worked.leftOut, leftOutCount: worked.leftOutCount };
+    } else if (!worked) {
+      linkCheck = { unchecked: true, differs: [] };
+    } else {
+      linkCheck = { unchecked: false, differs: [] };
       linkCheck.differs = page.boxes
         .map((field) => ({ field, link: handoff.figures[field], book: worked.hmrc[field] }))
         .filter((box) => Math.abs(box.link - box.book) >= SAME_FIGURE);

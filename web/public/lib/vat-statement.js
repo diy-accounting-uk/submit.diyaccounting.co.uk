@@ -9,7 +9,7 @@
 // the file, with a button that opens them again. The quick entry links carry the period.
 // HMRC's VAT Notice 700/22 para 3.2.1 does not permit typed figures, so the boxes never take typing.
 
-import { vatFillSourceText, vatNothingOnText, vatNotRefundsText } from "./vat-return-record.js";
+import { vatDaysOutsideText, vatFillSourceText, vatNotRefundsText } from "./vat-return-record.js";
 import { showLeftOut } from "./vat-whole-period.js";
 import { vatBox, vatBoxFigure } from "./vat-box-labels.js";
 import { readBook } from "./book-store.js";
@@ -354,7 +354,7 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
 }
 
 function answerLines(fillSource, dateText) {
-  const lines = { vatNothingOnLine: vatNothingOnText(fillSource, dateText), vatNotRefundsLine: vatNotRefundsText(fillSource) };
+  const lines = { vatDaysOutsideLine: vatDaysOutsideText(fillSource, dateText), vatNotRefundsLine: vatNotRefundsText(fillSource) };
   return Object.entries(lines)
     .filter(([, text]) => text)
     .map(([id, text]) => element("p", { id, class: "vat-source-line" }, text));

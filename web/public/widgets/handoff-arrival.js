@@ -88,7 +88,8 @@
     return copy;
   }
 
-  // The days of the period that the book does not hold; `confirmed` is the person's own answer that nothing happened on them.
+  // The days of the period that the book does not hold. `confirmed` is the person's own answer that nothing is missing for them,
+  // and `linesFromAnotherBook` is how many lines of another file the figures hold for them, which the link's book does not.
   function parseNotCovered(value, { periodStart, periodEnd }) {
     if (value === undefined) return [];
     if (!Array.isArray(value) || value.length > 2) throw new HandoffProblem("the days not covered are not a list of days");
@@ -97,7 +98,12 @@
       const from = requireDate(days.from, "the first day not covered");
       const to = requireDate(days.to, "the last day not covered");
       if (from > to || from < periodStart || to > periodEnd) throw new HandoffProblem("the days not covered are outside the period");
-      return { from, to, lines: Number.isInteger(days.lines) ? days.lines : 0, confirmed: days.confirmed === true };
+      const read = { from, to, lines: Number.isInteger(days.lines) ? days.lines : 0, confirmed: days.confirmed === true };
+      if (days.linesFromAnotherBook === undefined) return read;
+      if (!Number.isInteger(days.linesFromAnotherBook) || days.linesFromAnotherBook < 0) {
+        throw new HandoffProblem("the lines from another book are not a whole number");
+      }
+      return { ...read, linesFromAnotherBook: days.linesFromAnotherBook };
     });
   }
 

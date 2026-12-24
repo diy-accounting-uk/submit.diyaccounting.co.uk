@@ -141,6 +141,13 @@ describe("books handoff validation", () => {
     expect(parse({ ...vatHandoff(), notCovered: [{ ...days, confirmed: "yes" }] }).notCovered[0].confirmed).toBe(false);
   });
 
+  it("keeps how many lines of another book a VAT handoff's figures hold", () => {
+    const days = { from: "2026-03-01", to: "2026-03-31", lines: 0, confirmed: true };
+    const parsed = (linesFromAnotherBook) => parse({ ...vatHandoff(), notCovered: [{ ...days, linesFromAnotherBook }] });
+    for (const count of [0, 12]) expect(parsed(count).notCovered).toEqual([{ ...days, linesFromAnotherBook: count }]);
+    for (const count of [-1, 1.5, "12", null]) expect(() => parsed(count)).toThrow(/not a whole number/);
+  });
+
   it("refuses days outside a VAT handoff's period, and a line in no box with no amount", () => {
     expect(() => parse({ ...vatHandoff(), notCovered: [{ from: "2026-03-01", to: "2026-04-30" }] })).toThrow(/outside the period/);
     expect(() => parse({ ...vatHandoff(), notCovered: "April" })).toThrow(/not a list of days/);

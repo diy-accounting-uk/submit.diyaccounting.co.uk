@@ -56,6 +56,24 @@ describe("validatedVatFillSource", () => {
     }
   });
 
+  test("keeps the lines held for the days outside the year, and the lines of another file for them", () => {
+    const days = { from: "2026-03-01", to: "2026-03-31" };
+    for (const [field, least] of [
+      ["allHeldOn", 1],
+      ["otherFileOn", 0],
+    ]) {
+      const kept = { route: "diya-gl-book", ...PERIOD, [field]: [{ ...days, lines: least }] };
+      const errors = [];
+      expect(validatedVatFillSource(kept, errors, PERIOD)).toEqual(kept);
+      expect(errors).toEqual([]);
+      for (const range of [days, { ...days, lines: least - 1 }, { ...days, lines: 1.5 }, { ...days, to: "2026-04-30", lines: 2 }]) {
+        const faults = [];
+        expect(validatedVatFillSource({ ...kept, [field]: [range] }, faults, PERIOD)).toBeNull();
+        expect(faults).toEqual([`Invalid fillSource.${field}`]);
+      }
+    }
+  });
+
   test("keeps the second file of the return", () => {
     const fillSource = { route: "diya-gl-book", ...PERIOD, fileName: "a.zip", otherFileName: "b.zip", otherFileSha256: SHA };
     const errors = [];

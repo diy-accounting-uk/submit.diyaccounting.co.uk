@@ -360,6 +360,13 @@ export const NO_OPEN_BOOK_SENTENCE =
  *   hmrcAccount?: string, govTestScenario?: string, runFraudPreventionHeaderValidation?: boolean,
  *   allowSyntheticObligations?: boolean}} params
  */
+// What the person said of the days that the book does not hold: nothing happened, or its own lines for them are all.
+function saidOfDays(notCovered) {
+  const nothingOn = notCovered.filter(({ lines }) => lines === 0).map(({ from, to }) => ({ from, to }));
+  const allHeldOn = notCovered.filter(({ lines }) => lines > 0).map(({ from, to, lines }) => ({ from, to, lines }));
+  return { ...(nothingOn.length > 0 ? { nothingOn } : {}), ...(allHeldOn.length > 0 ? { allHeldOn } : {}) };
+}
+
 export async function submitVatReturn(session, params = {}) {
   const { vatNumber, clientId } = params;
   if (!vatNumber && !clientId) {
@@ -405,7 +412,7 @@ export async function submitVatReturn(session, params = {}) {
     periodStart: derived.periodStart,
     periodEnd: derived.periodEnd,
     ...(session.cloud?.bookId ? { bookId: session.cloud.bookId } : {}),
-    ...(derived.notCovered.length > 0 ? { nothingOn: derived.notCovered.map(({ from, to }) => ({ from, to })) } : {}),
+    ...saidOfDays(derived.notCovered),
     ...(derived.sideUnclear.length > 0 ? { notRefunds: derived.sideUnclear.length } : {}),
   };
 

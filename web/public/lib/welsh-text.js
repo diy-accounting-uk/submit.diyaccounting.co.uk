@@ -5010,7 +5010,7 @@ window.WELSH_TEXT = {
   "receipt.book-spreadsheet": "Lawrlwythwch eich taenlen eto",
   "receipt.charge-reference": "Cyfeirnod y tâl",
   "receipt.copy-title": "Eich copi o’r dderbynneb ar gyfer Ffurflen TAW",
-  "receipt.days-not-in-records": "Dyddiau nad ydynt yn eich cofnodion",
+  "receipt.days-outside-year": "Dyddiau y tu allan i flwyddyn eich cofnodion",
   "receipt.entries-checked": "Cofnodion y gwnaethoch eu gwirio",
   "receipt.figures-from": "Ffigurau o",
   "receipt.file-sha256": "SHA-256 y ffeil",
@@ -5459,6 +5459,10 @@ window.WELSH_TEXT = {
   "vat-view-return.status-retrieved": "Cafwyd gan CThEF",
   "vat-view-return.turnover": "Trosiant",
   "vat-view-return.what-each-box-means": "Ystyr pob blwch",
+  "vat.all-held":
+    "Dywedoch mai’r {count} llinell sydd yn eich cofnodion yw’r cyfan a werthodd neu a brynodd y busnes ar y dyddiau hyn: {days}.",
+  "vat.all-held-one":
+    "Dywedoch mai’r 1 llinell sydd yn eich cofnodion yw’r cyfan a werthodd neu a brynodd y busnes ar y dyddiau hyn: {days}.",
   "vat.another-period": "Cyfnod arall",
   "vat.books-answer-question": "Atebwch y cwestiwn am {file} a bydd y blychau’n cael eu llenwi. Ni lenwyd dim eto.",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
@@ -5568,6 +5572,8 @@ window.WELSH_TEXT = {
   "vat.not-refunds": "Dywedoch nad oes yr un o’r {count} cofnod sydd ar ochr ad-daliad yn ad-daliad.",
   "vat.nothing-on-days": "Dywedoch na werthodd ac na phrynodd y busnes ddim ar y dyddiau hyn: {days}.",
   "vat.notice-link": "Hysbysiad TAW 700/12, blwch {box}",
+  "vat.other-file-lines": "Mae’r ffigurau hyn yn cynnwys {count} llinell o ffeil arall ar gyfer y dyddiau hyn: {days}.",
+  "vat.other-file-one": "Mae’r ffigurau hyn yn cynnwys 1 llinell o ffeil arall ar gyfer y dyddiau hyn: {days}.",
   "vat.own-bad-cell": "Nid yw “{cell}” yn gell. Ysgrifennwch y gell sy’n dal blwch 1, er enghraifft C10. Dim wedi’i lenwi.",
   "vat.own-box-cell": "Blwch {box} o {cell}: {value}",
   "vat.own-box3": "Blwch 3 yn {cell} yw {value}, ond mae blychau 1 a 2 yn adio i {sum}. Dim wedi’i lenwi.",

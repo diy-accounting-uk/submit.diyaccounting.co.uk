@@ -104,6 +104,21 @@ export function returnOfDerived(derived, vatNumber) {
   };
 }
 
+/** Whether the figures of a link hold lines of another file, which the DIYA-GL book that came with the link does not. */
+export const holdsAnotherFile = (notCovered) => notCovered.some(({ linesFromAnotherBook }) => linesFromAnotherBook !== undefined);
+
+// What the fill's source keeps of the days outside the book's year: nothing happened on them, the book's own lines for them
+// are all there were, or the lines for them came from another file.
+function saidOfDays(notCovered) {
+  const said = { nothingOn: [], allHeldOn: [], otherFileOn: [] };
+  notCovered.forEach(({ from, to, lines, linesFromAnotherBook }) => {
+    if (linesFromAnotherBook !== undefined) said.otherFileOn.push({ from, to, lines: linesFromAnotherBook });
+    else if (lines > 0) said.allHeldOn.push({ from, to, lines });
+    else said.nothingOn.push({ from, to });
+  });
+  return Object.fromEntries(Object.entries(said).filter(([, days]) => days.length > 0));
+}
+
 /**
  * The whole return, once every question is answered.
  * @param {object} first - what returnOfDerived answers, or the same of a link
@@ -133,7 +148,7 @@ export function wholeReturn(first, given, fileName, page) {
       said.otherFileName = answers.other.fileName;
       said.otherFileSha256 = answers.other.fileSha256;
     } else if (answers.nothingOnDays || first.notCovered.every(({ confirmed }) => confirmed)) {
-      said.nothingOn = first.notCovered.map(({ from, to }) => ({ from, to }));
+      Object.assign(said, saidOfDays(first.notCovered));
     } else {
       throw asks(daysQuestion);
     }
