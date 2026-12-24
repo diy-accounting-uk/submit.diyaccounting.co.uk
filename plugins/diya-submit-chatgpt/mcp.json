@@ -6,7 +6,12 @@
       "url": "https://submit.diyaccounting.co.uk/mcp",
       "extensions": {
         "com.openai": {
-          "auth": { "type": "oauth" }
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://submit.diyaccounting.co.uk/mcp/oauth/authorize",
+            "tokenUrl": "https://submit.diyaccounting.co.uk/mcp/oauth/token",
+            "client": { "mode": "cimd" }
+          }
         }
       }
     }

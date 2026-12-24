@@ -141,7 +141,7 @@ describe("the diya-submit ChatGPT plugin package", () => {
     expect(publication.countries).toEqual(["GB"]);
     expect(review.commerce).toBe(false);
     expect(review.commerce_description).toMatch(/does not sell products or process payments/);
-    const texts = { "plugin.json": JSON.stringify(manifest), "mcp.json": chatgptRead("mcp.json") };
+    const texts = { "plugin.json": JSON.stringify(manifest), "mcp.json": chatgptRead("mcp.json").replace(/"tokenUrl": ".*"/, "") };
     texts["SKILL.md"] = chatgptRead("skills/file-a-uk-vat-return/SKILL.md");
     texts["tutor-bookkeeping/SKILL.md"] = chatgptRead("skills/tutor-bookkeeping/SKILL.md");
     for (const [name, text] of Object.entries(texts)) {
@@ -186,6 +186,18 @@ describe("the diya-submit ChatGPT plugin package", () => {
     const { mcpServers } = JSON.parse(chatgptRead("mcp.json"));
     expect(Object.values(mcpServers)).toHaveLength(1);
     expect(Object.values(mcpServers)[0].url).toBe(serverJson.remotes[0].url);
+  });
+
+  // OpenAI's portal refuses a package that leaves the endpoints to discovery.
+  it("names the endpoints of its sign-in, which only some of its tools need", () => {
+    const [{ url, extensions }] = Object.values(JSON.parse(chatgptRead("mcp.json")).mcpServers);
+    expect(ANONYMOUS_TOOL_NAMES.length).toBeGreaterThan(0);
+    expect(extensions["com.openai"].auth).toEqual({
+      type: "mixed",
+      authorizationUrl: `${url}/oauth/authorize`,
+      tokenUrl: `${url}/oauth/token`,
+      client: { mode: "cimd" },
+    });
   });
 
   it("calls in each skill only tools prod serves", () => {
