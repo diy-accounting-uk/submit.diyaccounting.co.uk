@@ -3825,7 +3825,9 @@ window.WELSH_TEXT = {
   "itsa-fp-annual.no-properties": "Nid yw CThEF yn cadw unrhyw eiddo tramor ar gyfer y flwyddyn dreth hon. Ychwanegwch un ar",
   "itsa-fp-annual.no-properties-link": "y dudalen manylion eiddo tramor yn gyntaf",
   "itsa-fp-annual.no-submission": "Nid yw CThEF yn cadw cyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon. Nodwch y ffigurau isod.",
-  "itsa-fp-annual.pia-hint": "£1,000 ar y mwyaf.",
+  "itsa-fp-annual.pia-hint": "£1,000 ar y mwyaf ar gyfer y flwyddyn dreth, ar draws eich holl eiddo yn y DU a thramor.",
+  "itsa-fp-annual.pia-over-limit":
+    "Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn dreth ar draws eich holl eiddo, ac rydych wedi nodi {total}",
   "itsa-fp-annual.private-use-hint": "Ni ellir ei nodi gyda’r lwfans incwm o eiddo; mae CThEF yn gwrthod y cyfuniad.",
   "itsa-fp-annual.unknown-property":
     "Mae CThEF yn cadw ffigurau ar gyfer eiddo nad yw yn eich rhestr. Gwiriwch y dudalen manylion eiddo tramor cyn i chi gadw, neu bydd y ffigurau hynny’n cael eu colli.",

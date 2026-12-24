@@ -197,6 +197,29 @@ test.describe("foreign property annual submission: countries", () => {
     ]);
   });
 
+  test("takes one property income allowance of £1,000 across all the entries", async ({ page }) => {
+    await openPage(page);
+    await loadSubmission(page, "2025-26");
+    await addCountry(page, "fa-1", "FRA");
+    await page.locator("#fa-1-allowanceTypePropertyIncome").check();
+    await expect(page.locator("#fa-1-propertyIncomeAllowance-money-hint")).toContainText(
+      "At most £1,000 for the tax year, across all your properties in the UK and abroad.",
+    );
+    await page.locator("#fa-1-propertyIncomeAllowance").fill("600");
+    await addCountry(page, "fa-2", "ESP");
+    await page.locator("#fa-2-allowanceTypePropertyIncome").check();
+    await page.locator("#fa-2-propertyIncomeAllowance").fill("1000");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator(".error-summary a")).toHaveText(
+      "The property income allowance is at most £1,000 for the tax year across all your properties, and you have entered £1,600.00",
+    );
+    expect(await sentCalls(page, "put")).toHaveLength(0);
+
+    await page.locator("#fa-2-propertyIncomeAllowance").fill("400");
+    await page.locator("#saveBtn").click();
+    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
+  });
+
   test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes", async ({ page }) => {
     await openPage(page);
     await loadSubmission(page, "2025-26");

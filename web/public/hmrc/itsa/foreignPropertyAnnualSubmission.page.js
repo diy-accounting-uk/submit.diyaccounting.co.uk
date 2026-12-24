@@ -35,7 +35,7 @@ const ADJUSTMENT_FIELDS = [
 const PROPERTY_INCOME_ALLOWANCE_FIELD = {
   id: "propertyIncomeAllowance",
   label: siteText("itsa.field-property-income-allowance", "Property income allowance"),
-  hint: `${MONEY_HINT}. ${siteText("itsa-fp-annual.pia-hint", "At most £1,000.")}`,
+  hint: `${MONEY_HINT}. ${siteText("itsa-fp-annual.pia-hint", "At most £1,000 for the tax year, across all your properties in the UK and abroad.")}`,
 };
 
 const ENTRY_ALLOWANCE_FIELDS = [
@@ -529,8 +529,29 @@ async function handleLoadSubmission(event) {
 
 // The problems that stop a save: money fields HMRC would refuse, a country not chosen, a
 // Structures and Buildings Allowance claim that is not complete, and nothing to send.
+const PROPERTY_INCOME_ALLOWANCE_LIMIT = 1000;
+
+// One person has one allowance for all their properties, so the entries together claim no more than the limit.
+function propertyIncomeAllowanceProblems() {
+  const claims = [...(loadedDated ? [FHL_PREFIX] : []), ...entries.entries().map(({ prefix }) => prefix)]
+    .filter((prefix) => allowanceType(prefix) === "propertyIncome")
+    .map((prefix) => ({ input: byId(prefix, "propertyIncomeAllowance"), amount: readFigure(prefix, "propertyIncomeAllowance") ?? 0 }));
+  const pence = claims.reduce((sum, { amount }) => sum + Math.round(amount * 100), 0);
+  if (pence <= PROPERTY_INCOME_ALLOWANCE_LIMIT * 100) return [];
+  return [
+    {
+      input: claims.findLast(({ amount }) => amount > 0).input,
+      message: siteText(
+        "itsa-fp-annual.pia-over-limit",
+        "The property income allowance is at most £1,000 for the tax year across all your properties, and you have entered {total}",
+        { total: window.formatGbp(pence / 100) },
+      ),
+    },
+  ];
+}
+
 function saveProblems() {
-  const problems = [...entries.validate()];
+  const problems = [...entries.validate(), ...propertyIncomeAllowanceProblems()];
   entries.entries().forEach(({ prefix }) => {
     if (allowanceType(prefix) === "itemised") problems.push(...(claimRows.get(prefix)?.validate() || []));
   });

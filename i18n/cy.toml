@@ -10036,8 +10036,8 @@ hash = "0efc28d500d4"
 cy = '''Ni ellir ei nodi gyda’r lwfans incwm o eiddo; mae CThEF yn gwrthod y cyfuniad.'''
 
 [strings."itsa-fp-annual.pia-hint"]
-hash = "6f157120223c"
-cy = '''£1,000 ar y mwyaf.'''
+hash = "f6a426a991c4"
+cy = '''£1,000 ar y mwyaf ar gyfer y flwyddyn dreth, ar draws eich holl eiddo yn y DU a thramor.'''
 
 [strings."itsa.allowances-which"]
 hash = "c1b6863c0879"
@@ -39374,3 +39374,7 @@ cy = '''Mae gan CThEF {held}. Ar ôl eich newid: {after}.'''
 [strings."itsa-fp-adjustments.sum-held"]
 hash = "508f5c3f14fe"
 cy = '''Mae gan CThEF {held}.'''
+
+[strings."itsa-fp-annual.pia-over-limit"]
+hash = "05f7bf4c6808"
+cy = '''Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn dreth ar draws eich holl eiddo, ac rydych wedi nodi {total}'''
