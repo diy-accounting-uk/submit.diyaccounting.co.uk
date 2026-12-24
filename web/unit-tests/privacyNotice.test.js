@@ -22,7 +22,42 @@ function pageText(file) {
 
 const notice = pageText("web/public/privacy.html");
 
+// How the notice names each email the code sends to a person: in the service emails paragraph, and in the legal basis table.
+const FILING_NOTICE = ["a notice when a filing still waits for HMRC or Companies House, is refused or gets no answer", "filing notices"];
+const PASS = ["the link and QR code of a pass you generate or redeem", "pass"];
+const EMAILS_ON_THE_NOTICE = {
+  "subscription-started": ["the details of a subscription", "subscription"],
+  "submission-receipt": ["a copy of a filing receipt", "receipt copy"],
+  "filing-waiting": FILING_NOTICE,
+  "filing-refused": FILING_NOTICE,
+  "filing-no-answer": FILING_NOTICE,
+  "pass-generated": PASS,
+  "pass-redeemed": PASS,
+  "due-reminder": ["If you turn on reminders, we email you", "reminders"],
+  "watched-company-filed": ["If you turn on watch alerts, we email you", "watch alerts"],
+  "month-end-status": ["If you turn on month-end alerts, we email you", "month-end alerts"],
+};
+
 describe("the privacy notice", () => {
+  test("names every email that the code sends to a person", () => {
+    const [, builder] = /export function buildCustomerEmail\([\s\S]*?switch \(kind\) \{([\s\S]*?)\n {4}default:/.exec(
+      read("app/lib/customerEmailTemplates.js"),
+    );
+    const built = [...builder.matchAll(/^ {4}case "([^"]+)":/gm)].map(([, kind]) => kind);
+    const [, documented] = /@param \{([^}]+)\} params\.kind/.exec(read("app/lib/customerEmailRequest.js"));
+    const requested = [...documented.matchAll(/"([^"]+)"/g)].map(([, kind]) => kind);
+    const named = Object.keys(EMAILS_ON_THE_NOTICE).sort();
+    expect(built.sort()).toEqual(named);
+    expect(requested.sort()).toEqual(named);
+
+    const [, paragraph] = /Service emails\s*:([\s\S]*?)Support requests/.exec(notice);
+    const [, table] = /Service emails \(([^)]*)\)/.exec(notice);
+    for (const [kind, [inTheParagraph, inTheTable]] of Object.entries(EMAILS_ON_THE_NOTICE)) {
+      expect(paragraph, kind).toContain(inTheParagraph);
+      expect(table.split(/, | and /), kind).toContain(inTheTable);
+    }
+  });
+
   test("says a restore deletes again the data of anyone erased since the backup, as both restore scripts and the erasure record do", () => {
     for (const script of [
       "scripts/dr-restore-from-backup-account.sh",

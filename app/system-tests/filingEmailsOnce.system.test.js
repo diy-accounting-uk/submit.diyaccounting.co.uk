@@ -17,6 +17,7 @@ vi.mock("@app/services/hmrcTransactionEngine.js", async (importOriginal) => ({
 }));
 
 const tableName = "filing-emails-system-test";
+const receiptsTableName = "filing-emails-receipts-system-test";
 const HOUR_MS = 60 * 60 * 1000;
 const TURNOVER = "91234";
 
@@ -85,7 +86,7 @@ function twoRunsAtOnce(now = new Date()) {
 }
 
 beforeAll(async () => {
-  const { ensureAsyncRequestsTableExists } = await import("../bin/dynamodb.js");
+  const { ensureAsyncRequestsTableExists, ensureReceiptsTableExists } = await import("../bin/dynamodb.js");
   const { default: dynalite } = await import("dynalite");
   const server = dynalite({ createTableMs: 0 });
   await new Promise((resolve, reject) => server.listen(0, "127.0.0.1", (error) => (error ? reject(error) : resolve())));
@@ -122,10 +123,12 @@ beforeAll(async () => {
     AWS_ENDPOINT_URL_EVENTBRIDGE: `http://127.0.0.1:${bus.address().port}`,
     ACTIVITY_BUS_NAME: "filing-emails-system-test",
     COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME: tableName,
+    RECEIPTS_DYNAMODB_TABLE_NAME: receiptsTableName,
     COMPANIES_HOUSE_GATEWAY_TEST: "false",
     USER_SUB_HASH_SALT: JSON.stringify({ current: "v1", versions: { v1: "filing-emails-system-test" } }),
   });
   await ensureAsyncRequestsTableExists(tableName, endpoint);
+  await ensureReceiptsTableExists(receiptsTableName, endpoint);
 
   modules = {
     hasher: await import("@app/services/subHasher.js"),
@@ -407,5 +410,86 @@ describe("System: the first run finds filings that an earlier release recorded",
     expect(kindsFor(submissionNumber)).toEqual([]);
     const { emailOutcomes } = await modules.filingEmails.emailFilersAboutFilings();
     expect(emailOutcomes.map((outcome) => outcome.submissionNumber)).not.toContain(submissionNumber);
+  });
+});
+
+describe("System: a waiting Companies House filing that a later one replaced", () => {
+  const ACCOUNTS = { companyNumber: "01234567", periodEnd: "2026-03-31" };
+  const inDays = (days) => new Date(Date.now() + days * 24 * HOUR_MS);
+  const file = (userSub, submissionNumber, { kind = "accounts", data = ACCOUNTS } = {}) =>
+    modules.filings.recordSubmissionInProgress({ userSub, submissionNumber, kind, data, underOwnPresenter: false });
+  async function accept(userSub, submissionNumber, { kind = "accounts", companyNumber = "01234567" } = {}) {
+    const persistedRequest = await modules.requests.getAsyncRequest(userSub, submissionNumber, tableName);
+    const status = { submissionNumber, statusCode: "ACCEPT", ...(companyNumber ? { companyNumber } : {}), rejections: [] };
+    await modules.filingStatus.recordSubmissionStatus({ userSub, submissionNumber, persistedRequest, status, kind });
+  }
+  const kindsFor = (reference) =>
+    emails()
+      .filter(({ data }) => data.reference === reference)
+      .map(({ kind }) => kind);
+  const run = (days) => modules.filingEmails.emailFilersAboutFilings({ now: inDays(days) });
+
+  test("a filing whose replacement was accepted gets no wait email and no no-answer email", async () => {
+    await file("replacer-1", "REP001");
+    await file("replacer-1", "REP002");
+    await accept("replacer-1", "REP002");
+    const { emailOutcomes } = await run(8);
+    await run(70);
+    expect(emailOutcomes).toContainEqual({ submissionNumber: "REP001", outcome: "replaced" });
+    expect(kindsFor("REP001")).toEqual([]);
+  });
+
+  test("a filing replaced after its wait email gets no no-answer email", async () => {
+    await file("replacer-2", "REP011");
+    await run(8);
+    await file("replacer-2", "REP012");
+    await accept("replacer-2", "REP012");
+    await run(70);
+    expect(kindsFor("REP011")).toEqual(["filing-waiting"]);
+  });
+
+  test("a later filing that is not accepted yet replaces nothing", async () => {
+    await file("replacer-3", "REP021");
+    await file("replacer-3", "REP022");
+    await run(8);
+    expect(kindsFor("REP021")).toEqual(["filing-waiting"]);
+  });
+
+  test("an accepted filing that was sent earlier replaces nothing", async () => {
+    await file("replacer-4", "REP031");
+    await accept("replacer-4", "REP031");
+    await file("replacer-4", "REP032");
+    await run(8);
+    expect(kindsFor("REP032")).toEqual(["filing-waiting"]);
+  });
+
+  test.each([
+    ["another company", "REP041", { data: { ...ACCOUNTS, companyNumber: "00000009" } }, { companyNumber: "00000009" }],
+    ["another period", "REP051", { data: { ...ACCOUNTS, periodEnd: "2025-03-31" } }, {}],
+    [
+      "another form",
+      "REP061",
+      { kind: "confirmation-statement", data: { companyNumber: "01234567", madeUpDate: "2026-03-31" } },
+      { kind: "confirmation-statement" },
+    ],
+    ["a revision", "REP071", { data: { ...ACCOUNTS, amended: true } }, {}],
+    ["a company that its receipt does not name", "REP081", {}, { companyNumber: null }],
+  ])("a later accepted filing of %s replaces nothing", async (_, submissionNumber, later, acceptance) => {
+    const userSub = `replacer-${submissionNumber}`;
+    const laterNumber = submissionNumber.replace(/1$/, "2");
+    await file(userSub, submissionNumber);
+    await file(userSub, laterNumber, later);
+    await accept(userSub, laterNumber, acceptance);
+    await run(8);
+    expect(kindsFor(submissionNumber)).toEqual(["filing-waiting"]);
+  });
+
+  test("a form with no period cannot tell a replacement from a second filing, so its email goes", async () => {
+    const officer = { kind: "officer-change", data: { companyNumber: "01234567" } };
+    await file("replacer-9", "REP091", officer);
+    await file("replacer-9", "REP092", officer);
+    await accept("replacer-9", "REP092", { kind: "officer-change" });
+    await run(8);
+    expect(kindsFor("REP091")).toEqual(["filing-waiting"]);
   });
 });

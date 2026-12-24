@@ -11,6 +11,8 @@ import { createLogger } from "../lib/logger.js";
 import { addWorkingDays } from "../lib/workingDays.js";
 import { getAsyncRequest } from "../data/dynamoDbAsyncRequestRepository.js";
 import { NO_STATUS_AFTER_MS } from "../data/dynamoDbCompaniesHouseFilingStateRepository.js";
+import { hasLaterAcceptedFiling } from "../data/dynamoDbReceiptRepository.js";
+import { FILING_EMAIL_MARKS } from "../data/dynamoDbFilingEmailRepository.js";
 import { listFilingsToEmail, openPendingFiler, stopEmailingAbout } from "../data/dynamoDbCompaniesHousePendingFilerRepository.js";
 import { companiesHouseEmailData, isGatewayTest, isNeverReceived } from "./companiesHouseSubmissionStatus.js";
 import { askForOutcomeEmail, askForWaitEmail } from "./filingEmails.js";
@@ -24,6 +26,14 @@ const logger = createLogger({ source: "app/services/companiesHouseFilingEmails.j
 function waitEmailKind(sentAt, now) {
   if (now >= addWorkingDays(sentAt, NO_ANSWER_EMAIL_AFTER_WORKING_DAYS)) return "filing-no-answer";
   return now >= addWorkingDays(sentAt, WAITING_EMAIL_AFTER_WORKING_DAYS) ? "filing-waiting" : null;
+}
+
+// Whether the person filed the same form for the same company and period again, and Companies House accepted that one. A form
+// with no period cannot tell: two changes of officer can both be meant.
+async function wasReplaced({ userSub, sentAt, data }) {
+  const { filingKind, companyNumber, periodEnd, amended } = data;
+  if (!companyNumber || !periodEnd) return false;
+  return hasLaterAcceptedFiling(userSub, { kind: filingKind, companyNumber, periodEnd, amended: amended === true, sentAt });
 }
 
 async function emailAbout(filing, now) {
@@ -41,6 +51,12 @@ async function emailAbout(filing, now) {
       await stopEmailingAbout(submissionNumber);
       return "too-old-to-ask";
     }
+    if (request[FILING_EMAIL_MARKS[waitKind]]) return "waiting";
+    const data = companiesHouseEmailData({ persistedRequest: request, submissionNumber, kind });
+    if (await wasReplaced({ userSub, sentAt: request.createdAt, data })) {
+      await stopEmailingAbout(submissionNumber);
+      return "replaced";
+    }
     const asked = await askForWaitEmail({
       userSub,
       requestId: submissionNumber,
@@ -48,7 +64,7 @@ async function emailAbout(filing, now) {
       tableName,
       kind: waitKind,
       synthetic: isGatewayTest(),
-      data: companiesHouseEmailData({ persistedRequest: request, submissionNumber, kind }),
+      data,
       now,
     });
     return asked ? waitKind : "waiting";
