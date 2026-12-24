@@ -147,6 +147,10 @@
           "cells": "Apr!A6:G6"
         },
         {
+          "action": "sheetClear",
+          "cells": "Apr!L5:L6"
+        },
+        {
           "action": "sheetCell",
           "cell": "Apr!A5"
         },
@@ -239,6 +243,21 @@
         },
         {
           "action": "sheetCell",
+          "cell": "Apr!L5"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!L5}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!G2:M12"
+          },
+          "caption": "It was paid at the till. Enter {{pounds:L3/Sales.xlsx!Apr!L5}} as the amount received.",
+          "headline": "The amount received",
+          "keyWord": "received"
+        },
+        {
+          "action": "sheetCell",
           "cell": "Apr!A6"
         },
         {
@@ -299,6 +318,21 @@
           }
         },
         {
+          "action": "sheetCell",
+          "cell": "Apr!L6"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!L6}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!G2:M12"
+          },
+          "caption": "The wine was paid for at the till. Enter {{pounds:L3/Sales.xlsx!Apr!L6}} as the amount received.",
+          "headline": "The amount received",
+          "keyWord": "received"
+        },
+        {
           "action": "sheetPoint",
           "cell": "Apr!I1",
           "caption": "Both kinds of sale count. Each month, add up the last twelve months.",
@@ -338,6 +372,10 @@
         {
           "action": "sheetClear",
           "cells": "Apr!A11:G11"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!L8:L11"
         },
         {
           "action": "sheetCell",
@@ -435,6 +473,21 @@
         },
         {
           "action": "sheetCell",
+          "cell": "Apr!L8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!L8}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!F2:M16"
+          },
+          "caption": "The shop pays this invoice in April. Enter {{pounds:L3/Purchases.xlsx!Apr!L8}} as the amount paid.",
+          "headline": "The amount paid",
+          "keyWord": "paid"
+        },
+        {
+          "action": "sheetCell",
           "cell": "Apr!A9"
         },
         {
@@ -494,6 +547,21 @@
           "crop": {
             "cells": "Apr!A2:I16"
           }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!L9"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!L9}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!F2:M16"
+          },
+          "caption": "The shop pays for the deliveries in April too. Enter {{pounds:L3/Purchases.xlsx!Apr!L9}} as paid.",
+          "headline": "The amount paid",
+          "keyWord": "paid"
         },
         {
           "action": "sheetCell",
@@ -559,6 +627,21 @@
         },
         {
           "action": "sheetCell",
+          "cell": "Apr!L10"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!L10}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!F2:M16"
+          },
+          "caption": "The insurance is paid in April. Enter {{pounds:L3/Purchases.xlsx!Apr!L10}} as paid.",
+          "headline": "The amount paid",
+          "keyWord": "paid"
+        },
+        {
+          "action": "sheetCell",
           "cell": "Apr!A11"
         },
         {
@@ -617,6 +700,21 @@
           "crop": {
             "cells": "Apr!A2:I16"
           }
+        },
+        {
+          "action": "sheetCell",
+          "cell": "Apr!L11"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Purchases.xlsx!Apr!L11}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!F2:M16"
+          },
+          "caption": "The kitchenware is paid for in April. Enter {{pounds:L3/Purchases.xlsx!Apr!L11}} as paid.",
+          "headline": "The amount paid",
+          "keyWord": "paid"
         }
       ]
     },
@@ -644,6 +742,10 @@
         {
           "action": "sheetClear",
           "cells": "Apr!A8:G8"
+        },
+        {
+          "action": "sheetClear",
+          "cells": "Apr!L7:L8"
         },
         {
           "action": "sheetCell",
@@ -726,6 +828,21 @@
         },
         {
           "action": "sheetCell",
+          "cell": "Apr!L7"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!L7}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!G2:M12"
+          },
+          "caption": "The cheese was paid for at the till. Enter {{pounds:L3/Sales.xlsx!Apr!L7}} as the amount received.",
+          "headline": "The amount received",
+          "keyWord": "received"
+        },
+        {
+          "action": "sheetCell",
           "cell": "Apr!A8"
         },
         {
@@ -780,6 +897,21 @@
           }
         },
         {
+          "action": "sheetCell",
+          "cell": "Apr!L8"
+        },
+        {
+          "action": "sheetType",
+          "text": "{{number:L3/Sales.xlsx!Apr!L8}}",
+          "then": "Enter",
+          "crop": {
+            "cells": "Apr!G2:M12"
+          },
+          "caption": "The wine was paid for at the till. Enter {{pounds:L3/Sales.xlsx!Apr!L8}} as the amount received.",
+          "headline": "The amount received",
+          "keyWord": "received"
+        },
+        {
           "action": "sheetPoint",
           "cell": "Apr!G1",
           "caption": "The flat rate scheme is a different method: one percentage of the gross turnover.",
@@ -830,7 +962,7 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Apr!O6"
+          "cell": "Apr!T12"
         },
         {
           "action": "sheetCell",
@@ -933,7 +1065,7 @@
         {
           "action": "sheetCell",
           "cell": "Jun!A6",
-          "caption": "Finish the quarter's entries before you work out the VAT return.",
+          "caption": "The shop is a company now. First, finish the quarter's entries.",
           "headline": "Finish the quarter first",
           "keyWord": "quarter",
           "crop": {
@@ -1025,7 +1157,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Jun!S7"
+          "cell": "Jun!X12"
         },
         {
           "action": "sheetCell",
@@ -1277,7 +1409,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Jun!F61"
+          "cell": "Jun!R66"
         }
       ]
     },
@@ -1500,7 +1632,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Jun!F61"
+          "cell": "Jun!R66"
         }
       ]
     },
@@ -1513,7 +1645,7 @@
         {
           "action": "sheetCell",
           "cell": "Jun!M61",
-          "caption": "A pay run starts with gross pay, and works down to net pay.",
+          "caption": "This is the shop before it was a company. Pay runs from gross to net.",
           "headline": "From gross pay to net pay",
           "keyWord": "gross",
           "instruction": "Enter the pay run in the monthly payroll on the Jun sheet in Payslips.xlsx.",
@@ -1635,7 +1767,7 @@
       "steps": [
         {
           "action": "sheetCell",
-          "cell": "Jun!O6"
+          "cell": "Jun!T12"
         },
         {
           "action": "sheetCell",
@@ -2147,7 +2279,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Feb!S8"
+          "cell": "Feb!X12"
         },
         {
           "action": "sheetCell",
@@ -2490,7 +2622,7 @@
         },
         {
           "action": "sheetCell",
-          "cell": "Feb!F51"
+          "cell": "Feb!R56"
         }
       ]
     },

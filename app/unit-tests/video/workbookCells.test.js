@@ -72,6 +72,12 @@ describe("text filled from a workbook's cells", () => {
     );
   });
 
+  test("a column's debits and credits are totalled apart", () => {
+    expect(fillFromCells("{{debits:L1!Apr!G8:G9}} and {{credits:L2/Sales.xlsx!Apr!H1:H9}}", workbooks)).toBe("£1,720 and £3,428.65");
+    expect(() => fillFromCells("{{credits:L1!Apr!G8:G9}}", workbooks)).toThrow(/holds no credits/);
+    expect(() => fillFromCells("{{debits:L1!Apr!G9:H9}}", workbooks)).toThrow(/not one column/);
+  });
+
   test.each([
     ["{{pounds:L1!Apr!Z9}}", /empty cell/],
     ["{{text:L1!Apr!I9}}", /empty cell/],

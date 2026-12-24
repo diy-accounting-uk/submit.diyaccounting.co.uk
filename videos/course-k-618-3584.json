@@ -1441,6 +1441,57 @@
           "caption": "Debits show as plus and credits as minus. Every reference adds up to nil.",
           "headline": "Each entry adds to nil",
           "keyWord": "nil"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EH36"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EF21",
+          "caption": "The trial balance takes in each journal line. Prepayments now holds {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF21}}.",
+          "headline": "Prepayments: {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF21}}",
+          "keyWord": "Prepayments",
+          "instruction": "Open the TrialBalance sheet and read the closing balances of the last month."
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!EF27",
+          "caption": "Accruals holds {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF27}}: the accountant's fee and the National Insurance.",
+          "headline": "Accruals: {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF27}}",
+          "keyWord": "Accruals"
+        },
+        {
+          "action": "sheetCell",
+          "cell": "TrialBalance!EH90"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!EF66",
+          "caption": "Directors Wages is {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF66}}, with the National Insurance added to it.",
+          "headline": "Wages go up",
+          "keyWord": "up"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!EF78",
+          "caption": "Insurance comes down to {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF78}}, the part that belongs to this year.",
+          "headline": "Insurance goes down",
+          "keyWord": "down"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!EF80",
+          "caption": "Legal and professional fees are {{pounds:L7/Financialaccounts.xlsx!TrialBalance!EF80}}, with the accountant's fee in.",
+          "headline": "Legal fees go up",
+          "keyWord": "up"
+        },
+        {
+          "action": "sheetPoint",
+          "cell": "TrialBalance!B91",
+          "caption": "Debits total {{debits:L7/Financialaccounts.xlsx!TrialBalance!EF4:EF90}} and credits total {{credits:L7/Financialaccounts.xlsx!TrialBalance!EF4:EF90}}. It balances.",
+          "headline": "Debits equal credits",
+          "keyWord": "equal"
         }
       ]
     },
