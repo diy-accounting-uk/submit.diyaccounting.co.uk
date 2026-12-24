@@ -1,8 +1,8 @@
 {
   "name": "diya-submit",
   "displayName": "DIY Accounting Submit",
-  "version": "0.1.3",
-  "description": "Work out a UK VAT return under Making Tax Digital (MTD) from the bookkeeping you keep in DIY Accounting Submit, check HMRC's nine boxes and the lines behind them, then open the link Claude gives you and file it yourself on the Submit page, and read the HMRC receipt back afterwards. For a VAT-registered UK business, such as a limited company (Ltd) or a sole trader. Two questions need no sign-in: when a UK company's accounts and confirmation statement are due, and when Making Tax Digital for Income Tax starts for a sole trader or landlord.",
+  "version": "0.1.4",
+  "description": "Work out a UK VAT return under Making Tax Digital (MTD) from the bookkeeping you keep in DIY Accounting Submit, check HMRC's nine boxes and the lines behind them, then open the link Claude gives you and file it yourself on the Submit page, and read the HMRC receipt back afterwards. The connector's tools can also change your DIYA-GL books when you ask: add, change or delete a line, start a book, undo a change, and make or replace the email address that takes a book's documents. No tool files, pays, publishes or sends an email. For a VAT-registered UK business, such as a limited company (Ltd) or a sole trader. Two questions need no sign-in: when a UK company's accounts and confirmation statement are due, and when Making Tax Digital for Income Tax starts for a sole trader or landlord.",
   "keywords": [
     "mtd",
     "making tax digital",
