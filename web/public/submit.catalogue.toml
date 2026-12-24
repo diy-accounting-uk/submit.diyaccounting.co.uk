@@ -189,6 +189,8 @@ currency = "gbp"
 [[bundles]]
 id = "resident-ltd"
 name = "Resident Ltd"
+passSummary = "file accounts and confirmation statements to Companies House"
+passSummaryCy = "ffeilio cyfrifon a datganiadau cadarnhau i Dŷ’r Cwmnïau"
 description = "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime."
 levelName = "Resident"
 enable = "always"

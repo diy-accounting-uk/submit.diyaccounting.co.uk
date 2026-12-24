@@ -1273,8 +1273,8 @@ hash = "28807d88cd93"
 cy = '''Mae’r tanysgrifiad yn weithredol! Mae eich Bundle wedi’i ychwanegu.'''
 
 [strings."bundles.checkout-canceled"]
-hash = "3211ffbc2457"
-cy = '''Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.'''
+hash = "0b29dfd443fe"
+cy = '''Cafodd y taliad ei ganslo, ac ni chodwyd tâl. Gallwch roi cynnig arall arni pan fyddwch yn barod.'''
 
 [strings."bundles.held-one-token"]
 hash = "2d26abd6a4cb"
@@ -22854,9 +22854,9 @@ cy = '''Faint mae’r Bundles yn ei gostio?'''
 hash = "48c66de37567"
 cy = '''Mae <strong>Resident VAT</strong> yn costio £9.99 y flwyddyn neu £0.99 y mis ac yn rhoi 100 credyd (tokens) bob mis. Gallwch gyflwyno Ffurflenni TAW i CThEF a chreu dolenni tocyn ar gyfer pobl eraill.'''
 
-[strings."help.resident-ltd-costs-9-99-a-f9777d"]
-hash = "f9777dcb247e"
-cy = '''Mae <strong>Resident Ltd</strong> yn costio £9.99 y flwyddyn neu £0.99 y mis ac yn rhoi 100 credyd (tokens) bob mis. Ffeiliwch gyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau.'''
+[strings."help.resident-ltd-costs-9-99-a-ba04f8"]
+hash = "ba04f8167679"
+cy = '''Mae <strong>Resident Ltd</strong> yn costio £9.99 y flwyddyn neu £0.99 y mis ac yn rhoi 100 credyd (tokens) bob mis. Gallwch ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau.'''
 
 [strings."help.resident-pro-costs-39-99-a-5aa453"]
 hash = "5aa453af2a4a"
@@ -27963,7 +27963,7 @@ cy = '''Nid oedd modd darllen eich bwndeli, felly efallai fod y rhestr hon yn ga
 
 [strings."bundles.read-failed"]
 hash = "c7aaefd23991"
-cy = '''Nid oedd modd darllen eich bwndeli, felly efallai fod y dudalen hon yn cynnig bwndel sydd gennych yn barod. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
+cy = '''Nid oedd modd darllen eich Bundles, felly efallai fod y dudalen hon yn cynnig Bundle sydd gennych yn barod. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
 
 [strings."settings.read-failed"]
 hash = "8d89bda94de9"
@@ -32732,6 +32732,10 @@ cy = '''Ar gyfer Ffurflen Dreth nad yw Submit yn ei ffeilio, defnyddiwch <a href
 [strings."bundles.description-resident-se"]
 hash = "53acd28e9fc4"
 cy = '''Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
+
+[strings."bundles.resident-pro-income-tax"]
+hash = "ec4ceae622f7"
+cy = '''Mae hefyd yn anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF.'''
 
 [strings."privacy.income-tax-filing-data-f37902"]
 hash = "f37902320879"
@@ -37877,7 +37881,11 @@ cy = '''Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch n
 
 [strings."bundles.change-failed"]
 hash = "d4985f566d8c"
-cy = '''Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent.'''
+cy = '''Os nad yw’r taliad yn mynd drwodd, bydd eich Bundles yn aros fel y maent.'''
+
+[strings."bundles.change-payment-first"]
+hash = "333c62b5327e"
+cy = '''Mae taliad am {held} yn ddyledus. Talwch ef yn gyntaf, ac yna gallwch newid i {name}.'''
 
 [strings."bundles.change-year"]
 hash = "34c05d6c832b"
@@ -37885,15 +37893,15 @@ cy = '''Newid i {name}, {price} y flwyddyn'''
 
 [strings."stripe.failure-included-unpaid"]
 hash = "a238537a3b29"
-cy = '''Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.'''
+cy = '''Mae taliad am y Bundle sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y Bundle hwnnw, talwch ef yn Stripe, yna newidiwch eich Bundle.'''
 
 [strings."stripe.failure-already-subscribed"]
 hash = "86ddf482000b"
-cy = '''Mae gennych danysgrifiad ar gyfer y bwndel hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.'''
+cy = '''Mae gennych danysgrifiad ar gyfer y Bundle hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.'''
 
 [strings."stripe.failure-included-returned"]
 hash = "3230ed866bcc"
-cy = '''Cafodd y taliad diwethaf am y bwndel sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y bwndel hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.'''
+cy = '''Cafodd y taliad diwethaf am y Bundle sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y Bundle hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.'''
 
 [strings."accounting.actions-ff8059"]
 hash = "ff8059dc6752"
@@ -38101,11 +38109,11 @@ cy = '''Mae {held} i fod i ddod i ben ar {date}. Mae’r newid hwn yn adnewyddu�
 
 [strings."bundles.next-form-needs-one"]
 hash = "51200c2d0720"
-cy = '''Mae angen y bwndel {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
+cy = '''Mae angen y Bundle {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
 
 [strings."bundles.next-form-needs"]
 hash = "6cea7127d36a"
-cy = '''Mae angen un o’r bwndeli hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
+cy = '''Mae angen un o’r Bundles hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
 
 [strings."ch.accounts.draft-back"]
 hash = "d57c3fe55d4a"
@@ -38539,7 +38547,7 @@ cy = '''Mae’r porwr hwn yn dal {count} llyfr DIYA-GL. Mewngofnodwch i’w hago
 
 [strings."bundles.next-books-needs"]
 hash = "e8fcdb25551f"
-cy = '''Mae Resident Pro yn cadw llyfrau DIYA-GL yn eich cyfrif. Ar ôl i chi dalu, ewch yn ôl i’ch llyfrau DIYA-GL, ac maent yn cael eu cadw.'''
+cy = '''Mae Resident Pro yn cadw llyfrau DIYA-GL yn eich cyfrif. Ar ôl i chi dalu, mae’r dudalen hon yn mynd â chi yn ôl at eich llyfrau DIYA-GL, ac maent yn cael eu cadw.'''
 
 [strings."bundles.next-books-back"]
 hash = "debcf943b65b"
@@ -38568,6 +38576,10 @@ cy = '''Mae cadw llyfr DIYA-GL yn eich cyfrif yn dod gyda Resident Pro. Yna gall
 [strings."accounting.offer-also"]
 hash = "3df9d5abbed8"
 cy = '''Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW i CThEF a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.'''
+
+[strings."accounting.offer-also-income-tax"]
+hash = "184e99017e63"
+cy = '''Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW a diweddariadau Treth Incwm i CThEF, a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.'''
 
 [strings."accounting.offer-get"]
 hash = "7d80afd5e802"

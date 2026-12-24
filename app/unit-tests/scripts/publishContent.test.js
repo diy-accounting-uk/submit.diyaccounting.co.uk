@@ -153,8 +153,8 @@ describe("publish-content bundles", () => {
   });
 
   test("a bundle description does not repeat the price that its card shows", () => {
-    const html = renderBundlesBlock(CATALOG, "prod");
-    expect(html).toContain("File accounts and confirmation statements to Companies House.");
+    const html = renderBundlesBlock(CATALOG, "ci");
+    expect(html).toContain("Send Income Tax quarterly updates and the year end to HMRC.");
     expect(html).not.toContain("/yr");
     expect(html).not.toContain("cancel anytime");
   });

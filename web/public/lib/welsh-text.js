@@ -172,6 +172,8 @@ window.WELSH_TEXT = {
   "accounting.offer-after": "Ar ôl i chi dalu, rydym yn dod â chi yn ôl yma ac yn cadw’r llyfrau DIYA-GL hyn yn eich cyfrif.",
   "accounting.offer-after-one": "Ar ôl i chi dalu, rydym yn dod â chi yn ôl yma ac yn cadw’r llyfr DIYA-GL hwn yn eich cyfrif.",
   "accounting.offer-also": "Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW i CThEF a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.",
+  "accounting.offer-also-income-tax":
+    "Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW a diweddariadau Treth Incwm i CThEF, a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.",
   "accounting.offer-download": "I gadw copi, lawrlwythwch ef. Mae “Dechrau o ffeil” ar y dudalen hon yn agor y ffeil a lawrlwythwyd eto.",
   "accounting.offer-get": "Cael Resident Pro",
   "accounting.offer-heading": "Cadw’ch {count} llyfr DIYA-GL yn eich cyfrif",
@@ -334,12 +336,13 @@ window.WELSH_TEXT = {
   "bundles.change-ends":
     "Mae {name} yn cynnwys {held}. Pan fydd eich taliad am {name} yn mynd drwodd, bydd {held} yn dod i ben, a chaiff y rhan nas defnyddiwyd ei chredydu tuag at {name}.",
   "bundles.change-ends-too": "Bydd {held} yn dod i ben hefyd. Caiff y rhan nas defnyddiwyd ei thynnu o’ch taliad nesaf am {name}.",
-  "bundles.change-failed": "Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent.",
+  "bundles.change-failed": "Os nad yw’r taliad yn mynd drwodd, bydd eich Bundles yn aros fel y maent.",
+  "bundles.change-payment-first": "Mae taliad am {held} yn ddyledus. Talwch ef yn gyntaf, ac yna gallwch newid i {name}.",
   "bundles.change-set-to-end":
     "Mae {held} i fod i ddod i ben ar {date}. Mae’r newid hwn yn adnewyddu’ch tanysgrifiad: bydd {name} yn parhau nes i chi ei ganslo.",
   "bundles.change-stripe-shows": "Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch nawr.",
   "bundles.change-year": "Newid i {name}, {price} y flwyddyn",
-  "bundles.checkout-canceled": "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
+  "bundles.checkout-canceled": "Cafodd y taliad ei ganslo, ac ni chodwyd tâl. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
   "bundles.checkout-success": "Mae’r tanysgrifiad yn weithredol! Mae eich Bundle wedi’i ychwanegu.",
   "bundles.config-set-note": "Wedi’i osod ar gyfer eich cyfrif gan DIY Accounting",
   "bundles.continue-to-form": "Parhau",
@@ -392,11 +395,11 @@ window.WELSH_TEXT = {
   "bundles.monthly-via-stripe": "Tanysgrifiad misol drwy Stripe",
   "bundles.next-books-back": "Mynd yn ôl heb Resident Pro",
   "bundles.next-books-needs":
-    "Mae Resident Pro yn cadw llyfrau DIYA-GL yn eich cyfrif. Ar ôl i chi dalu, ewch yn ôl i’ch llyfrau DIYA-GL, ac maent yn cael eu cadw.",
+    "Mae Resident Pro yn cadw llyfrau DIYA-GL yn eich cyfrif. Ar ôl i chi dalu, mae’r dudalen hon yn mynd â chi yn ôl at eich llyfrau DIYA-GL, ac maent yn cael eu cadw.",
   "bundles.next-form-needs":
-    "Mae angen un o’r bwndeli hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
+    "Mae angen un o’r Bundles hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
   "bundles.next-form-needs-one":
-    "Mae angen y bwndel {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
+    "Mae angen y Bundle {bundle} ar “{form}”. Mynnwch ef isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.",
   "bundles.no-bundles": "Nid oes Bundles ar gael.",
   "bundles.no-passes-bundles": "Nid ydych wedi creu unrhyw docynnau eto. Mae tocyn yn cael ei greu o Bundle sy’n caniatáu hynny: {names}.",
   "bundles.no-passes-use": "Nid ydych wedi creu unrhyw docynnau eto. Defnyddiwch {names} yn y rhestr gweithgareddau.",
@@ -461,7 +464,7 @@ window.WELSH_TEXT = {
   "bundles.payment-due": "Mae taliad yn ddyledus",
   "bundles.payment-due-how": "Mae taliad am y Bundle hwn yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” i’w dalu yn Stripe.",
   "bundles.read-failed":
-    "Nid oedd modd darllen eich bwndeli, felly efallai fod y dudalen hon yn cynnig bwndel sydd gennych yn barod. Ail-lwythwch y dudalen i roi cynnig arall arni.",
+    "Nid oedd modd darllen eich Bundles, felly efallai fod y dudalen hon yn cynnig Bundle sydd gennych yn barod. Ail-lwythwch y dudalen i roi cynnig arall arni.",
   "bundles.remove": "Dileu",
   "bundles.remove-error": "Methu dileu’r Bundle. Rhowch gynnig arall arni.",
   "bundles.remove-failed": "Methu dileu’r Bundle: {reason}",
@@ -477,6 +480,7 @@ window.WELSH_TEXT = {
   "bundles.request-unexpected": "Methodd y cais am y Bundle {id}: ateb annisgwyl",
   "bundles.requesting": "Yn gofyn...",
   "bundles.requesting-bundle": "Yn gofyn am y Bundle “{name}”...",
+  "bundles.resident-pro-income-tax": "Mae hefyd yn anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF.",
   "bundles.sign-in-first": "Mewngofnodwch yn gyntaf.",
   "bundles.subscribe": "Tanysgrifio — {name}",
   "bundles.subscribe-month": "Tanysgrifio {price} y mis — {name}",
@@ -4906,14 +4910,14 @@ window.WELSH_TEXT = {
   "stripe.failure-after-portal": "Nid yw eich tanysgrifiad na’ch Bundles wedi newid.",
   "stripe.failure-already-paid": "Mae’r ffi ar gyfer y ffeilio hwn eisoes wedi’i thalu. Ewch yn ôl i’r ffeilio a’i anfon.",
   "stripe.failure-already-subscribed":
-    "Mae gennych danysgrifiad ar gyfer y bwndel hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.",
+    "Mae gennych danysgrifiad ar gyfer y Bundle hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.",
   "stripe.failure-connection": "Ni atebodd Submit, felly ni ofynnwyd i Stripe. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
   "stripe.failure-firewall":
     "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn cyn iddo gyrraedd Stripe. Rhowch gynnig arall arni yn nes ymlaen.",
   "stripe.failure-included-returned":
-    "Cafodd y taliad diwethaf am y bwndel sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y bwndel hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.",
+    "Cafodd y taliad diwethaf am y Bundle sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y Bundle hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.",
   "stripe.failure-included-unpaid":
-    "Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.",
+    "Mae taliad am y Bundle sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y Bundle hwnnw, talwch ef yn Stripe, yna newidiwch eich Bundle.",
   "stripe.failure-no-answer":
     "Ni chafodd Submit dudalen i’w hagor gan Stripe. Nam yn Submit neu yn Stripe yw hwn, nid yn eich cyfrif. Rhowch gynnig arall arni yn nes ymlaen.",
   "stripe.failure-no-subscription":

@@ -236,6 +236,10 @@ table.accounting-books[hidden],
   margin-top: 0;
 }
 
+.accounting-dialog .accounting-buttons + p {
+  margin-top: var(--space-4);
+}
+
 .accounting-price {
   font-weight: var(--weight-strong);
 }

@@ -12,6 +12,23 @@ function siteText(id, english, values) {
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
 }
 
+const OWED_STATUSES = ["past_due", "unpaid"];
+
+/** Whether a payment for a held bundle's subscription is due. */
+export const isPaymentOwed = (held) => Boolean(held?.stripeSubscriptionId) && OWED_STATUSES.includes(held.subscriptionStatus);
+
+const includedPaidBundles = ({ catalogue, bundles, bundleId }) =>
+  includedBundleIds(catalogue, bundleId)
+    .map((id) => bundles.find((held) => held.bundleId === id && held.allocated && held.stripeSubscriptionId))
+    .filter(Boolean);
+
+/**
+ * The held bundle whose payment comes before a change to a bundle that includes it: the checkout refuses the change until then.
+ * @param {{catalogue: object, bundles: object[], bundleId: string}} change
+ * @returns {object|undefined}
+ */
+export const owedIncludedBundle = (change) => includedPaidBundles(change).find(isPaymentOwed);
+
 /**
  * The sentences, or none for a person who pays for no included bundle. Stripe changes the first
  * subscription, and any other one ends. Stripe alone knows the figures, and shows them before the payment.
@@ -21,10 +38,16 @@ function siteText(id, english, values) {
  */
 export function bundleChangeNotes({ catalogue, bundles, bundleId, dateText }) {
   const nameOf = (id) => catalogue.bundles.find((bundle) => bundle.id === id)?.name || id;
-  const paidFor = includedBundleIds(catalogue, bundleId)
-    .map((id) => bundles.find((held) => held.bundleId === id && held.allocated && held.stripeSubscriptionId))
-    .filter(Boolean);
+  const paidFor = includedPaidBundles({ catalogue, bundles, bundleId });
   if (paidFor.length === 0) return [];
+  const owed = paidFor.find(isPaymentOwed);
+  if (owed)
+    return [
+      siteText("bundles.change-payment-first", "A payment for {held} is due. Pay it first, and then you can change to {name}.", {
+        held: nameOf(owed.bundleId),
+        name: nameOf(bundleId),
+      }),
+    ];
   const [changed, ...others] = paidFor;
   const values = { held: nameOf(changed.bundleId), name: nameOf(bundleId) };
   return [

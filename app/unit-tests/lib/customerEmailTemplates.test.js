@@ -1167,13 +1167,18 @@ describe("lib/customerEmailTemplates", () => {
       const { text, html } = build("filing-refused", { ...ctReturn, reasons: [{ code: "9043", text: "Box 145 holds […]" }] });
       expect(text).toContain("HMRC refused the return, so it is not filed.");
       expect(text).toContain("9043: Box 145 holds […]");
-      expect(text).toContain("A number we take out of an email shows as […].");
+      const hidden =
+        "[…] is a number that we leave out of emails. The number is in your answers: choose Correct the return, then Restore my answers";
+      expect(text.indexOf(hidden)).toBeGreaterThan(text.indexOf("9043: Box 145 holds […]"));
+      expect(text.indexOf(hidden)).toBeLessThan(text.indexOf("Company: Example Limited"));
+      expect(build("filing-refused", { ...ctReturn, reasons: [{ code: "9043", text: "Box 145 is empty" }] }).text).not.toContain("[…]");
       expect(text).toContain(`Correct the return: ${baseUrl}companies-house/fileCompanyTaxReturn.html`);
       expect(html).toContain("9043: Box 145 holds […]");
     });
 
     test("a refused amendment says the return accepted before still stands", () => {
-      const { text } = build("filing-refused", { ...ctReturn, amended: true });
+      const { subject, text } = build("filing-refused", { ...ctReturn, amended: true });
+      expect(subject).toBe("HMRC refused your amended Company Tax Return");
       expect(text).toContain("The return that HMRC accepted before still stands.");
       expect(text).not.toContain("so it is not filed");
     });
@@ -1196,6 +1201,24 @@ describe("lib/customerEmailTemplates", () => {
       const noAnswer = build("filing-no-answer", accounts);
       expect(noAnswer.text).toContain("30 working days");
       expect(noAnswer.text).toContain(`${baseUrl}companies-house/company/01234567/filing-history`);
+    });
+
+    test("a rejected revision is headed as one, in each language", () => {
+      expect(build("filing-refused", { ...accounts, amended: true }).subject).toBe(
+        "Companies House rejected your revised filing: Annual accounts",
+      );
+      expect(build("filing-refused", { ...accounts, amended: true, language: "cy" }).subject).toBe(
+        "Gwrthododd Tŷ’r Cwmnïau eich ffeilio diwygiedig: Cyfrifon blynyddol",
+      );
+      expect(build("filing-refused", { ...ctReturn, amended: true, language: "cy" }).subject).toBe(
+        "Gwrthododd CThEF eich Ffurflen Dreth y Cwmni ddiwygiedig",
+      );
+    });
+
+    test("a number left out of a Companies House reason is on the filing's page, which the email links", () => {
+      const { text } = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "Total […] differs" }] });
+      expect(text).toContain("Choose See the filing to read the reason with the number.");
+      expect(text).toContain("See the filing: ");
     });
 
     test("a filing whose envelope got no reply is not said to be with Companies House", () => {

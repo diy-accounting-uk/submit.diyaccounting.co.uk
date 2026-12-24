@@ -936,6 +936,10 @@ details.form-fold > summary > h4.form-fold__title {
   border-left: 4px solid var(--c-records);
 }
 
+.next-form-needs__name {
+  white-space: nowrap;
+}
+
 .continue-to-form {
   margin: 0 0 var(--space-4);
 }

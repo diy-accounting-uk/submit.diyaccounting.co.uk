@@ -213,7 +213,11 @@ test.describe("Welsh pages in a long-used account's states", () => {
   }
 
   for (const [result, welsh, english] of [
-    ["canceled", "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.", "Checkout was canceled"],
+    [
+      "canceled",
+      "Cafodd y taliad ei ganslo, ac ni chodwyd tâl. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
+      "nothing was charged",
+    ],
     ["success", "Mae’r tanysgrifiad yn weithredol! Mae eich Bundle wedi’i ychwanegu.", "Subscription activated"],
   ]) {
     test(`a ${result} checkout's status reads in Welsh`, async ({ page }) => {

@@ -84,9 +84,13 @@ function sayWhatBookListNeeds() {
     "Resident Pro saves DIYA-GL books to your account. After you pay, you go back to your DIYA-GL books, and they are saved.",
   );
   const back = domEl("a", { href: __nextForm }, siteText("bundles.next-books-back", "Go back without Resident Pro"));
-  document.getElementById("continueToForm").before(domEl("p", { id: "nextFormNeeds", class: "next-form-needs" }, `${text} `, back));
+  // The format's name does not break at its hyphen.
+  const words = text
+    .split(/(DIYA-GL)/)
+    .map((part) => (part === "DIYA-GL" ? domEl("span", { class: "next-form-needs__name" }, part) : part));
+  document.getElementById("continueToForm").before(domEl("p", { id: "nextFormNeeds", class: "next-form-needs" }, ...words, " ", back));
   document
-    .querySelector('button[data-subscribe][data-bundle-id="resident-pro"]')
+    .querySelector('button[data-subscribe][data-bundle-id="resident-pro"], [data-bundle-change="resident-pro"]')
     ?.closest(".service-item")
     .scrollIntoView({ block: "center" });
 }
@@ -257,14 +261,13 @@ let __affiliateApplication = null; // The caller's own affiliate state from GET 
 let __viewer = null; // What this person has chosen to see: preview features, operator features, account settings
 let __catalogService = null; // lib/services/catalog-service.js, read once the catalogue loads
 let __descriptions = null; // lib/bundle-description.js, read once the catalogue loads
-let __changeNotes = null; // lib/bundle-change-notes.js, read once the catalogue loads
+let __changeNotes = null; // lib/bundle-change-notes.js, read with the held bundles
 let __aggregates = null; // lib/services/catalogue-aggregates.js, read once the catalogue loads
 
 // A bundle whose subscription is cancelled and whose paid time is over: a bundle that includes it can have replaced it.
 const isEndedSubscription = (b) => b.subscriptionStatus === "canceled" && Boolean(b.expiry) && Date.parse(b.expiry) <= Date.now();
 
-const OWED_STATUSES = ["past_due", "unpaid"];
-const isOwed = (b) => Boolean(b?.stripeSubscriptionId) && OWED_STATUSES.includes(b.subscriptionStatus);
+const isOwed = (b) => Boolean(__changeNotes?.isPaymentOwed(b));
 const isRenewing = (b) => Boolean(b?.stripeSubscriptionId) && ["active", "trialing"].includes(b.subscriptionStatus) && !b.cancelAtPeriodEnd;
 
 const parseUserBundles = () => (Array.isArray(__userBundles) ? __userBundles : []);
@@ -461,6 +464,21 @@ const tokenNoteEl = (b) => {
 
 const serviceItemEl = (...children) => domEl("div", { class: "service-item" }, ...children);
 
+function manageButtonEl(bundleId) {
+  const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+  return domEl(
+    "button",
+    {
+      "type": "button",
+      "class": "btn btn-outline service-btn",
+      "data-bundle-id": bundleId,
+      "data-bundle-name": name,
+      "data-manage-subscription": "true",
+    },
+    siteText("bundles.manage-subscription-name", "Manage Subscription — {name}", { name }),
+  );
+}
+
 // --- render one catalog card
 const cardEl = (b) => {
   const name = String((b && (b.name || b.id)) || "");
@@ -498,11 +516,7 @@ const cardEl = (b) => {
   const allocation = b.allocation || "";
   const manageCard = () =>
     serviceItemEl(
-      bundleButton(
-        "btn btn-outline service-btn",
-        { "data-manage-subscription": "true" },
-        siteText("bundles.manage-subscription-name", "Manage Subscription — {name}", { name }),
-      ),
+      manageButtonEl(b.id),
       isOwed(fullEntry)
         ? noteEl("warn", siteText("bundles.payment-due", "A payment is due"))
         : noteEl("ok", siteText("bundles.active-subscription", "Active subscription")),
@@ -571,6 +585,18 @@ const cardEl = (b) => {
     if (held) return held;
 
     const changeNotes = replacedBundleNotes();
+    const about = [
+      noteEl("plain", bundleDescription(b, siteText("bundles.via-stripe", "Subscription via Stripe"))),
+      b.id === "resident-pro" && __descriptions?.residentProSendsIncomeTax(__catalogueData, __currentEnv)
+        ? noteEl(
+            "plain",
+            siteText("bundles.resident-pro-income-tax", "It also sends Income Tax quarterly updates and the year end to HMRC."),
+          )
+        : null,
+      tokenNoteEl(b),
+    ];
+    const owed = __changeNotes.owedIncludedBundle({ catalogue: __catalogueData, bundles: __fullBundleData, bundleId: b.id });
+    if (owed) return serviceItemEl(domEl("strong", {}, name), changeNotes, manageButtonEl(owed.bundleId), ...about);
     // Two prices per bundle (annual and monthly): the annual (default) price is the
     // main Subscribe button, the monthly price is a text link beneath it.
     const prices = Array.isArray(b.prices) ? b.prices : [];
@@ -601,8 +627,7 @@ const cardEl = (b) => {
               ),
             )
           : null,
-        noteEl("plain", bundleDescription(b, siteText("bundles.via-stripe", "Subscription via Stripe"))),
-        tokenNoteEl(b),
+        ...about,
       );
     }
 
@@ -836,7 +861,7 @@ function releaseReservedHeight() {
 const __catalogueReady = (async function () {
   const container = document.getElementById("catalogBundles");
   try {
-    await fetchUserBundles();
+    [__changeNotes] = await Promise.all([import("/lib/bundle-change-notes.js"), fetchUserBundles()]);
     __userBundlesLoaded = true;
     // Rows take their place now with a blank name; the catalogue supplies the names.
     renderCurrentBundles();
@@ -861,7 +886,6 @@ const __catalogueReady = (async function () {
     __bundleListing = await import("/lib/bundle-listing.js");
     __aggregates = await import("/lib/services/catalogue-aggregates.js");
     __descriptions = await import("/lib/bundle-description.js");
-    __changeNotes = await import("/lib/bundle-change-notes.js");
     renderCatalogueBundles();
     __catalogueSettled = true;
     renderCurrentBundles();
@@ -1133,53 +1157,17 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Removing a bundle does not reach Stripe, so a person whose payments go on reads that first.
-function showPaidRemoveConfirm(removeButton, bundleId) {
-  document.getElementById("paidRemoveConfirm")?.remove();
-  const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
-  const remove = domEl("button", { "type": "button", "class": "btn btn-small btn-danger-outline", "aria-describedby": "paidRemoveText" });
-  remove.textContent = siteText("bundles.affiliate-withdraw-yes", "Yes, remove");
-  const keep = domEl("button", { type: "button", class: "btn btn-small btn-secondary" });
-  keep.textContent = siteText("bundles.affiliate-withdraw-keep", "Keep");
-  const panel = domEl(
-    "div",
-    {
-      "id": "paidRemoveConfirm",
-      "class": "pass-delete-confirm",
-      "role": "group",
-      "aria-label": siteText("bundles.paid-remove-label", "Confirm removal of {name}", { name }),
-    },
-    domEl(
-      "p",
-      { id: "paidRemoveText", class: "pass-delete-confirm-text" },
-      siteText(
-        "bundles.paid-remove-confirm",
-        "Remove {name} from your account? This does not cancel your subscription, and your payments go on. To stop them, choose Manage Subscription and cancel there.",
-        { name },
-      ),
-    ),
-    domEl("div", { class: "bundle-row-line" }, remove, keep),
-  );
-  remove.addEventListener("click", () => {
-    panel.remove();
-    removeBundle(bundleId);
-  });
-  keep.addEventListener("click", () => {
-    panel.remove();
-    removeButton.focus();
-  });
-  removeButton.closest(".bundle-row").append(panel);
-  remove.focus();
-}
-
 // --- click handler for remove buttons
 document.addEventListener("click", async (e) => {
   if (e.target.closest("button[data-remove-bundle-id]")) {
     const btn = e.target.closest("button[data-remove-bundle-id]");
     const bundleId = btn.getAttribute("data-remove-bundle-id");
     const held = __fullBundleData.find((b) => b.bundleId === bundleId && b.allocated);
-    if (isRenewing(held) || isOwed(held)) showPaidRemoveConfirm(btn, bundleId);
-    else await removeBundle(bundleId);
+    if (isRenewing(held) || isOwed(held)) {
+      const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+      const { showPaidRemoveConfirm } = await import("/widgets/paid-remove-confirm.js");
+      showPaidRemoveConfirm({ removeButton: btn, name, onRemove: () => removeBundle(bundleId) });
+    } else await removeBundle(bundleId);
   }
 });
 
@@ -1985,7 +1973,10 @@ function initPage() {
     // First attempt immediately, then retry after 3s if bundle not yet granted by webhook
     refreshBundles().then(() => setTimeout(refreshBundles, 3000));
   } else if (checkoutResult === "canceled") {
-    showStatus(siteText("bundles.checkout-canceled", "Checkout was canceled. You can try again when you're ready."), "info");
+    showStatus(
+      siteText("bundles.checkout-canceled", "The checkout was cancelled, and nothing was charged. You can try again when you're ready."),
+      "info",
+    );
     const url = new URL(window.location);
     url.searchParams.delete("checkout");
     window.history.replaceState({}, "", url);

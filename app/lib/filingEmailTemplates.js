@@ -47,7 +47,10 @@ const HMRC_WORDS = {
       subject: "HMRC refused your Company Tax Return",
       paragraphs: ["HMRC refused the return, so it is not filed. Correct it and send it again."],
       amended: ["HMRC refused the amended return, so the amendment is not filed. The return that HMRC accepted before still stands."],
+      amendedSubject: "HMRC refused your amended Company Tax Return",
       reasons: "HMRC’s reason",
+      hidden:
+        "[…] is a number that we leave out of emails. The number is in your answers: choose Correct the return, then Restore my answers, in the browser that you sent the return from.",
       correct: "Correct the return",
     },
     "filing-no-answer": {
@@ -75,7 +78,10 @@ const HMRC_WORDS = {
       amended: [
         "Gwrthododd CThEF y Ffurflen ddiwygiedig, felly nid yw’r diwygiad wedi’i ffeilio. Mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll.",
       ],
+      amendedSubject: "Gwrthododd CThEF eich Ffurflen Dreth y Cwmni ddiwygiedig",
       reasons: "Rheswm CThEF",
+      hidden:
+        "Mae […] yn rhif nad ydym yn ei roi mewn e-byst. Mae’r rhif yn eich atebion: dewiswch Cywiro’r Ffurflen, yna Adfer fy atebion, yn y porwr y gwnaethoch anfon y Ffurflen ohono.",
       correct: "Cywiro’r Ffurflen",
     },
     "filing-no-answer": {
@@ -111,7 +117,9 @@ const COMPANIES_HOUSE_WORDS = {
       amended: [
         "Companies House rejected the revised filing, so the revision is not filed. The filing that Companies House accepted before still stands.",
       ],
+      amendedSubject: "Companies House rejected your revised filing: {title}",
       reasons: "The reason Companies House gave",
+      hidden: "[…] is a number that we leave out of emails. Choose See the filing to read the reason with the number.",
       correct: "Correct the filing",
     },
     "filing-no-answer": {
@@ -146,7 +154,9 @@ const COMPANIES_HOUSE_WORDS = {
       amended: [
         "Gwrthododd Tŷ’r Cwmnïau y ffeilio diwygiedig, felly nid yw’r diwygiad wedi’i ffeilio. Mae’r ffeilio a dderbyniodd Tŷ’r Cwmnïau o’r blaen yn dal i sefyll.",
       ],
+      amendedSubject: "Gwrthododd Tŷ’r Cwmnïau eich ffeilio diwygiedig: {title}",
       reasons: "Y rheswm a roddodd Tŷ’r Cwmnïau",
+      hidden: "Mae […] yn rhif nad ydym yn ei roi mewn e-byst. Dewiswch Gweld y ffeilio i ddarllen y rheswm gyda’r rhif.",
       correct: "Cywiro’r ffeilio",
     },
     "filing-no-answer": {
@@ -168,14 +178,12 @@ const SHARED_WORDS = {
     periodEnd: "Period end",
     sent: "Sent",
     see: "See the filing",
-    hidden: "A number we take out of an email shows as […].",
   },
   cy: {
     company: "Cwmni",
     periodEnd: "Diwedd y cyfnod",
     sent: "Anfonwyd",
     see: "Gweld y ffeilio",
-    hidden: "Mae rhif rydym yn ei dynnu o e-bost yn ymddangos fel […].",
   },
 };
 
@@ -185,7 +193,11 @@ function paragraphsOf(words, data) {
   return words.paragraphs;
 }
 
-const subjectOf = (words, data) => (data.outcomeUnknown && words.outcomeUnknownSubject) || words.subject;
+function subjectOf(words, data) {
+  if (data.amended && words.amendedSubject) return words.amendedSubject;
+  if (data.outcomeUnknown && words.outcomeUnknownSubject) return words.outcomeUnknownSubject;
+  return words.subject;
+}
 
 function actionsOf({ kind, data, words, shared, link }) {
   const hmrc = data.regulator === "hmrc";
@@ -224,6 +236,7 @@ export function filingEmailModel({ kind, data, link, formatDate, formatDateTime 
   const subject = subjectOf(words, data).replace("{title}", title);
   const [intro, ...rest] = paragraphsOf(words, data);
   const reasons = (data.reasons ?? []).map(({ code, text }) => (code ? `${code}: ${text}` : text));
+  const hidden = reasons.some((reason) => reason.includes("[…]")) ? [words.hidden] : [];
   const company = [data.companyName, data.companyNumber].filter(Boolean).join(", ");
   return {
     subject,
@@ -231,7 +244,7 @@ export function filingEmailModel({ kind, data, link, formatDate, formatDateTime 
     heading: subject,
     intro,
     paragraphs: rest,
-    section: reasons.length ? { heading: words.reasons, paragraphs: reasons } : null,
+    section: reasons.length ? { heading: words.reasons, paragraphs: [...reasons, ...hidden] } : null,
     rows: [
       ...(company ? [{ label: shared.company, value: company }] : []),
       ...(data.periodEnd ? [{ label: shared.periodEnd, value: formatDate(data.periodEnd) }] : []),
@@ -239,7 +252,6 @@ export function filingEmailModel({ kind, data, link, formatDate, formatDateTime 
       { label: regulatorWords.reference, value: data.reference },
     ],
     actions: actionsOf({ kind, data, words, shared, link }),
-    notes: reasons.some((reason) => reason.includes("[…]")) ? [shared.hidden] : [],
     language,
   };
 }

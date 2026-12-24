@@ -34,12 +34,13 @@ const paidBundle = (bundleId) => ({
 
 const ENDING_VAT = { ...paidBundle("resident-vat"), cancelAtPeriodEnd: true, currentPeriodEnd: "2027-06-01T12:00:00.000Z" };
 
-async function openBundles(page, { bundles, prefix = "", query = "", checkout = { status: 200, body: {} } }) {
+async function openBundles(page, { bundles, prefix = "", query = "", checkout = { status: 200, body: {} }, environment = "test" }) {
   const asked = [];
   await page.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.hostname !== "localhost") return route.fulfill({ contentType: "application/javascript", body: "" });
+    if (url.pathname === "/submit.environment-name.txt") return route.fulfill({ contentType: "text/plain", body: environment });
     if (url.pathname === "/api/v1/billing/checkout") {
       asked.push(request.postDataJSON());
       return route.fulfill({ status: checkout.status, contentType: "application/json", body: JSON.stringify(checkout.body) });
@@ -60,7 +61,7 @@ async function openBundles(page, { bundles, prefix = "", query = "", checkout = 
     localStorage.setItem("consent.analytics", "declined");
   });
   await page.goto(`http://localhost:3000${prefix}/bundles.html${query}`, { waitUntil: "load" });
-  await expect(page.locator('#catalogBundles button[data-bundle-id="resident-pro"]').first()).toBeVisible();
+  await expect(page.locator('#catalogBundles button[data-bundle-id="day-guest"]')).toBeVisible();
   return asked;
 }
 
@@ -177,6 +178,47 @@ test.describe("a change to a bundle that includes one the person pays for", () =
     await expect(page.locator("main").getByRole("link", { name: "Help" }).first()).toHaveAttribute("href", "/help.html");
   });
 
+  for (const [prefix, words, manage] of [
+    ["", "A payment for Resident VAT is due. Pay it first, and then you can change to Resident Pro.", "Manage Subscription — Resident VAT"],
+    [
+      "/cy",
+      "Mae taliad am Resident VAT yn ddyledus. Talwch ef yn gyntaf, ac yna gallwch newid i Resident Pro.",
+      "Rheoli’r tanysgrifiad — Resident VAT",
+    ],
+  ])
+    test(`a person who owes a payment is led to it and offered no change (${prefix || "en"})`, async ({ page }) => {
+      const owed = { ...paidBundle("resident-vat"), subscriptionStatus: "past_due" };
+      await openBundles(page, { bundles: [paidBundle("resident-ltd"), owed], prefix });
+      const pro = page.locator("#catalogBundles .service-item", { has: page.locator('[data-bundle-change="resident-pro"]') });
+      await expect(pro.locator(".bundle-change p")).toHaveText([words]);
+      await expect(pro.getByRole("button")).toHaveText([manage]);
+      const asked = page.waitForRequest((request) => request.url().includes("/api/v1/billing/portal"));
+      await pro.getByRole("button").click();
+      expect(new URL((await asked).url()).searchParams.get("bundleId")).toBe("resident-vat");
+    });
+
+  for (const [environment, count] of [
+    ["prod", 0],
+    ["ci", 1],
+  ])
+    test(`the Resident Pro card names Income Tax where the environment lists it, and not elsewhere: ${environment}`, async ({ page }) => {
+      await openBundles(page, { bundles: [], environment });
+      await expect(card(page, "resident-pro")).toContainText("Submit VAT returns to HMRC");
+      await expect(card(page, "resident-pro").getByText("It also sends Income Tax quarterly updates")).toHaveCount(count);
+    });
+
+  test("a checkout that is left says that nothing was charged", async ({ page }) => {
+    await openBundles(page, { bundles: [], query: "?checkout=canceled" });
+    await expect(page.locator("#statusMessagesContainer")).toContainText("The checkout was cancelled, and nothing was charged.");
+  });
+
+  test("Resident Ltd says what it gives in the list of held bundles", async ({ page }) => {
+    await openBundles(page, { bundles: [paidBundle("resident-ltd")] });
+    await expect(page.locator("#currentBundles .bundle-summary")).toHaveText(
+      "File accounts and confirmation statements to Companies House.",
+    );
+  });
+
   test("a change refused for a payment that is due says how to pay it", async ({ page }) => {
     await openBundles(page, {
       bundles: [paidBundle("resident-vat")],
@@ -189,7 +231,7 @@ test.describe("a change to a bundle that includes one the person pays for", () =
 
   for (const [language, prefix, words] of [
     ["en", "", "If the payment does not go through, your bundles stay as they are."],
-    ["cy", "/cy", "Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent."],
+    ["cy", "/cy", "Os nad yw’r taliad yn mynd drwodd, bydd eich Bundles yn aros fel y maent."],
   ]) {
     for (const colorScheme of ["light", "dark"]) {
       for (const width of [1440, 390, 320]) {
@@ -222,7 +264,9 @@ test.describe("a held subscription says what its date means", () => {
   const held = (fields) => ({ ...paidBundle("resident-vat"), subscriptionStatus: "active", cancelAtPeriodEnd: false, ...fields });
   const row = (page) => page.locator("#currentBundles .bundle-row", { hasText: "Resident VAT" });
   const manageCard = (page) =>
-    page.locator("#catalogBundles .service-item", { has: page.locator('[data-manage-subscription][data-bundle-id="resident-vat"]') });
+    page
+      .locator("#catalogBundles .service-item", { has: page.locator('[data-manage-subscription][data-bundle-id="resident-vat"]') })
+      .first();
 
   for (const [state, fields, prefix, words] of [
     ["one that goes on renews", {}, "", "subscription renews 1 June 2027"],

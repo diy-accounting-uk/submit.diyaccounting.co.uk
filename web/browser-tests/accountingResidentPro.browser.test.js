@@ -115,6 +115,9 @@ async function openSite(
   await page.route("**/accounting/autosave.js", (route) =>
     route.fulfill({ contentType: "application/javascript", body: pagesStoreScript(records, notes) }),
   );
+  await page.route("**/submit.environment-name.txt", (route) =>
+    route.fulfill({ contentType: "text/plain", body: options.environment ?? "prod" }),
+  );
   if (options.catalogue) {
     const text = fs.readFileSync("web/public/submit.catalogue.toml", "utf-8");
     await page.route("**/submit.catalogue.toml", (route) => route.fulfill(options.catalogue(text)));
@@ -195,6 +198,36 @@ test.describe("what each kind of person sees", () => {
     await expect(opener).toBeFocused();
     await expect(page).toHaveURL(/\/accounting\/$/);
     expect(person.puts).toEqual([]);
+  });
+
+  test("the dialog names Income Tax in an environment that lists it", async ({ page }) => {
+    await openSite(page, { records: [SHOP], environment: "ci" });
+    await page.locator("#saveBoxButton").click();
+    await expect(offer(page)).toContainText("submit VAT returns and Income Tax updates to HMRC, and file accounts with Companies House.");
+  });
+
+  for (const welsh of [false, true])
+    test(`three books and a change of two bundles: the way to buy is in view on a phone (${welsh ? "cy" : "en"})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const LTD_HELD = { ...VAT_HELD, bundleId: "resident-ltd", stripeSubscriptionId: "sub_ltd" };
+      const third = recordOf("3e4f5a6b-7c8d-4e9f-8a1b-2c3d4e5f6a7b", "Harbour Lane Knits");
+      await openSite(page, { bundles: [VAT_HELD, LTD_HELD], records: [SHOP, PHOTO, third], welsh });
+      await page.locator("#saveBoxButton").click();
+      const buy = offer(page).getByRole("button", { name: welsh ? "Cael Resident Pro" : "Get Resident Pro" });
+      await expect(buy).toBeInViewport({ ratio: 1 });
+      const [buyBox, dialogBox] = [await buy.boundingBox(), await offer(page).boundingBox()];
+      expect(buyBox.y + buyBox.height).toBeLessThanOrEqual(dialogBox.y + dialogBox.height);
+      await expect(offer(page).getByRole("link", { name: welsh ? /^Lawrlwytho copi: / : /^Download a copy: / })).toHaveCount(3);
+    });
+
+  test("a payment owed on the bundle held: the dialog says that it comes first", async ({ page }) => {
+    await openSite(page, { bundles: [{ ...VAT_HELD, subscriptionStatus: "past_due" }], records: [SHOP] });
+    await page.locator("#saveBoxButton").click();
+    await expect(offer(page).locator(".accounting-change p")).toHaveText([
+      "A payment for Resident VAT is due. Pay it first, and then you can change to Resident Pro.",
+    ]);
+    await offer(page).getByRole("button", { name: "Get Resident Pro" }).click();
+    await expect(page.locator('[data-bundle-change="resident-pro"]')).toBeInViewport();
   });
 
   test("another bundle: the dialog says what the Bundles page's card says of the change", async ({ page }) => {
@@ -302,7 +335,11 @@ test.describe("a purchase", () => {
     await page.getByRole("button", { name: "Save to my account: Pennine Cycle Repairs" }).click();
     await goToStripe(page);
 
+    await expect(page.locator("#statusMessagesContainer")).toContainText("nothing was charged");
     await expect(page.locator("#nextFormNeeds")).toContainText("After you pay, you go back to your DIYA-GL books");
+    expect(
+      await page.locator("#nextFormNeeds .next-form-needs__name").evaluateAll((names) => names.map((name) => name.getClientRects().length)),
+    ).toEqual([1, 1]);
     await page.getByRole("link", { name: "Go back without Resident Pro" }).click();
     await page.waitForURL("**/accounting/");
     await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });

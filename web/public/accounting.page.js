@@ -26,10 +26,11 @@ import {
 } from "./lib/account-save.js";
 import { isUnsaved, newerCopyOf, placeOf } from "./lib/book-places.js";
 import { bundleChangeNotes } from "./lib/bundle-change-notes.js";
+import { residentProSendsIncomeTax } from "./lib/bundle-description.js";
 import { booksToSave, forgetBooksToSave, noteBooksToSave, notePayment } from "./lib/save-after-purchase.js";
 import { openChooseCopyDialog } from "./widgets/choose-copy-dialog.js";
 import { openSaveToAccountDialog } from "./widgets/save-to-account-dialog.js";
-import { fetchCatalogText, parseCatalogueText } from "./lib/services/catalog-service.js";
+import { fetchCatalogText, fetchCurrentEnvironmentName, parseCatalogueText } from "./lib/services/catalog-service.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 import { normaliseCompanyNumber } from "./lib/services/companies-house-service.js";
 
@@ -630,10 +631,12 @@ function allSavedText(count) {
 // What Resident Pro costs, from the catalogue: { year, month }, or null when it was not read.
 let prices = null;
 let catalogue = null;
+let sendsIncomeTax = false;
 
 async function readPrices() {
   try {
     catalogue = parseCatalogueText(await fetchCatalogText());
+    sendsIncomeTax = residentProSendsIncomeTax(catalogue, await fetchCurrentEnvironmentName());
     const amountOf = (interval) =>
       catalogue.bundles.find(({ id }) => id === RESIDENT_PRO).prices.find((price) => price.interval === interval).amount;
     prices = { year: window.formatGbp(amountOf("year") / 100), month: window.formatGbp(amountOf("month") / 100) };
@@ -765,6 +768,7 @@ async function offerResidentPro(rows) {
     })),
     prices,
     changeNotes: catalogue ? bundleChangeNotes({ catalogue, bundles, bundleId: RESIDENT_PRO, dateText }) : [],
+    sendsIncomeTax,
     hasEnded,
     onBuy: () => goToBuy(rows.map(({ bookId }) => bookId)),
   });

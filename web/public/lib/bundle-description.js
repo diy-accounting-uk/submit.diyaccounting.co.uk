@@ -5,6 +5,8 @@
 // What a bundle's card says that the bundle does. The prices in it are the ones the catalogue sells
 // at, whatever its description says, so a change of price reaches the sentence too.
 
+import { isActivityListedInEnvironment } from "./services/catalog-service.js";
+
 function siteText(id, english, values) {
   if (globalThis.siteText) return globalThis.siteText(id, english, values);
   return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
@@ -42,6 +44,12 @@ const BUNDLE_DESCRIPTIONS = {
         prices,
       ),
 };
+
+/** Whether an environment's Resident Pro sends Income Tax: the catalogue lists that activity in some environments only. */
+export function residentProSendsIncomeTax(catalogue, environmentName) {
+  const incomeTax = catalogue.activities?.find(({ id }) => id === "self-employed");
+  return Boolean(incomeTax?.bundles.includes("resident-pro")) && isActivityListedInEnvironment(incomeTax, environmentName);
+}
 
 const PRICES_IN_DESCRIPTION = /£[\d.]+\/yr \/ £[\d.]+\/mo/;
 

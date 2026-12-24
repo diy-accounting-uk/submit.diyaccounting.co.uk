@@ -58,11 +58,11 @@ function downloadList(books) {
  * Opens the dialog.
  * @param {{
  *   books: Array<{name: string, downloadHref: string}>, prices: {year: string, month: string}|null,
- *   changeNotes: string[], hasEnded: boolean, onBuy: () => void
+ *   changeNotes: string[], sendsIncomeTax: boolean, hasEnded: boolean, onBuy: () => void
  * }} offer - changeNotes: what a person who pays for an included bundle reads (lib/bundle-change-notes.js);
- *   hasEnded: whether the person had Resident Pro before
+ *   sendsIncomeTax: whether the environment's Resident Pro does; hasEnded: whether the person had Resident Pro before
  */
-export function openSaveToAccountDialog({ books, prices, changeNotes, hasEnded, onBuy }) {
+export function openSaveToAccountDialog({ books, prices, changeNotes, sendsIncomeTax, hasEnded, onBuy }) {
   document.getElementById(DIALOG_ID)?.remove();
   const isOne = books.length === 1;
   const heading = element("h2", { id: "saveToAccountHeading", tabindex: "-1" }, ...headingWords(headingText(books)));
@@ -77,7 +77,12 @@ export function openSaveToAccountDialog({ books, prices, changeNotes, hasEnded, 
   const price = element("p", { class: "accounting-price" }, priceText(prices));
   const change = element("div", { class: "accounting-change" }, ...changeNotes.map(paragraph));
   const alsoGives = paragraph(
-    siteText("accounting.offer-also", "Resident Pro also lets you submit VAT returns to HMRC and file accounts with Companies House."),
+    sendsIncomeTax
+      ? siteText(
+          "accounting.offer-also-income-tax",
+          "Resident Pro also lets you submit VAT returns and Income Tax updates to HMRC, and file accounts with Companies House.",
+        )
+      : siteText("accounting.offer-also", "Resident Pro also lets you submit VAT returns to HMRC and file accounts with Companies House."),
   );
   const buy = element(
     "button",
@@ -102,6 +107,7 @@ export function openSaveToAccountDialog({ books, prices, changeNotes, hasEnded, 
         ? siteText("accounting.offer-after-one", "After you pay, we bring you back here and save this DIYA-GL book to your account.")
         : siteText("accounting.offer-after", "After you pay, we bring you back here and save these DIYA-GL books to your account."),
     ),
+    ...(isOne ? [] : [element("div", { class: "accounting-buttons" }, buy)]),
     paragraph(
       siteText(
         "accounting.offer-if-ends",
@@ -121,7 +127,7 @@ export function openSaveToAccountDialog({ books, prices, changeNotes, hasEnded, 
       ),
     ),
     ...(isOne ? [] : [downloadList(books)]),
-    element("div", { class: "accounting-buttons" }, buy, ...(isOne ? [downloadLink(books[0])] : []), close),
+    element("div", { class: "accounting-buttons" }, ...(isOne ? [buy, downloadLink(books[0])] : []), close),
   );
   buy.addEventListener("click", onBuy);
   close.addEventListener("click", () => dialog.close());
