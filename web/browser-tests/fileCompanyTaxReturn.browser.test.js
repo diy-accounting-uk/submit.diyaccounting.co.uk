@@ -1496,6 +1496,51 @@ test.describe("File Company Tax Return entry form", () => {
     expect(JSON.stringify(submission.requests[0].formValues)).not.toContain("gateway-password");
   });
 
+  for (const [language, words] of [
+    [
+      "en",
+      "HMRC is still checking the amended return that you sent before for this company and period. Nothing more has been sent. Do not send it again: we email you when HMRC answers.",
+    ],
+    ["cy", "Mae CThEF yn dal i wirio’r Ffurflen ddiwygiedig a anfonoch o’r blaen ar gyfer y cwmni a’r cyfnod hwn."],
+  ])
+    test(`an amended return sent again after a reload, while HMRC checks the first, is refused in its own words (${language})`, async ({
+      page,
+    }) => {
+      const values = await filledFormValues(page);
+      const receipt = {
+        kind: "company-tax-return",
+        statusCode: "ACCEPT",
+        correlationId: "ABCDEF0123456789",
+        formRequest: { company: { companyNumber: "00000007", companyName: "Precision Code Ltd" }, values },
+      };
+      const submission = await openAmendment(page, receipt);
+      submission.pollBody = { statusCode: "PENDING", correlationId: "NEW", pollIntervalSeconds: 30 };
+      submission.reply = () =>
+        submission.requests.length === 1
+          ? { status: 201, body: { correlationId: "NEW", pollIntervalSeconds: 1 } }
+          : { status: 409, body: { message: "Already with HMRC", code: "CT_RETURN_IN_PROGRESS", reference: "NEW" } };
+      const amendAndSend = async () => {
+        await expect(page.locator("#formView")).toBeVisible();
+        await page.locator("#declarationAccepted").check();
+        await page.locator("#previewBtn").click();
+        await expect(page.locator("#previewView")).toBeVisible();
+        await page.locator("#gatewayUserId").fill("gateway-user");
+        await page.locator("#gatewayPassword").fill("gateway-password");
+        await page.locator("#submitReturnBtn").click();
+      };
+      await page.evaluate((choice) => localStorage.setItem("siteLanguage", choice), language);
+      const formUrl = language === "cy" ? PAGE_URL.replace("/companies-house/", "/cy/companies-house/") : PAGE_URL;
+      await page.goto(`${formUrl}?amend=${encodeURIComponent(AMEND_RECEIPT_NAME)}`, { waitUntil: "domcontentloaded" });
+      await amendAndSend();
+      await expect(page.locator("#returnWait")).not.toBeEmpty({ timeout: 30_000 });
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await amendAndSend();
+      await expect(page.locator("#statusMessagesContainer")).toContainText(words, { timeout: 30_000 });
+      await expect(page.locator("#failureDetail")).toContainText(words);
+      expect(submission.requests.map(({ amended }) => amended)).toEqual([true, true]);
+    });
+
   test("?amend= on a joint filing keeps its jointFilingId and asks for the revised accounts first", async ({ page }) => {
     const values = { ...(await filledFormValues(page)), sendTo: "both" };
     const receipt = {

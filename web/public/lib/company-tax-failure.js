@@ -56,6 +56,11 @@ export function companyTaxFailure({
       );
     }
     if (isAlreadyFiled(error)) {
+      if (sending.amendment)
+        return siteText(
+          "ct.already-filed-amended",
+          "HMRC is still checking the amended return that you sent before for this company and period. Nothing more has been sent. Do not send it again: we email you when HMRC answers.",
+        );
       return siteText(
         "ct.already-filed",
         "Submit sent a Company Tax Return for this company and period before, and HMRC has it or may have it. Nothing more has been sent. Check your receipts before you send it again.",

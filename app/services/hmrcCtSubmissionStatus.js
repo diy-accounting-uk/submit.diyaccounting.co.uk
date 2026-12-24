@@ -187,8 +187,8 @@ export function ctPendingLockUntil(sentAt) {
 
 function returnLockIdOf(pending) {
   const boxes = pending.filed?.boxes;
-  if (pending.amended || !pending.utr || !boxes?.[30] || !boxes?.[35]) return null;
-  return ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35] });
+  if (!pending.utr || !boxes?.[30] || !boxes?.[35]) return null;
+  return ctReturnLockId({ utr: pending.utr, periodStart: boxes[30], periodEnd: boxes[35], amended: pending.amended === true });
 }
 
 // The hold that could not be stored when the return was sent, taken from the send's claim, which runs out in minutes. Once
@@ -213,14 +213,15 @@ async function holdUnheldLock({ userSub, correlationId, pending, sentAt, asyncRe
  * Settle the lock a pending return holds once HMRC's answer is final: an accepted return keeps it
  * for good, so no second return for the company and period follows it (one sent to the test
  * gateway gives it back, so the test company can file again); a refused or unanswered return gives
- * it back, so the corrected return can go. A return sent before the lock existed, or an amendment,
+ * it back, so the corrected return can go. An amended return gives back the lock of its own on every
+ * answer, because a company may amend a return more than once. A return sent before its lock was held
  * holds none, and nothing changes.
  * @param {{userSub: string, correlationId: string, pending: object, accepted: boolean, asyncRequestsTableName: string}} params
  */
 async function settleReturnLock({ userSub, correlationId, pending, accepted, asyncRequestsTableName }) {
   const lockId = returnLockIdOf(pending);
   if (!lockId) return;
-  if (accepted && pending.gatewayTest !== true) {
+  if (accepted && pending.gatewayTest !== true && pending.amended !== true) {
     await holdSubmissionLock(
       userSub,
       lockId,

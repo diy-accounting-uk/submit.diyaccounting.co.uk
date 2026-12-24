@@ -30,7 +30,18 @@ vi.mock("@app/data/ctPendingReturnMarker.js", () => ({
 
 const asyncRequests = new Map();
 const asyncPuts = [];
-vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
+const locks = new Map();
+vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", async (importOriginal) => ({
+  ctReturnLockId: (await importOriginal()).ctReturnLockId,
+  LOCK_HELD_FOR_GOOD: (await importOriginal()).LOCK_HELD_FOR_GOOD,
+  holdSubmissionLock: async (userSub, lockId, owner, hold) => {
+    if (locks.get(lockId)?.holder !== owner) return false;
+    locks.set(lockId, hold);
+    return true;
+  },
+  releaseSubmissionLock: async (userSub, lockId, owner) => {
+    if (locks.get(lockId)?.holder === owner) locks.delete(lockId);
+  },
   putAsyncRequest: async (userSub, requestId, status, data, tableName, retention, { onlyIfNew = false } = {}) => {
     if (onlyIfNew && asyncRequests.has(`${userSub}/${requestId}`)) return false;
     asyncPuts.push({ userSub, requestId, status, data, retention });
@@ -92,6 +103,7 @@ vi.mock("@app/lib/logger.js", async (importOriginal) => ({ ...(await importOrigi
 
 import { checkPendingCtReturns, CT_PENDING_CHECK_INTERVAL_SECONDS } from "@app/services/hmrcCtPendingReturnCheck.js";
 import { pollCtSubmission } from "@app/services/hmrcCtSubmissionStatus.js";
+import { ctReturnLockId, LOCK_HELD_FOR_GOOD } from "@app/data/dynamoDbAsyncRequestRepository.js";
 import { CT_RETURN_KIND } from "@app/services/ctReturnKind.js";
 import { chargeTokenOnSuccess } from "@app/services/tokenEnforcement.js";
 import { publishActivityEvent } from "@app/lib/activityAlert.js";
@@ -146,6 +158,7 @@ describe("checkPendingCtReturns", () => {
     markers.clear();
     asyncRequests.clear();
     asyncPuts.length = 0;
+    locks.clear();
     claims.length = 0;
     refuseClaims = false;
     mockRequestCustomerEmail.mockResolvedValue({ requested: true });
@@ -240,6 +253,47 @@ describe("checkPendingCtReturns", () => {
     expect(asyncRequests.get("filer-a/AAA1").status).toBe("completed");
     expect(mockPutReceipt).toHaveBeenCalledTimes(1);
     expect(chargeTokenOnSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  describe("the lock of an amended return", () => {
+    const period = { utr: "8596148860", periodStart: "2025-04-01", periodEnd: "2026-03-31" };
+    const originalLock = ctReturnLockId(period);
+    const amendedLock = ctReturnLockId({ ...period, amended: true });
+    const heldForGood = { holder: "ORIGINAL", lockedUntil: LOCK_HELD_FOR_GOOD };
+
+    const sendAmendment = (options) => {
+      sendReturn("AAA1", "filer-a", options);
+      const { data } = asyncRequests.get("filer-a/AAA1");
+      Object.assign(data, { amended: true, gatewayTest: false, filed: { boxes: { 30: period.periodStart, 35: period.periodEnd } } });
+      locks.set(originalLock, heldForGood);
+      locks.set(amendedLock, { holder: "AAA1", lockedUntil: "2027-01-01T00:00:00.000Z" });
+      return data;
+    };
+
+    test.each([
+      ["ACCEPT", 1, success],
+      ["REJECT", 1, rejection],
+      ["NO_ANSWER", 30, null],
+    ])("%s from the scheduled check gives it back, and the accepted original keeps its own", async (outcome, sentDaysAgo, answer) => {
+      sendAmendment({ sentDaysAgo });
+      if (answer) mockPost.mockResolvedValueOnce(answer("AAA1")).mockResolvedValueOnce(deleteResponse("AAA1"));
+      expect((await checkPendingCtReturns()).outcomes).toEqual([{ correlationId: "AAA1", outcome }]);
+      expect([...locks]).toEqual([[originalLock, heldForGood]]);
+    });
+
+    test("is taken from the claim of the send when neither the hold nor the pending request could be stored", async () => {
+      const { pollUrl, nextPollAt, pollIntervalSeconds, ...returnToSend } = sendAmendment();
+      locks.set(amendedLock, { holder: "request-1", lockedUntil: "2027-01-01T00:00:00.000Z" });
+      asyncRequests.clear();
+      asyncRequests.set("filer-a/request-1", { status: "sending", data: returnToSend, createdAt: new Date().toISOString() });
+      const acknowledged = { pollUrl, nextPollAt, pollIntervalSeconds, lockClaimedBy: "request-1" };
+      markers.set("AAA1", { ...markers.get("AAA1"), sent: { requestId: "request-1", acknowledged } });
+
+      mockPost.mockResolvedValueOnce(acknowledgement("AAA1"));
+      expect((await checkPendingCtReturns()).outcomes).toEqual([{ correlationId: "AAA1", outcome: "pending" }]);
+      expect(locks.get(amendedLock).holder).toBe("AAA1");
+      expect(locks.get(originalLock)).toBe(heldForGood);
+    });
   });
 
   test("a marker whose request is gone is dropped", async () => {

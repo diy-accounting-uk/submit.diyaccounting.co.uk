@@ -1054,19 +1054,59 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(2);
     });
 
-    test("an amended return takes a lock of its own and gives it back once sent", async () => {
-      const { jointFilingId, ...amended } = {
-        ...baseBody,
-        gatewayUserId: USER_ID,
-        gatewayPassword: PASSWORD,
-        jointFilingId: "x",
-        amended: true,
-      };
-      expect(jointFilingId).toBe("x");
-      expect((await hmrcCtReturnPostHandler(buildEvent({ body: amended }))).statusCode).toBe(201);
+    describe("an amended return, which has a lock of its own", () => {
+      const amendment = (requestId) =>
+        buildEvent({
+          body: { ...baseBody, gatewayUserId: USER_ID, gatewayPassword: PASSWORD, amended: true },
+          headers: { "x-request-id": requestId },
+        });
 
-      expect(lockOf().requestId).toMatch(/^lock#ct600-amended#/);
-      expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
+      test("holds it under its correlation ID while HMRC checks the return, so the same amendment does not go twice", async () => {
+        const sentAt = Date.now();
+        expect((await hmrcCtReturnPostHandler(amendment("first-request"))).statusCode).toBe(201);
+        expect(lockOf()).toMatchObject({ requestId: expect.stringMatching(/^lock#ct600-amended#/), ownerRequestId: CORRELATION_ID });
+        expect(Date.parse(lockOf().lockedUntil) - sentAt).toBeGreaterThan(30 * 24 * 60 * 60 * 1000);
+
+        const again = await hmrcCtReturnPostHandler(amendment("second-request"));
+        expect(again.statusCode).toBe(409);
+        expect(parseResponseBody(again)).toMatchObject({ code: "CT_RETURN_IN_PROGRESS", reference: CORRELATION_ID });
+        expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+        expect(locks.size).toBe(1);
+      });
+
+      test("refuses the second one before it looks at the tokens", async () => {
+        const table = mockSend.getMockImplementation();
+        expect((await hmrcCtReturnPostHandler(amendment("first-request"))).statusCode).toBe(201);
+        mockSend.mockImplementation(async (cmd) => {
+          const lib = await import("@aws-sdk/lib-dynamodb");
+          if (!(cmd instanceof lib.QueryCommand)) return table(cmd);
+          return { Items: [{ bundleId: "resident-pro", subscriptionStatus: "active", tokensGranted: 100, tokensConsumed: 100 }], Count: 1 };
+        });
+        expect((await hmrcCtReturnPostHandler(amendment("second-request"))).statusCode).toBe(409);
+      });
+
+      test("leaves the claim, and names it in the pending request, when the hold cannot be stored", async () => {
+        const table = mockSend.getMockImplementation();
+        mockSend.mockImplementation(async (cmd) => {
+          if (cmd.input?.ExpressionAttributeValues?.[":holder"]) throw new Error("The table could not be written");
+          return table(cmd);
+        });
+        expect((await hmrcCtReturnPostHandler(amendment("first-request"))).statusCode).toBe(201);
+        expect(lockOf().ownerRequestId).toBe("first-request");
+        const lib = await import("@aws-sdk/lib-dynamodb");
+        const pending = requestUpdates(lib).find((update) => update.input.ExpressionAttributeValues?.[":status"] === "pending");
+        expect(pending.input.ExpressionAttributeValues[":data"]).toMatchObject({ amended: true, lockClaimedBy: "first-request" });
+
+        mockSend.mockImplementation(table);
+        expect((await hmrcCtReturnPostHandler(amendment("second-request"))).statusCode).toBe(409);
+        expect(mockPostToTransactionEngine).toHaveBeenCalledTimes(1);
+      });
+
+      test("does not refuse, and is not refused by, an original for the same period", async () => {
+        expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
+        expect((await hmrcCtReturnPostHandler(amendment("amendment"))).statusCode).toBe(201);
+        expect(locks.size).toBe(2);
+      });
     });
   });
 

@@ -29616,6 +29616,10 @@ cy = '''Ffurflen Dreth y Cwmni (CT600)'''
 hash = "c28037ec602f"
 cy = '''Dim ateb gan CThEF'''
 
+[strings."ct.already-filed-amended"]
+hash = "5cd83498ccea"
+cy = '''Mae CThEF yn dal i wirio’r Ffurflen ddiwygiedig a anfonoch o’r blaen ar gyfer y cwmni a’r cyfnod hwn. Ni anfonwyd dim byd arall. Peidiwch â’i hanfon eto: byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.'''
+
 [strings."ct.refused-nothing-filed"]
 hash = "6dae1ad94568"
 cy = '''Ni ffeiliwyd dim. Cywirwch yr hyn y mae CThEF yn ei enwi, yna anfonwch y Ffurflen eto.'''

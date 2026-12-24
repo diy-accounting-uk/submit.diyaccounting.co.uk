@@ -68,6 +68,8 @@ vi.mock("@app/services/tokenEnforcement.js", async (importOriginal) => ({
   chargeTokenOnSuccess: (...args) => mockChargeTokenOnSuccess(...args),
 }));
 
+import { claimSubmissionLock } from "@app/data/dynamoDbAsyncRequestRepository.js";
+import { submissionLockTable } from "@app/test-helpers/submissionLockTable.js";
 import { ingestHandler as hmrcCtReturnGetHandler } from "@app/functions/hmrc/hmrcCtReturnGet.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -243,9 +245,11 @@ describe("hmrcCtReturnGet ingestHandler", () => {
 
   describe("the lock the return holds on its company and period", () => {
     const filed = { filed: { boxes: { 30: "2025-04-01", 35: "2026-03-31" } } };
-    const lockWrites = async () =>
+    const ORIGINAL_LOCK = "lock#ct600#8596148860#2025-04-01#2026-03-31";
+    const AMENDED_LOCK = "lock#ct600-amended#8596148860#2025-04-01#2026-03-31";
+    const lockWrites = async (lockId = ORIGINAL_LOCK) =>
       (await commands("UpdateCommand"))
-        .filter((update) => update.input.Key.requestId === "lock#ct600#8596148860#2025-04-01#2026-03-31")
+        .filter((update) => update.input.Key.requestId === lockId)
         .map((update) => update.input.ExpressionAttributeValues);
 
     test("an accepted return keeps it for good, so no second return for the company and period follows", async () => {
@@ -281,11 +285,58 @@ describe("hmrcCtReturnGet ingestHandler", () => {
       expect(Date.parse(hold[":until"])).toBeGreaterThan(Date.now() + 28 * 24 * 60 * 60 * 1000);
     });
 
-    test("an amended return holds no lock to settle", async () => {
-      storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false, amended: true } });
-      engineReturns(SUCCESS, DELETE_RESPONSE);
-      await hmrcCtReturnGetHandler(buildEvent());
-      expect(await lockWrites()).toEqual([]);
+    describe("of an amended return, which has a lock of its own", () => {
+      const amended = { ...filed, gatewayTest: false, amended: true };
+      const RELEASE = { ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID };
+
+      test.each([
+        ["ACCEPT", SUCCESS],
+        ["REJECT", IRMARK_ERROR],
+      ])("%s gives it back, so a further amendment can go, and leaves the original's lock alone", async (statusCode, answer) => {
+        storedRecord = pendingRecord({ data: amended });
+        engineReturns(answer, DELETE_RESPONSE);
+        expect(parseResponseBody(await hmrcCtReturnGetHandler(buildEvent())).statusCode).toBe(statusCode);
+        expect(await lockWrites(AMENDED_LOCK)).toEqual([RELEASE]);
+        expect(await lockWrites()).toEqual([]);
+      });
+
+      test("after an acceptance a further amendment for the period can claim it", async () => {
+        const table = submissionLockTable();
+        const answerOther = mockSend.getMockImplementation();
+        mockSend.mockImplementation(async (cmd) => {
+          const lib = await import("@aws-sdk/lib-dynamodb");
+          return table.answer(cmd, lib) ?? answerOther(cmd);
+        });
+        const claim = (owner) => claimSubmissionLock("test-sub", AMENDED_LOCK, owner, "table");
+        await claim(CORRELATION_ID);
+        const [key, lock] = [...table.locks][0];
+        expect(await claim("second-amendment")).toEqual({ claimed: false, heldBy: CORRELATION_ID });
+
+        storedRecord = pendingRecord({ data: amended });
+        engineReturns(SUCCESS, DELETE_RESPONSE);
+        await hmrcCtReturnGetHandler(buildEvent());
+        expect(table.locks.get(key).lockedUntil < lock.lockedUntil).toBe(true);
+        expect(await claim("second-amendment")).toEqual({ claimed: true });
+      });
+
+      test("NO_ANSWER gives it back too", async () => {
+        const sentAt = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000 - 1000).toISOString();
+        storedRecord = { ...pendingRecord({ data: amended }), createdAt: sentAt };
+        expect(parseResponseBody(await hmrcCtReturnGetHandler(buildEvent())).statusCode).toBe("NO_ANSWER");
+        expect(await lockWrites(AMENDED_LOCK)).toEqual([RELEASE]);
+        expect(await lockWrites()).toEqual([]);
+      });
+
+      test("a poll takes the hold that could not be stored at the send, and a final answer in that poll gives it back", async () => {
+        storedRecord = pendingRecord({ data: { ...amended, lockClaimedBy: "first-request" } });
+        engineReturns(SUCCESS, DELETE_RESPONSE);
+        await hmrcCtReturnGetHandler(buildEvent());
+        expect(await lockWrites(AMENDED_LOCK)).toEqual([
+          expect.objectContaining({ ":owner": "first-request", ":holder": CORRELATION_ID }),
+          RELEASE,
+        ]);
+        expect(await lockWrites()).toEqual([]);
+      });
     });
   });
 

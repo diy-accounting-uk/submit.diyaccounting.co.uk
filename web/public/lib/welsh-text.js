@@ -3200,6 +3200,8 @@ window.WELSH_TEXT = {
     "Rydym yn defnyddio cwcis i fesur sut mae’r wefan hon yn perfformio ac yn cael ei defnyddio, dim ond os byddwch yn derbyn. Gweler ein",
   "ct.already-filed":
     "Anfonodd Submit Ffurflen Dreth y Cwmni ar gyfer y cwmni a’r cyfnod hwn o’r blaen, ac mae gan CThEF neu gall fod ganddo. Nid oes dim mwy wedi’i anfon. Gwiriwch eich derbynebau cyn i chi ei hanfon eto.",
+  "ct.already-filed-amended":
+    "Mae CThEF yn dal i wirio’r Ffurflen ddiwygiedig a anfonoch o’r blaen ar gyfer y cwmni a’r cyfnod hwn. Ni anfonwyd dim byd arall. Peidiwch â’i hanfon eto: byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.",
   "ct.check-failed":
     "Mae Ffurflen Dreth y Cwmni gan CThEF, ID cydberthyniad {id}. Methodd y gwiriad o’i chanlyniad. Peidiwch â’i hanfon eto: mae eich derbynebau yn ei dangos hi a’i chanlyniad.",
   "ct.failure-answers-in-form": "Mae eich atebion yn dal yn y ffurflen hon.",
