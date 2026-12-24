@@ -4191,8 +4191,6 @@ window.WELSH_TEXT = {
   "itsa-reliefs.service-save-gift-aid": "Methwyd â chadw Rhodd Cymorth.",
   "itsa-reliefs.service-save-pension": "Methwyd â chadw’r cyfraniadau pensiwn.",
   "itsa-reliefs.service-save-state-benefit-amounts": "Methwyd â chadw symiau budd-dal y wladwriaeth.",
-  "itsa-se-amend.current-total-applied":
-    "Mae’r cyfanswm presennol ar gyfer y flwyddyn hyd yma wedi’i lwytho gan CThEF. Golygwch y ffigurau isod i’r cyfanswm newydd.",
   "itsa-se-amend.current-total-none": "Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon.",
   "itsa-se-amend.turnover-hint":
     "Y derbyniadau, ffioedd, gwerthiannau neu’r arian wedi’u cywiro a enillwyd gan y busnes ar gyfer y cyfnod hwn.",
@@ -4219,9 +4217,12 @@ window.WELSH_TEXT = {
   "itsa-uk-annual.sba-intro": "Un hawliad ar gyfer pob adeilad. Ni ellir ei ddefnyddio gyda’r lwfans incwm o eiddo.",
   "itsa.accepted-by-hmrc": "Derbyniwyd gan CThEF",
   "itsa.adjusted-loss": "Colled wedi’i haddasu",
+  "itsa.adjustment-change": "Newid",
+  "itsa.adjustment-corrected": "Wedi’i gywiro",
   "itsa.adjustment-ends-with-update":
     "Mae diweddariad chwarterol neu gyflwyniad blynyddol a anfonwch ar ôl addasiad diwedd blwyddyn yn canslo’r addasiad. Anfonwch y rheini’n gyntaf. Os anfonwch un yn ddiweddarach, gofynnwch am y crynodeb ac anfonwch yr addasiad eto.",
   "itsa.adjustment-failed": "Methwyd â chyflwyno’r addasiad: {reason}",
+  "itsa.adjustment-held": "Gan CThEF",
   "itsa.adjustments": "Addasiadau",
   "itsa.allowances": "Lwfansau",
   "itsa.allowances-itemised": "Lwfansau wedi’u rhestru",
@@ -4233,8 +4234,23 @@ window.WELSH_TEXT = {
   "itsa.annual-load-failed": "Methwyd â llwytho’r cyflwyniad blynyddol: {reason}",
   "itsa.annual-loading": "Wrthi’n llwytho’r cyflwyniad blynyddol...",
   "itsa.annual-save-failed": "Methwyd â chadw’r cyflwyniad blynyddol: {reason}",
+  "itsa.books-annual-cleared":
+    "Nid yw {file} yn rhoi unrhyw lwfansau nac addasiadau uwchlaw dim ar gyfer {year}, felly mae’r ffigurau o’ch cofnodion a oedd gan CThEF bellach yn wag.",
+  "itsa.books-annual-left": "Nid oedd rhai meysydd ar y ffurflen hon.",
+  "itsa.books-choose-period":
+    "Rhowch ddyddiad gorffen y cyfnod ac mae’r ffigurau’n llenwi o {file}. Mae cyfnodau’r cofnodion hyn yn dod i ben ar {ends}.",
+  "itsa.books-filled-adjustments": "Llenwyd {figures} o gofnodion dyddlyfr {year} yn {file}. Gwiriwch nhw, yna cyflwynwch.",
+  "itsa.books-filled-annual": "Llenwyd {figures} o {file} ar gyfer {year}.",
   "itsa.books-filled-period": "Llenwyd {figures} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
   "itsa.books-filled-quarter": "Llenwyd {figures} o {file} ar gyfer y cyfnod sy’n dod i ben ar {end}. Gwiriwch nhw, yna cyflwynwch.",
+  "itsa.books-filled-whole-year":
+    "Llenwyd {figures} o {file} ar gyfer {year} gyfan, oherwydd nad oes dyddiad gorffen y cyfnod ar y ffurflen. Ar gyfer chwarter, rhowch y dyddiad ac mae’r ffigurau’n newid.",
+  "itsa.books-no-annual": "Nid yw {file} yn rhoi unrhyw lwfansau nac addasiadau uwchlaw dim ar gyfer {year}. Ni lenwyd dim.",
+  "itsa.books-no-field": "Nid oes gan y ffurflen faes ar gyfer y ffigurau hyn o’r llyfr: {figures}.",
+  "itsa.books-no-journals":
+    "Nid oes gan {file} gofnod dyddlyfr sy’n newid incwm neu dreuliau {year}, felly nid oes dim i’w lenwi. Os yw crynodeb CThEF yn gywir, pwyswch “Dim byd i’w addasu”. Os nad yw, rhowch y newid fel cofnod dyddlyfr yn eich llyfr DIYA-GL a’i lwytho eto.",
+  "itsa.books-no-period": "Nid oes cyfnod yn {file} sy’n dod i ben ar {end}. Mae ei gyfnodau’n dod i ben ar {ends}. Ni lenwyd dim.",
+  "itsa.books-other-year": "Mae {file} ar gyfer {year}; mae’r ffurflen hon ar gyfer {form}. Ni lenwyd dim.",
   "itsa.brought-forward-losses": "Colledion a ddygwyd ymlaen",
   "itsa.brought-forward-losses-used": "Colledion a ddygwyd ymlaen ac a ddefnyddiwyd",
   "itsa.business": "Busnes",
@@ -4292,17 +4308,20 @@ window.WELSH_TEXT = {
   "itsa.choose-tax-year": "Dewiswch y flwyddyn dreth",
   "itsa.claims": "Hawliadau",
   "itsa.cost-of-goods-ytd": "Cost nwyddau (y flwyddyn hyd yma)",
-  "itsa.current-total-applied":
-    "Mae’ch cyfanswm presennol ar gyfer y flwyddyn hyd yma wedi’i lwytho gan CThEF. Golygwch y ffigurau isod i’r cyfanswm newydd.",
+  "itsa.current-total-caption": "Yr hyn sydd gan CThEF ar gyfer y flwyddyn hon",
+  "itsa.current-total-expenses": "Cyfanswm y treuliau",
   "itsa.current-total-failed": "Methwyd â llwytho’r cyfanswm presennol.",
   "itsa.current-total-failed-fallback": "Methwyd â llwytho’r cyfanswm presennol",
   "itsa.current-total-failed-reason": "Methwyd â llwytho’r cyfanswm presennol: {reason}",
   "itsa.current-total-loaded": "Mae’r cyfanswm presennol wedi’i lwytho.",
-  "itsa.current-total-none":
-    "Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon. Nodwch y ffigurau ar gyfer y flwyddyn hyd yma.",
+  "itsa.current-total-none-yet":
+    "Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon. Llwythwch eich cofnodion ar gyfer y flwyddyn hyd yma.",
   "itsa.current-total-retrieve-failed": "Methwyd ag adalw’r cyfanswm presennol.",
   "itsa.current-total-retrieve-failed-fallback": "Methwyd ag adalw’r cyfanswm presennol",
   "itsa.current-total-retrieved": "Mae’r cyfanswm presennol wedi’i adalw.",
+  "itsa.current-total-shown":
+    "Dyma’r cyfanswm sydd gan CThEF ar gyfer y flwyddyn hyd yma. Mae’ch cofnodion yn cymryd ei le pan fyddwch yn ffeilio’r diweddariad.",
+  "itsa.current-total-tax": "Treth a dynnwyd oddi ar incwm masnachu",
   "itsa.current-total-token-expired": "Mae’r tocyn mynediad wedi dod i ben. Rhowch gynnig arall ar lwytho’r cyfanswm.",
   "itsa.declaration-wording":
     "Rwy’n datgan bod yr wybodaeth a’r Ffurflen Dreth a gyflwynwyd gennyf (o’u hystyried gyda’i gilydd) yn gywir ac yn gyflawn hyd eithaf fy ngwybodaeth. Deallaf y gallai fod yn rhaid i mi dalu cosbau ariannol a chael fy erlyn os rhoddaf wybodaeth anwir.",
@@ -4581,7 +4600,6 @@ window.WELSH_TEXT = {
   "itsa.list-period-summaries": "Rhestru crynodebau o gyfnodau",
   "itsa.losses": "Colledion",
   "itsa.money-example": "Er enghraifft, £600 neu £193.54",
-  "itsa.money-example-hint": "Er enghraifft, £600 neu £193.54. Mae’r symiau mewn punnoedd a cheiniogau.",
   "itsa.narrate-requesting-summary": "Wrthi’n gofyn i CThEF am y crynodeb diwedd blwyddyn...",
   "itsa.narrate-sending-adjustment": "Wrthi’n anfon yr addasiad at CThEF...",
   "itsa.narrate-sending-amendment": "Wrthi’n anfon y crynodeb o’r cyfnod wedi’i ddiwygio at CThEF...",
@@ -4620,6 +4638,14 @@ window.WELSH_TEXT = {
   "itsa.periods-retrieve-failed-reason": "Methwyd ag adalw’r crynodebau o gyfnodau: {reason}",
   "itsa.periods-retrieved": "Mae’r crynodebau o gyfnodau wedi’u hadalw.",
   "itsa.periods-retrieving": "Wrthi’n adalw’r crynodebau o gyfnodau...",
+  "itsa.picture-alt":
+    "Tab Elw a Cholled eich llyfr gwaith DIY Accounting. Mae Submit yn darllen ffigurau’r chwarter o’r llyfr gwaith cyfan.",
+  "itsa.picture-alt-year":
+    "Tab Elw a Cholled eich llyfr gwaith DIY Accounting. Mae Submit yn darllen ffigurau’r flwyddyn o’r llyfr gwaith cyfan.",
+  "itsa.picture-drop": "Gollyngwch {workbook} neu’r zip pecyn.",
+  "itsa.picture-product-bst": "Basic Sole Trader",
+  "itsa.picture-product-taxi": "Taxi Driver",
+  "itsa.picture-shows": "Mae’r llun yn dangos enwau’r rhesi, cyfanswm y flwyddyn ac Ebrill i Fehefin.",
   "itsa.profit-after-losses": "Elw trethadwy ar ôl didynnu colledion",
   "itsa.property-mark-many":
     "Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc eiddo, felly byddai eu llinellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.",
@@ -4736,6 +4762,17 @@ window.WELSH_TEXT = {
   "itsa.record-year-to-date": "Y flwyddyn hyd yma",
   "itsa.record-your-businesses": "Eich busnesau",
   "itsa.record-your-confirmation": "Eich cadarnhad",
+  "itsa.records-adjust-first": "Llwythwch y llyfr DIYA-GL sy’n dal y newid, neu pwyswch “Dim byd i’w addasu” os yw ffigurau CThEF yn gywir",
+  "itsa.records-adjustments-pending": "Mae’r newidiadau’n llenwi o’r cofnodion dyddlyfr yn eich llyfr DIYA-GL. Ni ellir eu teipio.",
+  "itsa.records-amounts-only": "Dim ond y ffigurau sydd â swm sy’n dangos.",
+  "itsa.records-annual-pending":
+    "Y ffigurau isod yw’r rhai sydd gan CThEF ar gyfer y flwyddyn. Mae’ch cofnodion yn cymryd lle’r ffigurau busnes pan fyddwch yn eu llwytho.",
+  "itsa.records-emptied":
+    "Roedd y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer cyfnod arall, felly maent yn wag. Llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
+  "itsa.records-filed-heading": "Eich cofnodion ar gyfer y ffeiliad hwn",
+  "itsa.records-fill-first": "Llenwch y ffigurau o’ch cofnodion: dewiswch eich taenlen neu eich llyfr DIYA-GL",
+  "itsa.records-none": "Dim un yn eich cofnodion",
+  "itsa.records-whole-year": "{year} gyfan",
   "itsa.rental-income-ytd": "Incwm rhent (y flwyddyn hyd yma)",
   "itsa.repairs-ytd": "Atgyweiriadau a chynnal a chadw (y flwyddyn hyd yma)",
   "itsa.reported-to": "Wedi rhoi gwybod hyd at",
@@ -4743,7 +4780,6 @@ window.WELSH_TEXT = {
   "itsa.result-annual-saved": "Cyflwyniad blynyddol wedi’i gadw",
   "itsa.result-business-id": "ID y busnes",
   "itsa.result-calculation-id": "ID cyfrifiad CThEF",
-  "itsa.result-cost-of-goods": "Cost nwyddau",
   "itsa.result-disallowable": "Treuliau nas caniateir",
   "itsa.result-expenses": "Treuliau",
   "itsa.result-filed-amended-return": "Ffurflen Dreth Hunanasesiad ddiwygiedig ar gyfer y flwyddyn dreth",
@@ -4799,25 +4835,21 @@ window.WELSH_TEXT = {
   "itsa.sba-postcode-hint": "Er enghraifft, SW1A 2AA.",
   "itsa.sba-remove-claim": "Dileu’r hawliad",
   "itsa.se-disallowable-expenses": "Treuliau nas caniateir",
-  "itsa.se-disallowable-hint":
-    "Y rhan o bob traul wedi’i rhestru na ellir ei hawlio ar gyfer treth. Gadewch yn wag os nad oes un. Ni ellir ei ddefnyddio gyda chyfanswm y treuliau.",
   "itsa.se-disallowable-part": "{label}: y rhan na ellir ei hawlio",
+  "itsa.se-disallowable-records-hint": "Y rhan o bob traul wedi’i rhestru na ellir ei hawlio ar gyfer treth.",
   "itsa.se-disallowable-with-itemised":
     "Mae’r treuliau nas caniateir yn mynd gyda’r treuliau wedi’u rhestru, nid gyda chyfanswm y treuliau. Cliriwch nhw neu rhestrwch y treuliau.",
   "itsa.se-expense": "Traul",
   "itsa.se-itemised-expenses": "Treuliau wedi’u rhestru",
   "itsa.se-itemised-hint": "Mae cost nwyddau a threuliau eraill yn cael eu hanfon hyd yn oed pan fyddant yn 0.",
   "itsa.se-period-dates-hint": "Mae CThEF yn adnabod y chwarter hwn yn ôl ei ddyddiad dechrau a’i ddyddiad gorffen.",
-  "itsa.se-period-dates-hint-cumulative":
-    "Gadewch y ddau ddyddiad yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn. Llenwch nhw dim ond os ydych yn rhoi gwybod am chwarter.",
-  "itsa.se-total-expenses-hint":
-    "Gadewch yn wag os ydych yn rhestru’r treuliau isod. Ni ellir ei ddefnyddio gyda’r treuliau wedi’u rhestru.",
+  "itsa.se-period-dates-hint-year":
+    "Gadewch y ddau ddyddiad yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn, ac mae’r ffigurau ar gyfer y flwyddyn gyfan. Llenwch nhw dim ond os ydych yn rhoi gwybod am chwarter.",
   "itsa.se-total-expenses-instead": "Cyfanswm y treuliau (yn lle eu rhestru)",
+  "itsa.se-total-expenses-records-hint": "Mae’ch cofnodion yn anfon un cyfanswm o’r treuliau, felly nid oes yr un wedi’i restru.",
   "itsa.se-total-or-itemised": "Nodwch naill ai cyfanswm y treuliau neu’r treuliau wedi’u rhestru, nid y ddau. Cliriwch un ohonynt.",
-  "itsa.se-turnover-hint":
-    "Yr enillion, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn. Nodwch 0 os nad oes dim.",
-  "itsa.se-turnover-hint-cumulative":
-    "Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod. Nodwch 0 os nad oes dim eto.",
+  "itsa.se-turnover-hint-period": "Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.",
+  "itsa.se-turnover-hint-year-so-far": "Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod.",
   "itsa.self-employment": "Hunangyflogaeth",
   "itsa.service-file-the-quarterly-update": "Methwyd â chyflwyno’r diweddariad chwarterol.",
   "itsa.service-retrieve-business-details": "Methwyd ag adalw manylion y busnes.",

@@ -337,16 +337,20 @@ function populateItsaObligationsForm() {
 function populateSelfEmploymentPeriodForm() {
   const ninoInput = document.getElementById("nino");
   const businessIdInput = document.getElementById("businessId");
+  const taxYearInput = document.getElementById("taxYear");
   const periodStartDateInput = document.getElementById("periodStartDate");
   const periodEndDateInput = document.getElementById("periodEndDate");
-  const turnoverInput = document.getElementById("turnover");
 
   if (ninoInput) ninoInput.value = generateTestNino();
   if (businessIdInput) businessIdInput.value = "XAIS12345678910";
+  if (taxYearInput) {
+    taxYearInput.value = "2024-25";
+    taxYearInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   if (periodStartDateInput) periodStartDateInput.value = "2024-04-06";
   if (periodEndDateInput) periodEndDateInput.value = "2024-07-05";
-  if (turnoverInput) turnoverInput.value = "1000.00";
 
+  // The figures fill from a DIYA-GL book or a spreadsheet, so the form asks for one.
   console.log("[Test Data] Populated ITSA self-employment period form with test data");
 }
 

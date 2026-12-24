@@ -9,9 +9,14 @@
 //
 // Pages mount the card with window.booksImport.mount(container, { kind, ... }):
 //   kind "vat"            fills the nine VAT boxes for the period end on the form
-//   kind "itsa-quarterly" fills the period summary fields for the period end on the form
-//   kind "itsa-annual"    fills allowances and adjustments through the page's own hooks:
-//                         { taxYear: () => string, fill: (figures) => { imported, unmapped } }
+//   kind "itsa-quarterly" fills the period summary fields for the period end on the form, or for the one the page's
+//                         hook { periodEnd: () => string } gives
+//   kind "itsa-annual"    fills allowances and adjustments through the page's own hooks: { taxYear: () => string,
+//                         fill: (figures) => { imported, unmapped }, holdsRecordsFigures: () => boolean }
+//   kind "itsa-adjustments"  gives the page's fill the year-end adjustments that the book's journals make:
+//                         { taxYear: () => string, fill: ({ income, expenses }) => number }
+//                         The page's hook { onRecordsFill: (fillSource) => void } on these three kinds receives where the
+//                         figures came from
 //   kind "uk-property-period"  fills the rental income and expense fields for the period of the page's hook
 //                         { period: () => { periodStart, periodEnd }, periodProblem: () => { message } | null }
 //   kind "uk-property-adjustments"  gives the page's fill the year-end adjustments that the journals of the
@@ -243,6 +248,27 @@
     return filled.message;
   }
 
+  // The self-employment forms: lib/self-employment-fill.js fills them, and the page shows where the figures came from.
+  const loadSelfEmploymentFill = () => import("../lib/self-employment-fill.js");
+  async function selfEmploymentFill(fillerName, given, hooks) {
+    const page = {
+      fieldValue,
+      setField,
+      figureText,
+      figureCount,
+      poundsText,
+      namedList,
+      withoutFinalStop,
+      withoutNilFigures,
+      refusal: (text) => new Refusal(text),
+    };
+    const { message, fillSource } = await (await loadSelfEmploymentFill())[fillerName](given, page, hooks);
+    hooks.onRecordsFill?.(fillSource);
+    return message;
+  }
+  const fillsSelfEmployment = (fillerName) => (loadedFile) => selfEmploymentFill(fillerName, loadedFile, loadedFile.hooks);
+  const takesSelfEmploymentLink = (fillerName) => (handoff, hooks) => selfEmploymentFill(fillerName, handoff, hooks);
+
   // What the UK property fills use of the card (lib/uk-property-fill.js).
   const UK_PROPERTY_CARD = {
     fieldValue,
@@ -257,7 +283,6 @@
     noAccounts,
     refusal: (text) => new Refusal(text),
   };
-  const quarterlyFill = (name) => async (filled) => (await import("../lib/itsa-quarterly-fill.js"))[name](filled, UK_PROPERTY_CARD);
   const foreignPropertyFill = (name) => async (loadedFile) =>
     (await import("../lib/foreign-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
   const ukPropertyFill = (name) => async (loadedFile) => (await import("../lib/uk-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
@@ -287,21 +312,6 @@
     return Object.fromEntries(Object.entries(group || {}).filter(([, value]) => (Array.isArray(value) ? value.length > 0 : value !== 0)));
   }
 
-  function applyAnnualFigures(figures, fileName, hooks) {
-    const formTaxYear = hooks.taxYear();
-    if (formTaxYear && figures.taxYear !== formTaxYear) {
-      throw new Refusal(`${fileName} is for ${figures.taxYear}; this form is for ${formTaxYear}. Nothing imported.`);
-    }
-    const allowances = withoutNilFigures(figures.allowances);
-    const adjustments = withoutNilFigures(figures.adjustments);
-    if (Object.keys(allowances).length === 0 && Object.keys(adjustments).length === 0) {
-      throw new Refusal(`${fileName} carries no allowances and no adjustments above nil for ${figures.taxYear}. Nothing imported.`);
-    }
-    const { imported, unmapped } = hooks.fill({ ...figures, allowances, adjustments });
-    const left = unmapped.length ? " Some fields were not on this form." : "";
-    return `Imported ${plural(imported, "figure")} from ${fileName} for ${figures.taxYear}.${left}`;
-  }
-
   async function fillItsaCis({ source, fileName, hooks }) {
     const taxYear = hooks.taxYear();
     if (!taxYear) throw new Refusal(`Load a tax year's CIS deductions and the form fills from ${fileName}.`);
@@ -310,15 +320,6 @@
     if (contractors.length === 0) throw new Refusal(`${fileName} holds no CIS deductions for ${taxYear}. Nothing filled.`);
     hooks.fill(contractors);
     return `Filled the CIS deductions of ${plural(contractors.length, "contractor")} from ${fileName} for ${taxYear}.`;
-  }
-
-  async function fillItsaAnnual({ bundle, source, fileName, hooks }) {
-    const derived = await bundle.deriveItsaAnnualSubmission(source.book, source.lines, {});
-    const figures = { taxYear: derived.taxYear, allowances: derived.allowances || {}, adjustments: derived.adjustments || {} };
-    if (Object.keys(figures.allowances).length === 0 && Object.keys(figures.adjustments).length === 0) {
-      throw new Refusal(`${fileName} carries no allowances and no adjustments for ${derived.taxYear}. Nothing imported.`);
-    }
-    return applyAnnualFigures(figures, fileName, hooks);
   }
 
   async function fillCt600({ bundle, source, fileName, hooks }) {
@@ -1070,14 +1071,6 @@
     );
   }
 
-  function applyAnnualHandoff(handoff, hooks) {
-    const formTaxYear = hooks.taxYear();
-    if (formTaxYear !== handoff.period.taxYear) {
-      throw new Refusal(`${handoff.sourceFileName} is for ${handoff.period.taxYear}; this form is for ${formTaxYear}. Nothing imported.`);
-    }
-    return applyAnnualFigures({ taxYear: handoff.period.taxYear, ...handoff.figures }, handoff.sourceFileName, hooks);
-  }
-
   // JSON that is the figures file and not a book: null when it is anything else, so the book reader answers.
   function parseCt600Figures(text) {
     try {
@@ -1091,11 +1084,16 @@
   const FILLERS = {
     "vat": { fill: fillVat, applyHandoff: applyVatHandoff, watched: ["periodStart", "periodEnd"] },
     "itsa-quarterly": {
-      fill: quarterlyFill("fillItsaQuarterly"),
-      applyHandoff: quarterlyFill("applyQuarterlyHandoff"),
-      watched: ["taxYear", "periodEndDate"],
+      fill: fillsSelfEmployment("fillItsaQuarterly"),
+      applyHandoff: takesSelfEmploymentLink("applyQuarterlyHandoff"),
+      watched: ["taxYear", "periodEndDate", "periodId"],
     },
-    "itsa-annual": { fill: fillItsaAnnual, applyHandoff: applyAnnualHandoff, watched: [] },
+    "itsa-annual": {
+      fill: fillsSelfEmployment("fillItsaAnnual"),
+      applyHandoff: takesSelfEmploymentLink("applyAnnualHandoff"),
+      watched: [],
+    },
+    "itsa-adjustments": { fill: fillsSelfEmployment("fillItsaAdjustments"), watched: [] },
     "uk-property-period": { fill: ukPropertyFill("fillUkPropertyPeriod"), watched: ["fromDate", "toDate", "taxYear", "reportsAnnually"] },
     "uk-property-annual": { fill: ukPropertyFill("fillUkPropertyAnnual"), watched: [] },
     "uk-property-adjustments": { fill: ukPropertyFill("fillUkPropertyAdjustments"), watched: [] },
@@ -1474,7 +1472,7 @@
         const read = await readFiles(files);
         stopIfReplaced();
         if (read.figures) {
-          say(applyAnnualFigures(read.figures, file.name, options));
+          say(await selfEmploymentFill("applyAnnualFile", { figures: read.figures, fileName: file.name }, options));
         } else if (read.ct600Figures) {
           say(await fillForm(file.name, () => applyCt600Figures(read.ct600Figures, file.name, options)));
         } else {

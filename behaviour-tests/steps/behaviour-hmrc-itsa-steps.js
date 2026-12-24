@@ -13,6 +13,7 @@
 
 // behaviour-tests/steps/behaviour-hmrc-itsa-steps.js
 
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import {
   loggedClick,
@@ -23,7 +24,7 @@ import {
   isSyntheticMode,
   takeScreenshot,
 } from "../helpers/behaviour-helpers.js";
-import { dropBookOnForm, writeLandlordBookFile } from "./behaviour-books-import-steps.js";
+import { dropBookOnForm, writeLandlordBookFile, writeSelfEmploymentBookFile } from "./behaviour-books-import-steps.js";
 import { waitForFailurePanel, waitForScenarioError, waitForSuccessOrError } from "../helpers/waitForSuccessOrError.js";
 
 const defaultScreenshotPath = "target/behaviour-test-results/screenshots/behaviour-hmrc-itsa-steps";
@@ -356,7 +357,7 @@ export async function initItsaSelfEmploymentPeriod(page, screenshotPath = defaul
 
 export async function fillInItsaSelfEmploymentPeriod(page, periodQuery = {}, screenshotPath = defaultScreenshotPath) {
   await test.step("The user fills in the quarterly update form", async () => {
-    const { hmrcNino, businessId, taxYear, periodStartDate, periodEndDate, turnover, testScenario, runFraudPreventionHeaderValidation } =
+    const { hmrcNino, businessId, taxYear, periodStartDate, periodEndDate, testScenario, runFraudPreventionHeaderValidation } =
       periodQuery || {};
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-01-self-employment-period-fill-in.png`, readerView: true });
 
@@ -383,8 +384,13 @@ export async function fillInItsaSelfEmploymentPeriod(page, periodQuery = {}, scr
       if (taxYear) await loggedSelectOption(page, "#taxYear", taxYear, "the tax year", { screenshotPath });
       if (periodStartDate) await loggedFill(page, "#periodStartDate", periodStartDate, "Entering period start date", { screenshotPath });
       if (periodEndDate) await loggedFill(page, "#periodEndDate", periodEndDate, "Entering period end date", { screenshotPath });
-      if (turnover !== undefined) await loggedFill(page, "#turnover", String(turnover), "Entering turnover", { screenshotPath });
     }
+
+    // The figures fill from the person's records alone: the DIYA-GL book of the form's tax year.
+    const formTaxYear = await page.locator("#taxYear").inputValue();
+    const bookFile = writeSelfEmploymentBookFile(formTaxYear, path.join(process.cwd(), "target/behaviour-test-books"));
+    await dropBookOnForm(page, bookFile, `from ${path.basename(bookFile)} for the period ending`, screenshotPath);
+    await expect(page.locator("#turnover")).toBeVisible();
 
     await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-self-employment-period-fill-in.png`, readerView: true });
     await page.waitForTimeout(50);

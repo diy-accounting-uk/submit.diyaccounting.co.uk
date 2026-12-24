@@ -10,6 +10,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { putRecordsFigures } from "./hmrcFieldTableAssets.js";
 import { fillFromLandlordBook } from "./ukPropertyBooks.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
@@ -100,7 +101,7 @@ const PAGES = [
       await fillIdentifiers(page);
       await page.fill("#periodStartDate", "2024-04-06");
       await page.fill("#periodEndDate", "2024-07-05");
-      await page.fill("#turnover", "1000");
+      await putRecordsFigures(page, { turnover: "1000" });
     },
     pendingKey: "pendingSelfEmploymentPeriodRequest",
     pending: {
@@ -125,7 +126,7 @@ const PAGES = [
     async fill(page) {
       await fillIdentifiers(page);
       await page.fill("#periodId", "2024-04-06_2024-07-05");
-      await page.fill("#turnover", "1000");
+      await putRecordsFigures(page, { turnover: "1000" });
     },
     pendingKey: "pendingSelfEmploymentPeriodAmendRequest",
     pending: {

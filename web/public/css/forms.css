@@ -825,6 +825,41 @@ details.form-fold > summary > h4.form-fold__title {
   display: none;
 }
 
+/* Read-only figures among fields that the person types: each reads as a figure, and a typed field keeps its frame. */
+.records-fields .input-prefix:has(input[readonly]) .prefix {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.records-fields .input-prefix input[readonly] {
+  background: none;
+  border: 0;
+  cursor: default;
+  color: var(--c-ink);
+}
+
+.records-fields .input-prefix[hidden] {
+  display: none;
+}
+
+#recordsFigures,
+#adjustmentRecords {
+  margin-bottom: var(--space-5);
+}
+
+[data-records-source]:not([hidden]) {
+  margin: var(--space-4) 0 var(--space-5);
+}
+
+/* What a typed field is: a claim, or a figure that the records do not hold. */
+.not-from-records {
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--c-info);
+}
+
 .vat-boxes[data-fill-route="spreadsheet"] .field-source {
   display: block;
 }
@@ -886,9 +921,9 @@ details.form-fold > summary > h4.form-fold__title {
 }
 
 /* ============================================
-   The picture of the VAT workbook's quarter tab under the load button
+   The picture of a workbook's tab under a form's load button
 
-   Two buttons switch between the Self Employed and the Company workbook.
+   A button for each product switches between the workbooks.
    The picture is a button: a press opens the full-size one in a dialog,
    which scrolls sideways on a phone so its labels stay readable. The word
    "Example" heads the picture, inside its frame, so it hides no cell.
@@ -896,6 +931,11 @@ details.form-fold > summary > h4.form-fold__title {
 
 .workbook-picture {
   margin: var(--space-3) 0 0;
+}
+
+/* These forms' card is as wide as the page, and the picture is taller than it is wide. */
+#itsaWorkbookPicture .workbook-picture__frame {
+  max-width: 24rem;
 }
 
 .workbook-picture__switch {
@@ -972,6 +1012,17 @@ details.form-fold > summary > h4.form-fold__title {
   color: var(--c-ink);
 }
 
+/* The heading and the Close button stay on the screen, and a picture taller than it scrolls between them. */
+.workbook-picture__dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.workbook-picture__dialog > :not(.workbook-picture__scroll) {
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
 .workbook-picture__dialog::backdrop {
   background: rgb(0 0 0 / 60%);
 }
@@ -982,7 +1033,8 @@ details.form-fold > summary > h4.form-fold__title {
 }
 
 .workbook-picture__scroll {
-  overflow-x: auto;
+  overflow: auto;
+  min-height: 0;
   margin-bottom: var(--space-3);
 }
 

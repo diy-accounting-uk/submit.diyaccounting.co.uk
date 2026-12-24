@@ -13,28 +13,43 @@ window.CarriedIdentifiers.bind("businessId", document.getElementById("businessId
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 window.CarriedIdentifiers.bind("periodId", document.getElementById("periodId"));
 
+window.selfEmploymentExpenses.mountFields(document.getElementById("expenseFields"));
+
+function isCumulativeYear() {
+  const model = window.itsaSubmissionModel;
+  const taxYear = document.getElementById("taxYear").value.trim();
+  return Boolean(model?.isValidTaxYear(taxYear)) && model.resolveItsaSubmissionModel(taxYear) === "cumulative";
+}
+
+// HMRC names a period by its first and last day, as in 2023-04-06_2023-07-05.
+function periodEnd() {
+  if (isCumulativeYear()) return document.getElementById("periodEndDate").value;
+  return document.getElementById("periodId").value.trim().split("_")[1] ?? "";
+}
+
+// The figures come from the person's records: the card, the read-only fields and where the figures came from.
+const records = import("../../lib/self-employment-records.js").then(({ mountPeriodRecords }) => mountPeriodRecords({ periodEnd }));
+
 // In a cumulative year (2025-26 onwards) there is no periodId to address - the PUT
 // amends the year's one running total - so the field is hidden and not required, the
-// money labels read as totals, and there is a current total worth loading first. Below
-// the boundary every field behaves as it always has.
+// money labels read as totals, the last day the total covers is asked for, and there is
+// a current total to compare the records with. Below the boundary every field behaves as it always has.
 function updateSubmissionModelUI() {
-  const taxYearValue = document.getElementById("taxYear").value.trim();
   const periodIdGroup = document.getElementById("periodIdGroup");
   const periodIdInput = document.getElementById("periodId");
   const cumulativeMoneyNote = document.getElementById("cumulativeMoneyNote");
   const turnoverHint = document.getElementById("turnover-hint");
   const loadCurrentTotalGroup = document.getElementById("loadCurrentTotalGroup");
 
-  const isCumulative =
-    window.itsaSubmissionModel &&
-    window.itsaSubmissionModel.isValidTaxYear(taxYearValue) &&
-    window.itsaSubmissionModel.resolveItsaSubmissionModel(taxYearValue) === "cumulative";
+  const isCumulative = isCumulativeYear();
 
+  document.getElementById("periodEndGroup").style.display = isCumulative ? "block" : "none";
   periodIdGroup.style.display = isCumulative ? "none" : "block";
   periodIdInput.required = !isCumulative;
 
   cumulativeMoneyNote.style.display = isCumulative ? "block" : "none";
-  ["turnover", "otherIncome", "taxTakenOffTradingIncome", "costOfGoods", "otherExpenses"].forEach((fieldId) => {
+  const { EXPENSE_IDS, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
+  ["turnover", "otherIncome", "taxTakenOffTradingIncome", ...EXPENSE_IDS, ...DISALLOWABLE_IDS].forEach((fieldId) => {
     const label = document.querySelector(`label[for="${fieldId}"]`);
     if (!label) return;
     const baseText = label.dataset.baseLabel || label.textContent;
@@ -113,8 +128,8 @@ function handleOAuthCallback() {
   }
 }
 
-// Fetches the cumulative model's single running total for the tax year, the starting
-// point a customer edits to reach the new total, rather than a blank amend form.
+// Fetches the cumulative model's single running total for the tax year, which
+// a customer compares with their records.
 async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
   const params = new URLSearchParams({ nino, businessId, taxYear });
   const govClientHeaders = await getGovClientHeaders();
@@ -149,20 +164,13 @@ async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
   return result;
 }
 
-function applyCurrentTotal(periodSummary) {
-  const income = periodSummary?.periodIncome || {};
-  const expenses = periodSummary?.periodExpenses || {};
-  if (income.turnover !== undefined) document.getElementById("turnover").value = income.turnover;
-  if (income.other !== undefined) document.getElementById("otherIncome").value = income.other;
-  if (income.taxTakenOffTradingIncome !== undefined) {
-    document.getElementById("taxTakenOffTradingIncome").value = income.taxTakenOffTradingIncome;
-  }
-  if (expenses.costOfGoods !== undefined) document.getElementById("costOfGoods").value = expenses.costOfGoods;
-  if (expenses.otherExpenses !== undefined) document.getElementById("otherExpenses").value = expenses.otherExpenses;
+async function applyCurrentTotal(periodSummary) {
+  const { showCurrentTotal } = await import("../../lib/self-employment-records.js");
+  showCurrentTotal(document.getElementById("currentTotal"), periodSummary ?? {});
   showStatus(
     siteText(
-      "itsa-se-amend.current-total-applied",
-      "Loaded the current year-to-date total from HMRC. Edit the figures below to the new total.",
+      "itsa.current-total-shown",
+      "This is the total HMRC has for the year so far. Your records replace it when you file the update.",
     ),
     "info",
   );
@@ -184,7 +192,7 @@ async function continueLoadCurrentTotal() {
     hideStatus();
 
     const result = await fetchCurrentTotal(pendingRequest.nino, pendingRequest.businessId, pendingRequest.taxYear, hmrcGrantId);
-    applyCurrentTotal(result);
+    await applyCurrentTotal(result);
 
     sessionStorage.removeItem("currentActivity");
     sessionStorage.removeItem("pendingSelfEmploymentLoadTotalRequest");
@@ -260,7 +268,7 @@ async function handleLoadCurrentTotal() {
       showLoading();
       hideStatus();
       const result = await fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId);
-      applyCurrentTotal(result);
+      await applyCurrentTotal(result);
     } catch (error) {
       if (window.EntitlementStatus?.isBundleRefusal(error)) {
         window.EntitlementStatus.showPassNeeded("hmrc");
@@ -281,25 +289,24 @@ async function handleLoadCurrentTotal() {
   }
 }
 
-function readAmendData(source) {
-  const periodIncome = {};
-  if (window.parseMoneyInput(source.turnover) !== null) periodIncome.turnover = window.parseMoneyInput(source.turnover);
-  if (window.parseMoneyInput(source.otherIncome) !== null) periodIncome.other = window.parseMoneyInput(source.otherIncome);
-  if (window.parseMoneyInput(source.taxTakenOffTradingIncome) !== null) {
-    periodIncome.taxTakenOffTradingIncome = window.parseMoneyInput(source.taxTakenOffTradingIncome);
-  }
-
-  const periodExpenses = {};
-  if (window.parseMoneyInput(source.costOfGoods) !== null) periodExpenses.costOfGoods = window.parseMoneyInput(source.costOfGoods);
-  if (window.parseMoneyInput(source.otherExpenses) !== null) periodExpenses.otherExpenses = window.parseMoneyInput(source.otherExpenses);
-
+function readAmendData(source, fillSource) {
+  const expenses = window.selfEmploymentExpenses.buildPeriodExpenses((id) => source[id], window.parseMoneyInput);
+  if (expenses.problem) throw new Error(expenses.problem);
+  const taxTakenOffTradingIncome = window.parseMoneyInput(source.taxTakenOffTradingIncome);
   return {
     nino: (source.nino || "").replace(/\s+/g, "").toUpperCase(),
     businessId: (source.businessId || "").trim(),
     taxYear: (source.taxYear || "").trim(),
     periodId: (source.periodId || "").trim() || undefined,
-    periodIncome,
-    periodExpenses,
+    // The corrected running total of a quarter names the period it covers; that of a whole year names none.
+    ...(source.periodEndDate ? { periodStartDate: fillSource?.periodStart, periodEndDate: source.periodEndDate } : {}),
+    periodIncome: {
+      turnover: window.parseMoneyInput(source.turnover) ?? 0,
+      other: window.parseMoneyInput(source.otherIncome) ?? 0,
+      ...(taxTakenOffTradingIncome === null ? {} : { taxTakenOffTradingIncome }),
+    },
+    periodExpenses: expenses.periodExpenses,
+    periodDisallowableExpenses: expenses.periodDisallowableExpenses,
   };
 }
 
@@ -379,7 +386,7 @@ async function continuePeriodAmend() {
       hmrcGrantId,
     );
 
-    await displayResult(result, pendingRequest.amendData);
+    await displayResult(result, pendingRequest.amendData, pendingRequest.fillSource);
     hideStatus();
     window.dispatchEvent(new CustomEvent("bundle-changed"));
 
@@ -423,28 +430,23 @@ async function fileAmendment(event) {
   if (window.formErrors.reportMoneyProblems()) return;
 
   const formData = new FormData(event.target);
-  const amendData = readAmendData({
-    nino: formData.get("nino").replace(/\s+/g, "").toUpperCase(),
-    businessId: formData.get("businessId"),
-    taxYear: formData.get("taxYear"),
-    periodId: formData.get("periodId"),
-    turnover: formData.get("turnover"),
-    otherIncome: formData.get("otherIncome"),
-    taxTakenOffTradingIncome: formData.get("taxTakenOffTradingIncome"),
-    costOfGoods: formData.get("costOfGoods"),
-    otherExpenses: formData.get("otherExpenses"),
-  });
   const testScenario = formData.get("testScenario");
   const runFraudPreventionHeaderValidation = document.getElementById("runFraudPreventionHeaderValidation")?.checked || false;
 
   if (!window.formErrors.requireFields(["nino", "businessId", "taxYear"])) return;
-
-  const isCumulative =
-    window.itsaSubmissionModel &&
-    window.itsaSubmissionModel.isValidTaxYear(amendData.taxYear) &&
-    window.itsaSubmissionModel.resolveItsaSubmissionModel(amendData.taxYear) === "cumulative";
-
-  if (!isCumulative && !window.formErrors.requireFields(["periodId"])) return;
+  if (!isCumulativeYear() && !window.formErrors.requireFields(["periodId"])) return;
+  const { requireFill, fillSource: currentFill } = await records;
+  if (!requireFill()) return;
+  const fillSource = currentFill();
+  let amendData;
+  try {
+    // The field of the other model is out of sight and can hold a value from an earlier choice of year.
+    const { periodId, periodEndDate, ...figures } = Object.fromEntries(formData);
+    amendData = readAmendData({ ...figures, ...(isCumulativeYear() ? { periodEndDate } : { periodId }) }, fillSource);
+  } catch (error) {
+    showStatus(error.message, "error");
+    return;
+  }
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
@@ -463,7 +465,7 @@ async function fileAmendment(event) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
 
       const state = generateRandomState();
-      const requestData = { amendData, testScenario, runFraudPreventionHeaderValidation };
+      const requestData = { amendData, testScenario, runFraudPreventionHeaderValidation, fillSource };
 
       const hmrcAccount = await window.readHmrcAccount();
       const currentActivity = `${location.pathname}`;
@@ -496,7 +498,7 @@ async function fileAmendment(event) {
 
       const result = await amendPeriod(amendData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
 
-      await displayResult(result, amendData);
+      await displayResult(result, amendData, fillSource);
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
     } catch (error) {
@@ -529,14 +531,15 @@ const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
 // The result states what HMRC accepted: the business, the period amended, the figures sent, HMRC's references
 // and the stored receipt. HMRC's cumulative model (2025-26 onwards) amends the year's running total.
-async function displayResult(result, amendData = {}) {
+async function displayResult(result, amendData = {}, fillSource = null) {
   const { renderItsaFilingResult, sumOf } = await import("../../lib/itsa-filing-result.js");
+  const disallowable = sumOf(amendData.periodDisallowableExpenses);
   renderItsaFilingResult(document.getElementById("periodAmendResults"), {
     heading: siteText("itsa.result-period-amended", "Period summary amended"),
     filed: amendData.periodId
       ? siteText("itsa.result-filed-se-amendment", "Self-employment period summary, amended")
       : siteText("itsa.result-filed-year-so-far", "Self-employment figures for the tax year so far"),
-    filing: amendData,
+    filing: { ...amendData, periodStart: amendData.periodStartDate, periodEnd: amendData.periodEndDate },
     result,
     figures: [
       { label: siteText("itsa.result-turnover", "Turnover"), amount: amendData.periodIncome?.turnover },
@@ -544,9 +547,12 @@ async function displayResult(result, amendData = {}) {
       ...(amendData.periodExpenses
         ? [{ label: siteText("itsa.result-expenses", "Expenses"), amount: sumOf(amendData.periodExpenses) }]
         : []),
+      ...(disallowable ? [{ label: siteText("itsa.result-disallowable", "Disallowable expenses"), amount: disallowable }] : []),
     ],
     idReference: { label: siteText("itsa.result-period-id", "HMRC period ID"), value: amendData.periodId },
   });
+  const { showFiledRecords } = await import("../../lib/records-statement.js");
+  await showFiledRecords(document.getElementById("periodAmendResults"), fillSource);
 }
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
@@ -561,6 +567,8 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaSelfEmploymentPeriodAmendForm");
   const resultsContainer = document.getElementById("periodAmendResults");
   form.reset();
+  records.then(({ reset }) => reset());
+  document.getElementById("currentTotal").replaceChildren();
   resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();

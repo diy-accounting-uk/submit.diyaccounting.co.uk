@@ -11,6 +11,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { putRecordsFigures } from "./hmrcFieldTableAssets.js";
 import { fileFromCheckPage } from "./ukPropertyBooks.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
@@ -173,6 +174,7 @@ const FILED_FROM_A_CHECK_PAGE = ["itsaUkPropertyPeriodForm", "itsaUkPropertyPeri
 // Sends the page's form, or presses its button, with no HMRC grant held, so the page starts the HMRC sign-in.
 async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {
   await page.waitForFunction(() => window.formErrors && window.authUrlBuilder && window.hmrcScopeCheck);
+  if (await page.locator("#turnover[readonly]").count()) await putRecordsFigures(page, { turnover: "1000" });
   await page.evaluate(
     ({ formId, buttonId, request }) => {
       window.formErrors.requireFields = () => true;

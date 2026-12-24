@@ -14,6 +14,11 @@ window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
 window.selfEmploymentExpenses.mountFields(document.getElementById("expenseFields"));
 
+// The figures come from the person's records: the card, the read-only fields and where the figures came from.
+const records = import("../../lib/self-employment-records.js").then(({ mountPeriodRecords }) =>
+  mountPeriodRecords({ periodEnd: () => document.getElementById("periodEndDate").value }),
+);
+
 // Global variables
 let searchCriteriaHidden = false;
 
@@ -39,8 +44,8 @@ function updateSubmissionModelUI() {
   periodEndDateInput.required = !isCumulative;
   periodDatesHint.textContent = isCumulative
     ? siteText(
-        "itsa.se-period-dates-hint-cumulative",
-        "Leave both dates blank if this business reports annually. Fill them in only if you are reporting a quarter.",
+        "itsa.se-period-dates-hint-year",
+        "Leave both dates blank if this business reports annually, and the figures are for the whole year. Fill them in only if you are reporting a quarter.",
       )
     : siteText("itsa.se-period-dates-hint", "HMRC identifies this quarter by its start and end date.");
 
@@ -60,11 +65,8 @@ function updateSubmissionModelUI() {
     label.textContent = isCumulative ? siteText("itsa.year-to-date-label", "{label} (year to date)", { label: baseText }) : baseText;
   });
   turnoverHint.textContent = isCumulative
-    ? siteText(
-        "itsa.se-turnover-hint-cumulative",
-        "The total turnover for the tax year so far, up to the period end date above. Enter 0 if none yet.",
-      )
-    : siteText("itsa.se-turnover-hint", "The takings, fees, sales or money earned by the business for this period. Enter 0 if none.");
+    ? siteText("itsa.se-turnover-hint-year-so-far", "The total turnover for the tax year so far, up to the period end date above.")
+    : siteText("itsa.se-turnover-hint-period", "The takings, fees, sales or money earned by the business for this period.");
 
   loadCurrentTotalGroup.style.display = isCumulative ? "block" : "none";
 }
@@ -147,8 +149,8 @@ function handleOAuthCallback() {
   }
 }
 
-// Fetches the cumulative model's single running total for the tax year, the starting
-// point a customer edits to reach the new total, rather than a blank quarter's form.
+// Fetches the cumulative model's single running total for the tax year, which
+// a customer compares with their records.
 async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
   const params = new URLSearchParams({ nino, businessId, taxYear });
   const govClientHeaders = await getGovClientHeaders();
@@ -183,24 +185,14 @@ async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
   return result;
 }
 
-function applyCurrentTotal(periodSummary) {
-  const income = periodSummary?.periodIncome || {};
-  const expenses = periodSummary?.periodExpenses || {};
-  const disallowable = periodSummary?.periodDisallowableExpenses || {};
-  if (income.turnover !== undefined) document.getElementById("turnover").value = income.turnover;
-  if (income.other !== undefined) document.getElementById("otherIncome").value = income.other;
-  if (income.taxTakenOffTradingIncome !== undefined) {
-    document.getElementById("taxTakenOffTradingIncome").value = income.taxTakenOffTradingIncome;
-  }
-  window.selfEmploymentExpenses.EXPENSE_IDS.forEach((id) => {
-    if (expenses[id] !== undefined) document.getElementById(id).value = expenses[id];
-  });
-  window.selfEmploymentExpenses.DISALLOWABLE_IDS.forEach((id) => {
-    if (disallowable[id] !== undefined) document.getElementById(id).value = disallowable[id];
-  });
-  window.selfEmploymentExpenses.revealFilledSections();
+async function applyCurrentTotal(periodSummary) {
+  const { showCurrentTotal } = await import("../../lib/self-employment-records.js");
+  showCurrentTotal(document.getElementById("currentTotal"), periodSummary ?? {});
   showStatus(
-    siteText("itsa.current-total-applied", "Loaded your current year-to-date total from HMRC. Edit the figures below to the new total."),
+    siteText(
+      "itsa.current-total-shown",
+      "This is the total HMRC has for the year so far. Your records replace it when you file the update.",
+    ),
     "info",
   );
 }
@@ -221,7 +213,7 @@ async function continueLoadCurrentTotal() {
     hideStatus();
 
     const result = await fetchCurrentTotal(pendingRequest.nino, pendingRequest.businessId, pendingRequest.taxYear, hmrcGrantId);
-    applyCurrentTotal(result);
+    await applyCurrentTotal(result);
 
     sessionStorage.removeItem("currentActivity");
     sessionStorage.removeItem("pendingSelfEmploymentLoadTotalRequest");
@@ -231,7 +223,7 @@ async function continueLoadCurrentTotal() {
       window.EntitlementStatus.showPassNeeded("hmrc");
     } else if (error.status === 404) {
       showStatus(
-        siteText("itsa.current-total-none", "HMRC has no total on file yet for this tax year. Enter the figures for the year so far."),
+        siteText("itsa.current-total-none-yet", "HMRC has no total on file yet for this tax year. Load your records for the year so far."),
         "info",
       );
     } else if (error.status === 401) {
@@ -300,13 +292,16 @@ async function handleLoadCurrentTotal() {
       showLoading();
       hideStatus();
       const result = await fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId);
-      applyCurrentTotal(result);
+      await applyCurrentTotal(result);
     } catch (error) {
       if (window.EntitlementStatus?.isBundleRefusal(error)) {
         window.EntitlementStatus.showPassNeeded("hmrc");
       } else if (error.status === 404) {
         showStatus(
-          siteText("itsa.current-total-none", "HMRC has no total on file yet for this tax year. Enter the figures for the year so far."),
+          siteText(
+            "itsa.current-total-none-yet",
+            "HMRC has no total on file yet for this tax year. Load your records for the year so far.",
+          ),
           "info",
         );
       } else {
@@ -425,7 +420,7 @@ async function continuePeriodSubmission() {
       hmrcGrantId,
     );
 
-    await displayResult(result, pendingRequest.periodData);
+    await displayResult(result, pendingRequest.periodData, pendingRequest.fillSource);
     hideRequestForm();
     hideStatus();
     window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -504,7 +499,10 @@ async function fileQuarterlyUpdate(event) {
     window.itsaSubmissionModel.isValidTaxYear(periodData.taxYear) &&
     window.itsaSubmissionModel.resolveItsaSubmissionModel(periodData.taxYear) === "cumulative";
 
-  if (!window.formErrors.requireFields(isCumulative ? ["turnover"] : ["periodStartDate", "periodEndDate", "turnover"])) return;
+  if (!isCumulative && !window.formErrors.requireFields(["periodStartDate", "periodEndDate"])) return;
+  const { requireFill, fillSource: currentFill } = await records;
+  if (!requireFill()) return;
+  const fillSource = currentFill();
 
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
@@ -524,7 +522,7 @@ async function fileQuarterlyUpdate(event) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
 
       const state = generateRandomState();
-      const requestData = { periodData, testScenario, runFraudPreventionHeaderValidation };
+      const requestData = { periodData, testScenario, runFraudPreventionHeaderValidation, fillSource };
 
       const hmrcAccount = await window.readHmrcAccount();
       const currentActivity = `${location.pathname}`;
@@ -558,7 +556,7 @@ async function fileQuarterlyUpdate(event) {
 
       const result = await submitPeriod(periodData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId);
 
-      await displayResult(result, periodData);
+      await displayResult(result, periodData, fillSource);
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
@@ -593,7 +591,7 @@ const handleFormSubmission = window.guardOnce(fileQuarterlyUpdate, "submitBtn");
 
 // The result states what HMRC accepted: the period, the business, the figures sent, HMRC's references and
 // the stored receipt. HMRC's cumulative model (2025-26 onwards) answers no period ID.
-async function displayResult(result, periodData = {}) {
+async function displayResult(result, periodData = {}, fillSource = null) {
   const { renderItsaFilingResult, sumOf } = await import("../../lib/itsa-filing-result.js");
   const disallowable = sumOf(periodData.periodDisallowableExpenses);
   renderItsaFilingResult(document.getElementById("selfEmploymentPeriodResults"), {
@@ -614,6 +612,8 @@ async function displayResult(result, periodData = {}) {
     ],
     idReference: { label: siteText("itsa.result-period-id", "HMRC period ID"), value: result?.periodId },
   });
+  const { showFiledRecords } = await import("../../lib/records-statement.js");
+  await showFiledRecords(document.getElementById("selfEmploymentPeriodResults"), fillSource);
 }
 
 document.getElementById("toggleSearchCriteriaBtn")?.addEventListener("click", () => {
@@ -628,6 +628,8 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaSelfEmploymentPeriodForm");
   const resultsContainer = document.getElementById("selfEmploymentPeriodResults");
   form.reset();
+  records.then(({ reset }) => reset());
+  document.getElementById("currentTotal").replaceChildren();
   resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
@@ -653,8 +655,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 console.log("JS block finished loading.");
-
-window.booksImport.mount(document.getElementById("booksImport"), { kind: "itsa-quarterly" });
 
 document.getElementById("addTestDataLink").addEventListener("click", (event) => {
   event.preventDefault();

@@ -1,0 +1,69 @@
+{
+  "product": "itsa-se",
+  "workbook": "Financialaccounts.xlsx",
+  "sheet": "Profit & Loss Account",
+  "files": [
+    "diyaccounting-spreadsheets-itsa-se-profit-and-loss-account-480.webp",
+    "diyaccounting-spreadsheets-itsa-se-profit-and-loss-account-980.webp"
+  ],
+  "quarterly": {
+    "sheet": "Profit & Loss Account",
+    "quarterColumns": [
+      ["C", "D", "E"],
+      ["F", "G", "H"],
+      ["I", "J", "K"],
+      ["L", "M", "N"]
+    ],
+    "rows": {
+      "turnover": [5, 6, 7, 8],
+      "other": [38],
+      "costOfGoods": [14, 16],
+      "paymentsToSubcontractors": [15],
+      "wagesAndStaffCosts": [21],
+      "carVanTravelExpenses": [25, 26],
+      "premisesRunningCosts": [22],
+      "maintenanceCosts": [23],
+      "adminCosts": [24],
+      "advertisingCosts": [27],
+      "interestOnBankOtherLoans": [30],
+      "financeCharges": [31],
+      "irrecoverableDebts": [29],
+      "professionalFees": [28],
+      "depreciation": [33, 34],
+      "otherExpenses": [32],
+      "depreciationDisallowable": [34]
+    }
+  },
+  "annual": [
+    { "box": "49", "field": "allowances.annualInvestmentAllowance", "cell": "SE Full!D139" },
+    { "box": "50", "field": "allowances.capitalAllowanceMainPool | allowances.capitalAllowanceSingleAssetPool", "cell": "SE Full!D144" },
+    {
+      "box": "51",
+      "field": "allowances.capitalAllowanceSpecialRatePool | allowances.capitalAllowanceSingleAssetPool",
+      "cell": "SE Full!D147"
+    },
+    { "box": "52", "field": "allowances.zeroEmissionsGoodsVehicleAllowance", "cell": "SE Full!D150" },
+    { "box": "52.1", "field": "allowances.zeroEmissionsCarAllowance", "cell": "SE Full!D152" },
+    { "box": "53", "field": "allowances.structuredBuildingAllowance", "cell": "SE Full!D156" },
+    { "box": "53.1", "field": "allowances.enhancedStructuredBuildingAllowance", "cell": "SE Full!D160" },
+    { "box": "54", "field": "allowances.enhancedCapitalAllowance | allowances.electricChargePointAllowance", "cell": "SE Full!O139" },
+    {
+      "box": "55",
+      "field": "allowances.enhancedCapitalAllowance | allowances.businessPremisesRenovationAllowance",
+      "cell": "SE Full!O144"
+    },
+    { "box": "56", "field": "allowances.allowanceOnSales", "cell": "SE Full!O149" },
+    { "box": "59", "field": "adjustments.balancingChargeOther | adjustments.balancingChargeBpra", "cell": "SE Full!O160" },
+    { "box": "60", "field": "adjustments.goodsAndServicesOwnUse", "cell": "SE Full!D169" },
+    { "box": "62", "field": "adjustments.includedNonTaxableProfits", "cell": "SE Full!D179" },
+    { "box": "68", "field": "adjustments.basisAdjustment", "cell": "SE Full!D197" },
+    { "box": "69", "field": "adjustments.overlapReliefUsed", "cell": "Business Details!D64" },
+    { "box": "71", "field": "adjustments.accountingAdjustment", "cell": "SE Full!D210" },
+    {
+      "box": "73.3",
+      "field": "adjustments.transitionProfitAmount | adjustments.transitionProfitAccelerationAmount",
+      "cell": "SE Full!D201"
+    },
+    { "box": "75", "field": "adjustments.outstandingBusinessIncome", "cell": "SE Full!O204" }
+  ]
+}

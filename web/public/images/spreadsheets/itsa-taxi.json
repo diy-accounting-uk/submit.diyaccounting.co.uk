@@ -1,0 +1,32 @@
+{
+  "product": "itsa-taxi",
+  "workbook": "GB_Accounts_Taxi_Driver.xlsx",
+  "sheet": "Profit & Loss Acc",
+  "files": [
+    "diyaccounting-spreadsheets-itsa-taxi-profit-and-loss-acc-480.webp",
+    "diyaccounting-spreadsheets-itsa-taxi-profit-and-loss-acc-980.webp"
+  ],
+  "quarterly": {
+    "sheet": "Profit & Loss Acc",
+    "fields": [
+      { "field": "periodIncome.turnover", "cells": ["B5"] },
+      { "field": "periodExpenses.carVanTravelExpenses", "cells": ["B6", "B7", "B8", "B9", "B11"] },
+      { "field": "periodExpenses.wagesAndStaffCosts", "cells": ["B14"] },
+      { "field": "periodExpenses.premisesRunningCosts", "cells": ["B15"] },
+      { "field": "periodExpenses.adminCosts", "cells": ["B16"] },
+      { "field": "periodExpenses.advertisingCosts", "cells": ["B17"] },
+      { "field": "periodExpenses.professionalFees", "cells": ["B18"] },
+      { "field": "periodExpenses.interestOnBankOtherLoans", "cells": ["B19"] },
+      { "field": "periodExpenses.financeCharges", "cells": ["B20"] },
+      { "field": "periodExpenses.otherExpenses", "cells": ["B21"] }
+    ]
+  },
+  "annual": [
+    { "box": "23", "field": "allowances.annualInvestmentAllowance", "cell": "SE Short!D80" },
+    { "box": "24", "field": "allowances.enhancedCapitalAllowance", "cell": "SE Short!D85" },
+    { "box": "25", "field": "allowances.capitalAllowanceMainPool", "cell": "SE Short!O80", "part": "less its special rate part" },
+    { "box": "25", "field": "allowances.capitalAllowanceSpecialRatePool", "cell": null, "part": "the special rate part of SE Short!O80" },
+    { "box": "26", "field": "adjustments.balancingChargeOther", "cell": "SE Short!O85" },
+    { "box": "30", "field": "adjustments.outstandingBusinessIncome", "cell": "SE Short!O99" }
+  ]
+}

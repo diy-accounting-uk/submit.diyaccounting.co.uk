@@ -19,6 +19,7 @@ const CONTENT_TYPES = {
   ".txt": "text/plain",
   ".json": "application/json",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
 };

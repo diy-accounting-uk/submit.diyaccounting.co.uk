@@ -150,8 +150,7 @@
   }
 
   function parseQuarterlyHandoff(period, figures) {
-    const { ITEMISED_FIELDS } = window.selfEmploymentExpenses;
-    const itemisedIds = ITEMISED_FIELDS.map((field) => field.id);
+    const { EXPENSE_IDS } = window.selfEmploymentExpenses;
     if (!isPlainObject(figures)) throw new HandoffProblem("the quarterly figures are missing");
     return {
       period: {
@@ -161,7 +160,7 @@
       },
       figures: {
         periodIncome: requireFigures(figures.periodIncome, "the income figures", (name) => name === "turnover" || name === "other"),
-        periodExpenses: requireFigures(figures.periodExpenses, "the expense figures", (name) => itemisedIds.includes(name)),
+        periodExpenses: requireFigures(figures.periodExpenses, "the expense figures", (name) => EXPENSE_IDS.includes(name)),
         periodDisallowableExpenses: requireFigures(figures.periodDisallowableExpenses ?? {}, "the disallowable expense figures", (name) =>
           /^[a-z][A-Za-z]*Disallowable$/.test(name),
         ),

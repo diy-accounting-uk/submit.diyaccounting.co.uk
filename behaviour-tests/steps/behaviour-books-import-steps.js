@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, expect } from "@playwright/test";
-import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
+import { loadDiyaGlData, parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { takeScreenshot, timestamp } from "../helpers/behaviour-helpers.js";
 
@@ -23,6 +23,24 @@ export function writeFixtureBookFile(fixtureName, outputDirectory, { vatNumber }
   if (vatNumber) book.entityInformation["diya-gl:vatNumber"] = vatNumber;
   fs.mkdirSync(outputDirectory, { recursive: true });
   const bookFile = path.join(outputDirectory, `${fixtureName}.json`);
+  fs.writeFileSync(bookFile, writeBookJson(book, lines), "utf8");
+  return bookFile;
+}
+
+/**
+ * Write the sole trader's fixture book for a tax year such as "2024-25": the same sales and purchases on the same days
+ * of that year. Returns the file's path.
+ */
+export function writeSelfEmploymentBookFile(taxYear, outputDirectory) {
+  const fixture = path.join(fixturesDirectory, "brickwork-pro-se-vat");
+  const [start, fixtureStart] = [Number(taxYear.slice(0, 4)), 2025];
+  const inYear = (name) =>
+    fs
+      .readFileSync(path.join(fixture, name), "utf8")
+      .replace(/\b(20\d\d)(-\d\d-\d\d)/g, (_, year, day) => `${Number(year) + start - fixtureStart}${day}`);
+  const { book, lines } = parseDiyaGlData(inYear("book.toml"), inYear("lines.jsonl"));
+  fs.mkdirSync(outputDirectory, { recursive: true });
+  const bookFile = path.join(outputDirectory, `brickwork-pro-se-${taxYear}.json`);
   fs.writeFileSync(bookFile, writeBookJson(book, lines), "utf8");
   return bookFile;
 }

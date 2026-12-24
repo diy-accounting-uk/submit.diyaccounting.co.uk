@@ -291,7 +291,7 @@ test.describe("a sample DIYA-GL book chosen or dropped on the card", () => {
         await expect(page.locator("#turnover")).not.toHaveValue("0");
       } else {
         await expect(page.locator("#booksImportStatus")).toHaveText(sampleRefusalFor("priya.diya-gl.zip"));
-        await expect(page.locator("#turnover")).toHaveValue("0");
+        await expect(page.locator("#turnover")).toHaveValue("");
       }
       await page.close();
     }
@@ -353,6 +353,8 @@ test.describe("a sample DIYA-GL book on the company forms and from Google Drive"
   });
 });
 
+const penceText = (amount) => amount.toLocaleString("en-GB", { minimumFractionDigits: 2 });
+
 test.describe("books import on the ITSA quarterly update page", () => {
   test("fills the period summary, itemised expenses included, for the period end on the form", async ({ page }) => {
     await openPage(page, QUARTERLY_URL);
@@ -367,15 +369,15 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await expect(page.locator("#booksImportStatus")).not.toContainText("The form has no field");
     await expect(page.locator("#booksImportStatus")).not.toContainText("Disallowable");
     await expect(page.locator("#booksImportStatus")).not.toContainText("adminCosts");
-    await expect(page.locator("#depreciationDisallowable")).toHaveValue("300");
+    await expect(page.locator("#depreciationDisallowable")).toHaveValue("300.00");
     await expect(page.locator("#adminCostsDisallowable")).toHaveValue("");
-    await expect(page.locator("#depreciation")).toHaveValue("300");
-    await expect(page.locator("#adminCosts")).toHaveValue("360");
+    await expect(page.locator("#depreciation")).toHaveValue("300.00");
+    await expect(page.locator("#adminCosts")).toHaveValue("360.00");
     await expect(page.locator("#consolidatedExpenses")).toHaveValue("");
-    await expect(page.locator("#turnover")).toHaveValue("28050");
-    await expect(page.locator("#otherIncome")).toHaveValue("0");
-    await expect(page.locator("#costOfGoods")).toHaveValue("6825");
-    await expect(page.locator("#otherExpenses")).toHaveValue("1800");
+    await expect(page.locator("#turnover")).toHaveValue("28,050.00");
+    await expect(page.locator("#otherIncome")).toHaveValue("0.00");
+    await expect(page.locator("#costOfGoods")).toHaveValue("6,825.00");
+    await expect(page.locator("#otherExpenses")).toHaveValue("1,800.00");
     await expect(page.locator("#periodStartDate")).toHaveValue("2025-04-06");
   });
 
@@ -399,12 +401,9 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await expect(page.locator("#booksImportStatus")).toContainText(`Filled ${expected} figure`);
     for (const { id } of await page.evaluate(() => window.selfEmploymentExpenses.ITEMISED_FIELDS)) {
       const figure = period.periodExpenses[id];
-      await expect(page.locator(`#${id}`), id).toHaveValue(typeof figure === "number" && figure !== 0 ? String(figure) : "");
+      await expect(page.locator(`#${id}`), id).toHaveValue(typeof figure === "number" && figure !== 0 ? penceText(figure) : "");
     }
     await expect(page.locator("#disallowableExpenses")).toBeHidden();
-
-    await page.locator("#adminCosts").fill("12");
-    await expect(page.locator("#disallowableExpenses")).toBeVisible();
   });
 
   test("the period body carries the itemised expenses, or the total alone, never both", async ({ page }) => {
@@ -412,7 +411,7 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await page.locator("#taxYear").selectOption("2025-26");
     await page.locator("#periodEndDate").fill("2025-07-05");
     await chooseFile(page, "brickwork-se.diya-gl.zip", await zippedBook("brickwork-pro-se-vat"));
-    await expect(page.locator("#adminCosts")).toHaveValue("360");
+    await expect(page.locator("#adminCosts")).toHaveValue("360.00");
 
     const itemised = await page.evaluate(() =>
       readPeriodData(Object.fromEntries([...document.querySelectorAll("input")].map((i) => [i.id, i.value]))),
@@ -464,7 +463,7 @@ test.describe("books import on the ITSA quarterly update page", () => {
 
     await expect(page.locator("#booksImportStatus")).toContainText("No period in brickwork-se.diya-gl.zip ends on 31 August 2025.");
     await expect(page.locator("#booksImportStatus")).toContainText("5 July 2025, 5 October 2025, 5 January 2026");
-    await expect(page.locator("#turnover")).toHaveValue("0");
+    await expect(page.locator("#turnover")).toHaveValue("");
   });
 
   test("a book for another tax year than the form is refused", async ({ page }) => {
@@ -477,7 +476,7 @@ test.describe("books import on the ITSA quarterly update page", () => {
     await expect(page.locator("#booksImportStatus")).toHaveText(
       "brickwork-se.diya-gl.zip is for 2025-26; this form is for 2024-25. Nothing filled.",
     );
-    await expect(page.locator("#turnover")).toHaveValue("0");
+    await expect(page.locator("#turnover")).toHaveValue("");
   });
 });
 
@@ -498,7 +497,7 @@ test.describe("books import on the ITSA annual submission page", () => {
 
     await expect(page.locator("#booksImportStatus")).toContainText("from brickwork-se.diya-gl.zip for 2025-26.");
     await expect(page.locator("#allowanceTypeItemised")).toBeChecked();
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12000");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12,000.00");
     await expect(page.locator("#annualInvestmentAllowance")).toBeEnabled();
   });
 
@@ -508,9 +507,9 @@ test.describe("books import on the ITSA annual submission page", () => {
     await chooseFile(page, "brickwork-se.diya-gl.zip", await zippedBook("brickwork-pro-se-vat"));
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "brickwork-se.diya-gl.zip is for 2025-26; this form is for 2024-25. Nothing imported.",
+      "brickwork-se.diya-gl.zip is for 2025-26; this form is for 2024-25. Nothing filled.",
     );
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("0");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("");
   });
 
   test("a company book is named as the wrong kind of book", async ({ page }) => {
@@ -519,7 +518,7 @@ test.describe("books import on the ITSA annual submission page", () => {
     await chooseFile(page, "company.diya-gl.zip", await zippedBook("brickwork-pro-ltd-vat"));
 
     await expect(page.locator("#booksImportStatus")).toContainText("Could not import company.diya-gl.zip:");
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("0");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("");
   });
 });
 
@@ -712,10 +711,10 @@ test.describe("books import fills equal the derivations run on the same book", (
     await chooseFile(page, filename, Buffer.from(zip));
 
     await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 120000 });
-    await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
-    await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
+    await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
+    await expect(page.locator("#otherIncome")).toHaveValue(penceText(period.periodIncome.other ?? 0));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
@@ -732,10 +731,10 @@ test.describe("books import fills equal the derivations run on the same book", (
     await chooseFile(page, "brickwork-se.diya-gl.zip", bytes);
 
     await expect(page.locator("#booksImportStatus")).toContainText("Filled");
-    await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
-    await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
+    await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
+    await expect(page.locator("#otherIncome")).toHaveValue(penceText(period.periodIncome.other ?? 0));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
@@ -754,10 +753,10 @@ test.describe("books import fills equal the derivations run on the same book", (
     await chooseFile(page, "taxi-driver.xlsx", workbook, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
     await expect(page.locator("#booksImportStatus")).toContainText("Filled");
-    await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
-    await expect(page.locator("#otherIncome")).toHaveValue(String(period.periodIncome.other ?? 0));
+    await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
+    await expect(page.locator("#otherIncome")).toHaveValue(penceText(period.periodIncome.other ?? 0));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
   });
@@ -773,7 +772,7 @@ test.describe("books import fills equal the derivations run on the same book", (
     await expect(page.locator("#booksImportStatus")).toHaveText(
       "taxi-driver.xlsx is for 2026-27; this form is for 2025-26. Nothing filled.",
     );
-    await expect(page.locator("#turnover")).toHaveValue("0");
+    await expect(page.locator("#turnover")).toHaveValue("");
   });
 });
 
@@ -884,16 +883,16 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
     await expect(page.locator("#taxYear")).toHaveValue(handoff.period.taxYear);
     await expect(page.locator("#periodStartDate")).toHaveValue(period.periodDates.periodStartDate);
     await expect(page.locator("#periodEndDate")).toHaveValue("2025-07-05");
-    await expect(page.locator("#turnover")).toHaveValue(String(period.periodIncome.turnover));
+    await expect(page.locator("#turnover")).toHaveValue(penceText(period.periodIncome.turnover));
     for (const [name, figure] of Object.entries(period.periodExpenses)) {
-      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : String(figure));
+      await expect(page.locator(`#${name}`)).toHaveValue(figure === 0 ? "" : penceText(figure));
     }
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
     expect(await page.evaluate(() => location.hash)).toBe("");
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("#booksImportStatus")).toHaveText("");
-    await expect(page.locator("#turnover")).toHaveValue("0");
+    await expect(page.locator("#turnover")).toHaveValue("");
   });
 
   test("a fragment carrying a figure that is not a number is refused and nothing fills", async ({ page }) => {
@@ -969,8 +968,8 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
       window.booksImport.applyPendingHandoff();
     });
 
-    await expect(page.locator("#booksImportStatus")).toContainText("Imported 1 figure from brickwork-se.diya-gl.zip for 2025-26.");
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12000");
+    await expect(page.locator("#booksImportStatus")).toContainText("Filled 1 figure from brickwork-se.diya-gl.zip for 2025-26.");
+    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("12,000.00");
     expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
   });
 });

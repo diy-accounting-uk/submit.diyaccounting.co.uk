@@ -27,7 +27,7 @@ describe("books-bundle.js", () => {
     expect(bundle.reportOfBook(book, [], product).values.length).toBeGreaterThan(0);
   });
 
-  it("exposes the book reader, the register book builder, the book writers and the report builder, the seven filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
+  it("exposes the book reader, the register book builder, the book writers and the report builder, the seven filing derivations, the self-employment adjustments, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
       "PROPERTY_ACCOUNT_WELSH_NAMES",
@@ -60,6 +60,7 @@ describe("books-bundle.js", () => {
       "readWorkbookCells",
       "reportOfBook",
       "section455RateChangeDate",
+      "selfEmploymentAdjustmentsFromBook",
       "smallCompanyAccountsFromBook",
       "splitLongPeriodFigures",
       "stampBook",

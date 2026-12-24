@@ -211,7 +211,7 @@ function spreadsheetProductOf({ flatRate, kind, book }) {
 }
 
 /** Where a fill from a book came from: the route, the file, its SHA-256, the engine version, the period and the book kept. */
-export function bookFillSource({ bundle, source, fileName, fileSha256 }, { periodStart, periodEnd }, bookId) {
+export function bookFillSource({ bundle, source, fileName, fileSha256 }, { periodStart, periodEnd } = {}, bookId) {
   return withoutEmptyFields({
     route: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? "spreadsheet" : "diya-gl-book",
     fileName,
@@ -222,6 +222,13 @@ export function bookFillSource({ bundle, source, fileName, fileSha256 }, { perio
     bookId,
     product: BOOK_PRODUCTS.includes(source.product) ? source.product : undefined,
   });
+}
+
+/** Keeps the book a hand-off carries, and answers its fields that are valid with the id it is kept under. */
+export async function keepHandedBook(carried) {
+  const { bookId, product, book } = await validBookFields(carried);
+  const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
+  return { bookId: keptBookId, product, book };
 }
 
 /**

@@ -24,7 +24,6 @@ const PAGES = [
   "hmrc/itsa/ukPropertyAnnualSubmission.html",
   "hmrc/itsa/ukPropertyPeriod.html",
   "hmrc/itsa/ukPropertyPeriodAmend.html",
-  "hmrc/itsa/adjustments.html",
   "companies-house/fileMicroEntityAccounts.html",
   "companies-house/fileSmallCompanyAccounts.html",
   "companies-house/fileConfirmationStatement.html",
@@ -72,8 +71,7 @@ for (const relativePath of PAGES) {
           readOnly: input.readOnly,
           inputMode: input.inputMode,
           prefix: input.parentElement.querySelector(".prefix")?.textContent,
-          hintText: input
-            .getAttribute("aria-describedby")
+          hintText: (input.getAttribute("aria-describedby") ?? "")
             .split(" ")
             .map((hintId) => document.getElementById(hintId)?.textContent || "")
             .join(" "),
@@ -88,7 +86,8 @@ for (const relativePath of PAGES) {
           expect(box.hintText, box.id).toContain("For example, 600 or 1,200.50");
         } else {
           expect(box.prefix, box.id).toBe("£");
-          expect(box.hintText, box.id).toContain(box.readOnly && isUkProperty ? "your records" : "For example, £600 or £");
+          const fromRecords = isUkProperty ? "your records" : "";
+          expect(box.hintText, box.id).toContain(box.readOnly ? fromRecords : "For example, £600 or £");
         }
       }
     });

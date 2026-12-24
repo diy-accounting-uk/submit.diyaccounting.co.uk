@@ -18,6 +18,7 @@ import {
   serveItsaPageScripts,
   serveMoneyInput,
   serveSiteStyles,
+  putRecordsFigures,
 } from "./hmrcFieldTableAssets.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -137,6 +138,12 @@ test.describe("the self-employment quarterly update", () => {
     await expect(note.locator("a")).toHaveText("SA103F notes");
     await expect(page.locator("#turnover")).toHaveAttribute("aria-describedby", /turnover-field-hint/);
 
+    // The cells are those of the Self Employed package, so they show after a fill from it.
+    await page.evaluate(() => {
+      const section = document.getElementById("recordsFigures");
+      section.dataset.fillRoute = "spreadsheet";
+      section.querySelector("[data-records-figures]").hidden = false;
+    });
     const disclosure = page.locator("#turnover-field-source");
     await disclosure.locator("summary").click();
     await expect(disclosure).toContainText("Financialaccounts.xlsx");
@@ -156,7 +163,7 @@ test.describe("the self-employment quarterly update", () => {
       await page.fill("#periodStartDate", "2024-04-06");
       await page.fill("#periodEndDate", "2024-07-05");
     }
-    await page.fill("#turnover", "1000");
+    await putRecordsFigures(page, { turnover: "1000" });
     await page.click("#submitBtn");
 
     const panel = page.locator("#failureDetail");

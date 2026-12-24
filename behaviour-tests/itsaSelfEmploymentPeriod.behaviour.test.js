@@ -290,7 +290,6 @@ test("Click through: File an ITSA Quarterly Update with HMRC", async ({ page }, 
       taxYear: "2024-25",
       periodStartDate: "2024-04-06",
       periodEndDate: "2024-07-05",
-      turnover: 1000,
       runFraudPreventionHeaderValidation,
     },
     screenshotPath,
@@ -317,7 +316,6 @@ test("Click through: File an ITSA Quarterly Update with HMRC", async ({ page }, 
       taxYear: "2023-24",
       periodStartDate: "2023-04-06",
       periodEndDate: "2023-07-05",
-      turnover: 500,
       testScenario: "OVERLAPPING_PERIOD",
     });
     await requestAndVerifyPeriodFiling(page, {
@@ -326,7 +324,6 @@ test("Click through: File an ITSA Quarterly Update with HMRC", async ({ page }, 
       taxYear: "2023-24",
       periodStartDate: "2023-04-06",
       periodEndDate: "2023-07-05",
-      turnover: 500,
       testScenario: "NOT_FOUND",
     });
 
@@ -340,7 +337,6 @@ test("Click through: File an ITSA Quarterly Update with HMRC", async ({ page }, 
         taxYear: "2023-24",
         periodStartDate: "2023-04-06",
         periodEndDate: "2023-07-05",
-        turnover: 500,
         testScenario: "SUBMIT_API_HTTP_500",
       });
       await requestAndVerifyPeriodFiling(page, {
@@ -349,7 +345,6 @@ test("Click through: File an ITSA Quarterly Update with HMRC", async ({ page }, 
         taxYear: "2023-24",
         periodStartDate: "2023-04-06",
         periodEndDate: "2023-07-05",
-        turnover: 500,
         testScenario: "SUBMIT_HMRC_API_HTTP_500",
       });
     }
@@ -568,10 +563,10 @@ test("Click through: File an ITSA Quarterly Update filled from a dropped book", 
 
   await expect(page.locator("#taxYear")).toHaveValue("2025-26");
   await expect(page.locator("#periodStartDate")).toHaveValue("2025-04-06");
-  await expect(page.locator("#turnover")).toHaveValue("55950");
-  await expect(page.locator("#otherIncome")).toHaveValue("0");
-  await expect(page.locator("#costOfGoods")).toHaveValue("12450");
-  await expect(page.locator("#otherExpenses")).toHaveValue("1800");
+  await expect(page.locator("#turnover")).toHaveValue("55,950.00");
+  await expect(page.locator("#otherIncome")).toHaveValue("0.00");
+  await expect(page.locator("#costOfGoods")).toHaveValue("12,450.00");
+  await expect(page.locator("#otherExpenses")).toHaveValue("1,800.00");
 
   await submitItsaSelfEmploymentPeriodForm(page, screenshotPath);
   await completeHmrcReauthIfPresented(page, testUsername, testPassword, screenshotPath);

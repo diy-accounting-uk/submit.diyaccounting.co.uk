@@ -268,6 +268,47 @@ export async function serveFilingResultPanel(page) {
   await serveFile(page, "**/lib/itsa-filing-result.js", "lib/itsa-filing-result.js", "application/javascript");
 }
 
+// The figures from the person's records on a self-employment form, with a card that reads no file. A test that serves the
+// real widgets/books-import.js after this gets the real card.
+async function serveRecordsStatement(page) {
+  for (const name of [
+    "records-statement",
+    "self-employment-records",
+    "vat-statement",
+    "vat-whole-period",
+    "vat-return-record",
+    "vat-box-labels",
+    "book-store",
+    "diya-gl-link",
+    "diya-gl-site",
+    "diya-gl-book-name",
+    "long-date",
+  ]) {
+    await serveFile(page, `**/lib/${name}.js`, `lib/${name}.js`, "application/javascript");
+  }
+  await page.route("**/widgets/books-import.js", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/javascript",
+      // An element with the id booksImport is window.booksImport until a script sets it.
+      body: `if (typeof window.booksImport?.mount !== "function") {
+        window.booksImport = { mount: () => {}, applyPendingHandoff: () => {} };
+      }`,
+    }),
+  );
+}
+
+// Puts figures in the read-only fields of a self-employment form, as a fill from the person's records does.
+export async function putRecordsFigures(page, figures) {
+  await page.evaluate((values) => {
+    for (const [id, value] of Object.entries(values)) {
+      const field = document.getElementById(id);
+      if (!field.readOnly) throw new Error(`${id} does not fill from records`);
+      field.value = value;
+    }
+  }, figures);
+}
+
 export async function serveItsaPageScripts(page) {
   await page.route("**/lib/hmrc-scope-check.js", async (route) => {
     await route.fulfill({
@@ -302,6 +343,7 @@ export async function serveItsaPageScripts(page) {
   await serveFile(page, "**/lib/foreign-property-names.js", "lib/foreign-property-names.js", "application/javascript");
   await serveFile(page, "**/lib/itsa-submission-record.js", "lib/itsa-submission-record.js", "application/javascript");
   await serveFilingResultPanel(page);
+  await serveRecordsStatement(page);
   await serveSelfEmploymentExpenses(page);
   await serveUkPropertyPeriodFields(page);
   await serveItsaSubmissionModel(page);

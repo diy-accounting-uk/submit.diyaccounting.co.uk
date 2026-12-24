@@ -6923,14 +6923,6 @@ cy = '''Swm (£)'''
 hash = "f80209ded72a"
 cy = '''Cyfanswm y treuliau (yn lle eu rhestru)'''
 
-[strings."itsa.se-total-expenses-hint"]
-hash = "0e8ebf609acd"
-cy = '''Gadewch yn wag os ydych yn rhestru’r treuliau isod. Ni ellir ei ddefnyddio gyda’r treuliau wedi’u rhestru.'''
-
-[strings."itsa.money-example-hint"]
-hash = "e0284b98c31d"
-cy = '''Er enghraifft, £600 neu £193.54. Mae’r symiau mewn punnoedd a cheiniogau.'''
-
 [strings."itsa.se-itemised-expenses"]
 hash = "70db0237735c"
 cy = '''Treuliau wedi’u rhestru'''
@@ -6942,10 +6934,6 @@ cy = '''Mae cost nwyddau a threuliau eraill yn cael eu hanfon hyd yn oed pan fyd
 [strings."itsa.se-disallowable-expenses"]
 hash = "b64ccc09c2ad"
 cy = '''Treuliau nas caniateir'''
-
-[strings."itsa.se-disallowable-hint"]
-hash = "ec57a79423d0"
-cy = '''Y rhan o bob traul wedi’i rhestru na ellir ei hawlio ar gyfer treth. Gadewch yn wag os nad oes un. Ni ellir ei ddefnyddio gyda chyfanswm y treuliau.'''
 
 [strings."itsa-dashboard.title"]
 hash = "ad4cd7623037"
@@ -7515,10 +7503,6 @@ cy = '''Y flwyddyn dreth y mae’r cyfnod hwn yn perthyn iddi.'''
 hash = "63f8c015ac33"
 cy = '''Llwytho’r cyfanswm presennol gan CThEF'''
 
-[strings."itsa-se-period.this-tax-year-reports-one-running-e3bbb1"]
-hash = "e3bbb1bfa6de"
-cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Llwythwch yr hyn sydd gan CThEF yn barod cyn ei olygu i’r cyfanswm newydd.'''
-
 [strings."itsa-se-period.hmrc-identifies-this-quarter-by-its-c9048b"]
 hash = "c9048be1ae27"
 cy = '''Mae CThEF yn adnabod y chwarter hwn yn ôl ei ddyddiad dechrau a’i ddyddiad gorffen.'''
@@ -7538,10 +7522,6 @@ cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am gyfanswm parhaus. Mae pob f
 [strings."itsa-se-period.turnover-8ecaf1"]
 hash = "8ecaf1d78b2e"
 cy = '''Trosiant'''
-
-[strings."itsa-se-period.the-takings-fees-sales-or-money-796061"]
-hash = "796061870142"
-cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn. Nodwch 0 os nad oes dim.'''
 
 [strings."itsa-se-period.for-example-600-or-193-54-59a197"]
 hash = "59a197f1c475"
@@ -7823,10 +7803,6 @@ cy = '''Caiff ei lenwi pan fyddwch yn dewis cyfnod ar y dudalen Crynodebau o gyf
 hash = "63f8c015ac33"
 cy = '''Llwytho’r cyfanswm presennol gan CThEF'''
 
-[strings."itsa-se-amend.this-tax-year-reports-one-running-1d31a0"]
-hash = "1d31a090e370"
-cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na set o gyflwyniadau i’w diwygio. Llwythwch ef cyn ei olygu i’r cyfanswm newydd.'''
-
 [strings."itsa-se-amend.this-tax-year-reports-a-running-b58cda"]
 hash = "b58cdaeaed3c"
 cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am gyfanswm parhaus. Mae pob ffigur isod yn gyfanswm wedi’i gywiro ar gyfer y flwyddyn hyd yma, nid y chwarter hwn yn unig.'''
@@ -7854,14 +7830,6 @@ cy = '''Treth a ddidynnwyd o incwm masnachu'''
 [strings."itsa-se-amend.tax-already-deducted-from-your-trading-559a47"]
 hash = "559a479790f2"
 cy = '''Treth a ddidynnwyd eisoes o’ch incwm masnachu cyn i chi gael eich talu, er enghraifft o dan Gynllun y Diwydiant Adeiladu. Gadewch yn wag os nad oes dim.'''
-
-[strings."itsa-se-amend.cost-of-goods-762f53"]
-hash = "762f53d2fe02"
-cy = '''Cost nwyddau'''
-
-[strings."itsa-se-amend.other-expenses-5caefb"]
-hash = "5caefbb86afb"
-cy = '''Treuliau eraill'''
 
 [strings."itsa-se-amend.test-scenario-developer-sandbox-only-966c72"]
 hash = "966c7252e138"
@@ -7950,10 +7918,6 @@ cy = '''Llwytho’r cyflwyniad blynyddol'''
 [strings."itsa-annual.adjustments-d4c74a"]
 hash = "d4c74ac02d25"
 cy = '''Addasiadau'''
-
-[strings."itsa-annual.enter-only-the-figures-that-apply-75e6ae"]
-hash = "75e6ae698ef8"
-cy = '''Nodwch y ffigurau sy’n berthnasol yn unig. Gadewch faes ar 0 i’w adael allan o’r hyn a anfonir i CThEF.'''
 
 [strings."itsa-annual.included-non-taxable-profits-bb5638"]
 hash = "bb5638cffe00"
@@ -8119,10 +8083,6 @@ cy = '''Methwyd â llwytho’r cyflwyniad blynyddol: {reason}'''
 hash = "4887fa629e33"
 cy = '''Methwyd â chadw’r cyflwyniad blynyddol: {reason}'''
 
-[strings."itsa.se-period-dates-hint-cumulative"]
-hash = "c9a6e6cffed4"
-cy = '''Gadewch y ddau ddyddiad yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn. Llenwch nhw dim ond os ydych yn rhoi gwybod am chwarter.'''
-
 [strings."itsa.se-period-dates-hint"]
 hash = "c9048be1ae27"
 cy = '''Mae CThEF yn adnabod y chwarter hwn yn ôl ei ddyddiad dechrau a’i ddyddiad gorffen.'''
@@ -8130,14 +8090,6 @@ cy = '''Mae CThEF yn adnabod y chwarter hwn yn ôl ei ddyddiad dechrau a’i ddy
 [strings."itsa.year-to-date-label"]
 hash = "77de5c2db347"
 cy = '''{label} (y flwyddyn hyd yma)'''
-
-[strings."itsa.se-turnover-hint-cumulative"]
-hash = "4d89c98002c1"
-cy = '''Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod. Nodwch 0 os nad oes dim eto.'''
-
-[strings."itsa.se-turnover-hint"]
-hash = "796061870142"
-cy = '''Yr enillion, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn. Nodwch 0 os nad oes dim.'''
 
 [strings."itsa.current-total-loaded"]
 hash = "e5e2dc686ab0"
@@ -8150,14 +8102,6 @@ cy = '''Methwyd â llwytho’r cyfanswm presennol.'''
 [strings."itsa.current-total-failed-fallback"]
 hash = "8086896c0e68"
 cy = '''Methwyd â llwytho’r cyfanswm presennol'''
-
-[strings."itsa.current-total-applied"]
-hash = "11e9f98722ca"
-cy = '''Mae’ch cyfanswm presennol ar gyfer y flwyddyn hyd yma wedi’i lwytho gan CThEF. Golygwch y ffigurau isod i’r cyfanswm newydd.'''
-
-[strings."itsa.current-total-none"]
-hash = "edc9cdece2f7"
-cy = '''Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon. Nodwch y ffigurau ar gyfer y flwyddyn hyd yma.'''
 
 [strings."itsa.current-total-token-expired"]
 hash = "f5b7a713a77a"
@@ -8190,10 +8134,6 @@ cy = '''Cyfanswm y trosiant wedi’i gywiro ar gyfer y flwyddyn dreth hyd yma.''
 [strings."itsa-se-amend.turnover-hint"]
 hash = "fafaaffb980a"
 cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian wedi’u cywiro a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
-
-[strings."itsa-se-amend.current-total-applied"]
-hash = "484a58c6f477"
-cy = '''Mae’r cyfanswm presennol ar gyfer y flwyddyn hyd yma wedi’i lwytho gan CThEF. Golygwch y ffigurau isod i’r cyfanswm newydd.'''
 
 [strings."itsa-se-amend.current-total-none"]
 hash = "6991f93565c5"
@@ -10258,22 +10198,6 @@ cy = '''Crynodeb diwedd blwyddyn'''
 [strings."itsa-adjustments.submit-an-adjustment-16f39a"]
 hash = "16f39a8b98f6"
 cy = '''Cyflwyno addasiad'''
-
-[strings."itsa-adjustments.change-a-figure-if-hmrc-s-c3ca5d"]
-hash = "c3ca5dd86e51"
-cy = '''Newidiwch ffigur os yw cyfrifiad CThEF yn anghywir, neu cadarnhewch nad oes angen newid.'''
-
-[strings."itsa-adjustments.turnover-8ecaf1"]
-hash = "8ecaf1d78b2e"
-cy = '''Trosiant'''
-
-[strings."itsa-adjustments.for-example-600-or-193-54-59a197"]
-hash = "59a197f1c475"
-cy = '''Er enghraifft, £600 neu £193.54'''
-
-[strings."itsa-adjustments.cost-of-goods-762f53"]
-hash = "762f53d2fe02"
-cy = '''Cost nwyddau'''
 
 [strings."itsa-adjustments.submit-adjustment-22f47f"]
 hash = "22f47f24d536"
@@ -37083,10 +37007,6 @@ cy = '''ID y busnes'''
 hash = "f990ee47a7c6"
 cy = '''Addasiad wedi’i gyflwyno'''
 
-[strings."itsa.result-cost-of-goods"]
-hash = "762f53d2fe02"
-cy = '''Cost nwyddau'''
-
 [strings."itsa-cis.result-filed-unnamed"]
 hash = "fb4c69e2680c"
 cy = '''Didyniadau CIS'''
@@ -38673,6 +38593,238 @@ cy = '''Mae eich atebion yn ôl. Gwiriwch nhw, ticiwch bob datganiad, gan gynnwy
 hash = "1e76760521dc"
 cy = '''Ni roddodd CThEF ateb terfynol i Ffurflen {part} o 2, ag ID cydberthyniad {id}, yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei hanfon eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.'''
 
+[strings."itsa-se-period.this-tax-year-reports-one-running-22d095"]
+hash = "22d0958e3c99"
+cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Gwelwch yr hyn sydd gan CThEF yn barod, i’w gymharu â’ch cofnodion.'''
+
+[strings."itsa-se-period.hmrc-does-not-permit-figures-copied-4c99bc"]
+hash = "4c99bc900c5a"
+cy = '''<a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/create-digital-records" rel="noopener">Nid yw CThEF yn caniatáu ffigurau wedi’u copïo â llaw o’ch cofnodion</a>. Maent yn dod drwy gyswllt digidol: llwythwch eich taenlen DIY Accounting neu eich llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes). I newid ffigur, newidiwch eich cofnodion a’u llwytho eto.'''
+
+[strings."itsa-se-period.income-51595d"]
+hash = "51595db91914"
+cy = '''Incwm'''
+
+[strings."itsa-se-period.amount-2d7841"]
+hash = "2d7841b4ecc5"
+cy = '''Swm (£)'''
+
+[strings."itsa-se-period.the-takings-fees-sales-or-money-57125f"]
+hash = "57125f446dcd"
+cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
+
+[strings."itsa-se-period.business-income-that-is-not-a-dafaf1"]
+hash = "dafaf15a549d"
+cy = '''Incwm busnes nad yw’n werthiant.'''
+
+[strings."itsa-se-period.not-from-your-records-type-it-595c80"]
+hash = "595c806baf43"
+cy = '''<strong>Nid o’ch cofnodion.</strong> Teipiwch ef yma.'''
+
+[strings."itsa-se-amend.this-tax-year-reports-one-running-0a0cd9"]
+hash = "0a0cd92546c3"
+cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na set o gyflwyniadau i’w diwygio. Gwelwch yr hyn sydd gan CThEF yn barod, i’w gymharu â’ch cofnodion.'''
+
+[strings."itsa-se-amend.period-end-date-7ad085"]
+hash = "7ad085f5afd7"
+cy = '''Dyddiad gorffen y cyfnod'''
+
+[strings."itsa-se-amend.the-last-day-the-corrected-total-e70562"]
+hash = "e70562c48852"
+cy = '''Y diwrnod olaf y mae’r cyfanswm wedi’i gywiro yn ei gwmpasu. Gadewch ef yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn.'''
+
+[strings."itsa-se-amend.hmrc-does-not-permit-figures-copied-4c99bc"]
+hash = "4c99bc900c5a"
+cy = '''<a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/create-digital-records" rel="noopener">Nid yw CThEF yn caniatáu ffigurau wedi’u copïo â llaw o’ch cofnodion</a>. Maent yn dod drwy gyswllt digidol: llwythwch eich taenlen DIY Accounting neu eich llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes). I newid ffigur, newidiwch eich cofnodion a’u llwytho eto.'''
+
+[strings."itsa-se-amend.income-51595d"]
+hash = "51595db91914"
+cy = '''Incwm'''
+
+[strings."itsa-se-amend.amount-2d7841"]
+hash = "2d7841b4ecc5"
+cy = '''Swm (£)'''
+
+[strings."itsa-se-amend.business-income-that-is-not-a-dafaf1"]
+hash = "dafaf15a549d"
+cy = '''Incwm busnes nad yw’n werthiant.'''
+
+[strings."itsa-se-amend.not-from-your-records-type-it-595c80"]
+hash = "595c806baf43"
+cy = '''<strong>Nid o’ch cofnodion.</strong> Teipiwch ef yma.'''
+
+[strings."itsa-annual.the-business-figures-fill-from-your-0757e2"]
+hash = "0757e2fc3fc7"
+cy = '''Mae’r ffigurau busnes yn llenwi o’ch cofnodion ac ni ellir eu teipio: llwythwch eich taenlen DIY Accounting neu eich llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes). I newid un, newidiwch eich cofnodion a’u llwytho eto. Teipiwch hawliad yn unig. Nid yw maes sy’n wag neu’n 0 yn cael ei anfon i CThEF.'''
+
+[strings."itsa-annual.a-claim-hmrc-lets-you-type-42a644"]
+hash = "42a6444c97b4"
+cy = '''<strong>Hawliad.</strong> <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income" rel="noopener">Mae CThEF yn gadael i chi ei deipio</a>.'''
+
+[strings."itsa-annual.a-claim-hmrc-lets-you-type-c266f6"]
+hash = "c266f6b9269b"
+cy = '''<strong>Hawliad.</strong> <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income" rel="noopener">Mae CThEF yn gadael i chi deipio’r hawliadau adeiladau hyn</a>.'''
+
+[strings."itsa-adjustments.if-hmrc-s-figures-are-not-8c24f0"]
+hash = "8c24f0651e40"
+cy = '''Os nad yw ffigurau CThEF yn gywir ar gyfer y flwyddyn, <a href="https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income" rel="noopener">newidiwch eich cofnodion yn gyntaf</a>. Rhowch bob newid fel cofnod dyddlyfr yn eich llyfr DIYA-GL (gwerthiannau, pryniannau a llinellau banc un busnes), yna llwythwch y llyfr yma. Os yw’r ffigurau’n gywir, pwyswch “Dim byd i’w addasu”.'''
+
+[strings."itsa-adjustments.income-or-expense-245cce"]
+hash = "245cce7571aa"
+cy = '''Incwm neu draul'''
+
+[strings."itsa-adjustments.change-5ab46f"]
+hash = "5ab46f5a79db"
+cy = '''Newid (£)'''
+
+[strings."itsa-adjustments.adjustments-from-your-records-cffe6d"]
+hash = "cffe6d1661f0"
+cy = '''Addasiadau o’ch cofnodion'''
+
+[strings."itsa.current-total-expenses"]
+hash = "668da715579c"
+cy = '''Cyfanswm y treuliau'''
+
+[strings."itsa.records-adjustments-pending"]
+hash = "abcad2e1bee0"
+cy = '''Mae’r newidiadau’n llenwi o’r cofnodion dyddlyfr yn eich llyfr DIYA-GL. Ni ellir eu teipio.'''
+
+[strings."itsa.records-adjust-first"]
+hash = "96b33011e587"
+cy = '''Llwythwch y llyfr DIYA-GL sy’n dal y newid, neu pwyswch “Dim byd i’w addasu” os yw ffigurau CThEF yn gywir'''
+
+[strings."itsa.records-annual-pending"]
+hash = "76f0666bc43e"
+cy = '''Y ffigurau isod yw’r rhai sydd gan CThEF ar gyfer y flwyddyn. Mae’ch cofnodion yn cymryd lle’r ffigurau busnes pan fyddwch yn eu llwytho.'''
+
+[strings."itsa.se-period-dates-hint-year"]
+hash = "8979e2c4bd2f"
+cy = '''Gadewch y ddau ddyddiad yn wag os yw’r busnes hwn yn rhoi gwybod bob blwyddyn, ac mae’r ffigurau ar gyfer y flwyddyn gyfan. Llenwch nhw dim ond os ydych yn rhoi gwybod am chwarter.'''
+
+[strings."itsa.se-turnover-hint-year-so-far"]
+hash = "1734373f8aed"
+cy = '''Cyfanswm y trosiant ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod.'''
+
+[strings."itsa.se-turnover-hint-period"]
+hash = "57125f446dcd"
+cy = '''Y derbyniadau, ffioedd, gwerthiannau neu’r arian a enillwyd gan y busnes ar gyfer y cyfnod hwn.'''
+
+[strings."itsa.current-total-shown"]
+hash = "336d1d028626"
+cy = '''Dyma’r cyfanswm sydd gan CThEF ar gyfer y flwyddyn hyd yma. Mae’ch cofnodion yn cymryd ei le pan fyddwch yn ffeilio’r diweddariad.'''
+
+[strings."itsa.current-total-none-yet"]
+hash = "b17b00dc6be2"
+cy = '''Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon. Llwythwch eich cofnodion ar gyfer y flwyddyn hyd yma.'''
+
+[strings."itsa.records-none"]
+hash = "9b5ba2a38bfe"
+cy = '''Dim un yn eich cofnodion'''
+
+[strings."itsa.records-amounts-only"]
+hash = "f6106bad3b1e"
+cy = '''Dim ond y ffigurau sydd â swm sy’n dangos.'''
+
+[strings."itsa.records-filed-heading"]
+hash = "fba6cc94add8"
+cy = '''Eich cofnodion ar gyfer y ffeiliad hwn'''
+
+[strings."itsa.se-total-expenses-records-hint"]
+hash = "7916fd6be819"
+cy = '''Mae’ch cofnodion yn anfon un cyfanswm o’r treuliau, felly nid oes yr un wedi’i restru.'''
+
+[strings."itsa.se-disallowable-records-hint"]
+hash = "9bfc260a36d5"
+cy = '''Y rhan o bob traul wedi’i rhestru na ellir ei hawlio ar gyfer treth.'''
+
+[strings."itsa.books-other-year"]
+hash = "57f79aa1a1c1"
+cy = '''Mae {file} ar gyfer {year}; mae’r ffurflen hon ar gyfer {form}. Ni lenwyd dim.'''
+
+[strings."itsa.books-no-field"]
+hash = "79d59fb53c3c"
+cy = '''Nid oes gan y ffurflen faes ar gyfer y ffigurau hyn o’r llyfr: {figures}.'''
+
+[strings."itsa.books-filled-whole-year"]
+hash = "57e7e81cb490"
+cy = '''Llenwyd {figures} o {file} ar gyfer {year} gyfan, oherwydd nad oes dyddiad gorffen y cyfnod ar y ffurflen. Ar gyfer chwarter, rhowch y dyddiad ac mae’r ffigurau’n newid.'''
+
+[strings."itsa.books-choose-period"]
+hash = "7158a4bf05ec"
+cy = '''Rhowch ddyddiad gorffen y cyfnod ac mae’r ffigurau’n llenwi o {file}. Mae cyfnodau’r cofnodion hyn yn dod i ben ar {ends}.'''
+
+[strings."itsa.books-no-period"]
+hash = "20001ee9da92"
+cy = '''Nid oes cyfnod yn {file} sy’n dod i ben ar {end}. Mae ei gyfnodau’n dod i ben ar {ends}. Ni lenwyd dim.'''
+
+[strings."itsa.books-no-annual"]
+hash = "8f14ba782919"
+cy = '''Nid yw {file} yn rhoi unrhyw lwfansau nac addasiadau uwchlaw dim ar gyfer {year}. Ni lenwyd dim.'''
+
+[strings."itsa.books-annual-cleared"]
+hash = "d8885af036b2"
+cy = '''Nid yw {file} yn rhoi unrhyw lwfansau nac addasiadau uwchlaw dim ar gyfer {year}, felly mae’r ffigurau o’ch cofnodion a oedd gan CThEF bellach yn wag.'''
+
+[strings."itsa.books-annual-left"]
+hash = "4887be3c9faf"
+cy = '''Nid oedd rhai meysydd ar y ffurflen hon.'''
+
+[strings."itsa.books-filled-annual"]
+hash = "95d95857dc0d"
+cy = '''Llenwyd {figures} o {file} ar gyfer {year}.'''
+
+[strings."itsa.books-no-journals"]
+hash = "facb38a6b2ec"
+cy = '''Nid oes gan {file} gofnod dyddlyfr sy’n newid incwm neu dreuliau {year}, felly nid oes dim i’w lenwi. Os yw crynodeb CThEF yn gywir, pwyswch “Dim byd i’w addasu”. Os nad yw, rhowch y newid fel cofnod dyddlyfr yn eich llyfr DIYA-GL a’i lwytho eto.'''
+
+[strings."itsa.books-filled-adjustments"]
+hash = "3ea943c75658"
+cy = '''Llenwyd {figures} o gofnodion dyddlyfr {year} yn {file}. Gwiriwch nhw, yna cyflwynwch.'''
+
+[strings."itsa.records-whole-year"]
+hash = "f3957777ca1b"
+cy = '''{year} gyfan'''
+
+[strings."itsa.records-emptied"]
+hash = "eabdb09d4bcf"
+cy = '''Roedd y ffigurau ar gyfer {filled}, ac mae’r ffurflen bellach ar gyfer cyfnod arall, felly maent yn wag. Llwythwch eich cofnodion ar gyfer y cyfnod hwn.'''
+
+[strings."itsa.records-fill-first"]
+hash = "1c402950be49"
+cy = '''Llenwch y ffigurau o’ch cofnodion: dewiswch eich taenlen neu eich llyfr DIYA-GL'''
+
+[strings."itsa.current-total-tax"]
+hash = "6d038e0fb020"
+cy = '''Treth a dynnwyd oddi ar incwm masnachu'''
+
+[strings."itsa.current-total-caption"]
+hash = "5d2aa4965a78"
+cy = '''Yr hyn sydd gan CThEF ar gyfer y flwyddyn hon'''
+
+[strings."itsa-adjustments.hmrc-gets-the-change-not-the-06d0b4"]
+hash = "06d0b4b7f5f5"
+cy = '''Mae CThEF yn cael y newid, nid y ffigur wedi’i gywiro. Mae newid uwchlaw 0 yn ychwanegu at ffigur CThEF, ac mae un islaw 0 yn tynnu oddi wrtho: ar gyfer hysbysebu o £250 a ddylai fod yn £200, y newid yw -£50.'''
+
+[strings."itsa-adjustments.hmrc-has-709a5e"]
+hash = "709a5e3f6ac2"
+cy = '''Gan CThEF'''
+
+[strings."itsa-adjustments.corrected-eae618"]
+hash = "eae618cf3750"
+cy = '''Wedi’i gywiro'''
+
+[strings."itsa.adjustment-change"]
+hash = "c0bf75bd78bf"
+cy = '''Newid'''
+
+[strings."itsa.adjustment-held"]
+hash = "709a5e3f6ac2"
+cy = '''Gan CThEF'''
+
+[strings."itsa.adjustment-corrected"]
+hash = "eae618cf3750"
+cy = '''Wedi’i gywiro'''
+
 [strings."itsa-uk-period.this-tax-year-reports-one-running-bb785f"]
 hash = "bb785f7585b8"
 cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Llwythwch yr hyn sydd gan CThEF yn barod i’w weld yma, yna llwythwch eich cofnodion i’w ddisodli.'''
@@ -39798,6 +39950,30 @@ cy = '''Mae {count} llinell o’ch cofnodion heb fod mewn unrhyw flwch'''
 [strings."itsa.check-annual-not-tax-return"]
 hash = "1d57bd978936"
 cy = '''Mae hwn yn un rhan o’ch ffurflen dreth. Rydych yn dal i wneud y ffurflen dreth ei hun, ar ôl i’r flwyddyn dreth ddod i ben.'''
+
+[strings."itsa.picture-product-bst"]
+hash = "f2cfce4ec261"
+cy = '''Basic Sole Trader'''
+
+[strings."itsa.picture-product-taxi"]
+hash = "61ada1a0a1f3"
+cy = '''Taxi Driver'''
+
+[strings."itsa.picture-alt"]
+hash = "b5a6d5b944d5"
+cy = '''Tab Elw a Cholled eich llyfr gwaith DIY Accounting. Mae Submit yn darllen ffigurau’r chwarter o’r llyfr gwaith cyfan.'''
+
+[strings."itsa.picture-shows"]
+hash = "020ce1e299d1"
+cy = '''Mae’r llun yn dangos enwau’r rhesi, cyfanswm y flwyddyn ac Ebrill i Fehefin.'''
+
+[strings."itsa.picture-drop"]
+hash = "fb89645bd1db"
+cy = '''Gollyngwch {workbook} neu’r zip pecyn.'''
+
+[strings."itsa.picture-alt-year"]
+hash = "6fdc28ad26b4"
+cy = '''Tab Elw a Cholled eich llyfr gwaith DIY Accounting. Mae Submit yn darllen ffigurau’r flwyddyn o’r llyfr gwaith cyfan.'''
 
 [strings."vat.statement-replaced"]
 hash = "d56246eb1ea2"

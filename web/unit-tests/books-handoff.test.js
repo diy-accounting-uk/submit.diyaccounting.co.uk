@@ -209,8 +209,14 @@ describe("books handoff validation", () => {
 
   it("refuses an expense name that is not a self-employment expense", () => {
     const handoff = quarterlyHandoff();
-    handoff.figures.periodExpenses.consolidatedExpenses = 5;
-    expect(() => parse(handoff)).toThrow(/consolidatedExpenses/);
+    handoff.figures.periodExpenses.totalExpenses = 5;
+    expect(() => parse(handoff)).toThrow(/totalExpenses/);
+  });
+
+  it("takes one total of expenses", () => {
+    const handoff = quarterlyHandoff();
+    handoff.figures.periodExpenses = { consolidatedExpenses: 5 };
+    expect(parse(handoff).figures.periodExpenses).toEqual({ consolidatedExpenses: 5 });
   });
 
   it("refuses a missing source file name", () => {

@@ -11,6 +11,7 @@ import { fillFromLandlordBook } from "./ukPropertyBooks.js";
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { putRecordsFigures } from "./hmrcFieldTableAssets.js";
 
 const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const GRANT_ID = "0a1b2c3d-0a1b-4a1b-8a1b-0a1b2c3d4e5f";
@@ -96,6 +97,7 @@ async function fileTwiceFromCheckPage(page) {
 
 // The UK property pages take their figures from a book, for the dates on the form; the others take a typed one.
 async function fillFigure(page, figure) {
+  if (figure === "#turnover") return putRecordsFigures(page, { turnover: "1000" });
   if (figure !== UK_PROPERTY_BOOK) return page.fill(figure, "1000");
   await page.fill("#fromDate", "2025-04-06");
   await page.fill("#toDate", "2025-07-05");
@@ -299,7 +301,7 @@ test.describe("Income Tax filings whose outcome is not known", () => {
       answers: { "POST /api/v1/hmrc/itsa/self-employment/period": answer },
     });
     await fillIdentity(page);
-    await page.fill("#turnover", "1000");
+    await putRecordsFigures(page, { turnover: "1000" });
     await page.locator("#submitBtn").click();
   }
 

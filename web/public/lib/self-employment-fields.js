@@ -90,8 +90,7 @@ export function annualFields() {
 
 /** The adjustments to the business source adjustable summary: the box each adjusts, with no cell of its own. */
 export function adjustmentFields() {
-  return {
-    adjustTurnover: entry(15, null),
-    adjustCostOfGoods: entry(17, null),
-  };
+  const fields = { adjustTurnover: entry(15, null), adjustOther: entry(16, null), adjustConsolidatedExpenses: entry(31, null) };
+  for (const [id, box] of EXPENSES) fields[`adjust${id[0].toUpperCase()}${id.slice(1)}`] = entry(box, null);
+  return fields;
 }
