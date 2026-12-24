@@ -811,6 +811,41 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
     });
 
+    test("a refused return sent again with no answer from HMRC is not to be sent once more before HMRC is asked", async ({ page }) => {
+      const unanswered = { ...CT_PENDING, correlationId: "AAA4", status: "no-answer" };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [unanswered, CT_REFUSED] });
+      await expect(next(page)).toContainText(
+        "HMRC gave no answer to another return that you sent for this company and period, so it can have that one. Ask HMRC's Online Services Helpdesk before you send one again.",
+      );
+      await expect(page.locator("#filingStatusUnansweredLink")).toHaveAttribute("href", "filings.html?filing=AAA4&kind=ct600");
+      await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
+    });
+
+    test("one of the two returns of a long period is matched by its own period, not by the period of account", async ({ page }) => {
+      const account = { periodStart: "2025-04-01", periodEnd: "2026-06-30" };
+      const first = { ...ACCEPTED, ...account, accountingPeriod: { start: "2025-04-01", end: "2026-03-31" } };
+      const second = { ...first, name: "2.json", accountingPeriod: { start: "2026-04-01", end: "2026-06-30" } };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED], receipts: [second, first] });
+      await expect(page.locator("#filingStatusReceiptLink")).toHaveAttribute(
+        "href",
+        `filings.html?receipt=${encodeURIComponent(first.name)}`,
+      );
+      await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED], receipts: [second] });
+      await expect(page.locator("#filingStatusCorrectLink")).toBeVisible();
+    });
+
+    test("a refused amendment beside the return it amends is not said to be accepted, until a later one is", async ({ page }) => {
+      const amendment = { ...CT_REFUSED, amended: true };
+      const original = { ...ACCEPTED, timestamp: "2026-10-01T09:00:00.000Z", amended: false };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [amendment], receipts: [original] });
+      await expect(next(page)).toContainText("The amendment is not filed, and the return that HMRC accepted before still stands.");
+      await expect(next(page)).not.toContainText("do not send this one again");
+      const later = { ...ACCEPTED, name: "later.json", timestamp: "2026-11-26T09:00:00.000Z", amended: true };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [amendment], receipts: [later, original] });
+      await expect(next(page)).toContainText("HMRC has accepted a Company Tax Return for this company and period");
+      await expect(page.locator("#filingStatusReceiptLink")).toHaveAttribute("href", "filings.html?receipt=later.json");
+    });
+
     test("a refused amendment says the accepted return still stands and links no new return", async ({ page }) => {
       await openCtStatus(page, { companyTaxReturnsInProgress: [{ ...CT_REFUSED, amended: true }] });
       await expect(next(page)).toContainText("The amendment is not filed, and the return that HMRC accepted before still stands.");

@@ -2133,11 +2133,16 @@ window.WELSH_TEXT = {
   "ch.filing.choose": "Dewiswch ffeilio o’ch derbynebau i weld eich copi ohono.",
   "ch.filing.ct-refused-amended":
     "Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, agorwch y Ffurflen a dderbyniwyd o’ch derbynebau a’i diwygio.",
+  "ch.filing.ct-refused-amended-beside":
+    "Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, diwygiwch y Ffurflen a dderbyniwyd.",
   "ch.filing.ct-refused-correct": "Cywiro’r Ffurflen",
   "ch.filing.ct-refused-open-accepted": "Agor y Ffurflen a dderbyniwyd",
+  "ch.filing.ct-refused-open-unanswered": "Gweld y Ffurflen heb ateb",
   "ch.filing.ct-refused-open-waiting": "Gweld y Ffurflen sy’n aros",
   "ch.filing.ct-refused-other-accepted":
     "Mae CThEF wedi derbyn Ffurflen Dreth y Cwmni ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch ag anfon yr un hon eto. I newid yr hyn sydd gan CThEF, diwygiwch y Ffurflen a dderbyniwyd.",
+  "ch.filing.ct-refused-other-unanswered":
+    "Ni roddodd CThEF ateb i Ffurflen arall a anfonoch ar gyfer y cwmni a’r cyfnod hwn, felly gall fod y Ffurflen honno ganddo. Gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF cyn i chi anfon un eto.",
   "ch.filing.ct-refused-other-waiting":
     "Rydych wedi anfon Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, ac nid yw CThEF wedi’i hateb eto. Arhoswch am yr ateb hwnnw cyn i chi anfon un eto.",
   "ch.filing.ct-refused-send-again": "Nid yw’r Ffurflen wedi’i ffeilio. Cywirwch hi a’i hanfon eto.",

@@ -462,6 +462,23 @@ describe("data/dynamoDbReceiptRepository", () => {
 
       expect(receipts).toEqual([]);
     });
+
+    test("gives each return of a long period its own accounting period beside the period of account", async () => {
+      const formRequest = { company: { companyNumber: "00000001" }, values: { periodStart: "2025-04-01", periodEnd: "2026-06-30" } };
+      const receipt = (start, end) => ({ kind: "company-tax-return", formRequest, filed: { boxes: { 30: start, 35: end } } });
+      mockSend.mockResolvedValue({
+        Items: [
+          { receiptId: "2026-11-01T10:00:00.000Z-P1", receipt: receipt("2025-04-01", "2026-03-31") },
+          { receiptId: "2026-11-02T10:00:00.000Z-P2", receipt: receipt("2026-04-01", "2026-06-30") },
+          { receiptId: "2026-11-03T10:00:00.000Z-V1", receipt: { vrn: "176540158" } },
+        ],
+      });
+      const listed = await listUserReceipts("test-user-sub");
+      const [vat, second, first] = listed;
+      expect(second).toMatchObject({ periodStart: "2025-04-01", accountingPeriod: { start: "2026-04-01", end: "2026-06-30" } });
+      expect(first).toMatchObject({ periodStart: "2025-04-01", accountingPeriod: { start: "2025-04-01", end: "2026-03-31" } });
+      expect(vat).not.toHaveProperty("accountingPeriod");
+    });
   });
 
   describe("acknowledgeStoredReceipt", () => {

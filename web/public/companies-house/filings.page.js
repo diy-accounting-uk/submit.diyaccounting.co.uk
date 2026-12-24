@@ -341,8 +341,10 @@ const CT_REFUSAL_KEPT_DAYS = 30;
 
 // What the reader does after a refusal. Nothing is asked for again that HMRC has accepted, or still checks: the reader can
 // have sent the return again since.
-function ctRefusalNext(filing, { accepted, waiting }) {
+function ctRefusalNext(filing, { accepted, amends, waiting, unanswered }) {
   const next = (text, link) => create("p", { id: "filingStatusNext" }, text, " ", link);
+  const statusHref = ({ correlationId, clientId }) =>
+    `filings.html?${new URLSearchParams({ filing: correlationId, kind: CT600_KIND, ...(clientId ? { clientId } : {}) })}`;
   if (accepted) {
     return next(
       window.siteText(
@@ -357,11 +359,6 @@ function ctRefusalNext(filing, { accepted, waiting }) {
     );
   }
   if (waiting) {
-    const query = new URLSearchParams({
-      filing: waiting.correlationId,
-      kind: CT600_KIND,
-      ...(waiting.clientId ? { clientId: waiting.clientId } : {}),
-    });
     return next(
       window.siteText(
         "ch.filing.ct-refused-other-waiting",
@@ -369,8 +366,34 @@ function ctRefusalNext(filing, { accepted, waiting }) {
       ),
       create(
         "a",
-        { href: `filings.html?${query}`, id: "filingStatusWaitingLink" },
+        { href: statusHref(waiting), id: "filingStatusWaitingLink" },
         window.siteText("ch.filing.ct-refused-open-waiting", "See the return that waits"),
+      ),
+    );
+  }
+  if (unanswered) {
+    return next(
+      window.siteText(
+        "ch.filing.ct-refused-other-unanswered",
+        "HMRC gave no answer to another return that you sent for this company and period, so it can have that one. Ask HMRC's Online Services Helpdesk before you send one again.",
+      ),
+      create(
+        "a",
+        { href: statusHref(unanswered), id: "filingStatusUnansweredLink" },
+        window.siteText("ch.filing.ct-refused-open-unanswered", "See the return with no answer"),
+      ),
+    );
+  }
+  if (amends) {
+    return next(
+      window.siteText(
+        "ch.filing.ct-refused-amended-beside",
+        "The amendment is not filed, and the return that HMRC accepted before still stands. To send the amendment again, amend the accepted return.",
+      ),
+      create(
+        "a",
+        { href: `filings.html?receipt=${encodeURIComponent(amends.name)}`, id: "filingStatusAmendsLink" },
+        window.siteText("ch.filing.ct-refused-open-accepted", "Open the accepted return"),
       ),
     );
   }

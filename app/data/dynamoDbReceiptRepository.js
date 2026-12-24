@@ -408,6 +408,13 @@ function filedBookOf(receipt) {
   return typeof bookId === "string" && typeof product === "string" ? { book: { bookId, product } } : {};
 }
 
+// The accounting period of a Company Tax Return, boxes 30 and 35. Two returns of one long period of account
+// share the period of the form's answers, and each has its own accounting period.
+function accountingPeriodOf(receipt) {
+  const { 30: start, 35: end } = receipt?.filed?.boxes ?? {};
+  return start && end ? { accountingPeriod: { start, end } } : {};
+}
+
 function filedCompanyAndPeriod(receipt) {
   const boxes = receipt?.filed?.boxes;
   const request = receipt?.formRequest;
@@ -513,6 +520,7 @@ export async function listUserReceipts(userSub, clientId) {
           amended: item.receipt?.amended === true,
           ...filedBookOf(item.receipt),
           ...filedCompanyAndPeriod(item.receipt),
+          ...accountingPeriodOf(item.receipt),
           size: Buffer.byteLength(JSON.stringify(item.receipt ?? {})),
         };
       });

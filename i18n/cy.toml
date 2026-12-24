@@ -39030,3 +39030,15 @@ cy = '''Dyma’r addasiadau a’r hawliadau rwyf am eu gwneud ar gyfer y flwyddy
 [strings."itsa.check-confirm-missing"]
 hash = "c78cee9df417"
 cy = '''Ticiwch y blwch i gadarnhau cyn i chi gyflwyno'''
+
+[strings."ch.filing.ct-refused-other-unanswered"]
+hash = "080f07e0a5f5"
+cy = '''Ni roddodd CThEF ateb i Ffurflen arall a anfonoch ar gyfer y cwmni a’r cyfnod hwn, felly gall fod y Ffurflen honno ganddo. Gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF cyn i chi anfon un eto.'''
+
+[strings."ch.filing.ct-refused-open-unanswered"]
+hash = "bc75b3962f75"
+cy = '''Gweld y Ffurflen heb ateb'''
+
+[strings."ch.filing.ct-refused-amended-beside"]
+hash = "c7f2659eb882"
+cy = '''Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, diwygiwch y Ffurflen a dderbyniwyd.'''
