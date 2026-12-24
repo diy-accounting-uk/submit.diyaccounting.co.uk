@@ -425,7 +425,7 @@ class OpsStackTest {
                 template.findResources("AWS::Logs::MetricFilter").entrySet().stream()
                         .filter(entry -> entry.getKey().contains("LookupBudgetRefused"))
                         .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        assertEquals(9, metricFilters.size(), "expected one metric filter per Companies House lookup route");
+        assertEquals(12, metricFilters.size(), "expected one metric filter per Companies House lookup route");
 
         for (Map<String, Object> filter : metricFilters.values()) {
             var properties = (Map<String, Object>) filter.get("Properties");
@@ -446,7 +446,10 @@ class OpsStackTest {
                 "companies-house-search-get",
                 "companies-house-company-get",
                 "companies-house-officers-get",
-                "companies-house-last-accounts-get")) {
+                "companies-house-last-accounts-get",
+                "companies-house-company-report-get",
+                "companies-house-accounts-post",
+                "companies-house-allotment-of-shares-post")) {
             assertTrue(
                     logGroupNames.stream().anyMatch(name -> name.contains(route)),
                     "expected a metric filter on the " + route + " log group, got " + logGroupNames);
