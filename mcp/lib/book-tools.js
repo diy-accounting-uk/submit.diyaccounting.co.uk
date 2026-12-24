@@ -66,7 +66,8 @@ export function baseUrl() {
  * @param {{credentials?: {accessToken: () => Promise<string>, idToken: () => Promise<string|null>},
  *   pollBudgetMs?: number|null, clientHeaders?: () => Promise<Object>, client?: string}} [options] - client is the
  *   assistant's kind from client-kind.js
- * @returns {{client: string, book: Object|null, lines: Array|null, product: string|null, sourcePath: string|null,
+ * @param {boolean} [options.anonymous] - true for a hosted caller with no sign-in
+ * @returns {{client: string, anonymous: boolean, book: Object|null, lines: Array|null, product: string|null, sourcePath: string|null,
  *   cloud: {bookId: string, clientId: string|null, etag: string}|null,
  *   credentials: {accessToken: () => Promise<string>, idToken: () => Promise<string|null>},
  *   pollBudgetMs: number|null, clientHeaders: () => Promise<Object>}}
@@ -76,9 +77,11 @@ export function createSession({
   pollBudgetMs = null,
   clientHeaders = desktopClientHeaders,
   client = UNKNOWN_CLIENT,
+  anonymous = false,
 } = {}) {
   return {
     client,
+    anonymous,
     book: null,
     lines: null,
     product: null,

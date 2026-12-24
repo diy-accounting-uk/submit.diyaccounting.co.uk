@@ -36715,9 +36715,9 @@ cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL a’i ddogfennau</strong>: cyfeir
 hash = "3b96fcd87e43"
 cy = '''Llinellau cyfriflen banc wedi’u hychwanegu gan gynorthwyydd'''
 
-[strings."privacy.you-can-connect-an-ai-client-5bedd3"]
-hash = "5bedd3ee7a95"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw chwe deg un o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, y rheolau treth, dyddiadau’r cynllun Troi Treth yn Ddigidol a’r tudalennau help, sy’n gyhoeddus, a llyfrau DIYA-GL sampl y tiwtorialau, sy’n dal cofnodion busnes dychmygol:'''
+[strings."privacy.you-can-connect-an-ai-client-32fb30"]
+hash = "32fb301c3384"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Mae terfynau amser ffeilio cwmni a dyddiad dechrau Troi Treth yn Ddigidol yn ateb heb fewngofnodi, ac nid ydym yn cadw’r incwm a rowch. Ar gyfer pob offeryn arall, rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw chwe deg un o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, y rheolau treth, dyddiadau’r cynllun Troi Treth yn Ddigidol a’r tudalennau help, sy’n gyhoeddus, a llyfrau DIYA-GL sampl y tiwtorialau, sy’n dal cofnodion busnes dychmygol:'''
 
 [strings."privacy.a-diya-gl-book-s-email-4b74c7"]
 hash = "4b74c7dfef25"

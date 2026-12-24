@@ -7,8 +7,19 @@
 
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES } from "./hosted-tools.js";
+import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, securitySchemesOf } from "./hosted-tools.js";
 import { createServer } from "./server.js";
+
+// The SDK's tools/list answers only the descriptor fields it knows, and securitySchemes is not one, so
+// each tool's schemes are copied from its _meta to the place that the clients which read them look first.
+async function withSecuritySchemes(response) {
+  if (!response.headers.get("content-type")?.includes("application/json")) return response;
+  const answer = await response.json();
+  for (const { result } of [answer].flat()) {
+    for (const tool of result?.tools ?? []) tool.securitySchemes = tool._meta.securitySchemes;
+  }
+  return new Response(JSON.stringify(answer), { status: response.status, headers: response.headers });
+}
 
 /**
  * Answers one MCP request.
@@ -17,8 +28,8 @@ import { createServer } from "./server.js";
  * @returns {Promise<Response>}
  */
 export async function handleMcpRequest(request, { session, toolNames = HOSTED_TOOL_NAMES, overrides = HOSTED_OVERRIDES, instructions }) {
-  const server = createServer(session, { toolNames, overrides, instructions });
+  const server = createServer(session, { toolNames, overrides, instructions, securitySchemesOf });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
-  return transport.handleRequest(request);
+  return withSecuritySchemes(await transport.handleRequest(request));
 }

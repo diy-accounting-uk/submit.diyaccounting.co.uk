@@ -28,13 +28,21 @@ function belowFigure(threshold, next) {
     : `${none} HMRC's guidance gives no lower figure.`;
 }
 
+// Where to look next, for a caller who has not signed in.
+const START_DATE_NEXT_STEP = { text: "See every Making Tax Digital date on the calendar.", url: CALENDAR_URL };
+
 /**
  * The mtd_start_date tool.
- * @param {Object} _session
+ * @param {Object} session
  * @param {{businessType: string, qualifyingIncome?: number, taxYear?: string}} params - the income and its
  *   tax year are needed for a sole trader or a landlord
  */
-export function mtdStartDate(_session, { businessType, qualifyingIncome, taxYear } = {}) {
+export function mtdStartDate(session, params) {
+  const answer = startDateAnswer(params);
+  return session.anonymous ? { ...answer, next: START_DATE_NEXT_STEP } : answer;
+}
+
+function startDateAnswer({ businessType, qualifyingIncome, taxYear } = {}) {
   if (!BUSINESS_TYPES.includes(businessType)) throw new Error(`businessType must be one of ${BUSINESS_TYPES.join(", ")}`);
   if (businessType === "partnership") {
     return {

@@ -18,7 +18,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CALENDAR = "https://submit.diyaccounting.co.uk/mtd-calendar.html";
 const calendarHtml = readFileSync(join(ROOT, "web", "public", "mtd-calendar.html"), "utf8");
 
-const startOf = (businessType, qualifyingIncome, taxYear) => mtdStartDate(null, { businessType, qualifyingIncome, taxYear });
+const startOf = (businessType, qualifyingIncome, taxYear) =>
+  mtdStartDate({ anonymous: false }, { businessType, qualifyingIncome, taxYear });
 
 const everyAnswer = () => [
   ...["sole-trader", "landlord", "sole-trader-and-landlord"].flatMap((type) =>
@@ -115,6 +116,14 @@ describe("mtd_start_date", () => {
     expect(startOf("sole-trader", 1, "2024-25").exemptions.source.url).toBe(
       "https://www.gov.uk/guidance/find-out-if-you-can-get-an-exemption-from-making-tax-digital-for-income-tax",
     );
+  });
+
+  it("ends with the calendar for a caller with no sign-in, and with nothing more for one who has signed in", () => {
+    const params = { businessType: "partnership" };
+    const answer = mtdStartDate({ anonymous: true }, params);
+    expect(Object.keys(answer).at(-1)).toBe("next");
+    expect(answer.next).toEqual({ text: "See every Making Tax Digital date on the calendar.", url: CALENDAR });
+    expect(mtdStartDate({ anonymous: false }, params)).not.toHaveProperty("next");
   });
 
   it("asks for what it needs", () => {

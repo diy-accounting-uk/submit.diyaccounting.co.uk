@@ -259,6 +259,18 @@ describe("System: hosted MCP endpoint through Express", () => {
     );
   });
 
+  it("answers a tool that needs no sign-in to a client with no token, and stores no session for it", async () => {
+    const response = await rawPost({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "mtd_start_date", arguments: { businessType: "sole-trader", qualifyingIncome: 60000, taxYear: "2024-25" } },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("mcp-session-id")).toBeNull();
+    expect((await response.json()).result.structuredContent.startDate).toBe("2026-04-06");
+  });
+
   it("starts the session on the signed-in tools/call that follows a 401, and keeps its book for the next call", async () => {
     const token = signedAccessToken({ sub: "lazy-sign-in-user" });
     const opened = await rawPost(

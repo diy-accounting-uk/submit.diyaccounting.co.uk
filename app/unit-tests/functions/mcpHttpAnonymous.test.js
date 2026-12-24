@@ -32,6 +32,16 @@ vi.mock("@app/data/dynamoDbMcpSessionRepository.js", () => {
   };
 });
 
+const rateCounters = vi.hoisted(() => ({ charged: [], value: 1 }));
+vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
+  incrementRateCounter: async ({ identifier }) => {
+    rateCounters.charged.push(identifier);
+    return rateCounters.value;
+  },
+  getCachedValue: async () => null,
+  putCachedValue: async () => {},
+}));
+
 const { ingestHandler } = await import("@app/functions/mcp/mcpHttp.js");
 const { hostedToolNames } = await import("../../../mcp/lib/hosted-tools.js");
 
@@ -46,10 +56,19 @@ function anonymousPost(body) {
   };
 }
 
+async function callTool(name, args) {
+  const result = await ingestHandler(anonymousPost({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name, arguments: args } }));
+  expect(result.statusCode).toBe(200);
+  expect(Object.keys(result.headers).map((header) => header.toLowerCase())).not.toContain("mcp-session-id");
+  return JSON.parse(result.body).result;
+}
+
 let savedEnvironmentName;
 
 beforeEach(() => {
   sessionStore.calls.length = 0;
+  rateCounters.charged.length = 0;
+  rateCounters.value = 1;
   mockVerify.mockReset();
   savedEnvironmentName = process.env.ENVIRONMENT_NAME;
   process.env.ENVIRONMENT_NAME = "prod";
@@ -58,6 +77,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   if (savedEnvironmentName === undefined) delete process.env.ENVIRONMENT_NAME;
   else process.env.ENVIRONMENT_NAME = savedEnvironmentName;
 });
@@ -112,11 +133,72 @@ describe("the hosted MCP endpoint without a token", () => {
     expect(JSON.parse(result.body)).toEqual({ jsonrpc: "2.0", id: 3, result: {} });
   });
 
-  it("refuses a tools/call with 401 and the challenge that starts sign-in, for every prod tool", async () => {
-    for (const name of hostedToolNames("prod")) {
+  it("refuses a tools/call with 401 and the challenge that starts sign-in, for every other hosted tool in every environment", async () => {
+    const needSignIn = hostedToolNames("ci")
+      .concat(hostedToolNames("prod"))
+      .filter((name) => !["company_filing_deadlines", "mtd_start_date"].includes(name));
+    expect(needSignIn.length).toBeGreaterThan(100);
+    for (const name of needSignIn) {
       const result = await ingestHandler(anonymousPost({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name, arguments: {} } }));
       expect(result.statusCode, name).toBe(401);
       expect(result.headers["WWW-Authenticate"]).toBe(WWW_AUTHENTICATE_NO_TOKEN);
+    }
+  });
+
+  it("answers mtd_start_date with the date and the calendar's link", async () => {
+    const answer = await callTool("mtd_start_date", { businessType: "landlord", qualifyingIncome: 31000, taxYear: "2025-26" });
+    expect(answer.isError).toBeFalsy();
+    expect(answer.structuredContent).toMatchObject({
+      startDate: "2027-04-06",
+      next: { url: "https://submit.diyaccounting.co.uk/mtd-calendar.html" },
+    });
+    expect(sessionStore.calls).toEqual([]);
+  });
+
+  it("answers company_filing_deadlines from Companies House, on the budget of calls with no sign-in", async () => {
+    vi.stubEnv("COMPANIES_HOUSE_BASE_URI", "https://companies-house.test.example");
+    vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-key");
+    vi.stubEnv("SECURITY_STATE_DYNAMODB_TABLE_NAME", "test-security-state");
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      json: async () => ({ company_number: "00000008", company_name: "EXAMPLE LIMITED" }),
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const answer = await callTool("company_filing_deadlines", { companyNumber: "00000008" });
+
+    expect(answer.structuredContent).toEqual({
+      companyNumber: "00000008",
+      companyName: "EXAMPLE LIMITED",
+      next: {
+        text: "To prepare and file these accounts from your records, sign in to DIY Accounting Submit.",
+        url: "https://submit.diyaccounting.co.uk/mcp.html#what-you-need",
+      },
+    });
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["https://companies-house.test.example/company/00000008"]);
+    expect(rateCounters.charged).toEqual(["anonymous-mcp-lookups", "all-public-lookups"]);
+
+    rateCounters.value = 41;
+    const refused = await callTool("company_filing_deadlines", { companyNumber: "00000009" });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toBe("Companies House lookups are busy. Try again in a few minutes.");
+    expect(sessionStore.calls).toEqual([]);
+  });
+
+  it("says on every tool how it may be called, on the descriptor and in its _meta", async () => {
+    const signedIn = { type: "oauth2", scopes: ["openid", "email", "profile"] };
+    for (const environmentName of ["prod", "ci"]) {
+      process.env.ENVIRONMENT_NAME = environmentName;
+      const result = await ingestHandler(anonymousPost({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }));
+      const { tools } = JSON.parse(result.body).result;
+      const open = tools.filter((tool) => tool.securitySchemes.some(({ type }) => type === "noauth"));
+      expect(open.map(({ name }) => name).sort(), environmentName).toEqual(["company_filing_deadlines", "mtd_start_date"]);
+      for (const tool of tools) {
+        expect(tool.securitySchemes, tool.name).toEqual(open.includes(tool) ? [{ type: "noauth" }, signedIn] : [signedIn]);
+        expect(tool._meta.securitySchemes, tool.name).toEqual(tool.securitySchemes);
+      }
     }
   });
 

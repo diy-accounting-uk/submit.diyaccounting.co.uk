@@ -1409,11 +1409,12 @@ export const TOOLS = {
  * those names; overrides replaces a named tool's description, inputSchema and
  * handler. With look_up_rule among the names, each derivation's answer carries ruleSources.
  * @param {Object} [session] - defaults to a fresh, empty session
- * @param {{toolNames?: string[], overrides?: Object, instructions?: string}} [options] - instructions,
- *   when given, go to the client in the initialize result
+ * @param {{toolNames?: string[], overrides?: Object, instructions?: string,
+ *   securitySchemesOf?: (name: string) => Array<Object>}} [options] - instructions, when given, go to the
+ *   client in the initialize result; securitySchemesOf, when given, answers each tool's _meta.securitySchemes
  * @returns {McpServer}
  */
-export function createServer(session = createSession(), { toolNames, overrides = {}, instructions } = {}) {
+export function createServer(session = createSession(), { toolNames, overrides = {}, instructions, securitySchemesOf } = {}) {
   const server = new McpServer(SERVER_INFO, instructions ? { instructions } : undefined);
   const known = { ...TOOLS, ...ITSA_TOOLS, ...BOOK_READ_TOOLS };
   const names = toolNames ?? Object.keys(known);
@@ -1430,7 +1431,7 @@ export function createServer(session = createSession(), { toolNames, overrides =
         description: tool.description,
         inputSchema: tool.inputSchema,
         annotations: { title: tool.title, ...tool.annotations },
-        _meta: tool._meta,
+        _meta: securitySchemesOf ? { ...tool._meta, securitySchemes: securitySchemesOf(name) } : tool._meta,
       },
       async (params) => {
         try {

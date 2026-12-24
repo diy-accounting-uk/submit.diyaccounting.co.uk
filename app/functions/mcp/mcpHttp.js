@@ -39,10 +39,10 @@ import {
   updateMcpSessionHmrcGrant,
 } from "../../data/dynamoDbMcpSessionRepository.js";
 import { lookUpCompanyDeadlines } from "../../services/companiesHousePublicDeadlines.js";
-import { lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
+import { anonymousMcpLookupRefusal, lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
 import { getSourceConsent } from "../../data/dynamoDbSourceConsentRepository.js";
 import { handleMcpRequest } from "../../../mcp/lib/http.js";
-import { hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
+import { ANONYMOUS_TOOL_NAMES, OAUTH_SCOPES, hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
 import { clientKindOf, clientNameForLog } from "../../../mcp/lib/client-kind.js";
 import { createSession, restoreCloudBook } from "../../../mcp/lib/book-tools.js";
 import { MCP_VENDOR_VERSION } from "../../../mcp/lib/client-headers.js";
@@ -52,15 +52,16 @@ const logger = createLogger({ source: "app/functions/mcp/mcpHttp.js" });
 const HOSTED_POLL_BUDGET_MS = 20000;
 const RESTORED_BOOK_CACHE_LIMIT = 8;
 const SESSION_HEADER = "Mcp-Session-Id";
-const BEARER_SCOPE = "openid email profile";
+const BEARER_SCOPE = OAUTH_SCOPES.join(" ");
 
 // The methods a caller with no Authorization header may send: the handshake, a ping and the tool
-// list. A catalogue reads the tools before any sign-in, and a client starts sign-in at the 401 of
-// its first tool call. The answer is the environment's tool list and holds nothing of an account.
+// list, and beside them a tools/call of a tool in ANONYMOUS_TOOL_NAMES. A catalogue reads the tools
+// before any sign-in, and a client starts sign-in at the 401 of its first call of any other tool. The
+// answers hold nothing of an account.
 const ANONYMOUS_METHODS = new Set(["initialize", "notifications/initialized", "ping", "tools/list"]);
 
-// An anonymous request never reaches a tool, because ANONYMOUS_METHODS holds no tools/call. These
-// refuse anyway, so a tool that ran on that path would fail before it called any API.
+// The tools an anonymous request may call read no account. These refuse anyway, so an account tool
+// that ran on that path would fail before it called any API.
 const NO_CREDENTIALS = {
   accessToken: async () => {
     throw new Error("No token: sign in first");
@@ -150,11 +151,24 @@ function bodyTooLarge(host, bodyBytes, limit, bodyText) {
   return jsonRpcError(413, message, {}, jsonRpcId(bodyText));
 }
 
-function unauthorized(host, tokenWasPresent) {
-  const challenge =
-    `Bearer resource_metadata="https://${host}/.well-known/oauth-protected-resource/mcp", scope="${BEARER_SCOPE}"` +
-    (tokenWasPresent ? ', error="invalid_token"' : "");
-  return jsonRpcError(401, "Unauthorized", { "WWW-Authenticate": challenge });
+const SIGN_IN_SENTENCE = "Sign in to DIY Accounting Submit to use this tool.";
+
+// Claude starts sign-in at the 401 and its header. ChatGPT starts it at a tool result whose _meta carries
+// the challenge with an error and a description, so the 401 to a tools/call has that result as its body.
+function unauthorized(host, tokenWasPresent, bodyText) {
+  const resource = `Bearer resource_metadata="https://${host}/.well-known/oauth-protected-resource/mcp", scope="${BEARER_SCOPE}"`;
+  const headers = { "WWW-Authenticate": resource + (tokenWasPresent ? ', error="invalid_token"' : "") };
+  if (jsonRpcMethod(bodyText) !== "tools/call") return jsonRpcError(401, "Unauthorized", headers);
+  const result = {
+    isError: true,
+    content: [{ type: "text", text: SIGN_IN_SENTENCE }],
+    _meta: { "mcp/www_authenticate": [`${resource}, error="invalid_token", error_description="${SIGN_IN_SENTENCE}"`] },
+  };
+  return {
+    statusCode: 401,
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify({ jsonrpc: "2.0", id: jsonRpcId(bodyText), result }),
+  };
 }
 
 function method(event) {
@@ -176,6 +190,13 @@ function jsonRpcMethod(bodyText) {
   } catch {
     return null;
   }
+}
+
+// True for one JSON-RPC message that needs no sign-in: an anonymous method, or a call of a tool in
+// ANONYMOUS_TOOL_NAMES.
+function needsNoSignIn(rpcMethod, bodyText) {
+  if (rpcMethod === "tools/call") return ANONYMOUS_TOOL_NAMES.includes(JSON.parse(bodyText).params?.name);
+  return ANONYMOUS_METHODS.has(rpcMethod);
 }
 
 // The name an initialize request gives for its client (params.clientInfo.name), or null.
@@ -294,11 +315,11 @@ export async function ingestHandler(event) {
 
   const authorization = getHeader(event.headers, "authorization");
   if (!authorization) {
-    if (ANONYMOUS_METHODS.has(rpcMethod)) return answerAnonymously(event, host, bodyText, rpcMethod);
-    return unauthorized(host, false);
+    if (needsNoSignIn(rpcMethod, bodyText)) return answerAnonymously(event, host, bodyText, rpcMethod);
+    return unauthorized(host, false, bodyText);
   }
   const token = authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : null;
-  if (!token) return unauthorized(host, true);
+  if (!token) return unauthorized(host, true, bodyText);
 
   let sub;
   let groups;
@@ -309,7 +330,7 @@ export async function ingestHandler(event) {
     setActorContextFromClaims(payload);
   } catch (error) {
     logger.warn({ message: "MCP bearer rejected", reason: error.message });
-    return unauthorized(host, true);
+    return unauthorized(host, true, bodyText);
   }
 
   await initializeSalt();
@@ -395,11 +416,18 @@ export async function ingestHandler(event) {
   return result;
 }
 
-// Answers an anonymous method from the environment's hosted tool list. It reads no account and
-// stores no session, so a caller without a token cannot fill the sessions table.
+// Answers an anonymous method from the environment's hosted tool list, or a call of a tool that needs no
+// sign-in. It reads no account and stores no session, so a caller without a token cannot fill the
+// sessions table.
 async function answerAnonymously(event, host, bodyText, rpcMethod) {
   logger.info({ message: "MCP request without a token", method: rpcMethod });
-  const session = createSession({ credentials: NO_CREDENTIALS, pollBudgetMs: HOSTED_POLL_BUDGET_MS, clientHeaders: noClientHeaders });
+  const session = createSession({
+    credentials: NO_CREDENTIALS,
+    pollBudgetMs: HOSTED_POLL_BUDGET_MS,
+    clientHeaders: noClientHeaders,
+    anonymous: true,
+  });
+  session.companyDeadlines = (companyNumber) => companyDeadlines(companyNumber, anonymousMcpLookupRefusal);
   const response = await handleMcpRequest(buildRequest(event, host, "POST", bodyText), {
     session,
     toolNames: hostedToolNames(process.env.ENVIRONMENT_NAME),

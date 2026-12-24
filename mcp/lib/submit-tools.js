@@ -476,6 +476,12 @@ const COMPANY_DEADLINE_FIELDS = [
   "lastAccountsType",
 ];
 
+// What an account adds, for a caller who has not signed in.
+const DEADLINES_NEXT_STEP = {
+  text: "To prepare and file these accounts from your records, sign in to DIY Accounting Submit.",
+  url: "https://submit.diyaccounting.co.uk/mcp.html#what-you-need",
+};
+
 /**
  * company_filing_deadlines: one company's accounts and confirmation statement due dates from the
  * Companies House public register, through the lookup company-filing-deadlines.html uses. The hosted
@@ -492,7 +498,10 @@ export async function companyFilingDeadlines(session, params = {}) {
   const found = session.companyDeadlines
     ? await session.companyDeadlines(companyNumber)
     : await callSubmitApi(session, `/api/v1/public/company-deadlines?number=${encodeURIComponent(companyNumber)}`);
-  return Object.fromEntries(COMPANY_DEADLINE_FIELDS.filter((field) => found[field] !== undefined).map((field) => [field, found[field]]));
+  const deadlines = Object.fromEntries(
+    COMPANY_DEADLINE_FIELDS.filter((field) => found[field] !== undefined).map((field) => [field, found[field]]),
+  );
+  return session.anonymous ? { ...deadlines, next: DEADLINES_NEXT_STEP } : deadlines;
 }
 
 // The kind Submit stores on the receipt of accepted accounts, and on a rejected accounts filing.

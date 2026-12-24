@@ -76,6 +76,7 @@ const INITIALIZE = {
   params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
 };
 const TOOLS_CALL = { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "derive_vat_return", arguments: {} } };
+const ANONYMOUS_CALL = { jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "mtd_start_date", arguments: {} } };
 const TOOLS_LIST = { jsonrpc: "2.0", id: 3, method: "tools/list", params: {} };
 const PING = { jsonrpc: "2.0", id: 4, method: "ping" };
 const INITIALIZED = { jsonrpc: "2.0", method: "notifications/initialized" };
@@ -190,7 +191,19 @@ describe("mcpHttp ingestHandler", () => {
     const result = await ingestHandler(mcpEvent({ headers: NO_TOKEN, body: TOOLS_CALL }));
     expect(result.statusCode).toBe(401);
     expect(result.headers["WWW-Authenticate"]).toBe(WWW_AUTHENTICATE_NO_TOKEN);
-    expect(JSON.parse(result.body)).toMatchObject({ jsonrpc: "2.0", id: null });
+    expect(JSON.parse(result.body)).toEqual({
+      jsonrpc: "2.0",
+      id: TOOLS_CALL.id,
+      result: {
+        isError: true,
+        content: [{ type: "text", text: "Sign in to DIY Accounting Submit to use this tool." }],
+        _meta: {
+          "mcp/www_authenticate": [
+            `${WWW_AUTHENTICATE_NO_TOKEN}, error="invalid_token", error_description="Sign in to DIY Accounting Submit to use this tool."`,
+          ],
+        },
+      },
+    });
     expect(mockHandleMcpRequest).not.toHaveBeenCalled();
     expectNoAccountRead();
   });
@@ -238,6 +251,8 @@ describe("mcpHttp ingestHandler", () => {
     ["prompts/list", { jsonrpc: "2.0", id: 7, method: "prompts/list" }],
     ["a batch that hides a tools/call behind a tools/list", [TOOLS_LIST, TOOLS_CALL]],
     ["a batch of tools/list alone", [TOOLS_LIST]],
+    ["a batch of a call that needs no sign-in", [ANONYMOUS_CALL]],
+    ["a call with no tool name", { jsonrpc: "2.0", id: 9, method: "tools/call" }],
     ["a body that is not JSON", "{not json"],
     ["a body with no method", { jsonrpc: "2.0", id: 8 }],
   ])("answers 401 with the challenge to %s with no token", async (_name, body) => {
