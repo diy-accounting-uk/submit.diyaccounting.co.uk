@@ -60,8 +60,8 @@ It runs beside solstice and holds none of its releases.
 1. **The course videos (BMN8's recordings).** The ladder workbooks come from the new diya-gl, built from the set's branch. Unit K's journal lesson gains its last step, each script runs once without narration, then `video-capture.yml` records the four on GitHub, then `visual-review`.
 2. **VPB1 to VPB4** ride solstice's second Submit pull request when they are ready with it, and otherwise have their own.
 3. **EDG9**: the eight videos of the Accounting area and the VAT form, recorded on prod after Submit's first solstice release, and published by VPB2.
-4. **BMN9**: 27 uploads. YouTube allows 100 uploads a day. Captions cost 400 of the day's 10,000 units for each video, so the uploads take two days (read 2026-12-23, https://developers.google.com/youtube/v3/determine_quota_cost).
-5. **BMN10**: the course pages with their videos. **VPB5** goes first.
+4. **BMN9** (`NEXT.md`, after BMN8): 27 uploads. YouTube allows 100 uploads a day. Captions cost 400 of the day's 10,000 units for each video, so the uploads take two days (read 2026-12-23, https://developers.google.com/youtube/v3/determine_quota_cost).
+5. **BMN10** (`NEXT.md`, after BMN9): the course pages with their videos.
 6. **TD62, item 5**: the two server videos.
 
 ## Follow-up

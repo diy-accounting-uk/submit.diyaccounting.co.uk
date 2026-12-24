@@ -29,7 +29,7 @@ Estimate: about 24 hours from the start to Submit on prod. The basis is solstice
 
 ## The set
 
-39 tasks to do; AFJ1 is done. The briefs are in the plans; AL198, CT54 and CT53 have theirs on `NEXT.md`, and NMK26 in `PLAN_PRODUCT_USABILITY.md`. JNL1, JNL2 and JNL5 to JNL15 stay in `PLAN_PRODUCT_JOURNAL_CODES.md`.
+39 tasks to do; AFJ1 is done. The briefs are in the plans; AL198, CT54, CT53 and NMK26 have theirs on `NEXT.md`. JNL1, JNL2 and JNL5 to JNL15 stay in `PLAN_PRODUCT_JOURNAL_CODES.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
