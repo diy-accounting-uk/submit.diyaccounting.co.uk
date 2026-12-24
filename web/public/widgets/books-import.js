@@ -1507,6 +1507,7 @@
 
     // The panel at the top leads to the card's line, so the line has its text and the page has opened the card first.
     async function sayHandoffFilledNothing(message) {
+      options.onLinkRefused?.();
       window.handoffArrival.clear();
       await sayNothingFilled(message);
       if (statusLine.dataset.nothingFilled) window.handoffArrival.showNothingFilled(statusLine);
@@ -1640,6 +1641,7 @@
       }
       if (handoff.sample && !(await inSyntheticMode())) {
         sessionStorage.removeItem(HANDOFF_KEY);
+        options.onLinkRefused?.();
         sayNothingFilled(sampleBookRefusal(handoff.sourceFileName));
         return;
       }

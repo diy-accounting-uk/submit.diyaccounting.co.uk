@@ -358,3 +358,41 @@ test.describe("the VAT schemes beside the boxes", () => {
     );
   });
 });
+
+test.describe("a link that arrives over a return that the form kept", () => {
+  const keepAReturn = async (page) => {
+    await enterPeriod(page, INSIDE_THE_YEAR);
+    await load(page, oldYear());
+    await expect(page.locator("#vatDueSales")).toHaveValue("200.00");
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("vat_form_draft"))).toContain("old-year.zip");
+  };
+  const open = async (page, address) => {
+    await page.goto("about:blank");
+    await page.goto(`http://localhost:3000/hmrc/vat/submitVat.html${address}`, { waitUntil: "load" });
+    await expect.poll(() => page.evaluate(() => typeof window.saveFormDraft)).toBe("function");
+  };
+
+  test("and is damaged leaves none of the kept figures, and names their file", async ({ page }) => {
+    const sent = await openVatForm(page);
+    await keepAReturn(page);
+    const damaged = [linkOf("{"), linkOf(figuresLink({ figures: { vatDueSales: "200" } })), "#books=%%%"];
+    for (const [index, address] of damaged.entries()) {
+      if (index > 0) {
+        await open(page, "");
+        await keepAReturn(page);
+      }
+      await open(page, address);
+      await expect(page.locator("#handoffArrival")).toContainText("filled nothing");
+      await expect(page.locator("#vatLoadedLine")).toHaveText(
+        "The form had figures from old-year.zip. The link filled nothing, so the boxes are now empty: load your records again.",
+      );
+      await expect(page.locator("#vatDueSales")).toHaveValue("");
+      expect(await page.evaluate(() => window.booksImport.vatFillSource().route)).toBe("typed");
+    }
+    await page.fill("#vatNumber", "376543219");
+    await page.check("#declaration");
+    await page.locator("#submitBtn").click();
+    await expect(page.locator(".error-summary, #errorSummary").first()).toBeVisible();
+    expect(sent).toEqual([]);
+  });
+});

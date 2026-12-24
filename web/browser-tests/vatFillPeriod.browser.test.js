@@ -573,17 +573,19 @@ test.describe("the line that says to file a link's figures", () => {
 });
 
 test.describe("the reason a file or a link filled nothing", () => {
-  test("a link that cannot be used keeps the cards open over a kept draft, and a later fill closes them", async ({ page }) => {
+  test("a link that cannot be used empties a kept draft and keeps the cards open, and a later fill closes them", async ({ page }) => {
     await openVatForm(page);
     await enterPeriod(page, JANUARY_TO_MARCH);
     await loadBook(page);
     await page.goto("about:blank");
     await page.goto("http://localhost:3000/hmrc/vat/submitVat.html#books=!!!", { waitUntil: "load" });
-    await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.march);
-    await expect(page.locator("#vatLoadedLine")).toHaveText("The boxes are filled from brickwork.zip.");
+    await expect(page.locator("#vatLoadedLine")).toHaveText(
+      "The form had figures from brickwork.zip. The link filled nothing, so the boxes are now empty: load your records again.",
+    );
+    await expect(page.locator("#vatDueSales")).toHaveValue("");
     await expect(page.locator("#booksImportStatus")).toBeVisible();
     await expect(page.locator("#booksImportStatus")).toContainText("Open the whole link again");
-    await expect(page.locator("#vatChangeSourceButton")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#vatRoutes")).toBeVisible();
     await expect(page.locator("#handoffArrival")).toContainText("The figures sent to this form filled nothing.");
 
     await loadOwnCsv(page);

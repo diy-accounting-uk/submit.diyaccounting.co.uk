@@ -39972,3 +39972,7 @@ cy = '''{figure}, {place}'''
 [strings."books.later-format"]
 hash = "8c8866de6efd"
 cy = '''Gwnaed y llyfr DIYA-GL hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen. Ail-lwythwch y dudalen ac agorwch y llyfr eto. Os gwelwch y neges hon eto, ysgrifennwch at support@diyaccounting.co.uk'''
+
+[strings."vat.statement-link-refused"]
+hash = "f62e727adba9"
+cy = '''Roedd gan y ffurflen ffigurau o {file}. Ni lenwodd y ddolen ddim, felly mae’r blychau bellach yn wag: llwythwch eich cofnodion eto.'''

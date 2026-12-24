@@ -728,8 +728,11 @@ function periodText({ periodStart, periodEnd }) {
 // A link's figures can be for dates a little away from the return's, and nothing on the page can say whether that
 // changes them, so the person reads both periods beside the boxes.
 function showPeriodNote() {
-  const text = [linkCheckText(), otherDatesText(), nilText()].filter(Boolean).join(" ");
-  vatStatement().then((statement) => statement.showPeriodNote(text));
+  const check = window.booksImport.vatFillSource().route === "typed" ? null : linkCheck;
+  const words = [otherDatesText(), nilText()];
+  Promise.all([vatStatement(), import("../../lib/vat-link-check.js")]).then(([statement, { linkCheckText }]) =>
+    statement.showPeriodNote([linkCheckText(check), ...words].filter(Boolean).join(" ")),
+  );
 }
 
 // How the figures of the link that filled the form compare with the DIYA-GL book that it carried; null for any other fill.
@@ -756,46 +759,6 @@ async function showQuestion(question, actions) {
 // The earlier figures go when the records chosen after them wait for an answer.
 function emptyBoxesForQuestion() {
   if (window.booksImport.vatFillSource().route !== "typed") emptyBoxesAndSay("");
-}
-
-function linkCheckText() {
-  if (!linkCheck || window.booksImport.vatFillSource().route === "typed") return "";
-  if (linkCheck.unchecked) {
-    return siteText(
-      "vat.statement-link-unchecked",
-      "The figures are the link's. They could not be worked out from the DIYA-GL book that came with it, so check them against your records.",
-    );
-  }
-  if (linkCheck.differs.length === 0) return "";
-  const boxes = linkCheck.differs
-    .map(({ field, link, book }) =>
-      siteText("vat.statement-link-box", "box {box} is {book} in the book and was {link} in the link", {
-        box: BOX_NUMBERS[field],
-        book: poundsText(field, book),
-        link: poundsText(field, link),
-      }),
-    )
-    .join("; ");
-  return siteText(
-    "vat.statement-link-differs",
-    "The link's figures were not those of the DIYA-GL book that came with it, so the boxes hold the book's: {boxes}.",
-    { boxes },
-  );
-}
-
-const BOX_NUMBERS = {
-  vatDueSales: 1,
-  vatDueAcquisitions: 2,
-  vatReclaimedCurrPeriod: 4,
-  totalValueSalesExVAT: 6,
-  totalValuePurchasesExVAT: 7,
-  totalValueGoodsSuppliedExVAT: 8,
-  totalAcquisitionsExVAT: 9,
-};
-
-function poundsText(field, value) {
-  const isWhole = BOX_NUMBERS[field] >= 6;
-  return value.toLocaleString("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: isWhole ? 0 : 2 });
 }
 
 // Figures of a link or of an own spreadsheet can be nil with nobody asked whether there was nothing to declare.
@@ -913,6 +876,21 @@ function emptyBoxesAfterRefusal(refusedFile) {
       { file: fill.fileName, refused: refusedFile },
     ),
   );
+}
+
+// A link brought the person here for its figures, so the ones that the form kept from before are not sent in their place.
+let isLinkRefused = false;
+const linkReplacedText = (file) =>
+  siteText(
+    "vat.statement-link-refused",
+    "The form had figures from {file}. The link filled nothing, so the boxes are now empty: load your records again.",
+    { file },
+  );
+
+function emptyBoxesAfterLink() {
+  isLinkRefused = true;
+  const fill = window.booksImport.vatFillSource();
+  if (fill.route !== "typed") emptyBoxesAndSay(linkReplacedText(fill.fileName));
 }
 
 // The form that comes back after a filed return is for the next one: it holds no figures and no ticked declaration.
@@ -1858,7 +1836,7 @@ onDOMReady(async function () {
       const keptFill = draft._fill?.source?.route && draft._fill.source.route !== "typed" ? draft._fill : null;
       // The address can name a date that the draft does not hold, so the fill must be for the period that results.
       const [periodStart, periodEnd] = periodInputs.map((input) => input.value || draft[input.id] || "");
-      const fill = keptFill && isForPeriod(keptFill.source, { periodStart, periodEnd }) ? keptFill : null;
+      const fill = keptFill && !isLinkRefused && isForPeriod(keptFill.source, { periodStart, periodEnd }) ? keptFill : null;
       let restored = false;
       for (const fieldId of persistableFields) {
         if (!fill && STATEMENT_BOX_FIELDS.includes(fieldId)) continue;
@@ -1881,7 +1859,9 @@ onDOMReady(async function () {
           window.booksImport.restoreVatFill(fill.source, fill.cells ?? {}, { vatNumber, linkCheck: check, notes });
           if (fill.arrived) window.handoffArrival.show("vat", fill.arrived);
         }
-        if (keptFill && !fill && window.booksImport.vatFillSource().route === "typed") {
+        if (keptFill && isLinkRefused) {
+          vatStatement().then((statement) => statement.showEmptied(linkReplacedText(keptFill.source.fileName)));
+        } else if (keptFill && !fill && window.booksImport.vatFillSource().route === "typed") {
           const { source, cells = {}, vatNumber, linkCheck: check, notes } = keptFill;
           sayEmptied({ fill: source, cells, boxes: draft, vatNumber, linkCheck: check, notes });
         }
@@ -1965,6 +1945,7 @@ onDOMReady(() => {
       if (readyForHmrc) loadOpenObligations().then(showNextStep);
     },
     onFileRefused: emptyBoxesAfterRefusal,
+    onLinkRefused: emptyBoxesAfterLink,
     onQuestion: showQuestion,
     onFillWaits: emptyBoxesForQuestion,
     onNilAsked: (isAsked) => {

@@ -5654,6 +5654,8 @@ window.WELSH_TEXT = {
   "vat.statement-link-box": "blwch {box} yw {book} yn y llyfr ac roedd yn {link} yn y ddolen",
   "vat.statement-link-differs":
     "Nid ffigurau’r llyfr DIYA-GL a ddaeth gyda’r ddolen oedd ffigurau’r ddolen, felly mae’r blychau’n dal rhai’r llyfr: {boxes}.",
+  "vat.statement-link-refused":
+    "Roedd gan y ffurflen ffigurau o {file}. Ni lenwodd y ddolen ddim, felly mae’r blychau bellach yn wag: llwythwch eich cofnodion eto.",
   "vat.statement-link-unchecked":
     "Ffigurau’r ddolen yw’r rhain. Nid oedd modd eu cyfrifo o’r llyfr DIYA-GL a ddaeth gyda hi, felly gwiriwch nhw yn erbyn eich cofnodion.",
   "vat.statement-loaded-file": "Mae’r blychau wedi’u llenwi o {file}.",
