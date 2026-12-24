@@ -67,8 +67,35 @@ describe("prove-bundle-change", () => {
     const ends = { ...moves, endsAt: 1830000000 };
     expect(faultsOf(ends, ending("pro"), paid)).toEqual([]);
     expect(faultsOf({ ...ends, refused: true }, ending("vat"), undefined)).toEqual([]);
-    expect(faultsOf(ends, ending("pro", 1840000000), paid)).toEqual(["the subscription now ends at 1840000000, not 1830000000"]);
+    expect(faultsOf(ends, ending("pro", 1840000000), paid)).toEqual([expect.stringContaining("the subscription now ends at")]);
     expect(faultsOf(ends, { ...ending("pro"), cancel_at_period_end: false }, paid)).toEqual(["the subscription is no longer set to end"]);
+  });
+
+  test("a monthly subscription set to end that changes to yearly passes when the end moves with the period paid for", async () => {
+    const monthEnd = 1802592000;
+    const yearEnd = 1831536000;
+    const proof = { ...moves, name: "a case", endsAt: monthEnd, changesInterval: true };
+    const changed = (end, fields) => ({
+      status: "active",
+      cancel_at_period_end: true,
+      items: { data: [{ price: { id: "pro" }, current_period_end: end }] },
+      ...fields,
+    });
+    expect(faultsOf(proof, changed(yearEnd), paid)).toEqual([]);
+    expect(faultsOf(proof, changed(yearEnd, { cancel_at: yearEnd }), paid)).toEqual([]);
+    expect(faultsOf(proof, changed(monthEnd), paid)).toEqual(["the longer period did not move the end"]);
+    // A year is paid for, and the subscription still ends after the month.
+    expect(verdictOf(proof, changed(yearEnd, { cancel_at: monthEnd }), paid).verdict).toBe("FAIL");
+
+    const printed = vi.spyOn(console, "log").mockImplementation(() => {});
+    const invoice = { ...paid, billing_reason: "subscription_update", total: 3499 };
+    await check({ subscriptions: { retrieve: async () => changed(yearEnd) }, invoices: { list: async () => ({ data: [invoice] }) } }, [
+      proof,
+    ]);
+    expect(printed.mock.calls.flat().join("\n")).toContain(
+      `end date before ${new Date(monthEnd * 1000).toISOString()}, after ${new Date(yearEnd * 1000).toISOString()}`,
+    );
+    printed.mockRestore();
   });
 
   test.each([

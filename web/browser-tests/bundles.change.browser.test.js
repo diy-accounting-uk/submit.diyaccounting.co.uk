@@ -118,9 +118,12 @@ test.describe("a change to a bundle that includes one the person pays for", () =
   for (const [prefix, words] of [
     [
       "",
-      "Resident VAT is set to end on 1 June 2027, so Resident Pro ends on that date too unless you renew. To renew, choose Manage Subscription, then renew at Stripe.",
+      "Resident VAT is set to end on 1 June 2027. Resident Pro will end too, when the time that you pay for is over, unless you renew. To renew, choose Manage Subscription, then renew at Stripe.",
     ],
-    ["/cy", "Mae Resident VAT i fod i ddod i ben ar 1 Mehefin 2027, felly bydd Resident Pro yn dod i ben ar y dyddiad hwnnw hefyd"],
+    [
+      "/cy",
+      "Mae Resident VAT i fod i ddod i ben ar 1 Mehefin 2027. Bydd Resident Pro yn dod i ben hefyd, pan ddaw’r cyfnod yr ydych yn talu amdano i ben",
+    ],
   ]) {
     test(`the card says that the new bundle ends with a subscription that is set to end (${prefix || "en"})`, async ({ page }) => {
       await openBundles(page, { bundles: [ENDING_VAT], prefix });

@@ -187,7 +187,7 @@ window.WELSH_TEXT = {
   "bundles.change-ends-too": "Bydd {held} yn dod i ben hefyd. Caiff y rhan nas defnyddiwyd ei thynnu o’ch taliad nesaf am {name}.",
   "bundles.change-failed": "Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent.",
   "bundles.change-set-to-end":
-    "Mae {held} i fod i ddod i ben ar {date}, felly bydd {name} yn dod i ben ar y dyddiad hwnnw hefyd oni bai eich bod yn adnewyddu. I adnewyddu, dewiswch “Rheoli’r tanysgrifiad”, yna adnewyddwch yn Stripe.",
+    "Mae {held} i fod i ddod i ben ar {date}. Bydd {name} yn dod i ben hefyd, pan ddaw’r cyfnod yr ydych yn talu amdano i ben, oni bai eich bod yn adnewyddu. I adnewyddu, dewiswch “Rheoli’r tanysgrifiad”, yna adnewyddwch yn Stripe.",
   "bundles.change-stripe-shows": "Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch nawr.",
   "bundles.change-year": "Newid i {name}, {price} y flwyddyn",
   "bundles.checkout-canceled": "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.",

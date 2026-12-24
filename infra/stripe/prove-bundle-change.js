@@ -5,7 +5,7 @@
 // infra/stripe/prove-bundle-change.js
 //
 // Proves in Stripe's test mode what the portal does with a change from Resident VAT to Resident
-// Pro: a yearly one, a monthly one, one whose payment fails, and one of a subscription that is set to end. The portal's confirm button is
+// Pro: a yearly one, a monthly one, one whose payment fails, and two of a subscription that is set to end. The portal's confirm button is
 // pressed by a person, so the proof has three steps, with its state in target/.
 //
 //   node infra/stripe/prove-bundle-change.js prepare   makes the customers and prints the pages to confirm
@@ -32,13 +32,23 @@ const CASES = [
   { name: "monthly", interval: "MONTH", fails: false },
   { name: "failed payment", interval: "YEAR", fails: true },
   { name: "set to end", interval: "YEAR", fails: false, ending: true },
+  { name: "set to end, monthly to yearly", interval: "MONTH", toInterval: "YEAR", fails: false, ending: true },
 ];
+
+// Stripe holds the end as a flag on the period or as a date of its own, which a longer period does not move.
+const endOf = (subscription) => subscription.cancel_at ?? subscriptionPeriod(subscription).end;
+
+const dayOf = (seconds) => new Date(seconds * 1000).toISOString();
 
 /**
  * Compares a subscription after its change was confirmed with what the case expects.
  * @returns {string[]} what is wrong; empty when the case passes
  */
-export function faultsOf({ fails, refused = false, endsAt = null, fromPrice, toPrice }, subscription, updateInvoice) {
+export function faultsOf(
+  { fails, refused = false, endsAt = null, changesInterval = false, fromPrice, toPrice },
+  subscription,
+  updateInvoice,
+) {
   const faults = [];
   const price = subscription.items.data[0].price.id;
   const expected = fails || refused ? fromPrice : toPrice;
@@ -47,7 +57,12 @@ export function faultsOf({ fails, refused = false, endsAt = null, fromPrice, toP
   if (subscription.status !== "active") faults.push(`the status is ${subscription.status}, not active`);
   if (endsAt && !cancelsAtPeriodEnd(subscription)) faults.push("the subscription is no longer set to end");
   const { end } = subscriptionPeriod(subscription);
-  if (endsAt && end !== endsAt) faults.push(`the subscription now ends at ${end}, not ${endsAt}`);
+  const ends = endOf(subscription);
+  if (endsAt && ends !== end) faults.push(`the subscription ends at ${dayOf(ends)}, and the period paid for at ${dayOf(end)}`);
+  if (endsAt && (refused || !changesInterval) && ends !== endsAt) {
+    faults.push(`the subscription now ends at ${dayOf(ends)}, not ${dayOf(endsAt)}`);
+  }
+  if (endsAt && changesInterval && !refused && ends <= endsAt) faults.push("the longer period did not move the end");
   if (refused) return faults;
   if (!updateInvoice) return [...faults, "there is no invoice for the change"];
   if (!fails && updateInvoice.status !== "paid") faults.push(`the invoice for the change is ${updateInvoice.status}, not paid`);
@@ -71,9 +86,9 @@ export function verdictOf(proof, subscription, updateInvoice) {
 
 async function prepare(stripe, env, catalog) {
   const state = [];
-  for (const { name, interval, fails, ending = false } of CASES) {
+  for (const { name, interval, toInterval = interval, fails, ending = false } of CASES) {
     const fromPrice = env[`STRIPE_TEST_PRICE_ID_RESIDENT_VAT_${interval}`];
-    const toPrice = env[`STRIPE_TEST_PRICE_ID_RESIDENT_PRO_${interval}`];
+    const toPrice = env[`STRIPE_TEST_PRICE_ID_RESIDENT_PRO_${toInterval}`];
     const customer = await stripe.customers.create({
       description: `Bundle change proof: ${name}`,
       payment_method: "pm_card_visa",
@@ -98,9 +113,20 @@ async function prepare(stripe, env, catalog) {
       successUrl: `${RETURN_PAGE}?checkout=success`,
       cancelUrl: `${RETURN_PAGE}?checkout=canceled`,
     });
-    const endsAt = ending ? subscriptionPeriod(subscription).end : null;
+    const endsAt = ending ? endOf(subscription) : null;
+    const changesInterval = toInterval !== interval;
     const refused = Boolean(refusedCode);
-    state.push({ name, fails, refused, endsAt, fromPrice, toPrice, customerId: customer.id, subscriptionId: subscription.id });
+    state.push({
+      name,
+      fails,
+      refused,
+      endsAt,
+      changesInterval,
+      fromPrice,
+      toPrice,
+      customerId: customer.id,
+      subscriptionId: subscription.id,
+    });
     if (refused)
       console.log(`\n${name}: Stripe opens no page (${reason}). The Bundles page asks the person to renew first (${refusedCode}).`);
     else console.log(`\n${name}: open this page, read the credit and the charge, and confirm the change\n${url}`);
@@ -120,7 +146,11 @@ export async function check(stripe, state) {
     if (verdict !== "PASS") unproved += 1;
     console.log([`${verdict} ${proof.name}`, ...faults].join("\n  "));
     console.log(`  status ${subscription.status}, pending update ${subscription.pending_update ? "yes" : "no"}`);
-    if (proof.endsAt) console.log(`  Stripe ${proof.refused ? "refused the change" : "opened the change"}`);
+    if (proof.endsAt) {
+      console.log(`  Stripe ${proof.refused ? "refused the change" : "opened the change"}`);
+      console.log(`  end date before ${dayOf(proof.endsAt)}, after ${dayOf(endOf(subscription))}`);
+      console.log(`  end of the period paid for ${dayOf(subscriptionPeriod(subscription).end)}`);
+    }
     console.log("  invoice for the change:", updateInvoice?.status ?? "none", "total", updateInvoice?.total ?? "none");
   }
   if (unproved > 0) throw new Error(`${unproved} of ${state.length} cases did not pass`);
