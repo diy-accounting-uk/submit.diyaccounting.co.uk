@@ -19,7 +19,7 @@ The operator's answer on property income (2026-12-23): "Yes, add the four (Recom
 
 ## Status
 
-defined 2026-12-23, corrected from anvil's review and cut to one release for each repository the same day. Held until the operator starts it.
+defined 2026-12-23, corrected from anvil's review and cut to one release for each repository the same day. Refined on 2026-12-24 against submit 096eee1cf and spreadsheets ee64e1975. Held until the operator starts it.
 
 ## The goal
 
@@ -45,12 +45,12 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 
 - Submit serves one small public file. It names the kinds of filing that this environment lists and takes from a book (`vat`, `micro-entity-accounts`, `ct600`, `itsa-quarterly`, `itsa-annual`, `uk-property`, `foreign-property`), and whether an account copy can save by itself. A build makes it from the catalogue and the hand-off parsers, so it cannot say more than the forms do. ACW4 builds it.
 - The pages read it once for each visit. With no file, no answer or a file that does not read, they offer VAT alone. ACW3 builds the reader; NMK10, NMK13 and ACW11 use it. Property quick entry, its new-book option and the automatic save show only when the file names them.
-- The pages read it from diya-gl.co.uk (another origin) and from `/accounting/` (the same one): ACW4 checks the cross-origin header and the content security policy of both sites.
+- **How it is served.** A static file of the web bucket with `max-age=300`, set as `PublishStack.java:56` does for the video list, and its own CloudFront behaviour with `publicDeadlinesResponseHeadersPolicy` (`EdgeStack.java:610`), which gives GET to the DIYA-GL origins for each request, cached or not. The distribution has 17 behaviours of 75. `EdgeStackTest` asserts the behaviour. diya-gl.co.uk's content security policy names https://submit.diyaccounting.co.uk in `connect-src` already, and `DiyaGlSiteStack.java:140` adds ci's Submit hosts outside prod. The local server (`app/bin/server.js`) serves it with the same header.
 - This also corrects a fault of today: a Self Employed book on prod shows two Income Tax buttons (`products/se.js:1890`), and prod does not list those forms.
 
 ## Facts for the briefs
 
-- **AFJ1 is done** (2026-12-24, ahead of the set). Submit holds no copy of a book (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat goes in the link's `#book=` part, which diya-gl.co.uk reads now, and the review card's button opens it. The connector batch checks first, on ci, that claude.ai keeps the link of a tool result's `_meta` from the model. Income Tax is not in AFJ2: it is AFJ6 of `PLAN_PRODUCT_ITSA_APPROVAL.md`.
+- **AFJ1 is done** (2026-12-24, ahead of the set). Submit holds no copy of a book (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat goes in the link's `#book=` part, which diya-gl.co.uk reads now, and the review card's button opens it. Whether claude.ai keeps the link of a tool result's `_meta` from the model is read on ci after the push: if the model sees it, nothing breaks and the answer is longer. Income Tax is not in AFJ2: it is AFJ6 of `PLAN_PRODUCT_ITSA_APPROVAL.md`.
 - `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. The plans' line numbers date from before solstice: "Where the briefs' lines are now" has the current ones.
 - **One long code, one meaning, for property too.** JNL3's tables cover PRA1's accounts. Their long codes take the prefix `uk-property-` or `foreign-property-` and the account's name, such as `uk-property-repairs-and-maintenance`.
 - PRA1 changes the v4 schemas, and JNL3 makes the v5 schemas from them. PRA1 is therefore first, in the same batch.
@@ -61,8 +61,12 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 - **NMK10, checked 2026-12-24.** The library never sends one total of expenses: `deriveItsaQuarterlyUpdate` calls it "a customer election ... never derived from the book" (`se-derivations.js:437`). No line and no account can mark a disallowable part; the library works out box 44 (depreciation) alone. So two fields are new in the v4 and v5 schemas, and batch `library` adds them with PRA1: one on the book, that its expenses go as one total (allowed up to the VAT threshold), and one on a purchase line, the amount that is not allowable. NMK10 then derives `consolidatedExpenses` and each `periodDisallowableExpenses` field from them, and the quick entry asks for both.
 - **PRA2 and PRA3, checked 2026-12-24** in HMRC's Property Business (MTD) 6.0 definition and with 74 requests to its sandbox (`../private.diyaccounting.co.uk/engineering/submit/evidence/thistle/hmrc-property-facts.md`). HMRC takes one total of expenses beside the residential finance costs, and beside the ones brought forward, for UK and foreign property, by country for 2025-26 and by property from 2026-27. It refuses the total only beside another single expense (`RULE_BOTH_EXPENSES_SUPPLIED`). All foreign properties use one kind, a total or single expenses. The API has no turnover limit, and HMRC's service guide has one: under £90,000. So: PRA2 stops refusing the pair (`derivations/uk-property.js` 159 to 161) and gains the cost brought forward; PRA3 gives the total with both costs apart, one kind for every entry; both offer the total only under £90,000.
 - **Three places in Submit refuse or drop what HMRC takes**, and NMK11 and NMK13 correct them: `app/lib/foreignPropertyBody.js:59` refuses a foreign total beside a residential cost; `web/public/lib/foreign-property-fields.js:240` and `uk-property-period-fields.js:223` leave the residential cost out when the total is chosen. The adjustments and the annual submission share `foreignPropertyBody.js`: check HMRC's definition of each before the shared function changes. None of these pages is listed on prod.
+- **ACW9, what the code lacks.** (1) `handleSubscriptionUpdated` (`billingWebhookPost.js:722`) reads the bundle from its own record and never from the subscription, so a change of price today would leave the person on the old bundle: it must read the new price's bundle from the catalogue, grant that bundle with its tokens, end the old one, and change the record and the metadata, once for a repeated event. (2) `billingCheckoutPost.js:194` always starts a new subscription: a holder of an included bundle goes to the portal link instead. (3) `billingPortalGet.js` opens the portal with no flow and with the first bundle that has a customer id: the flow needs the subscription's own customer and item. (4) No script or stack holds the portal's configuration, and Stripe refuses an update to a price that its configuration does not list. A script makes it, for test and for live, as the `stripe-catalogue-sync` skill does for prices, and its id goes with the prices. **The live run is a write to Stripe and needs the operator's yes before the Submit push.**
 - **ACW9, checked 2026-12-24 in Stripe's documentation.** The change is an update of the subscription that the person has, not a second purchase. The customer portal's `subscription_update_confirm` link "display[s] update details, including the upcoming invoice and prorations, and handle[s] payment failures and 3D Secure" (https://docs.stripe.com/customer-management/portal-deep-links), takes one item, and returns to our address. Use it. A change from a month to a year moves the billing date to the day of the change. The page does not say that a failed payment leaves the old subscription as it was: prove it in Stripe's test mode first. If it does not, update through the API with `proration_behavior=always_invoice` and `payment_behavior=pending_if_incomplete`, after a preview (`/v1/invoices/create_preview`) with the same `proration_date`. A cancel of the old subscription after a new purchase is not used: its credit is not refunded by itself.
-- A spreadsheets worker cannot read Submit's plans: its brief carries the task's own text.
+- A spreadsheets worker cannot read Submit's plans or the private one. The brief of PRA1 to PRA3 carries, from the property accounts plan, "The accounts and tags", "The derivations", "Tests" and the task's entry; it holds no customer data. PRA1 leaves the Submit fixtures to PRA6. PRA2 drops the check against DGU21, because the operator took DGU21 out on 2026-12-23.
+- **ACW2** decides by the width of the app, so the CSS uses a container query on the app's root, and `isMobilePortrait` (`shell.js:5611`) reads the same width through one function. The window query is in six files: `shell.js`, `diya-gl.css` (seven blocks from 1895), `ltd.css:177`, `se.css:60`, `taxi.css:261` and `taxi-views.css:167`.
+- **AMT4** adds two tax sources: that self-employment and property income are added together, and HMRC's exemptions. Their `retrieved` date is the day of the read. `itsa-qualifying-income.json` holds the threshold's basis and not the addition.
+- **AL198, CT54 and CT53 on the board, ACW9 and the emails.** Batch `ct-wait` owns the email files. ACW9 sends the existing `subscription-started` email and adds no kind.
 - ACW10 and AFJ2 both carry a person through sign-in and the purchase with `web/public/lib/next-form.js`. ACW10 is first, and AFJ2 uses what it leaves.
 - NMK11 also takes the form hints that NMK14 names, so that NMK14 changes video files alone.
 
@@ -94,7 +98,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| entry | NMK10's DIYA-GL half, then NMK13's summary view and hand-off kind | Opus | `public/summary-entry.js`, `submit-handoff.js`, `shell.js`, `bst.html`, `taxi.html`, `public/products/se.js`, `bst.js`, `taxi.js`, `app/lib/diya-gl-new-book.js`, `app/lib/derivations/itsa.js` |
+| entry | NMK10's DIYA-GL half, then NMK13's summary view and hand-off kind | Opus | `public/summary-entry.js`, `submit-handoff.js`, `shell.js`, `bst.html`, `taxi.html`, `public/products/se.js`, `bst.js`, `taxi.js`, `app/lib/diya-gl-new-book.js`, `app/lib/derivations/itsa.js`, `app/lib/calculators/se-derivations.js` |
 
 State: pending.
 
@@ -122,7 +126,7 @@ State: pending.
 |---|---|---|---|
 | tools | AMT1, AMT2, AMT4, then AMT3 | Opus | `app/functions/companies-house/companiesHousePublicDeadlinesGet.js` and its new service, `app/services/companiesHouseLookupLimit.js`, `mcp/lib/submit-tools.js`, `hosted-tools.js`, `server.js`, `app/functions/mcp/mcpHttp.js`, `McpStack.java`, the tax-source files and their module |
 | edge | AMT5 | Sonnet | `EdgeStack.java`, `EdgeStackTest.java` |
-| billing | ACW9 | Opus | `app/functions/billing/`, `web/public/bundles.page.js` |
+| billing | ACW9 | Opus | `app/functions/billing/`, `web/public/bundles.page.js`, the Stripe scripts, `submit.catalogue.toml` for the portal's id |
 | ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
@@ -133,7 +137,7 @@ State: pending.
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
 | counts | AMT6 | Sonnet | `mcpHttp.js`, `app/lib/requestSource.js`, `app/data/dynamoDbMcpSessionRepository.js`, the lake view, `BusinessViews.java`, `app/lib/operatorSnapshot/` |
-| forms | ACW4, with the file that the pages ask | Opus | `widgets/handoff-arrival.js`, `widgets/books-import.js`, the accounts and Company Tax Return pages of `companies-house/`, `lib/book-store.js`, `lib/company-books.js`, `bundles.page.js`, the new file and its builder |
+| forms | ACW4, with the file that the pages ask | Opus | `widgets/handoff-arrival.js`, `widgets/books-import.js`, the accounts and Company Tax Return pages of `companies-house/`, `lib/book-store.js`, `lib/company-books.js`, `bundles.page.js`, the new file and its builder, `EdgeStack.java`, `EdgeStackTest.java`, `PublishStack.java` |
 | places | ACW8 | Opus | `accounting.page.js`, `accounting/index.html`, `css/accounting.css`, `lib/book-places.js`, `lib/account-save.js` (both new) |
 
 `forms` starts after `ct-wait` lands, because both change the Company Tax Return page. ACW8 reads what ACW7 writes, through `/accounting/autosave.js`, which the DIYA-GL site serves. State: pending.
@@ -177,8 +181,8 @@ State: pending.
 ## The push
 
 1. **spreadsheets.** One pull request. ci proofs: a book started, edited and saved in the column and expanded; a year table at each width; the filing view; the self-employment quick entry. `/auto-merge`. Prod proofs: the same, and `/accounting/` on Submit, where a company book offers no new button yet.
-2. The generators run when a file that they read changed; then a `deploy.yml` dispatch, the Excel sweep of any workbook that they wrote, the `excel-sweep` status and `publish-diya-gl.yml`. The sweep closes every open workbook, so the operator hears of it first. Wait until npm serves the version.
-3. **submit**, with the pin moved from the packed file to npm. ci proofs: `submitVatBehaviour-ci`, `bundleBehaviour-ci`, `paymentBehaviour-ci` (ACW9, Stripe's test mode), `mcpHostedBehaviour-ci`, `diyaGlBehaviour-ci`; a `diya-gl/5` book opened, saved, handed over by a link (ACW4) and saved from the browser's copy (ACW8); Claude's connector calls the two open tools with no sign-in.
+2. All four generators run, because the set changes `app/lib/`. Then a `deploy.yml` dispatch. **The Excel sweep:** first compare each workbook inside the new packages with the one that the last sweep opened (`main` at 0b0ce70bf). The set changes no template, so the workbooks can be the same bytes, and the `excel-sweep` status then names that comparison. A workbook that differs is swept: that needs the operator's Mac unlocked for about 25 minutes and closes every open workbook, so the operator hears of it at the start of the push. Then `publish-diya-gl.yml`. Wait until npm serves the version.
+3. **submit**, with the pin moved from the packed file to npm. Before the push: the operator's yes to the live run of ACW9's portal script. ci proofs: `submitVatBehaviour-ci`, `bundleBehaviour-ci`, `paymentBehaviour-ci` (ACW9, Stripe's test mode), `mcpHostedBehaviour-ci`, `diyaGlBehaviour-ci`; a `diya-gl/5` book opened, saved, handed over by a link (ACW4) and saved from the browser's copy (ACW8); Claude's connector calls the two open tools with no sign-in.
 4. `/auto-merge`. Prod proofs: the file names what prod lists, and no Income Tax kind; the File buttons then show on both sites and open filled forms; an account copy saves by itself; 70 `company_filing_deadlines` calls in five minutes all answer (AMT5, and the shared-address fault gone).
 
 ## After the deploy
