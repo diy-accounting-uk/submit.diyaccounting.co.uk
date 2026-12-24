@@ -142,7 +142,7 @@ State: building since 2026-12-24 04:00Z (anvil).
 |---|---|---|---|
 | look | the DIYA-GL brand in the blue of its live pages (`npm run marketing:build` on the laptop, then `-- images`: `tokens.css` aliases Submit's `--c-` tokens, which the cards must load; `marketing-site.test.js` fails two tests beside the sibling checkout until then); the guide and site screenshots of the changed pages, and the 386 guide pictures of 52 other videos that show the old menu (listed in bugle's 1ed90f166); `visual-review` of the list, Bundles, the filled accounts forms and the Company Tax Return page's wait, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
-The 386 pictures ride a light publish of their own when they are not ready with the set. State: pending.
+The 386 pictures ride a light publish of their own when they are not ready with the set. State: Bundles, the Resident Pro dialog and the filing emails are under review since 2026-12-24 04:05Z (cyclone); the rest follows ACW4 and ACW12.
 
 ## Gates
 
