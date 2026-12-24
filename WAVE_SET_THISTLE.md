@@ -27,12 +27,12 @@ Estimate: about 24 hours from the start to Submit on prod. The basis is solstice
 
 ## The set
 
-36 tasks. The briefs are in the plans. JNL1, JNL2 and JNL5 to JNL15 stay in `PLAN_PRODUCT_JOURNAL_CODES.md`.
+35 tasks to do; AFJ1, the 36th, is done. The briefs are in the plans. JNL1, JNL2 and JNL5 to JNL15 stay in `PLAN_PRODUCT_JOURNAL_CODES.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
 | spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3, ACW7, ACW1, ACW2, ACW3 (8) | NMK10, NMK13, ACW11, AFJ2 |
-| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, ACW4, ACW5, ACW8 to ACW12, AFJ1, AFJ2, AMT1 to AMT6 (23) | none |
+| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, ACW4, ACW5, ACW8 to ACW12, AFJ2, AMT1 to AMT6 (22) | none |
 | After the deploy | NMK14, AMT7, AFJ3, AFJ4, AFJ5 (5) | none |
 
 Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan), NMK26 of `PLAN_PRODUCT_USABILITY.md` (it can start when NMK11 lands), and the follow-ups of the storage proposal (D7, D11). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry.
@@ -48,6 +48,7 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 
 ## Facts for the briefs
 
+- **AFJ1 is done** (2026-12-24, ahead of the set). AFJ2 waits for the operator's answer to its question Q1 (a locked copy of the book for 24 hours). With option B or C, AFJ2's file list changes before W4. ACW4's public file gets one more field, `handoffMaxCharacters`. Income Tax is not in AFJ2: it is AFJ6, after Income Tax filing is listed on prod.
 - `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. The plans' line numbers date from before solstice: "Where the briefs' lines are now" has the current ones.
 - **One long code, one meaning, for property too.** JNL3's tables cover PRA1's accounts. Their long codes take the prefix `uk-property-` or `foreign-property-` and the account's name, such as `uk-property-repairs-and-maintenance`.
 - PRA1 changes the v4 schemas, and JNL3 makes the v5 schemas from them. PRA1 is therefore first, in the same batch.
@@ -99,7 +100,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| journey | AFJ2's DIYA-GL half, after AFJ1 of submit W1 | Opus | the files that AFJ1 lists; `public/shell.js`, `filing-dialog.js`, `filing-link.js`, `company-book.js`, `submit-handoff.js` are free for it |
+| journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `diya-gl.css`, `ltd.html`, `se.html` |
 
 State: pending.
 
@@ -117,7 +118,6 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| design | AFJ1 | Opus | `PLAN_GROWTH_ASSISTANT_JOURNEYS.md`: the worker reports the design, and the coordinator writes it in. A choice that only the operator can make is asked then, before AFJ2 starts |
 | tools | AMT1, AMT2, AMT4, then AMT3 | Opus | `app/functions/companies-house/companiesHousePublicDeadlinesGet.js` and its new service, `app/services/companiesHouseLookupLimit.js`, `mcp/lib/submit-tools.js`, `hosted-tools.js`, `server.js`, `app/functions/mcp/mcpHttp.js`, `McpStack.java`, the tax-source files and their module |
 | edge | AMT5 | Sonnet | `EdgeStack.java`, `EdgeStackTest.java` |
 | billing | ACW9 | Opus | `app/functions/billing/`, `web/public/bundles.page.js` |
@@ -148,7 +148,7 @@ income-tax is a chain of agents on one branch. NMK15's private half, the questio
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| journey | AFJ2's Submit half | Opus | the files that AFJ1 lists; `mcp/lib/handoff-tools.js`, `lib/vat-fill.js`, `lib/vat-return-record.js`, `lib/next-form.js` are free for it |
+| journey | AFJ2's Submit half: the held copy and the connector, then the form | Opus | the 22 files of "AFJ2's file list" in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md`; the table is in the environment stack, which deploys before the application |
 | copies | ACW12 | Opus | `lib/account-save.js`, `accounting.page.js`, the behaviour tests of the storage journey |
 
 State: pending.

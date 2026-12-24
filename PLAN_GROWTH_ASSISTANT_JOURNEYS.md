@@ -23,7 +23,7 @@ The operator's choices on Part B's three decisions are in its section 10.
 
 ## Status
 
-Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4, AFJ5 and AMT7 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A has no design yet; AFJ1 writes it.
+Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4, AFJ5 and AMT7 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and waits for the operator's answer to its one question, Q1.
 
 Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/`: `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` and `PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`. The task labels are unchanged. The cited lines were checked against submit `main` on 2026-12-22, after wave set `raven`.
 
@@ -34,10 +34,11 @@ The r/ClaudeAI post (OBA1 in `../private.diyaccounting.co.uk/engineering/submit/
 | Task | What | Follows | Model | Size |
 |---|---|---|---|---|
 | AFJ1 | Design the assistant filing journey | — | Opus | this plan |
-| AFJ2 | Build the journey | AFJ1 | Opus | AFJ1 lists the files |
+| AFJ2 | Build the journey for VAT | Q1 | Opus | spreadsheets 6 files, submit 22, with 21 test files |
 | AFJ3 | A video of the journey in claude.ai | AFJ2 on prod; the operator present | Sonnet | — |
 | AFJ4 | A video of the journey in chatgpt.com | AFJ2 on prod; the operator present | Sonnet | — |
 | AFJ5 | The user guide steps, with screenshots from the two videos | AFJ3, AFJ4 | Sonnet | — |
+| AFJ6 | The assistant's Income Tax link, as "Income Tax" in the design | NMK11 on prod; Income Tax filing listed on prod | Opus | ~12 files |
 | AMT1 | The deadlines lookup as a service module | — | Sonnet | ~6 |
 | AMT2 | A sub-budget of 40 lookups for anonymous MCP calls | — | Sonnet | ~2 |
 | AMT4 | The `mtd_start_date` tool | — | Opus | ~6 |
@@ -52,11 +53,13 @@ Two tasks of other plans follow Part B: POP5 of `../private.diyaccounting.co.uk/
 
 ### Briefs, the filing journey (Part A)
 
-- [ ] **AFJ1. Design the assistant filing journey.** Answer every point above with the screen, the words and the code path, for VAT and for Income Tax (the hosted connector's ITSA tools decide whether ITSA joins AFJ2 or a later task). Decide the place of the hosted `submit_vat_return` and `submit_itsa_*` tools beside the link. Name the shared changes with NMK10 (held), DGU17, DGU18 and NMK19. Write the design into this plan, with AFJ2's file list. **Owner**: Claude Code. **Model**: Opus. **Size**: this plan. **Repository**: submit, spreadsheets (read).
-- [ ] **AFJ2. Build the journey.** The MCP link to diya-gl.co.uk, the filing view and its button, the hand-off with the book, the carry through sign-in, bundle and HMRC grant, and the receipt's book link, as AFJ1 lists. Tests at each tier, and a simulator behaviour test of the whole path. **Blocked on**: AFJ1. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets.
+- [x] **AFJ1. Design the assistant filing journey.** Answer every point above with the screen, the words and the code path, for VAT and for Income Tax (the hosted connector's ITSA tools decide whether ITSA joins AFJ2 or a later task). Decide the place of the hosted `submit_vat_return` and `submit_itsa_*` tools beside the link. Name the shared changes with NMK10 (held), DGU17, DGU18 and NMK19. Write the design into this plan, with AFJ2's file list. **Owner**: Claude Code. **Model**: Opus. **Size**: this plan. **Repository**: submit, spreadsheets (read).
+- [ ] **AFJ2. Build the journey.** The MCP link to diya-gl.co.uk, the filing view and its button, the hand-off with the book, the carry through sign-in, bundle and HMRC grant, and the receipt's book link, as "AFJ2's file list" gives them: a DIYA-GL half and a Submit half. Tests at each tier, and a simulator behaviour test of the whole path. **Blocked on**: the answer to Q1. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets.
 - [ ] **AFJ3. A video of the journey in claude.ai.** One recording from a Claude chat with the DIY Accounting connector to a filed VAT return and its receipt, on prod's own HMRC test path or a sample the journey allows. It needs the operator's sign-in to claude.ai. Upload it, add it to `mcp.html` and the guide. **Blocked on**: AFJ2 on prod. **Owner**: Claude Code with the operator present. **Model**: Sonnet. **Repository**: submit.
 - [ ] **AFJ4. A video of the journey in chatgpt.com.** The same journey from a ChatGPT chat with the DIY Accounting app. It needs the operator's sign-in to chatgpt.com. **Blocked on**: AFJ2 on prod. **Owner**: Claude Code with the operator present. **Model**: Sonnet. **Repository**: submit.
 - [ ] **AFJ5. The user guide steps, with screenshots from the two videos.** A guide section for each assistant: the numbered steps, each with a frame from AFJ3's or AFJ4's recording (`npm run video:walkthrough`), and the video embedded. **Blocked on**: AFJ3; AFJ4. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit.
+
+- [ ] **AFJ6. The assistant's Income Tax link.** The VAT journey for the quarterly update and the annual submission, with the words and the code path of "Income Tax" in the design. **Blocked on**: NMK11 on prod, and Income Tax filing listed on prod (`PLAN_PRODUCT_ITSA_APPROVAL.md`). **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 files. **Repository**: submit, spreadsheets.
 
 ### Briefs, the tools with no sign-in (Part B)
 
@@ -80,29 +83,498 @@ A section number in these briefs is a section of Part B.
 4. A person who is not signed in, has no bundle, or has not granted HMRC access leaves the form for each of those steps. Whether the figures survive each step was not proven for this route.
 5. The hosted tool list (`HOSTED_TOOL_NAMES`, `mcp/lib/hosted-tools.js:34`) also names `submit_vat_return`, `derive_itsa_quarterly_update`, `derive_itsa_annual_submission`, `submit_itsa_quarterly_update` and `submit_itsa_annual_submission`. The connector answers 60 tools on prod. AFJ1 reads which of these prod lists and calls.
 
-### The journey to build
+### The design (AFJ1)
 
-1. In the chat, the person asks for the VAT return. The assistant shows the nine boxes and one link.
-2. The link opens diya-gl.co.uk with the DIYA-GL book open on the quarter (the `?summary=vat&from=&to=` view of NMK3, or a filing view beside it): the nine boxes, read-only, the lines behind them, and one button, "File with DIY Accounting Submit".
-3. The button opens Submit with the hand-off of route 2 (figures, book id, product, and the book when it fits under the 32,768-character cap; NMK6).
-4. Submit carries the hand-off through sign-in, the bundle (a day pass or a subscription) and HMRC's access grant, and comes back to the VAT form with the boxes filled (DGU18's sign-in carry is the start).
-5. The person checks the boxes, ticks the declaration and files. The receipt links the book (NMK16), and diya-gl.co.uk opens the same book by its id from any browser (NMK19).
+Written by anvil on 2026-12-24, on submit `ce95b1e07` and spreadsheets `986d2e5`. A name marked **new** does not exist on them. `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. It waits for the operator's answer to Q1; the rest is option A.
 
-The no manual keying rule holds at every step: the figures come only from the book; no step offers a box to type; a change is made in the records (in the chat or on diya-gl.co.uk), and the link or the page is made again.
+#### Decisions
 
-Wave set `raven` (on `main` since 2026-12-22) serves the same DIYA-GL pages under `/accounting/` on Submit for a signed-in person. A link from a chat assistant stays on diya-gl.co.uk until AFJ1 decides its landing, with section E of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_EMBEDDED_DIYA_GL.md` in view.
+| Point | Decision | Reason |
+|---|---|---|
+| Landing | diya-gl.co.uk, a filing view of one VAT period | The person sees the figures and the lines before any sign-in |
+| How the link carries the book | A locked copy on Submit for 24 hours; its key is only in the link's fragment | One short link for a saved book, an attached book and a long book |
+| Tab | The File button opens Submit in the same tab | An in-app browser can block a new tab, and Back returns to the figures |
+| Dialog | None between the filing view and Submit | The view already shows the period, the boxes and what Submit needs |
+| Hosted `submit_*` tools | Prod keeps none; they stay in ci's list | They cannot give the fraud prevention headers that HMRC needs |
+| Income Tax | A later task | Prod lists no Income Tax form, and the form still takes typed figures until NMK11 |
+| The plugin's own server (stdio) | Keeps today's link to the VAT form | It has no store to hold a copy, and the two chat apps use the hosted connector |
 
-### Points of confusion to design out
+##### Question for the operator
 
-- **Where the book is.** A book the person saved to the account has an id. A book made from records attached to the chat is not saved. The link must carry that book, or the page must say how to keep it.
-- **Two sites.** The person moves from diya-gl.co.uk to Submit. Each page says in one line what happens next and why.
-- **The period.** The quarter in the chat may not be an open obligation at HMRC. Submit reads the obligations; a mismatch is shown before the declaration, never after.
-- **Lost state.** Sign-in (Cognito), the bundle checkout (Stripe) and HMRC's grant each redirect. The hand-off survives each, and a second tab does not lose it.
-- **A wrong figure.** The boxes cannot be typed. The page names where to change it and how to get a new link.
-- **Sample books.** A sample DIYA-GL book (`sampleMarked`) never reaches HMRC's live service.
-- **The VAT number.** The book's VAT registration number and the number HMRC authorised can differ. Submit says so before filing.
-- **The assistant's own browser.** The Claude and ChatGPT apps open links in an in-app browser with no Submit session. The journey works there, or tells the person to open it in their own browser.
-- **Two copies of the book.** The browser copy and the account copy can differ (NMK19). The page says which copy it shows.
+**Q1. May Submit hold a locked copy of the DIYA-GL book for 24 hours, so that a link from a chat opens it?** Today the connector says that attached records "are worked out in memory and nothing is saved".
+
+| Option | What the person gets | Consequence |
+|---|---|---|
+| A. A locked copy for 24 hours (recommended) | One short link that opens the whole book | The promise changes to "a locked copy is held for 24 hours, and only the link opens it". Submit stores the copy encrypted and does not store the key. One new table. The privacy page and the connector's text change |
+| B. The whole book inside the link | The same screens, and nothing held | The link is 4,000 to 25,000 characters for the example books. The assistant must print it without one wrong character. A long book has no link |
+| C. No book: figures only, as today | The VAT form with nine boxes | Nothing held, no lines to check, no filing view, and the receipt links no book. Only a saved book (Resident Pro) gets the filing view |
+
+The rest of this design is option A.
+
+Sizes behind B: the 35 example and test books in spreadsheets, compressed as a link carries them. The median is 42 characters a line; 171 lines make 8,164 characters and 736 lines make 25,078.
+
+#### The journey for VAT
+
+Steps for a person who is signed in, has a bundle and has connected HMRC: open the link, press File, tick the declaration, press Submit. Others add only the sign-in, the bundle or HMRC's grant that they lack.
+
+| Screen | Where | Who sees it |
+|---|---|---|
+| V1 | The chat | Everyone |
+| V2 | diya-gl.co.uk, the filing view | Everyone |
+| V3 | Submit, the VAT form, signed out | No Submit session |
+| V4 | Submit, sign in (as today) | No Submit session |
+| V5 | Submit, the VAT form, no bundle | No bundle that files VAT |
+| V6 | Submit, Bundles (as today, with the way back) | No bundle that files VAT |
+| V7 | Submit, the VAT form, HMRC not connected | No HMRC grant |
+| V8 | HMRC's sign-in and grant | No HMRC grant |
+| V9 | Submit, the VAT form, ready | Everyone |
+| V10 | Submit, the receipt | Everyone |
+
+##### V1. The chat
+
+The review card (`mcp/lib/vat-review-card.html`), where the app draws cards. Its boxes keep their labels.
+
+```
+1280 (the card fills the chat's column, about 700)    390
++--------------------------------------------------+  +--------------------------+
+| VAT return to check                              |  | VAT return to check      |
+| 1 July to 30 September 2026                      |  | 1 July to 30 September   |
+| Box 1  VAT due in the period on sales  £3,690.00 |  | 2026                     |
+| Box 2  ...                                 £0.00 |  | Box 1 VAT due  £3,690.00 |
+|  ...                                             |  |  ...                     |
+| Box 5  Net VAT to pay to HMRC          £2,485.60 |  | Box 5 Net VAT  £2,485.60 |
+| Box 9  ...                                    £0 |  | Box 9 ...             £0 |
+| Nothing has been filed.                          |  | Nothing has been filed.  |
+| [ See your records and file ]                    |  | [ See your records and   |
+| The link works until 14:32 on 25 December 2026.  |  |   file ]                 |
++--------------------------------------------------+  | The link works until ... |
+                                                      +--------------------------+
+```
+
+- After the button: "Your VAT return is open in your browser. Check it and file it there."
+- The tool's `instruction`, which the assistant repeats: "Open this link to see the nine boxes and the lines behind them, then press File with DIY Accounting Submit. The link works for 24 hours, and anyone who has it can open the DIYA-GL book. Nothing has been filed."
+- For attached records, the instruction adds: "Your records are not saved to an account. DIY Accounting holds a locked copy for 24 hours, and only this link opens it."
+
+##### V2. The filing view (new)
+
+```
+1280
++------------------------------------------------------------------------------+
+| DIYA-GL                                                                      |
+|                                                                              |
+| Check your VAT return                                                        |
+| Cheese Shop Ltd, 1 July to 30 September 2026                                 |
+| From your DIYA-GL book (one business's sales, purchases and bank lines), as  |
+| it was in your chat at 14:32 on 24 December 2026.                            |
+|                                                                              |
+| +--------------------------------------------+ +---------------------------+ |
+| | 1 VAT due in the period on sales £3,690.00 | | £2,485.60 to pay to HMRC  | |
+| |   See the 14 lines                         | |                           | |
+| | 2 VAT due on acquisitions            £0.00 | | [ File with DIY           | |
+| | 3 Total VAT due                  £3,690.00 | |   Accounting Submit ]     | |
+| | 4 VAT reclaimed                  £1,204.40 | |                           | |
+| |   See the 22 lines                         | | Next, DIY Accounting      | |
+| | 5 Net VAT to pay                 £2,485.60 | | Submit opens to send this | |
+| | 6 Total value of sales             £18,450 | | return to HMRC. You check | |
+| |   See the 14 lines                         | | it once more there.       | |
+| | 7 Total value of purchases          £6,022 | | Nothing has been sent.    | |
+| |   See the 22 lines                         | |                           | |
+| | 8 Supplies to EU member states          £0 | | To file, you sign in to   | |
+| | 9 Acquisitions from EU states           £0 | | Submit and need a bundle  | |
+| +--------------------------------------------+ | that files VAT returns... | |
+|                                                | See the bundles and their | |
+|                                                | prices                    | |
+|                                                +---------------------------+ |
+| Is a figure wrong?                                                           |
+| The boxes come from your records, so change the line that is wrong. Change   |
+| it in your chat and ask for a new link, or change it here.                   |
+| [ Open the DIYA-GL book ]                                                    |
+|                                                                              |
+| Where this DIYA-GL book is                                                   |
+| It is not in your account. It is kept in this browser, which can delete it.  |
+| [ Download the DIYA-GL book ]                                                |
+|                                                                              |
+| Opened inside the Claude or ChatGPT app?                                     |
+| If the sign-in does not open there, copy the link and open it in Safari,     |
+| Chrome or another browser. It works until 14:32 on 25 December 2026.         |
+| [ Copy the link ]                                                            |
++------------------------------------------------------------------------------+
+
+390
++----------------------------------+
+| Check your VAT return            |
+| Cheese Shop Ltd                  |
+| 1 July to 30 September 2026      |
+| £2,485.60 to pay to HMRC         |
+| [ File with DIY Accounting       |
+|   Submit                       ] |
+| Next, DIY Accounting Submit      |
+| opens to send this return ...    |
+| 1 VAT due in the period on       |
+|   sales and other outputs        |
+|                        £3,690.00 |
+|   See the 14 lines               |
+|  ... boxes 2 to 9 ...            |
+| [ File with DIY Accounting       |
+|   Submit                       ] |
+| To file, you sign in to ...      |
+| Is a figure wrong? ...           |
+| Where this DIYA-GL book is ...   |
+| Opened inside the Claude or      |
+| ChatGPT app? ...                 |
++----------------------------------+
+```
+
+- Box labels are the engine's (`vatReturnBox`, `formatVatBox`) in full; the drawing cuts them.
+- The bundle sentence is `submitNeeds` of `public/filing-dialog.js`: "To file, you sign in to Submit and need a bundle that files VAT returns: Resident VAT, £9.99 a year or £0.99 a month, or the free day pass."
+- "See the 14 lines" opens the lines under the box: date, description, amount in the box. "Hide the lines" closes them. No field on this view takes typing.
+- Box 5 in other cases: "£310.00 to reclaim from HMRC"; "Nothing to pay or reclaim".
+- A book in the account: "It is saved in your account. This page shows the copy from your chat; a change made here is not in your account." There is no download button.
+- Another copy in this browser: "This browser also held a different copy of this DIYA-GL book. That copy is still in the list on the start page."
+- The chat's box 5 and the page's box 5 differ: "Your chat showed £2,480.00 in box 5. This page works out £2,485.60 from the same DIYA-GL book. Ask the assistant for the VAT return again before you file." The File button stays off.
+- A sample: "This is a sample. It cannot be filed with HMRC. A test account can send it to HMRC's test service." The button reads "Open the form with a test account".
+
+##### V3. The VAT form, signed out
+
+```
+1280 and 390 (one column in both; 390 wraps)
++----------------------------------------------------------------+
+| VAT return for 1 July to 30 September 2026, £2,485.60 to pay.  |
+| Sign in to check and file it.                                  |
+|                                                                |
+| Sign in to submit a VAT return                                 |
+| Sign in to submit your VAT return to HMRC. ...                 |
+| [ Sign in ]                                                    |
++----------------------------------------------------------------+
+```
+
+These words exist (`web/public/widgets/handoff-arrival.js`, `web/public/widgets/signed-out-panel.js`). One line is **new**, under "Sign in to check and file it.": "Your figures wait in this tab while you sign in."
+
+V4 is `web/public/auth/login.html` as it is. The help that "Cannot sign in with either account? See what to do" opens gets one entry (**new**): "You opened the link inside the Claude or ChatGPT app. Go back to the VAT return, press Copy the link, and open it in Safari, Chrome or another browser."
+
+##### V5. The VAT form, no bundle
+
+```
+1280                                                   390
++---------------------------------------------------+  +---------------------------+
+| VAT return for 1 July to 30 September 2026,       |  | VAT return for 1 July to  |
+| £2,485.60 to pay.                                 |  | 30 September 2026,        |
+| You need a pass to submit it.                     |  | £2,485.60 to pay.         |
+| Get a day pass or a bundle, and this page comes   |  | You need a pass to submit |
+| back with your figures.                           |  | it. Get a day pass or a   |
+| [ Get a pass ]                                    |  | bundle, and this page ... |
+|                                                   |  | [ Get a pass ]            |
+| (the form, with its nine boxes filled)            |  | (the form)                |
++---------------------------------------------------+  +---------------------------+
+```
+
+Today this need shows only on the period line or after the declaration. It moves to the arrival. V6 is Bundles with "Continue to Submit VAT (HMRC)" (`offerNextForm` in `web/public/bundles.page.js`), as built.
+
+##### V7. The VAT form, HMRC not connected
+
+```
+1280                                                   390
++---------------------------------------------------+  +---------------------------+
+| VAT return for 1 July to 30 September 2026,       |  | VAT return for ...        |
+| £2,485.60 to pay.                                 |  | Next, connect to HMRC to  |
+| Next, connect to HMRC to check that it expects    |  | check that it expects     |
+| this return. You come back to this page.          |  | this return. You come ... |
+| [ Connect to HMRC ]                               |  | [ Connect to HMRC ]       |
+| VAT registration number  123456789                |  | VAT registration number   |
+|   From your DIYA-GL book.                         |  | 123456789                 |
+| (period and nine boxes, filled)                   |  | (period, nine boxes)      |
++---------------------------------------------------+  +---------------------------+
+```
+
+The VAT registration number comes from the book. When the book holds none, the field is empty and the person gives it: it is an identifier and not a figure of the return.
+
+##### V9. The VAT form, ready
+
+```
+1280 and 390 (one column in both)
++----------------------------------------------------------------+
+| VAT return for 1 July to 30 September 2026, £2,485.60 to pay.  |
+| HMRC expects this return. Check it in the form below, then     |
+| file it.                                                       |
+| VAT registration number   123456789                            |
+| VAT period                [ 1 July to 30 September 2026  v ]   |
+| (nine boxes, read-only)                                        |
+| Your records for this return                                   |
+|   Change the figures in your DIYA-GL book                      |
+| [ ] When you submit this VAT information you are making a      |
+|     legal declaration ...                                      |
+| [ Submit VAT return ]                                          |
++----------------------------------------------------------------+
+```
+
+The period does not match an open one:
+
+```
+| HMRC is not expecting a return for 1 July to 30 September 2026. |
+| It expects these. Choose one to see its figures from your       |
+| DIYA-GL book:                                                   |
+|   1 August to 31 October 2026                                   |
+| [ Submit VAT return ]  (off)                                    |
+```
+
+- Each period is a link to the DIYA-GL book on that period, which comes back to the form with its figures.
+- HMRC lists no open period: "HMRC lists no open VAT periods for this number, so this return cannot be filed now. It may be filed already. See your VAT returns" (a link to `web/public/hmrc/vat/vatObligations.html`). The button is off when HMRC's answer covers the period's dates. For an older period today's words stay.
+- The number is not the one that HMRC's sign-in holds: `vrnNotHeldCause` of `web/public/lib/filing-failure.js` ("The HMRC sign-in you used does not hold VAT number 123456789. ..."), shown when the periods are read. Today that read says "HMRC's list of open VAT periods could not be read."
+- The number on the form is not the book's: "Your DIYA-GL book has VAT registration number 123456789, and this form has 987654321. Check which business this return is for."
+
+##### V10. The receipt
+
+As built: "Figures from: From your DIYA-GL book Cheese Shop Ltd, 1 July to 30 September 2026.", then "Your DIYA-GL book for this return" with its links (`receiptBookSection` in `web/public/lib/receipt-book.js`). The book is in this browser's Submit store because the form kept it, so the links open it.
+
+##### When the DIYA-GL book cannot be opened
+
+One panel on diya-gl.co.uk, in place of V2, at both widths.
+
+| Case | Heading | Text |
+|---|---|---|
+| Over 24 hours, or no such copy | This link has stopped working | A link from your chat works for 24 hours. Go back to the chat and ask for the link again. Nothing has been filed. |
+| The key is missing or does not open the copy | This link is not complete | Part of the link is missing. Go back to the chat and open the link from there, or ask for it again. |
+| Submit does not answer | Your DIYA-GL book could not be fetched | Check your connection, then try again. [ Try again ] |
+| The browser cannot unlock or expand it | This browser cannot open the link | Copy the link and open it in an up-to-date Safari, Chrome, Edge or Firefox. [ Copy the link ] |
+| The browser keeps nothing (private window) | none; V2 opens | This browser does not keep the DIYA-GL book. Use the link again if you close this page. |
+
+Each has "Open a DIYA-GL book file" under it, the button of `renderOpenMissing`.
+
+#### The code path for VAT
+
+| Step | File and function | What it does | What it hands on |
+|---|---|---|---|
+| 1 | submit `mcp/lib/hosted-filing-link.js` `prepareVatFilingLink` (**new**), the hosted handler of `prepare_vat_return` in `mcp/lib/hosted-tools.js`, inside `withAttachedRecords` | Calls `prepareVatReturn` for the figures, then `holdBook` | `{link, expiresAt, period, figures, ratesNote, instruction}` |
+| 2 | submit `app/lib/heldBook.js` `holdBook`, `heldBookAddress` (**new**) | Compresses the payload, encrypts it with AES-256-GCM under a fresh key, stores the result, forgets the key | The link |
+| 3 | submit `app/data/dynamoDbHeldBookRepository.js` `putHeldBook`, `getHeldBook` (**new**) | One item: a random id, the encrypted bytes, `expiresAt`, `ttl`. No user id | - |
+| 4 | submit `app/functions/diyaGl/diyaGlBookLinkGet.js` `ingestHandler` | An id that starts `h.` reads the held copy. Others go to `openBookLink` as today | The encrypted bytes, `Cache-Control: private, no-store` |
+| 5 | spreadsheets `public/shell.js` `parseDeepLinkParams`, `bootLink`, `bootFromHeldBook` (**new**) | Reads `#held=&key=`, checks the address with `checkBookUrl`, fetches, unlocks with WebCrypto, reads the book with `DiyaGlLoader.sniff` | The payload |
+| 6 | the same, `keepHeldBook` (**new**), with `DiyaGlAutosave` | Keeps the book under its id. A different copy under that id first moves to a new id (`hasUnsavedChanges`, `newBookId`). Clears the fragment; the address becomes `?open=<bookId>&view=file-vat&to=2026-09-30` | A reload or Back opens the same view with no fetch |
+| 7 | `public/filing-view.js` `render`, `bind` (**new**) | V2, from `deriveVatReturn` of the engine: boxes, `lines`, period | A press of File |
+| 8 | `public/submit-handoff.js` `buildHandoff`, `encodeFragment`, `submitUrl`; `shell.js` `withBookFields` | The hand-off of today: figures, `bookId`, `product`, `bookDeflated`. `submitUrl(..., {medium: "filing-view", campaign: "claude"})` | `location.assign` to `/hmrc/vat/submitVat.html#books=` |
+| 9 | submit `web/public/lib/auth-url-builder.js` `captureBooksFragment` | Keeps the text in this tab's session storage as `booksHandoff` before any redirect; its cap goes from 32,768 to 1,000,000 characters | The stored hand-off |
+| 10 | `web/public/widgets/books-import.js` `applyPendingHandoff`, `web/public/lib/vat-fill.js` `applyVatHandoff` | Fills the period, the boxes and (**new**) the VAT registration number from the carried book; keeps the book with `saveBook` | The form draft `vat_form_draft`, with the fill |
+| 11 | `web/public/hmrc/vat/submitVat.page.js` `loadOpenObligations`, `showPassNeeded`, `connectHmrc`, `showArrivalStep` (**new**) | Finds the one next step (bundle, HMRC, period) and shows it in the arrival panel | V5, V7 or V9 |
+| 12 | `web/public/lib/vat-return-record.js` `vatFillSourceText`, `web/public/lib/receipt-book.js` `receiptBookSection` | No change | V10 |
+
+The payload of step 2 is `{bookId, product, book, filing: {kind: "vat", periodStart, periodEnd}, figures, fileName, inAccount, preparedAt}`. `book` is what `writeBookJson` of the diya-gl package writes.
+
+The link:
+
+`https://diya-gl.co.uk/ltd.html?utm_source=claude&utm_medium=mcp#held=https%3A%2F%2Fsubmit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fh.<22 characters>&key=<43 characters>`
+
+It is about 210 characters for every book. `held` names the host, so that ci's links open ci's copy.
+
+The route of the hand-off is `diya-gl-book`, because the page works out the figures from the book. `mcp-link` stays for the plugin's own server.
+
+#### How the link carries each book
+
+| Book | Id in the payload | Link | Life |
+|---|---|---|---|
+| Saved in the account (`session.cloud`) | Its account id, so the receipt's link and `/accounting/` find it later | Locked copy of the version open in the chat | 24 hours; the account's copy is not touched |
+| Attached to the chat, not saved | A new id (16 random bytes, base64url, which `BOOK_ID_PATTERN` accepts) | Locked copy | 24 hours on Submit; then only in the person's browsers |
+| Too large to hold (over 390,000 encrypted bytes, about 15,000 lines at the 26 bytes a line of the longest example) | none | Today's link to the VAT form with the figures. The instruction says: "This DIYA-GL book is too large for the link, so the link opens the VAT form with the figures and without the lines." | While the chat has it |
+
+- The copy that the person's browser keeps lives as any browser copy does: Safari can delete it after 7 days with no visit.
+- The held link works any number of times until it ends, so a second browser or a lost tab starts again from the chat.
+- `open_book_link` and its 15 minutes stay as they are.
+- The `#books=` hand-off to Submit leaves the book out when the fragment is over 32,768 characters. The book is encoded a second time inside it, so the limit for the book is about 24,000 characters, and the 736-line example (25,078) is over it. Submit's half raises the cap. The page reads the cap from ACW4's public file as `handoffMaxCharacters` (**new** field), and uses 32,768 when the file or the field is missing, because spreadsheets reaches prod first.
+
+#### What the hand-off survives
+
+| Event | What holds the figures | Change |
+|---|---|---|
+| Sign-in in the same tab | `booksHandoff` in session storage, and `postLoginRedirect` | None |
+| A bundle or a day pass on Bundles, with Stripe | The form draft in session storage; `next` in `web/public/lib/next-form.js` and `NEXT_FORM_KEY` | ACW10 changes these files first; AFJ2 adds the test |
+| A pass link opened from an email (a new tab) | Nothing in the new tab. The first tab still has the draft | V5 looks again for the bundle when its tab is shown, with `activityBundleHeld` |
+| HMRC's grant | The form draft, then `submission_data` once the person has pressed Submit | None |
+| A second tab | Each tab has its own hand-off. The link and V2 each make a new one | None |
+| Closing the in-app browser | The link in the chat, for 24 hours | The held copy |
+| An in-app browser that Google refuses | "Copy the link" on V2 | **new** |
+
+Google's OAuth policy forbids its sign-in in an embedded browser that the app controls ("Use secure browsers", developers.google.com/identity/protocols/oauth2/policies). Which kind of browser each Claude and ChatGPT app opens is not known here. AFJ3 and AFJ4 record it on a phone. The design does not detect the app: V2 shows the "Opened inside" text to everyone who arrives by a held link.
+
+#### Points of confusion
+
+| Point | Screen | Words or behaviour |
+|---|---|---|
+| Where the book is | V2 | "Where this DIYA-GL book is", one text for a saved book and one for an attached book |
+| Two sites | V2, V3 | "Next, DIY Accounting Submit opens to send this return to HMRC."; "Your figures wait in this tab while you sign in." |
+| The period | V9 | The match shows before the declaration, and the button is off for a period that HMRC does not expect |
+| Lost state | V3, V5, V7 | Each screen repeats the return's line at the top: period and amount |
+| A wrong figure | V2, V9 | "Is a figure wrong?"; "Change the figures in your DIYA-GL book" |
+| Sample books | V2, V9 | The sample line on V2. Submit still refuses a sample outside a test account's synthetic mode (`applyPendingHandoff`) |
+| The VAT number | V7, V9 | Filled from the book; both mismatches show before the declaration |
+| The assistant's own browser | V2, V4's help | "Opened inside the Claude or ChatGPT app?" and "Copy the link" |
+| Two copies of the book | V2 | "as it was in your chat at 14:32"; the other copy stays in the list |
+
+#### The hosted submit tools
+
+- Prod's list is `PROD_HOSTED_TOOL_NAMES` (`mcp/lib/hosted-tools.js`). It has `derive_vat_return`, `prepare_vat_return` and `open_book_link`. It has none of `submit_vat_return`, `submit_itsa_quarterly_update`, `submit_itsa_annual_submission`, `derive_itsa_quarterly_update`, `derive_itsa_annual_submission` and `list_vat_obligations`.
+- `HOSTED_TOOL_NAMES`, for every other environment, has all of them. A member of the reviewer group gets prod's list everywhere (`hostedToolNames`).
+- On prod the link is the one way to file. On ci the submit tools stay for tests, and their descriptions do not change.
+- `PROD_HOSTED_INSTRUCTIONS` changes "Records attached to a tool that takes them are worked out and not saved" to "Records attached to a tool are not saved to an account; a VAT return's link holds a locked copy for 24 hours". The directories review this text, so the listings need a check when it changes.
+
+#### Income Tax
+
+Income Tax is a later task, after NMK11 is on prod and prod lists `itsa-quarterly` and `itsa-annual`. Until then no hosted Income Tax link exists, and the assistant on prod offers none.
+
+The journey is the VAT one with these differences. Words with no "(exists)" are **new**.
+
+| Screen | Quarterly update | Annual submission |
+|---|---|---|
+| Chat | `prepare_itsa_quarterly_update` (**new** tool) answers one link | `prepare_itsa_annual_submission` (**new** tool) |
+| Filing view heading | Check your Income Tax update | Check your Income Tax year end |
+| Line under it | "Jo Hill, 6 April to 5 October 2026. HMRC takes the total for the year so far." | "Jo Hill, tax year 2026-27" |
+| Figures | Income, then each expense that has a figure, each with "See the lines"; then "Profit so far" | Each allowance and adjustment that has a figure |
+| Button | File with DIY Accounting Submit | The same |
+| What is next | "Next, DIY Accounting Submit opens to send this update to HMRC. You check it once more there. Nothing has been sent." | "Next, DIY Accounting Submit opens to send these figures to HMRC. ..." |
+| Needs | "To file, you sign in to Submit and need a bundle that sends Income Tax updates: Resident SE, £9.99 a year or £0.99 a month." | The same |
+| Nothing to send | none | "The book carries no allowances and no adjustments for 2026-27, so there is nothing to send." (exists in `buildHandoff`) |
+| Submit, signed out | "Income Tax quarterly update for 6 April to 5 October 2026: income £24,300.00, expenses £6,120.00." (exists) | "Income Tax annual figures for the 2026-27 tax year." (exists) |
+| Submit, HMRC | "Next, connect to HMRC to find your business and check that it expects this update." | The same, "these figures" |
+| Submit, the business | HMRC lists more than one: "Which business is this update for?" with one choice for each | The same |
+| Submit, not expected | "HMRC is not expecting an update for 6 April to 5 October 2026. It expects these." | "HMRC does not have your business for 2026-27." |
+| Send | "File quarterly update" (exists) | As `web/public/hmrc/itsa/annualSubmission.html` has it |
+| Receipt | "Figures from" and the book's links, as VAT | The same |
+
+```
+Filing view, quarterly update
+1280                                                          390
++----------------------------------------------------------+  +---------------------------+
+| Check your Income Tax update                             |  | Check your Income Tax     |
+| Jo Hill, 6 April to 5 October 2026.                      |  | update                    |
+| HMRC takes the total for the year so far.                |  | Jo Hill                   |
+| +----------------------------+ +------------------------+|  | 6 April to 5 October 2026 |
+| | Turnover        £24,300.00 | | £18,180.00 profit so   ||  | £18,180.00 profit so far  |
+| |   See the 31 lines         | | far                    ||  | [ File with DIY           |
+| | Cost of goods    £4,900.00 | | [ File with DIY        ||  |   Accounting Submit ]     |
+| |   See the 12 lines         | |   Accounting Submit ]  ||  | Turnover       £24,300.00 |
+| | Office costs     £1,220.00 | | Next, DIY Accounting   ||  |   See the 31 lines        |
+| |   See the 9 lines          | | Submit opens ...       ||  | Cost of goods   £4,900.00 |
+| +----------------------------+ +------------------------+|  |  ...                      |
+| Is a figure wrong? ...                                   |  | Is a figure wrong? ...    |
++----------------------------------------------------------+  +---------------------------+
+```
+
+The annual view has the same frame. The sign-in, bundle, HMRC and ready screens at both widths are V3 to V9 with the words of the table.
+
+| Step | File and function | Difference from VAT |
+|---|---|---|
+| Tool | `mcp/lib/itsa-tools.js` `deriveItsaQuarterlyUpdate`, `deriveItsaAnnualSubmission`; `mcp/lib/hosted-filing-link.js` (**new**) | `filing: {kind: "itsa-quarterly", periodEndDate}` or `{kind: "itsa-annual", taxYear}` |
+| Held copy, page, unlock | As VAT | None |
+| View | `public/filing-view.js` (**new**) | A second set of rows; `view=file-itsa-quarterly` |
+| Hand-off | `buildHandoff` | Both kinds exist |
+| Form | `web/public/hmrc/itsa/selfEmploymentPeriod.page.js`, `web/public/hmrc/itsa/annualSubmission.page.js` | NMK11 makes them read-only and fills them; the business id and National Insurance number are identifiers and come from HMRC's list or the person |
+| Bundle | `web/public/lib/next-form.js` | `resident-se`, once prod lists it |
+
+- The carry is the same for all three books. Basic Sole Trader and Taxi Driver books join when NMK10 adds their kinds to `submitActivities`.
+- The proposal for the plan: one row, "AFJ6 (new). The assistant's Income Tax link", after NMK11 and the prod listing, Opus, about 12 files.
+
+#### Shared changes
+
+| Task | State on the two commits | What AFJ2 shares |
+|---|---|---|
+| NMK10 | Not built | `public/shell.js`, `public/submit-handoff.js`. It goes first in the chain; its summary book opens in the filing view as any book |
+| DGU17 | Built: `public/filing-dialog.js`, `openSubmitDialog` | `submitNeeds` is used again. The dialog stays for the other views |
+| DGU18 | The sign-in carry is built: `captureBooksFragment`, `web/public/widgets/handoff-arrival.js` | The cap and the arrival panel's next step |
+| NMK16 | Built: `receiptBookSection`, `bookLinks` | Nothing changes. The carried book gives it its copy |
+| NMK19 | Built: `openBookById` in `public/cloud.js`, `web/public/lib/book-store.js` | The account id in the payload |
+| ACW3 | Not built | Its File buttons keep the dialog. Its reader of the public file gives `handoffMaxCharacters` |
+| ACW4 | Not built | It makes the public file; AFJ2 adds the one field |
+| ACW10 | Not built | `web/public/lib/next-form.js` and `web/public/bundles.page.js` first; AFJ2 changes neither unless its test fails |
+
+#### Privacy
+
+| Where | What it holds | Control |
+|---|---|---|
+| The link in the chat | The id and the key: together they open the book for 24 hours | The instruction says so. A chat that the person shares in that time shares the book |
+| The assistant's company | The link and, as today, what the tools answer | The answer has no book, only the link and the figures |
+| diya-gl.co.uk's access log (`DiyaGlSiteStack`, CloudFront to CloudWatch) | `/ltd.html` and the campaign tags | The id and key are in the fragment, which a browser does not send |
+| The same log, on a reload | `?open=<bookId>&view=file-vat&to=` | An id that opens nothing without this browser or the account's sign-in, as for `?open=` today |
+| Submit's access log (`EdgeStack`) and Lambda log | `/api/v1/book-links/h.<id>` | The id gives only encrypted bytes. The handler logs neither the id nor the bytes |
+| The held table | Encrypted bytes, no user id, no name, no key | No table stream, so no copy in the lake; no point-in-time recovery (`ensureTableWithoutPointInTimeRecovery`); not in the backup plan |
+| After 24 hours | The route refuses by `expiresAt` | DynamoDB deletes by `ttl`, which AWS does within a few days |
+| Analytics | Path and campaign tags | `measuredAddress` in `web/spreadsheets.diyaccounting.co.uk/public/lib/analytics.js`, which the DIYA-GL pages load too, drops the rest. The page clears the fragment before it draws |
+| The next site | The origin only | `strict-origin-when-cross-origin`, as set. A fragment is never in a referrer |
+| The `#books=` hand-off | Figures and book, in the browser | As today |
+| This tab's session storage | The first link, for "Copy the link" | Gone when the tab closes |
+
+The privacy page gets one row: "When you ask an assistant for a VAT return's link, we hold a locked copy of your DIYA-GL book for 24 hours. The key is only in the link, and we do not keep it."
+
+#### AFJ2's file list
+
+##### The DIYA-GL half (spreadsheets): 6 files and 5 test files. Size: Opus, one batch
+
+| File | Change |
+|---|---|
+| `public/filing-view.js` | **new**: V2 and its states |
+| `public/shell.js` | `parseDeepLinkParams`, `bootLink`; `bootFromHeldBook`, `keepHeldBook`, the four failure panels (**new**); same-tab File |
+| `public/submit-handoff.js` | The cap from the public file |
+| `public/diya-gl.css` | The view at 1280 and 390 |
+| `public/ltd.html`, `public/se.html` | The script tag |
+
+| Tier | Test |
+|---|---|
+| Unit | `web/unit-tests/diya-gl-submit-handoff.test.js`: the cap with and without the file, a book over 32,768 |
+| Unit | `web/unit-tests/diya-gl-link-hosts.test.js`: the `held` address |
+| Browser | `web/browser-tests/diya-gl-filing-view.browser.test.js` (**new**): V2 for `ltd` and `se` at 1280 and 390; lines equal the box; no input on the view; saved, attached, sample, reclaim and nil; each failure panel; Copy the link; a reload |
+| Browser | `web/browser-tests/diya-gl-two-copies.browser.test.js`: a different copy moves to a new id and stays in the list |
+| Browser | `web/browser-tests/diya-gl-embedded.browser.test.js`: the view under `/accounting/` |
+
+The text of the views is English in spreadsheets today; no Welsh file changes there.
+
+##### The Submit half: 22 files and 16 test files. Size: Opus, two batches (the held copy and the connector; then the form)
+
+| File | Change |
+|---|---|
+| `mcp/lib/hosted-filing-link.js` | **new**: `prepareVatFilingLink` |
+| `mcp/lib/hosted-tools.js`, `mcp/lib/hosted-storage-tools.js` | The hosted handler and description of `prepare_vat_return`; the attached-records sentence; `PROD_HOSTED_INSTRUCTIONS` |
+| `mcp/lib/vat-review-card.html` | The button, the period in words, the time the link ends |
+| `app/lib/heldBook.js`, `app/data/dynamoDbHeldBookRepository.js` | **new** |
+| `app/functions/diyaGl/diyaGlBookLinkGet.js` | The `h.` id |
+| `app/bin/dynamodb.js` | The local table |
+| `infra/main/java/co/uk/diyaccounting/submit/names/DataNames.java`, `infra/main/java/co/uk/diyaccounting/submit/stacks/DataStack.java` | The table, with `ttl`, no stream, no recovery |
+| `infra/main/java/co/uk/diyaccounting/submit/stacks/McpStack.java` | Write one item |
+| `infra/main/java/co/uk/diyaccounting/submit/stacks/DiyaGlStack.java` | Read one item, for the book-link function |
+| `web/public/lib/auth-url-builder.js` | The cap |
+| `web/public/lib/vat-fill.js` | The VAT registration number |
+| `web/public/hmrc/vat/submitVat.page.js` | One next step on arrival; the bundle before HMRC; the period and number checks before the declaration |
+| `web/public/widgets/handoff-arrival.js` | The new lines |
+| `web/public/help.html`, `web/public/privacy.html`, `web/public/mcp.html` | The in-app browser, the locked copy, the steps |
+| `plugins/diya-submit/skills/file-a-uk-vat-return/SKILL.md`, `plugins/diya-submit-chatgpt/skills/file-a-uk-vat-return/SKILL.md` | The new link |
+| `i18n/cy.toml` | The Welsh of each new line |
+
+ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. The `.env` files get the table's name.
+
+| Tier | Test |
+|---|---|
+| Unit | `app/unit-tests/lib/heldBook.test.js` (**new**): round trip, a wrong key, the size limit, no key in the item |
+| Unit | `app/unit-tests/functions/diyaGlBookLink.test.js`: held, ended, unknown; the log holds no id |
+| Unit | `mcp/test/hosted-filing-link.test.js` (**new**): saved, attached, too large, sample |
+| Unit | `mcp/test/hosted-tools.test.js`, `mcp/test/hosted-storage-tools.test.js`, `mcp/test/prod-tool-answers.test.js`, `mcp/test/vat-review-card.test.js`: the answer's shape and words. `mcp/test/handoff-tools.test.js` stays: the stdio link |
+| Unit | `web/unit-tests/books-handoff.test.js`: the cap |
+| CDK | `infra/test/java/co/uk/diyaccounting/submit/stacks/DataStackTest.java`, `McpStackTest.java`, `DiyaGlStackTest.java` in that folder |
+| System | `app/system-tests/mcpHosted.system.test.js`: the tool, then the route, then the unlocked book |
+| Browser | `web/browser-tests/handoffArrival.browser.test.js`: V3, V5, V7, V9, English and Welsh, 1280 and 390 |
+| Browser | `web/browser-tests/submitVatPassCheck.browser.test.js`: the period and number shown before the declaration |
+| Browser | `web/browser-tests/bundlesNextForm.browser.test.js`: the boxes are still filled after the purchase |
+| Behaviour | `behaviour-tests/mcpPrepareVatReturn.behaviour.test.js`, `test:mcpPrepareVatReturnBehaviour-simulator`: from the tool to the receipt, signed out and with no bundle at the start |
+
+- The simulator run opens the filing view from `DIYA_GL_BASE_URL`, which `.env.simulator` sets to ci.diya-gl.co.uk, so the DIYA-GL half is on ci first. `DIYA_GL_SUBMIT_TEST_ORIGIN` sends its File button to the local Submit, and `LOCAL_HOSTS` lets the page fetch from it. The deployed page's content security policy names no localhost, so the test's browser context sets Playwright's `bypassCSP`, and `.env.simulator` gets `DIYA_GL_ALLOWED_ORIGINS` with ci.diya-gl.co.uk. The batch checks this first.
+- After both are on ci: the same behaviour test against ci, then `visual-review` of V2 to V10.
+
+##### Order
+
+1. ACW3, ACW4, ACW10, ACW11 and NMK10, as `WAVE_SET_THISTLE.md` has them.
+2. The DIYA-GL half to prod. It changes nothing for anyone until a link with `#held=` exists.
+3. The environment stack with the table, then Submit. The connector then answers the new link.
+4. AFJ3 and AFJ4 on prod.
+
+#### Not proven here
+
+- Nothing was run in a Claude or ChatGPT app. The kind of browser that each opens, and whether each keeps a link's fragment, need a phone. Today's `#books=` link depends on the fragment in the same way.
+- The 26 bytes a line comes from the longest example book. A real book with longer descriptions holds fewer lines.
 
 ## Part B. Connector tools that need no sign-in
 
