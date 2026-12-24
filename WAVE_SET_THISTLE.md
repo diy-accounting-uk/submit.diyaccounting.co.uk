@@ -134,7 +134,7 @@ It starts after `places` and the accounts half of `forms`. State: landed 2026-12
 |---|---|---|---|
 | copies | ACW12 | Opus | `lib/account-save.js`, `accounting.page.js`, the behaviour tests of the storage journey |
 
-State: landed 2026-12-24 (fcb15f074, 4d5a8596c); its remainder is building (anvil).
+State: landed 2026-12-24 (fcb15f074, 4d5a8596c, 50ec75251).
 
 **W5 (look wave)**
 

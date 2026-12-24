@@ -54,6 +54,7 @@ Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the
 - A spreadsheets worker cannot read Submit's plans or the private one. The brief of PRA1 to PRA3 carries, from the property accounts plan, "The accounts and tags", "The derivations", "Tests" and the task's entry; it holds no customer data. PRA1 leaves the Submit fixtures to PRA6. PRA2 drops the check against DGU21, because the operator took DGU21 out on 2026-12-23.
 - AFJ2 carries a person through sign-in and the purchase with `web/public/lib/next-form.js`, as thistle's ACW10 leaves it.
 - NMK11 also takes the form hints that NMK14 names, so that NMK14 changes video files alone.
+- **In the diya-gl library, not in a task yet:** `buildFileReportDocument` asks the book for the Class 2 rate, and takes each other rate from the book's year. A new sole trader's or taxi driver's book states none, so diya-gl's own command line and MCP server fail on it. Submit gives the rates itself (`app/services/bookReport.js`). The library's correction rides on this set's release of it.
 - **From thistle's look review, not in a task yet:** Submit keeps HMRC's reasons for a refused Company Tax Return for 1 hour, and `filings.html` then says "no longer waiting". To keep and show them for 30 days, as for a return with no answer, changes the privacy page too.
 
 ## Waves
