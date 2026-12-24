@@ -253,7 +253,7 @@ Order: NMK10, whose annual and adjustment rows use DGU22's journal form; then NM
 
 | NMK | Overlapping task | Plan | What to do |
 |---|---|---|---|
-| NMK10, NMK11 | DGU22, opening balances and the journal form | `PLAN_PRODUCT_USABILITY.md` | Year-end adjustments and BSAS lines are DGU22 journals |
+| NMK10, NMK11 | DGU22, opening balances and the journal form | `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_USABILITY.md` | Year-end adjustments and BSAS lines are DGU22 journals |
 | NMK10 | DGU17, the filing step | same | One filing dialog, with the period already chosen |
 | NMK10 | AIP4, `setOpeningBalances` | `../private.diyaccounting.co.uk/strategy/PLAN_GROWTH_KNOWLEDGE_BASE.md` | The sparse book's later opening balances use this edit |
 | NMK10 | PRA1, the property accounts | `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_GL_PROPERTY_ACCOUNTS.md` | The UK property rows use its codes |

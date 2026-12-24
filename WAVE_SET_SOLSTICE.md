@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 merged 2026-12-23 18:28Z (7fa3b35aa); on prod since 18:44Z with every proof of step 2 passed (179 pages, 139 page tests, eight example zips, `diyaGlBehaviour-prod`). The corrected packages are on the download page since 20:22Z and diya-gl 1.2.122 is on npm since 20:12Z. Submit: pull request #1001 merged 2026-12-23 19:45Z (b2a9427f5) and on prod since 20:31Z as prod-b2a9427, with every job of its release and the proofs of step 5 passed. The second pull request, #1002 (TD73, BMN7, VPB1 to VPB4), merged 2026-12-23 22:28Z (d4b628276) with its ci proofs passed: `mcpHostedBehaviour-ci`, and TD66's poll, which answered 500 in 103 ms after a forced worker failure. It is on prod since 23:21Z as prod-d4b6282, with the proofs of step 7 passed: `find_help` answers from the ladder pages, every `/watch/` address answers, and 0.1.9 of the assistant server opens the current book. DMR2's email was proved by the ci run of 2026-12-24 07:00Z. The videos have their own track in `PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and the third Submit pull request, #1003 (EDG9, TD62, DGU20), is on prod since 2026-12-24 02:38Z as prod-fab6d84. Left: DMR2, whose correction the run of 2026-12-25 07:00Z proves. DMR3 follows on `NEXT.md` in no set, and the course videos are BMN9 there.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 merged 2026-12-23 18:28Z (7fa3b35aa); on prod since 18:44Z with every proof of step 2 passed (179 pages, 139 page tests, eight example zips, `diyaGlBehaviour-prod`). The corrected packages are on the download page since 20:22Z and diya-gl 1.2.122 is on npm since 20:12Z. Submit: pull request #1001 merged 2026-12-23 19:45Z (b2a9427f5) and on prod since 20:31Z as prod-b2a9427, with every job of its release and the proofs of step 5 passed. The second pull request, #1002 (TD73, BMN7, VPB1 to VPB4), merged 2026-12-23 22:28Z (d4b628276) with its ci proofs passed: `mcpHostedBehaviour-ci`, and TD66's poll, which answered 500 in 103 ms after a forced worker failure. It is on prod since 23:21Z as prod-d4b6282, with the proofs of step 7 passed: `find_help` answers from the ladder pages, every `/watch/` address answers, and 0.1.9 of the assistant server opens the current book. DMR2's email was proved by the ci run of 2026-12-24 07:00Z. The videos have their own track in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and the third Submit pull request, #1003 (EDG9, TD62, DGU20), is on prod since 2026-12-24 02:38Z as prod-fab6d84. Left: DMR2, whose correction the run of 2026-12-25 07:00Z proves. DMR3 follows on `NEXT.md` in no set, and the course videos are BMN9 there.
 
 ## The goal
 
@@ -28,7 +28,7 @@ Estimate: 24 hours from the start to Submit on prod, then about 6 hours for the 
 
 ## The set
 
-The briefs are in `PLAN_PRODUCT_USABILITY.md` and `PLAN_OPS_DMARC_REPORTS.md`; TD and SEC tasks are on `NEXT.md`.
+The briefs are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_USABILITY.md` and `PLAN_OPS_DMARC_REPORTS.md`; TD and SEC tasks are on `NEXT.md`.
 
 - **spreadsheets, one pull request (33 tasks):** DGU3 to DGU15, DGU17, DGU20 to DGU23, NMK20, NMK22, NMK27, NMK28, BMN3, BMN4, BMN6, BMN12 to BMN16, LDF1, EDG5, TD72; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
 - **submit, one pull request (11 tasks):** BMN7, BMN8, BMN17, NMK25, DMR1, DMR2, TD62, TD66, TD73, TD74, TD75; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
@@ -179,7 +179,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
    - DMR1, DMR2: a run of the check with a failing and an unreadable fixture sends one email to the SES simulator. The run is also the first proof of the parser's child process in the Lambda image, so read its log: no `The parser stopped` line for a good report.
    - NMK23, NMK24, NMK25: `submitVatBehaviour-ci` and `bundleBehaviour-ci`.
 5. `/auto-merge` with `--merge`. Prod proofs: TD74's client and role are gone; NMK23 to NMK25 and NMK29 read on prod.
-6. **Submit, second pull request**, after step 3: W4 (TD73, then BMN7), with VPB1 to VPB4 of `PLAN_OPS_VIDEO_PUBLISHING.md` when they are ready. ci proof of TD73: `mcpHostedBehaviour-ci`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
+6. **Submit, second pull request**, after step 3: W4 (TD73, then BMN7), with VPB1 to VPB4 of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md` when they are ready. ci proof of TD73: `mcpHostedBehaviour-ci`. As soon as it is on `main`, push the tag `diya-submit-mcp-v0.1.9` (TD62, item 1), because the deploy records again each video whose script changed, and those two need 0.1.9 on npm. Then the registry dispatch (item 2).
 7. Prod proofs: BMN7's `find_help` answers from the ladder pages; `npx @diy-accounting-uk/diya-submit@0.1.9` opens the current book.
 
 
@@ -187,7 +187,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 
 - **The analytics address:** one GA4 page view on prod, on each of the two sites, holds no parameter but the campaign tags and click ids. The data collected before holds one VAT number (4 events of one browser on 2026-10-22) and used sign-in and pass codes (`ga4_bq_events`, read 2026-12-23): they stay (operator, 2026-12-23).
 - **DMR1, DMR2:** the first daily run on prod reads GoDaddy's report. Then **DMR3**, one pull request in root.
-- **The videos** (TD75's item 2, TD62's item 5, EDG9, BMN8's recordings) are the video track of `PLAN_OPS_VIDEO_PUBLISHING.md`.
+- **The videos** (TD75's item 2, TD62's item 5, EDG9, BMN8's recordings) are the video track of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **EDG5:** once Submit's `tokens.css` with the dark chart colours (a2fec30e7) is on `main`, `--refresh-submit-styles` moves the pin in spreadsheets `scripts/submit-styles.json`. Until then diya-gl.co.uk's charts keep the light colours when the page's switch is dark on a light device; they are 3.08:1 or better.
 - **Dependabot:** alert 157 of spreadsheets opened on 2026-12-23 at 20:06Z, for a development tool: its next pull request takes the fixed version.
 

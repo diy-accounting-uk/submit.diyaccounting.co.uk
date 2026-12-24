@@ -27,7 +27,7 @@ Estimate: about 12 hours from the start to Submit on prod, and 10 to 15 as the r
 
 ## The set
 
-21 tasks. The briefs are in `PLAN_PRODUCT_ACCOUNTING_WORKSPACE.md` (ACW) and `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AMT); AL198, CT54 and CT53 have theirs on `NEXT.md`.
+21 tasks. The briefs are in `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_ACCOUNTING_WORKSPACE.md` (ACW) and `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AMT); AL198, CT54 and CT53 have theirs on `NEXT.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
@@ -162,7 +162,6 @@ The 386 pictures ride a light publish of their own when they are not ready with 
 ## After the deploy
 
 - **AMT7**: the listings name the two open tools. Its `mcp/server.json` rides the next Submit pull request. The sweep of the listings runs a week later.
-- `PLAN_PRODUCT_ACCOUNTING_WORKSPACE.md` is a candidate for the archive.
 
 ## When the set branch fails
 

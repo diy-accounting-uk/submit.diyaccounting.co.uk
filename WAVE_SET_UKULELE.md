@@ -148,7 +148,7 @@ State: pending.
 
 ## After the deploy
 
-- **NMK14**: the Income Tax scripts and their 14 recordings on the simulator and ci, `visual-review`, and the light publish of `PLAN_OPS_VIDEO_PUBLISHING.md`.
+- **NMK14**: the Income Tax scripts and their 14 recordings on the simulator and ci, `visual-review`, and the light publish of `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **AFJ3, AFJ4** with the operator, who signs in to claude.ai and chatgpt.com. Then **AFJ5**. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
 - The journal set can be defined: Submit on prod reads both forms.
 
