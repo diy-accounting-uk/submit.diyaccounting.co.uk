@@ -282,13 +282,17 @@ function topLevelRule(css, opener) {
   return lines.slice(start + 1, end).join("\n");
 }
 
+// The DIYA-GL pages alias Submit's tokens, so both brands hold them. A brand's own block comes later and wins.
+const TOKENS_ALSO_FOR = { submit: ["diya-gl"] };
+
 /** One site's block of tokens.css: its light :root as .brand-<id>, and its dark :root when it has one. */
 export function renderSiteTokens(id, css) {
+  const selector = (suffix) => [id, ...(TOKENS_ALSO_FOR[id] ?? [])].map((brand) => `.brand-${brand}${suffix}`).join(",\n");
   const light = topLevelRule(css, ":root {");
   if (light === null) throw new Error(`no top-level :root block for ${id}`);
   const dark = topLevelRule(css, ':root[data-theme="dark"] {');
-  let block = `/* site: ${id} */\n.brand-${id} {\n${light}\n}\n`;
-  if (dark !== null) block += `.brand-${id}[data-theme="dark"] {\n${dark}\n}\n`;
+  let block = `/* site: ${id} */\n${selector("")} {\n${light}\n}\n`;
+  if (dark !== null) block += `${selector('[data-theme="dark"]')} {\n${dark}\n}\n`;
   return block + `/* end site: ${id} */\n`;
 }
 

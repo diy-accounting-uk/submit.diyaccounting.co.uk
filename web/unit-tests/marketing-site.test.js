@@ -281,6 +281,20 @@ describe("brand tokens and fonts", () => {
     expect(siteTokenBlock(tokensCss, "submit")).toBe(renderSiteTokens("submit", css));
   });
 
+  it("gives each brand every token that its own tokens alias", () => {
+    for (const brand of SECTION_IDS) {
+      const blocks = [...tokensCss.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter(([, selectors]) =>
+        selectors
+          .replace(/\/\*.*?\*\//gs, "")
+          .split(",")
+          .some((selector) => selector.trim() === `.brand-${brand}`),
+      );
+      const text = blocks.map(([, , declarations]) => declarations).join("\n");
+      const missing = [...text.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name).filter((name) => !text.includes(`${name}:`));
+      expect([...new Set(missing)], brand).toEqual([]);
+    }
+  });
+
   it.skipIf(!siblings).each(["spreadsheets", "diya-gl", "limited"])("holds the %s block that its stylesheet renders", (id) => {
     const source = TOKEN_SOURCES.find((s) => s.id === id);
     const css = fs.readFileSync(tokenSourcePath(source, siblings), "utf-8");
