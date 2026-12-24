@@ -33,6 +33,8 @@ DIY Accounting Submit sends your VAT return to HMRC under Making Tax Digital. Ty
 
 The assistant connector: add https://submit.diyaccounting.co.uk/mcp to an assistant such as Claude and sign in. The assistant opens your saved DIYA-GL books and works out the nine VAT return boxes for a period. It files nothing.
 
+Two of the connector's tools answer with no sign-in: when a UK company's accounts and confirmation statement are due, and the date Making Tax Digital for Income Tax starts for a sole trader or landlord. The second is a date check only: the connector files nothing for Income Tax.
+
 <!-- handoff-sentence -->
 The assistant can also give you a link that opens the VAT form with the figures filled in. You check them, declare and file there, in your browser.
 

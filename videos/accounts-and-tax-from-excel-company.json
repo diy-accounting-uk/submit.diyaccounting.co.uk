@@ -610,10 +610,10 @@
         },
         {
           "action": "await",
-          "until": "#booksImportStatus:has-text('Filled')",
+          "until": "#booksImportStatus:text-matches('^Filled')",
           "label": "Reading the workbooks",
           "scrollTo": "#accountsRegime",
-          "timeoutMs": 60000,
+          "timeoutMs": 180000,
           "caption": "The accounts and the tax figures fill from your spreadsheet.",
           "headline": "The form fills itself",
           "keyWord": "fills",

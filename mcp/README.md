@@ -43,8 +43,10 @@ claude mcp add --transport http diya-submit https://submit.diyaccounting.co.uk/m
 ```
 
 The endpoint answers `initialize`, `ping` and `tools/list` without a token, so a client or a catalogue
-can read the tools first. The first tool call without a token gets 401 with a `WWW-Authenticate`
-challenge. The client finds the sign-in through `/.well-known/oauth-protected-resource/mcp`, registers itself, and
+can read the tools first. Two tools answer without a token too: `company_filing_deadlines` gives the dates
+a UK company's accounts and confirmation statement are due, and `mtd_start_date` gives the date Making Tax
+Digital for Income Tax starts for a sole trader or landlord. A call to any other tool without a token
+gets 401 with a `WWW-Authenticate` challenge. The client finds the sign-in through `/.well-known/oauth-protected-resource/mcp`, registers itself, and
 the user signs in with their Submit account. The ci form of the URL is
 `https://ci-submit.diyaccounting.co.uk/mcp`. The hosted tool set is `HOSTED_TOOL_NAMES` in
 `lib/hosted-tools.js`: `open_book` reads the DIY Accounting Submit account only. The sign-in pair, the filesystem tools,

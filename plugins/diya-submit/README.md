@@ -11,9 +11,18 @@ It is for a VAT-registered UK business that keeps its bookkeeping in DIY Account
 
 Connect the DIY Accounting Submit connector and sign in. Ask Claude to work out your VAT return for a quarter. Claude opens the DIYA-GL book you name, shows the nine boxes with the lines behind them, and gives you a link to the VAT form with the figures filled in. You open the link and file the return yourself on the Submit page, where you tick the declaration. Ask Claude to read the receipt when you are done.
 
+## Ask with no sign-in
+
+Two of the connector's tools answer before you sign in:
+
+- `company_filing_deadlines`: when a UK company's next accounts and confirmation statement are due, from the Companies House public register. Ask with the company number.
+- `mtd_start_date`: the date Making Tax Digital for Income Tax starts for a sole trader or landlord, from the income of one tax year, with the gov.uk page that states the rule. It checks the date only and files nothing for Income Tax.
+
+Every other tool needs your DIY Accounting Submit account.
+
 ## Data
 
-The plugin sends the book you ask Claude to open, and the period you name, to submit.diyaccounting.co.uk through the connector. It stores nothing itself. No tool in the connector files a return or pays HMRC.
+The plugin sends the book you ask Claude to open, the period you name, and the company number or income you give for a date, to submit.diyaccounting.co.uk through the connector. It stores nothing itself. No tool in the connector files a return or pays HMRC.
 
 ## Licence
 

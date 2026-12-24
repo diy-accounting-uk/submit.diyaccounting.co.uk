@@ -21,6 +21,11 @@ Use the DIY Accounting Submit plugin. It works out the return. The user files it
    4. Tick the declaration and submit.
 6. When the user comes back, call `list_vat_receipts` to find the receipt, then `get_vat_receipt` with its name. Read out the receipt: the date and time HMRC processed the return, HMRC's form bundle number and, when the receipt has them, the charge reference and the payment indicator.
 
+Two questions need no sign-in and no records. Answer them with the tool, not with the steps above:
+
+- When a UK company's accounts or confirmation statement are due: call `company_filing_deadlines` with the company number.
+- When Making Tax Digital for Income Tax starts for a sole trader or landlord: ask for the income before expenses and its tax year, then call `mtd_start_date`. Give the date with its gov.uk source. This plugin checks the date only: it does not prepare or file anything for Income Tax.
+
 What you never do:
 
 - Never say that a return is filed, or that you filed it. No tool in this plugin files a return or pays HMRC. The user files on the Submit page, from the link `prepare_vat_return` gave.

@@ -464,7 +464,7 @@
         {
           "scrollTo": "h1",
           "action": "await",
-          "until": "#booksImportStatus:has-text('Filled')",
+          "until": "#booksImportStatus:text-matches('^Filled')",
           "label": "Reading the workbook",
           "timeoutMs": 60000,
           "caption": "The quarter's figures fill from your workbook.",
