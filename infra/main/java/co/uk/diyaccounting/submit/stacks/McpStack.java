@@ -232,8 +232,8 @@ public class McpStack extends Stack {
         mcpSessionsTable.grantReadWriteData(this.mcpHttpLambda);
         this.oauthBlobKeySecret.grantRead(this.mcpHttpLambda);
         SubHashSaltHelper.grantSaltAccess(this.mcpHttpLambda, region, account, props.envName());
-        // company_filing_deadlines reads Companies House in this Lambda: it charges the counter of all
-        // public lookups, and reads and writes the stop a Companies House 429 sets.
+        // company_filing_deadlines reads Companies House in this Lambda: it charges the
+        // caller's lookup counters, and reads and writes the stop a Companies House 429 sets.
         securityStateTable.grant(this.mcpHttpLambda, "dynamodb:UpdateItem", "dynamodb:GetItem", "dynamodb:PutItem");
         var companiesHouseApiKeyArn = props.companiesHouseApiKeyArn();
         if (StringUtils.isNotBlank(companiesHouseApiKeyArn)) {

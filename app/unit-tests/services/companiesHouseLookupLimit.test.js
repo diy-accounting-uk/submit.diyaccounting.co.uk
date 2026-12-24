@@ -22,6 +22,8 @@ const {
   companiesHouseStopSecondsLeft,
   stopCompaniesHouseLookups,
   publicLookupRefusal,
+  anonymousMcpLookupRefusal,
+  ANONYMOUS_MCP_LOOKUP_CALLS_PER_WINDOW,
   PUBLIC_LOOKUP_CALLS,
   PUBLIC_LOOKUP_CALLS_PER_WINDOW,
   lookupRefusal,
@@ -266,6 +268,54 @@ describe("the Companies House budget of all public lookups", () => {
     delete process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME;
     expect(await publicLookupRefusal(1)).toBeNull();
     expect(mockIncrementRateCounter).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the part of the public budget that MCP calls with no sign-in may use", () => {
+  let counters;
+
+  beforeEach(() => {
+    counters = {};
+    mockGetCachedValue.mockReset();
+    mockIncrementRateCounter.mockReset().mockImplementation(async ({ identifier, hits }) => {
+      counters[identifier] = (counters[identifier] ?? 0) + hits;
+      return counters[identifier];
+    });
+    process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME = "test-security-state";
+  });
+  afterEach(() => {
+    delete process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME;
+  });
+
+  test("refuses the 41st call in a window, while a page's public lookup still goes ahead", async () => {
+    for (let call = 1; call <= 40; call += 1) expect(await anonymousMcpLookupRefusal(PUBLIC_LOOKUP_CALLS.deadlines), call).toBeNull();
+    expect(await anonymousMcpLookupRefusal(PUBLIC_LOOKUP_CALLS.deadlines)).toEqual({ seconds: expect.any(Number), reason: "budget_spent" });
+    expect(await publicLookupRefusal(PUBLIC_LOOKUP_CALLS.deadlines)).toBeNull();
+    expect(counters).toEqual({ "anonymous-mcp-lookups": 41, "all-public-lookups": 41 });
+  });
+
+  test("leaves the pages 60 of the public 100 however many calls come with no sign-in", async () => {
+    for (let call = 1; call <= 200; call += 1) await anonymousMcpLookupRefusal(1);
+    for (let page = 1; page <= 60; page += 1) expect(await publicLookupRefusal(1), page).toBeNull();
+    expect(await publicLookupRefusal(1)).toMatchObject({ reason: "budget_spent" });
+    expect(PUBLIC_LOOKUP_CALLS_PER_WINDOW - ANONYMOUS_MCP_LOOKUP_CALLS_PER_WINDOW).toBe(60);
+  });
+
+  test("is refused when the pages have already spent the public budget", async () => {
+    counters["all-public-lookups"] = PUBLIC_LOOKUP_CALLS_PER_WINDOW;
+    expect(await anonymousMcpLookupRefusal(1)).toMatchObject({ reason: "budget_spent" });
+  });
+
+  test("is refused, and charged nothing, during the stop a Companies House 429 sets", async () => {
+    mockGetCachedValue.mockResolvedValue({ until: Date.now() + 90_000 });
+    expect(await anonymousMcpLookupRefusal(1)).toEqual({ seconds: 90, reason: "stopped" });
+    expect(counters).toEqual({});
+  });
+
+  test("does not apply where the security state table is not configured", async () => {
+    delete process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME;
+    expect(await anonymousMcpLookupRefusal(1)).toBeNull();
+    expect(counters).toEqual({});
   });
 });
 

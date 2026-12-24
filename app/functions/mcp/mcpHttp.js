@@ -39,6 +39,7 @@ import {
   updateMcpSessionHmrcGrant,
 } from "../../data/dynamoDbMcpSessionRepository.js";
 import { lookUpCompanyDeadlines } from "../../services/companiesHousePublicDeadlines.js";
+import { lookupRefusal } from "../../services/companiesHouseLookupLimit.js";
 import { getSourceConsent } from "../../data/dynamoDbSourceConsentRepository.js";
 import { handleMcpRequest } from "../../../mcp/lib/http.js";
 import { hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
@@ -72,8 +73,8 @@ async function noClientHeaders() {
 
 // company_filing_deadlines reads the register here, in the Lambda. A call to the public route would
 // count against the web ACL's limit for one address, which every hosted caller would share.
-async function companyDeadlines(companyNumber) {
-  const result = await lookUpCompanyDeadlines(companyNumber);
+async function companyDeadlines(companyNumber, refusalOf) {
+  const result = await lookUpCompanyDeadlines(companyNumber, refusalOf);
   if (result.outcome !== "found") throw new Error(result.message);
   return result.data;
 }
@@ -346,7 +347,8 @@ export async function ingestHandler(event) {
   });
 
   if (stored) session.hmrcGrant = stored.hmrcGrant ?? null;
-  session.companyDeadlines = companyDeadlines;
+  // A signed-in lookup is charged to the account's share and to the budget of all signed-in lookups.
+  session.companyDeadlines = (companyNumber) => companyDeadlines(companyNumber, (calls) => lookupRefusal(sub, calls));
   // connect_source and pull_source open the credential the caller connected on the settings page, and no other.
   session.sourceCredential = async (source) => (await getSourceConsent(hashedSub, source))?.credential ?? null;
 

@@ -4,8 +4,8 @@
 // app/services/companiesHousePublicDeadlines.js
 // A company's filing deadlines, and a company search by name, from the Companies House public
 // register for a caller with no account. The public route and the hosted MCP server's
-// company_filing_deadlines both read through here. Each read is charged to the budget of all public
-// lookups on the one shared API key, and counted.
+// company_filing_deadlines both read through here. Each read is charged to the caller's budget on the
+// one shared API key (all public lookups, unless the caller names another), and counted.
 
 import { createLogger } from "../lib/logger.js";
 import { HttpTimeoutError } from "../lib/httpFetch.js";
@@ -89,18 +89,18 @@ async function failureOutcome(kind, chResponse) {
   return { outcome: "upstream_error", message: "Companies House did not answer. Try again in a few minutes." };
 }
 
-// Charges the lookup to the budget of all public lookups; refused once it is spent, or while
-// Companies House has stopped lookups on the shared key.
-async function budgetRefusal(kind) {
-  const refusal = await publicLookupRefusal(PUBLIC_LOOKUP_CALLS.deadlines);
+// Charges the lookup to its budget; refused once that is spent, or while Companies House has stopped
+// lookups on the shared key.
+async function budgetRefusal(kind, refusalOf) {
+  const refusal = await refusalOf(PUBLIC_LOOKUP_CALLS.deadlines);
   if (!refusal) return null;
   countOriginRequest(kind, refusal.reason);
   if (refusal.reason === "budget_spent") emitMetric({ namespace: METRICS_NAMESPACE, metricName: PUBLIC_BUDGET_SPENT_METRIC });
   return { outcome: "refused", message: "Companies House lookups are busy. Try again in a few minutes.", refusal };
 }
 
-async function readRegister(kind, endpoint, queryParams, answerOf) {
-  const refused = await budgetRefusal(kind);
+async function readRegister(kind, refusalOf, endpoint, queryParams, answerOf) {
+  const refused = await budgetRefusal(kind, refusalOf);
   if (refused) return refused;
   let chResponse;
   try {
@@ -139,12 +139,14 @@ function keepAnswer(companyNumber, data) {
  * One company's name, status, type and filing deadlines. A found answer is kept in this container
  * for ten minutes, and a kept answer makes no Companies House call and charges nothing.
  * @param {string} companyNumber
+ * @param {(calls: number) => Promise<{seconds: number, reason: string}|null>} [refusalOf] - charges the
+ *   calls to the caller's budget and answers a refusal; the budget of all public lookups by default
  * @returns {Promise<{outcome: "found", data: object, maxAgeSeconds: number}
  *   |{outcome: "invalid"|"not_found"|"upstream_error"|"timeout", message: string}
  *   |{outcome: "rate_limited", message: string, retryAfterSeconds: number}
  *   |{outcome: "refused", message: string, refusal: {seconds: number, reason: string}}>}
  */
-export async function lookUpCompanyDeadlines(companyNumber) {
+export async function lookUpCompanyDeadlines(companyNumber, refusalOf = publicLookupRefusal) {
   const { valid, normalised } = isValidCompanyNumber(companyNumber);
   if (!valid) return invalid("lookup", "Invalid company number - must be 8 characters");
   const kept = keptAnswer(normalised);
@@ -152,7 +154,7 @@ export async function lookUpCompanyDeadlines(companyNumber) {
     countOriginRequest("lookup", "found");
     return kept;
   }
-  const result = await readRegister("lookup", `/company/${normalised}`, {}, deadlinesFromProfile);
+  const result = await readRegister("lookup", refusalOf, `/company/${normalised}`, {}, deadlinesFromProfile);
   if (result.outcome === "found") keepAnswer(normalised, result.data);
   return result;
 }
@@ -167,7 +169,7 @@ export async function searchCompanies(query) {
   if (term.length < MIN_QUERY_LENGTH || term.length > MAX_QUERY_LENGTH) {
     return invalid("search", `Search term must be between ${MIN_QUERY_LENGTH} and ${MAX_QUERY_LENGTH} characters`);
   }
-  return readRegister("search", "/search/companies", { q: term, items_per_page: MAX_MATCHES }, (data) => ({
+  return readRegister("search", publicLookupRefusal, "/search/companies", { q: term, items_per_page: MAX_MATCHES }, (data) => ({
     items: matchesFromSearch(data),
   }));
 }

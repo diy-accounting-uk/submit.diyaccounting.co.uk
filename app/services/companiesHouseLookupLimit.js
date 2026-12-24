@@ -37,6 +37,11 @@ const WINDOW_SECONDS = 300;
 export const PUBLIC_LOOKUP_CALLS_PER_WINDOW = 100;
 const ALL_PUBLIC = "all-public-lookups";
 
+// Calls of the hosted MCP server's tools with no sign-in are public lookups that stop at 40 of those
+// 100, so a run of them leaves 60 for the deadlines page and the spreadsheets site's lookups.
+export const ANONYMOUS_MCP_LOOKUP_CALLS_PER_WINDOW = 40;
+const ANONYMOUS_MCP = "anonymous-mcp-lookups";
+
 // The most Companies House calls each public lookup makes on the shared key.
 export const PUBLIC_LOOKUP_CALLS = {
   deadlines: 1,
@@ -211,13 +216,37 @@ export async function publicLookupRefusal(calls) {
   if (!process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME) return null;
   const stopped = await companiesHouseStopSecondsLeft();
   if (stopped) return { seconds: stopped, reason: "stopped" };
-  const window = Math.floor(Date.now() / 1000 / WINDOW_SECONDS);
+  return publicBudgetRefusal(currentWindow(), calls);
+}
+
+async function publicBudgetRefusal(window, calls) {
   const used = await charge(ALL_PUBLIC, window, calls);
   if (used !== null && used > PUBLIC_LOOKUP_CALLS_PER_WINDOW) {
     logger.warn({ message: "Public Companies House lookups refused, they have used their budget of the API key", window, used });
     return { seconds: secondsLeftInWindow(), reason: "budget_spent" };
   }
   return null;
+}
+
+/**
+ * Why and for how long a lookup by a hosted MCP tool call with no sign-in is refused, or null when it
+ * may go ahead. It is a public lookup, refused as publicLookupRefusal refuses one, and it is first
+ * charged to the part of the public budget that these calls may use; past that part it is refused
+ * and not charged to the public budget.
+ * @param {number} calls - the most Companies House calls the lookup makes
+ * @returns {Promise<{seconds: number, reason: "stopped"|"budget_spent"}|null>}
+ */
+export async function anonymousMcpLookupRefusal(calls) {
+  if (!process.env.SECURITY_STATE_DYNAMODB_TABLE_NAME) return null;
+  const stopped = await companiesHouseStopSecondsLeft();
+  if (stopped) return { seconds: stopped, reason: "stopped" };
+  const window = currentWindow();
+  const used = await charge(ANONYMOUS_MCP, window, calls);
+  if (used !== null && used > ANONYMOUS_MCP_LOOKUP_CALLS_PER_WINDOW) {
+    logger.warn({ message: "Companies House lookups by MCP calls with no sign-in refused, they have used their budget", window, used });
+    return { seconds: secondsLeftInWindow(), reason: "budget_spent" };
+  }
+  return publicBudgetRefusal(window, calls);
 }
 
 /**

@@ -5,7 +5,9 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("@app/lib/emfMetrics.js", () => ({ emitMetric: vi.fn() }));
+const mockEmitMetric = vi.fn();
+vi.mock("@app/lib/emfMetrics.js", () => ({ emitMetric: (...args) => mockEmitMetric(...args) }));
+vi.mock("@app/services/subHasher.js", () => ({ hashSub: (sub) => `hashed_${sub}` }));
 const mockIncrementRateCounter = vi.fn();
 vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
   incrementRateCounter: (...args) => mockIncrementRateCounter(...args),
@@ -18,7 +20,9 @@ vi.mock("@app/services/companiesHouseApi.js", async (importOriginal) => ({
   companiesHouseHttpGet: (...args) => mockHttpGet(...args),
 }));
 
-const { FOUND_CACHE_SECONDS, lookUpCompanyDeadlines, resetFoundAnswers } = await import("@app/services/companiesHousePublicDeadlines.js");
+const { anonymousMcpLookupRefusal, lookupRefusal } = await import("@app/services/companiesHouseLookupLimit.js");
+const { FOUND_CACHE_SECONDS, PUBLIC_BUDGET_SPENT_METRIC, lookUpCompanyDeadlines, resetFoundAnswers } =
+  await import("@app/services/companiesHousePublicDeadlines.js");
 
 function profileOf(companyNumber) {
   return { ok: true, status: 200, headers: {}, data: { company_number: companyNumber, company_name: "EXAMPLE LIMITED" } };
@@ -29,6 +33,7 @@ describe("lookUpCompanyDeadlines", () => {
     vi.useFakeTimers();
     vi.stubEnv("SECURITY_STATE_DYNAMODB_TABLE_NAME", "test-security-state");
     resetFoundAnswers();
+    mockEmitMetric.mockReset();
     mockIncrementRateCounter.mockReset().mockResolvedValue(1);
     mockHttpGet.mockReset().mockImplementation(async (endpoint) => profileOf(endpoint.split("/").pop()));
   });
@@ -78,5 +83,28 @@ describe("lookUpCompanyDeadlines", () => {
       refusal: { reason: "budget_spent" },
     });
     expect(mockHttpGet).not.toHaveBeenCalled();
+  });
+  test("refuses an MCP call with no sign-in past its 40 with the same sentence and counts the budget spent", async () => {
+    const counters = {};
+    mockIncrementRateCounter.mockImplementation(async ({ identifier, hits }) => {
+      counters[identifier] = (counters[identifier] ?? 0) + hits;
+      return counters[identifier];
+    });
+    for (let company = 1; company <= 40; company += 1) {
+      expect((await lookUpCompanyDeadlines(String(company), anonymousMcpLookupRefusal)).outcome).toBe("found");
+    }
+    expect(mockEmitMetric).not.toHaveBeenCalledWith(expect.objectContaining({ metricName: PUBLIC_BUDGET_SPENT_METRIC }));
+
+    expect(await lookUpCompanyDeadlines("41", anonymousMcpLookupRefusal)).toMatchObject({
+      outcome: "refused",
+      message: "Companies House lookups are busy. Try again in a few minutes.",
+    });
+    expect(mockEmitMetric).toHaveBeenCalledWith(expect.objectContaining({ metricName: PUBLIC_BUDGET_SPENT_METRIC }));
+    expect((await lookUpCompanyDeadlines("41")).outcome).toBe("found");
+  });
+
+  test("charges a signed-in lookup to the account and to all signed-in lookups, and never to the public budget", async () => {
+    await lookUpCompanyDeadlines("00000008", (calls) => lookupRefusal("user-1", calls));
+    expect(mockIncrementRateCounter.mock.calls.map(([{ identifier }]) => identifier)).toEqual(["hashed_user-1", "all-signed-in-lookups"]);
   });
 });
