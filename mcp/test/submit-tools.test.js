@@ -35,6 +35,7 @@ import {
   companyFilingDeadlines,
 } from "../lib/submit-tools.js";
 import { createSession, openBook } from "../lib/book-tools.js";
+import { prepareVatPayment } from "../lib/handoff-tools.js";
 import { deriveVatReturn } from "../lib/vat-tools.js";
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
@@ -393,6 +394,23 @@ describe("submit-tools", () => {
       Object.assign(sampled, sampleBook("marlow-joinery", "2026-06-30", rateData));
       return sampled;
     }
+
+    it("files nothing for a quarter with days that the book does not hold, until the person has answered", async () => {
+      const mockFetch = vi.fn().mockResolvedValue(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));
+      vi.stubGlobal("fetch", withGrant(mockFetch));
+      const opened = await bookSession();
+      const overTheYearEnd = { vatNumber: VRN, periodEnd: "2026-04-30" };
+      await expect(submitVatReturn(opened, overTheYearEnd)).rejects.toThrow(
+        /holds nothing for 1 to 30 April 2026\. Did you sell or buy anything.*never answer for them.*Nothing was filed\.$/,
+      );
+      await expect(prepareVatPayment(opened, { periodEnd: "2026-04-30" })).rejects.toThrow(/Did you sell or buy anything/);
+      expect(mockFetch).not.toHaveBeenCalled();
+      await submitVatReturn(opened, { ...overTheYearEnd, nothingOnDaysNotCovered: true });
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      const sent = JSON.parse(mockFetch.mock.calls[0][1].body);
+      expect(sent).not.toHaveProperty("nothingOnDaysNotCovered");
+      expect(sent.fillSource.nothingOn).toEqual([{ from: "2026-04-01", to: "2026-04-30" }]);
+    });
 
     it("files the open book's boxes for the quarter, with the grant id in a header and no HMRC token, and returns the receipt nested under receipt/periodKey/receiptId", async () => {
       const mockFetch = vi.fn().mockResolvedValueOnce(jsonResponse(200, SUBMIT_VAT_RETURN_RESPONSE));

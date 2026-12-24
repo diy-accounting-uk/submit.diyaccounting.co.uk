@@ -11,7 +11,7 @@ import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import JSZip from "jszip";
 import { beforeAll, describe, expect, test, vi } from "vitest";
-import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
+import { deriveVatReturn } from "@app/services/vatReturn.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
@@ -127,7 +127,20 @@ describe("a period a few days from a quarter", () => {
   const handedOff = (carried) => {
     const figures = Object.fromEntries(BOXES.map((id) => [id, 1]));
     return applyVatHandoff(
-      { route: "mcp-link", sourceFileName: "book", packageVersion: "4.0.0", period: MARCH_QUARTER, figures, carried },
+      {
+        route: "mcp-link",
+        sourceFileName: "book",
+        packageVersion: "4.0.0",
+        period: MARCH_QUARTER,
+        figures,
+        notCovered: [],
+        leftOut: [],
+        leftOutCount: 0,
+        sideUnclear: [],
+        sideUnclearCount: 0,
+        scheme: "standard",
+        carried,
+      },
       formHolding({}),
     );
   };

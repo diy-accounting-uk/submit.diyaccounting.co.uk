@@ -115,6 +115,38 @@ describe("books handoff validation", () => {
     expect(handoff.sourceFileName).toBe("brickwork.diya-gl.zip");
   });
 
+  it("keeps the days that a VAT handoff's book does not hold, the person's answer and the lines in no box", () => {
+    expect(parse(vatHandoff())).toMatchObject({
+      notCovered: [],
+      leftOut: [],
+      leftOutCount: 0,
+      sideUnclear: [],
+      sideUnclearCount: 0,
+      scheme: "standard",
+    });
+    const days = { from: "2026-03-01", to: "2026-03-31", lines: 0 };
+    const line = { date: "2026-02-06", counterparty: "Stand Ltd", amount: 100, reason: "it has no VAT code." };
+    const handoff = parse({
+      ...vatHandoff(),
+      notCovered: [{ ...days, confirmed: true }],
+      leftOut: [{ ...line, account: "7100" }],
+      leftOutCount: 21,
+      sideUnclear: [line],
+      scheme: "flat-rate",
+    });
+    expect(handoff).toMatchObject({ sideUnclear: [line], sideUnclearCount: 1 });
+    expect(handoff.notCovered).toEqual([{ ...days, confirmed: true }]);
+    expect(handoff.leftOut).toEqual([line]);
+    expect(handoff).toMatchObject({ leftOutCount: 21, scheme: "flat-rate" });
+    expect(parse({ ...vatHandoff(), notCovered: [{ ...days, confirmed: "yes" }] }).notCovered[0].confirmed).toBe(false);
+  });
+
+  it("refuses days outside a VAT handoff's period, and a line in no box with no amount", () => {
+    expect(() => parse({ ...vatHandoff(), notCovered: [{ from: "2026-03-01", to: "2026-04-30" }] })).toThrow(/outside the period/);
+    expect(() => parse({ ...vatHandoff(), notCovered: "April" })).toThrow(/not a list of days/);
+    expect(() => parse({ ...vatHandoff(), leftOut: [{ date: "2026-02-06", reason: "x" }] })).toThrow(/no amount/);
+  });
+
   it("accepts a quarterly handoff", () => {
     const handoff = parse(quarterlyHandoff());
     expect(handoff.figures.periodExpenses.adminCosts).toBe(360);

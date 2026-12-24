@@ -231,7 +231,11 @@ test.describe("the period the VAT boxes were filled for", () => {
       "quiet.zip has no sales or purchases for the period 1 January 2026 to 31 March 2026. Nothing filled.",
     );
     await expectEmptied(page, "The boxes held the figures from brickwork.zip. quiet.zip filled nothing");
-    await expectNothingSent(page, sent);
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText(
+      "You cannot submit: say that you had nothing to declare for this period, or load the records that hold it.",
+    );
+    expect(sent).toEqual([]);
 
     await enterPeriod(page, OCTOBER_TO_DECEMBER);
     await expect(page.locator("#vatDueSales")).toHaveValue(BOX_1.december);

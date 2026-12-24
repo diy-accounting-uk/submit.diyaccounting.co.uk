@@ -41,6 +41,7 @@ import {
   prepareVatReturn,
 } from "./handoff-tools.js";
 import { bookFormat, findHelp, HELP_SOURCES, MAX_MATCHES } from "./help-tools.js";
+import { PERSON_ANSWERS } from "./vat-questions.js";
 import { deriveVatReturn } from "./vat-tools.js";
 import { registerVatReviewCard, VAT_REVIEW_CARD_TOOLS, VAT_REVIEW_CARD_TOOL_META } from "./vat-review-card.js";
 import { ITSA_TOOLS } from "./itsa-tools.js";
@@ -713,11 +714,12 @@ export const TOOLS = {
     _meta: VAT_REVIEW_CARD_TOOL_META,
     description:
       "Works out the nine VAT return boxes for one quarter from the open DIYA-GL book: the quarter ending on periodEnd, " +
-      "with HMRC's box names and rounding, each month's figures, and the sales and purchases lines behind boxes 1, 4, " +
-      "6 and 7. Use this when the person asks what their VAT return comes to, for their MTD VAT figures or the " +
-      "quarter's VAT, what the nine boxes are, or why a box has its figure. It refuses a book that is not VAT " +
-      "registered, a quarter the book does not hold, and a quarter whose lines do not agree with the book's VAT " +
-      "figures. It does not file the return or contact HMRC; prepare_vat_return gives the link to file it.",
+      "with HMRC's box names and rounding, each month's figures, and the lines behind boxes 1, 4, 6 and 7. Use this when " +
+      "the person asks what their VAT return comes to, for their MTD VAT figures or the quarter's VAT, what the nine " +
+      "boxes are, or why a box has its figure. It refuses a book that is not VAT registered and a quarter whose lines do " +
+      "not agree with the book's VAT figures. notCovered names the days of the quarter that the book does not hold: ask " +
+      "the person about them before a link, and never answer for them. leftOut names each line in no box, with the " +
+      "reason: tell the person. It does not file the return or contact HMRC; prepare_vat_return gives the link to file it.",
     inputSchema: {
       periodEnd: z.string().describe("The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries"),
       periodStart: z
@@ -737,8 +739,9 @@ export const TOOLS = {
       "does, and answers a link to the VAT return form on DIY Accounting Submit with the seven figures filled in (the " +
       "form works out boxes 3 and 5). The person opens the link, checks the figures on the page, ticks the declaration " +
       "and files there. Use this when the person asks to file, submit or send their VAT return or their MTD VAT for a " +
-      "quarter. It never files anything and contacts no outside service: the figures filed are the ones the person " +
-      "sees on the page.",
+      "quarter. When the book does not hold every day of the quarter, it asks the person about the days in notCovered and " +
+      "gives no link until they have answered: never answer for them. It never files anything and contacts no outside " +
+      "service: the figures filed are the ones the person sees on the page.",
     inputSchema: {
       periodEnd: z.string().describe("The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries"),
       periodStart: z
@@ -746,6 +749,7 @@ export const TOOLS = {
         .optional()
         .describe("The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd"),
       periodKey: z.string().optional().describe("The obligation's period key"),
+      ...PERSON_ANSWERS,
     },
     handler: prepareVatReturn,
   },
@@ -761,6 +765,7 @@ export const TOOLS = {
       "their VAT, what they owe HMRC for a quarter, or HMRC's bank details for VAT. It never pays anything and contacts " +
       "no outside service: the payment starts in the person's own browser or bank.",
     inputSchema: {
+      ...PERSON_ANSWERS,
       periodEnd: z
         .string()
         .optional()
@@ -923,6 +928,7 @@ export const TOOLS = {
         .string()
         .optional()
         .describe("The obligation's period start, YYYY-MM-DD, when the quarter is not the three months to periodEnd"),
+      ...PERSON_ANSWERS,
       hmrcAccount: z
         .enum(HMRC_ACCOUNTS)
         .optional()

@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+// Copyright (C) 2006-2026 DIY Accounting Limited
+
+// web/public/lib/vat-whole-return.js
+// Whether a VAT return worked out from a DIYA-GL book is the whole return, for lib/vat-fill.js. While something is open that
+// only the person knows, the fill is refused with a `question` that the page asks (lib/vat-whole-period.js):
+//   { kind: "days", notCovered, isSpreadsheet, period, problem? }   the days of the period that the records do not hold
+//   { kind: "side", lines, count, period }           entries on the side of a refund that are no credit note
+// The person's answers, for the period that they were asked about, are
+//   { periodStart, periodEnd, nothingOnDays?: true, noneIsARefund?: true, other?: { fileName, fileSha256, derived, vatNumber } }
+// where `other` is the second file, which holds the days that the first one does not.
+
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+function siteText(id, english, values) {
+  if (globalThis.siteText) return globalThis.siteText(id, english, values);
+  return english.replace(/\{([a-z]+)\}/g, (whole, name) => (values && name in values ? String(values[name]) : whole));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const PENCE_BOXES = new Set(["vatDueSales", "vatDueAcquisitions", "vatReclaimedCurrPeriod"]);
+
+const daysIn = (ranges) => ranges.reduce((total, { from, to }) => total + (Date.parse(to) - Date.parse(from)) / DAY_MS + 1, 0);
+
+function inBoth(first, second) {
+  return first
+    .flatMap((a) => second.map((b) => ({ from: a.from > b.from ? a.from : b.from, to: a.to < b.to ? a.to : b.to })))
+    .filter(({ from, to }) => from <= to);
+}
+
+const heldFor = (ranges) => ranges.reduce((total, { lines }) => total + lines, 0);
+
+function rangeText({ from, to }) {
+  const { dayText } = globalThis.longDate;
+  return from === to ? dayText(to) : siteText("widget.date-range", "{start} to {end}", { start: dayText(from), end: dayText(to) });
+}
+
+// Why the figures of the second file cannot join the first's, or "" when the two hold each day of the period once.
+function whyNotTogether(first, second, fileName) {
+  if (first.vatNumber && second.vatNumber && first.vatNumber !== second.vatNumber) {
+    return siteText(
+      "vat.second-file-other-number",
+      "{file} is for VAT registration number {other}, and the first file is for {number}. Choose this business's file.",
+      { file: fileName, other: second.vatNumber, number: first.vatNumber },
+    );
+  }
+  const missing = inBoth(first.notCovered, second.notCovered);
+  if (missing.length > 0) {
+    return siteText("vat.second-file-same-days", "{file} does not hold {days} either. Choose the file that does.", {
+      file: fileName,
+      days: missing.map(rangeText).join("; "),
+    });
+  }
+  const period = [{ from: first.periodStart, to: first.periodEnd }];
+  const twice = daysIn(first.notCovered) + daysIn(second.notCovered) !== daysIn(period);
+  if (twice || heldFor(first.notCovered) > 0 || heldFor(second.notCovered) > 0) {
+    return siteText(
+      "vat.second-file-counts-twice",
+      "Both files hold entries for the same days, so a sale could count twice. Put this period's entries in one DIYA-GL book and load that.",
+    );
+  }
+  if (first.scheme !== second.scheme) {
+    return siteText(
+      "vat.second-file-other-scheme",
+      "Only one of the two files is on the VAT Flat Rate Scheme. Correct the other one first.",
+    );
+  }
+  return "";
+}
+
+function together(first, second) {
+  const hmrc = Object.fromEntries(
+    Object.entries(first.hmrc).map(([field, value]) => {
+      const total = value + second.hmrc[field];
+      return [field, PENCE_BOXES.has(field) ? Math.round(total * 100) / 100 : total];
+    }),
+  );
+  return {
+    ...first,
+    hmrc,
+    notCovered: [],
+    sideUnclear: [...first.sideUnclear, ...second.sideUnclear],
+    sideUnclearCount: first.sideUnclearCount + second.sideUnclearCount,
+    leftOut: [...first.leftOut, ...second.leftOut],
+    leftOutCount: first.leftOutCount + second.leftOutCount,
+    isNil: first.isNil && second.isNil,
+  };
+}
+
+/** A return that the engine worked out from a book's lines, in the form that wholeReturn takes. */
+export function returnOfDerived(derived, vatNumber) {
+  const { hmrc, periodStart, periodEnd, notCovered, sideUnclear, leftOut, scheme, lines } = derived;
+  return {
+    hmrc,
+    periodStart,
+    periodEnd,
+    notCovered,
+    sideUnclear,
+    sideUnclearCount: sideUnclear.length,
+    leftOut,
+    leftOutCount: leftOut.length,
+    scheme,
+    vatNumber,
+    isNil: Object.values(lines).every((boxLines) => boxLines.length === 0),
+  };
+}
+
+/**
+ * The whole return, once every question is answered.
+ * @param {object} first - what returnOfDerived answers, or the same of a link
+ * @param {object} [given] - the person's answers, which count for their own period only
+ * @param {string} fileName
+ * @param {{refusal: (text: string) => Error}} page
+ * @returns {object} the return, with `said`: what the fill's source keeps of the answers
+ * @throws {Error} the page's refusal, with the `question` that is open
+ */
+export function wholeReturn(first, given, fileName, page) {
+  const { periodStart, periodEnd } = first;
+  const answers = given?.periodStart === periodStart && given?.periodEnd === periodEnd ? given : {};
+  const period = { periodStart, periodEnd };
+  const text = siteText("vat.books-answer-question", "Answer the question about {file} and the boxes fill. Nothing filled yet.", {
+    file: fileName,
+  });
+  const asks = (question) => Object.assign(page.refusal(text), { question: { ...question, period } });
+
+  let whole = first;
+  const said = {};
+  if (first.notCovered.length > 0) {
+    const daysQuestion = { kind: "days", notCovered: first.notCovered, isSpreadsheet: Boolean(first.isSpreadsheet) };
+    if (answers.other) {
+      const problem = whyNotTogether(first, answers.other.derived, answers.other.fileName);
+      if (problem) throw asks({ ...daysQuestion, problem });
+      whole = together(first, answers.other.derived);
+      said.otherFileName = answers.other.fileName;
+      said.otherFileSha256 = answers.other.fileSha256;
+    } else if (answers.nothingOnDays || first.notCovered.every(({ confirmed }) => confirmed)) {
+      said.nothingOn = first.notCovered.map(({ from, to }) => ({ from, to }));
+    } else {
+      throw asks(daysQuestion);
+    }
+  }
+  if (whole.sideUnclearCount > 0) {
+    if (!answers.noneIsARefund) throw asks({ kind: "side", lines: whole.sideUnclear, count: whole.sideUnclearCount });
+    said.notRefunds = whole.sideUnclearCount;
+  }
+  return { ...whole, said };
+}
+
+/** What the form shows of the return beside its boxes. */
+export function notesOf({ scheme, leftOut, leftOutCount }) {
+  return { scheme, leftOut, leftOutCount };
+}

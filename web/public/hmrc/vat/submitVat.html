@@ -119,7 +119,7 @@
               from them.
             </p>
             <div class="vat-loaded">
-              <p id="vatLoadedLine" class="vat-loaded__line" role="status"></p>
+              <p id="vatLoadedLine" class="vat-loaded__line" role="status" tabindex="-1"></p>
               <button
                 type="button"
                 id="vatChangeSourceButton"
@@ -132,7 +132,9 @@
               </button>
             </div>
             <p id="vatPeriodNote" class="vat-note" role="status"></p>
+            <div id="vatQuestion" class="vat-question" role="region" aria-labelledby="vatQuestionIntro" hidden></div>
             <p id="vatRatesNote" class="vat-note" role="status"></p>
+            <p id="vatPaymentDatesNote" class="vat-note" role="status"></p>
             <div id="vatRoutes" class="vat-routes">
               <section class="vat-route-card vat-route-card--records" aria-label="Your DIY Accounting spreadsheet">
                 <div id="booksImport"></div>
@@ -384,6 +386,7 @@
                 </tr>
               </tbody>
             </table>
+            <div id="vatLeftOut" class="vat-left-out" hidden></div>
             <div id="vatFillSourceDetail" class="vat-source" hidden></div>
           </section>
 

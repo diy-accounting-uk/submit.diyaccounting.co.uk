@@ -405,13 +405,14 @@ const HOSTED_TOOL_DEFINITIONS = {
     description:
       "Works out the VAT return for the quarter ending on periodEnd from the open DIYA-GL book, as derive_vat_return " +
       "does, and answers the link to give the person. For a DIYA-GL book saved in the account the link opens the return " +
-      "on diya-gl.co.uk, with the nine boxes, the lines behind them and a button on to the VAT form on DIY Accounting " +
-      "Submit; it stops working at expiresAt, fifteen minutes on. For records given in the call the link opens the VAT " +
-      "form with the figures filled in; the VAT return card, in an app that shows one, opens the records on " +
-      "diya-gl.co.uk. Say what instruction says. Use this when the person asks to file, submit or send their VAT return " +
-      "or their MTD VAT for a quarter. It never files anything and does not contact HMRC: the person checks the figures " +
-      "and files in their browser. The records can come in the call instead of the open book (bookToml with linesJsonl, or " +
-      "base64 of a DIYA-GL book zip, a package zip or a workbook): they are worked out in memory and nothing is saved in the account.",
+      "on diya-gl.co.uk, with the lines behind each box and a button on to the VAT form; it stops working at expiresAt, " +
+      "fifteen minutes on. For records given in the call it opens the VAT form with the figures; the VAT return card, " +
+      "where one shows, opens the records on diya-gl.co.uk. For days that the book does not hold (notCovered) it asks " +
+      "the person and gives no link until they answer: never answer for them. Say what instruction says, and name " +
+      "each line in leftOut. Use this when the person asks to file, submit or send their VAT return or MTD " +
+      "VAT. It files nothing and does not contact HMRC: the person checks and files in their browser. The records can " +
+      "come in the call (bookToml with linesJsonl, or base64 of a DIYA-GL zip, a package zip or a workbook): " +
+      "nothing is saved in the account.",
     handler: withAttachedRecords(prepareVatFilingLink((session) => openBookLink(session))),
   },
 };

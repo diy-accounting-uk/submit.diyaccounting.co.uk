@@ -261,7 +261,8 @@ import { readBookSource as readBookSourceWith, readBookSources as readBookSource
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 export const readBookSource = (bytes, name) => readBookSourceWith(bytes, name, { products: PRODUCTS });
 export const readBookSources = (files, deps = {}) => readBookSourcesWith(files, { products: PRODUCTS, ...deps });
-export { deriveVatReturn, deriveItsaQuarterlyUpdate, deriveItsaAnnualSubmission, deriveUkPropertyPeriod, deriveUkPropertyAnnual, deriveForeignPropertyPeriod, deriveForeignPropertyAnnual } from "@diy-accounting-uk/diya-gl";
+export { deriveVatReturn } from "./app/services/vatReturn.js";
+export { deriveItsaQuarterlyUpdate, deriveItsaAnnualSubmission, deriveUkPropertyPeriod, deriveUkPropertyAnnual, deriveForeignPropertyPeriod, deriveForeignPropertyAnnual } from "@diy-accounting-uk/diya-gl";
 export { PROPERTY_ACCOUNT_WELSH_NAMES } from "@diy-accounting-uk/diya-gl/dist/app/lib/property-accounts.js";
 import { parse as parseToml } from "smol-toml";
 import { readFileSync } from "node:fs";

@@ -24,6 +24,7 @@ import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAc
 import { businessOf } from "./book-tools.js";
 import { bookSourceName, sampleMarkerOf } from "./submit-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
+import { questionFields, refuseUnanswered } from "./vat-questions.js";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "./vat-payment-links.js";
 
 const VAT_FORM_PATH = "/hmrc/vat/submitVat.html";
@@ -86,15 +87,31 @@ export function instructionFor(session, sentence) {
 export const VAT_FILING_SENTENCE =
   "Open this link, check the figures on the page, tick the declaration and file the return there in your browser. Nothing has been filed.";
 
+// A link has the first lines of a list and their count: a long list makes an address that a chat cuts.
+const LINES_ON_LINK = 20;
+
+function linesOnLink(name, lines) {
+  if (lines.length === 0) return {};
+  const first = lines.slice(0, LINES_ON_LINK).map(({ date, counterparty, amount, reason }) => ({
+    date,
+    counterparty: counterparty?.slice(0, 200),
+    amount,
+    reason: reason.slice(0, 200),
+  }));
+  return { [name]: first, [`${name}Count`]: lines.length };
+}
+
 /**
  * prepare_vat_return: derives the return for the quarter ending on periodEnd from the session's
  * loaded book, the way derive_vat_return does, and answers the link that opens the VAT form with
  * those figures. Deriving here, in place of taking figures as arguments, means the link can only
- * carry what derive_vat_return answers for the same period.
+ * carry what derive_vat_return answers for the same period. A period with days that the book does not
+ * hold gives the question about them and no link, until the person has said that nothing happened on them.
+ * An entry on the side of a refund is asked about in the same way.
  * @param {Object} session
- * @param {{periodEnd: string, periodStart?: string, periodKey?: string}} params
+ * @param {{periodEnd: string, periodStart?: string, periodKey?: string, nothingOnDaysNotCovered?: boolean, noneIsARefund?: boolean}} params
  */
-export async function prepareVatReturn(session, params = {}) {
+export async function prepareVatReturn(session, { nothingOnDaysNotCovered, noneIsARefund, ...params } = {}) {
   const derived = await deriveVatReturn(session, params);
   const figures = {};
   for (const name of VAT_FIGURE_NAMES) {
@@ -103,6 +120,10 @@ export async function prepareVatReturn(session, params = {}) {
     figures[name] = value;
   }
   const period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
+  const { entity, notCovered, leftOut, sideUnclear, ratesNote, paymentDatesNote } = derived;
+  const answer = { entity, period, figures, notCovered, leftOut, sideUnclear, ratesNote, paymentDatesNote };
+  const questions = questionFields(derived, { nothingOnDaysNotCovered, noneIsARefund });
+  if (questions.instruction) return { ...answer, ...questions };
   const link = handoffLink(
     VAT_FORM_PATH,
     sampleMarked(session, {
@@ -112,17 +133,14 @@ export async function prepareVatReturn(session, params = {}) {
       packageVersion: await packageVersion(),
       period,
       figures,
+      scheme: derived.scheme,
+      ...(notCovered.length > 0 ? { notCovered } : {}),
+      ...linesOnLink("leftOut", leftOut),
+      ...linesOnLink("sideUnclear", sideUnclear),
     }),
     session.client,
   );
-  return {
-    link,
-    entity: derived.entity,
-    period,
-    figures,
-    ratesNote: derived.ratesNote,
-    instruction: instructionFor(session, VAT_FILING_SENTENCE),
-  };
+  return { link, ...answer, instruction: instructionFor(session, VAT_FILING_SENTENCE) };
 }
 
 // What the person does with a payment: the payment starts in their own browser, from what HMRC says
@@ -160,6 +178,7 @@ export async function prepareVatPayment(session, params = {}) {
   let vrn = params.vrn ?? null;
   if (params.periodEnd) {
     const derived = await deriveVatReturn(session, { periodEnd: params.periodEnd, periodStart: params.periodStart });
+    refuseUnanswered(derived, params);
     const { totalVatDue, vatReclaimedCurrPeriod, netVatDue } = derived.hmrc ?? {};
     if (![totalVatDue, vatReclaimedCurrPeriod, netVatDue].every((value) => typeof value === "number" && Number.isFinite(value))) {
       throw new Error("The derived return carries no numbers for boxes 3, 4 and 5");

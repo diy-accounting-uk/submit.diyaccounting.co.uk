@@ -206,9 +206,26 @@ export function nextEntryNumber(lines = []) {
   return `TXN-${String(highest + 1).padStart(width, "0")}`;
 }
 
+// The side of each journal's own entries. The books read a refund by its documentType alone, so an entry on the other side that
+// is no credit note would count as one more sale or purchase.
+const OWN_SIDE = { sales: "C", purchases: "D" };
+
+function withPlainSide(line) {
+  const own = OWN_SIDE[line.sourceJournalID];
+  if (!own || line.debitCreditCode === undefined) return line;
+  const { debitCreditCode, ...rest } = line;
+  if (debitCreditCode === own) return rest;
+  if (line.documentType === "credit-note") return line;
+  const entry = line.sourceJournalID === "sales" ? "sale" : "purchase";
+  throw new Error(
+    `This ${entry} is on ${debitCreditCode}, the side of a refund, and it is no credit note. A refund is a credit note: give ` +
+      `documentType credit-note and leave debitCreditCode out. For an ordinary ${entry}, leave debitCreditCode out. Nothing was saved.`,
+  );
+}
+
 /** Adds one line, in the format's own field names, to a journal of the open book; further is applyEdits' own. */
 export async function addLine(session, { journal, edit, tool }, fields, further) {
-  const line = { ...fields, sourceJournalID: journal };
+  const line = withPlainSide({ ...fields, sourceJournalID: journal });
   line.entryNumber ||= nextEntryNumber(session.lines);
   const answer = await applyEdits(session, tool, [{ edit, params: { line } }], further);
   return { entryNumber: line.entryNumber, ...answer };

@@ -8,6 +8,7 @@
 // book's id and product). Each book read or received is kept in lib/book-store.js, so the fill links back to it.
 // The page's own helpers come in as `page`: { boxes, fieldValue, setField, figureText, withoutFinalStop, refusal, loadBundle }.
 
+import { notesOf, returnOfDerived, wholeReturn } from "./vat-whole-return.js";
 import { BOOK_PRODUCTS, keepBook, newBookId, validBookFields } from "./book-store.js";
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -223,11 +224,12 @@ export function bookFillSource({ bundle, source, fileName, fileSha256 }, { perio
 
 /**
  * Fills the boxes from a book the card read, for the period end on the form. A book with nothing in the period fills only
- * when nilDeclaredFor is that period: until the person says that there was nothing, the refusal's nilPeriod names it.
- * @returns {Promise<{message: string, fillSource: object, product?: string, vatNumber?: string}>} product: the book's DIYA-GL
- *   product name; vatNumber: the VAT registration number a DIYA-GL book gives
+ * when nilDeclaredFor is that period: until the person says that there was nothing, the refusal's nilPeriod names it. A book
+ * that does not say enough for the whole return is refused with a question, until answers has the person's answer.
+ * @returns {Promise<{message: string, fillSource: object, product?: string, vatNumber?: string, notes: object}>} product: the
+ *   book's DIYA-GL product name; vatNumber: the VAT registration number a DIYA-GL book gives; notes: what stands beside the boxes
  */
-export async function fillVat({ bundle, source, fileName, fileSha256, bookId, nilDeclaredFor }, page) {
+export async function fillVat({ bundle, source, fileName, fileSha256, bookId, nilDeclaredFor, answers }, page) {
   const periodEnd = page.fieldValue("periodEnd");
   const periodStart = page.fieldValue("periodStart");
   const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
@@ -252,8 +254,10 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId, ni
     );
   }
   const period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
-  const isNil = Object.values(derived.lines).every((lines) => lines.length === 0);
-  if (isNil && !(nilDeclaredFor?.periodStart === period.periodStart && nilDeclaredFor?.periodEnd === period.periodEnd)) {
+  const bookNumber = vatNumberOf(source.book);
+  const isSpreadsheet = SPREADSHEET_SOURCE_KINDS.has(source.kind);
+  const whole = wholeReturn({ ...returnOfDerived(derived, bookNumber), isSpreadsheet }, answers, fileName, { refusal });
+  if (whole.isNil && !(nilDeclaredFor?.periodStart === period.periodStart && nilDeclaredFor?.periodEnd === period.periodEnd)) {
     const text = siteText(
       "vat.books-nothing-in-period",
       "{file} has no sales or purchases for the period {start} to {end}. Nothing filled. If these are not your records for that period, load the ones that are. If you had nothing to declare, say so below and the nine boxes fill with nil.",
@@ -266,28 +270,47 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId, ni
   if (page.fieldValue("periodEnd") !== periodEnd || page.fieldValue("periodStart") !== periodStart) throw page.refusal("");
   // The period goes in before the boxes: a period that is not the last fill's empties them.
   if (!periodStart) page.setField("periodStart", derived.periodStart);
-  page.boxes.forEach((id) => page.setField(id, page.figureText(derived.hmrc[id])));
-  const vatNumber = vatNumberOf(source.book);
-  fillVatNumber(vatNumber, page);
-  const fillSource = bookFillSource({ bundle, source, fileName, fileSha256 }, derived, keptBookId);
+  page.boxes.forEach((id) => page.setField(id, page.figureText(whole.hmrc[id])));
+  fillVatNumber(bookNumber, page);
+  const fillSource = withoutEmptyFields({
+    ...bookFillSource({ bundle, source, fileName, fileSha256 }, derived, keptBookId),
+    ...whole.said,
+  });
   const product = source.book.entityInformation?.["diya-gl:product"];
   return {
     message: filledMessage(fileName, derived.periodStart, derived.periodEnd),
     fillSource,
     product,
-    vatNumber: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? undefined : vatNumber,
+    vatNumber: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? undefined : bookNumber,
+    notes: notesOf(whole),
   };
 }
 
 // A figure in pounds and pence that came through a link is the same when it is within half a penny.
 const SAME_FIGURE = 0.005;
 
-// The boxes that the DIYA-GL book of a link gives for the link's period, or null when the book gives no return for it.
-async function boxesOfCarriedBook(bundle, document, { periodStart, periodEnd }) {
+/**
+ * The second file of a return, which holds the days that the first one does not, as one of the person's answers.
+ * @param {{bundle: object, source: object, fileName: string, fileSha256?: string}} file
+ * @param {{periodStart: string, periodEnd: string}} period - the return's
+ */
+export async function otherFileAnswer({ bundle, source, fileName, fileSha256 }, period, page) {
+  const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
+  if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, period.periodEnd));
+  try {
+    const derived = await bundle.deriveVatReturn(source.book, source.lines, period);
+    return { fileName, fileSha256, derived: returnOfDerived(derived, vatNumberOf(source.book)) };
+  } catch (error) {
+    throw page.refusal(`${page.withoutFinalStop(refusalText(error.message))}.`);
+  }
+}
+
+// The return that the DIYA-GL book of a link gives for the link's period, or null when the book gives none for it.
+async function returnOfCarriedBook(bundle, document, { periodStart, periodEnd }) {
   try {
     const bytes = new TextEncoder().encode(JSON.stringify(document));
     const { book, lines } = await bundle.readBookSource(bytes, "book.json");
-    return (await bundle.deriveVatReturn(book, lines, { periodStart, periodEnd })).hmrc;
+    return returnOfDerived(await bundle.deriveVatReturn(book, lines, { periodStart, periodEnd }), vatNumberOf(book));
   } catch (error) {
     console.warn("The link's figures could not be checked against its DIYA-GL book:", error);
     return null;
@@ -297,29 +320,34 @@ async function boxesOfCarriedBook(bundle, document, { periodStart, periodEnd }) 
 /**
  * Fills the boxes, the period and the VAT registration number from what a DIYA-GL page or an assistant's link sent, and
  * keeps the book the hand-off carries. The boxes come from that book where it gives them.
- * @returns {Promise<{message: string, fillSource: object, vatNumber?: string, figures: object, linkCheck?: {unchecked: boolean, differs: {field: string, link: number, book: number}[]}}>}
+ * A return that is not whole is refused with a question, as fillVat does it.
+ * @returns {Promise<{message: string, fillSource: object, vatNumber?: string, notes: object, figures: object, linkCheck?: {unchecked: boolean, differs: {field: string, link: number, book: number}[]}}>}
  *   figures: what went in the boxes; linkCheck: how the link's figures compare with the book's, when a book came
  */
-export async function applyVatHandoff(handoff, page) {
+export async function applyVatHandoff(handoff, page, answers) {
   const { bookId, product, book } = await validBookFields(handoff.carried);
-  let figures = handoff.figures;
+  const { period, notCovered, sideUnclear, sideUnclearCount, leftOut, leftOutCount, scheme } = handoff;
+  let sent = { hmrc: handoff.figures, ...period, notCovered, sideUnclear, sideUnclearCount, leftOut, leftOutCount, scheme };
   let linkCheck;
   if (book) {
     const bundle = await page.loadBundle();
     const flatRate = flatRateRecordsOf(bundle, book.book);
     if (flatRate) throw page.refusal(bundle.flatRateRefusal(flatRate, handoff.period.periodEnd));
-    const worked = await boxesOfCarriedBook(bundle, book, handoff.period);
+    const worked = await returnOfCarriedBook(bundle, book, handoff.period);
     linkCheck = { unchecked: !worked, differs: [] };
     if (worked) {
       linkCheck.differs = page.boxes
-        .map((field) => ({ field, link: handoff.figures[field], book: worked[field] }))
+        .map((field) => ({ field, link: handoff.figures[field], book: worked.hmrc[field] }))
         .filter((box) => Math.abs(box.link - box.book) >= SAME_FIGURE);
-      figures = Object.fromEntries(page.boxes.map((field) => [field, worked[field]]));
+      const saidOn = (days) => notCovered.some(({ from, to, confirmed }) => confirmed && from === days.from && to === days.to);
+      sent = { ...worked, notCovered: worked.notCovered.map((days) => ({ ...days, confirmed: saidOn(days) })) };
     }
   }
+  page.setField("periodStart", period.periodStart);
+  page.setField("periodEnd", period.periodEnd);
+  const whole = wholeReturn(sent, answers, handoff.sourceFileName, page);
+  const figures = Object.fromEntries(page.boxes.map((field) => [field, whole.hmrc[field]]));
   const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
-  page.setField("periodStart", handoff.period.periodStart);
-  page.setField("periodEnd", handoff.period.periodEnd);
   page.boxes.forEach((id) => page.setField(id, page.figureText(figures[id])));
   const vatNumber = vatNumberOf(book?.book);
   fillVatNumber(vatNumber, page);
@@ -333,7 +361,8 @@ export async function applyVatHandoff(handoff, page) {
     figuresOnly: book ? undefined : true,
     bookId: keptBookId,
     product,
+    ...whole.said,
   });
   const message = filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd);
-  return { message, fillSource, vatNumber, figures, linkCheck };
+  return { message, fillSource, vatNumber, figures, linkCheck, notes: notesOf(whole) };
 }

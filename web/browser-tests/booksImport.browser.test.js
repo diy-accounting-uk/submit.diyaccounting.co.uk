@@ -22,6 +22,18 @@ import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-
 import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { deriveItsaQuarterlyUpdate, deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import {
+  CT600_URL,
+  MICRO_URL,
+  PRECISION,
+  SMALL_URL,
+  chooseFile,
+  openAccountsPage,
+  openPage,
+  serveRealSite,
+  zippedFixtureBook,
+  profileName,
+} from "./booksImportPage.js";
 import { FILLED_BOXES as VAT_BOX_IDS, longDateText, vatBoxText } from "./vatBoxesFromRecords.js";
 import {
   SMALL_COMPANY_BANK_LINES_CASE_INPUT,
@@ -33,17 +45,15 @@ import { buildSmallCompanyAccounts } from "@app/services/smallCompanyAccountsIxb
 import { buildAccountsIxbrl, extractAndValidateAccountsParameters } from "@app/functions/companies-house/companiesHouseAccountsPost.js";
 import { screenshotAtBothWidths } from "./revisedAccountsScreenshots.js";
 import { pageScrollsSideways } from "./submissionRecordAssets.js";
-import { PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
+import { registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 import { createSession, openBook } from "../../mcp/lib/book-tools.js";
 import { prepareCompanyTaxReturn, prepareMicroEntityAccounts, prepareSmallCompanyAccounts } from "../../mcp/lib/handoff-tools.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
-// The book's company, and a second company of the register that a file of the first does not match.
-const PRECISION = registerCompany(REGISTER_COMPANY_NUMBERS[6]);
+// A second company of the register, which a file of PRECISION does not match.
 const JOINERY = registerCompany(REGISTER_COMPANY_NUMBERS[0]);
 
-const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 const BOOKS_DIR = path.join(process.cwd(), "mcp/test/fixtures");
 const VAT_URL = "http://localhost:3000/hmrc/vat/submitVat.html";
 const SAMPLE_MARKER = "diya-gl:sample";
@@ -52,18 +62,6 @@ const QUARTERLY_URL = "http://localhost:3000/hmrc/itsa/selfEmploymentPeriod.html
 const ANNUAL_URL = "http://localhost:3000/hmrc/itsa/annualSubmission.html";
 const UK_PROPERTY_PERIOD_URL = "http://localhost:3000/hmrc/itsa/ukPropertyPeriod.html";
 const UK_PROPERTY_ANNUAL_URL = "http://localhost:3000/hmrc/itsa/ukPropertyAnnualSubmission.html";
-
-const CONTENT_TYPES = {
-  ".html": "text/html",
-  ".js": "application/javascript",
-  ".css": "text/css",
-  ".toml": "text/x-toml",
-  ".txt": "text/plain",
-  ".json": "application/json",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-};
 
 async function zippedBook(directory) {
   const zip = new JSZip();
@@ -92,53 +90,6 @@ async function zippedV3Book() {
   return zip.generateAsync({ type: "nodebuffer" });
 }
 
-// A test account's bundles carry the synthetic qualifier, which puts the pages in synthetic mode.
-const SYNTHETIC_BUNDLES = [{ bundleId: "test", qualifiers: { synthetic: true } }];
-
-async function serveRealSite(page, { synthetic = false } = {}) {
-  await page.addInitScript((email) => {
-    try {
-      localStorage.setItem("cognitoIdToken", "mock-id-token");
-      localStorage.setItem("userInfo", JSON.stringify({ sub: "user1", email }));
-    } catch {}
-  }, PEOPLE.owenPrys.email);
-
-  await page.route("**/*", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.hostname !== "localhost") {
-      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
-      return;
-    }
-    if (url.pathname === "/api/v1/bundle") {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ bundles: synthetic ? SYNTHETIC_BUNDLES : [], tokensRemaining: 0 }),
-      });
-      return;
-    }
-    if (url.pathname.startsWith("/api/")) {
-      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
-      return;
-    }
-    let pathname = decodeURIComponent(url.pathname);
-    if (pathname === "/") pathname = "/index.html";
-    const filePath = path.join(PUBLIC_ROOT, pathname);
-    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-      const ext = path.extname(filePath);
-      await route.fulfill({ status: 200, contentType: CONTENT_TYPES[ext] || "application/octet-stream", body: fs.readFileSync(filePath) });
-    } else {
-      await route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
-    }
-  });
-}
-
-async function openPage(page, url, { synthetic = false } = {}) {
-  await serveRealSite(page, { synthetic });
-  await page.goto(url, { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#booksImportFile")).toBeAttached();
-}
-
 // A sample DIYA-GL book as the engine makes it, as on asOf: book.toml carries the "diya-gl:sample" table.
 async function zippedSampleBook(scenario, asOf) {
   const rateData = await loadTaxDataForBook(sampleBook(scenario, asOf).book);
@@ -165,10 +116,6 @@ async function dropFile(page, name, buffer) {
     },
     { name, base64: buffer.toString("base64") },
   );
-}
-
-async function chooseFile(page, name, buffer, mimeType = "application/zip") {
-  await page.locator("#booksImportFile").setInputFiles({ name, mimeType, buffer });
 }
 
 test.describe("books import on the VAT return page", () => {
@@ -1091,7 +1038,7 @@ async function withFakeGooglePicker(page, pickedFile) {
 async function openPageWithDriveConfig(page, url, driveEnv, download, { synthetic = false } = {}) {
   await serveRealSite(page, { synthetic });
   await page.route("**/submit.env", async (route) => {
-    const placeholder = fs.readFileSync(path.join(PUBLIC_ROOT, "submit.env"), "utf-8");
+    const placeholder = fs.readFileSync(path.join(process.cwd(), "web/public/submit.env"), "utf-8");
     await route.fulfill({ status: 200, contentType: "text/plain", body: `${placeholder}\n${driveEnv}\n` });
   });
   const downloads = [];
@@ -1184,17 +1131,6 @@ test.describe("books import from Google Drive", () => {
   });
 });
 
-const MICRO_URL = "http://localhost:3000/companies-house/fileMicroEntityAccounts.html";
-const SMALL_URL = "http://localhost:3000/companies-house/fileSmallCompanyAccounts.html";
-const CT600_URL = "http://localhost:3000/companies-house/fileCompanyTaxReturn.html";
-
-async function zippedFixtureBook(directory) {
-  const zip = new JSZip();
-  zip.file("book.toml", fs.readFileSync(path.join(process.cwd(), "fixtures/diya-gl", directory, "book.toml")));
-  zip.file("lines.jsonl", fs.readFileSync(path.join(process.cwd(), "fixtures/diya-gl", directory, "lines.jsonl")));
-  return zip.generateAsync({ type: "nodebuffer" });
-}
-
 // The next year of a fixture book, as roll_forward starts it: its previous year is the fixture's year.
 async function zippedRolledBook(directory) {
   const rolled = await DIYA_GL_TOOLS.roll_forward.handler(
@@ -1203,74 +1139,6 @@ async function zippedRolledBook(directory) {
   );
   return Buffer.from(await writeDiyaGlZip({ book: rolled.book, lines: rolled.lines }));
 }
-
-// The name the company lookup answers: the register's name for a register company, and the book's
-// company name for a number the register does not hold, such as one a fixture book or document carries.
-function profileName(companyNumber) {
-  return (registerCompany(companyNumber) ?? PRECISION).name;
-}
-
-async function openAccountsPage(page, url, companyNumber, profile = {}, { synthetic = false } = {}) {
-  await openPage(page, url, { synthetic });
-  await page.route(`**/api/v1/companies-house/company/${companyNumber}`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ companyNumber, companyName: profileName(companyNumber), ...profile }),
-    }),
-  );
-  await page.locator("#companyNumber").fill(companyNumber);
-  await page.locator("#companyLookupBtn").click();
-  await expect(page.locator("#formView")).toBeVisible();
-}
-
-// What every field of the form that is filed holds, by its id.
-function formValues(page) {
-  return page.evaluate(() =>
-    Object.fromEntries(
-      [...document.querySelectorAll("#accountsForm, #returnForm")]
-        .flatMap((form) => [...form.querySelectorAll("input[id], select[id], textarea[id]")])
-        .filter(({ type }) => type !== "file")
-        .map((field) => [field.id, ["checkbox", "radio"].includes(field.type) ? field.checked : field.value]),
-    ),
-  );
-}
-
-test.describe("a file that is refused after another filled the form", () => {
-  const FILLED = "Filled";
-  for (const [form, url, typed] of [
-    ["micro-entity", MICRO_URL, ["averageEmployees", "7"]],
-    ["small company", SMALL_URL, ["principalActivity", "Joinery"]],
-    ["Company Tax Return", CT600_URL, ["utr", "8596148860"]],
-  ]) {
-    test(`leaves no figure of the first on the ${form} form, and names both files and the reason`, async ({ page }) => {
-      await openAccountsPage(page, url, PRECISION.number);
-      await page.locator(`#${typed[0]}`).fill(typed[1]);
-      await page.waitForTimeout(500);
-      const before = await formValues(page);
-      const status = page.locator("#booksImportStatus");
-      await chooseFile(page, "first.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
-      await expect(status).toContainText(FILLED, { timeout: 60_000 });
-      expect(await formValues(page)).not.toEqual(before);
-
-      await chooseFile(page, "second.diya-gl.zip", await zippedFixtureBook("dormant-ltd"));
-      await expect(status).toContainText(`second.diya-gl.zip is for company 87654321; this form is for company ${PRECISION.number}.`);
-      const gone =
-        "second.diya-gl.zip filled nothing, so the figures from first.diya-gl.zip are gone too: the form is as it was before that file.";
-      await expect(status).toContainText(gone);
-      expect(await formValues(page)).toEqual(before);
-      await expect(page.locator(".prior-year-source", { hasText: "first.diya-gl.zip" })).toHaveCount(0);
-
-      await chooseFile(page, "notes.zip", Buffer.from("notes"));
-      await expect(status).toContainText("Could not import notes.zip");
-      await expect(status).not.toContainText("are gone too");
-      expect(await formValues(page)).toEqual(before);
-
-      await chooseFile(page, "first.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
-      await expect(status).toContainText(FILLED, { timeout: 60_000 });
-    });
-  }
-});
 
 test.describe("books import on the micro-entity accounts page", () => {
   test("fills the period, both balance sheets, the employees and the director from a dropped zip", async ({ page }) => {

@@ -13,6 +13,7 @@
         --muted: #57606a;
         --surface: #ffffff;
         --line: #d0d7de;
+        --warn: #8a5300;
         --accent: #0b5cad;
         --accent-text: #ffffff;
       }
@@ -22,6 +23,7 @@
           --muted: #9aa4af;
           --surface: #161b22;
           --line: #30363d;
+          --warn: #e0a030;
           --accent: #4493f8;
           --accent-text: #0d1117;
         }
@@ -51,6 +53,26 @@
       .note {
         margin: 0 0 12px;
         color: var(--muted);
+        font-size: 13px;
+      }
+      .not-covered,
+      .left-out,
+      .side-unclear {
+        margin: 12px 0;
+        padding: 10px 12px;
+        border-left: 4px solid var(--warn);
+        color: var(--text);
+        overflow-wrap: anywhere;
+      }
+      .left-out h2,
+      .side-unclear h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+      }
+      .left-out ul,
+      .side-unclear ul {
+        margin: 0;
+        padding-left: 18px;
         font-size: 13px;
       }
       .net {
@@ -150,6 +172,9 @@
         var NOT_OPENED = "The link did not open. Press the button again, or ask for the link in the chat.";
         var FIGURES_CHANGED = "The DIYA-GL book changed, so the figures above are new. Check them, then press the button again.";
         var ANOTHER_BOOK = "Another DIYA-GL book is open in this chat now. Ask for this VAT return again in the chat.";
+        var NOT_WHOLE = "These boxes are not the whole VAT period.";
+        var TELL_THE_ASSISTANT = "Tell the assistant whether the business sold or bought anything on those days.";
+        var PAGE_ASKS = "The page that opens asks you about those days before you file.";
         var DOWNLOADED = "Your DIYA-GL book is downloaded.";
         var NOT_DOWNLOADED = "The DIYA-GL book did not download. Press the button again.";
 
@@ -239,6 +264,52 @@
           return dayOf(from) + (from[0] === to[0] ? "" : " " + from[0]) + " to " + dayOf(to) + " " + to[0];
         }
 
+        // "1 to 30 April 2026": the days of one month name it once.
+        function daysText(days) {
+          if (days.from === days.to) return periodText(days.from, days.to).split(" to ")[1];
+          return days.from.slice(0, 7) === days.to.slice(0, 7)
+            ? Number(days.from.slice(8)) + " to " + periodText(days.from, days.to).split(" to ")[1]
+            : periodText(days.from, days.to);
+        }
+
+        // The days of the period that the DIYA-GL book does not hold. With no link the question waits for its answer in the chat.
+        function notCoveredNote(result, hasLink) {
+          var held = result.notCovered.reduce(function (total, days) {
+            return total + days.lines;
+          }, 0);
+          var holds = held === 0 ? "nothing" : "only " + held + (held === 1 ? " line" : " lines");
+          var days = result.notCovered.map(daysText).join(" and ");
+          var note = element("p", undefined, "note not-covered");
+          note.appendChild(element("strong", NOT_WHOLE));
+          note.append(" Your DIYA-GL book holds " + holds + " for " + days + ". " + (hasLink ? PAGE_ASKS : TELL_THE_ASSISTANT));
+          return note;
+        }
+
+        function linesSection(name, lines, heading) {
+          var section = element("section", undefined, name);
+          section.appendChild(element("h2", heading));
+          var list = document.createElement("ul");
+          lines.forEach(function (line) {
+            var what = [periodText(line.date, line.date).split(" to ")[1], line.counterparty].filter(Boolean).join(", ");
+            list.appendChild(element("li", what + ", " + money(line.amount, 2) + ": " + line.reason));
+          });
+          section.appendChild(list);
+          return section;
+        }
+
+        function leftOutList(lines) {
+          return linesSection("left-out", lines, lines.length === 1 ? "1 line is in no box" : lines.length + " lines are in no box");
+        }
+
+        // The entries on the side of a refund that are no credit note, which count as sales and purchases.
+        function sideUnclearList(lines, hasLink) {
+          var one = lines.length === 1;
+          var section = linesSection("side-unclear", lines, one ? "Is this entry a refund?" : "Is any of these entries a refund?");
+          var counts = one ? "It counts as a sale or a purchase. " : "They count as sales or purchases. ";
+          section.appendChild(element("p", counts + (hasLink ? "The page that opens asks you before you file." : "Tell the assistant.")));
+          return section;
+        }
+
         function reportSize() {
           send({
             jsonrpc: "2.0",
@@ -279,7 +350,7 @@
         }
 
         function returnShown(result) {
-          return JSON.stringify([result.entity, result.period, result.figures]);
+          return JSON.stringify([result.entity, result.period, result.figures, result.notCovered, result.leftOut, result.sideUnclear]);
         }
 
         // The words for a link that is not opened, because the person has not seen what it shows.
@@ -460,9 +531,19 @@
           });
           table.appendChild(body);
           card.appendChild(table);
-          if (typeof result.ratesNote === "string") card.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
-          card.appendChild(element("p", "Nothing has been filed.", "note"));
           links = linksOf(result, meta || {});
+          if (result.leftOut && result.leftOut.length > 0) card.appendChild(leftOutList(result.leftOut));
+          if (result.sideUnclear && result.sideUnclear.length > 0) {
+            card.appendChild(sideUnclearList(result.sideUnclear, Boolean(links.filing || links.form)));
+          }
+          if (result.notCovered && result.notCovered.length > 0) {
+            card.appendChild(notCoveredNote(result, Boolean(links.filing || links.form)));
+          }
+          if (typeof result.ratesNote === "string") card.appendChild(element("p", result.ratesNote, "note")).id = "rates-note";
+          if (typeof result.paymentDatesNote === "string") {
+            card.appendChild(element("p", result.paymentDatesNote, "note")).id = "payment-dates-note";
+          }
+          card.appendChild(element("p", "Nothing has been filed.", "note"));
           if (links.filing || links.form) card.appendChild(actionsOf());
           reportSize();
         }

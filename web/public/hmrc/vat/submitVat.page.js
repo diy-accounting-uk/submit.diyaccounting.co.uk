@@ -368,7 +368,10 @@ async function validateAndSubmitForm(event) {
   }
 
   const offReason = submitOffReason();
-  if (offReason) {
+  if (offReason && openQuestion) {
+    const input = document.querySelector("#vatQuestion input");
+    errors.push({ input, message: offReason, passes: () => submitOffReason() === "" });
+  } else if (offReason) {
     const periodInputId = document.getElementById("periodDates").hidden ? "obligationChoice" : "periodEnd";
     const periodInput = document.getElementById(vatNumberDiffers() ? "vatNumber" : periodInputId);
     errors.push({ input: periodInput, message: offReason, passes: () => submitOffReason() === "" });
@@ -700,7 +703,8 @@ function showStatement(fillSource, cells) {
   filledCells = cells;
   const periodStart = document.getElementById("periodStart").value;
   const periodEnd = document.getElementById("periodEnd").value;
-  vatStatement().then((statement) => statement.showFilled(fillSource, cells, { periodStart, periodEnd, dateText: formatReceiptDate }));
+  const page = { periodStart, periodEnd, dateText: formatReceiptDate, ...fillNotes };
+  vatStatement().then((statement) => statement.showFilled(fillSource, cells, page));
   showPeriodNote();
 }
 
@@ -730,6 +734,29 @@ function showPeriodNote() {
 
 // How the figures of the link that filled the form compare with the DIYA-GL book that it carried; null for any other fill.
 let linkCheck = null;
+// What the return says of itself beside its boxes: its VAT scheme, and the lines that no box holds.
+let fillNotes = {};
+
+// What only the person knows, asked before the boxes fill; null while nothing is asked.
+let openQuestion = null;
+let isAskedAboutNil = false;
+// True while the fill goes on with an answer.
+let isAnswering = false;
+
+async function showQuestion(question, actions) {
+  openQuestion = question;
+  showNextStep();
+  showSubmitOff();
+  const { showVatQuestion } = await import("../../lib/vat-whole-period.js");
+  if (openQuestion !== question) return;
+  const page = { dateText: formatReceiptDate, isAnswering, setAnswering: (isOn) => (isAnswering = isOn) };
+  showVatQuestion(document.getElementById("vatQuestion"), question, actions, page);
+}
+
+// The earlier figures go when the records chosen after them wait for an answer.
+function emptyBoxesForQuestion() {
+  if (window.booksImport.vatFillSource().route !== "typed") emptyBoxesAndSay("");
+}
 
 function linkCheckText() {
   if (!linkCheck || window.booksImport.vatFillSource().route === "typed") return "";
@@ -828,10 +855,10 @@ function sayEmptied(fillTaken) {
 }
 
 function putBackEmptied() {
-  const { fill, cells, boxes, vatNumber, linkCheck: check } = emptied;
+  const { fill, cells, boxes, vatNumber, linkCheck: check, notes } = emptied;
   for (const id of STATEMENT_BOX_FIELDS) document.getElementById(id).value = boxes[id] ?? "";
   calculateTotalVatDue();
-  window.booksImport.restoreVatFill(fill, cells, { vatNumber, linkCheck: check });
+  window.booksImport.restoreVatFill(fill, cells, { vatNumber, linkCheck: check, notes });
   window.saveFormDraft?.();
 }
 
@@ -849,7 +876,7 @@ function emptyBoxesOfAnotherPeriod() {
     return;
   }
   const boxes = Object.fromEntries(STATEMENT_BOX_FIELDS.map((id) => [id, document.getElementById(id).value]));
-  const taken = { fill, cells: filledCells, boxes, vatNumber: bookVatNumber ?? undefined, linkCheck };
+  const taken = { fill, cells: filledCells, boxes, vatNumber: bookVatNumber ?? undefined, linkCheck, notes: fillNotes };
   emptyBoxes();
   sayEmptied(taken);
   window.saveFormDraft?.();
@@ -1302,6 +1329,15 @@ function periodExpectation() {
 }
 
 function submitOffReason() {
+  if (openQuestion) {
+    return siteText("vat-submit.off-question", "You cannot submit: answer the question about your records first.");
+  }
+  if (isAskedAboutNil) {
+    return siteText(
+      "vat-submit.off-nil",
+      "You cannot submit: say that you had nothing to declare for this period, or load the records that hold it.",
+    );
+  }
   if (vatNumberDiffers()) {
     return siteText(
       "vat-submit.off-number-differs",
@@ -1331,147 +1367,22 @@ function showSubmitOff() {
   vatStatement().then((statement) => statement.setPayByOff(submitIsOff, document.getElementById("periodEnd").value));
 }
 
-function isBookInReach(fill) {
-  return fill.route !== "typed" && Boolean(fill.bookId);
-}
-
-// HMRC's open periods as links to the DIYA-GL book on each period, which comes back to this form with its figures. A fill
-// with no book, or one too long for an address, leaves the periods as text.
-async function openPeriodLinks(open) {
-  const { bookLink } = await vatStatement();
-  const fill = window.booksImport.vatFillSource();
-  return Promise.all(
-    open.map(async ({ start, end }) => {
-      const link = isBookInReach(fill) ? await bookLink(fill, { periodStart: start, periodEnd: end }) : null;
-      return { text: window.handoffArrival.periodText(start, end), href: link && !link.download ? link.href : undefined };
-    }),
-  );
-}
-
-async function notExpectedStep(open) {
-  const links = await openPeriodLinks(open);
-  const { periodStart, periodEnd } = formPeriod();
-  const period = window.handoffArrival.periodText(periodStart, periodEnd);
-  const text = links.every(({ href }) => href)
-    ? siteText(
-        "vat-submit.not-expected-links",
-        "HMRC is not expecting a return for {period}. It expects these. Choose one to see its figures from your DIYA-GL book:",
-        { period },
-      )
-    : siteText(
-        "vat-submit.not-expected",
-        "HMRC is not expecting a return for {period}. It expects these. Load your records for one of them:",
-        {
-          period,
-        },
-      );
-  return { text, links };
-}
-
-function connectStep() {
-  return {
-    id: "handoffArrivalConnect",
-    text: siteText("vat-submit.connect-to-hmrc", "Connect to HMRC"),
-    onPress: () => {
+// The one thing to do next (lib/vat-next-step.js).
+async function nextStep() {
+  const { nextVatStep } = await import("../../lib/vat-next-step.js");
+  return nextVatStep({
+    hmrcAnswer,
+    isQuestionOpen: Boolean(openQuestion),
+    numberDiffersText: vatNumberDiffers() ? vatNumberDiffersText() : "",
+    vatNumber: document.getElementById("vatNumber").value.trim(),
+    expectation: periodExpectation(),
+    period: formPeriod(),
+    fill: window.booksImport.vatFillSource(),
+    connect: () => {
       window.saveFormDraft?.();
       connectHmrc();
     },
-  };
-}
-
-const checkAndFile = () => siteText("widget.arrival-check-it", "Check it in the form below, then file it.");
-
-// The one thing to do next: {text, links, action, besidePeriod}. besidePeriod is the same for a form whose figures did not
-// arrive by a link, as nodes for the line under "VAT period", or nothing to say there.
-async function nextStep() {
-  const { open, cause } = hmrcAnswer;
-  const numberIsWhole = /^\d{9}$/.test(document.getElementById("vatNumber").value.trim());
-  const state = hmrcAnswer.state === "read" && !numberIsWhole ? "connected" : hmrcAnswer.state;
-  if (state === "no-pass") {
-    return {
-      text: siteText(
-        "vat-submit.arrival-pass",
-        "You need a pass to submit it. Get a day pass or a bundle, and this page comes back with your figures.",
-      ),
-      action: { id: "handoffArrivalPass", text: siteText("vat-submit.get-a-pass", "Get a pass"), href: window.bundlesHref() },
-      besidePeriod: passNeededForPeriods(),
-    };
-  }
-  if (state === "not-connected") {
-    return {
-      text: siteText(
-        "vat-submit.arrival-connect",
-        "Next, connect to HMRC to check that it expects this return. You come back to this page.",
-      ),
-      action: connectStep(),
-      besidePeriod: [
-        siteText("vat-submit.connect-for-periods", "Connect to HMRC to choose from your open VAT periods, or enter the dates below."),
-      ],
-    };
-  }
-  if (state === "connected") {
-    // The number is in and HMRC has not answered about it yet, or the figures are still to go in and may bring one.
-    if (numberIsWhole || window.booksImport.vatFillSource().route === "typed")
-      return { text: siteText("widget.arrival-vat-checking", "Checking what this return needs next.") };
-    return {
-      text: siteText(
-        "vat-submit.arrival-number",
-        "Enter your VAT registration number in the form below. This page then checks that HMRC expects this return.",
-      ),
-    };
-  }
-  if (vatNumberDiffers()) return { text: vatNumberDiffersText() };
-  if (state === "number-not-held") return { text: cause, action: connectStep(), besidePeriod: [cause] };
-  if (state === "unreadable") {
-    return {
-      text: siteText(
-        "vat-submit.arrival-no-answer",
-        "HMRC gave no answer about this period. Check in your VAT account that it expects this return, then check the form below and file it.",
-      ),
-      alwaysBesidePeriod: siteText(
-        "vat-submit.periods-unreadable",
-        "HMRC's list of open VAT periods could not be read. Enter the dates below.",
-      ),
-    };
-  }
-  const expectation = periodExpectation();
-  if (expectation === "expected") {
-    return { text: siteText("vat-submit.arrival-expected", "HMRC expects this return. Check it in the form below, then file it.") };
-  }
-  if (expectation === "not-expected") {
-    const step = await notExpectedStep(open);
-    return { ...step, besidePeriod: [step.text, window.handoffArrival.listOf(step.links)] };
-  }
-  if (expectation === "none-open") {
-    const text = siteText(
-      "vat-submit.none-open",
-      "HMRC lists no open VAT periods for this number, so this return cannot be filed now. It may be filed already.",
-    );
-    const returns = { text: siteText("vat-submit.see-vat-returns", "See your VAT returns"), href: "vatObligations.html" };
-    return { text, links: [returns], besidePeriod: [text, " ", linkElement(returns)] };
-  }
-  return {
-    text: checkAndFile(),
-    alwaysBesidePeriod:
-      open.length === 0
-        ? siteText("vat-submit.no-open-periods", "HMRC lists no open VAT periods for this number. Enter the dates below.")
-        : undefined,
-  };
-}
-
-function linkElement({ text, href }) {
-  const link = document.createElement("a");
-  link.href = href;
-  link.textContent = text;
-  return link;
-}
-
-function passNeededForPeriods() {
-  return [
-    siteText("vat-submit.periods-need-pass", "You need a pass to read your open VAT periods from HMRC and to submit a return."),
-    " ",
-    linkElement({ text: siteText("vat-submit.get-day-pass", "Get a day pass"), href: window.bundlesHref() }),
-  ];
+  });
 }
 
 let stepsStarted = 0;
@@ -1924,6 +1835,7 @@ onDOMReady(async function () {
         cells: filledCells,
         vatNumber: bookVatNumber,
         linkCheck,
+        notes: fillNotes,
         arrived: window.handoffArrival.shownFigures(),
       };
     }
@@ -1965,13 +1877,13 @@ onDOMReady(async function () {
         // Trigger recalculation of auto-calculated fields
         calculateTotalVatDue();
         if (fill && window.booksImport.vatFillSource().route === "typed") {
-          const { vatNumber, linkCheck: check } = fill;
-          window.booksImport.restoreVatFill(fill.source, fill.cells ?? {}, { vatNumber, linkCheck: check });
+          const { vatNumber, linkCheck: check, notes } = fill;
+          window.booksImport.restoreVatFill(fill.source, fill.cells ?? {}, { vatNumber, linkCheck: check, notes });
           if (fill.arrived) window.handoffArrival.show("vat", fill.arrived);
         }
         if (keptFill && !fill && window.booksImport.vatFillSource().route === "typed") {
-          const { source, cells = {}, vatNumber, linkCheck: check } = keptFill;
-          sayEmptied({ fill: source, cells, boxes: draft, vatNumber, linkCheck: check });
+          const { source, cells = {}, vatNumber, linkCheck: check, notes } = keptFill;
+          sayEmptied({ fill: source, cells, boxes: draft, vatNumber, linkCheck: check, notes });
         }
         console.log("Restored form draft from", draft._savedAt);
       }
@@ -2039,9 +1951,12 @@ onDOMReady(() => {
     heading: siteText("vat.statement-spreadsheet-heading", "Your DIY Accounting spreadsheet"),
     chooseLabel: siteText("vat.statement-choose-spreadsheet", "Choose your spreadsheet"),
     chooseClass: "btn",
-    onVatFill: (fillSource, cells, { product, vatNumber, linkCheck: check }) => {
+    onVatFill: (fillSource, cells, { product, vatNumber, linkCheck: check, notes }) => {
       bookVatNumber = vatNumber ?? null;
       linkCheck = check ?? null;
+      fillNotes = notes ?? {};
+      // The question goes with its answer, so the focus goes to the line that says what filled the boxes.
+      if (isAnswering) document.getElementById("vatLoadedLine").focus({ preventScroll: true });
       if (fillSource.route === "spreadsheet" && product) workbookPicture.then((picture) => picture?.showProductOf(product));
       showStatement(fillSource, cells);
       // The error summary clears a line on its field's change event; a fill is the change for the choose button.
@@ -2050,6 +1965,13 @@ onDOMReady(() => {
       if (readyForHmrc) loadOpenObligations().then(showNextStep);
     },
     onFileRefused: emptyBoxesAfterRefusal,
+    onQuestion: showQuestion,
+    onFillWaits: emptyBoxesForQuestion,
+    onNilAsked: (isAsked) => {
+      if (isAsked === isAskedAboutNil) return;
+      isAskedAboutNil = isAsked;
+      showSubmitOff();
+    },
     // The card's message says why nothing filled, so the cards open to show it.
     onNothingFilled: (spreadsheetProduct) => {
       if (spreadsheetProduct) workbookPicture.then((picture) => picture?.showProductOf(spreadsheetProduct));

@@ -98,8 +98,40 @@ function fillSourceLines(fillSource, dateText) {
   const text = vatFillSourceText(fillSource, dateText);
   if (!text) return [];
   const lines = [receiptLine(siteText("receipt.figures-from", "Figures from"), text)];
+  const nothingOn = vatNothingOnText(fillSource, dateText);
+  if (nothingOn) lines.push(receiptLine(siteText("receipt.days-not-in-records", "Days not in your records"), nothingOn));
+  const notRefunds = vatNotRefundsText(fillSource);
+  if (notRefunds) lines.push(receiptLine(siteText("receipt.entries-checked", "Entries you checked"), notRefunds));
   if (fillSource.fileSha256) lines.push(receiptLine(siteText("receipt.file-sha256", "SHA-256 of the file"), fillSource.fileSha256));
+  if (fillSource.otherFileSha256) {
+    lines.push(receiptLine(siteText("receipt.other-file-sha256", "SHA-256 of the second file"), fillSource.otherFileSha256));
+  }
   return lines;
+}
+
+/**
+ * What the person said of the days that their records do not hold, or "" when the records hold the whole period.
+ * @param {object} fillSource - as the receipt keeps it
+ * @param {(isoDate: string) => string} [dateText] - writes a date as the reader reads it
+ */
+export function vatNothingOnText(fillSource, dateText = (isoDate) => isoDate) {
+  if (!fillSource?.nothingOn?.length) return "";
+  const days = fillSource.nothingOn.map(({ from, to }) =>
+    from === to ? dateText(to) : siteText("widget.date-range", "{start} to {end}", { start: dateText(from), end: dateText(to) }),
+  );
+  return siteText("vat.nothing-on-days", "You said that the business sold and bought nothing on these days: {days}.", {
+    days: days.join("; "),
+  });
+}
+
+/** What the person said of the entries on the side of a refund, or "" when there were none. */
+export function vatNotRefundsText(fillSource) {
+  if (!fillSource?.notRefunds) return "";
+  return fillSource.notRefunds === 1
+    ? siteText("vat.not-a-refund", "You said that the 1 entry on the side of a refund is not a refund.")
+    : siteText("vat.not-refunds", "You said that none of the {count} entries on the side of a refund is a refund.", {
+        count: fillSource.notRefunds,
+      });
 }
 
 function receiptLine(label, value) {
@@ -120,7 +152,12 @@ function receiptLine(label, value) {
 export function vatFillSourceText(fillSource, dateText = (isoDate) => isoDate) {
   if (!fillSource || typeof fillSource.route !== "string") return "";
   const values = {
-    file: fillSource.fileName || "",
+    file: fillSource.otherFileName
+      ? siteText("vat.fill-source-two-files", "{first} and {second}", {
+          first: fillSource.fileName || "",
+          second: fillSource.otherFileName,
+        })
+      : fillSource.fileName || "",
     period:
       fillSource.periodStart && fillSource.periodEnd
         ? siteText("widget.date-range", "{start} to {end}", {

@@ -88,7 +88,40 @@
     return copy;
   }
 
-  function parseVatHandoff(period, figures) {
+  // The days of the period that the book does not hold; `confirmed` is the person's own answer that nothing happened on them.
+  function parseNotCovered(value, { periodStart, periodEnd }) {
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length > 2) throw new HandoffProblem("the days not covered are not a list of days");
+    return value.map((days) => {
+      if (!isPlainObject(days)) throw new HandoffProblem("the days not covered are not a list of days");
+      const from = requireDate(days.from, "the first day not covered");
+      const to = requireDate(days.to, "the last day not covered");
+      if (from > to || from < periodStart || to > periodEnd) throw new HandoffProblem("the days not covered are outside the period");
+      return { from, to, lines: Number.isInteger(days.lines) ? days.lines : 0, confirmed: days.confirmed === true };
+    });
+  }
+
+  const MAX_LINES = 100;
+
+  // Lines of the book that the person reads before filing, each with its amount and the reason.
+  function parseLines(value) {
+    if (value === undefined) return [];
+    if (!Array.isArray(value) || value.length > MAX_LINES) throw new HandoffProblem("the lines to read are not a list of lines");
+    return value.map((line) => {
+      if (!isPlainObject(line) || !Number.isFinite(line.amount)) throw new HandoffProblem("a line to read has no amount");
+      return {
+        date: requireDate(line.date, "the date of a line"),
+        counterparty: line.counterparty ? requireText(line.counterparty, "the name on a line") : "",
+        amount: line.amount,
+        reason: requireText(line.reason, "the reason of a line"),
+      };
+    });
+  }
+
+  // A link holds the first lines of a long list, and how many there are.
+  const countOf = (count, lines) => (Number.isInteger(count) && count > lines.length ? count : lines.length);
+
+  function parseVatHandoff(period, figures, carried, { notCovered, leftOut, leftOutCount, sideUnclear, sideUnclearCount, scheme }) {
     const { VAT_BOX_FIELDS } = window.booksImport;
     const periodStart = requireDate(period.periodStart, "the period start");
     const periodEnd = requireDate(period.periodEnd, "the period end");
@@ -96,7 +129,18 @@
     VAT_BOX_FIELDS.forEach((name) => {
       if (!(name in boxes)) throw new HandoffProblem(`the VAT figures carry no ${name}`);
     });
-    return { period: { periodStart, periodEnd }, figures: boxes };
+    const linesLeftOut = parseLines(leftOut);
+    const linesUnclear = parseLines(sideUnclear);
+    return {
+      period: { periodStart, periodEnd },
+      figures: boxes,
+      notCovered: parseNotCovered(notCovered, { periodStart, periodEnd }),
+      leftOut: linesLeftOut,
+      leftOutCount: countOf(leftOutCount, linesLeftOut),
+      sideUnclear: linesUnclear,
+      sideUnclearCount: countOf(sideUnclearCount, linesUnclear),
+      scheme: scheme === "flat-rate" ? "flat-rate" : "standard",
+    };
   }
 
   function parseQuarterlyHandoff(period, figures) {
@@ -253,7 +297,7 @@
       route: handoffRoute(parsed.route),
       sample: SAMPLE_MARKER in parsed && parsed[SAMPLE_MARKER] !== null,
       carried,
-      ...parser(parsed.period, parsed.figures, carried),
+      ...parser(parsed.period, parsed.figures, carried, parsed),
     };
   }
 

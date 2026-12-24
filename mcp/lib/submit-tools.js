@@ -38,6 +38,7 @@ import { basename } from "node:path";
 import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 import { businessOf } from "./book-tools.js";
+import { refuseUnanswered } from "./vat-questions.js";
 import { deriveVatReturn } from "./vat-tools.js";
 
 function baseUrl() {
@@ -379,6 +380,11 @@ export async function submitVatReturn(session, params = {}) {
   } catch (error) {
     throw new Error(`submit_vat_return: ${error.message.replace(/\.$/, "")}. Nothing was filed.`, { cause: error });
   }
+  try {
+    refuseUnanswered(derived, params);
+  } catch (error) {
+    throw new Error(`submit_vat_return: ${error.message} Nothing was filed.`, { cause: error });
+  }
   const boxes = {};
   for (const field of VAT_RETURN_BOX_FIELDS) {
     const value = derived.hmrc?.[field];
@@ -399,6 +405,8 @@ export async function submitVatReturn(session, params = {}) {
     periodStart: derived.periodStart,
     periodEnd: derived.periodEnd,
     ...(session.cloud?.bookId ? { bookId: session.cloud.bookId } : {}),
+    ...(derived.notCovered.length > 0 ? { nothingOn: derived.notCovered.map(({ from, to }) => ({ from, to })) } : {}),
+    ...(derived.sideUnclear.length > 0 ? { notRefunds: derived.sideUnclear.length } : {}),
   };
 
   return callSubmitApi(session, "/api/v1/hmrc/vat/return", {

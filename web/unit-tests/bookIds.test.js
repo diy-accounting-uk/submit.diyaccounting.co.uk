@@ -43,7 +43,14 @@ function page() {
     loadBundle: async () => ({
       declaresFlatRateScheme: () => false,
       readBookSource: async () => ({ book: {}, lines: [] }),
-      deriveVatReturn: async () => ({ hmrc: { vatDueSales: 100, netVatDue: 100 } }),
+      deriveVatReturn: async () => ({
+        hmrc: { vatDueSales: 100, netVatDue: 100 },
+        lines: {},
+        notCovered: [],
+        leftOut: [],
+        sideUnclear: [],
+        scheme: "standard",
+      }),
     }),
   };
 }
@@ -55,6 +62,12 @@ function handoff(carried) {
     packageVersion: "4.0.0",
     period: { periodStart: "2026-01-01", periodEnd: "2026-03-31" },
     figures: { vatDueSales: 100, netVatDue: 100 },
+    notCovered: [],
+    leftOut: [],
+    leftOutCount: 0,
+    sideUnclear: [],
+    sideUnclearCount: 0,
+    scheme: "standard",
     carried,
   };
 }

@@ -39691,6 +39691,114 @@ cy = '''Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn d
 hash = "0e2797868b55"
 cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o 2.'''
 
+[strings."receipt.days-not-in-records"]
+hash = "bc43c80bd54a"
+cy = '''Dyddiau nad ydynt yn eich cofnodion'''
+
+[strings."receipt.entries-checked"]
+hash = "36dc3ebc053a"
+cy = '''Cofnodion y gwnaethoch eu gwirio'''
+
+[strings."vat.nothing-on-days"]
+hash = "833d95b58fcb"
+cy = '''Dywedoch na werthodd ac na phrynodd y busnes ddim ar y dyddiau hyn: {days}.'''
+
+[strings."vat.not-a-refund"]
+hash = "ee6ec96b6305"
+cy = '''Dywedoch nad yw’r 1 cofnod sydd ar ochr ad-daliad yn ad-daliad.'''
+
+[strings."vat.not-refunds"]
+hash = "a91740ba6544"
+cy = '''Dywedoch nad oes yr un o’r {count} cofnod sydd ar ochr ad-daliad yn ad-daliad.'''
+
+[strings."vat.flat-rate-followed"]
+hash = "36441a02b1c7"
+cy = '''Mae’r blychau hyn yn dilyn Cynllun Cyfradd Unffurf TAW, ar y ganran sydd yn eich llyfr DIYA-GL. Gwiriwch mai honno yw’r ganran ar gyfer y cyfnod hwn cyn i chi eu hanfon.'''
+
+[strings."vat.payment-dates-note"]
+hash = "88ea5478a040"
+cy = '''Mae’r blychau hyn yn cyfrif pob gwerthiant a phryniant ar y dyddiad sydd iddo yn eich cofnodion. Ar Gynllun Cyfrifyddu Arian Parod TAW, rhaid mai’r diwrnod y cafodd ei dalu yw hwnnw. Os dyddiadau anfonebau sydd yn eich cofnodion, peidiwch ag anfon y blychau hyn.'''
+
+[strings."vat.not-covered-end"]
+hash = "32922aa89d47"
+cy = '''Mae’r cyfnod TAW hwn yn rhedeg hyd at {end}, ac mae’r llyfr DIYA-GL hwn yn gorffen ar {last}.'''
+
+[strings."vat.not-covered-start"]
+hash = "f7a5635b523f"
+cy = '''Mae’r cyfnod TAW hwn yn dechrau ar {start}, ac mae’r llyfr DIYA-GL hwn yn dechrau ar {first}.'''
+
+[strings."vat.not-covered-nothing"]
+hash = "1e5ab51535ab"
+cy = '''Nid oes dim ynddo ar gyfer {days}.'''
+
+[strings."vat.not-covered-one-line"]
+hash = "9a2546c47cf6"
+cy = '''Dim ond 1 llinell sydd ynddo ar gyfer {days}.'''
+
+[strings."vat.not-covered-lines"]
+hash = "ab7c07f48044"
+cy = '''Dim ond {count} llinell sydd ynddo ar gyfer {days}.'''
+
+[strings."vat.not-covered-ask-else"]
+hash = "b36b7d77d5cd"
+cy = '''A werthodd neu a brynodd y busnes unrhyw beth arall ar y dyddiau hyn: {days}?'''
+
+[strings."vat.not-covered-ask"]
+hash = "908a7c9344a6"
+cy = '''A werthodd neu a brynodd y busnes unrhyw beth ar y dyddiau hyn: {days}?'''
+
+[strings."vat.not-covered-no"]
+hash = "48c84eb9ab34"
+cy = '''Naddo. Llenwi’r blychau o’r llyfr DIYA-GL hwn'''
+
+[strings."vat.not-covered-other-file"]
+hash = "56e296e405f4"
+cy = '''Do, ac mae mewn llyfr DIYA-GL neu daenlen arall'''
+
+[strings."vat.not-covered-not-recorded"]
+hash = "ac26bc2cf3c2"
+cy = '''Do, ac nid yw wedi’i gofnodi eto'''
+
+[strings."vat.side-unclear-none"]
+hash = "3c38a7700701"
+cy = '''Nac oes. Llenwi’r blychau gyda’r cofnodion hyn fel gwerthiannau a phryniannau'''
+
+[strings."vat.side-unclear-refund"]
+hash = "85a39ab345d6"
+cy = '''Oes'''
+
+[strings."vat.side-unclear-ask"]
+hash = "5e3d89fb49e7"
+cy = '''A oes unrhyw un o’r cofnodion hyn yn ad-daliad?'''
+
+[strings."vat.question-continue"]
+hash = "31fbef162594"
+cy = '''Parhau'''
+
+[strings."vat.question-choose"]
+hash = "db03c07acbc0"
+cy = '''Dewiswch ateb.'''
+
+[strings."vat.not-covered-record-first"]
+hash = "f9e35d6f93b6"
+cy = '''Cofnodwch y dyddiau hynny yn gyntaf, yna llwythwch eich cofnodion eto. Ni lenwyd dim.'''
+
+[strings."vat.side-unclear-record"]
+hash = "d2c41e996f8e"
+cy = '''Rhowch bob ad-daliad yn eich cofnodion fel nodyn credyd, yna llwythwch eich cofnodion eto. Ni lenwyd dim.'''
+
+[strings."vat.first-lines"]
+hash = "b9e4457b56e4"
+cy = '''Dyma’r {shown} cyntaf o {count}.'''
+
+[strings."vat.left-out-one"]
+hash = "658eafd4db4f"
+cy = '''Mae 1 llinell o’ch cofnodion heb fod mewn unrhyw flwch'''
+
+[strings."vat.left-out-heading"]
+hash = "a549136cea6a"
+cy = '''Mae {count} llinell o’ch cofnodion heb fod mewn unrhyw flwch'''
+
 [strings."itsa.check-annual-not-tax-return"]
 hash = "1d57bd978936"
 cy = '''Mae hwn yn un rhan o’ch ffurflen dreth. Rydych yn dal i wneud y ffurflen dreth ei hun, ar ôl i’r flwyddyn dreth ddod i ben.'''
@@ -39742,6 +39850,62 @@ cy = '''blwch {box} yw {book} yn y llyfr ac roedd yn {link} yn y ddolen'''
 [strings."vat.statement-link-differs"]
 hash = "5ebd37d7a466"
 cy = '''Nid ffigurau’r llyfr DIYA-GL a ddaeth gyda’r ddolen oedd ffigurau’r ddolen, felly mae’r blychau’n dal rhai’r llyfr: {boxes}.'''
+
+[strings."vat-submit.off-question"]
+hash = "d1936cceeb99"
+cy = '''Ni allwch gyflwyno: atebwch y cwestiwn am eich cofnodion yn gyntaf.'''
+
+[strings."vat-submit.off-nil"]
+hash = "412ed5a4f207"
+cy = '''Ni allwch gyflwyno: dywedwch nad oedd gennych ddim i’w ddatgan ar gyfer y cyfnod hwn, neu llwythwch y cofnodion sy’n ei gynnwys.'''
+
+[strings."vat-submit.arrival-question"]
+hash = "3da71a71c20a"
+cy = '''Atebwch y cwestiwn am eich cofnodion yn y ffurflen isod. Yna bydd y blychau’n cael eu llenwi.'''
+
+[strings."receipt.other-file-sha256"]
+hash = "1b205d77b6d9"
+cy = '''SHA-256 yr ail ffeil'''
+
+[strings."vat.fill-source-two-files"]
+hash = "a8c60ace0cf1"
+cy = '''{first} a {second}'''
+
+[strings."vat.second-file-other-number"]
+hash = "6644d088e016"
+cy = '''Mae {file} ar gyfer rhif cofrestru TAW {other}, ac mae’r ffeil gyntaf ar gyfer {number}. Dewiswch ffeil y busnes hwn.'''
+
+[strings."vat.second-file-same-days"]
+hash = "8548e3924ab1"
+cy = '''Nid yw {file} yn cynnwys {days} chwaith. Dewiswch y ffeil sydd yn eu cynnwys.'''
+
+[strings."vat.second-file-counts-twice"]
+hash = "4f6572e63514"
+cy = '''Mae cofnodion ar gyfer yr un dyddiau yn y ddwy ffeil, felly gallai gwerthiant gael ei gyfrif ddwywaith. Rhowch gofnodion y cyfnod hwn mewn un llyfr DIYA-GL a llwythwch hwnnw.'''
+
+[strings."vat.second-file-other-scheme"]
+hash = "233f54da6802"
+cy = '''Dim ond un o’r ddwy ffeil sydd ar Gynllun Cyfradd Unffurf TAW. Cywirwch y llall yn gyntaf.'''
+
+[strings."vat.books-answer-question"]
+hash = "62fe6006340c"
+cy = '''Atebwch y cwestiwn am {file} a bydd y blychau’n cael eu llenwi. Ni lenwyd dim eto.'''
+
+[strings."vat.not-covered-sheet-end"]
+hash = "3c4e13534715"
+cy = '''Mae’r cyfnod TAW hwn yn rhedeg hyd at {end}, ac mae’r daenlen hon yn gorffen ar {last}.'''
+
+[strings."vat.not-covered-sheet-start"]
+hash = "b2361aa9ea7b"
+cy = '''Mae’r cyfnod TAW hwn yn dechrau ar {start}, ac mae’r daenlen hon yn dechrau ar {first}.'''
+
+[strings."vat.not-covered-sheet-no"]
+hash = "ba229c8250c3"
+cy = '''Naddo. Llenwi’r blychau o’r daenlen hon'''
+
+[strings."vat.side-unclear-intro"]
+hash = "07b6cdb26419"
+cy = '''Mae’ch cofnodion yn cyfrif y rhain fel gwerthiannau neu bryniannau, ond maent wedi’u rhoi ar ochr ad-daliad.'''
 
 [strings."itsa.check-confirm-amend-year-so-far"]
 hash = "b52993e68867"

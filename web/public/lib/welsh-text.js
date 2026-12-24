@@ -5008,6 +5008,8 @@ window.WELSH_TEXT = {
   "receipt.book-spreadsheet": "Lawrlwythwch eich taenlen eto",
   "receipt.charge-reference": "Cyfeirnod y tâl",
   "receipt.copy-title": "Eich copi o’r dderbynneb ar gyfer Ffurflen TAW",
+  "receipt.days-not-in-records": "Dyddiau nad ydynt yn eich cofnodion",
+  "receipt.entries-checked": "Cofnodion y gwnaethoch eu gwirio",
   "receipt.figures-from": "Ffigurau o",
   "receipt.file-sha256": "SHA-256 y ffeil",
   "receipt.form-bundle-number": "Rhif bwndel y ffurflen (Form bundle number)",
@@ -5016,6 +5018,7 @@ window.WELSH_TEXT = {
   "receipt.indicator-bank": "Ystyr BANK yw taliad drwy’ch banc.",
   "receipt.indicator-dd": "Ystyr DD yw Debyd Uniongyrchol.",
   "receipt.not-returned": "Ni roddodd CThEF hwn",
+  "receipt.other-file-sha256": "SHA-256 yr ail ffeil",
   "receipt.payment-indicator": "Dangosydd talu",
   "receipt.processed": "Proseswyd {date}",
   "receipt.processing-date": "Dyddiad prosesu",
@@ -5345,6 +5348,7 @@ window.WELSH_TEXT = {
     "Nodwch eich rhif cofrestru TAW yn y ffurflen isod. Yna bydd y dudalen hon yn gwirio bod CThEF yn disgwyl y Ffurflen hon.",
   "vat-submit.arrival-pass":
     "Mae angen tocyn arnoch i’w chyflwyno. Mynnwch docyn diwrnod neu Bundle, a daw’r dudalen hon yn ôl gyda’ch ffigurau.",
+  "vat-submit.arrival-question": "Atebwch y cwestiwn am eich cofnodion yn y ffurflen isod. Yna bydd y blychau’n cael eu llenwi.",
   "vat-submit.assist-failure-sent": "Ni chafodd dim ei ffeilio. Mae HMRC Assist yn darllen y ffigurau ac nid yw’n ffeilio dim.",
   "vat-submit.assist-unavailable": "Nid yw adborth HMRC Assist ar gael ar hyn o bryd. Gallwch gyflwyno’ch Ffurflen TAW o hyd.",
   "vat-submit.box-name-1": "y TAW sy’n ddyledus ar werthiannau",
@@ -5390,10 +5394,13 @@ window.WELSH_TEXT = {
   "vat-submit.number-differs":
     "Y rhif cofrestru TAW yn eich llyfr DIYA-GL yw {book}, a’r rhif ar y ffurflen hon yw {form}. Gwiriwch ar gyfer pa fusnes y mae’r Ffurflen hon.",
   "vat-submit.number-from-book": "O’ch llyfr DIYA-GL.",
+  "vat-submit.off-nil":
+    "Ni allwch gyflwyno: dywedwch nad oedd gennych ddim i’w ddatgan ar gyfer y cyfnod hwn, neu llwythwch y cofnodion sy’n ei gynnwys.",
   "vat-submit.off-none-open": "Ni allwch gyflwyno: nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn.",
   "vat-submit.off-not-expected": "Ni allwch gyflwyno: nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer y cyfnod hwn.",
   "vat-submit.off-number-differs":
     "Ni allwch gyflwyno: daw’r ffigurau hyn o lyfr DIYA-GL y rhif cofrestru TAW {book}, ac mae gan y ffurflen hon {form}. Rhowch {book}, neu agorwch lyfr DIYA-GL {form}.",
+  "vat-submit.off-question": "Ni allwch gyflwyno: atebwch y cwestiwn am eich cofnodion yn gyntaf.",
   "vat-submit.outcome-not-known": "Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF",
   "vat-submit.outcome-not-known-cause": "Nid yw ateb CThEF wedi cyrraedd Submit.",
   "vat-submit.pass-needed-cause":
@@ -5449,6 +5456,7 @@ window.WELSH_TEXT = {
   "vat-view-return.turnover": "Trosiant",
   "vat-view-return.what-each-box-means": "Ystyr pob blwch",
   "vat.another-period": "Cyfnod arall",
+  "vat.books-answer-question": "Atebwch y cwestiwn am {file} a bydd y blychau’n cael eu llenwi. Ni lenwyd dim eto.",
   "vat.books-choose-period": "Dewiswch y cyfnod TAW yn gyntaf a bydd y blychau’n cael eu llenwi o {file}.",
   "vat.books-filled": "Llenwyd y naw blwch o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, yna cyflwynwch.",
   "vat.books-named-not-registered":
@@ -5517,13 +5525,17 @@ window.WELSH_TEXT = {
   "vat.fill-source-own": "O’ch taenlen eich hun {file}",
   "vat.fill-source-spreadsheet": "O’ch taenlen {file}",
   "vat.fill-source-summary": "O’r cyfansymiau a roesoch ar gyfer y chwarter",
+  "vat.fill-source-two-files": "{first} a {second}",
   "vat.fill-source-typed": "Wedi’u teipio ar y ffurflen.",
+  "vat.first-lines": "Dyma’r {shown} cyntaf o {count}.",
   "vat.flat-rate-any-tab":
     "Mae’r naw blwch yn y gweithlyfr TAW yr ydych yn ei gadw, {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.",
   "vat.flat-rate-cannot":
     "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit gyfrifo’r Ffurflen honno ohonynt eto. Ni lenwyd dim.",
   "vat.flat-rate-changed":
     "Nid yw dalennau misol eich gweithlyfr gwerthiannau i gyd yn dal yr un gyfradd unffurf, felly gwiriwch flychau 6 a 7 yn erbyn gwerthiannau a phryniannau’r chwarter cyn i chi anfon y Ffurflen.",
+  "vat.flat-rate-followed":
+    "Mae’r blychau hyn yn dilyn Cynllun Cyfradd Unffurf TAW, ar y ganran sydd yn eich llyfr DIYA-GL. Gwiriwch mai honno yw’r ganran ar gyfer y cyfnod hwn cyn i chi eu hanfon.",
   "vat.flat-rate-form-note":
     "Mae’r blychau hyn wedi’u cyfrifo ar gyfraddau safonol, gostyngol a sero TAW. Os yw’ch busnes ar Gynllun Cyfradd Unffurf TAW, peidiwch â’u hanfon: mae’r naw blwch yn eich gweithlyfr TAW. Dewiswch “Newid y ffynhonnell”, agorwch “Eich taenlen eich hun?” a llwythwch Vat.xlsx, neu Vatreturns.xlsx ar gyfer cwmni. Dewiswch ddalen eich chwarter, o VATQtr1 i VATQtr5, a G9 fel y gell sy’n dal blwch 1.",
   "vat.flat-rate-note":
@@ -5532,6 +5544,25 @@ window.WELSH_TEXT = {
     "Mae’r cofnodion hyn yn defnyddio Cynllun Cyfradd Unffurf TAW, ac ni all Submit ysgrifennu eu pecyn taenlenni eto. Defnyddiwch y gweithlyfr yr ydych yn ei gadw. Gellir cadw’r cofnodion o hyd fel zip DIYA-GL neu fel JSON.",
   "vat.flat-rate-tab":
     "Mae’r naw blwch yn eich gweithlyfr TAW {workbook}. Ar y ffurflen TAW, agorwch “Eich taenlen eich hun?” a llwythwch {workbook}. Dewiswch y ddalen {sheet}, a G9 fel y gell sy’n dal blwch 1.",
+  "vat.left-out-heading": "Mae {count} llinell o’ch cofnodion heb fod mewn unrhyw flwch",
+  "vat.left-out-one": "Mae 1 llinell o’ch cofnodion heb fod mewn unrhyw flwch",
+  "vat.not-a-refund": "Dywedoch nad yw’r 1 cofnod sydd ar ochr ad-daliad yn ad-daliad.",
+  "vat.not-covered-ask": "A werthodd neu a brynodd y busnes unrhyw beth ar y dyddiau hyn: {days}?",
+  "vat.not-covered-ask-else": "A werthodd neu a brynodd y busnes unrhyw beth arall ar y dyddiau hyn: {days}?",
+  "vat.not-covered-end": "Mae’r cyfnod TAW hwn yn rhedeg hyd at {end}, ac mae’r llyfr DIYA-GL hwn yn gorffen ar {last}.",
+  "vat.not-covered-lines": "Dim ond {count} llinell sydd ynddo ar gyfer {days}.",
+  "vat.not-covered-no": "Naddo. Llenwi’r blychau o’r llyfr DIYA-GL hwn",
+  "vat.not-covered-not-recorded": "Do, ac nid yw wedi’i gofnodi eto",
+  "vat.not-covered-nothing": "Nid oes dim ynddo ar gyfer {days}.",
+  "vat.not-covered-one-line": "Dim ond 1 llinell sydd ynddo ar gyfer {days}.",
+  "vat.not-covered-other-file": "Do, ac mae mewn llyfr DIYA-GL neu daenlen arall",
+  "vat.not-covered-record-first": "Cofnodwch y dyddiau hynny yn gyntaf, yna llwythwch eich cofnodion eto. Ni lenwyd dim.",
+  "vat.not-covered-sheet-end": "Mae’r cyfnod TAW hwn yn rhedeg hyd at {end}, ac mae’r daenlen hon yn gorffen ar {last}.",
+  "vat.not-covered-sheet-no": "Naddo. Llenwi’r blychau o’r daenlen hon",
+  "vat.not-covered-sheet-start": "Mae’r cyfnod TAW hwn yn dechrau ar {start}, ac mae’r daenlen hon yn dechrau ar {first}.",
+  "vat.not-covered-start": "Mae’r cyfnod TAW hwn yn dechrau ar {start}, ac mae’r llyfr DIYA-GL hwn yn dechrau ar {first}.",
+  "vat.not-refunds": "Dywedoch nad oes yr un o’r {count} cofnod sydd ar ochr ad-daliad yn ad-daliad.",
+  "vat.nothing-on-days": "Dywedoch na werthodd ac na phrynodd y busnes ddim ar y dyddiau hyn: {days}.",
   "vat.notice-link": "Hysbysiad TAW 700/12, blwch {box}",
   "vat.own-bad-cell": "Nid yw “{cell}” yn gell. Ysgrifennwch y gell sy’n dal blwch 1, er enghraifft C10. Dim wedi’i lenwi.",
   "vat.own-box-cell": "Blwch {box} o {cell}: {value}",
@@ -5557,6 +5588,8 @@ window.WELSH_TEXT = {
   "vat.own-tab-no-date": "Nid oes dyddiad yn G5 ar y ddalen {sheet}, felly does dim yn dweud ar gyfer pa chwarter y mae. Ni lenwyd dim.",
   "vat.own-tab-other-quarter":
     "Mae’r ddalen {sheet} ar gyfer y chwarter sy’n dod i ben ar {tab}, ac mae’r Ffurflen yn dod i ben ar {form}. Dewiswch ddalen chwarter y Ffurflen. Ni lenwyd dim.",
+  "vat.payment-dates-note":
+    "Mae’r blychau hyn yn cyfrif pob gwerthiant a phryniant ar y dyddiad sydd iddo yn eich cofnodion. Ar Gynllun Cyfrifyddu Arian Parod TAW, rhaid mai’r diwrnod y cafodd ei dalu yw hwnnw. Os dyddiadau anfonebau sydd yn eich cofnodion, peidiwch ag anfon y blychau hyn.",
   "vat.period-label": "{start} hyd at {end}",
   "vat.period-label-due": "{start} hyd at {end}, dyddiad cau {due}",
   "vat.picture-alt-ltd": "Tab {sheet} yn {workbook} ym mhecyn Cwmni DIY Accounting. Mae naw blwch y Ffurflen TAW wedi’u marcio.",
@@ -5571,6 +5604,8 @@ window.WELSH_TEXT = {
   "vat.picture-product-ltd": "Cwmni",
   "vat.picture-product-se": "Hunangyflogedig",
   "vat.picture-switch": "Eich taenlen",
+  "vat.question-choose": "Dewiswch ateb.",
+  "vat.question-continue": "Parhau",
   "vat.record-name": "Ffurflen TAW",
   "vat.record-period": "Cyfnod: {period}",
   "vat.record-title": "Ffurflen Treth ar Werth",
@@ -5578,7 +5613,18 @@ window.WELSH_TEXT = {
   "vat.record-value": "Gwerth",
   "vat.record-vat-due": "TAW sy’n ddyledus",
   "vat.record-vrn": "Rhif cofrestru TAW {vrn}",
+  "vat.second-file-counts-twice":
+    "Mae cofnodion ar gyfer yr un dyddiau yn y ddwy ffeil, felly gallai gwerthiant gael ei gyfrif ddwywaith. Rhowch gofnodion y cyfnod hwn mewn un llyfr DIYA-GL a llwythwch hwnnw.",
+  "vat.second-file-other-number":
+    "Mae {file} ar gyfer rhif cofrestru TAW {other}, ac mae’r ffeil gyntaf ar gyfer {number}. Dewiswch ffeil y busnes hwn.",
+  "vat.second-file-other-scheme": "Dim ond un o’r ddwy ffeil sydd ar Gynllun Cyfradd Unffurf TAW. Cywirwch y llall yn gyntaf.",
+  "vat.second-file-same-days": "Nid yw {file} yn cynnwys {days} chwaith. Dewiswch y ffeil sydd yn eu cynnwys.",
   "vat.see-receipts": "Gweld eich derbynebau",
+  "vat.side-unclear-ask": "A oes unrhyw un o’r cofnodion hyn yn ad-daliad?",
+  "vat.side-unclear-intro": "Mae’ch cofnodion yn cyfrif y rhain fel gwerthiannau neu bryniannau, ond maent wedi’u rhoi ar ochr ad-daliad.",
+  "vat.side-unclear-none": "Nac oes. Llenwi’r blychau gyda’r cofnodion hyn fel gwerthiannau a phryniannau",
+  "vat.side-unclear-record": "Rhowch bob ad-daliad yn eich cofnodion fel nodyn credyd, yna llwythwch eich cofnodion eto. Ni lenwyd dim.",
+  "vat.side-unclear-refund": "Oes",
   "vat.source-box-2-note":
     "Mae’r daenlen yn gosod blwch 2 i 0 ac yn gofyn i chi gyfrifo unrhyw swm eich hun (ei nodyn yn B25). Dim ond ar gyfer nwyddau a ddaw i Ogledd Iwerddon o aelod-wladwriaethau’r UE y mae blwch 2 bellach.",
   "vat.source-box-3-note":

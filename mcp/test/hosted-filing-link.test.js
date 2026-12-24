@@ -29,6 +29,7 @@ const BOOK_ID = "6f1c1f0a-3b52-4c6e-9a41-1d0c5e7a2b01";
 const SEALED = `${SITE}/api/v1/book-links/v1.a.b.c`;
 const EXPIRES_AT = "2026-12-24T10:15:00.000Z";
 const PERIOD = { periodEnd: "2025-06-30" };
+const OVER_THE_YEAR_END = { periodEnd: "2026-04-30" };
 const BOXES = "5610.00,0.00,5610.00,3789.00,1821.00,28050.00,18945.00,0.00,0.00";
 
 const credentials = { accessToken: async () => "bearer", idToken: async () => null };
@@ -75,6 +76,8 @@ async function saveVersion(change = (book) => book) {
 const doubleTheSales = (session) => {
   session.lines = session.lines.map((line) => (line.sourceJournalID === "sales" ? { ...line, amount: line.amount * 2 } : line));
 };
+
+const handoffOf = (link) => JSON.parse(Buffer.from(new URL(link).hash.slice("#books=".length), "base64url").toString("utf8"));
 
 function carriedBook(link) {
   const encoded = new URL(link).hash.split("book=")[1];
@@ -146,6 +149,31 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect((await prepare(session)).instruction).not.toContain("changed in your account");
     });
 
+    it("asks about the days the book does not hold and gives no link, until the person has answered", async () => {
+      storage();
+      await saveVersion();
+      const session = newSession();
+      await openBook(session, { cloud: true, bookId: BOOK_ID });
+      await saveVersion();
+
+      const asked = await prepare(session, OVER_THE_YEAR_END);
+      expect(asked.instruction).toBe(
+        "The DIYA-GL book changed in your account since it was opened. These figures are from the version saved now. " +
+          "This VAT period runs from 1 February to 30 April 2026, and your DIYA-GL book holds nothing for 1 to 30 April 2026. " +
+          "Did you sell or buy anything from 1 to 30 April 2026? If you did, which DIYA-GL book or spreadsheet has it?",
+      );
+      expect(asked.askFirst).toMatch(/Only the person knows it: never answer for them/);
+      for (const field of ["link", "expiresAt", "_meta"]) expect(asked).not.toHaveProperty(field);
+
+      const answered = await prepare(session, { ...OVER_THE_YEAR_END, nothingOnDaysNotCovered: true });
+      expect(answered.link).toContain("to=2026-04-30");
+      expect(answered.instruction).toMatch(/^Open this link/);
+      expect(answered).not.toHaveProperty("askFirst");
+      const form = handoffOf(answered._meta[FORM_LINK_META]);
+      expect(form.notCovered).toEqual([{ from: "2026-04-01", to: "2026-04-30", lines: 0 }]);
+      expect(JSON.stringify(form)).not.toContain("confirmed");
+    });
+
     it("answers no link while the stored book keeps changing, so the chat and the link never show two versions", async () => {
       const store = storage();
       await saveVersion();
@@ -199,6 +227,15 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(boxes[4]).toBe(`-${(vatReclaimedCurrPeriod - vatDueSales).toFixed(2)}`);
       expect(boxes).toHaveLength(9);
       for (const box of boxes) expect(box).toMatch(/^-?\d+\.\d{2}$/);
+    });
+
+    it("asks before either link when the records do not hold the whole period", async () => {
+      const asked = await prepare(newSession(), { ...attached, ...OVER_THE_YEAR_END });
+      expect(asked.instruction).toMatch(/^This VAT period runs from 1 February to 30 April 2026/);
+      expect(asked).not.toHaveProperty("link");
+      expect(asked).not.toHaveProperty("_meta");
+      const answered = await prepare(newSession(), { ...attached, ...OVER_THE_YEAR_END, nothingOnDaysNotCovered: true });
+      expect(answered._meta[FILING_LINK_META]).toContain("to=2026-04-30");
     });
 
     it("carries the same DIYA-GL book, under a new id each time", async () => {

@@ -9,7 +9,9 @@ import { describe, expect, it } from "vitest";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8").replace(/\s+/g, " ");
 const CARD = read("mcp/lib/vat-review-card.html");
-const FORM = read("web/public/hmrc/vat/submitVat.html") + read("web/public/hmrc/vat/submitVat.page.js");
+const FORM = ["hmrc/vat/submitVat.html", "hmrc/vat/submitVat.page.js", "lib/vat-next-step.js"]
+  .map((file) => read(`web/public/${file}`))
+  .join("");
 const PANEL = read("web/public/widgets/handoff-arrival.js") + read("web/public/widgets/signed-out-panel.js");
 const TOOLS = read("mcp/lib/hosted-filing-link.js");
 const CONNECTOR_PAGE = read("web/public/mcp.html");

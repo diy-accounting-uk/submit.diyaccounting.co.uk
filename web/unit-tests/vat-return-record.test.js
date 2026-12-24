@@ -143,6 +143,21 @@ describe("vat-return-record", () => {
       expect(record.vatFillSourceText({ route: "pasted" })).toBe("");
     });
 
+    it("puts what the person said of the days that the records do not hold on the receipt record", () => {
+      const nothingOn = [{ from: "2026-04-01", to: "2026-04-30" }];
+      const html = record.vatReceiptRecordHtml({
+        processingDateText: "x",
+        formBundleNumber: "1",
+        fillSource: { route: "diya-gl-book", fileName: "a.zip", nothingOn, notRefunds: 2 },
+        dateText: (iso) => `[${iso}]`,
+      });
+      expect(html).toContain("Days not in your records");
+      expect(html).toContain("You said that the business sold and bought nothing on these days: [2026-04-01] to [2026-04-30].");
+      expect(html).toContain("You said that none of the 2 entries on the side of a refund is a refund.");
+      expect(record.vatNotRefundsText({ route: "diya-gl-book" })).toBe("");
+      expect(record.vatNothingOnText({ route: "diya-gl-book" })).toBe("");
+    });
+
     it("puts the source and the file's SHA-256 on the receipt record, and nothing for a receipt without them", () => {
       const sha = "d".repeat(64);
       const html = record.vatReceiptRecordHtml({

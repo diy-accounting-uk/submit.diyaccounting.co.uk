@@ -281,6 +281,27 @@ describe("the hosted write tools", () => {
     expect(session.lines.find((line) => line.entryNumber === "TXN-9001").sourceJournalID).toBe("sales");
   });
 
+  it("a sale on D or a purchase on C that is no credit note is refused with what to do, and saves nothing", async () => {
+    const session = await openSavedBook(store);
+    for (const [tool, debitCreditCode, words] of [
+      ["add_sale_line", "D", "This sale is on D"],
+      ["add_purchase_line", "C", "This purchase is on C"],
+    ]) {
+      const adding = HOSTED_WRITE_OVERRIDES[tool].handler(session, { ...SALE, debitCreditCode });
+      await expect(adding).rejects.toThrow(words);
+      await expect(adding).rejects.toThrow("A refund is a credit note: give documentType credit-note and leave debitCreditCode out.");
+      expect(store.calls).toHaveLength(0);
+    }
+  });
+
+  it("a sale that states its journal's own side is kept without it, and a credit note keeps the other side", async () => {
+    const session = await openSavedBook(store);
+    await addSale(session, { ...SALE, debitCreditCode: "C" });
+    expect(session.lines.at(-1)).not.toHaveProperty("debitCreditCode");
+    await addSale(session, { ...SALE, entryNumber: "TXN-9002", documentType: "credit-note", debitCreditCode: "D" });
+    expect(session.lines.at(-1)).toMatchObject({ documentType: "credit-note", debitCreditCode: "D" });
+  });
+
   it("change_line applies each named field to the line as one saved change, in order", async () => {
     const session = await openSavedBook(store);
     await addSale(session);

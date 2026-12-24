@@ -32,6 +32,51 @@ describe("validatedVatFillSource", () => {
     }
   });
 
+  test("keeps the days that the person said nothing happened on, inside the period of the figures", () => {
+    const fillSource = { route: "diya-gl-book", ...PERIOD, nothingOn: [{ from: "2026-03-01", to: "2026-03-31" }] };
+    const errors = [];
+    expect(validatedVatFillSource(fillSource, errors, PERIOD)).toEqual(fillSource);
+    expect(errors).toEqual([]);
+    const day = { from: "2026-03-01", to: "2026-03-31" };
+    const refused = [
+      [],
+      [day, day, day],
+      "2026-03-01",
+      [null],
+      [{ from: "2026-03-01" }],
+      [{ ...day, lines: 0 }],
+      [{ from: "2026-03-31", to: "2026-03-01" }],
+      [{ from: "2026-03-01", to: "2026-04-30" }],
+      [{ from: "2025-12-31", to: "2026-01-01" }],
+    ];
+    for (const nothingOn of refused) {
+      const faults = [];
+      expect(validatedVatFillSource({ ...fillSource, nothingOn }, faults, PERIOD)).toBeNull();
+      expect(faults, JSON.stringify(nothingOn)).toEqual(["Invalid fillSource.nothingOn"]);
+    }
+  });
+
+  test("keeps the second file of the return", () => {
+    const fillSource = { route: "diya-gl-book", ...PERIOD, fileName: "a.zip", otherFileName: "b.zip", otherFileSha256: SHA };
+    const errors = [];
+    expect(validatedVatFillSource(fillSource, errors, PERIOD)).toEqual(fillSource);
+    expect(errors).toEqual([]);
+    expect(validatedVatFillSource({ ...fillSource, otherFileName: "" }, errors, PERIOD)).toBeNull();
+    expect(errors).toEqual(["Invalid fillSource.otherFileName"]);
+  });
+
+  test("keeps how many entries the person said are no refunds", () => {
+    const fillSource = { route: "mcp-link", ...PERIOD, notRefunds: 2 };
+    const errors = [];
+    expect(validatedVatFillSource(fillSource, errors, PERIOD)).toEqual(fillSource);
+    expect(errors).toEqual([]);
+    for (const notRefunds of [0, -1, 1.5, "2"]) {
+      const faults = [];
+      expect(validatedVatFillSource({ ...fillSource, notRefunds }, faults, PERIOD)).toBeNull();
+      expect(faults).toEqual(["Invalid fillSource.notRefunds"]);
+    }
+  });
+
   test("keeps every route the form can send", () => {
     for (const route of VAT_FILL_ROUTES) {
       const errors = [];

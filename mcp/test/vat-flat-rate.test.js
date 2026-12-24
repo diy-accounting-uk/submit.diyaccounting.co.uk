@@ -55,6 +55,22 @@ describe("records on the VAT Flat Rate Scheme", () => {
     await expectEachToolRefuses(session);
   });
 
+  it("give the scheme's boxes from a book that states the percentage, under words that say so", async () => {
+    const session = createSession();
+    await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    const entityInformation = { ...session.book.entityInformation, "diya-gl:vatFlatRateScheme": true, "diya-gl:vatFlatRatePercent": 9.5 };
+    session.book = { ...session.book, entityInformation };
+    const derived = await deriveVatReturn(session, PERIOD);
+    const turnover = session.lines
+      .filter(
+        ({ sourceJournalID, postingDate }) => sourceJournalID === "sales" && postingDate >= "2025-04-01" && postingDate <= "2025-06-30",
+      )
+      .reduce((total, { amount }) => total + amount, 0);
+    expect(derived.boxes.box1).toBe(Math.round(turnover * 9.5) / 100);
+    expect(derived.ratesNote).toMatch(/^These boxes follow the VAT Flat Rate Scheme, at the percentage in your DIYA-GL book\./);
+    expect(derived.ratesNote).not.toContain("do not send");
+  });
+
   it("are refused when the package opened from a path uses the scheme, and the open book then declares it", async () => {
     const path = join(scratch, "package.zip");
     writeFileSync(path, await packageWithFlatRate("ltd", { rate: 12.5 }));

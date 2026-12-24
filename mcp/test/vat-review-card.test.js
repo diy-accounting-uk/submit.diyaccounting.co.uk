@@ -171,6 +171,64 @@ describe("the review card page", () => {
       expect(amounts).toEqual(VAT_BOXES.map(({ box }) => vatBoxPounds(box, figures[box - 1])));
     });
 
+    it("shows the days the DIYA-GL book does not hold, and no button to file", async () => {
+      const prepared = await prepareVatReturn(session, { periodEnd: "2026-04-30" });
+      const { window, deliver } = openCard();
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent: prepared } });
+      expect(window.document.querySelectorAll("tbody tr")).toHaveLength(9);
+      expect(text(window, ".not-covered")).toBe(
+        "These boxes are not the whole VAT period. Your DIYA-GL book holds nothing for 1 to 30 April 2026. " +
+          "Tell the assistant whether the business sold or bought anything on those days.",
+      );
+      expect(window.document.querySelectorAll("button")).toHaveLength(0);
+    });
+
+    it("says that the page asks, once the person has answered in the chat", async () => {
+      const prepared = await prepareVatReturn(session, { periodEnd: "2026-05-31", nothingOnDaysNotCovered: true });
+      const { window, deliver } = openCard();
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent: prepared } });
+      expect(text(window, ".not-covered")).toBe(
+        "These boxes are not the whole VAT period. Your DIYA-GL book holds nothing for 1 April to 31 May 2026. " +
+          "The page that opens asks you about those days before you file.",
+      );
+      expect(window.document.querySelectorAll("button")).toHaveLength(1);
+    });
+
+    it("lists each line that is in no box, with its amount and the reason, as text", async () => {
+      const derived = await deriveVatReturn(session, { periodEnd: "2025-06-30" });
+      const leftOut = [
+        {
+          entryNumber: "P-2",
+          date: "2025-05-06",
+          account: "7100",
+          counterparty: "<b>Stand Ltd</b>",
+          amount: 1100,
+          reason: "it has no VAT code.",
+        },
+        { entryNumber: "P-3", date: "2025-05-07", account: "7100", counterparty: null, amount: 5, reason: "it is no supply." },
+      ];
+      const { window, deliver } = openCard();
+      const structuredContent = { ...derived, leftOut };
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent } });
+      expect(text(window, ".left-out h2")).toBe("2 lines are in no box");
+      expect([...window.document.querySelectorAll(".left-out li")].map((item) => item.textContent)).toEqual([
+        "6 May 2025, <b>Stand Ltd</b>, £1,100.00: it has no VAT code.",
+        "7 May 2025, £5.00: it is no supply.",
+      ]);
+      expect(text(window, "#payment-dates-note")).toBe(derived.paymentDatesNote);
+    });
+
+    it("asks whether an entry on the side of a refund is one", async () => {
+      const derived = await deriveVatReturn(session, { periodEnd: "2025-06-30" });
+      const sideUnclear = [{ date: "2025-06-15", counterparty: "Acme Ltd", amount: 240, reason: "it is no credit note." }];
+      const { window, deliver } = openCard();
+      const structuredContent = { ...derived, sideUnclear };
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent } });
+      expect(text(window, ".side-unclear")).toBe(
+        "Is this entry a refund?15 June 2025, Acme Ltd, £240.00: it is no credit note.It counts as a sale or a purchase. Tell the assistant.",
+      );
+    });
+
     it.each([
       [100, 410, "£310.00", "£310.00 to reclaim from HMRC"],
       [410, 100, "£310.00", "£310.00 to pay to HMRC"],

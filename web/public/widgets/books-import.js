@@ -220,9 +220,9 @@
   const TYPED_FILL = Object.freeze({ route: "typed" });
   let vatFill = TYPED_FILL;
   let onVatFill = () => {};
-  function recordVatFill(fillSource, cells = {}, { product, vatNumber, linkCheck } = {}) {
+  function recordVatFill(fillSource, cells = {}, { product, vatNumber, linkCheck, notes } = {}) {
     vatFill = fillSource;
-    onVatFill(fillSource, cells, { product, vatNumber, linkCheck });
+    onVatFill(fillSource, cells, { product, vatNumber, linkCheck, notes });
   }
   const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
   const loadVatFill = () => import("../lib/vat-fill.js");
@@ -234,101 +234,13 @@
     return filled.message;
   }
 
-  async function applyVatHandoff(handoff) {
-    const filled = await (await loadVatFill()).applyVatHandoff(handoff, { ...VAT_PAGE, loadBundle });
+  async function applyVatHandoff(handoff, hooks, answers) {
+    const filled = await (await loadVatFill()).applyVatHandoff(handoff, { ...VAT_PAGE, loadBundle }, answers);
     // The line at the top names the amount, so it follows the boxes.
-    if (filled.linkCheck?.differs.length) window.handoffArrival.show("vat", { ...handoff, figures: filled.figures });
+    if (filled.linkCheck?.differs.length || filled.fillSource.otherFileName)
+      window.handoffArrival.show("vat", { ...handoff, figures: filled.figures });
     recordVatFill(filled.fillSource, {}, filled);
     return filled.message;
-  }
-
-  function figuresTheFormLacks(period) {
-    const itemisedIds = window.selfEmploymentExpenses.ITEMISED_FIELDS.map((field) => field.id);
-    const lacking = [];
-    Object.entries(period.periodExpenses || {}).forEach(([name, value]) => {
-      if (!itemisedIds.includes(name) && typeof value === "number" && value !== 0) lacking.push(`${name} ${poundsText(value)}`);
-    });
-    const disallowableIds = window.selfEmploymentExpenses.DISALLOWABLE_IDS;
-    Object.entries(period.periodDisallowableExpenses || {}).forEach(([name, value]) => {
-      if (!disallowableIds.includes(name) && typeof value === "number" && value !== 0) lacking.push(`${name} ${poundsText(value)}`);
-    });
-    return lacking;
-  }
-
-  // Writes a figure above or below nil and answers 1, or clears the box and answers 0: every expense box
-  // the book has no figure for looks the same, and the page still sends cost of goods and other expenses as 0.
-  function fillExpenseBox(id, figure) {
-    if (typeof figure === "number" && figure !== 0) {
-      setField(id, figureText(figure));
-      return 1;
-    }
-    setField(id, "");
-    return 0;
-  }
-
-  // Every itemised and disallowable expense box takes the book's figure or is cleared, and the
-  // total-expenses box is cleared because HMRC takes one or the other.
-  function fillExpenseFields(periodExpenses, periodDisallowableExpenses) {
-    const { ITEMISED_FIELDS, CONSOLIDATED_FIELD, DISALLOWABLE_IDS } = window.selfEmploymentExpenses;
-    let filled = 0;
-    setField(CONSOLIDATED_FIELD, "");
-    ITEMISED_FIELDS.forEach(({ id }) => {
-      filled += fillExpenseBox(id, periodExpenses?.[id]);
-    });
-    DISALLOWABLE_IDS.forEach((id) => {
-      filled += fillExpenseBox(id, periodDisallowableExpenses?.[id]);
-    });
-    window.selfEmploymentExpenses.revealFilledSections();
-    window.selfEmploymentExpenses.hideEmptyDisallowable();
-    return filled;
-  }
-
-  async function fillItsaQuarterly({ bundle, source, fileName }) {
-    const derived = await bundle.deriveItsaQuarterlyUpdate(source.book, source.lines, {});
-    const formTaxYear = fieldValue("taxYear");
-    if (formTaxYear && formTaxYear !== derived.taxYear) {
-      throw new Refusal(`${fileName} is for ${derived.taxYear}; this form is for ${formTaxYear}. Nothing filled.`);
-    }
-    const periodEnds = derived.periods.map((period) => period.periodDates.periodEndDate);
-    const periodEnd = fieldValue("periodEndDate");
-    // A book whose year is not the tax year answers some of the updates, or none, and says why for each of the others.
-    const unanswered = derived.notAnswered.find(({ periodDates }) => !periodEnd || periodDates.periodEndDate === periodEnd);
-    if (unanswered && (periodEnd || periodEnds.length === 0)) throw noAccounts({ message: unanswered.reason });
-    if (!periodEnd) {
-      throw new Refusal(
-        `Enter the period end date and the figures fill from ${fileName}. This book's periods end on ${periodEnds.map(dayText).join(", ")}.`,
-      );
-    }
-    const period = derived.periods.find((candidate) => candidate.periodDates.periodEndDate === periodEnd);
-    if (!period) {
-      throw new Refusal(
-        `No period in ${fileName} ends on ${dayText(periodEnd)}. Its periods end on ${periodEnds.map(dayText).join(", ")}. Nothing filled.`,
-      );
-    }
-    if (!formTaxYear) setField("taxYear", derived.taxYear);
-    if (!fieldValue("periodStartDate")) setField("periodStartDate", period.periodDates.periodStartDate);
-    return applyQuarterlyFigures(period, fileName, periodEnd);
-  }
-
-  function applyQuarterlyFigures(period, fileName, periodEnd) {
-    // Turnover is required, so the income boxes show 0 when the book has none; a nil figure is not counted.
-    const income = [period.periodIncome?.turnover ?? 0, period.periodIncome?.other ?? 0];
-    setField("turnover", figureText(income[0]));
-    setField("otherIncome", figureText(income[1]));
-    const filledIncome = income.filter((figure) => figure !== 0).length;
-    const filledExpenses = fillExpenseFields(period.periodExpenses, period.periodDisallowableExpenses);
-    const lacking = figuresTheFormLacks(period);
-    const lackingText = lacking.length ? ` The form has no field for these figures from the book: ${namedList(lacking)}.` : "";
-    const filledText = siteText(
-      "itsa.books-filled-quarter",
-      "Filled {figures} from {file} for the period ending {end}. Check them, then submit.",
-      {
-        figures: figureCount(filledIncome + filledExpenses),
-        file: fileName,
-        end: dayText(periodEnd),
-      },
-    );
-    return `${filledText}${lackingText}`;
   }
 
   // What the UK property fills use of the card (lib/uk-property-fill.js).
@@ -345,6 +257,7 @@
     noAccounts,
     refusal: (text) => new Refusal(text),
   };
+  const quarterlyFill = (name) => async (filled) => (await import("../lib/itsa-quarterly-fill.js"))[name](filled, UK_PROPERTY_CARD);
   const foreignPropertyFill = (name) => async (loadedFile) =>
     (await import("../lib/foreign-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
   const ukPropertyFill = (name) => async (loadedFile) => (await import("../lib/uk-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
@@ -1155,14 +1068,6 @@
     );
   }
 
-  function applyQuarterlyHandoff(handoff) {
-    const { taxYear, periodStartDate, periodEndDate } = handoff.period;
-    setField("taxYear", taxYear);
-    setField("periodStartDate", periodStartDate);
-    setField("periodEndDate", periodEndDate);
-    return applyQuarterlyFigures(handoff.figures, handoff.sourceFileName, periodEndDate);
-  }
-
   function applyAnnualHandoff(handoff, hooks) {
     const formTaxYear = hooks.taxYear();
     if (formTaxYear !== handoff.period.taxYear) {
@@ -1183,7 +1088,11 @@
 
   const FILLERS = {
     "vat": { fill: fillVat, applyHandoff: applyVatHandoff, watched: ["periodStart", "periodEnd"] },
-    "itsa-quarterly": { fill: fillItsaQuarterly, applyHandoff: applyQuarterlyHandoff, watched: ["taxYear", "periodEndDate"] },
+    "itsa-quarterly": {
+      fill: quarterlyFill("fillItsaQuarterly"),
+      applyHandoff: quarterlyFill("applyQuarterlyHandoff"),
+      watched: ["taxYear", "periodEndDate"],
+    },
     "itsa-annual": { fill: fillItsaAnnual, applyHandoff: applyAnnualHandoff, watched: [] },
     "uk-property-period": { fill: ukPropertyFill("fillUkPropertyPeriod"), watched: ["fromDate", "toDate", "taxYear", "reportsAnnually"] },
     "uk-property-annual": { fill: ukPropertyFill("fillUkPropertyAnnual"), watched: [] },
@@ -1351,12 +1260,37 @@
     // The period changed during a read or a fill, so the source fills again when that one ends.
     let refillWaits = false;
     let statusSaid = 0;
+    // The questions of a VAT return that is not whole; null until the first of them.
+    let questions = null;
+    const cardQuestions = async () =>
+      (questions ??= (await import("../lib/vat-card-questions.js")).questionsOfCard({
+        section,
+        accept: fileInput.accept,
+        hooks: options,
+        page: VAT_PAGE,
+        loadBundle,
+        readFile,
+        say,
+        statusLine,
+        isWorking: () => working,
+        startWork: () => {
+          working = true;
+        },
+        endWork,
+        fillFromHandoff,
+        fillAgain: (answers) => {
+          loaded.answers = answers;
+          return refill();
+        },
+      }));
 
     // A status is text, or text with a list of the fields to type and what to do next, or text with the names of the
     // facts a document holds that the form has no field for.
     function say(status) {
       statusSaid += 1;
       nilButton.hidden = true;
+      options.onNilAsked?.(false);
+      questions?.close();
       delete statusLine.dataset.nothingFilled;
       const { text, toType = [], next = "", unplaced = [] } = typeof status === "string" ? { text: status } : status;
       statusLine.textContent = toType.length > 0 || !next ? text : `${text} ${next}`;
@@ -1415,6 +1349,7 @@
         end: dayText(period.periodEnd),
       });
       nilButton.hidden = false;
+      options.onNilAsked?.(true);
       nilButton.onclick = () => {
         if (!loaded) return;
         loaded.nilDeclaredFor = period;
@@ -1453,20 +1388,24 @@
 
     async function refill() {
       refillWaits = working;
-      if (!loaded || working || mountedCard !== card) return;
+      if (working || mountedCard !== card) return;
+      questions?.leaveOtherPeriod();
+      if (!loaded) return;
       working = true;
       try {
         say(await fillFromLoaded());
       } catch (error) {
-        sayNothingFilled(
-          error instanceof Refusal
-            ? error.message
-            : siteText("widget.books-could-not-fill", "Could not fill from {file}: {reason}.", {
-                file: loaded.fileName,
-                reason: withoutFinalStop(error.message),
-              }),
-          { spreadsheetProduct: error.spreadsheetProduct, nilPeriod: error.nilPeriod },
-        );
+        if (error.question) (await cardQuestions()).ask(error, { answers: loaded.answers });
+        else
+          sayNothingFilled(
+            error instanceof Refusal
+              ? error.message
+              : siteText("widget.books-could-not-fill", "Could not fill from {file}: {reason}.", {
+                  file: loaded.fileName,
+                  reason: withoutFinalStop(error.message),
+                }),
+            { spreadsheetProduct: error.spreadsheetProduct, nilPeriod: error.nilPeriod },
+          );
       } finally {
         endWork();
       }
@@ -1541,6 +1480,10 @@
           say(await fillFromLoaded());
         }
       } catch (error) {
+        if (error.question) {
+          (await cardQuestions()).ask(error, {});
+          return;
+        }
         const earlier = await takeOutEarlierFigures(file.name, error);
         const reason =
           error instanceof Refusal
@@ -1718,6 +1661,11 @@
         );
         return;
       }
+      await fillFromHandoff(handoff, keptFragment);
+    }
+
+    async function fillFromHandoff(handoff, keptFragment, answers) {
+      const { HANDOFF_KEY } = window.handoffArrival;
       loaded = null;
       delete statusLine.dataset.nothingFilled;
       try {
@@ -1726,7 +1674,7 @@
           say(await fillFromLoaded());
           window.handoffArrival.show(kind, handoff);
         } else {
-          say(await fillForm(handoff.sourceFileName, () => filler.applyHandoff(handoff, options)));
+          say(await fillForm(handoff.sourceFileName, () => filler.applyHandoff(handoff, options, answers)));
         }
         sessionStorage.removeItem(HANDOFF_KEY);
       } catch (error) {
@@ -1734,6 +1682,10 @@
         if (!(error instanceof Refusal)) {
           window.handoffArrival.showNotPutIn();
           throw error;
+        }
+        if (error.question) {
+          (await cardQuestions()).ask(error, { handoff, keptFragment, answers });
+          return;
         }
         sessionStorage.removeItem(HANDOFF_KEY);
         await sayHandoffFilledNothing(error.message);
@@ -1792,6 +1744,10 @@
         loaded = { source: await bundle.readBookSource(bytes, fileName), fileName, fileSha256, bookId };
         say(await fillFromLoaded());
       } catch (error) {
+        if (error.question) {
+          (await cardQuestions()).ask(error, {});
+          return;
+        }
         options.onRefused?.();
         const earlier = await takeOutEarlierFigures(savedBooksSelect.selectedOptions[0].textContent, error);
         const reason =

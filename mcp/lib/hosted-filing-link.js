@@ -93,6 +93,8 @@ async function linkToStoredVersion(session, openBookLink) {
 async function linkSavedBook(session, params, openBookLink) {
   const sealed = await linkToStoredVersion(session, openBookLink);
   const prepared = await prepareVatReturn(session, params);
+  if (!prepared.link)
+    return { ...prepared, instruction: [takeNewerVersionNotice(session), prepared.instruction].filter(Boolean).join(" ") };
   const page = new URL(sealed.openUrl);
   const { bookId, clientId } = session.cloud;
   const link = filingViewAddress(page.origin + page.pathname, session, {
@@ -122,6 +124,7 @@ function wholeBookLink(session, { period, figures }) {
 
 async function linkChatBook(session, params) {
   const prepared = await prepareVatReturn(session, params);
+  if (!prepared.link) return prepared;
   const filingLink = wholeBookLink(session, prepared);
   if (filingLink.length > CARD_LINK_MAX_CHARACTERS) {
     return {
@@ -136,7 +139,8 @@ async function linkChatBook(session, params) {
 /**
  * prepare_vat_return on the hosted connector. A book saved in the account gives `link`, the sealed link
  * of the stored version, with its `expiresAt`; a book of the chat gives `link`, the figures-only link to
- * the VAT form, and the link with the whole book in `_meta` alone.
+ * the VAT form, and the link with the whole book in `_meta` alone. A period with days that the book does
+ * not hold gives no link until the person has answered for them.
  * @param {(session: Object) => Promise<{url: string, openUrl: string, expiresAt: string, etag: string}>} openBookLink -
  *   makes the sealed link of the session's saved book
  * @returns {(session: Object, params: {periodEnd: string, periodStart?: string, periodKey?: string}) => Promise<Object>}

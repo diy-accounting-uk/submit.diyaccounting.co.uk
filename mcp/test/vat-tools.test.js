@@ -15,6 +15,7 @@ import { interfaceRows, isoFromSerial } from "@diy-accounting-uk/diya-gl/dist/ap
 import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
 import { createSession, openBook } from "../lib/book-tools.js";
+import { notCoveredQuestion, questionFields, rangeText } from "../lib/vat-questions.js";
 import { deriveVatReturn } from "../lib/vat-tools.js";
 import { TOOLS } from "../lib/server.js";
 
@@ -144,6 +145,57 @@ describe("derive_vat_return", () => {
       });
     });
   }
+
+  describe("the days of a quarter that the book does not hold", () => {
+    let session;
+    beforeAll(async () => {
+      session = createSession();
+      await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
+    });
+
+    it("are asked about, with what the assistant does before a link", async () => {
+      const answer = await deriveVatReturn(session, { periodEnd: "2026-05-31" });
+      expect(answer.notCovered).toEqual([{ from: "2026-04-01", to: "2026-05-31", lines: 0 }]);
+      expect(answer.instruction).toBe(
+        "This VAT period runs from 1 March to 31 May 2026, and your DIYA-GL book holds nothing for 1 April to 31 May 2026. " +
+          "Did you sell or buy anything from 1 April to 31 May 2026? If you did, which DIYA-GL book or spreadsheet has it?",
+      );
+      expect(answer.askFirst).toMatch(/^Ask the person each question in instruction before you show the boxes/);
+    });
+
+    it("are not asked about for a quarter inside the book's year", async () => {
+      const answer = await deriveVatReturn(session, { periodEnd: "2026-03-31" });
+      expect(answer.notCovered).toEqual([]);
+      expect(answer).not.toHaveProperty("instruction");
+      expect(answer).not.toHaveProperty("askFirst");
+    });
+
+    it("leave a second question for an entry on the side of a refund, which only its own answer closes", async () => {
+      const answer = await deriveVatReturn(session, { periodEnd: "2025-06-30" });
+      expect(answer.sideUnclear).toEqual([]);
+      const unclear = { ...answer, sideUnclear: [{ date: "2025-06-15", counterparty: "Acme Ltd", amount: 240, reason: "x" }] };
+      expect(questionFields(unclear)).toEqual({
+        instruction:
+          "This entry counts as a sale or a purchase, but it is entered on the side of a refund: 15 June 2025, Acme Ltd, £240.00. Is it a refund?",
+        askFirst: expect.stringMatching(/noneIsARefund true\.$/),
+      });
+      expect(questionFields(unclear, { nothingOnDaysNotCovered: true })).toHaveProperty("instruction");
+      expect(questionFields(unclear, { noneIsARefund: true })).toEqual({});
+    });
+
+    it("ask for anything else when the book holds some lines for them", () => {
+      const notCovered = [{ from: "2026-02-01", to: "2026-03-31", lines: 1 }];
+      expect(notCoveredQuestion({ periodStart: "2026-02-01", periodEnd: "2026-04-30", notCovered })).toBe(
+        "This VAT period runs from 1 February to 30 April 2026, and your DIYA-GL book holds only 1 line for 1 February to 31 March 2026. " +
+          "Did you sell or buy anything else from 1 February to 31 March 2026? If you did, which DIYA-GL book or spreadsheet has it?",
+      );
+    });
+
+    it("read across a year end with both years", () => {
+      expect(rangeText({ from: "2026-12-01", to: "2027-01-31" })).toBe("1 December 2026 to 31 January 2027");
+      expect(rangeText({ from: "2027-01-31", to: "2027-01-31" })).toBe("31 January 2027");
+    });
+  });
 
   it("refuses before a book is open", async () => {
     await expect(deriveVatReturn(createSession(), { periodEnd: "2025-06-30" })).rejects.toThrow(/Call open_book first/);
