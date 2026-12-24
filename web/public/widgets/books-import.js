@@ -209,22 +209,22 @@
   const TYPED_FILL = Object.freeze({ route: "typed" });
   let vatFill = TYPED_FILL;
   let onVatFill = () => {};
-  function recordVatFill(fillSource, cells = {}, product) {
+  function recordVatFill(fillSource, cells = {}, { product, vatNumber } = {}) {
     vatFill = fillSource;
-    onVatFill(fillSource, cells, product);
+    onVatFill(fillSource, cells, { product, vatNumber });
   }
   const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
   const loadVatFill = () => import("../lib/vat-fill.js");
 
   async function fillVat(loadedFile) {
     const filled = await (await loadVatFill()).fillVat(loadedFile, VAT_PAGE);
-    recordVatFill(filled.fillSource, {}, filled.product);
+    recordVatFill(filled.fillSource, {}, filled);
     return filled.message;
   }
 
   async function applyVatHandoff(handoff) {
     const filled = await (await loadVatFill()).applyVatHandoff(handoff, { ...VAT_PAGE, loadBundle });
-    recordVatFill(filled.fillSource);
+    recordVatFill(filled.fillSource, {}, filled);
     return filled.message;
   }
 

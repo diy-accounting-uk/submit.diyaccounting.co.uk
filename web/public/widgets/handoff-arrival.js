@@ -350,6 +350,7 @@
   const waitsForCompany = (kind) => COMPANY_KINDS.has(kind) && isSignedIn() && formCompany()?.textContent.trim() === "";
 
   function nextStep(kind) {
+    if (kind === "vat" && isSignedIn()) return siteText("widget.arrival-vat-checking", "Checking what this return needs next.");
     const accounts = ACCOUNTS_KINDS.has(kind);
     if (!isSignedIn()) {
       return accounts
@@ -367,14 +368,47 @@
     return document.getElementById("signedOutPanel") || document.querySelector("[data-requires-sign-in]");
   }
 
+  const DIYA_GL_SITE = "https://diya-gl.co.uk/";
+
+  // The figures the panel names now, for the page's next step and its draft; null when it names none that can be filed.
+  let shown = null;
+
+  // A link from an assistant with no DIYA-GL book in it leaves nothing on this page to show the lines with.
+  function cameWithoutLines({ route, carried }) {
+    return route === "mcp-link" && typeof carried?.bookDeflated !== "string";
+  }
+
+  function linesElsewhere() {
+    const line = document.createElement("p");
+    line.className = "handoff-arrival-lines";
+    const [before, after] = siteText(
+      "widget.arrival-vat-lines",
+      "To see the lines behind these figures, open your DIYA-GL book or your spreadsheet on {site}.",
+      { site: "\n" },
+    ).split("\n");
+    const link = document.createElement("a");
+    link.href = DIYA_GL_SITE;
+    link.rel = "noopener";
+    link.textContent = "diya-gl.co.uk";
+    line.append(before, link, after);
+    return line;
+  }
+
+  function figuresWait() {
+    const line = document.createElement("p");
+    line.className = "handoff-arrival-wait";
+    line.textContent = siteText("widget.arrival-vat-wait", "Your figures wait in this tab while you sign in.");
+    return line;
+  }
+
   /**
    * Shows the one-line summary of the figures a page received.
    * @param {string} kind - the kind of filing the page takes
-   * @param {object} handoff - the parsed hand-off from books-import.js
+   * @param {object} handoff - the parsed hand-off from books-import.js, or what shownFigures() answered before the page left
    * @param {{sampleRefused?: boolean}} [options] - the figures come from a sample DIYA-GL book this account cannot file
    */
   function show(kind, handoff, { sampleRefused = false } = {}) {
-    document.getElementById("handoffArrival")?.remove();
+    clear();
     const summary = SUMMARIES[kind];
     if (!summary || handoff.kind !== kind) return;
     const panel = document.createElement("section");
@@ -388,7 +422,15 @@
     next.className = "handoff-arrival-next";
     next.textContent = sampleRefused ? siteText("widget.arrival-sample", "This is a sample, so it cannot be filed.") : nextStep(kind);
     if (sampleRefused) panel.classList.add("handoff-arrival--sample");
+    next.setAttribute("role", "status");
     panel.append(line, next);
+    if (kind === "vat" && !sampleRefused) {
+      const { period, figures, route, linesLeftOut = cameWithoutLines(handoff) } = handoff;
+      shown = { kind, period, figures, route, linesLeftOut };
+      const more = document.createElement("div");
+      more.className = "handoff-arrival-more";
+      panel.append(...(isSignedIn() ? [] : [figuresWait()]), more, ...(linesLeftOut ? [linesElsewhere()] : []));
+    }
     anchor().before(panel);
     if (!sampleRefused && waitsForCompany(kind))
       new MutationObserver((_changes, observer) => {
@@ -490,8 +532,54 @@
     );
   }
 
+  /** The figures the panel names for a person who is signed in, or null. show() takes them back after the page has left. */
+  function shownFigures() {
+    return shown && isSignedIn() ? { ...shown } : null;
+  }
+
+  /**
+   * Puts the one thing to do next in the panel.
+   * @param {{text: string, links?: {text: string, href?: string}[], action?: {id: string, text: string, href?: string, onPress?: Function}}} step
+   */
+  function showStep({ text, links = [], action }) {
+    const next = document.querySelector("#handoffArrival .handoff-arrival-next");
+    const more = document.querySelector("#handoffArrival .handoff-arrival-more");
+    if (!shown || !next || !more) return;
+    if (next.textContent !== text) next.textContent = text;
+    more.replaceChildren(...(links.length > 0 ? [listOf(links)] : []), ...(action ? [actionElement(action)] : []));
+  }
+
+  function listOf(links) {
+    const list = document.createElement("ul");
+    for (const { text, href } of links) {
+      const item = document.createElement("li");
+      if (href) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = text;
+        item.append(link);
+      } else item.textContent = text;
+      list.append(item);
+    }
+    return list;
+  }
+
+  function actionElement({ id, text, href, onPress }) {
+    const element = document.createElement(href ? "a" : "button");
+    element.id = id;
+    element.className = "btn";
+    element.textContent = text;
+    if (href) element.href = href;
+    else {
+      element.type = "button";
+      element.addEventListener("click", onPress);
+    }
+    return element;
+  }
+
   /** Takes the panel away, once the form no longer holds the figures it names or has sent them. */
   function clear() {
+    shown = null;
     document.getElementById("handoffArrival")?.remove();
   }
 
@@ -500,6 +588,10 @@
     showNothingFilled,
     showNotPutIn,
     showBundleNeeded,
+    showStep,
+    shownFigures,
+    listOf,
+    periodText,
     bringIntoView,
     clear,
     parseHandoff,

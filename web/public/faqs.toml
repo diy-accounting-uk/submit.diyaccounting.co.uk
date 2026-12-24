@@ -465,6 +465,8 @@ To carry on:
 3. Request a day pass or choose a bundle on the Bundles page.
 4. Authorise with HMRC again the next time you submit.
 
+If you opened the link inside the Claude or ChatGPT app and the sign-in does not open there, go back to the VAT return, press Copy the link, and open it in Safari, Chrome or another browser.
+
 Receipts stay with the account you signed in with. If you cannot recover that account, write to support@diyaccounting.co.uk.
 """
 keywords = ["google account", "microsoft account", "microsoft", "locked out", "can't login", "forgot", "account access", "lost access"]

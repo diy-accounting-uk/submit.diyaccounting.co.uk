@@ -426,6 +426,12 @@ test.describe("the line that says to file a link's figures", () => {
   const FILE_IT = "Check it in the form below, then file it.";
   const LINK = handoffAddress({ ...HANDOFF, route: "mcp-link" });
 
+  // The figures' link names no VAT registration number, so the panel asks for it before it says to file.
+  async function expectSaysToFile(page) {
+    await page.fill("#vatNumber", "123456789");
+    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+  }
+
   for (const [outcome, returnAnswer, words] of [
     ["a filed return", { status: 200, body: { receipt: FILED } }, "VAT return submitted successfully"],
     ["an outcome that is not known", { status: 504, body: { message: "m", code: "ANSWER_NOT_RECEIVED" } }, "Submit does not know yet"],
@@ -438,7 +444,7 @@ test.describe("the line that says to file a link's figures", () => {
   ]) {
     test(`is gone after ${outcome}`, async ({ page }) => {
       await openVatForm(page, { address: LINK, returnAnswer });
-      await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+      await expectSaysToFile(page);
       await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
       await pressSubmit(page);
       await expect(page.locator("main")).toContainText(words, { timeout: 20_000, useInnerText: true });
@@ -448,7 +454,7 @@ test.describe("the line that says to file a link's figures", () => {
 
   test("is gone when another period empties the boxes, and stays away when they fill again", async ({ page }) => {
     await openVatForm(page, { address: LINK });
-    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+    await expectSaysToFile(page);
     await page.fill("#periodEnd", "2026-04-30");
     await expect(page.locator("#vatBoxes")).toHaveClass(/vat-boxes--empty/);
     await expect(page.locator("#handoffArrival")).toHaveCount(0);
@@ -462,7 +468,7 @@ test.describe("the line that says to file a link's figures", () => {
     await expect(page.locator("#vatDueSales")).toHaveValue("700.00");
     await page.locator("#booksImportFile").setInputFiles({ name: "notes.zip", mimeType: "application/zip", buffer: Buffer.from("notes") });
     await expect(page.locator("#booksImportStatus")).toContainText("Could not import notes.zip");
-    await expect(page.locator("#handoffArrival")).toContainText(FILE_IT);
+    await expectSaysToFile(page);
     await loadBook(page);
     await expect(page.locator("#handoffArrival")).toHaveCount(0);
   });

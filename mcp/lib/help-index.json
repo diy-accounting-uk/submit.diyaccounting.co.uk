@@ -358,7 +358,15 @@
       "section": "MTD VAT Return in ChatGPT, Claude or Gemini",
       "summary": "Not through the hosted connector.",
       "url": "https://submit.diyaccounting.co.uk/mcp.html",
-      "text": "Not through the hosted connector. It lets an assistant such as Claude open a DIYA-GL book you saved, work out the nine VAT return boxes for a period, read your stored receipts and give you a link that opens the VAT form with the figures filled in. You check them, tick the declaration and file the return yourself, in your browser."
+      "text": "Not through the hosted connector. It lets an assistant such as Claude open a DIYA-GL book you saved, work out the nine VAT return boxes for a period, read your stored receipts and give you a link that opens the return, with the lines behind each box, on diya-gl.co.uk. You check it there, then file it yourself on this site, in your browser."
+    },
+    {
+      "source": "Submit guide",
+      "title": "MTD VAT Return in ChatGPT, Claude or Gemini: From the chat to a filed VAT return",
+      "section": "MTD VAT Return in ChatGPT, Claude or Gemini",
+      "summary": "Ask for the VAT return of a quarter. The assistant shows the nine boxes. Press See your records and file, or open the link. A link to a DIYA-GL book saved in your account works for 15 minutes; ask again for a new one.",
+      "url": "https://submit.diyaccounting.co.uk/mcp.html#file-a-vat-return",
+      "text": "Ask for the VAT return of a quarter. The assistant shows the nine boxes. Press See your records and file, or open the link. A link to a DIYA-GL book saved in your account works for 15 minutes; ask again for a new one. On diya-gl.co.uk, check the boxes and the lines behind them, then press File with DIY Accounting Submit. On the VAT form here, the panel at the top names the next step: sign in, get a pass, connect to HMRC, or check the return. Your figures stay in the form through each one. Tick the declaration and submit the return. If the sign-in does not open inside the Claude or ChatGPT app, press Copy the link on diya-gl.co.uk and open it in Safari, Chrome or another browser. Anyone with that link can read the DIYA-GL book."
     },
     {
       "source": "Submit guide",

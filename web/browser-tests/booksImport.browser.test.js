@@ -984,7 +984,7 @@ test.describe("figures sent from a DIYA-GL page in the URL fragment", () => {
 
     await page.goto(VAT_URL + toFragment({ ...handoff, [SAMPLE_MARKER]: SAMPLE }), { waitUntil: "domcontentloaded" });
 
-    await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText("Check it in the form below, then file it.");
+    await expect(page.locator("#handoffArrival .handoff-arrival-next")).toContainText("You need a pass to submit it.");
     await expect(page.locator("#booksImportStatus")).toContainText(
       `Filled the nine boxes from brickwork.diya-gl.zip for the period ${longDateText(derived.periodStart)} to ${longDateText(derived.periodEnd)}.`,
     );

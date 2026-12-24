@@ -13,12 +13,14 @@ import { addPicturedCells, parseSheetCells, sourceDisclosure } from "../../lib/f
 import {
   classifyHmrcVatFailure,
   FAILURE_KINDS,
+  hmrcErrorOf,
   hmrcFaultCause,
   isAlreadyFiled,
   isHmrcFault,
   isKnownNotFiled,
   isRefusedByHmrc,
   showFailureDetail,
+  vrnNotHeldCause,
 } from "../../lib/filing-failure.js";
 
 function siteText(id, english, values) {
@@ -122,7 +124,12 @@ function refusalStatus(error) {
   };
 }
 
-window.vatFilingFailure = { show: showFailure, isAlreadyFiled, isKnownNotFiled, outcomeStatus, refusalStatus };
+/** What to read when HMRC refused a request because its sign-in does not hold the VAT number, or null for any other answer. */
+function numberNotHeldCause(body, vrn) {
+  return hmrcErrorOf(body?.responseBody)?.code === "CLIENT_OR_AGENT_NOT_AUTHORISED" ? vrnNotHeldCause(vrn) : null;
+}
+
+window.vatFilingFailure = { show: showFailure, isAlreadyFiled, isKnownNotFiled, outcomeStatus, refusalStatus, numberNotHeldCause };
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => addBoxDetail(document));
 else addBoxDetail(document);

@@ -39042,3 +39042,75 @@ cy = '''Gweld y Ffurflen heb ateb'''
 [strings."ch.filing.ct-refused-amended-beside"]
 hash = "c7f2659eb882"
 cy = '''Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, diwygiwch y Ffurflen a dderbyniwyd.'''
+
+[strings."widget.arrival-vat-checking"]
+hash = "3d805d472f42"
+cy = '''Yn gwirio beth sydd ei angen nesaf ar y Ffurflen hon.'''
+
+[strings."widget.arrival-vat-lines"]
+hash = "f4112a147d68"
+cy = '''I weld y llinellau y tu ôl i’r ffigurau hyn, agorwch eich llyfr DIYA-GL neu’ch taenlen ar {site}.'''
+
+[strings."widget.arrival-vat-wait"]
+hash = "80d29713d169"
+cy = '''Mae’ch ffigurau’n aros yn y tab hwn wrth i chi fewngofnodi.'''
+
+[strings."vat-submit.off-not-expected"]
+hash = "dae27a5d2ce1"
+cy = '''Ni allwch gyflwyno: nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer y cyfnod hwn.'''
+
+[strings."vat-submit.off-none-open"]
+hash = "1c1799539777"
+cy = '''Ni allwch gyflwyno: nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn.'''
+
+[strings."vat-submit.not-expected-links"]
+hash = "7bbb459bdfb9"
+cy = '''Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Dewiswch un i weld ei ffigurau o’ch llyfr DIYA-GL:'''
+
+[strings."vat-submit.not-expected"]
+hash = "9e60bba13ceb"
+cy = '''Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Llwythwch eich cofnodion ar gyfer un ohonynt:'''
+
+[strings."vat-submit.connect-to-hmrc"]
+hash = "ec46caeb49ee"
+cy = '''Cysylltu â CThEF'''
+
+[strings."vat-submit.arrival-pass"]
+hash = "96c877a32c97"
+cy = '''Mae angen tocyn arnoch i’w chyflwyno. Mynnwch docyn diwrnod neu Bundle, a daw’r dudalen hon yn ôl gyda’ch ffigurau.'''
+
+[strings."vat-submit.get-a-pass"]
+hash = "8a67cf6ea173"
+cy = '''Cael tocyn'''
+
+[strings."vat-submit.arrival-connect"]
+hash = "7175cfb4a727"
+cy = '''Nesaf, cysylltwch â CThEF i wirio ei fod yn disgwyl y Ffurflen hon. Byddwch yn dod yn ôl i’r dudalen hon.'''
+
+[strings."vat-submit.arrival-number"]
+hash = "64ff5d9da2f0"
+cy = '''Nodwch eich rhif cofrestru TAW yn y ffurflen isod. Yna bydd y dudalen hon yn gwirio bod CThEF yn disgwyl y Ffurflen hon.'''
+
+[strings."vat-submit.arrival-expected"]
+hash = "450d1b72211f"
+cy = '''Mae CThEF yn disgwyl y Ffurflen hon. Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.'''
+
+[strings."vat-submit.none-open"]
+hash = "edc5a31943af"
+cy = '''Nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn, felly ni ellir ffeilio’r Ffurflen hon nawr. Efallai ei bod wedi’i ffeilio eisoes.'''
+
+[strings."vat-submit.see-vat-returns"]
+hash = "7fb22bd58245"
+cy = '''Gweld eich Ffurflenni TAW'''
+
+[strings."vat-submit.number-differs"]
+hash = "8625c3a4251d"
+cy = '''Y rhif cofrestru TAW yn eich llyfr DIYA-GL yw {book}, a’r rhif ar y ffurflen hon yw {form}. Gwiriwch ar gyfer pa fusnes y mae’r Ffurflen hon.'''
+
+[strings."vat-submit.number-from-book"]
+hash = "6edc009db7b0"
+cy = '''O’ch llyfr DIYA-GL.'''
+
+[strings."help.if-you-opened-the-link-inside-6e6bf7"]
+hash = "6e6bf7f89fc9"
+cy = '''Os agoroch y ddolen y tu mewn i ap Claude neu ChatGPT ac nad yw’r dudalen fewngofnodi yn agor yno, ewch yn ôl i’r Ffurflen TAW, pwyswch “Copy the link”, ac agorwch hi yn Safari, Chrome neu borwr arall.'''

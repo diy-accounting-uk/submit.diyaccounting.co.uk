@@ -5145,6 +5145,12 @@ window.WELSH_TEXT = {
   "vat-submit.already-filed": "Mae gan CThEF Ffurflen TAW ar gyfer y cyfnod hwn yn barod",
   "vat-submit.already-filed-cause": "Ni chyflwynwyd dim byd arall.",
   "vat-submit.already-filed-next": "Gweld eich rhwymedigaethau TAW",
+  "vat-submit.arrival-connect": "Nesaf, cysylltwch â CThEF i wirio ei fod yn disgwyl y Ffurflen hon. Byddwch yn dod yn ôl i’r dudalen hon.",
+  "vat-submit.arrival-expected": "Mae CThEF yn disgwyl y Ffurflen hon. Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.",
+  "vat-submit.arrival-number":
+    "Nodwch eich rhif cofrestru TAW yn y ffurflen isod. Yna bydd y dudalen hon yn gwirio bod CThEF yn disgwyl y Ffurflen hon.",
+  "vat-submit.arrival-pass":
+    "Mae angen tocyn arnoch i’w chyflwyno. Mynnwch docyn diwrnod neu Bundle, a daw’r dudalen hon yn ôl gyda’ch ffigurau.",
   "vat-submit.assist-failure-sent": "Ni chafodd dim ei ffeilio. Mae HMRC Assist yn darllen y ffigurau ac nid yw’n ffeilio dim.",
   "vat-submit.assist-unavailable": "Nid yw adborth HMRC Assist ar gael ar hyn o bryd. Gallwch gyflwyno’ch Ffurflen TAW o hyd.",
   "vat-submit.box-name-1": "y TAW sy’n ddyledus ar werthiannau",
@@ -5155,6 +5161,7 @@ window.WELSH_TEXT = {
   "vat-submit.box-name-8": "cyfanswm gwerth y nwyddau a anfonwyd i’r UE",
   "vat-submit.box-name-9": "cyfanswm y caffaeliadau o’r UE",
   "vat-submit.connect-for-periods": "Cysylltwch â CThEF i ddewis o’ch cyfnodau TAW agored, neu nodwch y dyddiadau isod.",
+  "vat-submit.connect-to-hmrc": "Cysylltu â CThEF",
   "vat-submit.could-not-submit": "Methu cyflwyno’r Ffurflen TAW",
   "vat-submit.enter-box-1": "Nodwch y TAW sy’n ddyledus ar werthiannau",
   "vat-submit.enter-box-2": "Nodwch y TAW sy’n ddyledus ar gaffaeliadau",
@@ -5169,6 +5176,7 @@ window.WELSH_TEXT = {
   "vat-submit.failure-sent-refused": "Ni dderbyniodd CThEF y Ffurflen. Ni chafodd dim ei ffeilio.",
   "vat-submit.failure-sent-unknown":
     "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich derbynebau a’ch rhwymedigaethau TAW cyn i chi ei hanfon eto.",
+  "vat-submit.get-a-pass": "Cael tocyn",
   "vat-submit.get-day-pass": "Cael tocyn diwrnod",
   "vat-submit.hmrc-owes-you": "Mae {amount} yn ddyledus i chi gan CThEF.",
   "vat-submit.narrate-checking": "Wrthi’n gwirio eich atebion...",
@@ -5179,6 +5187,17 @@ window.WELSH_TEXT = {
   "vat-submit.net-valid": "Mae’n rhaid i’r TAW net sy’n ddyledus fod yn rhif dilys",
   "vat-submit.no-open-periods": "Nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn. Nodwch y dyddiadau isod.",
   "vat-submit.no-tokens": "Dim credydau (tokens) ar ôl.",
+  "vat-submit.none-open":
+    "Nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn, felly ni ellir ffeilio’r Ffurflen hon nawr. Efallai ei bod wedi’i ffeilio eisoes.",
+  "vat-submit.not-expected":
+    "Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Llwythwch eich cofnodion ar gyfer un ohonynt:",
+  "vat-submit.not-expected-links":
+    "Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Dewiswch un i weld ei ffigurau o’ch llyfr DIYA-GL:",
+  "vat-submit.number-differs":
+    "Y rhif cofrestru TAW yn eich llyfr DIYA-GL yw {book}, a’r rhif ar y ffurflen hon yw {form}. Gwiriwch ar gyfer pa fusnes y mae’r Ffurflen hon.",
+  "vat-submit.number-from-book": "O’ch llyfr DIYA-GL.",
+  "vat-submit.off-none-open": "Ni allwch gyflwyno: nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn.",
+  "vat-submit.off-not-expected": "Ni allwch gyflwyno: nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer y cyfnod hwn.",
   "vat-submit.outcome-not-known": "Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF",
   "vat-submit.outcome-not-known-cause": "Nid yw ateb CThEF wedi cyrraedd Submit.",
   "vat-submit.pass-needed-cause":
@@ -5195,6 +5214,7 @@ window.WELSH_TEXT = {
   "vat-submit.receipt-missing-no-reference":
     "Mae eich Ffurflen gan CThEF, ond ni chyrhaeddodd rhif bwndel y ffurflen Submit, felly nid oes derbynneb. Mae eich rhwymedigaethau TAW yn dangos y dyddiad y cafodd CThEF y Ffurflen.",
   "vat-submit.see-this-receipt": "Gweld y dderbynneb hon",
+  "vat-submit.see-vat-returns": "Gweld eich Ffurflenni TAW",
   "vat-submit.status-sandbox": "Statws: amgylchedd prawf (sandbox).",
   "vat-submit.status-sandbox-text":
     "Mae’r Ffurflenni TAW y byddwch yn eu cyflwyno yma yn mynd i wasanaeth prawf CThEF ac nid ydynt yn cyrraedd unrhyw gofnod go iawn.",
@@ -5431,9 +5451,12 @@ window.WELSH_TEXT = {
   "widget.arrival-sign-in-it": "Mewngofnodwch i’w gwirio a’i ffeilio.",
   "widget.arrival-sign-in-them": "Mewngofnodwch i’w gwirio a’u ffeilio.",
   "widget.arrival-small": "Cyfrifon cwmni bach ar gyfer {period}{company}.",
+  "widget.arrival-vat-checking": "Yn gwirio beth sydd ei angen nesaf ar y Ffurflen hon.",
+  "widget.arrival-vat-lines": "I weld y llinellau y tu ôl i’r ffigurau hyn, agorwch eich llyfr DIYA-GL neu’ch taenlen ar {site}.",
   "widget.arrival-vat-nil": "Ffurflen TAW ar gyfer {period}, dim i’w dalu na’i adhawlio.",
   "widget.arrival-vat-pay": "Ffurflen TAW ar gyfer {period}, {amount} i’w dalu.",
   "widget.arrival-vat-reclaim": "Ffurflen TAW ar gyfer {period}, {amount} i’w adhawlio.",
+  "widget.arrival-vat-wait": "Mae’ch ffigurau’n aros yn y tab hwn wrth i chi fewngofnodi.",
   "widget.assist-asking": "Yn gofyn i HMRC Assist am adborth. Mae hyn yn cymryd ychydig eiliadau.",
   "widget.assist-check": "Gwirio’r Ffurflen hon gyda HMRC Assist",
   "widget.assist-feedback-heading": "Adborth CThEF",

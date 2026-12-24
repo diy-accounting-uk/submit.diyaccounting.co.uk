@@ -103,7 +103,7 @@ function helpNext() {
  * not hold the VAT number, and how to put that right.
  * @param {string} [vrn] - the VAT number the request was for
  */
-function vrnNotHeldCause(vrn) {
+export function vrnNotHeldCause(vrn) {
   return vrn
     ? siteText(
         "vat.failure-not-authorised",

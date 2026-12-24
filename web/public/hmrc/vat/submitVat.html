@@ -74,9 +74,10 @@
               value=""
               maxlength="9"
               pattern="[0-9]{9}"
-              aria-describedby="vatNumber-hint"
+              aria-describedby="vatNumber-hint vatNumberNote"
               spellcheck="false"
             />
+            <p id="vatNumberNote" class="vat-number-note" role="status"></p>
           </div>
 
           <div class="form-group" role="group" aria-labelledby="vatPeriod-label">
@@ -439,7 +440,10 @@
           <div id="hmrcAssistCheck"></div>
 
           <p id="tokenCostInfo" class="hint" style="display: none"></p>
-          <button type="submit" class="btn" id="submitBtn" data-activity-start="submit-vat">Submit VAT return</button>
+          <p id="submitOffReason" class="vat-note" role="status"></p>
+          <button type="submit" class="btn" id="submitBtn" aria-describedby="submitOffReason" data-activity-start="submit-vat">
+            Submit VAT return
+          </button>
         </form>
       </div>
 
