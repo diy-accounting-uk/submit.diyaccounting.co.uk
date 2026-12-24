@@ -45,5 +45,17 @@ export function placeOf({ account, accountState, browser, note, fingerprint, acc
   return "differ";
 }
 
+/**
+ * Which of two copies that differ is the newer one. Only when both changed since the browser noted what the account
+ * held do their times say it: without that note, a copy's time can be the time that it arrived here.
+ * @param {{account: {savedAt: string}, browser: {savedAt: string}, note?: {fingerprint: string|null}|null}} copies
+ * @returns {"account"|"browser"|null} null when nothing tells
+ */
+export function newerCopyOf({ account, browser, note }) {
+  const [there, here] = [Date.parse(account.savedAt), Date.parse(browser.savedAt)];
+  if (!note?.fingerprint || Number.isNaN(there) || Number.isNaN(here) || there === here) return null;
+  return here > there ? "browser" : "account";
+}
+
 /** Whether a save would put something in the account that is not there. */
 export const isUnsaved = (tag) => tag === "browser" || tag === "newer-browser";

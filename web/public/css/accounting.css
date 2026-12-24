@@ -279,6 +279,42 @@ table.accounting-books[hidden],
   margin: 0;
 }
 
+.accounting-copies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.accounting-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-card);
+}
+
+.accounting-copy h3,
+.accounting-copy p {
+  margin: 0;
+}
+
+.accounting-copy-newer {
+  font-weight: var(--weight-strong);
+}
+
+/* The buttons of two cards stand on one line, whatever the cards say. */
+.accounting-copy .btn {
+  margin: auto 0 0;
+}
+
+@media (max-width: 40rem) {
+  .accounting-copies {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The way to buy and the way to download have one size. */
 #saveToAccountDialog .btn {
   width: 13rem;

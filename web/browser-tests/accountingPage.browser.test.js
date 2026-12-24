@@ -711,10 +711,7 @@ test.describe("where each DIYA-GL book is", () => {
 
     await expect(tagOf(page, SHOP_ID)).toHaveText("Two copies differ");
     await expect(lineOf(page, SHOP_ID)).toHaveText("Changed here today at 08:05, and in your account on 16 Dec 2026.");
-    await expect(page.getByRole("link", { name: "Choose a copy: Pennine Cycle Repairs" })).toHaveAttribute(
-      "href",
-      `/accounting/se.html?open=${SHOP_ID}`,
-    );
+    await expect(page.getByRole("button", { name: "Choose a copy: Pennine Cycle Repairs" })).toBeVisible();
     await expect(row(page, SHOP_ID).getByRole("button", { name: /^Save/ })).toHaveCount(0);
   });
 

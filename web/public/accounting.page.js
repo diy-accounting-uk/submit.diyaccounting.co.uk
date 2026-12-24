@@ -12,13 +12,22 @@
 // in the browser, and opens as a new book of Submit's store. Each row has one tag that says where its book
 // is (lib/book-places.js), and a book that the account does not hold is saved to it from here (lib/account-save.js).
 // Without Resident Pro a save opens the dialog that offers it (widgets/save-to-account-dialog.js), and after the
-// purchase this page saves the books that were asked for (lib/save-after-purchase.js).
+// purchase this page saves the books that were asked for (lib/save-after-purchase.js). Where the two copies of a book
+// differ, the person chooses one (widgets/choose-copy-dialog.js) and the account keeps the other as an earlier version.
 
 import { BOOK_PRODUCTS, deleteBook, listBooks, newBookId, readBookFile, saveBook } from "./lib/book-store.js";
-import { ACCOUNT_BOOK_LIMIT, bookOfZip, isAccountBookId, saveToAccount } from "./lib/account-save.js";
-import { isUnsaved, placeOf } from "./lib/book-places.js";
+import {
+  ACCOUNT_BOOK_LIMIT,
+  isAccountBookId,
+  isLaterFormat,
+  latestInAccount,
+  restoreInAccount,
+  saveToAccount,
+} from "./lib/account-save.js";
+import { isUnsaved, newerCopyOf, placeOf } from "./lib/book-places.js";
 import { bundleChangeNotes } from "./lib/bundle-change-notes.js";
 import { booksToSave, forgetBooksToSave, noteBooksToSave, notePayment } from "./lib/save-after-purchase.js";
+import { openChooseCopyDialog } from "./widgets/choose-copy-dialog.js";
 import { openSaveToAccountDialog } from "./widgets/save-to-account-dialog.js";
 import { fetchCatalogText, parseCatalogueText } from "./lib/services/catalog-service.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
@@ -435,6 +444,15 @@ function saveAction(row) {
   return button;
 }
 
+function chooseButton(row) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary-button";
+  button.textContent = siteText("accounting.choose-copy", "Choose a copy");
+  button.addEventListener("click", () => askWhichCopy(row));
+  return button;
+}
+
 function deleteButton(row) {
   const button = document.createElement("button");
   button.type = "button";
@@ -448,10 +466,8 @@ function actionsCell(row) {
   const { bookId } = row;
   // Only a DIYA-GL page for the book's type can open it.
   const opens = BOOK_PRODUCTS.includes(row.product);
-  const open = row.tag === "differ" ? siteText("accounting.choose-copy", "Choose a copy") : siteText("accounting.open", "Open");
   const actions = [
-    // The DIYA-GL page asks which of two copies to open.
-    opens && actionLink(row, open, { open: bookId }),
+    opens && (row.tag === "differ" ? chooseButton(row) : actionLink(row, siteText("accounting.open", "Open"), { open: bookId })),
     isSavable(row) && !isAwaitingPayment && saveAction(row),
     opens &&
       row.account?.keptUntil &&
@@ -551,10 +567,7 @@ async function compareCopies() {
     rows.map(async ({ bookId, account, browser }) => {
       let fingerprint = null;
       try {
-        const response = await fetchWithIdToken(`/api/v1/diya-gl/${encodeURIComponent(bookId)}/versions/latest`);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const { zipBase64 } = await response.json();
-        fingerprint = await pagesStore.fingerprintOf(await bookOfZip(await loadBundle(), zipBase64));
+        fingerprint = await pagesStore.fingerprintOf((await latestInAccount(await loadBundle(), bookId)).content);
         if (fingerprint === browser.fingerprint)
           await pagesStore.noteInAccount(bookId, browser.content, { version: account.version, savedAt: account.savedAt });
       } catch (error) {
@@ -941,6 +954,20 @@ function takePaymentFromAddress() {
 const notSavedText = (name) =>
   siteText("accounting.not-saved", "{name} was not saved to your account. It is still in this browser. Try again.", { name });
 
+const laterFormatText = (name) =>
+  siteText(
+    "accounting.not-saved-later-format",
+    "{name} was not saved: this browser's copy was made with a newer version of DIYA-GL than this page reads. Reload the page and try again.",
+    { name },
+  );
+
+// The account's newest version of a book is now this content of the browser.
+async function takeSaved(bookId, { content, fingerprint }, metadata) {
+  places.account = [...(places.account ?? []).filter((copy) => copy.bookId !== bookId), accountCopy(metadata)];
+  if (fingerprint) compared.set(bookId, { etag: metadata.latestETag, fingerprint });
+  await pagesStore?.noteInAccount?.(bookId, content, { version: metadata.latestVersion, savedAt: metadata.updatedAt });
+}
+
 /**
  * Saves one row's browser copy and notes it.
  * @returns {Promise<string>} "" when it is in the account, else what to say
@@ -957,10 +984,10 @@ async function saveOne(row) {
     });
     switch (result) {
       case "saved":
-        places.account = [...places.account.filter((copy) => copy.bookId !== bookId), accountCopy(metadata)];
-        if (browser.fingerprint) compared.set(bookId, { etag: metadata.latestETag, fingerprint: browser.fingerprint });
-        await pagesStore?.noteInAccount?.(bookId, browser.content, { version: metadata.latestVersion, savedAt: metadata.updatedAt });
+        await takeSaved(bookId, browser, metadata);
         return "";
+      case "later-format":
+        return laterFormatText(name);
       case "changed-there":
         await readAccount();
         await compareCopies();
@@ -1019,6 +1046,272 @@ async function saveRow(row) {
   if (!document.activeElement || document.activeElement === document.body || document.activeElement.closest("#booksTable"))
     rowOnPage(row.bookId)?.querySelector(".accounting-actions a, .accounting-actions button")?.focus();
   sayOutcome(problem ? "" : siteText("accounting.saved-one", "{name} is in your account", { name: bookName(row) }), problem);
+}
+
+const rowOf = (bookId) => taggedRows().find((row) => row.bookId === bookId);
+
+// "Wednesday 23 December 2026 at 14:05"
+const savedDayAndTime = (value) => HmrcDisplayFormat.dateText(new Date(value), { weekday: true, time: true }).replace(",", "");
+
+const savedText = (savedFrom, savedAt) =>
+  siteText("accounting.copy-saved", "{saved} on {when}", {
+    saved: savedFromText(savedFrom) || siteText("accounting.saved", "Saved"),
+    when: savedDayAndTime(savedAt),
+  });
+
+// Why this page can put neither copy in the place of the other, or "" when it can.
+function whyNoChoice(bundle, { browser }, theirs) {
+  if (!theirs) return siteText("accounting.copy-unread", "Your account's copy could not be read, so this page changes neither copy.");
+  if (isAwaitingPayment) return siteText("accounting.copy-awaiting", "You can choose here when Resident Pro is active.");
+  if (needsResidentPro && hasEnded)
+    return `${siteText("accounting.copy-no-save", "Resident Pro is not active, so your account takes no save.")} ${siteText("accounting.ended-changes", "Changes you make now are saved in this browser only.")}`;
+  if (needsResidentPro) return siteText("accounting.copy-needs-pro", "Saving a DIYA-GL book to your account comes with Resident Pro.");
+  if (isLaterFormat(bundle, browser.content.book) || isLaterFormat(bundle, theirs.content.book))
+    return siteText(
+      "accounting.copy-later-format",
+      "One copy was made with a newer version of DIYA-GL than this page reads, so this page changes neither copy.",
+    );
+  return "";
+}
+
+let isChoiceOpening = false;
+
+async function askWhichCopy({ bookId }) {
+  if (isChoiceOpening) return;
+  isChoiceOpening = true;
+  sayOutcome("", "");
+  try {
+    const bundle = await loadBundle();
+    const theirs = await latestInAccount(bundle, bookId).catch((error) => {
+      console.error("Accounting: the account's copy was not read to choose:", error);
+      return null;
+    });
+    if (theirs) {
+      places.account = [...places.account.filter((copy) => copy.bookId !== bookId), accountCopy(theirs.metadata)];
+      compared.set(bookId, { etag: theirs.metadata.latestETag, fingerprint: await pagesStore.fingerprintOf(theirs.content) });
+    }
+    const row = rowOf(bookId);
+    // Another tab or the assistant can have settled it since the list was read.
+    if (row?.tag === "differ") showChoice(bundle, row, theirs);
+    else {
+      drawBooks();
+      focusRow(bookId);
+    }
+  } finally {
+    isChoiceOpening = false;
+  }
+}
+
+function showChoice(bundle, row, theirs) {
+  const { account, browser, note } = row;
+  const reason = whyNoChoice(bundle, row, theirs);
+  const newer = newerCopyOf({ account, browser, note: note?.account });
+  const differ = note?.account?.fingerprint
+    ? siteText("accounting.copy-both-changed", "This browser's copy and your account's copy both changed since they last matched.")
+    : siteText("accounting.copy-not-same", "This browser's copy and your account's copy are not the same.");
+  const next = reason
+    ? siteText("accounting.copy-open-either", "Open the DIYA-GL book to see either copy. The copy that you do not open stays where it is.")
+    : siteText(
+        "accounting.copy-choose",
+        "Choose the one to go on with. Your account keeps the other as an earlier version, so you can go back to it.",
+      );
+  const offersPro = needsResidentPro && !isAwaitingPayment;
+  const about = [
+    differ,
+    reason,
+    offersPro && prices ? siteText("accounting.box-price", "Resident Pro is {price}.", { price: priceText() }) : "",
+    next,
+  ];
+  const dialog = openChooseCopyDialog({
+    name: bookName(row),
+    about: about.filter(Boolean),
+    copies: [
+      {
+        id: "browserCopy",
+        where: siteText("accounting.tag-in-browser", "In this browser"),
+        saved: savedText(null, browser.savedAt),
+        lines: linesText(browser.content.lines.length),
+        isNewer: newer === "browser",
+        onUse: reason ? null : () => useBrowserCopy(dialog, bundle, row, theirs),
+      },
+      {
+        id: "accountCopy",
+        where: siteText("accounting.tag-account", "In your account"),
+        saved: savedText(account.savedFrom, account.savedAt),
+        lines: theirs ? linesText(theirs.content.lines.length) : "",
+        isNewer: newer === "account",
+        onUse: reason ? null : () => useAccountCopy(dialog, bundle, row, theirs),
+      },
+    ],
+    onClosed: () => focusRow(row.bookId),
+    openHref: reason ? accountingHref(row.product, { open: row.bookId }) : null,
+    buy: offersPro
+      ? { text: hasEnded ? renewText() : siteText("accounting.offer-get", "Get Resident Pro"), onBuy: () => goToBuy([]) }
+      : null,
+  });
+}
+
+const focusRow = (bookId) => rowOnPage(bookId)?.querySelector(".accounting-actions a, .accounting-actions button")?.focus();
+
+function endChoice(dialog, bookId, message, problem) {
+  dialog.close();
+  drawBooks();
+  focusRow(bookId);
+  sayOutcome(message, problem);
+}
+
+async function readAccountAgain() {
+  await readAccount();
+  await compareCopies();
+}
+
+// Whether this browser still holds the copy that the dialog showed: an open DIYA-GL page saves as the person works.
+async function isBrowserCopyAsShown({ bookId, browser }) {
+  await readBrowser();
+  return rowOf(bookId)?.browser?.fingerprint === browser.fingerprint;
+}
+
+/**
+ * Puts the browser's copy in the account as its newest version, over the version that the dialog showed.
+ * @returns {Promise<object|null>} the account's metadata, or null when nothing was saved and the dialog ended
+ */
+async function keepBrowserCopy(dialog, bundle, row, theirs) {
+  const { bookId, browser, account } = row;
+  const name = bookName(row);
+  dialog.setBusy(siteText("accounting.copy-saving", "Saving this browser's copy to your account…"));
+  try {
+    if (!(await isBrowserCopyAsShown(row))) {
+      const changedHere = siteText(
+        "accounting.copy-changed-here",
+        "Nothing was saved, because this browser's copy of {name} changed after you were asked. Choose again.",
+        { name },
+      );
+      endChoice(dialog, bookId, "", changedHere);
+      return null;
+    }
+    const { result, metadata } = await saveToAccount(bundle, {
+      bookId,
+      copy: { product: row.product, ...browser.content },
+      title: account.name,
+      etag: theirs.metadata.latestETag,
+    });
+    if (result === "saved") {
+      await takeSaved(bookId, browser, metadata);
+      return metadata;
+    }
+    if (result === "needs-resident-pro") needsResidentPro = true;
+    await readAccountAgain();
+    const problems = {
+      "changed-there": () =>
+        siteText(
+          "accounting.copy-changed-there",
+          "Nothing was saved, because your account's copy of {name} changed after you were asked. The list shows what your account has now.",
+          { name },
+        ),
+      "later-format": () => laterFormatText(name),
+    };
+    const problem =
+      problems[result] ??
+      (() => siteText("accounting.not-saved-resident-pro", "{name} was not saved: saving to your account needs Resident Pro.", { name }));
+    endChoice(dialog, bookId, "", problem());
+  } catch (error) {
+    console.error("Accounting: the browser's copy was not saved:", error);
+    await readAccountAgain();
+    const unconfirmed = siteText(
+      "accounting.copy-unconfirmed",
+      "Your account did not confirm the save of {name}. This browser still has its copy. The list shows what your account has now.",
+      { name },
+    );
+    endChoice(dialog, bookId, "", unconfirmed);
+  }
+  return null;
+}
+
+async function useBrowserCopy(dialog, bundle, row, theirs) {
+  if (!(await keepBrowserCopy(dialog, bundle, row, theirs))) return;
+  const done = siteText(
+    "accounting.copy-browser-kept",
+    "{name}: your account now has this browser's copy. The other copy is an earlier version in your account.",
+    { name: bookName(row) },
+  );
+  endChoice(dialog, row.bookId, done, "");
+}
+
+// The browser's copy goes to the account first, so that nothing is written over before the account has it.
+async function useAccountCopy(dialog, bundle, row, theirs) {
+  const saved = await keepBrowserCopy(dialog, bundle, row, theirs);
+  if (saved) await bringBack(dialog, row, theirs, saved);
+}
+
+/** Makes the account's own copy its newest again, over the version that holds the browser's, and gives it to the browser. */
+async function bringBack(dialog, row, theirs, newest) {
+  const { bookId } = row;
+  dialog.setBusy(siteText("accounting.copy-restoring", "Making your account's copy the newest again…"));
+  const restored = await restoreInAccount({ bookId, version: theirs, etag: newest.latestETag }).catch((error) => {
+    console.error("Accounting: the account's copy was not made the newest again:", error);
+    return { result: "unknown" };
+  });
+  if (restored.result !== "saved") {
+    await readAccountAgain();
+    const now = rowOf(bookId)?.account;
+    const isStored = now?.version > newest.latestVersion && now.etag === theirs.metadata.latestETag;
+    if (!isStored) {
+      endUnfinished(dialog, row, () => bringBack(dialog, row, theirs, newest), now && now.version !== newest.latestVersion);
+      return;
+    }
+  } else places.account = [...places.account.filter((copy) => copy.bookId !== bookId), accountCopy(restored.metadata)];
+  await takeAccountCopy(dialog, row, theirs);
+}
+
+function endUnfinished(dialog, row, onAgain, isChangedThere) {
+  const name = bookName(row);
+  drawBooks();
+  if (isChangedThere) {
+    const later = siteText(
+      "accounting.copy-later-change",
+      "Your account has both copies of {name} as earlier versions, and a later change. Nothing in this browser was changed.",
+      { name },
+    );
+    endChoice(dialog, row.bookId, "", later);
+    return;
+  }
+  dialog.askAgain(
+    siteText(
+      "accounting.copy-unfinished",
+      "Your account has both copies of {name}, and this browser's is the newest. The copy that you chose is an earlier version. Try again to make it the newest.",
+      { name },
+    ),
+    onAgain,
+  );
+}
+
+async function takeAccountCopy(dialog, row, theirs) {
+  const { bookId } = row;
+  const name = bookName(row);
+  const { version, savedAt } = rowOf(bookId).account;
+  dialog.setBusy(siteText("accounting.copy-taking", "Giving this browser your account's copy…"));
+  const isAsShown = await isBrowserCopyAsShown(row);
+  const kept = isAsShown ? await pagesStore.loadBook(bookId) : null;
+  const source = kept?.source ?? { kind: "account", label: name, product: row.product };
+  const isTaken = isAsShown && (await pagesStore.saveBook({ bookId, ...theirs.content, source, savedAt }));
+  if (isTaken) await pagesStore.noteInAccount(bookId, theirs.content, { version, savedAt });
+  await readBrowser();
+  await compareCopies();
+  if (isTaken) {
+    const done = siteText(
+      "accounting.copy-account-kept",
+      "{name}: this browser now has your account's copy. The other copy is an earlier version in your account.",
+      { name },
+    );
+    endChoice(dialog, bookId, done, "");
+    return;
+  }
+  const notTaken = siteText(
+    "accounting.copy-not-taken",
+    "Your account has the copy of {name} that you chose as its newest, and the other as an earlier version. This browser did not take it.",
+    { name },
+  );
+  endChoice(dialog, bookId, "", notTaken);
 }
 
 const chosenToSave = () => [...byId("saveAllBooks").querySelectorAll("input:checked")].map(({ value }) => value);

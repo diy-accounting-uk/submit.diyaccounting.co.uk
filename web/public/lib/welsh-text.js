@@ -63,8 +63,44 @@ window.WELSH_TEXT = {
   "accounting.browser-can-delete":
     "Gall porwr ddileu’r hyn y mae gwefan yn ei gadw ynddo. Mae Safari yn gwneud hynny ar ôl 7 diwrnod o ddefnydd heb ymweliad â’r wefan hon. Mae pob porwr yn gwneud hynny pan fyddwch yn clirio data’r wefan.",
   "accounting.browser-keeps": "Mae’r porwr hwn yn cadw’r hyn y mae’r wefan hon yn ei storio nes i chi glirio data’r wefan.",
-  "accounting.choose-copy": "Dewis copi (yn Saesneg)",
+  "accounting.choose-copy": "Dewis copi",
   "accounting.company-number-form": "Rhaid i rif y cwmni fod yn 8 nod, fel 01234567 neu SC123456",
+  "accounting.copy-account-kept":
+    "{name}: mae copi eich cyfrif bellach yn y porwr hwn. Mae’r copi arall yn fersiwn gynharach yn eich cyfrif.",
+  "accounting.copy-awaiting": "Gallwch ddewis yma pan fydd Resident Pro yn weithredol.",
+  "accounting.copy-both-changed": "Mae copi’r porwr hwn a chopi eich cyfrif ill dau wedi newid ers iddynt gyfateb ddiwethaf.",
+  "accounting.copy-browser-kept":
+    "{name}: mae copi’r porwr hwn bellach yn eich cyfrif. Mae’r copi arall yn fersiwn gynharach yn eich cyfrif.",
+  "accounting.copy-changed-here": "Ni chadwyd dim, oherwydd bod copi’r porwr hwn o {name} wedi newid ar ôl i ni ofyn i chi. Dewiswch eto.",
+  "accounting.copy-changed-there":
+    "Ni chadwyd dim, oherwydd bod copi eich cyfrif o {name} wedi newid ar ôl i ni ofyn i chi. Mae’r rhestr yn dangos beth sydd yn eich cyfrif nawr.",
+  "accounting.copy-choose":
+    "Dewiswch yr un i barhau ag ef. Mae eich cyfrif yn cadw’r llall fel fersiwn gynharach, fel y gallwch fynd yn ôl ato.",
+  "accounting.copy-heading": "Mae dau gopi o {name} yn wahanol",
+  "accounting.copy-later": "Penderfynu’n ddiweddarach",
+  "accounting.copy-later-change":
+    "Mae’r ddau gopi o {name} yn eich cyfrif fel fersiynau cynharach, a newid diweddarach. Ni newidiwyd dim yn y porwr hwn.",
+  "accounting.copy-later-format":
+    "Gwnaed un copi gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen, felly nid yw’r dudalen hon yn newid y naill gopi na’r llall.",
+  "accounting.copy-needs-pro": "Mae cadw llyfr DIYA-GL yn eich cyfrif yn dod gyda Resident Pro.",
+  "accounting.copy-newer": "Y mwyaf newydd o’r ddau",
+  "accounting.copy-no-save": "Nid yw Resident Pro yn weithredol, felly nid yw eich cyfrif yn cadw newidiadau.",
+  "accounting.copy-not-same": "Nid yw copi’r porwr hwn a chopi eich cyfrif yr un fath.",
+  "accounting.copy-not-taken":
+    "Y copi o {name} a ddewisoch yw’r un mwyaf newydd yn eich cyfrif, ac mae’r llall yn fersiwn gynharach. Ni chymerodd y porwr hwn y copi.",
+  "accounting.copy-open": "Agor y llyfr DIYA-GL (yn Saesneg)",
+  "accounting.copy-open-either":
+    "Agorwch y llyfr DIYA-GL i weld y naill gopi neu’r llall. Mae’r copi nad ydych yn ei agor yn aros lle y mae.",
+  "accounting.copy-restoring": "Wrthi’n gwneud copi eich cyfrif yr un mwyaf newydd eto…",
+  "accounting.copy-saved": "{saved} ar {when}",
+  "accounting.copy-saving": "Wrthi’n cadw copi’r porwr hwn yn eich cyfrif…",
+  "accounting.copy-taking": "Wrthi’n rhoi copi eich cyfrif i’r porwr hwn…",
+  "accounting.copy-unconfirmed":
+    "Ni chadarnhaodd eich cyfrif ei fod wedi cadw {name}. Mae copi’r porwr hwn yn dal yma. Mae’r rhestr yn dangos beth sydd yn eich cyfrif nawr.",
+  "accounting.copy-unfinished":
+    "Mae’r ddau gopi o {name} yn eich cyfrif, a chopi’r porwr hwn yw’r mwyaf newydd. Mae’r copi a ddewisoch yn fersiwn gynharach. Rhowch gynnig arall arni i’w wneud yr un mwyaf newydd.",
+  "accounting.copy-unread": "Nid oedd modd darllen copi eich cyfrif, felly nid yw’r dudalen hon yn newid y naill gopi na’r llall.",
+  "accounting.copy-use": "Defnyddio’r copi hwn",
   "accounting.day-count": "{days} diwrnod",
   "accounting.delete": "Dileu",
   "accounting.delete-account-failed": "Ni chadarnhaodd eich cyfrif ei fod wedi dileu’r llyfr DIYA-GL. Rhowch gynnig arall arni.",
@@ -124,6 +160,8 @@ window.WELSH_TEXT = {
   "accounting.no-name": "Llyfr DIYA-GL heb enw",
   "accounting.not-saved": "Ni chadwyd {name} yn eich cyfrif. Mae’n dal yn y porwr hwn. Rhowch gynnig arall arni.",
   "accounting.not-saved-differ": "Ni chadwyd {name}, oherwydd bod copi eich cyfrif wedi newid hefyd. Mae dau gopi yn wahanol.",
+  "accounting.not-saved-later-format":
+    "Ni chadwyd {name}: gwnaed copi’r porwr hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen. Ail-lwythwch y dudalen a rhowch gynnig arall arni.",
   "accounting.not-saved-limit":
     "Ni chadwyd {name}: mae eich cyfrif yn dal {limit} llyfr DIYA-GL, y nifer mwyaf y mae’n ei gadw. Dilëwch un, yna cadwch eto.",
   "accounting.not-saved-resident-pro": "Ni chadwyd {name}: mae angen Resident Pro i gadw yn eich cyfrif.",
@@ -193,6 +231,7 @@ window.WELSH_TEXT = {
   "accounting.time-left-last-day": "Amser ar ôl cyn dileu: llai nag 1 diwrnod.",
   "accounting.time-left-spoken": "Amser ar ôl cyn dileu: {days}.",
   "accounting.today-at": "heddiw am {time}",
+  "accounting.try-again": "Rhoi cynnig arall arni",
   "accounting.two-days": "2 ddiwrnod",
   "accounting.year-to": "Blwyddyn hyd at {date}",
   "accounts-line.accruals": "Croniadau (yn ddyledus o fewn blwyddyn)",

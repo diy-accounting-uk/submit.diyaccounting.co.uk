@@ -10,11 +10,13 @@ import path from "node:path";
 import * as interchange from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { loadDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
-import { isUnsaved, placeOf } from "../public/lib/book-places.js";
+import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";
+import { isUnsaved, newerCopyOf, placeOf } from "../public/lib/book-places.js";
 
 const fetchWithIdToken = vi.fn();
 vi.mock("../public/lib/services/api-client.js", () => ({ fetchWithIdToken: (...args) => fetchWithIdToken(...args) }));
-const { bookFileOf, bookOfZip, isAccountBookId, saveToAccount } = await import("../public/lib/account-save.js");
+const { bookFileOf, bookOfZip, isAccountBookId, isLaterFormat, latestInAccount, restoreInAccount, saveToAccount } =
+  await import("../public/lib/account-save.js");
 
 const BROWSER = { savedAt: "2026-12-22T09:00:00Z" };
 const at = (version) => ({ version });
@@ -66,12 +68,27 @@ describe("where a DIYA-GL book is", () => {
   });
 });
 
+describe("which of two copies that differ is newer", () => {
+  const early = { savedAt: "2026-12-21T09:12:00Z" };
+  const late = { savedAt: "2026-12-23T14:05:00Z" };
+  const note = noted("then", 2);
+  test.each([
+    ["the browser's was saved later", { account: early, browser: late, note }, "browser"],
+    ["the account's was saved later", { account: late, browser: early, note }, "account"],
+    ["both have one time", { account: late, browser: late, note }, null],
+    ["nothing is noted", { account: early, browser: late, note: null }, null],
+    ["the note has no fingerprint", { account: early, browser: late, note: noted(null, 2) }, null],
+    ["a copy has no time", { account: { savedAt: undefined }, browser: late, note }, null],
+  ])("%s", (_what, copies, newer) => expect(newerCopyOf(copies)).toBe(newer));
+});
+
 describe("a save of this browser's copy to the account", () => {
   const BOOK_ID = "11111111-2222-4333-8444-555555555555";
   const { book, lines } = loadDiyaGlData(path.join(process.cwd(), "mcp/test/fixtures/brickwork-pro-ltd-vat"));
   const copy = { product: "ltd", book, lines };
   const bundle = {
     ...interchange,
+    stampBook,
     readBookSource: vi.fn((bytes, name) => interchange.readBookSource(bytes, name, { products: PRODUCTS })),
     buildFileReportDocument: () => ({ sheets: {} }),
     productModule: () => ({}),
@@ -119,6 +136,31 @@ describe("a save of this browser's copy to the account", () => {
   ])("an answer of %i %j is %s", async (status, body, result) => {
     answer(status, body);
     expect(await saveToAccount(bundle, { bookId: BOOK_ID, copy, etag: "e" })).toEqual({ result });
+  });
+
+  test("a copy in a later format than the library writes is not sent", async () => {
+    const later = { ...book, documentInfo: { ...book.documentInfo, "diya-gl:formatVersion": "diya-gl/9" } };
+    expect([isLaterFormat(bundle, book), isLaterFormat(bundle, later)]).toEqual([false, true]);
+    expect(await saveToAccount(bundle, { bookId: BOOK_ID, copy: { ...copy, book: later } })).toEqual({ result: "later-format" });
+    expect(fetchWithIdToken).not.toHaveBeenCalled();
+  });
+
+  test("a version read from the account is made the newest again with its own zip, and names its number", async () => {
+    answer(200, { metadata: {} });
+    await saveToAccount(bundle, { bookId: BOOK_ID, copy });
+    const { zipBase64 } = JSON.parse(fetchWithIdToken.mock.calls[0][1].body);
+    const metadata = { title: "Brickwork Pro", product: "ltd", latestVersion: 4, latestETag: "etag-4", updatedAt: "2026-12-21T09:12:00Z" };
+    answer(200, { metadata, zipBase64 });
+    const version = await latestInAccount(bundle, BOOK_ID);
+    expect(version.content.lines).toHaveLength(lines.length);
+    await restoreInAccount({ bookId: BOOK_ID, version, etag: "etag-5" });
+
+    const [address, { headers, body }] = fetchWithIdToken.mock.calls.at(-1);
+    expect([address, headers["If-Match"]]).toEqual([`/api/v1/diya-gl/${BOOK_ID}`, '"etag-5"']);
+    const sent = JSON.parse(body);
+    expect(sent).toMatchObject({ title: "Brickwork Pro", product: "ltd", zipBase64 });
+    expect(sent.change).toEqual({ tool: "undo_book_change", restoredVersion: 4 });
+    expect(sent).not.toHaveProperty("automatic");
   });
 
   test("any other answer throws", async () => {
