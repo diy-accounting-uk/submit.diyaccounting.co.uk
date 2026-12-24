@@ -50,7 +50,7 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 
 ## Facts for the briefs
 
-- **AFJ1 is done** (2026-12-24, ahead of the set), and anvil revises it: Submit holds no copy of a book (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat goes in the link's `#book=` part, which diya-gl.co.uk reads now, and the review card's button opens it. AFJ2's file list gets shorter with the revision, and has no new table. Income Tax is not in AFJ2: it is AFJ6, after Income Tax filing is listed on prod.
+- **AFJ1 is done** (2026-12-24, ahead of the set). Submit holds no copy of a book (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat goes in the link's `#book=` part, which diya-gl.co.uk reads now, and the review card's button opens it. The connector batch checks first, on ci, that claude.ai keeps the link of a tool result's `_meta` from the model. Income Tax is not in AFJ2: it is AFJ6, after Income Tax filing is listed on prod.
 - `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. The plans' line numbers date from before solstice: "Where the briefs' lines are now" has the current ones.
 - **One long code, one meaning, for property too.** JNL3's tables cover PRA1's accounts. Their long codes take the prefix `uk-property-` or `foreign-property-` and the account's name, such as `uk-property-repairs-and-maintenance`.
 - PRA1 changes the v4 schemas, and JNL3 makes the v5 schemas from them. PRA1 is therefore first, in the same batch.
@@ -185,7 +185,7 @@ State: pending.
 
 - **NMK14**: the Income Tax scripts and their 14 recordings on the simulator and ci, `visual-review`, and the light publish of `PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **AMT7**: the listings name the two open tools. Its `mcp/server.json` rides the next Submit pull request. The sweep of the listings runs a week later.
-- **AFJ3, AFJ4** with the operator, who signs in to claude.ai and chatgpt.com. Then **AFJ5**.
+- **AFJ3, AFJ4** with the operator, who signs in to claude.ai and chatgpt.com. Then **AFJ5**. In the same sitting: "Allowed link URIs" of the Claude directory listing gets https://diya-gl.co.uk and Submit's address, so that Claude opens the card's link with no question.
 - The journal set can be defined: Submit on prod reads both forms.
 
 ## When the set branch fails

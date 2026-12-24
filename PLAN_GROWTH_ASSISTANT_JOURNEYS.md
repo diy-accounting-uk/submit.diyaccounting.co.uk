@@ -23,7 +23,7 @@ The operator's choices on Part B's three decisions are in its section 10.
 
 ## Status
 
-Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4, AFJ5 and AMT7 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and is revised to hold no copy of a book (operator, 2026-12-24).
+Wave set `thistle` (`WAVE_SET_THISTLE.md`, 2026-12-23) carries every task of this plan, and starts on the operator's word. AFJ3, AFJ4, AFJ5 and AMT7 come after its deploy. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and holds no copy of a book (operator, 2026-12-24).
 
 Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/`: `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` and `PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`. The task labels are unchanged. The cited lines were checked against submit `main` on 2026-12-22, after wave set `raven`.
 
@@ -34,7 +34,7 @@ The r/ClaudeAI post (OBA1 in `../private.diyaccounting.co.uk/engineering/submit/
 | Task | What | Follows | Model | Size |
 |---|---|---|---|---|
 | AFJ1 | Design the assistant filing journey | — | Opus | this plan |
-| AFJ2 | Build the journey for VAT | the revision of AFJ1 | Opus | spreadsheets 6 files, submit 22, with 21 test files |
+| AFJ2 | Build the journey for VAT | AFJ1 | Opus | spreadsheets 6 files, submit 15, with 16 test files |
 | AFJ3 | A video of the journey in claude.ai | AFJ2 on prod; the operator present | Sonnet | — |
 | AFJ4 | A video of the journey in chatgpt.com | AFJ2 on prod; the operator present | Sonnet | — |
 | AFJ5 | The user guide steps, with screenshots from the two videos | AFJ3, AFJ4 | Sonnet | — |
@@ -54,7 +54,7 @@ Two tasks of other plans follow Part B: POP5 of `../private.diyaccounting.co.uk/
 ### Briefs, the filing journey (Part A)
 
 - [x] **AFJ1. Design the assistant filing journey.** Answer every point above with the screen, the words and the code path, for VAT and for Income Tax (the hosted connector's ITSA tools decide whether ITSA joins AFJ2 or a later task). Decide the place of the hosted `submit_vat_return` and `submit_itsa_*` tools beside the link. Name the shared changes with NMK10 (held), DGU17, DGU18 and NMK19. Write the design into this plan, with AFJ2's file list. **Owner**: Claude Code. **Model**: Opus. **Size**: this plan. **Repository**: submit, spreadsheets (read).
-- [ ] **AFJ2. Build the journey.** The MCP link to diya-gl.co.uk, the filing view and its button, the hand-off with the book, the carry through sign-in, bundle and HMRC grant, and the receipt's book link, as "AFJ2's file list" gives them: a DIYA-GL half and a Submit half. Tests at each tier, and a simulator behaviour test of the whole path. **Blocked on**: the revision of the design. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets.
+- [ ] **AFJ2. Build the journey.** The MCP link to diya-gl.co.uk, the filing view and its button, the hand-off with the book, the carry through sign-in, bundle and HMRC grant, and the receipt's book link, as "AFJ2's file list" gives them: a DIYA-GL half and a Submit half. Tests at each tier, and a simulator behaviour test of the whole path. **Blocked on**: nothing; wave set `thistle` W4 carries it. **Owner**: Claude Code. **Model**: Opus. **Repository**: submit, spreadsheets.
 - [ ] **AFJ3. A video of the journey in claude.ai.** One recording from a Claude chat with the DIY Accounting connector to a filed VAT return and its receipt, on prod's own HMRC test path or a sample the journey allows. It needs the operator's sign-in to claude.ai. Upload it, add it to `mcp.html` and the guide. **Blocked on**: AFJ2 on prod. **Owner**: Claude Code with the operator present. **Model**: Sonnet. **Repository**: submit.
 - [ ] **AFJ4. A video of the journey in chatgpt.com.** The same journey from a ChatGPT chat with the DIY Accounting app. It needs the operator's sign-in to chatgpt.com. **Blocked on**: AFJ2 on prod. **Owner**: Claude Code with the operator present. **Model**: Sonnet. **Repository**: submit.
 - [ ] **AFJ5. The user guide steps, with screenshots from the two videos.** A guide section for each assistant: the numbered steps, each with a frame from AFJ3's or AFJ4's recording (`npm run video:walkthrough`), and the video embedded. **Blocked on**: AFJ3; AFJ4. **Owner**: Claude Code. **Model**: Sonnet. **Repository**: submit.
@@ -85,33 +85,24 @@ A section number in these briefs is a section of Part B.
 
 ### The design (AFJ1)
 
-Written by anvil on 2026-12-24, on submit `ce95b1e07` and spreadsheets `986d2e5`. A name marked **new** does not exist on them. `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. **Q1 is answered (operator, 2026-12-24): Submit holds no copy.** diya-gl.co.uk needs no sign-in, opens a book from the link itself (`#book=`) or from the sealed link of a saved book, and its File button deep-links into Submit. The text below still describes option A where it says "held" or "locked copy"; anvil revises it (`afj1-no-copy`).
+Written by anvil on 2026-12-24 and revised the same day. Read on submit `9f5081774` and spreadsheets `ee64e19`. A name marked **new** does not exist on them. `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
+
+Submit holds no copy of a book for this journey (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat travels inside the link.
 
 #### Decisions
 
 | Point | Decision | Reason |
 |---|---|---|
 | Landing | diya-gl.co.uk, a filing view of one VAT period | The person sees the figures and the lines before any sign-in |
-| How the link carries the book | A locked copy on Submit for 24 hours; its key is only in the link's fragment | One short link for a saved book, an attached book and a long book |
+| A book saved in the account | The sealed link of the stored version, 15 minutes | It exists, it is about 490 characters, and nothing new is stored |
+| A book of the chat, not saved | The whole book in `#book=`, opened by the review card's button | The assistant never sees or retypes it |
+| How much of the book | All of it | A part gives a wrong box 7 or a receipt with no book ("The whole book or a part") |
+| No card, or a book over 100,000 characters in the link | Today's link to the VAT form, with the figures only | It is about 590 characters, and the assistant can print it |
 | Tab | The File button opens Submit in the same tab | An in-app browser can block a new tab, and Back returns to the figures |
 | Dialog | None between the filing view and Submit | The view already shows the period, the boxes and what Submit needs |
 | Hosted `submit_*` tools | Prod keeps none; they stay in ci's list | They cannot give the fraud prevention headers that HMRC needs |
-| Income Tax | A later task | Prod lists no Income Tax form, and the form still takes typed figures until NMK11 |
-| The plugin's own server (stdio) | Keeps today's link to the VAT form | It has no store to hold a copy, and the two chat apps use the hosted connector |
-
-##### Question for the operator
-
-**Q1. May Submit hold a locked copy of the DIYA-GL book for 24 hours, so that a link from a chat opens it?** Today the connector says that attached records "are worked out in memory and nothing is saved".
-
-| Option | What the person gets | Consequence |
-|---|---|---|
-| A. A locked copy for 24 hours (recommended) | One short link that opens the whole book | The promise changes to "a locked copy is held for 24 hours, and only the link opens it". Submit stores the copy encrypted and does not store the key. One new table. The privacy page and the connector's text change |
-| B. The whole book inside the link | The same screens, and nothing held | The link is 4,000 to 25,000 characters for the example books. The assistant must print it without one wrong character. A long book has no link |
-| C. No book: figures only, as today | The VAT form with nine boxes | Nothing held, no lines to check, no filing view, and the receipt links no book. Only a saved book (Resident Pro) gets the filing view |
-
-The rest of this design is option A.
-
-Sizes behind B: the 35 example and test books in spreadsheets, compressed as a link carries them. The median is 42 characters a line; 171 lines make 8,164 characters and 736 lines make 25,078.
+| Income Tax | A later task, AFJ6 | Prod lists no Income Tax form, and the form still takes typed figures until NMK11 |
+| The plugin's own server (stdio) | Keeps today's link to the VAT form | The two chat apps use the hosted connector |
 
 #### The journey for VAT
 
@@ -120,7 +111,7 @@ Steps for a person who is signed in, has a bundle and has connected HMRC: open t
 | Screen | Where | Who sees it |
 |---|---|---|
 | V1 | The chat | Everyone |
-| V2 | diya-gl.co.uk, the filing view | Everyone |
+| V2 | diya-gl.co.uk, the filing view | Everyone, except a person with today's figures-only link, who starts at V3 |
 | V3 | Submit, the VAT form, signed out | No Submit session |
 | V4 | Submit, sign in (as today) | No Submit session |
 | V5 | Submit, the VAT form, no bundle | No bundle that files VAT |
@@ -146,14 +137,24 @@ The review card (`mcp/lib/vat-review-card.html`), where the app draws cards. Its
 | Box 9  ...                                    £0 |  | Box 9 ...             £0 |
 | Nothing has been filed.                          |  | Nothing has been filed.  |
 | [ See your records and file ]                    |  | [ See your records and   |
-| The link works until 14:32 on 25 December 2026.  |  |   file ]                 |
-+--------------------------------------------------+  | The link works until ... |
+| This opens diya-gl.co.uk.                        |  |   file ]                 |
+| [ Download the DIYA-GL book ]                    |  | This opens diya-gl.co.uk.|
++--------------------------------------------------+  | [ Download the DIYA-GL   |
+                                                      |   book ]                 |
                                                       +--------------------------+
 ```
 
+- "Download the DIYA-GL book" shows for a book of the chat only, and only where the app takes `ui/download-file`.
 - After the button: "Your VAT return is open in your browser. Check it and file it there."
-- The tool's `instruction`, which the assistant repeats: "Open this link to see the nine boxes and the lines behind them, then press File with DIY Accounting Submit. The link works for 24 hours, and anyone who has it can open the DIYA-GL book. Nothing has been filed."
-- For attached records, the instruction adds: "Your records are not saved to an account. DIY Accounting holds a locked copy for 24 hours, and only this link opens it."
+- The person closes the app's question about the link, or the app refuses it: "The link did not open. Press the button again, or ask for the link in the chat." The card then shows a second button, "Open the VAT form with the figures only".
+- With no book in the card (over the limit), the button reads "Open the VAT form with the figures" and the line under it reads: "This DIYA-GL book is too large to open from here. To see its lines, open its file on diya-gl.co.uk."
+
+The tool's `instruction`, which the assistant repeats:
+
+| Case | Text |
+|---|---|
+| Saved book | "Open this link to see the nine boxes and the lines behind them, then press File with DIY Accounting Submit. The link works for 15 minutes; ask again for a new one. Nothing has been filed." |
+| Book of the chat | "If a VAT return card shows, press See your records and file on it: it opens the DIYA-GL book on diya-gl.co.uk. If no card shows, open this link: it fills the VAT form with the figures, without the lines. To see the lines, open your own file on diya-gl.co.uk, or a zip of the records' book.toml and lines.jsonl. Nothing is saved, and nothing has been filed." |
 
 ##### V2. The filing view (new)
 
@@ -164,8 +165,8 @@ The review card (`mcp/lib/vat-review-card.html`), where the app draws cards. Its
 |                                                                              |
 | Check your VAT return                                                        |
 | Cheese Shop Ltd, 1 July to 30 September 2026                                 |
-| From your DIYA-GL book (one business's sales, purchases and bank lines), as  |
-| it was in your chat at 14:32 on 24 December 2026.                            |
+| From the DIYA-GL book in your chat (one business's sales, purchases and bank |
+| lines).                                                                      |
 |                                                                              |
 | +--------------------------------------------+ +---------------------------+ |
 | | 1 VAT due in the period on sales £3,690.00 | | £2,485.60 to pay to HMRC  | |
@@ -196,7 +197,7 @@ The review card (`mcp/lib/vat-review-card.html`), where the app draws cards. Its
 |                                                                              |
 | Opened inside the Claude or ChatGPT app?                                     |
 | If the sign-in does not open there, copy the link and open it in Safari,     |
-| Chrome or another browser. It works until 14:32 on 25 December 2026.         |
+| Chrome or another browser. Anyone with the link can read this DIYA-GL book.  |
 | [ Copy the link ]                                                            |
 +------------------------------------------------------------------------------+
 
@@ -229,8 +230,9 @@ The review card (`mcp/lib/vat-review-card.html`), where the app draws cards. Its
 - The bundle sentence is `submitNeeds` of `public/filing-dialog.js`: "To file, you sign in to Submit and need a bundle that files VAT returns: Resident VAT, £9.99 a year or £0.99 a month, or the free day pass."
 - "See the 14 lines" opens the lines under the box: date, description, amount in the box. "Hide the lines" closes them. No field on this view takes typing.
 - Box 5 in other cases: "£310.00 to reclaim from HMRC"; "Nothing to pay or reclaim".
-- A book in the account: "It is saved in your account. This page shows the copy from your chat; a change made here is not in your account." There is no download button.
+- A saved book: the second line reads "From the DIYA-GL book in your account (one business's sales, purchases and bank lines), as it was when the assistant made the link." Under "Where this DIYA-GL book is": "It is saved in your account. A change made here is not in your account." There is no download button.
 - Another copy in this browser: "This browser also held a different copy of this DIYA-GL book. That copy is still in the list on the start page."
+- "Copy the link" copies a link with the whole open book in it, for a saved book too. That link does not end. Over 1,000,000 characters the block reads "Download the DIYA-GL book and open the file in Safari, Chrome or another browser." with the download button.
 - The chat's box 5 and the page's box 5 differ: "Your chat showed £2,480.00 in box 5. This page works out £2,485.60 from the same DIYA-GL book. Ask the assistant for the VAT return again before you file." The File button stays off.
 - A sample: "This is a sample. It cannot be filed with HMRC. A test account can send it to HMRC's test service." The button reads "Open the form with a test account".
 
@@ -326,30 +328,47 @@ The period does not match an open one:
 
 As built: "Figures from: From your DIYA-GL book Cheese Shop Ltd, 1 July to 30 September 2026.", then "Your DIYA-GL book for this return" with its links (`receiptBookSection` in `web/public/lib/receipt-book.js`). The book is in this browser's Submit store because the form kept it, so the links open it.
 
+##### The figures-only link
+
+The person starts at V3 with the figures, as today. V9's "Your records for this return" has no link to a book, and the receipt's line reads "From your DIYA-GL book Cheese Shop Ltd, by your assistant's form link, 1 July to 30 September 2026.", as built (`vatFillSourceText`). There is no "Your DIYA-GL book for this return" block, because no book travelled.
+
+One line is **new** on the arrival panel: "To see the lines behind these figures, open your DIYA-GL book or your spreadsheet on diya-gl.co.uk."
+
+The person gets the file in one of three ways, and diya-gl.co.uk opens each from its start page:
+
+| The records are | The file |
+|---|---|
+| A file that the person attached | That file: a workbook, a package zip or a DIYA-GL book |
+| Records that the assistant wrote in the chat, in an app that writes files | One zip with `book.toml` and `lines.jsonl`, which `readBookSource` reads |
+| In the card | "Download the DIYA-GL book" |
+
+From the file, the VAT view's "File this VAT return" goes to Submit with the book, as built.
+
 ##### When the DIYA-GL book cannot be opened
 
 One panel on diya-gl.co.uk, in place of V2, at both widths.
 
 | Case | Heading | Text |
 |---|---|---|
-| Over 24 hours, or no such copy | This link has stopped working | A link from your chat works for 24 hours. Go back to the chat and ask for the link again. Nothing has been filed. |
-| The key is missing or does not open the copy | This link is not complete | Part of the link is missing. Go back to the chat and open the link from there, or ask for it again. |
+| A saved book's link after 15 minutes | This link has stopped working | A link to a saved DIYA-GL book works for 15 minutes. Go back to the chat and ask for your VAT return again, or open the book in your account. Nothing has been filed. [ Open it in your account ] |
+| A link that is cut or damaged | This link is not complete | Part of the link is missing. Go back to the chat and press the button again. If it fails again, download the DIYA-GL book from the chat and open the file here. |
 | Submit does not answer | Your DIYA-GL book could not be fetched | Check your connection, then try again. [ Try again ] |
-| The browser cannot unlock or expand it | This browser cannot open the link | Copy the link and open it in an up-to-date Safari, Chrome, Edge or Firefox. [ Copy the link ] |
-| The browser keeps nothing (private window) | none; V2 opens | This browser does not keep the DIYA-GL book. Use the link again if you close this page. |
+| The browser cannot expand it | This browser cannot open the link | Copy the link and open it in an up-to-date Safari, Chrome, Edge or Firefox. [ Copy the link ] |
+| The browser keeps nothing (private window) | none; V2 opens | This browser does not keep the DIYA-GL book. Use the button in the chat again if you close this page. |
 
-Each has "Open a DIYA-GL book file" under it, the button of `renderOpenMissing`.
+"Open it in your account" goes to `/accounting/ltd.html?open=<bookId>&view=file-vat&to=2026-09-30` on Submit, which signs the person in and shows the same view. Each panel has "Open a DIYA-GL book file" under it, the button of `renderOpenMissing`.
 
 #### The code path for VAT
 
 | Step | File and function | What it does | What it hands on |
 |---|---|---|---|
-| 1 | submit `mcp/lib/hosted-filing-link.js` `prepareVatFilingLink` (**new**), the hosted handler of `prepare_vat_return` in `mcp/lib/hosted-tools.js`, inside `withAttachedRecords` | Calls `prepareVatReturn` for the figures, then `holdBook` | `{link, expiresAt, period, figures, ratesNote, instruction}` |
-| 2 | submit `app/lib/heldBook.js` `holdBook`, `heldBookAddress` (**new**) | Compresses the payload, encrypts it with AES-256-GCM under a fresh key, stores the result, forgets the key | The link |
-| 3 | submit `app/data/dynamoDbHeldBookRepository.js` `putHeldBook`, `getHeldBook` (**new**) | One item: a random id, the encrypted bytes, `expiresAt`, `ttl`. No user id | - |
-| 4 | submit `app/functions/diyaGl/diyaGlBookLinkGet.js` `ingestHandler` | An id that starts `h.` reads the held copy. Others go to `openBookLink` as today | The encrypted bytes, `Cache-Control: private, no-store` |
-| 5 | spreadsheets `public/shell.js` `parseDeepLinkParams`, `bootLink`, `bootFromHeldBook` (**new**) | Reads `#held=&key=`, checks the address with `checkBookUrl`, fetches, unlocks with WebCrypto, reads the book with `DiyaGlLoader.sniff` | The payload |
-| 6 | the same, `keepHeldBook` (**new**), with `DiyaGlAutosave` | Keeps the book under its id. A different copy under that id first moves to a new id (`hasUnsavedChanges`, `newBookId`). Clears the fragment; the address becomes `?open=<bookId>&view=file-vat&to=2026-09-30` | A reload or Back opens the same view with no fetch |
+| 1a | submit `mcp/lib/hosted-filing-link.js` `prepareVatFilingLink` (**new**), the hosted handler of `prepare_vat_return` in `mcp/lib/hosted-tools.js`, for a saved book (`session.cloud`) | Calls `openBookLink`. When the stored book is newer than the chat's (`etag`), reads it again with `restoreCloudBook`. Then calls `prepareVatReturn` | `link`: the sealed link with the view and the period; `expiresAt` |
+| 1b | The same, for records in the call (`withAttachedRecords`) | Calls `prepareVatReturn`; writes `{bookId, product, book}` with `writeBookJson` and `newCloudBookId`, compressed as `decodeBookFragment` reads it | `link`: today's figures-only link. `_meta["diyaccounting/filingLink"]` (**new**): the `#book=` link, up to 100,000 characters |
+| 2 | submit `mcp/lib/server.js` `asToolResult` | Puts a handler's `_meta` in the result's `_meta`, outside `content` and `structuredContent` | The result to the app |
+| 3 | submit `mcp/lib/vat-review-card.html` `openLink` | Prefers the `_meta` link. For a sealed link past `expiresAt`, first calls `prepare_vat_return` again with the arguments of `ui/notifications/tool-input` | `ui/open-link`, or `window.openai.openExternal` with `redirectUrl: false` where it exists |
+| 4 | submit `app/functions/diyaGl/diyaGlLinkPost.js`, `app/functions/diyaGl/diyaGlBookLinkGet.js` | The first also answers the version's `etag`. The second does not change | The stored zip |
+| 5 | spreadsheets `public/shell.js` `parseDeepLinkParams`, `bootFromBookUrl`, `bootFromBookFragment` | Read `view=file-vat`, `to` and the fragment's `bookId` and `box5`. Both ways open the book as today | The open book |
+| 6 | the same, `keepArrivedBook` (**new**), with `DiyaGlAutosave` | Keeps the book under its id. A different copy under that id first moves to a new id (`hasUnsavedChanges`, `newBookId`). The address becomes `?open=<bookId>&view=file-vat&to=2026-09-30`. Today `bootFromBookUrl` keeps nothing and has no id | A reload or Back opens the same view with no fetch |
 | 7 | `public/filing-view.js` `render`, `bind` (**new**) | V2, from `deriveVatReturn` of the engine: boxes, `lines`, period | A press of File |
 | 8 | `public/submit-handoff.js` `buildHandoff`, `encodeFragment`, `submitUrl`; `shell.js` `withBookFields` | The hand-off of today: figures, `bookId`, `product`, `bookDeflated`. `submitUrl(..., {medium: "filing-view", campaign: "claude"})` | `location.assign` to `/hmrc/vat/submitVat.html#books=` |
 | 9 | submit `web/public/lib/auth-url-builder.js` `captureBooksFragment` | Keeps the text in this tab's session storage as `booksHandoff` before any redirect; its cap goes from 32,768 to 1,000,000 characters | The stored hand-off |
@@ -357,28 +376,68 @@ Each has "Open a DIYA-GL book file" under it, the button of `renderOpenMissing`.
 | 11 | `web/public/hmrc/vat/submitVat.page.js` `loadOpenObligations`, `showPassNeeded`, `connectHmrc`, `showArrivalStep` (**new**) | Finds the one next step (bundle, HMRC, period) and shows it in the arrival panel | V5, V7 or V9 |
 | 12 | `web/public/lib/vat-return-record.js` `vatFillSourceText`, `web/public/lib/receipt-book.js` `receiptBookSection` | No change | V10 |
 
-The payload of step 2 is `{bookId, product, book, filing: {kind: "vat", periodStart, periodEnd}, figures, fileName, inAccount, preparedAt}`. `book` is what `writeBookJson` of the diya-gl package writes.
+The two links:
 
-The link:
+- Saved, about 490 characters: `https://diya-gl.co.uk/ltd.html?view=file-vat&to=2026-09-30&utm_source=claude&utm_medium=mcp&book=<the sealed address>#bookId=<id>&box5=2485.60`
+- Book of the chat: `https://diya-gl.co.uk/ltd.html?view=file-vat&to=2026-09-30&utm_source=claude&utm_medium=mcp#box5=2485.60&book=<the whole book>`
 
-`https://diya-gl.co.uk/ltd.html?utm_source=claude&utm_medium=mcp#held=https%3A%2F%2Fsubmit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fh.<22 characters>&key=<43 characters>`
-
-It is about 210 characters for every book. `held` names the host, so that ci's links open ci's copy.
-
-The route of the hand-off is `diya-gl-book`, because the page works out the figures from the book. `mcp-link` stays for the plugin's own server.
+`box5` is the figure that the chat showed, for V2's check. The route of the hand-off to Submit is `diya-gl-book`, because the page works out the figures from the book. `mcp-link` stays for the figures-only link.
 
 #### How the link carries each book
 
-| Book | Id in the payload | Link | Life |
+| Book | Id | Link | Life |
 |---|---|---|---|
-| Saved in the account (`session.cloud`) | Its account id, so the receipt's link and `/accounting/` find it later | Locked copy of the version open in the chat | 24 hours; the account's copy is not touched |
-| Attached to the chat, not saved | A new id (16 random bytes, base64url, which `BOOK_ID_PATTERN` accepts) | Locked copy | 24 hours on Submit; then only in the person's browsers |
-| Too large to hold (over 390,000 encrypted bytes, about 15,000 lines at the 26 bytes a line of the longest example) | none | Today's link to the VAT form with the figures. The instruction says: "This DIYA-GL book is too large for the link, so the link opens the VAT form with the figures and without the lines." | While the chat has it |
+| Saved in the account | Its account id | The sealed link of the stored version | 15 minutes; the card makes a new one at a press |
+| Of the chat, not saved | A new id (`newCloudBookId`) | `#book=` in the card | As long as the app keeps the card |
+| Over 100,000 characters, or an app with no card | none | Figures only, to the VAT form | No end |
 
-- The copy that the person's browser keeps lives as any browser copy does: Safari can delete it after 7 days with no visit.
-- The held link works any number of times until it ends, so a second browser or a lost tab starts again from the chat.
-- `open_book_link` and its 15 minutes stay as they are.
-- The `#books=` hand-off to Submit leaves the book out when the fragment is over 32,768 characters. The book is encoded a second time inside it, so the limit for the book is about 24,000 characters, and the 736-line example (25,078) is over it. Submit's half raises the cap. The page reads the cap from ACW4's public file as `handoffMaxCharacters` (**new** field), and uses 32,768 when the file or the field is missing, because spreadsheets reaches prod first.
+**A saved book with changes in the chat.** The hosted connector has no unsaved change to a saved book: each tool that changes a line saves the next version before it answers (`mcp/lib/hosted-write-tools.js`), and a refused save leaves the chat's book as it was. Two cases are left:
+
+- Another browser or chat saved a newer version. Step 1a reads it, so the boxes in the chat and the link are the same version. The answer adds: "The DIYA-GL book changed in your account since it was opened. These figures are from the version saved now."
+- The assistant changed the records in its own text and saved nothing. It attaches them to the call, and the book is a book of the chat. V2 then says "From the DIYA-GL book in your chat", and "It is not in your account."
+
+**The book that the assistant does not see.** The documentation, read on 2026-12-24:
+
+| Source | Text |
+|---|---|
+| MCP Apps, version 2026-01-26, "Best Practices" (github.com/modelcontextprotocol/ext-apps, `specification/2026-01-26/apps.mdx`) | "`structuredContent`: Structured data optimized for UI rendering (not added to model context)"; "`_meta`: Additional metadata (timestamps, version info, etc.) not intended for model context" |
+| The same, `ui/notifications/tool-result` | "params: CallToolResult // Standard MCP type", so the card gets `_meta` |
+| ChatGPT, developers.openai.com/apps-sdk/reference | "Only structuredContent and content appear in the conversation transcript. The host forwards _meta to the component so you can hydrate UI without exposing the data to the model." |
+| ChatGPT, developers.openai.com/apps-sdk/build/mcp-server | "_meta: client-specific data hidden from the model." and "Treat _meta as hidden from the model, not as a substitute for authorization or secure storage." |
+
+`_meta` is the one field that both keep from the model: ChatGPT gives `structuredContent` to the model. Claude's own pages do not say what claude.ai does with a tool result's `_meta`. The batch checks it on ci first.
+
+**How long a link may be.**
+
+| Limit | Value | Source |
+|---|---|---|
+| `ui/open-link` | None stated. The host may answer "Policy violation" | MCP Apps, "Requests (View → Host)" |
+| Claude's page on external links | None stated | claude.com/docs/connectors/building/mcp-apps/external-links.md |
+| `window.openai.openExternal` | None stated | developers.openai.com/apps-sdk/reference |
+| A tool result in claude.ai and Claude Desktop | About 150,000 characters. Over it the card can receive a pointer to a file in place of the result | claude.com/docs/connectors/building/index.md; mcp-apps/troubleshooting.md |
+| Chromium's address | 2,097,152 characters (`kMaxURLChars`). Tried here with `window.open`: 2,000,000 characters of fragment arrive whole, 2,200,000 open an empty page | chromium `url/url_constants.h` |
+| Safari and the phone apps | Not known | AFJ3 and AFJ4 |
+
+So the card carries a book up to 100,000 characters, which leaves room for the rest of the result. That is about 2,900 lines at the 35 characters a line of the longest example. A longer book gets the figures-only link.
+
+**The question that Claude asks.** Claude shows "Open external link" with the whole address before it opens one. A listing in the directory can name `https://diya-gl.co.uk` and `https://submit.diyaccounting.co.uk` in "Allowed link URIs", and the button then opens at once. ChatGPT has `redirect_domains` under `_meta["openai/widgetCSP"]` for this. Until the listing has them, the card's line "This opens diya-gl.co.uk." tells the person what the question shows.
+
+#### The whole book or a part
+
+The part holds the book's settings and only the sales and purchases of the period.
+
+| | Whole book | The period's lines |
+|---|---|---|
+| The 35 example and test books of spreadsheets | 1,722 to 25,592 characters, median 7,420 | - |
+| The 10 of them that can file VAT, each in its longest period | 7,154 to 25,592 | 3,240 to 8,940, which is 19% to 47% |
+| The nine boxes | Right | Right with every sale and purchase of the period. With only the lines that a box counts, Precision Code's period to 31 March 2026 gives box 7 as £10,317 in place of £10,318 |
+| Open the DIYA-GL book, correct a line, file the next period | Yes | No: the rest of the year is missing |
+| The receipt's book link | Opens the book that was filed from | Must be left out, or it opens a part under the book's name |
+| Saved in the browser | Yes, under its id | Never, because it would stand in the list as the book |
+
+The whole book is the choice. The part saves about 4,000 to 19,000 characters that the assistant does not write in either case. It takes away the correction, the receipt's link and the list, and it needs a second kind of book on the page. The largest example is a quarter of the 100,000 limit. If AFJ3 or AFJ4 finds an app that cuts a link at 25,000 characters, that app gets the figures-only link.
+
+The `#books=` hand-off to Submit leaves the book out when the fragment is over 32,768 characters. The book is encoded a second time inside it, so its own limit is about 24,000 characters, and the 736-line example is over it. Submit's half raises the cap to 1,000,000. The page reads the cap from ACW4's public file as `handoffMaxCharacters` (**new** field), and uses 32,768 when the file or the field is missing, because spreadsheets reaches prod first.
 
 #### What the hand-off survives
 
@@ -388,32 +447,32 @@ The route of the hand-off is `diya-gl-book`, because the page works out the figu
 | A bundle or a day pass on Bundles, with Stripe | The form draft in session storage; `next` in `web/public/lib/next-form.js` and `NEXT_FORM_KEY` | ACW10 changes these files first; AFJ2 adds the test |
 | A pass link opened from an email (a new tab) | Nothing in the new tab. The first tab still has the draft | V5 looks again for the bundle when its tab is shown, with `activityBundleHeld` |
 | HMRC's grant | The form draft, then `submission_data` once the person has pressed Submit | None |
-| A second tab | Each tab has its own hand-off. The link and V2 each make a new one | None |
-| Closing the in-app browser | The link in the chat, for 24 hours | The held copy |
-| An in-app browser that Google refuses | "Copy the link" on V2 | **new** |
+| A second tab | Each tab has its own hand-off. The card and V2 each make a new one | None |
+| Closing the in-app browser | The card's button. For a saved book it makes a new link after 15 minutes; a printed link has to be asked for again | `openLink` in the card |
+| An in-app browser that Google refuses | "Copy the link" on V2: the whole book in the link, with no end | **new** |
 
-Google's OAuth policy forbids its sign-in in an embedded browser that the app controls ("Use secure browsers", developers.google.com/identity/protocols/oauth2/policies). Which kind of browser each Claude and ChatGPT app opens is not known here. AFJ3 and AFJ4 record it on a phone. The design does not detect the app: V2 shows the "Opened inside" text to everyone who arrives by a held link.
+Google's OAuth policy forbids its sign-in in an embedded browser that the app controls ("Use secure browsers", developers.google.com/identity/protocols/oauth2/policies). Which kind of browser each Claude and ChatGPT app opens is not known here. AFJ3 and AFJ4 record it on a phone. The design does not detect the app: V2 shows the "Opened inside" text to everyone who arrives with `utm_medium=mcp`.
 
 #### Points of confusion
 
 | Point | Screen | Words or behaviour |
 |---|---|---|
 | Where the book is | V2 | "Where this DIYA-GL book is", one text for a saved book and one for an attached book |
-| Two sites | V2, V3 | "Next, DIY Accounting Submit opens to send this return to HMRC."; "Your figures wait in this tab while you sign in." |
+| Two sites | V1, V2, V3 | "This opens diya-gl.co.uk."; "Next, DIY Accounting Submit opens to send this return to HMRC."; "Your figures wait in this tab while you sign in." |
 | The period | V9 | The match shows before the declaration, and the button is off for a period that HMRC does not expect |
 | Lost state | V3, V5, V7 | Each screen repeats the return's line at the top: period and amount |
 | A wrong figure | V2, V9 | "Is a figure wrong?"; "Change the figures in your DIYA-GL book" |
 | Sample books | V2, V9 | The sample line on V2. Submit still refuses a sample outside a test account's synthetic mode (`applyPendingHandoff`) |
 | The VAT number | V7, V9 | Filled from the book; both mismatches show before the declaration |
 | The assistant's own browser | V2, V4's help | "Opened inside the Claude or ChatGPT app?" and "Copy the link" |
-| Two copies of the book | V2 | "as it was in your chat at 14:32"; the other copy stays in the list |
+| Two copies of the book | V2 | "From the DIYA-GL book in your chat" or "in your account, as it was when the assistant made the link"; the other copy stays in the list |
 
 #### The hosted submit tools
 
 - Prod's list is `PROD_HOSTED_TOOL_NAMES` (`mcp/lib/hosted-tools.js`). It has `derive_vat_return`, `prepare_vat_return` and `open_book_link`. It has none of `submit_vat_return`, `submit_itsa_quarterly_update`, `submit_itsa_annual_submission`, `derive_itsa_quarterly_update`, `derive_itsa_annual_submission` and `list_vat_obligations`.
 - `HOSTED_TOOL_NAMES`, for every other environment, has all of them. A member of the reviewer group gets prod's list everywhere (`hostedToolNames`).
 - On prod the link is the one way to file. On ci the submit tools stay for tests, and their descriptions do not change.
-- `PROD_HOSTED_INSTRUCTIONS` changes "Records attached to a tool that takes them are worked out and not saved" to "Records attached to a tool are not saved to an account; a VAT return's link holds a locked copy for 24 hours". The directories review this text, so the listings need a check when it changes.
+- `PROD_HOSTED_INSTRUCTIONS` keeps "Records attached to a tool that takes them are worked out and not saved", which stays true. One part changes: "answers links to the forms on submit.diyaccounting.co.uk with the figures filled in" gains "and to the VAT return on diya-gl.co.uk". The directories review this text.
 
 #### Income Tax
 
@@ -461,15 +520,15 @@ The annual view has the same frame. The sign-in, bundle, HMRC and ready screens 
 
 | Step | File and function | Difference from VAT |
 |---|---|---|
-| Tool | `mcp/lib/itsa-tools.js` `deriveItsaQuarterlyUpdate`, `deriveItsaAnnualSubmission`; `mcp/lib/hosted-filing-link.js` (**new**) | `filing: {kind: "itsa-quarterly", periodEndDate}` or `{kind: "itsa-annual", taxYear}` |
-| Held copy, page, unlock | As VAT | None |
-| View | `public/filing-view.js` (**new**) | A second set of rows; `view=file-itsa-quarterly` |
+| Tool | `mcp/lib/itsa-tools.js` `deriveItsaQuarterlyUpdate`, `deriveItsaAnnualSubmission`; `mcp/lib/hosted-filing-link.js` (**new**) | The link's `view=file-itsa-quarterly&to=` or `view=file-itsa-annual&year=` |
+| Link, card, page | As VAT | AFJ6 adds the Income Tax rows to the review card |
+| View | `public/filing-view.js` (**new**) | A second set of rows |
 | Hand-off | `buildHandoff` | Both kinds exist |
 | Form | `web/public/hmrc/itsa/selfEmploymentPeriod.page.js`, `web/public/hmrc/itsa/annualSubmission.page.js` | NMK11 makes them read-only and fills them; the business id and National Insurance number are identifiers and come from HMRC's list or the person |
 | Bundle | `web/public/lib/next-form.js` | `resident-se`, once prod lists it |
 
 - The carry is the same for all three books. Basic Sole Trader and Taxi Driver books join when NMK10 adds their kinds to `submitActivities`.
-- The proposal for the plan: one row, "AFJ6 (new). The assistant's Income Tax link", after NMK11 and the prod listing, Opus, about 12 files.
+- This is AFJ6 of the plan.
 
 #### Shared changes
 
@@ -488,19 +547,20 @@ The annual view has the same frame. The sign-in, bundle, HMRC and ready screens 
 
 | Where | What it holds | Control |
 |---|---|---|
-| The link in the chat | The id and the key: together they open the book for 24 hours | The instruction says so. A chat that the person shares in that time shares the book |
-| The assistant's company | The link and, as today, what the tools answer | The answer has no book, only the link and the figures |
-| diya-gl.co.uk's access log (`DiyaGlSiteStack`, CloudFront to CloudWatch) | `/ltd.html` and the campaign tags | The id and key are in the fragment, which a browser does not send |
+| A saved book's link in the chat | A sealed address that opens the stored version | It ends after 15 minutes, as `open_book_link`'s does today. A chat shared in that time shares the book |
+| The card's link for a book of the chat | The whole book, compressed and not encrypted | It is in the chat's own data, where the records already are. The assistant does not get it (`_meta`) |
+| The assistant's company | The records that the person gave it, the answers and the card's data | As today for records in a chat |
+| diya-gl.co.uk's access log (`DiyaGlSiteStack`, CloudFront to CloudWatch) | `/ltd.html`, the view, the period's last day, the campaign tags, and for a saved book the sealed address | The sealed address is dead after 15 minutes. The book, `bookId` and `box5` are in the fragment, which a browser does not send |
 | The same log, on a reload | `?open=<bookId>&view=file-vat&to=` | An id that opens nothing without this browser or the account's sign-in, as for `?open=` today |
-| Submit's access log (`EdgeStack`) and Lambda log | `/api/v1/book-links/h.<id>` | The id gives only encrypted bytes. The handler logs neither the id nor the bytes |
-| The held table | Encrypted bytes, no user id, no name, no key | No table stream, so no copy in the lake; no point-in-time recovery (`ensureTableWithoutPointInTimeRecovery`); not in the backup plan |
-| After 24 hours | The route refuses by `expiresAt` | DynamoDB deletes by `ttl`, which AWS does within a few days |
-| Analytics | Path and campaign tags | `measuredAddress` in `web/spreadsheets.diyaccounting.co.uk/public/lib/analytics.js`, which the DIYA-GL pages load too, drops the rest. The page clears the fragment before it draws |
+| Submit's logs | `/api/v1/book-links/<token>`, as today | The same 15 minutes |
+| Submit's storage | Nothing new | No table, no key, no bucket |
+| Analytics | Path and campaign tags | `measuredAddress` in `web/spreadsheets.diyaccounting.co.uk/public/lib/analytics.js`, which the DIYA-GL pages load too, drops the rest |
 | The next site | The origin only | `strict-origin-when-cross-origin`, as set. A fragment is never in a referrer |
 | The `#books=` hand-off | Figures and book, in the browser | As today |
-| This tab's session storage | The first link, for "Copy the link" | Gone when the tab closes |
+| "Copy the link" on V2 | The whole book, on the person's clipboard | The page says that anyone with the link can read the book |
+| The person's browser | The book, under its id | As every book that diya-gl.co.uk opens and keeps today |
 
-The privacy page gets one row: "When you ask an assistant for a VAT return's link, we hold a locked copy of your DIYA-GL book for 24 hours. The key is only in the link, and we do not keep it."
+The privacy page does not change. "Nothing is saved" stays true for records in a call: Submit works them out in memory and answers.
 
 #### AFJ2's file list
 
@@ -509,72 +569,73 @@ The privacy page gets one row: "When you ask an assistant for a VAT return's lin
 | File | Change |
 |---|---|
 | `public/filing-view.js` | **new**: V2 and its states |
-| `public/shell.js` | `parseDeepLinkParams`, `bootLink`; `bootFromHeldBook`, `keepHeldBook`, the four failure panels (**new**); same-tab File |
-| `public/submit-handoff.js` | The cap from the public file |
+| `public/shell.js` | `parseDeepLinkParams`, `bootFromBookUrl`, `bootFromBookFragment`; `keepArrivedBook` and the four failure panels (**new**); same-tab File |
+| `public/submit-handoff.js` | The cap from the public file; the link of "Copy the link" (`bookLinkFragment`) |
 | `public/diya-gl.css` | The view at 1280 and 390 |
 | `public/ltd.html`, `public/se.html` | The script tag |
 
 | Tier | Test |
 |---|---|
 | Unit | `web/unit-tests/diya-gl-submit-handoff.test.js`: the cap with and without the file, a book over 32,768 |
-| Unit | `web/unit-tests/diya-gl-link-hosts.test.js`: the `held` address |
+| Browser | `web/browser-tests/diya-gl-deep-links.browser.test.js`: `?book=` with an id keeps the book; without one it does not, as today |
 | Browser | `web/browser-tests/diya-gl-filing-view.browser.test.js` (**new**): V2 for `ltd` and `se` at 1280 and 390; lines equal the box; no input on the view; saved, attached, sample, reclaim and nil; each failure panel; Copy the link; a reload |
 | Browser | `web/browser-tests/diya-gl-two-copies.browser.test.js`: a different copy moves to a new id and stays in the list |
 | Browser | `web/browser-tests/diya-gl-embedded.browser.test.js`: the view under `/accounting/` |
 
 The text of the views is English in spreadsheets today; no Welsh file changes there.
 
-##### The Submit half: 22 files and 16 test files. Size: Opus, two batches (the held copy and the connector; then the form)
+##### The Submit half: 15 files and 11 test files. Size: Opus, two batches (the connector and the card; then the form)
 
 | File | Change |
 |---|---|
 | `mcp/lib/hosted-filing-link.js` | **new**: `prepareVatFilingLink` |
-| `mcp/lib/hosted-tools.js`, `mcp/lib/hosted-storage-tools.js` | The hosted handler and description of `prepare_vat_return`; the attached-records sentence; `PROD_HOSTED_INSTRUCTIONS` |
-| `mcp/lib/vat-review-card.html` | The button, the period in words, the time the link ends |
-| `app/lib/heldBook.js`, `app/data/dynamoDbHeldBookRepository.js` | **new** |
-| `app/functions/diyaGl/diyaGlBookLinkGet.js` | The `h.` id |
-| `app/bin/dynamodb.js` | The local table |
-| `infra/main/java/co/uk/diyaccounting/submit/names/DataNames.java`, `infra/main/java/co/uk/diyaccounting/submit/stacks/DataStack.java` | The table, with `ttl`, no stream, no recovery |
-| `infra/main/java/co/uk/diyaccounting/submit/stacks/McpStack.java` | Write one item |
-| `infra/main/java/co/uk/diyaccounting/submit/stacks/DiyaGlStack.java` | Read one item, for the book-link function |
+| `mcp/lib/hosted-tools.js` | The hosted handler and description of `prepare_vat_return`; `openBookLink` passes on `etag`; `PROD_HOSTED_INSTRUCTIONS` |
+| `mcp/lib/server.js` | `asToolResult` and `_meta` |
+| `mcp/lib/vat-review-card.html` | The two buttons, the period in words, the new link at a press, a refused link, the download |
+| `mcp/lib/vat-review-card.js` | `redirect_domains` for ChatGPT |
+| `app/functions/diyaGl/diyaGlLinkPost.js` | `etag` in the answer |
 | `web/public/lib/auth-url-builder.js` | The cap |
 | `web/public/lib/vat-fill.js` | The VAT registration number |
 | `web/public/hmrc/vat/submitVat.page.js` | One next step on arrival; the bundle before HMRC; the period and number checks before the declaration |
 | `web/public/widgets/handoff-arrival.js` | The new lines |
-| `web/public/help.html`, `web/public/privacy.html`, `web/public/mcp.html` | The in-app browser, the locked copy, the steps |
-| `plugins/diya-submit/skills/file-a-uk-vat-return/SKILL.md`, `plugins/diya-submit-chatgpt/skills/file-a-uk-vat-return/SKILL.md` | The new link |
+| `web/public/help.html`, `web/public/mcp.html` | The in-app browser, the steps |
+| `plugins/diya-submit/skills/file-a-uk-vat-return/SKILL.md`, `plugins/diya-submit-chatgpt/skills/file-a-uk-vat-return/SKILL.md` | The card and the link |
 | `i18n/cy.toml` | The Welsh of each new line |
 
-ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. The `.env` files get the table's name.
+ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. No stack, table, key, environment variable or privacy text changes.
 
 | Tier | Test |
 |---|---|
-| Unit | `app/unit-tests/lib/heldBook.test.js` (**new**): round trip, a wrong key, the size limit, no key in the item |
-| Unit | `app/unit-tests/functions/diyaGlBookLink.test.js`: held, ended, unknown; the log holds no id |
-| Unit | `mcp/test/hosted-filing-link.test.js` (**new**): saved, attached, too large, sample |
-| Unit | `mcp/test/hosted-tools.test.js`, `mcp/test/hosted-storage-tools.test.js`, `mcp/test/prod-tool-answers.test.js`, `mcp/test/vat-review-card.test.js`: the answer's shape and words. `mcp/test/handoff-tools.test.js` stays: the stdio link |
+| Unit | `mcp/test/hosted-filing-link.test.js` (**new**): saved; saved and newer in the account; records in the call; over 100,000; sample. The `#book=` data opens to the same book. The book is in neither `content` nor `structuredContent` |
+| Unit | `mcp/test/hosted-tools.test.js`, `mcp/test/prod-tool-answers.test.js`: the answer's shape and words. `mcp/test/handoff-tools.test.js` stays: the stdio link |
+| Unit | `mcp/test/vat-review-card.test.js`: the `_meta` link first, the figures link second, a new link after the time, an answer with `isError`, the download |
+| Unit | `app/unit-tests/functions/diyaGlBookLink.test.js`: `etag` |
 | Unit | `web/unit-tests/books-handoff.test.js`: the cap |
-| CDK | `infra/test/java/co/uk/diyaccounting/submit/stacks/DataStackTest.java`, `McpStackTest.java`, `DiyaGlStackTest.java` in that folder |
-| System | `app/system-tests/mcpHosted.system.test.js`: the tool, then the route, then the unlocked book |
+| System | `app/system-tests/mcpHosted.system.test.js`: the tool over HTTP, `_meta` in the result |
 | Browser | `web/browser-tests/handoffArrival.browser.test.js`: V3, V5, V7, V9, English and Welsh, 1280 and 390 |
 | Browser | `web/browser-tests/submitVatPassCheck.browser.test.js`: the period and number shown before the declaration |
 | Browser | `web/browser-tests/bundlesNextForm.browser.test.js`: the boxes are still filled after the purchase |
-| Behaviour | `behaviour-tests/mcpPrepareVatReturn.behaviour.test.js`, `test:mcpPrepareVatReturnBehaviour-simulator`: from the tool to the receipt, signed out and with no bundle at the start |
+| Behaviour | `behaviour-tests/mcpPrepareVatReturn.behaviour.test.js`, `test:mcpPrepareVatReturnBehaviour-simulator`: from the tool to the receipt and its book link, signed out and with no bundle at the start |
 
-- The simulator run opens the filing view from `DIYA_GL_BASE_URL`, which `.env.simulator` sets to ci.diya-gl.co.uk, so the DIYA-GL half is on ci first. `DIYA_GL_SUBMIT_TEST_ORIGIN` sends its File button to the local Submit, and `LOCAL_HOSTS` lets the page fetch from it. The deployed page's content security policy names no localhost, so the test's browser context sets Playwright's `bypassCSP`, and `.env.simulator` gets `DIYA_GL_ALLOWED_ORIGINS` with ci.diya-gl.co.uk. The batch checks this first.
-- After both are on ci: the same behaviour test against ci, then `visual-review` of V2 to V10.
+- The simulator run opens the `#book=` link on the site of `DIYA_GL_BASE_URL`, which `.env.simulator` sets to ci.diya-gl.co.uk, so the DIYA-GL half is on ci first. `DIYA_GL_SUBMIT_TEST_ORIGIN` sends its File button to the local Submit. The page fetches nothing from Submit in this case, so no content policy or origin setting changes.
+- The saved book's link is proved on ci with the behaviour test's own user, because the deployed page may fetch only from Submit's ci hosts.
+- The first check of the connector batch, on ci in claude.ai and chatgpt.com: ask the assistant what the tool answered. It must not know the `_meta` link.
+- After both are on ci: `visual-review` of V2 to V10.
 
 ##### Order
 
 1. ACW3, ACW4, ACW10, ACW11 and NMK10, as `WAVE_SET_THISTLE.md` has them.
-2. The DIYA-GL half to prod. It changes nothing for anyone until a link with `#held=` exists.
-3. The environment stack with the table, then Submit. The connector then answers the new link.
-4. AFJ3 and AFJ4 on prod.
+2. The DIYA-GL half to prod. It changes nothing for anyone until a link with `view=file-vat` exists.
+3. Submit. The connector then answers the new links.
+4. The operator adds `https://diya-gl.co.uk` and `https://submit.diyaccounting.co.uk` to "Allowed link URIs" of the Claude directory listing, with its next update.
+5. AFJ3 and AFJ4 on prod.
 
 #### Not proven here
 
-- Nothing was run in a Claude or ChatGPT app. The kind of browser that each opens, and whether each keeps a link's fragment, need a phone. Today's `#books=` link depends on the fragment in the same way.
-- The 26 bytes a line comes from the longest example book. A real book with longer descriptions holds fewer lines.
+- Nothing was run in a Claude or ChatGPT app. Four things need one: the kind of browser that each opens, whether each keeps a long fragment, whether claude.ai keeps `_meta` from the model, and whether each app lets the card call a tool.
+- ChatGPT's pages name `window.openai.openExternal` and do not name `ui/open-link`, so the card tries the first where it exists.
+- `ui/download-file` is in the MCP Apps draft and in Claude's documentation. ChatGPT's pages do not name it, so the card there has no download button.
+- The sizes come from example books. A real book with longer descriptions holds fewer lines in 100,000 characters.
 
 ## Part B. Connector tools that need no sign-in
 
