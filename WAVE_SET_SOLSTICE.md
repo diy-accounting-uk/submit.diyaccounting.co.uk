@@ -114,7 +114,7 @@ Two faults of the VAT quick entry, which DGU23's worker found, ride in words: a 
 |---|---|---|---|
 | look | DGU20; `visual-review` of both modes, the manuals, the ladder and the download pages at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
-State: on prod (PR #268). DGU20 is open for its last 86 pictures (`NEXT.md`).
+State: on prod (PR #268). DGU20 is done (PR #1009).
 
 ### submit
 
@@ -149,7 +149,7 @@ NMK24's two halves take their labels from one table that both briefs carry. BMN8
 |---|---|---|---|
 | look | the guide and site screenshots, the marketing pictures; `visual-review` of the VAT form, Bundles, the VAT page, the Spreadsheets page and the header, English and Welsh; `ui-ux-pro-max` | Sonnet | the guide's pictures, the fixes that the review finds |
 
-State: on prod (PR #1001 and PR #1005). The 86 pictures of the pages that thistle changes are left, as DGU20.
+State: on prod (PR #1001 and PR #1005). The last 131 pictures are on prod since 2026-12-24 14:30Z (PR #1009).
 
 **W4 (release wave, after spreadsheets is on prod and its diya-gl release is on npm)**
 
