@@ -5,7 +5,7 @@
 
 DMARC reports stop reaching support@. Submit reads them, and emails the operator only when a report shows a failure or cannot be read.
 
-Status: DMR1 (68b168d14) and DMR2 (51819d046) are on prod since 2026-12-23 20:31Z (wave set `solstice`, PR #1001). Left: the ci run and the first prod run of the daily check on 2026-12-24, then DMR3.
+Status: DMR1 (68b168d14) and DMR2 (51819d046) are on prod since 2026-12-23 20:31Z (wave set `solstice`, PR #1001). Both runs of 2026-12-24 07:00Z passed. Prod read 23 reports, GoDaddy's among them, with `unreadable` empty. ci read one fixture, found the other unreadable as made, and sent one email. Left: DMR3, which can start, and a correction of DMR2 (ff8e7920a, thistle's Submit wave): a GoDaddy report names no DKIM selector, so our own Google mail in it read as an unknown sender.
 
 ## Operator assertions (verbatim)
 
