@@ -77,6 +77,16 @@ async function noClientHeaders() {
 
 // company_filing_deadlines reads the register here, in the Lambda. A call to the public route would
 // count against the web ACL's limit for one address, which every hosted caller would share.
+async function readDeadlines(companyNumber, refusalOf) {
+  try {
+    return await lookUpCompanyDeadlines(companyNumber, refusalOf);
+  } catch (error) {
+    // The caller reads a tool's error text, and one from AWS can name an account, a role or a secret.
+    logger.error({ message: "The company deadlines tool failed", errorName: error.name, error: error.message });
+    throw new Error("Companies House did not answer. Try again in a few minutes.", { cause: error });
+  }
+}
+
 function foundDeadlines(result) {
   if (result.outcome !== "found") throw new Error(result.message);
   return result.data;
@@ -372,7 +382,7 @@ export async function ingestHandler(event) {
   if (stored) session.hmrcGrant = stored.hmrcGrant ?? null;
   // A signed-in lookup is charged to the account's share and to the budget of all signed-in lookups.
   session.companyDeadlines = async (companyNumber) =>
-    foundDeadlines(await lookUpCompanyDeadlines(companyNumber, (calls) => lookupRefusal(sub, calls)));
+    foundDeadlines(await readDeadlines(companyNumber, (calls) => lookupRefusal(sub, calls)));
   // connect_source and pull_source open the credential the caller connected on the settings page, and no other.
   session.sourceCredential = async (source) => (await getSourceConsent(hashedSub, source))?.credential ?? null;
 
@@ -435,7 +445,7 @@ async function answerAnonymously(event, host, bodyText, rpcMethod) {
   let lookup = null;
   session.companyDeadlines = async (companyNumber) => {
     lookup = { outcome: "failed" };
-    lookup = await lookUpCompanyDeadlines(companyNumber, anonymousMcpLookupRefusal);
+    lookup = await readDeadlines(companyNumber, anonymousMcpLookupRefusal);
     return foundDeadlines(lookup);
   };
   const response = await handleMcpRequest(buildRequest(event, host, "POST", bodyText), {

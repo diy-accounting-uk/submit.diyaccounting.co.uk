@@ -473,6 +473,32 @@ test.describe("a delete from the list", () => {
     await expect(page.locator("#noBooksNew")).toBeFocused();
   });
 
+  test("Escape pressed again and again while the account answers keeps the dialog on its book", async ({ page }) => {
+    await openAccounting(page, CAFE_IN_BOTH);
+    let answer;
+    await page.route(/\/api\/v1\/diya-gl\/[^/]+$/, async (route) => {
+      await new Promise((resolve) => (answer = resolve));
+      await route.fulfill({ status: 409, json: { message: EARLY_WARNING, error: { code: "early-delete" } } });
+    });
+    await askToDelete(page, "Café year two");
+    await pressDelete(page);
+    await expect.poll(() => typeof answer).toBe("function");
+
+    for (let press = 0; press < 6; press += 1) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+    }
+    await expect(dialog(page)).toHaveAccessibleName("Delete Café year two");
+    // Modal: the page behind it, with the other book's Delete button, takes no click.
+    expect(await page.locator("#deleteDialog").evaluate((element) => element.matches(":modal"))).toBe(true);
+
+    answer();
+    await expect(dialog(page)).toContainText(EARLY_WARNING);
+    await expect(dialog(page)).toHaveAccessibleName("Delete Café year two");
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
   test("Cancel and no chosen place delete nothing", async ({ page }) => {
     const { deletes } = await openAccounting(page, CAFE_IN_BOTH);
 

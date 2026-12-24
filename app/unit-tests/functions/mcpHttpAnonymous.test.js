@@ -196,6 +196,20 @@ describe("the hosted MCP endpoint without a token", () => {
     expect(sessionStore.calls).toEqual([]);
   });
 
+  it("tells a caller nothing of the service when a lookup fails with an error of its own", async () => {
+    vi.stubEnv("COMPANIES_HOUSE_BASE_URI", "https://companies-house.test.example");
+    vi.stubEnv("COMPANIES_HOUSE_API_KEY", "key");
+    const refusal = "User: arn:aws:sts::111111111111:assumed-role/mcp is not authorized to perform: secretsmanager:GetSecretValue";
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error(refusal)));
+
+    const answer = await callTool("company_filing_deadlines", { companyNumber: "00000010" });
+
+    expect(answer).toEqual({
+      isError: true,
+      content: [{ type: "text", text: "Companies House did not answer. Try again in a few minutes." }],
+    });
+  });
+
   it("says on every tool how it may be called, on the descriptor and in its _meta", async () => {
     const signedIn = { type: "oauth2", scopes: ["openid", "email", "profile"] };
     for (const environmentName of ["prod", "ci"]) {

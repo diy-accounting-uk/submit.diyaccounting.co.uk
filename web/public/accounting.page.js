@@ -550,6 +550,11 @@ function prepareDelete() {
   byId("deleteDialog").addEventListener("cancel", (event) => {
     if (deleting.busy) event.preventDefault();
   });
+  // A browser closes a dialog on a repeated Escape without asking. The answer to come belongs to this book, so the
+  // dialog stays until it is here, and no other book's dialog can take it.
+  byId("deleteDialog").addEventListener("close", () => {
+    if (deleting.busy) byId("deleteDialog").showModal();
+  });
 }
 
 const linesText = (count) =>
