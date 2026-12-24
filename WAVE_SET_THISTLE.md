@@ -86,7 +86,7 @@ State: landed 2026-12-24 (7c25c7af9). Its browser gate passed in four shards, an
 |---|---|---|---|
 | buttons | ACW3, then ACW11's app part | Opus | `public/submit-handoff.js`, `cloud-config.js`, `shell.js`, `cloud.js`, `frame.js`, `diya-gl.css`, `public/products/*.js` |
 
-State: landed 2026-12-24 (956a4992e, a061407b9, da27413b0). The whole gate passed, and the set is spreadsheets PR #270 at 5a81e1eec, pushed 2026-12-24 06:43Z. The gate found two faults, both corrected: a doubled import in a test, and a keyboard focus lost when Submit answered.
+State: landed 2026-12-24 (956a4992e, a061407b9, da27413b0). The set merged as spreadsheets PR #270 (77cfba73b) and is on prod since 2026-12-24 07:27Z. Its pages are proved there: a book started, edited, kept and opened again in the column, expanded and on diya-gl.co.uk, the year at five widths, and the words of a filing view with no answer from Submit. The signed-in save, list, open and delete passed on ci (`diyaGlBehaviour-ci`); `diyaGlBehaviour-prod` has not run on it.
 
 **W3 (look wave)**
 
