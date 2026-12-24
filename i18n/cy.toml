@@ -1300,6 +1300,30 @@ cy = '''yn dod i ben {date} am {time} amser y DU'''
 hash = "60c4f38a0460"
 cy = '''yn dod i ben {date}'''
 
+[strings."bundles.held-ends"]
+hash = "d7c56b83bcc6"
+cy = '''y tanysgrifiad yn dod i ben {date} ac nid yw’n adnewyddu'''
+
+[strings."bundles.held-renews"]
+hash = "84561b1e881a"
+cy = '''y tanysgrifiad yn adnewyddu {date}'''
+
+[strings."bundles.payment-due"]
+hash = "595af96f2a50"
+cy = '''Mae taliad yn ddyledus'''
+
+[strings."bundles.payment-due-how"]
+hash = "8660b53340ed"
+cy = '''Mae taliad am y Bundle hwn yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” i’w dalu yn Stripe.'''
+
+[strings."bundles.paid-remove-label"]
+hash = "03d604aa02e7"
+cy = '''Cadarnhau dileu {name}'''
+
+[strings."bundles.paid-remove-confirm"]
+hash = "7d14ed41a1f4"
+cy = '''Dileu {name} o’ch cyfrif? Nid yw hyn yn canslo’ch tanysgrifiad, ac mae’ch taliadau’n parhau. I’w hatal, dewiswch “Rheoli’r tanysgrifiad” a chanslo yno.'''
+
 [strings."login.title"]
 hash = "c0e2df789143"
 cy = '''Mewngofnodi - DIY Accounting Submit'''

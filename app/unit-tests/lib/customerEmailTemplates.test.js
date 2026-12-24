@@ -1199,9 +1199,13 @@ describe("lib/customerEmailTemplates", () => {
     });
 
     test("a filing whose envelope got no reply is not said to be with Companies House", () => {
-      const { text } = build("filing-waiting", { ...accounts, outcomeUnknown: true });
+      const { subject, text } = build("filing-waiting", { ...accounts, outcomeUnknown: true });
+      expect(subject).toBe("Your filing may not have reached Companies House: Annual accounts");
       expect(text).toContain("got no reply, so it may not have arrived");
       expect(text).not.toContain("Companies House has your filing");
+      expect(text).not.toContain("has not decided");
+      const welsh = build("filing-waiting", { ...accounts, outcomeUnknown: true, language: "cy" });
+      expect(welsh.subject).toBe("Mae’n bosibl nad yw eich ffeilio wedi cyrraedd Tŷ’r Cwmnïau: Cyfrifon blynyddol");
     });
 
     test("every refused Companies House form links a page of the site", () => {

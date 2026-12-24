@@ -261,6 +261,10 @@ let __aggregates = null; // lib/services/catalogue-aggregates.js, read once the 
 // A bundle whose subscription is cancelled and whose paid time is over: a bundle that includes it can have replaced it.
 const isEndedSubscription = (b) => b.subscriptionStatus === "canceled" && Boolean(b.expiry) && Date.parse(b.expiry) <= Date.now();
 
+const OWED_STATUSES = ["past_due", "unpaid"];
+const isOwed = (b) => Boolean(b?.stripeSubscriptionId) && OWED_STATUSES.includes(b.subscriptionStatus);
+const isRenewing = (b) => Boolean(b?.stripeSubscriptionId) && ["active", "trialing"].includes(b.subscriptionStatus) && !b.cancelAtPeriodEnd;
+
 const parseUserBundles = () => (Array.isArray(__userBundles) ? __userBundles : []);
 
 // Fetch bundles from API endpoint (single source of truth, with lightweight caching)
@@ -497,7 +501,9 @@ const cardEl = (b) => {
         { "data-manage-subscription": "true" },
         siteText("bundles.manage-subscription-name", "Manage Subscription — {name}", { name }),
       ),
-      noteEl("ok", siteText("bundles.active-subscription", "Active subscription")),
+      isOwed(fullEntry)
+        ? noteEl("warn", siteText("bundles.payment-due", "A payment is due"))
+        : noteEl("ok", siteText("bundles.active-subscription", "Active subscription")),
     );
   const hasActiveSubscription = () => __fullBundleData.some((fb) => fb.bundleId === b.id && fb.allocated && fb.stripeSubscriptionId);
   const holdsThisBundle = () => __fullBundleData.some((fb) => fb.bundleId === b.id && fb.allocated);
@@ -891,6 +897,14 @@ function groupedBundleRows(rows) {
   );
 }
 
+// The date means a payment to a person whose subscription goes on, and an end to any other.
+function heldEndText(held, date) {
+  if (isRenewing(held)) return siteText("bundles.held-renews", "subscription renews {date}", { date });
+  if (held.stripeSubscriptionId && held.cancelAtPeriodEnd)
+    return siteText("bundles.held-ends", "subscription ends {date} and does not renew", { date });
+  return siteText("bundles.held-expires", "expires {date}", { date });
+}
+
 // --- render current user bundles with remove buttons
 function renderCurrentBundles() {
   const container = document.getElementById("currentBundles");
@@ -929,7 +943,7 @@ function renderCurrentBundles() {
       }
     }
     const expiryStr = fullData?.expiry;
-    if (expiryStr) {
+    if (expiryStr && !isOwed(fullData)) {
       const expiryDate = new Date(expiryStr);
       if (!isNaN(expiryDate.getTime())) {
         const shortLived = /^P[01]D$/.test(catBundle?.timeout || "");
@@ -939,7 +953,7 @@ function renderCurrentBundles() {
                 date: dateInReaderLanguage(expiryDate, { timeZone: window.passCard.UK_TIME_ZONE }),
                 time: window.passCard.ukClockTime(expiryDate),
               })
-            : siteText("bundles.held-expires", "expires {date}", { date: dateInReaderLanguage(expiryDate) }),
+            : heldEndText(fullData, dateInReaderLanguage(expiryDate)),
         );
       }
     }
@@ -953,6 +967,13 @@ function renderCurrentBundles() {
         : "";
     const summaryLine = summary ? domEl("div", { class: "bundle-note bundle-summary" }, summary) : null;
     const infoLine = fragments.length > 0 ? domEl("div", { class: "bundle-note" }, fragments.join(" · ")) : null;
+
+    const owedLine = isOwed(fullData)
+      ? noteEl(
+          "warn",
+          siteText("bundles.payment-due-how", "A payment for this bundle is due. Choose Manage Subscription to pay it at Stripe."),
+        )
+      : null;
 
     // Show Manage Subscription button if bundle has an active subscription
     const manageBtn = fullData?.stripeSubscriptionId
@@ -981,6 +1002,7 @@ function renderCurrentBundles() {
               siteText("bundles.remove", "Remove"),
             ),
       ),
+      owedLine,
       summaryLine,
       infoLine,
     );
@@ -1109,12 +1131,53 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// Removing a bundle does not reach Stripe, so a person whose payments go on reads that first.
+function showPaidRemoveConfirm(removeButton, bundleId) {
+  document.getElementById("paidRemoveConfirm")?.remove();
+  const name = __catalogueData?.bundles?.find((cb) => cb.id === bundleId)?.name || bundleId;
+  const remove = domEl("button", { "type": "button", "class": "btn btn-small btn-danger-outline", "aria-describedby": "paidRemoveText" });
+  remove.textContent = siteText("bundles.affiliate-withdraw-yes", "Yes, remove");
+  const keep = domEl("button", { type: "button", class: "btn btn-small btn-secondary" });
+  keep.textContent = siteText("bundles.affiliate-withdraw-keep", "Keep");
+  const panel = domEl(
+    "div",
+    {
+      "id": "paidRemoveConfirm",
+      "class": "pass-delete-confirm",
+      "role": "group",
+      "aria-label": siteText("bundles.paid-remove-label", "Confirm removal of {name}", { name }),
+    },
+    domEl(
+      "p",
+      { id: "paidRemoveText", class: "pass-delete-confirm-text" },
+      siteText(
+        "bundles.paid-remove-confirm",
+        "Remove {name} from your account? This does not cancel your subscription, and your payments go on. To stop them, choose Manage Subscription and cancel there.",
+        { name },
+      ),
+    ),
+    domEl("div", { class: "bundle-row-line" }, remove, keep),
+  );
+  remove.addEventListener("click", () => {
+    panel.remove();
+    removeBundle(bundleId);
+  });
+  keep.addEventListener("click", () => {
+    panel.remove();
+    removeButton.focus();
+  });
+  removeButton.closest(".bundle-row").append(panel);
+  remove.focus();
+}
+
 // --- click handler for remove buttons
 document.addEventListener("click", async (e) => {
   if (e.target.closest("button[data-remove-bundle-id]")) {
     const btn = e.target.closest("button[data-remove-bundle-id]");
     const bundleId = btn.getAttribute("data-remove-bundle-id");
-    await removeBundle(bundleId);
+    const held = __fullBundleData.find((b) => b.bundleId === bundleId && b.allocated);
+    if (isRenewing(held) || isOwed(held)) showPaidRemoveConfirm(btn, bundleId);
+    else await removeBundle(bundleId);
   }
 });
 

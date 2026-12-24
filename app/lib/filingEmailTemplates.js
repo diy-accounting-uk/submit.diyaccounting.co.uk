@@ -99,6 +99,7 @@ const COMPANIES_HOUSE_WORDS = {
         "Companies House has your filing and has not decided yet. It can check a filing by hand, on working days. Do not file it again.",
         "Submit asks Companies House every 15 minutes on weekdays from 07:00 to 18:45 UTC. We email you the receipt when Companies House accepts the filing, or the reason if it rejects it.",
       ],
+      outcomeUnknownSubject: "Your filing may not have reached Companies House: {title}",
       outcomeUnknown: [
         "Submit sent your filing to Companies House and got no reply, so it may not have arrived. Do not file it again yet.",
         "Open the filing and press Check now. Submit then asks Companies House whether it has the filing, and tells you if you need to file it again.",
@@ -133,6 +134,7 @@ const COMPANIES_HOUSE_WORDS = {
         "Mae eich ffeilio gan Dŷ’r Cwmnïau ac nid yw wedi penderfynu eto. Gall wirio ffeilio â llaw, ar ddiwrnodau gwaith. Peidiwch â’i ffeilio eto.",
         "Mae Submit yn gofyn i Dŷ’r Cwmnïau bob 15 munud ar ddyddiau’r wythnos rhwng 07:00 a 18:45 UTC. Byddwn yn anfon y dderbynneb atoch drwy e-bost pan fydd Tŷ’r Cwmnïau yn derbyn y ffeilio, neu’r rheswm os bydd yn ei wrthod.",
       ],
+      outcomeUnknownSubject: "Mae’n bosibl nad yw eich ffeilio wedi cyrraedd Tŷ’r Cwmnïau: {title}",
       outcomeUnknown: [
         "Anfonodd Submit eich ffeilio i Dŷ’r Cwmnïau ac ni chafodd ateb, felly mae’n bosibl nad yw wedi cyrraedd. Peidiwch â’i ffeilio eto ar hyn o bryd.",
         "Agorwch y ffeilio a phwyswch Gwirio nawr. Bydd Submit wedyn yn gofyn i Dŷ’r Cwmnïau a yw’r ffeilio ganddo, ac yn dweud wrthych os oes angen i chi ei ffeilio eto.",
@@ -183,6 +185,8 @@ function paragraphsOf(words, data) {
   return words.paragraphs;
 }
 
+const subjectOf = (words, data) => (data.outcomeUnknown && words.outcomeUnknownSubject) || words.subject;
+
 function actionsOf({ kind, data, words, shared, link }) {
   const hmrc = data.regulator === "hmrc";
   const status = {
@@ -217,7 +221,7 @@ export function filingEmailModel({ kind, data, link, formatDate, formatDateTime 
   const shared = SHARED_WORDS[language];
   const words = regulatorWords[kind];
   const title = (!hmrc && companiesHouseReceiptTitles(language)[data.filingKind]) || regulatorWords.title;
-  const subject = words.subject.replace("{title}", title);
+  const subject = subjectOf(words, data).replace("{title}", title);
   const [intro, ...rest] = paragraphsOf(words, data);
   const reasons = (data.reasons ?? []).map(({ code, text }) => (code ? `${code}: ${text}` : text));
   const company = [data.companyName, data.companyNumber].filter(Boolean).join(", ");

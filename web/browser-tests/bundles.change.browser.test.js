@@ -217,3 +217,99 @@ test.describe("a change to a bundle that includes one the person pays for", () =
     }
   }
 });
+
+test.describe("a held subscription says what its date means", () => {
+  const held = (fields) => ({ ...paidBundle("resident-vat"), subscriptionStatus: "active", cancelAtPeriodEnd: false, ...fields });
+  const row = (page) => page.locator("#currentBundles .bundle-row", { hasText: "Resident VAT" });
+  const manageCard = (page) =>
+    page.locator("#catalogBundles .service-item", { has: page.locator('[data-manage-subscription][data-bundle-id="resident-vat"]') });
+
+  for (const [state, fields, prefix, words] of [
+    ["one that goes on renews", {}, "", "subscription renews 1 June 2027"],
+    ["one that goes on renews", {}, "/cy", "y tanysgrifiad yn adnewyddu 1 Mehefin 2027"],
+    ["one set to end ends", { cancelAtPeriodEnd: true }, "", "subscription ends 1 June 2027 and does not renew"],
+    ["one set to end ends", { cancelAtPeriodEnd: true }, "/cy", "y tanysgrifiad yn dod i ben 1 Mehefin 2027 ac nid yw’n adnewyddu"],
+  ])
+    test(`${state} (${prefix || "en"})`, async ({ page }) => {
+      await openBundles(page, { bundles: [held(fields)], prefix });
+      await expect(row(page)).toContainText(words);
+      await expect(row(page)).not.toContainText("expires");
+    });
+
+  for (const [prefix, how, short] of [
+    ["", "A payment for this bundle is due. Choose Manage Subscription to pay it at Stripe.", "A payment is due"],
+    ["/cy", "Mae taliad am y Bundle hwn yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” i’w dalu yn Stripe.", "Mae taliad yn ddyledus"],
+  ])
+    test(`one with a payment that is owed says so, with no date, and is not called active (${prefix || "en"})`, async ({ page }) => {
+      await openBundles(page, { bundles: [held({ subscriptionStatus: "past_due" })], prefix });
+      await expect(row(page)).toContainText(how);
+      await expect(row(page)).not.toContainText("2027");
+      await expect(manageCard(page).locator(".bundle-note")).toHaveText(short);
+    });
+});
+
+test.describe("Remove on a bundle that the person pays for", () => {
+  const vat = (fields = {}) => ({ ...paidBundle("resident-vat"), subscriptionStatus: "active", cancelAtPeriodEnd: false, ...fields });
+  const removeButton = (page) => page.locator('[data-remove-bundle-id="resident-vat"]');
+
+  async function openAndRemove(page, options) {
+    const deletes = [];
+    page.on("request", (request) => {
+      if (request.method() === "DELETE") deletes.push(request.postDataJSON());
+    });
+    await openBundles(page, options);
+    await removeButton(page).click();
+    return deletes;
+  }
+
+  for (const [prefix, words, keep, yes] of [
+    ["", "This does not cancel your subscription, and your payments go on.", "Keep", "Yes, remove"],
+    ["/cy", "Nid yw hyn yn canslo’ch tanysgrifiad, ac mae’ch taliadau’n parhau.", "Cadw", "Ydw, dileu"],
+  ])
+    test(`says that the payments go on, and removes nothing until the person agrees (${prefix || "en"})`, async ({ page }) => {
+      const deletes = await openAndRemove(page, { bundles: [vat()], prefix });
+      const panel = page.locator("#paidRemoveConfirm");
+      await expect(panel).toContainText(words);
+      await panel.getByRole("button", { name: keep, exact: true }).click();
+      await expect(panel).toHaveCount(0);
+      await expect(removeButton(page)).toBeFocused();
+      expect(deletes).toEqual([]);
+
+      await removeButton(page).click();
+      await panel.getByRole("button", { name: yes }).click();
+      await expect.poll(() => deletes).toEqual([{ bundleId: "resident-vat" }]);
+    });
+
+  test("asks the person who owes a payment too", async ({ page }) => {
+    const deletes = await openAndRemove(page, { bundles: [vat({ subscriptionStatus: "past_due" })] });
+    await expect(page.locator("#paidRemoveConfirm")).toBeVisible();
+    expect(deletes).toEqual([]);
+  });
+
+  for (const [state, bundle] of [
+    ["is set to end", vat({ cancelAtPeriodEnd: true })],
+    ["came with a pass", { bundleId: "resident-vat", allocated: true }],
+  ])
+    test(`removes at once a bundle that ${state}, which takes no more payments`, async ({ page }) => {
+      const deletes = await openAndRemove(page, { bundles: [bundle] });
+      await expect.poll(() => deletes).toEqual([{ bundleId: "resident-vat" }]);
+      await expect(page.locator("#paidRemoveConfirm")).toHaveCount(0);
+    });
+
+  for (const colorScheme of ["light", "dark"])
+    for (const width of [1440, 320])
+      test(`the question fits and passes axe at ${width} pixels in ${colorScheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.setViewportSize({ width, height: 900 });
+        await openAndRemove(page, { bundles: [vat()], prefix: "/cy" });
+        await expect(page.locator("#paidRemoveConfirm")).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+        await page.addScriptTag({ path: AXE_PATH });
+        const violations = await page.evaluate(async () => {
+          const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+          const answer = await window.axe.run("#currentBundles", { runOnly: { type: "tag", values: tags } });
+          return answer.violations.map(({ id }) => id);
+        });
+        expect(violations).toEqual([]);
+      });
+});
