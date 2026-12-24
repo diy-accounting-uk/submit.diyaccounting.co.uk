@@ -1017,7 +1017,7 @@ class EdgeStackTest {
                                         0)))));
         Map<String, Object> rateStatement = Map.of(
                 "Limit",
-                (int) EdgeStack.MCP_ANONYMOUS_RATE_LIMIT_PER_FIVE_MINUTES,
+                (int) McpAnonymousRateRules.REQUESTS_PER_FIVE_MINUTES,
                 "EvaluationWindowSec",
                 300,
                 "AggregateKeyType",
@@ -1037,6 +1037,68 @@ class EdgeStackTest {
                 Match.objectLike(Map.of("Block", Match.anyValue())),
                 "Statement",
                 Map.of("RateBasedStatement", Match.objectLike(rateStatement)));
+        template.hasResourceProperties(
+                "AWS::WAFv2::WebACL",
+                Match.objectLike(Map.of("Rules", Match.arrayWith(List.of(Match.objectLike(rule))))));
+    }
+
+    @Test
+    void mcpToolCallsWithNoAuthorizationHeaderAreBlockedPastThreeHundredInFiveMinutesPerAddress() {
+        Template template = Template.fromStack(synthEdgeStack());
+        Map<String, Object> mcpEndpointOnly = Map.of(
+                "ByteMatchStatement",
+                Match.objectLike(Map.of(
+                        "FieldToMatch",
+                        Map.of("UriPath", Match.anyValue()),
+                        "PositionalConstraint",
+                        "EXACTLY",
+                        "SearchString",
+                        "/mcp")));
+        Map<String, Object> noAuthorizationHeader = Map.of(
+                "NotStatement",
+                Map.of(
+                        "Statement",
+                        Map.of(
+                                "SizeConstraintStatement",
+                                Match.objectLike(Map.of(
+                                        "FieldToMatch",
+                                        Map.of("SingleHeader", Map.of("Name", "authorization")),
+                                        "ComparisonOperator",
+                                        "GT",
+                                        "Size",
+                                        0)))));
+        Map<String, Object> toolCallOrOversizedBody = Map.of(
+                "ByteMatchStatement",
+                Match.objectLike(Map.of(
+                        "FieldToMatch",
+                        Map.of("Body", Map.of("OversizeHandling", "MATCH")),
+                        "PositionalConstraint",
+                        "CONTAINS",
+                        "SearchString",
+                        "\"tools/call\"")));
+        Map<String, Object> rateStatement = Map.of(
+                "Limit",
+                300,
+                "EvaluationWindowSec",
+                300,
+                "AggregateKeyType",
+                "IP",
+                "ScopeDownStatement",
+                Map.of(
+                        "AndStatement",
+                        Map.of(
+                                "Statements",
+                                List.of(
+                                        Match.objectLike(mcpEndpointOnly),
+                                        Match.objectLike(noAuthorizationHeader),
+                                        Match.objectLike(toolCallOrOversizedBody)))));
+        Map<String, Object> rule = Map.of(
+                "Name",
+                "McpAnonymousToolCallRateLimitRule",
+                "Action",
+                Match.objectLike(Map.of("Block", Match.anyValue())),
+                "Statement",
+                Map.of("RateBasedStatement", rateStatement));
         template.hasResourceProperties(
                 "AWS::WAFv2::WebACL",
                 Match.objectLike(Map.of("Rules", Match.arrayWith(List.of(Match.objectLike(rule))))));
