@@ -150,6 +150,27 @@ describe("the hosted MCP endpoint without a token", () => {
     expect(JSON.parse(result.body)).toEqual({ jsonrpc: "2.0", id: 3, result: {} });
   });
 
+  it("answers a client of a newer protocol with a plain 400, so it goes on with initialize and not with a sign-in", async () => {
+    const discover = anonymousPost({ jsonrpc: "2.0", id: 1, method: "server/discover", params: {} });
+    discover.headers["mcp-protocol-version"] = "2026-07-28";
+    const result = await ingestHandler(discover);
+    expect(result.statusCode).toBe(400);
+    expect(Object.keys(result.headers).map((header) => header.toLowerCase())).not.toContain("www-authenticate");
+    // These codes tell the client that the server speaks the newer protocol, and it then never sends initialize.
+    expect([-32020, -32021, -32022]).not.toContain(JSON.parse(result.body).error.code);
+  });
+
+  it("lists the resources, and says that it has no prompts, to a client that connects with no token", async () => {
+    const answer = async (method) => {
+      const result = await ingestHandler(anonymousPost({ jsonrpc: "2.0", id: 4, method, params: {} }));
+      expect(result.statusCode).toBe(200);
+      return JSON.parse(result.body);
+    };
+    expect((await answer("resources/list")).result.resources.map(({ name }) => name)).toEqual(["vat-review-card"]);
+    expect((await answer("resources/templates/list")).result.resourceTemplates).toEqual([]);
+    expect((await answer("prompts/list")).error.code).toBe(-32601);
+  });
+
   it("refuses a tools/call with 401 and the challenge that starts sign-in, for every other hosted tool in every environment", async () => {
     const needSignIn = hostedToolNames("ci")
       .concat(hostedToolNames("prod"))

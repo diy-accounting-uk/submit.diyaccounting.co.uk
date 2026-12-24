@@ -57,11 +57,21 @@ const RESTORED_BOOK_CACHE_LIMIT = 8;
 const SESSION_HEADER = "Mcp-Session-Id";
 const BEARER_SCOPE = OAUTH_SCOPES.join(" ");
 
-// The methods a caller with no Authorization header may send: the handshake, a ping and the tool
-// list, and beside them a tools/call of a tool in ANONYMOUS_TOOL_NAMES. A catalogue reads the tools
+// The methods a caller with no Authorization header may send: the handshake, a ping and the lists,
+// and beside them a tools/call of a tool in ANONYMOUS_TOOL_NAMES. A catalogue reads the tools
 // before any sign-in, and a client starts sign-in at the 401 of its first call of any other tool. The
-// answers hold nothing of an account.
-const ANONYMOUS_METHODS = new Set(["initialize", "notifications/initialized", "ping", "tools/list"]);
+// answers hold nothing of an account. A client of protocol 2026-07-28 sends server/discover first: the
+// transport answers 400, and the client goes on with initialize. At a 401 it asks for a sign-in instead.
+const ANONYMOUS_METHODS = new Set([
+  "server/discover",
+  "initialize",
+  "notifications/initialized",
+  "ping",
+  "tools/list",
+  "resources/list",
+  "resources/templates/list",
+  "prompts/list",
+]);
 
 // The tools an anonymous request may call read no account. These refuse anyway, so an account tool
 // that ran on that path would fail before it called any API.

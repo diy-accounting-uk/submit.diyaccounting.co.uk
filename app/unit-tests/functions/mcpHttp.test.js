@@ -232,6 +232,9 @@ describe("mcpHttp ingestHandler", () => {
     ["notifications/initialized", INITIALIZED],
     ["ping", PING],
     ["tools/list", TOOLS_LIST],
+    ["resources/list", { jsonrpc: "2.0", id: 5, method: "resources/list" }],
+    ["prompts/list", { jsonrpc: "2.0", id: 7, method: "prompts/list" }],
+    ["server/discover", { jsonrpc: "2.0", id: 10, method: "server/discover" }],
   ])("answers %s with no token, without a stored session and without reading an account", async (_name, body) => {
     const result = await ingestHandler(mcpEvent({ headers: NO_TOKEN, body }));
     expect(result.statusCode).toBe(200);
@@ -265,9 +268,7 @@ describe("mcpHttp ingestHandler", () => {
   });
 
   it.each([
-    ["resources/list", { jsonrpc: "2.0", id: 5, method: "resources/list" }],
     ["resources/read", { jsonrpc: "2.0", id: 6, method: "resources/read", params: { uri: "ui://widget/vat-review-card.html" } }],
-    ["prompts/list", { jsonrpc: "2.0", id: 7, method: "prompts/list" }],
     ["a batch that hides a tools/call behind a tools/list", [TOOLS_LIST, TOOLS_CALL]],
     ["a batch of tools/list alone", [TOOLS_LIST]],
     ["a batch of a call that needs no sign-in", [ANONYMOUS_CALL]],
