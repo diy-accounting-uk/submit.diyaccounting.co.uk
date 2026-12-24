@@ -39150,3 +39150,7 @@ cy = '''Mae cyfrif {account} y llyfr DIYA-GL hwn yn gyfrif masnach â marc eiddo
 [strings."itsa.property-mark-many"]
 hash = "bc6a5fb34c46"
 cy = '''Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc eiddo, felly byddai eu llinellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.'''
+
+[strings."records.change-properties"]
+hash = "4b6afb4e91c5"
+cy = '''Y rhestr o eiddo wedi’i newid gan gynorthwyydd'''

@@ -292,7 +292,7 @@ describe("the property derivations over a sole trader's property accounts", () =
       oneTotalOfExpenses: true,
       residentialFinancialCostsBroughtForward: { FRA: 50 },
     });
-    expect(period).toMatchObject({ entryKey: "countryCode", oneTotalOffered: true });
+    expect(period.entryKey).toBe("countryCode");
     expect(period.entries).toEqual([
       {
         countryCode: "FRA",

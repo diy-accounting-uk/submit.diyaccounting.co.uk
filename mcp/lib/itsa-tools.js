@@ -274,8 +274,8 @@ export const ITSA_TOOLS = {
       "One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts " +
       "(rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, " +
       "both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each " +
-      "country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotalOffered, whether the year's " +
-      "income is low enough to send one total of expenses; the slots the book did not fill; what is left to the page; and the " +
+      "country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the year's " +
+      "income is low enough to send one total of expenses (offered); the slots the book did not fill; what is left to the page; and the " +
       "lines behind each figure. Each line names its property, and the book lists each property with its country. A warning " +
       "names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.",
     inputSchema: {

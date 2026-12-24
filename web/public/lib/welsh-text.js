@@ -4961,6 +4961,7 @@ window.WELSH_TEXT = {
   "records.change-import": "Wedi’i uwchlwytho ar y dudalen hon",
   "records.change-new": "Wedi’i ddechrau gan gynorthwyydd",
   "records.change-partners": "Y partneriaid neu eu cyfrannau elw wedi’u newid gan gynorthwyydd",
+  "records.change-properties": "Y rhestr o eiddo wedi’i newid gan gynorthwyydd",
   "records.change-register": "Wedi’i ddechrau o gofrestr Tŷ’r Cwmnïau gan gynorthwyydd",
   "records.change-roll": "Y flwyddyn nesaf wedi’i dechrau gan gynorthwyydd",
   "records.change-saved": "Wedi’i gadw",

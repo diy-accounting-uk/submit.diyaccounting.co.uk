@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
 import { createSession, openBook, saveBook } from "../lib/book-tools.js";
+import { HOSTED_PROPERTY_TOOL_NAMES } from "../lib/hosted-property-tools.js";
 import { HOSTED_OVERRIDES, HOSTED_TOOL_NAMES, REVIEWER_GROUP, hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
 import { ITSA_TOOLS } from "../lib/itsa-tools.js";
@@ -35,6 +36,7 @@ describe("the hosted tool set", () => {
         ...HOSTED_DOCUMENT_TOOL_NAMES,
         ...HOSTED_BANK_LINES_TOOL_NAMES,
         ...HOSTED_TUTORIAL_TOOL_NAMES,
+        ...HOSTED_PROPERTY_TOOL_NAMES,
         "open_book_link",
         "month_end_status",
         "pack",
@@ -48,6 +50,7 @@ describe("the hosted tool set", () => {
         "derive_company_tax_return",
         "derive_itsa_annual_submission",
         "open_book",
+        ...HOSTED_PROPERTY_TOOL_NAMES,
         "open_book_link",
         "month_end_status",
         "pack",

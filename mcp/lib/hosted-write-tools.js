@@ -40,9 +40,9 @@ export const LINE_SCHEMA = JSON.parse(
 
 export const DOWNLOAD_FORMATS = ["xlsx", "zip", "diya-gl-zip", "json"];
 
-// Who reads a statement in through the hosted connector and the route, as the book's history names them.
-const STATEMENT_IMPORT_AUTHOR = "DIY Accounting Submit MCP";
-const STATEMENT_IMPORT_VIA = "hosted-mcp";
+// Who makes a change that the connector records itself, and the route, as the book's history names them.
+export const CONNECTOR_AUTHOR = "DIY Accounting Submit MCP";
+export const CONNECTOR_VIA = "hosted-mcp";
 
 export const STALE_BOOK_MESSAGE =
   "The DIYA-GL book changed in your account since it was opened. Open it again with open_book and make the change again.";
@@ -121,12 +121,16 @@ function versionList(metadata) {
 }
 
 // Applies named edits through the published edit_lines handler, saves the result as the book's next
-// version under the tool's name, and answers the summary, the version and the figures that moved.
-async function applyEdits(session, tool, edits) {
+// version under the tool's name, and answers the summary, the version and the figures that moved. further, when
+// given, takes the edited book and lines before the save, and refuses them or answers a further change of them.
+export async function applyEdits(session, tool, edits, further) {
   const { bookId, clientId } = requireCloudBook(session);
-  const edited = DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, book: session.book, lines: session.lines });
-  const candidate = candidateSession(session, edited.book, edited.lines);
-  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: edits.length } });
+  const start = { book: session.book, lines: session.lines };
+  const edited =
+    edits.length > 0 ? DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start }) : { ...start, movedFigures: [] };
+  const { book, lines } = further ? further(edited) : edited;
+  const candidate = candidateSession(session, book, lines);
+  const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: Math.max(edits.length, 1) } });
   adopt(session, candidate);
   return { ...(await summaryOf(session, saved.version)), previousVersion: saved.version - 1, movedFigures: edited.movedFigures };
 }
@@ -202,6 +206,14 @@ export function nextEntryNumber(lines = []) {
   return `TXN-${String(highest + 1).padStart(width, "0")}`;
 }
 
+/** Adds one line, in the format's own field names, to a journal of the open book; further is applyEdits' own. */
+export async function addLine(session, { journal, edit, tool }, fields, further) {
+  const line = { ...fields, sourceJournalID: journal };
+  line.entryNumber ||= nextEntryNumber(session.lines);
+  const answer = await applyEdits(session, tool, [{ edit, params: { line } }], further);
+  return { entryNumber: line.entryNumber, ...answer };
+}
+
 // A tool that adds one line to a journal of the open book. A line the caller gives no entry number takes the
 // next free one, so change_line, remove_line and reverse_entry can find it; the answer names the number.
 function addLineTool({ journal, edit, tool, title, description, required = LINE_REQUIRED, leaveOut }) {
@@ -210,16 +222,11 @@ function addLineTool({ journal, edit, tool, title, description, required = LINE_
     annotations: CHANGES_OUTSIDE_UNDOABLE,
     description: `${description} A line given no entryNumber takes the next free one, which the answer names.`,
     inputSchema: lineInputSchema({ required, leaveOut }),
-    handler: async (session, fields = {}) => {
-      const line = { ...lineOfInput(fields), sourceJournalID: journal };
-      line.entryNumber ||= nextEntryNumber(session.lines);
-      const answer = await applyEdits(session, tool, [{ edit, params: { line } }]);
-      return { entryNumber: line.entryNumber, ...answer };
-    },
+    handler: (session, fields = {}) => addLine(session, { journal, edit, tool }, lineOfInput(fields)),
   };
 }
 
-const SAVED_AS_NEXT_VERSION =
+export const SAVED_AS_NEXT_VERSION =
   "It saves the DIYA-GL book in the person's DIY Accounting Submit account as its next version and answers the book's " +
   "summary, the version and the figures that moved; undo_book_change takes the change back. A refused change saves " +
   "nothing. It does not file anything.";
@@ -241,11 +248,12 @@ const LINE_CHANGES = [
   { field: "documentReference", edit: "setLineReference", params: ({ documentReference }) => ({ documentReference }) },
 ];
 
-async function changeLine(session, fields = {}) {
+/** Changes one line of the open book. further is applyEdits' own, and stands alone when no field of LINE_CHANGES is given. */
+export async function changeLine(session, fields = {}, further) {
   const { entryNumber } = fields;
   if (!entryNumber) throw new Error("change_line requires entryNumber");
   const chosen = LINE_CHANGES.filter(({ field }) => fields[field] !== undefined);
-  if (chosen.length === 0) {
+  if (chosen.length === 0 && !further) {
     throw new Error(`change_line needs at least one field to change: ${LINE_CHANGES.map(({ field }) => field).join(", ")}`);
   }
   if (fields.quantity && !fields.unit) throw new Error("change_line needs unit with a quantity above nil");
@@ -253,6 +261,7 @@ async function changeLine(session, fields = {}) {
     session,
     "change_line",
     chosen.map(({ edit, params }) => ({ edit, params: { entryNumber, ...params(fields) } })),
+    further,
   );
 }
 
@@ -451,7 +460,7 @@ const LINE_EDIT_TOOLS = {
       quantityDescription: z.string().optional().describe("What the quantity measures; miles take the book's own words"),
       documentReference: z.string().optional().describe("The new invoice or receipt number"),
     },
-    handler: changeLine,
+    handler: (session, fields) => changeLine(session, fields),
   },
   remove_line: editTool({
     edit: "removeLine",
@@ -764,8 +773,8 @@ async function importStatementHosted(session, params = {}) {
     before: { book: session.book, lines: session.lines },
     after: { book: imported.book, lines: nextLines },
     op: "importStatement",
-    by: STATEMENT_IMPORT_AUTHOR,
-    via: STATEMENT_IMPORT_VIA,
+    by: CONNECTOR_AUTHOR,
+    via: CONNECTOR_VIA,
     tool: "import_statement",
   });
   const candidate = candidateSession(session, recorded.book, recorded.lines);

@@ -74,6 +74,8 @@ export function changeText(change) {
       return siteText("records.change-company", "The company's dividend or registers changed by an assistant");
     case "set_partners":
       return siteText("records.change-partners", "The partners or their profit shares changed by an assistant");
+    case "set_properties":
+      return siteText("records.change-properties", "The list of properties changed by an assistant");
     case "set_statement_balance":
       return siteText("records.change-statement", "A bank statement balance recorded by an assistant");
     case "import_statement":
