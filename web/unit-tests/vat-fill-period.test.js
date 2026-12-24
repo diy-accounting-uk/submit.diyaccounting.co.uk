@@ -70,6 +70,37 @@ const bundle = {
 };
 const fill = (name, fields) => fillVat({ bundle, source: sources[name], fileName: `${name}.zip` }, formHolding(fields));
 
+// The quarters that run over the start and the end of the books' accounting year, with the days that the books do not hold.
+const OVER_A_YEAR_END = [
+  ["2025-02-01", "2025-04-30", "2025-02-01", "2025-03-31"],
+  ["2025-03-01", "2025-05-31", "2025-03-01", "2025-03-31"],
+  ["2026-02-01", "2026-04-30", "2026-04-01", "2026-04-30"],
+  ["2026-03-01", "2026-05-31", "2026-04-01", "2026-05-31"],
+];
+
+test.each(OVER_A_YEAR_END)("a quarter from %s to %s fills once the person says that %s to %s held nothing", async (...days) => {
+  const [periodStart, periodEnd, from, to] = days;
+  const fields = { periodStart, periodEnd };
+  const page = formHolding(fields);
+  const file = { bundle, source: sources["brickwork-pro-ltd-vat"], fileName: "book.zip" };
+  const refused = await fillVat(file, page).catch((error) => error);
+  expect(refused).toBeInstanceOf(Refusal);
+  expect(refused.question).toMatchObject({ kind: "days", notCovered: [{ from, to, lines: 0 }], period: { periodStart, periodEnd } });
+  expect(fields).toEqual({ periodStart, periodEnd });
+
+  const answers = { periodStart, periodEnd, nothingOnDays: true };
+  const { fillSource } = await fillVat({ ...file, answers }, page);
+  expect(fillSource).toMatchObject({ periodStart, periodEnd, nothingOn: [{ from, to }] });
+  const errors = [];
+  expect(validatedVatFillSource(fillSource, errors, { periodStart, periodEnd })).not.toBeNull();
+  expect(errors).toEqual([]);
+
+  const ofAnotherPeriod = { ...answers, periodEnd: "2025-06-30" };
+  await expect(fillVat({ ...file, answers: ofAnotherPeriod }, formHolding({ periodStart, periodEnd }))).rejects.toThrow(
+    /Nothing filled yet/,
+  );
+});
+
 describe.each(BOOKS)("the period of a fill from %s", (name) => {
   test("is the form's for each quarter that ends on a month end, with the start given or left to the book", async () => {
     for (const [periodStart, periodEnd] of QUARTERS) {
