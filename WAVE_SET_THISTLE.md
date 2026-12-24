@@ -13,6 +13,8 @@
 
 > "I recommend A to H" - agreed, just board tasks for this for now, I want solstice to land before widening scope (operator, 2026-12-23, on the Accounting tasks)
 
+> also yes to  shall I add AL198, CT54, CT53 and NMK26 to thistle (operator, 2026-12-24)
+
 The operator's answer on property income (2026-12-23): "Yes, add the four (Recommended)". PRA1, PRA2, PRA3 and PRA6 of `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_GL_PROPERTY_ACCOUNTS.md` join the set, with that plan's recommended decisions.
 
 ## Status
@@ -27,15 +29,15 @@ Estimate: about 24 hours from the start to Submit on prod. The basis is solstice
 
 ## The set
 
-35 tasks to do; AFJ1, the 36th, is done. The briefs are in the plans. JNL1, JNL2 and JNL5 to JNL15 stay in `PLAN_PRODUCT_JOURNAL_CODES.md`.
+39 tasks to do; AFJ1 is done. The briefs are in the plans; AL198, CT54 and CT53 have theirs on `NEXT.md`, and NMK26 in `PLAN_PRODUCT_USABILITY.md`. JNL1, JNL2 and JNL5 to JNL15 stay in `PLAN_PRODUCT_JOURNAL_CODES.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
 | spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3, ACW7, ACW1, ACW2, ACW3 (8) | NMK10, NMK13, ACW11, AFJ2 |
-| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, ACW4, ACW5, ACW8 to ACW12, AFJ2, AMT1 to AMT6 (22) | none |
+| submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, ACW4, ACW5, ACW8 to ACW12, AFJ2, AMT1 to AMT6, AL198, CT53, CT54, NMK26 (26) | none |
 | After the deploy | NMK14, AMT7, AFJ3, AFJ4, AFJ5 (5) | none |
 
-Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan), NMK26 of `PLAN_PRODUCT_USABILITY.md` (it can start when NMK11 lands), and the follow-ups of the storage proposal (D7, D11). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry.
+Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan), and the follow-ups of the storage proposal (D7, D11). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry.
 
 ## The pages ask Submit what it takes
 
@@ -48,7 +50,7 @@ Spreadsheets is on prod some hours before Submit, and Submit on prod then has no
 
 ## Facts for the briefs
 
-- **AFJ1 is done** (2026-12-24, ahead of the set). AFJ2 waits for the operator's answer to its question Q1 (a locked copy of the book for 24 hours). With option B or C, AFJ2's file list changes before W4. ACW4's public file gets one more field, `handoffMaxCharacters`. Income Tax is not in AFJ2: it is AFJ6, after Income Tax filing is listed on prod.
+- **AFJ1 is done** (2026-12-24, ahead of the set), and anvil revises it: Submit holds no copy of a book (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat goes in the link's `#book=` part, which diya-gl.co.uk reads now, and the review card's button opens it. AFJ2's file list gets shorter with the revision, and has no new table. Income Tax is not in AFJ2: it is AFJ6, after Income Tax filing is listed on prod.
 - `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. The plans' line numbers date from before solstice: "Where the briefs' lines are now" has the current ones.
 - **One long code, one meaning, for property too.** JNL3's tables cover PRA1's accounts. Their long codes take the prefix `uk-property-` or `foreign-property-` and the account's name, such as `uk-property-repairs-and-maintenance`.
 - PRA1 changes the v4 schemas, and JNL3 makes the v5 schemas from them. PRA1 is therefore first, in the same batch.
@@ -121,6 +123,7 @@ State: pending.
 | tools | AMT1, AMT2, AMT4, then AMT3 | Opus | `app/functions/companies-house/companiesHousePublicDeadlinesGet.js` and its new service, `app/services/companiesHouseLookupLimit.js`, `mcp/lib/submit-tools.js`, `hosted-tools.js`, `server.js`, `app/functions/mcp/mcpHttp.js`, `McpStack.java`, the tax-source files and their module |
 | edge | AMT5 | Sonnet | `EdgeStack.java`, `EdgeStackTest.java` |
 | billing | ACW9 | Opus | `app/functions/billing/`, `web/public/bundles.page.js` |
+| ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
 State: pending.
@@ -133,7 +136,7 @@ State: pending.
 | forms | ACW4, with the file that the pages ask | Opus | `widgets/handoff-arrival.js`, `widgets/books-import.js`, the accounts and Company Tax Return pages of `companies-house/`, `lib/book-store.js`, `lib/company-books.js`, `bundles.page.js`, the new file and its builder |
 | places | ACW8 | Opus | `accounting.page.js`, `accounting/index.html`, `css/accounting.css`, `lib/book-places.js`, `lib/account-save.js` (both new) |
 
-ACW8 reads what ACW7 writes, through `/accounting/autosave.js`, which the DIYA-GL site serves. State: pending.
+`forms` starts after `ct-wait` lands, because both change the Company Tax Return page. ACW8 reads what ACW7 writes, through `/accounting/autosave.js`, which the DIYA-GL site serves. State: pending.
 
 **W3** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -148,8 +151,9 @@ income-tax is a chain of agents on one branch. NMK15's private half, the questio
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| journey | AFJ2's Submit half: the held copy and the connector, then the form | Opus | the 22 files of "AFJ2's file list" in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md`; the table is in the environment stack, which deploys before the application |
+| journey | AFJ2's Submit half: the connector, then the form | Opus | the Submit half of "AFJ2's file list" in `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` |
 | copies | ACW12 | Opus | `lib/account-save.js`, `accounting.page.js`, the behaviour tests of the storage journey |
+| check-page | NMK26 | Sonnet | the period, amend and annual pages of `web/public/hmrc/itsa/`, `css/check-your-answers.css` |
 
 State: pending.
 
@@ -157,7 +161,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | the guide and site screenshots of the changed pages, and the 386 guide pictures of 52 other videos that show the old menu (listed in bugle's 1ed90f166); `visual-review` of the list, Bundles, the filled accounts forms and the Income Tax forms, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
+| look | the Company Tax Return page's wait and the Income Tax check page; the guide and site screenshots of the changed pages, and the 386 guide pictures of 52 other videos that show the old menu (listed in bugle's 1ed90f166); `visual-review` of the list, Bundles, the filled accounts forms and the Income Tax forms, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
 State: pending.
 
