@@ -10,6 +10,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vit
 
 import { createSession, openBook } from "../lib/book-tools.js";
 import { annualFieldSlotsForTaxYear, quarterlyFieldSlots } from "@diy-accounting-uk/diya-gl/dist/app/lib/derivations/itsa.js";
+import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
 import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 
 import {
@@ -19,6 +20,7 @@ import {
   deriveUkPropertyPeriod,
   submitItsaAnnualSubmission,
   submitItsaQuarterlyUpdate,
+  ITSA_TOOLS,
 } from "../lib/itsa-tools.js";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/", import.meta.url));
@@ -239,6 +241,88 @@ describe("the UK property derivations", () => {
   test("both refuse when no book is loaded", async () => {
     await expect(deriveUkPropertyPeriod(createSession(), {})).rejects.toThrow(/No book is loaded/);
     await expect(deriveUkPropertyAnnual(createSession(), {})).rejects.toThrow(/No book is loaded/);
+  });
+});
+
+describe("the property derivations over a sole trader's property accounts", () => {
+  const JOINT = { propertyRef: "MILL", name: "2 Mill Lane", location: "uk", jointlyLet: true, expensesAtYearEnd: true, share: 0.5 };
+  const NICE = { propertyRef: "NICE", name: "Rue Verdi, Nice", location: "foreign", countryCode: "FRA" };
+  const QUARTER = { periodStartDate: "2025-04-06", periodEndDate: "2025-07-05" };
+  const line = (entryNumber, sourceJournalID, accountMainID, amount, propertyRef) => ({
+    entryNumber,
+    sourceJournalID,
+    postingDate: "2025-05-12",
+    accountMainID,
+    amount,
+    ...(propertyRef ? { "diya-gl:propertyRef": propertyRef } : {}),
+  });
+
+  function sessionWith(property, lines, properties) {
+    const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: "2026-04-05", property });
+    if (properties) book["diya-gl:properties"] = properties;
+    return Object.assign(createSession(), { book, lines });
+  }
+
+  test("a UK period gives the rent-a-room rents, the lines held to the year end and whether one total may be sent", async () => {
+    const lines = [
+      line("S-1", "sales", "4100", 900),
+      line("S-2", "sales", "4105", 300),
+      line("P-1", "purchases", "6501", 120),
+      line("P-2", "purchases", "6501", 80, "MILL"),
+    ];
+    const answer = await deriveUkPropertyPeriod(sessionWith(["uk"], lines, [JOINT]), {
+      ...QUARTER,
+      residentialFinancialCostsCarriedForward: 50,
+    });
+    expect(answer.income).toEqual({ periodAmount: 900, rentARoom: { rentsReceived: 300 } });
+    expect(answer.expenses).toEqual({ repairsAndMaintenance: 120, residentialFinancialCostsCarriedForward: 50 });
+    expect(answer.heldToYearEnd.map(({ entryNumber }) => entryNumber)).toEqual(["P-2"]);
+    expect(answer.oneTotal).toEqual({ offered: true, incomeForYear: 1200, incomeLimit: 90000 });
+  });
+
+  test("a foreign period and year give an entry for each country", async () => {
+    const lines = [
+      line("S-1", "sales", "4150", 700, "NICE"),
+      line("P-1", "purchases", "6551", 80, "NICE"),
+      line("P-2", "purchases", "6560", 210, "NICE"),
+    ];
+    const session = sessionWith(["foreign"], lines, [NICE]);
+    const period = await ITSA_TOOLS.derive_foreign_property_period.handler(session, {
+      ...QUARTER,
+      oneTotalOfExpenses: true,
+      residentialFinancialCostsBroughtForward: { FRA: 50 },
+    });
+    expect(period).toMatchObject({ entryKey: "countryCode", oneTotalOffered: true });
+    expect(period.entries).toEqual([
+      {
+        countryCode: "FRA",
+        income: { rentIncome: { rentAmount: 700 } },
+        expenses: { consolidatedExpenses: 80, broughtFwdResidentialFinancialCost: 50 },
+      },
+    ]);
+    const year = await ITSA_TOOLS.derive_foreign_property_annual.handler(session, { taxYear: "2025-26" });
+    expect(year.entries).toEqual([{ countryCode: "FRA", allowances: { costOfReplacingDomesticItems: 210 } }]);
+  });
+
+  test.each([
+    ["uk", "diya-gl:ukPropertyField", "income.periodAmount", "4100 to 4107"],
+    ["foreign", "diya-gl:foreignPropertyField", "income.rentIncome.rentAmount", "4150 to 4154"],
+  ])("a %s property mark on a trade account is refused with what the person does", async (location, mark, field, accounts) => {
+    const session = sessionWith([location], []);
+    session.book.accounts.sales["4000"][mark] = field;
+    for (const [suffix, params] of [
+      ["period", QUARTER],
+      ["annual", { taxYear: "2025-26" }],
+    ]) {
+      const asked = ITSA_TOOLS[`derive_${location}_property_${suffix}`].handler(session, params);
+      await expect(asked).rejects.toThrow(/^Account 4000 of this DIYA-GL book is a trade account with a property mark/);
+      await expect(ITSA_TOOLS[`derive_${location}_property_${suffix}`].handler(session, params)).rejects.toThrow(accounts);
+    }
+  });
+
+  test("the foreign tools refuse when no book is loaded", async () => {
+    for (const name of ["derive_foreign_property_period", "derive_foreign_property_annual"])
+      await expect(ITSA_TOOLS[name].handler(createSession(), {})).rejects.toThrow(/No book is loaded/);
   });
 });
 

@@ -51,6 +51,7 @@ describe("books-bundle.js", () => {
       "ltdTaxData",
       "mapIxbrlAccounts",
       "microEntityAccountsFromBook",
+      "propertyMarkRefusal",
       "readBookSource",
       "readBookSources",
       "readWorkbookCells",

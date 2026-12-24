@@ -622,8 +622,18 @@ export async function saveNewBook(session, book, lines, { clientId, change }) {
   return summaryOf(session, saved.version);
 }
 
-async function newBook(session, { product, businessName, yearEnd, vatRegistered, clientId } = {}) {
-  const started = await DIYA_GL_TOOLS.new_book.handler({ book: null, lines: null }, { product, businessName, yearEnd, vatRegistered });
+async function newBook(session, { product, businessName, yearEnd, vatRegistered, property = [], clientId } = {}) {
+  if (product === "ltd" && property.length > 0) {
+    throw new Error(
+      "A Company DIYA-GL book takes no property accounts: they feed a person's own Income Tax return, and the rents of a company " +
+        "go on its Company Tax Return. If the person lets the property in their own name, start a bst, taxi or se book with " +
+        "property. If the company lets it, start the ltd book without property.",
+    );
+  }
+  const started = await DIYA_GL_TOOLS.new_book.handler(
+    { book: null, lines: null },
+    { product, businessName, yearEnd, vatRegistered, property },
+  );
   return saveNewBook(session, started.book, started.lines, { clientId, change: { tool: "new_book" } });
 }
 
@@ -815,7 +825,9 @@ export const HOSTED_WRITE_OVERRIDES = {
     description:
       "Starts an empty DIYA-GL book for a new business (the product's starting accounts, the twelve months to the year " +
       "end and that year's tax rates) and saves it in the person's DIY Accounting Submit account as a new book, which " +
-      "becomes the open one. Use this when the person starts keeping their records for a new business. It changes no " +
+      "becomes the open one. Use this when the person starts keeping their records for a new business. Ask a sole trader " +
+      "whether they let property, in the UK or abroad, and give property: the book then has the accounts for the rents and " +
+      "the property costs, apart from the trade. It changes no " +
       "other DIYA-GL book and does not file anything.",
     inputSchema: {
       product: z
@@ -824,6 +836,10 @@ export const HOSTED_WRITE_OVERRIDES = {
       businessName: z.string().describe("The business or company name"),
       yearEnd: z.string().describe("The last day of the first accounting year, YYYY-MM-DD"),
       vatRegistered: z.boolean().optional().describe("se and ltd only: the business is VAT registered"),
+      property: z
+        .array(z.enum(["uk", "foreign"]))
+        .optional()
+        .describe("bst, taxi and se only: the property that the person lets, uk, foreign or both; left out when they let none"),
       clientId: clientIdSchema,
     },
     handler: newBook,

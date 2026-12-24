@@ -24,6 +24,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve as resolvePath } from "node:path";
 
 import {
+  deriveForeignPropertyAnnual as deriveForeignPropertyAnnualFromBook,
+  deriveForeignPropertyPeriod as deriveForeignPropertyPeriodFromBook,
   deriveItsaAnnualSubmission as deriveAnnualFromBook,
   deriveItsaQuarterlyUpdate as deriveQuarterlyFromBook,
   deriveUkPropertyAnnual as deriveUkPropertyAnnualFromBook,
@@ -32,6 +34,7 @@ import {
 import { QUARTERLY_PERIOD_TYPES } from "@diy-accounting-uk/diya-gl/dist/app/lib/derivations/itsa.js";
 import { z } from "zod";
 
+import { propertyMarkRefusal } from "../../app/services/propertyMarks.js";
 import { callSubmitApi, hmrcGrantFor, HMRC_ACCOUNTS, refuseLiveFilingFromSample, requireField } from "./submit-tools.js";
 import { CHANGES_OUTSIDE, READS } from "./tool-annotations.js";
 
@@ -76,24 +79,55 @@ export async function deriveItsaAnnualSubmission(session, { taxYear, path } = {}
   return answer;
 }
 
-/**
- * derive_uk_property_period: one period's rental income and expenses from the loaded landlord book.
- * @param {Object} session
- * @param {{periodStartDate: string, periodEndDate: string}} params
- */
-export async function deriveUkPropertyPeriod(session, params = {}) {
+// The figures of the loaded book's property accounts, or what the person does when a trade account has their mark.
+function fromPropertyAccounts(session, location, derive, params) {
   requireLoaded(session);
-  return deriveUkPropertyPeriodFromBook(session.book, session.lines, params);
+  try {
+    return derive(session.book, session.lines, params);
+  } catch (error) {
+    const refusal = propertyMarkRefusal(error, session.book, location);
+    if (!refusal) throw error;
+    throw new Error(`${refusal} Where the connector lists new_book, it starts one when it is given property.`, { cause: error });
+  }
 }
 
 /**
- * derive_uk_property_annual: the year's adjustments and allowances from the loaded landlord book.
+ * derive_uk_property_period: one period's rental income and expenses from the property accounts of the loaded book.
+ * @param {Object} session
+ * @param {{periodStartDate: string, periodEndDate: string, residentialFinancialCostsCarriedForward?: number}} params
+ */
+export async function deriveUkPropertyPeriod(session, params = {}) {
+  return fromPropertyAccounts(session, "uk", deriveUkPropertyPeriodFromBook, params);
+}
+
+/**
+ * derive_uk_property_annual: the year's adjustments and allowances from the property accounts of the loaded book.
  * @param {Object} session
  * @param {{taxYear: string}} params
  */
 export async function deriveUkPropertyAnnual(session, params = {}) {
-  requireLoaded(session);
-  return deriveUkPropertyAnnualFromBook(session.book, session.lines, params);
+  return fromPropertyAccounts(session, "uk", deriveUkPropertyAnnualFromBook, params);
+}
+
+/**
+ * derive_foreign_property_period: one period's income and expenses for each country or property abroad, from the
+ * foreign property accounts of the loaded book.
+ * @param {Object} session
+ * @param {{periodStartDate: string, periodEndDate: string, oneTotalOfExpenses?: boolean,
+ *   residentialFinancialCostsBroughtForward?: Object<string, number>}} params
+ */
+export async function deriveForeignPropertyPeriod(session, params = {}) {
+  return fromPropertyAccounts(session, "foreign", deriveForeignPropertyPeriodFromBook, params);
+}
+
+/**
+ * derive_foreign_property_annual: the year's allowances for each country or property abroad, from the foreign property
+ * accounts of the loaded book.
+ * @param {Object} session
+ * @param {{taxYear: string}} params
+ */
+export async function deriveForeignPropertyAnnual(session, params = {}) {
+  return fromPropertyAccounts(session, "foreign", deriveForeignPropertyAnnualFromBook, params);
 }
 
 const moneySection = z.record(z.string(), z.number());
@@ -203,13 +237,21 @@ export const ITSA_TOOLS = {
     title: "Derive a UK property period",
     annotations: READS,
     description:
-      "One period of HMRC's UK property income and expenses from the loaded landlord book whose chart names the property " +
-      "accounts: the period's own figures, both ends inclusive; a cumulative year's running total is the same call with the " +
-      "period starting on 6 April. Answers the income, the expenses, the slots the book did not fill and the postings behind " +
-      "each figure. Refuses a period carrying both consolidated and itemised expenses.",
+      "One period of HMRC's UK property income and expenses from the open DIYA-GL book's property accounts (rents on 4100 to " +
+      "4105, costs on 6500 to 6508; a sole trader's book started with property has them): the period's own figures, both ends " +
+      "inclusive; a cumulative year's running total is the same call with the period starting on 6 April. Answers the income, " +
+      "with the rents of rent a room apart as income.rentARoom.rentsReceived; the expenses; heldToYearEnd, the expense lines " +
+      "of a jointly let property that wait for the year's last update; oneTotal, whether the year's income is low enough to " +
+      "send one total of expenses (offered); the slots the book did not fill; and the lines behind each figure. Refuses one " +
+      "total of expenses beside any other expense but the residential finance costs. It does not change the book or file anything.",
     inputSchema: {
       periodStartDate: z.string().describe("The period's first day, YYYY-MM-DD"),
       periodEndDate: z.string().describe("The period's last day, YYYY-MM-DD"),
+      residentialFinancialCostsCarriedForward: z
+        .number()
+        .nonnegative()
+        .optional()
+        .describe("Last year's unused residential finance costs in pounds, which the person gives; the book does not hold them"),
     },
     handler: deriveUkPropertyPeriod,
   },
@@ -217,12 +259,53 @@ export const ITSA_TOOLS = {
     title: "Derive a UK property annual submission",
     annotations: READS,
     description:
-      "The year's adjustments and allowances for HMRC's UK property annual submission from the loaded landlord book whose " +
-      "chart names the property accounts. The elections and the landlord facts are left to the annual submission page and named in leftToPage.",
+      "The year's adjustments and allowances for HMRC's UK property annual submission from the open DIYA-GL book's property " +
+      "accounts (4106, 4107 and 6510 to 6512; a sole trader's book started with property has them). The elections and the facts about " +
+      "the landlord are left to the annual submission page and named in leftToPage. It does not change the book or file anything.",
     inputSchema: {
       taxYear: z.string().describe("The tax year, as 2025-26"),
     },
     handler: deriveUkPropertyAnnual,
+  },
+  derive_foreign_property_period: {
+    title: "Derive a foreign property period",
+    annotations: READS,
+    description:
+      "One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts " +
+      "(rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, " +
+      "both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each " +
+      "country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotalOffered, whether the year's " +
+      "income is low enough to send one total of expenses; the slots the book did not fill; what is left to the page; and the " +
+      "lines behind each figure. Each line names its property, and the book lists each property with its country. A warning " +
+      "names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.",
+    inputSchema: {
+      periodStartDate: z.string().describe("The period's first day, YYYY-MM-DD"),
+      periodEndDate: z.string().describe("The period's last day, YYYY-MM-DD"),
+      oneTotalOfExpenses: z
+        .boolean()
+        .optional()
+        .describe("true to add each entry's expenses up to one total, for foreign property income under £90,000 in the year"),
+      residentialFinancialCostsBroughtForward: z
+        .record(z.string(), z.number().nonnegative())
+        .optional()
+        .describe(
+          "Last year's unused residential finance costs in pounds, which the person gives: by country code (FRA) up to 2025-26, by HMRC property ID from 2026-27",
+        ),
+    },
+    handler: deriveForeignPropertyPeriod,
+  },
+  derive_foreign_property_annual: {
+    title: "Derive a foreign property annual submission",
+    annotations: READS,
+    description:
+      "The year's allowances for HMRC's foreign property annual submission from the open DIYA-GL book's account for replacing " +
+      "domestic items (6560; a sole trader's book started with foreign property has it), for each country up to 2025-26 and for each property " +
+      "from 2026-27. The elections and the other figures that the book does not hold are left to the annual submission page and " +
+      "named in leftToPage. It does not change the book or file anything.",
+    inputSchema: {
+      taxYear: z.string().describe("The tax year, as 2025-26"),
+    },
+    handler: deriveForeignPropertyAnnual,
   },
   submit_itsa_quarterly_update: {
     title: "Submit an ITSA quarterly update",

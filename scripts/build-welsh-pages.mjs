@@ -505,7 +505,7 @@ export function siteScriptPaths(dir = PUBLIC_DIR, prefix = "") {
 }
 
 // The modules under app/ whose words the pages have through the books bundle.
-const SHARED_SCRIPTS = ["../../app/services/vatFlatRate.js"];
+const SHARED_SCRIPTS = ["../../app/services/propertyMarks.js", "../../app/services/vatFlatRate.js"];
 
 const SITE_TEXT_PATTERN = /\bsiteText\(\s*"([a-z0-9][a-z0-9.-]*)"\s*,\s*"((?:[^"\\\n]|\\.)*)"/g;
 

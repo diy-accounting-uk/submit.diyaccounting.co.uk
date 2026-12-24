@@ -4464,6 +4464,8 @@ window.WELSH_TEXT = {
   "itsa.no-receipt-adjustment":
     "Nid oes derbynneb ar gyfer addasiad. Mae CThEF yn cymryd un addasiad i grynodeb ac yn gwrthod ail un, felly gallwch ei anfon eto.",
   "itsa.no-receipt-request": "Nid yw’r cais hwn yn ffeilio dim, felly gallwch ei wneud eto.",
+  "itsa.nothing-filled": "Ni lenwyd dim.",
+  "itsa.nothing-imported": "Ni fewnforiwyd dim.",
   "itsa.open-obligations-warning":
     "Mae {count} rhwymedigaeth chwarterol ar gyfer y busnes hwn yn dal i fod yn agored. Cyflwynwch bob diweddariad chwarterol ar gyfer y flwyddyn cyn gofyn am y crynodeb diwedd blwyddyn.",
   "itsa.other-details": "Manylion eraill",
@@ -4491,6 +4493,14 @@ window.WELSH_TEXT = {
   "itsa.periods-retrieved": "Mae’r crynodebau o gyfnodau wedi’u hadalw.",
   "itsa.periods-retrieving": "Wrthi’n adalw’r crynodebau o gyfnodau...",
   "itsa.profit-after-losses": "Elw trethadwy ar ôl didynnu colledion",
+  "itsa.property-mark-many":
+    "Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc eiddo, felly byddai eu llinellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.",
+  "itsa.property-mark-one":
+    "Mae cyfrif {account} y llyfr DIYA-GL hwn yn gyfrif masnach â marc eiddo, felly byddai ei linellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.",
+  "itsa.property-mark-post-foreign":
+    "Rhowch y rhenti tramor ar gyfrifon 4150 i 4154 a’u costau ar gyfrifon 6550 i 6560, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.",
+  "itsa.property-mark-post-uk":
+    "Rhowch y rhenti ar gyfrifon 4100 i 4107 a chostau’r eiddo ar gyfrifon 6500 i 6512, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.",
   "itsa.quarterly-file-failed": "Methwyd â chyflwyno’r diweddariad chwarterol.",
   "itsa.quarterly-file-failed-fallback": "Methwyd â chyflwyno’r diweddariad chwarterol",
   "itsa.quarterly-file-failed-reason": "Methwyd â chyflwyno’r diweddariad chwarterol: {reason}",

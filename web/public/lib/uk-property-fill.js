@@ -95,6 +95,8 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
     derived = await bundle.deriveUkPropertyPeriod(source.book, source.lines, period);
     yearIncome = propertyIncomeOf(await bundle.deriveUkPropertyPeriod(source.book, source.lines, taxYearAround(periodEnd)));
   } catch (error) {
+    const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
+    if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
     throw card.noAccounts(error);
   }
   const entries = [...dottedFigures(derived.income, "income."), ...dottedFigures(derived.expenses, "expenses.")];
@@ -136,6 +138,8 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
   try {
     derived = await bundle.deriveUkPropertyAnnual(source.book, source.lines, { taxYear });
   } catch (error) {
+    const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
+    if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-imported", "Nothing imported.")}`);
     throw card.refusal(`${card.withoutFinalStop(error.message)}. Nothing imported.`);
   }
   const figures = { taxYear: derived.taxYear, allowances: derived.allowances, adjustments: derived.adjustments };

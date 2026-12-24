@@ -274,6 +274,7 @@ import { smallCompanyAccountsFromResults } from "./app/services/smallCompanyAcco
 import { microEntityAccountsFromResults } from "./app/services/microEntityAccountsFromResults.js";
 export { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 export { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+export { propertyMarkRefusal } from "./app/services/propertyMarks.js";
 export { reportOfBook } from "./app/services/bookReport.js";
 export { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
 import JSZip from "jszip";

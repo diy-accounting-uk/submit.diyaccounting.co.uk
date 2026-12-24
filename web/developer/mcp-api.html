@@ -34,7 +34,7 @@
         </p>
       </section>
       <section class="panel">
-        <h2>Tools (62)</h2>
+        <h2>Tools (64)</h2>
       <details class="tool" id="tool-add_client">
         <summary><code>add_client</code></summary>
         <p>Adds one client to the practice's list, over the deployed API. Every identifier is optional, but a given one must match its HMRC or Companies House format.</p>
@@ -237,6 +237,81 @@
 }</code></pre>
         </details>
       </details>
+      <details class="tool" id="tool-derive_foreign_property_annual">
+        <summary><code>derive_foreign_property_annual</code></summary>
+        <p>The year's allowances for HMRC's foreign property annual submission from the open DIYA-GL book's account for replacing domestic items (6560; a sole trader's book started with foreign property has it), for each country up to 2025-26 and for each property from 2026-27. The elections and the other figures that the book does not hold are left to the annual submission page and named in leftToPage. It does not change the book or file anything.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>taxYear</code></td><td>string</td><td>yes</td><td>The tax year, as 2025-26</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>Input schema (JSON Schema)</summary>
+          <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;taxYear&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;The tax year, as 2025-26&quot;
+    }
+  },
+  &quot;required&quot;: [
+    &quot;taxYear&quot;
+  ],
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
+}</code></pre>
+        </details>
+      </details>
+      <details class="tool" id="tool-derive_foreign_property_period">
+        <summary><code>derive_foreign_property_period</code></summary>
+        <p>One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts (rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotalOffered, whether the year's income is low enough to send one total of expenses; the slots the book did not fill; what is left to the page; and the lines behind each figure. Each line names its property, and the book lists each property with its country. A warning names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>periodStartDate</code></td><td>string</td><td>yes</td><td>The period's first day, YYYY-MM-DD</td></tr>
+            <tr><td><code>periodEndDate</code></td><td>string</td><td>yes</td><td>The period's last day, YYYY-MM-DD</td></tr>
+            <tr><td><code>oneTotalOfExpenses</code></td><td>boolean</td><td>no</td><td>true to add each entry's expenses up to one total, for foreign property income under £90,000 in the year</td></tr>
+            <tr><td><code>residentialFinancialCostsBroughtForward</code></td><td>object</td><td>no</td><td>Last year's unused residential finance costs in pounds, which the person gives: by country code (FRA) up to 2025-26, by HMRC property ID from 2026-27</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>Input schema (JSON Schema)</summary>
+          <pre><code>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;periodStartDate&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;The period's first day, YYYY-MM-DD&quot;
+    },
+    &quot;periodEndDate&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;The period's last day, YYYY-MM-DD&quot;
+    },
+    &quot;oneTotalOfExpenses&quot;: {
+      &quot;description&quot;: &quot;true to add each entry's expenses up to one total, for foreign property income under £90,000 in the year&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
+    &quot;residentialFinancialCostsBroughtForward&quot;: {
+      &quot;description&quot;: &quot;Last year's unused residential finance costs in pounds, which the person gives: by country code (FRA) up to 2025-26, by HMRC property ID from 2026-27&quot;,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;propertyNames&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;additionalProperties&quot;: {
+        &quot;type&quot;: &quot;number&quot;,
+        &quot;minimum&quot;: 0
+      }
+    }
+  },
+  &quot;required&quot;: [
+    &quot;periodStartDate&quot;,
+    &quot;periodEndDate&quot;
+  ],
+  &quot;$schema&quot;: &quot;http://json-schema.org/draft-07/schema#&quot;
+}</code></pre>
+        </details>
+      </details>
       <details class="tool" id="tool-derive_itsa_annual_submission">
         <summary><code>derive_itsa_annual_submission</code></summary>
         <p>The year's allowances and adjustments for HMRC's Self Employment Business API annual submission from the loaded self-employed book, restricted to the fields HMRC accepts for that tax year. With a path, also writes the answer as the JSON file hmrc/itsa/annualSubmission.html imports.</p>
@@ -330,7 +405,7 @@
       </details>
       <details class="tool" id="tool-derive_uk_property_annual">
         <summary><code>derive_uk_property_annual</code></summary>
-        <p>The year's adjustments and allowances for HMRC's UK property annual submission from the loaded landlord book whose chart names the property accounts. The elections and the landlord facts are left to the annual submission page and named in leftToPage.</p>
+        <p>The year's adjustments and allowances for HMRC's UK property annual submission from the open DIYA-GL book's property accounts (4106, 4107 and 6510 to 6512; a sole trader's book started with property has them). The elections and the facts about the landlord are left to the annual submission page and named in leftToPage. It does not change the book or file anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
@@ -356,12 +431,13 @@
       </details>
       <details class="tool" id="tool-derive_uk_property_period">
         <summary><code>derive_uk_property_period</code></summary>
-        <p>One period of HMRC's UK property income and expenses from the loaded landlord book whose chart names the property accounts: the period's own figures, both ends inclusive; a cumulative year's running total is the same call with the period starting on 6 April. Answers the income, the expenses, the slots the book did not fill and the postings behind each figure. Refuses a period carrying both consolidated and itemised expenses.</p>
+        <p>One period of HMRC's UK property income and expenses from the open DIYA-GL book's property accounts (rents on 4100 to 4105, costs on 6500 to 6508; a sole trader's book started with property has them): the period's own figures, both ends inclusive; a cumulative year's running total is the same call with the period starting on 6 April. Answers the income, with the rents of rent a room apart as income.rentARoom.rentsReceived; the expenses; heldToYearEnd, the expense lines of a jointly let property that wait for the year's last update; oneTotal, whether the year's income is low enough to send one total of expenses (offered); the slots the book did not fill; and the lines behind each figure. Refuses one total of expenses beside any other expense but the residential finance costs. It does not change the book or file anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodStartDate</code></td><td>string</td><td>yes</td><td>The period's first day, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEndDate</code></td><td>string</td><td>yes</td><td>The period's last day, YYYY-MM-DD</td></tr>
+            <tr><td><code>residentialFinancialCostsCarriedForward</code></td><td>number</td><td>no</td><td>Last year's unused residential finance costs in pounds, which the person gives; the book does not hold them</td></tr>
           </tbody>
         </table>
         <details>
@@ -376,6 +452,11 @@
     &quot;periodEndDate&quot;: {
       &quot;type&quot;: &quot;string&quot;,
       &quot;description&quot;: &quot;The period's last day, YYYY-MM-DD&quot;
+    },
+    &quot;residentialFinancialCostsCarriedForward&quot;: {
+      &quot;description&quot;: &quot;Last year's unused residential finance costs in pounds, which the person gives; the book does not hold them&quot;,
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;minimum&quot;: 0
     }
   },
   &quot;required&quot;: [

@@ -39126,3 +39126,27 @@ cy = '''Llenwyd {figures} o ddyddlyfrau {file} wedi’u dyddio o {start} hyd at 
 [strings."itsa.uk-books-not-adjustable"]
 hash = "d86cc43387f5"
 cy = '''Nid yw crynodeb CThEF yn cymryd addasiad i’r meysydd hyn, sydd â dyddlyfrau hefyd: {fields}.'''
+
+[strings."itsa.nothing-filled"]
+hash = "8d7bd3ec8bae"
+cy = '''Ni lenwyd dim.'''
+
+[strings."itsa.nothing-imported"]
+hash = "77b948a8deb3"
+cy = '''Ni fewnforiwyd dim.'''
+
+[strings."itsa.property-mark-post-uk"]
+hash = "220de61c0ddd"
+cy = '''Rhowch y rhenti ar gyfrifon 4100 i 4107 a chostau’r eiddo ar gyfrifon 6500 i 6512, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.'''
+
+[strings."itsa.property-mark-post-foreign"]
+hash = "7ba255336a8e"
+cy = '''Rhowch y rhenti tramor ar gyfrifon 4150 i 4154 a’u costau ar gyfrifon 6550 i 6560, mewn llyfr DIYA-GL sydd â chyfrifon eiddo.'''
+
+[strings."itsa.property-mark-one"]
+hash = "3327fa27a051"
+cy = '''Mae cyfrif {account} y llyfr DIYA-GL hwn yn gyfrif masnach â marc eiddo, felly byddai ei linellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.'''
+
+[strings."itsa.property-mark-many"]
+hash = "bc6a5fb34c46"
+cy = '''Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc eiddo, felly byddai eu llinellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.'''

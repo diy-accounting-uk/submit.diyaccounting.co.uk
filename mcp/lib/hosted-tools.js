@@ -51,6 +51,8 @@ export const HOSTED_TOOL_NAMES = [
   "submit_itsa_annual_submission",
   "derive_uk_property_period",
   "derive_uk_property_annual",
+  "derive_foreign_property_period",
+  "derive_foreign_property_annual",
   "derive_company_tax_return",
   "company_filing_deadlines",
   "request_hmrc_authorisation",
