@@ -183,6 +183,59 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
   }
 
+  for (const [language, prefix, warning] of [
+    ["en", "", "These accounts state last year's turnover, costs and profit as 0. If the company traded last year, go back to the form"],
+    ["cy", "/cy", "Mae’r cyfrifon hyn yn nodi trosiant, costau ac elw’r llynedd fel 0."],
+  ])
+    test(`the preview says that last year's profit and loss is 0, until it is typed (${language})`, async ({ page }) => {
+      await serveAccount(page, { language });
+      await page.route("**/api/v1/companies-house/accounts/render", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ ixbrl: "<html><body>Accounts</body></html>" }),
+        }),
+      );
+      await page.goto(linkTo(SMALL, { document: bookDocument() }).replace(SMALL, prefix + SMALL));
+      await expect(page.locator("#priorProfitAndLossAccount")).toHaveValue("30162", { timeout: 60_000 });
+      for (const [id, answer] of [
+        ["officeAddressLine1", "1 High Street"],
+        ["officeCityOrTown", "Leeds"],
+        ["officePostalCode", "LS1 1AA"],
+        ["principalActivity", "Bricklaying"],
+        ["accountingPolicies", "Historical cost basis, under FRS 102 section 1A."],
+        ["directorDateApproved", "2026-06-30"],
+      ])
+        await page.locator(`#${id}`).fill(answer);
+      for (const id of [
+        "goingConcernBasisYes",
+        "statementSection477Exemption",
+        "statementMembersNotRequiredAudit",
+        "statementDirectorsResponsibilities",
+        "statementSmallCompaniesRegime",
+      ])
+        await page.locator(`#${id}`).check();
+      const preview = page.locator("#accountsForm button[type=submit]");
+      const status = page.locator("#statusMessagesContainer");
+      await preview.click();
+      await expect(page.locator("#previewView")).toBeVisible();
+      await expect(status).toContainText(warning);
+
+      await page.locator("#backToFormBtn").click();
+      await page.locator("#priorTurnover").fill("98000");
+      await expect(status).not.toContainText(warning);
+      await preview.click();
+      await expect(page.locator("#previewView")).toBeVisible();
+      await expect(status).not.toContainText(warning);
+
+      await page.locator("#backToFormBtn").click();
+      await page.locator("#priorTurnover").fill("0");
+      await page.locator("#copyFilleted").check();
+      await preview.click();
+      await expect(page.locator("#previewView")).toBeVisible();
+      await expect(status).not.toContainText(warning);
+    });
+
   for (const form of [MICRO, SMALL, CT600]) {
     test(`${form} refuses a book of a later format in its own words, and fills nothing`, async ({ page }) => {
       await serveAccount(page);
@@ -209,6 +262,28 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     await expect(page.locator("#periodEnd")).toHaveValue(PERIOD.periodEnd);
     await expect(page.locator("#regimeMicro")).toBeChecked();
   });
+
+  for (const [language, prefix, waiting, ready] of [
+    ["en", "", "The figures go in the form once its company is looked up below.", "Check them in the form below, then file them."],
+    [
+      "cy",
+      "/cy",
+      "Bydd y ffigurau’n mynd i’r ffurflen ar ôl chwilio am ei chwmni isod.",
+      "Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.",
+    ],
+  ])
+    test(`a book that names no company waits for the lookup, and the panel says so until then (${language})`, async ({ page }) => {
+      const noCompany = bookDocument((document) => delete document.book.entityInformation["diya-gl:companyNumber"]);
+      await serveAccount(page, { language });
+      await page.goto(linkTo(MICRO, { document: noCompany }).replace(MICRO, prefix + MICRO));
+      const next = page.locator("#handoffArrival .handoff-arrival-next");
+      await expect(next).toHaveText(waiting);
+      await page.locator("#companyNumber").fill(COMPANY_NUMBER);
+      await page.locator("#companyLookupBtn").click();
+      await expect(next).toHaveText(ready);
+      await expect(page.locator("#currentFixedAssets")).toHaveValue("10800", { timeout: 60_000 });
+      await expect(next).toHaveText(ready);
+    });
 
   test("a file of a later version, and a book cut short, are refused in the same words", async ({ page }) => {
     await serveAccount(page);

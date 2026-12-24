@@ -2991,6 +2991,8 @@ window.WELSH_TEXT = {
   "ch.small.net-book-value": "Gwerth llyfr net: {amount}. {verdict}",
   "ch.small.notes-must-equal": "Rhaid i werth llyfr net nodiadau’r asedau sefydlog fod yn hafal i’r asedau sefydlog cyn gweld y rhagolwg.",
   "ch.small.outcome": "Statws cyflwyniad {number}: {status}.",
+  "ch.small.prior-profit-and-loss-empty":
+    "Mae’r cyfrifon hyn yn nodi trosiant, costau ac elw’r llynedd fel 0. Os oedd y cwmni’n masnachu y llynedd, ewch yn ôl i’r ffurflen a theipiwch nhw o gyfrifon y llynedd cyn i chi ffeilio.",
   "ch.small.profit-totals": "Elw gweithredol: {operating}. Elw cyn treth: {pretax}. Elw am y flwyddyn: {profit}.",
   "ch.small.remove-advance": "Tynnu’r blaenswm hwn",
   "ch.status.active": "Gweithredol",
@@ -5315,6 +5317,7 @@ window.WELSH_TEXT = {
   "widget.arrival-link-other-period":
     "Mae’r ddolen a agorodd y ffurflen hon yn enwi un cyfnod, ac mae ei ffigurau ar gyfer cyfnod arall. Ni lenwyd dim. Gwnewch ddolen newydd ar gyfer y cyfnod yr ydych am ei ffeilio.",
   "widget.arrival-load-again": "Llwythwch y dudalen eto i’w rhoi i mewn.",
+  "widget.arrival-look-up": "Bydd y ffigurau’n mynd i’r ffurflen ar ôl chwilio am ei chwmni isod.",
   "widget.arrival-micro": "Cyfrifon micro-endid ar gyfer {period}{company}.",
   "widget.arrival-no-bundle":
     "Nid oes gan eich cyfrif fwndel sy’n ffeilio hyn. Mae’r hyn sydd yn y ffurflen yn aros yma nes i chi ddod yn ôl.",

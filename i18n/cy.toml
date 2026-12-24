@@ -5603,6 +5603,10 @@ cy = '''Sampl yw hwn, felly ni ellir ei ffeilio.'''
 hash = "a126de421744"
 cy = '''Gwiriwch nhw yn y ffurflen isod, yna ffeiliwch nhw.'''
 
+[strings."widget.arrival-look-up"]
+hash = "2160991bf1ac"
+cy = '''Bydd y ffigurau’n mynd i’r ffurflen ar ôl chwilio am ei chwmni isod.'''
+
 [strings."widget.arrival-check-it"]
 hash = "812a5bff419d"
 cy = '''Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.'''
@@ -18960,6 +18964,10 @@ cy = '''Nid yw’r cyfrifon ar y dderbynneb honno yn nodi eu cyfnod, felly ni al
 [strings."widget.books-other-period"]
 hash = "e2c63ae380ef"
 cy = '''Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.'''
+
+[strings."ch.small.prior-profit-and-loss-empty"]
+hash = "a2b88dd66ccf"
+cy = '''Mae’r cyfrifon hyn yn nodi trosiant, costau ac elw’r llynedd fel 0. Os oedd y cwmni’n masnachu y llynedd, ewch yn ôl i’r ffurflen a theipiwch nhw o gyfrifon y llynedd cyn i chi ffeilio.'''
 
 [strings."ch.revision.prior-profit-and-loss-empty"]
 hash = "0d8f32fc2a79"

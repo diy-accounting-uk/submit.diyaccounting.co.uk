@@ -335,6 +335,11 @@
 
   const ACCOUNTS_KINDS = new Set(["micro-entity-accounts", "small-company-accounts"]);
 
+  // A company's form fills once its company is looked up: until then it is not on the screen.
+  const COMPANY_KINDS = new Set(["ct600", ...ACCOUNTS_KINDS]);
+  const formCompany = () => document.getElementById("formCompanyNumber");
+  const waitsForCompany = (kind) => COMPANY_KINDS.has(kind) && isSignedIn() && formCompany()?.textContent.trim() === "";
+
   function nextStep(kind) {
     const accounts = ACCOUNTS_KINDS.has(kind);
     if (!isSignedIn()) {
@@ -342,6 +347,7 @@
         ? siteText("widget.arrival-sign-in-them", "Sign in to check and file them.")
         : siteText("widget.arrival-sign-in-it", "Sign in to check and file it.");
     }
+    if (waitsForCompany(kind)) return siteText("widget.arrival-look-up", "The figures go in the form once its company is looked up below.");
     return accounts
       ? siteText("widget.arrival-check-them", "Check them in the form below, then file them.")
       : siteText("widget.arrival-check-it", "Check it in the form below, then file it.");
@@ -375,6 +381,11 @@
     if (sampleRefused) panel.classList.add("handoff-arrival--sample");
     panel.append(line, next);
     anchor().before(panel);
+    if (!sampleRefused && waitsForCompany(kind))
+      new MutationObserver((_changes, observer) => {
+        next.textContent = nextStep(kind);
+        observer.disconnect();
+      }).observe(formCompany(), { childList: true });
   }
 
   // The panel for figures that did not go in: one line with a warning, and what to do about it.

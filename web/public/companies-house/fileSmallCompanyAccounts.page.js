@@ -826,16 +826,9 @@ async function handleAccountsFormSubmit(event) {
     window.accountsFormSections.showInFrame(document.getElementById("previewRendered"), preview.ixbrl);
     showView("previewView");
     document.getElementById("previewView").scrollIntoView();
-    priorYearWarningShown = revisingFilletedAsFullWithoutPriorYear();
-    if (priorYearWarningShown) {
-      showStatus(
-        window.siteText(
-          "ch.revision.prior-profit-and-loss-empty",
-          "The accounts filed were a filleted copy, so they hold no profit and loss account for the prior year. This full copy states the prior year's profit and loss lines as nothing: type them on the form if the company had them.",
-        ),
-        "warning",
-      );
-    }
+    const priorYearWarning = emptyPriorYearWarning();
+    priorYearWarningShown = Boolean(priorYearWarning);
+    if (priorYearWarning) showStatus(priorYearWarning, "warning");
   } catch (error) {
     console.error("Failed to render the accounts preview:", error);
     showStatus(window.siteText("ch.accounts.preview-failed", "Failed to render the accounts preview."), "error");
@@ -1165,11 +1158,28 @@ function showRevisionLateNote() {
 // The preview's warning of empty prior-year profit and loss lines goes once one of them is typed.
 let priorYearWarningShown = false;
 document.getElementById("accountsForm").addEventListener("input", () => {
-  if (priorYearWarningShown && !revisingFilletedAsFullWithoutPriorYear()) {
+  if (priorYearWarningShown && !emptyPriorYearWarning()) {
     priorYearWarningShown = false;
     hideStatus();
   }
 });
+
+// What the preview says of a full copy that states last year's profit and loss account as nothing: a revision of a
+// filleted copy, or accounts whose prior year has profits or losses kept from trading. "" when it has nothing to say.
+function emptyPriorYearWarning() {
+  if (revisingFilletedAsFullWithoutPriorYear())
+    return window.siteText(
+      "ch.revision.prior-profit-and-loss-empty",
+      "The accounts filed were a filleted copy, so they hold no profit and loss account for the prior year. This full copy states the prior year's profit and loss lines as nothing: type them on the form if the company had them.",
+    );
+  const isFullCopy = !document.getElementById("copyFilleted").checked;
+  if (revision || !isFullCopy || !comparativesIncluded() || readPounds("priorProfitAndLossAccount") === 0) return "";
+  if (!priorProfitAndLossIsEmpty()) return "";
+  return window.siteText(
+    "ch.small.prior-profit-and-loss-empty",
+    "These accounts state last year's turnover, costs and profit as 0. If the company traded last year, go back to the form and type them from last year's accounts before you file.",
+  );
+}
 
 // A filleted original revised as a full copy, with prior-year balance sheet figures filed and no prior-year
 // profit and loss line typed (a box still holding the page's starting value counts as empty): the tax
@@ -1177,6 +1187,10 @@ document.getElementById("accountsForm").addEventListener("input", () => {
 function revisingFilletedAsFullWithoutPriorYear() {
   if (!revision?.source.mapped?.filleted || document.getElementById("copyFilleted").checked) return false;
   if (Object.keys(revision.source.mapped.balanceSheet.priorYear).length === 0) return false;
+  return priorProfitAndLossIsEmpty();
+}
+
+function priorProfitAndLossIsEmpty() {
   return PROFIT_AND_LOSS_INPUT_FIELDS[profitAndLossFormat()]
     .filter((field) => field !== "tax")
     .map((field) => document.getElementById(`prior${field[0].toUpperCase()}${field.slice(1)}`))
