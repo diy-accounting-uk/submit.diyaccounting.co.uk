@@ -319,7 +319,7 @@ The period does not match an open one:
 - Each period is a link to the DIYA-GL book on that period, which comes back to the form with its figures.
 - HMRC lists no open period: "HMRC lists no open VAT periods for this number, so this return cannot be filed now. It may be filed already. See your VAT returns" (a link to `web/public/hmrc/vat/vatObligations.html`). The button is off when HMRC's answer covers the period's dates. For an older period today's words stay.
 - The number is not the one that HMRC's sign-in holds: `vrnNotHeldCause` of `web/public/lib/filing-failure.js` ("The HMRC sign-in you used does not hold VAT number 123456789. ..."), shown when the periods are read. Today that read says "HMRC's list of open VAT periods could not be read."
-- The number on the form is not the book's: "Your DIYA-GL book has VAT registration number 123456789, and this form has 987654321. Check which business this return is for."
+- The number on the form is not the book's: "Your DIYA-GL book has VAT registration number 123456789, and this form has 111222333. Check which business this return is for."
 
 ##### V10. The receipt
 
