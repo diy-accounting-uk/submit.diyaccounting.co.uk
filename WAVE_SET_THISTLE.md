@@ -108,7 +108,7 @@ State: its three musts have landed (41157a7d6); mistral corrects the smaller poi
 | ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
-State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java build, the unit, mcp and lint gates passed on that head. kestrel runs the rolling gate on 7e49cfd44.
+State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java build, the unit, mcp and lint gates passed on that head. The rolling gate passed on 7e49cfd44 (kestrel), with its two test faults corrected. The landings since need the gate on the final head.
 
 **W2**
 
