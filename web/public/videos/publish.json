@@ -7265,137 +7265,137 @@
           "instruction": "Read the result to check that HMRC accepted the amendment."
         },
         {
-          "scene": "adjustments",
-          "step": 0,
-          "headline": "HMRC works out a summary",
-          "caption": "HMRC works out a business source adjustable summary from the quarters filed.",
-          "instruction": "Choose Go to year-end adjustments on the dashboard, then ask HMRC for a year-end summary of the quarters you filed."
-        },
-        {
-          "scene": "adjustments",
-          "step": 6,
-          "headline": "Trigger HMRC's summary",
-          "caption": "Trigger the summary and read what HMRC calculated.",
-          "instruction": "Choose Request year-end summary, then read what HMRC calculated."
-        },
-        {
-          "scene": "adjustments",
-          "step": 7,
-          "headline": "Rent, expenses, profit",
-          "caption": "Rental income, expenses and the net profit HMRC worked out.",
-          "instruction": "Read the rental income, expenses and net profit in HMRC's summary."
-        },
-        {
-          "scene": "adjustments",
-          "step": 9,
-          "headline": "Correct it in the book",
-          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
-          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
-        },
-        {
-          "scene": "adjustments",
-          "step": 11,
-          "headline": "The change to HMRC's figure",
-          "caption": "A deposit was counted as rent, so the change takes £200 off. The new figure is under it.",
-          "instruction": "Read the change and the new figure under it."
-        },
-        {
-          "scene": "adjustments",
-          "step": 12,
-          "headline": "Submit the adjustment",
-          "caption": "Submit the adjustment. HMRC takes one for each summary.",
-          "instruction": "Choose Submit adjustment. HMRC takes one adjustment to each summary."
-        },
-        {
-          "scene": "adjustments",
-          "step": 14,
-          "headline": "The return is still to make",
-          "caption": "The year is not finished: the final declaration still files the tax return.",
-          "instruction": "Read what is left to do for your tax return."
-        },
-        {
           "scene": "annual-submission",
           "step": 0,
           "headline": "The annual submission",
-          "caption": "The last year-end step saves the annual submission.",
+          "caption": "Year end starts with the annual submission: the year's adjustments and allowances.",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
         },
         {
           "scene": "annual-submission",
-          "step": 5,
+          "step": 4,
           "headline": "Load the year so far",
           "caption": "Load what HMRC already holds for the year.",
           "instruction": "Choose Load annual submission."
         },
         {
           "scene": "annual-submission",
-          "step": 7,
+          "step": 6,
           "headline": "Allowances from your records",
           "caption": "The adjustments and allowances fill from the same book.",
           "instruction": "Drop your DIYA-GL book on the box that says Drop a file here."
         },
         {
           "scene": "annual-submission",
-          "step": 9,
+          "step": 8,
           "headline": "The boiler's allowance",
           "caption": "The new boiler is claimed as an annual investment allowance.",
           "instruction": "Check the allowances against your records."
         },
         {
           "scene": "annual-submission",
-          "step": 10,
+          "step": 9,
           "headline": "Check the year",
           "caption": "Save it, and the check page opens.",
           "instruction": "Choose Save annual submission. The check page opens."
         },
         {
           "scene": "annual-submission",
-          "step": 12,
+          "step": 11,
           "headline": "Nothing is sent yet",
           "caption": "The check page: nothing has gone to HMRC yet.",
           "instruction": "Read the check page. HMRC gets nothing until you file from it."
         },
         {
           "scene": "annual-submission",
-          "step": 13,
+          "step": 12,
           "headline": "The year's figures",
           "caption": "The adjustments and allowances for the year, each with its account.",
           "instruction": "Check each adjustment and allowance."
         },
         {
           "scene": "annual-submission",
-          "step": 14,
+          "step": 13,
           "headline": "Confirm your claims",
           "caption": "Confirm the adjustments and claims you want to make.",
           "instruction": "Tick the box to confirm your adjustments and claims."
         },
         {
           "scene": "annual-submission",
-          "step": 15,
+          "step": 14,
           "headline": "File the annual submission",
           "caption": "File the annual submission.",
           "instruction": "Choose File annual submission."
         },
         {
           "scene": "annual-submission",
-          "step": 16,
+          "step": 15,
           "headline": "HMRC accepts the year",
           "caption": "HMRC accepts the annual submission.",
           "instruction": "Read the result to check that HMRC accepted the annual submission."
         },
         {
           "scene": "annual-submission",
-          "step": 17,
+          "step": 16,
           "headline": "The record as submitted",
           "caption": "Saved. This is the record as submitted: its reference, its status and the date.",
           "instruction": "Read the record for its reference, its status and the date."
         },
         {
           "scene": "annual-submission",
-          "step": 19,
+          "step": 18,
           "headline": "Keep this copy",
           "caption": "Every figure you claimed is on the record, ready to keep.",
           "instruction": "Check every figure you claimed in the record and keep your copy."
+        },
+        {
+          "scene": "adjustments",
+          "step": 0,
+          "headline": "The adjustment comes last",
+          "caption": "Then HMRC's year-end summary. Adjust last: a later submission cancels it.",
+          "instruction": "Choose Go to year-end adjustments on the dashboard, then ask HMRC for a year-end summary of the quarters you filed."
+        },
+        {
+          "scene": "adjustments",
+          "step": 7,
+          "headline": "Trigger HMRC's summary",
+          "caption": "Trigger the summary and read what HMRC calculated.",
+          "instruction": "Choose Request year-end summary, then read what HMRC calculated."
+        },
+        {
+          "scene": "adjustments",
+          "step": 8,
+          "headline": "Rent, expenses, profit",
+          "caption": "Rental income, expenses and the net profit HMRC worked out.",
+          "instruction": "Read the rental income, expenses and net profit in HMRC's summary."
+        },
+        {
+          "scene": "adjustments",
+          "step": 10,
+          "headline": "Correct it in the book",
+          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
+          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
+        },
+        {
+          "scene": "adjustments",
+          "step": 12,
+          "headline": "The change to HMRC's figure",
+          "caption": "A deposit was counted as rent, so the change takes £200 off. The new figure is under it.",
+          "instruction": "Read the change and the new figure under it."
+        },
+        {
+          "scene": "adjustments",
+          "step": 13,
+          "headline": "Submit the adjustment",
+          "caption": "Submit the adjustment. HMRC takes one for each summary.",
+          "instruction": "Choose Submit adjustment. HMRC takes one adjustment to each summary."
+        },
+        {
+          "scene": "adjustments",
+          "step": 15,
+          "headline": "The return is still to make",
+          "caption": "The year is not finished: the final declaration still files the tax return.",
+          "instruction": "Read what is left to do for your tax return."
         }
       ],
       "awaitingRecording": true

@@ -2,7 +2,7 @@
   "$schema": "./scene-script.schema.json",
   "name": "itsa-uk-property-year",
   "title": "A UK property quarter, amended and closed out for the year",
-  "description": "A signed-in walk through Making Tax Digital for Income Tax for a UK property business: fill a quarterly update from a DIYA-GL book, check it and file it, correct the book and send it again, then close the year out with HMRC's year-end summary and the annual submission.",
+  "description": "A signed-in walk through Making Tax Digital for Income Tax for a UK property business: fill a quarterly update from a DIYA-GL book, check it and file it, correct the book and send it again, then close the year out with the annual submission and HMRC's year-end summary.",
   "auth": "user",
   "pages": [
     "web/public/index.html",
@@ -606,130 +606,6 @@
       ]
     },
     {
-      "id": "adjustments",
-      "chapter": "Year end: adjustable summary",
-      "still": true,
-      "steps": [
-        {
-          "action": "goto",
-          "url": "/hmrc/itsa/ukPropertyAdjustments.html",
-          "waitFor": "#itsaBsasTriggerForm",
-          "caption": "HMRC works out a business source adjustable summary from the quarters filed.",
-          "headline": "HMRC works out a summary",
-          "keyWord": "summary",
-          "instruction": "Choose Go to year-end adjustments on the dashboard, then ask HMRC for a year-end summary of the quarters you filed."
-        },
-        {
-          "action": "type",
-          "target": "#nino",
-          "text": "{{hmrcNino}}",
-          "clear": true,
-          "secret": true
-        },
-        {
-          "action": "fill",
-          "target": "#businessId",
-          "value": "XPIS00000000002"
-        },
-        {
-          "action": "select",
-          "target": "#taxYear",
-          "value": "2026-27"
-        },
-        {
-          "action": "fill",
-          "target": "#accountingPeriodStartDate",
-          "value": "2026-04-06"
-        },
-        {
-          "action": "fill",
-          "target": "#accountingPeriodEndDate",
-          "value": "2027-04-05"
-        },
-        {
-          "action": "click",
-          "target": "#triggerBtn",
-          "caption": "Trigger the summary and read what HMRC calculated.",
-          "headline": "Trigger HMRC's summary",
-          "keyWord": "summary",
-          "instruction": "Choose Request year-end summary, then read what HMRC calculated."
-        },
-        {
-          "action": "await",
-          "until": "#summaryContainer",
-          "label": "Waiting for HMRC",
-          "timeoutMs": 60000,
-          "caption": "Rental income, expenses and the net profit HMRC worked out.",
-          "headline": "Rent, expenses, profit",
-          "keyWord": "profit",
-          "instruction": "Read the rental income, expenses and net profit in HMRC's summary."
-        },
-        {
-          "action": "point",
-          "target": "#summaryDetails",
-          "dwellMs": 500
-        },
-        {
-          "scrollTo": "#booksImport",
-          "action": "dropFile",
-          "target": "#booksImportDrop",
-          "file": "videos/books/hollis-lettings-2026-27-year-end.json",
-          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
-          "headline": "Correct it in the book",
-          "keyWord": "book",
-          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
-        },
-        {
-          "action": "await",
-          "until": "#booksImportStatus:has-text('hollis-lettings-2026-27-year-end.json'):not(:has-text('Reading'))",
-          "label": "Reading the book",
-          "timeoutMs": 30000
-        },
-        {
-          "scrollTo": ".form-group:has(#adjustTotalRentsReceived)",
-          "action": "point",
-          "target": "#adjustTotalRentsReceived",
-          "dwellMs": 900,
-          "caption": "A deposit was counted as rent, so the change takes £200 off. The new figure is under it.",
-          "headline": "The change to HMRC's figure",
-          "keyWord": "change",
-          "instruction": "Read the change and the new figure under it."
-        },
-        {
-          "action": "click",
-          "target": "#submitAdjustmentBtn",
-          "caption": "Submit the adjustment. HMRC takes one for each summary.",
-          "headline": "Submit the adjustment",
-          "keyWord": "adjustment",
-          "instruction": "Choose Submit adjustment. HMRC takes one adjustment to each summary."
-        },
-        {
-          "action": "await",
-          "until": "#adjustmentResults",
-          "label": "Waiting for HMRC",
-          "timeoutMs": 60000
-        },
-        {
-          "scrollTo": "#adjustmentResults",
-          "action": "point",
-          "target": "#adjustmentResults .filing-result-tax-return",
-          "dwellMs": 900,
-          "caption": "The year is not finished: the final declaration still files the tax return.",
-          "headline": "The return is still to make",
-          "keyWord": "return",
-          "instruction": "Read what is left to do for your tax return."
-        },
-        {
-          "action": "still",
-          "name": "uk-property-adjustments"
-        },
-        {
-          "action": "hold",
-          "ms": 1200
-        }
-      ]
-    },
-    {
       "id": "annual-submission",
       "chapter": "Year end: annual submission",
       "still": true,
@@ -738,13 +614,10 @@
           "action": "goto",
           "url": "/hmrc/itsa/ukPropertyAnnualSubmission.html",
           "waitFor": "#itsaAnnualLoadForm",
-          "caption": "The last year-end step saves the annual submission.",
+          "caption": "Year end starts with the annual submission: the year's adjustments and allowances.",
           "headline": "The annual submission",
           "keyWord": "annual",
           "instruction": "Choose Go to annual submission on the Self Assessment dashboard."
-        },
-        {
-          "action": "nextVideo"
         },
         {
           "action": "type",
@@ -897,6 +770,133 @@
         {
           "action": "still",
           "name": "itsa-uk-property-annual-record"
+        },
+        {
+          "action": "hold",
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "id": "adjustments",
+      "chapter": "Year end: adjustable summary",
+      "still": true,
+      "steps": [
+        {
+          "action": "goto",
+          "url": "/hmrc/itsa/ukPropertyAdjustments.html",
+          "waitFor": "#itsaBsasTriggerForm",
+          "caption": "Then HMRC's year-end summary. Adjust last: a later submission cancels it.",
+          "headline": "The adjustment comes last",
+          "keyWord": "last",
+          "instruction": "Choose Go to year-end adjustments on the dashboard, then ask HMRC for a year-end summary of the quarters you filed."
+        },
+        {
+          "action": "nextVideo"
+        },
+        {
+          "action": "type",
+          "target": "#nino",
+          "text": "{{hmrcNino}}",
+          "clear": true,
+          "secret": true
+        },
+        {
+          "action": "fill",
+          "target": "#businessId",
+          "value": "XPIS00000000002"
+        },
+        {
+          "action": "select",
+          "target": "#taxYear",
+          "value": "2026-27"
+        },
+        {
+          "action": "fill",
+          "target": "#accountingPeriodStartDate",
+          "value": "2026-04-06"
+        },
+        {
+          "action": "fill",
+          "target": "#accountingPeriodEndDate",
+          "value": "2027-04-05"
+        },
+        {
+          "action": "click",
+          "target": "#triggerBtn",
+          "caption": "Trigger the summary and read what HMRC calculated.",
+          "headline": "Trigger HMRC's summary",
+          "keyWord": "summary",
+          "instruction": "Choose Request year-end summary, then read what HMRC calculated."
+        },
+        {
+          "action": "await",
+          "until": "#summaryContainer",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000,
+          "caption": "Rental income, expenses and the net profit HMRC worked out.",
+          "headline": "Rent, expenses, profit",
+          "keyWord": "profit",
+          "instruction": "Read the rental income, expenses and net profit in HMRC's summary."
+        },
+        {
+          "action": "point",
+          "target": "#summaryDetails",
+          "dwellMs": 500
+        },
+        {
+          "scrollTo": "#booksImport",
+          "action": "dropFile",
+          "target": "#booksImportDrop",
+          "file": "videos/books/hollis-lettings-2026-27-year-end.json",
+          "caption": "If HMRC's figure is wrong, correct it with a journal in your book, then drop the book here.",
+          "headline": "Correct it in the book",
+          "keyWord": "book",
+          "instruction": "Enter a journal in your DIYA-GL book for the correction, then drop the book on the form."
+        },
+        {
+          "action": "await",
+          "until": "#booksImportStatus:has-text('hollis-lettings-2026-27-year-end.json'):not(:has-text('Reading'))",
+          "label": "Reading the book",
+          "timeoutMs": 30000
+        },
+        {
+          "scrollTo": ".form-group:has(#adjustTotalRentsReceived)",
+          "action": "point",
+          "target": "#adjustTotalRentsReceived",
+          "dwellMs": 900,
+          "caption": "A deposit was counted as rent, so the change takes £200 off. The new figure is under it.",
+          "headline": "The change to HMRC's figure",
+          "keyWord": "change",
+          "instruction": "Read the change and the new figure under it."
+        },
+        {
+          "action": "click",
+          "target": "#submitAdjustmentBtn",
+          "caption": "Submit the adjustment. HMRC takes one for each summary.",
+          "headline": "Submit the adjustment",
+          "keyWord": "adjustment",
+          "instruction": "Choose Submit adjustment. HMRC takes one adjustment to each summary."
+        },
+        {
+          "action": "await",
+          "until": "#adjustmentResults",
+          "label": "Waiting for HMRC",
+          "timeoutMs": 60000
+        },
+        {
+          "scrollTo": "#adjustmentResults",
+          "action": "point",
+          "target": "#adjustmentResults .filing-result-tax-return",
+          "dwellMs": 900,
+          "caption": "The year is not finished: the final declaration still files the tax return.",
+          "headline": "The return is still to make",
+          "keyWord": "return",
+          "instruction": "Read what is left to do for your tax return."
+        },
+        {
+          "action": "still",
+          "name": "uk-property-adjustments"
         },
         {
           "action": "hold",
