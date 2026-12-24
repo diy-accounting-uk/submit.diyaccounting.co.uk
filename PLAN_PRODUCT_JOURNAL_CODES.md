@@ -3,7 +3,7 @@
 
 # PLAN_PRODUCT_JOURNAL_CODES
 
-Status: held off the board by the operator (2026-12-15). JNL1 to JNL15 live in this plan only and start on the operator's word. The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). Open question 1 is answered before JNL3 starts.
+Status: wave set `ukulele` (`WAVE_SET_UKULELE.md`) carries JNL3 and JNL4 (release A and its pin). The other 13 tasks, JNL1, JNL2 and JNL5 to JNL15, stay in this plan only (operator, 2026-12-23) and start on the operator's word, when Submit on prod runs release A. They then need one release of each repository ("The journal set"). The operator agreed the codes in "The codes". Refined on 2026-12-17 against submit 3cbb0b3974 and spreadsheets 76bf8a473 (diya-gl 1.2.120 in the repository, 1.2.119 pinned in Submit). The questions are answered ("Answers").
 
 ## Operator assertions (verbatim)
 
@@ -49,13 +49,13 @@ Why three releases. `publish-diya-gl.yml` publishes to npm from `main` after a p
 1. Books: `migrateToV5` in `app/lib/diya-gl-v5.js` (new), called where `migrateToV4` is called today: `diya-gl-loader.js` line 330, `diya-gl-interchange.js` (`validated`), `diya-gl-roll-forward.js` line 770.
 2. Workbooks: the Journals part of `extractJournalEntries` in `app/lib/xlsx-exporter.js` (line 1846). A number in the code column reads through the Company number table; a text reads through the short code table.
 
-Open question 3 asks what ends them. No stored book is converted in bulk: Submit's saved versions stay as they were saved, and a book changes form on its next save.
+Answer 3 says how long they stay. No stored book is converted in bulk: Submit's saved versions stay as they were saved, and a book changes form on its next save.
 
 **Old engines fetch the live template.** The npm package holds no workbook templates. It fetches them from `https://diya-gl.co.uk/assets/` (`DEFAULT_TEMPLATE_SOURCE`, `app/lib/app-resources.js` line 46). An engine before release B writes numbers into rows 5 and down, so with the new template it would write over the month total rows and give a wrong workbook with no error. Submit's downloads (`app/functions/diyaGl/diyaGlDownloadGet.js` line 90) and the CLI both do this. JNL5 gives the new template an address of its own.
 
 ## Findings in the agreed codes
 
-The table in "The codes" is as the operator agreed it. Open questions 1 and 2 hold the choices.
+The findings are on the codes of 2026-12-15. "The codes" holds the operator's answers of 2026-12-23.
 
 | # | Finding | Evidence |
 |---|---|---|
@@ -74,11 +74,13 @@ Short codes are JNL1's (unique within Journals; the bank codes kept where a bank
 | TB row | Account | Name | Short | Long |
 |---|---|---|---|---|
 | 20 | 1300 | Trade debtors | DR | trade-debtors |
+| 20 | 1310 | Doubtful debts provision | DDP | doubtful-debts-provision |
 | 21 | 1350 | Prepayments and accrued income | PA | prepayments-and-accrued-income |
 | 27 | 2350 | Accruals and deferred income | AC | accruals-and-deferred-income |
 | 28 | 2100 | Trade creditors | CR | trade-creditors |
 | 29 | 2150 | Net wages due | NW | net-wages-due |
 | 30 | 2160 | Deductions from wages due | WD | wage-deductions-due |
+| 30 | 2170 | Pension contributions due | PN | pension-contributions-due |
 | 31 | 3200 | Dividends | DV | dividends |
 | 32 | 2410 | CIS liability | RC | cis-liability |
 | 33 | 2200 | VAT liability | RV | vat-liability |
@@ -87,6 +89,7 @@ Short codes are JNL1's (unique within Journals; the bank codes kept where a bank
 | 38 | 2700 | Provisions for liabilities | PRV | provisions-for-liabilities |
 | 39 | 2500 | Directors loan account | DL | directors-loan-account |
 | 40 | 2600 | Long term creditors | LCR | long-term-creditors |
+| 41 | 2610 | Loans due within one year | LN | loans-due-within-one-year |
 | 43 | 3100 | Retained earnings | RE | retained-earnings |
 | 44 | 3300 | Capital reserves | CAP | capital-reserves |
 | 53 | 4000 | Sales product A | SA | sales-product-a |
@@ -97,6 +100,7 @@ Short codes are JNL1's (unique within Journals; the bank codes kept where a bank
 | 60 | 5000 | Purchases of stock and materials | STK | stock-and-materials |
 | 61 | 5001 | Subcontractors | SUB | subcontractors |
 | 62 | 5002 | Other direct costs | ODC | other-direct-costs |
+| 63 | 4900 | Exchange gains and losses | FX | exchange-differences |
 | 65 | 5101 | Casual wages (non-PAYE) | CW | casual-wages |
 | 66 | 5100 | Directors wages | DW | directors-wages |
 | 68 | 5200 | Rent and rates | RR | rent-and-rates |
@@ -112,8 +116,9 @@ Short codes are JNL1's (unique within Journals; the bank codes kept where a bank
 | 78 | 5700 | Insurance | IN | insurance |
 | 79 | 5701 | Leasing charges | LE | leasing-charges |
 | 80 | 5800 | Legal and professional fees | LP | legal-and-professional |
-| 80 | 5803 | Interest payable (shown with legal and professional) | LP | interest-payable |
-| 81 | 4005 | Bad debts written off | BD | bad-debts-written-off |
+| 80 | 5803 | Interest payable (shown with legal and professional) | INT | interest-payable |
+| 81 | 4005 | Bad debts written off | BW | bad-debts-written-off |
+| 82 | `bank-interest-paid` | Bank interest paid | J | bank-interest-paid |
 | 84 | 5801 | Charitable donations | DON | charitable-donations |
 | 85 | 5802 | Goodwill written off | GW | goodwill-written-off |
 | 90 | 5502 | Business entertainment | ENT | business-entertainment |
@@ -141,7 +146,7 @@ JNL3 holds these in code. The code names the account; `accountMainDescription` k
 
 | Task | Repository, release | What | Follows | Model | Size (files) |
 |---|---|---|---|---|---|
-| JNL3 | spreadsheets, A | The code tables, the `diya-gl/5` schemas, and a reader for both forms | Question 1 | Opus | ~17 |
+| JNL3 | spreadsheets, A | The code tables, the `diya-gl/5` schemas, and a reader for both forms | — | Opus | ~17 |
 | JNL4 | submit | Pin release A | JNL3 published | Sonnet | ~9 |
 | JNL5 | spreadsheets, B | A second address for the workbook templates | JNL3 | Sonnet | ~8 and one workbook |
 | JNL1 | spreadsheets, B | Journals by short code | JNL5, JNL4 on prod | Opus | ~22, and the packages that CI generates |
@@ -162,7 +167,7 @@ Every task: **Owner** Claude Code.
 ### Dependency order
 
 ```
-question 1 -> JNL3 -> release A -> JNL4 (Submit prod)
+JNL3 -> release A -> JNL4 (Submit prod)
                                      |
               JNL5 -> JNL1 -> JNL6 -> release B
                                      |
@@ -188,12 +193,12 @@ A release reaches npm only when its commit on `main` has the commit status `exce
 3. `TrialBalance` takes the journal code in column A, which is empty today, so no column moves. The engine, Submit and the snapshot checks read `TrialBalance` by fixed column (`EJ`, the month closing columns). Each month's journal cell is `=INDEX(Journals!<month total rows>,<month>,MATCH($A<row>,Journals!<code row>,0))`. Where two codes land on one row, the cell adds the two, with the second code in the formula. No journal line carries a trial balance row. (Monthly totals: twelve month rows, the operator's choice of 2026-12-15, over a year total summed by date.)
 4. Checks: each column's year total equals its twelve month rows and equals the twelve month journal cells of its `TrialBalance` row. One more cell compares the total of J with the total of all columns, because a pasted code that the list does not hold lands in no column.
 5. The writer is `app/products/ltd/writes.js` (line 373, "In-year journal lines"): it writes the short code in C, and it throws for an account with no code. `journalTrialBalanceRow` stays the calculator's map from account to row and reads the row from JNL3's table. `app/products/ltd/layout.js` (lines 197 to 209) takes the new rows and loses `JOURNALS_TABLE_COLUMNS`; `app/lib/anchors/ltd.js` line 600 follows it. JNL3's reader already reads both sheets.
-6. With question 1's answer: the codes for the five accounts of F1 and F2. Row 63 of `TrialBalance` gains the journal cells, the closing cells and `EJ63`, and `MnthP&L` row 36 adds row 63, as the engine does.
+6. The codes of the five accounts of F1 and F2 have their columns. Row 63 of `TrialBalance` gains the journal cells, the closing cells and `EJ63`, and `MnthP&L` row 36 adds row 63, as the engine does.
 7. `CONTEXT_LIMITED_COMPANY.md` (line 270) describes the new sheet.
 
 **Tests that change**: `ltd-journals-sheet`, `ltd-journals-recalc`, `ltd-journals-recalc-june`, `ltd-loans-recalc`, `ltd-provisions-recalc`, `ltd-package-read-back`, `xlsx-exporter`, `provisions-share-capital`, `accrual-opening-roundtrip`, `posting-rules`, `exchange-differences` (all `app/test/*.test.js`).
 
-**Proof**: a book with one journal on every code goes to a workbook and back with the same lines, LP as agreed. Two Company fixtures have in-year journals that post (`examples/brickwork-pro-accruals/ltd`, `examples/cheese-shop/l7`), and they hold 1350, 2350, 5100, 5101, 5700 and 5800 only, so the test builds the rest. The trial balance and the published accounts of every Company fixture are unchanged. Each new check fails when one cached value is corrupted. `SWEEP_BOOKS` (`app/bin/write-sweep-set.js`) gains the accruals book, because its Company book has no journal on the sheet. `generate-ltd.yml` with `skip-commit` is green on the branch. **Size**: ~22 files and the template; CI commits the 95 packages after the merge.
+**Proof**: a book with one journal on every code goes to a workbook and back with the same lines, LP and INT apart. Two Company fixtures have in-year journals that post (`examples/brickwork-pro-accruals/ltd`, `examples/cheese-shop/l7`), and they hold 1350, 2350, 5100, 5101, 5700 and 5800 only, so the test builds the rest. The trial balance and the published accounts of every Company fixture are unchanged. Each new check fails when one cached value is corrupted. `SWEEP_BOOKS` (`app/bin/write-sweep-set.js`) gains the accruals book, because its Company book has no journal on the sheet. `generate-ltd.yml` with `skip-commit` is green on the branch. **Size**: ~22 files and the template; CI commits the 95 packages after the merge.
 
 ## JNL2: long codes in diya-gl (spreadsheets, release C)
 
@@ -217,7 +222,7 @@ One effect to state in the release note: a saved answer to a check (`diya-gl:che
 ## JNL3: the code tables and a reader for both forms (spreadsheets, release A)
 
 1. `app/lib/account-codes.js` (new): per product chart, each account's name in code, its number, its long code and its place in the chart. The charts are Company, Self Employed, Basic Sole Trader and Taxi Driver; a Basic Sole Trader book on the taxi chart takes the taxi one. It covers every account that `accountClasses` gives (`app/lib/account-classes.js`) and every number in the five purchase and sales code maps. A test holds each chart one to one both ways, and holds that one long code has one accounting meaning over all charts.
-2. `app/lib/journal-codes.js` (new): each short code with its Company account, its trial balance row and its name, from "The codes" and question 1. A test holds it equal to `journalTrialBalanceRow` and to the accounts that take journals (`REGISTER_OWNED_ACCOUNTS`, `app/lib/journal-accounts.js`).
+2. `app/lib/journal-codes.js` (new): each short code with its Company account, its trial balance row and its name, from "The codes". A test holds it equal to `journalTrialBalanceRow` and to the accounts that take journals (`REGISTER_OWNED_ACCOUNTS`, `app/lib/journal-accounts.js`).
 3. `diya-gl-book-v5.schema.json` and `diya-gl-lines-v5.schema.json`, beside v4 in `web/spreadsheets.diyaccounting.co.uk/public/schema/`. They are v4 with one change: an account id is `^[a-z0-9]+(-[a-z0-9]+)*$` in place of `^[0-9]{4}$` (nine patterns: the six `accounts` tables, `openingBalances.bankAccounts`, `diya-gl:statementBalances`, `diya-gl:importLog[].bankAccountID`). `app/lib/diya-gl-canonical.js` line 316 reads the pattern by its text, so it takes the section's one pattern in place of the literal.
 4. `SCHEMA_VERSIONS` and `SCHEMA_VERSION_OF_FORMAT` (`app/lib/app-resources.js` lines 165 and 179) gain v5. A marker later than the engine knows gets its own refusal: the format that the file states, the latest that this version reads, and "update diya-gl". Today it gets a list of v2 schema errors.
 5. A `diya-gl/5` book becomes numbers in memory and is marked `diya-gl/4`, at the three `migrateToV4` call sites. This reader goes in JNL2.
@@ -314,8 +319,35 @@ When Submit's prod runs release C, take the old tree out of `scripts/build-diya-
 - `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_LEDGER.md`: Ledger shares saved books with Submit, so it needs release A or later before release C reaches prod. Its browser copy of a book needs the same `migrateToV5` call as JNL2's step 8.
 - `PLAN_PRODUCT_USABILITY.md`: a walkthrough picture of the Journals sheet (BMN5) is taken after release B.
 
-## Open questions
+## Answers
 
-1. **Codes for the five accounts of F1 and F2?** Recommended: DDP for 1310, LN for 2610, J for `bank-interest-paid` (the bank code for interest paid), PN for 2170 (the bank code for pension payments), FX for 4900. Each has its own column; two columns add into rows 20 and 30. The alternative is to share the code of the row (DR for 1310, WD for 2170) and to refuse 4900 in a workbook; a round trip then changes the account. JNL3 needs the answer.
-2. **Change the agreed codes of F3 to F5?** Recommended: INT for 5803 and BW for bad debts, and keep NW. INT keeps loan interest apart in a round trip; BW ends the clash with the credit card transfer. The alternative is to keep the table as agreed, which is what JNL3 builds with no answer.
-3. **What ends the two readers of the old numbers?** Recommended: they stay until six years after the last accounting period that was written in numbers, the time that a company keeps its records. The readers of `diya-gl/2` and `diya-gl/3` have no end date today. The alternative is the release after C; a customer's saved zip or workbook from before then no longer opens.
+1. **The five accounts of F1 and F2** take codes: DDP for 1310, LN for 2610, J for `bank-interest-paid`, PN for 2170 and FX for 4900. Each has its own column; two columns add into rows 20 and 30 (operator, 2026-12-23).
+2. **F3 to F5:** INT for 5803 and BW for 4005; NW stays. INT and LP have a column each and add into row 80 (operator, 2026-12-23).
+3. **The two readers of the old numbers stay.** The next review of them is six years after the last accounting period that was written in numbers, the time that a company keeps its records.
+4. **The workbook change of JNL1** is approved as a closed list (operator, 2026-12-23): in the Company `Financialaccounts.xlsx` alone, the `Journals` tab (a list of short codes in column C; the table in L:M and the formulas of column H go; one column per code from L; rows 1 to 18 hold the month totals, the year total, the check, the names and the headings; the entries are rows 19 to 318), the `TrialBalance` tab (the codes in column A, the month journal cells that look up the code, and the journal, closing and `EJ` cells of row 63) and row 36 of the `MnthP&L` tab, which adds row 63. A cell outside the list is not changed. A worker who finds that one must change stops and reports it.
+
+## The journal set
+
+- **Releases B and C go out as one spreadsheets push.** Both wait only for Submit on release A. Three conditions: JNL5's old address ships in the same push; the cell comparison of JNL1 runs before JNL2 changes the ids, so that a difference has one cause; DIYA Ledger reads no book yet (its repository held no code on 2026-12-23), or runs release A.
+- **Order.** `sheet` (JNL5, JNL1, JNL6), then `names` (JNL7, JNL8), then `codes` (JNL2, JNL9, JNL10, JNL11, green only together; JNL11 comes after JNL10, because the tests that JNL10 changes hold the words that JNL11 changes). Then JNL12, with the version of `mcp/server.json`, and JNL13 in one Submit push. JNL14 and JNL15 follow.
+- **One cell needs the operator's yes before JNL1 starts: `PubP&L!E39`.** The published profit and loss reads the trial balance itself: E39 is `TrialBalance!EJ83+TrialBalance!EJ88+TrialBalance!EJ89`. Without `+TrialBalance!EJ63` there, a journal on FX is in the management profit and not in the published accounts, and the published balance sheet does not balance. If the answer is no, a workbook refuses FX and row 63 stays as it is. The engine's months and its published row 39 (`calculators/ltd.js`) take row 63 in the same task, and the proof has one FX journal whose published accounts are read.
+- **The company's own book.** Before the spreadsheets push, move `../submit-worktrees/books-toolkit` to a commit that pins release A, because its engine refuses `diya-gl/5` until then. JNL14 moves it again, to JNL12's commit.
+- JNL7 and JNL8 make their file lists again when they start: `figure-lines.js`, `summary-entry.js`, `entry-forms.js`, `products/bst.js` and `products/taxi-views.js` also hold account numbers, and wave sets thistle and ukulele add more.
+- anvil's review of 2026-12-23 is in `../private.diyaccounting.co.uk/engineering/submit/evidence/solstice/review-thistle.md`. The lines of these briefs that have moved (submit a71e96d9b, spreadsheets 57c9bbe70):
+
+| Brief | Says | Now |
+|---|---|---|
+| JNL1 | `writes.js` 373, 389 | 396 to 401 |
+| JNL1 | `layout.js` 197 to 209; `anchors/ltd.js` 600 | 203 to 209; 600 |
+| JNL2 | `data.js` 405, 637 | 433, 666 |
+| JNL2 | `products/ltd.js` 598, 620; `se.js` 585 | 607, 635; 594 |
+| JNL2 | `scenario-extractor.js` 1294; `diya-gl-history.js` 312 | 1367; 313 |
+| JNL5 | `diya-gl-view-server.js` 22 | 25, and `TEMPLATE_URL_PREFIX` at 26 needs the new address too |
+| JNL5 | `build-diya-gl-bundle.mjs` 268, `build-runner.mjs` 326 to 332 | 281 and 335; 336 to 338 |
+| JNL6 | `ltd-guide.md` 502; `diya-gl/README.md` 428 | 541; 446 |
+| JNL6, JNL11 | `diya-gl-docs.md` | `web/spreadsheets.diyaccounting.co.uk/public/schema/diya-gl-docs.md` |
+| JNL8 | `products/se.js` 117, 581; `taxi.js` 128 | 34 and 590; 152 |
+| JNL10 | About 160 test files | 190 by my pattern |
+| JNL11 | `book-checks/ltd.js` 1090, 1221; `diya-gl-tools.js` 979, 1143 | 1093, 1224; 1002, 1192 |
+| JNL12 | `build-mcp-help-index.mjs` 300, 365 | 352, 418 |
+| JNL12 | `hosted-write-tools.js` 815; `hosted-bank-lines-tools.js` 169 | 874; 171 |

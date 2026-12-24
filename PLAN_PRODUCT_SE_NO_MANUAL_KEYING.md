@@ -13,7 +13,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-21): NMK10 to NMK15 and NMK21 start on the operator's word. Split on 2026-12-22 from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, which holds the VAT part, the penalties, the other packages and the shared design. It covers every Income Tax task there, property included, because one summary entry (NMK10) and one set of read-only forms (NMK11) serve self-employment and property. The labels are unchanged; NMK21 is the Income Tax half of NMK7.
+Wave set `ukulele` (`WAVE_SET_UKULELE.md`) carries NMK10 to NMK15 and NMK21, with PRA1, PRA2, PRA3 and PRA6 of the property accounts plan (operator, 2026-12-23). It starts on the operator's word. Split on 2026-12-22 from `../private.diyaccounting.co.uk/engineering/submit/archive/PLAN_PRODUCT_VAT_NO_MANUAL_KEYING.md`, which holds the VAT part, the penalties, the other packages and the shared design. It covers every Income Tax task there, property included, because one summary entry (NMK10) and one set of read-only forms (NMK11) serve self-employment and property. The labels are unchanged; NMK21 is the Income Tax half of NMK7.
 
 NMK3, NMK4, NMK6 and DGU1, which these tasks build on, are on prod. The Income Tax pages are not listed on prod.
 
@@ -194,7 +194,7 @@ An amend works as for VAT: the person changes the book and sends the cumulative 
 
 ### The drawn design
 
-Round 1 and the six walkthroughs draw the Income Tax pages too: `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/` (private PR #180, 8873032). The example is Priya Shah Photography (6 April to 5 July 2026, profit £11,707.03). The walkthroughs are Income Tax from a spreadsheet (7 steps), from a DIYA-GL book (8) and by quick entry (9). Two of the reviews' changes are for Income Tax alone: no empty fields before a load (17 today), and a check page with the filled figures, their sources and the declaration before the receipt (NMK26 of `PLAN_PRODUCT_USABILITY.md`).
+Round 1 and the six walkthroughs draw the Income Tax pages too: `../private.diyaccounting.co.uk/engineering/submit/design/no-manual-keying/` (private PR #180, 8873032). The example is Priya Shah Photography (6 April to 5 July 2026, profit £11,707.03). The walkthroughs are Income Tax from a spreadsheet (7 steps), from a DIYA-GL book (8) and by quick entry (9). Two of the reviews' changes are for Income Tax alone: no empty fields before a load (17 today), and a check page with the filled figures, their sources and the declaration before the receipt (NMK26 on `NEXT.md`).
 
 ## Videos and help
 

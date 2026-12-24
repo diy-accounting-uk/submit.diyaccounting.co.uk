@@ -18,7 +18,7 @@ The operator's answers of 2026-12-23, each to a question of this set:
 
 ## Status
 
-defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 merged 2026-12-23 18:28Z (7fa3b35aa); on prod since 18:44Z with every proof of step 2 passed (179 pages, 139 page tests, eight example zips, `diyaGlBehaviour-prod`). The corrected packages are on the download page since 20:22Z and diya-gl 1.2.122 is on npm since 20:12Z. Submit: pull request #1001 merged 2026-12-23 19:45Z (b2a9427f5) and on prod since 20:31Z as prod-b2a9427, with every job of its release and the proofs of step 5 passed. The second pull request, #1002 (TD73, BMN7, VPB1 to VPB4), merged 2026-12-23 22:28Z (d4b628276) with its ci proofs passed: `mcpHostedBehaviour-ci`, and TD66's poll, which answered 500 in 103 ms after a forced worker failure. Its prod release and TD62's npm release run. DMR2's email waits for the ci run of 2026-12-24 07:00Z. The videos have their own track in `PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and solstice ends when the second Submit release is on prod.
+defined 2026-12-23, approved 2026-12-23 (the operator's `/collab-loop solstice`), on two pull requests. Spreadsheets: pull request #268 merged 2026-12-23 18:28Z (7fa3b35aa); on prod since 18:44Z with every proof of step 2 passed (179 pages, 139 page tests, eight example zips, `diyaGlBehaviour-prod`). The corrected packages are on the download page since 20:22Z and diya-gl 1.2.122 is on npm since 20:12Z. Submit: pull request #1001 merged 2026-12-23 19:45Z (b2a9427f5) and on prod since 20:31Z as prod-b2a9427, with every job of its release and the proofs of step 5 passed. The second pull request, #1002 (TD73, BMN7, VPB1 to VPB4), merged 2026-12-23 22:28Z (d4b628276) with its ci proofs passed: `mcpHostedBehaviour-ci`, and TD66's poll, which answered 500 in 103 ms after a forced worker failure. It is on prod since 23:21Z as prod-d4b6282, with the proofs of step 7 passed: `find_help` answers from the ladder pages, every `/watch/` address answers, and 0.1.9 of the assistant server opens the current book. DMR2's email waits for the ci run of 2026-12-24 07:00Z. The videos have their own track in `PLAN_OPS_VIDEO_PUBLISHING.md` ("Move the videos to their own track"), and solstice ends when the second Submit release is on prod.
 
 ## The goal
 
@@ -32,7 +32,7 @@ The briefs are in `PLAN_PRODUCT_USABILITY.md` and `PLAN_OPS_DMARC_REPORTS.md`; T
 
 - **spreadsheets, one pull request (33 tasks):** DGU3 to DGU15, DGU17, DGU20 to DGU23, NMK20, NMK22, NMK27, NMK28, BMN3, BMN4, BMN6, BMN12 to BMN16, LDF1, EDG5, TD72; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
 - **submit, one pull request (11 tasks):** BMN7, BMN8, BMN17, NMK25, DMR1, DMR2, TD62, TD66, TD73, TD74, TD75; and its parts of NMK23, NMK24, NMK29, BMN5, SEC18 and TD71.
-- **After the deploy:** EDG9, BMN9, BMN10, DMR3, and the runs of TD62 and TD75.
+- **After the deploy:** EDG9, DMR3, and the runs of TD62 and TD75. BMN9 and BMN10 left the set on 2026-12-24 (operator): they are on `NEXT.md`, after BMN8.
 
 Left out:
 
@@ -187,8 +187,7 @@ BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pag
 
 - **The analytics address:** one GA4 page view on prod, on each of the two sites, holds no parameter but the campaign tags and click ids. The data collected before holds one VAT number (4 events of one browser on 2026-10-22) and used sign-in and pass codes (`ga4_bq_events`, read 2026-12-23): they stay (operator, 2026-12-23).
 - **DMR1, DMR2:** the first daily run on prod reads GoDaddy's report. Then **DMR3**, one pull request in root.
-- **The videos** (TD75's item 2, TD62's item 5, EDG9, BMN9, BMN10) are the video track of `PLAN_OPS_VIDEO_PUBLISHING.md`.
-- **BMN9**, on that track: the course videos go up after `visual-review` (approved by the operator, 2026-12-23): four public, 23 parts unlisted, over as many days as the quota needs. Then **BMN10**, the course pages with their videos, with EDG9's ids, as static content. The page of unit H posts the deliveries to Delivery (5001) and the L5 workbook puts them under Purchases Sub Contractors, as the video says: BMN10 gives the page the workbook's name.
+- **The videos** (TD75's item 2, TD62's item 5, EDG9, BMN8's recordings) are the video track of `PLAN_OPS_VIDEO_PUBLISHING.md`.
 - **EDG5:** once Submit's `tokens.css` with the dark chart colours (a2fec30e7) is on `main`, `--refresh-submit-styles` moves the pin in spreadsheets `scripts/submit-styles.json`. Until then diya-gl.co.uk's charts keep the light colours when the page's switch is dark on a light device; they are 3.08:1 or better.
 - **Dependabot:** alert 157 of spreadsheets opened on 2026-12-23 at 20:06Z, for a development tool: its next pull request takes the fixed version.
 
