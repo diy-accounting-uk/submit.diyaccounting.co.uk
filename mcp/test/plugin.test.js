@@ -8,7 +8,9 @@ import { describe, expect, it } from "vitest";
 
 import { TOOLS as LOCAL_DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { ANONYMOUS_TOOL_NAMES, hostedToolNames } from "../lib/hosted-tools.js";
+import { BOOK_READ_TOOLS } from "../lib/book-read-tools.js";
+import { ANONYMOUS_TOOL_NAMES, HOSTED_OVERRIDES, hostedToolNames } from "../lib/hosted-tools.js";
+import { TOOLS } from "../lib/server.js";
 import { buildPluginZip, packageEntries } from "../../scripts/build-chatgpt-plugin.mjs";
 
 const read = (relativePath) => readFileSync(new URL(`../../plugins/diya-submit/${relativePath}`, import.meta.url), "utf8");
@@ -24,6 +26,18 @@ function expectIncomeTaxDateOnly(text, name) {
 }
 
 describe("the diya-submit plugin", () => {
+  // The plugin directory refuses a plugin whose text does not say what its server's tools can delete, send or give access to.
+  it("names in its README every prod tool that changes something, and no tool that prod does not serve", () => {
+    const readme = read("README.md");
+    const tables = { ...TOOLS, ...BOOK_READ_TOOLS, ...HOSTED_OVERRIDES };
+    const prod = hostedToolNames("prod");
+    const changing = prod.filter((name) => !tables[name].annotations.readOnlyHint);
+    expect(changing).toContain("remove_line");
+    for (const name of [...changing, "open_book_link"]) expect(readme).toContain(`\`${name}\``);
+    for (const name of toolsCalledIn(readme)) expect(prod, name).toContain(name);
+    expect(JSON.parse(read(".claude-plugin/plugin.json")).description).toMatch(/delete a line/);
+  });
+
   it("names the tools that need no sign-in and what each answers, and files no Income Tax", () => {
     const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
     expect(manifest.keywords).toEqual(expect.arrayContaining(DATE_CHECK_KEYWORDS));
