@@ -25,10 +25,16 @@ function showSubtitle(text) {
   document.querySelector("header .subtitle").textContent = text;
 }
 
+// The page's heading and title call the page a copy only while it shows one.
+function showHeading(text) {
+  document.querySelector("header h1").textContent = text;
+  document.title = `${text} - DIY Accounting Submit`;
+}
+
 function rejectedSubtitle(rejections) {
   return window.companiesHouseRejections.notReceived(rejections)
     ? window.siteText("ch.filing.subtitle-ch-not-received", "Companies House did not receive this filing")
-    : window.siteText("ch.filing.subtitle-ch-rejected", "Why Companies House rejected this filing");
+    : window.siteText("ch.filing.subtitle-ch-rejected", "Why Companies House rejected this filing, and what to do next");
 }
 
 function fitFrameToDocument(frame) {
@@ -112,6 +118,7 @@ async function showFiling(receiptName) {
     return;
   }
   const amendHref = await amendHrefOf(receipt, receiptName);
+  showHeading(window.siteText("ch.filing.heading-copy", "Your copy of a filing"));
   showSubtitle(window.siteText("ch.filing.subtitle-copy", "The accounts or Company Tax Return as you filed them"));
   await mountFilingCopy(element("filingContent"), receipt, receiptName, amendHref);
   showAmendLink(amendHref);
@@ -148,8 +155,8 @@ function rejectionList(rejections) {
 const CT600_KIND = "ct600";
 
 // The filing as the receipts route lists it, or null when it is no longer waiting or rejected. A
-// Company Tax Return (kind ct600) is found by its correlation ID among the returns in progress, and answers with
-// what the route listed beside it.
+// Company Tax Return (kind ct600) is found by its correlation ID among the returns in progress. It answers with what
+// the route listed beside it.
 async function filingInProgress(id, kind, clientId) {
   const url = clientId ? `/api/v1/hmrc/receipt?clientId=${encodeURIComponent(clientId)}` : "/api/v1/hmrc/receipt";
   const res = await window.fetchWithIdToken(url, {});
@@ -162,7 +169,11 @@ async function filingInProgress(id, kind, clientId) {
       listed: { receipts: json.receipts ?? [], returnsInProgress },
     };
   }
-  return { filing: (json.filingsInProgress ?? []).find((filing) => filing.submissionNumber === id) ?? null };
+  const filingsInProgress = json.filingsInProgress ?? [];
+  return {
+    filing: filingsInProgress.find((filing) => filing.submissionNumber === id) ?? null,
+    listed: { receipts: json.receipts ?? [], filingsInProgress },
+  };
 }
 
 function notAskedYet() {
@@ -180,35 +191,134 @@ function pendingAnswer(submissionNumber, result) {
   return window.siteText("ch.filing.status-pending", "Companies House has the filing and has not decided yet.");
 }
 
-function showDecision(result, submissionNumber) {
+// What the reader does after Companies House refused a filing, or never received it. Nothing is asked for that Companies
+// House has accepted, or still checks: the reader can have filed it again since.
+async function chRefusalNext(filing, listed) {
+  const { otherFilingsOfTheKind } = await import("../lib/refused-companies-house-filing.js");
+  const { companiesHouseFormPage } = await import("../lib/companies-house-forms.js");
+  const { same, later, waiting } = otherFilingsOfTheKind(filing, listed);
+  const next = (text, ...links) => create("p", { id: "filingStatusNext" }, text, ...links.flatMap((link) => [" ", link]));
+  const receiptLink = ({ kind, name }) =>
+    create(
+      "a",
+      {
+        id: "filingStatusReceiptLink",
+        href:
+          kind === "companies-house-accounts"
+            ? `filings.html?receipt=${encodeURIComponent(name)}`
+            : `../hmrc/receipt/receipts.html?receipt=${encodeURIComponent(name)}`,
+      },
+      window.siteText("ch.filing.refused-open-accepted", "Open the accepted filing"),
+    );
+  const formLink = () =>
+    create(
+      "a",
+      { id: "filingStatusCorrectLink", href: companiesHouseFormPage(filing.kind, filing.activityId) },
+      window.siteText("ch.filing.refused-form", "Open the form"),
+    );
+  if (same) {
+    return next(
+      window.siteText(
+        "ch.filing.refused-same-accepted",
+        "Companies House has accepted the same kind of filing for this company and period, so do not file this one again.",
+      ),
+      receiptLink(same),
+    );
+  }
+  if (waiting) {
+    const { submissionNumber, kind, clientId } = waiting;
+    const query = new URLSearchParams({ filing: submissionNumber, kind, ...(clientId ? { clientId } : {}) });
+    return next(
+      window.siteText(
+        "ch.filing.refused-other-waiting",
+        "You have sent another filing of this kind for the company, and Companies House has not decided it yet. Wait for that decision before you file this one again.",
+      ),
+      create(
+        "a",
+        { id: "filingStatusWaitingLink", href: `filings.html?${query}` },
+        window.siteText("ch.filing.refused-open-waiting", "See the filing that waits"),
+      ),
+    );
+  }
+  if (filing.amended) {
+    return next(
+      window.siteText(
+        "ch.filing.refused-revision",
+        "The revision is not filed, and the accounts that Companies House accepted before still stand. To send the revision again, open the accepted accounts from your receipts and amend them.",
+      ),
+      create("a", { href: "../hmrc/receipt/receipts.html" }, window.siteText("ch.ct.your-receipts", "Your receipts")),
+    );
+  }
+  if (later) {
+    return next(
+      window.siteText(
+        "ch.filing.refused-later-accepted",
+        "Companies House has accepted another filing of this kind for the company since. Open it before you file this one again, because it can hold the same change.",
+      ),
+      receiptLink(later),
+      formLink(),
+    );
+  }
+  if (!filing.companyNumber) {
+    return next(
+      window.siteText(
+        "ch.filing.refused-look-first",
+        "Look in your receipts first. If Companies House has not accepted this filing since, correct it and file it again.",
+      ),
+      create("a", { href: "../hmrc/receipt/receipts.html" }, window.siteText("ch.ct.your-receipts", "Your receipts")),
+      formLink(),
+    );
+  }
+  return next(window.siteText("ch.filing.refused-file-again", "It is not filed. Correct it and file it again."), formLink());
+}
+
+async function showChRefusal(result, filing, listed) {
+  const answer = element("filingStatusAnswer");
+  const headline = window.companiesHouseRejections.notReceivedHeadline(result);
+  const nextStep = await chRefusalNext(filing, listed);
+  if (headline) {
+    answer.textContent = headline.title;
+    answer.after(nextStep);
+    return;
+  }
+  answer.textContent = window.siteText("ch.filing.status-rejected", "Companies House rejected submission {number}:", {
+    number: filing.submissionNumber,
+  });
+  const reasons = rejectionList(result.rejections);
+  answer.after(reasons);
+  reasons.after(nextStep);
+}
+
+async function showDecision(result, filing, listed) {
+  const { submissionNumber } = filing;
   const answer = element("filingStatusAnswer");
   const check = element("checkNowBtn");
-  element("filingStatusReasons")?.remove();
-  if (result.statusCode === "ACCEPT") {
+  // Once Companies House has decided, Submit asks no more.
+  if (result.statusCode === "ACCEPT" || result.statusCode === "REJECT") {
     check.hidden = true;
+    element("filingStatusWarning").hidden = true;
+    element("filingStatusHow").hidden = true;
+    element("filingStatusNextAsk")?.parentElement.remove();
+  }
+  if (result.statusCode === "ACCEPT") {
     showSubtitle(window.siteText("ch.filing.subtitle-ch-accepted", "Companies House accepted this filing"));
     answer.replaceChildren(
       window.siteText("ch.filing.status-accepted", "Companies House accepted the filing. Its receipt is in your receipts: "),
       create("a", { href: "../hmrc/receipt/receipts.html" }, window.siteText("ch.filing.status-receipts", "your receipts")),
       ".",
     );
-    element("filingStatusWarning").hidden = true;
     return;
   }
   if (result.statusCode === "REJECT") {
-    check.hidden = true;
     showSubtitle(rejectedSubtitle(result.rejections));
-    answer.textContent = window.siteText("ch.filing.status-rejected", "Companies House rejected submission {number}:", {
-      number: submissionNumber,
-    });
-    answer.after(rejectionList(result.rejections));
-    element("filingStatusWarning").hidden = true;
+    await showChRefusal(result, filing, listed);
     return;
   }
   answer.textContent = pendingAnswer(submissionNumber, result);
 }
 
-async function checkNow(kind, submissionNumber) {
+async function checkNow(kind, filing, listed) {
+  const { submissionNumber } = filing;
   const check = element("checkNowBtn");
   check.disabled = true;
   try {
@@ -223,7 +333,7 @@ async function checkNow(kind, submissionNumber) {
       );
       return;
     }
-    showDecision(await res.json(), submissionNumber);
+    await showDecision(await res.json(), filing, listed);
   } finally {
     check.disabled = false;
   }
@@ -232,7 +342,7 @@ async function checkNow(kind, submissionNumber) {
 async function showFilingStatus(submissionNumber, kind, clientId) {
   const { COMPANIES_HOUSE_FORMS } = await import("../lib/companies-house-forms.js");
   const { scheduledChecks } = await import("../lib/presenter-poll-schedule.js");
-  const { failed, filing } = await filingInProgress(submissionNumber, kind, clientId);
+  const { failed, filing, listed } = await filingInProgress(submissionNumber, kind, clientId);
   if (failed) {
     showNotice(window.siteText("ch.filing.load-failed", "We could not load this filing. Go back to your receipts and try again."));
     return;
@@ -322,10 +432,15 @@ async function showFilingStatus(submissionNumber, kind, clientId) {
   );
   showSubtitle(window.siteText("ch.filing.subtitle-waiting", "Where this filing is now"));
   if (pending) {
-    element("filingStatusAnswer").textContent = pendingAnswer(filing.submissionNumber);
-    element("checkNowBtn").addEventListener("click", () => checkNow(filing.kind ?? kind, filing.submissionNumber));
+    element("filingStatusAnswer").textContent = filing.outcomeUnknown
+      ? window.siteText(
+          "ch.filing.status-outcome-unknown",
+          "Submit sent this filing and got no reply from Companies House, so it may not have arrived. Press Check now to ask whether Companies House has it.",
+        )
+      : pendingAnswer(filing.submissionNumber);
+    element("checkNowBtn").addEventListener("click", () => checkNow(filing.kind ?? kind, filing, listed));
   } else {
-    showDecision({ statusCode: "REJECT", rejections: filing.rejections }, filing.submissionNumber);
+    await showDecision({ statusCode: "REJECT", rejections: filing.rejections }, filing, listed);
   }
   panel.hidden = false;
 }
@@ -486,11 +601,23 @@ async function showCtDecision(result, filing, listed) {
   if (result.statusCode === "NO_ANSWER") {
     check.hidden = true;
     showSubtitle(window.siteText("ch.filing.subtitle-ct-no-answer", "HMRC gave no final answer about this return"));
-    answer.textContent = window.siteText(
-      "ch.filing.ct-status-no-answer",
-      "HMRC gave no final answer to the return with correlation ID {id} in the 30 days after it was sent, so Submit has stopped asking. Before you file it again, ask HMRC's Online Services Helpdesk whether it has the return.",
-      { id: correlationId },
-    );
+    const { otherReturnsForThePeriod } = await import("../lib/refused-tax-return.js");
+    const others = otherReturnsForThePeriod(filing, listed);
+    // Another return for the period, accepted or still with HMRC, says what to do in place of the words on filing again.
+    if (others.accepted || others.waiting) {
+      answer.textContent = window.siteText(
+        "ch.filing.ct-status-no-answer-given",
+        "HMRC gave no final answer to the return with correlation ID {id} in the 30 days after it was sent, so Submit has stopped asking.",
+        { id: correlationId },
+      );
+      answer.after(ctRefusalNext(filing, others));
+    } else {
+      answer.textContent = window.siteText(
+        "ch.filing.ct-status-no-answer",
+        "HMRC gave no final answer to the return with correlation ID {id} in the 30 days after it was sent, so Submit has stopped asking. Before you file it again, ask HMRC's Online Services Helpdesk whether it has the return.",
+        { id: correlationId },
+      );
+    }
     element("filingStatusWarning").hidden = true;
     element("filingStatusHow").hidden = true;
     return;
@@ -509,6 +636,9 @@ async function checkCtNow(filing, clientId, listed) {
     if (res.status === 404) {
       element("filingStatusAnswer").textContent = ctGoneText(correlationId);
       check.hidden = true;
+      element("filingStatusWarning").hidden = true;
+      element("filingStatusHow").hidden = true;
+      showSubtitle(window.siteText("ch.filing.subtitle-not-waiting", "This filing no longer waits for an answer"));
       return;
     }
     if (!res.ok) {

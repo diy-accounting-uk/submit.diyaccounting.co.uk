@@ -10982,10 +10982,6 @@ cy = '''Mewngofnodwch i chwilio cofrestr Tŷ’r Cwmnïau yn ôl enw neu rif y c
 hash = "794742a8a614"
 cy = '''Eich ffeilio - DIY Accounting Submit'''
 
-[strings."ch-filings.your-copy-of-a-filing-40a891"]
-hash = "40a891991051"
-cy = '''Eich copi o ffeilio'''
-
 [strings."ch-filings.print-or-save-as-pdf-24d7db"]
 hash = "24d7db5d4830"
 cy = '''Argraffu neu gadw fel PDF'''
@@ -11001,10 +10997,6 @@ cy = '''Eich holl dderbynebau'''
 [strings."ch-filings.sign-in-to-see-your-filing-93204f"]
 hash = "93204fc9553a"
 cy = '''Mewngofnodwch i weld eich ffeilio'''
-
-[strings."ch-filings.your-copy-of-a-filing-is-bce7ba"]
-hash = "bce7baf75f7a"
-cy = '''Mae eich copi o ffeilio yn cael ei gadw gyda’ch cyfrif. Mewngofnodwch i’w agor.'''
 
 [strings."ch-micro-entity.title"]
 hash = "8618f63f76e0"
@@ -39258,8 +39250,8 @@ hash = "8666b9fbf60b"
 cy = '''Derbyniodd Tŷ’r Cwmnïau y ffeilio hwn'''
 
 [strings."ch.filing.subtitle-ch-rejected"]
-hash = "cf0b217f0aad"
-cy = '''Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn'''
+hash = "ceefc196a36c"
+cy = '''Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn, a beth i’w wneud nesaf'''
 
 [strings."ch.filing.subtitle-ch-not-received"]
 hash = "54b8890f3710"
@@ -39312,3 +39304,65 @@ cy = '''Eiddo {id} ({country})'''
 [strings."itsa.fp-country-n"]
 hash = "2152a7b01d2b"
 cy = '''Gwlad {n}'''
+
+# == What a filing's page says after Companies House refused it ==
+
+[strings."ch-filings.your-filing-e75f62"]
+hash = "e75f6210dd2b"
+cy = '''Eich ffeilio'''
+
+[strings."ch-filings.your-filing-is-kept-with-your-713a27"]
+hash = "713a27487d54"
+cy = '''Mae eich ffeilio yn cael ei gadw gyda’ch cyfrif. Mewngofnodwch i’w agor.'''
+
+[strings."ch.filing.heading-copy"]
+hash = "40a891991051"
+cy = '''Eich copi o ffeilio'''
+
+[strings."ch.filing.refused-open-accepted"]
+hash = "0220d2de811b"
+cy = '''Agor y ffeilio a dderbyniwyd'''
+
+[strings."ch.filing.refused-form"]
+hash = "6382ed46302e"
+cy = '''Agor y ffurflen'''
+
+[strings."ch.filing.refused-same-accepted"]
+hash = "1c1f6c44de2b"
+cy = '''Mae Tŷ’r Cwmnïau wedi derbyn yr un math o ffeilio ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch â ffeilio’r un hwn eto.'''
+
+[strings."ch.filing.refused-other-waiting"]
+hash = "22995a5e2f55"
+cy = '''Rydych wedi anfon ffeilio arall o’r math hwn ar gyfer y cwmni, ac nid yw Tŷ’r Cwmnïau wedi penderfynu arno eto. Arhoswch am y penderfyniad hwnnw cyn i chi ffeilio’r un hwn eto.'''
+
+[strings."ch.filing.refused-open-waiting"]
+hash = "5a791a3b058f"
+cy = '''Gweld y ffeilio sy’n aros'''
+
+[strings."ch.filing.refused-revision"]
+hash = "3fec4a8d1e02"
+cy = '''Nid yw’r diwygiad wedi’i ffeilio, ac mae’r cyfrifon a dderbyniodd Tŷ’r Cwmnïau o’r blaen yn dal i sefyll. I anfon y diwygiad eto, agorwch y cyfrifon a dderbyniwyd o’ch derbynebau a’u diwygio.'''
+
+[strings."ch.filing.refused-later-accepted"]
+hash = "4e801256e44c"
+cy = '''Mae Tŷ’r Cwmnïau wedi derbyn ffeilio arall o’r math hwn ar gyfer y cwmni ers hynny. Agorwch ef cyn i chi ffeilio’r un hwn eto, oherwydd gall gynnwys yr un newid.'''
+
+[strings."ch.filing.refused-look-first"]
+hash = "fd4bf521f2b7"
+cy = '''Edrychwch yn eich derbynebau yn gyntaf. Os nad yw Tŷ’r Cwmnïau wedi derbyn y ffeilio hwn ers hynny, cywirwch ef a’i ffeilio eto.'''
+
+[strings."ch.filing.refused-file-again"]
+hash = "fa7a4811da1a"
+cy = '''Nid yw wedi’i ffeilio. Cywirwch ef a’i ffeilio eto.'''
+
+[strings."ch.filing.status-outcome-unknown"]
+hash = "2df042ea8c8b"
+cy = '''Anfonodd Submit y ffeilio hwn ac ni chafodd ateb gan Dŷ’r Cwmnïau, felly mae’n bosibl nad yw wedi cyrraedd. Pwyswch Gwirio nawr i ofyn a yw’r ffeilio gan Dŷ’r Cwmnïau.'''
+
+[strings."ch.filing.ct-status-no-answer-given"]
+hash = "32daf8ddd194"
+cy = '''Ni roddodd CThEF ateb terfynol i’r Ffurflen ag ID cydberthyniad {id} yn y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn.'''
+
+[strings."ch.filing.subtitle-not-waiting"]
+hash = "a9982a930ba7"
+cy = '''Nid yw’r ffeilio hwn yn aros am ateb mwyach'''

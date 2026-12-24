@@ -367,6 +367,11 @@ async function writeFinalStatus({ userSub, submissionNumber, persistedRequest, s
         ...status,
         kind,
         ...jointFiling,
+        // Whose filing it is, for what period and on which form, so its page can say what to do next.
+        ...(requestData.companyNumber ? { companyNumber: requestData.companyNumber } : {}),
+        ...(requestData.periodEnd ? { periodEnd: requestData.periodEnd } : {}),
+        ...(requestData.madeUpDate ? { madeUpDate: requestData.madeUpDate } : {}),
+        ...(requestData.chargeActivityId ? { chargeActivityId: requestData.chargeActivityId } : {}),
         ...(requestData.clientId ? { clientId: requestData.clientId } : {}),
         ...pendingRequest,
         ...outcomeEmail,

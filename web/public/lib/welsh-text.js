@@ -2159,6 +2159,8 @@ window.WELSH_TEXT = {
   "ch.filing.ct-status-last-asked": "Gofynnodd Submit i CThEF ddiwethaf",
   "ch.filing.ct-status-no-answer":
     "Ni roddodd CThEF ateb terfynol i’r Ffurflen ag ID cydberthyniad {id} yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei ffeilio eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.",
+  "ch.filing.ct-status-no-answer-given":
+    "Ni roddodd CThEF ateb terfynol i’r Ffurflen ag ID cydberthyniad {id} yn y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn.",
   "ch.filing.ct-status-pending": "Mae’r Ffurflen gan CThEF ac nid yw wedi rhoi ei ateb terfynol eto.",
   "ch.filing.ct-status-period": "Cyfnod",
   "ch.filing.ct-status-receipt": "eich copi o’r Ffurflen a derbynneb CThEF",
@@ -2168,10 +2170,25 @@ window.WELSH_TEXT = {
   "ch.filing.ct-status-warning":
     "Peidiwch â’i ffeilio eto tra mae’n aros: byddai Ffurflen newydd ar gyfer y cwmni a’r cyfnod hwn yn mynd i CThEF ochr yn ochr â’r Ffurflen ag ID cydberthyniad {id}.",
   "ch.filing.ct-status-you-asked": "Gofynnoch i CThEF ar ",
+  "ch.filing.heading-copy": "Eich copi o ffeilio",
   "ch.filing.load-failed": "Nid oeddem yn gallu llwytho’r ffeilio hwn. Ewch yn ôl i’ch derbynebau a rhoi cynnig arall arni.",
   "ch.filing.no-comparatives-why":
     "Cafodd y cyfrifon hyn eu ffeilio heb ffigurau’r flwyddyn flaenorol, y mae cyfrifon yn eu dangos oni bai mai cyfrifon cyntaf y cwmni ydynt. Mae’r wefan hon yn darllen y flwyddyn flaenorol yn ôl i ddiwygio cyfrifon, felly ni ellir eu diwygio yma.",
   "ch.filing.not-a-filing": "Nid yw’r dderbynneb hon yn ffeilio cyfrifon nac yn Ffurflen Dreth y Cwmni. Agorwch hi o’ch derbynebau.",
+  "ch.filing.refused-file-again": "Nid yw wedi’i ffeilio. Cywirwch ef a’i ffeilio eto.",
+  "ch.filing.refused-form": "Agor y ffurflen",
+  "ch.filing.refused-later-accepted":
+    "Mae Tŷ’r Cwmnïau wedi derbyn ffeilio arall o’r math hwn ar gyfer y cwmni ers hynny. Agorwch ef cyn i chi ffeilio’r un hwn eto, oherwydd gall gynnwys yr un newid.",
+  "ch.filing.refused-look-first":
+    "Edrychwch yn eich derbynebau yn gyntaf. Os nad yw Tŷ’r Cwmnïau wedi derbyn y ffeilio hwn ers hynny, cywirwch ef a’i ffeilio eto.",
+  "ch.filing.refused-open-accepted": "Agor y ffeilio a dderbyniwyd",
+  "ch.filing.refused-open-waiting": "Gweld y ffeilio sy’n aros",
+  "ch.filing.refused-other-waiting":
+    "Rydych wedi anfon ffeilio arall o’r math hwn ar gyfer y cwmni, ac nid yw Tŷ’r Cwmnïau wedi penderfynu arno eto. Arhoswch am y penderfyniad hwnnw cyn i chi ffeilio’r un hwn eto.",
+  "ch.filing.refused-revision":
+    "Nid yw’r diwygiad wedi’i ffeilio, ac mae’r cyfrifon a dderbyniodd Tŷ’r Cwmnïau o’r blaen yn dal i sefyll. I anfon y diwygiad eto, agorwch y cyfrifon a dderbyniwyd o’ch derbynebau a’u diwygio.",
+  "ch.filing.refused-same-accepted":
+    "Mae Tŷ’r Cwmnïau wedi derbyn yr un math o ffeilio ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch â ffeilio’r un hwn eto.",
   "ch.filing.status-accepted": "Derbyniodd Tŷ’r Cwmnïau y ffeilio. Mae ei dderbynneb yn eich derbynebau: ",
   "ch.filing.status-check-failed": "Ni allai Submit ofyn i Dŷ’r Cwmnïau ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig funudau.",
   "ch.filing.status-check-now": "Gwirio nawr",
@@ -2190,6 +2207,8 @@ window.WELSH_TEXT = {
   "ch.filing.status-not-indexed":
     "Mae Tŷ’r Cwmnïau wedi cael cyflwyniad {number} ac nid yw wedi’i ychwanegu at ei gofnodion eto. Mae’n gwneud hynny o fewn yr awr; gofynnwch eto bryd hynny.",
   "ch.filing.status-number": "Rhif y cyflwyniad",
+  "ch.filing.status-outcome-unknown":
+    "Anfonodd Submit y ffeilio hwn ac ni chafodd ateb gan Dŷ’r Cwmnïau, felly mae’n bosibl nad yw wedi cyrraedd. Pwyswch Gwirio nawr i ofyn a yw’r ffeilio gan Dŷ’r Cwmnïau.",
   "ch.filing.status-pending": "Mae’r ffeilio gan Dŷ’r Cwmnïau ac nid yw wedi penderfynu eto.",
   "ch.filing.status-receipts": "eich derbynebau",
   "ch.filing.status-rejected": "Gwrthododd Tŷ’r Cwmnïau gyflwyniad {number}:",
@@ -2199,12 +2218,13 @@ window.WELSH_TEXT = {
   "ch.filing.status-you-asked": "Gofynnoch i Dŷ’r Cwmnïau ar ",
   "ch.filing.subtitle-ch-accepted": "Derbyniodd Tŷ’r Cwmnïau y ffeilio hwn",
   "ch.filing.subtitle-ch-not-received": "Ni chafodd Tŷ’r Cwmnïau y ffeilio hwn",
-  "ch.filing.subtitle-ch-rejected": "Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn",
+  "ch.filing.subtitle-ch-rejected": "Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn, a beth i’w wneud nesaf",
   "ch.filing.subtitle-copy": "Y cyfrifon neu’r Ffurflen Dreth y Cwmni fel y gwnaethoch eu ffeilio",
   "ch.filing.subtitle-ct-accepted": "Derbyniodd CThEF y Ffurflen hon",
   "ch.filing.subtitle-ct-amendment-rejected": "Pam y gwrthododd CThEF y diwygiad hwn, a beth i’w wneud nesaf",
   "ch.filing.subtitle-ct-no-answer": "Ni roddodd CThEF ateb terfynol am y Ffurflen hon",
   "ch.filing.subtitle-ct-rejected": "Pam y gwrthododd CThEF y Ffurflen hon, a beth i’w wneud nesaf",
+  "ch.filing.subtitle-not-waiting": "Nid yw’r ffeilio hwn yn aros am ateb mwyach",
   "ch.filing.subtitle-waiting": "Ble mae’r ffeilio hwn nawr",
   "ch.first-accounts.first":
     "Dyma gyfrifon cyntaf y cwmni: mae’r cyfnod yn dechrau ar y diwrnod y cafodd ei gorffori, {date}, felly nid oes blwyddyn flaenorol.",

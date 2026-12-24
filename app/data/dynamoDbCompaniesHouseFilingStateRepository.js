@@ -212,6 +212,18 @@ function laterOf(first, second) {
 const FORM_KIND_PLACEHOLDERS = COMPANIES_HOUSE_FORM_KINDS.map((_, index) => `:kind${index}`);
 const FORM_KIND_VALUES = Object.fromEntries(COMPANIES_HOUSE_FORM_KINDS.map((kind, index) => [`:kind${index}`, kind]));
 
+// The period or the date a filing is for, the activity that names its form, and whether it revises accepted accounts or went
+// with no reply; each only when the filing has it.
+function whatItWasFor({ periodEnd, madeUpDate, chargeActivityId, amended, outcomeUnknown } = {}) {
+  const forPeriod = periodEnd ?? madeUpDate;
+  return {
+    ...(forPeriod ? { periodEnd: forPeriod } : {}),
+    ...(chargeActivityId ? { activityId: chargeActivityId } : {}),
+    ...(amended === true ? { amended: true } : {}),
+    ...(outcomeUnknown === true ? { outcomeUnknown: true } : {}),
+  };
+}
+
 /**
  * The reader's Companies House filings that Companies House has not accepted yet: each one still
  * pending, and each rejection recorded in the last 100 days. An accepted filing is a receipt. As
@@ -222,7 +234,7 @@ const FORM_KIND_VALUES = Object.fromEntries(COMPANIES_HOUSE_FORM_KINDS.map((kind
  * since it was sent.
  * @param {string} userSub
  * @param {string} [clientId] - one of the practice's clients
- * @returns {Promise<Array<{submissionNumber: string, kind: string|undefined, companyNumber: string|undefined, status: "pending"|"rejected", submittedAt: string|undefined, rejections: Array, clientId: string|null, askedOnSchedule?: boolean, lastCheckedAt?: string}>>}
+ * @returns {Promise<Array<{submissionNumber: string, kind: string|undefined, companyNumber: string|undefined, status: "pending"|"rejected", submittedAt: string|undefined, rejections: Array, clientId: string|null, periodEnd?: string, activityId?: string, amended?: true, outcomeUnknown?: true, askedOnSchedule?: boolean, lastCheckedAt?: string}>>}
  */
 export async function listFilingsInProgress(userSub, clientId) {
   const hashedSub = hashSub(userSub);
@@ -241,7 +253,8 @@ export async function listFilingsInProgress(userSub, clientId) {
             "(#status = :pending OR (#status = :failed AND #data.#statusCode = :reject))",
           // The pending item carries the filed document; only the fields the list shows are read.
           ProjectionExpression:
-            "requestId, #status, createdAt, #data.#kind, #data.#companyNumber, #data.#statusCode, #data.#rejections, #data.#clientId, #data.#lastCheckedAt",
+            "requestId, #status, createdAt, #data.#kind, #data.#companyNumber, #data.#statusCode, #data.#rejections, #data.#clientId, #data.#lastCheckedAt, " +
+            "#data.#periodEnd, #data.#madeUpDate, #data.#chargeActivityId, #data.#amended, #data.#outcomeUnknown",
           ExpressionAttributeNames: {
             "#status": "status",
             "#data": "data",
@@ -249,6 +262,11 @@ export async function listFilingsInProgress(userSub, clientId) {
             "#companyNumber": "companyNumber",
             "#statusCode": "statusCode",
             "#rejections": "rejections",
+            "#periodEnd": "periodEnd",
+            "#madeUpDate": "madeUpDate",
+            "#chargeActivityId": "chargeActivityId",
+            "#amended": "amended",
+            "#outcomeUnknown": "outcomeUnknown",
             "#clientId": "clientId",
             "#lastCheckedAt": "lastCheckedAt",
           },
@@ -274,6 +292,7 @@ export async function listFilingsInProgress(userSub, clientId) {
         rejections: item.data?.rejections ?? [],
         clientId: filingClientId,
         lastCheckedAt: item.data?.lastCheckedAt,
+        ...whatItWasFor(item.data),
       });
     }
     startKey = response.LastEvaluatedKey;

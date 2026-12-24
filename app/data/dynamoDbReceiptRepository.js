@@ -158,21 +158,15 @@ const paddedCompanyNumber = (number) =>
     .padStart(8, "0");
 
 /**
- * Whether a filer holds the receipt of an accepted Companies House filing of one form, company and period that was sent
- * after a given time. A receipt id starts with the time its filing was sent, so the query reads only the later receipts,
- * and none of the documents filed with them. A receipt that names no company or no period matches nothing.
+ * The Companies House filings of one kind that a filer holds a receipt of, filed for the same client or for none. A receipt
+ * id starts with the time its filing was sent. No document filed with a receipt is read.
  * @param {string} userSub
- * @param {{kind: string, companyNumber: string, periodEnd: string, amended: boolean, sentAt: string}} filing
- * @returns {Promise<boolean>}
+ * @param {{kind: string, clientId?: string}} filing
+ * @returns {Promise<Array<{kind: string, companyNumber: string|undefined, periodEnd: string|undefined, amended: boolean, sentAt: string}>>}
  */
-export async function hasLaterAcceptedFiling(userSub, { kind, companyNumber, periodEnd, amended, sentAt }) {
+export async function listAcceptedFilings(userSub, { kind, clientId }) {
   const tableName = getResourceName("RECEIPTS_DYNAMODB_TABLE_NAME");
-  const isLaterFiling = ({ receiptKind, company, requestCompany, period, requestPeriod, receiptAmended }) =>
-    receiptKind === kind &&
-    Boolean(company ?? requestCompany) &&
-    paddedCompanyNumber(company ?? requestCompany) === paddedCompanyNumber(companyNumber) &&
-    (period ?? requestPeriod) === periodEnd &&
-    Boolean(receiptAmended) === amended;
+  const accepted = [];
   for (const { hashedSub } of subHashCandidates(userSub)) {
     let startKey;
     do {
@@ -181,29 +175,28 @@ export async function hasLaterAcceptedFiling(userSub, { kind, companyNumber, per
         (module) =>
           new module.QueryCommand({
             TableName: tableName,
-            KeyConditionExpression: "hashedSub = :hashedSub AND receiptId > :sentAt",
-            ExpressionAttributeValues: { ":hashedSub": hashedSub, ":sentAt": sentAt },
+            KeyConditionExpression: "hashedSub = :hashedSub",
+            ExpressionAttributeValues: { ":hashedSub": hashedSub },
             ProjectionExpression:
-              "#receipt.receiptKind, #receipt.companyNumber, #receipt.receiptPeriod, #receipt.amended, #receipt.formRequest.companyNumber, #receipt.formRequest.periodEnd",
+              "receiptId, clientId, #receipt.receiptKind, #receipt.companyNumber, #receipt.receiptPeriod, #receipt.amended, #receipt.formRequest.companyNumber, #receipt.formRequest.periodEnd",
             ExpressionAttributeNames: { "#receipt": "receipt" },
             ExclusiveStartKey: exclusiveStartKey,
           }),
       );
-      const found = (response.Items ?? []).some(({ receipt }) =>
-        isLaterFiling({
-          receiptKind: receipt?.receiptKind,
-          company: receipt?.companyNumber,
-          requestCompany: receipt?.formRequest?.companyNumber,
-          period: receipt?.receiptPeriod?.end,
-          requestPeriod: receipt?.formRequest?.periodEnd,
-          receiptAmended: receipt?.amended,
-        }),
-      );
-      if (found) return true;
+      for (const { receiptId, clientId: receiptClientId, receipt } of response.Items ?? []) {
+        if (receipt?.receiptKind !== kind || (receiptClientId ?? null) !== (clientId ?? null)) continue;
+        accepted.push({
+          kind,
+          companyNumber: receipt.companyNumber ?? receipt.formRequest?.companyNumber,
+          periodEnd: receipt.receiptPeriod?.end ?? receipt.formRequest?.periodEnd,
+          amended: receipt.amended === true,
+          sentAt: receiptId.slice(0, receiptId.indexOf("Z-") + 1),
+        });
+      }
       startKey = response.LastEvaluatedKey;
     } while (startKey);
   }
-  return false;
+  return accepted;
 }
 
 /**

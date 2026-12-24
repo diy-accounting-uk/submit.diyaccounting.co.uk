@@ -1215,7 +1215,9 @@ describe("lib/customerEmailTemplates", () => {
       expect(waiting.subject).toBe("Companies House has not decided your filing yet: Annual accounts");
       expect(waiting.text).toContain("Do not file it again.");
       const refused = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "The signature is missing" }] });
-      expect(refused.text).toContain("Companies House rejected the filing, so nothing is filed.");
+      expect(refused.text).toContain("Companies House rejected the filing, so it is not filed. Choose “See the filing” first");
+      expect(refused.text).toContain("If you have not filed it again since, correct it and file it again.");
+      expect(refused.text.indexOf("See the filing: ")).toBeLessThan(refused.text.indexOf("Correct the filing: "));
       expect(refused.text).toContain(`${baseUrl}companies-house/fileSmallCompanyAccounts.html`);
       expect(refused.text).toContain(`${baseUrl}companies-house/filings.html?filing=00001A&kind=accounts`);
       const noAnswer = build("filing-no-answer", accounts);
@@ -1239,6 +1241,19 @@ describe("lib/customerEmailTemplates", () => {
       const { text } = build("filing-refused", { ...accounts, reasons: [{ code: "3", text: "Total […] differs" }] });
       expect(text).toContain("Choose “See the filing” to read the reason with the number.");
       expect(text).toContain("See the filing: ");
+    });
+
+    test("a refused Companies House filing beside an accepted one asks for nothing that Companies House holds", () => {
+      const held = build("filing-refused", { ...accounts, acceptedForThePeriod: true }).text;
+      expect(held).toContain("has accepted the same kind of filing for this company and period, so do not file this one again.");
+      const since = build("filing-refused", { ...accounts, filingKind: "officer-change", activityId: undefined, acceptedSince: true }).text;
+      expect(since).toContain("The accepted one can hold the same change.");
+      const revision = build("filing-refused", { ...accounts, amended: true }).text;
+      expect(revision).toContain("The filing that Companies House accepted before still stands.");
+      for (const text of [held, since, revision]) {
+        expect(text).toContain(`See the filing: ${baseUrl}companies-house/filings.html?filing=00001A`);
+        expect(text).not.toMatch(/Correct|file it again/);
+      }
     });
 
     test("a filing whose envelope got no reply is not said to be with Companies House", () => {

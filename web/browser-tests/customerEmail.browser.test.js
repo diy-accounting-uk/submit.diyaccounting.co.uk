@@ -115,12 +115,35 @@ const EXPECTED_TEXT = {
     "Mae CThEF wedi derbyn Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch ag anfon yr un hon eto.",
     "Gweld y ffeilio",
   ],
+  "accounts-refused": [
+    "Companies House rejected your filing: Annual accounts",
+    "it shows what Companies House has accepted since, and what to do next.",
+    "If you have not filed it again since, correct it and file it again.",
+    "See the filing",
+    "Correct the filing",
+  ],
+  "accounts-refused-cy": ["Gwrthododd Tŷ’r Cwmnïau eich ffeilio: Cyfrifon blynyddol", "Gweld y ffeilio", "Cywiro’r ffeilio"],
+  "accounts-refused-accepted": [
+    "has accepted the same kind of filing for this company and period, so do not file this one again.",
+    "See the filing",
+  ],
+  "accounts-refused-accepted-cy": ["felly peidiwch â ffeilio’r un hwn eto.", "Gweld y ffeilio"],
+  "officer-change-refused-since": [
+    "has accepted another filing of this kind for the company since.",
+    "The accepted one can hold the same change.",
+    "See the filing",
+  ],
+  "officer-change-refused-since-cy": ["Gall yr un a dderbyniwyd gynnwys yr un newid.", "Gweld y ffeilio"],
 };
 
 // What each email leaves out: the way to send a return that HMRC has accepted for the period.
 const ABSENT_TEXT = {
   "return-refused-accepted": ["Correct"],
   "return-refused-accepted-cy": ["Cywir"],
+  "accounts-refused-accepted": ["Correct"],
+  "accounts-refused-accepted-cy": ["Cywir"],
+  "officer-change-refused-since": ["Correct"],
+  "officer-change-refused-since-cy": ["Cywir"],
 };
 
 let written;

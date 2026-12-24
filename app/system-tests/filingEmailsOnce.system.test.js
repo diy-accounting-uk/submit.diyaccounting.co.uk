@@ -484,6 +484,7 @@ describe("System: a waiting Companies House filing that a later one replaced", (
       .filter(({ data }) => data.reference === reference)
       .map(({ kind }) => kind);
   const run = (days) => modules.filingEmails.emailFilersAboutFilings({ now: inDays(days) });
+  const dataFor = (reference) => emails().find(({ data }) => data.reference === reference).data;
 
   test("a filing whose replacement was accepted gets no wait email and no no-answer email", async () => {
     await file("replacer-1", "REP001");
@@ -541,6 +542,7 @@ describe("System: a waiting Companies House filing that a later one replaced", (
     await rejectOnSchedule("replacer-12", "REP122");
     await run(0);
     expect(kindsFor("REP122")).toEqual(["filing-refused"]);
+    expect(dataFor("REP122")).toMatchObject({ acceptedForThePeriod: true });
   });
 
   test("a rejected form with no period gets its refusal email, though a later one was accepted", async () => {
@@ -551,6 +553,22 @@ describe("System: a waiting Companies House filing that a later one replaced", (
     await rejectOnSchedule("replacer-13", "REP131", { kind: "officer-change" });
     await run(0);
     expect(kindsFor("REP131")).toEqual(["filing-refused"]);
+    expect(dataFor("REP131")).toMatchObject({ acceptedSince: true });
+  });
+
+  test("a rejected statement beside a later-dated one accepted since says so, and beside none asks to file it again", async () => {
+    const statement = (madeUpDate) => ({ kind: "confirmation-statement", data: { companyNumber: "01234567", madeUpDate } });
+    const kind = "confirmation-statement";
+    await file("replacer-14", "REP141", statement("2026-06-01"));
+    await file("replacer-14", "REP142", statement("2026-06-03"));
+    await accept("replacer-14", "REP142", { kind });
+    await rejectOnSchedule("replacer-14", "REP141", { kind });
+    await file("replacer-15", "REP151", statement("2026-06-01"));
+    await rejectOnSchedule("replacer-15", "REP151", { kind });
+    await run(0);
+    expect(dataFor("REP141")).toMatchObject({ acceptedSince: true });
+    expect(dataFor("REP151")).not.toHaveProperty("acceptedSince");
+    expect(dataFor("REP151")).not.toHaveProperty("acceptedForThePeriod");
   });
 
   test("a later filing that is not accepted yet replaces nothing", async () => {

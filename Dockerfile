@@ -58,6 +58,7 @@ COPY web/public/lib/first-accounts.js web/public/lib/first-accounts.js
 COPY web/public/lib/long-period.js web/public/lib/long-period.js
 # The Companies House forms table: the filing route, the status poll, the presenter poll and the receipt emails read it.
 COPY web/public/lib/companies-house-forms.js web/public/lib/companies-house-forms.js
+COPY web/public/lib/refused-companies-house-filing.js web/public/lib/refused-companies-house-filing.js
 # The address of a customer's DIYA-GL book in the Accounting area, shared with the page (customerEmailTemplates.js)
 COPY web/public/lib/diya-gl-site.js web/public/lib/diya-gl-site.js
 # The gateway's character rule the form routes and the confirmation statement route share with the pages.

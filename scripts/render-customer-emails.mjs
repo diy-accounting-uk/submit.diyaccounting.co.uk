@@ -71,6 +71,27 @@ const REFUSED_RETURN = {
   ],
 };
 
+// Accounts and a change of an officer's details that Companies House refused.
+const REFUSED_ACCOUNTS = {
+  regulator: "companies-house",
+  filingKind: "accounts",
+  activityId: "file-micro-entity-accounts",
+  reference: "00001A",
+  sentAt: "2026-11-25T10:00:00.000Z",
+  companyNumber: "00000003",
+  periodEnd: "2026-03-31",
+  reasons: [{ code: "3", text: "The date of the directors' approval is before the end of the period" }],
+};
+const REFUSED_OFFICER_CHANGE = {
+  regulator: "companies-house",
+  filingKind: "officer-change",
+  reference: "00001B",
+  sentAt: "2026-11-25T10:00:00.000Z",
+  companyNumber: "00000003",
+  reasons: [{ code: "9", text: "The officer is not on the register" }],
+  acceptedSince: true,
+};
+
 // Two watched companies that filed: one with its accounts, one with an officer change and its
 // confirmation statement.
 const WATCHED_COMPANIES = [
@@ -246,6 +267,16 @@ export const CASES = [
   { name: "return-refused-cy", kind: "filing-refused", data: { ...REFUSED_RETURN, language: "cy" } },
   { name: "return-refused-accepted", kind: "filing-refused", data: { ...REFUSED_RETURN, acceptedForThePeriod: true } },
   { name: "return-refused-accepted-cy", kind: "filing-refused", data: { ...REFUSED_RETURN, acceptedForThePeriod: true, language: "cy" } },
+  { name: "accounts-refused", kind: "filing-refused", data: REFUSED_ACCOUNTS },
+  { name: "accounts-refused-cy", kind: "filing-refused", data: { ...REFUSED_ACCOUNTS, language: "cy" } },
+  { name: "accounts-refused-accepted", kind: "filing-refused", data: { ...REFUSED_ACCOUNTS, acceptedForThePeriod: true } },
+  {
+    name: "accounts-refused-accepted-cy",
+    kind: "filing-refused",
+    data: { ...REFUSED_ACCOUNTS, acceptedForThePeriod: true, language: "cy" },
+  },
+  { name: "officer-change-refused-since", kind: "filing-refused", data: REFUSED_OFFICER_CHANGE },
+  { name: "officer-change-refused-since-cy", kind: "filing-refused", data: { ...REFUSED_OFFICER_CHANGE, language: "cy" } },
 ];
 
 /**

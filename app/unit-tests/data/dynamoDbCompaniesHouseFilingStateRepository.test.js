@@ -193,6 +193,31 @@ describe("dynamoDbCompaniesHouseFilingStateRepository", () => {
     expect(mockSend.mock.calls[0][0].input.ProjectionExpression).toContain("#data.#clientId");
   });
 
+  test("answers what each filing was for: its period or date, its form's activity, a revision and a send with no reply", async () => {
+    const accounts = {
+      kind: "accounts",
+      companyNumber: "00000001",
+      periodEnd: "2026-03-31",
+      chargeActivityId: "file-small-company-accounts",
+    };
+    const statement = { kind: "confirmation-statement", statusCode: "REJECT", rejections: [], madeUpDate: "2026-06-01" };
+    mockSend.mockResolvedValue({
+      Items: [
+        { requestId: "00006A", status: "pending", data: { ...accounts, amended: true, outcomeUnknown: true } },
+        { requestId: "00006B", status: "failed", data: statement },
+      ],
+    });
+    const [first, second] = await listFilingsInProgress("filer-sub-1");
+    expect(first).toMatchObject({
+      periodEnd: "2026-03-31",
+      activityId: "file-small-company-accounts",
+      amended: true,
+      outcomeUnknown: true,
+    });
+    expect(second.periodEnd).toBe("2026-06-01");
+    expect(second).not.toHaveProperty("amended");
+  });
+
   test("the presenter poll's answer is recorded on its shared state item", async () => {
     await recordPresenterPollAsked(new Date("2026-11-26T09:15:02.000Z"));
     const [[update]] = mockSend.mock.calls;
