@@ -23,7 +23,7 @@ The operator's choices on Part B's three decisions are in its section 10.
 
 ## Status
 
-Two wave sets carry this plan. `thistle` (`WAVE_SET_THISTLE.md`, started 2026-12-24) has AMT1 to AMT7: AMT1 to AMT6 are on prod since 2026-12-24 12:51Z (PR #1008), AMT7 is PR #1009, and AMT6 has its first counts to read. `ukulele` (`WAVE_SET_UKULELE.md`) has AFJ2 to AFJ5 and starts on the operator's word. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and holds no copy of a book (operator, 2026-12-24).
+Two wave sets carry this plan. `thistle` (`WAVE_SET_THISTLE.md`, started 2026-12-24) has AMT1 to AMT7: AMT1 to AMT6 are on prod since 2026-12-24 12:51Z (PR #1008), AMT7's listings are out (PR #1009, version 0.1.10; the Claude listing is in Anthropic's review, OAMT7 on `NEXT.md`) and its sweep is on 2026-12-31, and AMT6 has its first counts to read. `ukulele` (`WAVE_SET_UKULELE.md`) has AFJ2 to AFJ5 and starts on the operator's word. Part B's design is accepted (operator, 2026-12-15), with the recommended choice in each of its three decisions. Part A's design is written ("The design (AFJ1)", 2026-12-24) and holds no copy of a book (operator, 2026-12-24).
 
 Made on 2026-12-22 from two plans, which are in `../private.diyaccounting.co.uk/engineering/submit/archive/`: `PLAN_GROWTH_ANONYMOUS_MCP_TOOLS.md` and `PLAN_PRODUCT_ASSISTANT_FILING_JOURNEY.md`. The task labels are unchanged. The cited lines were checked against submit `main` on 2026-12-22, after wave set `raven`.
 
