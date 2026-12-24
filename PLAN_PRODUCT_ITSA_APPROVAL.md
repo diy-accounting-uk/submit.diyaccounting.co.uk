@@ -12,8 +12,8 @@ API (ISA1 to ISA8).
 
 Held off the board by the operator (2026-12-15): no task of this plan is on `NEXT.md`, and none returns there until the operator says so.
 
-Status (2026-11-26): IA5 to IA10 and UH1 to UH3 are open, and each waits on HMRC's early-2027
-update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f481d0ff) and ISA8 with cinder (3afd15f04). The ISA pages reach prod with UH3. IA5 to IA10 and UH1 to UH3 stay here until HMRC's update.
+Status (2026-12-24): IA5 to IA10, UH1 to UH3 and AFJ6 are open, and each waits on HMRC's early-2027
+update on 2027-28 production access. ISA1 to ISA7 landed with cairn (PR #919, 0f481d0ff) and ISA8 with cinder (3afd15f04). The ISA pages reach prod with UH3. IA5 to IA10, UH1 to UH3 and AFJ6 stay here until HMRC's update.
 
 ## Operator assertions (verbatim)
 
@@ -190,15 +190,80 @@ operator's approval to enable it for live users on prod.
   sold in a bundle on prod (Resident Tax Agent: `prod` in its `listedInEnvironments` and on the `practice` activity); the operator's approval, asked when the other preconditions hold (operator, 2026-11-22: not given ahead). The practice tools of `HOSTED_TOOL_NAMES` (`list_clients`, `add_client`, `move_book_to_client`, `invite_client`, `client_authorisation_status`, `run_for_clients`) join `PROD_HOSTED_TOOL_NAMES` in the same change (operator, 2026-11-28). **Owner**: Claude Code
   (build), Operator (approval). **Model**: Sonnet. **Size**: ~5 files.
 
+- [ ] **AFJ6. The assistant's Income Tax link.** A person asks Claude or ChatGPT for the quarterly
+  update or the annual submission, checks the figures and the lines behind them on diya-gl.co.uk, and
+  files in Submit. The words and the code path are in "The assistant's Income Tax link (AFJ6), its
+  design". **Blocked on**: UH3, which lists the Income Tax activities on prod; NMK11 and AFJ2 on prod
+  (wave set `thistle`). **Owner**: Claude Code. **Model**: Opus. **Size**: ~12 files. **Repository**:
+  submit, spreadsheets.
+
 ### Dependency graph
 
 ```
 HMRC's early-2027 update ──► IA5 ──► IA6 ──► IA7 ──► IA8 ──► IA10
                                                └──► IA9
 IA7 ──► UH3 ──► UH2 ──► UH1
+         └──► AFJ6 (also after NMK11 and AFJ2 of wave set thistle)
 ```
 
 Backlog row 11 (ITSA phase 2 and the recognition application) closes with IA7.
+### The assistant's Income Tax link (AFJ6), its design
+
+Moved from `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` on 2026-12-24 (operator). "VAT" and V1 to V10 are the VAT journey of that plan, "The design (AFJ1)", which AFJ2 builds with wave set `thistle`; `public/` is `web/diya-gl.co.uk/public/` in spreadsheets.
+
+Income Tax is a later task, after NMK11 is on prod and prod lists `itsa-quarterly` and `itsa-annual`. Until then no hosted Income Tax link exists, and the assistant on prod offers none.
+
+The journey is the VAT one with these differences. Words with no "(exists)" are **new**.
+
+| Screen | Quarterly update | Annual submission |
+|---|---|---|
+| Chat | `prepare_itsa_quarterly_update` (**new** tool) answers one link | `prepare_itsa_annual_submission` (**new** tool) |
+| Filing view heading | Check your Income Tax update | Check your Income Tax year end |
+| Line under it | "Jo Hill, 6 April to 5 October 2026. HMRC takes the total for the year so far." | "Jo Hill, tax year 2026-27" |
+| Figures | Income, then each expense that has a figure, each with "See the lines"; then "Profit so far" | Each allowance and adjustment that has a figure |
+| Button | File with DIY Accounting Submit | The same |
+| What is next | "Next, DIY Accounting Submit opens to send this update to HMRC. You check it once more there. Nothing has been sent." | "Next, DIY Accounting Submit opens to send these figures to HMRC. ..." |
+| Needs | "To file, you sign in to Submit and need a bundle that sends Income Tax updates: Resident SE, £9.99 a year or £0.99 a month." | The same |
+| Nothing to send | none | "The book carries no allowances and no adjustments for 2026-27, so there is nothing to send." (exists in `buildHandoff`) |
+| Submit, signed out | "Income Tax quarterly update for 6 April to 5 October 2026: income £24,300.00, expenses £6,120.00." (exists) | "Income Tax annual figures for the 2026-27 tax year." (exists) |
+| Submit, HMRC | "Next, connect to HMRC to find your business and check that it expects this update." | The same, "these figures" |
+| Submit, the business | HMRC lists more than one: "Which business is this update for?" with one choice for each | The same |
+| Submit, not expected | "HMRC is not expecting an update for 6 April to 5 October 2026. It expects these." | "HMRC does not have your business for 2026-27." |
+| Send | "File quarterly update" (exists) | As `web/public/hmrc/itsa/annualSubmission.html` has it |
+| Receipt | "Figures from" and the book's links, as VAT | The same |
+
+```
+Filing view, quarterly update
+1280                                                          390
++----------------------------------------------------------+  +---------------------------+
+| Check your Income Tax update                             |  | Check your Income Tax     |
+| Jo Hill, 6 April to 5 October 2026.                      |  | update                    |
+| HMRC takes the total for the year so far.                |  | Jo Hill                   |
+| +----------------------------+ +------------------------+|  | 6 April to 5 October 2026 |
+| | Turnover        £24,300.00 | | £18,180.00 profit so   ||  | £18,180.00 profit so far  |
+| |   See the 31 lines         | | far                    ||  | [ File with DIY           |
+| | Cost of goods    £4,900.00 | | [ File with DIY        ||  |   Accounting Submit ]     |
+| |   See the 12 lines         | |   Accounting Submit ]  ||  | Turnover       £24,300.00 |
+| | Office costs     £1,220.00 | | Next, DIY Accounting   ||  |   See the 31 lines        |
+| |   See the 9 lines          | | Submit opens ...       ||  | Cost of goods   £4,900.00 |
+| +----------------------------+ +------------------------+|  |  ...                      |
+| Is a figure wrong? ...                                   |  | Is a figure wrong? ...    |
++----------------------------------------------------------+  +---------------------------+
+```
+
+The annual view has the same frame. The sign-in, bundle, HMRC and ready screens at both widths are V3 to V9 with the words of the table.
+
+| Step | File and function | Difference from VAT |
+|---|---|---|
+| Tool | `mcp/lib/itsa-tools.js` `deriveItsaQuarterlyUpdate`, `deriveItsaAnnualSubmission`; `mcp/lib/hosted-filing-link.js` (**new**) | The link's `view=file-itsa-quarterly&to=` or `view=file-itsa-annual&year=` |
+| Link, card, page | As VAT | AFJ6 adds the Income Tax rows to the review card |
+| View | `public/filing-view.js` (**new**) | A second set of rows |
+| Hand-off | `buildHandoff` | Both kinds exist |
+| Form | `web/public/hmrc/itsa/selfEmploymentPeriod.page.js`, `web/public/hmrc/itsa/annualSubmission.page.js` | NMK11 makes them read-only and fills them; the business id and National Insurance number are identifiers and come from HMRC's list or the person |
+| Bundle | `web/public/lib/next-form.js` | `resident-se`, once prod lists it |
+
+- The carry is the same for all three books. Basic Sole Trader and Taxi Driver books join when NMK10 adds their kinds to `submitActivities`.
+
 ## Landed work this plan's rows rely on
 
 The Income Tax account view (ISA1 to ISA8), the add-ons for CIS deductions and other income (IAX1 to IAX7) and the Resident SE bundle and day pass (IP1, IP2) are on `main` (PR #919 and cinder, 3afd15f04). The IAX suites join IA5's re-run and IA6's email.
