@@ -308,7 +308,8 @@ function reportFields(document) {
  * that sender's selectors. A passing signature names the sender. A spoofer can write our domain and
  * selector into a signature that then fails, so a failing one names the sender only when the row's
  * SPF passes for that sender's envelope domain (our domain for Google, bounce.<domain> for SES),
- * which a spoofer cannot forge.
+ * which a spoofer cannot forge. GoDaddy's reports name no selector: a passing signature of our domain
+ * then names the sender with the same SPF pass, which tells Google's envelope from Amazon's.
  *
  * @param {Object} row - a row of parseAggregateReport
  * @param {{domain: string, sesSelectors: string[]}} senders
@@ -320,9 +321,11 @@ export function classifyRow(row, { domain, sesSelectors }) {
     { sender: "ses", selectors: sesSelectors, envelopeDomain: `${SES_MAIL_FROM_SUBDOMAIN}.${domain}` },
   ];
   for (const { sender, selectors, envelopeDomain } of senders) {
-    const signatures = row.dkim.filter((signature) => signature.domain === domain && selectors.includes(signature.selector));
-    if (signatures.length === 0) continue;
-    if (signatures.some((signature) => signature.result === "pass")) return sender;
+    const ours = row.dkim.filter((signature) => signature.domain === domain);
+    const named = ours.filter((signature) => selectors.includes(signature.selector));
+    if (named.some((signature) => signature.result === "pass")) return sender;
+    const passesUnnamed = ours.some((signature) => !signature.selector && signature.result === "pass");
+    if (named.length === 0 && !passesUnnamed) continue;
     if (row.spf.some((result) => result.domain === envelopeDomain && result.result === "pass")) return sender;
   }
   return "other";
