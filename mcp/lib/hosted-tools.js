@@ -22,6 +22,7 @@ import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
 import { HOSTED_WRITE_OVERRIDES, LINE_EDIT_TOOL_NAMES } from "./hosted-write-tools.js";
 import { HOSTED_REGISTER_BOOK_OVERRIDES } from "./hosted-register-book.js";
 import { HOSTED_SOURCE_OVERRIDES, HOSTED_SOURCE_TOOL_NAMES } from "./hosted-source-tools.js";
+import { HOSTED_PROPERTY_OVERRIDES, withPropertyTools } from "./hosted-property-tools.js";
 import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-document-tools.js";
 import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
 import { HOSTED_TUTORIAL_OVERRIDES, HOSTED_TUTORIAL_TOOL_NAMES } from "./hosted-tutorial-tools.js";
@@ -414,4 +415,13 @@ const HOSTED_TOOL_DEFINITIONS = {
 };
 
 // A tool that keeps a book refuses a caller without Resident Pro before it runs.
-export const HOSTED_OVERRIDES = guardKeepingABook(HOSTED_TOOL_DEFINITIONS, [...LINE_EDIT_TOOL_NAMES, ...KEEPS_A_BOOK_TOOL_NAMES]);
+const KEEPS_A_BOOK = [...LINE_EDIT_TOOL_NAMES, ...KEEPS_A_BOOK_TOOL_NAMES];
+export const HOSTED_OVERRIDES = guardKeepingABook(HOSTED_TOOL_DEFINITIONS, KEEPS_A_BOOK);
+const GUARDED_PROPERTY_OVERRIDES = guardKeepingABook(HOSTED_PROPERTY_OVERRIDES, KEEPS_A_BOOK);
+
+/**
+ * The hosted tools as a connector that lists these names offers them.
+ * @param {string[]} toolNames
+ * @returns {Object}
+ */
+export const hostedOverrides = (toolNames) => withPropertyTools(toolNames, HOSTED_OVERRIDES, GUARDED_PROPERTY_OVERRIDES);

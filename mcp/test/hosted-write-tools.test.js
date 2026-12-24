@@ -671,35 +671,6 @@ describe("the hosted write tools", () => {
     expect(session.cloud.bookId).toBe(answer.bookId);
   });
 
-  it.each([
-    ["bst", ["uk"], ["4100", "6500"], ["4150", "6550"]],
-    ["se", ["foreign"], ["4150", "6550"], ["4100", "6500"]],
-    ["taxi", ["uk", "foreign"], ["4100", "6500", "4150", "6550"], []],
-    ["bst", undefined, [], ["4100", "6500", "4150", "6550"]],
-  ])("new_book gives a %s book the accounts of the property let: %s", async (product, property, held, absent) => {
-    const session = createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
-    const input = { product, businessName: "Marlow Lettings", yearEnd: "2027-04-05", ...(property ? { property } : {}) };
-    expect(inputOf("new_book").safeParse(input).success).toBe(true);
-    await HOSTED_WRITE_OVERRIDES.new_book.handler(session, input);
-
-    const put = store.calls.find((call) => call.method === "PUT");
-    const { book } = await readBookSource(Buffer.from(put.body.zipBase64, "base64"), "new.zip", { products: PRODUCTS });
-    const accounts = Object.keys({ ...book.accounts.sales, ...book.accounts.purchases });
-    expect(accounts).toEqual(expect.arrayContaining(held));
-    expect(accounts.filter((code) => absent.includes(code))).toEqual([]);
-  });
-
-  it("new_book refuses property for a company, says why, and saves nothing", async () => {
-    const session = createSession({ credentials: { accessToken: async () => "bearer", idToken: async () => null } });
-    const company = { product: "ltd", businessName: "Marlow Lettings Ltd", yearEnd: "2027-03-31" };
-    await expect(HOSTED_WRITE_OVERRIDES.new_book.handler(session, { ...company, property: ["uk"] })).rejects.toThrow(
-      /the rents of a company go on its Company Tax Return/,
-    );
-    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
-    await HOSTED_WRITE_OVERRIDES.new_book.handler(session, { ...company, property: [] });
-    expect(store.calls.filter((call) => call.method === "PUT")).toHaveLength(1);
-  });
-
   it("roll_forward saves the next year as a new bookId and never writes the open book", async () => {
     const session = await openSavedBook(store);
     const priorBookId = session.cloud.bookId;
