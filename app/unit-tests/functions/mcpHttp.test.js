@@ -35,6 +35,18 @@ vi.mock("@app/data/dynamoDbMcpSessionRepository.js", () => ({
   putMcpUserBook: (...args) => mockPutMcpUserBook(...args),
 }));
 
+// .env.test names the tables of the lookup limits and of the call records, so a lookup would call DynamoDB.
+const mockIncrementRateCounter = vi.fn();
+vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
+  incrementRateCounter: (...args) => mockIncrementRateCounter(...args),
+  getCachedValue: async () => null,
+  putCachedValue: async () => {},
+}));
+const mockPutIntegrationCall = vi.fn();
+vi.mock("@app/data/dynamoDbIntegrationCallRepository.js", () => ({
+  putIntegrationCall: (...args) => mockPutIntegrationCall(...args),
+}));
+
 const mockHandleMcpRequest = vi.fn();
 vi.mock("../../../mcp/lib/http.js", () => ({
   handleMcpRequest: (...args) => mockHandleMcpRequest(...args),
@@ -151,6 +163,7 @@ describe("mcpHttp ingestHandler", () => {
 
   it("gives the tools a company lookup that reads Companies House and never the public route", async () => {
     mockCreateMcpSession.mockResolvedValue({ sessionId: "s-1", hashedSub: OWN_HASH(), client: "unknown", cloud: null });
+    mockIncrementRateCounter.mockResolvedValue(1);
     vi.stubEnv("COMPANIES_HOUSE_BASE_URI", "https://companies-house.test.example");
     vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-key");
     const answer = (status, body) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body });
@@ -167,6 +180,12 @@ describe("mcpHttp ingestHandler", () => {
       expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
         "https://companies-house.test.example/company/00000008",
         "https://companies-house.test.example/company/00000009",
+      ]);
+      const charged = [OWN_HASH(), "all-signed-in-lookups"];
+      expect(mockIncrementRateCounter.mock.calls.map(([{ identifier }]) => identifier)).toEqual([...charged, ...charged]);
+      expect(mockPutIntegrationCall.mock.calls.map(([{ status, source }]) => [status, source])).toEqual([
+        [200, "submit"],
+        [404, "submit"],
       ]);
     } finally {
       vi.unstubAllGlobals();

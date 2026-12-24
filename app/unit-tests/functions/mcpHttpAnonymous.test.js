@@ -46,6 +46,13 @@ vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
   putCachedValue: async () => {},
 }));
 
+const callRecords = vi.hoisted(() => []);
+vi.mock("@app/data/dynamoDbIntegrationCallRepository.js", () => ({
+  putIntegrationCall: async (item) => {
+    callRecords.push(item);
+  },
+}));
+
 const { ingestHandler } = await import("@app/functions/mcp/mcpHttp.js");
 const { context } = await import("@app/lib/logger.js");
 const { callActorClass } = await import("@app/lib/integrationCalls.js");
@@ -77,6 +84,7 @@ beforeEach(() => {
   sessionStore.counted.length = 0;
   sessionStore.counterFails = false;
   rateCounters.charged.length = 0;
+  callRecords.length = 0;
   rateCounters.value = 1;
   mockVerify.mockReset();
   savedEnvironmentName = process.env.ENVIRONMENT_NAME;
@@ -286,6 +294,7 @@ describe("the hosted MCP endpoint without a token", () => {
       event.headers["x-diya-source"] = "github";
       await ingestHandler(event);
       expect(sources).toEqual(["mcp-anonymous"]);
+      expect(callRecords.map(({ source }) => source)).toEqual(["mcp-anonymous"]);
     });
 
     it("puts no argument of the call in a log line, a metric or the counter", async () => {
