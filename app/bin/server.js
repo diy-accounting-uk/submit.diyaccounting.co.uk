@@ -458,12 +458,14 @@ operatorRecordGetApiEndpoint(app);
 // Every view of the company lookup's drill-down is one page, as the edge's page router serves it.
 app.get(/^\/(cy\/)?companies-house\/company\/./, (req, res) => {
   res.locals.loggedPath = `${req.params[0] ? "/cy" : ""}/companies-house/company/{companyView}`;
-  res.sendFile(path.join(__dirname, "../../web/public", req.params[0] ? "cy" : "", "companies-house/companySearch.html"));
+  res.sendFile(path.join(__dirname, "../../web/public", req.params[0] ? "cy" : "", "companies-house/companySearch.html"), {
+    dotfiles: "allow",
+  });
 });
 
 // Every video's task link and every video's permanent address is one page, as the edge's page router serves it.
 app.get(/^\/(go|watch)\/[^.]*$/, (req, res) => {
-  res.sendFile(path.join(__dirname, "../../web/public", req.params[0], "index.html"));
+  res.sendFile(path.join(__dirname, "../../web/public", req.params[0], "index.html"), { dotfiles: "allow" });
 });
 
 // Every path under /accounting/ except the Accounting page itself is the DIYA-GL site's, as the
