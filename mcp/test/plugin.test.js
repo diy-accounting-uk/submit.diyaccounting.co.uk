@@ -71,6 +71,12 @@ describe("the diya-submit plugin", () => {
   it("tells the assistant in its tutor skill to start a tutorial only when the connector lists it", () => {
     expect(read("skills/tutor-bookkeeping/SKILL.md")).toMatch(/When the connector lists `start_tutorial`/);
   });
+
+  it("tells nobody to install or add an MCP server that the plugin does not declare", () => {
+    for (const file of ["README.md", "skills/file-a-uk-vat-return/SKILL.md", "skills/tutor-bookkeeping/SKILL.md"]) {
+      expect(read(file), file).not.toMatch(/\bnpm\b|\bnpx\b|diya-gl-mcp|local MCP server|mcp add/i);
+    }
+  });
 });
 
 const chatgptRead = (relativePath) => readFileSync(new URL(`../../plugins/diya-submit-chatgpt/${relativePath}`, import.meta.url), "utf8");
