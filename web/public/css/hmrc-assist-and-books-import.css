@@ -130,6 +130,37 @@ input.hmrc-assist-highlight {
   overflow-wrap: anywhere;
 }
 
+/* The two companies of the question about a DIYA-GL book that gives no company number, beside each other */
+.book-company-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.book-company-names > div {
+  padding: var(--space-3);
+  border: 1px solid var(--c-rule-subtle);
+  border-radius: var(--radius-card);
+}
+
+.book-company-names dd {
+  margin: 0;
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+.book-company-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.book-company-answers button {
+  width: auto;
+  margin: 0;
+}
+
 /* The Company Tax Return form: the worked tax is the one emphasised block */
 .worked-tax {
   border: 2px solid var(--c-brand);

@@ -23,7 +23,7 @@ import {
 import {
   ct600FiguresFromResults,
   deriveCt600FromFigures,
-  smallCompanyProfitAndLossFromPublishedAccount,
+  smallCompanyProfitAndLossFromResults,
   Ct600RefusedError,
 } from "@app/services/ct600Figures.js";
 import { deriveLongPeriodReturns } from "@app/services/ct600LongPeriod.js";
@@ -51,7 +51,7 @@ beforeAll(async () => {
 
 // The figures a book's results give with the typed company facts, then the boxes worked from them.
 function boxesFor({ results: bookResults, company }) {
-  const profitAndLoss = { currentYear: smallCompanyProfitAndLossFromPublishedAccount(bookResults["PubP&L"]) };
+  const profitAndLoss = { currentYear: smallCompanyProfitAndLossFromResults(bookResults) };
   const figures = { ...ct600FiguresFromResults(bookResults, { profitAndLoss }), ...company, declarantName: company.declarantName };
   return deriveCt600FromFigures(figures, ltdTaxDataForPeriodEnd(figures.periodEnd));
 }
@@ -193,17 +193,24 @@ describe("boxesFor for other shapes of book", () => {
   });
 });
 
-describe("the number of associated companies is the one the person gives", () => {
-  test("a book whose Admin!P14 holds associated companies, with none given, files without a refusal", () => {
-    const book = withResults({ Admin: { P14: 2 }, CorporationTax: { K35: 1 } });
-    expect(ct600FiguresFromResults(book, { profitAndLoss: {} })).not.toHaveProperty("associatedCompanies");
-    const { boxes } = boxesFor({ results: book, company: COMPANY });
-    expect([boxes[326], boxes[327], boxes[328]].filter((value) => value !== undefined).every((value) => value === 0)).toBe(true);
+describe("the number of associated companies is the book's, unless the person gives another", () => {
+  const filedNumbers = ({ boxes }) => [boxes[326], boxes[327], boxes[328]].filter((value) => value !== undefined);
+
+  test("the number that the book states is filed", () => {
+    const book = withResults({ Admin: { P14: 2 } });
+    expect(ct600FiguresFromResults(book, { profitAndLoss: {} }).associatedCompanies).toBe(2);
+    expect(new Set(filedNumbers(boxesFor({ results: book, company: COMPANY })))).toEqual(new Set([2]));
   });
 
-  test("the number given is filed whatever the book's Admin!P14 holds", () => {
-    const { boxes } = boxesFor({ results: withResults({ Admin: { P14: 2 } }), company: { ...COMPANY, associatedCompanies: 1 } });
-    expect([boxes[326], boxes[327], boxes[328]].filter((value) => value !== undefined)).toContain(1);
+  test("a book that says nothing of them gives no number, and none are filed", () => {
+    const book = withResults({ Admin: { P14: 0 } });
+    expect(ct600FiguresFromResults(book, { profitAndLoss: {} })).not.toHaveProperty("associatedCompanies");
+    expect(new Set(filedNumbers(boxesFor({ results: book, company: COMPANY })))).toEqual(new Set([0]));
+  });
+
+  test("the number that the person gives takes the place of the book's", () => {
+    const given = boxesFor({ results: withResults({ Admin: { P14: 2 } }), company: { ...COMPANY, associatedCompanies: 1 } });
+    expect(new Set(filedNumbers(given))).toEqual(new Set([1]));
   });
 });
 
@@ -443,7 +450,7 @@ describe("supplementary page CT600A in the return", () => {
   };
   const figures = () => ({
     ...ct600FiguresFromResults(results, {
-      profitAndLoss: { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) },
+      profitAndLoss: { currentYear: smallCompanyProfitAndLossFromResults(results) },
     }),
     ...COMPANY,
     directorsLoanOverdrawn: 15000,
@@ -593,7 +600,7 @@ describe("a return of 12 months validated against the schema", () => {
   test("a return with CT600A validates against CT-2014-v1-994.xsd", async () => {
     const figures = {
       ...ct600FiguresFromResults(results, {
-        profitAndLoss: { currentYear: smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]) },
+        profitAndLoss: { currentYear: smallCompanyProfitAndLossFromResults(results) },
       }),
       ...COMPANY,
       directorsLoanOverdrawn: 15000,

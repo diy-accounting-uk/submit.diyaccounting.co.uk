@@ -285,48 +285,112 @@ function figureProblems(figures, { today } = {}) {
 }
 
 /**
- * The full profit and loss account for the financial year, in whole pounds, from the engine's
- * published account. Turnover, cost of sales, administrative expenses, profit before tax and tax
- * are rounded; gross profit, operating profit and the interest line are derived from them so every
- * subtotal holds exactly.
- * @param {Object} sheet - results["PubP&L"]
+ * A Format 1 profit and loss account in whole pounds. The turnover, the cost of sales, the two interest lines, the other
+ * operating income, the profit before tax and the tax each round their own amount, so a line that holds nothing shows
+ * nothing. The administrative expenses, the line of many small costs, take the pound that rounding leaves, or the cost of
+ * sales or the turnover for a company with none, so every subtotal holds exactly.
+ * @param {{turnover: number, grants: number, costOfSales: number, administrativeExpenses: number, interestReceived: number, interestPaid: number, profitBeforeTax: number, tax: number}} account
+ *   - pounds and pence; turnover holds the grants and administrativeExpenses is without the interest paid
  */
-export function smallCompanyProfitAndLossFromPublishedAccount(sheet) {
-  if (!sheet)
-    throw new Error(
-      "The book's product carries no published profit and loss account; only a Company (ltd) book answers small company accounts",
-    );
-  const turnover = Math.round(sheet.F9 ?? 0);
-  const costOfSales = Math.round(sheet.F16 ?? 0);
-  const administrativeExpenses = Math.round(sheet.F44 ?? 0);
-  const profitBeforeTax = Math.round(sheet.F49 ?? 0);
-  const tax = Math.round(sheet.F50 ?? 0);
+function wholePoundFormat1(account) {
+  const otherOperatingIncome = Math.round(account.grants) || 0;
+  const interestReceivable = Math.round(account.interestReceived) || 0;
+  const interestPayable = Math.round(account.interestPaid) || 0;
+  const tax = Math.round(account.tax) || 0;
+  const profitBeforeTax = Math.round(account.profitBeforeTax) || 0;
+  const operatingProfit = profitBeforeTax - interestReceivable + interestPayable;
+  let turnover = Math.round(account.turnover) - otherOperatingIncome;
+  let costOfSales = Math.round(account.costOfSales) || 0;
+  if (account.administrativeExpenses === 0) {
+    if (account.costOfSales === 0) turnover = operatingProfit - otherOperatingIncome;
+    else costOfSales = turnover + otherOperatingIncome - operatingProfit;
+  }
   const grossProfit = turnover - costOfSales;
-  const operatingProfit = grossProfit - administrativeExpenses;
   return {
     turnover,
     costOfSales,
     grossProfit,
-    administrativeExpenses,
+    distributionCosts: 0,
+    administrativeExpenses: grossProfit + otherOperatingIncome - operatingProfit || 0,
+    otherOperatingIncome,
     operatingProfit,
-    interestReceivable: profitBeforeTax - operatingProfit,
+    interestReceivable,
+    interestPayable,
     profitBeforeTax,
     tax,
     profit: profitBeforeTax - tax,
   };
 }
 
+// The monthly profit and loss cell of the book's bank interest paid: bank code J's payments, which
+// the trial balance holds on row 82 and the published account counts in administrative expenses.
+const BANK_INTEREST_PAID_CELL = "B35";
+
 /**
- * The profit and loss account the Company Tax Return takes, in whole pounds: the published
- * account's lines with the current tax for the period (CorporationTax K35) as the tax line. The
- * published tax charge (PubP&L F50) adds deferred tax for an FRS 102 Section 1A book, and the
- * return files the current tax.
+ * The Format 1 profit and loss lines, in whole pounds, from the published account: its grants (PubP&L F8) are other
+ * operating income and leave turnover, and its bank interest paid (MnthP&L B35) is interest payable and leaves
+ * administrative expenses. The accounts for Companies House and the accounts in the Company Tax Return both take them. The
+ * book holds no distribution costs apart.
+ * @param {Object} results - calculatedResultsFor output with MnthP&L and PubP&L
+ */
+export function smallCompanyProfitAndLossFromResults(results) {
+  const sheet = results["PubP&L"];
+  if (!sheet)
+    throw new Error(
+      "The book's product carries no published profit and loss account; only a Company (ltd) book answers small company accounts",
+    );
+  const interestPaid = results["MnthP&L"]?.[BANK_INTEREST_PAID_CELL] ?? 0;
+  return wholePoundFormat1({
+    turnover: sheet.F9 ?? 0,
+    grants: sheet.F8 ?? 0,
+    costOfSales: sheet.F16 ?? 0,
+    administrativeExpenses: fromPence(toPence((sheet.F44 ?? 0) - interestPaid)),
+    interestReceived: (sheet.F49 ?? 0) - ((sheet.F9 ?? 0) - (sheet.F16 ?? 0) - (sheet.F44 ?? 0)),
+    interestPaid,
+    profitBeforeTax: sheet.F49 ?? 0,
+    tax: sheet.F50 ?? 0,
+  });
+}
+
+/**
+ * The prior year's Format 1 lines, in whole pounds, from the published account's column B, which a book stating its
+ * previous year fills. The column holds the grants inside turnover and the bank interest paid inside administrative
+ * expenses, and the book's previous year names both.
+ * @param {Object} sheet - results["PubP&L"]
+ * @param {{investmentGrants?: number, bankInterestPaid?: number}} [priorProfitAndLoss] - the book's previous year's lines
+ */
+export function smallCompanyPriorYearFromPublishedAccount(sheet, priorProfitAndLoss = {}) {
+  return wholePoundFormat1({
+    turnover: sheet.B9 ?? 0,
+    grants: priorProfitAndLoss.investmentGrants ?? 0,
+    costOfSales: sheet.B16 ?? 0,
+    administrativeExpenses: fromPence(toPence((sheet.B44 ?? 0) - (priorProfitAndLoss.bankInterestPaid ?? 0))),
+    interestReceived: (sheet.B49 ?? 0) - ((sheet.B9 ?? 0) - (sheet.B16 ?? 0) - (sheet.B44 ?? 0)),
+    interestPaid: priorProfitAndLoss.bankInterestPaid ?? 0,
+    profitBeforeTax: sheet.B49 ?? 0,
+    tax: sheet.B50 ?? 0,
+  });
+}
+
+/**
+ * Box 145, "the total trading turnover from any source" (the Company Tax Return guide): the turnover with the other
+ * operating income, such as grants, that the accounts show on a line of its own.
+ * @param {{turnover: number, otherOperatingIncome?: number}} profitAndLoss
+ */
+export function tradingTurnover({ turnover, otherOperatingIncome = 0 }) {
+  return turnover + otherOperatingIncome;
+}
+
+/**
+ * The profit and loss account the Company Tax Return takes: the accounts' own lines with the current tax for the period
+ * (CorporationTax K35) as the tax line. The published tax charge (PubP&L F50) adds deferred tax for an FRS 102 Section 1A
+ * book, and the return files the current tax.
  * @param {Object} results - calculatedResultsFor output with PubP&L and CorporationTax
  */
 export function ct600ProfitAndLossFromResults(results) {
-  const published = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
+  const accounts = smallCompanyProfitAndLossFromResults(results);
   const tax = Math.round(results.CorporationTax?.K35 ?? 0);
-  return { ...published, tax, profit: published.profitBeforeTax - tax };
+  return { ...accounts, tax, profit: accounts.profitBeforeTax - tax };
 }
 
 /**
@@ -414,9 +478,6 @@ export function ct600FiguresFromResults(results, smallCompanyAccounts) {
   if (unbalanced) throw new Ct600RefusedError(unbalanced);
   const positive = (value) => (value > 0 ? Math.round(value) : 0);
   const allowances = workingSheet;
-  // The return takes the published account's lines as the book publishes them, grants in turnover
-  // and bank interest in administrative expenses, whatever lines the accounts show apart, with the
-  // period's current tax.
   const profitAndLoss = { current: ct600ProfitAndLossFromResults(results) };
   if (smallCompanyAccounts.profitAndLoss.priorYear) profitAndLoss.prior = smallCompanyAccounts.profitAndLoss.priorYear;
   const figures = {
@@ -442,6 +503,10 @@ export function ct600FiguresFromResults(results, smallCompanyAccounts) {
   };
   const lossesBroughtForward = wholePounds(ct600.Z72);
   if (lossesBroughtForward > 0) figures.lossesBroughtForward = lossesBroughtForward;
+  // Admin!P14 is 0 both for a book that states no associated companies and for one that says nothing of them, so only a
+  // number above 0 is the book's own.
+  const associatedCompanies = results.Admin?.P14 ?? 0;
+  if (associatedCompanies > 0) figures.associatedCompanies = associatedCompanies;
   return figures;
 }
 
@@ -1141,7 +1206,7 @@ export function deriveCt600FromFigures(figures, taxDataByYear, { today } = {}) {
     4: numberOrZero(figures.companyType),
     30: periodStart,
     35: periodEnd,
-    145: figures.periodOfAccount ? figures.periodOfAccount.apportioned.turnover : figures.profitAndLoss.current.turnover,
+    145: figures.periodOfAccount ? figures.periodOfAccount.apportioned.turnover : tradingTurnover(figures.profitAndLoss.current),
     975: figures.declarantName.trim(),
     985: figures.declarantStatus.trim(),
   };

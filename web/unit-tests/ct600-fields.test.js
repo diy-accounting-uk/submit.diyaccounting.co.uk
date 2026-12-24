@@ -22,7 +22,6 @@ import {
   MICRO_PROFIT_AND_LOSS_FIELDS,
   MICRO_STATEMENT_FIELD,
   changeTargetFor,
-  microProfitAndLossFromSmall,
   BOX_SOURCE_FIELD,
   COMPUTATION_SOURCE_FIELD,
   DONATIONS_PAID_FIELD,
@@ -63,6 +62,7 @@ import {
   reviewAnswers,
   targetOfModelProblem,
 } from "../public/lib/ct600-fields.js";
+import { microProfitAndLossFromSmall } from "../public/lib/micro-profit-and-loss.js";
 
 const builderSource = readFileSync(join(process.cwd(), "app/services/ct600Xml.js"), "utf8");
 const BOOK_DIRECTORY = join(process.cwd(), "fixtures", "diya-gl", "precision-code-ltd");
@@ -866,6 +866,7 @@ describe("a period of account longer than 12 months", () => {
       currentTurnover: "250000",
       currentCostOfSales: "50000",
       currentAdministrativeExpenses: "81000",
+      currentOtherOperatingIncome: "0",
       currentInterestReceivable: "1000",
       currentTax: "24962",
       associatedCompanies: "0",

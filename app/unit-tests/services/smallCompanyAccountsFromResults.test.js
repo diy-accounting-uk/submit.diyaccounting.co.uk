@@ -17,9 +17,9 @@ import {
   smallCompanyLinesFromPublishedBalanceSheet,
   roundSmallCompanyBalanceSheet,
   scheduleOneNotesFromRegisters,
-  smallCompanyFormat1ProfitAndLossFromResults,
 } from "@app/services/smallCompanyAccountsFromResults.js";
-import { smallCompanyProfitAndLossFromPublishedAccount } from "@app/services/ct600Figures.js";
+import { roundToReserve } from "@app/services/microEntityAccountsFromResults.js";
+import { smallCompanyProfitAndLossFromResults } from "@app/services/ct600Figures.js";
 import { buildSmallCompanyAccounts, format2ProfitAndLossProblems, profitAndLossProblems } from "@app/services/smallCompanyAccountsIxbrl.js";
 
 // Purchases, sub-contractors, wages, directors' pay, employer's National Insurance, depreciation and
@@ -67,7 +67,7 @@ describe("services/smallCompanyAccountsFromResults Format 2", () => {
   });
 
   test("gives the same profit before tax, tax and profit as Format 1", () => {
-    const format1 = smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]);
+    const format1 = smallCompanyProfitAndLossFromResults(results);
     expect(profitAndLossProblems(format1)).toEqual([]);
     expect(format2.profitBeforeTax).toBe(format1.profitBeforeTax);
     expect(format2.tax).toBe(format1.tax);
@@ -403,7 +403,7 @@ describe("the Format 1 lines a Company book publishes within others", () => {
   };
 
   test("the grants are other operating income and the bank interest paid interest payable, out of turnover and administrative expenses", () => {
-    const format1 = smallCompanyFormat1ProfitAndLossFromResults(results);
+    const format1 = smallCompanyProfitAndLossFromResults(results);
     expect(format1).toMatchObject({
       turnover: 100000,
       otherOperatingIncome: 2000,
@@ -415,6 +415,28 @@ describe("the Format 1 lines a Company book publishes within others", () => {
       profitBeforeTax: 32300,
     });
     expect(profitAndLossProblems(format1)).toEqual([]);
+  });
+
+  test("a year with no interest shows none, and the administrative expenses take the pound that rounding leaves", () => {
+    // £9,699.50 before tax, which is £1 more than the three rounded lines leave.
+    const lines = smallCompanyProfitAndLossFromResults({
+      "PubP&L": { F9: 10000.5, F16: 100.5, F44: 200.5, F49: 9699.5, F50: 1842.91 },
+    });
+    expect(lines).toMatchObject({
+      turnover: 10001,
+      interestReceivable: 0,
+      interestPayable: 0,
+      tax: 1843,
+      profit: 7857,
+      profitBeforeTax: 9700,
+    });
+    expect(profitAndLossProblems(lines)).toEqual([]);
+  });
+
+  test("a company with no administrative expenses shows none, and its cost of sales takes the pound", () => {
+    const lines = smallCompanyProfitAndLossFromResults({ "PubP&L": { F9: 1000.4, F16: 100.5, F44: 0, F49: 899.9, F50: 0 } });
+    expect(lines).toMatchObject({ turnover: 1000, costOfSales: 100, administrativeExpenses: 0, profitBeforeTax: 900 });
+    expect(profitAndLossProblems(lines)).toEqual([]);
   });
 
   test("Format 2 moves them the same way, and its identities hold", () => {
@@ -436,5 +458,33 @@ describe("the Format 1 lines a Company book publishes within others", () => {
     expect(profitAndLossProblems(accounts.profitAndLoss.currentYear)).toEqual([]);
     const note = accounts.notes.find((text) => text.startsWith("Other operating income is the book's grants received"));
     expect(note).toContain("Distribution costs are 0");
+  });
+});
+
+describe("the reserve of a rounded balance sheet", () => {
+  const names = { assets: ["debtors", "cashAtBank"], liabilities: ["taxationSocialSecurity", "corporationTax"] };
+  const round = (lines) => {
+    const sheet = Object.fromEntries(Object.entries(lines).map(([name, amount]) => [name, Math.round(amount)]));
+    return {
+      ...sheet,
+      profitAndLossAccount: sheet.debtors + sheet.cashAtBank - sheet.taxationSocialSecurity - sheet.corporationTax,
+    };
+  };
+
+  test("the line whose pence stand nearest to the other pound moves, so the reserve is the profit's", () => {
+    const lines = { debtors: 12000, cashAtBank: -105, taxationSocialSecurity: 1982.5, corporationTax: 1883.38 };
+    expect(round(lines).profitAndLossAccount).toBe(8029);
+    expect(roundToReserve(lines, round, names, 8030)).toEqual({
+      debtors: 12000,
+      cashAtBank: -105,
+      taxationSocialSecurity: 1982,
+      corporationTax: 1883,
+      profitAndLossAccount: 8030,
+    });
+  });
+
+  test("a reserve that no pence can reach leaves each line as it rounds alone", () => {
+    const lines = { debtors: 100, cashAtBank: 20.4, taxationSocialSecurity: 0, corporationTax: 0 };
+    expect(roundToReserve(lines, round, names, 150)).toEqual(round(lines));
   });
 });

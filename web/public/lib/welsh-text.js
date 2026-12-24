@@ -780,15 +780,23 @@ window.WELSH_TEXT = {
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo a’r datganiadau, yna ewch i’r rhagolwg.",
   "ch.books-advice-small-asked":
     "Gwiriwch y ffigurau, ychwanegwch y polisïau cyfrifyddu, y dyddiad cymeradwyo, yr ateb am fusnes gweithredol a’r datganiadau, yna ewch i’r rhagolwg.",
-  "ch.books-ct-no-number":
-    "Nid yw’r llyfr DIYA-GL yn rhoi rhif cwmni. Mae’n enwi {name}: gwiriwch mai dyma’r cwmni y gwnaethoch chwilio amdano.",
+  "ch.books-ct-associated":
+    "Nifer y cwmnïau cysylltiedig: {count}, o’r llyfr DIYA-GL. Newidiwch ef yn y ffurflen os nad dyma’r nifer ar gyfer y cyfnod hwn.",
   "ch.books-dormant":
     "Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.",
+  "ch.books-dormant-trading":
+    "Mae’r blwch segur wedi’i dicio, ac mae’r llyfr yn dangos cofnodion yn y flwyddyn. A oedd y cwmni’n segur? Os nad oedd, dad-diciwch y blwch.",
+  "ch.books-empty": "Nid oes gan {file} unrhyw gofnodion ar gyfer y cyfnod {start} i {end}. Ni lenwyd dim.",
   "ch.books-filled-ct-book":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Gwiriwch nhw, ychwanegwch yr UTR, yr ateb am fusnes gweithredol, datganiadau’r cyfrifon a’r datganiad, yna ewch i’r rhagolwg.",
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
   "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
+  "ch.books-kept":
+    "Nid yw {file} yn rhoi’r rhain, felly maent yn aros fel yr oeddent: {fields}. Gwiriwch eu bod yn gywir ar gyfer y cyfnod hwn.",
+  "ch.books-kept-loans": "y benthyciadau i gyfranogwyr",
+  "ch.books-kept-more": "{shown}; a {count} arall",
+  "ch.books-kept-prior": "ffigurau’r flwyddyn flaenorol",
   "ch.books-larger-company":
     "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen.",
   "ch.books-larger-company-accounts":
@@ -1838,8 +1846,14 @@ window.WELSH_TEXT = {
   "ch.ct600.pl-administrative-expenses-hint": "Costau eraill rhedeg y cwmni, fel rhent, cyflogau, dibrisiant a ffioedd proffesiynol.",
   "ch.ct600.pl-cost-of-sales": "Cost gwerthiannau",
   "ch.ct600.pl-cost-of-sales-hint": "Costau uniongyrchol yr hyn a werthodd y cwmni, fel stoc a ddefnyddiwyd ac isgontractwyr.",
+  "ch.ct600.pl-distribution-costs": "Costau dosbarthu",
+  "ch.ct600.pl-distribution-costs-hint": "Costau gwerthu a danfon, pan fydd y cwmni’n eu dangos ar wahân i’r treuliau gweinyddol.",
+  "ch.ct600.pl-interest-payable": "Llog taladwy a threuliau tebyg",
+  "ch.ct600.pl-interest-payable-hint": "Llog a dalodd y cwmni, fel ar orddrafft banc neu fenthyciad.",
   "ch.ct600.pl-interest-receivable": "Llog derbyniadwy arall ac incwm tebyg",
   "ch.ct600.pl-interest-receivable-hint": "Llog a gafodd y cwmni, fel llog banc. Mae hefyd yn rhoi blwch 170.",
+  "ch.ct600.pl-other-operating-income": "Incwm gweithredol arall",
+  "ch.ct600.pl-other-operating-income-hint": "Incwm y busnes nad yw’n werthiannau, fel grantiau. Gyda’r trosiant, mae’n rhoi blwch 145.",
   "ch.ct600.pl-tax": "Treth ar elw neu golled",
   "ch.ct600.pl-tax-hint": "Y Dreth Gorfforaeth a godwyd ar elw’r cyfnod hwn, fel yn y cyfrifon.",
   "ch.ct600.pl-turnover": "Trosiant",
@@ -5771,6 +5785,13 @@ window.WELSH_TEXT = {
   "widget.assist-seconds-short": "{seconds}e",
   "widget.back-to-activities": "Yn ôl i’r gweithgareddau",
   "widget.books-choose": "Dewis ffeil",
+  "widget.books-company-book": "Yn y llyfr DIYA-GL",
+  "widget.books-company-form": "Ar y ffurflen hon",
+  "widget.books-company-no": "Na, peidiwch â llenwi dim",
+  "widget.books-company-not-this": "Nid llyfr y cwmni ar y ffurflen hon yw {file}. Ni lenwyd dim.",
+  "widget.books-company-question": "Nid yw {file} yn rhoi rhif cwmni. Ai ar gyfer y cwmni ar y ffurflen hon y mae?",
+  "widget.books-company-unnamed": "Dim enw cwmni",
+  "widget.books-company-yes": "Ie, llenwch y ffurflen",
   "widget.books-could-not-fill": "Methu llenwi o {file}: {reason}.",
   "widget.books-could-not-import": "Methu mewnforio {file}: {reason}.",
   "widget.books-count-field-one": "1 maes",

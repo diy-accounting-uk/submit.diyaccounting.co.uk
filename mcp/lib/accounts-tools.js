@@ -59,7 +59,14 @@ export async function deriveCompanyTaxReturn(session, { path } = {}) {
   const { book, lines } = session;
   const taxData = await loadTaxDataForBook(book);
   const results = calculatedResultsFor(book, lines, taxData);
-  const figures = ct600FiguresFromResults(results, { profitAndLoss: {} });
+  // The form fills for the company it is open on, so the figures say whose book they come from.
+  const companyNumber = book.entityInformation?.["diya-gl:companyNumber"];
+  const companyName = businessOf(book);
+  const figures = {
+    ...ct600FiguresFromResults(results, { profitAndLoss: {} }),
+    ...(companyNumber ? { companyNumber } : {}),
+    ...(companyName ? { companyName } : {}),
+  };
   const file = {
     kind: "ct600",
     sourceFileName: bookSourceName(session),

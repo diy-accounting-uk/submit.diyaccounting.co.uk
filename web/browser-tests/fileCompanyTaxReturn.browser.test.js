@@ -688,7 +688,7 @@ test.describe("File Company Tax Return entry form", () => {
     }
     await expect(page.locator("#periodStart")).toHaveValue("2025-04-01");
     await expect(page.locator("#periodEnd")).toHaveValue("2026-03-31");
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
     await expect(page.locator("#directorDateApproved"), "a book holds no approval date").toHaveValue("");
     await expect(page.locator("#associatedCompanies"), "the book leaves the number the person typed").toHaveValue("2");
     await expect(page.locator("#includeFixedAssetNote")).toBeChecked();
@@ -1450,7 +1450,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#formView")).toBeVisible();
     await expect(page.locator("#amendingNotice")).toHaveText(AMENDING_NOTICE);
     await expect(page.locator("#formCompanyName")).toHaveText("Precision Code Ltd");
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
     await expect(page.locator("#utr")).toHaveValue("8596148860");
     await expect(page.locator("#declarationAccepted")).not.toBeChecked();
     for (const id of [
@@ -1477,7 +1477,7 @@ test.describe("File Company Tax Return entry form", () => {
     await expect.poll(() => submission.requests.length).toBe(1);
     expect(submission.requests[0]).toMatchObject({ amended: true, gatewayUserId: "gateway-user" });
     expect(submission.requests[0]).not.toHaveProperty("jointFilingId");
-    expect(submission.requests[0].formValues).toEqual(expect.objectContaining({ currentTurnover: "341283", utr: "8596148860" }));
+    expect(submission.requests[0].formValues).toEqual(expect.objectContaining({ currentTurnover: "339200", utr: "8596148860" }));
     expect(JSON.stringify(submission.requests[0].formValues)).not.toContain("gateway-password");
   });
 
@@ -2970,7 +2970,7 @@ test.describe("File Company Tax Return entry form", () => {
     await page.goBack();
     await expect(page.locator("#formView")).toBeVisible();
     await expect(page).toHaveURL(/#form$/);
-    await expect(page.locator("#currentTurnover")).toHaveValue("341283");
+    await expect(page.locator("#currentTurnover")).toHaveValue("339200");
     await expect(page.locator("#utr")).toHaveValue("8596148860");
     await page.goForward();
     await expect(page.locator("#previewView")).toBeVisible();
@@ -3510,7 +3510,7 @@ test.describe("File Company Tax Return entry form", () => {
       microEntityProvisions: true,
     });
     expect(sent.balanceSheet.priorYear.fixedAssets).toBe(182902);
-    expect(sent.profitAndLoss.currentYear).toMatchObject({ turnover: 341283, otherIncome: 276, tax: 28966 });
+    expect(sent.profitAndLoss.currentYear).toMatchObject({ turnover: 341283, otherIncome: 275, tax: 28966 });
     await expect(page.locator("#review-row-accountsRegime")).toContainText("Micro-entity accounts (FRS 105)");
     await expect(page.locator("#review-row-microCurrentRawMaterials")).toContainText("Cost of raw materials and consumables, this year");
     await expect(page.locator("#review-row-statementMicroEntityProvisions")).toContainText("Yes");
@@ -3985,6 +3985,7 @@ test.describe("File Company Tax Return entry form", () => {
       await expect(page.locator("#formView")).toBeVisible();
       await page.locator("#savedBooksUse").click();
       if (synthetic) {
+        await page.locator("#bookCompanyYes").click({ timeout: 60_000 });
         await expect(page.locator("#booksImportStatus")).toContainText("from book-1.zip for the period 1 April 2026 to 31 March 2027.", {
           timeout: 60_000,
         });

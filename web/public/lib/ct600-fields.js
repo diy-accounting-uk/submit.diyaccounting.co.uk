@@ -9,6 +9,7 @@
 // The form, the review and the help read this one table, so a box has one label everywhere.
 
 import { accountingPeriodDates, longDateText } from "./long-period.js";
+import { microProfitAndLossFromSmall } from "./micro-profit-and-loss.js";
 import { dateOfIncorporationFor } from "./first-accounts.js";
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
 import { sizeOfBookCompany } from "./company-size.js";
@@ -1730,6 +1731,22 @@ export const PROFIT_AND_LOSS_FIELDS = [
     source: { thisYear: sheetCell("PubP&L!F16"), lastYear: sheetCell("PubP&L!B16"), workbookLabel: "Cost of Sales" },
   },
   {
+    id: "distributionCosts",
+    label: siteText("ch.ct600.pl-distribution-costs", "Distribution costs"),
+    hint: siteText(
+      "ch.ct600.pl-distribution-costs-hint",
+      "The costs of selling and delivering, when the company shows them apart from the administrative expenses.",
+    ),
+    reference: "PL1 4",
+    termSource: REGULATIONS_URL,
+    source: {
+      thisYear: sheetCell("PubP&L!F44"),
+      lastYear: sheetCell("PubP&L!B44"),
+      workbookLabel: "Administrative Expenses",
+      differenceNote: "The spreadsheet holds the selling and delivery costs in its administrative expenses, so Submit starts this at 0.",
+    },
+  },
+  {
     id: "administrativeExpenses",
     label: siteText("ch.ct600.pl-administrative-expenses", "Administrative expenses"),
     hint: siteText(
@@ -1739,6 +1756,17 @@ export const PROFIT_AND_LOSS_FIELDS = [
     reference: "PL1 5",
     termSource: REGULATIONS_URL,
     source: { thisYear: sheetCell("PubP&L!F44"), lastYear: sheetCell("PubP&L!B44"), workbookLabel: "Administrative Expenses" },
+  },
+  {
+    id: "otherOperatingIncome",
+    label: siteText("ch.ct600.pl-other-operating-income", "Other operating income"),
+    hint: siteText(
+      "ch.ct600.pl-other-operating-income-hint",
+      "Income of the business that is not sales, such as grants. With the turnover, it gives box 145.",
+    ),
+    reference: "PL1 6; feeds box 145",
+    termSource: REGULATIONS_URL,
+    source: { thisYear: sheetCell("PubP&L!F8"), lastYear: sheetCell("PubP&L!B8"), workbookLabel: "Investment Grants received" },
   },
   {
     id: "interestReceivable",
@@ -1753,6 +1781,13 @@ export const PROFIT_AND_LOSS_FIELDS = [
       differenceNote:
         'The spreadsheet calls this "Other Income"; it is the interest received. The format calls it "Other interest receivable and similar income". Submit works it out as profit before tax (F49) less the operating profit, which gives F48.',
     },
+  },
+  {
+    id: "interestPayable",
+    label: siteText("ch.ct600.pl-interest-payable", "Interest payable and similar expenses"),
+    hint: siteText("ch.ct600.pl-interest-payable-hint", "Interest the company paid, such as on a bank overdraft or a loan."),
+    reference: "PL1 12",
+    termSource: REGULATIONS_URL,
   },
   {
     id: "tax",
@@ -2375,8 +2410,8 @@ function profitAndLossOf(values, year) {
   const figures = {};
   for (const { id: field } of PROFIT_AND_LOSS_FIELDS) figures[field] = amountOf(values, profitAndLossId(year, field), true);
   figures.grossProfit = figures.turnover - figures.costOfSales;
-  figures.operatingProfit = figures.grossProfit - figures.administrativeExpenses;
-  figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable;
+  figures.operatingProfit = figures.grossProfit - figures.distributionCosts - figures.administrativeExpenses + figures.otherOperatingIncome;
+  figures.profitBeforeTax = figures.operatingProfit + figures.interestReceivable - figures.interestPayable;
   figures.profit = figures.profitBeforeTax - figures.tax;
   return figures;
 }
@@ -2460,44 +2495,6 @@ function microBalanceSheetOf(values, year) {
 
 export function microNetAssetsOf(sheet) {
   return sheet.fixedAssets + sheet.currentAssets - sheet.creditorsWithinOneYear - sheet.creditorsAfterOneYear;
-}
-
-/**
- * The small company profit and loss lines in the shape the Company Tax Return's accounts section
- * holds: other operating income, such as grants, counts in turnover as trading income, and the
- * distribution costs and interest payable count in administrative expenses, so the profit before tax
- * is the same.
- * @param {object} year - the small company profit and loss lines
- */
-export function ct600ProfitAndLossFromSmall(year) {
-  const { distributionCosts = 0, otherOperatingIncome = 0, interestPayable = 0, ...lines } = year;
-  const turnover = year.turnover + otherOperatingIncome;
-  const administrativeExpenses = year.administrativeExpenses + distributionCosts + interestPayable;
-  const grossProfit = turnover - year.costOfSales;
-  return { ...lines, turnover, grossProfit, administrativeExpenses, operatingProfit: grossProfit - administrativeExpenses };
-}
-
-/**
- * A micro-entity's profit and loss account from a small company's: interest receivable is other
- * income, the cost of sales is the raw materials and consumables, and the administrative expenses
- * less the staff costs and the depreciation are other charges, after ct600ProfitAndLossFromSmall.
- * @param {object} smallYear - the small company profit and loss lines
- * @param {number} depreciation - the depreciation written off in the year
- * @param {number} staffCosts - the staff costs within the administrative expenses
- */
-export function microProfitAndLossFromSmall(smallYear, depreciation, staffCosts) {
-  const year = ct600ProfitAndLossFromSmall(smallYear);
-  return {
-    turnover: year.turnover,
-    otherIncome: year.interestReceivable,
-    rawMaterials: year.costOfSales,
-    staffCosts,
-    depreciation,
-    otherCharges: year.administrativeExpenses - staffCosts - depreciation,
-    profitBeforeTax: year.profitBeforeTax,
-    tax: year.tax,
-    profit: year.profit,
-  };
 }
 
 export function netAssetsOf(sheet) {
@@ -3314,6 +3311,12 @@ function text(value) {
   return value === undefined || value === null ? "" : String(value);
 }
 
+// A period of account longer than 12 months asks for the number in each of its two accounting periods.
+function associatedCompaniesEntries({ associatedCompanies }) {
+  if (associatedCompanies === undefined) return [];
+  return [1, 2].map((part) => [periodFieldId("associatedCompanies", part), text(associatedCompanies)]);
+}
+
 function accountsEntries(accounts) {
   const entries = [];
   const sheetEntries = (prefix, sheet) => {
@@ -3359,9 +3362,9 @@ function accountsEntries(accounts) {
 
 /**
  * Every form value a book supplies, as [element id, value] pairs: the figures the model reads
- * from the book, the accounts, the trade name and the signer. The company's UTR, the number of
- * associated companies, the date the accounts were approved, and the statements and declaration
- * stay the customer's to give.
+ * from the book (the number of associated companies too, when the book states one), the accounts, the
+ * trade name and the signer. The company's UTR, the date the accounts were approved, and the
+ * statements and declaration stay the customer's to give.
  * The book's micro-entity accounts fill the micro fields too, and the size of the company picks the
  * regime the form opens on.
  * @param {object} figures - ct600FiguresFromBook output
@@ -3379,6 +3382,7 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
     if (field.optional) continue;
     entries.push([field.id, text(figures[field.figure] ?? 0)]);
   }
+  entries.push(...associatedCompaniesEntries(figures));
   entries.push(
     ...accountsEntries({
       periodStart: accounts.periodStart,
@@ -3392,7 +3396,7 @@ export function formEntriesFromBook(figures, accounts, microAccounts) {
         directors: accounts.directors?.length ? accounts.directors : [accounts.directorName].filter(Boolean),
         balanceSheet: accounts.balanceSheet,
         directorsAdvances: accounts.directorsAdvances,
-        profitAndLoss: { currentYear: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear) },
+        profitAndLoss: { currentYear: accounts.profitAndLoss.currentYear },
         fixedAssetNote: Object.keys(accounts.fixedAssetNote ?? {}).length > 0 ? accounts.fixedAssetNote : undefined,
       },
     }),
@@ -3569,6 +3573,7 @@ export function formEntriesFromFigures(figures) {
     if (!field.figure || field.optional || !(field.type === WHOLE || field.type === "pounds-and-pence")) continue;
     if (figures[field.figure] !== undefined) entries.push([field.id, text(figures[field.figure])]);
   }
+  entries.push(...associatedCompaniesEntries(figures));
   const current = figures.profitAndLoss?.current;
   if (current) for (const { id: field } of PROFIT_AND_LOSS_FIELDS) entries.push([profitAndLossId("current", field), text(current[field])]);
   if (figures.utr) entries.push(["utr", figures.utr]);

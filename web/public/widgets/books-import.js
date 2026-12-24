@@ -109,22 +109,14 @@
   let drivePickerPromise = null;
   let mountedCard = null;
 
-  // The heading fold the small company form's fill needs, loaded with the bundle: a fill always reads
-  // accounts the bundle mapped, so it is there by the time one runs.
-  let foldBalanceSheetHeadings = null;
-  // The size rule of the Companies Act (lib/company-size.js), loaded with the bundle for the same reason.
+  // The size rule of the Companies Act (lib/company-size.js), loaded with the bundle.
   let companySizes = null;
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = Promise.all([
-        import("../lib/books-bundle.js"),
-        import("../lib/balance-sheet-headings.js"),
-        import("../lib/company-size.js"),
-      ])
-        .then(([bundle, headings, sizes]) => {
+      bundlePromise = Promise.all([import("../lib/books-bundle.js"), import("../lib/company-size.js"), loadCompanyForms()])
+        .then(([bundle, sizes]) => {
           companySizes = sizes;
-          foldBalanceSheetHeadings = headings.foldBalanceSheetHeadings;
           return bundle;
         })
         .catch((error) => {
@@ -231,7 +223,7 @@
   }
   const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
   const loadVatFill = () => import("../lib/vat-fill.js");
-  const loadFilledFields = () => import("../lib/filled-fields.js");
+  const loadFormFill = () => import("../lib/company-form-fill.js");
 
   async function fillVat(loadedFile) {
     const filled = await (await loadVatFill()).fillVat(loadedFile, VAT_PAGE);
@@ -322,69 +314,6 @@
     return `Filled the CIS deductions of ${plural(contractors.length, "contractor")} from ${fileName} for ${taxYear}.`;
   }
 
-  async function fillCt600({ bundle, source, fileName, hooks }) {
-    if (source.ixbrl) return fillCt600FromIxbrl({ bundle, source, fileName, hooks });
-    let figures;
-    let accounts;
-    let microAccounts;
-    try {
-      figures = await bundle.ct600FiguresFromBook(source.book, source.lines);
-      accounts = await bundle.smallCompanyAccountsFromBook(source.book, source.lines);
-      microAccounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
-    } catch (error) {
-      throw noAccounts(error);
-    }
-    refuseOtherCompany(accounts, fileName);
-    refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName, "ct600");
-    const { formEntriesFromBook, applyFormEntries } = await import("../lib/ct600-fields.js");
-    const filled = applyFormEntries(formEntriesFromBook(figures, accounts, microAccounts));
-    hooks.onFilled(figures.workingSheet);
-    const status = siteText(
-      "ch.books-filled-ct-book",
-      "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the going concern answer, the statements and the declaration, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: dayText(accounts.periodStart), end: dayText(accounts.periodEnd) },
-    );
-    if (accounts.companyNumber || !accounts.companyName) return status;
-    const named = siteText(
-      "ch.books-ct-no-number",
-      "The DIYA-GL book gives no company number. It names {name}: check that it is the company you looked up.",
-      { name: accounts.companyName },
-    );
-    return `${status} ${named}`;
-  }
-
-  // The figures file is derive_company_tax_return's answer: { kind: "ct600", sourceFileName, packageVersion, period, figures }.
-  async function applyCt600Figures(parsed, fileName, hooks) {
-    if (!window.handoffArrival.isPlainObject(parsed.figures) || !parsed.figures.periodStart || !parsed.figures.periodEnd) {
-      throw new Refusal(`${fileName} names no period in its figures. Nothing filled.`);
-    }
-    refuseOtherCompany(parsed.figures, fileName);
-    const { formEntriesFromFigures, applyFormEntries } = await import("../lib/ct600-fields.js");
-    const filled = applyFormEntries(formEntriesFromFigures(parsed.figures));
-    hooks.onFilled(parsed.figures.workingSheet);
-    return siteText(
-      "ch.books-filled-ct-figures",
-      "Filled {fields} from {file} for the period {start} to {end}. The file carries the profit and loss account only: fill the balance sheet and the rest of the accounts, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: dayText(parsed.figures.periodStart), end: dayText(parsed.figures.periodEnd) },
-    );
-  }
-
-  // Each company form names the company the customer looked up. A source for another company fills nothing.
-  function refuseOtherCompany({ companyNumber }, fileName) {
-    const form = (document.getElementById("formCompanyNumber")?.textContent || "").trim().toUpperCase();
-    const book = String(companyNumber || "")
-      .trim()
-      .toUpperCase();
-    if (!form || !book || form === book) return;
-    throw new Refusal(
-      siteText("widget.books-other-company", "{file} is for company {book}; this form is for company {form}. Nothing filled.", {
-        file: fileName,
-        book,
-        form,
-      }),
-    );
-  }
-
   const notReadReason = async (error) => (await import("../lib/later-format.js")).notReadReason(error);
 
   // A book or a document that gives no accounts, in the reader's own words for the cause.
@@ -392,666 +321,34 @@
     return new Refusal(`${withoutFinalStop(message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
   }
 
-  // The preview asks for the going concern answer, which a book does not hold and a document can.
-  const goingConcernAnswered = () => Boolean(document.querySelector('input[name="goingConcernBasis"]:checked'));
-
-  // While a form revises filed accounts its period is theirs, so a source for another period fills nothing.
-  function refuseOtherPeriod({ periodStart, periodEnd }, fileName) {
-    if (document.getElementById("revisionSection")?.hidden !== false) return;
-    const revisedStart = fieldValue("periodStart");
-    const revisedEnd = fieldValue("periodEnd");
-    if (periodStart !== revisedStart || periodEnd !== revisedEnd) {
-      throw new Refusal(
-        `${siteText("widget.books-other-period", "{file} is for the period {from} to {to}; the accounts being revised are for {start} to {end}.", { file: fileName, from: dayText(periodStart), to: dayText(periodEnd), start: dayText(revisedStart), end: dayText(revisedEnd) })} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
-      );
-    }
-  }
-
-  function setChecked(id, checked) {
-    const box = document.getElementById(id);
-    if (!box || box.checked === checked) return;
-    box.checked = checked;
-    box.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
   function upperFirst(text) {
     return text.charAt(0).toUpperCase() + text.slice(1);
-  }
-
-  // Sets "<prefix><Field>" for each figure and returns how many fields it set.
-  function setFigures(prefix, figures, names) {
-    let filled = 0;
-    names.forEach((name) => {
-      if (typeof figures[name] === "number" && setField(prefix + upperFirst(name), figureText(figures[name]))) filled += 1;
-    });
-    return filled;
-  }
-
-  const MICRO_BALANCE_SHEET_LINES = [
-    "calledUpShareCapitalNotPaid",
-    "fixedAssets",
-    "currentAssets",
-    "prepaymentsAccruedIncome",
-    "creditorsWithinOneYear",
-    "creditorsAfterOneYear",
-    "provisionsForLiabilities",
-    "accrualsDeferredIncome",
-    "calledUpShareCapital",
-    "profitAndLossAccount",
-    "capitalAndReserves",
-  ];
-
-  // Submit files the accounts of a micro-entity or a small company, so a book of a larger company fills nothing.
-  function refuseLargerCompany(size, fileName, kind) {
-    if (size === "larger") throw new Refusal(companySizes.largerCompanyText(fileName, kind));
-  }
-
-  function showsNoActivity(accounts) {
-    const { turnover, costs, profit } = accounts.profitAndLoss;
-    const { currentYear, priorYear } = accounts.balanceSheet;
-    return turnover === 0 && costs === 0 && profit === 0 && currentYear.profitAndLossAccount === priorYear.profitAndLossAccount;
-  }
-
-  function taxonomyText(suite) {
-    const family = String(suite.family || "").replace("-", " ");
-    const year = suite.date ? suite.date.slice(0, 4) : "";
-    return year ? siteText("widget.books-taxonomy", "{family} {year} taxonomy", { family, year }) : family;
-  }
-
-  // Reads an iXBRL accounts document for the regime the page takes. A document for another company or
-  // another regime, or one the reader cannot read, fills nothing.
-  // Several files, or a zip of them, are read as one set; one file is read on its own.
-  async function mapIxbrlForPage(bundle, input, regime, expectedPeriod = {}) {
-    const formNumber = (document.getElementById("formCompanyNumber")?.textContent || "").trim();
-    const expect = { regime, ...(formNumber ? { companyNumber: formNumber } : {}), ...expectedPeriod };
-    try {
-      if (Array.isArray(input)) return (await bundle.readBookSources(input, { expect })).accounts;
-      return bundle.mapIxbrlAccounts(input, expect);
-    } catch (error) {
-      if (Array.isArray(input)) throw refusedSet(error);
-      throw noAccounts(error);
-    }
-  }
-
-  function ixbrlText(input) {
-    const decoder = new TextDecoder();
-    return Array.isArray(input) ? input.map((part) => decoder.decode(part.bytes)).join("\n") : decoder.decode(input);
-  }
-
-  // The balance sheet lines the books mapping does not give as the forms file them (the provisions,
-  // creditors after one year without them, the creditor splits), read from the document itself as a
-  // revision reads them, and filled over the mapping's figures.
-  async function fillBalanceSheetLinesFromIxbrl(input) {
-    const { balanceSheetLinesOf } = await import("/lib/accounts-revision.js");
-    const text = ixbrlText(input);
-    let filled = 0;
-    for (const [prefix, lines] of Object.entries(balanceSheetLinesOf(text))) {
-      if (prefix !== "current" && prefix !== "prior") continue;
-      for (const [line, value] of Object.entries(lines)) {
-        const box = document.getElementById(prefix + upperFirst(line));
-        if (!box) continue;
-        // A box the mapping filled was counted with its figures.
-        if (box.value === "") filled += 1;
-        setField(box.id, figureText(value));
-      }
-    }
-    return filled;
-  }
-
-  // The director's going concern answer, from the facts the books mapping read and left unplaced
-  // (so another product's attribute order or boolean format reads too), put into the form's
-  // question. Answers how many fields it filled and the facts it placed.
-  async function fillGoingConcernFromIxbrl(input, mapped) {
-    const { goingConcernAnswerOf, fillGoingConcern, NOTE_GOING_CONCERN_FACTS } = await import("/lib/accounts-revision.js");
-    const text = ixbrlText(input);
-    const localName = (concept) => concept.slice(concept.indexOf(":") + 1);
-    const valueOf = (concept) =>
-      mapped.unmapped.find((fact) => fact.concept === localName(concept) && Object.keys(fact.dimensions ?? {}).length === 0)?.value ?? null;
-    const answer = goingConcernAnswerOf(valueOf, text);
-    if (!answer) return { filled: 0, placed: [] };
-    return {
-      filled: fillGoingConcern(answer),
-      placed: Object.values(NOTE_GOING_CONCERN_FACTS)
-        .filter((concept) => valueOf(concept) !== null)
-        .map(localName),
-    };
-  }
-
-  // A set that cannot be read shows one failure message (title, cause, next step) and the card's status line.
-  function refusedSet(error) {
-    const cause = `${withoutFinalStop(error.message)}.`;
-    if (typeof window.showFailure === "function") {
-      const failure = new Error(cause);
-      failure.failure = {
-        cause,
-        next: { label: "Choose the files again", href: window.location.pathname },
-      };
-      window.showFailure(failure, "Could not read the accounts files");
-    }
-    return noAccounts(error);
-  }
-
-  // Statements the accounts forms make themselves, so a document's own copy of them is not left out.
-  const FORM_STATEMENT_CONCEPTS = new Set([
-    "ReportAnAmendedRevisedVersionPreviouslyFiledReportTruefalse",
-    "AccountingStandardsAppliedMatchesTaxonomyEntry-pointTruefalse",
-    "StatementComplianceWithApplicableReportingFramework",
-    "ReportIncludesDetailedProfitLossStatementTruefalse",
-    "EntityHasTakenExemptionUnderCompaniesActInNotPublishingItsOwnProfitLossAccountTruefalse",
-    "ControllingPartyUltimateControllingPartyTruefalse",
-  ]);
-
-  // The notes on the document and the profit and loss account a form does not take, as text, and the
-  // names of the other facts the form has no field for.
-  function ixbrlLeftOut(mapped, formTakesProfitAndLoss, placed) {
-    const unplaced = [...new Set(mapped.unmapped.map((fact) => fact.concept))].filter(
-      (name) => !FORM_STATEMENT_CONCEPTS.has(name) && !placed.includes(name),
-    );
-    const notes = mapped.notes.map((note) => ` ${withoutFinalStop(note)}.`).join("");
-    const profitAndLoss =
-      mapped.profitAndLoss && !formTakesProfitAndLoss
-        ? ` ${siteText("widget.books-ixbrl-profit-and-loss", "The document also holds the profit and loss account, which this form has no field for.")}`
-        : "";
-    let count = "";
-    if (unplaced.length === 1) {
-      count = ` ${siteText("widget.books-ixbrl-unplaced-one", "The document also holds 1 fact this form has no field for.")}`;
-    } else if (unplaced.length > 1) {
-      count = ` ${siteText("widget.books-ixbrl-unplaced", "The document also holds {count} facts this form has no field for.", { count: unplaced.length })}`;
-    }
-    return { text: notes + profitAndLoss + count, unplaced };
-  }
-
-  // placed names the facts the form took from the document itself, outside the books mapping.
-  function ixbrlStatus(filled, fileName, mapped, advice, formTakesProfitAndLoss, placed = []) {
-    const leftOut = ixbrlLeftOut(mapped, formTakesProfitAndLoss, placed);
-    return {
-      text:
-        siteText("widget.books-filled-ixbrl", "Filled {fields} from {file} ({taxonomy}) for the period {start} to {end}.", {
-          fields: fieldCount(filled),
-          file: fileName,
-          taxonomy: taxonomyText(mapped.suite),
-          start: dayText(mapped.period.start),
-          end: dayText(mapped.period.end),
-        }) + `${leftOut.text} ${advice}`,
-      unplaced: leftOut.unplaced,
-    };
   }
 
   function takesIxbrl(kind) {
     return kind === "micro-entity-accounts" || kind === "small-company-accounts" || kind === "ct600";
   }
 
-  // The CT600 form takes either regime from the document, and holds a period only once the customer or an earlier file has set it.
-  async function fillCt600FromIxbrl({ bundle, source, fileName, hooks }) {
-    const expectedPeriod = {};
-    const heldStart = (document.getElementById("periodStart")?.value || "").trim();
-    const heldEnd = (document.getElementById("periodEnd")?.value || "").trim();
-    if (heldStart) expectedPeriod.periodStart = heldStart;
-    if (heldEnd) expectedPeriod.periodEnd = heldEnd;
-    const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "any", expectedPeriod);
-    const { formEntriesFromIxbrl, applyFormEntries } = await import("../lib/ct600-fields.js");
-    const filled = applyFormEntries(formEntriesFromIxbrl(mapped));
-    hooks.onFilled(undefined);
-    return ixbrlStatus(
-      filled,
-      fileName,
-      mapped,
-      siteText(
-        "ch.books-advice-ct",
-        "Check the figures, add the UTR, the going concern answer, the statements and the declaration, then preview.",
-      ),
-      mapped.regime === "small",
-    );
-  }
-
-  const TRADING_STATUS_OPTION = { EntityHasNeverTraded: "neverTraded", EntityNoLongerTradingButTradedInPast: "noLongerTrading" };
-  const SHARE_CLASS_OPTION = {
-    OrdinaryShareClass1: "ordinaryShares",
-    PreferenceShareClass1: "preferenceShares",
-    DeferredShareClass1: "deferredShares",
-    OtherShareClass1: "otherShares",
+  // What the company forms' fills use of the card (lib/company-books-fill.js).
+  const COMPANY_CARD = {
+    Refusal,
+    dayText,
+    fieldCount,
+    fieldValue,
+    figureText,
+    fillPriorEmployees,
+    loadFormFill,
+    noAccounts,
+    setField,
+    upperFirst,
+    withoutFinalStop,
   };
-
-  function microAdvice() {
-    return goingConcernAnswered()
-      ? siteText("ch.books-advice-micro", "Check them, add the date approved and the statements, then preview.")
-      : siteText(
-          "ch.books-advice-micro-asked",
-          "Check them, add the date approved, the going concern answer and the statements, then preview.",
-        );
+  let companyForms = null;
+  async function loadCompanyForms() {
+    companyForms ??= (await import("../lib/company-books-fill.js")).companyFills(COMPANY_CARD);
+    return companyForms;
   }
-
-  async function fillMicroEntityAccountsFromIxbrl({ bundle, source, fileName }) {
-    const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "micro");
-    refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
-    const { filled, clearedSentence } = await fillFormFromIxbrl(fillMicroEntityFormFromMapped, mapped, source.ixbrl, fileName);
-    let advice = microAdvice();
-    if (mapped.dormant) {
-      advice = `${siteText("ch.books-advice-dormant", "The document is for a dormant company, so the dormant box is ticked: confirm the trading history, share class and nominal value.")} ${advice}`;
-    }
-    if (clearedSentence) advice = `${clearedSentence} ${advice}`;
-    return ixbrlStatus(filled + goingConcern.filled, fileName, mapped, advice, false, goingConcern.placed);
-  }
-
-  function givesPriorYear(mapped) {
-    return Object.keys(mapped.balanceSheet.priorYear).length > 0;
-  }
-
-  // Fills an accounts form from a loaded document, whose prior year, when it gives one, is then the
-  // form's. Answers how many fields it filled and the sentence that names the typed figures it cleared.
-  async function fillFormFromIxbrl(fillFromMapped, mapped, input, fileName) {
-    const { priorAverageEmployeesOf } = await import("/lib/accounts-revision.js");
-    const typed = givesPriorYear(mapped) ? window.priorYearColumn.emptyPriorYear() : [];
-    let filled = fillFromMapped(mapped) + (await fillBalanceSheetLinesFromIxbrl(input));
-    if (!givesPriorYear(mapped)) return { filled, clearedSentence: "" };
-    filled += fillPriorEmployees(priorAverageEmployeesOf(ixbrlText(input), mapped.period.end) ?? undefined);
-    window.priorYearColumn.markPriorYearLoaded(fileName);
-    return { filled, clearedSentence: window.priorYearColumn.clearedPriorSentence(typed) };
-  }
-
-  // Fills the micro-entity form from mapped iXBRL accounts: the period, both years' balance sheets,
-  // the employees, the director and the dormant facts. Answers how many fields it filled.
-  function fillMicroEntityFormFromMapped(mapped) {
-    let filled = 0;
-    setField("periodStart", mapped.period.start);
-    setField("periodEnd", mapped.period.end);
-    filled += 2;
-    filled += setFigures("current", mapped.balanceSheet.currentYear, MICRO_BALANCE_SHEET_LINES);
-    filled += setFigures("prior", mapped.balanceSheet.priorYear, MICRO_BALANCE_SHEET_LINES);
-    if (typeof mapped.averageEmployees === "number") {
-      setField("averageEmployees", String(mapped.averageEmployees));
-      filled += 1;
-    }
-    const directorName = mapped.signer || mapped.directors[0];
-    if (directorName) {
-      setField("directorName", directorName);
-      filled += 1;
-    }
-    setChecked("dormant", mapped.dormant);
-    if (mapped.dormant) {
-      const status = TRADING_STATUS_OPTION[mapped.tradingStatus];
-      const shareClass = SHARE_CLASS_OPTION[mapped.shareNote?.shareClass];
-      if (status) setField("dormantTradingStatus", status);
-      if (shareClass) setField("shareClass", shareClass);
-      if (typeof mapped.shareNote?.nominalValue === "number") setField("nominalValue", figureText(mapped.shareNote.nominalValue));
-    }
-    return filled;
-  }
-
-  async function fillMicroEntityAccounts({ bundle, source, fileName }) {
-    if (source.ixbrl) return fillMicroEntityAccountsFromIxbrl({ bundle, source, fileName });
-    let accounts;
-    try {
-      accounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
-    } catch (error) {
-      throw noAccounts(error);
-    }
-    return applyMicroEntityAccounts(accounts, fileName, companySizes.sizeOfBookCompany(accounts));
-  }
-
-  // Fills the micro-entity form from the accounts a book derives, read here or sent in a link.
-  // A book's accounts leave out an optional heading that is 0 in both years, so the heading keeps no
-  // figure from an earlier fill or a revision.
-  const MICRO_OPTIONAL_HEADINGS = [
-    "calledUpShareCapitalNotPaid",
-    "prepaymentsAccruedIncome",
-    "provisionsForLiabilities",
-    "accrualsDeferredIncome",
-  ];
-  function clearHeadingsTheBookLeavesOut(currentYear) {
-    for (const heading of MICRO_OPTIONAL_HEADINGS) {
-      if (typeof currentYear[heading] !== "number") setField("current" + upperFirst(heading), "");
-    }
-  }
-
-  function applyMicroEntityAccounts(accounts, fileName, size) {
-    refuseLargerCompany(size, fileName);
-    refuseOtherCompany(accounts, fileName);
-    refuseOtherPeriod(accounts, fileName);
-    let filled = 0;
-    setField("periodStart", accounts.periodStart);
-    setField("periodEnd", accounts.periodEnd);
-    filled += 2;
-    filled += setFigures("current", accounts.balanceSheet.currentYear, MICRO_BALANCE_SHEET_LINES);
-    const keepsPrior = window.priorYearColumn.keepsPriorYear(accounts);
-    let clearedSentence = "";
-    if (!keepsPrior) {
-      const typed = window.priorYearColumn.emptyPriorYear();
-      filled += setFigures("prior", accounts.balanceSheet.priorYear, MICRO_BALANCE_SHEET_LINES);
-      filled += fillPriorEmployees(accounts.priorAverageNumberOfEmployees);
-      window.priorYearColumn.markPriorYearLoaded(fileName);
-      clearedSentence = window.priorYearColumn.clearedPriorSentence(typed);
-    }
-    clearHeadingsTheBookLeavesOut(accounts.balanceSheet.currentYear);
-    setField("averageEmployees", String(accounts.averageNumberOfEmployees));
-    filled += 1;
-    if (accounts.directorName) {
-      setField("directorName", accounts.directorName);
-      filled += 1;
-    }
-    const dormant = showsNoActivity(accounts);
-    if (dormant) setChecked("dormant", true);
-    const dormantText = dormant
-      ? siteText(
-          "ch.books-dormant",
-          "The book shows no turnover, no costs and no change in reserves, so the dormant box is ticked: confirm the company was dormant, then choose its trading history, share class and nominal value.",
-        )
-      : "";
-    const filledText = siteText("ch.books-filled-micro", "Filled {fields} from {file} for the period {start} to {end}.", {
-      fields: fieldCount(filled),
-      file: fileName,
-      start: dayText(accounts.periodStart),
-      end: dayText(accounts.periodEnd),
-    });
-    const overMicro = size === "micro" ? "" : companySizes.overMicroFileText(fileName);
-    const priorSentences = [
-      window.priorYearColumn.bookPriorYearSentence(accounts.priorYearSource),
-      keepsPrior ? window.priorYearColumn.noPriorYearSentence(fileName) : "",
-      clearedSentence,
-    ].filter(Boolean);
-    const advice = microAdvice();
-    return [filledText, overMicro, dormantText, ...priorSentences, advice].filter(Boolean).join(" ");
-  }
-
-  const SMALL_PROFIT_AND_LOSS_LINES = {
-    1: [
-      "turnover",
-      "costOfSales",
-      "distributionCosts",
-      "administrativeExpenses",
-      "otherOperatingIncome",
-      "interestReceivable",
-      "interestPayable",
-      "tax",
-    ],
-    2: [
-      "turnover",
-      "changeInStocks",
-      "ownWorkCapitalised",
-      "otherOperatingIncome",
-      "rawMaterialsConsumables",
-      "otherExternalCharges",
-      "staffCosts",
-      "depreciation",
-      "otherOperatingExpenses",
-      "interestReceivable",
-      "interestPayable",
-      "tax",
-    ],
-  };
-
-  function chosenProfitAndLossFormat() {
-    return document.getElementById("profitAndLossFormat2")?.checked ? 2 : 1;
-  }
-  const SMALL_BALANCE_SHEET_LINES = [
-    "fixedAssets",
-    "stocks",
-    "debtors",
-    "cashAtBank",
-    "bankLoansOverdrafts",
-    "tradeCreditors",
-    "corporationTax",
-    "taxationSocialSecurity",
-    "accruals",
-    "otherCreditors",
-    "creditorsAfterOneYear",
-    "bankLoansAfterOneYear",
-    "tradeDebtors",
-    "otherDebtors",
-    "prepayments",
-    "amountsOwedToDirectors",
-    "amountsOwedToGroupUndertakings",
-    "provisionsForLiabilities",
-    "calledUpShareCapital",
-    "profitAndLossAccount",
-    "debtorsAfterOneYear",
-    "deferredTax",
-    "calledUpShareCapitalNotPaidInDebtors",
-  ];
-  // The lines a book's accounts leave out when they are 0 in both years.
-  const SMALL_LINES_LEFT_OUT_AT_ZERO = [
-    "debtorsAfterOneYear",
-    "provisionsForLiabilities",
-    "deferredTax",
-    "calledUpShareCapitalNotPaidInDebtors",
-  ];
-  const INTANGIBLE_ASSET_NOTE_LINES = [
-    "costAtStart",
-    "additions",
-    "disposals",
-    "amortisationAtStart",
-    "amortisationCharge",
-    "amortisationOnDisposals",
-  ];
-  const FIXED_ASSET_NOTE_LINES = [
-    "costAtStart",
-    "additions",
-    "disposals",
-    "depreciationAtStart",
-    "depreciationCharge",
-    "depreciationOnDisposals",
-  ];
-
-  async function fillSmallCompanyAccountsFromIxbrl({ bundle, source, fileName }) {
-    const mapped = await mapIxbrlForPage(bundle, source.ixbrl, "small");
-    refuseOtherPeriod({ periodStart: mapped.period.start, periodEnd: mapped.period.end }, fileName);
-    const goingConcern = await fillGoingConcernFromIxbrl(source.ixbrl, mapped);
-    const { filled, clearedSentence } = await fillFormFromIxbrl(fillSmallCompanyFormFromMapped, mapped, source.ixbrl, fileName);
-    const advice = goingConcernAnswered()
-      ? siteText(
-          "ch.books-advice-small",
-          "Check the figures, add the accounting policies, the date approved and the statements, then preview.",
-        )
-      : siteText(
-          "ch.books-advice-small-asked",
-          "Check the figures, add the accounting policies, the date approved, the going concern answer and the statements, then preview.",
-        );
-    return ixbrlStatus(
-      filled + goingConcern.filled,
-      fileName,
-      mapped,
-      clearedSentence ? `${clearedSentence} ${advice}` : advice,
-      true,
-      goingConcern.placed,
-    );
-  }
-
-  // Fills the small company form from mapped iXBRL accounts: the period, the copy, the profit and
-  // loss account a full copy holds, both years' balance sheets, the fixed asset note, the employees,
-  // the principal activity and the directors. Answers how many fields it filled.
-  function fillSmallCompanyFormFromMapped(mapped) {
-    const currentYear = foldBalanceSheetHeadings(mapped.balanceSheet.currentYear, SMALL_BALANCE_SHEET_LINES);
-    const priorYear = foldBalanceSheetHeadings(mapped.balanceSheet.priorYear, SMALL_BALANCE_SHEET_LINES);
-    let filled = 0;
-    setField("periodStart", mapped.period.start);
-    setField("periodEnd", mapped.period.end);
-    filled += 2;
-    setChecked(mapped.filleted ? "copyFilleted" : "copyFull", true);
-    const profitAndLossFormat = mapped.profitAndLoss?.format === 2 ? 2 : 1;
-    setChecked(profitAndLossFormat === 2 ? "profitAndLossFormat2" : "profitAndLossFormat1", true);
-    if (mapped.profitAndLoss) {
-      filled += setFigures("current", mapped.profitAndLoss.currentYear, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
-    }
-    filled += setFigures("current", currentYear, SMALL_BALANCE_SHEET_LINES);
-    const hasPrior = Object.keys(priorYear).length > 0;
-    if (hasPrior) {
-      setChecked("includeComparatives", true);
-      filled += setFigures("prior", priorYear, SMALL_BALANCE_SHEET_LINES);
-      if (mapped.profitAndLoss && !mapped.filleted)
-        filled += setFigures("prior", mapped.profitAndLoss.priorYear, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
-    }
-    const noteClasses = Object.entries(mapped.fixedAssetNote || {});
-    if (noteClasses.length > 0) {
-      setChecked("includeFixedAssetNote", true);
-      noteClasses.forEach(([className, figures]) => {
-        filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
-      });
-    }
-    if (typeof mapped.averageEmployees === "number") {
-      setField("averageEmployees", String(mapped.averageEmployees));
-      filled += 1;
-    }
-    if (mapped.principalActivity) {
-      setField("principalActivity", mapped.principalActivity);
-      filled += 1;
-    }
-    if (mapped.directors.length > 0) {
-      setField("directors", mapped.directors.join("\n"));
-      filled += 1;
-    }
-    if (mapped.signer) {
-      setField("directorName", mapped.signer);
-      filled += 1;
-    }
-    return filled;
-  }
-
-  async function fillSmallCompanyAccounts({ bundle, source, fileName }) {
-    if (source.ixbrl) return fillSmallCompanyAccountsFromIxbrl({ bundle, source, fileName });
-    let accounts;
-    let microAccounts;
-    try {
-      accounts = await bundle.smallCompanyAccountsFromBook(source.book, source.lines);
-      microAccounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
-    } catch (error) {
-      throw noAccounts(error);
-    }
-    refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName);
-    return applySmallCompanyAccounts(accounts, fileName);
-  }
-
-  function withLinesLeftOutAtZero(balanceSheet) {
-    return { ...Object.fromEntries(SMALL_LINES_LEFT_OUT_AT_ZERO.map((line) => [line, 0])), ...balanceSheet };
-  }
-
-  // Fills the small company form from the accounts a book derives, read here or sent in a link.
-  function applySmallCompanyAccounts(accounts, fileName) {
-    refuseOtherCompany(accounts, fileName);
-    refuseOtherPeriod(accounts, fileName);
-    let filled = 0;
-    setField("periodStart", accounts.periodStart);
-    setField("periodEnd", accounts.periodEnd);
-    filled += 2;
-    const profitAndLossFormat = chosenProfitAndLossFormat();
-    const bookProfitAndLoss = profitAndLossFormat === 2 ? accounts.profitAndLossFormat2 : accounts.profitAndLoss;
-    filled += setFigures("current", bookProfitAndLoss.currentYear, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]);
-    filled += setFigures("current", withLinesLeftOutAtZero(accounts.balanceSheet.currentYear), SMALL_BALANCE_SHEET_LINES);
-    const prior = fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat, fileName);
-    filled += prior.filled;
-    filled += setFigures("current", { deferredTaxCharge: accounts.deferredTaxCharge?.currentYear ?? 0 }, ["deferredTaxCharge"]);
-    const noteClasses = Object.entries(accounts.fixedAssetNote || {});
-    if (noteClasses.length > 0) {
-      setChecked("includeFixedAssetNote", true);
-      noteClasses.forEach(([className, figures]) => {
-        filled += setFigures("note" + upperFirst(className), figures, FIXED_ASSET_NOTE_LINES);
-      });
-    }
-    if (accounts.intangibleAssetNote) {
-      setChecked("includeIntangibleAssetNote", true);
-      filled += setFigures("intangibleNote", accounts.intangibleAssetNote, INTANGIBLE_ASSET_NOTE_LINES);
-    }
-    if (accounts.securedDebts?.length) {
-      const list = document.getElementById("securedDebtRows");
-      accounts.securedDebts.forEach((debt, index) => {
-        const row = list.querySelectorAll(".repeated-row")[index] ?? window.accountsFormSections.addRepeatedRow(list);
-        for (const [field, value] of [
-          ["line", debt.line],
-          ["amount", String(debt.amount)],
-          ["security", debt.security],
-        ]) {
-          const box = row.querySelector(`[data-row-field="${field}"]`);
-          box.value = value;
-          box.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        filled += 3;
-      });
-    }
-    if (accounts.dividends) {
-      setField("dividendsDeclared", String(accounts.dividends.declared));
-      filled += 1;
-      if (accounts.dividends.unpaidAtPeriodEnd) {
-        setField("dividendsUnpaid", String(accounts.dividends.unpaidAtPeriodEnd));
-        filled += 1;
-      }
-    }
-    setField("averageEmployees", String(accounts.averageNumberOfEmployees));
-    filled += 1;
-    if (accounts.directors.length > 0) {
-      setField("directors", accounts.directors.join("\n"));
-      filled += 1;
-    }
-    if (accounts.directorName) {
-      setField("directorName", accounts.directorName);
-      filled += 1;
-    }
-    const filledText = siteText("widget.books-small-filled", "Filled {count} fields from {file} for the period {start} to {end}.", {
-      count: filled,
-      file: fileName,
-      start: dayText(accounts.periodStart),
-      end: dayText(accounts.periodEnd),
-    });
-    const next = siteText(
-      "widget.books-small-next",
-      "Check the figures, add the principal activity, the accounting policies, the date approved, the going concern answer and the statements, then preview.",
-    );
-    return { text: `${filledText} ${prior.sentence}`, toType: prior.toType, next };
-  }
-
-  // The prior year of the small company form from the book, when the form shows one: the balance
-  // sheet from the book's opening balances, and the profit and loss account where the book holds it.
-  // Answers how many fields it filled, the sentence about it and the prior-year fields left for the reader to type.
-  function fillSmallCompanyPriorYearFromBook(accounts, bookProfitAndLoss, profitAndLossFormat, fileName) {
-    if (!document.getElementById("includeComparatives")?.checked) {
-      return {
-        filled: 0,
-        sentence: siteText(
-          "widget.books-small-first-accounts",
-          "These are the company's first accounts, so there is no prior year to fill.",
-        ),
-      };
-    }
-    if (window.priorYearColumn.keepsPriorYear(accounts))
-      return { filled: 0, sentence: window.priorYearColumn.noPriorYearSentence(fileName) };
-    const balanceSheet = accounts.balanceSheet.priorYear ? withLinesLeftOutAtZero(accounts.balanceSheet.priorYear) : {};
-    const profitAndLoss = bookProfitAndLoss.priorYear ?? {};
-    // The count is not one of the lines the book is expected to give, so it is named only where one went.
-    const employees = document.getElementById("averageEmployeesPriorYear");
-    const heldEmployees = Boolean(employees) && window.priorYearColumn.holdsFigure(employees);
-    const typed = window.priorYearColumn.emptyPriorYear();
-    const priorEmployeesFilled = fillPriorEmployees(accounts.priorAverageNumberOfEmployees);
-    const filled =
-      setFigures("prior", balanceSheet, SMALL_BALANCE_SHEET_LINES) +
-      setFigures("prior", profitAndLoss, SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat]) +
-      setFigures("prior", { deferredTaxCharge: accounts.deferredTaxCharge?.priorYear ?? 0 }, ["deferredTaxCharge"]) +
-      priorEmployeesFilled;
-    window.priorYearColumn.markPriorYearLoaded(fileName);
-    const filleted = document.getElementById("copyFilleted")?.checked;
-    const unsourced = [
-      ...SMALL_BALANCE_SHEET_LINES.filter((name) => typeof balanceSheet[name] !== "number"),
-      ...(filleted ? [] : SMALL_PROFIT_AND_LOSS_LINES[profitAndLossFormat].filter((name) => typeof profitAndLoss[name] !== "number")),
-    ]
-      .map((name) => document.getElementById("prior" + upperFirst(name)))
-      .filter(Boolean);
-    if (heldEmployees && priorEmployeesFilled === 0) unsourced.push(employees);
-    const filledSentence =
-      Object.keys(balanceSheet).length > 0
-        ? siteText("widget.books-small-prior-filled", "The prior year's balance sheet is filled from the book's opening balances.")
-        : "";
-    const typeSentence =
-      unsourced.length > 0
-        ? siteText("widget.books-small-prior-type-these", "The book holds no prior-year figure for these, so type them:")
-        : "";
-    const sourceSentence =
-      Object.keys(profitAndLoss).length > 0 ? window.priorYearColumn.bookPriorYearSentence(accounts.priorYearSource) : "";
-    return {
-      filled,
-      sentence: [filledSentence, sourceSentence, window.priorYearColumn.clearedPriorSentence(typed), typeSentence]
-        .filter(Boolean)
-        .join(" "),
-      toType: unsourced.map(window.priorYearColumn.priorFieldName),
-    };
-  }
+  const companyFill = (name) => async (loadedFile) => (await loadCompanyForms())[name](loadedFile);
 
   // The forms that name a company: figures sent to one fill once the company is looked up.
   const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
@@ -1108,24 +405,25 @@
     "foreign-property-adjustments": { fill: foreignPropertyFill("fillForeignAdjustments"), watched: [] },
     "itsa-cis": { fill: fillItsaCis, watched: [] },
     "ct600": {
-      fill: fillCt600,
-      applyHandoff: (handoff, hooks) => applyCt600Figures({ figures: handoff.figures }, handoff.sourceFileName, hooks),
+      fill: companyFill("fillCt600"),
+      applyHandoff: async (handoff, hooks) =>
+        (await loadCompanyForms()).applyCt600Figures({ figures: handoff.figures }, handoff.sourceFileName, hooks),
       watched: [],
     },
     "micro-entity-accounts": {
-      fill: fillMicroEntityAccounts,
+      fill: companyFill("fillMicroEntityAccounts"),
       applyHandoff: async ({ figures, sourceFileName }) => {
         companySizes = await import("../lib/company-size.js");
-        return applyMicroEntityAccounts(figures, sourceFileName, companySizes.sizeOfBookCompany(figures));
+        return (await loadCompanyForms()).applyMicroEntityAccounts(figures, sourceFileName, companySizes.sizeOfBookCompany(figures));
       },
       watched: [],
     },
     "small-company-accounts": {
-      fill: fillSmallCompanyAccounts,
+      fill: companyFill("fillSmallCompanyAccounts"),
       applyHandoff: async ({ figures, sourceFileName }) => {
         companySizes = await import("../lib/company-size.js");
-        refuseLargerCompany(companySizes.sizeOfSmallAccounts(figures), sourceFileName);
-        return applySmallCompanyAccounts(figures, sourceFileName);
+        (await loadCompanyForms()).refuseLargerCompany(companySizes.sizeOfSmallAccounts(figures), sourceFileName);
+        return companyForms.applySmallCompanyAccounts(figures, sourceFileName);
       },
       watched: [],
     },
@@ -1322,19 +620,13 @@
       if (bringIntoView && options.onNothingFilled && message) window.handoffArrival.bringIntoView(statusLine);
     }
 
-    // A company form remembers what a fill changes, for a later file that is refused.
-    async function fillForm(fileName, fill) {
-      if (!COMPANY_KINDS.has(kind)) return fill();
-      return (await loadFilledFields()).recordFill(fileName, fill);
-    }
-
     // The person chose this file in place of the one before it, so a refusal of it leaves none of the figures of the one
     // before ready to send. Answers what the person reads after the reason. A refusal with no text gives way to another fill.
     async function takeOutEarlierFigures(refusedFile, { message }) {
       if (!message) return "";
       options.onFileRefused?.(refusedFile);
       if (!COMPANY_KINDS.has(kind)) return "";
-      const file = (await loadFilledFields()).takeOutFill();
+      const file = (await loadFormFill()).takeOutFill();
       if (!file) return "";
       options.onFilled?.(undefined);
       window.handoffArrival.clear();
@@ -1370,7 +662,7 @@
       stopIfReplaced();
       statusSaid += 1;
       delete statusLine.dataset.nothingFilled;
-      const status = await fillForm(loaded.fileName, () => filler.fill({ bundle, ...loaded, hooks: options }));
+      const status = await filler.fill({ bundle, ...loaded, hooks: options });
       window.handoffArrival.clear();
       refillWaits = false;
       return status;
@@ -1418,7 +710,7 @@
         files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) })),
       );
       const read = await bundle.readBookSources(documents).catch((error) => {
-        throw error?.name === "IxbrlError" ? refusedSet(error) : error;
+        throw error?.name === "IxbrlError" ? companyForms.refusedSet(error) : error;
       });
       return read.accounts ? { source: { ixbrl: documents } } : { source: read };
     }
@@ -1474,7 +766,7 @@
         if (read.figures) {
           say(await selfEmploymentFill("applyAnnualFile", { figures: read.figures, fileName: file.name }, options));
         } else if (read.ct600Figures) {
-          say(await fillForm(file.name, () => applyCt600Figures(read.ct600Figures, file.name, options)));
+          say(await (await loadCompanyForms()).applyCt600Figures(read.ct600Figures, file.name, options));
         } else {
           loaded = { source: read.source, fileName: file.name, fileSha256: await (await loadVatFill()).sha256OfOne(files) };
           say(await fillFromLoaded());
@@ -1535,7 +827,7 @@
       } catch (error) {
         throw noAccounts(error);
       }
-      refuseLargerCompany(size, fileName, kind);
+      companyForms.refuseLargerCompany(size, fileName, kind);
       if (kind !== "micro-entity-accounts" || size === "micro") return false;
       const { HANDOFF_KEY } = window.handoffArrival;
       const { text } = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
@@ -1676,7 +968,7 @@
           say(await fillFromLoaded());
           window.handoffArrival.show(kind, handoff);
         } else {
-          say(await fillForm(handoff.sourceFileName, () => filler.applyHandoff(handoff, options, answers)));
+          say(await filler.applyHandoff(handoff, options, answers));
         }
         sessionStorage.removeItem(HANDOFF_KEY);
       } catch (error) {
@@ -1825,7 +1117,9 @@
         }
         const { formEntriesFromFiledBoxes, applyFormEntries } = await import("../lib/ct600-fields.js");
         stopIfReplaced();
-        const filledBoxes = await fillForm(fileName, () => applyFormEntries(formEntriesFromFiledBoxes(boxes)));
+        const { result: filledBoxes } = await (
+          await loadFormFill()
+        ).loadIntoForm("ct600", { fileName, wholeBook: false, addsToLast: true }, () => applyFormEntries(formEntriesFromFiledBoxes(boxes)));
         const boxesSentence = siteText("widget.books-filed-boxes", "The return's own answers as filed fill {count}.", {
           count: fieldCount(filledBoxes),
         });
@@ -1859,7 +1153,7 @@
     const card = { applyPendingHandoff, listSavedBooks, listFiledReceipts, forgetBook };
     // A page mounts the card again for a form that starts again.
     if (mountedCard && COMPANY_KINDS.has(kind)) {
-      loadFilledFields()
+      loadFormFill()
         .then((fields) => fields.forgetFill())
         .catch((error) => console.error("The record of the fields that a file filled did not load", error));
     }
@@ -1977,8 +1271,8 @@
     forgetBook: () => mountedCard?.forgetBook(),
     showSavedBooksFor,
     showFilingsFor,
-    fillMicroEntityFormFromMapped,
-    fillSmallCompanyFormFromMapped,
+    fillMicroEntityFormFromMapped: async (mapped) => (await loadCompanyForms()).fillMicroEntityFormFromMapped(mapped),
+    fillSmallCompanyFormFromMapped: async (mapped) => (await loadCompanyForms()).fillSmallCompanyFormFromMapped(mapped),
     loadBundle,
     withoutNilFigures,
   };

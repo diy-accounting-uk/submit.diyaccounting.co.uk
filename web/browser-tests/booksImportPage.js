@@ -2,20 +2,30 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/browser-tests/booksImportPage.js
-// The site with the "Fill from your records" card, its API answered here, for the browser tests of the card on each form.
+// The pages, the files and the DIYA-GL books that the tests of the "Fill from your records" card share.
 
 import { expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
+import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
+import { sampleBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { canonicalBookToml, canonicalLinesJsonl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-canonical.js";
+import { stampV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
 import { PEOPLE, registerCompany, REGISTER_COMPANY_NUMBERS } from "@app/http-simulator/fixtures/register.js";
 
-const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
+export const PUBLIC_ROOT = path.join(process.cwd(), "web/public");
 
 // The company of the example company books.
 export const PRECISION = registerCompany(REGISTER_COMPANY_NUMBERS[6]);
 
-const CONTENT_TYPES = {
+export const BOOKS_DIR = path.join(process.cwd(), "mcp/test/fixtures");
+
+export const SAMPLE_MARKER = "diya-gl:sample";
+
+export const SAMPLE = { scenario: "marlow-joinery", asOf: "2026-06-30" };
+
+export const CONTENT_TYPES = {
   ".html": "text/html",
   ".js": "application/javascript",
   ".css": "text/css",
@@ -28,7 +38,7 @@ const CONTENT_TYPES = {
 };
 
 // A test account's bundles carry the synthetic qualifier, which puts the pages in synthetic mode.
-const SYNTHETIC_BUNDLES = [{ bundleId: "test", qualifiers: { synthetic: true } }];
+export const SYNTHETIC_BUNDLES = [{ bundleId: "test", qualifiers: { synthetic: true } }];
 
 export async function serveRealSite(page, { synthetic = false } = {}) {
   await page.addInitScript((email) => {
@@ -74,8 +84,26 @@ export async function openPage(page, url, { synthetic = false } = {}) {
   await expect(page.locator("#booksImportFile")).toBeAttached();
 }
 
+// A sample DIYA-GL book as the engine makes it, as on asOf: book.toml carries the "diya-gl:sample" table.
+export async function zippedSampleBook(scenario, asOf) {
+  const rateData = await loadTaxDataForBook(sampleBook(scenario, asOf).book);
+  const { book, lines } = sampleBook(scenario, asOf, rateData);
+  const zip = new JSZip();
+  zip.file("book.toml", canonicalBookToml(stampV4(book)));
+  zip.file("lines.jsonl", canonicalLinesJsonl(lines, stampV4(book)));
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
+export const sampleRefusalFor = (file) =>
+  `The figures from ${file} come from a sample DIYA-GL book, so they are not filled: a sample book files only in a test ` +
+  "account's synthetic mode. Nothing filled.";
+
 export async function chooseFile(page, name, buffer, mimeType = "application/zip") {
   await page.locator("#booksImportFile").setInputFiles({ name, mimeType, buffer });
+}
+
+export function toFragment(handoff) {
+  return "#books=" + Buffer.from(typeof handoff === "string" ? handoff : JSON.stringify(handoff), "utf8").toString("base64url");
 }
 
 export const MICRO_URL = "http://localhost:3000/companies-house/fileMicroEntityAccounts.html";

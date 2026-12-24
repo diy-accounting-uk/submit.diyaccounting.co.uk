@@ -295,7 +295,7 @@ export function buildCt600IrEnvelope({ boxes, ct600a, accountsIxbrl, computation
  * @param {string} company.companyNumber - box 2
  * @param {string} company.utr - box 3
  * @param {number} company.companyType - box 4
- * @param {number} [company.associatedCompanies] - box 326, the number of associated companies the person gives
+ * @param {number} [company.associatedCompanies] - box 326, the number the person gives in place of the book's
  * @param {string} company.declarantName - box 975
  * @param {string} company.declarantStatus - box 985
  * @param {number} [company.taxAlreadyPaid] - box 595, pounds and pence paid before filing
@@ -316,7 +316,7 @@ export async function deriveCompanyTaxReturn(session, company, options) {
     companyNumber: company.companyNumber,
     utr: company.utr,
     companyType: company.companyType,
-    associatedCompanies: company.associatedCompanies,
+    ...(company.associatedCompanies === undefined ? {} : { associatedCompanies: company.associatedCompanies }),
     declarantName: company.declarantName,
     declarantStatus: company.declarantStatus,
     taxAlreadyPaid: company.taxAlreadyPaid ?? 0,

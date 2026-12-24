@@ -11,7 +11,7 @@ import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/prod
 import {
   computationLinesFromFigures,
   ct600FiguresFromResults,
-  smallCompanyProfitAndLossFromPublishedAccount,
+  smallCompanyProfitAndLossFromResults,
   deriveCt600FromFigures,
   validateCt600Figures,
   Ct600RefusedError,
@@ -47,9 +47,12 @@ const PROFIT_AND_LOSS = {
 
 // The precision-code-ltd book's own profit and loss account, in whole pounds.
 const BOOK_PROFIT_AND_LOSS = {
-  turnover: 341700,
+  turnover: 339200,
   costOfSales: 18787,
-  grossProfit: 322913,
+  grossProfit: 320413,
+  distributionCosts: 0,
+  otherOperatingIncome: 2500,
+  interestPayable: 0,
   administrativeExpenses: 153625,
   operatingProfit: 169288,
   interestReceivable: 275,
@@ -596,7 +599,7 @@ describe("the prior year's profit and loss", () => {
   });
 
   test("the book's own profit and loss gives the current year only", () => {
-    expect(smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]).profitBeforeTax).toBe(169563);
+    expect(smallCompanyProfitAndLossFromResults(results).profitBeforeTax).toBe(169563);
   });
 
   test("a prior year without turnover and profit before tax is a problem", () => {
