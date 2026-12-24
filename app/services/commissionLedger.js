@@ -116,7 +116,10 @@ export async function accrueCommission({ invoice, subscriptionId, subRecord, str
   }
   const referrerHash = redemption.issuedBy;
 
-  const line = full.lines?.data?.find((l) => l.type === "subscription");
+  // A change to another bundle at the same interval bills the time that is left as a proration, and no line of type
+  // subscription; the credit for the unused time is the negative one.
+  const lines = full.lines?.data ?? [];
+  const line = lines.find((l) => l.type === "subscription") ?? lines.find((l) => l.proration && l.amount > 0);
   if (!line?.period?.start || !line?.period?.end) return { status: "no-period" };
   const periodStart = toIso(line.period.start);
   const periodEnd = toIso(line.period.end);

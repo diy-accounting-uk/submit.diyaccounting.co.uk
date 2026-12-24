@@ -155,6 +155,16 @@ test.describe("a change to a bundle that includes one the person pays for", () =
     await expect(page.locator("main")).not.toContainText("set to end");
   });
 
+  test("a page that was open before the purchase says that the person has the subscription", async ({ page }) => {
+    await openBundles(page, {
+      bundles: [],
+      checkout: { status: 409, body: { message: "already-subscribed", code: "already-subscribed" } },
+    });
+    await card(page, "resident-pro").locator('button[data-interval="annual"]').click();
+    await expect(page.locator("main")).toContainText("You already have a subscription for this bundle.");
+    await expect(page.locator("main")).not.toContainText("The fee for this filing is already paid");
+  });
+
   test("a change refused for a payment that is due says how to pay it", async ({ page }) => {
     await openBundles(page, {
       bundles: [paidBundle("resident-vat")],

@@ -4795,6 +4795,8 @@ window.WELSH_TEXT = {
   "stripe.failure-after-bundle": "Nid yw eich Bundles wedi newid.",
   "stripe.failure-after-portal": "Nid yw eich tanysgrifiad na’ch Bundles wedi newid.",
   "stripe.failure-already-paid": "Mae’r ffi ar gyfer y ffeilio hwn eisoes wedi’i thalu. Ewch yn ôl i’r ffeilio a’i anfon.",
+  "stripe.failure-already-subscribed":
+    "Mae gennych danysgrifiad ar gyfer y bwndel hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.",
   "stripe.failure-connection": "Ni atebodd Submit, felly ni ofynnwyd i Stripe. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
   "stripe.failure-firewall":
     "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn cyn iddo gyrraedd Stripe. Rhowch gynnig arall arni yn nes ymlaen.",

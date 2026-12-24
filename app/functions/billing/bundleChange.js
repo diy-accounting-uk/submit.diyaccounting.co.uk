@@ -12,10 +12,14 @@ const PAID_UP = new Set(["active", "trialing"]);
 const OVER = new Set(["canceled", "incomplete_expired"]);
 
 export const INCLUDED_SUBSCRIPTION_UNPAID = "included-subscription-unpaid";
+export const ALREADY_SUBSCRIBED = "already-subscribed";
 
 export const isPaidUp = (subscription) => PAID_UP.has(subscription.status);
+export const isOver = (subscription) => OVER.has(subscription.status);
 
 const idOf = (value) => (typeof value === "string" ? value : (value?.id ?? null));
+
+const isPaidInMode = (bundle, test) => Boolean(bundle.stripeSubscriptionId) && (bundle.qualifiers?.stripeTestMode === true) === test;
 
 /**
  * The bundles that a person pays for by subscription and that a bundle includes, in the catalogue's order.
@@ -27,7 +31,7 @@ const idOf = (value) => (typeof value === "string" ? value : (value?.id ?? null)
 export function includedPaidBundles(catalog, bundleId, bundles, { test }) {
   return includedBundleIds(catalog, bundleId)
     .map((id) => (bundles ?? []).find((bundle) => bundle.bundleId === id && bundle.stripeSubscriptionId))
-    .filter((bundle) => bundle && (bundle.qualifiers?.stripeTestMode === true) === test);
+    .filter((bundle) => bundle && isPaidInMode(bundle, test));
 }
 
 /**
@@ -40,14 +44,24 @@ export function bundleIdOfSubscription(catalog, subscription) {
 }
 
 /**
+ * Whether a person already pays for this very bundle. A page that was open before the purchase still offers it, and a
+ * second subscription would take the bundle's one place while the first goes on charging.
+ */
+async function isSubscribedTo({ stripe, bundleId, bundles, test }) {
+  const held = (bundles ?? []).find((bundle) => bundle.bundleId === bundleId && isPaidInMode(bundle, test));
+  return Boolean(held) && isPaidUp(await stripe.subscriptions.retrieve(held.stripeSubscriptionId));
+}
+
+/**
  * Opens Stripe's page for the change of the first included subscription to the new price.
  * @returns {Promise<null | {url: string} | {alreadyChanged: true} | {refusedCode: string}>} null when the person pays for no included bundle
  */
 export async function openBundleChange({ stripe, catalog, bundleId, bundles, priceId, test, successUrl, cancelUrl }) {
+  if (await isSubscribedTo({ stripe, bundleId, bundles, test })) return { refusedCode: ALREADY_SUBSCRIBED };
   const subscriptions = [];
   for (const held of includedPaidBundles(catalog, bundleId, bundles, { test })) {
     const subscription = await stripe.subscriptions.retrieve(held.stripeSubscriptionId);
-    if (!OVER.has(subscription.status)) subscriptions.push(subscription);
+    if (!isOver(subscription)) subscriptions.push(subscription);
   }
   if (subscriptions.length === 0) return null;
   // Stripe credits the unused part of a period whether or not it was paid for.
@@ -81,7 +95,7 @@ export async function openBundleChange({ stripe, catalog, bundleId, bundles, pri
  */
 export async function cancelReplacedSubscription({ stripe, subscriptionId, replacement }) {
   let subscription = await stripe.subscriptions.retrieve(subscriptionId);
-  if (!OVER.has(subscription.status)) {
+  if (!isOver(subscription)) {
     subscription = await stripe.subscriptions.cancel(subscriptionId, isPaidUp(subscription) ? { prorate: true, invoice_now: true } : {}, {
       idempotencyKey: `bundle-change-cancel:${subscriptionId}`,
     });

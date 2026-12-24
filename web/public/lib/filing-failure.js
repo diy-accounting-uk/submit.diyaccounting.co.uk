@@ -540,6 +540,18 @@ export function classifyStripeFailure(error) {
       bundlesNext(),
     );
   }
+  if (error.reason === "already-subscribed") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-already-subscribed",
+        "You already have a subscription for this bundle. Load this page again, then choose Manage Subscription.",
+      ),
+      next: null,
+      ...reference,
+    };
+  }
   if (error.reason === "included-subscription-unpaid") {
     return {
       kind: FAILURE_KINDS.businessError,

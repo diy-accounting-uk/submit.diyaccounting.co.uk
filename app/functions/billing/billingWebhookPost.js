@@ -68,7 +68,7 @@ import { UNRESOLVED_ACCOUNT } from "../../lib/customerEmailTemplates.js";
 import { lapseBooksUnlessEntitled, restorePracticeClientBooks, restoreResidentBooks } from "../../services/diyaGlLapse.js";
 import { personalBundleIds, practiceBundleIds } from "../../services/diyaGlEntitlement.js";
 import { acquisitionFromStripeMetadata } from "../../lib/acquisition.js";
-import { bundleIdOfSubscription, cancelReplacedSubscription, includedPaidBundles, isPaidUp } from "./bundleChange.js";
+import { bundleIdOfSubscription, cancelReplacedSubscription, includedPaidBundles, isOver, isPaidUp } from "./bundleChange.js";
 import { accrueCommission, reverseCommissionForCharge } from "../../services/commissionLedger.js";
 
 const logger = createLogger({ source: "app/functions/billing/billingWebhookPost.js" });
@@ -232,9 +232,10 @@ async function followBundleChange({ stripe, subscription, subRecord, test }) {
       ...(previous?.acquisition ? { acquisition: previous.acquisition } : {}),
       ...(previous?.disputed ? { disputed: previous.disputed } : {}),
     });
-    // The filing fee gate counts from the start of the subscription, which is still the same one.
-    if (previous?.createdAt) await updateBundleSubscriptionFields(hashedSub, bundleId, { createdAt: previous.createdAt });
   }
+  // The filing fee gate counts from the start of the subscription, which is still the same one. A delivery
+  // that stopped after the grant left the grant's own time here.
+  if (previous?.createdAt) await updateBundleSubscriptionFields(hashedSub, bundleId, { createdAt: previous.createdAt });
   await restoreBooksFor(hashedSub, bundleId);
 
   const replaced = includedPaidBundles(catalog, bundleId, bundles, { test });
@@ -710,9 +711,15 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
   // throws so Stripe redelivers the event: writing the record's old period end back would leave
   // the bundle expired after a paid renewal.
   const stripe = await getStripeClient({ test });
+  const retrieved = await stripe.subscriptions.retrieve(subscriptionId);
+  // The final invoice of a subscription that a change replaced only credits its unused part, and Stripe reports it as paid.
+  if (isOver(retrieved) && !invoice.amount_paid) {
+    logger.info({ message: "invoice.paid took no payment for an ended subscription, its bundle stays ended", subscriptionId });
+    return;
+  }
   const { subscription, subRecord, unpaidChange } = await followBundleChange({
     stripe,
-    subscription: await stripe.subscriptions.retrieve(subscriptionId),
+    subscription: retrieved,
     subRecord: storedRecord,
     test,
   });
