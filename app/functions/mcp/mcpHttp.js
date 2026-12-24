@@ -454,21 +454,27 @@ async function answerAnonymously(event, host, bodyText, rpcMethod) {
     instructions: hostedInstructions(process.env.ENVIRONMENT_NAME),
   });
   const result = await mapResponse(response, {});
-  if (rpcMethod === "tools/call") {
-    const outcome = anonymousOutcome(JSON.parse(result.body).result, lookup);
+  const toolResult = rpcMethod === "tools/call" ? toolResultOf(result.body) : null;
+  if (toolResult) {
     await recordAnonymousCall({
       tool: JSON.parse(bodyText).params.name,
       client: clientKindOf(getHeader(event.headers, "user-agent")),
-      outcome,
+      outcome: anonymousOutcome(toolResult, lookup),
       durationMs: Date.now() - startedAt,
     });
   }
   return result;
 }
 
+// The tool's result in an answer, or null for an answer that holds none: the empty body of a notification,
+// and the JSON-RPC error of a request that the transport or the protocol refused before the tool ran.
+function toolResultOf(answerText) {
+  return answerText ? (JSON.parse(answerText).result ?? null) : null;
+}
+
 // How a tool call with no sign-in ended. A refusal with no lookup behind it is one of the call's arguments.
 function anonymousOutcome(toolResult, lookup) {
-  if (toolResult && !toolResult.isError) return "answered";
+  if (!toolResult.isError) return "answered";
   if (!lookup || lookup.outcome === "invalid") return "invalid";
   if (lookup.outcome === "not_found") return "not-found";
   return lookup.refusal?.reason === "budget_spent" ? "refused-budget" : "failed";

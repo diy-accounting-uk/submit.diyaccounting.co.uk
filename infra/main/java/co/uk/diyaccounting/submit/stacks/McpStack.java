@@ -31,7 +31,9 @@ import software.amazon.awscdk.services.dynamodb.Table;
 import software.amazon.awscdk.services.iam.Effect;
 import software.amazon.awscdk.services.iam.PolicyStatement;
 import software.amazon.awscdk.services.lambda.Function;
+import software.amazon.awscdk.services.logs.FilterPattern;
 import software.amazon.awscdk.services.logs.ILogGroup;
+import software.amazon.awscdk.services.logs.MetricFilter;
 import software.amazon.awscdk.services.secretsmanager.ISecret;
 import software.amazon.awscdk.services.secretsmanager.Secret;
 import software.amazon.awscdk.services.ssm.StringParameter;
@@ -246,6 +248,18 @@ public class McpStack extends Stack {
                                     : companiesHouseApiKeyArn + "-*"))
                     .build());
         }
+        // app/services/companiesHouseLookupLimit.js logs this event when the budget of all signed-in
+        // lookups refuses one. OpsStack counts the lines of the Companies House routes into the same
+        // metric, for the alarm in ObservabilityStack. This filter is beside its log group because a
+        // deployment can have no MCP stack.
+        MetricFilter.Builder.create(this, "LookupBudgetRefusedMcpHttpMetricFilter")
+                .logGroup(this.mcpHttpLambdaLogGroup)
+                .filterPattern(FilterPattern.literal("{ $.event = \"CompaniesHouseLookupBudgetRefused\" }"))
+                .metricNamespace("Submit/Business")
+                .metricName("CompaniesHouseLookupBudgetRefused")
+                .metricValue("1")
+                .defaultValue(0)
+                .build();
         infof("Created MCP HTTP Lambda %s", this.mcpHttpLambda.getNode().getId());
 
         // ============================================================================

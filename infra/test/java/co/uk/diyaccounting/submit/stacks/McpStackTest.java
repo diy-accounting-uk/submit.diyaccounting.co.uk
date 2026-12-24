@@ -210,6 +210,31 @@ class McpStackTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void aSignedInLookupRefusedByTheBudgetInTheHttpFunctionCountsForTheAlarm() {
+        McpStack stack = synthMcpStack();
+        Template template = Template.fromStack(stack);
+
+        var logGroups = template.findResources(
+                "AWS::Logs::LogGroup",
+                Map.of(
+                        "Properties",
+                        Map.of("LogGroupName", "/aws/lambda/" + stack.mcpHttpLambdaProps.ingestFunctionName())));
+        assertEquals(1, logGroups.size());
+        var filters = template.findResources(
+                "AWS::Logs::MetricFilter",
+                Map.of("Properties", Map.of("FilterPattern", "{ $.event = \"CompaniesHouseLookupBudgetRefused\" }")));
+        assertEquals(1, filters.size());
+        var properties =
+                (Map<String, Object>) filters.values().iterator().next().get("Properties");
+        assertEquals(Map.of("Ref", logGroups.keySet().iterator().next()), properties.get("LogGroupName"));
+        var transformation = ((List<Map<String, Object>>) properties.get("MetricTransformations")).get(0);
+        assertEquals("Submit/Business", transformation.get("MetricNamespace"));
+        assertEquals("CompaniesHouseLookupBudgetRefused", transformation.get("MetricName"));
+        assertEquals("1", transformation.get("MetricValue"));
+    }
+
+    @Test
     void theHttpFunctionCapsTheRequestBodyAtTheSizeOfAStoredBook() {
         McpStack stack = synthMcpStack();
         var variables = environmentVariables(Template.fromStack(stack), stack.mcpHttpLambdaProps.ingestFunctionName());

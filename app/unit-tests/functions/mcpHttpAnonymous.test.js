@@ -301,6 +301,30 @@ describe("the hosted MCP endpoint without a token", () => {
       expect(everything).not.toMatch(/31987|landlord/);
     });
 
+    const CALL = {
+      jsonrpc: "2.0",
+      id: 9,
+      method: "tools/call",
+      params: { name: "mtd_start_date", arguments: { businessType: "partnership" } },
+    };
+    const withHeaders = (event, headers) => ({ ...event, headers: { ...event.headers, ...headers } });
+
+    it.each([
+      ["a notification, which has no id", anonymousPost({ ...CALL, id: undefined }), 202],
+      ["an id that is not one JSON-RPC allows", anonymousPost({ ...CALL, id: null }), 400],
+      ["arguments that are not an object", anonymousPost({ ...CALL, params: { name: "mtd_start_date", arguments: "x" } }), 200],
+      ["an Accept header with no event stream", withHeaders(anonymousPost(CALL), { accept: "application/json" }), 406],
+      ["a body that is not named JSON", withHeaders(anonymousPost(CALL), { "content-type": "text/plain" }), 415],
+      ["a protocol version it does not know", withHeaders(anonymousPost(CALL), { "mcp-protocol-version": "1999-01-01" }), 400],
+    ])("counts nothing for %s, whose answer holds no result", async (_case, event, statusCode) => {
+      const answer = await ingestHandler(event);
+      expect(answer.statusCode).toBe(statusCode);
+      if (statusCode === 202) expect(answer.body).toBe("");
+      else expect(JSON.parse(answer.body)).toHaveProperty("error");
+      expect(sessionStore.counted).toEqual([]);
+      expect(output.mock.calls.filter(([line]) => String(line).includes("McpAnonymousToolCall"))).toEqual([]);
+    });
+
     it("counts nothing for the handshake or the tool list", async () => {
       await ingestHandler(anonymousPost({ jsonrpc: "2.0", id: 5, method: "tools/list", params: {} }));
       expect(sessionStore.counted).toEqual([]);
