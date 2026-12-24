@@ -37,7 +37,7 @@ import { chromium } from "playwright";
 
 import { escapeHtml, replaceBetweenMarkers } from "./page-markers.mjs";
 import { readListings } from "./listings-register.mjs";
-import { configuredOrigin, signIn, startSimulator } from "./site-screenshots.mjs";
+import { configuredOrigin, loadAllImages, signIn, startSimulator } from "./site-screenshots.mjs";
 import { captureBrowserEnv } from "./lib/video/browserLocale.js";
 import { watchUrl } from "./lib/video/engagement.js";
 
@@ -678,7 +678,22 @@ const CONSENT_DECLINED = () => {
   }
 };
 
-async function shootFragment(browser, { origin, fragment, theme, storageState, file }) {
+/** The lines of submit.env with the live site's Companies House lines, which give the filing pages their status line. */
+function withLiveCompaniesHouse(envText) {
+  const settings = (text) => Object.fromEntries([...text.matchAll(/^(\w+)=(.*)$/gm)].map(([, name, value]) => [name, value]));
+  const live = settings(fs.readFileSync(path.join(REPO_ROOT, ".env.prod"), "utf8"));
+  const isLiveLine = (name) => /^COMPANIES_HOUSE_(BASE_URI|FILING_BASE_URI|GATEWAY_TEST)$/.test(name);
+  return envText.replace(/^(\w+)=.*$/gm, (line, name) => (isLiveLine(name) ? `${name}=${live[name]}` : line));
+}
+
+/** Makes the simulator's pages show the menu and the status lines of the live site. The pages still call the simulator. */
+async function showAsLive(context, simulatorUrl) {
+  const envText = withLiveCompaniesHouse(await (await fetch(new URL("/submit.env", simulatorUrl))).text());
+  await context.route("**/submit.env", (route) => route.fulfill({ contentType: "text/plain", body: envText }));
+  await context.route("**/submit.environment-name.txt", (route) => route.fulfill({ contentType: "text/plain", body: "prod" }));
+}
+
+async function shootFragment(browser, { origin, fragment, theme, storageState, simulatorUrl, file }) {
   const context = await browser.newContext({
     viewport: { width: fragment.width, height: 900 },
     locale: "en-GB",
@@ -686,6 +701,7 @@ async function shootFragment(browser, { origin, fragment, theme, storageState, f
     ...(storageState ? { storageState } : {}),
   });
   await context.addInitScript(CONSENT_DECLINED);
+  if (simulatorUrl) await showAsLive(context, simulatorUrl);
   const page = await context.newPage();
   await page.emulateMedia({ colorScheme: theme });
   try {
@@ -693,6 +709,7 @@ async function shootFragment(browser, { origin, fragment, theme, storageState, f
     await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     const locator = page.locator(fragment.selector).first();
     await locator.waitFor({ state: "visible", timeout: 15000 });
+    await loadAllImages(page);
     await page.waitForTimeout(300);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     await locator.screenshot({ path: file, animations: "disabled" });
@@ -702,7 +719,7 @@ async function shootFragment(browser, { origin, fragment, theme, storageState, f
 }
 
 /** One pack screenshot at 1270 by 760: a page of a site, or a workbook image from the site on the canvas with its caption. */
-async function shootPackScreenshot(browser, { origin, shot, storageState, file }) {
+async function shootPackScreenshot(browser, { origin, shot, storageState, simulatorUrl, file }) {
   const context = await browser.newContext({
     viewport: { width: PACK_SHOT.width, height: PACK_SHOT.height },
     locale: "en-GB",
@@ -710,6 +727,7 @@ async function shootPackScreenshot(browser, { origin, shot, storageState, file }
     ...(storageState ? { storageState } : {}),
   });
   await context.addInitScript(CONSENT_DECLINED);
+  if (simulatorUrl) await showAsLive(context, simulatorUrl);
   const page = await context.newPage();
   try {
     if (shot.image) {
@@ -800,7 +818,15 @@ async function buildBrandShots(options) {
         for (const theme of themes) {
           const file = path.join(SHOTS_DIR, section.id, `${fragment.id}-${theme}.png`);
           const origin = fragment.source === "submit" ? submitOrigin : options.bases[fragment.source];
-          await shootFragment(browser, { origin, fragment, theme, storageState: fragment.signedIn ? storageState : null, file });
+          const simulatorUrl = fragment.source === "submit" ? simulator.url : null;
+          await shootFragment(browser, {
+            origin,
+            fragment,
+            theme,
+            storageState: fragment.signedIn ? storageState : null,
+            simulatorUrl,
+            file,
+          });
           shots.push({
             section: section.id,
             fragment: fragment.id,
@@ -816,7 +842,8 @@ async function buildBrandShots(options) {
       for (const shot of pack.screenshots) {
         const origin = shot.source === "submit" ? submitOrigin : options.bases[shot.source];
         const file = path.join(MARKETING_DIR, shot.file);
-        await shootPackScreenshot(browser, { origin, shot, storageState: shot.signedIn ? storageState : null, file });
+        const simulatorUrl = shot.source === "submit" ? simulator.url : null;
+        await shootPackScreenshot(browser, { origin, shot, storageState: shot.signedIn ? storageState : null, simulatorUrl, file });
         packShots.push({ pack: pack.id, shot: shot.id, file: shot.file });
         console.log(`  ${shot.file}`);
       }

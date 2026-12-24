@@ -56,10 +56,10 @@ All are Playwright screenshots (Chromium, light scheme) at the stated size, made
 
 | File | Size | Source |
 | --- | --- | --- |
-| `images/gallery-1-connector-page.png` | 1270x760 | https://submit.diyaccounting.co.uk/mcp.html on prod, 2026-11-13 |
-| `images/gallery-2-home.png` | 1270x760 | https://submit.diyaccounting.co.uk/ on prod, 2026-11-13 |
+| `images/gallery-1-connector-page.png` | 1270x760 | https://submit.diyaccounting.co.uk/mcp.html on prod, 2026-12-23 |
+| `images/gallery-2-home.png` | 1270x760 | https://submit.diyaccounting.co.uk/ on prod, 2026-12-23 |
 | `images/gallery-3-form-and-receipt.png` | 1270x760 | frames of the ci recording of `assistant-vat-handoff` (capture run 43556372373), each cropped to 635x760 and placed side by side: the form with the declaration ticked and the lower boxes filled, and the receipt; the receipt is from HMRC's test service and the page says so |
-| `images/devto-cover.png` | 1000x420 | https://submit.diyaccounting.co.uk/mcp.html on prod, 2026-11-13 |
+| `images/devto-cover.png` | 1000x420 | https://submit.diyaccounting.co.uk/mcp.html on prod, 2026-12-23 |
 
 The directories state no image size, so they use the three gallery images.
 
