@@ -8,14 +8,33 @@ import { describe, expect, it } from "vitest";
 
 import { TOOLS as LOCAL_DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
 
-import { hostedToolNames } from "../lib/hosted-tools.js";
+import { ANONYMOUS_TOOL_NAMES, hostedToolNames } from "../lib/hosted-tools.js";
 import { buildPluginZip, packageEntries } from "../../scripts/build-chatgpt-plugin.mjs";
 
 const read = (relativePath) => readFileSync(new URL(`../../plugins/diya-submit/${relativePath}`, import.meta.url), "utf8");
 const serverJson = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
 const toolsCalledIn = (skill) => new Set([...skill.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map((match) => match[1]));
 
+const DATE_CHECK_KEYWORDS = ["making tax digital for income tax", "sole trader", "landlord"];
+// Every sentence on Income Tax is about its start date, or says that nothing is filed for it.
+function expectIncomeTaxDateOnly(text, name) {
+  const sentences = text.split(".").filter((sentence) => sentence.includes("Income Tax"));
+  expect(sentences.length, name).toBeGreaterThan(0);
+  for (const sentence of sentences) expect(sentence, name).toMatch(/\bdate\b|starts|files nothing|does not prepare or file/);
+}
+
 describe("the diya-submit plugin", () => {
+  it("names the tools that need no sign-in and what each answers, and files no Income Tax", () => {
+    const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
+    expect(manifest.keywords).toEqual(expect.arrayContaining(DATE_CHECK_KEYWORDS));
+    expect(manifest.description).toMatch(
+      /need no sign-in: when a UK company's accounts .* are due, and when Making Tax Digital for Income Tax/,
+    );
+    const [readme, skill] = [read("README.md"), read("skills/file-a-uk-vat-return/SKILL.md")];
+    for (const name of ANONYMOUS_TOOL_NAMES) for (const text of [readme, skill]) expect(text).toContain(`\`${name}\``);
+    for (const text of [manifest.description, readme, skill]) expectIncomeTaxDateOnly(text, text.slice(0, 40));
+  });
+
   it("names the plugin in lowercase words joined by hyphens and carries the directory's fields", () => {
     const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
     expect(manifest.name).toMatch(/^[a-z]+(-[a-z]+)*$/);
@@ -144,6 +163,16 @@ describe("the diya-submit ChatGPT plugin package", () => {
       .filter((video) => video.publish && video.videoId)
       .map((video) => `https://submit.diyaccounting.co.uk/watch/${video.id}`);
     expect(addresses).toContain(recording);
+  });
+
+  it("says what it answers with no sign-in, and files no Income Tax", () => {
+    expect(manifest.keywords).toEqual(expect.arrayContaining(DATE_CHECK_KEYWORDS));
+    expect(listing.longDescription).toContain("What it answers with no sign-in:");
+    expect(listing.longDescription).toContain("the plugin files nothing for Income Tax");
+    expect(listing.capabilities.filter((capability) => capability.startsWith("With no sign-in"))).toHaveLength(ANONYMOUS_TOOL_NAMES.length);
+    const skill = chatgptRead("skills/file-a-uk-vat-return/SKILL.md");
+    for (const name of ANONYMOUS_TOOL_NAMES) expect(toolsCalledIn(skill)).toContain(name);
+    for (const text of [manifest.description, listing.longDescription, skill]) expectIncomeTaxDateOnly(text, text.slice(0, 40));
   });
 
   it("points its logo and composer icon at a file in the package", () => {

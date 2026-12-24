@@ -1,7 +1,7 @@
 {
   "name": "diya-submit",
   "title": "DIY Accounting Submit",
-  "description": "Keep and read your DIYA-GL books, work out a UK VAT return, company accounts and a Company Tax Return from them, and get links that open each form with the figures filled in. A person checks and files in the browser.",
+  "description": "Keep and read your DIYA-GL books, work out a UK VAT return, company accounts and a Company Tax Return from them, and get links that open each form with the figures filled in. A person checks and files in the browser. Two tools need no sign-in: when a UK company's accounts and confirmation statement are due, and the date Making Tax Digital for Income Tax starts for a sole trader or landlord.",
   "websiteUrl": "https://submit.diyaccounting.co.uk/mcp.html",
   "icons": [{ "src": "https://submit.diyaccounting.co.uk/images/connector-icon.png", "mimeType": "image/png", "sizes": ["512x512"] }],
   "privacyPolicyUrl": "https://submit.diyaccounting.co.uk/privacy.html",

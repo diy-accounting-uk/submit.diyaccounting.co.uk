@@ -7,7 +7,7 @@ import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
 
-import { hostedToolNames } from "../lib/hosted-tools.js";
+import { ANONYMOUS_TOOL_NAMES, hostedToolNames } from "../lib/hosted-tools.js";
 import { SERVER_INFO } from "../lib/server.js";
 
 const readJson = (relativePath) => JSON.parse(readFileSync(new URL(relativePath, import.meta.url), "utf8"));
@@ -113,5 +113,7 @@ describe("server.json for the MCP registry", () => {
     ]);
     expect(serverJson.description).toMatch(/VAT/);
     expect(serverJson.description).toMatch(/Files no return/);
+    expect(serverJson.description).toMatch(/Two tools need no sign-in/);
+    expect(ANONYMOUS_TOOL_NAMES).toHaveLength(2);
   });
 });

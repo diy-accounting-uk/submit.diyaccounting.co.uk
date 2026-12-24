@@ -364,9 +364,9 @@
       "source": "Submit guide",
       "title": "MTD VAT Return in ChatGPT, Claude or Gemini: What you need first",
       "section": "MTD VAT Return in ChatGPT, Claude or Gemini",
-      "summary": "The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account.",
+      "summary": "The connector works out a VAT return or a company's accounts from your records. For those, you need the three things below. Two tools need no account and no records. A DIY Accounting Submit account.",
       "url": "https://submit.diyaccounting.co.uk/mcp.html#what-you-need",
-      "text": "The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need: A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account. Your records, one of two ways. Attach them to the chat to file: a DIYA-GL book, a package zip or a spreadsheet workbook. The connector works them out and saves nothing. Or keep them in your account with Resident Pro : a DIYA-GL book (one business's sales, purchases and bank lines) you save in Accounting , signed in with the same account. The tools that keep or change a book need Resident Pro. The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out."
+      "text": "The connector works out a VAT return or a company's accounts from your records. For those, you need the three things below. Two tools need no account and no records. A DIY Accounting Submit account. Sign in or create one ; the assistant signs in with the same account. Your records, one of two ways. Attach them to the chat to file: a DIYA-GL book, a package zip or a spreadsheet workbook. The connector works them out and saves nothing. Or keep them in your account with Resident Pro : a DIYA-GL book (one business's sales, purchases and bank lines) you save in Accounting , signed in with the same account. The tools that keep or change a book need Resident Pro. The business registered for VAT, and the book holding the whole of the VAT quarter you want to work out."
     },
     {
       "source": "Submit guide",

@@ -6,7 +6,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
 import { SERVER_INFO } from "../../../mcp/lib/server.js";
-import { hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
+import { ANONYMOUS_TOOL_NAMES, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
 
 import { SCOPES } from "@app/functions/mcp/mcpOauth.js";
 
@@ -44,6 +44,17 @@ describe("the MCP Server Card and AI catalog", () => {
     const toolsSection = hostedSection.split("<h3>Tools</h3>")[1].split("</dl>")[0];
     const printed = [...toolsSection.matchAll(/<code>([a-z_]+)<\/code>/g)].map((match) => match[1]);
     expect(printed.sort()).toEqual([...hostedToolNames("prod")].sort());
+  });
+
+  it("names the tools that need no sign-in on mcp.html, and what they answer on the card", () => {
+    const page = readFileSync(new URL("../../../web/public/mcp.html", import.meta.url), "utf8");
+    const section = page.split('<h3 id="no-sign-in">')[1].split("<h3>")[0];
+    const named = [...section.matchAll(/<code>([a-z_]+)<\/code>/g)].map((match) => match[1]);
+    expect(named.sort()).toEqual([...ANONYMOUS_TOOL_NAMES].sort());
+    expect(section).toContain("the connector files nothing for Income Tax");
+    expect(card.description).toMatch(
+      /Two tools need no sign-in: .*accounts and confirmation statement .*Making Tax Digital for Income Tax starts/,
+    );
   });
 
   it("is listed by the AI catalog at the path the site serves", () => {

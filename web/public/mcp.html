@@ -89,7 +89,8 @@
           </p>
           <h2 id="what-you-need">What you need first</h2>
           <p>
-            The connector works out a VAT return or a company's accounts from your records. Before you add it to an assistant, you need:
+            The connector works out a VAT return or a company's accounts from your records. For those, you need the three things below.
+            <a href="#no-sign-in">Two tools</a> need no account and no records.
           </p>
           <ol>
             <li>
@@ -179,11 +180,21 @@
             The connector now shows under Custom apps. In a new chat, ask &ldquo;Work out my MTD VAT return for the quarter ended 30 June
             2025.&rdquo; Gemini asks which DIYA-GL book to use, then shows the nine boxes.
           </p>
+          <h3 id="no-sign-in">Two tools that need no sign-in</h3>
+          <ul>
+            <li>
+              <code>company_filing_deadlines</code> gives the dates a UK company's next accounts and confirmation statement are due, from
+              the Companies House public register. Ask, for example, &ldquo;When are the accounts of company 00006400 due?&rdquo;
+            </li>
+            <li>
+              <code>mtd_start_date</code> gives the date Making Tax Digital for Income Tax starts for a sole trader or landlord. Ask, for
+              example, &ldquo;I am a landlord with &pound;40,000 of rent in 2025-26. When does Making Tax Digital for Income Tax start for
+              me?&rdquo; It checks the date only: the connector files nothing for Income Tax.
+            </li>
+          </ul>
+          <p>Every other tool needs your account.</p>
           <h3>Tools</h3>
-          <p>
-            The connector has sixty-one tools. It does not reach HMRC and it files nothing. A company's filing deadlines and the Making Tax
-            Digital start date answer with no sign-in. Every other tool needs your account.
-          </p>
+          <p>The connector has sixty-one tools. It does not reach HMRC and it files nothing.</p>
           <dl>
             <dt><code>list_books</code></dt>
             <dd>List the DIYA-GL books saved in your account, most recently updated first.</dd>

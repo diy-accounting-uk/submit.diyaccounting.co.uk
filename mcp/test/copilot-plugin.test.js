@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { hostedToolNames } from "../lib/hosted-tools.js";
+import { ANONYMOUS_TOOL_NAMES, hostedToolNames } from "../lib/hosted-tools.js";
 import { appPackageFiles, buildCopilotZip, REFERENCE_ID_PLACEHOLDER } from "../../scripts/build-copilot-plugin.mjs";
 
 const packageFile = (name) => new URL(`../../plugins/diya-submit-copilot/appPackage/${name}`, import.meta.url);
@@ -126,6 +126,15 @@ describe("the diya-submit Microsoft 365 Copilot package", () => {
     expect(named.size).toBeGreaterThan(0);
     const prod = hostedToolNames("prod");
     for (const tool of named) expect(prod, tool).toContain(tool);
+  });
+
+  it("names the two date tools that need no DIYA-GL book, and says that nothing is filed for Income Tax", () => {
+    for (const name of ANONYMOUS_TOOL_NAMES) {
+      expect(agent.instructions).toContain(name);
+      expect(plugin.description_for_model).toContain(name);
+    }
+    expect(manifest.description.full).toContain("the agent files nothing for Income Tax");
+    expect(agent.instructions).toContain("nothing here files Income Tax");
   });
 
   it("runs the hosted MCP server the registry entry lists, with OAuth and tools discovered at run time", () => {
