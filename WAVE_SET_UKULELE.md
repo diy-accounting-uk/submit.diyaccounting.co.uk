@@ -80,7 +80,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 | library | PRA1 with NMK10's field and the Class 2 correction, then JNL3 | Opus | `app/lib/property-accounts.js`, `account-codes.js`, `journal-codes.js` (all new), `account-classes.js`, `app-resources.js`, `diya-gl-canonical.js`, `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js`, `diya-gl-new-book.js`, `xlsx-exporter.js`, `book-checks.js`, the v4 and v5 schemas |
 | journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `submit-filings.js`, `diya-gl.css`, `ltd.html`, `se.html` |
 
-State: building since 2026-12-24 17:20Z. Queues: `library` on worker `dynamo` (pra1, jnl3); `journey` on `mistral` (afj2-diyagl). Started early from W2 and W3, because their files are apart: `husky` (nmk10-library), `linden` (nmk10-entry), `everest` (the integrator; its nmk21-pictures landed as 0109cfaa8); `kelp` (pra2) and `fusion` (pra3), on pra1's first push 7d7d76813. The queues, the landing scripts and the references are in `target/ukulele/`.
+State: building since 2026-12-24 17:20Z. Landed on `claude/ukulele-w01`: NMK21's pictures (0109cfaa8). Queues at 18:17Z: `dynamo` (pra1, jnl3), `mistral` (afj2-diyagl), `husky` (nmk10-library), `linden` (nmk10-entry), `kelp` (pra2), `fusion` (pra3), `everest` (rc1: the four library parts joined as they stand and packed as 1.2.123-ukulele.1, so that Submit's W2 builds on them before the release; then the integrator). The queues, the landing scripts and the references are in `target/ukulele/`; `dispatch.sh` takes full paths.
 
 **W2**
 
@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: building since 2026-12-24 17:20Z. Queues: `journey` on workers `cyclone` (afj2-connector landed as 734592149; now afj2-links) and `flint` (afj2-form); `buttons` on `bugle` (csf1, ctb1); `refusals` on `harbour` (ct55); `pipeline`, TD77 and TD78, landed as f9ea0ac6e and 7a8ccd718 (two failed workflows, which ride as fixes). Started early from W2, against the library of today: `indigo` (nmk11-se), `jasper` (nmk11-uk-property), `garnet` (nmk13-rules landed as 6511fc17b; now nmk13-adjustments), and from W3 `kestrel` (nmk26-check-page, the shared part, then nmk15-calendar). What waits for the release is in each report. Integrator: `anvil`.
+State: building since 2026-12-24 17:20Z. Landed on `claude/ukulele-w01`, head 102731411: TD77, TD78, AFJ2's connector and links, CSF1, CT55, the local server's dot folders, and from W2 and W3 NMK13's expense rules and NMK26's shared page. Queues at 18:17Z: `flint` (afj2-form), `bugle` (ctb1), `harbour` (ct55-email), `cyclone` (review-ct55), `garnet` (nmk13-adjustments-2), `indigo` (nmk11-se, nmk21-forms), `jasper` (nmk11-uk-property), `kestrel` (nmk15-calendar, nmk26-declaration), `anvil` (roll-w1-234d094c6, the first joint gate: npm test, mcp and lint passed, the rest runs). Next on the packed library: JNL4, PRA6, NMK13's fill, NMK26's join. Integrator: `anvil`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
