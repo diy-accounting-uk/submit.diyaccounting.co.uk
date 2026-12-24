@@ -426,6 +426,48 @@ describe("a payment for the change that fails", () => {
     expectOldBundleKept();
   });
 
+  describe("in the hours after the card is declined, while Stripe holds the change", () => {
+    const declined = async () => {
+      holds("resident-vat", "sub_vat");
+      const items = [{ id: "si_sub_vat", price: "price_pro_year" }];
+      subscriptions.sub_vat.pending_update = { expires_at: 1800082800, subscription_items: items };
+      await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat));
+      await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_update"));
+    };
+
+    test("a second press of the button opens the change of the same subscription again", async () => {
+      await declined();
+      const result = await buy({ bundleId: "resident-pro" });
+      expect(JSON.parse(result.body).checkoutUrl).toBe("https://billing.stripe.com/change");
+      const [{ flow_data: flow }] = stripe.billingPortal.sessions.create.mock.calls[0];
+      expect(flow.subscription_update_confirm).toEqual({
+        subscription: "sub_vat",
+        items: [{ id: "si_sub_vat", price: "price_pro_year", quantity: 1 }],
+      });
+      expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+      expectOldBundleKept();
+    });
+
+    test("the end of the held change leaves the old bundle as it was", async () => {
+      await declined();
+      subscriptions.sub_vat.pending_update = null;
+      for (const type of ["customer.subscription.pending_update_expired", "customer.subscription.updated"]) {
+        expect((await send(type, structuredClone(subscriptions.sub_vat))).statusCode).toBe(200);
+      }
+      expectOldBundleKept();
+      expect(stripe.subscriptions.cancel).not.toHaveBeenCalled();
+      expect(changesPublished()).toHaveLength(0);
+    });
+
+    test("a payment made before the change ends moves the person to the new bundle", async () => {
+      await declined();
+      subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+      await send("invoice.paid", invoiceFor("sub_vat", "subscription_update"));
+      expect(hasAccess("resident-pro")).toBe(true);
+      expect(hasAccess("resident-vat")).toBe(false);
+    });
+  });
+
   test("still marks a failed renewal as past due", async () => {
     holds("resident-vat", "sub_vat");
     await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_cycle"));

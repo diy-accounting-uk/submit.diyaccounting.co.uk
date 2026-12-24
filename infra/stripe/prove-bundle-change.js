@@ -9,7 +9,7 @@
 // pressed by a person, so the proof has three steps, with its state in target/.
 //
 //   node infra/stripe/prove-bundle-change.js prepare   makes the customers and prints the pages to confirm
-//   node infra/stripe/prove-bundle-change.js check     reads the subscriptions and prints PASS or FAIL for each
+//   node infra/stripe/prove-bundle-change.js check     reads the subscriptions and prints PASS, FAIL or NOT TRIED for each
 //   node infra/stripe/prove-bundle-change.js cleanup   deletes the test customers, which cancels their subscriptions
 //
 // It reads ci's test key only, and refuses a key that is not a test key.
@@ -49,11 +49,24 @@ export function faultsOf({ fails, refused = false, endsAt = null, fromPrice, toP
   const { end } = subscriptionPeriod(subscription);
   if (endsAt && end !== endsAt) faults.push(`the subscription now ends at ${end}, not ${endsAt}`);
   if (refused) return faults;
-  if (!updateInvoice) return fails ? faults : [...faults, "there is no invoice for the change"];
+  if (!updateInvoice) return [...faults, "there is no invoice for the change"];
   if (!fails && updateInvoice.status !== "paid") faults.push(`the invoice for the change is ${updateInvoice.status}, not paid`);
   if (fails && updateInvoice.status === "paid") faults.push("the invoice for the change is paid");
   if (!fails && !updateInvoice.lines.data.some((line) => line.amount < 0)) faults.push("the invoice credits no unused part");
   return faults;
+}
+
+/**
+ * The verdict on a case. Pressing the confirm button always makes an invoice, paid or not, so a
+ * subscription on its old price with no such invoice proves nothing.
+ * @returns {{verdict: "PASS"|"FAIL"|"NOT TRIED", faults: string[]}}
+ */
+export function verdictOf(proof, subscription, updateInvoice) {
+  const unchanged = subscription.items.data[0].price.id === proof.fromPrice;
+  if (!proof.refused && !updateInvoice && unchanged)
+    return { verdict: "NOT TRIED", faults: ["nobody confirmed the change on Stripe's page"] };
+  const faults = faultsOf(proof, subscription, updateInvoice);
+  return { verdict: faults.length === 0 ? "PASS" : "FAIL", faults };
 }
 
 async function prepare(stripe, env, catalog) {
@@ -97,20 +110,20 @@ async function prepare(stripe, env, catalog) {
   console.log("\nThen run: node infra/stripe/prove-bundle-change.js check");
 }
 
-async function check(stripe, state) {
-  let failed = 0;
+export async function check(stripe, state) {
+  let unproved = 0;
   for (const proof of state) {
     const subscription = await stripe.subscriptions.retrieve(proof.subscriptionId);
     const invoices = await stripe.invoices.list({ subscription: proof.subscriptionId, limit: 10 });
     const updateInvoice = invoices.data.find((invoice) => invoice.billing_reason === "subscription_update");
-    const faults = faultsOf(proof, subscription, updateInvoice);
-    if (faults.length > 0) failed += 1;
-    console.log([`${faults.length === 0 ? "PASS" : "FAIL"} ${proof.name}`, ...faults].join("\n  "));
+    const { verdict, faults } = verdictOf(proof, subscription, updateInvoice);
+    if (verdict !== "PASS") unproved += 1;
+    console.log([`${verdict} ${proof.name}`, ...faults].join("\n  "));
     console.log(`  status ${subscription.status}, pending update ${subscription.pending_update ? "yes" : "no"}`);
     if (proof.endsAt) console.log(`  Stripe ${proof.refused ? "refused the change" : "opened the change"}`);
     console.log("  invoice for the change:", updateInvoice?.status ?? "none", "total", updateInvoice?.total ?? "none");
   }
-  if (failed > 0) throw new Error(`${failed} of ${state.length} cases failed`);
+  if (unproved > 0) throw new Error(`${unproved} of ${state.length} cases did not pass`);
 }
 
 export async function main([step] = process.argv.slice(2)) {

@@ -34,7 +34,7 @@ const paidBundle = (bundleId) => ({
 
 const ENDING_VAT = { ...paidBundle("resident-vat"), cancelAtPeriodEnd: true, currentPeriodEnd: "2027-06-01T12:00:00.000Z" };
 
-async function openBundles(page, { bundles, prefix = "", checkout = { status: 200, body: {} } }) {
+async function openBundles(page, { bundles, prefix = "", query = "", checkout = { status: 200, body: {} } }) {
   const asked = [];
   await page.route("**/*", async (route) => {
     const request = route.request();
@@ -59,7 +59,7 @@ async function openBundles(page, { bundles, prefix = "", checkout = { status: 20
     localStorage.setItem("cognitoIdToken", "test-id-token");
     localStorage.setItem("consent.analytics", "declined");
   });
-  await page.goto(`http://localhost:3000${prefix}/bundles.html`, { waitUntil: "load" });
+  await page.goto(`http://localhost:3000${prefix}/bundles.html${query}`, { waitUntil: "load" });
   await expect(page.locator('#catalogBundles button[data-bundle-id="resident-pro"]').first()).toBeVisible();
   return asked;
 }
@@ -127,6 +127,21 @@ test.describe("a change to a bundle that includes one the person pays for", () =
       await expect(card(page, "resident-pro").locator(".bundle-change p").nth(1)).toContainText(words);
     });
   }
+
+  test("a person back from a declined card still holds the old bundle and can press the button again", async ({ page }) => {
+    const asked = await openBundles(page, {
+      bundles: [{ ...paidBundle("resident-vat"), subscriptionStatus: "active" }],
+      query: "?checkout=canceled",
+      checkout: { status: 200, body: { checkoutUrl: "http://localhost:3000/bundles.html" } },
+    });
+    await expect(page.locator("#currentBundles")).toContainText("Resident VAT");
+    await expect(page.locator("#currentBundles")).toContainText("88 remaining");
+    await expect(page.locator("#currentBundles")).not.toContainText("Resident Pro");
+    const button = card(page, "resident-pro").locator('button[data-interval="annual"]');
+    await expect(button).toHaveText("Change to Resident Pro, £39.99/yr");
+    await button.click();
+    await expect.poll(() => asked).toMatchObject([{ bundleId: "resident-pro" }]);
+  });
 
   test("a change that Stripe makes only after a renewal says how to renew", async ({ page }) => {
     await openBundles(page, {

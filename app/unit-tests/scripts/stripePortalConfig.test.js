@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { loadCatalogFromRoot, parseCatalog } from "@app/services/productCatalog.js";
 import { changeTargets, parseArgs, portalFeatures, withPortalId } from "../../../infra/stripe/portal-config.js";
-import { faultsOf } from "../../../infra/stripe/prove-bundle-change.js";
+import { check, faultsOf, verdictOf } from "../../../infra/stripe/prove-bundle-change.js";
 
 const catalogueText = fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf-8");
 
@@ -71,8 +71,29 @@ describe("prove-bundle-change", () => {
     expect(faultsOf(ends, { ...ending("pro"), cancel_at_period_end: false }, paid)).toEqual(["the subscription is no longer set to end"]);
   });
 
-  test("fails a change that nobody confirmed, one with no credit, and one that Stripe made unpaid", () => {
-    expect(faultsOf(moves, subscription("vat"), undefined)).toHaveLength(2);
+  test.each([
+    ["one that should be paid", moves],
+    ["one whose card should be declined", stays],
+    ["one of a subscription set to end", { ...moves, endsAt: 1830000000 }],
+  ])("a case that nobody confirmed is not tried: %s", async (name, proof) => {
+    expect(verdictOf(proof, subscription("vat"), undefined).verdict).toBe("NOT TRIED");
+    const printed = vi.spyOn(console, "log").mockImplementation(() => {});
+    const stripe = {
+      subscriptions: { retrieve: async () => subscription("vat") },
+      invoices: { list: async () => ({ data: [{ billing_reason: "subscription_create", status: "paid" }] }) },
+    };
+    await expect(check(stripe, [{ ...proof, name: "a case" }])).rejects.toThrow("1 of 1 cases did not pass");
+    expect(printed.mock.calls[0][0]).toMatch(/^NOT TRIED a case/);
+    printed.mockRestore();
+  });
+
+  test("a change that Stripe refused to open needs no confirmation, and one with a declined card passes on its open invoice", () => {
+    expect(verdictOf({ ...moves, refused: true }, subscription("vat"), undefined).verdict).toBe("PASS");
+    expect(verdictOf(stays, subscription("vat"), { status: "open", lines: { data: [] } }).verdict).toBe("PASS");
+  });
+
+  test("fails a new price with no invoice, one with no credit, and one that Stripe made unpaid", () => {
+    expect(verdictOf(moves, subscription("pro"), undefined).verdict).toBe("FAIL");
     expect(faultsOf(moves, subscription("pro"), { status: "paid", lines: { data: [{ amount: 3999 }] } })).toEqual([
       "the invoice credits no unused part",
     ]);
