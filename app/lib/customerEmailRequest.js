@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // @capability SITE-27 Email the customer after a key event
-// - **Use when:** a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
+// - **Use when:** a handler must send the customer an email after a subscription, a filed receipt, a filing that waits, is refused or gets no answer, or a pass generated or redeemed.
 // - **Does:** requestCustomerEmail puts one CustomerEmailRequest on the activity bus and never throws. The customerEmailSend worker renders the message and sends it through SES. The customerEmailEvent function records bounces and complaints.
 // - **Run:** `import { requestCustomerEmail } from "app/lib/customerEmailRequest.js"`
 // - **Entry:** `app/lib/customerEmailRequest.js:requestCustomerEmail`; `app/functions/email/customerEmailSend.js:handler`; `app/functions/email/customerEmailEvent.js:handler`
@@ -31,7 +31,7 @@ const ebClient = new EventBridgeClient({ region: resolveActivityBusRegion() });
  * A request holds references and short fields only. A receipt travels as its receiptId.
  *
  * @param {Object} params
- * @param {"subscription-started"|"submission-receipt"|"pass-generated"|"pass-redeemed"|"due-reminder"|"watched-company-filed"|"month-end-status"} params.kind
+ * @param {"subscription-started"|"submission-receipt"|"pass-generated"|"pass-redeemed"|"due-reminder"|"watched-company-filed"|"month-end-status"|"filing-waiting"|"filing-refused"|"filing-no-answer"} params.kind
  * @param {string} [params.userSub] - Raw sub of the account; the worker finds the address from it
  * @param {string} [params.to] - Address, only for a caller that has no raw sub (the billing webhook)
  * @param {string} [params.hashedSub] - Hashed sub, for a caller that has no raw sub
@@ -39,7 +39,10 @@ const ebClient = new EventBridgeClient({ region: resolveActivityBusRegion() });
  * @param {Object} [params.data] - Short fields the template reads. A pass-generated request carries the pass's
  *   code, passTypeId, bundleId, validUntil, maxUses, usesLeft, generatedBy ("user" or "operator"), the
  *   bundle's passSummary in the email's language, language ("cy" for Welsh), and for an email-restricted
- *   pass the masked address in restrictedTo; never the full address.
+ *   pass the masked address in restrictedTo; never the full address. The three filing kinds carry the
+ *   regulator ("hmrc" or "companies-house"), the filing's reference, when it was sent, its company and
+ *   period, and for a refusal the reasons with every figure taken out (app/services/filingEmails.js);
+ *   never a figure of the filing or a credential.
  * @returns {Promise<{requested: boolean}>}
  */
 export async function requestCustomerEmail({ kind, userSub, to, hashedSub, synthetic = false, data }) {

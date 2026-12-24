@@ -29,8 +29,9 @@ const logger = createLogger({ source: "app/data/dynamoDbAsyncRequestRepository.j
  * @param {string} tableName - Optional table name (defaults to env var)
  * @param {{days?: number, hours?: number, from?: Date|string}} [retention] - How long the item lives, one hour unless
  *   given, counted from retention.from when it is given and from now otherwise
- * @param {{onlyIfNew?: boolean}} [options] - onlyIfNew leaves a request that is already stored as it is
- * @returns {Promise<boolean>} false when the request was already stored and stays as it was
+ * @param {{onlyIfNew?: boolean, onlyIfPending?: boolean}} [options] - onlyIfNew leaves a request that is already stored
+ *   as it is; onlyIfPending leaves a request that is no longer pending as it is
+ * @returns {Promise<boolean>} false when the stored request stays as it was
  */
 export async function putAsyncRequest(
   userId,
@@ -39,7 +40,7 @@ export async function putAsyncRequest(
   data = null,
   tableName = null,
   retention = { hours: 1 },
-  { onlyIfNew = false } = {},
+  { onlyIfNew = false, onlyIfPending = false } = {},
 ) {
   const actualTableName = tableName || process.env.ASYNC_REQUESTS_DYNAMODB_TABLE_NAME;
   if (!actualTableName) {
@@ -100,8 +101,9 @@ export async function putAsyncRequest(
           },
           UpdateExpression: updateExpression,
           ...(onlyIfNew ? { ConditionExpression: "attribute_not_exists(requestId)" } : {}),
+          ...(onlyIfPending ? { ConditionExpression: "#status = :pending" } : {}),
           ExpressionAttributeNames: expressionAttributeNames,
-          ExpressionAttributeValues: expressionAttributeValues,
+          ExpressionAttributeValues: { ...expressionAttributeValues, ...(onlyIfPending ? { ":pending": "pending" } : {}) },
         }),
     );
 
@@ -114,7 +116,7 @@ export async function putAsyncRequest(
     });
     return true;
   } catch (error) {
-    if (onlyIfNew && error.name === "ConditionalCheckFailedException") return false;
+    if ((onlyIfNew || onlyIfPending) && error.name === "ConditionalCheckFailedException") return false;
     logger.error({
       message: "Error storing AsyncRequest in DynamoDB",
       error: error.message,

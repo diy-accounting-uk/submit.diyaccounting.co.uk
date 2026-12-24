@@ -35,7 +35,7 @@ vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
     if (onlyIfNew && asyncRequests.has(`${userSub}/${requestId}`)) return false;
     asyncPuts.push({ userSub, requestId, status, data, retention });
     const existing = asyncRequests.get(`${userSub}/${requestId}`);
-    asyncRequests.set(`${userSub}/${requestId}`, { status, data, createdAt: existing?.createdAt ?? new Date().toISOString() });
+    asyncRequests.set(`${userSub}/${requestId}`, { ...existing, status, data, createdAt: existing?.createdAt ?? new Date().toISOString() });
   },
   getAsyncRequest: async (userSub, requestId) => asyncRequests.get(`${userSub}/${requestId}`) ?? null,
   // The conditional write, in one step: pending becomes recording for the first caller only.
@@ -51,6 +51,24 @@ vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
   },
   RECORDING_CLAIM_STALE_MINUTES: 20,
 }));
+
+// The marks of the emails asked for, on the in-memory request: taken once, and a wait's only while the filing is pending.
+vi.mock("@app/data/dynamoDbFilingEmailRepository.js", async (importOriginal) => {
+  const { FILING_EMAIL_MARKS } = await importOriginal();
+  return {
+    FILING_EMAIL_MARKS,
+    claimFilingEmail: async (userSub, requestId, kind, tableName, { whilePending = false } = {}) => {
+      const item = asyncRequests.get(`${userSub}/${requestId}`);
+      if (!item || item[FILING_EMAIL_MARKS[kind]] || (whilePending && item.status !== "pending")) return false;
+      asyncRequests.set(`${userSub}/${requestId}`, { ...item, [FILING_EMAIL_MARKS[kind]]: "asked" });
+      return true;
+    },
+    releaseFilingEmail: async (userSub, requestId, kind) => {
+      const { [FILING_EMAIL_MARKS[kind]]: _mark, ...item } = asyncRequests.get(`${userSub}/${requestId}`);
+      asyncRequests.set(`${userSub}/${requestId}`, item);
+    },
+  };
+});
 
 const mockPutReceipt = vi.fn();
 vi.mock("@app/data/dynamoDbReceiptRepository.js", () => ({ putReceipt: (...args) => mockPutReceipt(...args) }));
@@ -130,6 +148,7 @@ describe("checkPendingCtReturns", () => {
     asyncPuts.length = 0;
     claims.length = 0;
     refuseClaims = false;
+    mockRequestCustomerEmail.mockResolvedValue({ requested: true });
   });
 
   test("polls each pending return with its stored correlation ID and response end point, as the filer", async () => {
@@ -266,5 +285,108 @@ describe("checkPendingCtReturns", () => {
     expect(chargeTokenOnSuccess).toHaveBeenCalledTimes(1);
     expect(asyncRequests.get("filer-a/AAA1").status).toBe("completed");
     expect([page.data.statusCode, scheduled.outcomes[0].outcome]).toContain("ACCEPT");
+  });
+
+  describe("the emails about a return that is not accepted", () => {
+    const emails = (kind) => mockRequestCustomerEmail.mock.calls.map(([email]) => email).filter((email) => !kind || email.kind === kind);
+    const refuse = (id) => mockPost.mockResolvedValueOnce(rejection(id)).mockResolvedValueOnce(deleteResponse(id));
+    const laterRun = (minutes) => ({ now: new Date(Date.now() + minutes * 60 * 1000) });
+
+    test("a return that has waited a day tells the filer once, however many runs find it waiting", async () => {
+      sendReturn("AAA1", "filer-a");
+      mockPost.mockImplementation(async () => acknowledgement("AAA1"));
+      await checkPendingCtReturns();
+      await checkPendingCtReturns(laterRun(15));
+      expect(emails()).toHaveLength(1);
+      expect(emails()[0]).toMatchObject({
+        kind: "filing-waiting",
+        userSub: "filer-a",
+        synthetic: true,
+        data: { regulator: "hmrc", reference: "AAA1" },
+      });
+    });
+
+    test("a return that has waited less than a day sends nothing", async () => {
+      sendReturn("AAA1", "filer-a", { sentDaysAgo: 0.99 });
+      mockPost.mockResolvedValueOnce(acknowledgement("AAA1"));
+      await checkPendingCtReturns();
+      expect(emails()).toHaveLength(0);
+    });
+
+    test("a refusal the check finds tells the filer once, with HMRC's reason, and the page never sees the email's record", async () => {
+      sendReturn("AAA1", "filer-a");
+      refuse("AAA1");
+      await checkPendingCtReturns();
+      expect(emails()).toEqual([
+        expect.objectContaining({
+          kind: "filing-refused",
+          data: expect.objectContaining({ reasons: [{ code: "3001", text: "Business validation errors" }] }),
+        }),
+      ]);
+      const page = await pollCtSubmission({ userSub: "filer-a", correlationId: "AAA1" });
+      expect(page.data.statusCode).toBe("REJECT");
+      expect(page.data).not.toHaveProperty("outcomeEmail");
+    });
+
+    test("a refusal the page finds sends nothing, and the next check sends nothing either", async () => {
+      sendReturn("AAA1", "filer-a");
+      refuse("AAA1");
+      expect((await pollCtSubmission({ userSub: "filer-a", correlationId: "AAA1" })).data.statusCode).toBe("REJECT");
+      const { outcomes } = await checkPendingCtReturns();
+      expect(outcomes).toEqual([{ correlationId: "AAA1", outcome: "REJECT" }]);
+      expect(emails()).toHaveLength(0);
+      expect(markers.has("AAA1")).toBe(false);
+    });
+
+    test("a refusal the check finds while the page is open waits, and is not sent once the page has shown it", async () => {
+      sendReturn("AAA1", "filer-a");
+      asyncRequests.get("filer-a/AAA1").data.pageAskedAt = new Date(Date.now() - 20_000).toISOString();
+      refuse("AAA1");
+      expect((await checkPendingCtReturns()).outcomes).toEqual([{ correlationId: "AAA1", outcome: "email-owed" }]);
+      expect(markers.has("AAA1")).toBe(true);
+      expect((await pollCtSubmission({ userSub: "filer-a", correlationId: "AAA1" })).data.statusCode).toBe("REJECT");
+      await checkPendingCtReturns(laterRun(15));
+      expect(emails()).toHaveLength(0);
+      expect(markers.has("AAA1")).toBe(false);
+    });
+
+    test("a refusal the check finds while the page is open is sent by the next run when the page closed without it", async () => {
+      sendReturn("AAA1", "filer-a");
+      asyncRequests.get("filer-a/AAA1").data.pageAskedAt = new Date(Date.now() - 20_000).toISOString();
+      refuse("AAA1");
+      await checkPendingCtReturns();
+      expect(emails()).toHaveLength(0);
+      await checkPendingCtReturns(laterRun(15));
+      expect(emails("filing-refused")).toHaveLength(1);
+      expect(markers.has("AAA1")).toBe(false);
+    });
+
+    test("a refusal whose email could not be asked for keeps its marker, and the next run sends it", async () => {
+      sendReturn("AAA1", "filer-a");
+      refuse("AAA1");
+      mockRequestCustomerEmail.mockResolvedValueOnce({ requested: false });
+      await checkPendingCtReturns();
+      expect(markers.has("AAA1")).toBe(true);
+      await checkPendingCtReturns(laterRun(15));
+      await checkPendingCtReturns(laterRun(30));
+      expect(emails("filing-refused")).toHaveLength(2);
+      expect(await mockRequestCustomerEmail.mock.results[1].value).toEqual({ requested: true });
+      expect(markers.has("AAA1")).toBe(false);
+    });
+
+    test("a return with no answer after 30 days tells the filer once", async () => {
+      sendReturn("AAA1", "filer-a", { sentDaysAgo: 30 });
+      await checkPendingCtReturns();
+      await checkPendingCtReturns(laterRun(15));
+      expect(emails()).toHaveLength(1);
+      expect(emails()[0].kind).toBe("filing-no-answer");
+    });
+
+    test("an accepted return sends its receipt and nothing else", async () => {
+      sendReturn("AAA1", "filer-a");
+      mockPost.mockResolvedValueOnce(success("AAA1")).mockResolvedValueOnce(deleteResponse("AAA1"));
+      await checkPendingCtReturns();
+      expect(emails().map(({ kind }) => kind)).toEqual(["submission-receipt"]);
+    });
   });
 });

@@ -234,7 +234,8 @@ describe("hmrcCtReturnGet ingestHandler", () => {
     const body = parseResponseBody(response);
     expect(body.statusCode).toBe("REJECT");
     expect(body.businessErrors[0]).toMatchObject({ number: "2021", text: "The supplied IRmark is incorrect." });
-    const [update] = await commands("UpdateCommand");
+    const [claim, update] = await commands("UpdateCommand");
+    expect(claim.input.ExpressionAttributeValues[":recording"]).toBe("recording");
     expect(update.input.ExpressionAttributeValues[":status"]).toBe("failed");
     expect(await commands("PutCommand")).toHaveLength(0);
     expect(mockPostToTransactionEngine.mock.calls[1][1]).toContain("<Function>delete</Function>");
@@ -334,7 +335,7 @@ describe("hmrcCtReturnGet ingestHandler", () => {
     const response = await hmrcCtReturnGetHandler(buildEvent());
     expect(parseResponseBody(response)).toMatchObject({ statusCode: "NO_ANSWER" });
     expect(mockPostToTransactionEngine).not.toHaveBeenCalled();
-    const [update] = await commands("UpdateCommand");
+    const [, update] = await commands("UpdateCommand");
     expect(update.input.ExpressionAttributeValues[":status"]).toBe("failed");
   });
 

@@ -47,6 +47,11 @@ export async function previewCtReturn(returnRequest) {
   return readJsonOrThrow(response);
 }
 
+// The reader's language choice goes with a return, so the emails about it are in it.
+function siteLanguageHeader() {
+  return globalThis.window?.siteLanguage?.current?.() === "cy" ? { "X-Site-Language": "cy" } : {};
+}
+
 /**
  * Sign the CT600 and send it to the Transaction Engine.
  * @param {object} returnRequest - the preview request plus gatewayUserId and gatewayPassword
@@ -56,7 +61,7 @@ export async function previewCtReturn(returnRequest) {
 export async function submitCtReturn(returnRequest, extraHeaders = {}) {
   const response = await fetchWithIdToken("/api/v1/hmrc/ct/return", {
     method: "POST",
-    headers: { ...CT_RETURN_JSON_HEADERS, ...extraHeaders },
+    headers: { ...CT_RETURN_JSON_HEADERS, ...siteLanguageHeader(), ...extraHeaders },
     body: JSON.stringify(returnRequest),
   });
   return readJsonOrThrow(response);

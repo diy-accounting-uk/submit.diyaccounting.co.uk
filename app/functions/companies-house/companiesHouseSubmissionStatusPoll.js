@@ -17,13 +17,20 @@ import { createLogger } from "../../lib/logger.js";
 import { validateEnv } from "../../lib/env.js";
 import { initializeSalt } from "../../services/subHasher.js";
 import { pollPresenterSubmissions } from "../../services/companiesHousePresenterPoll.js";
+import { emailFilersAboutFilings } from "../../services/companiesHouseFilingEmails.js";
 
 const logger = createLogger({ source: "app/functions/companies-house/companiesHouseSubmissionStatusPoll.js" });
 
 export async function handler() {
   await initializeSalt();
   validateEnv(["COMPANIES_HOUSE_XMLGW_URI", "RECEIPTS_DYNAMODB_TABLE_NAME", "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME"]);
-  const result = await pollPresenterSubmissions();
-  logger.info({ message: "Companies House presenter poll finished", ...result });
-  return result;
+  let polled = {};
+  try {
+    polled = await pollPresenterSubmissions();
+  } finally {
+    // After the poll, so a rejection it recorded is emailed in this run. A poll that failed still leaves emails owed.
+    const emails = await emailFilersAboutFilings();
+    logger.info({ message: "Companies House presenter poll finished", ...polled, ...emails });
+  }
+  return polled;
 }

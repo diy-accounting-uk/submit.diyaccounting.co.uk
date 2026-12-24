@@ -320,6 +320,13 @@ export async function enterGatewayCredentialsAndSubmit(
   });
 }
 
+export async function verifyReturnStillWaiting(page, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user sees that the return waits for HMRC", async () => {
+    await expect(page.locator("#returnResult")).toContainText("waiting to be checked", { timeout: 30000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-02-waiting.png`, readerView: true });
+  });
+}
+
 export async function verifyReturnAccepted(page, screenshotPath = defaultScreenshotPath, { resultPictureName } = {}) {
   await test.step("The user sees the return accepted with its IRmark", async () => {
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted", { timeout: 60000 });

@@ -563,6 +563,17 @@ describe("hmrcCtReturnPost ingestHandler", () => {
       expect(JSON.stringify(data)).not.toContain(PASSWORD);
     });
 
+    test("stores the reader's Welsh choice, so the emails about the return are in it, and never the credentials", async () => {
+      const event = buildEvent();
+      event.headers = { ...event.headers, "X-Site-Language": "cy" };
+      await hmrcCtReturnPostHandler(event);
+      const lib = await import("@aws-sdk/lib-dynamodb");
+      const data = requestUpdates(lib)[0].input.ExpressionAttributeValues[":data"];
+      expect(data.language).toBe("cy");
+      expect(JSON.stringify(data)).not.toContain(PASSWORD);
+      expect(JSON.stringify(data)).not.toContain(USER_ID);
+    });
+
     test("stores no form request when the page sent no answers", async () => {
       await hmrcCtReturnPostHandler(buildEvent());
       const lib = await import("@aws-sdk/lib-dynamodb");

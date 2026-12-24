@@ -74,6 +74,7 @@ public class CompaniesHouseStack extends Stack {
     // The async-requests partition that holds a marker per Company Tax Return waiting for HMRC's
     // answer (app/data/dynamoDbCtPendingReturnRepository.js).
     private static final String CT_PENDING_PARTITION = "hmrc-ct-pending";
+    private static final String XML_GATEWAY_PARTITION = "companies-house-xmlgw";
     private static final String XML_GATEWAY_LIVE_ENV_NAME = "prod";
     private static final String XML_GATEWAY_TEST_PACKAGE_REFERENCE = "0012";
     private static final String XML_GATEWAY_LIVE_PACKAGE_REFERENCE = "4326";
@@ -3297,9 +3298,17 @@ public class CompaniesHouseStack extends Stack {
                 "dynamodb:UpdateItem");
         activityChargesTable.grant(this.companiesHouseSubmissionStatusPollLambda, "dynamodb:UpdateItem");
         grantTokenCharge(this.companiesHouseSubmissionStatusPollLambda, bundlesTable);
-        // Reads the filing state and the filer's request by key, and writes them; no Query, no Scan.
+        // Reads the filing state and the filer's request by key, and writes them.
         companiesHouseAccountsAsyncRequestsTable.grant(
                 this.companiesHouseSubmissionStatusPollLambda, "dynamodb:GetItem", "dynamodb:UpdateItem");
+        // Finds the filings that owe their filer an email: the gateway's own partition, and no user's. No Scan.
+        this.companiesHouseSubmissionStatusPollLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                .effect(Effect.ALLOW)
+                .actions(List.of("dynamodb:Query"))
+                .resources(List.of(companiesHouseAccountsAsyncRequestsTable.getTableArn()))
+                .conditions(Map.of(
+                        "ForAllValues:StringEquals", Map.of("dynamodb:LeadingKeys", List.of(XML_GATEWAY_PARTITION))))
+                .build());
         // Every 15 minutes from 07:00 to 18:45 UTC on weekdays: Companies House checks filings by hand
         // in office hours only, and this window covers office hours in GMT and in BST. The poll slot
         // in the async-requests table keeps the presenter at one poll per 10 minutes or more, however

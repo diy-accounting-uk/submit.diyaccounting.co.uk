@@ -83,6 +83,7 @@ import {
   verifyRevisedAccountsAndAmendedReturnAccepted,
   verifyAmendedReturnAccepted,
   verifyRevisedAccountsRejected,
+  verifyReturnStillWaiting,
   typeInLongPeriodCompanyTaxReturnForm,
   verifyTwoReviews,
   verifyBothReturnsAccepted,
@@ -99,6 +100,7 @@ import {
   MICRO_ENTITY_FIXTURE_BOOK_DIRECTORY,
 } from "@app/test-helpers/ctReturnFixture.js";
 import { readEtsPageCredentials } from "./helpers/etsPageCredentials.js";
+import { collectCustomerEmailRequests } from "./helpers/customerEmailRequests.js";
 
 dotenvConfigIfNotBlank({ path: ".env" }); // Not checked in, real credentials for the ci/prod lanes
 
@@ -329,6 +331,43 @@ test("Click through: file the Company Tax Return shows the error HMRC returns an
     rejectedPictureName: "errors-03-hmrc-rejected",
     tryAgainPictureName: "errors-04-hmrc-rejected-try-again",
   });
+
+  await logOutAndExpectToBeLoggedOut(page, screenshotPath);
+});
+
+test("Click through: leave a Company Tax Return that HMRC is slow to answer, and be told once that it waits and once that HMRC refused it", async ({
+  page,
+}, testInfo) => {
+  await reachPreview(page, testInfo);
+  await setCtGovTestScenario(page, "CT600_SLOW_REFUSAL", screenshotPath);
+  await enterGatewayCredentialsAndSubmit(page, gatewayCredentials, screenshotPath);
+  await verifyReturnStillWaiting(page, screenshotPath);
+  await goToHomePage(page, screenshotPath);
+
+  const bus = await collectCustomerEmailRequests();
+  try {
+    await test.step("Two deployments' scheduled checks run at once from the next day until HMRC refuses the return, and once more", async () => {
+      const { initializeSalt } = await import("@app/services/subHasher.js");
+      const { checkPendingCtReturns } = await import("@app/services/hmrcCtPendingReturnCheck.js");
+      await initializeSalt();
+      const nextDay = Date.now() + 25 * 60 * 60 * 1000;
+      const runAt = (minutes) => checkPendingCtReturns({ now: new Date(nextDay + minutes * 60 * 1000) });
+      let run = 0;
+      const twoRuns = async () => {
+        run += 1;
+        await Promise.all([runAt(run * 30), runAt(run * 30 + 11)]);
+      };
+      await expect(async () => {
+        await twoRuns();
+        expect(bus.emails().map(({ kind }) => kind)).toContain("filing-refused");
+      }).toPass({ intervals: [1100], timeout: 60_000 });
+      await twoRuns();
+    });
+    expect(bus.emails().map(({ kind }) => kind)).toEqual(["filing-waiting", "filing-refused"]);
+    expect(bus.emails()[1].data.reasons).toEqual([expect.objectContaining({ code: "9043" })]);
+  } finally {
+    bus.stop();
+  }
 
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });

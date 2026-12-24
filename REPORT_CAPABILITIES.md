@@ -30,7 +30,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [SITE-41](#site-41-send-the-due-lists-reminder-emails) Send the due list's reminder emails: use when an account must get an email before a filing or payment on its due list is due.
     - [SITE-42](#site-42-send-the-watched-company-alert-emails) Send the watched company alert emails: use when an account must learn by email what the companies on its watch list filed at Companies House.
     - [SITE-43](#site-43-send-the-month-end-alert-emails) Send the month-end alert emails: use when an account must learn by email that a saved DIYA-GL book is not ready to close the month before.
-    - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
+    - [SITE-27](#site-27-email-the-customer-after-a-key-event) Email the customer after a key event: use when a handler must send the customer an email after a subscription, a filed receipt, a filing that waits, is refused or gets no answer, or a pass generated or redeemed.
     - [SITE-28](#site-28-store-a-filed-receipt-and-email-a-copy) Store a filed receipt and email a copy: use when a handler records the receipt of a filing that HMRC or Companies House accepted.
     - [SITE-29](#site-29-render-the-customer-emails-to-files-for-a-visual-check) Render the customer emails to files for a visual check: use when a customer email template changed and a person or a browser test must see each message as a reader does.
     - [SITE-30](#site-30-build-the-welsh-pages) Build the Welsh pages: use when a page needs a Welsh copy at /cy/, an English string on a Welsh page changed, or a Welsh string needs a fix.
@@ -827,7 +827,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### SITE-27 Email the customer after a key event
 
-- **Use when:** a handler must send the customer an email after a subscription, a filed receipt, or a pass generated or redeemed.
+- **Use when:** a handler must send the customer an email after a subscription, a filed receipt, a filing that waits, is refused or gets no answer, or a pass generated or redeemed.
 - **Does:** requestCustomerEmail puts one CustomerEmailRequest on the activity bus and never throws. The customerEmailSend worker renders the message and sends it through SES. The customerEmailEvent function records bounces and complaints.
 - **Run:** `import { requestCustomerEmail } from "app/lib/customerEmailRequest.js"`
 - **Entry:** `app/lib/customerEmailRequest.js:requestCustomerEmail`; `app/functions/email/customerEmailSend.js:handler`; `app/functions/email/customerEmailEvent.js:handler`

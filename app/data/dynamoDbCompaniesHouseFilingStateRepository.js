@@ -9,7 +9,8 @@
 //   pending#<submissionNumber>  - one per filing: claimedAt marks that a poll is recording its final
 //                                 status, or has recorded it.
 //                                 For a filing under our presenter it also holds the filer's sub,
-//                                 sealed, and the form kind (dynamoDbCompaniesHousePendingFilerRepository.js).
+//                                 sealed, and the form kind (dynamoDbCompaniesHousePendingFilerRepository.js),
+//                                 and emailsEndedAt once the filing owes its filer no more email.
 //   presenter-poll-state        - nextPollAt: the earliest epoch second the presenter poll may run;
 //                                 lastAskedAt: when the gateway last answered a presenter poll.
 // The filer's own request item (partition = hashed sub, sort key = submission number) stays where
@@ -25,8 +26,8 @@ import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE } from "../services/ctReturnKi
 
 const logger = createLogger({ source: "app/data/dynamoDbCompaniesHouseFilingStateRepository.js" });
 
-const GATEWAY_PARTITION = "companies-house-xmlgw";
-const PENDING_PREFIX = "pending#";
+export const GATEWAY_PARTITION = "companies-house-xmlgw";
+export const PENDING_PREFIX = "pending#";
 const PRESENTER_POLL_STATE_KEY = { hashedSub: GATEWAY_PARTITION, requestId: "presenter-poll-state" };
 
 // Companies House answers a status poll for 90 days after it accepts or rejects a submission

@@ -389,6 +389,8 @@ async function fileCtReturn(event, lock) {
       irmark: irmark.base32,
       utr: returnRequest.utr,
       ...(clientId ? { clientId } : {}),
+      // The reader's language choice, so the emails about the return are in it.
+      ...(getHeader(event.headers, "X-Site-Language") === "cy" ? { language: "cy" } : {}),
       gatewayTest,
       messageClass: CT600_CLASS,
       ...jointFilingFields(jointFilingId),

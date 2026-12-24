@@ -367,6 +367,22 @@ class CompaniesHouseStackTest {
     }
 
     @Test
+    void presenterPollQueriesOnlyTheGatewayPartitionOfTheRequestsAndNeverScans() {
+        Template template = Template.fromStack(synthCompaniesHouseStack());
+        String asyncTable = SubmitSharedNames.forDocs().data.companiesHouseAccountsAsyncRequestsTableName;
+        assertFalse(actionsOnRole(template, pollFunctionName()).contains("dynamodb:Scan"), "the poll scans no table");
+        var queryStatements = statementsOnRole(template, pollFunctionName()).stream()
+                .filter(statement -> "dynamodb:Query".equals(statement.get("Action")))
+                .filter(statement -> String.valueOf(statement.get("Resource")).contains("table/" + asyncTable))
+                .toList();
+        assertEquals(1, queryStatements.size());
+        assertEquals(
+                Map.of("ForAllValues:StringEquals", Map.of("dynamodb:LeadingKeys", List.of("companies-house-xmlgw"))),
+                queryStatements.get(0).get("Condition"),
+                "the Query reaches the gateway's partition and no user's partition");
+    }
+
+    @Test
     void theCt600FileRouteSealsTheFilerIntoTheMarkerTheStatusCheckReads() {
         CompaniesHouseStack stack = synthCompaniesHouseStack();
         Template template = Template.fromStack(stack);

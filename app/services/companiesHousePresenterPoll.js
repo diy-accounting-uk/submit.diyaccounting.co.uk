@@ -62,6 +62,7 @@ async function recordPresenterStatus(status) {
     persistedRequest,
     status,
     kind: filing.kind,
+    onSchedule: true,
   });
   if (recorded) return { submissionNumber, statusCode, outcome: "recorded" };
   // Another poll holds the claim. Its record counts only once the outcome is stored; until then the
