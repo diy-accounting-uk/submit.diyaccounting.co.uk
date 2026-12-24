@@ -78,7 +78,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 |---|---|---|---|
 | frame | ACW7, ACW1, ACW2 | Opus | `public/autosave.js`, `cloud.js`, `shell.js`, `mode.js`, `frame.js`, `embedded.css`, `diya-gl.css`, `ltd.css`, `se.css`, `taxi.css`, `taxi-views.css`, `public/products/taxi-takings.js` |
 
-State: landed 2026-12-24 (7c25c7af9). Its browser gate passed in four shards; kelp runs the other tiers.
+State: landed 2026-12-24 (7c25c7af9). Its browser gate passed in four shards, and its other tiers passed with 4ae87631e.
 
 **W2**
 
