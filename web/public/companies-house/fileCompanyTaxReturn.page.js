@@ -77,7 +77,8 @@ import { ct600RecordHtml } from "../lib/filing-record.js";
 import { addSectionVideos } from "../lib/section-video.js";
 import { isKnownNotFiled } from "../lib/filing-failure.js";
 import { companyTaxFailure } from "../lib/company-tax-failure.js";
-import { canSendAgain, isSettled, noAnswerText, returnWaitText } from "../lib/company-tax-wait.js";
+import { companyTaxSent } from "../lib/company-tax-sent.js";
+import { canSendAgain, isSettled, noAnswerText, returnStatusWord, returnWaitText } from "../lib/company-tax-wait.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
@@ -163,11 +164,20 @@ const sending = {
   acceptedReturn: null,
   // A period of account over 12 months: the filing id both returns share and what each return has reached.
   longPeriod: null,
+  lastSend: null,
 };
 
 // The boxes each accepted return was filed with, and the errors HMRC gave each return, for a long period of account.
 let filedLongBoxes = [null, null];
 let longErrors = [null, null];
+
+const { noteOutcome, noteSend, refuseSecondSend, sentBefore, showAlreadySent, showStartAgain, showTryAgain } = companyTaxSent({
+  sending,
+  reviewedPeriod: () => `${reviewedValues?.periodStart}/${reviewedValues?.periodEnd}`,
+  longQueue: () => longQueue(),
+  create,
+  element: (id) => element(id),
+});
 
 // bundle and taxData fill in once the books bundle has loaded; touched holds the error targets whose
 // field the customer has left; edited holds the ids the customer typed in, so a default stops following.
@@ -191,6 +201,7 @@ function showView(name, { push = true } = {}) {
   }
   if (push && name !== currentView) history.pushState({ view: name }, "", `#${VIEW_HASH[name]}`);
   currentView = name;
+  if (name === "previewView") showAlreadySent();
 }
 
 // The browser's Back and Forward move between the views the customer has been to. A view whose
@@ -3024,14 +3035,6 @@ function waitSeconds(seconds) {
   return new Promise((resolve) => setTimeout(resolve, Math.max(seconds, 1) * 1000));
 }
 
-// HMRC's status of a return, in the word a sentence about the return reads it as. A return HMRC has
-// not settled reads as waiting, as the polls treat it, until HMRC answers ACCEPT or REJECT.
-function returnStatusWord(statusCode) {
-  if (statusCode === "ACCEPT") return siteText("ch.ct.status-accept", "accepted");
-  if (statusCode === "REJECT") return siteText("ch.ct.status-reject", "rejected");
-  return siteText("ch.ct.status-pending", "waiting to be checked");
-}
-
 function showReturnWait(correlationId, { stopped }) {
   const secondNotSent = longQueue().length > 1;
   element("returnWait").replaceChildren(
@@ -3041,6 +3044,8 @@ function showReturnWait(correlationId, { stopped }) {
 
 async function pollUntilSettled(correlationId, firstWaitSeconds, extraHeaders) {
   showReturnWait(correlationId, { stopped: false });
+  // On a phone the send leaves the window at the foot of the page, under the words that say not to send again.
+  element("resultView").scrollIntoView({ block: "start" });
   let result;
   try {
     result = await checkUntilSettled(correlationId, firstWaitSeconds, extraHeaders);
@@ -3112,13 +3117,14 @@ async function renderReturnRecord(outcome) {
   element("returnRecord").replaceChildren(...parsed.body.childNodes);
 }
 
-function offerSendAgain() {
-  element("tryAgainBtn").style.display = "inline-block";
+function offerSendAgain(outcome) {
+  showTryAgain(outcome);
   sending.taxReturnSent = false;
   persistJoint();
 }
 
 async function showOutcome(outcome) {
+  noteOutcome(outcome);
   element("returnRecord").replaceChildren();
   element("returnErrors").style.display = "none";
   element("returnIrmark").style.display = "none";
@@ -3175,13 +3181,13 @@ async function showOutcome(outcome) {
       ),
     );
     renderErrors(outcome);
-    offerSendAgain();
+    offerSendAgain(outcome);
     return;
   }
   setOutcome();
   if (canSendAgain(outcome)) {
     element("returnResult").replaceChildren(...noAnswerText({ ...outcome, paragraph }));
-    offerSendAgain();
+    offerSendAgain(outcome);
     return;
   }
   element("returnResult").replaceChildren(
@@ -3199,30 +3205,6 @@ async function showOutcome(outcome) {
 
 function companiesHouseAccepted() {
   return sending.companiesHouse?.statusCode === "ACCEPT";
-}
-
-// Start a new filing is offered once the filing has nothing waiting: while Companies House has not
-// decided the accounts, a new filing for the same company and period could file them twice, so the
-// page names the submission that waits instead.
-function showStartAgain(ready) {
-  const button = element("startAgainBtn");
-  const waiting = Boolean(sending.companiesHouse) && !["ACCEPT", "REJECT"].includes(sending.companiesHouse.statusCode);
-  button.style.display = ready && !waiting ? "inline-block" : "none";
-  let note = document.getElementById("startAgainPendingNote");
-  if (!(ready && waiting)) {
-    if (note) note.hidden = true;
-    return;
-  }
-  if (!note) {
-    note = create("p", { id: "startAgainPendingNote", class: "hint" });
-    button.before(note);
-  }
-  note.hidden = false;
-  note.textContent = siteText(
-    "ch.ct.start-again-pending",
-    "Companies House has not decided the accounts yet (submission {number}). A new filing for this company and period waits until it does, so the accounts are not filed twice.",
-    { number: sending.companiesHouse.submissionNumber },
-  );
 }
 
 // The review opens one joint filing: both sends carry its id. Once the accounts are with Companies House
@@ -3602,11 +3584,9 @@ function startAmendment({ accounts, attachedAccounts = false, original = lastAcc
   companiesHousePollWindow++;
   hideAmendPanel();
   sending.amendment = { accounts, attachedAccounts, done: [], original };
-  sending.acceptedReturn = null;
   element(DECLARATION_ID).checked = false;
   showAmendingNotices();
-  sending.taxReturnSent = false;
-  sending.taxReturnAccepted = false;
+  Object.assign(sending, { acceptedReturn: null, lastSend: null, taxReturnSent: false, taxReturnAccepted: false });
   if (sending.longPeriod) {
     sending.longPeriod = { filingId: sending.longPeriod.filingId, parts: [null, null] };
     longErrors = [null, null];
@@ -3765,12 +3745,18 @@ async function resumeJoint() {
       return;
     }
     if (companiesHouseAccepted()) {
-      showView("previewView", { push: false });
+      if (sentBefore()?.status !== "with-hmrc") {
+        showView("previewView", { push: false });
+        return;
+      }
+      showJointResult();
+      renderCompaniesHouse();
+      await showOutcome(await pollUntilSettled(sending.lastSend.correlationId, 1, scenarioHeaders()));
       return;
     }
     showJointResult();
     renderCompaniesHouse();
-    if (sending.companiesHouse.statusCode === "REJECT") element("tryAgainBtn").style.display = "inline-block";
+    if (sending.companiesHouse.statusCode === "REJECT") showTryAgain();
   } catch (error) {
     console.error("Failed to resume the filing:", error);
     if (error.correlationId) {
@@ -3803,8 +3789,9 @@ async function resumeLongReturns() {
     const outcome = await pollUntilSettled(parts[pending - 1].correlationId, 1, scenarioHeaders());
     if (!(await settleLongReturn(pending, outcome))) return;
   }
-  if (parts.some((entry) => entry && canSendAgain(entry))) {
-    element("tryAgainBtn").style.display = "inline-block";
+  const refused = parts.find((entry) => entry && canSendAgain(entry));
+  if (refused) {
+    showTryAgain(refused);
     return;
   }
   if (longQueue().length === 0) {
@@ -3964,7 +3951,7 @@ async function waitForCompaniesHouse(headers) {
     forgetJoint();
     forgetSavedAnswers();
   } else persistJoint();
-  if (statusCode === "REJECT") element("tryAgainBtn").style.display = "inline-block";
+  if (statusCode === "REJECT") showTryAgain();
   if (sending.taxReturnAccepted) showStartAgain(true);
   return statusCode === "ACCEPT";
 }
@@ -4001,6 +3988,7 @@ async function sendCompanyTaxReturn(headers) {
   const submission = await window.submitCtReturn(taxReturnRequest(credentials.gatewayUserId, credentials.gatewayPassword), headers);
   element("gatewayPassword").value = "";
   sending.taxReturnSent = true;
+  noteSend("with-hmrc", submission.correlationId);
   if (sending.mode === "both") renderCompaniesHouse();
   persistJoint();
   setOutcome();
@@ -4041,6 +4029,7 @@ async function sendLongReturn(part, headers, credentials) {
   const submission = await window.submitCtReturn(taxReturnRequest(credentials.gatewayUserId, credentials.gatewayPassword, part), headers);
   element("gatewayPassword").value = "";
   sending.taxReturnSent = true;
+  noteSend(null);
   sending.longPeriod.parts[part - 1] = { correlationId: submission.correlationId, statusCode: "PENDING", irmark: submission.irmark };
   longErrors[part - 1] = null;
   if (sending.mode === "both") renderCompaniesHouse();
@@ -4054,7 +4043,7 @@ async function sendLongReturn(part, headers, credentials) {
 
 async function settleLongReturn(part, outcome) {
   const parts = sending.longPeriod.parts;
-  parts[part - 1] = { ...outcome, statusCode: outcome.statusCode };
+  parts[part - 1] = { ...outcome, isCheckOver: !isSettled(outcome) };
   if (outcome.statusCode === "ACCEPT") {
     filedLongBoxes[part - 1] = reviewedPreview.returns[part - 1].boxes;
     sending.amendment?.done.push(part);
@@ -4066,7 +4055,7 @@ async function settleLongReturn(part, outcome) {
   const finished = outcome.statusCode === "ACCEPT" && longQueue().length === 0;
   sending.taxReturnAccepted = finished;
   renderLongOutcome();
-  if (canSendAgain(outcome)) element("tryAgainBtn").style.display = "inline-block";
+  if (canSendAgain(outcome)) showTryAgain(outcome);
   if (outcome.statusCode === "ACCEPT") await renderLongRecords();
   if (sending.mode === "both") renderCompaniesHouse();
   if (finished && (!sending.companiesHouse || companiesHouseAccepted())) {
@@ -4143,7 +4132,9 @@ function renderLongOutcome() {
           { strong: entry.correlationId },
           siteText("ch.ct.is", " is "),
           { strong: returnStatusWord(entry.statusCode) },
-          entry.checkFailed ? siteText("ch.ct.full-stop", ".") : siteText("ch.ct.checking-again", ". Checking again..."),
+          entry.checkFailed || entry.isCheckOver
+            ? siteText("ch.ct.full-stop", ".")
+            : siteText("ch.ct.checking-again", ". Checking again..."),
         ),
       );
     }
@@ -4299,6 +4290,10 @@ async function runSend(send) {
     // The client's own message for a refused check says what a first call's refusal means.
     if (error.afterAccepted) window.hideStatus();
     const stage = error.service ?? (sending.mode === "both" && !sending.companiesHouse ? "companiesHouse" : "hmrc");
+    if (stage === "hmrc" && !error.correlationId && !isKnownNotFiled(error)) {
+      noteSend("may-have");
+      persistJoint();
+    }
     const accountsText = isKnownNotFiled(error) && error.message ? error.message : companiesHouseErrorText(error);
     window.showStatus(stage === "hmrc" ? returnFailedText(error) : accountsText, "error");
     showFilingFailure(error, stage);
@@ -4306,6 +4301,7 @@ async function runSend(send) {
     else if (stage === "hmrc" && error.status !== 409) showReturnNotSent(error);
   } finally {
     window.hideLoading();
+    showAlreadySent();
   }
   // The result says what happened to each part; it comes to the top of the window, clear of the message bubble.
   if (currentView === "resultView") element("resultView").scrollIntoView({ block: "start" });
@@ -4313,6 +4309,7 @@ async function runSend(send) {
 
 async function handleSubmitReturn() {
   element("heldFiling").hidden = true;
+  if (!accountsStillToSend() && refuseSecondSend()) return;
   if (declarationMissing()) return;
   if (!element("gatewayUserId").value.trim() || !element("gatewayPassword").value) {
     window.showStatus(siteText("ch.ct.enter-gateway", "Enter the Government Gateway user ID and password."), "error");
@@ -4368,7 +4365,7 @@ async function handleSubmitReturn() {
         }
         throw error;
       }
-      if (!accepted) return;
+      if (!accepted || refuseSecondSend()) return;
     }
     await sendTaxReturns(headers);
   });
@@ -4376,6 +4373,7 @@ async function handleSubmitReturn() {
 
 // Companies House has not settled the accounts, so the customer sends the Company Tax Return now.
 async function handleSendCtNow() {
+  if (refuseSecondSend()) return;
   if (declarationMissing()) return;
   await runSend(() => sendTaxReturns(scenarioHeaders()));
 }
@@ -4421,6 +4419,7 @@ function startAgain({ client = null } = {}) {
     revision: null,
     acceptedReturn: null,
     longPeriod: null,
+    lastSend: null,
   });
   showAmendingNotices();
   filedLongBoxes = [null, null];

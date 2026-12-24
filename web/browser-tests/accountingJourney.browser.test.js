@@ -360,3 +360,19 @@ for (const [state, account, browser, heading, words] of [
     await expect(page.locator("#saveBoxHeading")).toHaveText(heading);
     await expect(page.locator("#saveBoxText")).toHaveText(words);
   });
+
+for (const [language, words] of [
+  [
+    "en",
+    "Castle Row Cafe is left out, because this list cannot save it. Choose Open on its row, then Save to my account on the page that opens.",
+  ],
+  ["cy", "Mae Castle Row Cafe wedi’i adael allan, oherwydd na all y rhestr hon ei gadw."],
+])
+  test(`the dialog that saves all names a book with an old id that it leaves out (${language})`, async ({ page }) => {
+    const oldId = recordOf("Zm9vYmFyYmF6cXV4", "Castle Row Cafe", 5);
+    const browser = [recordOf(idOf(1), "Fenwick & Rowe", 5), recordOf(idOf(2), "Harbour Lane Knits", 5), oldId];
+    await openAccountingSite(page, { now: NOW, browser, welsh: language === "cy" });
+    await page.locator("#saveBoxButton").click();
+    await expect(page.locator("#saveAllBooks input")).toHaveCount(2);
+    await expect(page.locator("#saveAllLeftOut")).toContainText(words);
+  });

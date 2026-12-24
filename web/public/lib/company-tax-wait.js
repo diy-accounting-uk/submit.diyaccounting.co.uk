@@ -17,6 +17,14 @@ export const canSendAgain = ({ statusCode }) => statusCode === "REJECT" || statu
 // No more word comes on the return, so nothing asks again.
 export const isSettled = (outcome) => outcome.statusCode === "ACCEPT" || canSendAgain(outcome);
 
+// HMRC's status of a return, in the word a sentence about the return reads it as. A return HMRC has
+// not settled reads as waiting, as the polls treat it, until HMRC answers ACCEPT or REJECT.
+export function returnStatusWord(statusCode) {
+  if (statusCode === "ACCEPT") return siteText("ch.ct.status-accept", "accepted");
+  if (statusCode === "REJECT") return siteText("ch.ct.status-reject", "rejected");
+  return siteText("ch.ct.status-pending", "waiting to be checked");
+}
+
 const secondWaitsText = () =>
   siteText("ch.ct.wait-two-stopped", "Return 2 of 2 has not been sent. You send it after HMRC accepts return 1 of 2.");
 

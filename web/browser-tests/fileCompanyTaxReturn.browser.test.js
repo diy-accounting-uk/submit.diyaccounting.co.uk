@@ -1819,6 +1819,33 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(wait).not.toContainText("You can close this page");
   });
 
+  test("return 1 of 2 that the page stopped checking is not said to be checked again, and its review sends nothing", async ({ page }) => {
+    await page.addInitScript(() => {
+      const setTimeoutAsAsked = window.setTimeout;
+      window.setTimeout = (callback, delay, ...rest) => setTimeoutAsAsked(callback, Math.min(delay ?? 0, 5), ...rest);
+    });
+    const submission = longSubmission();
+    submission.poll = (correlationId) => ({ statusCode: "PENDING", correlationId, pollIntervalSeconds: 1 });
+    await reachLongReview(page, submission);
+    await sendBoth(page);
+    await expect(page.locator("#returnWaitLink")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator("#returnResult")).toHaveText("Return 1 of 2 CORR0001 is waiting to be checked.");
+
+    await page.goBack();
+    await expect(page.locator("#alreadySent")).toContainText("HMRC has this return, with correlation ID CORR0001");
+    await sendBoth(page);
+    await expect(page.locator("#statusMessagesContainer")).toContainText("Do not send it again.");
+    expect(submission.requests).toHaveLength(1);
+  });
+
+  test("the review of return 2 of 2 says that HMRC accepted return 1", async ({ page }) => {
+    await reachLongReview(page, longSubmission({ secondOutcome: "REJECT" }));
+    await sendBoth(page);
+    await expect(page.locator("#tryAgainBtn")).toBeVisible({ timeout: 30_000 });
+    await page.locator("#tryAgainBtn").click();
+    await expect(page.locator("#alreadySent")).toHaveText("HMRC accepted return 1 of 2. Return 2 of 2 has not been sent yet.");
+  });
+
   test("the long period panel shows at 12 months and a day and not at 12 months", async ({ page }) => {
     await openForm(page);
     const panel = page.locator("#longPeriodPanel");

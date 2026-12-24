@@ -566,6 +566,7 @@ details.form-fold > summary > h4.form-fold__title {
 
 /* What a filing's failure left behind, under the status messages until closed or replaced. */
 .failure-detail {
+  overflow-wrap: anywhere;
   position: relative;
   margin: var(--space-3) 0;
   padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);

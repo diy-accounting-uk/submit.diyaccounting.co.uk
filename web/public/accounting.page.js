@@ -1159,8 +1159,9 @@ async function saveRow(row) {
 
 const rowOf = (bookId) => taggedRows().find((row) => row.bookId === bookId);
 
-// "Wednesday 23 December 2026 at 14:05"
-const savedDayAndTime = (value) => HmrcDisplayFormat.dateText(new Date(value), { weekday: true, time: true }).replace(",", "");
+// "Wednesday 23 December 2026 at 14:05". The Welsh sentence puts "ar" before the day, which softens "Dydd".
+const savedDayAndTime = (value) =>
+  HmrcDisplayFormat.dateText(new Date(value), { weekday: true, time: true }).replace(",", "").replace(/^Dydd/, "ddydd");
 
 const savedText = (savedFrom, savedAt) =>
   siteText("accounting.copy-saved", "{saved} on {when}", {
@@ -1476,12 +1477,18 @@ function askToSaveAll() {
   );
   byId("saveAllBooks").replaceChildren(...unsaved.map(saveChoice));
   const leftOut = rows
-    .filter(({ tag }) => tag === "differ")
+    .filter((row) => row.tag === "differ" || isSavedOnOwnPage(row))
     .map((row) =>
       detailLine(
-        siteText("accounting.save-left-out", "{name} is left out, because its two copies differ. Choose between them on its row.", {
-          name: bookName(row),
-        }),
+        row.tag === "differ"
+          ? siteText("accounting.save-left-out", "{name} is left out, because its two copies differ. Choose between them on its row.", {
+              name: bookName(row),
+            })
+          : siteText(
+              "accounting.save-left-out-own-page",
+              "{name} is left out, because this list cannot save it. Choose Open on its row, then Save to my account on the page that opens.",
+              { name: bookName(row) },
+            ),
       ),
     );
   byId("saveAllLeftOut").replaceChildren(...leftOut);

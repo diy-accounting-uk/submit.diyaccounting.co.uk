@@ -219,6 +219,8 @@ window.WELSH_TEXT = {
   "accounting.save-count": "Cadw {count} yn fy nghyfrif",
   "accounting.save-earlier-version": "Mae copi {date} yn eich cyfrif, ac mae’n aros fel fersiwn gynharach.",
   "accounting.save-left-out": "Mae {name} wedi’i adael allan, oherwydd bod ei ddau gopi yn wahanol. Dewiswch rhyngddynt ar ei res.",
+  "accounting.save-left-out-own-page":
+    "Mae {name} wedi’i adael allan, oherwydd na all y rhestr hon ei gadw. Dewiswch Agor ar ei res, yna Cadw yn fy nghyfrif ar y dudalen sy’n agor.",
   "accounting.save-limit": "Mae eich cyfrif yn dal {held} o’r {limit} llyfr DIYA-GL y mae’n eu cadw.",
   "accounting.save-not-yet": "Nid yw yn eich cyfrif eto.",
   "accounting.saved": "Cadwyd",
@@ -1133,6 +1135,7 @@ window.WELSH_TEXT = {
   "ch.ct.change-company": " y cwmni",
   "ch.ct.check-accounts":
     "Gwiriwch y cyfrifon, newidiwch nhw yn yr adolygiad, ac anfonwch eto. Nid yw Ffurflen Dreth y Cwmni wedi’i hanfon.",
+  "ch.ct.check-and-try-again": "Gwiriwch y Ffurflen a rhowch gynnig arall arni",
   "ch.ct.check-errors": "Gwiriwch yr atebion y mae’r gwallau hyn yn eu henwi, newidiwch nhw yn yr adolygiad, ac anfonwch y Ffurflen eto.",
   "ch.ct.check-errors-part":
     "Gwiriwch yr atebion y mae’r gwallau hyn yn eu henwi, newidiwch nhw yn yr adolygiad, ac anfonwch Ffurflen {part} o 2 eto.",
@@ -1424,6 +1427,7 @@ window.WELSH_TEXT = {
   "ch.ct.say-amendments": "Dywedwch beth mae’r cyfrifon diwygiedig yn ei newid",
   "ch.ct.say-non-compliance": "Dywedwch beth oedd o’i le ar y cyfrifon gwreiddiol",
   "ch.ct.see-copy": "Gweld eich copi",
+  "ch.ct.send-again-no-answer": "Nid yw hi gan CThEF: gwirio’r Ffurflen a’i hanfon eto",
   "ch.ct.send-amended-heading": "Anfon y Ffurflen ddiwygiedig i CThEF",
   "ch.ct.send-amended-returns": "Anfon y Ffurflenni diwygiedig i CThEF",
   "ch.ct.send-both-heading": "Anfon i Dŷ’r Cwmnïau a CThEF",
@@ -1441,6 +1445,14 @@ window.WELSH_TEXT = {
   "ch.ct.sending-both": "Tŷ’r Cwmnïau yn gyntaf, yna CThEF gyda Ffurflen Dreth y Cwmni",
   "ch.ct.sending-hmrc": "CThEF gyda Ffurflen Dreth y Cwmni",
   "ch.ct.sending-to": "Anfon y cyfrifon i",
+  "ch.ct.sent-accepted": "Derbyniodd CThEF y Ffurflen hon, felly nid oes dim arall i’w anfon.",
+  "ch.ct.sent-may-have":
+    "Rydych wedi anfon y Ffurflen hon, ac mae hi gan CThEF neu gallai fod ganddo. Peidiwch â’i hanfon eto ar hyn o bryd.",
+  "ch.ct.sent-no-answer":
+    "Rydych wedi anfon y Ffurflen hon, ac ni roddodd CThEF ateb terfynol iddi. Anfonwch hi eto dim ond pan fydd Desg Gymorth Gwasanaethau Ar-lein CThEF yn dweud nad yw’r Ffurflen gydag ID cydberthyniad {id} ganddo.",
+  "ch.ct.sent-one-of-two": "Derbyniodd CThEF Ffurflen 1 o 2. Nid yw Ffurflen 2 o 2 wedi’i hanfon eto.",
+  "ch.ct.sent-with-hmrc":
+    "Mae’r Ffurflen hon gan CThEF, gydag ID cydberthyniad {id}, ac nid yw wedi rhoi ei ateb terfynol. Peidiwch â’i hanfon eto. Byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.",
   "ch.ct.start-again-pending":
     "Nid yw Tŷ’r Cwmnïau wedi penderfynu ar y cyfrifon eto (cyflwyniad {number}). Mae ffeilio newydd ar gyfer y cwmni a’r cyfnod hwn yn aros nes iddo wneud, fel nad yw’r cyfrifon yn cael eu ffeilio ddwywaith.",
   "ch.ct.statements": "Datganiadau",
@@ -3220,6 +3232,7 @@ window.WELSH_TEXT = {
   "ct.outcome-not-known": "Nid yw Submit yn gwybod eto a yw’r Ffurflen gan CThEF. Gwiriwch eich ffeiliadau cyn i chi ei hanfon eto.",
   "ct.outcome-not-known-accounts":
     "Nid yw Submit yn gwybod eto a yw’r cyfrifon gan Dŷ’r Cwmnïau, ac ni anfonwyd y Ffurflen at CThEF. Gwiriwch eich ffeiliadau cyn i chi eu hanfon eto.",
+  "ct.refused-nothing-filed": "Ni ffeiliwyd dim. Cywirwch yr hyn y mae CThEF yn ei enwi, yna anfonwch y Ffurflen eto.",
   "ct.section-video-link": "Gwyliwch o {time}",
   "ct.section-video-summary": "Gwyliwch y rhan hon",
   "ct.send-unconfirmed":

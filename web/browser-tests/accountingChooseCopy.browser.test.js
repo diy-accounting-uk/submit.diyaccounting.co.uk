@@ -92,6 +92,13 @@ test.describe("the dialog", () => {
     expect(await linesHere(page)).toBe(5);
   });
 
+  test("the Welsh words soften the day after ar", async ({ page }) => {
+    await openAccountingSite(page, { now: NOW, account: [await accountBook()], browser: [HERE], notes: BOTH_CHANGED, welsh: true });
+    await rowOf(page, ID).getByRole("button").first().click();
+    await expect(dialog(page)).toContainText("Cadwyd ar ddydd Mercher 23 Rhagfyr 2026 am 14:05", { timeout: 30_000 });
+    await expect(dialog(page)).toContainText("ar ddydd Llun 21 Rhagfyr 2026 am 09:12");
+  });
+
   test("with nothing noted it says that they differ and not which is newer", async ({ page }) => {
     await open(page, { notes: {} });
     await ask(page);

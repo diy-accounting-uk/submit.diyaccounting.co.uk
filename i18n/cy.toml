@@ -29624,6 +29624,38 @@ cy = '''Ffurflen Dreth y Cwmni (CT600)'''
 hash = "c28037ec602f"
 cy = '''Dim ateb gan CThEF'''
 
+[strings."ct.refused-nothing-filed"]
+hash = "6dae1ad94568"
+cy = '''Ni ffeiliwyd dim. Cywirwch yr hyn y mae CThEF yn ei enwi, yna anfonwch y Ffurflen eto.'''
+
+[strings."ch.ct.sent-with-hmrc"]
+hash = "f2a8113f6859"
+cy = '''Mae’r Ffurflen hon gan CThEF, gydag ID cydberthyniad {id}, ac nid yw wedi rhoi ei ateb terfynol. Peidiwch â’i hanfon eto. Byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.'''
+
+[strings."ch.ct.sent-may-have"]
+hash = "150f856a0eae"
+cy = '''Rydych wedi anfon y Ffurflen hon, ac mae hi gan CThEF neu gallai fod ganddo. Peidiwch â’i hanfon eto ar hyn o bryd.'''
+
+[strings."ch.ct.sent-no-answer"]
+hash = "2613f3262492"
+cy = '''Rydych wedi anfon y Ffurflen hon, ac ni roddodd CThEF ateb terfynol iddi. Anfonwch hi eto dim ond pan fydd Desg Gymorth Gwasanaethau Ar-lein CThEF yn dweud nad yw’r Ffurflen gydag ID cydberthyniad {id} ganddo.'''
+
+[strings."ch.ct.sent-accepted"]
+hash = "e8e7ba8e2a95"
+cy = '''Derbyniodd CThEF y Ffurflen hon, felly nid oes dim arall i’w anfon.'''
+
+[strings."ch.ct.sent-one-of-two"]
+hash = "3a6cfd91b7a6"
+cy = '''Derbyniodd CThEF Ffurflen 1 o 2. Nid yw Ffurflen 2 o 2 wedi’i hanfon eto.'''
+
+[strings."ch.ct.send-again-no-answer"]
+hash = "ca3a2f1825b6"
+cy = '''Nid yw hi gan CThEF: gwirio’r Ffurflen a’i hanfon eto'''
+
+[strings."ch.ct.check-and-try-again"]
+hash = "149cf10e83c2"
+cy = '''Gwiriwch y Ffurflen a rhowch gynnig arall arni'''
+
 [strings."ch.filing.ct-status-no-answer"]
 hash = "b725ac20cec8"
 cy = '''Ni roddodd CThEF ateb terfynol i’r Ffurflen ag ID cydberthyniad {id} yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei ffeilio eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.'''
@@ -38632,6 +38664,10 @@ cy = '''I gadw copi, lawrlwythwch ef. Mae “Dechrau o ffeil” ar y dudalen hon
 [strings."accounting.not-saved-later-format"]
 hash = "3b3399757580"
 cy = '''Ni chadwyd {name}: gwnaed copi’r porwr hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen. Ail-lwythwch y dudalen a rhowch gynnig arall arni.'''
+
+[strings."accounting.save-left-out-own-page"]
+hash = "52c85f73e7f4"
+cy = '''Mae {name} wedi’i adael allan, oherwydd na all y rhestr hon ei gadw. Dewiswch Agor ar ei res, yna Cadw yn fy nghyfrif ar y dudalen sy’n agor.'''
 
 [strings."accounting.copy-saved"]
 hash = "8ff20cc70b2f"
