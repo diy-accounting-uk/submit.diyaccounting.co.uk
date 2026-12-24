@@ -68,7 +68,12 @@ describe("books fragment", () => {
   });
 
   it("reports a fragment longer than the limit", () => {
-    expect(readBooksFragment("#books=" + "A".repeat(40000)).problem).toMatch(/expected form/);
+    expect(readBooksFragment("#books=" + "A".repeat(1000001)).problem).toMatch(/expected form/);
+  });
+
+  it("decodes a hand-off that carries a DIYA-GL book of a long year", () => {
+    const handoff = { ...vatHandoff(), bookDeflated: "b".repeat(700000) };
+    expect(JSON.parse(readBooksFragment(toFragment(handoff)).text)).toEqual(handoff);
   });
 });
 

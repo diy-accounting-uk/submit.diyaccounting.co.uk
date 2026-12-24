@@ -19,6 +19,14 @@ export const DIYA_GL_FILINGS_FILE = "diya-gl-filings.json";
 export const DIYA_GL_FILINGS_CACHE_CONTROL = "max-age=300";
 
 const PARSERS_SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), "../web/public/widgets/handoff-arrival.js");
+const FRAGMENT_SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), "../web/public/lib/auth-url-builder.js");
+
+/** The longest "#books=" payload the forms read, from the script that reads it. */
+export function handoffMaxCharacters() {
+  const window = {};
+  vm.runInNewContext(readFileSync(FRAGMENT_SCRIPT, "utf8"), { window });
+  return window.authUrlBuilder.MAX_BOOKS_FRAGMENT_LENGTH;
+}
 
 /** Whether the script of the hand-off parsers has one for a kind: a kind with none is refused before its period is read. */
 export function hasHandoffParser(kind, parsersScript = readFileSync(PARSERS_SCRIPT, "utf8")) {
@@ -36,7 +44,7 @@ export function hasHandoffParser(kind, parsersScript = readFileSync(PARSERS_SCRI
  * What the DIYA-GL pages can send to an environment.
  * @param {{activities: Array<object>}} catalog
  * @param {string} environmentName
- * @returns {{formatVersion: number, kinds: string[], accountSavesItself: boolean}}
+ * @returns {{formatVersion: number, kinds: string[], accountSavesItself: boolean, handoffMaxCharacters: number}}
  */
 export function diyaGlFilings(catalog, environmentName) {
   const kinds = Object.entries(BOOK_FILING_KINDS)
@@ -48,7 +56,7 @@ export function diyaGlFilings(catalog, environmentName) {
     .map(([kind]) => kind);
   const unread = kinds.filter((kind) => !hasHandoffParser(kind));
   if (unread.length > 0) throw new Error(`No hand-off parser reads ${unread.join(", ")}`);
-  return { formatVersion: 1, kinds, accountSavesItself: true };
+  return { formatVersion: 1, kinds, accountSavesItself: true, handoffMaxCharacters: handoffMaxCharacters() };
 }
 
 /**

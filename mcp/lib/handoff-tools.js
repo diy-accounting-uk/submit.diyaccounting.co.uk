@@ -76,7 +76,7 @@ function sampleMarked(session, handoff) {
   return marker ? { ...handoff, [SAMPLE_FIELD]: marker } : handoff;
 }
 
-function instructionFor(session, sentence) {
+export function instructionFor(session, sentence) {
   return sampleMarkerOf(session.book) ? `${sentence} ${SAMPLE_BOOK_SENTENCE}` : sentence;
 }
 

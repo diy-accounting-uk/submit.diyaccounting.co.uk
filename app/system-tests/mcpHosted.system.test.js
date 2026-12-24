@@ -9,6 +9,7 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createPrivateKey, createSign, generateKeyPairSync } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -22,6 +23,15 @@ const STORAGE_BASE_URL = "https://storage.test/";
 const SESSIONS_TABLE = "mcp-hosted-system-test-sessions";
 const KEY_ID = "mcp-system-test-key";
 const BOOK_ID = "book-1";
+// What Submit's link route answers for the stored book.
+const SEALED_LINK = {
+  url: "https://ci.submit.diyaccounting.co.uk/api/v1/book-links/v1.a.b.c",
+  openUrl: "https://ci.diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fci.submit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
+  expiresAt: "2026-12-24T10:15:00.000Z",
+  version: 1,
+  etag: "etag-1",
+  product: "ltd",
+};
 const realFetch = globalThis.fetch;
 
 let stopDynalite;
@@ -112,6 +122,7 @@ beforeAll(async () => {
         storedZipBase64 = JSON.parse(init.body).zipBase64;
         return { ok: true, status: 200, json: async () => ({ metadata: { latestETag: "etag-1" } }) };
       }
+      if (String(url).endsWith("/link")) return { ok: true, status: 200, json: async () => SEALED_LINK };
       return { ok: true, status: 200, json: async () => ({ zipBase64: storedZipBase64, metadata: { latestETag: "etag-1" } }) };
     }),
   );
@@ -238,6 +249,28 @@ describe("System: hosted MCP endpoint through Express", () => {
       { "Authorization": `Bearer ${signedAccessToken()}`, "Mcp-Session-Id": sessionId },
     );
     expect(afterDelete.status).toBe(404);
+  });
+
+  it("prepares a saved book's return as the sealed link, and attached records' return with the DIYA-GL book in _meta alone", async () => {
+    const { client } = await connectClient(signedAccessToken());
+    await client.callTool({ name: "open_book", arguments: { bookId: BOOK_ID } });
+    const saved = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30" } });
+    expect(saved.isError, JSON.stringify(saved.content)).toBeFalsy();
+    expect(saved.structuredContent.expiresAt).toBe(SEALED_LINK.expiresAt);
+    const savedLink = new URL(saved.structuredContent.link);
+    expect(savedLink.searchParams.get("view")).toBe("file-vat");
+    expect(savedLink.searchParams.get("book")).toBe(SEALED_LINK.url);
+
+    const [bookToml, linesJsonl] = ["book.toml", "lines.jsonl"].map((name) => readFileSync(join(FIXTURE_BOOK, name), "utf8"));
+    const attached = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30", bookToml, linesJsonl } });
+    const cardLink = attached._meta["diyaccounting/filingLink"];
+    expect(cardLink).toMatch(/\/ltd\.html\?view=file-vat&to=2025-06-30&.*#box5=1821\.00&book=[\w-]+$/);
+    const carried = cardLink.split("&book=")[1];
+    for (const seen of [attached.content, attached.structuredContent]) {
+      expect(JSON.stringify(seen)).not.toContain(carried.slice(0, 40));
+      expect(JSON.stringify(seen)).not.toContain("diyaccounting/filingLink");
+    }
+    expect(new URL(attached.structuredContent.link).pathname).toBe("/hmrc/vat/submitVat.html");
   });
 
   it("lets a client with no token initialize and list the hosted tools, and stores no session for it", async () => {

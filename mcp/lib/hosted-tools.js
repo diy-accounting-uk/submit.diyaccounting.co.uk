@@ -27,7 +27,13 @@ import { HOSTED_DOCUMENT_OVERRIDES, HOSTED_DOCUMENT_TOOL_NAMES } from "./hosted-
 import { HOSTED_BANK_LINES_OVERRIDES, HOSTED_BANK_LINES_TOOL_NAMES } from "./hosted-bank-lines-tools.js";
 import { HOSTED_TUTORIAL_OVERRIDES, HOSTED_TUTORIAL_TOOL_NAMES } from "./hosted-tutorial-tools.js";
 import { callSubmitApi } from "./submit-tools.js";
-import { guardKeepingABook, HOSTED_ATTACHED_RECORDS_OVERRIDES, KEEPS_A_BOOK_TOOL_NAMES } from "./hosted-storage-tools.js";
+import { prepareVatFilingLink } from "./hosted-filing-link.js";
+import {
+  guardKeepingABook,
+  HOSTED_ATTACHED_RECORDS_OVERRIDES,
+  KEEPS_A_BOOK_TOOL_NAMES,
+  withAttachedRecords,
+} from "./hosted-storage-tools.js";
 
 // The book tools read and write the server's filesystem, which a hosted caller never reaches.
 const HOSTED_RUN_FOR_CLIENTS_TOOLS = RUN_FOR_CLIENTS_TOOLS.filter((tool) => tool !== "open_book" && tool !== "save_book");
@@ -202,7 +208,7 @@ const PROD_HOSTED_INSTRUCTIONS =
   "A book is one DIYA-GL file: one business's sales, purchases and bank lines for a year. " +
   'Call it "your DIYA-GL book" or "your records". ' +
   "This connector keeps and reads the person's records, works out figures from them, and answers links to the forms on " +
-  "submit.diyaccounting.co.uk with the figures filled in. company_filing_deadlines and mtd_start_date need no sign-in; " +
+  "submit.diyaccounting.co.uk with the figures filled in and to the VAT return on diya-gl.co.uk. company_filing_deadlines and mtd_start_date need no sign-in; " +
   "every other tool does. No tool files a return or accounts, or pays HMRC or anyone " +
   "else: the person checks the figures and files in their browser, so after a form link, say that nothing has been " +
   "filed. After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4. Records attached to a " +
@@ -225,7 +231,7 @@ export function hostedInstructions(environmentName, groups = []) {
 /**
  * A link that opens one saved version of a DIYA-GL book in the DIYA-GL app: Submit seals the book's place in a
  * token that expires, and the app fetches the book from the link on the Submit host.
- * @returns {Promise<{url: string, openUrl: string, expiresAt: string, version: number, product: string, instruction: string}>}
+ * @returns {Promise<{url: string, openUrl: string, expiresAt: string, version: number, etag: string, product: string, instruction: string}>}
  */
 export async function openBookLink(session, { bookId, version, clientId } = {}) {
   if (clientId && !bookId) throw new Error("open_book_link takes clientId only with bookId, the client's book to link");
@@ -243,6 +249,7 @@ export async function openBookLink(session, { bookId, version, clientId } = {}) 
     openUrl: answer.openUrl,
     expiresAt: answer.expiresAt,
     version: answer.version,
+    etag: answer.etag,
     product: answer.product,
     instruction: "Open openUrl: the DIYA-GL app loads this version of the DIYA-GL book. The link stops working at expiresAt.",
   };
@@ -389,6 +396,20 @@ const HOSTED_TOOL_DEFINITIONS = {
   ...HOSTED_BANK_LINES_OVERRIDES,
   ...HOSTED_TUTORIAL_OVERRIDES,
   ...HOSTED_ATTACHED_RECORDS_OVERRIDES,
+  prepare_vat_return: {
+    ...HOSTED_ATTACHED_RECORDS_OVERRIDES.prepare_vat_return,
+    description:
+      "Works out the VAT return for the quarter ending on periodEnd from the open DIYA-GL book, as derive_vat_return " +
+      "does, and answers the link to give the person. For a DIYA-GL book saved in the account the link opens the return " +
+      "on diya-gl.co.uk, with the nine boxes, the lines behind them and a button that goes on to the VAT form on DIY " +
+      "Accounting Submit; it stops working at expiresAt, fifteen minutes on. For records given in the call the link " +
+      "opens the VAT form with the figures filled in, and the VAT return card opens the records on diya-gl.co.uk. Say " +
+      "what instruction says. Use this when the person asks to file, submit or send their VAT return or their MTD VAT " +
+      "for a quarter. It never files anything and does not contact HMRC: the person checks the figures and files in " +
+      "their browser. The records can come in the call instead of the open book (bookToml with linesJsonl, or base64 of " +
+      "a DIYA-GL book zip, a package zip or a workbook): they are worked out in memory and nothing is saved.",
+    handler: withAttachedRecords(prepareVatFilingLink((session) => openBookLink(session))),
+  },
 };
 
 // A tool that keeps a book refuses a caller without Resident Pro before it runs.

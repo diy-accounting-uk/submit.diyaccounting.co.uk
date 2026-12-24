@@ -6,7 +6,7 @@
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import { loadCatalogFromRoot } from "@app/services/productCatalog.js";
 import { diyaGlFilings, hasHandoffParser, publishDiyaGlFilings } from "../../../scripts/diya-gl-filings.mjs";
 import { BOOK_FILING_KINDS } from "../../../web/public/lib/book-filing-kinds.js";
@@ -18,7 +18,7 @@ const COMMITTED_FILE = "web/public/diya-gl-filings.json";
 describe("diyaGlFilings", () => {
   test("prod takes the VAT return, a company's accounts and its tax return, and no Income Tax kind", () => {
     const filings = diyaGlFilings(CATALOG, "prod");
-    expect(filings).toEqual({ formatVersion: 1, kinds: PROD_KINDS, accountSavesItself: true });
+    expect(filings).toEqual({ formatVersion: 1, kinds: PROD_KINDS, accountSavesItself: true, handoffMaxCharacters: 1000000 });
     expect(filings.kinds.filter((kind) => kind.startsWith("itsa"))).toEqual([]);
   });
 
@@ -36,6 +36,20 @@ describe("diyaGlFilings", () => {
   test("a form that the catalogue does not name is an error, and never a kind left out", () => {
     const activities = CATALOG.activities.filter(({ id }) => id !== "submit-vat");
     expect(() => diyaGlFilings({ activities }, "prod")).toThrow("no activity submit-vat");
+  });
+});
+
+describe("the longest hand-off", () => {
+  beforeAll(async () => {
+    globalThis.window = globalThis;
+    await import("../../../web/public/lib/auth-url-builder.js");
+  });
+
+  test("the file names the length that the form reads, and no longer one", () => {
+    const { handoffMaxCharacters } = diyaGlFilings(CATALOG, "prod");
+    const { readBooksFragment } = globalThis.authUrlBuilder;
+    expect(readBooksFragment(`#books=${"A".repeat(handoffMaxCharacters)}`)).toHaveProperty("text");
+    expect(readBooksFragment(`#books=${"A".repeat(handoffMaxCharacters + 1)}`)).toHaveProperty("problem");
   });
 });
 

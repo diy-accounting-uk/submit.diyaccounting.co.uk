@@ -517,7 +517,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
     - [MCP-05](#mcp-05-derive-vat-figures-via-mcp-tools) Derive VAT figures via MCP tools: use when a VAT return's nine HMRC boxes must be computed from a loaded book before filing or review.
     - [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures: use when a self-employed book's quarterly update or annual submission figures are needed for HMRC's Self Employment Business API.
     - [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file: use when an assistant has derived a VAT return, a company's micro-entity or small company accounts or a Company Tax Return, and the user must check and file it on the Submit page.
-    - [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant: use when an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the VAT form.
+    - [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant: use when an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the return to check and file.
+    - [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector) Open a VAT return on diya-gl.co.uk from the hosted connector: use when an assistant connected to the hosted endpoint has prepared a VAT return, and the person must see the boxes with the lines behind them before they file it.
     - [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector: use when an assistant needs Submit's own help on a step, a diya-gl knowledge base article, a spreadsheet manual's section, a bookkeeping course lesson, the shape of a DIYA-GL book, or a CT600 box.
     - [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment: use when the operator plays an MCP chat harness script on ci or prod against the tools prod's hosted connector serves.
   - [Filing and practice tools](#filing-and-practice-tools-mcp)
@@ -5722,7 +5723,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 <!-- generated:area MCP -->
 - [Server and CLI](#server-and-cli-mcp): [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools) Expose the submission MCP server and tools · [MCP-02](#mcp-02-authenticate-mcp-sessions-via-cognito) Authenticate MCP sessions via Cognito · [MCP-18](#mcp-18-serve-the-submission-mcp-over-http-behind-cloudfront) Serve the submission MCP over HTTP behind CloudFront · [MCP-26](#mcp-26-seed-the-demo-reviewer-user-and-its-two-sample-books) Seed the demo reviewer user and its two sample books · [MCP-27](#mcp-27-sync-the-plugin-folder-to-the-public-plugin-repository) Sync the plugin folder to the public plugin repository · [MCP-28](#mcp-28-record-where-claudes-connector-directory-shows-us-for-each-search-term) Record where Claude's connector directory shows us for each search term · [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness) Demonstrate the submission MCP in a scripted chat harness
-- [Book and derivation tools](#book-and-derivation-tools-mcp): [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp) Load and save diya-gl books via MCP · [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing) Derive micro-entity accounts figures for Companies House filing · [MCP-05](#mcp-05-derive-vat-figures-via-mcp-tools) Derive VAT figures via MCP tools · [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures · [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file · [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant · [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector · [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment
+- [Book and derivation tools](#book-and-derivation-tools-mcp): [MCP-03](#mcp-03-load-and-save-diya-gl-books-via-mcp) Load and save diya-gl books via MCP · [MCP-04](#mcp-04-derive-micro-entity-accounts-figures-for-companies-house-filing) Derive micro-entity accounts figures for Companies House filing · [MCP-05](#mcp-05-derive-vat-figures-via-mcp-tools) Derive VAT figures via MCP tools · [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures · [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file · [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant · [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector) Open a VAT return on diya-gl.co.uk from the hosted connector · [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector · [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment
 - [Filing and practice tools](#filing-and-practice-tools-mcp): [MCP-07](#mcp-07-file-vat-returns-and-accounts-via-api) File VAT returns and accounts via API · [MCP-08](#mcp-08-manage-practice-clients-and-hmrc-agent-authorisation) Manage practice clients and HMRC agent authorisation · [MCP-09](#mcp-09-run-a-client-scoped-tool-across-every-practice-client) Run a client-scoped tool across every practice client · [MCP-20](#mcp-20-take-companies-house-codes-on-a-page-instead-of-in-the-chat) Take Companies House codes on a page instead of in the chat · [MCP-21](#mcp-21-start-an-hmrc-grant-from-the-mcp) Start an HMRC grant from the MCP
 - [Finance data import](#finance-data-import-mcp): [MCP-10](#mcp-10-import-a-natwest-bank-statement-into-diya-gl-lines) Import a NatWest bank statement into diya-gl lines · [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set) Seed a book from a workbook set · [MCP-12](#mcp-12-read-invoices-from-the-local-mail-index) Read invoices from the local mail index · [MCP-13](#mcp-13-import-stripe-transaction-and-payout-lines) Import Stripe transaction and payout lines · [MCP-16](#mcp-16-parse-paypal-statements-into-diya-gl-lines) Parse PayPal statements into diya-gl lines · [MCP-17](#mcp-17-build-and-hand-over-the-companys-own-book) Build and hand over the company's own book
 - [Documentation and disclaimer](#documentation-and-disclaimer-mcp): [MCP-14](#mcp-14-document-the-submission-mcps-plan-and-tool-reference) Document the submission MCP's plan and tool reference · [MCP-15](#mcp-15-explain-the-mcp-connector-and-servers-on-the-public-site) Explain the MCP connector and servers on the public site · [MCP-22](#mcp-22-read-the-machine-for-hmrc-fraud-prevention-headers) Read the machine for HMRC fraud prevention headers · [MCP-23](#mcp-23-validate-and-publish-the-mcp-registry-entry) Validate and publish the MCP registry entry
@@ -5818,6 +5819,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures) Derive ITSA quarterly and annual submission figures
 - [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file) Hand the VAT, accounts and Company Tax Return figures to the browser to file
 - [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant) Show a VAT return as a card inside the assistant
+- [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector) Open a VAT return on diya-gl.co.uk from the hosted connector
 - [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector) Answer help questions and the DIYA-GL book format from the hosted connector
 - [MCP-30](#mcp-30-run-a-hosted-mcp-tool-from-the-chat-harness-on-a-deployed-environment) Run a hosted MCP tool from the chat harness on a deployed environment
 <!-- /generated:group book-and-derivation-tools-mcp -->
@@ -5874,13 +5876,23 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 
 #### MCP-25 Show a VAT return as a card inside the assistant
 
-- **Use when:** an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the VAT form.
-- **Does:** vat-review-card.js serves vat-review-card.html as the ui:// resource that derive_vat_return and prepare_vat_return name in their _meta. The page is static HTML and script with no network call; it reads the tool result the host posts to it and draws the nine boxes, and for prepare_vat_return it asks the host to open the link.
+- **Use when:** an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the return to check and file.
+- **Does:** vat-review-card.js serves vat-review-card.html as the ui:// resource that derive_vat_return and prepare_vat_return name in their _meta. The page is static HTML and script with no network call; it reads the tool result the host posts to it and draws the nine boxes, and for prepare_vat_return it asks the host to open the return on diya-gl.co.uk or, without a DIYA-GL book in the result, the VAT form. It asks for a new link when a sealed one has ended, and offers a book of the chat as a file where the host saves files.
 - **Run:** no command; an MCP Apps host reads the resource when it lists the tools
 - **Entry:** `mcp/lib/vat-review-card.js:registerVatReviewCard`; `mcp/lib/vat-review-card.html`
 - **Files:** mcp/lib/vat-review-card.js, mcp/lib/vat-review-card.html, mcp/test/vat-review-card.test.js
 - **Keywords:** mcp apps, ui resource, review card, vat boxes card, ui://, text/html;profile=mcp-app
 - **Related:** MCP-01, MCP-05, MCP-24
+
+#### MCP-31 Open a VAT return on diya-gl.co.uk from the hosted connector
+
+- **Use when:** an assistant connected to the hosted endpoint has prepared a VAT return, and the person must see the boxes with the lines behind them before they file it.
+- **Does:** prepareVatFilingLink in mcp/lib/hosted-filing-link.js answers prepare_vat_return for the hosted connector. For a DIYA-GL book saved in the account it answers the sealed fifteen-minute link of the stored version, with the VAT view and the period. For a book of the chat it puts a link that holds the whole book in the result's _meta, which the review card opens and the assistant does not get, and answers the figures-only link to the VAT form. It stores nothing and files nothing.
+- **Run:** no command; see Does and Entry
+- **Entry:** `mcp/lib/hosted-filing-link.js:prepareVatFilingLink`
+- **Files:** mcp/lib/hosted-filing-link.js, mcp/test/hosted-filing-link.test.js, mcp/lib/vat-review-card.html
+- **Keywords:** prepare_vat_return, filing link, filing view, diya-gl.co.uk, sealed book link, book in the link, _meta, review card
+- **Related:** MCP-24, MCP-25
 
 #### MCP-29 Answer help questions and the DIYA-GL book format from the hosted connector
 
@@ -7592,6 +7604,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - 501: [BILL-27](#bill-27-recover-an-abandoned-checkout)
 - 9-box: [HMRC-01](#hmrc-01-submit-a-vat-return), [HMRC-07](#hmrc-07-build-and-validate-9-box-vat-return-data), [HMRC-08](#hmrc-08-parse-vat-returns-from-a-bulk-csv-file), [DEV-08](#dev-08-simulate-hmrc-vat-mtd-api)
 - [alarm]: [OPS-71](#ops-71-create-github-issues-from-cloudwatch-alarms)
+- _meta: [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - ab test log: [SITE-21](#site-21-log-growth-experiments)
 - abandoned checkout: [BILL-27](#bill-27-recover-an-abandoned-checkout)
 - abort: [CH-10](#ch-10-fetch-http-with-a-timeout)
@@ -7888,6 +7901,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - book format: [MCP-29](#mcp-29-answer-help-questions-and-the-diya-gl-book-format-from-the-hosted-connector)
 - book from workbook: [MCP-11](#mcp-11-seed-a-book-from-a-workbook-set)
 - book hand-off kinds: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
+- book in the link: [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - book keys: [BILL-23](#bill-23-store-diya-gl-books-in-s3)
 - book ownership: [BILL-15](#bill-15-move-a-book-to-a-client)
 - book page: [SS-26](#ss-26-serve-the-diya-gl-product-pages-and-shell)
@@ -8504,6 +8518,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - diya-gl zip: [SS-03](#ss-03-read-and-write-diya-gl-interchange-formats)
 - diya-gl-cert: [SS-37](#ss-37-request-acm-certificates)
 - diya-gl-filings.json: [OPS-213](#ops-213-write-the-videos-the-bundles-and-the-home-activity-list-into-the-deployed-pages-for-the-environment)
+- diya-gl.co.uk: [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - diya-submit-ci: [OPS-69](#ops-69-assume-and-clear-local-aws-deployment-credentials)
 - diya-submit-ci-session: [DEV-69](#dev-69-make-the-sessions-own-one-hour-ci-aws-credentials)
 - diya-submit-mcp: [MCP-01](#mcp-01-expose-the-submission-mcp-server-and-tools)
@@ -8733,8 +8748,10 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - filing base url: [CH-09](#ch-09-query-and-submit-document-transactions)
 - filing callback: [CH-01](#ch-01-exchange-a-companies-house-oauth-token)
 - filing history: [SITE-42](#site-42-send-the-watched-company-alert-emails), [CH-29](#ch-29-read-plain-reports-on-a-company-from-its-companies-house-record)
+- filing link: [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - filing page: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages)
 - filing periods: [HMRC-03](#hmrc-03-retrieve-vat-obligations)
+- filing view: [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - filleted: [CH-17](#ch-17-review-accounts-filings-as-the-companies-house-xml-team-does)
 - filleted accounts: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house)
 - final declaration: [HMRC-10](#hmrc-10-retrieve-itsa-obligations), [HMRC-21](#hmrc-21-submit-the-itsa-final-declaration), [HMRC-34](#hmrc-34-file-a-full-itsa-tax-year-in-sandbox)
@@ -9730,7 +9747,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - prepare_micro_entity_accounts: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - prepare_small_company_accounts: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
 - prepare_vat_payment: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
-- prepare_vat_return: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file)
+- prepare_vat_return: [MCP-24](#mcp-24-hand-the-vat-accounts-and-company-tax-return-figures-to-the-browser-to-file), [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - presenter credential: [CH-08](#ch-08-file-micro-entity-accounts-to-companies-house)
 - presenter poll: [CH-21](#ch-21-poll-companies-house-for-filings-the-reader-left-pending)
 - presenter secret: [CH-09](#ch-09-query-and-submit-document-transactions)
@@ -9995,7 +10012,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - reversal: [BILL-46](#bill-46-accrue-and-reverse-referral-commission-lines)
 - reversal netting: [BILL-54](#bill-54-pay-referral-commission-in-cash-through-stripe-connect)
 - review: [BILL-44](#bill-44-document-the-price-update-project)
-- review card: [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant)
+- review card: [MCP-25](#mcp-25-show-a-vat-return-as-a-card-inside-the-assistant), [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - review document: [DEV-50](#dev-50-explore-the-deployed-site-role-by-role)
 - review queue: [DEV-57](#dev-57-run-a-time-boxed-marketing-campaign-session)
 - review thread check: [DEV-32](#dev-32-merge-every-pr-that-is-ready)
@@ -10118,6 +10135,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - scripted chat: [MCP-19](#mcp-19-demonstrate-the-submission-mcp-in-a-scripted-chat-harness)
 - sdst: [HMRC-38](#hmrc-38-check-readiness-for-the-itsa-recognition-email), [CH-19](#ch-19-file-a-corporation-tax-test-scenario-to-tpvs-or-ets)
 - se-derivations: [MCP-06](#mcp-06-derive-itsa-quarterly-and-annual-submission-figures)
+- sealed book link: [MCP-31](#mcp-31-open-a-vat-return-on-diya-glcouk-from-the-hosted-connector)
 - sealed grant: [OPS-168](#ops-168-roll-the-mcp-blob-key-without-breaking-sealed-data)
 - search: [SITE-32](#site-32-write-a-landing-page-for-each-filing-that-is-production-on-prod-and-the-article-pages), [CH-03](#ch-03-search-the-companies-house-register)
 - search analytics: [DATA-69](#data-69-report-search-console-search-analytics-and-url-inspection)

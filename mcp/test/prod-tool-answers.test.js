@@ -90,6 +90,7 @@ const ANSWER_FIELDS = {
       "vatDueSales",
       "vatReclaimedCurrPeriod",
     ].map((field) => `figures.${field}`),
+    "expiresAt",
     "instruction",
     "ratesNote",
     "link",
@@ -603,6 +604,7 @@ describe("the tools prod's hosted connector serves", () => {
           openUrl: "https://diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fsubmit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
           expiresAt: "2026-12-14T10:15:00.000Z",
           version: 1,
+          etag: "etag-1",
           product: "ltd",
         });
       }
@@ -660,10 +662,13 @@ describe("the tools prod's hosted connector serves", () => {
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.derive_vat_return));
   });
 
-  it("prepare_vat_return answers the link, the period, the seven figures, the instruction and the line on VAT rates only", async () => {
-    const answer = await call("prepare_vat_return", { periodEnd: "2025-06-30" });
+  it("prepare_vat_return answers the link and when it ends, the period, the seven figures, the instruction and the line on VAT rates only", async () => {
+    const result = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30" } });
+    const answer = result.structuredContent;
     expect(sorted(fieldPaths(answer))).toEqual(sorted(ANSWER_FIELDS.prepare_vat_return));
-    const fragment = JSON.parse(Buffer.from(answer.link.split("#books=")[1], "base64url").toString("utf8"));
+    expect(new URL(answer.link).searchParams.get("book")).toMatch(/^https:\/\/submit\.diyaccounting\.co\.uk\/api\/v1\/book-links\//);
+    const formLink = result._meta["diyaccounting/formLink"];
+    const fragment = JSON.parse(Buffer.from(formLink.split("#books=")[1], "base64url").toString("utf8"));
     expect(sorted(fieldPaths(fragment))).toEqual(sorted(LINK_FRAGMENT_FIELDS));
   });
 

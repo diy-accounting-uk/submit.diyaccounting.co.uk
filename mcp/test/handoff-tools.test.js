@@ -213,7 +213,7 @@ describe("the accounts and Company Tax Return links", () => {
     expect(answer.instruction).toBe(COMPANY_TAX_RETURN_FILING_SENTENCE);
   });
 
-  it("keeps each link inside the page's 32768-character limit on the fragment", async () => {
+  it("keeps each link's fragment under 32768 characters, so an assistant can print it", async () => {
     for (const prepare of [prepareMicroEntityAccounts, prepareSmallCompanyAccounts, prepareCompanyTaxReturn]) {
       const { link } = await prepare(session);
       expect(link.slice(link.indexOf("#books=") + "#books=".length).length).toBeLessThan(32768);

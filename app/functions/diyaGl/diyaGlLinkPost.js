@@ -110,7 +110,14 @@ export async function ingestHandler(event) {
         detail: { product: metadata.product, version },
       });
 
-      return http200OkResponse({ request, headers: corsHeaders, data: { url, openUrl, expiresAt, version, product: metadata.product } });
+      // The etag the book's list and its version read name for the latest version, so a caller can tell a newer one.
+      const etag =
+        version === metadata.latestVersion ? metadata.latestETag : metadata.versions.find((entry) => entry.version === version).etag;
+      return http200OkResponse({
+        request,
+        headers: corsHeaders,
+        data: { url, openUrl, expiresAt, version, etag, product: metadata.product },
+      });
     } catch (error) {
       logger.error({ message: "Failed to make a book link", error: error.message, stack: error.stack, bookId });
       return http500ServerErrorResponse({ request, headers: corsHeaders, message: "storage-error", error: { code: "storage-error" } });

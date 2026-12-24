@@ -344,6 +344,7 @@ describe("the hosted tool set", () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
       expect(result.instructions).toMatch(/keeps and reads the person's records, works out figures from them/);
+      expect(result.instructions).toContain("with the figures filled in and to the VAT return on diya-gl.co.uk");
       expect(result.instructions).toMatch(/No tool files a return or accounts, or pays HMRC or anyone else/);
     });
 
@@ -407,6 +408,7 @@ describe("open_book_link", () => {
     openUrl: "https://ci.diya-gl.co.uk/ltd.html?book=https%3A%2F%2Fci.submit.diyaccounting.co.uk%2Fapi%2Fv1%2Fbook-links%2Fv1.a.b.c",
     expiresAt: "2026-12-09T10:15:00.000Z",
     version: 3,
+    etag: "etag-3",
     product: "ltd",
   };
 

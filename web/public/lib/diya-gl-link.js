@@ -90,8 +90,7 @@ export async function diyaGlBookAddress(baseUrl, texts, { download } = {}) {
 }
 
 /**
- * The longest "#book=" payload a link to the site carries: on diya-gl.co.uk the cap of the "#books="
- * hand-off, in the Accounting area the length its pages take.
+ * The longest "#book=" payload a link to the site carries: in the Accounting area, the length its pages take.
  * @param {string} site - ACCOUNTING_SITE or DIYA_GL_SITE
  */
 export function bookFragmentMaxLength(site) {

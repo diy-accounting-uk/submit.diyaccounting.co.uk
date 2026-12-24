@@ -81,7 +81,7 @@ export async function deriveCompanyTaxReturn(session, { path } = {}) {
 // public site, as it does for the guide.
 const DIYA_GL_SITE = "https://diya-gl.co.uk/";
 
-function diyaGlBaseUrl() {
+export function diyaGlBaseUrl() {
   const value = process.env.DIYA_GL_BASE_URL || DIYA_GL_SITE;
   return value.endsWith("/") ? value.slice(0, -1) : value;
 }

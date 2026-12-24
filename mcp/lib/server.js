@@ -580,8 +580,9 @@ const confirmationStatementFilingInputSchema = {
   directors: z.array(confirmationStatementDirectorSchema).describe("One verification statement row per current director"),
 };
 
-function asToolResult(value) {
-  return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }], structuredContent: value };
+// A handler's _meta goes beside the answer: a chat app passes it to the review card and keeps it from the assistant.
+function asToolResult({ _meta, ...value }) {
+  return { ...(_meta ? { _meta } : {}), content: [{ type: "text", text: JSON.stringify(value, null, 2) }], structuredContent: value };
 }
 
 function asToolError(err) {

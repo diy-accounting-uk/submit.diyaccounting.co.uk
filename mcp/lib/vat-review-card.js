@@ -2,8 +2,8 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // @capability MCP-25 Show a VAT return as a card inside the assistant
-// - **Use when:** an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the VAT form.
-// - **Does:** vat-review-card.js serves vat-review-card.html as the ui:// resource that derive_vat_return and prepare_vat_return name in their _meta. The page is static HTML and script with no network call; it reads the tool result the host posts to it and draws the nine boxes, and for prepare_vat_return it asks the host to open the link.
+// - **Use when:** an assistant that renders MCP Apps views should show the nine VAT boxes as a card with a button that opens the return to check and file.
+// - **Does:** vat-review-card.js serves vat-review-card.html as the ui:// resource that derive_vat_return and prepare_vat_return name in their _meta. The page is static HTML and script with no network call; it reads the tool result the host posts to it and draws the nine boxes, and for prepare_vat_return it asks the host to open the return on diya-gl.co.uk or, without a DIYA-GL book in the result, the VAT form. It asks for a new link when a sealed one has ended, and offers a book of the chat as a file where the host saves files.
 // - **Run:** no command; an MCP Apps host reads the resource when it lists the tools
 // - **Entry:** `mcp/lib/vat-review-card.js:registerVatReviewCard`; `mcp/lib/vat-review-card.html`
 // - **Files:** mcp/lib/vat-review-card.js, mcp/lib/vat-review-card.html, mcp/test/vat-review-card.test.js
@@ -16,6 +16,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { diyaGlBaseUrl } from "./accounts-tools.js";
 
 export const VAT_REVIEW_CARD_URI = "ui://diya-submit/vat-review-card.html";
 export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
@@ -31,6 +33,11 @@ export function vatReviewCardHtml() {
   return readFileSync(CARD_HTML_PATH, "utf8");
 }
 
+// The sites the card's buttons open. ChatGPT opens a link to one of them with no question first.
+function linkedSites() {
+  return [diyaGlBaseUrl(), process.env.DIY_SUBMIT_BASE_URL].filter(Boolean).map((address) => new URL(address).origin);
+}
+
 /**
  * Registers the card's ui:// resource on the server. The empty domain lists state the card's
  * content security policy: it loads nothing and connects to nothing.
@@ -42,7 +49,7 @@ export function registerVatReviewCard(server) {
     VAT_REVIEW_CARD_URI,
     {
       title: "VAT return review card",
-      description: "The nine VAT boxes of a derived return as a card, with a button that opens the VAT form to check and file.",
+      description: "The nine VAT boxes of a derived return as a card, with a button that opens the return to check and file.",
       mimeType: MCP_APP_MIME_TYPE,
     },
     async (uri) => ({
@@ -51,7 +58,10 @@ export function registerVatReviewCard(server) {
           uri: uri.href,
           mimeType: MCP_APP_MIME_TYPE,
           text: vatReviewCardHtml(),
-          _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } },
+          _meta: {
+            "ui": { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } },
+            "openai/widgetCSP": { connect_domains: [], resource_domains: [], redirect_domains: linkedSites() },
+          },
         },
       ],
     }),
