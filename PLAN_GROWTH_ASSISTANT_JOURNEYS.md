@@ -479,14 +479,14 @@ The Income Tax journey is AFJ6 and its design, in `PLAN_PRODUCT_ITSA_APPROVAL.md
 
 | Task | State on the two commits | What AFJ2 shares |
 |---|---|---|
-| NMK10 | Not built | `public/shell.js`, `public/submit-handoff.js`. It goes first in the chain; its summary book opens in the filing view as any book |
+| NMK10 | Not built | `public/shell.js`, `public/submit-handoff.js`. It follows AFJ2 in wave set `ukulele` (W3); its summary book opens in the filing view as any book |
 | DGU17 | Built: `public/filing-dialog.js`, `openSubmitDialog` | `submitNeeds` is used again. The dialog stays for the other views |
 | DGU18 | The sign-in carry is built: `captureBooksFragment`, `web/public/widgets/handoff-arrival.js` | The cap and the arrival panel's next step |
 | NMK16 | Built: `receiptBookSection`, `bookLinks` | Nothing changes. The carried book gives it its copy |
 | NMK19 | Built: `openBookById` in `public/cloud.js`, `web/public/lib/book-store.js` | The account id in the payload |
-| ACW3 | Not built | Its File buttons keep the dialog. Its reader of the public file gives `handoffMaxCharacters` |
-| ACW4 | Not built | It makes the public file; AFJ2 adds the one field |
-| ACW10 | Not built | `web/public/lib/next-form.js` and `web/public/bundles.page.js` first; AFJ2 changes neither unless its test fails |
+| ACW3 | On prod | Its File buttons keep the dialog. Its reader of the public file, `readFile` in `public/submit-filings.js`, returns `kinds` and `accountSavesItself` alone: AFJ2 adds `handoffMaxCharacters` there |
+| ACW4 | On prod | `diyaGlFilings` in `scripts/diya-gl-filings.mjs` makes the public file; AFJ2 adds the one field |
+| ACW10 | On prod | `web/public/lib/next-form.js` and `web/public/bundles.page.js`; AFJ2 changes neither unless its test fails |
 
 #### Privacy
 
@@ -509,19 +509,21 @@ The privacy page does not change. "Nothing is saved" stays true for records in a
 
 #### AFJ2's file list
 
-##### The DIYA-GL half (spreadsheets): 6 files and 5 test files. Size: Opus, one batch
+##### The DIYA-GL half (spreadsheets): 7 files and 6 test files. Size: Opus, one batch
 
 | File | Change |
 |---|---|
 | `public/filing-view.js` | **new**: V2 and its states |
-| `public/shell.js` | `parseDeepLinkParams`, `bootFromBookUrl`, `bootFromBookFragment`; `keepArrivedBook` and the four failure panels (**new**); same-tab File |
-| `public/submit-handoff.js` | The cap from the public file; the link of "Copy the link" (`bookLinkFragment`) |
+| `public/shell.js` | `parseDeepLinkParams` (line 473), `bootFromBookUrl` (809, which keeps nothing today), `bootFromBookFragment` (570, which keeps a book that names its id); the four failure panels (**new**); same-tab File. `keepArrivedBook` grows from `keepArrivingBook` (250) and `bookIdOf` (291), which do it for `/accounting/`: it adds the move of a different copy to a new id. One function for both, and not a second one |
+| `public/submit-handoff.js` | The cap from the public file in place of `MAX_ENCODED_LENGTH` (line 48). `bookLinkFragment` (line 160) exists, with its limit of 1,000,000, and gives "Copy the link" |
+| `public/submit-filings.js` | `readFile` keeps `handoffMaxCharacters` |
 | `public/diya-gl.css` | The view at 1280 and 390 |
 | `public/ltd.html`, `public/se.html` | The script tag |
 
 | Tier | Test |
 |---|---|
 | Unit | `web/unit-tests/diya-gl-submit-handoff.test.js`: the cap with and without the file, a book over 32,768 |
+| Unit | `web/unit-tests/diya-gl-submit-filings.test.js`: the field read, missing and not a number |
 | Browser | `web/browser-tests/diya-gl-deep-links.browser.test.js`: `?book=` with an id keeps the book; without one it does not, as today |
 | Browser | `web/browser-tests/diya-gl-filing-view.browser.test.js` (**new**): V2 for `ltd` and `se` at 1280 and 390; lines equal the box; no input on the view; saved, attached, sample, reclaim and nil; each failure panel; Copy the link; a reload |
 | Browser | `web/browser-tests/diya-gl-two-copies.browser.test.js`: a different copy moves to a new id and stays in the list |
@@ -529,7 +531,7 @@ The privacy page does not change. "Nothing is saved" stays true for records in a
 
 The text of the views is English in spreadsheets today; no Welsh file changes there.
 
-##### The Submit half: 15 files and 11 test files. Size: Opus, two batches (the connector and the card; then the form)
+##### The Submit half: 17 files and 12 test files. Size: Opus, two batches (the connector and the card; then the form)
 
 | File | Change |
 |---|---|
@@ -539,7 +541,8 @@ The text of the views is English in spreadsheets today; no Welsh file changes th
 | `mcp/lib/vat-review-card.html` | The two buttons, the period in words, the new link at a press, a refused link, the download |
 | `mcp/lib/vat-review-card.js` | `redirect_domains` for ChatGPT |
 | `app/functions/diyaGl/diyaGlLinkPost.js` | `etag` in the answer |
-| `web/public/lib/auth-url-builder.js` | The cap |
+| `web/public/lib/auth-url-builder.js` | The cap, `MAX_BOOKS_FRAGMENT_LENGTH` (line 124) |
+| `scripts/diya-gl-filings.mjs`, `web/public/diya-gl-filings.json` | `handoffMaxCharacters`, from the same constant as the cap; the committed file is prod's (`npm run build:diya-gl-filings`) |
 | `web/public/lib/vat-fill.js` | The VAT registration number |
 | `web/public/hmrc/vat/submitVat.page.js` | One next step on arrival; the bundle before HMRC; the period and number checks before the declaration |
 | `web/public/widgets/handoff-arrival.js` | The new lines |
@@ -547,7 +550,7 @@ The text of the views is English in spreadsheets today; no Welsh file changes th
 | `plugins/diya-submit/skills/file-a-uk-vat-return/SKILL.md`, `plugins/diya-submit-chatgpt/skills/file-a-uk-vat-return/SKILL.md` | The card and the link |
 | `i18n/cy.toml` | The Welsh of each new line |
 
-ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. No stack, table, key, environment variable or privacy text changes.
+No stack, table, key, environment variable or privacy text changes.
 
 | Tier | Test |
 |---|---|
@@ -556,6 +559,7 @@ ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. No
 | Unit | `mcp/test/vat-review-card.test.js`: the `_meta` link first, the figures link second, a new link after the time, an answer with `isError`, the download |
 | Unit | `app/unit-tests/functions/diyaGlBookLink.test.js`: `etag` |
 | Unit | `web/unit-tests/books-handoff.test.js`: the cap |
+| Unit | `app/unit-tests/scripts/diyaGlFilings.test.js`: the field, equal to the cap |
 | System | `app/system-tests/mcpHosted.system.test.js`: the tool over HTTP, `_meta` in the result |
 | Browser | `web/browser-tests/handoffArrival.browser.test.js`: V3, V5, V7, V9, English and Welsh, 1280 and 390 |
 | Browser | `web/browser-tests/submitVatPassCheck.browser.test.js`: the period and number shown before the declaration |
@@ -569,11 +573,10 @@ ACW4's public file gets `handoffMaxCharacters`; its name is ACW4's to choose. No
 
 ##### Order
 
-1. ACW3, ACW4, ACW10, ACW11 and NMK10, as `../private.diyaccounting.co.uk/engineering/submit/archive/WAVE_SET_THISTLE.md` has the ACW tasks. NMK10 is in `ukulele`, after AFJ2.
-2. The DIYA-GL half to prod. It changes nothing for anyone until a link with `view=file-vat` exists.
-3. Submit. The connector then answers the new links.
-4. The operator adds `https://diya-gl.co.uk` and `https://submit.diyaccounting.co.uk` to "Allowed link URIs" of the Claude directory listing, with its next update.
-5. AFJ3 and AFJ4 on prod.
+1. The DIYA-GL half to prod. It changes nothing for anyone until a link with `view=file-vat` exists.
+2. Submit. The connector then answers the new links.
+3. The operator adds `https://diya-gl.co.uk` and `https://submit.diyaccounting.co.uk` to "Allowed link URIs" of the Claude directory listing, with its next update.
+4. AFJ3 and AFJ4 on prod.
 
 #### Not proven here
 
