@@ -86,7 +86,7 @@ State: landed 2026-12-24 (7c25c7af9). Its browser gate passed in four shards, an
 |---|---|---|---|
 | buttons | ACW3, then ACW11's app part | Opus | `public/submit-handoff.js`, `cloud-config.js`, `shell.js`, `cloud.js`, `frame.js`, `diya-gl.css`, `public/products/*.js` |
 
-State: landed 2026-12-24 (956a4992e, a061407b9, da27413b0). Before the push: mistral's smaller points of the look wave land, `origin/main` (39382e005) is merged in, and the whole gate runs on that head, split across kelp (gates, unit, calc, infra) and everest, husky, linden and dynamo (browser, one shard of four each).
+State: landed 2026-12-24 (956a4992e, a061407b9, da27413b0). The whole gate runs on 06bc71478, which holds the look wave and `main`: kelp (gates, unit, calc, infra) and everest, husky, linden and dynamo (browser, one shard of four each).
 
 **W3 (look wave)**
 
@@ -94,7 +94,7 @@ State: landed 2026-12-24 (956a4992e, a061407b9, da27413b0). Before the push: mis
 |---|---|---|---|
 | look | `visual-review` of the app in its column and expanded, the table at each width and the File buttons, at 1440, 935, 801, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
-State: its three musts have landed (41157a7d6); mistral corrects the smaller points.
+State: landed 2026-12-24 (41157a7d6, 69155f6b1).
 
 ### submit
 
