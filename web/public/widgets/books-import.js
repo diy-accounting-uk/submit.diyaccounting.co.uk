@@ -476,7 +476,7 @@
     const status = siteText(
       "ch.books-filled-ct-book",
       "Filled {fields} from {file} for the period {start} to {end}. Check them, add the UTR, the going concern answer, the statements and the declaration, then preview.",
-      { fields: fieldCount(filled), file: fileName, start: dayText(figures.periodStart), end: dayText(figures.periodEnd) },
+      { fields: fieldCount(filled), file: fileName, start: dayText(accounts.periodStart), end: dayText(accounts.periodEnd) },
     );
     if (accounts.companyNumber || !accounts.companyName) return status;
     const named = siteText(

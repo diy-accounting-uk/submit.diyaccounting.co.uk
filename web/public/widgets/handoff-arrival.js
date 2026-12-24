@@ -299,6 +299,12 @@
     return siteText("widget.arrival-vat-nil", "VAT return for {period}, nothing to pay or reclaim.", values);
   }
 
+  function isOverTwelveMonths({ periodStart, periodEnd }) {
+    const yearLater = new Date(periodStart);
+    yearLater.setUTCFullYear(yearLater.getUTCFullYear() + 1);
+    return new Date(periodEnd) >= yearLater;
+  }
+
   const SUMMARIES = {
     "vat": vatSummary,
     "itsa-quarterly": ({ period, figures }) =>
@@ -312,11 +318,14 @@
       siteText("widget.arrival-annual", "Income Tax annual figures for the {year} tax year.", {
         year: String(period.taxYear).replace("-", "\u2011"),
       }),
-    "ct600": ({ period, figures }) =>
-      siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {
+    "ct600": ({ period, figures }) => {
+      const summary = siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {
         period: periodText(period.periodStart, period.periodEnd),
         company: companyPart(figures),
-      }),
+      });
+      if (!isOverTwelveMonths(period)) return summary;
+      return `${summary} ${siteText("ch.ct.long-heading", "This period of account files as two returns")}.`;
+    },
     // A link that holds the book is for the accounts that the company's size takes, which only the book says.
     "micro-entity-accounts": ({ period, figures }) => {
       if (!figures)

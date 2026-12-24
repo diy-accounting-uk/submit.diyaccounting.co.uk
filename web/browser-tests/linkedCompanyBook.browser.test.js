@@ -268,6 +268,40 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
   }
 
+  for (const [language, prefix, periodEnd, summary, status] of [
+    [
+      "en",
+      "",
+      "2026-03-31",
+      "Company Tax Return for 1 April 2025 to 31 March 2026, company 87654321.",
+      `from ${FILE_NAME} for the period 1 April 2025 to 31 March 2026. Check them,`,
+    ],
+    [
+      "en",
+      "",
+      "2026-06-30",
+      "Company Tax Return for 1 April 2025 to 30 June 2026, company 87654321. This period of account files as two returns.",
+      `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026. Check them,`,
+    ],
+    [
+      "cy",
+      "/cy",
+      "2026-06-30",
+      "Ffurflen Dreth y Cwmni ar gyfer 1 Ebrill 2025 hyd at 30 Mehefin 2026, cwmni 87654321. Mae’r cyfnod cyfrifon hwn yn ffeilio fel dwy Ffurflen.",
+      "1 Ebrill 2025 hyd at 30 Mehefin 2026.",
+    ],
+  ])
+    test(`a Company Tax link names the whole period of a book that ends on ${periodEnd} (${language})`, async ({ page }) => {
+      await serveAccount(page, { language });
+      const document = bookDocument(({ book }) => {
+        book.documentInfo.periodCoveredEnd = periodEnd;
+      });
+      const link = linkTo(CT600, { document, period: { ...PERIOD, periodEnd } });
+      await page.goto(link.replace(CT600, prefix + CT600));
+      await expect(page.locator("#booksImportStatus")).toContainText(status, { timeout: 60_000 });
+      await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toHaveText(summary);
+    });
+
   test("the Company Tax form splits a company's year of 15 months into its two returns, as it does from a file", async ({
     page,
     context,
@@ -278,6 +312,9 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
     const splits = async (at) => {
       await filled(at);
+      await expect(at.locator("#booksImportStatus")).toContainText(
+        `from ${FILE_NAME} for the period 1 April 2025 to 30 June 2026. Check them,`,
+      );
       await expect(at.locator("#periodEnd")).toHaveValue(period.periodEnd);
       await expect(at.locator("#longPeriodPanel")).toContainText("This period of account files as two returns");
       await expect(at.locator("#workedTax").getByRole("heading", { name: /Return 1 of 2/ })).toBeVisible();
@@ -287,7 +324,6 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     await serveAccount(page);
     await page.goto(linkTo(CT600, { document, period }));
     const fromLink = await splits(page);
-    await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toContainText("1 April 2025 to 30 June 2026");
 
     const filePage = await context.newPage();
     await serveAccount(filePage);
