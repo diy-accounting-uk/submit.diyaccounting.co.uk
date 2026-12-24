@@ -215,6 +215,18 @@ test("invalidates the uploaded files alone, the frames of a video as one path, a
   expect(invalidationPathsOf(every)).not.toContain("/*");
 });
 
+test("invalidates the folder as one path when the frames of many videos change", () => {
+  const framesOf = (count) => Array.from({ length: count }, (_, index) => `videos/video-${index}/a.webp`);
+  expect(invalidationPathsOf(framesOf(10))).toHaveLength(10);
+  expect(invalidationPathsOf([...framesOf(35), "videos/publish.json", "videos.html", "watch/index.html"])).toEqual([
+    "/videos.html",
+    "/videos/*",
+    "/watch/*",
+  ]);
+  const wildcards = invalidationPathsOf(videoSiteFilesOf("web/public")).filter((path) => path.endsWith("/*"));
+  expect(wildcards.length).toBeLessThanOrEqual(15);
+});
+
 describe("a publish", () => {
   let calls;
   let puts;

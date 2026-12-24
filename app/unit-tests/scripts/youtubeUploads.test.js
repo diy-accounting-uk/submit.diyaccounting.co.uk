@@ -18,6 +18,7 @@ import {
   resolvePrivacyStatus,
   uploadVideo,
   publishEntry,
+  PUBLISH_LIST_PATH,
 } from "../../../scripts/youtube-upload.js";
 import { makeTempDir } from "./youtubeUploadHelpers.js";
 
@@ -35,6 +36,8 @@ describe("parseArgs", () => {
       clientFile: undefined,
       storeClient: undefined,
       captionOnly: undefined,
+      listPath: PUBLISH_LIST_PATH,
+      limit: undefined,
     });
   });
   test("reads --public", () => {

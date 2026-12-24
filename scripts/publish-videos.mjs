@@ -56,6 +56,8 @@ const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 // A release gives each file the same life in a browser and in CloudFront.
 const RELEASE_LIFE_MS = 5 * 60 * 1000;
 const MOST_REMOVALS = 3;
+// CloudFront runs 15 wildcards at a time for a distribution. This leaves room for the short links and another run.
+const MOST_VIDEO_WILDCARDS = 10;
 // A recording of test cases for a plugin's reviewer, with no steps to show as frames.
 const VIDEOS_WITHOUT_FRAMES = new Set(["chatgpt-plugin-review-test-cases"]);
 
@@ -190,7 +192,8 @@ export function liveSiteProblems(webRoot, files, liveFiles) {
 
 /**
  * The paths to invalidate for the uploaded files. A video's frames go as one wildcard, because CloudFront bills each
- * path. The page router serves one page for every address of a short link, so those addresses go with it.
+ * path. The page router serves one page for every address of a short link, so those addresses go with it. The frames of
+ * many videos go as the whole folder.
  */
 export function invalidationPathsOf(files) {
   const paths = files.map((file) => {
@@ -198,7 +201,10 @@ export function invalidationPathsOf(files) {
     const [directory, video, frame] = file.split("/");
     return directory === "videos" && frame ? `/videos/${video}/*` : `/${file}`;
   });
-  return [...new Set(paths)].sort();
+  const distinct = [...new Set(paths)].sort();
+  const isInFolder = (path) => path.startsWith("/videos/");
+  if (distinct.filter((path) => isInFolder(path) && path.endsWith("/*")).length <= MOST_VIDEO_WILDCARDS) return distinct;
+  return ["/videos/*", ...distinct.filter((path) => !isInFolder(path))].sort();
 }
 
 /** The live site of an environment, through the AWS CLI and the site's public address. */

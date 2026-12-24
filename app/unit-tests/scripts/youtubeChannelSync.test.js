@@ -227,7 +227,15 @@ describe("channel sync", () => {
   test("youtube.toml declares the channel description and one playlist per family, each with videos", () => {
     const real = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos", "publish.json"), "utf8"));
     expect(CHANNEL_DESCRIPTION).toContain("https://submit.diyaccounting.co.uk/");
-    expect(PLAYLISTS.map((playlist) => playlist.key)).toEqual(["companies-house", "vat", "accounting", "itsa", "mcp", "getting-started"]);
+    expect(PLAYLISTS.map((playlist) => playlist.key)).toEqual([
+      "companies-house",
+      "vat",
+      "accounting",
+      "bookkeeping-course",
+      "itsa",
+      "mcp",
+      "getting-started",
+    ]);
     const members = playlistMembers({ list: real, playlists: PLAYLISTS });
     for (const playlist of PLAYLISTS) expect(members[playlist.key].length, playlist.key).toBeGreaterThan(0);
   });

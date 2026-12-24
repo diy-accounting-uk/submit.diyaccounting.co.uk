@@ -29,6 +29,23 @@ videos' ids in the order a person does the tasks; the sync adds, removes and mov
 to match it. The same paths give each recording its "Next:" line and end card
 (`scripts/lib/video/paths.js`). Its links carry `utm_campaign=channel`. `--apply` writes them.
 
+## Lesson parts of the course videos
+
+`videos/lessons/parts.json` lists one video for each lesson of the bookkeeping course. It has the
+shape of `publish.json`, and its status says unlisted. The site reads `publish.json` alone, so no page,
+check, playlist or thumbnail sees a part. Cut the parts from each course recording, then upload them:
+
+```bash
+node scripts/video-lesson-parts.mjs target/videos/course-h-618-3583
+npm run video:publish -- --list videos/lessons/parts.json --limit 19
+```
+
+The folder that the cutter takes has the script's name. `--limit` holds the rest for another day: a
+caption upload costs 400 of the day's 10,000 quota units. A run writes each id into `parts.json` and
+uploads only what has none. `--public`, `--sync-channel` and `--sync-thumbnails` refuse the list. A
+part whose caption upload failed gets it with
+`--list videos/lessons/parts.json --caption-only <lesson id>`.
+
 ## Steps
 
 1. **Download the recordings** named in `publish.json` (the mp4s live under gitignored

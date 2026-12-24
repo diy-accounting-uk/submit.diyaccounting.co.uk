@@ -11,7 +11,7 @@
 
 ## Status
 
-Held off the board by the operator (2026-12-17): CHL1 lives in this plan only, and does not return to `NEXT.md` until the operator says so. It waits for a live accounts filing in January 2027. CHL2, the operator's own revised accounts for a month that no customer fills, stays on `NEXT.md`. The count so far: November 2026, one; December 2026, one.
+Held off the board by the operator (2026-12-17): CHL1 lives in this plan only, and does not return to `NEXT.md` until the operator says so. It waits for a live accounts filing in January 2027. CHL2, the operator's own revised accounts for a month that no customer fills, stays on `NEXT.md`. The count so far: November 2026, one; December 2026, four (accepted 2026-12-13 and three on 2026-12-23).
 
 ## Tasks
 
