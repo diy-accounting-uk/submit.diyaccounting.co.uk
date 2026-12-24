@@ -287,10 +287,17 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
 
     // The DIYA-GL page hands the changed totals back to the form in the same tab: a new page load.
     await page.goto("about:blank");
-    const changed = { ...handoff.figures, vatDueSales: handoff.figures.vatDueSales + 100 };
-    await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed }), { waitUntil: "domcontentloaded" });
+    const { vatDueSales, totalValueSalesExVAT } = handoff.figures;
+    const changed = { ...handoff.figures, vatDueSales: vatDueSales + 100, totalValueSalesExVAT: totalValueSalesExVAT + 500 };
+    const book = bookOf(handoff);
+    const sale = book.lines.find((line) => line.sourceJournalID === "sales" && line.postingDate >= QUARTER.periodStart);
+    const changedBook = { ...book, lines: [...book.lines, { ...sale, entryNumber: "TXN-9001", amount: 600 }] };
+    await page.goto(VAT_URL + toFragment({ ...handoff, figures: changed, bookDeflated: deflated(changedBook) }), {
+      waitUntil: "domcontentloaded",
+    });
     await expect(page.locator("#booksImportStatus")).toContainText("Filled the nine boxes");
     await expect(page.locator("#vatDueSales")).toHaveValue(vatBoxText("vatDueSales", changed.vatDueSales));
+    await expect(page.locator("#vatPeriodNote")).toHaveText("");
     await expect(page.locator("#totalVatDue")).toHaveValue(vatBoxText("totalVatDue", changed.vatDueSales + changed.vatDueAcquisitions));
     await expect(page.locator("#periodStart")).toHaveValue(QUARTER.periodStart);
     await expect(page.locator("#periodEnd")).toHaveValue(QUARTER.periodEnd);

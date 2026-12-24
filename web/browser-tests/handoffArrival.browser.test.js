@@ -541,13 +541,20 @@ test.describe("the next step for a VAT return that arrived with its DIYA-GL book
 
   const listed = (...obligations) => ({ body: { obligations } });
 
+  // The day on the page's clock. Playwright's own clock replaces the Date class, which the reader of DIYA-GL books extends.
+  function setToday(page, today) {
+    return page.addInitScript((time) => {
+      Date.now = () => time;
+    }, Date.parse(today));
+  }
+
   // The account and HMRC as the person meets them. Nobody is connected to HMRC until connected is given.
   async function arrive(
     page,
     { bundles = () => [DAY_PASS], obligation = () => listed(QUARTER), connected = true, language = "en", catalogueWaits, ...link } = {},
   ) {
     const read = [];
-    await page.clock.setFixedTime(new Date("2025-10-14T10:00:00Z"));
+    await setToday(page, "2025-10-14T10:00:00Z");
     await serveSite(page, {
       bundles,
       obligation: (url) => {
@@ -792,9 +799,8 @@ test.describe("the next step for a VAT return that arrived with its DIYA-GL book
   });
 
   test("a period older than the dates HMRC was asked about keeps the button on", async ({ page }) => {
-    await page.clock.install({ time: new Date("2027-01-10T10:00:00Z") });
     await arrive(page, { obligation: () => listed() });
-    await page.clock.setFixedTime(new Date("2027-01-10T10:00:00Z"));
+    await setToday(page, "2027-01-10T10:00:00Z");
     await page.reload({ waitUntil: "load" });
     await expect(page.locator("#obligationStatus")).toHaveText("HMRC lists no open VAT periods for this number. Enter the dates below.");
     await expect(page.locator("#submitBtn")).toBeEnabled();
