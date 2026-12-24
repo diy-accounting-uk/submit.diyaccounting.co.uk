@@ -80,7 +80,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 | library | PRA1 with NMK10's field and the Class 2 correction, then JNL3 | Opus | `app/lib/property-accounts.js`, `account-codes.js`, `journal-codes.js` (all new), `account-classes.js`, `app-resources.js`, `diya-gl-canonical.js`, `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js`, `diya-gl-new-book.js`, `xlsx-exporter.js`, `book-checks.js`, the v4 and v5 schemas |
 | journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `submit-filings.js`, `diya-gl.css`, `ltd.html`, `se.html` |
 
-State: building since 2026-12-24 17:20Z. Queues: `library` on worker `dynamo` (pra1, jnl3); `journey` on `mistral` (afj2-diyagl). Started early from W2 and W3, because their files are apart: `husky` (nmk10-library), `linden` (nmk10-entry), `everest` (nmk21-pictures, then the integrator); `kelp` (pra2) and `fusion` (pra3) start from pra1's first push.
+State: building since 2026-12-24 17:20Z. Queues: `library` on worker `dynamo` (pra1, jnl3); `journey` on `mistral` (afj2-diyagl). Started early from W2 and W3, because their files are apart: `husky` (nmk10-library), `linden` (nmk10-entry), `everest` (the integrator; its nmk21-pictures landed as 0109cfaa8); `kelp` (pra2) and `fusion` (pra3) start from pra1's first push.
 
 **W2**
 
@@ -118,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: building since 2026-12-24 17:20Z. Queues: `journey` on workers `cyclone` (afj2-connector) and `flint` (afj2-form); `buttons` on `bugle` (csf1, ctb1); `refusals` on `harbour` (ct55); `pipeline` on `kestrel` (TD77, TD78: two failed workflows, which ride as fixes). Started early from W2, against the library of today: `indigo` (nmk11-se), `jasper` (nmk11-uk-property), `garnet` (nmk13-rules). What waits for the release is in each report. Integrator: `anvil`.
+State: building since 2026-12-24 17:20Z. Queues: `journey` on workers `cyclone` (afj2-connector) and `flint` (afj2-form); `buttons` on `bugle` (csf1, ctb1); `refusals` on `harbour` (ct55); `pipeline`, TD77 and TD78, landed as f9ea0ac6e and 7a8ccd718 (two failed workflows, which ride as fixes). Started early from W2, against the library of today: `indigo` (nmk11-se), `jasper` (nmk11-uk-property), `garnet` (nmk13-rules), and from W3 `kestrel` (nmk26-check-page, the shared part, then nmk15-calendar). What waits for the release is in each report. Integrator: `anvil`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
