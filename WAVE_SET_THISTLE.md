@@ -118,7 +118,7 @@ State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java 
 | forms | ACW4, with the file that the pages ask | Opus | `widgets/handoff-arrival.js`, `widgets/books-import.js`, the accounts and Company Tax Return pages of `companies-house/`, `lib/book-store.js`, `lib/company-books.js`, `bundles.page.js`, the new file and its builder, `EdgeStack.java`, `EdgeStackTest.java`, `PublishStack.java` |
 | places | ACW8 | Opus | `accounting.page.js`, `accounting/index.html`, `css/accounting.css`, `lib/book-places.js`, `lib/account-save.js` (both new) |
 
-Each batch starts when the W1 batches whose files it takes have landed, and not when the whole wave has: `places` after `list`; `counts` after `tools`; `forms` after `edge`, `billing`, `ct-wait` and `list`. State: `counts` and `places` landed; `forms` building (indigo): the public file and the accounts forms have landed.
+Each batch starts when the W1 batches whose files it takes have landed, and not when the whole wave has: `places` after `list`; `counts` after `tools`; `forms` after `edge`, `billing`, `ct-wait` and `list`. State: landed 2026-12-24 (ACW4: 63370a9e0, c785333bb, 78601bd00, 20b366e1a). indigo corrects the last points of `forms`.
 
 **W3**
 
