@@ -32,6 +32,7 @@ import {
   renderConfirmationStatement,
   submitConfirmationStatement,
   requestCompaniesHouseCodes,
+  companyFilingDeadlines,
 } from "../lib/submit-tools.js";
 import { createSession, openBook } from "../lib/book-tools.js";
 import { deriveVatReturn } from "../lib/vat-tools.js";
@@ -1849,5 +1850,34 @@ describe("submit-tools", () => {
         expect(Object.keys(TOOLS[name].inputSchema), name).toContain("codesEntryId");
       }
     });
+  });
+});
+
+describe("companyFilingDeadlines", () => {
+  const FOUND = { companyNumber: "00000008", companyName: "EXAMPLE LIMITED", accountsNextDue: "2027-03-31", extra: "not answered" };
+  const ANSWERED = { companyNumber: "00000008", companyName: "EXAMPLE LIMITED", accountsNextDue: "2027-03-31" };
+
+  beforeEach(() => vi.stubEnv("DIYA_SUBMIT_BASE_URL", "https://submit.example.test"));
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("makes no HTTP call when the server gives the session its own lookup", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const companyDeadlines = vi.fn(async () => FOUND);
+    const hosted = { ...session, companyDeadlines };
+    expect(await companyFilingDeadlines(hosted, { companyNumber: " sc123456 " })).toEqual(ANSWERED);
+    expect(companyDeadlines).toHaveBeenCalledWith("SC123456");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("calls the public route from the stdio server", async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => FOUND }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await companyFilingDeadlines(session, { companyNumber: "00000008" })).toEqual(ANSWERED);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://submit.example.test/api/v1/public/company-deadlines?number=00000008");
   });
 });

@@ -461,7 +461,7 @@ export async function listVatReceipts(session, params = {}) {
   };
 }
 
-// The fields of the public deadlines lookup (companiesHousePublicDeadlinesGet.js) the tool answers.
+// The fields of the public deadlines lookup (companiesHousePublicDeadlines.js) the tool answers.
 const COMPANY_DEADLINE_FIELDS = [
   "companyNumber",
   "companyName",
@@ -478,7 +478,9 @@ const COMPANY_DEADLINE_FIELDS = [
 
 /**
  * company_filing_deadlines: one company's accounts and confirmation statement due dates from the
- * Companies House public register, through the lookup company-filing-deadlines.html uses.
+ * Companies House public register, through the lookup company-filing-deadlines.html uses. The hosted
+ * server makes that lookup itself, as session.companyDeadlines. The stdio server runs on the
+ * person's own machine, which has no Companies House key, so it calls the public route.
  * @param {Object} session
  * @param {{companyNumber: string}} params
  * @returns {Promise<Object>}
@@ -487,7 +489,9 @@ export async function companyFilingDeadlines(session, params = {}) {
   const companyNumber = String(requireField("company_filing_deadlines", params, "companyNumber"))
     .trim()
     .toUpperCase();
-  const found = await callSubmitApi(session, `/api/v1/public/company-deadlines?number=${encodeURIComponent(companyNumber)}`);
+  const found = session.companyDeadlines
+    ? await session.companyDeadlines(companyNumber)
+    : await callSubmitApi(session, `/api/v1/public/company-deadlines?number=${encodeURIComponent(companyNumber)}`);
   return Object.fromEntries(COMPANY_DEADLINE_FIELDS.filter((field) => found[field] !== undefined).map((field) => [field, found[field]]));
 }
 

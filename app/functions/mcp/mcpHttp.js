@@ -38,6 +38,7 @@ import {
   updateMcpSessionCloud,
   updateMcpSessionHmrcGrant,
 } from "../../data/dynamoDbMcpSessionRepository.js";
+import { lookUpCompanyDeadlines } from "../../services/companiesHousePublicDeadlines.js";
 import { getSourceConsent } from "../../data/dynamoDbSourceConsentRepository.js";
 import { handleMcpRequest } from "../../../mcp/lib/http.js";
 import { hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
@@ -67,6 +68,14 @@ const NO_CREDENTIALS = {
 };
 async function noClientHeaders() {
   throw new Error("No token: sign in first");
+}
+
+// company_filing_deadlines reads the register here, in the Lambda. A call to the public route would
+// count against the web ACL's limit for one address, which every hosted caller would share.
+async function companyDeadlines(companyNumber) {
+  const result = await lookUpCompanyDeadlines(companyNumber);
+  if (result.outcome !== "found") throw new Error(result.message);
+  return result.data;
 }
 
 let tokenVerifier = null;
@@ -337,6 +346,7 @@ export async function ingestHandler(event) {
   });
 
   if (stored) session.hmrcGrant = stored.hmrcGrant ?? null;
+  session.companyDeadlines = companyDeadlines;
   // connect_source and pull_source open the credential the caller connected on the settings page, and no other.
   session.sourceCredential = async (source) => (await getSourceConsent(hashedSub, source))?.credential ?? null;
 

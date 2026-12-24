@@ -125,6 +125,10 @@ public class McpStack extends Stack {
 
         String hmrcSandboxClientSecretArn();
 
+        String companiesHouseBaseUri();
+
+        String companiesHouseApiKeyArn();
+
         static ImmutableMcpStackProps.Builder builder() {
             return ImmutableMcpStackProps.builder();
         }
@@ -145,6 +149,11 @@ public class McpStack extends Stack {
                 this,
                 "ImportedMcpSessionsTable-%s".formatted(props.deploymentName()),
                 sharedNames.data.mcpSessionsTableName);
+
+        ITable securityStateTable = Table.fromTableName(
+                this,
+                "ImportedSecurityStateTable-%s".formatted(props.deploymentName()),
+                sharedNames.data.securityStateTableName);
 
         this.oauthBlobKeySecret = Secret.fromSecretCompleteArn(
                 this,
@@ -185,7 +194,15 @@ public class McpStack extends Stack {
                 .with("MCP_TOKEN_ISSUER", issuer)
                 .with("MCP_TOKEN_JWKS_URI", issuer + "/.well-known/jwks.json")
                 .with("MCP_TOKEN_CLIENT_ID", props.mcpUserPoolClientId())
-                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn());
+                .with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", this.oauthBlobKeySecret.getSecretArn())
+                .with("SECURITY_STATE_DYNAMODB_TABLE_NAME", securityStateTable.getTableName());
+        IntegrationCallAccess.addEnv(mcpHttpEnv, sharedNames.data.integrationCallsTableName, props.deploymentName());
+        if (StringUtils.isNotBlank(props.companiesHouseBaseUri())) {
+            mcpHttpEnv.with("COMPANIES_HOUSE_BASE_URI", props.companiesHouseBaseUri());
+        }
+        if (StringUtils.isNotBlank(props.companiesHouseApiKeyArn())) {
+            mcpHttpEnv.with("COMPANIES_HOUSE_API_KEY_ARN", props.companiesHouseApiKeyArn());
+        }
         var mcpHttpApiLambda = new ApiLambda(
                 this,
                 ApiLambdaProps.builder()
@@ -215,6 +232,20 @@ public class McpStack extends Stack {
         mcpSessionsTable.grantReadWriteData(this.mcpHttpLambda);
         this.oauthBlobKeySecret.grantRead(this.mcpHttpLambda);
         SubHashSaltHelper.grantSaltAccess(this.mcpHttpLambda, region, account, props.envName());
+        // company_filing_deadlines reads Companies House in this Lambda: it charges the counter of all
+        // public lookups, and reads and writes the stop a Companies House 429 sets.
+        securityStateTable.grant(this.mcpHttpLambda, "dynamodb:UpdateItem", "dynamodb:GetItem", "dynamodb:PutItem");
+        var companiesHouseApiKeyArn = props.companiesHouseApiKeyArn();
+        if (StringUtils.isNotBlank(companiesHouseApiKeyArn)) {
+            this.mcpHttpLambda.addToRolePolicy(PolicyStatement.Builder.create()
+                    .effect(Effect.ALLOW)
+                    .actions(List.of("secretsmanager:GetSecretValue"))
+                    .resources(List.of(
+                            companiesHouseApiKeyArn.endsWith("-*")
+                                    ? companiesHouseApiKeyArn
+                                    : companiesHouseApiKeyArn + "-*"))
+                    .build());
+        }
         infof("Created MCP HTTP Lambda %s", this.mcpHttpLambda.getNode().getId());
 
         // ============================================================================

@@ -27,15 +27,16 @@ vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
   putCachedValue: (...args) => mockPutCachedValue(...args),
 }));
 
+import { ingestHandler } from "@app/functions/companies-house/companiesHousePublicDeadlinesGet.js";
 import {
-  ingestHandler,
   deadlinesFromProfile,
+  resetFoundAnswers,
   COMPANIES_HOUSE_429_METRIC,
   ORIGIN_REQUEST_METRIC,
   PUBLIC_BUDGET_SPENT_METRIC,
   METRICS_NAMESPACE,
   FOUND_CACHE_SECONDS,
-} from "@app/functions/companies-house/companiesHousePublicDeadlinesGet.js";
+} from "@app/services/companiesHousePublicDeadlines.js";
 
 const PROFILE = {
   company_number: "00000008",
@@ -84,6 +85,7 @@ describe("companiesHousePublicDeadlinesGet ingestHandler", () => {
     );
     delete process.env.COMPANIES_HOUSE_API_KEY_ARN;
     vi.resetAllMocks();
+    resetFoundAnswers();
     mockFetch = setupFetchMock();
   });
 

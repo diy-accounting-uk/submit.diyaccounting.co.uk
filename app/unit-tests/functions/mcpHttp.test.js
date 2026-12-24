@@ -148,6 +148,31 @@ describe("mcpHttp ingestHandler", () => {
     expect(caller.source).toBe("github");
   });
 
+  it("gives the tools a company lookup that reads Companies House and never the public route", async () => {
+    mockCreateMcpSession.mockResolvedValue({ sessionId: "s-1", hashedSub: OWN_HASH(), client: "unknown", cloud: null });
+    vi.stubEnv("COMPANIES_HOUSE_BASE_URI", "https://companies-house.test.example");
+    vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-key");
+    const answer = (status, body) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(answer(200, { company_number: "00000008", company_name: "EXAMPLE LIMITED" }))
+      .mockResolvedValueOnce(answer(404, {}));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await ingestHandler(mcpEvent({ body: TOOLS_CALL }));
+      const { session } = mockHandleMcpRequest.mock.calls[0][1];
+      expect(await session.companyDeadlines("00000008")).toMatchObject({ companyNumber: "00000008", companyName: "EXAMPLE LIMITED" });
+      await expect(session.companyDeadlines("00000009")).rejects.toThrow("No company with that number");
+      expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+        "https://companies-house.test.example/company/00000008",
+        "https://companies-house.test.example/company/00000009",
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("carries no caller of an earlier request into the next one", async () => {
     mockVerify.mockResolvedValueOnce({
       sub: USER_SUB,

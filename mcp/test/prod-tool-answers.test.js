@@ -596,7 +596,6 @@ describe("the tools prod's hosted connector serves", () => {
       }
       if (path === `/api/v1/hmrc/receipt/${encodeURIComponent(RECEIPT_NAME)}`) return answer(STORED_VAT_RECEIPT);
       if (path === `/api/v1/hmrc/receipt/${encodeURIComponent(ACCOUNTS_RECEIPT_NAME)}`) return answer(storedAccountsReceipt());
-      if (path === "/api/v1/public/company-deadlines") return answer(PUBLIC_DEADLINES);
       if (path === `/api/v1/books/${BOOK_ID}/versions/latest/link`) {
         return answer({
           url: `https://submit.diyaccounting.co.uk/api/v1/book-links/v1.a.b.c`,
@@ -609,7 +608,9 @@ describe("the tools prod's hosted connector serves", () => {
       return { ok: false, status: 404, json: async () => ({ message: `no route ${path}` }) };
     });
 
-    const server = createServer(createSession({ credentials }), { toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES });
+    const session = createSession({ credentials });
+    session.companyDeadlines = async () => PUBLIC_DEADLINES;
+    const server = createServer(session, { toolNames: hostedToolNames("prod"), overrides: HOSTED_OVERRIDES });
     client = new Client({ name: "prod-tool-answers-test", version: "1.0.0" });
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
