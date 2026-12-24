@@ -503,7 +503,7 @@ window.WELSH_TEXT = {
   "ch.accounts.confirm-477": "Cadarnhewch fod gan y cwmni hawl i eithriad rhag archwiliad o dan adran 477",
   "ch.accounts.confirm-directors": "Cadarnhewch fod y cyfarwyddwyr yn cydnabod eu cyfrifoldebau",
   "ch.accounts.confirm-members": "Cadarnhewch nad yw’r aelodau wedi ei gwneud yn ofynnol i’r cwmni gael archwiliad",
-  "ch.accounts.draft-back": "Mae’r ffurflen fel y gadawsoch hi. Gwiriwch hi, yna ffeiliwch hi.",
+  "ch.accounts.draft-back": "Mae eich atebion yn ôl yn y ffurflen. Gwiriwch nhw a thiciwch y datganiadau eto, yna ffeiliwch.",
   "ch.accounts.enter-auth-code": "Rhowch god dilysu’r cwmni o 6 i 8 nod",
   "ch.accounts.enter-presenter-code": "Rhowch eich cod dilysu cyflwynydd",
   "ch.accounts.enter-presenter-id": "Rhowch eich ID cyflwynydd",
@@ -551,6 +551,8 @@ window.WELSH_TEXT = {
   "ch.accounts.result-net-assets": "Asedau net",
   "ch.accounts.result-profit": "Elw am y flwyddyn",
   "ch.accounts.result-turnover": "Trosiant",
+  "ch.accounts.statements-again":
+    "Ticiwch bob datganiad eto. Rydych yn eu gwneud ar gyfer y ffeiliad hwn, felly nid ydynt yn dod yn ôl gyda’ch atebion eraill.",
   "ch.accounts.status-line": "Statws: {status}. Rhif cyflwyno {number}.",
   "ch.accounts.unknown-error": "gwall anhysbys",
   "ch.address.country": "Gwlad",
@@ -757,6 +759,8 @@ window.WELSH_TEXT = {
   "ch.books-filled-ct-figures":
     "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}. Dim ond y cyfrif elw a cholled sydd yn y ffeil: llenwch y fantolen a gweddill y cyfrifon, yna ewch i’r rhagolwg.",
   "ch.books-filled-micro": "Llenwyd {fields} o {file} ar gyfer y cyfnod {start} hyd at {end}.",
+  "ch.books-larger-company":
+    "Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen.",
   "ch.books.add-capital": "Ychwanegu’r cyfranddalwyr a’r cyfalaf",
   "ch.books.auth-code": "Cod dilysu’r cwmni (dewisol)",
   "ch.books.auth-code-hint":
@@ -1444,7 +1448,7 @@ window.WELSH_TEXT = {
   "ch.ct.where-sending": "I ble rydych yn anfon y cyfrifon hyn?",
   "ch.ct.which-accounts": "Pa gyfrifon y mae’r cwmni yn eu paratoi?",
   "ch.ct.which-accounts-hint":
-    "Mae micro-endid yn bodloni dau o’r rhain: trosiant hyd at £1 miliwn, cyfanswm mantolen hyd at £500,000, a 10 o weithwyr neu lai. Mae’r llenwi o’ch cofnodion yn dewis hyn i chi.",
+    "Mae micro-endid yn bodloni dau o’r rhain: trosiant hyd at £1 miliwn, cyfanswm mantolen (yr holl asedau) hyd at £500,000, a 10 o weithwyr neu lai. Ar gyfer blwyddyn sy’n dechrau cyn 6 Ebrill 2025, y ddau gyntaf yw £632,000 a £316,000. Mae’r llenwi o’ch cofnodion yn dewis hyn i chi.",
   "ch.ct.which-copy": "Pa gopi sy’n mynd i Dŷ’r Cwmnïau?",
   "ch.ct.which-copy-hint":
     "Mae Tŷ’r Cwmnïau yn cyhoeddi’r hyn y mae’n ei gael. Mae cyfrifon wedi’u ffiledu (filleted) yn gadael y cyfrif elw a cholled ac adroddiad y cyfarwyddwyr allan o’r copi cyhoeddus. Mae CThEF yn cael y cyfrifon llawn y naill ffordd neu’r llall.",
@@ -5383,7 +5387,8 @@ window.WELSH_TEXT = {
     "Ni all y ffurflen hon ddarllen y llyfr DIYA-GL yn {file}. Efallai ei fod yn dod o fersiwn mwy newydd o DIYA-GL. Ni lenwyd dim. Llwythwch y dudalen hon eto, neu agorwch y llyfr yn DIYA-GL a’i anfon eto.",
   "widget.books-nothing-filled": "Ni lenwyd dim.",
   "widget.books-other-period": "Mae {file} ar gyfer y cyfnod {from} i {to}; mae’r cyfrifon sy’n cael eu diwygio ar gyfer {start} i {end}.",
-  "widget.books-over-micro": "Mae’r cwmni dros y terfynau ar gyfer micro-endid, felly cyfrifon cwmni bach yw’r rhain.",
+  "widget.books-over-micro":
+    "Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly cyfrifon cwmni bach yw’r rhain.",
   "widget.books-prior-entered": "Mae blwyddyn flaenorol y llyfr yn dal y ffigurau a gofnodwyd ar ei chyfer.",
   "widget.books-prior-filed": "Blwyddyn flaenorol y llyfr yw ei gopi o’r cyfrifon a ffeiliwyd yn Nhŷ’r Cwmnïau.",
   "widget.books-prior-none": "Nid yw {file} yn rhoi blwyddyn flaenorol, felly mae’r flwyddyn flaenorol ar y ffurflen yn aros fel yr oedd.",

@@ -223,7 +223,13 @@ async function handleCompanySubmit(event) {
     const draft = keptDraft();
     if (draft?.companyNumber === company.companyNumber) {
       restoreDraft(draft);
-      showStatus(window.siteText("ch.accounts.draft-back", "The form is as you left it. Check it, then file it."), "info");
+      showStatus(
+        window.siteText(
+          "ch.accounts.draft-back",
+          "Your answers are back in the form. Check them and tick the statements again, then file.",
+        ),
+        "info",
+      );
       return;
     }
     dropDraft();

@@ -56,6 +56,11 @@ const overTheLimits = (document) => {
   document.lines.push({ ...sale, entryNumber: "TXN-9999", documentReference: "INV-9999", amount: 2000000, taxCode: "Z", taxRate: 0 });
 };
 
+const saleOf = (amount) => (document) => {
+  overTheLimits(document);
+  document.lines.at(-1).amount = amount;
+};
+
 const noActivity = (document) => {
   document.lines = [];
   for (const part of ["employees", "stock", "debtors", "creditors", "fixedAssets", "openingBalances"]) delete document.book[part];
@@ -226,6 +231,37 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
   });
 
+  for (const [language, form, prefix] of [
+    ["en", MICRO, ""],
+    ["en", SMALL, ""],
+    ["cy", MICRO, "/cy"],
+  ]) {
+    test(`${prefix}${form} refuses a company over the small company limits before the lookup, and as a file (${language})`, async ({
+      page,
+    }) => {
+      const words =
+        language === "cy"
+          ? `Mae’r cwmni yn ${FILE_NAME} dros y terfynau ar gyfer cwmni bach`
+          : `The company in ${FILE_NAME} is over the small company limits, and Submit files the accounts of micro-entities and small companies only. Nothing filled.`;
+      await serveAccount(page, { language });
+      const document = bookDocument(saleOf(20_000_000));
+      await page.goto(linkTo(form, { document }).replace(form, prefix + form));
+      await expect(page.locator("#handoffArrival")).toContainText(words, { timeout: 60_000 });
+      await expect(page).toHaveURL(SITE_ORIGIN + prefix + form);
+      await expect(page.locator("#companyView")).toBeVisible();
+
+      await page.locator("#companyNumber").fill(COMPANY_NUMBER);
+      await page.locator("#companyLookupBtn").click();
+      await page.locator("#booksImportFile").setInputFiles({
+        name: FILE_NAME,
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(document)),
+      });
+      await expect(page.locator("#booksImportStatus")).toContainText(words, { timeout: 60_000 });
+      await expect(page.locator("#periodEnd")).toHaveValue("");
+    });
+  }
+
   test("a company over the micro-entity limits goes on to the small company form with the book", async ({ page }) => {
     await serveAccount(page);
     await page.goto(linkTo(MICRO, { document: bookDocument(overTheLimits) }));
@@ -233,7 +269,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
     await filled(page);
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "The company is over the micro-entity limits, so these are small company accounts.",
+      "The company is over the micro-entity limits this year, or was last year, so these are small company accounts.",
     );
     await expect(page.locator("#currentTurnover")).toHaveValue("2112500");
   });
@@ -279,6 +315,18 @@ test.describe("a book too long for an address, named by its id", () => {
       { bookId: BOOK_ID, book: document, receivedAt },
     );
   }
+
+  test("comes from the account when the page's own services load last", async ({ page }) => {
+    const document = bookDocument();
+    await serveAccount(page, { accountBook: { zipBase64: await zipBase64Of(document), metadata: { updatedAt: at(20) } } });
+    await page.route("**/lib/services/api-client.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await route.fallback();
+    });
+    await page.goto(linkTo(MICRO));
+    await filled(page);
+    await expect(page.locator("#currentFixedAssets")).toHaveValue("10800");
+  });
 
   test("comes from the account", async ({ page }) => {
     const document = bookDocument();
@@ -368,7 +416,8 @@ test.describe("the way to a bundle and back", () => {
         .evaluate((box) => {
           box.value = "A new lathe";
         });
-      const left = await answers(page);
+      await page.locator("#statementMembersNotRequiredAudit").check();
+      const left = { ...(await answers(page)), statementMembersNotRequiredAudit: false };
 
       await seeBundles(page).click();
       await expect(page).toHaveURL(`${SITE_ORIGIN}/bundles.html?next=${encodeURIComponent(form)}`);
@@ -384,10 +433,17 @@ test.describe("the way to a bundle and back", () => {
       await page.locator("#continueToFormLink").click();
 
       await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
-      await expect(page.locator("#statusMessagesContainer")).toContainText("The form is as you left it. Check it, then file it.");
+      await expect(page.locator("#statusMessagesContainer")).toContainText(
+        "Your answers are back in the form. Check them and tick the statements again, then file.",
+      );
       const back = await answers(page);
       expect(Object.values(back)).toEqual(Object.values(left));
       expect(back.currentFixedAssets).toBe("10,801");
+      const again = "Tick each statement again. You make them for this filing, so they do not come back with your other answers.";
+      await expect(page.locator("#statementsAgain")).toHaveText(again);
+      await expect(page.locator("#statementMembersNotRequiredAudit")).toHaveAccessibleDescription(again);
+      await page.evaluate(() => document.getElementById("changeCompanyLink").click());
+      await expect(page.locator("#statementsAgain")).toHaveCount(0);
       expect(await page.evaluate(() => sessionStorage.getItem("bundleTripForm"))).toBeNull();
       const carried = new URL(link).hash.slice(0, 200);
       expect(requests.filter((request) => request.includes("bookDeflated") || request.includes(carried.slice(7)))).toEqual([]);
@@ -429,11 +485,11 @@ test.describe("the way to a bundle and back", () => {
           await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
           await serveAccount(page, { held: [], language });
           const prefix = language === "cy" ? "/cy" : "";
-          const look = async (name) => {
+          const look = async (name, at) => {
             await declineConsent(page);
             expect(await axeViolations(page)).toEqual([]);
             expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-            await page.evaluate(() => window.scrollTo(0, 0));
+            await page.evaluate((id) => (id ? document.getElementById(id).scrollIntoView({ block: "center" }) : window.scrollTo(0, 0)), at);
             await page.screenshot({ path: `${SCREENSHOT_DIR}/${name}-${language}-${width}-${scheme}.png` });
           };
           await page.goto(linkTo(MICRO, { document: bookDocument() }).replace(MICRO, prefix + MICRO));
@@ -442,6 +498,14 @@ test.describe("the way to a bundle and back", () => {
           await page.locator("#handoffArrivalBundles").click();
           await expect(page.locator("#nextFormNeeds")).toBeVisible();
           await look("bundles");
+          await page.goto(SITE_ORIGIN + prefix + MICRO);
+          await expect(page.locator("#statementsAgain")).toBeVisible({ timeout: 60_000 });
+          await look("statements", "statementsAgain");
+          await page.goto("about:blank");
+          await page.goto(linkTo(MICRO, { document: bookDocument(saleOf(20_000_000)) }).replace(MICRO, prefix + MICRO));
+          await expect(page.locator("#handoffArrival")).toBeVisible({ timeout: 60_000 });
+          await expect(page.locator("#handoffArrival .handoff-arrival-next")).toBeVisible();
+          await look("larger");
         });
       }
     }

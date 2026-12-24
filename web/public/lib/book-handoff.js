@@ -6,10 +6,9 @@
 // book, or, when the book is too long for an address, its id: the book is then the newest copy among the
 // ones this browser keeps (lib/book-store.js and the DIYA-GL pages' own store) and the one in the account.
 // Every book is read by the bundle's own reader, which refuses a format that it does not know, before a
-// figure is made from it. It also says which accounts form the company's size takes.
+// figure is made from it.
 
 import { readBook } from "./book-store.js";
-import { qualifiesAsMicroEntity } from "./ct600-fields.js";
 import { inflatedJson } from "./diya-gl-link.js";
 
 const DIYA_GL_STORE_SCRIPT = "/accounting/autosave.js";
@@ -131,22 +130,4 @@ export async function bookOfHandoff(bundle, { carried, sourceFileName }) {
     console.warn("The DIYA-GL book of a link could not be read:", error.message);
     throw notRead(sourceFileName);
   }
-}
-
-/**
- * The accounts form that a company book takes, from the size its own accounts give.
- * @param {object} bundle - the books bundle
- * @param {{book: object, lines: object[]}} source
- * @returns {Promise<"micro-entity-accounts"|"small-company-accounts">}
- */
-export async function accountsFormOf(bundle, { book, lines }) {
-  const { profitAndLoss, balanceSheet, averageNumberOfEmployees } = await bundle.microEntityAccountsFromBook(book, lines);
-  // The balance sheet total is every asset: a micro-entity's sheet shows these two headings apart from the others.
-  const { fixedAssets, currentAssets, calledUpShareCapitalNotPaid = 0, prepaymentsAccruedIncome = 0 } = balanceSheet.currentYear;
-  const fits = qualifiesAsMicroEntity({
-    turnover: profitAndLoss.turnover,
-    balanceSheetTotal: fixedAssets + currentAssets + calledUpShareCapitalNotPaid + prepaymentsAccruedIncome,
-    employees: averageNumberOfEmployees ?? 0,
-  });
-  return fits ? "micro-entity-accounts" : "small-company-accounts";
 }

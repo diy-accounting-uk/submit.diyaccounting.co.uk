@@ -14811,8 +14811,8 @@ hash = "7be29c4a7e17"
 cy = '''Pa gyfrifon y mae’r cwmni yn eu paratoi?'''
 
 [strings."ch.ct.which-accounts-hint"]
-hash = "981a805eed58"
-cy = '''Mae micro-endid yn bodloni dau o’r rhain: trosiant hyd at £1 miliwn, cyfanswm mantolen hyd at £500,000, a 10 o weithwyr neu lai. Mae’r llenwi o’ch cofnodion yn dewis hyn i chi.'''
+hash = "30cd6676c39d"
+cy = '''Mae micro-endid yn bodloni dau o’r rhain: trosiant hyd at £1 miliwn, cyfanswm mantolen (yr holl asedau) hyd at £500,000, a 10 o weithwyr neu lai. Ar gyfer blwyddyn sy’n dechrau cyn 6 Ebrill 2025, y ddau gyntaf yw £632,000 a £316,000. Mae’r llenwi o’ch cofnodion yn dewis hyn i chi.'''
 
 [strings."ch.ct.accounts-intro"]
 hash = "db5d7a167dda"
@@ -38108,8 +38108,8 @@ hash = "6cea7127d36a"
 cy = '''Mae angen un o’r bwndeli hyn ar “{form}”: {bundles}. Mynnwch un isod, a bydd y ffordd yn ôl i’ch ffurflen yn ymddangos yma.'''
 
 [strings."ch.accounts.draft-back"]
-hash = "038767b14e79"
-cy = '''Mae’r ffurflen fel y gadawsoch hi. Gwiriwch hi, yna ffeiliwch hi.'''
+hash = "d57c3fe55d4a"
+cy = '''Mae eich atebion yn ôl yn y ffurflen. Gwiriwch nhw a thiciwch y datganiadau eto, yna ffeiliwch.'''
 
 [strings."widget.books-link-not-read"]
 hash = "9d912a58f929"
@@ -38124,8 +38124,8 @@ hash = "b8ed85370bc7"
 cy = '''Nid yw’r llyfr yn dangos unrhyw drosiant, unrhyw gostau nac unrhyw newid yn y cronfeydd wrth gefn, felly mae’r blwch segur wedi’i dicio: cadarnhewch fod y cwmni’n segur, yna dewiswch ei hanes masnachu, y dosbarth cyfranddaliadau a’r gwerth enwol.'''
 
 [strings."widget.books-over-micro"]
-hash = "e29ec9a694b3"
-cy = '''Mae’r cwmni dros y terfynau ar gyfer micro-endid, felly cyfrifon cwmni bach yw’r rhain.'''
+hash = "8493d6a222d2"
+cy = '''Mae’r cwmni dros y terfynau ar gyfer micro-endid eleni, neu roedd drostynt y llynedd, felly cyfrifon cwmni bach yw’r rhain.'''
 
 [strings."widget.arrival-accounts"]
 hash = "5af5ce06496c"
@@ -38716,3 +38716,11 @@ cy = '''Agor y llyfr DIYA-GL (yn Saesneg)'''
 [strings."accounting.try-again"]
 hash = "d8b8392e2c54"
 cy = '''Rhoi cynnig arall arni'''
+
+[strings."ch.accounts.statements-again"]
+hash = "e04a961ffe6d"
+cy = '''Ticiwch bob datganiad eto. Rydych yn eu gwneud ar gyfer y ffeiliad hwn, felly nid ydynt yn dod yn ôl gyda’ch atebion eraill.'''
+
+[strings."ch.books-larger-company"]
+hash = "3b5c1b0465d8"
+cy = '''Mae’r cwmni yn {file} dros y terfynau ar gyfer cwmni bach, ac mae Submit yn ffeilio cyfrifon micro-endidau a chwmnïau bach yn unig. Ni lenwyd dim. Yn y flwyddyn gyntaf dros y terfynau, mae cwmni a oedd yn fach y llynedd yn dal yn fach: os yw eich cwmni chi felly, teipiwch ei ffigurau yn y ffurflen.'''

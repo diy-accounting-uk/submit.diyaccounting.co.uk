@@ -11,6 +11,7 @@
 import { accountingPeriodDates, longDateText } from "./long-period.js";
 import { dateOfIncorporationFor } from "./first-accounts.js";
 import { foldBalanceSheetHeadings } from "./balance-sheet-headings.js";
+import { sizeOfBookCompany } from "./company-size.js";
 
 // page-chrome.js gives the text in the chosen language; without it (under Node, or a test that stubs
 // the chrome) the English stands.
@@ -1482,7 +1483,7 @@ export const ACCOUNTS_REGIME_QUESTION = {
   label: siteText("ch.ct.which-accounts", "Which accounts does the company prepare?"),
   hint: siteText(
     "ch.ct.which-accounts-hint",
-    "A micro-entity meets two of these: turnover up to £1 million, a balance sheet total up to £500,000, and 10 employees or fewer. The fill from your records picks this for you.",
+    "A micro-entity meets two of these: turnover up to £1 million, a balance sheet total (all the assets) up to £500,000, and 10 employees or fewer. For a year that starts before 6 April 2025 the first two are £632,000 and £316,000. The fill from your records picks this for you.",
   ),
   reference: "CA 381; CA 384A",
   termSources: [companiesActSection(381), companiesActSection("384A")],
@@ -1495,15 +1496,6 @@ export function regimeOf(values) {
 /** The four statements the accounts carry for the regime the form holds. */
 export function statementFieldsFor(values) {
   return regimeOf(values) === "micro" ? [...STATEMENT_FIELDS.slice(0, 3), MICRO_STATEMENT_FIELD] : STATEMENT_FIELDS;
-}
-
-// A company is a micro-entity when it meets two of the three limits (Companies Act 2006 s384A, the
-// limits for financial years starting on or after 6 April 2025).
-const MICRO_LIMITS = { turnover: 1_000_000, balanceSheetTotal: 500_000, employees: 10 };
-
-export function qualifiesAsMicroEntity({ turnover, balanceSheetTotal, employees }) {
-  const met = [turnover <= MICRO_LIMITS.turnover, balanceSheetTotal <= MICRO_LIMITS.balanceSheetTotal, employees <= MICRO_LIMITS.employees];
-  return met.filter(Boolean).length >= 2;
 }
 
 // The micro-entity accounts. Ids are `microCurrent<Field>` and `microPrior<Field>`. Profit before tax,
@@ -3451,13 +3443,7 @@ function microEntries(figures, accounts, microAccounts) {
     const sheet = microAccounts.balanceSheet?.[key];
     if (sheet) for (const { id: field } of MICRO_BALANCE_SHEET_FIELDS) entries.push([microId(year, field), text(sheet[field])]);
   }
-  const current = microAccounts.balanceSheet?.currentYear ?? {};
-  const micro = qualifiesAsMicroEntity({
-    turnover: ct600ProfitAndLossFromSmall(accounts.profitAndLoss.currentYear).turnover,
-    balanceSheetTotal: (current.fixedAssets ?? 0) + (current.currentAssets ?? 0),
-    employees: microAccounts.averageNumberOfEmployees ?? accounts.averageNumberOfEmployees ?? 0,
-  });
-  entries.push([micro ? "regimeMicro" : "regimeSmall", true]);
+  entries.push([sizeOfBookCompany(microAccounts) === "micro" ? "regimeMicro" : "regimeSmall", true]);
   return entries;
 }
 

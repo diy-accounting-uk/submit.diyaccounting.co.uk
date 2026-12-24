@@ -53,6 +53,8 @@ async function initNextForm() {
   __nextFormRules = await import("/lib/next-form.js");
   __nextForm = __nextFormRules.formPathFrom(nextFromAddress, __catalogueData);
   if (!__nextForm) return;
+  // The quarter's totals fill the VAT form only.
+  if (totalsHelp && /\/hmrc\/vat\/submitVat\.html$/.test(__nextForm)) totalsHelp.open = true;
   // The pass form sends the reader to the pass page, which reads next too.
   document.getElementById("passEntryForm")?.append(domEl("input", { type: "hidden", name: "next", value: __nextForm }));
   if (__nextFormRules.isBookList(__nextForm) && checkoutAnswer === "success") {

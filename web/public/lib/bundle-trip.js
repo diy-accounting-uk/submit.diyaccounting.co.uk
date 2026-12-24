@@ -51,6 +51,10 @@ function answersOf(form) {
 // Where a prior-year figure came from, and the figure that came: the form tells a typed figure from a filled one by them.
 const PRIOR_YEAR_MARKS = ["priorYearSource", "priorYearFigure"];
 
+// The statements that the person makes to Companies House. Each is made for the filing that it goes with, so a form
+// that comes back asks for them again.
+const isStatement = (control) => control.id.startsWith("statement");
+
 const isChoice = (control) => control.type === "checkbox" || control.type === "radio";
 
 const rowCounts = () =>
@@ -119,6 +123,29 @@ export function resumeDraft(lookUp) {
   else document.addEventListener("submit-ready", lookUp, { once: true });
 }
 
+// page-chrome.js gives the text in the reader's language; without it the English stands.
+const siteText = (id, english) => (globalThis.siteText ? globalThis.siteText(id, english) : english);
+
+// Says above the statements why they are to be ticked again, and with each of them for a screen reader.
+function askForStatementsAgain(form) {
+  const statements = Array.from(form.elements).filter((control) => control.type === "checkbox" && isStatement(control));
+  const note = Object.assign(document.createElement("p"), {
+    id: "statementsAgain",
+    className: "hint statements-again",
+    textContent: siteText(
+      "ch.accounts.statements-again",
+      "Tick each statement again. You make them for this filing, so they do not come back with your other answers.",
+    ),
+  });
+  statements[0].closest(".form-group").before(note);
+  for (const statement of statements) statement.setAttribute("aria-describedby", note.id);
+  const forget = () => {
+    note.remove();
+    for (const statement of statements) statement.removeAttribute("aria-describedby");
+  };
+  form.addEventListener("reset", forget, { once: true });
+}
+
 function addKeptRows(counts) {
   ROW_LISTS.forEach(({ lists, rows, add }, kind) => {
     document.querySelectorAll(lists).forEach((list, place) => {
@@ -129,14 +156,14 @@ function addKeptRows(counts) {
 }
 
 /**
- * Puts a kept draft back in the form and drops it. The choices go first, because each opens or closes a part of the form.
+ * Puts a kept draft back in the form, but for the statements, and drops it. The choices go first, because each opens or closes a part of the form.
  * @param {{rows: number[][], answers: Array}} draft
  */
 export function restoreDraft(draft) {
   const form = formOf();
   addKeptRows(draft.rows);
   const kept = new Map(draft.answers.map(([name, value, ...marks]) => [name, { value, marks }]));
-  const controls = answersOf(form).filter(({ name }) => kept.has(name));
+  const controls = answersOf(form).filter(({ name, control }) => kept.has(name) && !isStatement(control));
   for (const { name, control } of controls) {
     const { value } = kept.get(name);
     if (!isChoice(control) || control.checked === value) continue;
@@ -153,5 +180,6 @@ export function restoreDraft(draft) {
       else control.dataset[mark] = marks[index];
     });
   }
+  askForStatementsAgain(form);
   dropDraft();
 }

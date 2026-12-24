@@ -95,11 +95,18 @@
   // The heading fold the small company form's fill needs, loaded with the bundle: a fill always reads
   // accounts the bundle mapped, so it is there by the time one runs.
   let foldBalanceSheetHeadings = null;
+  // The size rule of the Companies Act (lib/company-size.js), loaded with the bundle for the same reason.
+  let companySizes = null;
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = Promise.all([import("../lib/books-bundle.js"), import("../lib/balance-sheet-headings.js")])
-        .then(([bundle, headings]) => {
+      bundlePromise = Promise.all([
+        import("../lib/books-bundle.js"),
+        import("../lib/balance-sheet-headings.js"),
+        import("../lib/company-size.js"),
+      ])
+        .then(([bundle, headings, sizes]) => {
+          companySizes = sizes;
           foldBalanceSheetHeadings = headings.foldBalanceSheetHeadings;
           return bundle;
         })
@@ -542,6 +549,18 @@
     "capitalAndReserves",
   ];
 
+  // Submit files the accounts of a micro-entity or a small company, so a book of a larger company fills nothing.
+  function refuseLargerCompany(size, fileName) {
+    if (size !== "larger") return;
+    throw new Refusal(
+      siteText(
+        "ch.books-larger-company",
+        "The company in {file} is over the small company limits, and Submit files the accounts of micro-entities and small companies only. Nothing filled. In the first year over the limits a company that was small last year is still small: if yours is, type its figures in the form.",
+        { file: fileName },
+      ),
+    );
+  }
+
   function showsNoActivity(accounts) {
     const { turnover, costs, profit } = accounts.profitAndLoss;
     const { currentYear, priorYear } = accounts.balanceSheet;
@@ -771,6 +790,7 @@
     } catch (error) {
       throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
     }
+    refuseLargerCompany(companySizes.sizeOfBookCompany(accounts), fileName);
     return applyMicroEntityAccounts(accounts, fileName);
   }
 
@@ -987,11 +1007,14 @@
   async function fillSmallCompanyAccounts({ bundle, source, fileName }) {
     if (source.ixbrl) return fillSmallCompanyAccountsFromIxbrl({ bundle, source, fileName });
     let accounts;
+    let microAccounts;
     try {
       accounts = await bundle.smallCompanyAccountsFromBook(source.book, source.lines);
+      microAccounts = await bundle.microEntityAccountsFromBook(source.book, source.lines);
     } catch (error) {
       throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
     }
+    refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName);
     return applySmallCompanyAccounts(accounts, fileName);
   }
 
@@ -1132,7 +1155,8 @@
   }
 
   // The forms that name a company: figures sent to one fill once the company is looked up.
-  const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
+  const ACCOUNTS_KINDS = new Set(["micro-entity-accounts", "small-company-accounts"]);
+  const COMPANY_KINDS = new Set(["ct600", ...ACCOUNTS_KINDS]);
 
   // Only a test account's synthetic mode files from a sample DIYA-GL book. A page without
   // developer-mode.js has no account to ask, so it is not in synthetic mode.
@@ -1189,12 +1213,18 @@
     },
     "micro-entity-accounts": {
       fill: fillMicroEntityAccounts,
-      applyHandoff: (handoff) => applyMicroEntityAccounts(handoff.figures, handoff.sourceFileName),
+      applyHandoff: async ({ figures, sourceFileName }) => {
+        refuseLargerCompany((await import("../lib/company-size.js")).sizeOfBookCompany(figures), sourceFileName);
+        return applyMicroEntityAccounts(figures, sourceFileName);
+      },
       watched: [],
     },
     "small-company-accounts": {
       fill: fillSmallCompanyAccounts,
-      applyHandoff: (handoff) => applySmallCompanyAccounts(handoff.figures, handoff.sourceFileName),
+      applyHandoff: async ({ figures, sourceFileName }) => {
+        refuseLargerCompany((await import("../lib/company-size.js")).sizeOfSmallAccounts(figures), sourceFileName);
+        return applySmallCompanyAccounts(figures, sourceFileName);
+      },
       watched: [],
     },
   };
@@ -1493,7 +1523,7 @@
 
     const formHasCompany = () => Boolean((document.getElementById("formCompanyNumber")?.textContent || "").trim());
 
-    // Waits for the page's own services, which the company lookup calls.
+    // Waits for the page's own services, which the account's copy of a book and the company lookup need.
     function pageReady() {
       if (window.__submitReady__) return Promise.resolve();
       return new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
@@ -1506,20 +1536,21 @@
       throw new Refusal(new HandoffProblem("the book is for another period than the link names", "other-period").personText);
     }
 
-    // The micro-entity form does not take the accounts of a company over its limits: the link goes on to the small
-    // company form, with the book.
-    async function goesToSmallCompanyForm(reader, bundle, source) {
-      if (kind !== "micro-entity-accounts") return false;
-      let form;
+    // Before the lookup and before anything fills: a larger company's book is refused, and the book of a company over the
+    // micro-entity limits goes on to the small company form.
+    async function goesToSmallCompanyForm(bundle, { book, lines }, fileName) {
+      if (!ACCOUNTS_KINDS.has(kind)) return false;
+      let size;
       try {
-        form = await reader.accountsFormOf(bundle, source);
+        size = companySizes.sizeOfBookCompany(await bundle.microEntityAccountsFromBook(book, lines));
       } catch (error) {
         throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
       }
-      if (form === kind) return false;
+      refuseLargerCompany(size, fileName);
+      if (kind === "small-company-accounts" || size === "micro") return false;
       const { HANDOFF_KEY } = window.handoffArrival;
       const { text } = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
-      const sentOn = { text: JSON.stringify({ ...JSON.parse(text), kind: form }), sentOn: true };
+      const sentOn = { text: JSON.stringify({ ...JSON.parse(text), kind: "small-company-accounts" }), sentOn: true };
       sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(sentOn));
       window.location.replace("fileSmallCompanyAccounts.html");
       return true;
@@ -1541,13 +1572,13 @@
     // Answers whether the page is to look up the book's company, after which this runs again and fills the form.
     async function fillFromLinkedBook(handoff, { sentOn }) {
       const fileName = handoff.sourceFileName;
-      const [bundle, reader] = await Promise.all([loadBundle(), import("../lib/book-handoff.js")]);
+      const [bundle, reader] = await Promise.all([loadBundle(), import("../lib/book-handoff.js"), pageReady()]);
       linkedBook ??= await reader.bookOfHandoff(bundle, handoff).catch((error) => {
         throw error instanceof reader.BookNotUsed ? new Refusal(error.message) : error;
       });
       stopIfReplaced();
       refuseOtherPeriodThanLink(handoff.period, linkedBook.book);
-      if (await goesToSmallCompanyForm(reader, bundle, linkedBook)) return false;
+      if (await goesToSmallCompanyForm(bundle, linkedBook, fileName)) return false;
       if (!formHasCompany()) {
         const isBookCompany = offerBookCompany(linkedBook.book);
         say(
@@ -1559,7 +1590,7 @@
       const status = await fillFromLoaded();
       say(
         sentOn
-          ? `${siteText("widget.books-over-micro", "The company is over the micro-entity limits, so these are small company accounts.")} ${status}`
+          ? `${siteText("widget.books-over-micro", "The company is over the micro-entity limits this year, or was last year, so these are small company accounts.")} ${status}`
           : status,
       );
       sessionStorage.removeItem(window.handoffArrival.HANDOFF_KEY);
@@ -1591,9 +1622,7 @@
       } finally {
         readingLink = false;
       }
-      if (!looksUp) return;
-      await pageReady();
-      if (!formHasCompany()) options.lookUpCompany();
+      if (looksUp && !formHasCompany()) options.lookUpCompany();
     }
 
     // Figures a DIYA-GL page or an assistant's link sent: kept through sign-in in sessionStorage,
