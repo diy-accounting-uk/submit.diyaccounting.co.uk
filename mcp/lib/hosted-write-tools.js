@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 
 import { z } from "zod";
 
+import { settleLineSide } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-edits.js";
 import { recordChange } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-history.js";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { TOOLS as DIYA_GL_TOOLS } from "@diy-accounting-uk/diya-gl/dist/app/lib/mcp/diya-gl-tools.js";
@@ -122,17 +123,23 @@ function versionList(metadata) {
 
 // Applies named edits through the published edit_lines handler, saves the result as the book's next
 // version under the tool's name, and answers the summary, the version and the figures that moved. further, when
-// given, takes the edited book and lines before the save, and refuses them or answers a further change of them.
+// given, takes the edited book and lines before the save, and refuses them or answers a further change of them, with the
+// figures that moved when the change moves any.
 export async function applyEdits(session, tool, edits, further) {
   const { bookId, clientId } = requireCloudBook(session);
   const start = { book: session.book, lines: session.lines };
   const edited =
     edits.length > 0 ? DIYA_GL_TOOLS.edit_lines.handler({ book: null, lines: null }, { edits, ...start }) : { ...start, movedFigures: [] };
-  const { book, lines } = further ? further(edited) : edited;
+  const changed = further ? further(edited) : edited;
+  const { book, lines } = changed;
   const candidate = candidateSession(session, book, lines);
   const saved = await saveCandidate(candidate, { bookId, clientId, change: { tool, editCount: Math.max(edits.length, 1) } });
   adopt(session, candidate);
-  return { ...(await summaryOf(session, saved.version)), previousVersion: saved.version - 1, movedFigures: edited.movedFigures };
+  return {
+    ...(await summaryOf(session, saved.version)),
+    previousVersion: saved.version - 1,
+    movedFigures: changed.movedFigures ?? edited.movedFigures,
+  };
 }
 
 // A field of the line format as a typed input, described in the format's own words.
@@ -265,20 +272,37 @@ const LINE_CHANGES = [
   { field: "documentReference", edit: "setLineReference", params: ({ documentReference }) => ({ documentReference }) },
 ];
 
+// Settles a sale entered as a debit, or a purchase entered as a credit, by what the person says it is.
+function withSettledSide(session, { book, lines }, { entryNumber, isRefund }, further = (settled) => settled) {
+  const settled = further(
+    recordChange({
+      before: { book, lines },
+      after: { book, lines: settleLineSide(book, lines, { entryNumber, isRefund }) },
+      op: "settleLineSide",
+      by: CONNECTOR_AUTHOR,
+      via: CONNECTOR_VIA,
+      tool: "change_line",
+    }),
+  );
+  return { ...settled, movedFigures: movedFigures(reportOfBook(session.book, session.lines), reportOfBook(settled.book, settled.lines)) };
+}
+
 /** Changes one line of the open book. further is applyEdits' own, and stands alone when no field of LINE_CHANGES is given. */
 export async function changeLine(session, fields = {}, further) {
   const { entryNumber } = fields;
   if (!entryNumber) throw new Error("change_line requires entryNumber");
   const chosen = LINE_CHANGES.filter(({ field }) => fields[field] !== undefined);
-  if (chosen.length === 0 && !further) {
-    throw new Error(`change_line needs at least one field to change: ${LINE_CHANGES.map(({ field }) => field).join(", ")}`);
+  const settlesSide = fields.isRefund !== undefined;
+  if (chosen.length === 0 && !settlesSide && !further) {
+    const names = [...LINE_CHANGES.map(({ field }) => field), "isRefund"];
+    throw new Error(`change_line needs at least one field to change: ${names.join(", ")}`);
   }
   if (fields.quantity && !fields.unit) throw new Error("change_line needs unit with a quantity above nil");
   return applyEdits(
     session,
     "change_line",
     chosen.map(({ edit, params }) => ({ edit, params: { entryNumber, ...params(fields) } })),
-    further,
+    settlesSide ? (edited) => withSettledSide(session, edited, fields, further) : further,
   );
 }
 
@@ -476,6 +500,13 @@ const LINE_EDIT_TOOLS = {
       unit: lineField("measurableUnitOfMeasure").optional(),
       quantityDescription: z.string().optional().describe("What the quantity measures; miles take the book's own words"),
       documentReference: z.string().optional().describe("The new invoice or receipt number"),
+      isRefund: z
+        .boolean()
+        .optional()
+        .describe(
+          "For an entry that derive_vat_return lists in sideUnclear, or that the check book-sale-or-purchase-side names, after the " +
+            "person has said what it is: true makes it a credit note, false keeps it as an ordinary sale or purchase",
+        ),
     },
     handler: (session, fields) => changeLine(session, fields),
   },

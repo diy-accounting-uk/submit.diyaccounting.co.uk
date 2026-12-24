@@ -327,6 +327,27 @@ describe("the hosted write tools", () => {
     });
   });
 
+  it("change_line makes a sale entered as a debit a credit note, or an ordinary sale, as the person says", async () => {
+    const { change_line: tool } = HOSTED_WRITE_OVERRIDES;
+    const lineOf = (session, entryNumber) => session.lines.find((line) => line.entryNumber === entryNumber);
+    const session = await openSavedBook(store);
+    await addSale(session, { ...SALE, entryNumber: "TXN-9001" });
+    await addSale(session, { ...SALE, entryNumber: "TXN-9002" });
+    session.lines = session.lines.map((line) => (/^TXN-900[12]$/.test(line.entryNumber) ? { ...line, debitCreditCode: "D" } : line));
+
+    const refund = await tool.handler(session, { entryNumber: "TXN-9001", isRefund: true });
+    expect(lineOf(session, "TXN-9001")).toMatchObject({ documentType: "credit-note" });
+    expect(lineOf(session, "TXN-9001")).not.toHaveProperty("debitCreditCode");
+    expect(refund.movedFigures.length).toBeGreaterThan(0);
+    expect(session.book["diya-gl:history"].at(-1)).toMatchObject({ op: "settleLineSide", tool: "change_line" });
+
+    const sale = await tool.handler(session, { entryNumber: "TXN-9002", isRefund: false });
+    expect(lineOf(session, "TXN-9002").documentType).toBe(SALE.documentType);
+    expect(lineOf(session, "TXN-9002")).not.toHaveProperty("debitCreditCode");
+    expect(sale.movedFigures).toEqual([]);
+    await expect(tool.handler(session, { entryNumber: "TXN-9002", isRefund: true })).rejects.toThrow("no sale entered as a debit");
+  });
+
   it("change_line refuses with no field to change, and makes no call", async () => {
     const session = await openSavedBook(store);
 

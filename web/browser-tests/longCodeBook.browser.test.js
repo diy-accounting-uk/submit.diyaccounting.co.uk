@@ -36,6 +36,16 @@ async function bookFile({ later = false } = {}) {
   return { name: "brickwork.zip", mimeType: "application/zip", buffer: await zip.generateAsync({ type: "nodebuffer" }) };
 }
 
+// The latest version of a book in the account, as a later DIYA-GL would have saved it.
+async function saveInFormat6(account) {
+  const stored = account.versions.at(-1);
+  const zip = await JSZip.loadAsync(Buffer.from(stored.zipBase64, "base64"));
+  const toml = await zip.file("book.toml").async("string");
+  expect(inFormat6(toml)).not.toBe(toml);
+  zip.file("book.toml", inFormat6(toml));
+  stored.zipBase64 = await zip.generateAsync({ type: "base64" });
+}
+
 async function openPage(page, address, { welsh = false } = {}) {
   const puts = [];
   await serveRealSite(page, {
@@ -105,6 +115,14 @@ test.describe("the Accounting page", () => {
     await expect(page.locator("#fromFileProblem")).toContainText(`brickwork.zip was not read: ${LATER}`, { timeout: 60_000 });
   });
 
+  test("says it in the list of a copy in the account that it cannot compare", async ({ page }) => {
+    const account = await new AccountBook(ID, NAME).addContent(bookWithLines(NAME, 4), { savedAt: "2026-12-21T09:12:00.000Z" });
+    await saveInFormat6(account);
+    const here = { bookId: ID, source: { kind: "file", label: "fenwick.xlsx", product: "se" }, ...bookWithLines(NAME, 5) };
+    await openAccountingSite(page, { now, account: [account], browser: [{ ...here, savedAt: "2026-12-23T14:05:00.000Z" }] });
+    await expect(rowOf(page, ID)).toContainText(`${LATER}.`, { timeout: 30_000 });
+  });
+
   test("changes neither copy when the account's becomes one in a later format", async ({ page }) => {
     const account = await new AccountBook(ID, NAME).addContent(bookWithLines(NAME, 3), { savedAt: "2026-12-18T09:00:00.000Z" });
     await account.addContent(bookWithLines(NAME, 4), { savedAt: "2026-12-21T09:12:00.000Z" });
@@ -121,12 +139,7 @@ test.describe("the Accounting page", () => {
     const button = rowOf(page, ID).getByRole("button", { name: `Choose a copy: ${NAME}` });
     await expect(button).toBeVisible({ timeout: 30_000 });
     // DIYA-GL saves the book in a later format while this page is open.
-    const stored = account.versions.at(-1);
-    const zip = await JSZip.loadAsync(Buffer.from(stored.zipBase64, "base64"));
-    const toml = await zip.file("book.toml").async("string");
-    expect(inFormat6(toml)).not.toBe(toml);
-    zip.file("book.toml", inFormat6(toml));
-    stored.zipBase64 = await zip.generateAsync({ type: "base64" });
+    await saveInFormat6(account);
     await button.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("One copy was made with a newer version of DIYA-GL than this page reads", { timeout: 30_000 });

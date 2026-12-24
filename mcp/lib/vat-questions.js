@@ -71,9 +71,9 @@ const ASK_ABOUT_DAYS =
   "that files or gives the link with nothingOnDaysNotCovered true. If another DIYA-GL book or spreadsheet has those days, the " +
   "person loads both files on the VAT form. If those days are not recorded, they are recorded first.";
 const ASK_ABOUT_SIDE =
-  "If an entry is a refund, the book needs it as a credit note first: find the entry with lines, remove it, add it again with documentType " +
-  "credit-note and no debitCreditCode, and work the return out again. If none is a refund, call the tool that files or gives " +
-  "the link with noneIsARefund true.";
+  "If an entry is a refund, the book needs it as a credit note first: find its entryNumber with lines, call change_line with isRefund " +
+  "true, and work the return out again. Without change_line, the person makes it a credit note in the DIYA-GL app. If none is a " +
+  "refund, call the tool that files or gives the link with noneIsARefund true.";
 
 // The questions still open: what each asks the person, and what the assistant does with the answer.
 function openQuestions(derived, { nothingOnDaysNotCovered, noneIsARefund } = {}) {

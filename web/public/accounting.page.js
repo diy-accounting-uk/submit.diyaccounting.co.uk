@@ -25,7 +25,7 @@ import {
   saveToAccount,
 } from "./lib/account-save.js";
 import { isUnsaved, newerCopyOf, placeOf } from "./lib/book-places.js";
-import { isLaterFormatError, notReadReason } from "./lib/later-format.js";
+import { isLaterFormatError, laterFormatText, notReadReason } from "./lib/later-format.js";
 import { bundleChangeNotes } from "./lib/bundle-change-notes.js";
 import { residentProSendsIncomeTax } from "./lib/bundle-description.js";
 import { booksToSave, forgetBooksToSave, noteBooksToSave, notePayment } from "./lib/save-after-purchase.js";
@@ -368,7 +368,7 @@ function accountText({ account, browser }) {
 }
 
 function lineText(row) {
-  const { tag, account, browser, note } = row;
+  const { tag, account, browser, note, isTheirsLater } = row;
   switch (tag) {
     case "account":
       return accountText(row);
@@ -400,6 +400,10 @@ function lineText(row) {
             date: dateText(account.savedAt),
           });
     case "unknown":
+      if (isTheirsLater) {
+        const saved = siteText("accounting.line-account", "Saved {when}.", { when: whenText(account.savedAt) });
+        return `${saved} ${laterFormatText()}.`;
+      }
       return siteText("accounting.line-unknown", "Saved in your account {when}. This page could not compare it with this browser's copy.", {
         when: whenText(account.savedAt),
       });
@@ -546,7 +550,7 @@ function taggedRows() {
       accountFingerprint: comparison?.fingerprint,
       comparison: comparison && (comparison.fingerprint ? "done" : "failed"),
     });
-    return { ...row, note, tag };
+    return { ...row, note, tag, isTheirsLater: Boolean(comparison?.isTheirsLater) };
   });
 }
 
@@ -575,14 +579,16 @@ async function compareCopies() {
   await Promise.all(
     rows.map(async ({ bookId, account, browser }) => {
       let fingerprint = null;
+      let isTheirsLater = false;
       try {
         fingerprint = await pagesStore.fingerprintOf((await latestInAccount(await loadBundle(), bookId)).content);
         if (fingerprint === browser.fingerprint)
           await pagesStore.noteInAccount(bookId, browser.content, { version: account.version, savedAt: account.savedAt });
       } catch (error) {
         console.error("Accounting: the account's copy was not read to compare it:", error);
+        isTheirsLater = isLaterFormatError(error);
       }
-      compared.set(bookId, { etag: account.etag, fingerprint });
+      compared.set(bookId, { etag: account.etag, fingerprint, isTheirsLater });
     }),
   );
 }
@@ -1064,7 +1070,7 @@ function takePaymentFromAddress() {
 const notSavedText = (name) =>
   siteText("accounting.not-saved", "{name} was not saved to your account. It is still in this browser. Try again.", { name });
 
-const laterFormatText = (name) =>
+const notSavedLaterFormatText = (name) =>
   siteText(
     "accounting.not-saved-later-format",
     "{name} was not saved: this browser's copy was made with a newer version of DIYA-GL than this page reads. Reload the page and try again.",
@@ -1097,7 +1103,7 @@ async function saveOne(row) {
         await takeSaved(bookId, browser, metadata);
         return "";
       case "later-format":
-        return laterFormatText(name);
+        return notSavedLaterFormatText(name);
       case "changed-there":
         await readAccount();
         await compareCopies();
@@ -1322,7 +1328,7 @@ async function keepBrowserCopy(dialog, bundle, row, theirs) {
           "Nothing was saved, because your account's copy of {name} changed after you were asked. The list shows what your account has now.",
           { name },
         ),
-      "later-format": () => laterFormatText(name),
+      "later-format": () => notSavedLaterFormatText(name),
     };
     const problem =
       problems[result] ??
