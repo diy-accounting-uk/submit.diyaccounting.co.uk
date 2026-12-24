@@ -3,6 +3,7 @@
 
 import { describe, test, expect, beforeEach, vi } from "vitest";
 import path from "node:path";
+import JSZip from "jszip";
 import { fileURLToPath } from "node:url";
 import { withFlatRateScheme } from "../../services/vatFlatRate.js";
 import { buildJwtAuthorizerContext, buildLambdaEvent } from "../../test-helpers/eventBuilders.js";
@@ -147,6 +148,27 @@ describe("diyaGlDownloadGet", () => {
     expect((await ingestHandler(downloadEvent({ format: "json" }))).statusCode).toBe(200);
     const [put] = mockS3Send.mock.calls.filter(([command]) => command.kind === "put");
     expect(JSON.parse(Buffer.from(put[0].input.Body).toString("utf8")).book.tax.vat.flatRateScheme).toBe(true);
+  });
+
+  test("refuses to build a file from a DIYA-GL book in a later format, says what to download, and still links its zip", async () => {
+    const zip = await JSZip.loadAsync(FIXTURE_ZIP);
+    const toml = await zip.file("book.toml").async("string");
+    zip.file(
+      "book.toml",
+      toml
+        .replace("[documentInfo]", '[documentInfo]\n"diya-gl:formatVersion" = "diya-gl/6"')
+        .replace('"diya-gl:formatVersion" = "diya-gl/4"\n', ""),
+    );
+    storeHolding(metadata(), { zip: await zip.generateAsync({ type: "nodebuffer" }) });
+
+    const refused = await ingestHandler(downloadEvent({ format: "json" }));
+    expect(refused.statusCode).toBe(422);
+    expect(JSON.parse(refused.body)).toMatchObject({
+      code: "later-format",
+      message:
+        "This DIYA-GL book is in the format diya-gl/6, which this download cannot read yet. Download it as a DIYA-GL zip, or open it on diya-gl.co.uk.",
+    });
+    expect((await ingestHandler(downloadEvent({ format: "diya-gl-zip" }))).statusCode).toBe(200);
   });
 
   test("builds a DIYA-GL book as JSON from a named version, keeps it under downloads/ and links it", async () => {

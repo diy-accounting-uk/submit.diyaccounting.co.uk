@@ -10,6 +10,7 @@
 // on a practice client's DIYA-GL books.
 
 import { readBookFile } from "./lib/book-store.js";
+import { laterFormatText, notReadReason } from "./lib/later-format.js";
 import { saysDiyaGlBook } from "./lib/diya-gl-book-name.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 
@@ -146,7 +147,7 @@ async function uploadFile(file, clientId, onSaved) {
     result.textContent = uploadSavedText(upload.body.title, upload.lineCount);
     await onSaved();
   } catch (error) {
-    result.textContent = siteText("records.upload-failed", "The file was not saved: {reason}", { reason: error.message });
+    result.textContent = siteText("records.upload-failed", "The file was not saved: {reason}", { reason: notReadReason(error) });
     if (error.subscribeUrl) {
       const link = document.createElement("a");
       link.href = error.subscribeUrl;
@@ -177,6 +178,7 @@ export function downloadFailureText(error) {
       "These records use the VAT Flat Rate Scheme, and Submit cannot write their spreadsheet package yet. Use the workbook that you keep. The records still save as a DIYA-GL zip or as JSON.",
     );
   }
+  if (error.code === "later-format") return laterFormatText();
   return siteText("records.download-failed", "The download did not start: {reason}", { reason: error.message });
 }
 

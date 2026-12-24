@@ -50,6 +50,7 @@ import { BUSINESS_TYPES, TAX_YEARS, mtdStartDate } from "./mtd-start-tools.js";
 import { lookUpRule, RULE_FACTS_BY_TOOL, withRuleSources } from "./rules-tools.js";
 import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
 import { moveBookToClient, listClients, addClient, inviteClient, clientAuthorisationStatus } from "./practice-tools.js";
+import { toolErrorText } from "./tool-error-text.js";
 import { ADDS, CHANGES, CHANGES_OUTSIDE, READS, READS_OUTSIDE } from "./tool-annotations.js";
 import {
   listVatObligations,
@@ -587,7 +588,7 @@ function asToolResult({ _meta, ...value }) {
 }
 
 function asToolError(err) {
-  return { isError: true, content: [{ type: "text", text: err?.message ?? String(err) }] };
+  return { isError: true, content: [{ type: "text", text: toolErrorText(err) }] };
 }
 
 /**

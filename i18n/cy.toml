@@ -39968,3 +39968,7 @@ cy = '''{entry} ({reference} ar {day})'''
 [strings."itsa.fill-figure-place"]
 hash = "945ce4e4ad24"
 cy = '''{figure}, {place}'''
+
+[strings."books.later-format"]
+hash = "8c8866de6efd"
+cy = '''Gwnaed y llyfr DIYA-GL hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae’r dudalen hon yn ei darllen. Ail-lwythwch y dudalen ac agorwch y llyfr eto. Os gwelwch y neges hon eto, ysgrifennwch at support@diyaccounting.co.uk'''

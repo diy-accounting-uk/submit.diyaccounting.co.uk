@@ -384,6 +384,8 @@
     );
   }
 
+  const notReadReason = async (error) => (await import("../lib/later-format.js")).notReadReason(error);
+
   // A book or a document that gives no accounts, in the reader's own words for the cause.
   function noAccounts({ message }) {
     return new Refusal(`${withoutFinalStop(message)}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
@@ -1490,7 +1492,7 @@
             ? error.message
             : siteText("widget.books-could-not-import", "Could not import {file}: {reason}.", {
                 file: file.name,
-                reason: withoutFinalStop(error.message),
+                reason: withoutFinalStop(await notReadReason(error)),
               });
         sayNothingFilled(reason + earlier, {
           bringIntoView: true,
@@ -1753,7 +1755,9 @@
         const reason =
           error instanceof Refusal
             ? error.message
-            : siteText("widget.books-saved-failed", "Could not use the saved book: {reason}.", { reason: withoutFinalStop(error.message) });
+            : siteText("widget.books-saved-failed", "Could not use the saved book: {reason}.", {
+                reason: withoutFinalStop(await notReadReason(error)),
+              });
         say(reason + earlier);
       } finally {
         working = false;

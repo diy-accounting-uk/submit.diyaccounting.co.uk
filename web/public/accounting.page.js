@@ -25,6 +25,7 @@ import {
   saveToAccount,
 } from "./lib/account-save.js";
 import { isUnsaved, newerCopyOf, placeOf } from "./lib/book-places.js";
+import { isLaterFormatError, notReadReason } from "./lib/later-format.js";
 import { bundleChangeNotes } from "./lib/bundle-change-notes.js";
 import { residentProSendsIncomeTax } from "./lib/bundle-description.js";
 import { booksToSave, forgetBooksToSave, noteBooksToSave, notePayment } from "./lib/save-after-purchase.js";
@@ -1170,13 +1171,14 @@ const savedText = (savedFrom, savedAt) =>
   });
 
 // Why this page can put neither copy in the place of the other, or "" when it can.
-function whyNoChoice(bundle, { browser }, theirs) {
-  if (!theirs) return siteText("accounting.copy-unread", "Your account's copy could not be read, so this page changes neither copy.");
+function whyNoChoice(bundle, { browser }, theirs, { isTheirsLater }) {
+  if (!theirs && !isTheirsLater)
+    return siteText("accounting.copy-unread", "Your account's copy could not be read, so this page changes neither copy.");
   if (isAwaitingPayment) return siteText("accounting.copy-awaiting", "You can choose here when Resident Pro is active.");
   if (needsResidentPro && hasEnded)
     return `${siteText("accounting.copy-no-save", "Resident Pro is not active, so your account takes no save.")} ${siteText("accounting.ended-changes", "Changes you make now are saved in this browser only.")}`;
   if (needsResidentPro) return siteText("accounting.copy-needs-pro", "Saving a DIYA-GL book to your account comes with Resident Pro.");
-  if (isLaterFormat(bundle, browser.content.book) || isLaterFormat(bundle, theirs.content.book))
+  if (isTheirsLater || isLaterFormat(bundle, browser.content.book))
     return siteText(
       "accounting.copy-later-format",
       "One copy was made with a newer version of DIYA-GL than this page reads, so this page changes neither copy.",
@@ -1192,8 +1194,10 @@ async function askWhichCopy({ bookId }) {
   sayOutcome("", "");
   try {
     const bundle = await loadBundle();
+    let isTheirsLater = false;
     const theirs = await latestInAccount(bundle, bookId).catch((error) => {
       console.error("Accounting: the account's copy was not read to choose:", error);
+      isTheirsLater = isLaterFormatError(error);
       return null;
     });
     if (theirs) {
@@ -1202,7 +1206,7 @@ async function askWhichCopy({ bookId }) {
     }
     const row = rowOf(bookId);
     // Another tab or the assistant can have settled it since the list was read.
-    if (row?.tag === "differ") showChoice(bundle, row, theirs);
+    if (row?.tag === "differ") showChoice(bundle, row, theirs, { isTheirsLater });
     else {
       drawBooks();
       focusRow(bookId);
@@ -1212,9 +1216,9 @@ async function askWhichCopy({ bookId }) {
   }
 }
 
-function showChoice(bundle, row, theirs) {
+function showChoice(bundle, row, theirs, { isTheirsLater }) {
   const { account, browser, note } = row;
-  const reason = whyNoChoice(bundle, row, theirs);
+  const reason = whyNoChoice(bundle, row, theirs, { isTheirsLater });
   const newer = newerCopyOf({ account, browser, note: note?.account });
   const differ = note?.account?.fingerprint
     ? siteText("accounting.copy-both-changed", "This browser's copy and your account's copy both changed since they last matched.")
@@ -1762,7 +1766,7 @@ function prepareFile() {
       if (choice !== choices) return;
       showProblem(
         byId("fromFileProblem"),
-        siteText("accounting.file-not-read", "{file} was not read: {reason}", { file: file.name, reason: error.message }),
+        siteText("accounting.file-not-read", "{file} was not read: {reason}", { file: file.name, reason: notReadReason(error) }),
       );
       byId("fromFileChoose").focus();
     } finally {
