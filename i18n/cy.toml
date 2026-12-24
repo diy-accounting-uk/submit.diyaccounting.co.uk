@@ -39378,3 +39378,7 @@ cy = '''Mae gan CThEF {held}.'''
 [strings."itsa-fp-annual.pia-over-limit"]
 hash = "05f7bf4c6808"
 cy = '''Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn dreth ar draws eich holl eiddo, ac rydych wedi nodi {total}'''
+
+[strings."ch.ct.receipt-proof-part"]
+hash = "0e2797868b55"
+cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o 2.'''

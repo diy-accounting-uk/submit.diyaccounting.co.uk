@@ -4134,15 +4134,20 @@ function renderLongOutcome() {
     element("returnErrors").style.display = "none";
   }
   if (irmarks.length > 0) {
-    element("returnIrmark").replaceChildren(
-      ...irmarks,
-      create("p", {}, siteText("ch.ct.keep-irmarks", "Keep the IRmarks. They are HMRC's record of exactly what you sent.")),
-      create(
-        "p",
-        { id: "receiptProof" },
-        siteText("ch.ct.receipts-proof", "The receipts below are the company's proof that it filed these returns."),
-      ),
-    );
+    const accepted = [1, 2].filter((part) => parts[part - 1]?.statusCode === "ACCEPT");
+    const [keep, proof] =
+      accepted.length === 1
+        ? [
+            siteText("ch.ct.keep-irmark", "Keep the IRmark. It is HMRC's record of exactly what you sent."),
+            siteText("ch.ct.receipt-proof-part", "The receipt below is the company's proof that it filed return {part} of 2.", {
+              part: accepted[0],
+            }),
+          ]
+        : [
+            siteText("ch.ct.keep-irmarks", "Keep the IRmarks. They are HMRC's record of exactly what you sent."),
+            siteText("ch.ct.receipts-proof", "The receipts below are the company's proof that it filed these returns."),
+          ];
+    element("returnIrmark").replaceChildren(...irmarks, create("p", {}, keep), create("p", { id: "receiptProof" }, proof));
     element("returnIrmark").style.display = "block";
   } else {
     element("returnIrmark").style.display = "none";

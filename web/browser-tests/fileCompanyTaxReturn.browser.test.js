@@ -2083,6 +2083,8 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#returnErrors")).toContainText("Error 9043");
     await expect(page.locator("#returnErrors")).toContainText("send return 2 of 2 again");
     await expect(page.locator("#returnRecord .customer-copy")).toHaveCount(1);
+    await expect(page.locator("#receiptProof")).toHaveText("The receipt below is the company's proof that it filed return 1 of 2.");
+    await expect(page.locator("#returnIrmark")).not.toContainText("IRmarks");
     await expect(page.locator("#tryAgainBtn")).toBeVisible();
 
     await page.locator("#tryAgainBtn").click();

@@ -1354,6 +1354,7 @@ window.WELSH_TEXT = {
   "ch.ct.rate-tax-data": "o’r data treth ar gyfer blwyddyn dreth y benthyciad",
   "ch.ct.receipt-email": "Rydym yn anfon copi o’r dderbynneb atoch drwy e-bost pan fydd Tŷ’r Cwmnïau yn derbyn y cyfrifon.",
   "ch.ct.receipt-proof": "Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflen hon.",
+  "ch.ct.receipt-proof-part": "Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o 2.",
   "ch.ct.receipts-proof": "Y derbynebau isod yw prawf y cwmni ei fod wedi ffeilio’r Ffurflenni hyn.",
   "ch.ct.record-accepted": "Derbyniwyd gan CThEF",
   "ch.ct.record-accounts-explanation":
