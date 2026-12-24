@@ -143,6 +143,36 @@ describe("lib/customerEmailTemplates", () => {
     expect(itsa.text).toContain("6 April 2026 to 5 July 2026");
   });
 
+  test("the receipt email of one of the two returns of a long period says which it is and names the other", () => {
+    const send = (part, language) =>
+      buildCustomerEmail({
+        kind: "submission-receipt",
+        data: { receiptKind: "ct-return", ...(language ? { language } : {}) },
+        baseUrl,
+        catalog,
+        receipt: {
+          kind: "company-tax-return",
+          longPeriod: { filingId: "f1", part, parts: 2, periodOfAccountStart: "2025-04-01", periodOfAccountEnd: "2026-06-30" },
+        },
+      });
+    const first = send(1);
+    expect(first.subject).toBe("Your receipt: Corporation Tax return, return 1 of 2");
+    expect(first.text).toContain(
+      "The accounts from 1 April 2025 to 30 June 2026 need two Company Tax Returns, and this is return 1 of 2. HMRC has return 2 of 2 when you have a receipt for it too.",
+    );
+    expect(send(2).text).toContain("this is return 2 of 2. HMRC has return 1 of 2 when you have a receipt for it too.");
+    expect(send(1, "cy").subject).toContain("Ffurflen 1 o 2");
+    const single = buildCustomerEmail({
+      kind: "submission-receipt",
+      data: { receiptKind: "ct-return" },
+      baseUrl,
+      catalog,
+      receipt: { kind: "company-tax-return" },
+    });
+    expect(single.subject).toBe("Your receipt: Corporation Tax return");
+    expect(single.text).not.toContain("two Company Tax Returns");
+  });
+
   test("the receipt email of a VAT return filled from a DIYA-GL book says a browser copy can go, then links the book", () => {
     const receipt = {
       formBundleNumber: "FB1",

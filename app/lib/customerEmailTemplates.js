@@ -676,6 +676,26 @@ function receiptBookParts(receipt, baseUrl, language = "en") {
   };
 }
 
+// A period of account longer than 12 months takes two Company Tax Returns, each with its own receipt, so the receipt of
+// one of them says which it is and what shows that HMRC has the other.
+function longPeriodReceiptWords(receipt, language = "en") {
+  const { part, parts, periodOfAccountStart, periodOfAccountEnd } = receipt?.longPeriod ?? {};
+  if (parts !== 2 || (part !== 1 && part !== 2)) return { suffix: "", sentence: "" };
+  const other = part === 1 ? 2 : 1;
+  if (language === "cy") {
+    const start = formatDate(periodOfAccountStart, "cy-GB");
+    const end = formatDate(periodOfAccountEnd, "cy-GB");
+    return {
+      suffix: `, Ffurflen ${part} o 2`,
+      sentence: ` Mae angen dwy Ffurflen Dreth y Cwmni ar gyfer y cyfrifon o ${start} hyd at ${end}, a Ffurflen ${part} o 2 yw hon. Mae Ffurflen ${other} o 2 gan CThEF pan fydd gennych dderbynneb amdani hi hefyd.`,
+    };
+  }
+  return {
+    suffix: `, return ${part} of 2`,
+    sentence: ` The accounts from ${formatDate(periodOfAccountStart)} to ${formatDate(periodOfAccountEnd)} need two Company Tax Returns, and this is return ${part} of 2. HMRC has return ${other} of 2 when you have a receipt for it too.`,
+  };
+}
+
 function receiptNotes(receipt, language = "en") {
   const isVat = !receipt?.kind && Boolean(receipt?.formBundleNumber) && Boolean(receipt?.processingDate);
   if (!isVat) return [];
@@ -745,14 +765,15 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
       };
     case "submission-receipt": {
       if (data.language === "cy") {
-        const welshTitle = WELSH_RECEIPT_KIND_TITLES[data.receiptKind] || "Cyflwyniad";
+        const welshLongPeriod = longPeriodReceiptWords(receipt, "cy");
+        const welshTitle = (WELSH_RECEIPT_KIND_TITLES[data.receiptKind] || "Cyflwyniad") + welshLongPeriod.suffix;
         const welshBook = receiptBookParts(receipt, baseUrl, "cy");
         return {
           ...renderEmail({
             subject: `Eich derbynneb: ${welshTitle}`,
             preheader: `Eich derbynneb ar gyfer: ${welshTitle}.`,
             heading: `Eich derbynneb: ${welshTitle}`,
-            intro: "Dyma gopi o’r dderbynneb ar gyfer eich cyflwyniad. Mae’r copi llawn ar y wefan.",
+            intro: `Dyma gopi o’r dderbynneb ar gyfer eich cyflwyniad. Mae’r copi llawn ar y wefan.${welshLongPeriod.sentence}`,
             section: welshBook.section,
             rows: receiptRows(receipt, "cy"),
             actions: [{ href: siteUrl(baseUrl, "cy/hmrc/receipt/receipts.html"), text: "Gweld eich derbynebau" }, ...welshBook.actions],
@@ -763,14 +784,15 @@ export function buildCustomerEmail({ kind, data = {}, baseUrl, catalog, receipt 
           passQr: null,
         };
       }
-      const title = RECEIPT_KIND_TITLES[data.receiptKind] || "Submission";
+      const longPeriod = longPeriodReceiptWords(receipt);
+      const title = (RECEIPT_KIND_TITLES[data.receiptKind] || "Submission") + longPeriod.suffix;
       const book = receiptBookParts(receipt, baseUrl);
       return {
         ...renderEmail({
           subject: `Your receipt: ${title}`,
           preheader: `Your receipt for the ${title}.`,
           heading: `Your receipt: ${title}`,
-          intro: "This is a copy of the receipt for your submission. The full copy is on the site.",
+          intro: `This is a copy of the receipt for your submission. The full copy is on the site.${longPeriod.sentence}`,
           section: book.section,
           rows: receiptRows(receipt),
           actions: [{ href: siteUrl(baseUrl, "hmrc/receipt/receipts.html"), text: "See your receipts" }, ...book.actions],
