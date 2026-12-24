@@ -142,13 +142,11 @@ describe("buildBsasForeignPropertyAdjustRequestBody", () => {
     );
   });
 
-  test("carries foreignFhlEea beside the countries for 2024-25", () => {
-    const body = buildBsasForeignPropertyAdjustRequestBody("2024-25", {
-      foreignProperty: [{ countryCode: "FRA", ...entry }],
-      foreignFhlEea: { income: { totalRentsReceived: 300 } },
-    });
-    expect(body.foreignFhlEea).toEqual({ income: { totalRentsReceived: 300 } });
-    expect(body.foreignProperty.countryLevelDetail).toHaveLength(1);
+  test("refuses foreignFhlEea beside the countries, because a summary is for one property business", () => {
+    const adjustDetails = { foreignProperty: [{ countryCode: "FRA", ...entry }], foreignFhlEea: { income: { totalRentsReceived: 300 } } };
+    expect(findBsasForeignPropertyAdjustBodyErrors("2024-25", adjustDetails)).toEqual([
+      expect.stringContaining("An adjustment is for one property business"),
+    ]);
   });
 
   test("accepts foreignFhlEea on its own for 2024-25", () => {

@@ -184,6 +184,8 @@ export async function serveForeignPropertyScripts(page) {
   await serveFile(page, "**/lib/foreign-property-fields.js", "lib/foreign-property-fields.js", "application/javascript");
   await serveFile(page, "**/widgets/foreign-property-entries.js", "widgets/foreign-property-entries.js", "application/javascript");
   await serveFile(page, "**/lib/foreign-property-period-form.js", "lib/foreign-property-period-form.js", "application/javascript");
+  await serveFile(page, "**/lib/records-fill-rules.js", "lib/records-fill-rules.js", "application/javascript");
+  await serveFile(page, "**/lib/foreign-property-records.js", "lib/foreign-property-records.js", "application/javascript");
 }
 
 export function serveFormErrors(page) {

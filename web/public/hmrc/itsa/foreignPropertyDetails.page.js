@@ -105,6 +105,7 @@ function showPropertyList() {
       siteText("itsa-fp-details.property", "Property"),
       siteText("itsa.fp-country", "Country or territory"),
       siteText("itsa.status", "Status"),
+      siteText("itsa-fp-details.hmrc-id", "HMRC property ID"),
       "",
     ].forEach((heading) => {
       const th = el("th", "", heading);
@@ -124,6 +125,7 @@ function showPropertyList() {
         [siteText("itsa-fp-details.property", "Property"), property.propertyName],
         [siteText("itsa.fp-country", "Country or territory"), window.countryCodes.countryName(property.countryCode)],
         [siteText("itsa.status", "Status"), status],
+        [siteText("itsa-fp-details.hmrc-id", "HMRC property ID"), property.propertyId],
       ].map(([label, text]) => {
         const td = el("td", "", text);
         td.dataset.label = label;

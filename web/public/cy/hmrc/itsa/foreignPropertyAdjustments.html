@@ -151,14 +151,16 @@
         <div id="summaryEntries"></div>
 
         <h3 data-i18n="itsa-fp-adjustments.submit-an-adjustment-16f39a">Cyflwyno addasiad</h3>
-        <p data-i18n="itsa-fp-adjustments.where-a-figure-in-hmrc-s-472980" class="hint">
-          Lle mae ffigur yng nghrynodeb CThEF yn anghywir, nodwch y newid iddo: os oes gan CThEF £250 ac mai £200 y dylai fod, nodwch -50.
-          Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun. Gadewch y blychau eraill yn wag, neu dewiswch Dim byd i’w addasu os yw pob
-          ffigur yn gywir. Mae hyn yn newid y crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd
-          sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.
+        <p data-i18n="itsa-fp-adjustments.where-a-figure-in-hmrc-s-766911" class="hint">
+          Lle mae ffigur yng nghrynodeb CThEF yn anghywir, cywirwch ef yn eich llyfr DIYA-GL gyda dyddlyfr â dyddiad o fewn y cyfnod
+          cyfrifyddu, yna llwythwch y llyfr. Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun: os oes gan CThEF £250 ac mai £200 y dylai
+          fod, mae’r dyddlyfr yn tynnu £50. Os yw pob ffigur yn gywir, dewiswch Dim byd i’w addasu. Mae hyn yn newid y crynodeb diwedd
+          blwyddyn uchod, nid eich diweddariadau chwarterol.
         </p>
+        <p id="adjustmentEnds" class="hint"></p>
+        <div id="booksImport"></div>
+        <div id="recordsStatement"></div>
         <div id="adjustEntries"></div>
-        <div id="adjustFhl"></div>
         <div class="button-group">
           <button data-i18n="itsa-fp-adjustments.submit-adjustment-22f47f" type="button" id="submitAdjustmentBtn" class="btn">
             Cyflwyno’r addasiad
@@ -168,6 +170,9 @@
           </button>
         </div>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="adjustmentResults" class="results-container" style="display: none">
@@ -231,6 +236,11 @@
     <script src="../../../lib/money-format.js"></script>
     <script src="../../../lib/money-input.js"></script>
     <script src="../../../lib/hmrc-field-table.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
+    <script src="../../../lib/foreign-property-records.js"></script>
+    <script src="../../../lib/long-date.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/guard-once.js"></script>
     <script src="../../../hmrc/itsa/foreignPropertyAdjustments.page.js"></script>

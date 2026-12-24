@@ -54,6 +54,7 @@
         </div>
         <div id="searchCriteriaContainer">
           <h2>Amend a period summary</h2>
+          <div id="booksImport"></div>
           <form id="itsaForeignPropertyPeriodAmendForm" novalidate>
             <div class="form-group">
               <label for="nino">National Insurance number</label>
@@ -100,7 +101,7 @@
 
             <div id="loadGroup" class="form-group">
               <button type="button" id="loadBtn" class="secondary-button">Load from HMRC</button>
-              <p id="loadHint" class="hint">Load the period HMRC holds, then change the figures below.</p>
+              <p id="loadHint" class="hint">Load the period HMRC holds, then load your corrected records to replace it.</p>
             </div>
 
             <p id="cumulativeMoneyNote" class="hint" style="display: none">
@@ -109,6 +110,8 @@
             </p>
 
             <div id="fhlFields"></div>
+
+            <div id="recordsStatement"></div>
 
             <div id="foreignEntries"></div>
 
@@ -136,6 +139,9 @@
         </div>
       </div>
 
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
+
       <!-- Results Display -->
       <div id="periodAmendResults" class="results-container" style="display: none">
         <div class="button-group">
@@ -154,6 +160,7 @@
     <script src="../../lib/request-cache.js"></script>
     <script src="../../lib/carried-identifiers.js"></script>
     <script src="../../lib/toml-parser.js"></script>
+    <script src="../../lib/money-format.js"></script>
     <script src="../../lib/money-input.js"></script>
     <script src="../../lib/self-employment-expenses.js"></script>
     <script src="../../lib/form-errors.js"></script>
@@ -162,7 +169,6 @@
     <script src="../../lib/country-codes.js"></script>
     <script type="module" src="../../lib/foreign-property-register.js"></script>
     <script src="../../lib/foreign-property-fields.js"></script>
-    <script src="../../widgets/foreign-property-entries.js"></script>
     <script src="../../lib/foreign-property-period-form.js"></script>
     <script type="module" src="../../lib/services/hmrc-service.js"></script>
     <script src="../../widgets/entitlement-status.js"></script>
@@ -171,6 +177,11 @@
     <script src="../../widgets/signed-out-panel.js"></script>
     <script src="../../widgets/pass-redeemer.js"></script>
     <script src="../../widgets/submission-cost.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
+    <script src="../../lib/foreign-property-records.js"></script>
+    <script src="../../lib/long-date.js"></script>
+    <script src="../../widgets/books-import.js"></script>
+    <script src="../../widgets/handoff-arrival.js"></script>
     <script src="../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../lib/guard-once.js"></script>
     <script src="foreignPropertyPeriodAmend.page.js"></script>

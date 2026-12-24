@@ -26,16 +26,8 @@ function isCumulative(taxYear) {
   );
 }
 
-function isPropertyYear(taxYear) {
-  return (
-    window.itsaSubmissionModel.isValidTaxYear(taxYear) &&
-    window.itsaSubmissionModel.resolveForeignPropertyEntryKey(taxYear) === "propertyId"
-  );
-}
-
 // From 2025-26 there is no submission ID to address, because the amendment replaces the year's
-// running total. From 2026-27 the entries are the properties HMRC holds. Up to 2024-25 the FHL
-// section is on the page.
+// running total. Up to 2024-25 the FHL section is on the page.
 function updateSubmissionModelUI() {
   const taxYear = document.getElementById("taxYear").value.trim();
   const cumulative = isCumulative(taxYear);
@@ -44,14 +36,67 @@ function updateSubmissionModelUI() {
   document.getElementById("submissionId").required = !cumulative;
   document.getElementById("cumulativeMoneyNote").style.display = cumulative ? "block" : "none";
   document.getElementById("loadHint").textContent = cumulative
-    ? siteText("itsa-fp-amend.load-hint-cumulative", "Load the current total HMRC holds for the year, then change the figures below.")
-    : siteText("itsa-fp-amend.load-hint", "Load the period HMRC holds for this submission ID, then change the figures below.");
+    ? siteText(
+        "itsa-fp-amend.load-hint-cumulative",
+        "Load the current total HMRC holds for the year, then load your corrected records to replace it.",
+      )
+    : siteText(
+        "itsa-fp-amend.load-hint",
+        "Load the period HMRC holds for this submission ID, then load your corrected records to replace it.",
+      );
 }
 
-function hideSearchCriteria() {
-  document.getElementById("searchCriteriaContainer").style.display = "none";
-  document.getElementById("toggleSearchCriteriaBtn").style.display = "inline-block";
-  document.getElementById("cancelRequestBtn").style.display = "inline-block";
+const FORM_FIELDS = ["nino", "businessId", "taxYear", "submissionId"];
+// The dates of the period that HMRC holds, once it is loaded: the corrected figures are for that period and no other.
+let heldPeriod = null;
+
+function formNow() {
+  const { nino, businessId, taxYear, submissionId } = readCriteria();
+  const now = { nino, businessId, taxYear, submissionId };
+  if (!heldPeriod) {
+    return {
+      ...now,
+      notReady: siteText(
+        "itsa.fp-amend-load-first",
+        "Load the period from HMRC first, so that your records fill the same dates. Then choose your file again.",
+      ),
+    };
+  }
+  return { ...now, ...heldPeriod, yearSoFar: isCumulative(taxYear) };
+}
+
+const records = window.foreignPropertyRecords.create({
+  statement: document.getElementById("recordsStatement"),
+  form: formNow,
+  onEmpty: figures.empty,
+});
+
+function showFigures(result, fillSource) {
+  const notes = records.current()?.route === "hmrc" ? figures.heldByHmrcAlone(result.entries) : [];
+  figures.show(result);
+  records.showFill(fillSource);
+  return notes;
+}
+
+// What the form holds, for a person who comes back from HMRC's sign-in.
+function keptForm() {
+  return {
+    fields: Object.fromEntries(FORM_FIELDS.map((id) => [id, document.getElementById(id).value])),
+    heldPeriod,
+    figures: figures.snapshot(),
+    fill: records.current(),
+  };
+}
+
+function restoreForm(kept) {
+  if (!kept) return;
+  Object.entries(kept.fields).forEach(([id, value]) => {
+    document.getElementById(id).value = value;
+  });
+  heldPeriod = kept.heldPeriod;
+  updateSubmissionModelUI();
+  figures.restore(kept.figures);
+  records.restore(kept.fill);
 }
 
 function hideRequestForm() {
@@ -101,25 +146,9 @@ function readCriteria() {
   };
 }
 
-async function loadProperties(criteria, hmrcGrantId) {
-  const govClientHeaders = await getGovClientHeaders();
-  const result = await window.getForeignPropertyDetails(
-    criteria.nino,
-    criteria.businessId,
-    criteria.taxYear,
-    hmrcGrantId,
-    govClientHeaders,
-    criteria.runFraudPreventionHeaderValidation,
-    criteria.testScenario,
-  );
-  figures.setProperties(result?.foreignPropertyDetails || []);
-}
-
 // HMRC's retrieve is not stateful in the sandbox: with no Gov-Test-Scenario it answers not-found.
 // A synthetic account without a chosen scenario sends the named one for the tax year's model.
-// In a property year the property list comes first, because the entries are the properties.
 async function loadFromHmrc(criteria, hmrcGrantId) {
-  if (isPropertyYear(criteria.taxYear) && !figures.hasEntries()) await loadProperties(criteria, hmrcGrantId);
   const govClientHeaders = await getGovClientHeaders();
   const scenario = window.resolveSyntheticTestScenario(
     criteria.testScenario,
@@ -133,7 +162,17 @@ async function loadFromHmrc(criteria, hmrcGrantId) {
     criteria.runFraudPreventionHeaderValidation,
     scenario,
   );
-  return figures.apply(summary);
+  const { foreignPropertyNames } = await import("../../lib/foreign-property-names.js");
+  const names = await foreignPropertyNames(criteria, hmrcGrantId, govClientHeaders);
+  // A business that reports annually sent no dates, so its period is the whole tax year.
+  const startYear = Number(criteria.taxYear.slice(0, 4));
+  heldPeriod = {
+    periodStart: summary.fromDate ?? `${startYear}-04-06`,
+    periodEnd: summary.toDate ?? `${startYear + 1}-04-05`,
+    sentDates: summary.fromDate && summary.toDate ? { fromDate: summary.fromDate, toDate: summary.toDate } : {},
+  };
+  figures.showHmrc(summary, names);
+  records.showHmrc();
 }
 
 async function sendPeriod(request, hmrcGrantId) {
@@ -154,20 +193,13 @@ async function runRequest(request, hmrcGrantId) {
     hideStatus();
     if (request.action === "load") {
       showStatus(siteText("itsa-fp-amend.loading-period", "Loading the period summary..."), "info");
-      const unknown = await loadFromHmrc(request.criteria, hmrcGrantId);
+      await loadFromHmrc(request.criteria, hmrcGrantId);
       hideStatus();
       showStatus(
-        unknown.length > 0
-          ? siteText(
-              "itsa-fp-amend.period-unknown-property",
-              "Loaded the period. HMRC holds figures for a property that is not in your list; check the foreign property details page.",
-            )
-          : siteText("itsa-fp-amend.period-loaded", "Loaded the period HMRC holds. Edit the figures below."),
+        siteText("itsa.fp-amend-period-loaded", "Loaded the period HMRC holds. Load your corrected records to replace it."),
         "info",
       );
     } else {
-      hideSearchCriteria();
-      hideStatus();
       const result = await window.fileWithHmrc(
         {
           sending: siteText("itsa-fp-amend.narrate-sending", "Sending the amended foreign property figures to HMRC..."),
@@ -180,6 +212,7 @@ async function runRequest(request, hmrcGrantId) {
       hideRequestForm();
       hideStatus();
       window.dispatchEvent(new CustomEvent("bundle-changed"));
+      return "filed";
     }
   } catch (error) {
     // A failed send is told in the failure panel, so the page adds no message of its own.
@@ -199,16 +232,17 @@ async function runRequest(request, hmrcGrantId) {
     } else if (!told) {
       showStatus(window.hmrcOutcomeText(error, siteText("itsa.failed", "Failed: {reason}", { reason: error.message })), "error");
     }
-    if (request.action === "submit") showSearchCriteria();
+    return "not-filed";
   } finally {
     hideLoading();
   }
 }
 
+// Answers what became of the request: "filed", "leaving" for HMRC's sign-in, or "not-filed".
 async function ensureAuthorizedThen(request) {
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
-    return;
+    return "not-filed";
   }
 
   const hmrcGrantId = window.hmrcScopeCheck.storedGrantId();
@@ -221,7 +255,7 @@ async function ensureAuthorizedThen(request) {
       showStatus(siteText("widget.hmrc-auth-starting", "Initiating HMRC authentication..."), "info");
       const state = generateRandomState();
       sessionStorage.setItem("oauth_state", state);
-      sessionStorage.setItem(PENDING_KEY, JSON.stringify(request));
+      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ ...request, kept: keptForm() }));
       sessionStorage.setItem("currentActivity", `${location.pathname}`);
       const oauthScope = window.hmrcScopeCheck ? await window.hmrcScopeCheck.getOAuthScopeString() : "write:self-assessment";
       const authResponseUrl = await window.authUrlBuilder.buildHmrcAuthUrl(state, oauthScope, (await window.readHmrcAccount()) || "live");
@@ -229,13 +263,14 @@ async function ensureAuthorizedThen(request) {
         window.__correlation?.prepareRedirect?.();
       } catch {}
       window.location.href = authResponseUrl;
+      return "leaving";
     } catch (error) {
       showStatus(siteText("widget.hmrc-auth-failed", "Authentication failed: {reason}", { reason: error.message }), "error");
       hideLoading();
+      return "not-filed";
     }
-    return;
   }
-  await runRequest(request, hmrcGrantId);
+  return runRequest(request, hmrcGrantId);
 }
 
 async function continueAfterOAuth() {
@@ -245,6 +280,7 @@ async function continueAfterOAuth() {
   sessionStorage.removeItem(PENDING_KEY);
   sessionStorage.removeItem("currentActivity");
   sessionStorage.removeItem("oauth_state");
+  restoreForm(pending.kept);
   if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
     window.EntitlementStatus.showPassNeeded("hmrc");
     return;
@@ -262,40 +298,59 @@ async function handleLoad() {
   await ensureAuthorizedThen({ action: "load", criteria: readCriteria() });
 }
 
-async function fileAmendment(event) {
+// The person checks the corrected figures against their records before anything goes to HMRC.
+async function openCheckPage(event) {
   event.preventDefault();
   if (!window.formErrors.requireFields(requiredFields())) return;
   if (window.formErrors.reportMoneyProblems()) return;
-
-  const criteria = readCriteria();
-  const { problems, foreignFhlEea, entries } = figures.read(criteria.taxYear);
+  const { foreignFhlEea, entries } = figures.read();
+  // The holiday lettings of 2024-25 and before are typed, so a landlord with no other property abroad has no book to load.
+  const holidayLetsAlone = Boolean(foreignFhlEea) && entries.length === 0;
+  const problems = holidayLetsAlone ? [] : records.problems();
   if (problems.length > 0) {
     window.formErrors.showFormErrors(problems);
     return;
   }
+  if ((await window.EntitlementStatus?.activityBundleHeld()) === false) {
+    window.EntitlementStatus.showPassNeeded("hmrc");
+    return;
+  }
+  const criteria = readCriteria();
+  const cumulative = isCumulative(criteria.taxYear);
   const period = { nino: criteria.nino, businessId: criteria.businessId, taxYear: criteria.taxYear };
-  if (isCumulative(criteria.taxYear)) period.foreignProperty = entries;
+  if (cumulative) Object.assign(period, heldPeriod.sentDates, { foreignProperty: entries });
   else {
     period.submissionId = criteria.submissionId;
     if (foreignFhlEea) period.foreignFhlEea = foreignFhlEea;
     if (entries.length > 0) period.foreignNonFhlProperty = entries;
   }
-  await ensureAuthorizedThen({ action: "submit", criteria, period });
+  const { showItsaCheckPage } = await import("../../lib/itsa-check-page.js");
+  const { records: file, businessName } = records.forCheck();
+  showItsaCheckPage(document.getElementById("checkPage"), {
+    kind: "amend",
+    form: document.getElementById("periodAmendForm"),
+    filed: filedWords(cumulative),
+    filing: { ...period, businessName, periodStart: heldPeriod?.periodStart, periodEnd: heldPeriod?.periodEnd },
+    yearSoFar: cumulative,
+    records: file,
+    sections: figures.checkSections(),
+    onFile: () => ensureAuthorizedThen({ action: "submit", criteria, period }),
+  });
 }
-
-// One filing at a time: a second press while one is in flight does nothing, and the button is disabled until it settles.
-const handleFormSubmission = window.guardOnce(fileAmendment, "submitBtn");
 
 // The result states what HMRC accepted: the business, the submission amended, the figures sent, HMRC's
 // references and the stored receipt. HMRC's cumulative model (2025-26 onwards) amends the year's running total.
+function filedWords(cumulative) {
+  return cumulative
+    ? siteText("itsa.result-filed-foreign-property-year-so-far", "Foreign property figures for the tax year so far")
+    : siteText("itsa.result-filed-foreign-property-amendment", "Foreign property period summary, amended");
+}
+
 async function displayResult(result, period = {}) {
   const { renderItsaFilingResult, propertyFigures } = await import("../../lib/itsa-filing-result.js");
-  const cumulative = Boolean(period.foreignProperty);
   renderItsaFilingResult(document.getElementById("periodAmendResults"), {
     heading: siteText("itsa.result-period-amended", "Period summary amended"),
-    filed: cumulative
-      ? siteText("itsa.result-filed-foreign-property-year-so-far", "Foreign property figures for the tax year so far")
-      : siteText("itsa.result-filed-foreign-property-amendment", "Foreign property period summary, amended"),
+    filed: filedWords(Boolean(period.foreignProperty)),
     filing: period,
     result,
     figures: propertyFigures([period.foreignFhlEea, ...(period.foreignNonFhlProperty || []), ...(period.foreignProperty || [])]),
@@ -314,7 +369,10 @@ document.getElementById("cancelRequestBtn")?.addEventListener("click", () => {
 
 document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("itsaForeignPropertyPeriodAmendForm").reset();
+  heldPeriod = null;
   figures.reset();
+  records.empty();
+  window.booksImport.forgetBook();
   document.getElementById("periodAmendResults").querySelector(".filing-result")?.remove();
   document.getElementById("periodAmendResults").style.display = "none";
   updateSubmissionModelUI();
@@ -326,12 +384,26 @@ document.getElementById("nino").addEventListener("input", function (e) {
   e.target.value = e.target.value.toUpperCase();
 });
 
-document.getElementById("taxYear").addEventListener("input", updateSubmissionModelUI);
+FORM_FIELDS.forEach((id) =>
+  document.getElementById(id).addEventListener("change", () => {
+    heldPeriod = null;
+  }),
+);
+records.watch(FORM_FIELDS, updateSubmissionModelUI);
 document.getElementById("loadBtn").addEventListener("click", handleLoad);
-document.getElementById("itsaForeignPropertyPeriodAmendForm").addEventListener("submit", handleFormSubmission);
+document.getElementById("itsaForeignPropertyPeriodAmendForm").addEventListener("submit", openCheckPage);
 
 document.addEventListener("DOMContentLoaded", function () {
   initializePage();
   updateSubmissionModelUI();
   continueAfterOAuth();
+});
+
+window.booksImport.mount(document.getElementById("booksImport"), {
+  kind: "foreign-property-amend",
+  form: formNow,
+  labelOf: window.foreignPropertyFields.labelOf,
+  show: showFigures,
+  offerNil: (nil, fillSource) => records.offerNil(() => showFigures(nil, fillSource)),
+  onRefused: records.emptyRefused,
 });

@@ -17,6 +17,9 @@
 //   kind "uk-property-adjustments"  gives the page's fill the year-end adjustments that the journals of the
 //                         accounting period hold (lib/uk-property-journals.js), as text by HMRC's dotted name:
 //                         { period: () => { periodStart, periodEnd }, fill: (figures) => void }
+//   kinds "foreign-property", "foreign-property-amend", "foreign-property-annual" and
+//   "foreign-property-adjustments"  give the page the figures of each country or property, through its hooks
+//                         (lib/foreign-property-fill.js)
 //   kind "itsa-cis"       gives the page's fill each contractor's CIS deductions for the page's tax year,
 //                         by tax month, from the book's sales lines (lib/cis-from-book.js):
 //                         { taxYear: () => string, fill: (contractors) => void }
@@ -35,6 +38,9 @@
 //   kind "small-company-accounts"  fills the period, the current year's profit and loss account and
 //                         balance sheet, the fixed asset note, the employees and the directors from a
 //                         Company book; the book holds no prior year profit and loss, so the prior year stays blank
+// A page can give the hook { onRefused: () => void }: it runs when a file fills nothing, so that the page empties
+// the figures of the file before it. booksImport.forgetBook() drops the book the card holds.
+//
 // The two accounts kinds and the ct600 kind also read an iXBRL accounts document (.xhtml, .html or .xml)
 // in the browser: the figures it tags fill the same form fields, and the status line names the taxonomy
 // it read and the facts the form has no field for. A document for another company, or for the other
@@ -63,7 +69,8 @@
 // "#books=<base64url JSON>"; lib/auth-url-builder.js keeps the decoded text in sessionStorage
 // through sign-in, and mounting the card fills the form from it and drops the stored copy. The JSON:
 //   { kind, sourceFileName, packageVersion, period, figures, "diya-gl:sample"? }
-// The three company kinds also take a link that holds the DIYA-GL book and no figures (lib/book-handoff.js):
+// The kind "foreign-property" takes a link that holds the DIYA-GL book and no figures, for a period
+// { taxYear, periodStart, periodEnd }. The three company kinds also take a link that holds the DIYA-GL book and no figures (lib/book-handoff.js):
 //   { kind, sourceFileName, packageVersion, period { periodStart, periodEnd }, bookId, product, bookDeflated? }
 // The form then fills as it does from a file, and the page's hook { lookUpCompany: () => void } looks up the
 // book's company. While its hook { filingUnderWay: () => boolean } answers true, the book waits for the next form.
@@ -333,6 +340,8 @@
     applyAnnualFigures,
     refusal: (text) => new Refusal(text),
   };
+  const foreignPropertyFill = (name) => async (loadedFile) =>
+    (await import("../lib/foreign-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
   const ukPropertyFill = (name) => async (loadedFile) => (await import("../lib/uk-property-fill.js"))[name](loadedFile, UK_PROPERTY_CARD);
 
   // The derived-figures file is derive_itsa_annual_submission's answer: { taxYear, allowances,
@@ -1174,6 +1183,15 @@
     "uk-property-period": { fill: ukPropertyFill("fillUkPropertyPeriod"), watched: ["fromDate", "toDate", "taxYear", "reportsAnnually"] },
     "uk-property-annual": { fill: ukPropertyFill("fillUkPropertyAnnual"), watched: [] },
     "uk-property-adjustments": { fill: ukPropertyFill("fillUkPropertyAdjustments"), watched: [] },
+    "foreign-property": {
+      fill: foreignPropertyFill("fillForeignPeriod"),
+      sourceOfHandoff: async (handoff, hooks) =>
+        (await import("../lib/foreign-property-fill.js")).bookOfForeignHandoff(handoff, hooks, UK_PROPERTY_CARD),
+      watched: ["fromDate", "toDate", "taxYear", "reportsAnnually"],
+    },
+    "foreign-property-amend": { fill: foreignPropertyFill("fillForeignPeriod"), watched: [] },
+    "foreign-property-annual": { fill: foreignPropertyFill("fillForeignAnnual"), watched: [] },
+    "foreign-property-adjustments": { fill: foreignPropertyFill("fillForeignAdjustments"), watched: [] },
     "itsa-cis": { fill: fillItsaCis, watched: [] },
     "ct600": {
       fill: fillCt600,
@@ -1346,6 +1364,7 @@
     async function sayNothingFilled(message, { bringIntoView = false, spreadsheetProduct } = {}) {
       const said = ++statusSaid;
       statusLine.dataset.nothingFilled = "true";
+      options.onRefused?.();
       if (options.onNothingFilled) {
         await options.onNothingFilled(spreadsheetProduct);
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -1628,7 +1647,7 @@
         sayNothingFilled(sampleBookRefusal(handoff.sourceFileName));
         return;
       }
-      if (handoff.figures === null) {
+      if (handoff.figures === null && !filler.sourceOfHandoff) {
         await applyLinkedBook(handoff, keptFragment);
         return;
       }
@@ -1651,7 +1670,13 @@
       loaded = null;
       delete statusLine.dataset.nothingFilled;
       try {
-        say(await filler.applyHandoff(handoff, options));
+        if (filler.sourceOfHandoff) {
+          loaded = { source: await filler.sourceOfHandoff(handoff, options), fileName: handoff.sourceFileName, route: handoff.route };
+          say(await fillFromLoaded());
+          window.handoffArrival.show(kind, handoff);
+        } else {
+          say(await filler.applyHandoff(handoff, options));
+        }
         sessionStorage.removeItem(HANDOFF_KEY);
       } catch (error) {
         // A part of the page that did not load: the figures stay kept, and go in when the page loads again.
@@ -1716,6 +1741,7 @@
         loaded = { source: await bundle.readBookSource(bytes, fileName), fileName, fileSha256, bookId };
         say(await fillFromLoaded());
       } catch (error) {
+        options.onRefused?.();
         say(
           error instanceof Refusal
             ? error.message
@@ -1813,7 +1839,11 @@
       });
     }
 
-    const card = { applyPendingHandoff, listSavedBooks, listFiledReceipts };
+    const forgetBook = () => {
+      loaded = null;
+      say("");
+    };
+    const card = { applyPendingHandoff, listSavedBooks, listFiledReceipts, forgetBook };
     mountedCard = card;
     const arrived = window.handoffArrival.storedHandoff();
     // A sample DIYA-GL book files only in a test account's synthetic mode; the panel says so before the fill does
@@ -1924,6 +1954,7 @@
     dropVatFill: () => (vatFill = TYPED_FILL),
     VAT_BOX_FIELDS,
     applyPendingHandoff,
+    forgetBook: () => mountedCard.forgetBook(),
     showSavedBooksFor,
     showFilingsFor,
     fillMicroEntityFormFromMapped,

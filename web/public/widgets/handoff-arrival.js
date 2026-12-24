@@ -167,6 +167,19 @@
     throw new HandoffProblem("the link carries no figures and no DIYA-GL book");
   }
 
+  // A foreign property update has a figure for each country or property, so its link holds the book and the form works them out.
+  function parseForeignPropertyHandoff(period, figures, carried) {
+    requireBook(carried);
+    return {
+      period: {
+        taxYear: requireTaxYear(period.taxYear, "the tax year"),
+        periodStart: requireDate(period.periodStart, "the period start"),
+        periodEnd: requireDate(period.periodEnd, "the period end"),
+      },
+      figures: null,
+    };
+  }
+
   // The figures of a company's accounts or Company Tax Return, for the period the link names, or null for a link that
   // holds the book: the form works the figures out from it.
   function parseCompanyFiguresHandoff(period, figures, required, carried) {
@@ -192,6 +205,7 @@
     "vat": parseVatHandoff,
     "itsa-quarterly": parseQuarterlyHandoff,
     "itsa-annual": parseAnnualHandoff,
+    "foreign-property": parseForeignPropertyHandoff,
     "ct600": (period, figures, carried) => parseCompanyFiguresHandoff(period, figures, ["profitAndLoss"], carried),
     "micro-entity-accounts": (period, figures, carried) =>
       parseCompanyFiguresHandoff(period, figures, ["profitAndLoss", "balanceSheet.currentYear", "balanceSheet.priorYear"], carried),
@@ -317,6 +331,10 @@
       // A non-breaking hyphen keeps a tax year such as 2025-26 on one line.
       siteText("widget.arrival-annual", "Income Tax annual figures for the {year} tax year.", {
         year: String(period.taxYear).replace("-", "\u2011"),
+      }),
+    "foreign-property": ({ period }) =>
+      siteText("widget.arrival-foreign-property", "Foreign property quarterly update for {period}.", {
+        period: periodText(period.periodStart, period.periodEnd),
       }),
     "ct600": ({ period, figures }) => {
       const summary = siteText("widget.arrival-ct600", "Company Tax Return for {period}{company}.", {

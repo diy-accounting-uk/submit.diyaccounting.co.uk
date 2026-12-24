@@ -2,12 +2,12 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/foreign-property-period-form.js
-// The figures part of the foreign property quarterly update and amend pages: the entry list
-// (one fieldset for each country up to 2025-26, one for each property from 2026-27), and up to
-// 2024-25 the "furnished holiday lettings in the EEA" section above it. The page owns the
-// criteria, the HMRC calls and the sign-in; this module owns the figures.
+// The figures part of the foreign property quarterly update and amend pages: the entries that the
+// person's records fill (one fieldset for each country up to 2025-26, one for each property from
+// 2026-27), and up to 2024-25 the "furnished holiday lettings in the EEA" section above them. The page
+// owns the criteria, the HMRC calls and the sign-in; this module owns the figures.
 // Needs country-codes.js, itsaSubmissionModel.js, money-input.js, self-employment-expenses.js,
-// foreign-property-fields.js and foreign-property-entries.js.
+// and foreign-property-fields.js.
 
 (function () {
   "use strict";
@@ -81,6 +81,14 @@
     fhlInput(FHL_TOTAL_FIELD.id).disabled = !total;
   }
 
+  // The FHL figures that are filled in, for the check page. No account of a DIYA-GL book holds them, so they are typed.
+  function fhlCheckFigures() {
+    const { income = {}, expenses = {} } = readFhl() ?? {};
+    return [FHL_RENT_FIELD, ...FHL_EXPENSE_FIELDS, FHL_TOTAL_FIELD]
+      .map(({ id, label }) => ({ label, amount: income[id] ?? expenses[id], typed: "other", fieldId: fhlId(id) }))
+      .filter(({ amount }) => amount !== undefined);
+  }
+
   function mountFhl(container) {
     const basis = el("fieldset", { className: "form-group", id: fhlId("expenseBasisGroup") }, [
       el("legend", { textContent: siteText("itsa.expense-basis", "How do you report expenses?") }),
@@ -103,6 +111,7 @@
             "Furnished holiday lettings ended on 5 April 2025. Fill this in only for a period before then, with every such letting in the EEA added together.",
           ),
         }),
+        el("p", { className: "hint", textContent: siteText("itsa.uk-not-from-records", "Not from your records: type it here.") }),
         moneyGroup(FHL_RENT_FIELD),
         basis,
         itemised,
@@ -141,136 +150,188 @@
     setFhlBasis(expenses.consolidatedExpenses !== undefined ? "total" : "itemised");
   }
 
-  function hasFigures(entry) {
-    return Object.keys(entry.income).length > 0 || Object.keys(entry.expenses).length > 0;
+  const TOTAL = "expenses.consolidatedExpenses";
+  const BASIS = "fp-expenseBasis";
+
+  const typedOf = (prefix) => window.foreignPropertyFields.readTyped(prefix);
+
+  // Each amount of the entries by its country or property and HMRC's words for it.
+  function amountsByName(entries) {
+    const { labelOf } = window.foreignPropertyFields;
+    const named = ({ name, figures }) => Object.entries(figures).map(([field, { amount }]) => [`${name}, ${labelOf(field)}`, amount]);
+    return Object.fromEntries(entries.flatMap(named));
   }
 
-  // Wires the figures part of a page into the two containers. fhlContainer may be null.
+  // The figures part of a page: the FHL section up to 2024-25, then one fieldset for each country or
+  // property. The figures come from the person's records (or from HMRC, to be read alone), and change
+  // only when the records fill them again. fhlContainer may be null.
   function create({ fhlContainer, entriesContainer, idPrefix = "fp" }) {
-    let mode = null;
-    let widget = null;
+    let dated = false;
+    let keyName = "countryCode";
+    // What fills the form: { entries, totalEntries, givesTotal }, or null while the figures are empty.
+    let filled = null;
+    let totalChosen = false;
+    // The person's own answers by country or property, kept from one fill to the next.
+    let typed = {};
 
-    function mountWidget(nextMode) {
-      mode = nextMode;
-      widget = window.foreignPropertyEntries.create(entriesContainer, {
-        idPrefix,
-        mode,
-        renderBody: (body, prefix) => window.foreignPropertyFields.mountEntry(body, prefix),
+    const shownEntries = () => (totalChosen && filled.totalEntries ? filled.totalEntries : filled.entries);
+    const prefixOf = (index) => `${idPrefix}-${index + 1}`;
+
+    function keepTyped() {
+      if (!filled) return;
+      filled.entries.forEach(({ key }, index) => {
+        if (document.getElementById(prefixOf(index))) typed[key] = typedOf(prefixOf(index));
       });
     }
 
-    // Chooses the entry list and the FHL section for the tax year. A change of kind of entry
-    // starts the list again, because a country entry has no property to keep.
+    function basisChoice(value, text) {
+      const id = `${BASIS}${value === "total" ? "Total" : "Itemised"}`;
+      const input = el("input", { type: "radio", id, name: BASIS, value, checked: (value === "total") === totalChosen });
+      input.addEventListener("change", () => {
+        keepTyped();
+        totalChosen = value === "total";
+        draw();
+        document.getElementById(id).focus();
+      });
+      return el("div", { className: "choice" }, [input, el("label", { htmlFor: id, textContent: text })]);
+    }
+
+    // One choice for every entry, because HMRC takes one kind of expense for all of them.
+    function basisGroup() {
+      return el("fieldset", { className: "form-group", id: `${BASIS}Group` }, [
+        el("legend", { textContent: siteText("itsa.expense-basis", "How do you report expenses?") }),
+        basisChoice("itemised", siteText("itsa.expense-basis-itemised", "Itemise the expenses")),
+        basisChoice("total", siteText("itsa.expense-basis-total", "One total for all expenses")),
+        el("p", {
+          className: "hint",
+          textContent: siteText("itsa.fp-basis-hint", "The choice is for every country and property."),
+        }),
+      ]);
+    }
+
+    function draw() {
+      if (!filled) {
+        entriesContainer.replaceChildren(
+          el("p", { className: "vat-box-pending", textContent: siteText("vat.statement-pending", "Fills from your records") }),
+        );
+        return;
+      }
+      const fieldsets = shownEntries().map((entry, index) => {
+        const body = el("div", { className: "foreign-property-entry-body" });
+        const fieldset = el("fieldset", { className: "form-group foreign-property-entry", id: prefixOf(index) }, [
+          el("legend", { textContent: entry.name }),
+          body,
+        ]);
+        window.foreignPropertyFields.mountEntry(body, prefixOf(index), entry, typed[entry.key]);
+        return fieldset;
+      });
+      entriesContainer.replaceChildren(
+        ...(filled.totalEntries ? [basisGroup()] : []),
+        el("div", { className: "foreign-property-entries" }, fieldsets),
+      );
+    }
+
+    /** Shows the figures of a fill. */
+    function show(result) {
+      keepTyped();
+      filled = result;
+      if (!filled.totalEntries) totalChosen = false;
+      draw();
+    }
+
+    function empty() {
+      keepTyped();
+      filled = null;
+      draw();
+    }
+
+    /** Chooses the FHL section and the kind of entry for the tax year. */
     function setTaxYear(taxYear) {
       const model = window.itsaSubmissionModel;
       if (!model.isValidTaxYear(taxYear)) return;
-      const nextMode = model.resolveForeignPropertyEntryKey(taxYear) === "propertyId" ? "property" : "country";
-      if (nextMode !== mode) mountWidget(nextMode);
-      const dated = model.resolveItsaSubmissionModel(taxYear) === "dated";
-      if (fhlContainer) {
-        if (dated && !document.getElementById("fhlEea")) mountFhl(fhlContainer);
-        if (!dated) fhlContainer.replaceChildren();
-      }
+      keyName = model.resolveForeignPropertyEntryKey(taxYear);
+      dated = model.resolveItsaSubmissionModel(taxYear) === "dated";
+      if (!fhlContainer) return;
+      if (dated && !document.getElementById("fhlEea")) mountFhl(fhlContainer);
+      if (!dated) fhlContainer.replaceChildren();
     }
 
-    function applyEntries(entries) {
-      const unknown = [];
-      if (mode === "country") {
-        widget.clear();
-        entries.forEach((entry) => {
-          const prefix = widget.addCountry({ countryCode: entry.countryCode });
-          window.foreignPropertyFields.applyEntry(prefix, entry);
-        });
-      } else {
-        const held = new Map(widget.entries().map((item) => [item.key, item.prefix]));
-        entries.forEach((entry) => {
-          if (held.has(entry.propertyId)) window.foreignPropertyFields.applyEntry(held.get(entry.propertyId), entry);
-          else unknown.push(entry.propertyId);
-        });
-      }
-      return unknown;
-    }
-
-    // Loads HMRC's summary: { foreignFhlEea?, foreignNonFhlProperty?[] } (dated) or { foreignProperty[] }.
-    // Returns the property ids HMRC holds figures for that are not in the list.
-    function apply(summary) {
+    /** Shows the period that HMRC holds: { foreignFhlEea?, foreignNonFhlProperty?[] } or { foreignProperty[] }. */
+    function showHmrc(summary, propertyNames = new Map()) {
       if (fhlContainer && document.getElementById("fhlEea")) applyFhl(summary?.foreignFhlEea);
-      return applyEntries(summary?.foreignNonFhlProperty || summary?.foreignProperty || []);
-    }
-
-    // HMRC takes one kind of expenses for every entry of a cumulative update. The problem sits at the
-    // first entry that differs from the ones above it.
-    function mixedExpensesProblem(kinds) {
-      const first = kinds.find(({ kind }) => kind)?.kind;
-      const other = kinds.find(({ kind }) => kind && kind !== first);
-      if (!other) return [];
-      return [
-        {
-          input: document.getElementById(window.foreignPropertyFields.fieldId(other.prefix, "expenseBasisItemised")),
-          message:
-            mode === "country"
-              ? siteText(
-                  "itsa.fp-one-kind-countries",
-                  "Report expenses the same way for every country: itemise them for each one, or give one total for each one",
-                )
-              : siteText(
-                  "itsa.fp-one-kind-properties",
-                  "Report expenses the same way for every property: itemise them for each one, or give one total for each one",
-                ),
-        },
-      ];
-    }
-
-    // Reads the figures: { problems, foreignFhlEea, entries } where each entry carries its key
-    // (countryCode or propertyId), income and expenses.
-    function read(taxYear) {
-      const dated = window.itsaSubmissionModel.resolveItsaSubmissionModel(taxYear) === "dated";
-      const keyName = mode === "country" ? "countryCode" : "propertyId";
-      const problems = widget.validate();
-      const entries = [];
-      const kinds = [];
-      widget.entries().forEach(({ prefix, key }) => {
-        if (!key) return;
-        const entry = window.foreignPropertyFields.readEntry(prefix, { dated });
-        kinds.push({ prefix, kind: window.foreignPropertyFields.expenseKind(entry.expenses) });
-        if (dated || hasFigures(entry)) entries.push({ [keyName]: key, income: entry.income, expenses: entry.expenses });
+      const held = (summary?.foreignNonFhlProperty || summary?.foreignProperty || []).map((entry) => {
+        const key = entry[keyName];
+        const { figures, typed: answers } = window.foreignPropertyFields.entryFromHmrc(entry);
+        const name =
+          keyName === "countryCode"
+            ? window.countryCodes.countryName(key)
+            : (propertyNames.get(key) ?? siteText("itsa.record-property-id", "Property {id}", { id: key }));
+        return { key, name, figures, answers };
       });
-      if (!dated) problems.push(...mixedExpensesProblem(kinds));
-      const foreignFhlEea = dated && fhlContainer && document.getElementById("fhlEea") ? readFhl() : null;
-      if (problems.length === 0 && entries.length === 0 && !foreignFhlEea) {
-        const target = mode === "country" ? document.getElementById(`${idPrefix}-add`) : entriesContainer.querySelector("input, select");
-        problems.push({
-          input: target || entriesContainer,
-          message:
-            mode === "country"
-              ? siteText("itsa.fp-add-country-figures", "Add a country and enter its figures")
-              : siteText(
-                  "itsa.fp-load-properties-figures",
-                  "Load your properties from HMRC and enter the figures for at least one of them",
-                ),
-        });
-      }
-      return { problems, foreignFhlEea, entries };
+      filled = null;
+      typed = Object.fromEntries(held.map(({ key, answers }) => [key, answers]));
+      show({ entries: held, totalEntries: null, givesTotal: held.some(({ figures }) => figures[TOTAL]) });
     }
 
-    // Starts again with no entries and no FHL section; setTaxYear then mounts them for the tax year.
+    /** Names the figures shown now that another fill does not hold: HMRC loses them when the form is sent. */
+    function heldByHmrcAlone(entries) {
+      if (!filled) return [];
+      const alone = window.recordsFillRules.heldByHmrcAlone(amountsByName(filled.entries), amountsByName(entries));
+      if (alone.length === 0) return [];
+      const named = alone.map(({ field, amount }) => `${field} ${window.formatGbp(amount)}`).join("; ");
+      return [`${window.recordsFillRules.heldByHmrcAloneText()} ${named}`];
+    }
+
+    // HMRC needs the rent and the answer on relief in every entry of a dated period, and takes the relief
+    // alone when it is claimed in a running total.
+    function answersFor(prefix) {
+      const answers = typedOf(prefix);
+      return { ...answers, relief: dated || answers.relief ? answers.relief : undefined };
+    }
+
+    /** The figures as HMRC takes them: { foreignFhlEea, entries }. */
+    function read() {
+      const entries = (filled ? shownEntries() : []).map((entry, index) => {
+        const sent = window.foreignPropertyFields.entryForHmrc(entry, answersFor(prefixOf(index)));
+        if (dated) sent.income.rentIncome ??= { rentAmount: 0 };
+        return { [keyName]: entry.key, ...sent };
+      });
+      return { foreignFhlEea: dated && document.getElementById("fhlEea") ? readFhl() : null, entries };
+    }
+
+    /** The sections of the check page: one for each country or property, then the FHL section. */
+    function checkSections() {
+      const sections = (filled ? shownEntries() : []).map((entry, index) => ({
+        title: entry.name,
+        figures: window.foreignPropertyFields.checkFigures(prefixOf(index), entry, typedOf(prefixOf(index))),
+      }));
+      const fhl = dated && document.getElementById("fhlEea") ? fhlCheckFigures() : [];
+      if (fhl.length > 0) sections.push({ title: siteText("itsa.fhl-eea", "Furnished holiday lettings in the EEA"), figures: fhl });
+      return sections;
+    }
+
+    function snapshot() {
+      keepTyped();
+      return { filled, totalChosen, typed, foreignFhlEea: dated && document.getElementById("fhlEea") ? readFhl() : null };
+    }
+
+    function restore(kept) {
+      ({ filled, totalChosen, typed } = kept);
+      if (kept.foreignFhlEea && document.getElementById("fhlEea")) applyFhl(kept.foreignFhlEea);
+      draw();
+    }
+
+    /** Forgets the figures and the person's answers. */
     function reset() {
-      mode = null;
-      widget = null;
+      filled = null;
+      typed = {};
+      totalChosen = false;
       fhlContainer?.replaceChildren();
-      entriesContainer.replaceChildren();
+      draw();
     }
 
-    return {
-      reset,
-      setTaxYear,
-      apply,
-      read,
-      mode: () => mode,
-      widget: () => widget,
-      setProperties: (properties) => widget.setProperties(properties),
-      hasEntries: () => widget.entries().length > 0,
-    };
+    draw();
+    return { setTaxYear, show, showHmrc, empty, heldByHmrcAlone, read, checkSections, snapshot, restore, reset };
   }
 
   window.foreignPropertyPeriodForm = { create };

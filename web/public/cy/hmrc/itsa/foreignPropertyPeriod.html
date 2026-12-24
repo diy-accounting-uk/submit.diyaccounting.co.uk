@@ -85,6 +85,7 @@
         </div>
         <div id="searchCriteriaContainer">
           <h2 data-i18n="itsa-fp-period.create-a-period-summary-e63f80">Creu crynodeb o gyfnod</h2>
+          <div id="booksImport"></div>
           <form id="itsaForeignPropertyPeriodForm" novalidate>
             <div class="form-group">
               <label data-i18n="itsa-fp-period.national-insurance-number-21829e" for="nino">Rhif Yswiriant Gwladol</label>
@@ -122,22 +123,6 @@
               <select id="taxYear" name="taxYear" required aria-describedby="taxYear-hint"></select>
             </div>
 
-            <div id="loadPropertiesGroup" class="form-group" style="display: none">
-              <button
-                data-i18n="itsa-fp-period.load-my-properties-from-hmrc-4f3c9d"
-                type="button"
-                id="loadPropertiesBtn"
-                class="secondary-button"
-              >
-                Llwytho fy eiddo gan CThEF
-              </button>
-              <p data-i18n="itsa-fp-period.from-2026-27-hmrc-keeps-a-231ba9" class="hint">
-                O 2026-27 ymlaen, mae CThEF yn cadw cofnod o bob eiddo tramor ac rydych yn rhoi gwybod am ffigurau ar gyfer pob un.
-                Llwythwch y rhestr, yna nodwch y ffigurau. I ychwanegu eiddo neu ddod ag eiddo i ben, defnyddiwch
-                <a href="foreignPropertyDetails.html">manylion eiddo tramor</a>.
-              </p>
-            </div>
-
             <div id="loadCurrentTotalGroup" class="form-group" style="display: none">
               <button
                 data-i18n="itsa-fp-period.load-current-total-from-hmrc-63f8c0"
@@ -147,10 +132,10 @@
               >
                 Llwytho’r cyfanswm presennol gan CThEF
               </button>
-              <p data-i18n="itsa-fp-period.this-tax-year-reports-one-running-f5eb89" class="hint">
+              <p data-i18n="itsa-fp-period.this-tax-year-reports-one-running-78950a" class="hint">
                 Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Llwythwch yr hyn
-                sydd gan CThEF yn barod cyn ei olygu i’r cyfanswm newydd. Gall CThEF ollwng cofnod a adawyd allan gennych, felly cadwch bob
-                gwlad neu eiddo rydych wedi rhoi gwybod amdanynt.
+                sydd gan CThEF yn barod i’w weld yma gyda’ch hawliadau, yna llwythwch eich cofnodion i gymryd ei le. Gall CThEF ollwng
+                cofnod a adewir allan gennych, felly cadwch bob gwlad neu eiddo rydych wedi rhoi gwybod amdanynt.
               </p>
             </div>
 
@@ -172,6 +157,19 @@
               </div>
             </div>
 
+            <div id="reportsAnnuallyGroup" class="form-group" hidden>
+              <div class="choice">
+                <input type="checkbox" id="reportsAnnually" name="reportsAnnually" aria-describedby="reportsAnnually-hint" /><label
+                  data-i18n="itsa-fp-period.this-business-reports-annually-5afc19"
+                  for="reportsAnnually"
+                  >Mae’r busnes hwn yn rhoi gwybod yn flynyddol</label
+                >
+              </div>
+              <p data-i18n="itsa-fp-period.hmrc-then-takes-the-tax-year-fb652b" id="reportsAnnually-hint" class="hint">
+                Yna mae CThEF yn cymryd cyfanswm y flwyddyn dreth heb ddyddiadau.
+              </p>
+            </div>
+
             <p
               data-i18n="itsa-fp-period.this-tax-year-reports-a-running-f8bb15"
               id="cumulativeMoneyNote"
@@ -183,6 +181,8 @@
             </p>
 
             <div id="fhlFields"></div>
+
+            <div id="recordsStatement"></div>
 
             <div id="foreignEntries"></div>
 
@@ -225,6 +225,9 @@
           </form>
         </div>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="foreignPropertyPeriodResults" class="results-container" style="display: none">
@@ -273,6 +276,7 @@
     <script src="../../../lib/request-cache.js"></script>
     <script src="../../../lib/carried-identifiers.js"></script>
     <script src="../../../lib/toml-parser.js"></script>
+    <script src="../../../lib/money-format.js"></script>
     <script src="../../../lib/money-input.js"></script>
     <script src="../../../lib/self-employment-expenses.js"></script>
     <script src="../../../lib/form-errors.js"></script>
@@ -281,7 +285,6 @@
     <script src="../../../lib/country-codes.js"></script>
     <script type="module" src="../../../lib/foreign-property-register.js"></script>
     <script src="../../../lib/foreign-property-fields.js"></script>
-    <script src="../../../widgets/foreign-property-entries.js"></script>
     <script src="../../../lib/foreign-property-period-form.js"></script>
     <script type="module" src="../../../lib/services/hmrc-service.js"></script>
     <script src="../../../widgets/entitlement-status.js"></script>
@@ -290,6 +293,11 @@
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../widgets/pass-redeemer.js"></script>
     <script src="../../../widgets/submission-cost.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
+    <script src="../../../lib/foreign-property-records.js"></script>
+    <script src="../../../lib/long-date.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/guard-once.js"></script>
     <script src="../../../hmrc/itsa/foreignPropertyPeriod.page.js"></script>

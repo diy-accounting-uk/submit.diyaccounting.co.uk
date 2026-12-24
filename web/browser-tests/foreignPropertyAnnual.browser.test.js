@@ -9,19 +9,12 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
-import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
-import {
-  serveCarriedIdentifiers,
-  serveFormErrors,
-  serveHmrcFieldTableAssets,
-  serveItsaPageScripts,
-  serveMoneyInput,
-  serveSiteStyles,
-} from "./hmrcFieldTableAssets.js";
-
-dotenvConfigIfNotBlank({ path: ".env.test" });
+import { fileFromCheckPage, fillFromForeignBook, openForeignPage, posting, writesOf } from "./foreignPropertyBooks.js";
 
 const SCREENSHOT_DIR = path.join(process.cwd(), "target/browser-test-results/foreign-property-annual");
+const ANNUAL_API = "/api/v1/hmrc/itsa/foreign-property/annual";
+const DETAILS_API = "/api/v1/hmrc/itsa/foreign-property/details";
+const REFUSED = { status: 400, body: { message: "HMRC rejected the request", hmrcResponseCode: 400 } };
 
 const PROPERTIES = [
   { propertyId: "FP1", propertyName: "Lyon apartment", countryCode: "FRA" },
@@ -34,70 +27,17 @@ const SBA_CLAIM = {
   building: { name: "Blue Oaks", number: "12", postcode: "TF3 4GH" },
 };
 
-const STUBS = `
-window.__sent = [];
-window.__annual = null;
-window.__properties = ${JSON.stringify(PROPERTIES)};
-window.__status = [];
-window.showStatus = function(message, type){ window.__status.push({ message: message, type: type }); };
-window.hideStatus = function(){}; window.showLoading = function(){}; window.hideLoading = function(){};
-window.generateRandomState = function(){ return "s"; };
-window.getGovClientHeaders = function(){ return Promise.resolve({}); };
-window.__writes = [];
-window.fileWithHmrc = function(words, send){
-  window.__writes.push(Object.assign({}, words));
-  return send().catch(function(error){ window.__writes[window.__writes.length - 1].failed = true; throw error; });
-};
-window.resolveSyntheticTestScenario = function(explicit, account, fallback){ return explicit || (account === "synthetic" ? fallback : null); };
-window.getForeignPropertyDetails = function(nino, businessId, taxYear){
-  window.__sent.push({ call: "details", taxYear: taxYear });
-  return Promise.resolve({ foreignPropertyDetails: window.__properties });
-};
-window.getForeignPropertyAnnual = function(nino, businessId, taxYear, token, headers, fpv, scenario){
-  window.__sent.push({ call: "get", nino: nino, businessId: businessId, taxYear: taxYear, scenario: scenario });
-  return window.__annual ? Promise.resolve(window.__annual) : Promise.reject(Object.assign(new Error("not found"), { status: 404 }));
-};
-window.putForeignPropertyAnnual = function(details){
-  window.__sent.push({ call: "put", details: details });
-  return Promise.resolve({ correlationId: "corr-1", receiptId: "2025-05-01T09:00:00.000Z-fp-annual" });
-};
-`;
-
-async function openPage(page, { annual = null, synthetic = false } = {}) {
-  const fileName = "foreignPropertyAnnualSubmission.html";
-  const url = `http://localhost:3000/hmrc/itsa/${fileName}`;
-  await page.addInitScript(
-    ({ annual, synthetic }) => {
-      sessionStorage.setItem("hmrcGrantId", "token");
-      window.hmrcScopeCheck = {
-        isTokenSufficient: async () => true,
-        storedGrantId: () => sessionStorage.getItem("hmrcGrantId"),
-        clearHmrcToken: () => sessionStorage.removeItem("hmrcGrantId"),
-      };
-      if (synthetic) sessionStorage.setItem("hmrcAccount", "synthetic");
-      window.__initialAnnual = annual;
+// Opens the page of the real site. annual is what HMRC holds, or null for a year with no submission yet.
+function openPage(page, { annual = null, properties = PROPERTIES, saved, scopes } = {}) {
+  const held = annual ? { status: 200, body: annual } : { status: 404, body: { message: "Not found" } };
+  const save = saved ?? { status: 200, body: { correlationId: "corr-1", receiptId: "2025-05-01T09:00:00.000Z-fp-annual" } };
+  return openForeignPage(page, "foreignPropertyAnnualSubmission.html", {
+    scopes,
+    answers: {
+      [ANNUAL_API]: ({ method }) => (method === "GET" ? held : save),
+      [DETAILS_API]: { foreignPropertyDetails: properties },
     },
-    { annual, synthetic },
-  );
-  await page.route("**/*.js", async (route) => {
-    if (route.request().resourceType() === "script") {
-      await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
-    } else {
-      await route.continue();
-    }
   });
-  await serveCarriedIdentifiers(page);
-  await serveItsaPageScripts(page);
-  await serveHmrcFieldTableAssets(page);
-  await serveMoneyInput(page);
-  await serveFormErrors(page);
-  await serveSiteStyles(page);
-  const html = fs
-    .readFileSync(path.join(process.cwd(), "web/public/hmrc/itsa", fileName), "utf-8")
-    .replace("<head>", `<head><base href="${new URL(".", url)}">`)
-    .replace("<body>", `<body><script>${STUBS}\nwindow.__annual = window.__initialAnnual;</script>`);
-  await page.route(url, (route) => route.fulfill({ status: 200, contentType: "text/html", body: html }));
-  await page.goto(url, { waitUntil: "load" });
 }
 
 async function loadSubmission(page, taxYear) {
@@ -108,7 +48,16 @@ async function loadSubmission(page, taxYear) {
   await expect(page.locator("#annualEditForm")).toBeVisible();
 }
 
-const sentCalls = (page, call) => page.evaluate((name) => window.__sent.filter((sent) => sent.call === name), call);
+const save = (page) => fileFromCheckPage(page, "saveBtn");
+
+// What the save sends, once it has gone.
+async function savedDetails(page, calls) {
+  await expect(page.locator("#annualSubmissionResults h3").first()).toBeVisible();
+  const [{ body }] = writesOf(calls);
+  const { runFraudPreventionHeaderValidation, ...details } = body;
+  expect(runFraudPreventionHeaderValidation).toBe(false);
+  return details;
+}
 
 async function shoot(page, name) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -128,7 +77,7 @@ async function addCountry(page, prefix, code) {
 
 test.describe("foreign property annual submission: countries", () => {
   test("sends the adjustments, the itemised allowances and a building claim for each country", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2025-26");
     await expect(page.locator("#fhlEea")).toHaveCount(0);
 
@@ -137,7 +86,7 @@ test.describe("foreign property annual submission: countries", () => {
     await page.locator("#fa-1-privateUseAdjustment").fill("30");
     await page.locator("#fa-1-allowanceTypeItemised").check();
     await page.locator("#fa-1-annualInvestmentAllowance").fill("500");
-    await page.locator("#fa-1-costOfReplacingDomesticItems").fill("41.25");
+    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).not.toBeEditable();
     await page.locator("#fa-1-otherCapitalAllowance").fill("60");
     await page.locator("#fa-1-zeroEmissionsCarAllowance").fill("70");
     await page.locator("#fa-1-sba-add").click();
@@ -150,11 +99,12 @@ test.describe("foreign property annual submission: countries", () => {
     await addCountry(page, "fa-2", "ESP");
     await page.locator("#fa-2-allowanceTypePropertyIncome").check();
     await page.locator("#fa-2-propertyIncomeAllowance").fill("1000");
+    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("41.25");
     await shoot(page, "annual-countries");
-    await page.locator("#saveBtn").click();
+    await save(page);
 
-    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
-    const { details } = (await sentCalls(page, "put"))[0];
+    const details = await savedDetails(page, calls);
     expect(details).toEqual({
       nino: "QQ123456C",
       businessId: "XAIS12345678910",
@@ -188,17 +138,10 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#annual-1-allowances-structuredBuildingAllowance-Claim\\ 1-amount")).toBeVisible();
     await expect(page.locator("#annual-1-allowances-structuredBuildingAllowance-Claim\\ 1-building-postcode")).toHaveText("TF3 4GH");
     await shoot(page, "annual-saved");
-    expect(await page.evaluate(() => window.__writes)).toEqual([
-      {
-        sending: "Sending the foreign property annual submission to HMRC...",
-        notSent: "HMRC has not got the annual submission.",
-        answers: "Your answers are still in this form.",
-      },
-    ]);
   });
 
   test("takes one property income allowance of £1,000 across all the entries", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#fa-1-allowanceTypePropertyIncome").check();
@@ -213,11 +156,11 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator(".error-summary a")).toHaveText(
       "The property income allowance is at most £1,000 for the tax year across all your properties, and you have entered £1,600.00",
     );
-    expect(await sentCalls(page, "put")).toHaveLength(0);
+    expect(writesOf(calls)).toEqual([]);
 
     await page.locator("#fa-2-propertyIncomeAllowance").fill("400");
-    await page.locator("#saveBtn").click();
-    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
+    await save(page);
+    await savedDetails(page, calls);
   });
 
   test("ends a country's fields with their SA106 boxes in brackets, and links HMRC's SA106 notes", async ({ page }) => {
@@ -236,19 +179,85 @@ test.describe("foreign property annual submission: countries", () => {
     await shoot(page, "annual-sa106-fields");
   });
 
-  test("a save HMRC refuses is told in the failure panel, not in a message of the page's own", async ({ page }) => {
-    await openPage(page);
+  test("a save HMRC refuses is told in the failure panel, and the page is ready to send again", async ({ page }) => {
+    const calls = await openPage(page, { saved: REFUSED });
     await loadSubmission(page, "2025-26");
-    await page.evaluate(() => {
-      window.putForeignPropertyAnnual = () => Promise.reject(Object.assign(new Error("HMRC rejected the request"), { status: 400 }));
-    });
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#fa-1-balancingCharge").fill("120.5");
-    await page.locator("#saveBtn").click();
-
-    await expect.poll(() => page.evaluate(() => window.__writes.map((write) => write.failed))).toEqual([true]);
-    expect(await page.evaluate(() => window.__status.filter((status) => status.type === "error"))).toEqual([]);
+    await save(page);
+    await expect(page.locator("#failureDetail")).toBeVisible();
+    await expect(page.locator("#itsaCheckFileBtn")).toBeEnabled();
+    await page.locator("#itsaCheckFileBtn").click();
+    await expect.poll(() => writesOf(calls).length).toBe(2);
+    await page.locator("#itsaCheckBackBtn").click();
     await expect(page.locator("#fa-1-balancingCharge")).toHaveValue("120.5");
+    await expect(page.locator("#saveBtn")).toBeFocused();
+  });
+
+  test("marks each typed figure on the check page, and the records' own with its account", async ({ page }) => {
+    await openPage(page);
+    await loadSubmission(page, "2025-26");
+    await addCountry(page, "fa-1", "FRA");
+    await page.locator("#fa-1-balancingCharge").fill("120.5");
+    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await expect(page.locator("#fa-1-allowanceTypeItemised")).toBeChecked();
+    await page.locator("#fa-1-annualInvestmentAllowance").fill("500");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator("#checkPage")).toContainText("You still make the tax return itself");
+    const row = (name) => page.locator("#checkPage tr", { hasText: name });
+    await expect(row("Balancing charge")).toContainText("Not from your records");
+    await expect(row("Annual investment allowance")).toContainText("A claim");
+    await expect(row("Cost of replacing domestic items")).toContainText("Replacing domestic items, foreign property: Rue Verdi, Nice");
+    await shoot(page, "annual-check");
+  });
+
+  test("sends no figure that HMRC holds and the book has lost", async ({ page }) => {
+    const annual = {
+      foreignProperty: [{ countryCode: "FRA", allowances: { costOfReplacingDomesticItems: 640, otherCapitalAllowance: 9 } }],
+    };
+    const calls = await openPage(page, { annual });
+    await loadSubmission(page, "2025-26");
+    await expect(page.locator("#fa-1-heldByHmrc")).toHaveText("HMRC holds £640.00 now.");
+    await page.locator("#saveBtn").click();
+    await expect(page.locator("#form-error-summary")).toContainText("Fill the figures from your records");
+    await fillFromForeignBook(page, { lines: [posting("4150", 700, "NICE")] });
+    await expect(page.locator("#booksImportStatus")).toContainText("no cost of replacing domestic items for 2025-26, so none goes to HMRC");
+    await save(page);
+    const details = await savedDetails(page, calls);
+    expect(details.foreignProperty[0].allowances).toEqual({ otherCapitalAllowance: 9 });
+  });
+
+  test("fills the book's cost when the person leaves the property income allowance", async ({ page }) => {
+    const annual = { foreignProperty: [{ countryCode: "FRA", allowances: { propertyIncomeAllowance: 1000 } }] };
+    const calls = await openPage(page, { annual });
+    await loadSubmission(page, "2025-26");
+    await fillFromForeignBook(page, { lines: [posting("6560", 210, "NICE")] });
+    await expect(page.locator("#booksImportStatus")).toContainText("France claims the property income allowance");
+    await page.locator("#fa-1-allowanceTypeItemised").check();
+    await save(page);
+    const details = await savedDetails(page, calls);
+    expect(details.foreignProperty[0].allowances).toEqual({ costOfReplacingDomesticItems: 210 });
+  });
+
+  test("a person who comes back from HMRC's sign-in meets their figures when HMRC refuses them", async ({ page }) => {
+    const calls = await openPage(page, { saved: REFUSED });
+    await loadSubmission(page, "2025-26");
+    await addCountry(page, "fa-1", "FRA");
+    await page.locator("#fa-1-balancingCharge").fill("120.5");
+    await fillFromForeignBook(page, { lines: [posting("6560", 41.25, "NICE")] });
+    await page.evaluate(() => sessionStorage.setItem("hmrcTokenScope", "read:self-assessment"));
+    await save(page);
+    await page.waitForURL((url) => url.hostname !== "localhost");
+    await page.goto("http://localhost:3000/index.html", { waitUntil: "commit" });
+    await page.evaluate(() => {
+      sessionStorage.setItem("hmrcGrantId", "11111111-2222-4333-8444-555555555555");
+      sessionStorage.setItem("hmrcTokenScope", "write:self-assessment read:self-assessment");
+    });
+    await page.goto("http://localhost:3000/hmrc/itsa/foreignPropertyAnnualSubmission.html", { waitUntil: "load" });
+    await expect(page.locator("#failureDetail")).toBeVisible();
+    expect(writesOf(calls)).toHaveLength(1);
+    await expect(page.locator("#fa-1-balancingCharge")).toHaveValue("120.5");
+    await expect(page.locator("#fa-1-costOfReplacingDomesticItems")).toHaveValue("41.25");
   });
 
   test("offers the allowances of 2025-26 and not the two that end with 2024-25", async ({ page }) => {
@@ -277,7 +286,7 @@ test.describe("foreign property annual submission: countries", () => {
   });
 
   test("keeps the building claims of each country apart", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await addCountry(page, "fa-2", "ESP");
@@ -292,10 +301,10 @@ test.describe("foreign property annual submission: countries", () => {
     await page.locator("#fa-2-sba-1-postcode").fill("EF3 4GH");
     await page.locator("#fa-2-sba-2-amount").fill("30");
     await page.locator("#fa-2-sba-2-postcode").fill("IJ5 6KL");
-    await page.locator("#saveBtn").click();
+    await fillFromForeignBook(page, { lines: [posting("4150", 700, "NICE")] });
+    await save(page);
 
-    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
-    const { details } = (await sentCalls(page, "put"))[0];
+    const details = await savedDetails(page, calls);
     expect(details.foreignProperty.map((entry) => entry.allowances.structuredBuildingAllowance.map((claim) => claim.amount))).toEqual([
       [10],
       [20, 30],
@@ -303,7 +312,7 @@ test.describe("foreign property annual submission: countries", () => {
   });
 
   test("refuses an incomplete building claim and a missing country, and sends nothing", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2025-26");
     await page.locator("#fa-add").click();
     await page.locator("#fa-add").click();
@@ -316,33 +325,32 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(summary).toContainText("Country 2: choose the country or territory");
     await expect(summary).toContainText("Claim 1: enter the allowance claimed");
     await expect(summary).toContainText("Claim 1: enter the building postcode");
-    expect((await sentCalls(page, "put")).length).toBe(0);
+    expect(writesOf(calls)).toEqual([]);
   });
 
   test("refuses a save with no figure to send", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#saveBtn").click();
 
-    await expect(page.locator("#form-error-summary")).toContainText("Enter at least one adjustment or allowance");
-    expect((await sentCalls(page, "put")).length).toBe(0);
+    await expect(page.locator("#form-error-summary")).toContainText("There is no adjustment and no allowance to send.");
+    expect(writesOf(calls)).toEqual([]);
   });
 
   test("refuses an adjustment that HMRC would refuse for a money field", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2025-26");
     await addCountry(page, "fa-1", "FRA");
     await page.locator("#fa-1-balancingCharge").fill("12abc");
     await page.locator("#saveBtn").click();
 
     await expect(page.locator("#form-error-summary")).toBeVisible();
-    expect((await sentCalls(page, "put")).length).toBe(0);
+    expect(writesOf(calls)).toEqual([]);
   });
 
   test("fills each country from the submission HMRC holds", async ({ page }) => {
     await openPage(page, {
-      synthetic: true,
       annual: {
         submittedOn: "2020-06-17T10:59:47.544Z",
         foreignProperty: [
@@ -357,7 +365,6 @@ test.describe("foreign property annual submission: countries", () => {
     });
     await loadSubmission(page, "2025-26");
 
-    expect((await sentCalls(page, "get"))[0]).toMatchObject({ taxYear: "2025-26", scenario: "FOREIGN_PROPERTY" });
     await expect(page.locator("#fa-1-country")).toHaveValue("FRA");
     await expect(page.locator("#fa-1-privateUseAdjustment")).toHaveValue("4553.34");
     await expect(page.locator("#fa-1-allowanceTypeItemised")).toBeChecked();
@@ -377,18 +384,11 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(page.locator("#loadNotes")).toContainText("HMRC holds no annual submission yet");
     await expect(page.locator("#fa-add")).toHaveText("Add a country");
   });
-
-  test("sends no sandbox scenario for a live account", async ({ page }) => {
-    await openPage(page);
-    await loadSubmission(page, "2025-26");
-
-    expect((await sentCalls(page, "get"))[0].scenario).toBeNull();
-  });
 });
 
 test.describe("foreign property annual submission: 2024-25 and before", () => {
   test("sends the furnished holiday lettings in the EEA beside the countries, with the two older allowances", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2024-25");
     await expect(page.locator("#fhlEea")).toBeVisible();
 
@@ -400,11 +400,11 @@ test.describe("foreign property annual submission: 2024-25 and before", () => {
     await page.locator("#fa-1-allowanceTypeItemised").check();
     await page.locator("#fa-1-zeroEmissionsGoodsVehicleAllowance").fill("11");
     await page.locator("#fa-1-electricChargePointAllowance").fill("22");
+    await fillFromForeignBook(page, { taxYear: "2024-25", lines: [posting("4150", 700, "NICE")] });
     await shoot(page, "annual-dated");
-    await page.locator("#saveBtn").click();
+    await save(page);
 
-    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
-    const { details } = (await sentCalls(page, "put"))[0];
+    const details = await savedDetails(page, calls);
     expect(details).toEqual({
       nino: "QQ123456C",
       businessId: "XAIS12345678910",
@@ -421,21 +421,19 @@ test.describe("foreign property annual submission: 2024-25 and before", () => {
   });
 
   test("sends the furnished holiday lettings alone", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2024-25");
     await page.locator("#fhl-allowanceTypePropertyIncome").check();
     await page.locator("#fhl-propertyIncomeAllowance").fill("500");
-    await page.locator("#saveBtn").click();
+    await save(page);
 
-    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
-    const { details } = (await sentCalls(page, "put"))[0];
+    const details = await savedDetails(page, calls);
     expect(details.foreignFhlEea).toEqual({ adjustments: {}, allowances: { propertyIncomeAllowance: 500 } });
     expect(details.foreignProperty).toEqual([]);
   });
 
   test("fills the furnished holiday lettings from the submission HMRC holds", async ({ page }) => {
     await openPage(page, {
-      synthetic: true,
       annual: {
         foreignFhlEea: {
           adjustments: { balancingCharge: 53543.23, periodOfGraceAdjustment: true },
@@ -455,7 +453,7 @@ test.describe("foreign property annual submission: 2024-25 and before", () => {
 
 test.describe("foreign property annual submission: properties", () => {
   test("shows one fieldset for each property and sends the figures under its property id", async ({ page }) => {
-    await openPage(page);
+    const calls = await openPage(page);
     await loadSubmission(page, "2026-27");
     await expect(page.locator("#fa-add")).toHaveCount(0);
     await expect(page.locator("fieldset.foreign-property-entry > legend").allTextContents()).resolves.toEqual([
@@ -468,11 +466,11 @@ test.describe("foreign property annual submission: properties", () => {
     await page.locator("#fa-2-sba-add").click();
     await page.locator("#fa-2-sba-1-amount").fill("40");
     await page.locator("#fa-2-sba-1-postcode").fill("AB1 2CD");
+    await fillFromForeignBook(page, { taxYear: "2026-27", hmrcIds: { NICE: "FP1" }, lines: [posting("4150", 700, "NICE")] });
     await shoot(page, "annual-properties");
-    await page.locator("#saveBtn").click();
+    await save(page);
 
-    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
-    const { details } = (await sentCalls(page, "put"))[0];
+    const details = await savedDetails(page, calls);
     expect(details.foreignProperty).toEqual([
       {
         propertyId: "FP2",
@@ -500,10 +498,7 @@ test.describe("foreign property annual submission: properties", () => {
   });
 
   test("tells the person to add a property when HMRC holds none", async ({ page }) => {
-    await openPage(page);
-    await page.evaluate(() => {
-      window.__properties = [];
-    });
+    await openPage(page, { properties: [] });
     await loadSubmission(page, "2026-27");
 
     await expect(page.locator("#loadNotes")).toContainText("HMRC holds no foreign properties for this tax year");

@@ -9451,21 +9451,9 @@ cy = '''Blwyddyn dreth'''
 hash = "4ebb0eadea57"
 cy = '''Y flwyddyn dreth y mae’r cyfnod hwn yn perthyn iddi.'''
 
-[strings."itsa-fp-period.load-my-properties-from-hmrc-4f3c9d"]
-hash = "4f3c9d082ce9"
-cy = '''Llwytho fy eiddo gan CThEF'''
-
-[strings."itsa-fp-period.from-2026-27-hmrc-keeps-a-231ba9"]
-hash = "231ba9c1ef19"
-cy = '''O 2026-27 ymlaen, mae CThEF yn cadw cofnod o bob eiddo tramor ac rydych yn rhoi gwybod am ffigurau ar gyfer pob un. Llwythwch y rhestr, yna nodwch y ffigurau. I ychwanegu eiddo neu ddod ag eiddo i ben, defnyddiwch <a href="foreignPropertyDetails.html">manylion eiddo tramor</a>.'''
-
 [strings."itsa-fp-period.load-current-total-from-hmrc-63f8c0"]
 hash = "63f8c015ac33"
 cy = '''Llwytho’r cyfanswm presennol gan CThEF'''
-
-[strings."itsa-fp-period.this-tax-year-reports-one-running-f5eb89"]
-hash = "f5eb8907b152"
-cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Llwythwch yr hyn sydd gan CThEF yn barod cyn ei olygu i’r cyfanswm newydd. Gall CThEF ollwng cofnod a adawyd allan gennych, felly cadwch bob gwlad neu eiddo rydych wedi rhoi gwybod amdanynt.'''
 
 [strings."itsa-fp-period.hmrc-identifies-this-quarter-by-its-c9048b"]
 hash = "c9048be1ae27"
@@ -9759,10 +9747,6 @@ cy = '''Caiff ei lenwi pan fyddwch yn dewis cyfnod ar y dudalen crynodebau o gyf
 hash = "ff0aabba43cd"
 cy = '''Llwytho gan CThEF'''
 
-[strings."itsa-fp-amend.load-the-period-hmrc-holds-then-b4752a"]
-hash = "b4752a6c9042"
-cy = '''Llwythwch y cyfnod y mae CThEF yn ei gadw, yna newidiwch y ffigurau isod.'''
-
 [strings."itsa-fp-amend.this-tax-year-reports-a-running-13ded1"]
 hash = "13ded1317421"
 cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am gyfanswm parhaus. Mae pob ffigur isod yn gyfanswm wedi’i gywiro ar gyfer y flwyddyn hyd yma, nid y chwarter hwn yn unig. Gall CThEF ollwng cofnod a adawyd allan gennych, felly cadwch bob gwlad neu eiddo rydych wedi rhoi gwybod amdanynt.'''
@@ -9979,10 +9963,6 @@ cy = '''Treuliau fel un cyfanswm'''
 hash = "b686a7651c02"
 cy = '''Ni anfonodd CThEF unrhyw wlad nac eiddo i’w haddasu. Dewiswch Dim byd i’w addasu i gadarnhau’r crynodeb fel y mae.'''
 
-[strings."itsa-fp-adjustments.fhl-hint"]
-hash = "b708117bc31c"
-cy = '''Ar gyfer blynyddoedd treth hyd at 2024-25 yn unig. Gadewch yn wag os nad oedd gennych un.'''
-
 [strings."itsa-fp-adjustments.summary-for"]
 hash = "62371f3e7c4b"
 cy = '''Crynodeb diwedd blwyddyn ar gyfer {name}'''
@@ -10023,14 +10003,6 @@ cy = '''Eich cyfansymiau diwedd blwyddyn'''
 hash = "f7adae92fd91"
 cy = '''Mae {count} rhwymedigaeth chwarterol ar gyfer y busnes hwn yn dal i fod yn agored. Cyflwynwch bob diweddariad chwarterol ar gyfer y flwyddyn cyn gofyn am y crynodeb diwedd blwyddyn.'''
 
-[strings."itsa-fp-adjustments.total-or-itemised"]
-hash = "c1b664447c81"
-cy = '''{name}: nodwch naill ai cyfanswm y treuliau neu’r treuliau wedi’u rhestru, nid y ddau'''
-
-[strings."itsa-fp-adjustments.enter-one"]
-hash = "1a31378700b0"
-cy = '''Nodwch o leiaf un addasiad, neu dewiswch Dim byd i’w addasu'''
-
 [strings."itsa-fp-annual.private-use-hint"]
 hash = "0efc28d500d4"
 cy = '''Ni ellir ei nodi gyda’r lwfans incwm o eiddo; mae CThEF yn gwrthod y cyfuniad.'''
@@ -10068,8 +10040,8 @@ hash = "933920afeb0e"
 cy = '''y dudalen manylion eiddo tramor yn gyntaf'''
 
 [strings."itsa-fp-annual.no-submission"]
-hash = "2f8febf0d29e"
-cy = '''Nid yw CThEF yn cadw cyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon. Nodwch y ffigurau isod.'''
+hash = "7e403c228ef0"
+cy = '''Nid oes gan CThEF gyflwyniad blynyddol eto ar gyfer y flwyddyn dreth hon.'''
 
 [strings."itsa-fp-annual.unknown-property"]
 hash = "f2c31fe53668"
@@ -10151,41 +10123,21 @@ cy = '''Nodwch y dyddiad y gwnaethoch roi’r gorau i osod yr eiddo'''
 hash = "6f912c56d404"
 cy = '''Dewiswch pam y gwnaethoch roi’r gorau i osod yr eiddo'''
 
-[strings."itsa-fp-period.no-properties"]
-hash = "1b7e4eb6706b"
-cy = '''Nid yw CThEF yn cadw unrhyw eiddo tramor ar gyfer y flwyddyn dreth hon. Ychwanegwch un ar y dudalen manylion eiddo tramor yn gyntaf.'''
-
-[strings."itsa-fp-period.properties-loaded"]
-hash = "06670dbe0a89"
-cy = '''Mae’ch eiddo wedi’u llwytho gan CThEF. Nodwch y ffigurau ar gyfer pob un.'''
-
 [strings."itsa.fp-loading-total"]
 hash = "7199885ace89"
 cy = '''Wrthi’n llwytho’r cyfanswm presennol...'''
 
-[strings."itsa.fp-total-unknown-property"]
-hash = "8adfc9625006"
-cy = '''Mae’r cyfanswm presennol wedi’i lwytho. Mae CThEF yn cadw ffigurau ar gyfer eiddo nad yw yn eich rhestr; gwiriwch y dudalen manylion eiddo tramor.'''
-
 [strings."itsa-fp-amend.load-hint-cumulative"]
-hash = "a82da02c9ac8"
-cy = '''Llwythwch y cyfanswm presennol y mae CThEF yn ei gadw ar gyfer y flwyddyn, yna newidiwch y ffigurau isod.'''
+hash = "dbcc7d84c22d"
+cy = '''Llwythwch y cyfanswm presennol sydd gan CThEF ar gyfer y flwyddyn, yna llwythwch eich cofnodion wedi’u cywiro i gymryd ei le.'''
 
 [strings."itsa-fp-amend.load-hint"]
-hash = "140c8c42dd16"
-cy = '''Llwythwch y cyfnod y mae CThEF yn ei gadw ar gyfer ID y cyflwyniad hwn, yna newidiwch y ffigurau isod.'''
+hash = "76742c626182"
+cy = '''Llwythwch y cyfnod sydd gan CThEF ar gyfer yr ID cyflwyniad hwn, yna llwythwch eich cofnodion wedi’u cywiro i gymryd ei le.'''
 
 [strings."itsa-fp-amend.loading-period"]
 hash = "d9c9c6785ac5"
 cy = '''Wrthi’n llwytho’r crynodeb o’r cyfnod...'''
-
-[strings."itsa-fp-amend.period-unknown-property"]
-hash = "88516bfddc1d"
-cy = '''Mae’r cyfnod wedi’i lwytho. Mae CThEF yn cadw ffigurau ar gyfer eiddo nad yw yn eich rhestr; gwiriwch y dudalen manylion eiddo tramor.'''
-
-[strings."itsa-fp-amend.period-loaded"]
-hash = "eaae4b81384e"
-cy = '''Mae’r cyfnod y mae CThEF yn ei gadw wedi’i lwytho. Golygwch y ffigurau isod.'''
 
 [strings."itsa-fp-amend.no-period"]
 hash = "6c2194f4c107"
@@ -10206,14 +10158,6 @@ cy = '''Er enghraifft, £600 neu £193.54. Mae’r symiau mewn punnoedd sterling
 [strings."itsa.fp-fhl-period-hint"]
 hash = "dde89ea42508"
 cy = '''Daeth llety gwyliau wedi’i ddodrefnu i ben ar 5 Ebrill 2025. Llenwch hwn ar gyfer cyfnod cyn hynny yn unig, gyda phob llety o’r fath yn yr AEE wedi’i adio at ei gilydd.'''
-
-[strings."itsa.fp-add-country-figures"]
-hash = "08e154fbabbb"
-cy = '''Ychwanegwch wlad a nodwch ei ffigurau'''
-
-[strings."itsa.fp-load-properties-figures"]
-hash = "010f408f2001"
-cy = '''Llwythwch eich eiddo gan CThEF a nodwch y ffigurau ar gyfer o leiaf un ohonynt'''
 
 [strings."itsa.fp-remove"]
 hash = "c3812fc4acb8"
@@ -38913,22 +38857,6 @@ cy = '''Llenwyd {figures} o ddyddlyfrau {file} wedi’u dyddio o {start} hyd at 
 hash = "d86cc43387f5"
 cy = '''Nid yw crynodeb CThEF yn cymryd addasiad i’r meysydd hyn, sydd â dyddlyfrau hefyd: {fields}.'''
 
-[strings."itsa-fp-adjustments.itemised-or-total"]
-hash = "559b6becb8c2"
-cy = '''Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.'''
-
-[strings."itsa.fp-total-replaces-itemised"]
-hash = "8847a2c22257"
-cy = '''Mae’n cymryd lle pob traul wedi’i rhestru. Mae gan gostau ariannol eiddo preswyl eu blychau eu hunain isod.'''
-
-[strings."itsa.fp-one-kind-countries"]
-hash = "a6639f8cf84b"
-cy = '''Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob gwlad: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un'''
-
-[strings."itsa.fp-one-kind-properties"]
-hash = "1845e4d85600"
-cy = '''Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob eiddo: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un'''
-
 # == A Company Tax Return that HMRC refused ==
 
 [strings."ch.filing.ct-refused-other-accepted"]
@@ -39047,6 +38975,26 @@ cy = '''Nid yw’r ffigurau hyn wedi’u hanfon eto. Bydd CThEF yn eu cael pan f
 hash = "20114d1455c1"
 cy = '''Cyfanswm y flwyddyn dreth hyd yn hyn, hyd at ddiwedd y cyfnod, yw pob ffigur.'''
 
+[strings."itsa-fp-adjustments.residential-left-out"]
+hash = "6061aaa3f8f1"
+cy = '''Mae CThEF yn gadael y ffigur hwn allan o’r crynodeb diwedd blwyddyn, felly mae eich cyfansymiau’n aros yr un fath.'''
+
+[strings."itsa-fp-adjustments.your-adjustment"]
+hash = "2bb6c55f0da7"
+cy = '''Eich addasiad'''
+
+[strings."itsa-fp-adjustments.after-adjustment"]
+hash = "93ccc6c341ee"
+cy = '''Ar ôl yr addasiad'''
+
+[strings."itsa-fp-adjustments.property-in-country"]
+hash = "53bc5f3709d7"
+cy = '''Eiddo {id} ({country})'''
+
+[strings."itsa.fp-country-n"]
+hash = "2152a7b01d2b"
+cy = '''Gwlad {n}'''
+
 [strings."itsa.check-confirm-heading-quarterly"]
 hash = "22d4626d5c5d"
 cy = '''Cadarnhau’r ffigurau'''
@@ -39154,6 +39102,186 @@ cy = '''Mae cyfrif {account} y llyfr DIYA-GL hwn yn gyfrif masnach â marc eiddo
 [strings."itsa.property-mark-many"]
 hash = "bc6a5fb34c46"
 cy = '''Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc eiddo, felly byddai eu llinellau’n cyfrif yn elw’r fasnach ac yn ffigurau’r eiddo.'''
+
+[strings."itsa-fp-period.this-tax-year-reports-one-running-78950a"]
+hash = "78950a79fbee"
+cy = '''Mae’r flwyddyn dreth hon yn rhoi gwybod am un cyfanswm parhaus yn hytrach na phedwar chwarter ar wahân. Llwythwch yr hyn sydd gan CThEF yn barod i’w weld yma gyda’ch hawliadau, yna llwythwch eich cofnodion i gymryd ei le. Gall CThEF ollwng cofnod a adewir allan gennych, felly cadwch bob gwlad neu eiddo rydych wedi rhoi gwybod amdanynt.'''
+
+[strings."itsa-fp-period.this-business-reports-annually-5afc19"]
+hash = "5afc19db3d8e"
+cy = '''Mae’r busnes hwn yn rhoi gwybod yn flynyddol'''
+
+[strings."itsa-fp-period.hmrc-then-takes-the-tax-year-fb652b"]
+hash = "fb652bdc23fc"
+cy = '''Yna mae CThEF yn cymryd cyfanswm y flwyddyn dreth heb ddyddiadau.'''
+
+[strings."itsa-fp-amend.load-the-period-hmrc-holds-then-df669c"]
+hash = "df669cfb8b20"
+cy = '''Llwythwch y cyfnod sydd gan CThEF, yna llwythwch eich cofnodion wedi’u cywiro i gymryd ei le.'''
+
+[strings."itsa-fp-adjustments.where-a-figure-in-hmrc-s-766911"]
+hash = "7669115b0da2"
+cy = '''Lle mae ffigur yng nghrynodeb CThEF yn anghywir, cywirwch ef yn eich llyfr DIYA-GL gyda dyddlyfr â dyddiad o fewn y cyfnod cyfrifyddu, yna llwythwch y llyfr. Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun: os oes gan CThEF £250 ac mai £200 y dylai fod, mae’r dyddlyfr yn tynnu £50. Os yw pob ffigur yn gywir, dewiswch Dim byd i’w addasu. Mae hyn yn newid y crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol.'''
+
+[strings."itsa.adjustment-ends-with-update"]
+hash = "ea420eacbfd2"
+cy = '''Mae diweddariad chwarterol neu gyflwyniad blynyddol a anfonwch ar ôl addasiad diwedd blwyddyn yn canslo’r addasiad. Anfonwch y rheini’n gyntaf. Os anfonwch un yn ddiweddarach, gofynnwch am y crynodeb ac anfonwch yr addasiad eto.'''
+
+[strings."itsa-fp-adjustments.change-from-journals"]
+hash = "161bbd1a106c"
+cy = '''Y newid y mae eich dyddlyfrau’n ei wneud: mae CThEF yn ei ychwanegu at ei ffigur.'''
+
+[strings."itsa.fp-records-none"]
+hash = "9b5ba2a38bfe"
+cy = '''Dim yn eich cofnodion'''
+
+[strings."itsa.fp-records-not-held"]
+hash = "1c2feb0ff1d1"
+cy = '''Nid oes eiddo ag ID {property} yn rhestr CThEF, felly nid yw ei ffigur yn mynd. Gwiriwch yr ID yn eich llyfr DIYA-GL.'''
+
+[strings."itsa.fp-records-other-allowance"]
+hash = "8e30e9e7cb0e"
+cy = '''Mae {entry} yn hawlio’r lwfans incwm o eiddo, felly nid yw cost amnewid eitemau domestig yn mynd. Dewiswch y lwfansau wedi’u rhestru i’w hawlio.'''
+
+[strings."itsa.fp-hmrc-holds"]
+hash = "63b2a08ac4cd"
+cy = '''Mae gan CThEF {amount} nawr.'''
+
+[strings."itsa-fp-annual.nothing-to-save"]
+hash = "b48d8c5fe52a"
+cy = '''Nid oes addasiad na lwfans i’w anfon. Llwythwch eich cofnodion, neu teipiwch hawliad.'''
+
+[strings."itsa-fp-details.hmrc-id"]
+hash = "615f8e4f9660"
+cy = '''ID eiddo CThEF'''
+
+[strings."itsa.fp-period-dates-hint-cumulative"]
+hash = "f065779cfde4"
+cy = '''Dechreuwch ar 6 Ebrill, oherwydd y ffigurau yw’r cyfanswm am y flwyddyn hyd yma.'''
+
+[strings."itsa.fp-amend-load-first"]
+hash = "f622fd6650f9"
+cy = '''Llwythwch y cyfnod gan CThEF yn gyntaf, fel bod eich cofnodion yn llenwi’r un dyddiadau. Yna dewiswch eich ffeil eto.'''
+
+[strings."itsa.fp-amend-period-loaded"]
+hash = "7724d9a4013d"
+cy = '''Mae’r cyfnod sydd gan CThEF wedi’i lwytho. Llwythwch eich cofnodion wedi’u cywiro i gymryd ei le.'''
+
+[strings."itsa.fp-books-other-year"]
+hash = "e77a6cd692d3"
+cy = '''Llyfr DIYA-GL ar gyfer {bookstart} hyd at {bookend} yw {file}, ac mae’r ffurflen ar gyfer {start} hyd at {end}. Dewiswch lyfr y flwyddyn honno.'''
+
+[strings."itsa.fp-books-no-property"]
+hash = "8157dda28779"
+cy = '''Nid yw’r cofnodion hyn yn enwi eiddo: {entries}. Yn eich llyfr DIYA-GL, dewiswch yr eiddo ar bob cofnod, yna llwythwch y llyfr eto.'''
+
+[strings."itsa.fp-books-no-hmrc-id"]
+hash = "70bb69c2e49a"
+cy = '''Nid oes ID eiddo CThEF gan {property}, ac o 2026-27 ymlaen mae CThEF yn cymryd ffigurau pob eiddo o dan ei ID. Mae’r dudalen manylion eiddo tramor yn rhoi’r ID: rhowch ef ar yr eiddo yn eich llyfr DIYA-GL, yna llwythwch y llyfr eto.'''
+
+[strings."itsa.fp-books-mixed-expenses"]
+hash = "2aad40ebcc72"
+cy = '''Mae {file} yn dal un cyfanswm o dreuliau ochr yn ochr â threuliau unigol, ac mae CThEF yn cymryd un math ar gyfer pob eiddo. Rhowch bob traul ar ei gyfrif ei hun yn eich llyfr DIYA-GL.'''
+
+[strings."itsa.fp-books-below-nil"]
+hash = "9d7bbbe2aa6a"
+cy = '''Mae {figure} ar gyfer {entry} yn dod i lai na dim yn eich cofnodion, ac nid yw CThEF yn cymryd ffigur o dan ddim yno. Gwiriwch y nodiadau credyd a’r ad-daliadau ar y cyfrif hwnnw.'''
+
+[strings."itsa.fp-books-not-posted"]
+hash = "4883692eed55"
+cy = '''Mae’r cofnodion hyn wedi’u cynnig neu eu canslo, felly nid ydynt yn y ffigurau: {entries}.'''
+
+[strings."itsa.fp-books-not-year-so-far"]
+hash = "69c20f85b6e1"
+cy = '''Ar gyfer y flwyddyn dreth hon mae CThEF yn cymryd y cyfanswm am y flwyddyn hyd yma, ac mae gan {file} gofnod eiddo tramor ar {day}, cyn i’r cyfnod ddechrau. Dechreuwch y cyfnod ar 6 Ebrill {year}.'''
+
+[strings."itsa.fp-books-nil-source"]
+hash = "8b04c85cdc81"
+cy = '''Dim cofnod yn eich cofnodion'''
+
+[strings."itsa.fp-books-other-tax-year"]
+hash = "454b17573b67"
+cy = '''Mae’r cyfnod {start} hyd at {end} ym mlwyddyn dreth {found}, ac mae’r ffurflen ar gyfer {year}.'''
+
+[strings."itsa.fp-books-journal-side"]
+hash = "8a4a5c058520"
+cy = '''Nid yw dyddlyfr {entry} yn dweud debyd na chredyd. Cywirwch ef yn eich llyfr DIYA-GL, yna llwythwch y llyfr eto.'''
+
+[strings."itsa.fp-books-not-in-summary"]
+hash = "5d945525eac2"
+cy = '''Mae gan {file} ddyddlyfr ar gyfer {entry}, ac nid oes gan grynodeb CThEF ffigurau ar ei gyfer. Cyflwynwch ei ffigurau chwarterol yn gyntaf, yna gofynnwch am y crynodeb eto.'''
+
+[strings."itsa.fp-books-no-journals"]
+hash = "c649dec2d8c7"
+cy = '''Nid oes gan {file} ddyddlyfr â dyddiad {start} hyd at {end} sy’n newid ffigur yng nghrynodeb CThEF. Os yw ffigurau CThEF yn gywir, pwyswch Dim byd i’w addasu.'''
+
+[strings."itsa.fp-books-not-adjustable"]
+hash = "41bff676a8b4"
+cy = '''Nid yw crynodeb CThEF yn cymryd addasiad i’r ffigurau hyn, sydd â dyddlyfrau hefyd: {figures}.'''
+
+[strings."itsa.fp-type-each-time"]
+hash = "3c8c6ddd3d97"
+cy = '''Mae pob diweddariad yn cymryd lle’r un o’i flaen, felly rhowch hwn bob tro.'''
+
+[strings."itsa.fp-a-claim"]
+hash = "982641862fdd"
+cy = '''Hawliad: ticiwch ef yma os ydych yn ei wneud.'''
+
+[strings."itsa.fp-books-enter-dates"]
+hash = "c4b5ddae436c"
+cy = '''Dewiswch y flwyddyn dreth a nodwch ddyddiadau’r cyfnod, a bydd y ffigurau’n llenwi o {file}.'''
+
+[strings."itsa.fp-books-filled-annual"]
+hash = "8e1ac6e22b91"
+cy = '''Llenwyd {figures} o {file} ar gyfer {year}. Gwiriwch nhw, yna cadwch.'''
+
+[strings."itsa.fp-books-annual-none"]
+hash = "f0f77d922f55"
+cy = '''Nid oes gan {file} gost amnewid eitemau domestig ar gyfer {year}, felly nid oes un yn mynd i CThEF.'''
+
+[strings."itsa.fp-basis-hint"]
+hash = "ccbe62127ce9"
+cy = '''Mae’r dewis ar gyfer pob gwlad ac eiddo.'''
+
+[strings."itsa.fp-records-from-hmrc"]
+hash = "0d1cd28be72a"
+cy = '''Dyma’r ffigurau sydd gan CThEF nawr. Nid ydynt yn cyflwyno eto: llwythwch eich cofnodion i gymryd eu lle.'''
+
+[strings."itsa.fp-records-other-business"]
+hash = "6474c7b1345f"
+cy = '''Roedd y ffigurau ar gyfer busnes arall, ac mae’r ffurflen wedi newid. Maent nawr yn wag: llwythwch gofnodion y busnes hwn.'''
+
+[strings."itsa.fp-records-other-period"]
+hash = "710a2f6af32a"
+cy = '''Roedd y ffigurau ar gyfer cyfnod arall, ac mae’r ffurflen wedi newid. Maent nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.'''
+
+[strings."itsa.fp-nil-confirm"]
+hash = "056f1ff4ec78"
+cy = '''Nid oedd rhent na chost yn y cyfnod hwn. Cyflwynwch ddim ar gyfer fy eiddo tramor.'''
+
+[strings."itsa.check-heading-adjustment"]
+hash = "c9b886f6b933"
+cy = '''Gwiriwch eich addasiad diwedd blwyddyn'''
+
+[strings."itsa.check-file-adjustment"]
+hash = "24913e2da162"
+cy = '''Cyflwyno’r addasiad'''
+
+[strings."itsa.check-confirm-heading-adjustment"]
+hash = "0a244558517c"
+cy = '''Cadarnhau’r newidiadau'''
+
+[strings."itsa.check-confirm-no-adjustment"]
+hash = "986db9a074b6"
+cy = '''Mae crynodeb CThEF yn cyd-fynd â’m cofnodion, ac rwyf am ei gadarnhau heb addasiad.'''
+
+[strings."itsa.check-confirm-adjustment"]
+hash = "45ae39a79936"
+cy = '''Mae’r newidiadau hyn yn cyd-fynd â’r dyddlyfrau yn fy nghofnodion, ac rwyf am i CThEF eu hychwanegu at ei grynodeb.'''
+
+[strings."widget.arrival-foreign-property"]
+hash = "b608b077c588"
+cy = '''Diweddariad chwarterol eiddo tramor ar gyfer {period}.'''
 
 [strings."records.change-properties"]
 hash = "4b6afb4e91c5"
@@ -39273,39 +39401,25 @@ cy = '''Ni roddodd CThEF ateb terfynol am y Ffurflen hon'''
 hash = "8cc0800ce429"
 cy = '''Pam y gwrthododd CThEF y diwygiad hwn, a beth i’w wneud nesaf'''
 
-[strings."itsa-fp-adjustments.where-a-figure-in-hmrc-s-472980"]
-hash = "4729803bd40e"
-cy = '''Lle mae ffigur yng nghrynodeb CThEF yn anghywir, nodwch y newid iddo: os oes gan CThEF £250 ac mai £200 y dylai fod, nodwch -50. Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun. Gadewch y blychau eraill yn wag, neu dewiswch Dim byd i’w addasu os yw pob ffigur yn gywir. Mae hyn yn newid y crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.'''
+[strings."itsa.fill-business"]
+hash = "7331a642c66d"
+cy = '''Mae’r llyfr ar gyfer {business}.'''
 
-[strings."itsa-fp-adjustments.change-example"]
-hash = "f5f3f49c2306"
-cy = '''Y newid: er enghraifft, 50 i ychwanegu £50 neu -50 i dynnu £50.'''
+[strings."itsa.fill-business-properties"]
+hash = "ac9544e78ef3"
+cy = '''Mae’r llyfr ar gyfer {business}, gyda {properties}.'''
 
-[strings."itsa-fp-adjustments.residential-left-out"]
-hash = "6061aaa3f8f1"
-cy = '''Mae CThEF yn gadael y ffigur hwn allan o’r crynodeb diwedd blwyddyn, felly mae eich cyfansymiau’n aros yr un fath.'''
+[strings."itsa.fill-no-accounts"]
+hash = "106ab49a1358"
+cy = '''Nid oes gan {file} gyfrif ar gyfer y ffigurau hyn, felly nid yw’n dweud dim amdanynt. Llwythwch y llyfr DIYA-GL sy’n eu dal. Ni lenwyd dim.'''
 
-[strings."itsa-fp-adjustments.adjust-itemised-or-total"]
-hash = "a59a2e362aab"
-cy = '''Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.'''
+[strings."itsa.fill-no-lines"]
+hash = "937b29261cc5"
+cy = '''Nid oes gan {file} linell ar gyfer y ffigurau hyn o {start} hyd at {end}. Gwiriwch mai hwn yw’r llyfr ar gyfer y cyfnod hwn. Ni lenwyd dim.'''
 
-[strings."itsa-fp-adjustments.your-adjustment"]
-hash = "2bb6c55f0da7"
-cy = '''Eich addasiad'''
-
-[strings."itsa-fp-adjustments.after-adjustment"]
-hash = "93ccc6c341ee"
-cy = '''Ar ôl yr addasiad'''
-
-[strings."itsa-fp-adjustments.property-in-country"]
-hash = "53bc5f3709d7"
-cy = '''Eiddo {id} ({country})'''
-
-[strings."itsa.fp-country-n"]
-hash = "2152a7b01d2b"
-cy = '''Gwlad {n}'''
-
-# == What a filing's page says after Companies House refused it ==
+[strings."itsa.fill-held-by-hmrc"]
+hash = "81bb91c6f003"
+cy = '''Mae CThEF yn dal y ffigurau hyn ac nid yw’ch cofnodion. Maent yn mynd pan anfonwch y ffurflen hon:'''
 
 [strings."ch-filings.your-filing-e75f62"]
 hash = "e75f6210dd2b"
@@ -39371,10 +39485,6 @@ cy = '''Nid yw’r ffeilio hwn yn aros am ateb mwyach'''
 hash = "0c617774493d"
 cy = '''Mae gan CThEF {held}. Ar ôl eich newid: {after}.'''
 
-[strings."itsa-fp-adjustments.sum-held"]
-hash = "508f5c3f14fe"
-cy = '''Mae gan CThEF {held}.'''
-
 [strings."itsa-fp-annual.pia-over-limit"]
 hash = "05f7bf4c6808"
 cy = '''Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn dreth ar draws eich holl eiddo, ac rydych wedi nodi {total}'''
@@ -39382,3 +39492,7 @@ cy = '''Mae’r lwfans incwm o eiddo yn £1,000 ar y mwyaf ar gyfer y flwyddyn d
 [strings."ch.ct.receipt-proof-part"]
 hash = "0e2797868b55"
 cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o 2.'''
+
+[strings."itsa.check-annual-not-tax-return"]
+hash = "1d57bd978936"
+cy = '''Mae hwn yn un rhan o’ch ffurflen dreth. Rydych yn dal i wneud y ffurflen dreth ei hun, ar ôl i’r flwyddyn dreth ddod i ben.'''

@@ -22,8 +22,8 @@ describe("diyaGlFilings", () => {
     expect(filings.kinds.filter((kind) => kind.startsWith("itsa"))).toEqual([]);
   });
 
-  test.each(["ci", "proxy", "simulator", "test", "local"])("%s takes the two Income Tax kinds too", (environmentName) => {
-    expect(diyaGlFilings(CATALOG, environmentName).kinds).toEqual([...PROD_KINDS, "itsa-quarterly", "itsa-annual"]);
+  test.each(["ci", "proxy", "simulator", "test", "local"])("%s takes the three Income Tax kinds too", (environmentName) => {
+    expect(diyaGlFilings(CATALOG, environmentName).kinds).toEqual([...PROD_KINDS, "itsa-quarterly", "itsa-annual", "foreign-property"]);
   });
 
   test("a kind goes when the catalogue stops listing its form", () => {

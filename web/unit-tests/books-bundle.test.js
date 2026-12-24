@@ -27,9 +27,10 @@ describe("books-bundle.js", () => {
     expect(bundle.reportOfBook(book, [], product).values.length).toBeGreaterThan(0);
   });
 
-  it("exposes the book reader, the register book builder, the book writers and the report builder, the five filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
+  it("exposes the book reader, the register book builder, the book writers and the report builder, the seven filing derivations, the CT600 figures and long period model, the two accounts derivations, the workbook cell reader and the finder of the VAT Flat Rate Scheme", async () => {
     const bundle = await import(bundleUrl);
     expect(Object.keys(bundle).sort()).toEqual([
+      "PROPERTY_ACCOUNT_WELSH_NAMES",
       "RegisterBookError",
       "accountingPeriodsOf",
       "annualInvestmentAllowanceMaximum",
@@ -39,6 +40,8 @@ describe("books-bundle.js", () => {
       "ct600FiguresFromBook",
       "declaresFlatRateScheme",
       "deriveCt600FromFigures",
+      "deriveForeignPropertyAnnual",
+      "deriveForeignPropertyPeriod",
       "deriveItsaAnnualSubmission",
       "deriveItsaQuarterlyUpdate",
       "deriveLongPeriodReturns",
@@ -66,7 +69,7 @@ describe("books-bundle.js", () => {
       "writeDiyaGlZip",
     ]);
     for (const name of Object.keys(bundle)) {
-      expect(typeof bundle[name]).toBe("function");
+      if (name !== "PROPERTY_ACCOUNT_WELSH_NAMES") expect(typeof bundle[name]).toBe("function");
     }
   });
 

@@ -141,6 +141,8 @@
           Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.
         </p>
         <div id="loadNotes"></div>
+        <div id="booksImport"></div>
+        <div id="recordsStatement"></div>
         <div id="fhlAnnual"></div>
         <div id="annualEntries"></div>
 
@@ -149,6 +151,9 @@
           Cadw’r cyflwyniad blynyddol
         </button>
       </div>
+
+      <!-- The check page, between the form and HMRC -->
+      <div id="checkPage" class="form-container" style="display: none"></div>
 
       <!-- Results Display -->
       <div id="annualSubmissionResults" class="results-container" style="display: none">
@@ -214,6 +219,11 @@
     <script src="../../../widgets/signed-out-panel.js"></script>
     <script src="../../../widgets/pass-redeemer.js"></script>
     <script src="../../../widgets/submission-cost.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
+    <script src="../../../lib/foreign-property-records.js"></script>
+    <script src="../../../lib/long-date.js"></script>
+    <script src="../../../widgets/books-import.js"></script>
+    <script src="../../../widgets/handoff-arrival.js"></script>
     <script src="../../../lib/hmrc-sandbox-status.js"></script>
     <script src="../../../lib/guard-once.js"></script>
     <script src="../../../hmrc/itsa/foreignPropertyAnnualSubmission.page.js"></script>

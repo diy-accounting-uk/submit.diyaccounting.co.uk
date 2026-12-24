@@ -110,33 +110,6 @@ test.describe("a second press of Save on the Income Tax pages that save the same
     await expectOneRequestThenTheButtonBack(page, "saveBtn");
   });
 
-  test("the foreign property annual submission sends one PUT", async ({ page }) => {
-    await openPage(
-      page,
-      "foreignPropertyAnnualSubmission.html",
-      `window.putForeignPropertyAnnual = heldRequest;
-window.fileWithHmrc = function(words, send){ return send(); };
-window.resolveSyntheticTestScenario = function(){ return null; };
-window.getForeignPropertyAnnual = function(){ return Promise.resolve({}); };`,
-    );
-    await page.locator("#nino").fill("QQ123456C");
-    await page.locator("#businessId").fill("XAIS12345678910");
-    await page.locator("#taxYear").selectOption("2025-26");
-    await page.locator("#loadBtn").click();
-    await expect(page.locator("#annualEditForm")).toBeVisible();
-    await page.locator("#fa-add").click();
-    await page.locator("#fa-1-country").selectOption("FRA");
-    await page.locator("#fa-1-allowanceTypeItemised").check();
-    await page.locator("#fa-1-sba-add").click();
-    await page.locator("#fa-1-sba-1-amount").fill("300");
-    await page.locator("#fa-1-sba-1-buildingNumber").fill("4");
-    await page.locator("#fa-1-sba-1-postcode").fill("M1 1AA");
-
-    await pressTwice(page, "saveBtn");
-
-    await expectOneRequestThenTheButtonBack(page, "saveBtn");
-  });
-
   test("the losses and claims page sends one PUT", async ({ page }) => {
     await openPage(page, "lossesAndClaims.html", "window.putLossesAndClaims = heldRequest;", { scripts: [serveHmrcWrite] });
     await page.evaluate(() => {

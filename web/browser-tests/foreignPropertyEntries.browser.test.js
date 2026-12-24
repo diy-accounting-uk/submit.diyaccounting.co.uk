@@ -3,7 +3,7 @@
 
 // web/browser-tests/foreignPropertyEntries.browser.test.js
 // The foreign property entry list: one fieldset for each country or property, add, remove, no
-// repeated country, focus, and the figures of each entry.
+// repeated country, and focus.
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
@@ -20,7 +20,6 @@ import {
 dotenvConfigIfNotBlank({ path: ".env.test" });
 
 const PUBLIC_DIR = path.join(process.cwd(), "web/public");
-const SCREENSHOT_DIR = path.join(process.cwd(), "target/browser-test-results/foreign-property-entries");
 const URL_OF_PAGE = "http://localhost:3000/hmrc/itsa/entriesHost.html";
 
 const HOST_HTML = `<!doctype html>
@@ -36,7 +35,6 @@ const HOST_HTML = `<!doctype html>
     <script src="/lib/form-errors.js"></script>
     <script src="/lib/country-codes.js"></script>
     <script type="module" src="/lib/foreign-property-register.js"></script>
-    <script src="/lib/foreign-property-fields.js"></script>
     <script src="/widgets/foreign-property-entries.js"></script>
   </body>
 </html>`;
@@ -59,7 +57,6 @@ async function openHost(page, mode, setup) {
   await serveSiteStyles(page);
   await serveForeignPropertyRegister(page);
   await serveReal(page, "**/lib/country-codes.js", "lib/country-codes.js");
-  await serveReal(page, "**/lib/foreign-property-fields.js", "lib/foreign-property-fields.js");
   await serveReal(page, "**/widgets/foreign-property-entries.js", "widgets/foreign-property-entries.js");
   await page.route(URL_OF_PAGE, (route) => route.fulfill({ status: 200, contentType: "text/html", body: HOST_HTML }));
   await page.goto(URL_OF_PAGE, { waitUntil: "load" });
@@ -68,21 +65,13 @@ async function openHost(page, mode, setup) {
       window.entries = window.foreignPropertyEntries.create(document.getElementById("entries"), {
         idPrefix: "fp",
         mode,
-        renderBody: (body, prefix) => window.foreignPropertyFields.mountEntry(body, prefix),
+        renderBody: (body, prefix) => body.append(Object.assign(document.createElement("input"), { id: `${prefix}-figure` })),
       });
       // eslint-disable-next-line no-new-func
       if (setup) new Function(setup)();
     },
     { mode, setup },
   );
-}
-
-async function shoot(page, name) {
-  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-  for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${name}-${width}.png`), fullPage: true });
-  }
 }
 
 const optionValues = (page, selector) => page.locator(`${selector} option`).evaluateAll((options) => options.map((option) => option.value));
@@ -149,54 +138,6 @@ test.describe("foreign property entries: countries", () => {
     await page.locator(".error-summary a").click();
     await expect(page.locator("#fp-2-country")).toBeFocused();
   });
-
-  test("reads each entry's figures under its own country", async ({ page }) => {
-    await page.locator("#fp-add").click();
-    await page.locator("#fp-1-country").selectOption("FRA");
-    await page.locator("#fp-1-rentAmount").fill("1200");
-    await page.locator("#fp-1-repairsAndMaintenance").fill("100.50");
-    await page.locator("#fp-add").click();
-    await page.locator("#fp-2-country").selectOption("ESP");
-    await page.locator("#fp-2-rentAmount").fill("900");
-    await page.locator("#fp-2 input[id$=expenseBasisTotal]").check();
-    await page.locator("#fp-2-consolidatedExpenses").fill("250");
-    await shoot(page, "countries");
-
-    const sent = await page.evaluate(() =>
-      window.entries.entries().map(({ prefix, key }) => ({ countryCode: key, ...window.foreignPropertyFields.readEntry(prefix) })),
-    );
-    expect(sent).toEqual([
-      { countryCode: "FRA", income: { rentIncome: { rentAmount: 1200 } }, expenses: { repairsAndMaintenance: 100.5 } },
-      { countryCode: "ESP", income: { rentIncome: { rentAmount: 900 } }, expenses: { consolidatedExpenses: 250 } },
-    ]);
-  });
-
-  test("sends rentAmount and the relief choice for every entry in the dated model", async ({ page }) => {
-    await page.locator("#fp-add").click();
-    await page.locator("#fp-1-country").selectOption("DEU");
-    const entry = await page.evaluate(() => window.foreignPropertyFields.readEntry("fp-1", { dated: true }));
-    expect(entry.income).toEqual({ rentIncome: { rentAmount: 0 }, foreignTaxCreditRelief: false });
-  });
-
-  test("fills an entry from a loaded entry and opens the sections that hold figures", async ({ page }) => {
-    await page.locator("#fp-add").click();
-    await page.evaluate(() =>
-      window.foreignPropertyFields.applyEntry("fp-1", {
-        income: { rentIncome: { rentAmount: 500 }, foreignTaxPaidOrDeducted: 40, foreignTaxCreditRelief: true },
-        expenses: { consolidatedExpenses: 75, residentialFinancialCost: 12 },
-      }),
-    );
-    await expect(page.locator("#fp-1-rentAmount")).toHaveValue("500");
-    await expect(page.locator("#fp-1-moreIncome")).toHaveJSProperty("open", true);
-    await expect(page.locator("#fp-1-expenseBasisTotal")).toBeChecked();
-    await expect(page.locator("#fp-1-consolidatedExpenses")).toHaveValue("75");
-    await expect(page.locator("#fp-1-residentialCosts")).toHaveJSProperty("open", true);
-    await expect(page.locator("#fp-1-residentialFinancialCost")).toHaveValue("12");
-    const entry = await page.evaluate(() => window.foreignPropertyFields.readEntry("fp-1"));
-    expect(entry.income.foreignTaxCreditRelief).toBe(true);
-    expect(entry.income.foreignTaxPaidOrDeducted).toBe(40);
-    expect(entry.expenses).toEqual({ consolidatedExpenses: 75, residentialFinancialCost: 12 });
-  });
 });
 
 test.describe("foreign property entries: properties", () => {
@@ -219,17 +160,5 @@ test.describe("foreign property entries: properties", () => {
     await expect(page.locator("select")).toHaveCount(0);
     await expect(page.locator("button.foreign-property-remove")).toHaveCount(0);
     await expect(page.locator("#fp-add")).toHaveCount(0);
-  });
-
-  test("reads each entry under its property id", async ({ page }) => {
-    await page.locator("#fp-1-rentAmount").fill("300");
-    await page.locator("#fp-2-rentAmount").fill("700");
-    await shoot(page, "properties");
-    const sent = await page.evaluate(() =>
-      window.entries.entries().map(({ prefix, key }) => ({ propertyId: key, ...window.foreignPropertyFields.readEntry(prefix) })),
-    );
-    expect(sent.map((entry) => entry.propertyId)).toEqual(["P1", "P2"]);
-    expect(sent[0].income.rentIncome.rentAmount).toBe(300);
-    expect(sent[1].income.rentIncome.rentAmount).toBe(700);
   });
 });

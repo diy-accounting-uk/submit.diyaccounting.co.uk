@@ -50,6 +50,17 @@ const WORDS = {
       "These are the adjustments and claims I want to make for this tax year, and I want to send them to HMRC.",
     ),
   }),
+  adjustment: ({ nothingToAdjust }) => ({
+    heading: siteText("itsa.check-heading-adjustment", "Check your year-end adjustment"),
+    file: siteText("itsa.check-file-adjustment", "File adjustment"),
+    confirmHeading: siteText("itsa.check-confirm-heading-adjustment", "Confirm the changes"),
+    confirm: nothingToAdjust
+      ? siteText("itsa.check-confirm-no-adjustment", "HMRC's summary matches my records, and I want to confirm it with no adjustment.")
+      : siteText(
+          "itsa.check-confirm-adjustment",
+          "These changes match the journals in my records, and I want HMRC to add them to its summary.",
+        ),
+  }),
 };
 
 const TYPED_TAGS = {
@@ -168,12 +179,14 @@ function sendStep(words, fileButton, backButton) {
  *
  * @param {HTMLElement} container - an empty element beside the form; the check page is drawn in it
  * @param {object} check
- * @param {"quarterly"|"amend"|"annual"} check.kind
+ * @param {"quarterly"|"amend"|"annual"|"adjustment"} check.kind
  * @param {HTMLElement} check.form - the form's outer element, hidden while the check page shows
  * @param {string} check.filed - what is being filed, in the words the result page uses for `filed`
  * @param {{businessName?: string, nino?: string, businessId?: string, taxYear?: string, periodStart?: string,
  *   periodEnd?: string}} check.filing - dates as YYYY-MM-DD
  * @param {boolean} [check.yearSoFar] - each figure is the total for the tax year so far
+ * @param {boolean} [check.nothingToAdjust] - an adjustment that confirms the summary as it stands
+ * @param {string} [check.note] - what the person should know before the filing goes
  * @param {{name: string, href?: string}} [check.records] - the file or DIYA-GL book that filled the form
  * @param {{title?: string, figures: {label: string, reference?: string, amount?: number|string, text?: string,
  *   source?: string, typed?: "claim"|"other", fieldId?: string}[], totals?: {label: string, amount: number}[]}[]} check.sections -
@@ -250,6 +263,7 @@ export function showItsaCheckPage(container, check) {
         ]
       : []),
     filingDetails(check),
+    ...(check.note ? [create("p", {}, check.note)] : []),
     ...(check.records ? [recordsLine(check.records)] : []),
     ...check.sections.flatMap(figuresTable),
     sendStep(words, fileButton, backButton),
