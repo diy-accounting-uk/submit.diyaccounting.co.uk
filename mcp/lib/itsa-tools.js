@@ -212,7 +212,8 @@ export const ITSA_TOOLS = {
       "One period of HMRC's Self Employment Business API from the loaded self-employed book: the period's own figures " +
       "in a tax year filed as dated period summaries, a running total from 6 April in a year filed as cumulative period " +
       "summaries (2025-26 on). Picks the period by periodEndDate among the year's four (standard quarters by default); " +
-      "with no periodEndDate answers every period. A field the book cannot source is omitted, never sent as zero.",
+      "with no periodEndDate answers every period that the book's dates cover in full, and notAnswered gives the reason for each " +
+      "of the others. A field the book cannot source is omitted, never sent as zero.",
     inputSchema: {
       periodEndDate: z.string().optional().describe("The period's end date, YYYY-MM-DD, as HMRC's obligation names it"),
       quarterlyPeriodType: z.enum(QUARTERLY_PERIOD_TYPES).optional().describe("standard (6 April quarters, the default) or calendar"),
@@ -274,8 +275,8 @@ export const ITSA_TOOLS = {
       "One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts " +
       "(rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, " +
       "both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each " +
-      "country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the year's " +
-      "income is low enough to send one total of expenses (offered); the slots the book did not fill; what is left to the page; and the " +
+      "country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the " +
+      "landlord can send one total of expenses (offered), at any income; the slots the book did not fill; what is left to the page; and the " +
       "lines behind each figure. Each line names its property, and the book lists each property with its country. A warning " +
       "names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.",
     inputSchema: {
@@ -284,7 +285,7 @@ export const ITSA_TOOLS = {
       oneTotalOfExpenses: z
         .boolean()
         .optional()
-        .describe("true to add each entry's expenses up to one total, for foreign property income under £90,000 in the year"),
+        .describe("true to add each entry's expenses up to one total, at any foreign property income"),
       residentialFinancialCostsBroughtForward: z
         .record(z.string(), z.number().nonnegative())
         .optional()

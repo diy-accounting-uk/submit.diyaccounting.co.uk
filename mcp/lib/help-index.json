@@ -8121,7 +8121,7 @@
     }
   ],
   "bookFormat": {
-    "diyaGlVersion": "1.2.123-ukulele.1",
+    "diyaGlVersion": "1.2.123-ukulele.2",
     "files": [
       { "name": "book.toml", "holds": "the business, the period, the chart of accounts, the tax settings and the registers, in TOML" },
       { "name": "lines.jsonl", "holds": "the transaction lines, one JSON object a line" },
@@ -8263,7 +8263,7 @@
       {
         "name": "diya-gl:properties",
         "type": "array",
-        "description": "diya-gl: extension — The property register: each property the person lets, which a line names with diya-gl:propertyRef. Versions 1.2.123 and earlier of the diya-gl package refuse a book that holds this field"
+        "description": "diya-gl: extension — The property register: each property the person lets, which a line names with diya-gl:propertyRef. Versions 1.2.122 and earlier of the diya-gl package refuse a book that holds this field"
       },
       {
         "name": "projects",
@@ -8609,7 +8609,7 @@
       {
         "name": "diya-gl:propertyRef",
         "type": "string",
-        "description": "diya-gl: extension — The book.toml diya-gl:properties[] entry this line's rent or cost belongs to. Every line on a foreign property account names one; a line on a UK property account names one when the property is jointly let. Versions 1.2.123 and earlier of the diya-gl package refuse a book that holds this field"
+        "description": "diya-gl: extension — The book.toml diya-gl:properties[] entry this line's rent or cost belongs to. Every line on a foreign property account names one; a line on a UK property account names one when the property is jointly let. Versions 1.2.122 and earlier of the diya-gl package refuse a book that holds this field"
       },
       {
         "name": "diya-gl:projectID",

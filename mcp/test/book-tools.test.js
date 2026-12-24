@@ -365,7 +365,7 @@ describe("the check counts open_book and checks answer", () => {
     "precision-code-ltd-full": { pass: 1200, attention: 7 },
     "brickwork-pro-ltd-vat": { pass: 1119, attention: 0 },
     "brickwork-pro-se-vat": { pass: 902, attention: 0 },
-    "landlord-uk-property": { pass: 662, attention: 0 },
+    "landlord-uk-property": { pass: 664, attention: 0 },
   };
 
   it.each(Object.entries(APP_TOTALS))("answers the totals the DIYA-GL app shows for %s", async (dir, appTotals) => {

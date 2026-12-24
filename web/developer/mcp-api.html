@@ -265,13 +265,13 @@
       </details>
       <details class="tool" id="tool-derive_foreign_property_period">
         <summary><code>derive_foreign_property_period</code></summary>
-        <p>One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts (rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the year's income is low enough to send one total of expenses (offered); the slots the book did not fill; what is left to the page; and the lines behind each figure. Each line names its property, and the book lists each property with its country. A warning names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.</p>
+        <p>One period of HMRC's foreign property income and expenses from the open DIYA-GL book's foreign property accounts (rents on 4150 to 4154, costs on 6550 to 6558; a sole trader's book started with property has them): the period's own figures, both ends inclusive; a running total is the same call with the period starting on 6 April. Answers an entry for each country up to 2025-26, and for each property by its HMRC property ID from 2026-27; oneTotal, whether the landlord can send one total of expenses (offered), at any income; the slots the book did not fill; what is left to the page; and the lines behind each figure. Each line names its property, and the book lists each property with its country. A warning names the expenses of a jointly let property that wait for the year's last update. It does not change the book or file anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>periodStartDate</code></td><td>string</td><td>yes</td><td>The period's first day, YYYY-MM-DD</td></tr>
             <tr><td><code>periodEndDate</code></td><td>string</td><td>yes</td><td>The period's last day, YYYY-MM-DD</td></tr>
-            <tr><td><code>oneTotalOfExpenses</code></td><td>boolean</td><td>no</td><td>true to add each entry's expenses up to one total, for foreign property income under £90,000 in the year</td></tr>
+            <tr><td><code>oneTotalOfExpenses</code></td><td>boolean</td><td>no</td><td>true to add each entry's expenses up to one total, at any foreign property income</td></tr>
             <tr><td><code>residentialFinancialCostsBroughtForward</code></td><td>object</td><td>no</td><td>Last year's unused residential finance costs in pounds, which the person gives: by country code (FRA) up to 2025-26, by HMRC property ID from 2026-27</td></tr>
           </tbody>
         </table>
@@ -289,7 +289,7 @@
       &quot;description&quot;: &quot;The period's last day, YYYY-MM-DD&quot;
     },
     &quot;oneTotalOfExpenses&quot;: {
-      &quot;description&quot;: &quot;true to add each entry's expenses up to one total, for foreign property income under £90,000 in the year&quot;,
+      &quot;description&quot;: &quot;true to add each entry's expenses up to one total, at any foreign property income&quot;,
       &quot;type&quot;: &quot;boolean&quot;
     },
     &quot;residentialFinancialCostsBroughtForward&quot;: {
@@ -342,7 +342,7 @@
       </details>
       <details class="tool" id="tool-derive_itsa_quarterly_update">
         <summary><code>derive_itsa_quarterly_update</code></summary>
-        <p>One period of HMRC's Self Employment Business API from the loaded self-employed book: the period's own figures in a tax year filed as dated period summaries, a running total from 6 April in a year filed as cumulative period summaries (2025-26 on). Picks the period by periodEndDate among the year's four (standard quarters by default); with no periodEndDate answers every period. A field the book cannot source is omitted, never sent as zero.</p>
+        <p>One period of HMRC's Self Employment Business API from the loaded self-employed book: the period's own figures in a tax year filed as dated period summaries, a running total from 6 April in a year filed as cumulative period summaries (2025-26 on). Picks the period by periodEndDate among the year's four (standard quarters by default); with no periodEndDate answers every period that the book's dates cover in full, and notAnswered gives the reason for each of the others. A field the book cannot source is omitted, never sent as zero.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>

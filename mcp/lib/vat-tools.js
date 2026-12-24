@@ -26,6 +26,9 @@ import { declaresFlatRateScheme, flatRateRecordsOfBook, flatRateRefusal, vatRate
 // tool leaves them out: the date, reference, counterparty and amount find the line in the book.
 const LINE_FIELDS = ["date", "account", "reference", "counterparty", "gross", "contributes"];
 
+// What a line that no box counts says of itself, without the entry number, as above.
+const LEFT_OUT_FIELDS = ["date", "account", "counterparty", "amount", "reason"];
+
 function lineForPerson(line) {
   return Object.fromEntries(LINE_FIELDS.map((field) => [field, line[field] ?? null]));
 }
@@ -46,5 +49,6 @@ export async function deriveVatReturn(session, params = {}) {
   const derived = await deriveVatReturnFromBook(session.book, session.lines, params);
   delete derived.dueDate;
   const lines = Object.fromEntries(Object.entries(derived.lines).map(([box, boxLines]) => [box, boxLines.map(lineForPerson)]));
-  return { entity: businessOf(session.book), ...derived, lines, ratesNote: vatRatesNote() };
+  const leftOut = derived.leftOut.map((line) => Object.fromEntries(LEFT_OUT_FIELDS.map((field) => [field, line[field] ?? null])));
+  return { entity: businessOf(session.book), ...derived, lines, leftOut, ratesNote: vatRatesNote() };
 }

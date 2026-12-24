@@ -291,6 +291,9 @@
     }
     const periodEnds = derived.periods.map((period) => period.periodDates.periodEndDate);
     const periodEnd = fieldValue("periodEndDate");
+    // A book whose year is not the tax year answers some of the updates, or none, and says why for each of the others.
+    const unanswered = derived.notAnswered.find(({ periodDates }) => !periodEnd || periodDates.periodEndDate === periodEnd);
+    if (unanswered && (periodEnd || periodEnds.length === 0)) throw noAccounts({ message: unanswered.reason });
     if (!periodEnd) {
       throw new Refusal(
         `Enter the period end date and the figures fill from ${fileName}. This book's periods end on ${periodEnds.map(dayText).join(", ")}.`,
