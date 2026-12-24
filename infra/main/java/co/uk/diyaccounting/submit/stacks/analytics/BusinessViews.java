@@ -427,6 +427,10 @@ public class BusinessViews extends Construct {
                     "MCP sessions each UTC day by the assistant that opened them: distinct customers and sessions",
                     List.of("dynamo_mcp_sessions")),
             new ViewDefinition(
+                    "v_mcp_anonymous_tool_calls_daily",
+                    "MCP tool calls with no sign-in each UTC day, by tool, assistant and outcome",
+                    List.of("dynamo_mcp_sessions")),
+            new ViewDefinition(
                     "v_hmrc_failures_by_class_hourly",
                     "HMRC failures each hour by class and HMRC status, for the last 15 days",
                     List.of("activity_events_all")),

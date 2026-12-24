@@ -20,6 +20,7 @@ vi.mock("@app/data/dynamoDbMcpSessionRepository.js", () => {
     sessionStore.calls.push(name);
   };
   return {
+    countAnonymousMcpCall: async () => {},
     createMcpSession: record("createMcpSession"),
     getMcpSession: record("getMcpSession"),
     updateMcpSessionCloud: record("updateMcpSessionCloud"),

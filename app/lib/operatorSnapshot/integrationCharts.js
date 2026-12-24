@@ -159,6 +159,7 @@ const INTEGRATION_SOURCE_LABELS = {
   "diya-gl": "diya-gl.co.uk",
   "github": "GitHub pipelines",
   "workstation": "Developer workstation",
+  "mcp-anonymous": "MCP calls with no sign-in",
   "scheduled": "Scheduled jobs",
   "other": "Other",
   "unknown": "Unknown",
@@ -223,7 +224,7 @@ export function integrationCharts() {
       objectiveId: "integrations",
       title: "API requests by organisation and status",
       unit: "count",
-      note: "Live calls to HMRC, Companies House and Stripe, from the call records, by the class of the caller. The customer lines and the unknown lines (calls recorded before the caller was recorded) show at the start; the lines for test users, probes, and operators with scheduled jobs start hidden and stay in the legend. A call with no response reads failed. The by-group and by-API modes split an organisation's calls by the APIs they reached, and the by-source modes by where the request that made them came from: Submit and its MCP server, the spreadsheets site, diya-gl.co.uk, GitHub pipelines, a developer workstation, scheduled jobs, or other. Days and hours are UTC.",
+      note: "Live calls to HMRC, Companies House and Stripe, from the call records, by the class of the caller. The customer lines and the unknown lines (calls recorded before the caller was recorded) show at the start; the lines for test users, probes, and operators with scheduled jobs start hidden and stay in the legend. A call with no response reads failed. The by-group and by-API modes split an organisation's calls by the APIs they reached, and the by-source modes by where the request that made them came from: Submit and its MCP server, MCP tool calls with no sign-in, the spreadsheets site, diya-gl.co.uk, GitHub pipelines, a developer workstation, scheduled jobs, or other. Days and hours are UTC.",
       modes: [
         integrationRequestsMode({ id: "all", label: "All" }),
         ...Object.entries(INTEGRATION_ORG_LABELS).map(([org, label]) => integrationRequestsMode({ id: org, label, org })),

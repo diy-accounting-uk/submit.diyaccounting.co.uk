@@ -13,7 +13,7 @@ vi.mock("aws-jwt-verify", () => ({
   JwtVerifier: { create: () => ({ verify: (...args) => mockVerify(...args) }) },
 }));
 
-const sessionStore = vi.hoisted(() => ({ calls: [] }));
+const sessionStore = vi.hoisted(() => ({ calls: [], counted: [], counterFails: false }));
 vi.mock("@app/data/dynamoDbMcpSessionRepository.js", () => {
   const record =
     (name) =>
@@ -22,6 +22,10 @@ vi.mock("@app/data/dynamoDbMcpSessionRepository.js", () => {
       throw new Error(`${name} must not run for an anonymous caller`);
     };
   return {
+    countAnonymousMcpCall: async (call) => {
+      sessionStore.counted.push(call);
+      if (sessionStore.counterFails) throw new Error("throttled");
+    },
     createMcpSession: record("createMcpSession"),
     getMcpSession: record("getMcpSession"),
     updateMcpSessionCloud: record("updateMcpSessionCloud"),
@@ -43,6 +47,9 @@ vi.mock("@app/data/dynamoDbSecurityStateRepository.js", () => ({
 }));
 
 const { ingestHandler } = await import("@app/functions/mcp/mcpHttp.js");
+const { context } = await import("@app/lib/logger.js");
+const { callActorClass } = await import("@app/lib/integrationCalls.js");
+const { callSourceOf } = await import("@app/lib/requestSource.js");
 const { hostedToolNames } = await import("../../../mcp/lib/hosted-tools.js");
 
 const HOST = "submit.test.example";
@@ -67,6 +74,8 @@ let savedEnvironmentName;
 
 beforeEach(() => {
   sessionStore.calls.length = 0;
+  sessionStore.counted.length = 0;
+  sessionStore.counterFails = false;
   rateCounters.charged.length = 0;
   rateCounters.value = 1;
   mockVerify.mockReset();
@@ -200,6 +209,93 @@ describe("the hosted MCP endpoint without a token", () => {
         expect(tool._meta.securitySchemes, tool.name).toEqual(tool.securitySchemes);
       }
     }
+  });
+
+  describe("the record of a tool call with no sign-in", () => {
+    const DEADLINES = "company_filing_deadlines";
+    let output;
+
+    function companiesHouseAnswers(status, body = {}) {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => ({ ok: status < 400, status, headers: new Headers(), json: async () => body })),
+      );
+    }
+
+    beforeEach(() => {
+      vi.stubEnv("COMPANIES_HOUSE_BASE_URI", "https://companies-house.test.example");
+      vi.stubEnv("COMPANIES_HOUSE_API_KEY", "test-key");
+      vi.stubEnv("SECURITY_STATE_DYNAMODB_TABLE_NAME", "test-security-state");
+      output = vi.spyOn(console, "log").mockImplementation(() => {});
+    });
+
+    afterEach(() => output.mockRestore());
+
+    it.each([
+      ["answered", "mtd_start_date", { businessType: "partnership" }, () => {}],
+      ["invalid", "mtd_start_date", { businessType: "charity" }, () => {}],
+      ["invalid", "mtd_start_date", { businessType: "landlord" }, () => {}],
+      ["answered", DEADLINES, { companyNumber: "00000021" }, () => companiesHouseAnswers(200, { company_number: "00000021" })],
+      ["invalid", DEADLINES, { companyNumber: "not a number" }, () => {}],
+      ["not-found", DEADLINES, { companyNumber: "00000022" }, () => companiesHouseAnswers(404)],
+      ["failed", DEADLINES, { companyNumber: "00000023" }, () => companiesHouseAnswers(500)],
+      ["refused-budget", DEADLINES, { companyNumber: "00000024" }, () => (rateCounters.value = 41)],
+    ])("counts the outcome %s of %s with %j", async (outcome, tool, args, arrange) => {
+      arrange();
+      const event = anonymousPost({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: tool, arguments: args } });
+      event.headers["user-agent"] = "Claude-User/1.0";
+      await ingestHandler(event);
+      expect(sessionStore.counted).toEqual([{ tool, client: "claude", outcome }]);
+      const metrics = output.mock.calls.map(([line]) => JSON.parse(line)).filter((line) => line.McpAnonymousToolCall);
+      expect(metrics).toEqual([expect.objectContaining({ Tool: tool, Client: "claude", Outcome: outcome, McpAnonymousToolCall: 1 })]);
+      expect(metrics[0]._aws.CloudWatchMetrics[0]).toMatchObject({
+        Namespace: "Submit/Business",
+        Dimensions: [["Tool", "Client", "Outcome"]],
+      });
+    });
+
+    it("records its Companies House call with a source of its own, whatever source the request's header names", async () => {
+      const sources = [];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => {
+          sources.push(callSourceOf(context.get("requestSource"), callActorClass()));
+          return { ok: true, status: 200, headers: new Headers(), json: async () => ({ company_number: "00000025" }) };
+        }),
+      );
+      const event = anonymousPost({
+        jsonrpc: "2.0",
+        id: 9,
+        method: "tools/call",
+        params: { name: DEADLINES, arguments: { companyNumber: "00000025" } },
+      });
+      event.headers["x-diya-source"] = "github";
+      await ingestHandler(event);
+      expect(sources).toEqual(["mcp-anonymous"]);
+    });
+
+    it("puts no argument of the call in a log line, a metric or the counter", async () => {
+      const written = [];
+      const stdout = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => written.push(String(chunk)) > 0);
+      try {
+        await callTool("mtd_start_date", { businessType: "landlord", qualifyingIncome: 31987, taxYear: "2025-26" });
+      } finally {
+        stdout.mockRestore();
+      }
+      const everything = JSON.stringify([written, output.mock.calls, sessionStore.counted]);
+      expect(everything).toContain("mtd_start_date");
+      expect(everything).not.toMatch(/31987|landlord/);
+    });
+
+    it("counts nothing for the handshake or the tool list", async () => {
+      await ingestHandler(anonymousPost({ jsonrpc: "2.0", id: 5, method: "tools/list", params: {} }));
+      expect(sessionStore.counted).toEqual([]);
+    });
+
+    it("still answers when the counter cannot be written", async () => {
+      sessionStore.counterFails = true;
+      expect((await callTool("mtd_start_date", { businessType: "partnership" })).isError).toBeFalsy();
+    });
   });
 
   it("never touches the sessions table or verifies a token", async () => {

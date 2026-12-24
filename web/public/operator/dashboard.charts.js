@@ -547,6 +547,7 @@ function decorateSectionHeading(heading, id, extraLinks) {
 const CHART_ORDER = [
   "conversion-to-paid",
   "visitors",
+  "mcp-connector",
   "conversion-to-submission",
   "activity-started-and-completed",
   "hmrc-failures",

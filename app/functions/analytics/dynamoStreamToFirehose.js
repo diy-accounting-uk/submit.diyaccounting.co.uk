@@ -267,13 +267,21 @@ function projectActivityCharge(image) {
  * An MCP session. The session id is what a connector sends to use the session, so it leaves the
  * table only as its salted hash; the cloud book pointer and the grant id stay in the table. The
  * client is the assistant's kind (claude, chatgpt and so on); a user's open-book item has none.
+ *
+ * A day's counter of the tool calls with no sign-in is no session, so it has no session_hash: it has the
+ * day, the tool, the outcome and the calls so far, which the session items lack.
  */
 function projectMcpSession(image) {
+  const isCounter = typeof image.anonymousDay === "string";
   return {
     hashed_sub: image.hashedSub ?? null,
-    session_hash: typeof image.sessionId === "string" ? hashSub(image.sessionId) : null,
+    session_hash: typeof image.sessionId === "string" && !isCounter ? hashSub(image.sessionId) : null,
     ttl: numberOrNull(image.ttl),
     client: image.client ?? null,
+    anonymous_day: isCounter ? image.anonymousDay : null,
+    tool: isCounter ? (image.tool ?? null) : null,
+    outcome: isCounter ? (image.outcome ?? null) : null,
+    calls: isCounter ? numberOrNull(image.calls) : null,
   };
 }
 

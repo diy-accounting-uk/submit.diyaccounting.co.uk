@@ -19,6 +19,8 @@
 
 import { JwtVerifier } from "aws-jwt-verify";
 import { createLogger, context } from "../../lib/logger.js";
+import { emitMetric } from "../../lib/emfMetrics.js";
+import { ANONYMOUS_MCP_SOURCE } from "../../lib/requestSource.js";
 import { extractRequest, getHeader, setActorContextFromClaims } from "../../lib/httpResponseHelper.js";
 import { buildLambdaEventFromHttpRequest } from "../../lib/httpServerToLambdaAdaptor.js";
 import {
@@ -30,6 +32,7 @@ import {
 } from "../../lib/hostedClientAddress.js";
 import { initializeSalt, hashSub } from "../../services/subHasher.js";
 import {
+  countAnonymousMcpCall,
   createMcpSession,
   deleteMcpSession,
   getMcpSession,
@@ -74,8 +77,7 @@ async function noClientHeaders() {
 
 // company_filing_deadlines reads the register here, in the Lambda. A call to the public route would
 // count against the web ACL's limit for one address, which every hosted caller would share.
-async function companyDeadlines(companyNumber, refusalOf) {
-  const result = await lookUpCompanyDeadlines(companyNumber, refusalOf);
+function foundDeadlines(result) {
   if (result.outcome !== "found") throw new Error(result.message);
   return result.data;
 }
@@ -369,7 +371,8 @@ export async function ingestHandler(event) {
 
   if (stored) session.hmrcGrant = stored.hmrcGrant ?? null;
   // A signed-in lookup is charged to the account's share and to the budget of all signed-in lookups.
-  session.companyDeadlines = (companyNumber) => companyDeadlines(companyNumber, (calls) => lookupRefusal(sub, calls));
+  session.companyDeadlines = async (companyNumber) =>
+    foundDeadlines(await lookUpCompanyDeadlines(companyNumber, (calls) => lookupRefusal(sub, calls)));
   // connect_source and pull_source open the credential the caller connected on the settings page, and no other.
   session.sourceCredential = async (source) => (await getSourceConsent(hashedSub, source))?.credential ?? null;
 
@@ -420,6 +423,8 @@ export async function ingestHandler(event) {
 // sign-in. It reads no account and stores no session, so a caller without a token cannot fill the
 // sessions table.
 async function answerAnonymously(event, host, bodyText, rpcMethod) {
+  const startedAt = Date.now();
+  context.set("requestSource", ANONYMOUS_MCP_SOURCE);
   logger.info({ message: "MCP request without a token", method: rpcMethod });
   const session = createSession({
     credentials: NO_CREDENTIALS,
@@ -427,13 +432,52 @@ async function answerAnonymously(event, host, bodyText, rpcMethod) {
     clientHeaders: noClientHeaders,
     anonymous: true,
   });
-  session.companyDeadlines = (companyNumber) => companyDeadlines(companyNumber, anonymousMcpLookupRefusal);
+  let lookup = null;
+  session.companyDeadlines = async (companyNumber) => {
+    lookup = { outcome: "failed" };
+    lookup = await lookUpCompanyDeadlines(companyNumber, anonymousMcpLookupRefusal);
+    return foundDeadlines(lookup);
+  };
   const response = await handleMcpRequest(buildRequest(event, host, "POST", bodyText), {
     session,
     toolNames: hostedToolNames(process.env.ENVIRONMENT_NAME),
     instructions: hostedInstructions(process.env.ENVIRONMENT_NAME),
   });
-  return mapResponse(response, {});
+  const result = await mapResponse(response, {});
+  if (rpcMethod === "tools/call") {
+    const outcome = anonymousOutcome(JSON.parse(result.body).result, lookup);
+    await recordAnonymousCall({
+      tool: JSON.parse(bodyText).params.name,
+      client: clientKindOf(getHeader(event.headers, "user-agent")),
+      outcome,
+      durationMs: Date.now() - startedAt,
+    });
+  }
+  return result;
+}
+
+// How a tool call with no sign-in ended. A refusal with no lookup behind it is one of the call's arguments.
+function anonymousOutcome(toolResult, lookup) {
+  if (toolResult && !toolResult.isError) return "answered";
+  if (!lookup || lookup.outcome === "invalid") return "invalid";
+  if (lookup.outcome === "not_found") return "not-found";
+  return lookup.refusal?.reason === "budget_spent" ? "refused-budget" : "failed";
+}
+
+// The log line, the metric and the day's counter of one tool call with no sign-in. None holds an argument
+// of the call, an address or a user. A counter that cannot be written leaves the answer as it is.
+async function recordAnonymousCall({ tool, client, outcome, durationMs }) {
+  logger.info({ message: "MCP anonymous tool call", tool, client, outcome, durationMs });
+  emitMetric({
+    namespace: "Submit/Business",
+    metricName: "McpAnonymousToolCall",
+    dimensions: { Tool: tool, Client: client, Outcome: outcome },
+  });
+  try {
+    await countAnonymousMcpCall({ tool, client, outcome });
+  } catch (error) {
+    logger.warn({ message: "MCP anonymous tool call counter failed", error: error.message });
+  }
 }
 
 // Server hook for Express app, and construction of a Lambda-like event from HTTP request. The

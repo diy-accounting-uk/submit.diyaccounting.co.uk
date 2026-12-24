@@ -142,7 +142,7 @@ class TableChangeDeliveryTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void mcpSessionsTableCarriesTheClientKind() {
+    void mcpSessionsTableCarriesTheClientKindAndTheCountersOfCallsWithNoSignIn() {
         Template template = synthTableChangeDelivery();
 
         var columnNames = new ArrayList<String>();
@@ -155,7 +155,15 @@ class TableChangeDeliveryTest {
                 columnNames.add(column.get("Name") + ":" + column.get("Type"));
             }
         }
-        for (var expected : List.of("hashed_sub:string", "session_hash:string", "ttl:bigint", "client:string")) {
+        for (var expected : List.of(
+                "hashed_sub:string",
+                "session_hash:string",
+                "ttl:bigint",
+                "client:string",
+                "anonymous_day:string",
+                "tool:string",
+                "outcome:string",
+                "calls:bigint")) {
             assertTrue(columnNames.contains(expected), "missing column " + expected + " in " + columnNames);
         }
     }

@@ -449,6 +449,10 @@ public class TableChangeDelivery extends Construct {
                 columns.add(column("session_hash", "string"));
                 columns.add(column("ttl", "bigint"));
                 columns.add(column("client", "string"));
+                columns.add(column("anonymous_day", "string"));
+                columns.add(column("tool", "string"));
+                columns.add(column("outcome", "string"));
+                columns.add(column("calls", "bigint"));
             }
             default -> throw new IllegalArgumentException("No Glue columns declared for table kind: " + kind);
         }

@@ -157,7 +157,7 @@ describe("operatorSnapshotPublish", () => {
       }
     });
 
-    test("buildDailyCharts publishes seven charts with 90 points on every series", async () => {
+    test("buildDailyCharts publishes eleven charts with 90 points on every series", async () => {
       mockAthenaSend.mockImplementation((command) => {
         switch (command.constructor.name) {
           case "StartQueryExecutionCommand":
@@ -188,6 +188,7 @@ describe("operatorSnapshotPublish", () => {
         "cost-and-value",
         "retention",
         "visitors",
+        "mcp-connector",
       ]);
       for (const chart of dailyCharts.charts) {
         expect(chart.modes.length).toBeGreaterThan(0);
@@ -495,7 +496,7 @@ describe("operatorSnapshotPublish", () => {
 
       expect(failedChartIds).toEqual(["visitors"]);
       expect(dailyCharts.charts.map((chart) => chart.id)).not.toContain("visitors");
-      expect(dailyCharts.charts).toHaveLength(9);
+      expect(dailyCharts.charts).toHaveLength(10);
     });
   });
 });

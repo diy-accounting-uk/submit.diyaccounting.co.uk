@@ -14,6 +14,7 @@ import { conversionToSubmissionCharts, conversionToPaidCharts } from "./conversi
 import { awsCostCharts, costAndValueCharts } from "./costCharts.js";
 import { retentionCharts } from "./retentionCharts.js";
 import { visitorCharts } from "./visitorCharts.js";
+import { mcpConnectorCharts } from "./mcpConnectorCharts.js";
 
 /**
  * The charts the dashboard draws. A mode is one set of lines; a chart with two modes (activities:
@@ -34,5 +35,6 @@ export function buildDailyChartDefinitions() {
     ...costAndValueCharts(),
     ...retentionCharts(),
     ...visitorCharts(),
+    ...mcpConnectorCharts(),
   ];
 }
