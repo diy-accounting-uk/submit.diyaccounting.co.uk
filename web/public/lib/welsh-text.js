@@ -2131,12 +2131,24 @@ window.WELSH_TEXT = {
   "ch.email.type-not-covered": "Nid yw’r ffeilio hwn yn cynnwys y math hwn o gwmni.",
   "ch.failure-service-fault": "Atebodd Tŷ’r Cwmnïau gyda nam ar ei ochr ei hun.",
   "ch.filing.choose": "Dewiswch ffeilio o’ch derbynebau i weld eich copi ohono.",
+  "ch.filing.ct-refused-amended":
+    "Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, agorwch y Ffurflen a dderbyniwyd o’ch derbynebau a’i diwygio.",
+  "ch.filing.ct-refused-correct": "Cywiro’r Ffurflen",
+  "ch.filing.ct-refused-open-accepted": "Agor y Ffurflen a dderbyniwyd",
+  "ch.filing.ct-refused-open-waiting": "Gweld y Ffurflen sy’n aros",
+  "ch.filing.ct-refused-other-accepted":
+    "Mae CThEF wedi derbyn Ffurflen Dreth y Cwmni ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch ag anfon yr un hon eto. I newid yr hyn sydd gan CThEF, diwygiwch y Ffurflen a dderbyniwyd.",
+  "ch.filing.ct-refused-other-waiting":
+    "Rydych wedi anfon Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, ac nid yw CThEF wedi’i hateb eto. Arhoswch am yr ateb hwnnw cyn i chi anfon un eto.",
+  "ch.filing.ct-refused-send-again": "Nid yw’r Ffurflen wedi’i ffeilio. Cywirwch hi a’i hanfon eto.",
+  "ch.filing.ct-refused-until": "Mae rhesymau CThEF yn aros ar y dudalen hon ac yn eich derbynebau tan {date}.",
   "ch.filing.ct-status-accepted": "Derbyniodd CThEF y Ffurflen. Agorwch ",
+  "ch.filing.ct-status-answered": "Atebodd CThEF",
   "ch.filing.ct-status-check-failed": "Ni allai Submit ofyn i CThEF ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig funudau.",
   "ch.filing.ct-status-company": "Cwmni",
   "ch.filing.ct-status-correlation-id": "ID cydberthyniad",
   "ch.filing.ct-status-gone":
-    "Nid yw’r Ffurflen ag ID cydberthyniad {id} yn aros am CThEF mwyach. Mae ei derbynneb yn eich derbynebau unwaith y bydd CThEF yn ei derbyn.",
+    "Nid yw’r Ffurflen ag ID cydberthyniad {id} yn un sy’n aros am CThEF. Mae Ffurflen a dderbyniodd CThEF yn eich derbynebau. Mae un a wrthododd CThEF yn ymddangos yno am 30 diwrnod ar ôl ei gwrthod, gyda rhesymau CThEF.",
   "ch.filing.ct-status-how":
     "Mae Submit yn gofyn i CThEF am ei ateb bob 15 munud, a phan fyddwch yn pwyso Gwirio nawr. Fel arfer, mae CThEF yn ateb o fewn munudau.",
   "ch.filing.ct-status-last-asked": "Gofynnodd Submit i CThEF ddiwethaf",
@@ -4795,6 +4807,7 @@ window.WELSH_TEXT = {
   "receipts.col-submitted": "Cyflwynwyd",
   "receipts.correlation-id": "ID cydberthyniad {id}",
   "receipts.ct-no-answer-tag": "Dim ateb gan CThEF",
+  "receipts.ct-rejected-tag": "Gwrthodwyd gan CThEF",
   "receipts.details": "Manylion y dderbynneb",
   "receipts.download": "Lawrlwytho’r dderbynneb",
   "receipts.download-failed": "Methu lawrlwytho’r dderbynneb",

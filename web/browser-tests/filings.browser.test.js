@@ -608,21 +608,24 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
   };
   const QUERY = `filing=${CT_PENDING.correlationId}&kind=ct600`;
 
-  async function openCtStatus(page, { companyTaxReturnsInProgress = [CT_PENDING], statusAnswers = [], query = QUERY } = {}) {
+  async function openCtStatus(page, { companyTaxReturnsInProgress = [CT_PENDING], receipts = [], statusAnswers = [], query = QUERY } = {}) {
     await page.addInitScript(
-      ({ ctInProgress, answers }) => {
+      ({ ctInProgress, accepted, answers }) => {
         localStorage.setItem("cognitoIdToken", "token");
         window.requestedUrls = [];
         window.fetchWithIdToken = async (url) => {
           window.requestedUrls.push(url);
           if (url.startsWith("/api/v1/hmrc/receipt"))
-            return { ok: true, json: async () => ({ receipts: [], filingsInProgress: [], companyTaxReturnsInProgress: ctInProgress }) };
+            return {
+              ok: true,
+              json: async () => ({ receipts: accepted, filingsInProgress: [], companyTaxReturnsInProgress: ctInProgress }),
+            };
           const answer = answers.shift();
           if (answer?.httpStatus) return { ok: false, status: answer.httpStatus, json: async () => ({}) };
           return answer ? { ok: true, status: 200, json: async () => answer } : { ok: false, status: 502, json: async () => ({}) };
         };
       },
-      { ctInProgress: companyTaxReturnsInProgress, answers: statusAnswers },
+      { ctInProgress: companyTaxReturnsInProgress, accepted: receipts, answers: statusAnswers },
     );
     await page.route("**/*.js", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
     for (const file of [
@@ -630,6 +633,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       "lib/hmrc-display-format.js",
       "lib/presenter-poll-schedule.js",
       "lib/long-period.js",
+      "lib/refused-tax-return.js",
       "companies-house/filings.page.js",
     ]) {
       await page.route(`**/${file}`, (route) =>
@@ -714,6 +718,8 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       "Error 9284: Box 145 must be present",
     ]);
     await expect(page.getByRole("button", { name: "Check now" })).toBeHidden();
+    await expect(page.locator("#filingStatusNext")).toHaveText("The return is not filed. Correct it and send it again. Correct the return");
+    expect(await page.locator("#filingStatus").innerText()).not.toContain("Submit asks HMRC for its answer");
   });
 
   test("Check now on a return HMRC gave no answer to says Submit stopped asking and offers no more checks", async ({ page }) => {
@@ -735,6 +741,83 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
     expect(await page.evaluate(() => window.requestedUrls)).not.toContain(`/api/v1/hmrc/ct/return/${CT_PENDING.correlationId}`);
   });
 
+  test.describe("one HMRC refused", () => {
+    const { lastCheckedAt: _asked, utr: _utr, ...sent } = CT_PENDING;
+    const CT_REFUSED = {
+      ...sent,
+      status: "rejected",
+      answeredAt: "2026-11-25T10:06:00.000Z",
+      errors: [{ number: "3001", text: "Business validation errors" }],
+      businessErrors: [{ number: "9284", text: "Box 145 must be present" }],
+    };
+    const ACCEPTED = {
+      name: "2026-11-26T09:00:00.000Z-AAA2.json",
+      kind: "company-tax-return",
+      companyNumber: "1",
+      periodStart: "2025-04-01",
+      periodEnd: "2026-03-31",
+    };
+    const next = (page) => page.locator("#filingStatusNext");
+
+    test("a refused return opens with HMRC's reasons, how long they stay and the way to send it again, and asks HMRC nothing", async ({
+      page,
+    }) => {
+      await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED] });
+      await expect(page.locator("#filingStatusAnswer")).toHaveText(
+        `HMRC rejected the return with correlation ID ${CT_REFUSED.correlationId}:`,
+      );
+      await expect(page.locator("#filingStatusReasons li")).toHaveText([
+        "Error 3001: Business validation errors",
+        "Error 9284: Box 145 must be present",
+      ]);
+      await expect(next(page)).toHaveText("The return is not filed. Correct it and send it again. Correct the return");
+      await expect(page.locator("#filingStatusCorrectLink")).toHaveAttribute("href", "fileCompanyTaxReturn.html");
+      await expect(page.locator("#filingStatusAnswered")).toHaveText("Wednesday, 25 November 2026 at 10:06");
+      await expect(page.locator("#filingStatusHow")).toHaveText(
+        "HMRC's reasons stay on this page and in your receipts until 25 December 2026.",
+      );
+      await expect(page.getByRole("button", { name: "Check now" })).toBeHidden();
+      await expect(page.locator("#filingStatusWarning")).toBeHidden();
+      await expect(page.locator("#filingStatusLastAsked")).toHaveCount(0);
+      expect(await page.locator("#filingStatus").innerText()).not.toMatch(/HMRC has the return|waits|undefined/);
+      expect(await page.evaluate(() => window.requestedUrls)).toEqual(["/api/v1/hmrc/receipt"]);
+    });
+
+    test("a refused return whose company and period HMRC has since accepted is not to be sent again, and links the accepted one", async ({
+      page,
+    }) => {
+      await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED], receipts: [ACCEPTED] });
+      await expect(next(page)).toContainText(
+        "HMRC has accepted a Company Tax Return for this company and period, so do not send this one again.",
+      );
+      await expect(page.locator("#filingStatusReceiptLink")).toHaveAttribute(
+        "href",
+        `filings.html?receipt=${encodeURIComponent(ACCEPTED.name)}`,
+      );
+      await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
+    });
+
+    test("an accepted return of another period does not stop the refused one being sent again", async ({ page }) => {
+      const otherPeriod = { ...ACCEPTED, periodStart: "2024-04-01", periodEnd: "2025-03-31" };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED], receipts: [otherPeriod] });
+      await expect(page.locator("#filingStatusCorrectLink")).toBeVisible();
+    });
+
+    test("a refused return already sent again says to wait for HMRC's answer to the new one", async ({ page }) => {
+      const sentAgain = { ...CT_PENDING, correlationId: "AAA3" };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [sentAgain, CT_REFUSED] });
+      await expect(next(page)).toContainText("HMRC has not answered it yet. Wait for that answer before you send one again.");
+      await expect(page.locator("#filingStatusWaitingLink")).toHaveAttribute("href", "filings.html?filing=AAA3&kind=ct600");
+      await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
+    });
+
+    test("a refused amendment says the accepted return still stands and links no new return", async ({ page }) => {
+      await openCtStatus(page, { companyTaxReturnsInProgress: [{ ...CT_REFUSED, amended: true }] });
+      await expect(next(page)).toContainText("The amendment is not filed, and the return that HMRC accepted before still stands.");
+      await expect(page.locator("#filingStatusCorrectLink")).toHaveCount(0);
+    });
+  });
+
   test("a failed check says to try again and keeps Check now", async ({ page }) => {
     await openCtStatus(page, { statusAnswers: [] });
     await page.getByRole("button", { name: "Check now" }).click();
@@ -745,7 +828,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
   test("a return the status route no longer finds says it is no longer waiting", async ({ page }) => {
     await openCtStatus(page, { statusAnswers: [{ httpStatus: 404 }] });
     await page.getByRole("button", { name: "Check now" }).click();
-    await expect(page.locator("#filingStatusAnswer")).toContainText("is no longer waiting for HMRC");
+    await expect(page.locator("#filingStatusAnswer")).toContainText("is not one that waits for HMRC");
     await expect(page.getByRole("button", { name: "Check now" })).toBeHidden();
   });
 
@@ -765,7 +848,9 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
 
   test("a return no longer waiting says so", async ({ page }) => {
     await openCtStatus(page, { companyTaxReturnsInProgress: [] });
-    await expect(page.locator("#filingNotice")).toContainText(`correlation ID ${CT_PENDING.correlationId} is no longer waiting for HMRC`);
+    await expect(page.locator("#filingNotice")).toHaveText(
+      `The return with correlation ID ${CT_PENDING.correlationId} is not one that waits for HMRC. A return that HMRC accepted is in your receipts. One that HMRC refused shows there for 30 days after the refusal, with HMRC's reasons.`,
+    );
     await expect(page.locator("#filingStatus")).toBeHidden();
   });
 });

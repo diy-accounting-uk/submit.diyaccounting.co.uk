@@ -84,6 +84,7 @@ import {
   verifyAmendedReturnAccepted,
   verifyRevisedAccountsRejected,
   verifyReturnStillWaiting,
+  openTheRefusedReturnFromTheReceipts,
   typeInLongPeriodCompanyTaxReturnForm,
   verifyTwoReviews,
   verifyBothReturnsAccepted,
@@ -331,6 +332,7 @@ test("Click through: file the Company Tax Return shows the error HMRC returns an
     rejectedPictureName: "errors-03-hmrc-rejected",
     tryAgainPictureName: "errors-04-hmrc-rejected-try-again",
   });
+  await openTheRefusedReturnFromTheReceipts(page, "2021", baseUrl, screenshotPath);
 
   await logOutAndExpectToBeLoggedOut(page, screenshotPath);
 });

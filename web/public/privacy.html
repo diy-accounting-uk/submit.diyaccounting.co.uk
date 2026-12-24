@@ -180,6 +180,9 @@
           While HMRC checks a return, we hold the UTR, the CT600 figures, the accounts and the computations for up to 31 days. We use them
           to find the outcome when HMRC's answer does not arrive, and so that a return is never sent twice. When HMRC gives no final answer
           in 30 days, we keep the UTR, the answers you entered and the CT600 figures for 30 days more, to show you that there was no answer.
+          When HMRC refuses a return, we delete the UTR, your answers, the figures, the accounts and the computations within 2 days. We keep
+          the company's name and number, the accounting period, HMRC's references for the return and HMRC's reasons for 30 days, to show you
+          why HMRC refused it.
         </p>
 
         <h3>Due list data</h3>
@@ -697,9 +700,11 @@
               <td>Corporation Tax filing in progress (UTR, CT600, accounts, computations)</td>
               <td>
                 Up to 31 days while HMRC checks it. With no final answer from HMRC, the UTR, your answers and the CT600 figures for 30 days
-                more
+                more. After HMRC refuses it, the company's name and number, the period, HMRC's references and HMRC's reasons for 30 days
               </td>
-              <td>Finding the outcome when HMRC's answer does not arrive, and never sending the return twice</td>
+              <td>
+                Finding the outcome when HMRC's answer does not arrive, never sending the return twice, and showing you why HMRC refused it
+              </td>
             </tr>
             <tr>
               <td>VAT or Income Tax filing in progress (VAT number or National Insurance number, figures, HMRC's answer)</td>

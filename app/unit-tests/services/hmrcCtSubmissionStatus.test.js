@@ -11,11 +11,14 @@ const mockGetAsyncRequest = vi.fn();
 const mockPutAsyncRequest = vi.fn();
 const mockClaimRecording = vi.fn();
 const mockReleaseRecording = vi.fn();
+const mockReleaseSubmissionLock = vi.fn();
 vi.mock("@app/data/dynamoDbAsyncRequestRepository.js", () => ({
   getAsyncRequest: (...args) => mockGetAsyncRequest(...args),
   putAsyncRequest: (...args) => mockPutAsyncRequest(...args),
   claimRecording: (...args) => mockClaimRecording(...args),
   releaseRecording: (...args) => mockReleaseRecording(...args),
+  ctReturnLockId: ({ utr, periodStart, periodEnd }) => `lock#ct600#${utr}#${periodStart}#${periodEnd}`,
+  releaseSubmissionLock: (...args) => mockReleaseSubmissionLock(...args),
   RECORDING_CLAIM_STALE_MINUTES: 20,
 }));
 
@@ -420,13 +423,103 @@ describe("retention and the wait for HMRC's answer", () => {
     expect(completed[5]).toBeUndefined();
   });
 
-  test("a rejected return takes the retention of a finished request", async () => {
+  describe("a refused return", () => {
+    const refusedWrites = () => mockPutAsyncRequest.mock.calls.filter((call) => call[2] === "failed");
+
+    function wholeReturn() {
+      const request = sentDaysAgo(2);
+      Object.assign(request.data, {
+        clientId: "client-1",
+        amended: true,
+        formRequest: {
+          company: { companyName: "EXAMPLE LIMITED", companyNumber: "00000001", sicCodes: ["62012"] },
+          values: { turnover: "91234" },
+        },
+        filed: {
+          boxes: { 1: "EXAMPLE LIMITED", 3: "8596148860", 30: "2025-04-01", 35: "2026-03-31", 145: "91234" },
+          ct600a: { total: "91234" },
+          computationsIxbrl: "<html>91234</html>",
+          accountsIxbrl: "<html>91234</html>",
+        },
+      });
+      return request;
+    }
+
+    test("keeps HMRC's reasons, the company and the period for 30 days from HMRC's answer, and nothing else of the return", async () => {
+      mockGetAsyncRequest.mockResolvedValue(wholeReturn());
+      mockPost.mockResolvedValueOnce(gatewayError("3000")).mockResolvedValueOnce(deleteResponse());
+      const before = Date.now();
+      const { data } = await pollCtSubmission({ userSub: "u", correlationId: CORRELATION_ID });
+      const [[, , , stored, , retention]] = refusedWrites();
+      expect(refusedWrites()).toHaveLength(1);
+      expect(Object.keys(stored).sort()).toEqual(
+        [
+          "amended",
+          "answeredAt",
+          "businessErrors",
+          "clientId",
+          "correlationId",
+          "errors",
+          "filed",
+          "formRequest",
+          "irmark",
+          "kind",
+          "statusCode",
+        ].sort(),
+      );
+      expect(stored.formRequest).toEqual({ company: { companyName: "EXAMPLE LIMITED", companyNumber: "00000001" } });
+      expect(stored.filed).toEqual({ boxes: { 30: "2025-04-01", 35: "2026-03-31" } });
+      expect(JSON.stringify(stored)).not.toMatch(/8596148860|91234/);
+      expect(Date.parse(stored.answeredAt)).toBeGreaterThanOrEqual(before);
+      expect(retention).toEqual({ days: 30, from: new Date(stored.answeredAt) });
+      expect(data.answeredAt).toBe(stored.answeredAt);
+    });
+
+    test("gives its lock back, so the corrected return can go at once", async () => {
+      const request = wholeReturn();
+      delete request.data.amended;
+      mockGetAsyncRequest.mockResolvedValue(request);
+      mockPost.mockResolvedValueOnce(gatewayError("3000")).mockResolvedValueOnce(deleteResponse());
+      await pollCtSubmission({ userSub: "u", correlationId: CORRELATION_ID });
+      expect(mockReleaseSubmissionLock.mock.calls.map(([userSub, lockId, owner]) => [userSub, lockId, owner])).toEqual([
+        ["u", "lock#ct600#8596148860#2025-04-01#2026-03-31", CORRELATION_ID],
+      ]);
+    });
+
+    test("keeps the same 30 days when the delete at HMRC is owed", async () => {
+      mockGetAsyncRequest.mockResolvedValue(wholeReturn());
+      mockPost.mockResolvedValueOnce(gatewayError("3000")).mockResolvedValue(deleteError("1000"));
+      await pollCtSubmission({ userSub: "u", correlationId: CORRELATION_ID });
+      const [first, owed] = refusedWrites();
+      expect(owed[3].deleteOwed).toBeDefined();
+      expect(owed[5]).toEqual({ days: 30, from: new Date(first[3].answeredAt) });
+    });
+
+    test.each([
+      ["sends the owed delete", () => deleteResponse()],
+      ["still fails to send it", () => deleteError("1000")],
+    ])("a later read that %s does not move the 30 days", async (_, answer) => {
+      const answeredAt = new Date(Date.now() - 20 * DAY_MS).toISOString();
+      const deleteOwed = { gatewayTest: true, messageClass: "HMRC-CT-CT600" };
+      mockGetAsyncRequest.mockResolvedValue({
+        status: "failed",
+        data: { kind: CT_RETURN_KIND, statusCode: "REJECT", answeredAt, correlationId: CORRELATION_ID, deleteOwed },
+      });
+      mockPost.mockImplementation(async () => answer());
+      await pollCtSubmission({ userSub: "u", correlationId: CORRELATION_ID });
+      expect(refusedWrites()).toHaveLength(1);
+      expect(refusedWrites()[0][5]).toEqual({ days: 30, from: new Date(answeredAt) });
+      mockPost.mockReset();
+    });
+  });
+
+  test("an accepted return whose delete is owed keeps the retention of a finished request", async () => {
     mockGetAsyncRequest.mockResolvedValue(sentDaysAgo(2));
-    mockPost.mockResolvedValueOnce(gatewayError("3000")).mockResolvedValueOnce(deleteResponse());
+    mockPost.mockResolvedValueOnce(successResponse(IRMARK_BASE64)).mockResolvedValue(deleteError("1000"));
     await pollCtSubmission({ userSub: "u", correlationId: CORRELATION_ID });
-    const failed = mockPutAsyncRequest.mock.calls.find((call) => call[2] === "failed");
-    expect(failed[3].statusCode).toBe("REJECT");
-    expect(failed[5]).toBeUndefined();
+    const completed = mockPutAsyncRequest.mock.calls.filter((call) => call[2] === "completed");
+    expect(completed.map((call) => call[5])).toEqual([undefined, undefined]);
+    mockPost.mockReset();
   });
 
   test("a return 30 days after sending is recorded as no answer from HMRC, and HMRC is not asked", async () => {

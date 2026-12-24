@@ -84,8 +84,7 @@ async function fetchReceipts() {
   // The sentence that a browser can delete its copy of a book shows once, above the table.
   document.getElementById("receiptsBookNote").hidden = !items.some((it) => it.book);
   exportControls.style.display = items.length ? "block" : "none";
-  // A filing Companies House has not accepted, or a Company Tax Return HMRC has not answered
-  // finally, is a row of its own, beside the receipts by date.
+  // A filing Companies House has not accepted, or a Company Tax Return HMRC has not accepted, is a row of its own, beside the receipts by date.
   // A joint or long-period filing is one row: its period is the first of its receipts that names one.
   const rows = [
     ...groupByJointFiling(items).map((group) => {
@@ -106,6 +105,8 @@ async function fetchReceipts() {
     })),
     ...ctReturnsInProgress.map((ctReturn) => ({
       timestamp: ctReturn.submittedAt,
+      periodStart: ctReturn.periodStart,
+      periodEnd: ctReturn.periodEnd,
       kindTitle: siteText("receipts.kind-company-tax-return", "Company Tax Return"),
       entries: [ctReturnInProgressEntry(ctReturn)],
       inProgress: ctReturn,
@@ -202,12 +203,18 @@ function filingInProgressEntry(filing) {
   return entry;
 }
 
-// A Company Tax Return HMRC has not answered finally yet, or gave no answer to in the 30 days Submit
-// waits. Its correlation ID, the number HMRC's Transaction Engine knows it by, links to its status page.
+// A Company Tax Return HMRC has not answered finally yet, gave no answer to in the 30 days Submit
+// waits, or refused in the last 30 days. Its correlation ID, the number HMRC's Transaction Engine knows it by, links to its status page.
 function ctReturnStatusHref(ctReturn) {
   const query = new URLSearchParams({ filing: ctReturn.correlationId, kind: "ct600" });
   if (ctReturn.clientId) query.set("clientId", ctReturn.clientId);
   return `../../companies-house/filings.html?${query}`;
+}
+
+function ctReturnStatusText(status) {
+  if (status === "no-answer") return siteText("receipts.ct-no-answer-tag", "No answer from HMRC");
+  if (status === "rejected") return siteText("receipts.ct-rejected-tag", "Rejected by HMRC");
+  return siteText("receipts.filing-pending-tag", "Pending");
 }
 
 function ctReturnInProgressEntry(ctReturn) {
@@ -219,15 +226,22 @@ function ctReturnInProgressEntry(ctReturn) {
   title.textContent = `${siteText("receipts.kind-company-tax-return", "Company Tax Return")}: `;
   const status = document.createElement("span");
   status.className = "filing-status";
-  status.textContent =
-    ctReturn.status === "no-answer"
-      ? siteText("receipts.ct-no-answer-tag", "No answer from HMRC")
-      : siteText("receipts.filing-pending-tag", "Pending");
+  status.textContent = ctReturnStatusText(ctReturn.status);
   const link = document.createElement("a");
   link.className = "submission-number";
   link.href = ctReturnStatusHref(ctReturn);
   link.textContent = siteText("receipts.correlation-id", "correlation ID {id}", { id: ctReturn.correlationId });
   entry.append(title, status, ", ", link);
+  const errors = [...(ctReturn.errors ?? []), ...(ctReturn.businessErrors ?? [])];
+  if (ctReturn.status === "rejected" && errors.length) {
+    const reasons = document.createElement("ul");
+    for (const { number, text } of errors) {
+      const reason = document.createElement("li");
+      reason.textContent = siteText("ch.ct.error-line", "Error {number}: {text}", { number, text });
+      reasons.appendChild(reason);
+    }
+    entry.appendChild(reasons);
+  }
   return entry;
 }
 

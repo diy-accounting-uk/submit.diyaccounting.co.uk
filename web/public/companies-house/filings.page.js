@@ -136,14 +136,19 @@ function rejectionList(rejections) {
 const CT600_KIND = "ct600";
 
 // The filing as the receipts route lists it, or null when it is no longer waiting or rejected. A
-// Company Tax Return (kind ct600) is found by its correlation ID among the returns in progress.
+// Company Tax Return (kind ct600) is found by its correlation ID among the returns in progress, and answers with
+// what the route listed beside it.
 async function filingInProgress(id, kind, clientId) {
   const url = clientId ? `/api/v1/hmrc/receipt?clientId=${encodeURIComponent(clientId)}` : "/api/v1/hmrc/receipt";
   const res = await window.fetchWithIdToken(url, {});
   if (!res.ok) return { failed: true };
   const json = await res.json();
   if (kind === CT600_KIND) {
-    return { filing: (json.companyTaxReturnsInProgress ?? []).find((ctReturn) => ctReturn.correlationId === id) ?? null };
+    const returnsInProgress = json.companyTaxReturnsInProgress ?? [];
+    return {
+      filing: returnsInProgress.find((ctReturn) => ctReturn.correlationId === id) ?? null,
+      listed: { receipts: json.receipts ?? [], returnsInProgress },
+    };
   }
   return { filing: (json.filingsInProgress ?? []).find((filing) => filing.submissionNumber === id) ?? null };
 }
@@ -310,7 +315,7 @@ async function showFilingStatus(submissionNumber, kind, clientId) {
   panel.hidden = false;
 }
 
-// --- A Company Tax Return HMRC has not answered finally yet -----------------------------------
+// --- A Company Tax Return HMRC has not accepted ---------------------------------------------
 
 function ctReturnStatusPath(correlationId, clientId) {
   const query = clientId ? `?clientId=${encodeURIComponent(clientId)}` : "";
@@ -332,10 +337,87 @@ function ctErrorList(result) {
   );
 }
 
-function showCtDecision(result, correlationId) {
+const CT_REFUSAL_KEPT_DAYS = 30;
+
+// What the reader does after a refusal. Nothing is asked for again that HMRC has accepted, or still checks: the reader can
+// have sent the return again since.
+function ctRefusalNext(filing, { accepted, waiting }) {
+  const next = (text, link) => create("p", { id: "filingStatusNext" }, text, " ", link);
+  if (accepted) {
+    return next(
+      window.siteText(
+        "ch.filing.ct-refused-other-accepted",
+        "HMRC has accepted a Company Tax Return for this company and period, so do not send this one again. To change what HMRC has, amend the accepted return.",
+      ),
+      create(
+        "a",
+        { href: `filings.html?receipt=${encodeURIComponent(accepted.name)}`, id: "filingStatusReceiptLink" },
+        window.siteText("ch.filing.ct-refused-open-accepted", "Open the accepted return"),
+      ),
+    );
+  }
+  if (waiting) {
+    const query = new URLSearchParams({
+      filing: waiting.correlationId,
+      kind: CT600_KIND,
+      ...(waiting.clientId ? { clientId: waiting.clientId } : {}),
+    });
+    return next(
+      window.siteText(
+        "ch.filing.ct-refused-other-waiting",
+        "You have sent another return for this company and period, and HMRC has not answered it yet. Wait for that answer before you send one again.",
+      ),
+      create(
+        "a",
+        { href: `filings.html?${query}`, id: "filingStatusWaitingLink" },
+        window.siteText("ch.filing.ct-refused-open-waiting", "See the return that waits"),
+      ),
+    );
+  }
+  if (filing.amended) {
+    return next(
+      window.siteText(
+        "ch.filing.ct-refused-amended",
+        "The amendment is not filed, and the return that HMRC accepted before still stands. To send the amendment again, open the accepted return from your receipts and amend it.",
+      ),
+      create("a", { href: "../hmrc/receipt/receipts.html" }, window.siteText("ch.ct.your-receipts", "Your receipts")),
+    );
+  }
+  return next(
+    window.siteText("ch.filing.ct-refused-send-again", "The return is not filed. Correct it and send it again."),
+    create(
+      "a",
+      { href: "fileCompanyTaxReturn.html", id: "filingStatusCorrectLink" },
+      window.siteText("ch.filing.ct-refused-correct", "Correct the return"),
+    ),
+  );
+}
+
+async function showCtRefusal(result, filing, listed) {
+  const { otherReturnsForThePeriod } = await import("../lib/refused-tax-return.js");
+  const { longDateText } = await import("../lib/long-period.js");
+  const answer = element("filingStatusAnswer");
+  answer.textContent =
+    result.message ||
+    window.siteText("ch.filing.ct-status-rejected", "HMRC rejected the return with correlation ID {id}:", { id: filing.correlationId });
+  const reasons = ctErrorList(result);
+  answer.after(reasons);
+  reasons.after(ctRefusalNext(filing, otherReturnsForThePeriod(filing, listed)));
+  if (result.answeredAt) {
+    const until = new Date(result.answeredAt);
+    until.setUTCDate(until.getUTCDate() + CT_REFUSAL_KEPT_DAYS);
+    element("filingStatusHow").textContent = window.siteText(
+      "ch.filing.ct-refused-until",
+      "HMRC's reasons stay on this page and in your receipts until {date}.",
+      { date: longDateText(until.toISOString().slice(0, 10)) },
+    );
+  } else element("filingStatusHow").hidden = true;
+}
+
+async function showCtDecision(result, filing, listed) {
+  const { correlationId } = filing;
   const answer = element("filingStatusAnswer");
   const check = element("checkNowBtn");
-  element("filingStatusReasons")?.remove();
   if (result.statusCode === "ACCEPT") {
     check.hidden = true;
     answer.replaceChildren(
@@ -348,15 +430,13 @@ function showCtDecision(result, correlationId) {
       ".",
     );
     element("filingStatusWarning").hidden = true;
+    element("filingStatusHow").hidden = true;
     return;
   }
   if (result.statusCode === "REJECT") {
     check.hidden = true;
-    answer.textContent =
-      result.message ||
-      window.siteText("ch.filing.ct-status-rejected", "HMRC rejected the return with correlation ID {id}:", { id: correlationId });
-    answer.after(ctErrorList(result));
     element("filingStatusWarning").hidden = true;
+    await showCtRefusal(result, filing, listed);
     return;
   }
   if (result.statusCode === "NO_ANSWER") {
@@ -373,7 +453,8 @@ function showCtDecision(result, correlationId) {
   answer.textContent = ctPendingAnswer();
 }
 
-async function checkCtNow(correlationId, clientId) {
+async function checkCtNow(filing, clientId, listed) {
+  const { correlationId } = filing;
   const check = element("checkNowBtn");
   check.disabled = true;
   try {
@@ -392,7 +473,7 @@ async function checkCtNow(correlationId, clientId) {
       );
       return;
     }
-    showCtDecision(await res.json(), correlationId);
+    await showCtDecision(await res.json(), filing, listed);
   } finally {
     check.disabled = false;
   }
@@ -401,13 +482,13 @@ async function checkCtNow(correlationId, clientId) {
 function ctGoneText(correlationId) {
   return window.siteText(
     "ch.filing.ct-status-gone",
-    "The return with correlation ID {id} is no longer waiting for HMRC. Its receipt is in your receipts once HMRC accepts it.",
+    "The return with correlation ID {id} is not one that waits for HMRC. A return that HMRC accepted is in your receipts. One that HMRC refused shows there for 30 days after the refusal, with HMRC's reasons.",
     { id: correlationId },
   );
 }
 
 async function showCtReturnStatus(correlationId, clientId) {
-  const { failed, filing } = await filingInProgress(correlationId, CT600_KIND, clientId);
+  const { failed, filing, listed } = await filingInProgress(correlationId, CT600_KIND, clientId);
   if (failed) {
     showNotice(window.siteText("ch.filing.load-failed", "We could not load this filing. Go back to your receipts and try again."));
     return;
@@ -421,7 +502,7 @@ async function showCtReturnStatus(correlationId, clientId) {
   const panel = element("filingStatus");
   panel.replaceChildren(
     create("h2", { id: "filingStatusHeading" }, window.siteText("ch.filing.ct-status-title", "Company Tax Return")),
-    create("p", { id: "filingStatusAnswer" }, ctPendingAnswer()),
+    create("p", { id: "filingStatusAnswer" }, filing.status === "pending" ? ctPendingAnswer() : ""),
     create(
       "dl",
       { class: "filing-status-list" },
@@ -447,11 +528,23 @@ async function showCtReturnStatus(correlationId, clientId) {
         filing.submittedAt ? momentText(filing.submittedAt) : "",
       ),
       statusRow("filingStatusNumber", window.siteText("ch.filing.ct-status-correlation-id", "Correlation ID"), filing.correlationId),
-      statusRow(
-        "filingStatusLastAsked",
-        window.siteText("ch.filing.ct-status-last-asked", "Submit last asked HMRC"),
-        filing.lastCheckedAt ? momentText(filing.lastCheckedAt) : notAskedYet(),
-      ),
+      ...(filing.status === "rejected"
+        ? filing.answeredAt
+          ? [
+              statusRow(
+                "filingStatusAnswered",
+                window.siteText("ch.filing.ct-status-answered", "HMRC answered"),
+                momentText(filing.answeredAt),
+              ),
+            ]
+          : []
+        : [
+            statusRow(
+              "filingStatusLastAsked",
+              window.siteText("ch.filing.ct-status-last-asked", "Submit last asked HMRC"),
+              filing.lastCheckedAt ? momentText(filing.lastCheckedAt) : notAskedYet(),
+            ),
+          ]),
     ),
     create(
       "p",
@@ -479,8 +572,9 @@ async function showCtReturnStatus(correlationId, clientId) {
     ),
     create("button", { type: "button", id: "checkNowBtn", class: "btn" }, window.siteText("ch.filing.status-check-now", "Check now")),
   );
-  element("checkNowBtn").addEventListener("click", () => checkCtNow(filing.correlationId, filing.clientId ?? clientId));
-  if (filing.status === "no-answer") showCtDecision({ statusCode: "NO_ANSWER" }, filing.correlationId);
+  element("checkNowBtn").addEventListener("click", () => checkCtNow(filing, filing.clientId ?? clientId, listed));
+  if (filing.status === "no-answer") await showCtDecision({ statusCode: "NO_ANSWER" }, filing, listed);
+  if (filing.status === "rejected") await showCtDecision({ ...filing, statusCode: "REJECT" }, filing, listed);
   panel.hidden = false;
 }
 

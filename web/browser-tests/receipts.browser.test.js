@@ -313,6 +313,40 @@ test.describe("Receipts page - receipt details", () => {
     );
   });
 
+  test("a Company Tax Return HMRC refused is a row with its period and HMRC's reasons, linking its status page", async ({ page }) => {
+    await showReceipt(page, "2026-09-30T10:15:00.000Z-256660290587", VAT_RECEIPT);
+    await page.evaluate(async () => {
+      localStorage.setItem("cognitoIdToken", "token");
+      const companyTaxReturnsInProgress = [
+        {
+          correlationId: "46DCD4CC7E194088B99857931C185829",
+          status: "rejected",
+          submittedAt: "2026-11-25T10:00:00.000Z",
+          periodStart: "2025-04-01",
+          periodEnd: "2026-03-31",
+          errors: [{ number: "3001", text: "Business validation errors" }],
+          businessErrors: [{ number: "9284", text: "Box 145 must be present" }],
+          clientId: null,
+        },
+      ];
+      window.fetchWithIdToken = async () => ({
+        ok: true,
+        json: async () => ({ receipts: [], filingsInProgress: [], companyTaxReturnsInProgress }),
+      });
+      await window.fetchReceipts();
+    });
+
+    const row = page.locator("#receiptsTable tbody tr");
+    await expect(row).toHaveAttribute("data-status", "rejected");
+    await expect(row.locator("td").nth(0)).toHaveText("1 April 2025 to 31 March 2026");
+    await expect(row).toContainText("Company Tax Return: Rejected by HMRC, correlation ID 46DCD4CC7E194088B99857931C185829");
+    await expect(row.locator("li")).toHaveText(["Error 3001: Business validation errors", "Error 9284: Box 145 must be present"]);
+    await expect(row.getByRole("link")).toHaveAttribute(
+      "href",
+      "../../companies-house/filings.html?filing=46DCD4CC7E194088B99857931C185829&kind=ct600",
+    );
+  });
+
   test("a client's pending Company Tax Return links its status page with the client, and alone shows the table", async ({ page }) => {
     await showReceipt(page, "2026-09-30T10:15:00.000Z-256660290587", VAT_RECEIPT);
     await page.evaluate(async () => {

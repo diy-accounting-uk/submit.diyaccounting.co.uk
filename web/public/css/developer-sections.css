@@ -81,6 +81,13 @@ body.developer-mode .developer-only-section {
   color: var(--c-ink-muted);
 }
 
+/* A correlation ID is one long word: it breaks before it leaves a narrow page. */
+.filing-notice,
+.filing-status-panel,
+.filing-status-panel dd {
+  overflow-wrap: anywhere;
+}
+
 .worked-tax:focus {
   outline: 3px solid var(--c-focus);
   outline-offset: 0;

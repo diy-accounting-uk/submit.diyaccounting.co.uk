@@ -6,3 +6,6 @@ export const CT_RETURN_KIND = "company-tax-return";
 
 // The final status of a Company Tax Return HMRC gave no answer to in the 30 days Submit waits.
 export const CT_NO_ANSWER_STATUS_CODE = "NO_ANSWER";
+
+// The final status of a Company Tax Return HMRC refused.
+export const CT_REFUSED_STATUS_CODE = "REJECT";

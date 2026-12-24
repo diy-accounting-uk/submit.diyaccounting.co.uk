@@ -22,7 +22,7 @@ import { executeDynamoDbCommand } from "../lib/dynamoDbClient.js";
 import { calculateTtl } from "../lib/dateUtils.js";
 import { hashSub } from "../services/subHasher.js";
 import { COMPANIES_HOUSE_FORM_KINDS } from "../../web/public/lib/companies-house-forms.js";
-import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE } from "../services/ctReturnKind.js";
+import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSED_STATUS_CODE } from "../services/ctReturnKind.js";
 
 const logger = createLogger({ source: "app/data/dynamoDbCompaniesHouseFilingStateRepository.js" });
 
@@ -296,15 +296,28 @@ export async function listFilingsInProgress(userSub, clientId) {
   return filings;
 }
 
+function ctReturnStatus({ status, data }) {
+  if (status === "pending") return "pending";
+  return data?.statusCode === CT_REFUSED_STATUS_CODE ? "rejected" : "no-answer";
+}
+
+// When HMRC refused a return, and its reasons.
+function refusalOf({ data }) {
+  if (data?.statusCode !== CT_REFUSED_STATUS_CODE) return {};
+  const { answeredAt, message, errors = [], businessErrors = [] } = data;
+  return { ...(answeredAt ? { answeredAt } : {}), ...(message ? { message } : {}), errors, businessErrors };
+}
+
 /**
- * The reader's Company Tax Returns that HMRC has not answered finally: the requests of the Company
- * Tax Return kind still pending, and those HMRC gave no answer to in the 30 days Submit waits
- * (status "no-answer"), read by a Query on the reader's own partition. As listFilingsInProgress
+ * The reader's Company Tax Returns that HMRC has not accepted: the requests of the Company Tax
+ * Return kind still pending, those HMRC gave no answer to in the 30 days Submit waits (status
+ * "no-answer"), and those HMRC refused in the last 30 days (status "rejected", with HMRC's errors
+ * and when it answered), read by a Query on the reader's own partition. As listFilingsInProgress
  * does, a practice client's returns answer for that client's id, and only the returns made for no
  * client otherwise. The filed documents are not read.
  * @param {string} userSub
  * @param {string} [clientId] - one of the practice's clients
- * @returns {Promise<Array<{correlationId: string, status: "pending"|"no-answer", submittedAt: string|undefined, lastCheckedAt: string|undefined, utr: string|undefined, companyName: string|undefined, companyNumber: string|undefined, periodStart: string|undefined, periodEnd: string|undefined, clientId: string|null}>>}
+ * @returns {Promise<Array<{correlationId: string, status: "pending"|"no-answer"|"rejected", submittedAt: string|undefined, lastCheckedAt: string|undefined, utr: string|undefined, companyName: string|undefined, companyNumber: string|undefined, periodStart: string|undefined, periodEnd: string|undefined, clientId: string|null, amended?: true, answeredAt?: string, message?: string, errors?: Array, businessErrors?: Array}>>}
  */
 export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
   const hashedSub = hashSub(userSub);
@@ -317,9 +330,11 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
         new module.QueryCommand({
           TableName: filingStateTableName(),
           KeyConditionExpression: "hashedSub = :hashedSub",
-          FilterExpression: "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode = :noAnswer))",
+          FilterExpression:
+            "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode IN (:noAnswer, :refused)))",
           ProjectionExpression:
             "requestId, #status, createdAt, #data.#clientId, #data.#utr, #data.#lastCheckedAt, #data.#statusCode, " +
+            "#data.#amended, #data.#answeredAt, #data.#message, #data.#errors, #data.#businessErrors, " +
             "#data.#formRequest.#company.#companyName, #data.#formRequest.#company.#companyNumber, " +
             "#data.#filed.#boxes.#periodStart, #data.#filed.#boxes.#periodEnd",
           ExpressionAttributeNames: {
@@ -330,6 +345,11 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
             "#utr": "utr",
             "#lastCheckedAt": "lastCheckedAt",
             "#statusCode": "statusCode",
+            "#amended": "amended",
+            "#answeredAt": "answeredAt",
+            "#message": "message",
+            "#errors": "errors",
+            "#businessErrors": "businessErrors",
             "#formRequest": "formRequest",
             "#company": "company",
             "#companyName": "companyName",
@@ -346,6 +366,7 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
             ":pending": "pending",
             ":failed": "failed",
             ":noAnswer": CT_NO_ANSWER_STATUS_CODE,
+            ":refused": CT_REFUSED_STATUS_CODE,
           },
           ExclusiveStartKey: exclusiveStartKey,
         }),
@@ -357,7 +378,7 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
       const boxes = item.data?.filed?.boxes;
       returns.push({
         correlationId: item.requestId,
-        status: item.status === "pending" ? "pending" : "no-answer",
+        status: ctReturnStatus(item),
         submittedAt: item.createdAt,
         lastCheckedAt: item.data?.lastCheckedAt,
         utr: item.data?.utr,
@@ -366,6 +387,8 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
         periodStart: boxes?.["30"],
         periodEnd: boxes?.["35"],
         clientId: returnClientId,
+        ...(item.data?.amended === true ? { amended: true } : {}),
+        ...refusalOf(item),
       });
     }
     startKey = response.LastEvaluatedKey;

@@ -434,6 +434,22 @@ export async function verifyReturnRejectedAndRetryable(
   });
 }
 
+export async function openTheRefusedReturnFromTheReceipts(page, expectedErrorNumber, baseUrl, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user opens the refused return from the receipts and reads HMRC's reasons again", async () => {
+    await page.goto(`${baseUrl}hmrc/receipt/receipts.html`);
+    const row = page.locator('#receiptsTable tbody tr[data-status="rejected"]', { hasText: "Company Tax Return" }).first();
+    await expect(row).toContainText("Rejected by HMRC", { timeout: 30000 });
+    await expect(row.locator("li", { hasText: `Error ${expectedErrorNumber}` })).toBeVisible();
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-03-refused-receipts.png`, readerView: true });
+    await row.getByRole("link", { name: /correlation ID/ }).click();
+    await expect(page.locator("#filingStatusAnswer")).toContainText("HMRC rejected the return", { timeout: 30000 });
+    await expect(page.locator("#filingStatusReasons")).toContainText(`Error ${expectedErrorNumber}`);
+    await expect(page.locator("#filingStatusHow")).toContainText("HMRC's reasons stay on this page");
+    await expect(page.getByRole("button", { name: "Check now" })).toBeHidden();
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-refused-return.png`, readerView: true });
+  });
+}
+
 // --- Filing the accounts and the Company Tax Return together ------------------------------------
 
 export async function chooseToSendToCompaniesHouseAndHmrc(page, { copy = "full" } = {}, screenshotPath = defaultScreenshotPath) {

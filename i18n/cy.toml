@@ -28819,8 +28819,8 @@ hash = "9b4498fce8b6"
 cy = '''Ni allai Submit ofyn i CThEF ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig funudau.'''
 
 [strings."ch.filing.ct-status-gone"]
-hash = "66e223902df7"
-cy = '''Nid yw’r Ffurflen ag ID cydberthyniad {id} yn aros am CThEF mwyach. Mae ei derbynneb yn eich derbynebau unwaith y bydd CThEF yn ei derbyn.'''
+hash = "f6ebfdc8b4da"
+cy = '''Nid yw’r Ffurflen ag ID cydberthyniad {id} yn un sy’n aros am CThEF. Mae Ffurflen a dderbyniodd CThEF yn eich derbynebau. Mae un a wrthododd CThEF yn ymddangos yno am 30 diwrnod ar ôl ei gwrthod, gyda rhesymau CThEF.'''
 
 [strings."ch.filing.ct-status-title"]
 hash = "e84474d2d95e"
@@ -36787,17 +36787,17 @@ cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL</strong>: pan fydd y cleient AI y
 hash = "f98dff40b34e"
 cy = '''Diweddarwyd ddiwethaf: 24 Rhagfyr 2026'''
 
-[strings."privacy.while-hmrc-checks-a-return-we-48d0c3"]
-hash = "48d0c3918476"
-cy = '''Tra bo CThEF yn gwirio Ffurflen, rydym yn dal yr UTR, ffigurau’r CT600, y cyfrifon a’r cyfrifiannau am hyd at 31 diwrnod. Rydym yn eu defnyddio i ddod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, ac fel na chaiff Ffurflen byth ei hanfon ddwywaith. Pan na fydd CThEF yn rhoi ateb terfynol ymhen 30 diwrnod, rydym yn cadw’r UTR, yr atebion a roesoch a ffigurau’r CT600 am 30 diwrnod arall, i ddangos i chi na chafwyd ateb.'''
+[strings."privacy.while-hmrc-checks-a-return-we-2f4601"]
+hash = "2f4601f37b3b"
+cy = '''Tra bo CThEF yn gwirio Ffurflen, rydym yn dal yr UTR, ffigurau’r CT600, y cyfrifon a’r cyfrifiannau am hyd at 31 diwrnod. Rydym yn eu defnyddio i ddod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, ac fel na chaiff Ffurflen byth ei hanfon ddwywaith. Pan na fydd CThEF yn rhoi ateb terfynol ymhen 30 diwrnod, rydym yn cadw’r UTR, yr atebion a roesoch a ffigurau’r CT600 am 30 diwrnod arall, i ddangos i chi na chafwyd ateb. Pan fydd CThEF yn gwrthod Ffurflen, rydym yn dileu’r UTR, eich atebion, y ffigurau, y cyfrifon a’r cyfrifiannau o fewn 2 ddiwrnod. Rydym yn cadw enw a rhif y cwmni, y cyfnod cyfrifyddu, cyfeirnodau CThEF ar gyfer y Ffurflen a rhesymau CThEF am 30 diwrnod, i ddangos i chi pam y gwrthododd CThEF hi.'''
 
-[strings."privacy.up-to-31-days-while-hmrc-b8f9f9"]
-hash = "b8f9f96acf61"
-cy = '''Hyd at 31 diwrnod tra bo CThEF yn ei gwirio. Heb ateb terfynol gan CThEF, yr UTR, eich atebion a ffigurau’r CT600 am 30 diwrnod arall'''
+[strings."privacy.up-to-31-days-while-hmrc-3bce18"]
+hash = "3bce18548312"
+cy = '''Hyd at 31 diwrnod tra bo CThEF yn ei gwirio. Heb ateb terfynol gan CThEF, yr UTR, eich atebion a ffigurau’r CT600 am 30 diwrnod arall. Ar ôl i CThEF ei gwrthod, enw a rhif y cwmni, y cyfnod, cyfeirnodau CThEF a rhesymau CThEF am 30 diwrnod'''
 
-[strings."privacy.finding-the-outcome-when-hmrc-s-5aea1c"]
-hash = "5aea1c607ad8"
-cy = '''Dod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, a pheidio byth ag anfon y Ffurflen ddwywaith'''
+[strings."privacy.finding-the-outcome-when-hmrc-s-2a0cbd"]
+hash = "2a0cbdc3422e"
+cy = '''Dod o hyd i’r canlyniad pan na fydd ateb CThEF yn cyrraedd, peidio byth ag anfon y Ffurflen ddwywaith, a dangos i chi pam y gwrthododd CThEF hi'''
 
 [strings."privacy.vat-or-income-tax-filing-in-30f33d"]
 hash = "30f33d765590"
@@ -38880,3 +38880,45 @@ cy = '''Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob gwlad: rhestrwch n
 [strings."itsa.fp-one-kind-properties"]
 hash = "1845e4d85600"
 cy = '''Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob eiddo: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un'''
+
+# == A Company Tax Return that HMRC refused ==
+
+[strings."ch.filing.ct-refused-other-accepted"]
+hash = "2cb0b436c074"
+cy = '''Mae CThEF wedi derbyn Ffurflen Dreth y Cwmni ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch ag anfon yr un hon eto. I newid yr hyn sydd gan CThEF, diwygiwch y Ffurflen a dderbyniwyd.'''
+
+[strings."ch.filing.ct-refused-open-accepted"]
+hash = "24939710d0e2"
+cy = '''Agor y Ffurflen a dderbyniwyd'''
+
+[strings."ch.filing.ct-refused-other-waiting"]
+hash = "291cc15fc13d"
+cy = '''Rydych wedi anfon Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, ac nid yw CThEF wedi’i hateb eto. Arhoswch am yr ateb hwnnw cyn i chi anfon un eto.'''
+
+[strings."ch.filing.ct-refused-open-waiting"]
+hash = "e6062e428424"
+cy = '''Gweld y Ffurflen sy’n aros'''
+
+[strings."ch.filing.ct-refused-amended"]
+hash = "f5ed6d9de19f"
+cy = '''Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, agorwch y Ffurflen a dderbyniwyd o’ch derbynebau a’i diwygio.'''
+
+[strings."ch.filing.ct-refused-send-again"]
+hash = "1865bef494c7"
+cy = '''Nid yw’r Ffurflen wedi’i ffeilio. Cywirwch hi a’i hanfon eto.'''
+
+[strings."ch.filing.ct-refused-correct"]
+hash = "eac9b7cf9368"
+cy = '''Cywiro’r Ffurflen'''
+
+[strings."ch.filing.ct-refused-until"]
+hash = "733e56dfc9e3"
+cy = '''Mae rhesymau CThEF yn aros ar y dudalen hon ac yn eich derbynebau tan {date}.'''
+
+[strings."ch.filing.ct-status-answered"]
+hash = "be6abb50af18"
+cy = '''Atebodd CThEF'''
+
+[strings."receipts.ct-rejected-tag"]
+hash = "99836f2db4ce"
+cy = '''Gwrthodwyd gan CThEF'''

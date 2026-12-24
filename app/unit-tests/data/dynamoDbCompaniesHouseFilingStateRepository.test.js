@@ -334,11 +334,11 @@ describe("dynamoDbCompaniesHouseFilingStateRepository", () => {
       ":ctReturn": "company-tax-return",
       ":pending": "pending",
     });
-    // A completed request, or a failed one other than no answer from HMRC, is left out by the filter.
+    // A completed request, or one that never reached HMRC, is left out by the filter.
     expect(query.input.FilterExpression).toBe(
-      "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode = :noAnswer))",
+      "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode IN (:noAnswer, :refused)))",
     );
-    expect(query.input.ExpressionAttributeValues).toMatchObject({ ":failed": "failed", ":noAnswer": "NO_ANSWER" });
+    expect(query.input.ExpressionAttributeValues).toMatchObject({ ":failed": "failed", ":noAnswer": "NO_ANSWER", ":refused": "REJECT" });
     expect(query.input.ProjectionExpression).not.toMatch(/accountsIxbrl|computationsIxbrl|#data\.#filed(?!\.#boxes\.#period)/);
     expect(nextPage.input.ExclusiveStartKey).toEqual({ hashedSub: "x", requestId: "46DCD4CC7E194088B99857931C185829" });
     expect(mockSend.mock.calls.every(([command]) => command.name !== "Scan")).toBe(true);
@@ -355,6 +355,37 @@ describe("dynamoDbCompaniesHouseFilingStateRepository", () => {
     expect(returns.map(({ correlationId, status, submittedAt }) => ({ correlationId, status, submittedAt }))).toEqual([
       { correlationId: "AAA1", status: "pending", submittedAt: "2026-11-25T10:00:00.000Z" },
       { correlationId: "AAA2", status: "no-answer", submittedAt: "2026-10-01T10:00:00.000Z" },
+    ]);
+  });
+
+  test("answers a return HMRC refused as rejected, with HMRC's reasons and when it answered", async () => {
+    const errors = [{ number: "3001", text: "Business validation errors" }];
+    const businessErrors = [{ number: "9284", text: "Box 145 must be present" }];
+    const data = {
+      statusCode: "REJECT",
+      answeredAt: "2026-11-25T11:00:00.000Z",
+      amended: true,
+      errors,
+      businessErrors,
+      formRequest: { company: { companyName: "EXAMPLE LIMITED", companyNumber: "00000001" } },
+      filed: { boxes: { 30: "2025-04-01", 35: "2026-03-31" } },
+    };
+    mockSend.mockResolvedValue({ Items: [{ requestId: "AAA3", status: "failed", createdAt: "2026-11-25T10:00:00.000Z", data }] });
+    expect(await listCompanyTaxReturnsInProgress("filer-sub-1")).toEqual([
+      {
+        correlationId: "AAA3",
+        status: "rejected",
+        submittedAt: "2026-11-25T10:00:00.000Z",
+        companyName: "EXAMPLE LIMITED",
+        companyNumber: "00000001",
+        periodStart: "2025-04-01",
+        periodEnd: "2026-03-31",
+        clientId: null,
+        amended: true,
+        answeredAt: "2026-11-25T11:00:00.000Z",
+        errors,
+        businessErrors,
+      },
     ]);
   });
 
