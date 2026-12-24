@@ -183,6 +183,7 @@ async function displayResult(result, adjustDetails = {}) {
       : siteText("itsa.result-filed-uk-property-adjustment", "UK property year-end summary, adjusted"),
     filing: adjustDetails,
     result,
+    partOfTaxReturn: true,
     figures: ADJUSTMENT_FIELDS.map(({ name, label }) => {
       const [group, key] = name.split(".");
       return {

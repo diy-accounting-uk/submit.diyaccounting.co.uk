@@ -142,6 +142,7 @@ async function displayResult(result, adjustDetails = {}) {
       : siteText("itsa.result-filed-se-adjustment", "Self-employment year-end summary, adjusted"),
     filing: adjustDetails,
     result,
+    partOfTaxReturn: true,
     figures: [
       { label: siteText("itsa.result-turnover", "Turnover"), amount: adjustDetails.income?.turnover },
       { label: siteText("itsa.result-cost-of-goods", "Cost of goods"), amount: adjustDetails.expenses?.costOfGoods },

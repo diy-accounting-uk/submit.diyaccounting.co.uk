@@ -485,6 +485,7 @@ async function showSavedRecord(annualDetails, names, saved) {
     filed: siteText("itsa.result-filed-foreign-property-annual", "Foreign property annual submission"),
     filing: annualDetails,
     result: saved,
+    partOfTaxReturn: true,
   });
   const { annualCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(

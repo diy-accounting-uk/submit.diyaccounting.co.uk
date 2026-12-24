@@ -374,6 +374,7 @@ async function displayResult(result, adjustDetails = {}) {
     filed: filedWords(adjustDetails.zeroAdjustments),
     filing: adjustDetails,
     result,
+    partOfTaxReturn: true,
     idReference: { label: siteText("itsa.result-calculation-id", "HMRC calculation ID"), value: adjustDetails.calculationId },
   });
 }

@@ -30,6 +30,7 @@ async function showSavedRecord(kind, annualDetails, saved) {
     filed: siteText("itsa.result-filed-uk-property-annual", "UK property annual submission"),
     filing: annualDetails,
     result: saved,
+    partOfTaxReturn: true,
   });
   const { annualCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(

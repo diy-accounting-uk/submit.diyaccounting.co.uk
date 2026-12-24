@@ -4764,10 +4764,13 @@ window.WELSH_TEXT = {
   "itsa.result-filed-uk-property-year-so-far": "Ffigurau eiddo yn y DU ar gyfer y flwyddyn dreth hyd yn hyn",
   "itsa.result-filed-year-so-far": "Ffigurau hunangyflogaeth ar gyfer y flwyddyn dreth hyd yn hyn",
   "itsa.result-final-declaration-filed": "Datganiad terfynol wedi’i gyflwyno",
+  "itsa.result-go-to-final-declaration": "Ewch i’r datganiad terfynol",
   "itsa.result-losses-saved": "Colledion a hawliadau wedi’u cadw",
   "itsa.result-nino": "Rhif Yswiriant Gwladol",
   "itsa.result-other-income": "Incwm arall",
   "itsa.result-other-property-income": "Incwm eiddo arall",
+  "itsa.result-part-of-tax-return":
+    "Mae hyn yn un rhan o’ch Ffurflen Dreth ar gyfer {year}. Bydd y Ffurflen Dreth gan CThEF pan fyddwch yn gwneud eich datganiad terfynol, erbyn {date}.",
   "itsa.result-period-amended": "Crynodeb o’r cyfnod wedi’i ddiwygio",
   "itsa.result-period-id": "ID cyfnod CThEF",
   "itsa.result-quarterly-filed": "Diweddariad chwarterol wedi’i gyflwyno",

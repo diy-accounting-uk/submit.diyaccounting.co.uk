@@ -129,6 +129,10 @@ test.describe("foreign property annual submission: countries", () => {
     await expect(panel.locator("h3")).toHaveText("Annual submission saved");
     await expect(panel).toContainText("FiledForeign property annual submission");
     await expect(panel).toContainText("HMRC referencecorr-1");
+    await expect(panel).toContainText(
+      "This is one part of your tax return for 2025-26. HMRC has the return when you make your final declaration, due by 31 January 2027.",
+    );
+    await expect(panel.locator(".filing-result-tax-return a")).toHaveAttribute("href", "finalDeclaration.html");
     await expect(panel.locator("a.filing-result-receipt")).toHaveAttribute(
       "href",
       "../receipt/receipts.html?receipt=2025-05-01T09%3A00%3A00.000Z-fp-annual.json",

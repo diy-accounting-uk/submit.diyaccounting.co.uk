@@ -39774,3 +39774,11 @@ cy = '''Mae rhai dyddlyfrau’n perthyn i feysydd eraill. Llwythwch y llyfr hwn 
 [strings."itsa.check-part-of-tax-return"]
 hash = "4a53e4ef0036"
 cy = '''Mae hwn yn rhan o’ch Ffurflen Dreth. Mae’r Ffurflen Dreth ei hun yn dal i’w gwneud, ar ôl i’r flwyddyn dreth ddod i ben.'''
+
+[strings."itsa.result-go-to-final-declaration"]
+hash = "086549b06abe"
+cy = '''Ewch i’r datganiad terfynol'''
+
+[strings."itsa.result-part-of-tax-return"]
+hash = "b841f56ef41d"
+cy = '''Mae hyn yn un rhan o’ch Ffurflen Dreth ar gyfer {year}. Bydd y Ffurflen Dreth gan CThEF pan fyddwch yn gwneud eich datganiad terfynol, erbyn {date}.'''

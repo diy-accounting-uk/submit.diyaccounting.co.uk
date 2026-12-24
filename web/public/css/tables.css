@@ -320,6 +320,10 @@ caption {
   padding-bottom: 0;
 }
 
+.filing-result-tax-return {
+  margin: var(--space-4) 0;
+}
+
 /* The last filed box drops its rule as the last item of its list, so a row after the list draws it. */
 #filedFigures + .receipt-item {
   margin-top: var(--space-2);
