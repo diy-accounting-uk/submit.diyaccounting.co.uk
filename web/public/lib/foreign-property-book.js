@@ -16,17 +16,6 @@ const RESIDENTIAL_COST = "expenses.residentialFinancialCost";
 const RENT = "income.rentIncome.rentAmount";
 const FIRST_PROPERTY_YEAR = 2026;
 
-// HMRC refuses these below nil; it takes the other expenses either way.
-const NEVER_BELOW_NIL = new Set([
-  RENT,
-  "income.premiumsOfLeaseGrant",
-  "income.otherPropertyIncome",
-  "income.foreignTaxPaidOrDeducted",
-  "income.specialWithholdingTaxOrUkTaxPaid",
-  RESIDENTIAL_COST,
-  "allowances.costOfReplacingDomesticItems",
-]);
-
 // The names of the period summary that the Business Source Adjustable Summary calls something else.
 const ADJUSTMENT_NAMES = { [RENT]: "income.totalRentsReceived" };
 const ADJUSTABLE = new Set([
@@ -124,6 +113,7 @@ function requireCovered(book, { periodStart, periodEnd }, fileName) {
 
 const NO_PROPERTY = /^foreign property entries name no property: (.+?)\. Add the property/;
 const NO_HMRC_ID = /^property "(.+?)" \((.+?)\) has no HMRC property ID/;
+const BELOW_NIL = /^(\S+) (\S+) comes to -£/;
 const MIXED_EXPENSES = /holds one total of expenses/;
 
 function noPropertyText(entryNumbers) {
@@ -142,14 +132,29 @@ function noHmrcIdText(name) {
   );
 }
 
+// The library names an entry by its country, or by HMRC's ID of its property.
+function belowNilText(book, key, figure) {
+  const { countryCode, hmrcPropertyId, name } = foreignProperties(book).find((property) =>
+    [property.countryCode, property.hmrcPropertyId].includes(key),
+  );
+  const entry = key === hmrcPropertyId ? `${name} (${countryName(countryCode)})` : countryName(countryCode);
+  return siteText(
+    "itsa.fp-books-below-nil",
+    "{figure} for {entry} comes to less than nil in your records, and HMRC takes no figure below nil there. Check the credit notes and refunds on that account.",
+    { figure, entry },
+  );
+}
+
 // The library refuses in English, so the page says each refusal in the reader's language.
-function refusalOf(error, { bundle, book, fileName }) {
+function refusalOf(error, { bundle, book, fileName }, labelOf) {
   const markRefusal = bundle.propertyMarkRefusal(error, book, "foreign");
   if (markRefusal) return new BookRefused(markRefusal);
   const noProperty = NO_PROPERTY.exec(error.message);
   if (noProperty) return new BookRefused(noPropertyText(noProperty[1]));
   const noId = NO_HMRC_ID.exec(error.message);
   if (noId) return new BookRefused(noHmrcIdText(noId[2]));
+  const belowNil = BELOW_NIL.exec(error.message);
+  if (belowNil) return new BookRefused(belowNilText(book, belowNil[1], labelOf(belowNil[2])));
   if (MIXED_EXPENSES.test(error.message)) {
     return new BookRefused(
       siteText(
@@ -162,11 +167,11 @@ function refusalOf(error, { bundle, book, fileName }) {
   return error;
 }
 
-async function derive(name, { bundle, book, lines, fileName }, parameters) {
+async function derive(name, { bundle, book, lines, fileName }, parameters, labelOf) {
   try {
     return await bundle[name](book, lines, parameters);
   } catch (error) {
-    throw refusalOf(error, { bundle, book, fileName });
+    throw refusalOf(error, { bundle, book, fileName }, labelOf);
   }
 }
 
@@ -206,20 +211,6 @@ function entriesOf(derived, { bundle, book }) {
     );
     return { key, name: nameOf([...properties.values()].find((property) => keyOf(property) === key)), figures };
   });
-}
-
-function refuseBelowNil(entries, labelOf) {
-  for (const { name, figures } of entries) {
-    const [field] = Object.entries(figures).find(([dotted, { amount }]) => amount < 0 && NEVER_BELOW_NIL.has(dotted)) ?? [];
-    if (!field) continue;
-    throw new BookRefused(
-      siteText(
-        "itsa.fp-books-below-nil",
-        "{figure} for {entry} comes to less than nil in your records, and HMRC takes no figure below nil there. Check the credit notes and refunds on that account.",
-        { figure: labelOf(field), entry: name },
-      ),
-    );
-  }
 }
 
 const givesTotal = ({ figures }) => figures[TOTAL] !== undefined;
@@ -284,7 +275,7 @@ export async function foreignPeriodOfBook({ bundle, book, lines, fileName }, for
   const source = { bundle, book, lines: posted, fileName };
   const period = { periodStartDate: form.periodStart, periodEndDate: form.periodEnd };
   if (form.yearSoFar) requireWholeYearSoFar(book, posted, form, fileName);
-  const derived = await derive("deriveForeignPropertyPeriod", source, period);
+  const derived = await derive("deriveForeignPropertyPeriod", source, period, labelOf);
   if (derived.taxYear !== form.taxYear) {
     throw new BookRefused(
       siteText("itsa.fp-books-other-tax-year", "The period {start} to {end} is in the tax year {found}, and the form is for {year}.", {
@@ -297,11 +288,10 @@ export async function foreignPeriodOfBook({ bundle, book, lines, fileName }, for
   }
   if (derived.entries.length === 0) throw noEntries(book, form, fileName);
   const entries = entriesOf(derived, source);
-  refuseBelowNil(entries, labelOf);
   const holdsTotal = entries.some(givesTotal);
   let totalEntries = null;
   if (!holdsTotal && entries.some(givesSingle)) {
-    totalEntries = entriesOf(await derive("deriveForeignPropertyPeriod", source, { ...period, oneTotalOfExpenses: true }), source);
+    totalEntries = entriesOf(await derive("deriveForeignPropertyPeriod", source, { ...period, oneTotalOfExpenses: true }, labelOf), source);
   }
   return { entries, totalEntries, givesTotal: holdsTotal, notes: [leftOutText(book, lines, form), ...derived.warnings].filter(Boolean) };
 }
@@ -312,9 +302,8 @@ export async function foreignAnnualOfBook({ bundle, book, lines, fileName }, { t
   requireForeignAccounts(book, fileName, year);
   requireCovered(book, year, fileName);
   const source = { bundle, book, lines: lines.filter(isPosted), fileName };
-  const derived = await derive("deriveForeignPropertyAnnual", source, { taxYear });
+  const derived = await derive("deriveForeignPropertyAnnual", source, { taxYear }, labelOf);
   const entries = entriesOf(derived, source);
-  refuseBelowNil(entries, labelOf);
   return { entries, notes: [leftOutText(book, lines, year), ...derived.warnings].filter(Boolean) };
 }
 

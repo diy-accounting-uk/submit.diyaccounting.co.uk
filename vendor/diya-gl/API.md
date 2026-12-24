@@ -1,601 +1,129 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright (C) 2006-2026 DIY Accounting Limited -->
 
-# What 1.2.123-ukulele.2 adds to 1.2.123-ukulele.1
-
-This page holds what is new or different against the first preview. The first preview's page stands for the
-rest, with one change of name: the foreign property answer has `oneTotal.offered`, and `oneTotalOffered` is
-gone. Each example runs as it stands, from a folder where the package is installed, and prints the text under it.
+# What a caller sees in 1.2.123-ukulele.3 that differs from 1.2.123-ukulele.2
 
 ```bash
-npm install ./diy-accounting-uk-diya-gl-1.2.123-ukulele.2.tgz
+npm install ./diy-accounting-uk-diya-gl-1.2.123-ukulele.3.tgz
 ```
 
-`@diy-accounting-uk/diya-gl` exports each function named `derive…`, and `companyTaxFromResults`. The browser
-engine, `dist/browser/diya-gl-engine.js`, now exports all of them too, the property functions among them, and
-`quarterlyUpdateTaxYears()`, the tax years that a quarterly update can be for, such as `"2025-26"`. Each other
-function comes from its own file, `@diy-accounting-uk/diya-gl/dist/app/lib/<file>`.
+Each row was read from the two packs side by side, with the same book given to both. The page of the second pack
+stands for the rest. Its ten examples print the same here, the first apart, which has the new fields below.
 
-## Corporation Tax of a company
+No export is gone. The package root has one more, `linesOutsideYear`. A file's name below is under
+`@diy-accounting-uk/diya-gl/dist/app/lib/`.
 
-**`deriveCompanyTax(book, lines, { lossesBroughtForward?, claimLossAgainstTotalProfits?, tradeCeased?, associatedCompanies?, resources? })`**
-is new. It returns a promise. It throws for a book that is not a Company book, for losses under nil, and for a
-count of companies that is not a whole number.
+## Look at these first
 
-| Parameter | Without it | What it does |
+| What changed | What a caller does |
+|---|---|
+| `sideUnclear` can be in the VAT return, the Income Tax update and the company tax | Show the lines and ask, before anything is sent |
+| Box 326 is always there, and is 327 and 328 for a period over 1 April 2023 | Send what `boxes` holds, and do not put a nil in for a missing 326 |
+| Boxes 695 and 705 now hold the annual investment allowance of their pool, as box 690 does | Do not add box 690 to them |
+| With `tradeCeased`, a pool waits for the value of each asset still owned | Ask for the values that `assetsToValue` lists, and call again with `marketValues` |
+| A line outside the book's year is in no figure, where a VAT return threw an error before | Show `leftOut`, because nothing stops the person now |
+| Figures of a VAT registered book change where a line has its own code or rate | Work saved figures out again |
+
+## A sale entered as a debit, or a purchase as a credit
+
+`sideUnclear` is a list of `{ entryNumber, date, account, counterparty, amount, reason }`. The figures count each line as
+a sale or a purchase, as before. `reason` for a sale is:
+
+> it is entered as a debit, and a sale is a credit. It is counted as a sale. If it is a refund, make it a credit note; if
+> it is a sale, take the side off.
+
+| Where | Shape | What a caller does |
 |---|---|---|
-| `lossesBroughtForward` | 0 | Trading losses of earlier years, set against the trading profit |
-| `claimLossAgainstTotalProfits` | `false` | Sets the period's trading loss against its other profits |
-| `tradeCeased` | `false` | The trade ended in the last period: what is left in a pool is a balancing allowance |
-| `associatedCompanies` | the book's count | The companies that share the limits |
-| `resources` | the package's files | The loader that the tax data reads through |
+| `deriveVatReturn` | `sideUnclear`, always a list, and a sentence in `notes` | Show it beside `leftOut`, and hold the filing until the person answers |
+| `deriveItsaQuarterlyUpdate` | `periods[].sideUnclear`, there only when it has a line | Read it as `period.sideUnclear ?? []` |
+| `deriveCompanyTax`, `companyTaxFromResults` | `sideUnclear`, always a list | Show it before the return and before the accounts |
+| `deriveItsaAnnualSubmission` and the four property functions | nothing | Run the check below for these, because they do not name such a line |
 
-The answer:
+The check `book-sale-or-purchase-side` of `runBookChecks` (`book-checks.js`) fails for the same lines. Its result has
+`helpers`, a list of two `{ id, label }`, in place of the one `helper` of other checks:
 
-| Field | What it holds |
+| Helper id | Label | What it does |
+|---|---|---|
+| `book-sale-or-purchase-side/refund` | Make refunds into credit notes | The line becomes a `credit-note`, and its side goes |
+| `book-sale-or-purchase-side/sale` | Take the side off sales and purchases | The line's side goes |
+
+| Function | What differs | What a caller does |
+|---|---|---|
+| `previewHelper({ book, lines }, helperId)` | Takes a helper id. It answers `null` for this check's own id | Pass `helpers[].id`, one button for each |
+| `applyHelper({ book, lines }, helperId, { entryNumbers }?)` | The third parameter is new: the entries to change. Without it, every one changes. It throws for this check's own id | Pass the entries that the person chose, because some can be refunds and others not |
+| `settleLineSide(book, lines, { entryNumber, isRefund })` (`diya-gl-edits.js`) | New. It answers the new lines, and throws for a line that a filing locks | Use it for one line at a time |
+
+## The VAT return: `deriveVatReturn`
+
+| What differs | What a caller does |
 |---|---|
-| `periodStart`, `periodEnd` | The book's period, as `YYYY-MM-DD` |
-| `accountingPeriods` | One entry for each accounting period of twelve months or less, below. A longer book has two |
-| `tax` | The Corporation Tax of all the periods |
-| `lossesCarriedForward` | The trading losses that the next year starts with |
-| `poolsCarriedForward` | `{ mainPool, specialRatePool }` |
-| `accounts` | The figures of the accounts that the tax reaches, below |
-| `soldAboveCost` | Assets sold above their cost, as `{ description, cost, proceeds }`. A chargeable gain can arise, and it is not worked out |
-| `workbookDifferences` | Each figure that is not the workbook's, as `{ figure, workbook, amount, reason }` |
+| A line dated outside the book's year is left out. One in the quarter's days is in `leftOut`, with "its date is outside the book's year, so it is in no figure of this year." The second pack threw an error for the quarter | Show `leftOut`. Other errors can still come, so keep showing their message |
+| `warnings` is new, there only for a book read from a workbook: the lines outside its year that the workbook counts, with "its date is outside the workbook's year, and the workbook counts it in the month of its tab." | Show it when it is there |
+| `notes` counts the lines with no VAT code: "1 line states no VAT code and is taken at the standard rate of 20%, as the workbook takes it. …" | Show `notes`, and do not test their text |
+| The first note no longer says "is standard rated" of a line with no code. It says "is taken at 20%" | The same |
+| `workbookBoxes` takes off each line the VAT of its own code or rate. It was 20% off each line not coded Z or E | Expect fewer entries in `workbookDifference`, whose text says this too |
+| A reverse charge purchase (`RC`) on the sub-contractors account is out of box 6, with no CIS field on the line | Nothing. The figure is corrected |
+| On the Flat Rate Scheme, goods acquired from the EU in Northern Ireland put no VAT in box 4, capital goods of £2,000 or more apart | Nothing. The figure is corrected |
 
-Each entry of `accountingPeriods`:
+## The Income Tax update: `deriveItsaQuarterlyUpdate`
 
-| Field | What it holds |
+| What differs | What a caller does |
 |---|---|
-| `start`, `end`, `days`, `associatedCompanies` | The period |
-| `profitInTheAccounts`, `operatingProfit` | The profit before tax, with interest and without it |
-| `adjustments` | `amortisationOfGoodwill`, `depreciation`, `entertaining`, `lossOnAssetsSold` (under nil for a gain), `qualifyingDonations` |
-| `adjustedProfit` | The operating profit with the adjustments |
-| `capitalAllowances` | `annualInvestmentAllowance`, `mainPool`, `specialRatePool`, `allowances`, `balancingCharges`, `net` |
-| a pool | `broughtForward`, `additions`, `disposalReceipts`, `writingDownPercent`, `writingDownAllowance`, `balancingAllowance`, `balancingCharge`, `carriedForward` |
-| `profits` | `tradingProfit` (under nil for a loss), `netTradingProfit`, `interestReceived`, `totalProfits`, `qualifyingDonations`, `taxableTotalProfits`, `frankedInvestmentIncome` |
-| `losses` | `broughtForward`, `broughtForwardUsed`, `lossOfThePeriod`, `setAgainstTotalProfits`, `carriedForward` |
-| `charge` | `financialYears` (each `{ year, profit, ratePercent, tax }`), `taxBeforeRelief`, `marginalRelief`, `tax` |
-| `boxes` | The CT600 boxes by number, to the penny. The caller rounds to whole pounds |
-
-The boxes are 155, 160, 165, 170, 235, 275, 295, 300, 305, 315, 326, 330, 335, 340, 345, 380, 385, 390, 395, 430,
-435, 440, 620, 690, 695, 700, 705, 710 and 780. 380 to 395 are there when the period is in two financial years.
-Of the rest, 155, 165, 235, 300, 315, 330 to 345, 430 and 440 are always there, and the others only when they are
-not nil. `boxes`, the tax in `charge`, `accounts` and the totals are to the penny. The other figures are not rounded.
-
-```js
-import { deriveCompanyTax } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "ltd", businessName: "Alder Joinery Ltd", yearEnd: "2027-03-31" });
-const lines = [
-  line("S-1", "sales", "2026-05-01", "4000", 90000),
-  line("P-1", "purchases", "2026-06-01", "5900", 12000),
-  line("P-2", "purchases", "2026-06-02", "5501", 1500),
-];
-
-const answer = await deriveCompanyTax(book, lines, { lossesBroughtForward: 4000 });
-console.log(JSON.stringify(answer.accountingPeriods[0], null, 2));
-console.log(answer.tax, answer.lossesCarriedForward, answer.poolsCarriedForward, answer.soldAboveCost);
-```
-
-```text
-{
-  "start": "2026-04-01",
-  "end": "2027-03-31",
-  "days": 365,
-  "associatedCompanies": 0,
-  "profitInTheAccounts": 87300,
-  "operatingProfit": 87300,
-  "adjustments": {
-    "amortisationOfGoodwill": 0,
-    "depreciation": 1200,
-    "entertaining": 0,
-    "lossOnAssetsSold": 0,
-    "qualifyingDonations": 0
-  },
-  "adjustedProfit": 88500,
-  "capitalAllowances": {
-    "annualInvestmentAllowance": 12000,
-    "specialRatePool": {
-      "broughtForward": 0,
-      "additions": 0,
-      "disposalReceipts": 0,
-      "writingDownPercent": 6,
-      "writingDownAllowance": 0,
-      "balancingAllowance": 0,
-      "balancingCharge": 0,
-      "carriedForward": 0
-    },
-    "mainPool": {
-      "broughtForward": 0,
-      "additions": 0,
-      "disposalReceipts": 0,
-      "writingDownPercent": 14,
-      "writingDownAllowance": 0,
-      "balancingAllowance": 0,
-      "balancingCharge": 0,
-      "carriedForward": 0
-    },
-    "allowances": 12000,
-    "balancingCharges": 0,
-    "net": 12000
-  },
-  "profits": {
-    "tradingProfit": 76500,
-    "netTradingProfit": 72500,
-    "interestReceived": 0,
-    "totalProfits": 72500,
-    "qualifyingDonations": 0,
-    "taxableTotalProfits": 72500,
-    "frankedInvestmentIncome": 0
-  },
-  "losses": {
-    "broughtForward": 4000,
-    "broughtForwardUsed": 4000,
-    "lossOfThePeriod": 0,
-    "setAgainstTotalProfits": 0,
-    "carriedForward": 0
-  },
-  "charge": {
-    "financialYears": [
-      {
-        "year": 2026,
-        "profit": 72500,
-        "ratePercent": 25,
-        "tax": 18125
-      }
-    ],
-    "taxBeforeRelief": 18125,
-    "marginalRelief": 2662.5,
-    "tax": 15462.5
-  },
-  "boxes": {
-    "155": 76500,
-    "160": 4000,
-    "165": 72500,
-    "235": 72500,
-    "300": 72500,
-    "315": 72500,
-    "330": 2026,
-    "335": 72500,
-    "340": 25,
-    "345": 18125,
-    "430": 18125,
-    "435": 2662.5,
-    "440": 15462.5,
-    "690": 12000
-  }
-}
-15462.5 0 { mainPool: 0, specialRatePool: 0 } []
-```
-
-### The accounts, and the workbook's own figures
-
-`accounts` holds thirteen figures, each as `{ workbook, amount, difference }`. `amount` is the one to use:
-`corporationTaxCharge`, `taxOnProfit`, `profitAfterTax`, `retainedProfitForTheYear`, `corporationTaxCreditor`,
-`creditorsWithinOneYear`, `netCurrentAssets`, `totalAssetsLessCurrentLiabilities`, `deferredTaxProvision`,
-`provisionsForLiabilities`, `netAssets`, `reserves` and `shareholdersFunds`.
-
-`workbookDifferences` can name `lossOnAssetsSold`, `qualifyingDonations`, `annualInvestmentAllowance`,
-`mainPoolAllowance`, `specialRatePoolAllowance`, `balancingCharges`, `tradingProfit`, `lossesBroughtForwardUsed`,
-`lossSetAgainstTotalProfits`, `taxableTotalProfits`, `marginalRelief`, `corporationTax` and `deferredTaxProvision`.
-`reason` is a sentence for the person.
-
-**`companyTaxFromResults(book, lines, taxData, results, params?)`** is new. It gives the same answer from results that
-the caller holds: `taxData` from `loadTaxDataForBook`, and `results` from `calculateFromDiyaGl`.
-
-```js
-import { companyTaxFromResults } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-import { calculateFromDiyaGl } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-calculator.js";
-import { diyaGlToScenario } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-loader.js";
-import { loadTaxDataForBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "ltd", businessName: "Alder Joinery Ltd", yearEnd: "2027-03-31" });
-const lines = [
-  line("S-1", "sales", "2026-05-01", "4000", 90000),
-  line("P-1", "purchases", "2026-06-01", "5900", 12000),
-  line("P-2", "purchases", "2026-06-02", "5501", 1500),
-];
-
-const taxData = await loadTaxDataForBook(book);
-const results = calculateFromDiyaGl(book, lines, "ltd", taxData, diyaGlToScenario(book, lines, "ltd"));
-const { accounts, workbookDifferences } = await companyTaxFromResults(book, lines, taxData, results, { lossesBroughtForward: 4000 });
-for (const [name, { workbook, amount, difference }] of Object.entries(accounts)) console.log(name, workbook, amount, difference);
-console.log(workbookDifferences[0]);
-```
-
-```text
-corporationTaxCharge 16522.5 15462.5 -1060
-taxOnProfit 16522.5 15462.5 -1060
-profitAfterTax 70777.5 71837.5 1060
-retainedProfitForTheYear 70777.5 71837.5 1060
-corporationTaxCreditor 16522.5 15462.5 -1060
-creditorsWithinOneYear 30022.5 28962.5 -1060
-netCurrentAssets 59977.5 61037.5 1060
-totalAssetsLessCurrentLiabilities 70777.5 71837.5 1060
-deferredTaxProvision 0 0 0
-provisionsForLiabilities 0 0 0
-netAssets 70777.5 71837.5 1060
-reserves 70777.5 71837.5 1060
-shareholdersFunds 70777.5 71837.5 1060
-{
-  figure: 'lossesBroughtForwardUsed',
-  workbook: 0,
-  amount: 4000,
-  reason: "The workbook has no place for losses of earlier years, and you say that you have some to set against this year's trading profit."
-}
-```
-
-## The VAT return: what is left out, and the tax point
-
-**`deriveVatReturn(book, lines, { periodEnd, periodStart?, periodKey?, resources? })`** has the same parameters. New in the answer:
-
-- `leftOut`: each line on an account that the workbook has no column for, when the line is no supply or has no VAT
-  code, rate or amount. Each is `{ entryNumber, date, account, counterparty, amount, reason }`. A line there with a
-  VAT code fills the boxes.
-- `notCovered`: the days of the quarter that are outside the book's year, as `{ from, to, lines }`. `lines` counts
-  the quarter's lines that the book holds for them. It is empty for a quarter inside the year. A note says the same.
-- `lines.<box>[].taxPointDate`: on a line that counts by its tax point. `date` stays the line's own date.
-
-**Field** `taxPointDate` (line) is not new, and the return now reads it: the line counts in the quarter of that day.
-A line with `diya-gl:vatPeriodEnd` stays in the quarter that it names.
-
-`followsTaxCodes` is `true`, and `workbookDifference` has a sentence, when such a line parts the boxes from the
-workbook's. The call now leaves out proposed and cancelled lines. It throws for a property line, or a line on an
-account with no column, that is dated outside the book's year and names no `diya-gl:vatPeriodEnd`.
-
-```js
-import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "se", businessName: "Alder Joinery", yearEnd: "2027-03-31", vatRegistered: true });
-book.accounts.purchases["7100"] = { accountMainDescription: "Trade show stands" };
-const standard = { taxCode: "S", taxRate: 0.2 };
-const lines = [
-  line("S-1", "sales", "2026-06-29", "4000", 1200, standard),
-  line("S-2", "sales", "2026-07-02", "4000", 600, { ...standard, taxPointDate: "2026-06-30" }),
-  line("P-1", "purchases", "2026-05-05", "7100", 240, standard),
-  line("P-2", "purchases", "2026-05-06", "7100", 100),
-];
-const june = await deriveVatReturn(book, lines, { periodEnd: "2026-06-30" });
-console.log(june.boxes.box6, june.workbookBoxes.box6, june.lines.box6[1].date, june.lines.box6[1].taxPointDate);
-console.log(june.leftOut, june.notCovered);
-console.log(june.workbookDifference);
-const april = await deriveVatReturn(book, lines, { periodEnd: "2027-04-30" });
-console.log(april.notCovered);
-```
-
-```text
-1500 1000 2026-07-02 2026-06-30
-[
-  {
-    entryNumber: 'P-2',
-    date: '2026-05-06',
-    account: '7100',
-    counterparty: 'Example',
-    amount: 100,
-    reason: 'it has no VAT code, and its account does not say one, so it is in no box. Add its VAT code, and the return counts it.'
-  }
-] []
-The boxes take 1 line on account 7100, which the workbook's VAT return has no column for. 1 line counts by the tax point and not by the date, which the workbook's VAT return goes by: box 1 £300.00 (workbook £200.00), box 3 £300.00 (workbook £200.00), box 4 £40.00 (workbook £0.00), box 5 £260.00 (workbook £200.00), box 6 £1,500 (workbook £1,000), box 7 £200 (workbook £0).
-[ { from: '2027-04-01', to: '2027-04-30', lines: 0 } ]
-```
-
-## The quarterly update: what is left out, and what is not the workbook's
-
-**`deriveItsaQuarterlyUpdate(book, lines, { periodEndDate?, quarterlyPeriodType?, taxYear?, resources? })`** has the same
-parameters. Each line now counts by its own date. An entry of `periods` can have two new lists, and has neither when
-it would be empty:
-
-- `leftOut`: each line that no figure holds, as `{ entryNumber, date, account, counterparty, amount, reason }`. It is a
-  line dated outside the year, one on an account that no figure takes, or other business income (4001 in a Taxi Driver
-  book), which goes in the annual submission.
-- `workbookDifferences`: each `{ field, figure, workbookFigure, causes }`. Each cause is `{ reason, entries }`.
-
-Business entertainment (account 5502) of a Basic Sole Trader or Taxi Driver book is now in `advertisingCosts` and in
-`advertisingCostsDisallowable`. `deriveItsaAnnualSubmission` can have `leftOut` too, on the answer itself.
-
-```js
-import { deriveItsaQuarterlyUpdate } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "bst", businessName: "Alder Joinery", yearEnd: "2027-04-05" });
-const lines = [
-  line("S-1", "sales", "2026-06-04", "4000", 500),
-  line("S-2", "sales", "2026-04-02", "4000", 300),
-  line("P-1", "purchases", "2026-06-01", "5502", 40),
-];
-const { periods } = await deriveItsaQuarterlyUpdate(book, lines, { periodEndDate: "2026-07-05" });
-console.log(periods[0].periodIncome, periods[0].leftOut);
-console.log(JSON.stringify(periods[0].workbookDifferences[1], null, 2));
-```
-
-```text
-{ turnover: 500 } [
-  {
-    entryNumber: 'S-2',
-    date: '2026-04-02',
-    account: '4000',
-    counterparty: 'Example',
-    amount: 300,
-    reason: "its date is outside the book's year, so it is in no figure of this year."
-  }
-]
-{
-  "field": "periodExpenses.advertisingCosts",
-  "figure": 40,
-  "workbookFigure": 0,
-  "causes": [
-    {
-      "reason": "business entertainment, which the workbook has no column for; none of it is allowable",
-      "entries": [
-        "P-1"
-      ]
-    }
-  ]
-}
-```
-
-## Calendar quarters, and the updates that a book cannot answer
-
-`quarterlyPeriodType: "calendar"` gives quarters that end on 30 June, 30 September, 31 December and 31 March. They
-open on 1 April, and the first one of 2025-26 opens on 6 April.
-
-`notAnswered` is new in the answer: a list of `{ periodDates, reason }`. A book whose year does not end on 31 March to
-5 April answers the updates that its dates cover in full, and the others are here. So is an update with turnover or
-other income under nil. A call that names one of them with `periodEndDate` throws the reason.
-
-```js
-import { deriveItsaQuarterlyUpdate } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const lines = [line("S-1", "sales", "2026-06-04", "4000", 500)];
-const toApril = buildNewBook({ product: "bst", businessName: "Alder Joinery", yearEnd: "2027-04-05" });
-const calendar = await deriveItsaQuarterlyUpdate(toApril, lines, { quarterlyPeriodType: "calendar" });
-console.log(calendar.periods.map(({ periodDates }) => `${periodDates.periodStartDate} to ${periodDates.periodEndDate}`));
-const toDecember = buildNewBook({ product: "bst", businessName: "Alder Joinery", yearEnd: "2026-12-31" });
-const { periods, notAnswered } = await deriveItsaQuarterlyUpdate(toDecember, lines);
-console.log(periods.length, notAnswered[0]);
-```
-
-```text
-[
-  '2026-04-01 to 2026-06-30',
-  '2026-04-01 to 2026-09-30',
-  '2026-04-01 to 2026-12-31',
-  '2026-04-01 to 2027-03-31'
-]
-2 {
-  periodDates: { periodStartDate: '2026-04-06', periodEndDate: '2027-01-05' },
-  reason: "The update covers 6 April 2026 to 5 January 2027, and the book covers 1 January 2026 to 31 December 2026. The rest of the update's records are in another book, so it is not answered from a part of them."
-}
-```
-
-## The books that an update refuses
-
-Both `deriveItsaQuarterlyUpdate` and `deriveItsaAnnualSubmission` throw for the book of a partnership or of an LLP
-(`businessStructure`).
-
-One total of expenses is now for a turnover under the VAT registration threshold. At £90,000 the update throws, as the
-check `book-one-total-of-expenses` fails. The first preview's function answered at exactly £90,000.
-
-```js
-import { deriveItsaQuarterlyUpdate } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const refusal = (book, lines) => deriveItsaQuarterlyUpdate(book, lines).then(() => "answered", (error) => error.message);
-const year = { businessName: "Alder Joinery", yearEnd: "2027-04-05" };
-console.log(await refusal(buildNewBook({ ...year, product: "se", businessStructure: "partnership" }), []));
-const book = buildNewBook({ ...year, product: "bst" });
-book.tax = { ...book.tax, selfEmployment: { consolidatedExpenses: true } };
-console.log(await refusal(book, [line("S-1", "sales", "2026-05-01", "4000", 90000)]));
-```
-
-```text
-The book is a partnership's, and an Income Tax update is for one person's own trade. The partnership sends its own tax return, and each partner puts their share of the profit on their own.
-Your records have turnover of £90,000, and HMRC takes one total of expenses only when turnover is under £90,000. Set tax.selfEmployment.consolidatedExpenses to false in your DIYA-GL book, and the update gives each expense by itself.
-```
-
-## One total of expenses for UK property
-
-**`deriveUkPropertyPeriod`** has the same parameters. `oneTotal` stays `{ offered, incomeForYear, incomeLimit }`, with
-`incomeLimit` 90000 for UK property alone. `offered` is `false` from £90,000, and a line on account 6508 then adds a
-warning. One total beside a single expense throws, as before.
-
-New for the four property functions:
-
-- An amount counts without its VAT only when the book is VAT registered.
-- Proposed and cancelled lines are left out. A field is rounded once, on its total.
-- They throw for a rent in the purchases journal, for a cost in the sales journal, for an entry that names a property on
-  the other side (UK or foreign), and for a total under nil where HMRC takes none. From 2024-25 an expense can be under
-  nil, and a residential finance cost cannot.
-- `warnings` names the amount on a property account that has no HMRC field.
-
-```js
-import { deriveUkPropertyPeriod } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: "2027-04-05", property: ["uk"] });
-const quarter = { periodStartDate: "2026-04-06", periodEndDate: "2026-07-05" };
-const rent = line("S-1", "sales", "2026-05-01", "4100", 90000);
-const oneTotal = line("P-1", "purchases", "2026-05-12", "6508", 4000);
-const answer = deriveUkPropertyPeriod(book, [rent, oneTotal], quarter);
-console.log(answer.oneTotal, answer.expenses, answer.warnings);
-const refusal = (lines) => {
-  try {
-    return deriveUkPropertyPeriod(book, lines, quarter);
-  } catch (error) {
-    return error.message;
-  }
-};
-console.log(refusal([oneTotal, line("P-2", "purchases", "2026-05-13", "6501", 80)]));
-console.log(refusal([line("P-3", "purchases", "2026-05-13", "4100", 80)]));
-console.log(refusal([line("S-2", "sales", "2026-05-13", "4100", -80)]));
-```
-
-```text
-{ offered: false, incomeForYear: 90000, incomeLimit: 90000 } { consolidatedExpenses: 4000 } [
-  'UK property income for 2026-27 is £90,000.00, and one total of expenses is for income under £90,000.00; post each expense to its own account'
-]
-the period carries one total of expenses (expenses.consolidatedExpenses) and single expenses (expenses.repairsAndMaintenance); HMRC takes the total beside the residential finance costs alone
-property entries are in the wrong journal: P-3. Rents go in the sales journal and costs in the purchases journal. Record money given back as a credit note in the journal of the rent or the cost it takes from
-income.periodAmount comes to -£80.00 (S-2). HMRC takes no amount under nil there. Check these entries and the year each one belongs to
-```
-
-## One total of expenses for foreign property
-
-**`deriveForeignPropertyPeriod`** has the same parameters. `oneTotal` takes the place of `oneTotalOffered`:
-`{ offered: true, incomeForYear, incomeLimit: null }`. The £90,000 limit is for UK property alone, so
-`oneTotalOfExpenses: true` answers at any income. A period with one total (account 6558) and single expenses throws
-unless `oneTotalOfExpenses` is `true`.
-
-```js
-import { deriveForeignPropertyPeriod } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: "2026-04-05", property: ["foreign"] });
-book["diya-gl:properties"] = [{ propertyRef: "NICE", name: "Rue Verdi, Nice", location: "foreign", countryCode: "FRA" }];
-const nice = { "diya-gl:propertyRef": "NICE" };
-const lines = [
-  line("S-1", "sales", "2025-05-01", "4150", 120000, nice),
-  line("P-1", "purchases", "2025-05-12", "6551", 80, nice),
-  line("P-2", "purchases", "2025-05-13", "6558", 900, nice),
-];
-const quarter = { periodStartDate: "2025-04-06", periodEndDate: "2025-07-05" };
-const answer = deriveForeignPropertyPeriod(book, lines, { ...quarter, oneTotalOfExpenses: true });
-console.log(answer.oneTotal, JSON.stringify(answer.entries));
-try {
-  deriveForeignPropertyPeriod(book, lines, quarter);
-} catch (error) {
-  console.log(error.message);
-}
-```
-
-```text
-{ offered: true, incomeForYear: 120000, incomeLimit: null } [{"countryCode":"FRA","income":{"rentIncome":{"rentAmount":120000}},"expenses":{"consolidatedExpenses":980}}]
-the period holds one total of expenses (P-2) and single expenses (P-1). HMRC takes one kind for all foreign property: ask for one total of expenses, or post the total to the account of each kind of expense
-```
-
-## A property book whose year ends on 31 March
-
-The days of an update and of the annual submission now follow the book's year, for UK and for foreign property. A year
-that ends on 31 March to 4 April stands for the tax year. The update that opens the year takes each line from the
-book's first day, and the one that closes it takes each line to its last. `warnings` names a line that this adds to the
-dates asked for. `deriveUkPropertyAnnual` and `deriveForeignPropertyAnnual` take 1 April to 31 March. A period over two tax years throws.
-
-```js
-import { deriveUkPropertyPeriod, deriveUkPropertyAnnual } from "@diy-accounting-uk/diya-gl";
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const book = buildNewBook({ product: "bst", businessName: "Marlow Lettings", yearEnd: "2027-03-31", property: ["uk"] });
-const lines = [line("S-1", "sales", "2026-04-02", "4100", 900), line("P-1", "purchases", "2026-04-03", "6510", 340)];
-const { periodDates, income, warnings } = deriveUkPropertyPeriod(book, lines, {
-  periodStartDate: "2026-04-06",
-  periodEndDate: "2026-07-05",
-});
-console.log(periodDates, income, warnings);
-console.log(deriveUkPropertyAnnual(book, lines).allowances);
-```
-
-```text
-{ periodStartDate: '2026-04-06', periodEndDate: '2026-07-05' } { periodAmount: 900 } [
-  "the book's year runs from 2026-04-01 to 2027-03-31, so this update also takes S-1 (2026-04-02)"
-]
-{ costOfReplacingDomesticItems: 340 }
-```
-
-## Reading the format diya-gl/5
-
-A `diya-gl/5` book names each account by a long code, such as `trade-debtors`, in place of its number. The package reads
-it and writes `diya-gl/4`.
-
-- **`migrateToV4(book, lines)`** (`diya-gl-v4.js`) is not new, and now takes a `diya-gl/5` book. It answers
-  `{ book, lines }` with the account numbers, marked `diya-gl/4`. The readers of a book's files do this for the caller.
-- **`LaterFormatError`** (`app-resources.js`) is new. A book in a format after `diya-gl/5` throws it. `error.format` is the
-  book's format, and `error.message` is a sentence for the person. The browser engine throws it and does not export it,
-  so test `error.name === "LaterFormatError"` there.
-- **`longCodeOf(chart, account)`** and **`accountOfLongCode(chart, longCode)`** (`account-codes.js`) are new. `chart` is `ltd`,
-  `se`, `bst` or `taxi`. Each answers a string, or `undefined` when the chart has no such account. `chartOfBook(book)`
-  answers the chart of a book, and `ACCOUNT_CODES` holds each chart's list of `{ account, longCode, name, chartTable }`.
-- **`validateBook(book)`** and **`validateLines(lines, book)`** (`diya-gl-schema.js`) take a `diya-gl/5` book.
-
-```js
-import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-import { longCodeOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/account-codes.js";
-import { LaterFormatError } from "@diy-accounting-uk/diya-gl/dist/app/lib/app-resources.js";
-import { migrateToV4 } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-v4.js";
-
-const line = (entryNumber, sourceJournalID, postingDate, accountMainID, amount, more = {}) => ({
-  entryNumber, sourceJournalID, postingDate, accountMainID, amount, documentType: "invoice", detailComment: "Example", ...more,
-});
-
-const inFormat = (format) => {
-  const book = buildNewBook({ product: "ltd", businessName: "Alder Joinery Ltd", yearEnd: "2027-03-31" });
-  const sales = longCodeOf("ltd", "4000");
-  book.accounts = { sales: { [sales]: { accountMainDescription: "Sales" } } };
-  book.documentInfo["diya-gl:formatVersion"] = format;
-  return [book, [line("S-1", "sales", "2026-05-01", sales, 500)]];
-};
-const [book, lines] = inFormat("diya-gl/5");
-const read = migrateToV4(book, lines);
-console.log(lines[0].accountMainID, read.lines[0].accountMainID, Object.keys(read.book.accounts.sales));
-console.log(read.book.documentInfo["diya-gl:formatVersion"]);
-try {
-  migrateToV4(...inFormat("diya-gl/6"));
-} catch (error) {
-  console.log(error instanceof LaterFormatError, error.format, error.message);
-}
-```
-
-```text
-sales-product-a 4000 [ '4000' ]
-diya-gl/4
-true diya-gl/6 This DIYA-GL book is in the format diya-gl/6. This version of DIYA-GL reads formats up to diya-gl/5. Reload this page, or update diya-gl, and open the book again.
-```
-
-## Other new names
-
-- Checks, for a book with property accounts: `book-property-field-missing` and `book-property-on-other-side`.
-- `itsa.js`: `quarterlyUpdateTaxYears()` answers the list of tax years, the first one first.
-- `property-accounts.js`: `isPropertySupply(line)` answers whether VAT counts a property line.
-- `journal-codes.js`: `JOURNAL_CODES`, and `accountOfJournalCell(value)` for a cell of the Company workbook's Journals sheet.
-- `refuseOneTotalFromThreshold` takes the place of `refuseOneTotalOverThreshold`. `ONE_TOTAL_INCOME_LIMIT` stays in
-  `uk-property.js` and is gone from `foreign-property.js`.
+| A Basic Sole Trader or Taxi Driver book that states shares in `tax.selfEmployment` has `periodDisallowableExpenses` for each. The second pack gave entertainment alone | Send the fields that are there, for every product |
+| Those two products answer in pennies: turnover of 1,000.55, where it was 1,001 in the fourth update | Expect `workbookDifferences` with the reason "the workbook prints the year in whole pounds" and an empty `entries` |
+| `advertisingCostsDisallowable` takes business entertainment once. With a share of a half, 40 of entertainment and 60 of advertising give 70, where they gave 90 | Work a saved figure out again |
+| Miles count in the quarter of their own day. A log of 4 July is in the update to 5 July, where it was in the next | The same |
+| Miles that a Basic Sole Trader's sale carries are not claimed. Those of a mileage log are | Nothing |
+| A running total is rounded once, on its sum | Do not add earlier updates up to check one, because a penny can part them |
+| One total of expenses leaves out depreciation, and the loss or profit on an asset sold | Work a saved figure out again |
+| The turnover that decides one total is that of the tax year's own lines | Nothing |
+| A calendar year from 2026-27 of a book that starts on 6 April has a new entry in `warnings`, with the field `periodDates`: "… No update of this book takes your records of 1 April 2026 to 5 April 2026 …" | Show it before the first update |
+
+## The company tax: `deriveCompanyTax` and `companyTaxFromResults`
+
+| Field | What differs | What a caller does |
+|---|---|---|
+| `marketValues` (parameter) | New: `{ [assetID]: amount }`, what each asset still owned was worth when the trade ended. It throws without `tradeCeased`, for an amount under nil, and for an asset that the company does not own then | Send it only with `tradeCeased: true` |
+| `assetsToValue` | New, a list of `{ assetID, description, cost }`. With `tradeCeased`, each asset with no value yet. Its pool gives no balancing allowance until then, so the tax is too high | Ask for each value. Do not file while the list has an entry |
+| `couldClaimMore` | New, a list of sentences on new plant above £1,000,000 and on new cars with no emissions | Show them. The figures do not claim either |
+| `sideUnclear` | New, above | Show it |
+| `accountingPeriods[].losses.endedWithTheTrade` | New: the loss that no later period can take. `carriedForward` and `lossesCarriedForward` are then 0 | Say that the loss ends. Do not offer it next year |
+| `accountingPeriods[].capitalAllowances.mainPool` and `.specialRatePool` | `annualInvestmentAllowance` is new: the pool's part. `additions` leaves it out, as before | Show it in the pool |
+| `accountingPeriods[].charge.limitsChange` | New, `true` when boxes 327 and 328 take the place of 326 | Read `boxes` |
+| `boxes` 326, 327, 328 | 326 is there also at 0. A period over 1 April 2023 has 327 and 328, and no 326 | Send them as they are |
+| `boxes` 695 and 705 | They hold the pool's annual investment allowance too. An asset of 12,000 gives 690 and 705 of 12,000, where 705 was not there | Send them as they are |
+| `boxes` 305, with a book over twelve months | A donation comes off the period it was made in. It was shared by days | Work a saved figure out again |
+| `workbookDifferences[].reason` | New sentences, and more than one in a reason | Show the text. Do not test it |
+
+## Lines outside the year, and each line's own VAT
+
+These reach every figure that the engine gives: reports, accounts, the update, the company tax and the written workbook.
+
+| What differs | What a caller does |
+|---|---|
+| In a VAT registered Self Employed or Company book, a line coded OS, NA or RC counts whole. Rent of 600 coded OS is 600 in the accounts, where it was 500 | Work saved figures out again |
+| A line coded R, or with a `taxRate` of its own, has the VAT of that rate taken off | The same |
+| A sale, purchase, bank or journal line dated outside the book's year is in no figure. A sale of 1 May 2025 counted in the May of a year to 2027 | Name the lines with `linesOutsideYear` |
+| In a Company and a Self Employed book, the sale of an asset bought in the same year counts, when the book's `fixedAssets` lists the asset and both lines name its `diya-gl:assetID`. The second pack ignored it: a sale of 9,000 now comes off the pool | List the asset in `fixedAssets`, and give both lines its ID |
+| `linesOutsideYear(book, lines)`, at the root and in the browser engine, is new. It answers `{ leftOut, warnings }`, each a list in the shape above. `warnings` has the lines when the book was read from a workbook, whose figures count them | Call it when a book opens, and show both lists |
+| `asReadFromWorkbook(book)` and `isReadFromWorkbook(book)` (`year-lines.js`, and the browser engine) are new. The reader of a workbook sets the mark, and JSON does not carry it | Keep the book object that the reader gave, or set the mark again after a copy through JSON |
+| `saveWorkbook`, `saveWorkbookFiles` and `savePackageZip` answer `leftOut` when a line is not in the file | Name the lines beside the download |
+| They throw for a taxi fare dated outside the year: "1 sales entry is dated outside the package's year: 2025-05-01. Move them into the period or change the book's period." | Show the message |
+
+## A new book, and reading a book
+
+| What differs | What a caller does |
+|---|---|
+| `buildNewBook` with a year end on the last day of a month opens on the first of a month. A year to 28 February 2025 opens on 1 March 2024, where it was 29 February | Show `documentInfo`, and do not work the start out |
+| `periodFromYearEnd(yearEnd)` is in the browser engine too. It answers `{ start, end }` | Use it for a form that shows the year before the book is made |
+| `rollForward` opens the next year on the day after this one ends | Nothing |
+| A workbook row whose VAT is at 5% reads as code R at 0.05, and one with another VAT typed in reads with `taxAmount` | Nothing |
+| A workbook's year is the one that most of its lines are dated in. One wrong date moved it before | Show `linesOutsideYear(...).warnings` |
+| `diya-gl/5` is read, and a later format throws `LaterFormatError`, as in the second pack | Nothing new. In the browser engine, test `error.name` |
+
+## What stays as it was
+
+- `deriveUkPropertyPeriod`, `deriveUkPropertyAnnual`, `deriveForeignPropertyPeriod` and `deriveForeignPropertyAnnual` gave the
+  same answers in both packs.
+- A VAT registered Self Employed book with a mileage claim still gets no VAT return for the quarter of the claim.
+  `deriveVatReturn` throws an error that begins "The lines attributed to box 7 sum to". Show the message.

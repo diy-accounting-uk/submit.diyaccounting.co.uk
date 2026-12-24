@@ -11,7 +11,7 @@ import path from "node:path";
 import { deflateRawSync } from "node:zlib";
 import JSZip from "jszip";
 import { beforeAll, describe, expect, test, vi } from "vitest";
-import { deriveVatReturn } from "@app/services/vatReturn.js";
+import { deriveVatReturn } from "@diy-accounting-uk/diya-gl";
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 import { stampBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/provenance.js";

@@ -432,7 +432,7 @@ describe("the Format 1 lines a Company book publishes within others", () => {
   test("a book's page note names what stays 0 and where the grants and bank interest went", async () => {
     const { book, lines } = loadDiyaGlData("fixtures/diya-gl/precision-code-ltd-loan");
     const accounts = await deriveSmallCompanyAccounts({ book, lines });
-    expect(accounts.profitAndLoss.currentYear).toMatchObject({ distributionCosts: 0, otherOperatingIncome: 2083 });
+    expect(accounts.profitAndLoss.currentYear).toMatchObject({ distributionCosts: 0, otherOperatingIncome: 2500 });
     expect(profitAndLossProblems(accounts.profitAndLoss.currentYear)).toEqual([]);
     const note = accounts.notes.find((text) => text.startsWith("Other operating income is the book's grants received"));
     expect(note).toContain("Distribution costs are 0");

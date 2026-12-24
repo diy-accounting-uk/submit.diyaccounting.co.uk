@@ -35,15 +35,15 @@ const LINES = {
 
 // The precision-code-ltd book's computation lines, as the engine works them.
 const BOOK_LINES = {
-  profitLossPerAccounts: 170924,
+  profitLossPerAccounts: 169563,
   nonTradingLoanRelationshipCredits: 275,
   depreciation: 13740,
-  amortisation: 2500,
+  amortisation: 3000,
   entertaining: 292,
-  donations: 417,
+  donations: 500,
   totalCapitalAllowances: 64000,
-  adjustedProfitBeforeCapitalAllowances: 187598,
-  adjustedProfit: 123598,
+  adjustedProfitBeforeCapitalAllowances: 186820,
+  adjustedProfit: 122820,
 };
 
 const INPUT = {

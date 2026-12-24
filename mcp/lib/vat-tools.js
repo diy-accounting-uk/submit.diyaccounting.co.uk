@@ -16,7 +16,7 @@
 // package's own; this module adds the session's "no book loaded" check and
 // keeps of each journal line only what a person checks a box against.
 
-import { deriveVatReturn as deriveVatReturnFromBook } from "../../app/services/vatReturn.js";
+import { deriveVatReturn as deriveVatReturnFromBook } from "@diy-accounting-uk/diya-gl";
 
 import { businessOf } from "./book-tools.js";
 import { questionFields } from "./vat-questions.js";

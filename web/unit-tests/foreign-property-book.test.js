@@ -192,7 +192,16 @@ describe("a period's figures of a DIYA-GL book", () => {
   });
 
   it("refuses rents that come to less than nil", async () => {
-    await expect(period([line("4150", -5, "NICE")])).rejects.toThrow("comes to less than nil");
+    await expect(period([line("4150", -5, "NICE")])).rejects.toThrow(`${RENT} for FRA comes to less than nil in your records`);
+  });
+
+  it("refuses them by the property's name where HMRC takes each property", async () => {
+    const of = book("2027-04-05", { NICE: "8e8b8450-dc1b-4360" });
+    const form = { taxYear: "2026-27", periodStart: "2026-04-06", periodEnd: "2026-07-05", yearSoFar: true };
+    const rent = line("4150", -5, "NICE", { postingDate: "2026-05-01" });
+    await expect(foreignPeriodOfBook({ bundle, book: of, lines: [rent], fileName: "marlow.json" }, form, labelOf)).rejects.toThrow(
+      `${RENT} for Rue Verdi, Nice (FRA) comes to less than nil in your records`,
+    );
   });
 });
 

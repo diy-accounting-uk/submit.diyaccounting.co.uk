@@ -96,28 +96,28 @@ describe("boxesFor for a Company book in the marginal relief band", () => {
       4: 0,
       30: "2025-04-01",
       35: "2026-03-31",
-      145: 341283,
-      155: 123598,
-      165: 123598,
+      145: 341700,
+      155: 122820,
+      165: 122820,
       170: 275,
-      235: 123873,
-      300: 123873,
-      305: 417,
-      315: 123456,
+      235: 123095,
+      300: 123095,
+      305: 500,
+      315: 122595,
       326: 0,
       329: "yes",
       330: 2025,
-      335: 123456,
+      335: 122595,
       340: 25,
-      345: 30864,
-      430: 30864,
-      435: 1898.16,
-      440: 28965.84,
-      475: 28965.84,
-      510: 28965.84,
-      525: 28965.84,
-      528: 28965.84,
-      600: 28965.84,
+      345: 30648.75,
+      430: 30648.75,
+      435: 1911.08,
+      440: 28737.67,
+      475: 28737.67,
+      510: 28737.67,
+      525: 28737.67,
+      528: 28737.67,
+      600: 28737.67,
       690: 52500,
       705: 64000,
       975: "Carol Smith",
@@ -133,7 +133,7 @@ describe("boxesFor for a Company book in the marginal relief band", () => {
     expect(boxes[345]).toBe((boxes[335] * boxes[340]) / 100);
     expect(boxes[430]).toBe(boxes[345]);
     // Marginal relief: (upper limit - augmented profits) x taxable / augmented x 3/200.
-    expect(boxes[435]).toBe(Math.round((250000 - boxes[315]) * 0.015 * 100) / 100);
+    expect(boxes[435]).toBe(Math.round(((250000 - boxes[315]) * 3) / 2) / 100);
     expect(boxes[440]).toBeCloseTo(boxes[430] - boxes[435], 2);
     expect(boxes[525]).toBeCloseTo(boxes[510] - (boxes[515] ?? 0), 2);
   });
@@ -141,14 +141,14 @@ describe("boxesFor for a Company book in the marginal relief band", () => {
   test("takes tax already paid off the amount outstanding", () => {
     const { boxes } = boxesFor({ results, company: { ...COMPANY, taxAlreadyPaid: 10000 } });
     expect(boxes[595]).toBe(10000);
-    expect(boxes[600]).toBeCloseTo(18965.84, 2);
+    expect(boxes[600]).toBeCloseTo(18737.67, 2);
   });
 });
 
 describe("boxesFor for other shapes of book", () => {
   test("charges the small profits rate and claims it in box 329 below the lower limit", () => {
     const small = withResults({ CorporationTax: { K22: 30000, K24: 0, K28: 30000, K35: 5700, K37: 0 }, CT600: { Z72: 0 } });
-    small["PubP&L"].F49 = small["PubP&L"].F49 - 123180.3916666666 + 30000 - 275;
+    small["PubP&L"].F49 = small["PubP&L"].F49 - results.CorporationTax.K22 + 30000 - 275;
     const { boxes } = boxesFor({ results: small, company: COMPANY });
     expect(boxes[315]).toBe(30000);
     expect(boxes[340]).toBe(19);
@@ -165,11 +165,11 @@ describe("boxesFor for other shapes of book", () => {
       Admin: { P6: 19, R6: 25, S6: 0.015, T6: 50000, U6: 250000, P7: 19, R7: 25, S7: 0.015, T7: 50000, U7: 250000 },
     });
     const { boxes } = boxesFor({ results: straddling, company: COMPANY });
-    const firstShare = Math.round((123456 * 90) / 365);
+    const firstShare = Math.round((122595 * 90) / 365);
     expect(boxes[330]).toBe(2024);
     expect(boxes[335]).toBe(firstShare);
     expect(boxes[380]).toBe(2025);
-    expect(boxes[385]).toBe(123456 - firstShare);
+    expect(boxes[385]).toBe(122595 - firstShare);
     expect(boxes[335] + boxes[385]).toBe(boxes[315]);
     expect(boxes[327]).toBe(0);
     expect(boxes[328]).toBe(0);

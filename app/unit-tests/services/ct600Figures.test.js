@@ -47,15 +47,15 @@ const PROFIT_AND_LOSS = {
 
 // The precision-code-ltd book's own profit and loss account, in whole pounds.
 const BOOK_PROFIT_AND_LOSS = {
-  turnover: 341283,
+  turnover: 341700,
   costOfSales: 18787,
-  grossProfit: 322496,
-  administrativeExpenses: 151848,
-  operatingProfit: 170648,
-  interestReceivable: 276,
-  profitBeforeTax: 170924,
-  tax: 28966,
-  profit: 141958,
+  grossProfit: 322913,
+  administrativeExpenses: 153625,
+  operatingProfit: 169288,
+  interestReceivable: 275,
+  profitBeforeTax: 169563,
+  tax: 28738,
+  profit: 140825,
 };
 
 // A typed return with no book: one 12-month period in the marginal relief band.
@@ -101,39 +101,39 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
     const { boxes, computationLines } = derive(figuresFromBook);
     expect(boxes).toMatchObject({
       4: 0,
-      145: 341283,
-      155: 123598,
-      165: 123598,
+      145: 341700,
+      155: 122820,
+      165: 122820,
       170: 275,
-      235: 123873,
-      300: 123873,
-      305: 417,
-      315: 123456,
+      235: 123095,
+      300: 123095,
+      305: 500,
+      315: 122595,
       326: 0,
       329: "yes",
       330: 2025,
-      335: 123456,
+      335: 122595,
       340: 25,
-      345: 30864,
-      430: 30864,
-      435: 1898.16,
-      440: 28965.84,
-      475: 28965.84,
-      510: 28965.84,
-      525: 28965.84,
-      528: 28965.84,
-      600: 28965.84,
+      345: 30648.75,
+      430: 30648.75,
+      435: 1911.08,
+      440: 28737.67,
+      475: 28737.67,
+      510: 28737.67,
+      525: 28737.67,
+      528: 28737.67,
+      600: 28737.67,
       690: 52500,
       705: 64000,
     });
     expect(computationLines).toEqual({
-      profitLossPerAccounts: 170924,
+      profitLossPerAccounts: 169563,
       nonTradingLoanRelationshipCredits: 275,
       depreciation: 13740,
-      amortisation: 2500,
+      amortisation: 3000,
       entertaining: 292,
-      donations: 417,
-      adjustedProfitBeforeCapitalAllowances: 187598,
+      donations: 500,
+      adjustedProfitBeforeCapitalAllowances: 186820,
       fullExpensingAllowances: 0,
       fullExpensingBalancingCharges: 0,
       specialRateAllowances: 0,
@@ -141,7 +141,7 @@ describe("deriveCt600FromFigures worked from the precision-code-ltd book", () =>
       specialRatePoolAllowances: 0,
       specialRatePoolBalancingCharges: 0,
       totalCapitalAllowances: 64000,
-      adjustedProfit: 123598,
+      adjustedProfit: 122820,
     });
   });
 
@@ -596,7 +596,7 @@ describe("the prior year's profit and loss", () => {
   });
 
   test("the book's own profit and loss gives the current year only", () => {
-    expect(smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]).profitBeforeTax).toBe(170924);
+    expect(smallCompanyProfitAndLossFromPublishedAccount(results["PubP&L"]).profitBeforeTax).toBe(169563);
   });
 
   test("a prior year without turnover and profit before tax is a problem", () => {
@@ -816,8 +816,8 @@ describe("donations", () => {
   });
 
   test("the book's donations cell is added back and agrees with the working sheet", () => {
-    expect(figuresFromBook.donations).toBe(417);
-    expect(figuresFromBook.workingSheet.tradingProfit).toBeCloseTo(123597.39, 1);
+    expect(figuresFromBook.donations).toBe(500);
+    expect(figuresFromBook.workingSheet.tradingProfit).toBeCloseTo(122819.68, 1);
   });
 });
 

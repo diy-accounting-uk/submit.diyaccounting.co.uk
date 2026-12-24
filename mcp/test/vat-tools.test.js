@@ -208,15 +208,14 @@ describe("derive_vat_return", () => {
     await expect(deriveVatReturn(session, { periodEnd: "2025-06-30" })).rejects.toThrow(/not declare BrickWork Pro Ltd VAT registered/);
   });
 
-  it("refuses a book whose lines do not reconcile with its VAT interface", async () => {
+  it("counts no sale dated outside the book's year", async () => {
     const session = createSession();
     await openBook(session, { path: join(FIXTURES, "brickwork-pro-ltd-vat") });
-    // A sales line moved a year back lands on the same month tab in the
-    // engine (tabs are named by month, not year) but outside the quarter's
-    // months here, so the attribution and the interface disagree.
+    const { boxes } = await deriveVatReturn(session, { periodEnd: "2025-09-30" });
     const sale = session.lines.find((l) => l.sourceJournalID === "sales" && l.postingDate.startsWith("2025-08"));
     session.lines = session.lines.map((l) => (l === sale ? { ...l, postingDate: "2024-08-15" } : l));
-    await expect(deriveVatReturn(session, { periodEnd: "2025-09-30" })).rejects.toThrow(/do not reconcile|cannot be derived/);
+    const answer = await deriveVatReturn(session, { periodEnd: "2025-09-30" });
+    expect(answer.boxes.box6).toBe(boxes.box6 - sale.amount / 1.2);
   });
 
   it("is registered on the server with the period fields", () => {
