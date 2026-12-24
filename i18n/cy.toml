@@ -39366,3 +39366,11 @@ cy = '''Ni roddodd CThEF ateb terfynol i’r Ffurflen ag ID cydberthyniad {id} y
 [strings."ch.filing.subtitle-not-waiting"]
 hash = "a9982a930ba7"
 cy = '''Nid yw’r ffeilio hwn yn aros am ateb mwyach'''
+
+[strings."itsa-fp-adjustments.sum-after-change"]
+hash = "0c617774493d"
+cy = '''Mae gan CThEF {held}. Ar ôl eich newid: {after}.'''
+
+[strings."itsa-fp-adjustments.sum-held"]
+hash = "508f5c3f14fe"
+cy = '''Mae gan CThEF {held}.'''

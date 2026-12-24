@@ -319,6 +319,22 @@ test.describe("foreign property year-end adjustments", () => {
     await expect(page.locator("#adjustedTotals tbody tr").nth(1).locator("td")).toHaveText(["Total expenses", "£1,300.00", "£1,320.00"]);
   });
 
+  test("shows under each box what HMRC has and what the change makes of it, before the adjustment is sent", async ({ page }) => {
+    await openPage(page, { summary: COUNTRY_SUMMARY });
+    await trigger(page, "2025-26");
+    const sum = page.locator("#adjust-1-totalRentsReceived-sum");
+    await expect(sum).toHaveText("HMRC has £9,000.00.");
+    await page.locator("#adjust-1-totalRentsReceived").fill("8500");
+    await expect(sum).toHaveText("HMRC has £9,000.00. After your change: £17,500.00.");
+    await page.locator("#adjust-1-totalRentsReceived").fill("-500");
+    await expect(sum).toHaveText("HMRC has £9,000.00. After your change: £8,500.00.");
+    await page.locator("#adjust-1-totalRentsReceived").fill("about 500");
+    await expect(sum).toHaveText("HMRC has £9,000.00.");
+    await expect(page.locator("#adjust-1-totalRentsReceived")).toHaveAttribute("aria-describedby", /adjust-1-totalRentsReceived-sum$/);
+    await expect(page.locator("#adjust-1-residentialFinancialCost-sum")).toHaveCount(0);
+    expect(await page.evaluate(() => window.__sent.filter((sent) => sent.call === "adjust"))).toEqual([]);
+  });
+
   test("says that HMRC leaves the residential finance costs out, and counts none in the totals", async ({ page }) => {
     await openPage(page, { summary: COUNTRY_SUMMARY });
     await trigger(page, "2025-26");

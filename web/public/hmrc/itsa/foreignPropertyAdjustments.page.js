@@ -162,6 +162,31 @@ function moneyGroup(prefix, field) {
   return window.foreignPropertyRegister.moneyGroup(field.id, group, hint);
 }
 
+// Says, under a box, the figure HMRC has and what the typed change makes of it, so that a person who typed the right
+// figure in place of the change sees the wrong sum before it is sent. HMRC gives no figure for the residential finance costs.
+function adjustableGroup(prefix, field, group, detail) {
+  const node = moneyGroup(prefix, field);
+  if (field.id === RESIDENTIAL_COST_ID) return node;
+  const input = node.querySelector("input");
+  const held = calculatedFigure(detail, group, field.id) ?? 0;
+  const sum = el("p", { className: "hint", id: `${input.id}-sum` });
+  sum.setAttribute("aria-live", "polite");
+  const say = () => {
+    const change = input.value.trim() === "" ? null : window.parseMoneyInput(input.value);
+    sum.textContent = Number.isFinite(change)
+      ? siteText("itsa-fp-adjustments.sum-after-change", "HMRC has {held}. After your change: {after}.", {
+          held: window.formatGbp(held),
+          after: window.formatGbp(held + change),
+        })
+      : siteText("itsa-fp-adjustments.sum-held", "HMRC has {held}.", { held: window.formatGbp(held) });
+  };
+  input.addEventListener("input", say);
+  input.setAttribute("aria-describedby", `${input.getAttribute("aria-describedby") ?? ""} ${sum.id}`.trim());
+  say();
+  node.append(sum);
+  return node;
+}
+
 function mountAdjustmentFields(taxYear) {
   const container = document.getElementById("adjustEntries");
   if (adjustableEntries.length === 0) {
@@ -182,15 +207,15 @@ function mountAdjustmentFields(taxYear) {
       return el("fieldset", { className: "form-group foreign-property-entry", id: prefix }, [
         el("legend", { textContent: entry.name }),
         el("h4", { textContent: siteText("itsa.income", "Income") }),
-        ...INCOME_FIELDS.map((field) => moneyGroup(prefix, field)),
+        ...INCOME_FIELDS.map((field) => adjustableGroup(prefix, field, "income", entry.detail)),
         el("details", { className: "field-group", id: `${prefix}-expenses` }, [
           el("summary", { textContent: siteText("itsa.expenses", "Expenses") }),
           el("p", {
             className: "hint",
             textContent: expensesHint(taxYear),
           }),
-          ...entryItemisedFields(taxYear).map((field) => moneyGroup(prefix, field)),
-          moneyGroup(prefix, CONSOLIDATED_FIELD),
+          ...entryItemisedFields(taxYear).map((field) => adjustableGroup(prefix, field, "expenses", entry.detail)),
+          adjustableGroup(prefix, CONSOLIDATED_FIELD, "expenses", entry.detail),
         ]),
       ]);
     }),

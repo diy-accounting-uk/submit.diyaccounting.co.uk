@@ -3800,6 +3800,8 @@ window.WELSH_TEXT = {
   "itsa-fp-adjustments.property-in-country": "Eiddo {id} ({country})",
   "itsa-fp-adjustments.residential-left-out":
     "Mae CThEF yn gadael y ffigur hwn allan o’r crynodeb diwedd blwyddyn, felly mae eich cyfansymiau’n aros yr un fath.",
+  "itsa-fp-adjustments.sum-after-change": "Mae gan CThEF {held}. Ar ôl eich newid: {after}.",
+  "itsa-fp-adjustments.sum-held": "Mae gan CThEF {held}.",
   "itsa-fp-adjustments.summary-for": "Crynodeb diwedd blwyddyn ar gyfer {name}",
   "itsa-fp-adjustments.total": "Cyfanswm",
   "itsa-fp-adjustments.total-or-itemised": "{name}: nodwch naill ai cyfanswm y treuliau neu’r treuliau wedi’u rhestru, nid y ddau",
