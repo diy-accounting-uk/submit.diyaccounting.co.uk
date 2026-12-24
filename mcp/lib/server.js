@@ -45,6 +45,7 @@ import { deriveVatReturn } from "./vat-tools.js";
 import { registerVatReviewCard, VAT_REVIEW_CARD_TOOLS, VAT_REVIEW_CARD_TOOL_META } from "./vat-review-card.js";
 import { ITSA_TOOLS } from "./itsa-tools.js";
 import { BOOK_READ_TOOLS } from "./book-read-tools.js";
+import { BUSINESS_TYPES, TAX_YEARS, mtdStartDate } from "./mtd-start-tools.js";
 import { lookUpRule, RULE_FACTS_BY_TOOL, withRuleSources } from "./rules-tools.js";
 import { runForClients, RUN_FOR_CLIENTS_TOOLS } from "./batch-tools.js";
 import { moveBookToClient, listClients, addClient, inviteClient, clientAuthorisationStatus } from "./practice-tools.js";
@@ -1290,6 +1291,28 @@ export const TOOLS = {
       query: z.string().describe("A fact id, or the words of the rule or rate, such as annual investment allowance"),
     },
     handler: lookUpRule,
+  },
+  mtd_start_date: {
+    title: "Find when Making Tax Digital for Income Tax starts",
+    annotations: READS,
+    description:
+      "Works out the date Making Tax Digital for Income Tax applies from, for a sole trader, a landlord or both, from one " +
+      "tax year's qualifying income: self-employment and property income before expenses, added together. Answers the " +
+      "date, or why there is none for that income, a partnership or a limited company, with the gov.uk page that states " +
+      "the rule, the day it was read, HMRC's exemptions and a link to the calendar of Making Tax Digital dates. Use this " +
+      "when a sole trader or landlord asks when, or whether, Making Tax Digital applies to them. Ask for the income and " +
+      "its tax year when the person has not given them. It needs no DIYA-GL book, does not contact HMRC and does not " +
+      "send or prepare anything.",
+    inputSchema: {
+      businessType: z.enum(BUSINESS_TYPES).describe("How the person earns the income"),
+      qualifyingIncome: z
+        .number()
+        .min(0)
+        .optional()
+        .describe("Pounds of self-employment and property income before expenses in taxYear; needed for a sole trader or a landlord"),
+      taxYear: z.enum(TAX_YEARS).optional().describe("The tax year of that income; needed for a sole trader or a landlord"),
+    },
+    handler: mtdStartDate,
   },
   prepare_micro_entity_accounts: {
     title: "Prepare micro-entity accounts to file in the browser",

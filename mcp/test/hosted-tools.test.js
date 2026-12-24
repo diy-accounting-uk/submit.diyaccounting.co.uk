@@ -237,6 +237,7 @@ describe("the hosted tool set", () => {
       "list_vat_receipts",
       "look_up_rule",
       "month_end_status",
+      "mtd_start_date",
       "new_book",
       "new_book_from_companies_house",
       "new_book_from_register",

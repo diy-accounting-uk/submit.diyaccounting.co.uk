@@ -72,6 +72,7 @@ describe("server.json for the MCP registry", () => {
       "month_end_status",
       "pack",
       "look_up_rule",
+      "mtd_start_date",
       "prepare_micro_entity_accounts",
       "prepare_small_company_accounts",
       "prepare_company_tax_return",

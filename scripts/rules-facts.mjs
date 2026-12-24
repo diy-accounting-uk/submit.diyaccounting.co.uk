@@ -28,10 +28,21 @@ export const SOURCED_RULE_FACTS = [
     value: "Under Making Tax Digital for Income Tax, your software creates your digital records.",
   },
   {
+    id: "itsa-mtd-exemptions",
+    title: "Making Tax Digital for Income Tax: exemptions",
+    value:
+      "Some people are exempt from Making Tax Digital for Income Tax, such as people who are digitally excluded. HMRC gives some exemptions automatically and others need an application. Some are permanent and some last until April 2027 at the earliest. A person who is exempt still sends a Self Assessment tax return.",
+  },
+  {
     id: "itsa-qualifying-income",
     title: "Making Tax Digital for Income Tax: qualifying income",
     value:
       "Qualifying income for Making Tax Digital for Income Tax is the amount before expenses (turnover), from the tax return for the previous tax year.",
+  },
+  {
+    id: "itsa-qualifying-income-combined",
+    title: "Making Tax Digital for Income Tax: self-employment and property income together",
+    value: "Self-employment income and property income are added together to make qualifying income.",
   },
   {
     id: "sa-balancing-payment",

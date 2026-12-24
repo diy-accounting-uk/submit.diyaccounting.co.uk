@@ -36715,17 +36715,17 @@ cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL a’i ddogfennau</strong>: cyfeir
 hash = "3b96fcd87e43"
 cy = '''Llinellau cyfriflen banc wedi’u hychwanegu gan gynorthwyydd'''
 
-[strings."privacy.you-can-connect-an-ai-client-e1aa27"]
-hash = "e1aa2705980b"
-cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw chwe deg o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, y rheolau treth a’r tudalennau help, sy’n gyhoeddus, a llyfrau DIYA-GL sampl y tiwtorialau, sy’n dal cofnodion busnes dychmygol:'''
+[strings."privacy.you-can-connect-an-ai-client-5bedd3"]
+hash = "5bedd3ee7a95"
+cy = '''Gallwch gysylltu cleient AI, megis ChatGPT, Claude neu Gemini, â’r pwynt terfyn MCP a letyir. Rydych yn mewngofnodi gyda’ch cyfrif Submit. Yna gall y cleient alw chwe deg un o offer. Mae pob offeryn yn ateb gyda data o’ch cyfrif eich hun, ac eithrio’r terfynau amser ffeilio a manylion cofrestr cwmni, sy’n dod o gofrestr gyhoeddus Tŷ’r Cwmnïau, y rheolau treth, dyddiadau’r cynllun Troi Treth yn Ddigidol a’r tudalennau help, sy’n gyhoeddus, a llyfrau DIYA-GL sampl y tiwtorialau, sy’n dal cofnodion busnes dychmygol:'''
 
 [strings."privacy.a-diya-gl-book-s-email-4b74c7"]
 hash = "4b74c7dfef25"
 cy = '''<strong>Cyfeiriad e-bost llyfr DIYA-GL</strong>: pan fydd y cleient AI yn gofyn amdano, rydym yn gwneud cyfeiriad e-bost ar gyfer y llyfr DIYA-GL sydd ar agor. Pan fydd post yn cyrraedd y cyfeiriad hwnnw, rydym yn cadw’r neges am saith diwrnod ac yn cadw pob ffeil sydd ynghlwm gyda’r llyfr, cyhyd ag y byddwn yn cadw’r llyfr. Gall unrhyw un sydd â’r cyfeiriad anfon ato. Gofynnwch i’r cleient AI am gyfeiriad newydd i atal yr hen un: yna ni chedwir post i’r hen gyfeiriad.'''
 
-[strings."privacy.last-updated-23-december-2026-c4d13d"]
-hash = "c4d13d9833ed"
-cy = '''Diweddarwyd ddiwethaf: 23 Rhagfyr 2026'''
+[strings."privacy.last-updated-24-december-2026-f98dff"]
+hash = "f98dff40b34e"
+cy = '''Diweddarwyd ddiwethaf: 24 Rhagfyr 2026'''
 
 [strings."privacy.while-hmrc-checks-a-return-we-48d0c3"]
 hash = "48d0c3918476"

@@ -342,6 +342,7 @@ const BOOK_TOOLS = [
   "month_end_status",
   "pack",
   "look_up_rule",
+  "mtd_start_date",
   "prepare_micro_entity_accounts",
   "prepare_small_company_accounts",
   "prepare_company_tax_return",
@@ -740,7 +741,7 @@ describe("the privacy policy's part on the hosted MCP endpoint", () => {
     categories.push("form bundle number", "payment indicator", "charge reference");
     categories.push("filing deadlines", "Companies House", "company accounts", "Company Tax Return", "accounts filings");
     categories.push(
-      "sixty tools",
+      "sixty-one tools",
       "Packs",
       "trial balance",
       "ledger reports",
