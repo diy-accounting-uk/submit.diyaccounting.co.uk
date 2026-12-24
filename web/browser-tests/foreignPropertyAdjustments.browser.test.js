@@ -197,14 +197,18 @@ test.describe("foreign property year-end adjustments", () => {
     await shoot(page, "adjustments-summary");
   });
 
-  test("sends the figures typed for each country under its country code", async ({ page }) => {
+  test("sends each change under its country code, and shows HMRC's figure with the change added", async ({ page }) => {
     await openPage(page, { summary: COUNTRY_SUMMARY });
     await trigger(page, "2025-26");
-    await page.locator("#adjust-1-totalRentsReceived").fill("8500");
+    await expect(page.locator("#summaryContainer")).toContainText("if HMRC has £250 and it should be £200, enter -50");
+    await expect(page.locator("#adjust-1-totalRentsReceived-money-hint")).toHaveText(
+      "The change: for example, 50 to add £50 or -50 to take £50 off.",
+    );
+    await page.locator("#adjust-1-totalRentsReceived").fill("-500");
     await page.locator("#adjust-1-expenses").evaluate((node) => (node.open = true));
-    await page.locator("#adjust-1-repairsAndMaintenance").fill("450.5");
+    await page.locator("#adjust-1-repairsAndMaintenance").fill("-49.5");
     await page.locator("#adjust-2-expenses").evaluate((node) => (node.open = true));
-    await page.locator("#adjust-2-consolidatedExpenses").fill("320");
+    await page.locator("#adjust-2-consolidatedExpenses").fill("20");
     await shoot(page, "adjustments-form");
     await page.locator("#submitAdjustmentBtn").click();
 
@@ -216,8 +220,8 @@ test.describe("foreign property year-end adjustments", () => {
       taxYear: "2025-26",
       zeroAdjustments: false,
       foreignProperty: [
-        { countryCode: "FRA", income: { totalRentsReceived: 8500 }, expenses: { repairsAndMaintenance: 450.5 } },
-        { countryCode: "ESP", expenses: { consolidatedExpenses: 320 } },
+        { countryCode: "FRA", income: { totalRentsReceived: -500 }, expenses: { repairsAndMaintenance: -49.5 } },
+        { countryCode: "ESP", expenses: { consolidatedExpenses: 20 } },
       ],
     });
     await expect(page.locator("#adjustmentResults")).toBeVisible();
@@ -229,11 +233,9 @@ test.describe("foreign property year-end adjustments", () => {
     await expect(panel).toContainText("HMRC referencecorr-adjust-1");
     const figures = page.locator("#adjustedFigures tbody tr");
     await expect(figures).toHaveCount(3);
-    await expect(figures.nth(0)).toContainText("France: Total rents received");
-    await expect(figures.nth(0)).toContainText("£9,000.00");
-    await expect(figures.nth(0)).toContainText("£8,500.00");
-    await expect(figures.nth(2)).toContainText("Spain: Expenses as one total");
-    await expect(figures.nth(2)).toContainText("£320.00");
+    await expect(figures.nth(0).locator("td")).toHaveText(["France: Total rents received", "£9,000.00", "-£500.00", "£8,500.00"]);
+    await expect(figures.nth(1).locator("td")).toHaveText(["France: Repairs and maintenance", "£500.00", "-£49.50", "£450.50"]);
+    await expect(figures.nth(2).locator("td")).toHaveText(["Spain: Expenses as one total", "£300.00", "£20.00", "£320.00"]);
     const totals = page.locator("#adjustedTotals tbody tr");
     await expect(totals.nth(0)).toContainText("£12,000.00");
     await expect(totals.nth(0)).toContainText("£11,500.00");
@@ -314,12 +316,35 @@ test.describe("foreign property year-end adjustments", () => {
     await expect.poll(async () => (await sentCalls(page, "adjust")).length).toBe(1);
     const [{ details }] = await sentCalls(page, "adjust");
     expect(details.foreignProperty).toEqual([{ countryCode: "FRA", expenses: { residentialFinancialCost: 10, consolidatedExpenses: 20 } }]);
+    await expect(page.locator("#adjustedTotals tbody tr").nth(1).locator("td")).toHaveText(["Total expenses", "£1,300.00", "£1,320.00"]);
+  });
+
+  test("says that HMRC leaves the residential finance costs out, and counts none in the totals", async ({ page }) => {
+    await openPage(page, { summary: COUNTRY_SUMMARY });
+    await trigger(page, "2025-26");
+    await page.locator("#adjust-1-expenses").evaluate((node) => (node.open = true));
+    await expect(page.locator("#adjust-1-residentialFinancialCost-money-hint")).toContainText(
+      "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
+    );
+    await page.locator("#adjust-1-residentialFinancialCost").fill("10");
+    await page.locator("#adjust-1-travelCosts").fill("5");
+    await page.locator("#submitAdjustmentBtn").click();
+    await expect(page.locator("#adjustedFigures tbody tr").nth(1).locator("td")).toHaveText([
+      "France: Residential property finance costs",
+      "£0.00",
+      "£10.00",
+      "£0.00",
+    ]);
+    const totals = page.locator("#adjustedTotals tbody tr");
+    await expect(totals.nth(1).locator("td")).toHaveText(["Total expenses", "£1,300.00", "£1,305.00"]);
+    await expect(totals.nth(2).locator("td")).toHaveText(["Net profit or loss", "£10,700.00", "£10,695.00"]);
   });
 
   test("offers no adjustment of the residential finance costs from 2026-27, in English and in Welsh", async ({ page }) => {
     for (const welsh of [false, true]) {
       await openPage(page, { summary: PROPERTY_SUMMARY, welsh });
       await trigger(page, "2026-27");
+      await expect(page.locator("#adjust-1 legend")).toHaveText(welsh ? "Eiddo FP1 (Ffrainc)" : "Property FP1 (France)");
       await page.locator("#adjust-1-expenses").evaluate((node) => (node.open = true));
       await expect(page.locator("#adjust-1-travelCosts")).toBeVisible();
       await expect(page.locator("#adjust-1-expenses summary")).toHaveText(welsh ? "Treuliau" : "Expenses");
@@ -328,6 +353,17 @@ test.describe("foreign property year-end adjustments", () => {
       await expect(page.locator("#adjust-1-expenses")).not.toContainText(/Residential|preswyl/);
       await shoot(page, `adjust-property-${welsh ? "cy" : "en"}`);
     }
+  });
+
+  test("names each property as the person did", async ({ page }) => {
+    await openPage(page, { summary: PROPERTY_SUMMARY });
+    await page.evaluate(() => {
+      window.getForeignPropertyDetails = () =>
+        Promise.resolve({ foreignPropertyDetails: [{ propertyId: "FP1", propertyName: "Lyon apartment", countryCode: "FRA" }] });
+    });
+    await trigger(page, "2026-27");
+    await expect(page.locator(".foreign-summary-entry h4")).toHaveText(["Lyon apartment (France)"]);
+    await expect(page.locator("#adjust-1 legend")).toHaveText("Lyon apartment (France)");
   });
 
   test("adjusts each property from 2026-27 under its property id", async ({ page }) => {

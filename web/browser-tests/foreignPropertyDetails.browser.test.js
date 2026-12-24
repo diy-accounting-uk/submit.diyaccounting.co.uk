@@ -122,7 +122,7 @@ test.describe("foreign property details", () => {
     await expect(rows.nth(0)).toContainText("France");
     await expect(rows.nth(0)).toContainText("Letting");
     await expect(rows.nth(1)).toContainText("Spain");
-    await expect(rows.nth(1)).toContainText("Ended on 2026-09-30 (Sold or given away)");
+    await expect(rows.nth(1)).toContainText("Ended on 30 September 2026 (Sold or given away)");
     expect(await page.evaluate(() => window.__sent[0])).toEqual({
       call: "get",
       nino: "QQ123456C",

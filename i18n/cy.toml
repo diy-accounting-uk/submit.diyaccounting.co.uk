@@ -4977,7 +4977,7 @@ cy = '''Ystyr pob blwch'''
 
 [strings."widget.yes"]
 hash = "85a39ab345d6"
-cy = '''Iawn'''
+cy = '''Ie'''
 
 [strings."widget.no"]
 hash = "1ea442a134b2"
@@ -10019,10 +10019,6 @@ cy = '''Crynodeb diwedd blwyddyn'''
 hash = "16f39a8b98f6"
 cy = '''Cyflwyno addasiad'''
 
-[strings."itsa-fp-adjustments.change-a-figure-if-hmrc-s-d0b1c1"]
-hash = "d0b1c1027c30"
-cy = '''Newidiwch ffigur os yw cyfrifiad CThEF yn anghywir, neu cadarnhewch nad oes angen newid. Mae’r ffigurau hyn yn addasu’r crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.'''
-
 [strings."itsa-fp-adjustments.submit-adjustment-22f47f"]
 hash = "22f47f24d536"
 cy = '''Cyflwyno’r addasiad'''
@@ -10051,10 +10047,6 @@ cy = '''Treuliau fel un cyfanswm'''
 hash = "b686a7651c02"
 cy = '''Ni anfonodd CThEF unrhyw wlad nac eiddo i’w haddasu. Dewiswch Dim byd i’w addasu i gadarnhau’r crynodeb fel y mae.'''
 
-[strings."itsa.itemised-or-total"]
-hash = "75f72dca6a9a"
-cy = '''Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.'''
-
 [strings."itsa-fp-adjustments.fhl-hint"]
 hash = "b708117bc31c"
 cy = '''Ar gyfer blynyddoedd treth hyd at 2024-25 yn unig. Gadewch yn wag os nad oedd gennych un.'''
@@ -10070,10 +10062,6 @@ cy = '''Elw neu golled net'''
 [strings."itsa-fp-adjustments.hmrc-calculated"]
 hash = "0690a7a71213"
 cy = '''Cyfrifwyd gan CThEF'''
-
-[strings."itsa-fp-adjustments.now-held"]
-hash = "5d9c82ea4bf8"
-cy = '''A gedwir nawr'''
 
 [strings."itsa-fp-adjustments.confirmed-as-is"]
 hash = "5d7926ac12e2"
@@ -38862,8 +38850,8 @@ hash = "1e76760521dc"
 cy = '''Ni roddodd CThEF ateb terfynol i Ffurflen {part} o 2, ag ID cydberthyniad {id}, yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei hanfon eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.'''
 
 [strings."itsa-fp-adjustments.itemised-or-total"]
-hash = "5c6792619f38"
-cy = '''Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.'''
+hash = "559b6becb8c2"
+cy = '''Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.'''
 
 [strings."itsa.fp-total-replaces-itemised"]
 hash = "8847a2c22257"
@@ -39152,3 +39140,35 @@ cy = '''Ni roddodd CThEF ateb terfynol am y Ffurflen hon'''
 [strings."ch.filing.subtitle-ct-amendment-rejected"]
 hash = "8cc0800ce429"
 cy = '''Pam y gwrthododd CThEF y diwygiad hwn, a beth i’w wneud nesaf'''
+
+[strings."itsa-fp-adjustments.where-a-figure-in-hmrc-s-472980"]
+hash = "4729803bd40e"
+cy = '''Lle mae ffigur yng nghrynodeb CThEF yn anghywir, nodwch y newid iddo: os oes gan CThEF £250 ac mai £200 y dylai fod, nodwch -50. Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun. Gadewch y blychau eraill yn wag, neu dewiswch Dim byd i’w addasu os yw pob ffigur yn gywir. Mae hyn yn newid y crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.'''
+
+[strings."itsa-fp-adjustments.change-example"]
+hash = "f5f3f49c2306"
+cy = '''Y newid: er enghraifft, 50 i ychwanegu £50 neu -50 i dynnu £50.'''
+
+[strings."itsa-fp-adjustments.residential-left-out"]
+hash = "6061aaa3f8f1"
+cy = '''Mae CThEF yn gadael y ffigur hwn allan o’r crynodeb diwedd blwyddyn, felly mae eich cyfansymiau’n aros yr un fath.'''
+
+[strings."itsa-fp-adjustments.adjust-itemised-or-total"]
+hash = "a59a2e362aab"
+cy = '''Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.'''
+
+[strings."itsa-fp-adjustments.your-adjustment"]
+hash = "2bb6c55f0da7"
+cy = '''Eich addasiad'''
+
+[strings."itsa-fp-adjustments.after-adjustment"]
+hash = "93ccc6c341ee"
+cy = '''Ar ôl yr addasiad'''
+
+[strings."itsa-fp-adjustments.property-in-country"]
+hash = "53bc5f3709d7"
+cy = '''Eiddo {id} ({country})'''
+
+[strings."itsa.fp-country-n"]
+hash = "2152a7b01d2b"
+cy = '''Gwlad {n}'''

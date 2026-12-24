@@ -155,6 +155,7 @@ async function runRequest(request, hmrcGrantId) {
     if (request.action === "load") {
       showStatus(siteText("itsa-fp-amend.loading-period", "Loading the period summary..."), "info");
       const unknown = await loadFromHmrc(request.criteria, hmrcGrantId);
+      hideStatus();
       showStatus(
         unknown.length > 0
           ? siteText(

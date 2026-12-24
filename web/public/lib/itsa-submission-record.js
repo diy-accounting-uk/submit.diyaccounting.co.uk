@@ -481,7 +481,7 @@ const EXPENSE_LABEL_OVERRIDES = {
 // The entries of a foreign property period summary: the EEA furnished holiday lettings (2024-25
 // and before) and one entry for each country or property, as HMRC returns them in its dated and
 // cumulative shapes.
-function foreignPeriodEntries(period) {
+function foreignPeriodEntries(period, propertyNames) {
   if (!isRecordObject(period)) return [];
   const entries = [];
   if (isRecordObject(period.foreignFhlEea)) {
@@ -492,15 +492,17 @@ function foreignPeriodEntries(period) {
     if (!isRecordObject(entry)) return;
     let name = siteText("itsa.record-entry-n", "Entry {n}", { n: index + 1 });
     if (nonEmptyText(entry.countryCode)) name = globalThis.countryCodes?.countryName(entry.countryCode) ?? entry.countryCode;
-    else if (nonEmptyText(entry.propertyId)) name = siteText("itsa.record-property-id", "Property {id}", { id: entry.propertyId });
+    else if (nonEmptyText(entry.propertyId)) {
+      name = propertyNames.get(entry.propertyId) ?? siteText("itsa.record-property-id", "Property {id}", { id: entry.propertyId });
+    }
     entries.push({ id: String(index + 1), name, income: entry.income, expenses: entry.expenses });
   });
   return entries;
 }
 
 // One income table and one expenses table for each entry of a foreign property period.
-function foreignPeriodSections(period, columnHeading, firstSectionPrefix) {
-  const entries = foreignPeriodEntries(period);
+function foreignPeriodSections(period, columnHeading, firstSectionPrefix, propertyNames) {
+  const entries = foreignPeriodEntries(period, propertyNames);
   if (entries.length === 0) {
     return [
       {
@@ -584,7 +586,18 @@ function periodTable(columnHeading, entries, idPrefix, overrides) {
  * @param {{href: string, text: string}[]} [input.links]
  * @returns {string}
  */
-export function periodCopyHtml({ kind, period, nino, businessId, taxYear, periodId, idLabel, retrievedAt, links = [] }) {
+export function periodCopyHtml({
+  kind,
+  period,
+  nino,
+  businessId,
+  taxYear,
+  periodId,
+  idLabel,
+  retrievedAt,
+  links = [],
+  propertyNames = new Map(),
+}) {
   const kindName = KIND_NAMES[kind] || siteText("itsa.business", "Business");
   const year = nonEmptyText(taxYear);
   const retrieved = formatTimestamp(retrievedAt);
@@ -628,7 +641,7 @@ export function periodCopyHtml({ kind, period, nino, businessId, taxYear, period
       reference: { label: referenceLabel, value: reference },
       status: heldBy,
       date: retrievedLine,
-      sections: foreignPeriodSections(period, columnHeading, recordHead),
+      sections: foreignPeriodSections(period, columnHeading, recordHead, propertyNames),
       links,
     });
   }

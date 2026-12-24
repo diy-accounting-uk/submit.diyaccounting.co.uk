@@ -88,7 +88,7 @@ async function fetchPeriod(criteria, hmrcGrantId) {
   return window.getForeignPropertyPeriod(criteria, hmrcGrantId, govClientHeaders, criteria.runFraudPreventionHeaderValidation, scenario);
 }
 
-async function displayPeriod(period, query = {}) {
+async function displayPeriod(period, query = {}, propertyNames = new Map()) {
   const { periodCopyHtml, mountCopy } = await import("../../lib/itsa-submission-record.js");
   mountCopy(
     document.getElementById("periodDetails"),
@@ -102,6 +102,7 @@ async function displayPeriod(period, query = {}) {
       idLabel: siteText("itsa.submission-id", "Submission ID"),
       retrievedAt: new Date().toISOString(),
       links: JOURNEY_LINKS,
+      propertyNames,
     }),
   );
 }
@@ -112,7 +113,8 @@ async function runRequest(criteria, hmrcGrantId) {
     hideStatus();
     showStatus(siteText("itsa.period-retrieving", "Retrieving period summary..."), "info");
     const result = await fetchPeriod(criteria, hmrcGrantId);
-    await displayPeriod(result, criteria);
+    const { foreignPropertyNames } = await import("../../lib/foreign-property-names.js");
+    await displayPeriod(result, criteria, await foreignPropertyNames(criteria, hmrcGrantId, await getGovClientHeaders()));
     document.getElementById("periodViewResults").style.display = "block";
     hideStatus();
   } catch (error) {

@@ -13,7 +13,10 @@ window.CarriedIdentifiers.bind("businessId", document.getElementById("businessId
 window.CarriedIdentifiers.bind("taxYear", document.getElementById("taxYear"));
 
 const PENDING_KEY = "pendingForeignPropertyBsasRequest";
-const MONEY_HINT = siteText("itsa.money-example", "For example, £600 or £193.54");
+const MONEY_HINT = siteText("itsa-fp-adjustments.change-example", "The change: for example, 50 to add £50 or -50 to take £50 off.");
+
+// HMRC takes this figure up to 2025-26 and returns 0 for it in the summary, before and after an adjustment.
+const RESIDENTIAL_COST_ID = "residentialFinancialCost";
 
 // The figures HMRC lets a person adjust in one entry: the same names as the UK property adjustment,
 // with the premium for a lease grant, the other expense lines and one total for all expenses.
@@ -44,7 +47,7 @@ const ITEMISED_EXPENSE_FIELDS = [
   { id: "travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
   { id: "other", label: siteText("itsa.field-other-property-expenses", "Other property expenses") },
   {
-    id: "residentialFinancialCost",
+    id: RESIDENTIAL_COST_ID,
     label: siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
   },
 ];
@@ -56,7 +59,7 @@ const CONSOLIDATED_FIELD = { id: "consolidatedExpenses", label: siteText("itsa-f
 const FHL_PREFIX = "adjust-fhl";
 const FHL_NAME = siteText("itsa.fhl-eea", "Furnished holiday lettings in the EEA");
 const FHL_INCOME_FIELDS = [INCOME_FIELDS[0]];
-const NON_RESIDENTIAL_EXPENSE_FIELDS = ITEMISED_EXPENSE_FIELDS.filter((field) => field.id !== "residentialFinancialCost");
+const NON_RESIDENTIAL_EXPENSE_FIELDS = ITEMISED_EXPENSE_FIELDS.filter((field) => field.id !== RESIDENTIAL_COST_ID);
 
 let triggered = { nino: "", taxYear: "", calculationId: "" };
 let adjustableEntries = [];
@@ -104,7 +107,7 @@ function entryKeyName(taxYear) {
 
 // The entries of the summary that the adjustment can change: one for each country up to 2025-26, one
 // for each property from 2026-27. Each is { key, name, detail } where detail is HMRC's figures.
-function adjustableEntriesOf(bsas, taxYear) {
+function adjustableEntriesOf(bsas, taxYear, propertyNames) {
   const countries = bsas?.adjustableSummaryCalculation?.countryLevelDetail || [];
   if (entryKeyName(taxYear) === "countryCode") {
     return countries.map((detail) => ({ key: detail.countryCode, name: window.countryCodes.countryName(detail.countryCode), detail }));
@@ -112,7 +115,12 @@ function adjustableEntriesOf(bsas, taxYear) {
   return countries.flatMap((country) =>
     (country.propertyLevelDetail || []).map((detail) => ({
       key: detail.propertyId,
-      name: `Property ${detail.propertyId} (${window.countryCodes.countryName(country.countryCode)})`,
+      name:
+        propertyNames.get(detail.propertyId) ??
+        siteText("itsa-fp-adjustments.property-in-country", "Property {id} ({country})", {
+          id: detail.propertyId,
+          country: window.countryCodes.countryName(country.countryCode),
+        }),
       detail,
     })),
   );
@@ -144,10 +152,17 @@ async function retrieveSummary(criteria, calculationId, hmrcGrantId) {
 function moneyGroup(prefix, field) {
   const group = { id: `${prefix}-${field.id}`, label: field.label };
   if (prefix === FHL_PREFIX) return window.selfEmploymentExpenses.moneyGroup(group, MONEY_HINT);
-  return window.foreignPropertyRegister.moneyGroup(field.id, group, MONEY_HINT);
+  const hint =
+    field.id === RESIDENTIAL_COST_ID
+      ? `${MONEY_HINT} ${siteText(
+          "itsa-fp-adjustments.residential-left-out",
+          "HMRC leaves this figure out of the year-end summary, so your totals stay the same.",
+        )}`
+      : MONEY_HINT;
+  return window.foreignPropertyRegister.moneyGroup(field.id, group, hint);
 }
 
-function mountAdjustmentFields() {
+function mountAdjustmentFields(taxYear) {
   const container = document.getElementById("adjustEntries");
   if (adjustableEntries.length === 0) {
     container.replaceChildren(
@@ -172,9 +187,9 @@ function mountAdjustmentFields() {
           el("summary", { textContent: siteText("itsa.expenses", "Expenses") }),
           el("p", {
             className: "hint",
-            textContent: expensesHint(),
+            textContent: expensesHint(taxYear),
           }),
-          ...entryItemisedFields(triggered.taxYear).map((field) => moneyGroup(prefix, field)),
+          ...entryItemisedFields(taxYear).map((field) => moneyGroup(prefix, field)),
           moneyGroup(prefix, CONSOLIDATED_FIELD),
         ]),
       ]);
@@ -191,13 +206,13 @@ function entryItemisedFields(taxYear) {
   return takesResidentialCosts(taxYear) ? ITEMISED_EXPENSE_FIELDS : NON_RESIDENTIAL_EXPENSE_FIELDS;
 }
 
-function expensesHint() {
-  return takesResidentialCosts(triggered.taxYear)
+function expensesHint(taxYear) {
+  return takesResidentialCosts(taxYear)
     ? siteText(
         "itsa-fp-adjustments.itemised-or-total",
-        "Enter the itemised expenses or one total, not both. Residential property finance costs can go with either.",
+        "Adjust the itemised expenses or one total, not both. Residential property finance costs can go with either.",
       )
-    : siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both.");
+    : siteText("itsa-fp-adjustments.adjust-itemised-or-total", "Adjust the itemised expenses or one total, not both.");
 }
 
 function hasFhlSection(taxYear) {
@@ -223,7 +238,7 @@ function mountFhlFields(taxYear) {
         el("summary", { textContent: siteText("itsa.expenses", "Expenses") }),
         el("p", {
           className: "hint",
-          textContent: siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both."),
+          textContent: siteText("itsa-fp-adjustments.adjust-itemised-or-total", "Adjust the itemised expenses or one total, not both."),
         }),
         ...NON_RESIDENTIAL_EXPENSE_FIELDS.map((field) => moneyGroup(FHL_PREFIX, field)),
         moneyGroup(FHL_PREFIX, CONSOLIDATED_FIELD),
@@ -232,13 +247,13 @@ function mountFhlFields(taxYear) {
   );
 }
 
-function displaySummary(bsas, taxYear) {
+function displaySummary(bsas, taxYear, propertyNames = new Map()) {
   const calculation = bsas?.adjustableSummaryCalculation;
   HmrcFieldTable.mountFieldTable(document.getElementById("summaryDetails"), HmrcFieldTable.foreignPropertySummaryRows(calculation), {
     caption: siteText("itsa.year-end-summary", "Year-end summary"),
   });
   summaryCalculation = calculation;
-  adjustableEntries = adjustableEntriesOf(bsas, taxYear);
+  adjustableEntries = adjustableEntriesOf(bsas, taxYear, propertyNames);
   document.getElementById("summaryEntries").replaceChildren(
     ...adjustableEntries.map((entry, index) => {
       const tableContainer = el("div", { id: `summary-entry-${index + 1}` });
@@ -252,7 +267,7 @@ function displaySummary(bsas, taxYear) {
       return el("section", { className: "foreign-summary-entry" }, [el("h4", { textContent: entry.name }), tableContainer]);
     }),
   );
-  mountAdjustmentFields();
+  mountAdjustmentFields(taxYear);
   mountFhlFields(taxYear);
 }
 
@@ -283,7 +298,8 @@ async function runTriggerAndRetrieve(criteria, hmrcGrantId) {
   triggered = { nino: criteria.nino, taxYear: criteria.taxYear, calculationId: triggerResult.calculationId };
   showStatus(siteText("itsa.year-end-retrieving", "Retrieving year-end summary..."), "info");
   const bsas = await retrieveSummary(criteria, triggered.calculationId, hmrcGrantId);
-  displaySummary(bsas, criteria.taxYear);
+  const { foreignPropertyNames } = await import("../../lib/foreign-property-names.js");
+  displaySummary(bsas, criteria.taxYear, await foreignPropertyNames(criteria, hmrcGrantId, govClientHeaders));
   document.getElementById("triggerForm").style.display = "none";
   document.getElementById("summaryContainer").style.display = "block";
   hideStatus();
@@ -293,7 +309,15 @@ const FIELD_LABELS = Object.fromEntries(
   [...INCOME_FIELDS, ...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD].map((field) => [field.id, field.label]),
 );
 
-// One row for each figure the person adjusted: the figure HMRC calculated and the figure now held.
+// The figure HMRC calculated for one line. Its one total of the expenses is there for an entry that reported them itemised too.
+function calculatedFigure(detail, group, id) {
+  return id === CONSOLIDATED_FIELD.id ? (detail?.expenses?.[id] ?? detail?.totalExpenses) : detail?.[group]?.[id];
+}
+
+// What an adjustment adds to HMRC's figure.
+const changeOf = (id, value) => (id === RESIDENTIAL_COST_ID ? 0 : value);
+
+// One row for each figure the person adjusted: the figure HMRC calculated, the change, and the figure after it.
 function adjustedFigureRows(adjustDetails) {
   const rows = [];
   for (const sent of adjustDetails.foreignProperty || []) {
@@ -301,34 +325,28 @@ function adjustedFigureRows(adjustDetails) {
     const held = adjustableEntries.find((entry) => entry.key === key);
     for (const group of ["income", "expenses"]) {
       for (const [id, value] of Object.entries(sent[group] || {})) {
-        rows.push([`${held?.name ?? key}: ${FIELD_LABELS[id]}`, held?.detail?.[group]?.[id], value]);
+        const before = calculatedFigure(held?.detail, group, id) ?? 0;
+        rows.push([`${held?.name ?? key}: ${FIELD_LABELS[id]}`, before, value, before + changeOf(id, value)]);
       }
     }
   }
   for (const group of ["income", "expenses"]) {
     for (const [id, value] of Object.entries(adjustDetails.foreignFhlEea?.[group] || {})) {
-      rows.push([`${FHL_NAME}: ${FIELD_LABELS[id]}`, undefined, value]);
+      rows.push([`${FHL_NAME}: ${FIELD_LABELS[id]}`, undefined, value, undefined]);
     }
   }
   return rows;
 }
 
-// The summary's income, expenses and net profit before the adjustment and after it. An entry that
-// sent one total for its expenses replaces that entry's expenses; otherwise each figure replaces HMRC's.
+// The summary's income, expenses and net profit before the adjustment and after it. HMRC adds each
+// adjustment to the figure it calculated.
 function totalsAfterAdjustment(calculation, adjustDetails) {
-  let incomeChange = 0;
-  let expensesChange = 0;
-  for (const sent of adjustDetails.foreignProperty || []) {
-    const held = adjustableEntries.find((entry) => entry.key === (sent.countryCode ?? sent.propertyId));
-    const before = (group, id) => held?.detail?.[group]?.[id] ?? 0;
-    for (const [id, value] of Object.entries(sent.income || {})) incomeChange += value - before("income", id);
-    const expenses = sent.expenses || {};
-    if (expenses.consolidatedExpenses !== undefined) {
-      expensesChange += expenses.consolidatedExpenses - (held?.detail?.totalExpenses ?? 0);
-    } else {
-      for (const [id, value] of Object.entries(expenses)) expensesChange += value - before("expenses", id);
-    }
-  }
+  const changeIn = (group) =>
+    (adjustDetails.foreignProperty || [])
+      .flatMap((sent) => Object.entries(sent[group] || {}))
+      .reduce((sum, [id, value]) => sum + changeOf(id, value), 0);
+  const incomeChange = changeIn("income");
+  const expensesChange = changeIn("expenses");
   const income = { before: calculation.totalIncome ?? 0, after: (calculation.totalIncome ?? 0) + incomeChange };
   const expenses = { before: calculation.totalExpenses ?? 0, after: (calculation.totalExpenses ?? 0) + expensesChange };
   return [
@@ -361,7 +379,8 @@ function showAdjustmentResult(adjustDetails) {
   const columns = [
     { label: siteText("widget.field-item", "Item") },
     { label: siteText("itsa-fp-adjustments.hmrc-calculated", "HMRC calculated"), kind: "money" },
-    { label: siteText("itsa-fp-adjustments.now-held", "Now held"), kind: "money" },
+    { label: siteText("itsa-fp-adjustments.your-adjustment", "Your adjustment"), kind: "money" },
+    { label: siteText("itsa-fp-adjustments.after-adjustment", "After the adjustment"), kind: "money" },
   ];
   const figures = adjustedFigureRows(adjustDetails);
   const parts = [];

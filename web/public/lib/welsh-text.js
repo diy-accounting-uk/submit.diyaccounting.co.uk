@@ -3758,8 +3758,11 @@ window.WELSH_TEXT = {
   "itsa-final.tla-none": "Nid oes addasiad i’r rhwymedigaeth dreth wedi’i gofnodi ar gyfer y flwyddyn dreth hon.",
   "itsa-final.tla-recorded": "Mae addasiad i’r rhwymedigaeth dreth wedi’i gofnodi ar gyfer y flwyddyn dreth hon.",
   "itsa-final.your-receipts": "Eich derbynebau",
+  "itsa-fp-adjustments.adjust-itemised-or-total": "Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.",
   "itsa-fp-adjustments.after": "Ar ôl",
+  "itsa-fp-adjustments.after-adjustment": "Ar ôl yr addasiad",
   "itsa-fp-adjustments.before": "Cyn",
+  "itsa-fp-adjustments.change-example": "Y newid: er enghraifft, 50 i ychwanegu £50 neu -50 i dynnu £50.",
   "itsa-fp-adjustments.confirmed-as-is": "Gwnaethoch gadarnhau’r crynodeb fel y mae. Ni newidiodd yr un ffigur.",
   "itsa-fp-adjustments.enter-one": "Nodwch o leiaf un addasiad, neu dewiswch Dim byd i’w addasu",
   "itsa-fp-adjustments.failure-not-requested": "Nid yw CThEF wedi llunio’r crynodeb diwedd blwyddyn.",
@@ -3767,19 +3770,22 @@ window.WELSH_TEXT = {
   "itsa-fp-adjustments.fhl-hint": "Ar gyfer blynyddoedd treth hyd at 2024-25 yn unig. Gadewch yn wag os nad oedd gennych un.",
   "itsa-fp-adjustments.hmrc-calculated": "Cyfrifwyd gan CThEF",
   "itsa-fp-adjustments.itemised-or-total":
-    "Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.",
+    "Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.",
   "itsa-fp-adjustments.narrate-requesting": "Wrthi’n gofyn i CThEF am y crynodeb diwedd blwyddyn...",
   "itsa-fp-adjustments.narrate-sending": "Wrthi’n anfon yr addasiad at CThEF...",
   "itsa-fp-adjustments.net-profit-or-loss": "Elw neu golled net",
   "itsa-fp-adjustments.nothing-returned":
     "Ni anfonodd CThEF unrhyw wlad nac eiddo i’w haddasu. Dewiswch Dim byd i’w addasu i gadarnhau’r crynodeb fel y mae.",
-  "itsa-fp-adjustments.now-held": "A gedwir nawr",
   "itsa-fp-adjustments.one-total": "Treuliau fel un cyfanswm",
+  "itsa-fp-adjustments.property-in-country": "Eiddo {id} ({country})",
+  "itsa-fp-adjustments.residential-left-out":
+    "Mae CThEF yn gadael y ffigur hwn allan o’r crynodeb diwedd blwyddyn, felly mae eich cyfansymiau’n aros yr un fath.",
   "itsa-fp-adjustments.summary-for": "Crynodeb diwedd blwyddyn ar gyfer {name}",
   "itsa-fp-adjustments.total": "Cyfanswm",
   "itsa-fp-adjustments.total-or-itemised": "{name}: nodwch naill ai cyfanswm y treuliau neu’r treuliau wedi’u rhestru, nid y ddau",
   "itsa-fp-adjustments.what-you-adjusted": "Beth a addaswyd gennych",
   "itsa-fp-adjustments.year-end-totals": "Eich cyfansymiau diwedd blwyddyn",
+  "itsa-fp-adjustments.your-adjustment": "Eich addasiad",
   "itsa-fp-amend.failure-not-sent": "Nid yw CThEF wedi cael y ffigurau diwygiedig.",
   "itsa-fp-amend.load-hint": "Llwythwch y cyfnod y mae CThEF yn ei gadw ar gyfer ID y cyflwyniad hwn, yna newidiwch y ffigurau isod.",
   "itsa-fp-amend.load-hint-cumulative":
@@ -4430,6 +4436,7 @@ window.WELSH_TEXT = {
   "itsa.fp-add-country-figures": "Ychwanegwch wlad a nodwch ei ffigurau",
   "itsa.fp-choose-country": "Dewiswch y wlad neu’r diriogaeth",
   "itsa.fp-country": "Gwlad neu diriogaeth",
+  "itsa.fp-country-n": "Gwlad {n}",
   "itsa.fp-country-n-choose": "Gwlad {n}: dewiswch y wlad neu’r diriogaeth",
   "itsa.fp-fhl-period-hint":
     "Daeth llety gwyliau wedi’i ddodrefnu i ben ar 5 Ebrill 2025. Llenwch hwn ar gyfer cyfnod cyn hynny yn unig, gyda phob llety o’r fath yn yr AEE wedi’i adio at ei gilydd.",
@@ -4453,7 +4460,6 @@ window.WELSH_TEXT = {
   "itsa.furnished-holiday-letting": "Llety gwyliau wedi’i ddodrefnu",
   "itsa.income": "Incwm",
   "itsa.income-tax-calculation": "Cyfrifiad Treth Incwm",
-  "itsa.itemised-or-total": "Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.",
   "itsa.kind-phrase-business": "busnes",
   "itsa.kind-phrase-foreign-property": "eiddo tramor",
   "itsa.kind-phrase-self-employment": "hunangyflogaeth",
@@ -5708,7 +5714,7 @@ window.WELSH_TEXT = {
   "widget.vrn-nine-numbers": "Mae’n rhaid i’r rhif cofrestru TAW fod yn 9 rhif",
   "widget.working": "Wrthi’n gweithio",
   "widget.write-to-support": "Ysgrifennwch at y tîm cymorth",
-  "widget.yes": "Iawn",
+  "widget.yes": "Ie",
 };
 
 window.WELSH_COPIES = [
