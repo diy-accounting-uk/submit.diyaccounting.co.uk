@@ -78,7 +78,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 |---|---|---|---|
 | frame | ACW7, ACW1, ACW2 | Opus | `public/autosave.js`, `cloud.js`, `shell.js`, `mode.js`, `frame.js`, `embedded.css`, `diya-gl.css`, `ltd.css`, `se.css`, `taxi.css`, `taxi-views.css`, `public/products/taxi-takings.js` |
 
-State: building since 2026-12-24 (dynamo). dynamo carries W2's batch in the same chain.
+State: landed 2026-12-24 (7c25c7af9). Its browser gate passed in four shards; kelp runs the other tiers.
 
 **W2**
 
@@ -86,7 +86,7 @@ State: building since 2026-12-24 (dynamo). dynamo carries W2's batch in the same
 |---|---|---|---|
 | buttons | ACW3, then ACW11's app part | Opus | `public/submit-handoff.js`, `cloud-config.js`, `shell.js`, `cloud.js`, `frame.js`, `diya-gl.css`, `public/products/*.js` |
 
-State: pending.
+State: ACW3 landed (956a4992e); ACW11's app part building (dynamo).
 
 **W3 (look wave)**
 
@@ -108,7 +108,7 @@ State: pending.
 | ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
-State: building since 2026-12-24: tools cyclone, edge dusk, billing garnet, ct-wait harbour, list anvil; kestrel integrates. cyclone carries W2's `counts` after `tools`.
+State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. kestrel runs the rolling gate on that head.
 
 **W2**
 
@@ -118,7 +118,7 @@ State: building since 2026-12-24: tools cyclone, edge dusk, billing garnet, ct-w
 | forms | ACW4, with the file that the pages ask | Opus | `widgets/handoff-arrival.js`, `widgets/books-import.js`, the accounts and Company Tax Return pages of `companies-house/`, `lib/book-store.js`, `lib/company-books.js`, `bundles.page.js`, the new file and its builder, `EdgeStack.java`, `EdgeStackTest.java`, `PublishStack.java` |
 | places | ACW8 | Opus | `accounting.page.js`, `accounting/index.html`, `css/accounting.css`, `lib/book-places.js`, `lib/account-save.js` (both new) |
 
-Each batch starts when the W1 batches whose files it takes have landed, and not when the whole wave has: `places` after `list`; `counts` after `tools`; `forms` after `edge`, `billing`, `ct-wait` and `list`. State: pending.
+Each batch starts when the W1 batches whose files it takes have landed, and not when the whole wave has: `places` after `list`; `counts` after `tools`; `forms` after `edge`, `billing`, `ct-wait` and `list`. State: `counts` and `places` landed; `forms` building (indigo): the public file and the accounts forms have landed.
 
 **W3**
 
@@ -126,7 +126,7 @@ Each batch starts when the W1 batches whose files it takes have landed, and not 
 |---|---|---|---|
 | offer | ACW10 | Opus | `widgets/save-to-account-dialog.js` (new), `bundles.page.js`, `lib/next-form.js`, `submit.catalogue.toml`, `widgets/signed-out-panel.js`, `accounting.page.js` |
 
-It starts after `places` and `forms`. State: pending.
+It starts after `places` and the accounts half of `forms`. State: building since 2026-12-24 03:25Z (garnet).
 
 **W4**
 
