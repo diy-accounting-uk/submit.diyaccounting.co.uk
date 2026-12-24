@@ -11,10 +11,16 @@
 // account first: a book that the account refuses to delete stays in the browser too. A file is read here,
 // in the browser, and opens as a new book of Submit's store. Each row has one tag that says where its book
 // is (lib/book-places.js), and a book that the account does not hold is saved to it from here (lib/account-save.js).
+// Without Resident Pro a save opens the dialog that offers it (widgets/save-to-account-dialog.js), and after the
+// purchase this page saves the books that were asked for (lib/save-after-purchase.js).
 
 import { BOOK_PRODUCTS, deleteBook, listBooks, newBookId, readBookFile, saveBook } from "./lib/book-store.js";
 import { ACCOUNT_BOOK_LIMIT, bookOfZip, isAccountBookId, saveToAccount } from "./lib/account-save.js";
 import { isUnsaved, placeOf } from "./lib/book-places.js";
+import { bundleChangeNotes } from "./lib/bundle-change-notes.js";
+import { booksToSave, forgetBooksToSave, noteBooksToSave, notePayment } from "./lib/save-after-purchase.js";
+import { openSaveToAccountDialog } from "./widgets/save-to-account-dialog.js";
+import { fetchCatalogText, parseCatalogueText } from "./lib/services/catalog-service.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 import { normaliseCompanyNumber } from "./lib/services/companies-house-service.js";
 
@@ -26,6 +32,10 @@ const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 const URGENT_MS = 7 * DAY_MS;
+const RESIDENT_PRO = "resident-pro";
+const LOOK_OFTEN_FOR_MS = 2 * MINUTE_MS;
+const LOOK_OFTEN_MS = 3 * SECOND_MS;
+const LOOK_SELDOM_MS = 30 * SECOND_MS;
 const SPREADSHEET_KINDS = new Set(["workbook", "package-zip", "package-set"]);
 
 // page-chrome.js gives the text in the reader's language; without it the English stands.
@@ -103,11 +113,22 @@ export function rowsOf({ account, submitStore, diyaGl }) {
   }));
 }
 
+// A subscription that waits for a payment is not active, and its paid time can still be running: it has no end date to show.
+function residentProOf(entitlement) {
+  const { reason, expiry } = entitlement ?? {};
+  const hasEnded = reason === "expired";
+  return {
+    needsResidentPro: Boolean(entitlement?.refusal),
+    hasEnded,
+    endedOn: hasEnded && expiry && Date.parse(expiry) <= Date.now() ? expiry : null,
+  };
+}
+
 async function accountBooks() {
   const response = await fetchWithIdToken("/api/v1/diya-gl");
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { entitlement, books } = await response.json();
-  return { needsResidentPro: Boolean(entitlement?.refusal), copies: books.map(accountCopy) };
+  return { ...residentProOf(entitlement), copies: books.map(accountCopy) };
 }
 
 async function submitStoreBooks() {
@@ -376,7 +397,17 @@ function placesCell(row) {
   tag.className = "accounting-tag";
   tag.dataset.tag = row.account?.keptUntil && row.tag !== "differ" ? "dated" : row.tag;
   tag.textContent = tagText(row);
-  return [tag, detailLine(lineText(row)), ...(row.account?.keptUntil ? [countdown(row.account.keptUntil)] : [])];
+  const ownPage = isSavedOnOwnPage(row)
+    ? [
+        detailLine(
+          siteText(
+            "accounting.line-own-page",
+            "This list cannot save it to your account. Choose Open, then Save to my account on the page that opens.",
+          ),
+        ),
+      ]
+    : [];
+  return [tag, detailLine(lineText(row)), ...ownPage, ...(row.account?.keptUntil ? [countdown(row.account.keptUntil)] : [])];
 }
 
 function actionLink(row, text, parameters) {
@@ -389,15 +420,7 @@ function actionLink(row, text, parameters) {
 
 const saveText = () => siteText("accounting.save", "Save to my account");
 
-// Without Resident Pro the account takes no book, so the save leads to the page that sells it.
 function saveAction(row) {
-  if (needsResidentPro) {
-    const link = document.createElement("a");
-    link.className = "secondary-button";
-    link.href = window.siteLanguage?.chrome?.() === "cy" ? "/cy/bundles.html" : "/bundles.html";
-    link.textContent = saveText();
-    return link;
-  }
   const button = document.createElement("button");
   button.type = "button";
   button.className = "secondary-button";
@@ -406,7 +429,8 @@ function saveAction(row) {
   if (isSaving) button.setAttribute("aria-busy", "true");
   button.setAttribute("aria-disabled", String(isSaving));
   button.addEventListener("click", () => {
-    if (!saving.has(row.bookId)) saveRow(row);
+    if (needsResidentPro) offerResidentPro([row]);
+    else if (!saving.has(row.bookId)) saveRow(row);
   });
   return button;
 }
@@ -428,7 +452,7 @@ function actionsCell(row) {
   const actions = [
     // The DIYA-GL page asks which of two copies to open.
     opens && actionLink(row, open, { open: bookId }),
-    isSavable(row) && saveAction(row),
+    isSavable(row) && !isAwaitingPayment && saveAction(row),
     opens &&
       row.account?.keptUntil &&
       actionLink(row, siteText("accounting.download-copy", "Download a copy"), { open: bookId, download: "book" }),
@@ -465,6 +489,10 @@ function rowElement(row) {
 // Then the DIYA-GL pages' own store.
 const places = { account: undefined, submitStore: undefined, diyaGl: undefined };
 let needsResidentPro = false;
+let hasEnded = false;
+let endedOn = null;
+// Paid for Resident Pro, and the account does not say so yet: nothing here offers it a second time.
+let isAwaitingPayment = false;
 let pagesStore = null;
 // By book id: the account's copy read to compare it ({ etag, fingerprint }, no fingerprint when it could not be read).
 const compared = new Map();
@@ -497,8 +525,12 @@ function taggedRows() {
   });
 }
 
-const isSavable = (row) =>
-  isUnsaved(row.tag) && BOOK_PRODUCTS.includes(row.product) && isAccountBookId(row.bookId) && Boolean(row.browser.content);
+const isWithoutAccount = (row) => isUnsaved(row.tag) && BOOK_PRODUCTS.includes(row.product) && Boolean(row.browser.content);
+
+const isSavable = (row) => isWithoutAccount(row) && isAccountBookId(row.bookId);
+
+// The account refuses the id of an old book. The DIYA-GL page saves such a book under an id of the account's own.
+const isSavedOnOwnPage = (row) => isWithoutAccount(row) && !isAccountBookId(row.bookId);
 
 const loadBundle = () => import("./lib/books-bundle.js");
 
@@ -551,7 +583,7 @@ function drawBooks() {
   byId("booksTable").hidden = rows.length === 0;
   byId("noBooks").hidden = rows.length > 0 || !places.account || !isBrowserRead();
   drawSaveBox(rows);
-  byId("residentProLine").hidden = !needsResidentPro || !byId("saveBox").hidden;
+  byId("residentProLine").hidden = !needsResidentPro || isAwaitingPayment || !byId("saveBox").hidden;
   byId("accountKeepsNote").hidden = !rows.some(({ account }) => account && !account.keptUntil);
   byId("browserCopyNote").hidden = !rows.some(({ tag }) => tag === "browser");
   runCountdowns();
@@ -582,23 +614,93 @@ function allSavedText(count) {
   return siteText("accounting.all-saved", "All {count} DIYA-GL books are in your account.", { count });
 }
 
+// What Resident Pro costs, from the catalogue: { year, month }, or null when it was not read.
+let prices = null;
+let catalogue = null;
+
+async function readPrices() {
+  try {
+    catalogue = parseCatalogueText(await fetchCatalogText());
+    const amountOf = (interval) =>
+      catalogue.bundles.find(({ id }) => id === RESIDENT_PRO).prices.find((price) => price.interval === interval).amount;
+    prices = { year: window.formatGbp(amountOf("year") / 100), month: window.formatGbp(amountOf("month") / 100) };
+  } catch (error) {
+    console.error("Accounting: the price of Resident Pro was not read:", error);
+  }
+}
+
+const priceText = () => siteText("accounting.price", "{year} a year or {month} a month", prices);
+
+function offerText(count) {
+  if (hasEnded) return prices ? siteText("accounting.box-price", "Resident Pro is {price}.", { price: priceText() }) : "";
+  if (count === 1)
+    return prices
+      ? siteText("accounting.box-offer-one", "Resident Pro saves it to your account, for {price}.", { price: priceText() })
+      : siteText("accounting.box-offer-one-unpriced", "Resident Pro saves it to your account.");
+  return prices
+    ? siteText("accounting.box-offer", "Resident Pro saves them to your account, for {price}.", { price: priceText() })
+    : siteText("accounting.box-offer-unpriced", "Resident Pro saves them to your account.");
+}
+
+function endedText(rows) {
+  const dated = rows.filter(({ account }) => account?.keptUntil);
+  const dates = new Set(dated.map(({ account }) => dateText(account.keptUntil)));
+  const [date] = dates;
+  const here = siteText("accounting.ended-changes", "Changes you make now are saved in this browser only.");
+  if (dated.length === 0) return here;
+  const kept =
+    dated.length === 1
+      ? siteText(
+          "accounting.ended-one",
+          "Your account keeps {name} until {date}, then deletes it. Renew Resident Pro to keep it, or download a copy before that date.",
+          { name: bookName(dated[0]), date },
+        )
+      : dates.size === 1
+        ? siteText(
+            "accounting.ended-all",
+            "Your account keeps {count} DIYA-GL books until {date}, then deletes them. Renew Resident Pro to keep them, or download a copy of each before that date.",
+            { count: dated.length, date },
+          )
+        : siteText(
+            "accounting.ended-dates",
+            "Your account keeps {count} DIYA-GL books, each until its date below, then deletes them. Renew Resident Pro to keep them, or download a copy of each before its date.",
+            { count: dated.length },
+          );
+  return `${kept} ${here}`;
+}
+
+const renewText = () => siteText("accounting.renew", "Renew Resident Pro");
+
+function drawEndedBox(rows) {
+  byId("saveBoxHeading").textContent = endedOn
+    ? siteText("accounting.ended-heading", "Resident Pro ended on {date}", { date: dateText(endedOn) })
+    : siteText("accounting.ended-heading-undated", "Resident Pro is not active");
+  byId("saveBoxText").textContent = endedText(rows);
+  byId("saveBoxButton").textContent = renewText();
+}
+
 function drawSaveBox(rows) {
   const isKnown = accountState() === "read" && isBrowserRead() && !rows.some(({ tag }) => tag === "compare");
   const isAllSaved = rows.length > 0 && rows.every(({ tag, account }) => ["account", "newer-account"].includes(tag) && !account.keptUntil);
   byId("allSaved").hidden = !isKnown || !isAllSaved;
   byId("allSaved").textContent = allSavedText(rows.length);
 
-  const browserOnly = rows.filter(({ tag }) => tag === "browser");
-  const unsaved = needsResidentPro ? browserOnly : rows.filter(isSavable);
-  byId("saveBox").hidden = accountState() !== "read" || unsaved.length === 0;
-  if (byId("saveBox").hidden) return;
-  byId("saveBoxOffer").hidden = !needsResidentPro;
-  byId("saveBoxLink").hidden = !needsResidentPro;
-  byId("saveBoxButton").hidden = needsResidentPro;
-  const button = needsResidentPro ? byId("saveBoxLink") : byId("saveBoxButton");
-  button.textContent = saveAllText(unsaved.length);
+  const unsaved = rows.filter(isSavable);
+  const showsEnd = needsResidentPro && hasEnded && rows.length > 0;
+  const box = byId("saveBox");
+  box.hidden = accountState() !== "read" || isAwaitingPayment || (unsaved.length === 0 && !showsEnd);
+  if (box.hidden) return;
+  box.classList.toggle("accounting-save-box--ended", showsEnd);
+  const offer = needsResidentPro ? offerText(unsaved.length) : "";
+  byId("saveBoxOffer").textContent = offer;
+  byId("saveBoxOffer").hidden = !offer;
+  if (showsEnd) {
+    drawEndedBox(rows);
+    return;
+  }
+  byId("saveBoxButton").textContent = saveAllText(unsaved.length);
   if (needsResidentPro) {
-    setWords(byId("saveBoxHeading"), browserOnlyTitle(browserOnly.length, rows.length));
+    setWords(byId("saveBoxHeading"), browserOnlyTitle(unsaved.length, rows.length));
     byId("saveBoxText").textContent = siteText(
       "accounting.box-browser-text",
       "To keep a copy of one, open it and choose File, then Download a copy.",
@@ -616,13 +718,52 @@ function drawSaveBox(rows) {
   });
 }
 
+// The bundles that the person holds, for the dialog's words on a change of subscription. Without them the
+// Bundles page's card still says it before the payment.
+async function heldBundles() {
+  try {
+    const response = await fetchWithIdToken("/api/v1/bundle");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()).bundles ?? [];
+  } catch (error) {
+    console.error("Accounting: the bundles held were not read:", error);
+    return [];
+  }
+}
+
+function goToBuy(bookIds) {
+  noteBooksToSave(bookIds);
+  const bundles = window.siteLanguage?.chrome?.() === "cy" ? "/cy/bundles.html" : "/bundles.html";
+  window.location.assign(`${bundles}?${new URLSearchParams({ next: window.location.pathname })}`);
+}
+
+let isOfferOpening = false;
+
+async function offerResidentPro(rows) {
+  if (isOfferOpening) return;
+  isOfferOpening = true;
+  sayOutcome("", "");
+  const bundles = await heldBundles();
+  isOfferOpening = false;
+  openSaveToAccountDialog({
+    books: rows.map((row) => ({
+      name: bookName(row),
+      downloadHref: accountingHref(row.product, { open: row.bookId, download: "book" }),
+    })),
+    prices,
+    changeNotes: catalogue ? bundleChangeNotes({ catalogue, bundles, bundleId: RESIDENT_PRO, dateText }) : [],
+    hasEnded,
+    onBuy: () => goToBuy(rows.map(({ bookId }) => bookId)),
+  });
+}
+
 async function readAccount() {
   const account = await accountBooks().catch((error) => {
     console.error("Accounting: DIYA-GL books not read:", error);
     return null;
   });
   places.account = account?.copies ?? null;
-  if (account) needsResidentPro = account.needsResidentPro;
+  if (account) ({ needsResidentPro, hasEnded, endedOn } = account);
   byId("accountUnread").hidden = Boolean(places.account);
 }
 
@@ -650,7 +791,7 @@ async function readBrowser() {
 async function showBooks() {
   byId("booksStatus").textContent = siteText("accounting.loading", "Finding your DIYA-GL books…");
   drawBrowserNote();
-  const account = readAccount();
+  const account = Promise.all([readAccount(), readPrices()]);
   // This browser's books show at once; the account's come when it answers.
   await readBrowser();
   drawBooks();
@@ -659,6 +800,142 @@ async function showBooks() {
   await compareCopies();
   drawBooks();
   byId("booksStatus").textContent = "";
+  await finishPurchase();
+}
+
+function showPurchase({ heading, text, open, canRetry = false }) {
+  byId("purchaseBox").hidden = false;
+  setWords(byId("purchaseHeading"), heading);
+  byId("purchaseText").textContent = text;
+  byId("purchaseOpen").hidden = !open;
+  if (open) {
+    byId("purchaseOpen").href = accountingHref(open.product, { open: open.bookId });
+    byId("purchaseOpen").textContent = siteText("accounting.open-name", "Open {name}", { name: bookName(open) });
+  }
+  byId("purchaseRetry").hidden = !canRetry;
+}
+
+function showPaymentPending(rows) {
+  const names = listText(rows.map(bookName));
+  const text =
+    rows.length === 0
+      ? siteText("accounting.paid-pending-none", "Your account keeps your DIYA-GL books when Resident Pro is active.")
+      : rows.length === 1
+        ? siteText(
+            "accounting.paid-pending-one",
+            "This page saves {names} to your account when Resident Pro is active. Until then it stays in this browser.",
+            { names },
+          )
+        : siteText(
+            "accounting.paid-pending",
+            "This page saves {names} to your account when Resident Pro is active. Until then they stay in this browser.",
+            { names },
+          );
+  showPurchase({ heading: siteText("accounting.paid-heading", "Your payment is going through"), text });
+}
+
+function showPurchaseSaved(rows) {
+  if (rows.length === 0) {
+    showPurchase({
+      heading: siteText("accounting.active-heading", "Resident Pro is active"),
+      text: siteText("accounting.active-text", "Your account keeps a DIYA-GL book until you delete it."),
+    });
+    return;
+  }
+  const isOne = rows.length === 1;
+  showPurchase({
+    heading: isOne
+      ? siteText("accounting.saved-one", "{name} is in your account", { name: bookName(rows[0]) })
+      : siteText("accounting.saved-count", "{count} DIYA-GL books are now in your account", { count: rows.length }),
+    text: isOne
+      ? siteText(
+          "accounting.active-saved-one",
+          "Resident Pro is active. From now on, a change you make to this DIYA-GL book is saved to your account.",
+        )
+      : siteText(
+          "accounting.active-saved",
+          "Resident Pro is active. From now on, a change you make to these DIYA-GL books is saved to your account.",
+        ),
+    open: isOne ? rows[0] : null,
+  });
+}
+
+function showPurchaseNotSaved(failures) {
+  const isUnreached = failures.every(({ row, problem }) => problem === notSavedText(bookName(row)));
+  const isOne = failures.length === 1;
+  const unreached = isOne
+    ? siteText(
+        "accounting.active-not-saved-one",
+        "Resident Pro is active, but your account could not be reached. The DIYA-GL book is still in this browser.",
+      )
+    : siteText(
+        "accounting.active-not-saved",
+        "Resident Pro is active, but your account could not be reached. The DIYA-GL books are still in this browser.",
+      );
+  showPurchase({
+    heading: isOne
+      ? siteText("accounting.not-yet-one", "{name} is not in your account yet", { name: bookName(failures[0].row) })
+      : siteText("accounting.not-yet", "{count} DIYA-GL books are not in your account yet", { count: failures.length }),
+    text: isUnreached ? unreached : failures.map(({ problem }) => problem).join(" "),
+    canRetry: true,
+  });
+}
+
+// The books that the person asked to save before they went to buy Resident Pro. With no purchase the list is as it was.
+async function finishPurchase() {
+  const asked = booksToSave();
+  if (!asked) return;
+  const rows = taggedRows().filter(({ bookId }) => asked.bookIds.includes(bookId));
+  if (needsResidentPro || !places.account) {
+    if (asked.isPaid) {
+      showPaymentPending(rows.filter(isSavable));
+      watchForResidentPro(Date.now());
+    }
+    return;
+  }
+  const { failures } = await saveInTurn(rows.filter(isSavable));
+  // A book that the account did not take for a reason of its own is not tried again by the next visit.
+  if (failures.every(({ row, problem }) => problem !== notSavedText(bookName(row)))) forgetBooksToSave();
+  if (failures.length > 0) showPurchaseNotSaved(failures);
+  else showPurchaseSaved(rows);
+}
+
+async function hasResidentPro() {
+  try {
+    const response = await fetchWithIdToken("/api/v1/diya-gl?only=entitlement");
+    return response.ok && !residentProOf((await response.json()).entitlement).needsResidentPro;
+  } catch (error) {
+    console.error("Accounting: could not look for Resident Pro:", error);
+    return false;
+  }
+}
+
+// Stripe tells the account of a payment within seconds as a rule, and tries again later when it is not taken.
+function watchForResidentPro(since) {
+  setTimeout(
+    async () => {
+      if (document.hidden || !(await hasResidentPro())) {
+        watchForResidentPro(since);
+        return;
+      }
+      isAwaitingPayment = false;
+      await readAccount();
+      await compareCopies();
+      drawBooks();
+      if (booksToSave()) await finishPurchase();
+      else showPurchaseSaved([]);
+    },
+    Date.now() - since < LOOK_OFTEN_FOR_MS ? LOOK_OFTEN_MS : LOOK_SELDOM_MS,
+  );
+}
+
+// The Bundles page sends a person who paid back here. The answer leaves the address, and the note keeps it.
+function takePaymentFromAddress() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("checkout") === "success") notePayment();
+  url.searchParams.delete("checkout");
+  window.history.replaceState(null, "", url);
+  isAwaitingPayment = booksToSave()?.isPaid === true;
 }
 
 const notSavedText = (name) =>
@@ -715,6 +992,23 @@ function sayOutcome(message, problem) {
   showProblem(byId("booksProblem"), problem);
 }
 
+/**
+ * Saves the rows one after the other, so that each answer is the account's latest.
+ * @returns {Promise<{savedCount: number, failures: Array<{row: object, problem: string}>}>}
+ */
+async function saveInTurn(rows) {
+  rows.forEach(({ bookId }) => saving.add(bookId));
+  drawBooks();
+  const failures = [];
+  for (const row of rows) {
+    const problem = await saveOne(row);
+    saving.delete(row.bookId);
+    if (problem) failures.push({ row, problem });
+    drawBooks();
+  }
+  return { savedCount: rows.length - failures.length, failures };
+}
+
 async function saveRow(row) {
   sayOutcome("", "");
   saving.add(row.bookId);
@@ -763,6 +1057,11 @@ function saveChoice(row, index) {
 function askToSaveAll() {
   const rows = taggedRows();
   const unsaved = rows.filter(isSavable);
+  if (needsResidentPro) {
+    if (hasEnded) goToBuy(unsaved.map(({ bookId }) => bookId));
+    else offerResidentPro(unsaved);
+    return;
+  }
   if (unsaved.length === 1) {
     saveRow(unsaved[0]);
     return;
@@ -809,29 +1108,23 @@ async function saveChosen() {
   const rows = taggedRows().filter(({ bookId }) => chosen.has(bookId));
   byId("saveAllDialog").close();
   sayOutcome("", "");
-  rows.forEach(({ bookId }) => saving.add(bookId));
-  drawBooks();
-  const problems = [];
-  let savedCount = 0;
-  // One after the other, so that each answer is the account's latest.
-  for (const row of rows) {
-    const problem = await saveOne(row);
-    saving.delete(row.bookId);
-    if (problem) problems.push(problem);
-    else savedCount += 1;
-    drawBooks();
-  }
+  const { savedCount, failures } = await saveInTurn(rows);
   if (!document.activeElement || document.activeElement === document.body)
     rowOnPage(rows[0].bookId)?.querySelector(".accounting-actions a, .accounting-actions button")?.focus();
   const message =
     savedCount === 1
       ? siteText("accounting.saved-count-one", "1 DIYA-GL book is now in your account")
       : siteText("accounting.saved-count", "{count} DIYA-GL books are now in your account", { count: savedCount });
-  sayOutcome(savedCount > 0 ? message : "", problems.join(" "));
+  sayOutcome(savedCount > 0 ? message : "", failures.map(({ problem }) => problem).join(" "));
 }
 
 function prepareSave() {
   byId("saveBoxButton").addEventListener("click", askToSaveAll);
+  byId("purchaseRetry").addEventListener("click", async () => {
+    byId("purchaseRetry").disabled = true;
+    await finishPurchase();
+    byId("purchaseRetry").disabled = false;
+  });
   byId("saveAllBooks").addEventListener("change", drawSaveAllButton);
   byId("saveAllConfirm").addEventListener("click", saveChosen);
   byId("saveAllCancel").addEventListener("click", () => byId("saveAllDialog").close());
@@ -1158,10 +1451,32 @@ function signedIn() {
   }
 }
 
-if (typeof document !== "undefined" && byId("booksTable") && signedIn()) {
-  prepareNewBook();
-  prepareFile();
-  prepareDelete();
-  prepareSave();
-  showBooks();
+// Signed out, the page tells how many books this browser holds, and names none: another person can be reading.
+async function countBooksForVisitor() {
+  const stores = await Promise.allSettled([listBooks(), diyaGlStore().then((store) => store.listBooks())]);
+  const count = new Set(stores.flatMap(({ value }) => value ?? []).map(({ bookId }) => bookId)).size;
+  if (count === 0) return;
+  window.signedOutPanel.say(
+    count === 1
+      ? siteText(
+          "accounting.signed-out-one",
+          "This browser holds 1 DIYA-GL book. Sign in to open it, download it or save it to your account.",
+        )
+      : siteText(
+          "accounting.signed-out-count",
+          "This browser holds {count} DIYA-GL books. Sign in to open them, download them or save them to your account.",
+          { count },
+        ),
+  );
+}
+
+if (typeof document !== "undefined" && byId("booksTable")) {
+  if (signedIn()) {
+    takePaymentFromAddress();
+    prepareNewBook();
+    prepareFile();
+    prepareDelete();
+    prepareSave();
+    showBooks();
+  } else countBooksForVisitor();
 }

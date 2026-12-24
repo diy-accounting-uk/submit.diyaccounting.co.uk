@@ -5,20 +5,29 @@
 // The form that sent the reader to the Bundles page or the pass page, named by ?next=. Both pages take
 // the same addresses and use one test of whether a bundle opens the form. The address is untrusted: a
 // link from any site can carry it, so only the path of a page that the catalogue lists is taken, with
-// no query and no hash, which could replace the reader's own draft with the link's values.
+// no query and no hash, which could replace the reader's own draft with the link's values. The list of
+// DIYA-GL books is taken too: it sends the reader here when a save needs a bundle.
 
 import { includedBundleIds } from "./services/catalogue-aggregates.js";
 
 // The Bundles page and the pass page themselves are no form to go on to.
 const BUNDLE_ACTIVITY_ID = "bundle";
+const BOOK_LIST_PAGE = "accounting/index.html";
+const BOOK_LIST_ACTIVITY_ID = "diya-gl-storage";
 
 function pageOf(path) {
-  return typeof path === "string" ? (/^\/(?:cy\/)?([a-z].*\.html)$/i.exec(path)?.[1] ?? "") : "";
+  if (typeof path !== "string") return "";
+  if (/^\/(?:cy\/)?accounting\/$/.test(path)) return BOOK_LIST_PAGE;
+  return /^\/(?:cy\/)?([a-z].*\.html)$/i.exec(path)?.[1] ?? "";
 }
+
+/** Whether a path is the list of the person's DIYA-GL books. */
+export const isBookList = (path) => pageOf(path) === BOOK_LIST_PAGE;
 
 function activitiesOf(catalogue, path) {
   const page = pageOf(path);
   if (!page) return [];
+  if (page === BOOK_LIST_PAGE) return (catalogue?.activities || []).filter(({ id }) => id === BOOK_LIST_ACTIVITY_ID);
   return (catalogue?.activities || []).filter((activity) => activity.id !== BUNDLE_ACTIVITY_ID && (activity.paths || []).includes(page));
 }
 

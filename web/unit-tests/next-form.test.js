@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "smol-toml";
-import { bundlesOpenForm, namesOfBundlesThatOpen } from "../public/lib/next-form.js";
+import { bundlesOpenForm, formPathFrom, isBookList, namesOfBundlesThatOpen } from "../public/lib/next-form.js";
 
 const catalogue = parse(fs.readFileSync(path.join(process.cwd(), "web/public/submit.catalogue.toml"), "utf8"));
 const name = (bundle) => bundle.name;
@@ -28,6 +28,24 @@ describe("the bundles that open a form", () => {
     expect(names).not.toContain("Operator");
     expect(names).not.toContain("Resident Guest");
   });
+
+  test.each(["/accounting/", "/accounting/index.html", "/cy/accounting/", "/cy/accounting/index.html"])(
+    "the list of DIYA-GL books at %s: Resident Pro and what includes it",
+    (path) => {
+      expect(isBookList(path)).toBe(true);
+      expect(formPathFrom(path, catalogue)).toBe(path);
+      expect(bundlesOpenForm(catalogue, path, [{ bundleId: "resident-pro" }])).toBe(true);
+      expect(bundlesOpenForm(catalogue, path, [{ bundleId: "resident-vat" }])).toBe(false);
+    },
+  );
+
+  test.each(["//evil.example/accounting/", "https://evil.example/accounting/", "/accounting/se.html", "/accounting/?open=1"])(
+    "%s is not the list",
+    (path) => {
+      expect(isBookList(path)).toBe(false);
+      expect(formPathFrom(path, catalogue)).toBe("");
+    },
+  );
 
   test("a path that the catalogue does not list names none", () => {
     expect(namesOfBundlesThatOpen(catalogue, "/guide.html", name)).toEqual([]);

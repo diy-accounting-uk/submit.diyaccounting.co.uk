@@ -72,12 +72,19 @@
         <p id="browserUnread" class="status-message status-warning" role="alert" hidden>
           Some of the DIYA-GL books kept in this browser could not be read, so a book may be missing here. Reload the page to try again.
         </p>
+        <div role="status">
+          <section id="purchaseBox" class="accounting-save-box" aria-labelledby="purchaseHeading" hidden>
+            <h2 id="purchaseHeading"></h2>
+            <p id="purchaseText"></p>
+            <a id="purchaseOpen" class="btn" hidden></a>
+            <button type="button" id="purchaseRetry" class="btn" hidden>Try again</button>
+          </section>
+        </div>
         <p id="allSaved" class="accounting-all-saved" hidden></p>
         <section id="saveBox" class="accounting-save-box" aria-labelledby="saveBoxHeading" hidden>
           <h2 id="saveBoxHeading"></h2>
           <p id="saveBoxText"></p>
-          <p id="saveBoxOffer">Resident Pro saves them to your account, for £39.99 a year or £3.99 a month.</p>
-          <a id="saveBoxLink" class="btn" href="../bundles.html"></a>
+          <p id="saveBoxOffer"></p>
           <button type="button" id="saveBoxButton" class="btn"></button>
         </section>
         <table id="booksTable" class="results-table accounting-books" hidden>
@@ -211,6 +218,7 @@
     <script src="../lib/request-cache.js"></script>
     <script src="../lib/toml-parser.js"></script>
     <script src="../lib/form-errors.js"></script>
+    <script src="../lib/money-format.js"></script>
     <script src="../lib/hmrc-display-format.js"></script>
     <script src="../widgets/entitlement-status.js"></script>
     <script src="../widgets/auth-status.js"></script>

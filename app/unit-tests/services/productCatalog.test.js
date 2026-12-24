@@ -407,7 +407,7 @@ describe("productCatalogHelper", () => {
       tokensGranted: 100,
       tokenRefreshInterval: "P1M",
       description:
-        "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.",
+        "Submit VAT returns to HMRC and Accounts to Companies House, save your DIYA-GL books to your account, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.",
     });
     expect(residentPro.listedInEnvironments).toEqual(["local", "test", "simulator", "proxy", "ci", "prod"]);
     expect(getBundlePrices(residentPro)).toEqual([

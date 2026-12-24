@@ -18,6 +18,8 @@ const manageSubscriptionText = () => siteText("bundles.manage-subscription", "Ma
 // opens it. lib/next-form.js checks the path against the catalogue, so nothing uses next before that has loaded.
 const NEXT_FORM_KEY = "bundlesNextForm";
 const nextFromAddress = readNextFromAddress();
+const checkoutAnswer = new URLSearchParams(window.location.search).get("checkout");
+let __purchaseRecorded = Promise.resolve();
 let __nextFormRules = null; // lib/next-form.js, loaded with the catalogue
 let __nextForm = "";
 
@@ -53,12 +55,38 @@ async function initNextForm() {
   if (!__nextForm) return;
   // The pass form sends the reader to the pass page, which reads next too.
   document.getElementById("passEntryForm")?.append(domEl("input", { type: "hidden", name: "next", value: __nextForm }));
+  if (__nextFormRules.isBookList(__nextForm) && checkoutAnswer === "success") {
+    await goBackToBookList();
+    return;
+  }
   await offerNextForm(__fullBundleData.filter((b) => b.allocated));
-  await sayWhatNextFormNeeds();
+  if (__nextFormRules.isBookList(__nextForm)) sayWhatBookListNeeds();
+  else await sayWhatNextFormNeeds();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) lookForNextFormBundle();
   });
   watchForPaidBundle();
+}
+
+// The list of DIYA-GL books waits for the bundle itself, and then saves the books that the person asked it to.
+async function goBackToBookList() {
+  if (!window.__submitReady__) await new Promise((resolve) => document.addEventListener("submit-ready", resolve, { once: true }));
+  await Promise.race([__purchaseRecorded, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  window.location.replace(`${__nextForm}?checkout=success`);
+}
+
+function sayWhatBookListNeeds() {
+  if (nextFormOffered()) return;
+  const text = siteText(
+    "bundles.next-books-needs",
+    "Resident Pro saves DIYA-GL books to your account. After you pay, you go back to your DIYA-GL books, and they are saved.",
+  );
+  const back = domEl("a", { href: __nextForm }, siteText("bundles.next-books-back", "Go back without Resident Pro"));
+  document.getElementById("continueToForm").before(domEl("p", { id: "nextFormNeeds", class: "next-form-needs" }, `${text} `, back));
+  document
+    .querySelector('button[data-subscribe][data-bundle-id="resident-pro"]')
+    ?.closest(".service-item")
+    .scrollIntoView({ block: "center" });
 }
 
 const nextFormOffered = () => document.getElementById("continueToForm")?.hidden === false;
@@ -150,39 +178,7 @@ function watchForPaidBundle() {
   );
 }
 
-// The Welsh of each listed bundle's catalogue description, keyed by the catalogue's English. A
-// description the catalogue has since changed is not in this map and shows as the catalogue writes it.
-const BUNDLE_DESCRIPTIONS = {
-  "Submit VAT returns to HMRC. £9.99/yr / £0.99/mo, cancel anytime.": () =>
-    siteText("bundles.description-resident-vat", "Submit VAT returns to HMRC. £9.99/yr / £0.99/mo, cancel anytime."),
-  "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime.": () =>
-    siteText(
-      "bundles.description-resident-ltd",
-      "File accounts and confirmation statements to Companies House. £9.99/yr / £0.99/mo, cancel anytime.",
-    ),
-  "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.": () =>
-    siteText(
-      "bundles.description-resident-se",
-      "Send Income Tax quarterly updates and the year end to HMRC. £9.99/yr / £0.99/mo, cancel anytime.",
-    ),
-  "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.":
-    () =>
-      siteText(
-        "bundles.description-resident-pro",
-        "Submit VAT returns to HMRC and Accounts to Companies House, and download spreadsheets with no donation step, kept in a list. £39.99/yr / £3.99/mo, cancel anytime.",
-      ),
-  "Manage a practice's clients and file for them, with everything in Resident Pro and no token limit. £199.99/yr / £19.99/mo, cancel anytime.":
-    () =>
-      siteText(
-        "bundles.description-resident-tax-agent",
-        "Manage a practice's clients and file for them, with everything in Resident Pro and no token limit. £199.99/yr / £19.99/mo, cancel anytime.",
-      ),
-};
-
-const bundleDescription = (b, fallback) => {
-  if (!b.description) return fallback;
-  return Object.hasOwn(BUNDLE_DESCRIPTIONS, b.description) ? BUNDLE_DESCRIPTIONS[b.description]() : b.description;
-};
+const bundleDescription = (b, fallback) => __descriptions?.bundleDescription(b) || b.description || fallback;
 
 // The token note in the reader's language: the English sentence the catalogue gives, matched by its shape.
 const tokenSentenceText = (sentence) => {
@@ -258,6 +254,8 @@ let __currentEnv = null; // Current environment name
 let __affiliateApplication = null; // The caller's own affiliate state from GET /api/v1/affiliate/application
 let __viewer = null; // What this person has chosen to see: preview features, operator features, account settings
 let __catalogService = null; // lib/services/catalog-service.js, read once the catalogue loads
+let __descriptions = null; // lib/bundle-description.js, read once the catalogue loads
+let __changeNotes = null; // lib/bundle-change-notes.js, read once the catalogue loads
 let __aggregates = null; // lib/services/catalogue-aggregates.js, read once the catalogue loads
 
 // A bundle whose subscription is cancelled and whose paid time is over: a bundle that includes it can have replaced it.
@@ -513,48 +511,12 @@ const cardEl = (b) => {
     if (!heldId) return null;
     return __catalogueData.bundles.find((cb) => cb.id === heldId)?.name || heldId;
   };
-  // What the person pays for now that this bundle replaces, and what becomes of each: Stripe changes the first
-  // subscription, and any other one ends. Stripe alone knows the figures, and shows them before the payment.
   const replacedBundleNotes = () => {
-    if (!__aggregates || !__catalogueData) return null;
-    const paidForIds = __aggregates
-      .includedBundleIds(__catalogueData, b.id)
-      .filter((id) => __fullBundleData.some((fb) => fb.bundleId === id && fb.allocated && fb.stripeSubscriptionId));
-    if (paidForIds.length === 0) return null;
-    const paidFor = paidForIds.map((id) => __catalogueData.bundles.find((cb) => cb.id === id)?.name || id);
-    const [first, ...others] = paidFor;
-    const changed = __fullBundleData.find((fb) => fb.bundleId === paidForIds[0]);
-    const values = { held: first, name };
-    return domEl(
-      "div",
-      { "class": "bundle-change", "data-bundle-change": b.id },
-      noteEl(
-        "info",
-        siteText(
-          "bundles.change-ends",
-          "{name} includes {held}. When your payment for {name} goes through, {held} ends, and its unused part is credited towards {name}.",
-          values,
-        ),
-      ),
-      ...others.map((held) =>
-        noteEl(
-          "info",
-          siteText("bundles.change-ends-too", "{held} ends too. Its unused part comes off your next payment for {name}.", { held, name }),
-        ),
-      ),
-      changed.cancelAtPeriodEnd && changed.currentPeriodEnd
-        ? noteEl(
-            "info",
-            siteText(
-              "bundles.change-set-to-end",
-              "{held} is set to end on {date}. This change renews your subscription: {name} goes on until you cancel it.",
-              { ...values, date: dateInReaderLanguage(new Date(changed.currentPeriodEnd)) },
-            ),
-          )
-        : null,
-      noteEl("info", siteText("bundles.change-stripe-shows", "Before you pay, Stripe shows you the credit and what you are charged now.")),
-      noteEl("info", siteText("bundles.change-failed", "If the payment does not go through, your bundles stay as they are.")),
-    );
+    if (!__changeNotes || !__catalogueData) return null;
+    const dateText = (date) => dateInReaderLanguage(new Date(date));
+    const notes = __changeNotes.bundleChangeNotes({ catalogue: __catalogueData, bundles: __fullBundleData, bundleId: b.id, dateText });
+    if (notes.length === 0) return null;
+    return domEl("div", { "class": "bundle-change", "data-bundle-change": b.id }, ...notes.map((text) => noteEl("info", text)));
   };
   const heldCard = () => {
     if (hasActiveSubscription()) return manageCard();
@@ -890,6 +852,8 @@ const __catalogueReady = (async function () {
     __catalogService = await import("/lib/services/catalog-service.js");
     __bundleListing = await import("/lib/bundle-listing.js");
     __aggregates = await import("/lib/services/catalogue-aggregates.js");
+    __descriptions = await import("/lib/bundle-description.js");
+    __changeNotes = await import("/lib/bundle-change-notes.js");
     renderCatalogueBundles();
     __catalogueSettled = true;
     renderCurrentBundles();
@@ -1935,7 +1899,7 @@ function initPage() {
 
     // GA4 ecommerce: purchase, once, for this completed Stripe checkout session
     if (sessionId && typeof gtag === "function") {
-      (async () => {
+      __purchaseRecorded = (async () => {
         try {
           const response = await window.fetchWithIdToken(`/api/v1/billing/checkout/${encodeURIComponent(sessionId)}`);
           const body = await response.json().catch(() => ({}));

@@ -769,20 +769,20 @@ hash = "86a8dcc273b0"
 cy = '''Mae eich Bundles a’ch credydau (tokens) yn cael eu cadw gyda’ch cyfrif. Mewngofnodwch i weld beth sydd gennych ac i ychwanegu rhagor. Os oes gennych docyn, rhowch ef isod yn gyntaf.'''
 
 [strings."bundles.description-resident-vat"]
-hash = "ac9cf06867fb"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
+hash = "fce499e342ba"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-ltd"]
-hash = "06969571d87b"
-cy = '''Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
+hash = "4090b85aa6d6"
+cy = '''Ffeilio cyfrifon a datganiadau cadarnhau gyda Thŷ’r Cwmnïau. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-pro"]
-hash = "5fc0464d9b22"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. £39.99 y flwyddyn / £3.99 y mis, canslo unrhyw bryd.'''
+hash = "7a325ede92c3"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a chyfrifon i Dŷ’r Cwmnïau, cadw eich llyfrau DIYA-GL yn eich cyfrif, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.description-resident-tax-agent"]
-hash = "bc839cd690dc"
-cy = '''Rheoli cleientiaid practis a ffeilio ar eu rhan, gyda phopeth yn Resident Pro a dim terfyn ar gredyd. £199.99 y flwyddyn / £19.99 y mis, canslo unrhyw bryd.'''
+hash = "bdab37a2ab66"
+cy = '''Rheoli cleientiaid practis a ffeilio ar eu rhan, gyda phopeth yn Resident Pro a dim terfyn ar gredyd. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
 
 [strings."bundles.tokens-unlimited"]
 hash = "8848fad3f510"
@@ -21498,10 +21498,6 @@ cy = '''Busnesau sy’n ffeilio drostynt eu hunain'''
 hash = "f46bba994906"
 cy = '''£39.99 y flwyddyn, neu £3.99 y mis'''
 
-[strings."terms.submit-vat-returns-to-hmrc-and-4ef911"]
-hash = "4ef911cc872e"
-cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm a chadw a llwytho llyfrau diya-gl. 100 credyd y mis.'''
-
 [strings."terms.resident-tax-agent-ee4318"]
 hash = "ee43181cf79e"
 cy = '''Resident Tax Agent'''
@@ -32710,8 +32706,8 @@ cy = '''Ar gyfer Ffurflen Dreth nad yw Submit yn ei ffeilio, defnyddiwch <a href
 # == Resident SE: the Income Tax bundle on the bundles page, the terms and the privacy notice ==
 
 [strings."bundles.description-resident-se"]
-hash = "531d6aef2aef"
-cy = '''Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. £9.99 y flwyddyn / £0.99 y mis, canslo unrhyw bryd.'''
+hash = "53acd28e9fc4"
+cy = '''Anfon diweddariadau chwarterol Treth Incwm a diwedd y flwyddyn i CThEF. {year} y flwyddyn / {month} y mis, canslo unrhyw bryd.'''
 
 [strings."privacy.income-tax-filing-data-f37902"]
 hash = "f37902320879"
@@ -38119,10 +38115,6 @@ cy = '''Gweld y bwndel sy’n ffeilio hyn'''
 hash = "985ede271c4b"
 cy = '''Nid oes gan eich cyfrif fwndel sy’n ffeilio hyn. Mae’r hyn sydd yn y ffurflen yn aros yma nes i chi ddod yn ôl.'''
 
-[strings."accounting.resident-pro-saves-them-to-your-e2adc2"]
-hash = "e2adc2f5a0bb"
-cy = '''Mae Resident Pro yn eu cadw yn eich cyfrif, am £39.99 y flwyddyn neu £3.99 y mis.'''
-
 [strings."accounting.diya-gl-book-1e9ee2"]
 hash = "1e9ee27dca2c"
 cy = '''Llyfr DIYA-GL'''
@@ -38396,3 +38388,195 @@ cy = '''Gallwch gau’r dudalen hon.'''
 [strings."ch.ct.wait-see-return"]
 hash = "5bfc4b9940b2"
 cy = '''Gweld ble mae’r Ffurflen'''
+
+[strings."accounting.try-again-d8b839"]
+hash = "d8b8392e2c54"
+cy = '''Rhoi cynnig arall arni'''
+
+[strings."terms.submit-vat-returns-to-hmrc-and-5fc96d"]
+hash = "5fc96d041700"
+cy = '''Cyflwyno Ffurflenni TAW i CThEF a Chyfrifon i Dŷ’r Cwmnïau, cadw eich llyfrau DIYA-GL yn eich cyfrif, a lawrlwytho taenlenni heb gam rhoi rhodd, wedi’u cadw mewn rhestr. Popeth yn Resident VAT a Resident Ltd, ynghyd â Hunanasesiad Treth Incwm. 100 credyd y mis.'''
+
+[strings."accounting.line-own-page"]
+hash = "9005ac93b783"
+cy = '''Ni all y rhestr hon ei gadw yn eich cyfrif. Dewiswch “Agor”, yna “Save to my account” ar y dudalen sy’n agor.'''
+
+[strings."accounting.price"]
+hash = "1c455f6e509c"
+cy = '''{year} y flwyddyn neu {month} y mis'''
+
+[strings."accounting.box-price"]
+hash = "705c7034415d"
+cy = '''Pris Resident Pro yw {price}.'''
+
+[strings."accounting.box-offer-one"]
+hash = "db0119383e94"
+cy = '''Mae Resident Pro yn ei gadw yn eich cyfrif, am {price}.'''
+
+[strings."accounting.box-offer-one-unpriced"]
+hash = "e370d613634f"
+cy = '''Mae Resident Pro yn ei gadw yn eich cyfrif.'''
+
+[strings."accounting.box-offer"]
+hash = "48f8e59fda6c"
+cy = '''Mae Resident Pro yn eu cadw yn eich cyfrif, am {price}.'''
+
+[strings."accounting.box-offer-unpriced"]
+hash = "df4d35cd12c1"
+cy = '''Mae Resident Pro yn eu cadw yn eich cyfrif.'''
+
+[strings."accounting.ended-changes"]
+hash = "2b41aed6c29b"
+cy = '''Mae’r newidiadau a wnewch nawr yn cael eu cadw yn y porwr hwn yn unig.'''
+
+[strings."accounting.ended-one"]
+hash = "2e3cbe63dbcd"
+cy = '''Mae’ch cyfrif yn cadw {name} tan {date}, yna’n ei ddileu. Adnewyddwch Resident Pro i’w gadw, neu lawrlwythwch gopi cyn y dyddiad hwnnw.'''
+
+[strings."accounting.ended-all"]
+hash = "8b9b17284d50"
+cy = '''Mae’ch cyfrif yn cadw {count} llyfr DIYA-GL tan {date}, yna’n eu dileu. Adnewyddwch Resident Pro i’w cadw, neu lawrlwythwch gopi o bob un cyn y dyddiad hwnnw.'''
+
+[strings."accounting.ended-dates"]
+hash = "ee4fb7dce91c"
+cy = '''Mae’ch cyfrif yn cadw {count} llyfr DIYA-GL, pob un tan ei ddyddiad isod, yna’n eu dileu. Adnewyddwch Resident Pro i’w cadw, neu lawrlwythwch gopi o bob un cyn ei ddyddiad.'''
+
+[strings."accounting.renew"]
+hash = "425e424bb72b"
+cy = '''Adnewyddu Resident Pro'''
+
+[strings."accounting.ended-heading"]
+hash = "86ad736b22d1"
+cy = '''Daeth Resident Pro i ben ar {date}'''
+
+[strings."accounting.ended-heading-undated"]
+hash = "9b206c2a85ee"
+cy = '''Nid yw Resident Pro yn weithredol'''
+
+[strings."accounting.open-name"]
+hash = "f687d18152a5"
+cy = '''Agor {name}'''
+
+[strings."accounting.paid-pending-none"]
+hash = "0b83d27ca8be"
+cy = '''Mae’ch cyfrif yn cadw’ch llyfrau DIYA-GL pan fydd Resident Pro yn weithredol.'''
+
+[strings."accounting.paid-pending-one"]
+hash = "79fdeacba399"
+cy = '''Mae’r dudalen hon yn cadw {names} yn eich cyfrif pan fydd Resident Pro yn weithredol. Tan hynny mae’n aros yn y porwr hwn.'''
+
+[strings."accounting.paid-pending"]
+hash = "47a4bb2fca7f"
+cy = '''Mae’r dudalen hon yn cadw {names} yn eich cyfrif pan fydd Resident Pro yn weithredol. Tan hynny maent yn aros yn y porwr hwn.'''
+
+[strings."accounting.paid-heading"]
+hash = "04b62c426c9b"
+cy = '''Mae’ch taliad yn mynd drwodd'''
+
+[strings."accounting.active-heading"]
+hash = "6ba1b7b90d48"
+cy = '''Mae Resident Pro yn weithredol'''
+
+[strings."accounting.active-text"]
+hash = "dbe3938bd0a6"
+cy = '''Mae’ch cyfrif yn cadw llyfr DIYA-GL nes i chi ei ddileu.'''
+
+[strings."accounting.active-saved-one"]
+hash = "04da73ef6117"
+cy = '''Mae Resident Pro yn weithredol. O hyn ymlaen, mae newid a wnewch i’r llyfr DIYA-GL hwn yn cael ei gadw yn eich cyfrif.'''
+
+[strings."accounting.active-saved"]
+hash = "a568191e2ec5"
+cy = '''Mae Resident Pro yn weithredol. O hyn ymlaen, mae newid a wnewch i’r llyfrau DIYA-GL hyn yn cael ei gadw yn eich cyfrif.'''
+
+[strings."accounting.active-not-saved-one"]
+hash = "ff7f50d6854b"
+cy = '''Mae Resident Pro yn weithredol, ond nid oedd modd cyrraedd eich cyfrif. Mae’r llyfr DIYA-GL yn dal yn y porwr hwn.'''
+
+[strings."accounting.active-not-saved"]
+hash = "e080db9ee37b"
+cy = '''Mae Resident Pro yn weithredol, ond nid oedd modd cyrraedd eich cyfrif. Mae’r llyfrau DIYA-GL yn dal yn y porwr hwn.'''
+
+[strings."accounting.not-yet-one"]
+hash = "5fafdd486d08"
+cy = '''Nid yw {name} yn eich cyfrif eto'''
+
+[strings."accounting.not-yet"]
+hash = "66e238aaff89"
+cy = '''Nid yw {count} llyfr DIYA-GL yn eich cyfrif eto'''
+
+[strings."accounting.signed-out-one"]
+hash = "c3dc39e1c4de"
+cy = '''Mae’r porwr hwn yn dal 1 llyfr DIYA-GL. Mewngofnodwch i’w agor, ei lawrlwytho neu ei gadw yn eich cyfrif.'''
+
+[strings."accounting.signed-out-count"]
+hash = "698828972fc7"
+cy = '''Mae’r porwr hwn yn dal {count} llyfr DIYA-GL. Mewngofnodwch i’w hagor, eu lawrlwytho neu eu cadw yn eich cyfrif.'''
+
+[strings."bundles.next-books-needs"]
+hash = "e8fcdb25551f"
+cy = '''Mae Resident Pro yn cadw llyfrau DIYA-GL yn eich cyfrif. Ar ôl i chi dalu, ewch yn ôl i’ch llyfrau DIYA-GL, ac maent yn cael eu cadw.'''
+
+[strings."bundles.next-books-back"]
+hash = "debcf943b65b"
+cy = '''Mynd yn ôl heb Resident Pro'''
+
+[strings."accounting.offer-heading-one"]
+hash = "3712f975fa7c"
+cy = '''Cadw {name} yn eich cyfrif'''
+
+[strings."accounting.offer-heading"]
+hash = "7632fe421c11"
+cy = '''Cadw’ch {count} llyfr DIYA-GL yn eich cyfrif'''
+
+[strings."accounting.offer-price"]
+hash = "0a40b97d5b20"
+cy = '''{year} y flwyddyn, neu {month} y mis. Canslo unrhyw bryd.'''
+
+[strings."accounting.offer-price-unread"]
+hash = "4f0d215a80a9"
+cy = '''Mae’r dudalen Bundles yn rhoi’r pris. Canslo unrhyw bryd.'''
+
+[strings."accounting.offer-about"]
+hash = "783d35050e30"
+cy = '''Mae cadw llyfr DIYA-GL yn eich cyfrif yn dod gyda Resident Pro. Yna gallwch ei agor ar unrhyw ddyfais, a mynd yn ôl i fersiwn a gadwyd yn gynharach.'''
+
+[strings."accounting.offer-also"]
+hash = "3df9d5abbed8"
+cy = '''Mae Resident Pro hefyd yn gadael i chi gyflwyno Ffurflenni TAW i CThEF a ffeilio cyfrifon gyda Thŷ’r Cwmnïau.'''
+
+[strings."accounting.offer-get"]
+hash = "7d80afd5e802"
+cy = '''Cael Resident Pro'''
+
+[strings."accounting.offer-not-now"]
+hash = "a0e63d7c7125"
+cy = '''Nid nawr'''
+
+[strings."accounting.offer-after-one"]
+hash = "0303c3e93d08"
+cy = '''Ar ôl i chi dalu, rydym yn dod â chi yn ôl yma ac yn cadw’r llyfr DIYA-GL hwn yn eich cyfrif.'''
+
+[strings."accounting.offer-after"]
+hash = "7042375fca4b"
+cy = '''Ar ôl i chi dalu, rydym yn dod â chi yn ôl yma ac yn cadw’r llyfrau DIYA-GL hyn yn eich cyfrif.'''
+
+[strings."accounting.offer-if-ends"]
+hash = "2a812b9da172"
+cy = '''Os daw Resident Pro i ben, mae’ch cyfrif yn cadw’ch llyfrau DIYA-GL am 35 diwrnod arall. Gallwch eu lawrlwytho yn yr amser hwnnw.'''
+
+[strings."accounting.offer-without"]
+hash = "1edab1c68e38"
+cy = '''Heb Resident Pro'''
+
+[strings."accounting.offer-stays-one"]
+hash = "ec7d309b3988"
+cy = '''Mae’r llyfr DIYA-GL yn aros yn y porwr hwn, a gallwch ddal i weithio ynddo.'''
+
+[strings."accounting.offer-stays"]
+hash = "55b2e6eaa612"
+cy = '''Mae’r llyfrau DIYA-GL yn aros yn y porwr hwn, a gallwch ddal i weithio ynddynt.'''
+
+[strings."accounting.offer-download"]
+hash = "7b5f644a21ad"
+cy = '''I gadw copi, lawrlwythwch ef. Mae “Dechrau o ffeil” ar y dudalen hon yn agor y ffeil a lawrlwythwyd eto.'''

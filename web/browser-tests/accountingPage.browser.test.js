@@ -292,7 +292,8 @@ test.describe("the DIYA-GL books listed", () => {
     });
 
     await expect(row(page, CARPENTER_ID)).toContainText("Kept until 12 Jan 2027");
-    await expect(page.locator("#residentProLine")).toBeVisible();
+    await expect(page.locator("#saveBoxText")).toContainText("Your account keeps Holt Carpentry until 12\u00a0Jan\u00a02027");
+    await expect(page.locator("#residentProLine")).toBeHidden();
   });
 
   test("a book saved with no company and no period still shows and opens", async ({ page }) => {
@@ -529,7 +530,7 @@ test.describe("a delete from the list", () => {
     let answer;
     await page.route(/\/api\/v1\/diya-gl\/[^/]+$/, async (route) => {
       await new Promise((resolve) => (answer = resolve));
-      await route.fulfill({ status: 409, json: { message: EARLY_WARNING, error: { code: "early-delete" } } });
+      await route.fulfill({ status: 409, json: { message: EARLY_WARNING, code: "early-delete" } });
     });
     await askToDelete(page, "Café year two");
     await pressDelete(page);
@@ -948,14 +949,15 @@ test.describe("a save to the account from the list", () => {
     await expect(page.locator("#saveAllLimit")).toHaveText("Your account holds 18 of the 20 DIYA-GL books that it keeps.");
   });
 
-  test("without Resident Pro the box and the row lead to Bundles, with the price", async ({ page }) => {
+  test("without Resident Pro the box gives the price, and its button and the row's open the offer", async ({ page }) => {
     const { puts } = await openAccounting(page, { entitlement: NOT_RESIDENT, diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER] });
 
     await expect(page.locator("#saveBoxHeading")).toHaveText("Your 2 DIYA-GL books are in this browser only");
     await expect(page.locator("#saveBox")).toContainText("for £39.99 a year or £3.99 a month");
-    await expect(page.locator("#saveBoxButton")).toBeHidden();
-    await expect(page.getByRole("link", { name: "Save both to my account" })).toHaveAttribute("href", "../bundles.html");
-    await expect(page.getByRole("link", { name: "Save to my account: Pennine Cycle Repairs" })).toHaveAttribute("href", "/bundles.html");
+    for (const name of ["Save both to my account", "Save to my account: Pennine Cycle Repairs"]) {
+      await page.getByRole("button", { name }).click();
+      await dialog(page).getByRole("button", { name: "Not now" }).click();
+    }
     await expect(page.locator("#residentProLine")).toBeHidden();
     expect(puts).toEqual([]);
   });
@@ -1116,7 +1118,7 @@ test.describe("a new DIYA-GL book", () => {
 });
 
 test.describe("the page's place on the site", () => {
-  test("signed out, the page asks for the sign-in, which returns here, and reads nothing", async ({ page }) => {
+  test("signed out, the page asks for the sign-in, which returns here, and reads nothing of the account", async ({ page }) => {
     const read = [];
     page.on("request", (request) => read.push(new URL(request.url()).pathname));
     await openAccounting(page, { signedIn: false });
@@ -1125,7 +1127,6 @@ test.describe("the page's place on the site", () => {
     await expect(page.locator("#signedOutPanel a")).toHaveAttribute("href", "/auth/login.html?next=%2Faccounting%2F");
     await expect(page.locator("#newBookForm")).toBeHidden();
     expect(read).not.toContain("/api/v1/diya-gl");
-    expect(read).not.toContain("/accounting/autosave.js");
   });
 
   test("the nav link sits between Spreadsheets and MTD calendar, and is the one current link here", async ({ page }) => {
