@@ -139,8 +139,8 @@ async function addCountry(page, prefix, code) {
 }
 
 async function fillEntry(page, prefix, values) {
-  await page.locator(`#${prefix}-moreIncome`).evaluate((node) => (node.open = true));
-  await page.locator(`#${prefix}-moreExpenses`).evaluate((node) => (node.open = true));
+  for (const id of ["moreIncome", "moreExpenses", "residentialCosts"])
+    await page.locator(`#${prefix}-${id}`).evaluate((node) => (node.open = true));
   for (const [id, value] of Object.entries(values)) await page.locator(`#${prefix}-${id}`).fill(value);
 }
 
@@ -208,9 +208,8 @@ test.describe("foreign property quarterly update: countries", () => {
     await fillEntry(page, "fp-1", ITEMISED_FIELDS);
     await page.locator("#fp-1-foreignTaxCreditRelief").check();
     await addCountry(page, "fp-2", "ESP");
-    await page.locator("#fp-2-expenseBasisTotal").check();
     await page.locator("#fp-2-rentAmount").fill("300");
-    await page.locator("#fp-2-consolidatedExpenses").fill("250.25");
+    await page.locator("#fp-2-repairsAndMaintenance").fill("250.25");
     await shoot(page, "period-countries");
     await page.locator("#submitBtn").click();
 
@@ -222,7 +221,7 @@ test.describe("foreign property quarterly update: countries", () => {
       taxYear: "2025-26",
       foreignProperty: [
         { countryCode: "FRA", ...ITEMISED_ENTRY },
-        { countryCode: "ESP", income: { rentIncome: { rentAmount: 300 } }, expenses: { consolidatedExpenses: 250.25 } },
+        { countryCode: "ESP", income: { rentIncome: { rentAmount: 300 } }, expenses: { repairsAndMaintenance: 250.25 } },
       ],
     });
     const result = page.locator("#foreignPropertyPeriodResults");
@@ -356,6 +355,48 @@ test.describe("foreign property quarterly update: countries", () => {
     await page.locator("#submitBtn").click();
     await expect(page.locator(".error-summary")).toContainText("Enter an amount in pounds and pence");
     expect(await sentCalls(page, "put")).toHaveLength(0);
+  });
+
+  test("sends residential finance costs beside one total of the expenses", async ({ page }) => {
+    await openPage(page, "foreignPropertyPeriod.html");
+    await fillIdentity(page, "2025-26");
+    await addCountry(page, "fp-1", "FRA");
+    await page.locator("#fp-1-expenseBasisTotal").check();
+    await page.locator("#fp-1-consolidatedExpenses").fill("800");
+    await expect(page.locator("#fp-1-consolidatedExpenses-money-hint")).toContainText(
+      "Residential property finance costs have their own boxes below.",
+    );
+    await page.locator("#fp-1-residentialCosts summary").click();
+    await page.locator("#fp-1-residentialFinancialCost").fill("120");
+    await page.locator("#fp-1-broughtFwdResidentialFinancialCost").fill("130");
+    await shoot(page, "period-total-and-residential");
+    await page.locator("#submitBtn").click();
+
+    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
+    const { period } = (await sentCalls(page, "put"))[0];
+    expect(period.foreignProperty[0].expenses).toEqual({
+      consolidatedExpenses: 800,
+      residentialFinancialCost: 120,
+      broughtFwdResidentialFinancialCost: 130,
+    });
+  });
+
+  test("refuses a total for one country beside itemised expenses for another, and sends once they agree", async ({ page }) => {
+    await openPage(page, "foreignPropertyPeriod.html", { summary: CUMULATIVE_SUMMARY, synthetic: true });
+    await fillIdentity(page, "2025-26");
+    await page.locator("#loadCurrentTotalBtn").click();
+    await expect(page.locator("#fp-2-expenseBasisTotal")).toBeChecked();
+    await page.locator("#submitBtn").click();
+    const problem = page.locator(".error-summary a", { hasText: "Report expenses the same way for every country" });
+    await expect(problem).toBeVisible();
+    await problem.click();
+    await expect(page.locator("#fp-2-expenseBasisItemised")).toBeFocused();
+    expect(await sentCalls(page, "put")).toHaveLength(0);
+
+    await page.locator("#fp-2-expenseBasisItemised").check();
+    await page.locator("#fp-2-repairsAndMaintenance").fill("800");
+    await page.locator("#submitBtn").click();
+    await expect.poll(async () => (await sentCalls(page, "put")).length).toBe(1);
   });
 
   test("loads the current total into one fieldset for each country", async ({ page }) => {

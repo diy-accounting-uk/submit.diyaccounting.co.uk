@@ -6,7 +6,8 @@
 // shared by the quarterly update and the amend page. The names are HMRC's Property Business
 // (MTD) 6.0 names; each label is led by the figure's SA106 box or column, with a note that links
 // HMRC's notes (foreign-property-register.js). HMRC takes either the itemised expenses or one
-// consolidatedExpenses figure in an entry, never both. Every id carries the entry's prefix, so
+// consolidatedExpenses figure in an entry, never both, and the residential finance costs beside
+// either. Every id carries the entry's prefix, so
 // several entries sit on one page. Needs self-employment-expenses.js (the money field renderer),
 // money-input.js and foreign-property-register.js.
 
@@ -90,6 +91,9 @@
     },
     { id: "travelCosts", key: "travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
     { id: "other", key: "other", label: siteText("itsa.field-other-property-expenses", "Other property expenses") },
+  ];
+
+  const RESIDENTIAL_COST_FIELDS = [
     {
       id: "residentialFinancialCost",
       key: "residentialFinancialCost",
@@ -108,7 +112,13 @@
     label: siteText("itsa.field-total-expenses", "Total expenses"),
   };
 
-  const MONEY_FIELDS = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS, ...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD];
+  const MONEY_FIELDS = [
+    ...INCOME_FIELDS,
+    ...MORE_INCOME_FIELDS,
+    ...ITEMISED_EXPENSE_FIELDS,
+    CONSOLIDATED_FIELD,
+    ...RESIDENTIAL_COST_FIELDS,
+  ];
   const ITEMISED_IDS = ITEMISED_EXPENSE_FIELDS.map((field) => field.id);
 
   const fieldId = (prefix, id) => `${prefix}-${id}`;
@@ -170,8 +180,19 @@
       ),
     ]);
     const total = el("div", { id: fieldId(prefix, "totalExpensesBlock"), hidden: true }, [
-      group(prefix, CONSOLIDATED_FIELD, `${EXAMPLE_HINT} ${siteText("itsa.total-replaces-itemised", "Replaces every itemised expense.")}`),
+      group(
+        prefix,
+        CONSOLIDATED_FIELD,
+        `${EXAMPLE_HINT} ${siteText("itsa.fp-total-replaces-itemised", "Replaces every itemised expense. Residential property finance costs have their own boxes below.")}`,
+      ),
     ]);
+    const residential = section(
+      prefix,
+      "residentialCosts",
+      siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
+      RESIDENTIAL_COST_FIELDS.map((field) => group(prefix, field, EXAMPLE_HINT)),
+      false,
+    );
     container.replaceChildren(
       ...INCOME_FIELDS.map((field) => group(prefix, field, EXAMPLE_HINT)),
       section(
@@ -184,6 +205,7 @@
       basis,
       itemised,
       total,
+      residential,
     );
     basis.addEventListener("change", () => setExpenseBasis(prefix, byId(prefix, "expenseBasisTotal").checked ? "total" : "itemised"));
     setExpenseBasis(prefix, "itemised");
@@ -237,16 +259,23 @@
     const relief = byId(prefix, TAX_CREDIT_RELIEF_FIELD.id);
     if (dated || relief.checked || relief.dataset.loaded === "true") income.foreignTaxCreditRelief = relief.checked;
     const expenses = {};
-    (expenseBasis(prefix) === "total" ? [CONSOLIDATED_FIELD] : ITEMISED_EXPENSE_FIELDS).forEach((field) => {
+    const chosen = expenseBasis(prefix) === "total" ? [CONSOLIDATED_FIELD] : ITEMISED_EXPENSE_FIELDS;
+    [...chosen, ...RESIDENTIAL_COST_FIELDS].forEach((field) => {
       const value = read(field);
       if (value !== null) put(expenses, field, value);
     });
     return { income, expenses };
   }
 
+  // How one entry's expenses are reported: "total", "itemised", or null for an entry with neither.
+  function expenseKind(expenses) {
+    if (expenses.consolidatedExpenses !== undefined) return "total";
+    return ITEMISED_IDS.some((id) => expenses[id] !== undefined) ? "itemised" : null;
+  }
+
   // Opens each section that holds a figure, so a figure set by a load is not hidden.
   function revealFilledSections(prefix) {
-    ["moreIncome", "moreExpenses"].forEach((id) => {
+    ["moreIncome", "moreExpenses", "residentialCosts"].forEach((id) => {
       const details = byId(prefix, id);
       const filled = Array.from(details.querySelectorAll("input[type=text]")).some(
         (input) => isFilled(input.value) && input.value.trim() !== "0",
@@ -264,7 +293,7 @@
       [INCOME_FIELDS, income],
       [MORE_INCOME_FIELDS, income],
       [ITEMISED_EXPENSE_FIELDS, expenses],
-      [[CONSOLIDATED_FIELD], expenses],
+      [[CONSOLIDATED_FIELD, ...RESIDENTIAL_COST_FIELDS], expenses],
     ].forEach(([fields, values]) => {
       fields.forEach((field) => {
         const value = sourceOf(field, values);
@@ -281,8 +310,8 @@
   window.foreignPropertyFields = {
     MONEY_FIELDS,
     CONSOLIDATED_FIELD,
-    ITEMISED_EXPENSE_FIELDS,
     fieldId,
+    expenseKind,
     mountEntry,
     setExpenseBasis,
     readEntry,

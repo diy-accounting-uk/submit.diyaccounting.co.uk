@@ -18,6 +18,7 @@ const CUMULATIVE_START_YEAR = 2025;
 
 const PROPERTY_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+// The residential finance costs are not among these: HMRC takes them beside one total too.
 const ITEMISED_EXPENSE_FIELDS = [
   "premisesRunningCosts",
   "repairsAndMaintenance",
@@ -25,8 +26,6 @@ const ITEMISED_EXPENSE_FIELDS = [
   "professionalFees",
   "costOfServices",
   "travelCosts",
-  "residentialFinancialCost",
-  "broughtFwdResidentialFinancialCost",
   "other",
 ];
 

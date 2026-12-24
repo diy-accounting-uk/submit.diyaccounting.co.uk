@@ -183,16 +183,19 @@ test.describe("foreign property entries: countries", () => {
     await page.evaluate(() =>
       window.foreignPropertyFields.applyEntry("fp-1", {
         income: { rentIncome: { rentAmount: 500 }, foreignTaxPaidOrDeducted: 40, foreignTaxCreditRelief: true },
-        expenses: { consolidatedExpenses: 75 },
+        expenses: { consolidatedExpenses: 75, residentialFinancialCost: 12 },
       }),
     );
     await expect(page.locator("#fp-1-rentAmount")).toHaveValue("500");
     await expect(page.locator("#fp-1-moreIncome")).toHaveJSProperty("open", true);
     await expect(page.locator("#fp-1-expenseBasisTotal")).toBeChecked();
     await expect(page.locator("#fp-1-consolidatedExpenses")).toHaveValue("75");
+    await expect(page.locator("#fp-1-residentialCosts")).toHaveJSProperty("open", true);
+    await expect(page.locator("#fp-1-residentialFinancialCost")).toHaveValue("12");
     const entry = await page.evaluate(() => window.foreignPropertyFields.readEntry("fp-1"));
     expect(entry.income.foreignTaxCreditRelief).toBe(true);
     expect(entry.income.foreignTaxPaidOrDeducted).toBe(40);
+    expect(entry.expenses).toEqual({ consolidatedExpenses: 75, residentialFinancialCost: 12 });
   });
 });
 

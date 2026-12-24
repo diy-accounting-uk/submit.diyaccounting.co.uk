@@ -535,7 +535,7 @@ function foreignPeriodSections(period, columnHeading, firstSectionPrefix) {
           index === 0
             ? siteText(
                 "itsa.record-explain-foreign-expenses",
-                "HMRC holds either one total or the itemised costs for each country or property.",
+                "HMRC holds either one total or the itemised costs for each country or property, and residential finance costs beside either.",
               )
             : "",
         recordHtml:

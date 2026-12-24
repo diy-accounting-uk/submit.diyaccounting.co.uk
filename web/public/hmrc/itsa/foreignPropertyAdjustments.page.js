@@ -172,7 +172,7 @@ function mountAdjustmentFields() {
           el("summary", { textContent: siteText("itsa.expenses", "Expenses") }),
           el("p", {
             className: "hint",
-            textContent: siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both."),
+            textContent: expensesHint(),
           }),
           ...ITEMISED_EXPENSE_FIELDS.map((field) => moneyGroup(prefix, field)),
           moneyGroup(prefix, CONSOLIDATED_FIELD),
@@ -180,6 +180,16 @@ function mountAdjustmentFields() {
       ]);
     }),
   );
+}
+
+// From 2026-27, when HMRC keys the entries by property, it takes no adjustment of the residential finance costs.
+function expensesHint() {
+  return entryKeyName(triggered.taxYear) === "propertyId"
+    ? siteText("itsa.itemised-or-total", "Enter the itemised expenses or one total, not both.")
+    : siteText(
+        "itsa-fp-adjustments.itemised-or-total",
+        "Enter the itemised expenses or one total, not both. Residential property finance costs can go with either.",
+      );
 }
 
 function hasFhlSection(taxYear) {
@@ -523,6 +533,9 @@ function readEntryFigures(prefix, incomeFields = INCOME_FIELDS, itemisedExpenseF
   return { income: collect(incomeFields), expenses: collect([...itemisedExpenseFields, CONSOLIDATED_FIELD]) };
 }
 
+// HMRC takes an adjustment of the residential finance costs beside one of the total.
+const hasItemisedExpenses = (expenses) => FHL_ITEMISED_EXPENSE_FIELDS.some((field) => expenses[field.id] !== undefined);
+
 // The problems that stop an adjustment: an entry with one total and itemised expenses together.
 function adjustmentProblems(figuresByEntry, fhlFigures) {
   const sections = figuresByEntry.map((figures, index) => ({
@@ -532,7 +545,7 @@ function adjustmentProblems(figuresByEntry, fhlFigures) {
   }));
   if (fhlFigures) sections.push({ figures: fhlFigures, name: FHL_NAME, prefix: FHL_PREFIX });
   return sections
-    .filter(({ figures }) => figures.expenses.consolidatedExpenses !== undefined && Object.keys(figures.expenses).length > 1)
+    .filter(({ figures }) => figures.expenses.consolidatedExpenses !== undefined && hasItemisedExpenses(figures.expenses))
     .map(({ name, prefix }) => ({
       input: document.getElementById(`${prefix}-${CONSOLIDATED_FIELD.id}`),
       message: siteText(

@@ -136,7 +136,7 @@ function cumulativeBody(overrides = {}) {
     taxYear: COUNTRY_TAX_YEAR,
     fromDate: "2025-04-06",
     toDate: "2025-07-05",
-    foreignProperty: [FRANCE_ENTRY, SPAIN_ENTRY],
+    foreignProperty: [FRANCE_ENTRY, { ...SPAIN_ENTRY, expenses: { travelCosts: 50 } }],
     ...overrides,
   };
 }
@@ -212,6 +212,23 @@ describe("buildForeignPropertyCumulativeRequestBody", () => {
     const body = buildForeignPropertyCumulativeRequestBody(COUNTRY_TAX_YEAR, cumulativeBody({ fromDate: "2025-04-06", toDate: undefined }));
     expect(body).not.toHaveProperty("fromDate");
     expect(body).not.toHaveProperty("toDate");
+  });
+
+  test("takes a total beside the residential finance costs in every entry", () => {
+    const expenses = { consolidatedExpenses: 50, residentialFinancialCost: 5, broughtFwdResidentialFinancialCost: 6 };
+    const foreignProperty = [
+      { ...FRANCE_ENTRY, expenses },
+      { ...SPAIN_ENTRY, expenses },
+    ];
+    expect(buildForeignPropertyCumulativeRequestBody(COUNTRY_TAX_YEAR, { foreignProperty })).toEqual({ foreignProperty });
+  });
+
+  test("refuses a total in one entry and itemised expenses in another, which the dated model takes", () => {
+    const entries = [FRANCE_ENTRY, SPAIN_ENTRY];
+    expect(findForeignPropertyPeriodBodyErrors(COUNTRY_TAX_YEAR, { foreignProperty: entries })).toEqual([
+      expect.stringContaining("one submission uses one kind"),
+    ]);
+    expect(findForeignPropertyPeriodBodyErrors(DATED_TAX_YEAR, { foreignNonFhlProperty: entries })).toEqual([]);
   });
 
   test("refuses a countryCode entry in 2026-27", () => {

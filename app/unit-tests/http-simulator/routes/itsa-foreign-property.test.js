@@ -421,6 +421,14 @@ describe("http-simulator/routes/itsa-foreign-property", () => {
       expect(response.body.code).toBe(code);
     });
 
+    test("PUT takes residential finance costs beside one total of the expenses", async () => {
+      const expenses = { consolidatedExpenses: 1, residentialFinancialCost: 2, broughtFwdResidentialFinancialCost: 3 };
+      const response = await request(app)
+        .put(cumulativeUrl("2025-26"))
+        .send({ foreignProperty: [entry2025("FRA", { expenses })] });
+      expect(response.status).toBe(204);
+    });
+
     test("PUT and GET refuse a dated tax year", async () => {
       const put = await request(app)
         .put(cumulativeUrl("2024-25"))

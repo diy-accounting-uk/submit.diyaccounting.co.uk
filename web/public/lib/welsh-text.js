@@ -3740,6 +3740,8 @@ window.WELSH_TEXT = {
   "itsa-fp-adjustments.failure-not-sent": "Nid yw CThEF wedi cael yr addasiad.",
   "itsa-fp-adjustments.fhl-hint": "Ar gyfer blynyddoedd treth hyd at 2024-25 yn unig. Gadewch yn wag os nad oedd gennych un.",
   "itsa-fp-adjustments.hmrc-calculated": "Cyfrifwyd gan CThEF",
+  "itsa-fp-adjustments.itemised-or-total":
+    "Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.",
   "itsa-fp-adjustments.narrate-requesting": "Wrthi’n gofyn i CThEF am y crynodeb diwedd blwyddyn...",
   "itsa-fp-adjustments.narrate-sending": "Wrthi’n anfon yr addasiad at CThEF...",
   "itsa-fp-adjustments.net-profit-or-loss": "Elw neu golled net",
@@ -4381,9 +4383,15 @@ window.WELSH_TEXT = {
   "itsa.fp-money-hint":
     "Er enghraifft, £600 neu £193.54. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.",
   "itsa.fp-one-entry-hint": "Rhowch bob eiddo yn y wlad hon yn yr un cofnod hwn.",
+  "itsa.fp-one-kind-countries":
+    "Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob gwlad: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un",
+  "itsa.fp-one-kind-properties":
+    "Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob eiddo: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un",
   "itsa.fp-part-of-box": "Yn cyfrif tuag at y cyfanswm ym mlwch {box}.",
   "itsa.fp-remove": "Dileu",
   "itsa.fp-remove-country-n": "Dileu gwlad {n}",
+  "itsa.fp-total-replaces-itemised":
+    "Mae’n cymryd lle pob traul wedi’i rhestru. Mae gan gostau ariannol eiddo preswyl eu blychau eu hunain isod.",
   "itsa.fp-total-unknown-property":
     "Mae’r cyfanswm presennol wedi’i lwytho. Mae CThEF yn cadw ffigurau ar gyfer eiddo nad yw yn eich rhestr; gwiriwch y dudalen manylion eiddo tramor.",
   "itsa.furnished-holiday-letting": "Llety gwyliau wedi’i ddodrefnu",
@@ -4494,7 +4502,7 @@ window.WELSH_TEXT = {
   "itsa.record-explain-foreign-allowances":
     "Dyma’r lwfansau a hawliwyd gennych ar gyfer y flwyddyn. Mae CThEF yn derbyn y lwfans incwm o eiddo neu’r lwfansau wedi’u rhestru, ond nid y ddau.",
   "itsa.record-explain-foreign-expenses":
-    "Mae CThEF yn cadw naill ai un cyfanswm neu’r costau wedi’u rhestru ar gyfer pob gwlad neu eiddo.",
+    "Mae CThEF yn cadw naill ai un cyfanswm neu’r costau wedi’u rhestru ar gyfer pob gwlad neu eiddo, a chostau ariannol preswyl ochr yn ochr â’r naill neu’r llall.",
   "itsa.record-explain-foreign-income":
     "Dyma’r incwm y mae CThEF yn ei gadw ar gyfer y cyfnod, un tabl ar gyfer pob gwlad neu eiddo. Mae blwyddyn gronnus yn dangos y cyfanswm cyfredol o ddechrau’r flwyddyn dreth.",
   "itsa.record-explain-income":

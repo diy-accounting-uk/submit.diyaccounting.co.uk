@@ -299,6 +299,19 @@ test.describe("foreign property year-end adjustments", () => {
     expect((await sentCalls(page, "adjust")).length).toBe(0);
   });
 
+  test("sends an adjustment of the residential finance costs beside one of the total", async ({ page }) => {
+    await openPage(page, { summary: COUNTRY_SUMMARY });
+    await trigger(page, "2025-26");
+    await page.locator("#adjust-1-expenses").evaluate((node) => (node.open = true));
+    await expect(page.locator("#adjust-1-expenses")).toContainText("Residential property finance costs can go with either.");
+    await page.locator("#adjust-1-residentialFinancialCost").fill("10");
+    await page.locator("#adjust-1-consolidatedExpenses").fill("20");
+    await page.locator("#submitAdjustmentBtn").click();
+    await expect.poll(async () => (await sentCalls(page, "adjust")).length).toBe(1);
+    const [{ details }] = await sentCalls(page, "adjust");
+    expect(details.foreignProperty).toEqual([{ countryCode: "FRA", expenses: { residentialFinancialCost: 10, consolidatedExpenses: 20 } }]);
+  });
+
   test("adjusts each property from 2026-27 under its property id", async ({ page }) => {
     await openPage(page, { summary: PROPERTY_SUMMARY });
     await trigger(page, "2026-27");

@@ -1172,8 +1172,9 @@ export async function initItsaForeignPropertyPeriod(page, screenshotPath = defau
 
 /**
  * Fills the foreign property quarterly update form.
- * entries: [{ countryCode, rentAmount, premisesRunningCosts, consolidatedExpenses }] - a
- * consolidatedExpenses figure switches that entry to "One total for all expenses".
+ * entries: [{ countryCode, rentAmount, premisesRunningCosts, consolidatedExpenses, residentialFinancialCost }] -
+ * a consolidatedExpenses figure switches that entry to "One total for all expenses", and a
+ * residentialFinancialCost goes beside either kind.
  * fhl: { rentAmount, premisesRunningCosts } for the 2024-25 furnished holiday lettings section.
  */
 export async function fillInItsaForeignPropertyPeriod(page, periodQuery = {}, screenshotPath = defaultScreenshotPath) {
@@ -1227,6 +1228,16 @@ export async function fillInItsaForeignPropertyPeriod(page, periodQuery = {}, sc
           `#${prefix}-premisesRunningCosts`,
           String(entry.premisesRunningCosts),
           `Entering running costs for ${entry.countryCode}`,
+          { screenshotPath },
+        );
+      }
+      if (entry.residentialFinancialCost !== undefined) {
+        await page.locator(`#${prefix}-residentialCosts summary`).click();
+        await loggedFill(
+          page,
+          `#${prefix}-residentialFinancialCost`,
+          String(entry.residentialFinancialCost),
+          `Entering residential finance costs for ${entry.countryCode}`,
           { screenshotPath },
         );
       }

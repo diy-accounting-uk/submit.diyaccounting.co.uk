@@ -42,7 +42,12 @@ import {
 } from "../../services/hmrcApi.js";
 import { enforceBundles } from "../../services/bundleManagement.js";
 import { isValidNino, isValidIsoDate, isValidTaxYear, resolveItsaSubmissionModel } from "../../lib/hmrcValidation.js";
-import { buildForeignPropertyEntries, buildForeignFhlEeaSection, ForeignPropertyValidationError } from "../../lib/foreignPropertyBody.js";
+import {
+  buildForeignPropertyEntries,
+  buildForeignFhlEeaSection,
+  checkOneKindOfExpenses,
+  ForeignPropertyValidationError,
+} from "../../lib/foreignPropertyBody.js";
 import * as asyncApiServices from "../../services/asyncApiServices.js";
 import { filingAcceptedAt, filingMayBeWithHmrc, oncePerFiling } from "../../services/hmrcFiling.js";
 import { polledFiling } from "../../services/hmrcFilingOutcome.js";
@@ -150,6 +155,7 @@ export function buildForeignPropertyCumulativeRequestBody(taxYear, periodDetails
     hmrcRequestBody.toDate = periodDetails.toDate;
   }
   const foreignProperty = buildForeignPropertyEntries(taxYear, periodDetails.foreignProperty);
+  checkOneKindOfExpenses(foreignProperty);
   if (foreignProperty.length > 0) hmrcRequestBody.foreignProperty = foreignProperty;
   return hmrcRequestBody;
 }

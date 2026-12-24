@@ -202,9 +202,12 @@ function displayPeriods(periods) {
   );
 }
 
+// The total or the itemised costs, with this year's residential finance costs, as the filing result counts them. What was
+// brought forward belongs to other years.
 function expensesTotal(expenses) {
-  if (typeof expenses?.consolidatedExpenses === "number") return expenses.consolidatedExpenses;
-  const amounts = Object.values(expenses || {}).filter((value) => typeof value === "number");
+  const amounts = Object.entries(expenses || {})
+    .filter(([name, value]) => name !== "broughtFwdResidentialFinancialCost" && typeof value === "number")
+    .map(([, value]) => value);
   return amounts.length > 0 ? amounts.reduce((sum, value) => sum + value, 0) : undefined;
 }
 

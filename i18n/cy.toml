@@ -6784,8 +6784,8 @@ hash = "dcda09231936"
 cy = '''{name}: treuliau'''
 
 [strings."itsa.record-explain-foreign-expenses"]
-hash = "aceafab67cd9"
-cy = '''Mae CThEF yn cadw naill ai un cyfanswm neu’r costau wedi’u rhestru ar gyfer pob gwlad neu eiddo.'''
+hash = "60bde94e50b5"
+cy = '''Mae CThEF yn cadw naill ai un cyfanswm neu’r costau wedi’u rhestru ar gyfer pob gwlad neu eiddo, a chostau ariannol preswyl ochr yn ochr â’r naill neu’r llall.'''
 
 [strings."itsa.record-no-expenses-for"]
 hash = "feefab380f6c"
@@ -38864,3 +38864,19 @@ cy = '''Mae eich atebion yn ôl. Gwiriwch nhw, ticiwch bob datganiad, gan gynnwy
 [strings."ch.ct.no-answer-part"]
 hash = "1e76760521dc"
 cy = '''Ni roddodd CThEF ateb terfynol i Ffurflen {part} o 2, ag ID cydberthyniad {id}, yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei hanfon eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.'''
+
+[strings."itsa-fp-adjustments.itemised-or-total"]
+hash = "5c6792619f38"
+cy = '''Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.'''
+
+[strings."itsa.fp-total-replaces-itemised"]
+hash = "8847a2c22257"
+cy = '''Mae’n cymryd lle pob traul wedi’i rhestru. Mae gan gostau ariannol eiddo preswyl eu blychau eu hunain isod.'''
+
+[strings."itsa.fp-one-kind-countries"]
+hash = "a6639f8cf84b"
+cy = '''Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob gwlad: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un'''
+
+[strings."itsa.fp-one-kind-properties"]
+hash = "1845e4d85600"
+cy = '''Rhowch wybod am dreuliau yn yr un ffordd ar gyfer pob eiddo: rhestrwch nhw ar gyfer pob un, neu rhowch un cyfanswm ar gyfer pob un'''

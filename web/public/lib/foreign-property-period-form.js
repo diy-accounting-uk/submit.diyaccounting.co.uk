@@ -198,6 +198,29 @@
       return applyEntries(summary?.foreignNonFhlProperty || summary?.foreignProperty || []);
     }
 
+    // HMRC takes one kind of expenses for every entry of a cumulative update. The problem sits at the
+    // first entry that differs from the ones above it.
+    function mixedExpensesProblem(kinds) {
+      const first = kinds.find(({ kind }) => kind)?.kind;
+      const other = kinds.find(({ kind }) => kind && kind !== first);
+      if (!other) return [];
+      return [
+        {
+          input: document.getElementById(window.foreignPropertyFields.fieldId(other.prefix, "expenseBasisItemised")),
+          message:
+            mode === "country"
+              ? siteText(
+                  "itsa.fp-one-kind-countries",
+                  "Report expenses the same way for every country: itemise them for each one, or give one total for each one",
+                )
+              : siteText(
+                  "itsa.fp-one-kind-properties",
+                  "Report expenses the same way for every property: itemise them for each one, or give one total for each one",
+                ),
+        },
+      ];
+    }
+
     // Reads the figures: { problems, foreignFhlEea, entries } where each entry carries its key
     // (countryCode or propertyId), income and expenses.
     function read(taxYear) {
@@ -205,11 +228,14 @@
       const keyName = mode === "country" ? "countryCode" : "propertyId";
       const problems = widget.validate();
       const entries = [];
+      const kinds = [];
       widget.entries().forEach(({ prefix, key }) => {
         if (!key) return;
         const entry = window.foreignPropertyFields.readEntry(prefix, { dated });
+        kinds.push({ prefix, kind: window.foreignPropertyFields.expenseKind(entry.expenses) });
         if (dated || hasFigures(entry)) entries.push({ [keyName]: key, income: entry.income, expenses: entry.expenses });
       });
+      if (!dated) problems.push(...mixedExpensesProblem(kinds));
       const foreignFhlEea = dated && fhlContainer && document.getElementById("fhlEea") ? readFhl() : null;
       if (problems.length === 0 && entries.length === 0 && !foreignFhlEea) {
         const target = mode === "country" ? document.getElementById(`${idPrefix}-add`) : entriesContainer.querySelector("input, select");

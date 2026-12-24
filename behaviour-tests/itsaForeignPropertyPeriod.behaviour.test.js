@@ -355,8 +355,8 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
       taxYear,
       ...quarter,
       entries: [
-        { countryCode: "FRA", rentAmount: 1000, premisesRunningCosts: 200 },
-        { countryCode: "ESP", rentAmount: 500, consolidatedExpenses: 100 },
+        { countryCode: "FRA", rentAmount: 1000, consolidatedExpenses: 200 },
+        { countryCode: "ESP", rentAmount: 500, consolidatedExpenses: 100, residentialFinancialCost: 40 },
       ],
       testScenario: storeScenario,
       runFraudPreventionHeaderValidation,
@@ -676,11 +676,9 @@ test("Click through: File a Foreign Property Quarterly Update with HMRC", async 
     const formEntries = Object.fromEntries(formRequest.body.foreignProperty.map((entry) => [entry.countryCode, entry]));
     expect(Object.keys(formEntries).sort()).toEqual(["ESP", "FRA"]);
     expect(formEntries.FRA.income.rentIncome.rentAmount).toBe(1000);
-    expect(formEntries.FRA.expenses.premisesRunningCosts).toBe(200);
-    expect(formEntries.FRA.expenses.consolidatedExpenses).toBeUndefined();
+    expect(formEntries.FRA.expenses).toEqual({ consolidatedExpenses: 200 });
     expect(formEntries.ESP.income.rentIncome.rentAmount).toBe(500);
-    expect(formEntries.ESP.expenses.consolidatedExpenses).toBe(100);
-    expect(formEntries.ESP.expenses.premisesRunningCosts).toBeUndefined();
+    expect(formEntries.ESP.expenses).toEqual({ consolidatedExpenses: 100, residentialFinancialCost: 40 });
     expect(countHmrcApiRequestValues(formRequest.cumulativeRequest, { "httpResponse.statusCode": 204 })).toBe(1);
 
     if (usingHttpSimulator) {
