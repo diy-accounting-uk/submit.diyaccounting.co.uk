@@ -96,7 +96,7 @@ dotenvConfigIfNotBlank({ path: ".env.test" });
 
 describe("buildBsasUkPropertyAdjustRequestBody", () => {
   test("wraps income and expenses in ukProperty", () => {
-    const body = buildBsasUkPropertyAdjustRequestBody({
+    const body = buildBsasUkPropertyAdjustRequestBody("2025-26", {
       income: { totalRentsReceived: 9000 },
       expenses: { costOfReplacingDomesticItems: 500 },
     });
@@ -106,22 +106,35 @@ describe("buildBsasUkPropertyAdjustRequestBody", () => {
   });
 
   test("accepts zeroAdjustments wrapped in ukProperty on its own", () => {
-    const body = buildBsasUkPropertyAdjustRequestBody({ zeroAdjustments: true });
+    const body = buildBsasUkPropertyAdjustRequestBody("2025-26", { zeroAdjustments: true });
     expect(body).toEqual({ ukProperty: { zeroAdjustments: true } });
   });
 
   test("rejects zeroAdjustments together with figures", () => {
-    expect(() => buildBsasUkPropertyAdjustRequestBody({ income: { totalRentsReceived: 100 }, zeroAdjustments: true })).toThrow(
+    expect(() => buildBsasUkPropertyAdjustRequestBody("2025-26", { income: { totalRentsReceived: 100 }, zeroAdjustments: true })).toThrow(
       /RULE_BOTH_ADJUSTMENTS_SUPPLIED|Both adjustments/,
     );
   });
 
   test("rejects a body with neither zeroAdjustments nor figures", () => {
-    expect(() => buildBsasUkPropertyAdjustRequestBody({})).toThrow(/empty or non-matching body/);
+    expect(() => buildBsasUkPropertyAdjustRequestBody("2025-26", {})).toThrow(/empty or non-matching body/);
+  });
+
+  test("sends an adjustment of the residential finance costs up to 2025-26, and refuses it from 2026-27", () => {
+    const expenses = { residentialFinancialCost: 5 };
+    expect(buildBsasUkPropertyAdjustRequestBody("2025-26", { expenses })).toEqual({ ukProperty: { expenses } });
+    for (const taxYear of ["2026-27", "2027-28"]) {
+      expect(() => buildBsasUkPropertyAdjustRequestBody(taxYear, { expenses: { ...expenses, costOfServices: 1 } })).toThrow(
+        "HMRC takes no adjustment of residentialFinancialCost from tax year 2026-27",
+      );
+      expect(buildBsasUkPropertyAdjustRequestBody(taxYear, { expenses: { costOfServices: 1 } })).toEqual({
+        ukProperty: { expenses: { costOfServices: 1 } },
+      });
+    }
   });
 
   test("sends amounts as numbers rounded to 2 decimal places", () => {
-    const body = buildBsasUkPropertyAdjustRequestBody({ income: { totalRentsReceived: "100.005" } });
+    const body = buildBsasUkPropertyAdjustRequestBody("2025-26", { income: { totalRentsReceived: "100.005" } });
     expect(body.ukProperty.income.totalRentsReceived).toBe(100.01);
   });
 });
@@ -163,6 +176,17 @@ describe("hmrcItsaBsasUkPropertyAdjustPost ingestHandler", () => {
     });
     const response = await hmrcItsaBsasUkPropertyAdjustPostHandler(event);
     expect(response.statusCode).toBe(400);
+  });
+
+  test("returns 400 for residential finance costs from 2026-27, without calling HMRC", async () => {
+    const event = buildHmrcEvent({
+      body: buildAdjustBody({ taxYear: "2026-27", expenses: { residentialFinancialCost: 5 } }),
+      headers: { ...hmrcGrantHeader() },
+    });
+    const response = await hmrcItsaBsasUkPropertyAdjustPostHandler(event);
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toContain("no adjustment of residentialFinancialCost");
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   test("calls the uk-property adjust path", async () => {

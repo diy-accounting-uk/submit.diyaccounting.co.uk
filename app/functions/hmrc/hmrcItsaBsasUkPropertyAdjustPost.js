@@ -49,9 +49,13 @@ const HMRC_API_VERSION = "7.0";
 // HMRC's calculationId is either an 8-digit id or a UUID - see the BSAS 7.0 spec.
 const CALCULATION_ID_PATTERN = /^(\d{8}|[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
 
+// The first tax year whose summary HMRC takes no adjustment of the residential finance costs for.
+const NO_RESIDENTIAL_COST_START_YEAR = 2026;
+
 /**
  * An adjustment was rejected before it ever reached HMRC, because the body we would have sent
- * is one HMRC always rejects (both zeroAdjustments and figures, or neither). Thrown from
+ * is one HMRC always rejects (both zeroAdjustments and figures, neither, or a figure the tax year
+ * does not take). Thrown from
  * buildBsasUkPropertyAdjustRequestBody and turned into a 400 by the caller, the same way
  * hmrcItsaBsasSelfEmploymentAdjustPost.js's BsasAdjustValidationError works.
  */
@@ -92,15 +96,24 @@ function buildMoneySection(section) {
  * Adjustments" request body: everything wrapped in ukProperty, holding either income/expenses,
  * or zeroAdjustments on its own. HMRC rejects a body carrying both forms and a body carrying
  * neither, so both are rejected here rather than sent, the same way
- * buildBsasAdjustRequestBody rejects them for self-employment.
+ * buildBsasAdjustRequestBody rejects them for self-employment. residentialFinancialCost is refused
+ * from 2026-27.
+ * @param {string} taxYear - a valid tax year in YYYY-YY form
  * @param {Object} adjustDetails - income, expenses, zeroAdjustments
  * @returns {Object} the HMRC request body
  */
-export function buildBsasUkPropertyAdjustRequestBody(adjustDetails) {
+export function buildBsasUkPropertyAdjustRequestBody(taxYear, adjustDetails) {
   const income = buildMoneySection(adjustDetails.income);
   const expenses = buildMoneySection(adjustDetails.expenses);
   const hasAdjustments = Boolean(income) || Boolean(expenses);
   const hasZeroAdjustments = adjustDetails.zeroAdjustments === true;
+
+  if (Number(taxYear.slice(0, 4)) >= NO_RESIDENTIAL_COST_START_YEAR && expenses?.residentialFinancialCost !== undefined) {
+    throw new BsasUkPropertyAdjustValidationError(
+      "RULE_RESIDENTIAL_FINANCIAL_COST_NOT_ALLOWED",
+      "HMRC takes no adjustment of residentialFinancialCost from tax year 2026-27",
+    );
+  }
 
   if (hasZeroAdjustments && hasAdjustments) {
     throw new BsasUkPropertyAdjustValidationError(
@@ -143,15 +156,17 @@ export function extractAndValidateParameters(event, errorMessages) {
   if (!taxYear) errorMessages.push("Missing taxYear parameter from body");
   if (taxYear && !isValidTaxYear(taxYear)) errorMessages.push("Invalid taxYear format - must be YYYY-YY");
 
-  // Reject a body HMRC always rejects (both zeroAdjustments and figures, or neither) before
-  // ever calling HMRC, the same way an invalid nino or calculationId never reaches HMRC.
-  try {
-    buildBsasUkPropertyAdjustRequestBody({ income, expenses, zeroAdjustments });
-  } catch (error) {
-    if (error instanceof BsasUkPropertyAdjustValidationError) {
-      errorMessages.push(error.message);
-    } else {
-      throw error;
+  // Reject a body HMRC always rejects before ever calling HMRC, the same way an invalid nino or
+  // calculationId never reaches HMRC.
+  if (taxYear && isValidTaxYear(taxYear)) {
+    try {
+      buildBsasUkPropertyAdjustRequestBody(taxYear, { income, expenses, zeroAdjustments });
+    } catch (error) {
+      if (error instanceof BsasUkPropertyAdjustValidationError) {
+        errorMessages.push(error.message);
+      } else {
+        throw error;
+      }
     }
   }
 
@@ -468,7 +483,7 @@ export async function adjustBsasUkProperty(
     });
   }
 
-  const hmrcRequestBody = buildBsasUkPropertyAdjustRequestBody(adjustDetails);
+  const hmrcRequestBody = buildBsasUkPropertyAdjustRequestBody(taxYear, adjustDetails);
 
   // hmrcHttpPost does not prepend the HMRC base URI itself - the caller builds the full URL.
   const hmrcBase = hmrcAccount === "synthetic" ? process.env.HMRC_SANDBOX_BASE_URI : process.env.HMRC_BASE_URI;

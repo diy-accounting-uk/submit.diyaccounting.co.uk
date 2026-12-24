@@ -1102,7 +1102,7 @@ export async function fileTaxYear({
     method: "POST",
     url: `${sandboxBase}/individuals/self-assessment/adjustable-summary/${nino}/uk-property/${propertyCalculationId}/adjust/${taxYear}`,
     headers: hmrcHeaders("7.0"),
-    body: buildBsasUkPropertyAdjustRequestBody({ income: { totalRentsReceived: 1 } }),
+    body: buildBsasUkPropertyAdjustRequestBody(taxYear, { income: { totalRentsReceived: 1 } }),
     okStatuses: [200, 204],
     nino,
   });
