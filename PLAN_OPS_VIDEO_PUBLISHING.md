@@ -5,7 +5,7 @@
 
 A new recording of a video reaches both sites without a release of either.
 
-Status: approved 2026-12-23. VPB1 to VPB4 are on prod since 2026-12-23 23:21Z (prod-d4b6282). VPB1 and VPB4 are proved there: all 74 published ids answer at `/watch/<id>`, and the list has `max-age=300`. VPB2 and VPB3 wait for their first run with EDG9's recordings. VPB5 is on prod since 2026-12-24 00:17Z (spreadsheets PR #269, 57c9bbe70): a live package of each kind links to `/watch/` and to no YouTube address.
+Status: approved 2026-12-23. VPB1 to VPB4 are on prod since 2026-12-23 23:21Z (prod-d4b6282). VPB1 and VPB4 are proved there: all 74 published ids answer at `/watch/<id>`, and the list has `max-age=300`. EDG9's ten recordings are live since 2026-12-24 (PR #1003), and their old copies are unlisted. VPB2 and VPB3 wait for the next push that changes video files alone. VPB5 is on prod since 2026-12-24 00:17Z (spreadsheets PR #269, 57c9bbe70): a live package of each kind links to `/watch/` and to no YouTube address.
 
 ## Operator assertions (verbatim)
 
