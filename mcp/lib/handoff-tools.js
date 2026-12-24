@@ -21,6 +21,7 @@ import { packageVersion } from "@diy-accounting-uk/diya-gl/dist/app/lib/package-
 import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
 
 import { deriveCompanyTaxReturn, deriveMicroEntityAccounts, deriveSmallCompanyAccounts } from "./accounts-tools.js";
+import { businessOf } from "./book-tools.js";
 import { bookSourceName, sampleMarkerOf } from "./submit-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
 import { HMRC_VAT_BANK_DETAILS, VAT_PAYMENT_LINKS } from "./vat-payment-links.js";
@@ -116,6 +117,7 @@ export async function prepareVatReturn(session, params = {}) {
   );
   return {
     link,
+    entity: derived.entity,
     period,
     figures,
     ratesNote: derived.ratesNote,
@@ -242,7 +244,13 @@ async function accountsHandoff(session, { kind, formPath, accounts, names }) {
     sampleMarked(session, { kind, sourceFileName: bookSourceName(session), packageVersion: await packageVersion(), period, figures }),
     session.client,
   );
-  return { link, period, companyNumber: accounts.companyNumber, instruction: instructionFor(session, ACCOUNTS_FILING_SENTENCE) };
+  return {
+    link,
+    entity: businessOf(session.book),
+    period,
+    companyNumber: accounts.companyNumber,
+    instruction: instructionFor(session, ACCOUNTS_FILING_SENTENCE),
+  };
 }
 
 /**
@@ -285,7 +293,7 @@ export async function prepareSmallCompanyAccounts(session) {
  * @param {Object} session
  */
 export async function prepareCompanyTaxReturn(session) {
-  const handoff = await deriveCompanyTaxReturn(session, {});
+  const { entity, ...handoff } = await deriveCompanyTaxReturn(session, {});
   const link = handoffLink(COMPANY_TAX_RETURN_FORM_PATH, sampleMarked(session, handoff), session.client);
-  return { link, period: handoff.period, instruction: instructionFor(session, COMPANY_TAX_RETURN_FILING_SENTENCE) };
+  return { link, entity, period: handoff.period, instruction: instructionFor(session, COMPANY_TAX_RETURN_FILING_SENTENCE) };
 }

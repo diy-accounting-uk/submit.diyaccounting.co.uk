@@ -200,10 +200,19 @@ export async function fillUkPropertyAdjustments(loadedFile, card) {
   }
   const { adjustments, notAdjustable } = adjustmentsFromJournals(source.book, source.lines, period);
   const values = { file: fileName, start: card.dayText(period.periodStart), end: card.dayText(period.periodEnd) };
+  const left =
+    notAdjustable.length > 0 &&
+    siteText("itsa.uk-books-not-adjustable", "HMRC's summary takes no adjustment to these fields, which have journals too: {fields}.", {
+      fields: card.namedList(notAdjustable),
+    });
   if (Object.keys(adjustments).length === 0) {
-    throw card.refusal(
-      `${siteText("itsa.uk-books-no-journals", "{file} has no journal dated {start} to {end} that changes a property income or expense. If HMRC's figures are right, press Nothing to adjust.", values)} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
+    const none = siteText(
+      "itsa.uk-books-no-journals",
+      "{file} has no journal dated {start} to {end} that changes a property income or expense. If HMRC's figures are right, press Nothing to adjust.",
+      values,
     );
+    const nothing = siteText("widget.books-nothing-filled", "Nothing filled.");
+    throw card.refusal([none, left, nothing].filter(Boolean).join(" "));
   }
   const fillSource = await recordOfBookFill(loadedFile, period);
   hooks.fill(Object.fromEntries(Object.entries(adjustments).map(([name, value]) => [name, card.figureText(value)])));
@@ -216,13 +225,5 @@ export async function fillUkPropertyAdjustments(loadedFile, card) {
       figures: card.figureCount(Object.keys(adjustments).length),
     },
   );
-  if (notAdjustable.length === 0) return filledText;
-  const left = siteText(
-    "itsa.uk-books-not-adjustable",
-    "HMRC's summary takes no adjustment to these fields, which have journals too: {fields}.",
-    {
-      fields: card.namedList(notAdjustable),
-    },
-  );
-  return `${filledText} ${left}`;
+  return left ? `${filledText} ${left}` : filledText;
 }

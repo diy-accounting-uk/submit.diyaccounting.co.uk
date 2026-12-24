@@ -171,6 +171,7 @@ async function runRequest(request, hmrcGrantId) {
     if (request.action === "loadProperties") {
       showStatus(siteText("itsa.fp-loading-properties", "Loading your foreign properties..."), "info");
       const properties = await loadProperties(request.criteria, hmrcGrantId);
+      hideStatus();
       if (properties.length === 0) {
         showStatus(
           siteText(
@@ -188,6 +189,7 @@ async function runRequest(request, hmrcGrantId) {
     } else if (request.action === "loadTotal") {
       showStatus(siteText("itsa.fp-loading-total", "Loading the current total..."), "info");
       const unknown = await loadCurrentTotal(request.criteria, hmrcGrantId);
+      hideStatus();
       showStatus(
         unknown.length > 0
           ? siteText(

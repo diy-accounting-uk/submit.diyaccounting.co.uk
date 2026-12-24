@@ -176,4 +176,21 @@ describe("vat-period-choice", () => {
       expect([...select.options]).toHaveLength(2);
     });
   });
+
+  describe("expectationOf", () => {
+    const searched = { from: "2025-10-03", to: "2026-10-02" };
+    const listed = [{ start: "2026-04-01", end: "2026-06-30", status: "O" }];
+    it.each([
+      ["a listed period", listed, "2026-04-01", "2026-06-30", "expected"],
+      ["dates within three days of a listed period", listed, "2026-04-03", "2026-07-02", "expected"],
+      ["a listed period older than the search", [{ start: "2024-01-01", end: "2024-03-31" }], "2024-01-01", "2024-03-31", "expected"],
+      ["another period inside the search", listed, "2026-01-01", "2026-03-31", "not-expected"],
+      ["a period inside the search with none open", [], "2026-01-01", "2026-03-31", "none-open"],
+      ["a period that starts before the search", [], "2025-10-01", "2025-12-31", "not-covered"],
+      ["a period that ends after the search", listed, "2026-07-08", "2026-10-07", "not-covered"],
+      ["no dates", listed, "", "", "not-covered"],
+    ])("%s", (_name, obligations, periodStart, periodEnd, answer) => {
+      expect(choice.expectationOf(obligations, searched, { periodStart, periodEnd })).toBe(answer);
+    });
+  });
 });

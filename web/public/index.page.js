@@ -253,6 +253,12 @@ function renderFeatureStatus(catalog, environmentName, viewer) {
   if (list) window.renderFeatureStatusList(list, groups);
 }
 
+// "Resident VAT, Resident Ltd or Resident Pro"
+function namesWithOr(names) {
+  if (names.length < 2) return names.join("");
+  return `${names.slice(0, -1).join(", ")} ${window.pageText("or", "or")} ${names.at(-1)}`;
+}
+
 async function renderDynamicActivities() {
   const dynamicContainer = document.getElementById("dynamicActivities");
   if (!dynamicContainer) return;
@@ -282,11 +288,10 @@ async function renderDynamicActivities() {
     renderFeatureStatus(catalog, currentEnvironmentName, viewer);
     const language = window.pageLanguage();
 
-    // Build a map of bundle id -> levelName for upsell display (distinct levels)
-    const bundleLevelNameMap = {};
-    for (const bundle of catalog.bundles || []) {
-      bundleLevelNameMap[bundle.id] = bundle.levelName || bundle.name || bundle.id;
-    }
+    // The bundles this person can get on the bundles page, by the names that page gives them.
+    const offeredBundles = (catalog.bundles || []).filter(
+      (bundle) => !bundle.hidden && window.isBundleShown(bundle, currentEnvironmentName, viewer),
+    );
 
     let needsLogin = false;
     const activitiesByArea = new Map();
@@ -329,7 +334,6 @@ async function renderDynamicActivities() {
 
         // Check if user has insufficient tokens for metered activities
         const insufficientTokens = isMetered && __hasTokenBundles && !hasUnlimitedAccess && tokenCost > 0 && __tokensRemaining < tokenCost;
-        const noTokensForMetered = isMetered && __hasTokenBundles && !hasUnlimitedAccess && tokenCost === 0 && __tokensRemaining === 0;
 
         if (insufficientTokens) {
           addActivity(
@@ -339,17 +343,6 @@ async function renderDynamicActivities() {
               disabled: true,
               label: `${insufficientText} \u2014 ${name}`,
               note: insufficientText,
-              noteClass: "activity-note activity-note--warn",
-            }),
-          );
-        } else if (noTokensForMetered) {
-          addActivity(
-            activity,
-            activityItem({
-              buttonClass: "btn",
-              disabled: true,
-              label: `${window.pageText("no-tokens", "No tokens")} \u2014 ${name}`,
-              note: window.pageText("no-tokens-available", "No tokens available"),
               noteClass: "activity-note activity-note--warn",
             }),
           );
@@ -372,10 +365,11 @@ async function renderDynamicActivities() {
       } else if (displayRule === "always-with-upsell") {
         // User doesn't have access - show activity with upsell annotation
         const isLoggedIn = !!localStorage.getItem("cognitoIdToken");
-        const distinctLevelNames = [
-          ...new Set(activity.bundles.filter((id) => id !== "default").map((id) => bundleLevelNameMap[id] || id)),
-        ];
-        const requiredBundleNames = distinctLevelNames.join(` ${window.pageText("or", "or")} `);
+        const requiredBundleNames = namesWithOr(
+          offeredBundles
+            .filter((bundle) => activity.bundles.includes(bundle.id))
+            .map((bundle) => (language === "cy" && bundle.nameCy) || bundle.name),
+        );
 
         if (isLoggedIn) {
           // Logged in but missing bundle - link to bundles page

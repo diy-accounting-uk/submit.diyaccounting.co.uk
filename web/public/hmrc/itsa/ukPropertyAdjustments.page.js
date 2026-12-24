@@ -511,7 +511,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-adjustments",
-  period: () => triggeredPeriod,
+  period: () => ({ ...triggeredPeriod, taxYear: triggeredTaxYear }),
   fill: (figures) => {
     ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).value = figures[name] ?? ""));
     showSums();

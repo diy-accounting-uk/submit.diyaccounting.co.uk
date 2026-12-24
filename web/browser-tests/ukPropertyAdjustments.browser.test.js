@@ -188,7 +188,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     { field: "expenses.other", amount: 9, side: "D", reference: "OB-1" },
   ];
 
-  async function openSummary(page) {
+  async function openSummary(page, startYear = 2024) {
     const sent = await openSignedInPage(page, "ukPropertyAdjustments.html", {
       answers: {
         [TRIGGER]: { calculationId: "717f3a7a-db8e-11e9-8a34-2a2ae2dbcce4" },
@@ -204,9 +204,9 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     });
     await page.locator("#nino").fill("QQ123456C");
     await page.locator("#businessId").fill("XPIS12345678901");
-    await page.locator("#taxYear").selectOption("2024-25");
-    await page.locator("#accountingPeriodStartDate").fill("2024-04-06");
-    await page.locator("#accountingPeriodEndDate").fill("2025-04-05");
+    await page.locator("#taxYear").selectOption(`${startYear}-${(startYear + 1) % 100}`);
+    await page.locator("#accountingPeriodStartDate").fill(`${startYear}-04-06`);
+    await page.locator("#accountingPeriodEndDate").fill(`${startYear + 1}-04-05`);
     await page.locator("#triggerBtn").click();
     await expect(page.locator("#summaryContainer")).toBeVisible({ timeout: 20_000 });
     return sent;
@@ -305,6 +305,22 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     await page.locator("#submitAdjustmentBtn").click();
     await expect(page.locator(".error-summary")).toContainText("choose your DIYA-GL book");
     expect(sent.filter(({ path: apiPath }) => apiPath === ADJUST)).toEqual([]);
+  });
+
+  test("from 2026-27 the residential finance costs are left out and named, and the other journals are sent", async ({ page }) => {
+    const sent = await openSummary(page, 2026);
+    const residential = { field: "expenses.residentialFinancialCost", amount: 30, side: "D" };
+    await loadBook(page, landlordBook({ journals: [residential], day: "2027-04-05" }));
+    await expect(page.locator("#booksImportStatus")).toContainText(
+      "takes no adjustment to these fields, which have journals too: expenses.residentialFinancialCost. Nothing filled.",
+    );
+
+    await fillFromLandlordBook(page, { journals: [residential, JOURNALS[1]], day: "2027-04-05" });
+    await expect(page.locator("#booksImportStatus")).toContainText("takes no adjustment to these fields");
+    await expect(page.locator("#adjustResidentialFinancialCost")).toHaveValue("");
+    await page.locator("#submitAdjustmentBtn").click();
+    await expect.poll(() => sent.filter(({ path: apiPath }) => apiPath === ADJUST).length).toBe(1);
+    expect(sent.at(-1).body.expenses).toEqual({ repairsAndMaintenance: 25 });
   });
 
   test("Nothing to adjust needs no fill", async ({ page }) => {

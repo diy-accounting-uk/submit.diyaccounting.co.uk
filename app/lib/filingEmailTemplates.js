@@ -45,12 +45,17 @@ const HMRC_WORDS = {
     },
     "filing-refused": {
       subject: "HMRC refused your Company Tax Return",
-      paragraphs: ["HMRC refused the return, so it is not filed. Correct it and send it again."],
+      paragraphs: [
+        "HMRC refused the return, so it is not filed. Choose “See the filing” first: it shows what HMRC has for this company and period now, and what to do next.",
+        "If you have not sent another return for the period since, correct this one and send it again.",
+      ],
       amended: ["HMRC refused the amended return, so the amendment is not filed. The return that HMRC accepted before still stands."],
       amendedSubject: "HMRC refused your amended Company Tax Return",
+      acceptedForThePeriod: [
+        "HMRC refused this return, so it is not filed. HMRC has accepted another return for this company and period, so do not send this one again.",
+      ],
       reasons: "HMRC’s reason",
-      hidden:
-        "[…] is a number that we leave out of emails. The number is in your answers: choose Correct the return, then Restore my answers, in the browser that you sent the return from.",
+      hidden: "[…] is a number that we leave out of emails. Choose “See the filing” to read HMRC’s reason in full.",
       correct: "Correct the return",
     },
     "filing-no-answer": {
@@ -74,14 +79,19 @@ const HMRC_WORDS = {
     },
     "filing-refused": {
       subject: "Gwrthododd CThEF eich Ffurflen Dreth y Cwmni",
-      paragraphs: ["Gwrthododd CThEF y Ffurflen, felly nid yw wedi’i ffeilio. Cywirwch hi a’i hanfon eto."],
+      paragraphs: [
+        "Gwrthododd CThEF y Ffurflen, felly nid yw wedi’i ffeilio. Dewiswch “Gweld y ffeilio” yn gyntaf: mae’n dangos yr hyn sydd gan CThEF ar gyfer y cwmni a’r cyfnod hwn nawr, a beth i’w wneud nesaf.",
+        "Os nad ydych wedi anfon Ffurflen arall ar gyfer y cyfnod ers hynny, cywirwch hon a’i hanfon eto.",
+      ],
       amended: [
         "Gwrthododd CThEF y Ffurflen ddiwygiedig, felly nid yw’r diwygiad wedi’i ffeilio. Mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll.",
       ],
       amendedSubject: "Gwrthododd CThEF eich Ffurflen Dreth y Cwmni ddiwygiedig",
+      acceptedForThePeriod: [
+        "Gwrthododd CThEF y Ffurflen hon, felly nid yw wedi’i ffeilio. Mae CThEF wedi derbyn Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, felly peidiwch ag anfon yr un hon eto.",
+      ],
       reasons: "Rheswm CThEF",
-      hidden:
-        "Mae […] yn rhif nad ydym yn ei roi mewn e-byst. Mae’r rhif yn eich atebion: dewiswch Cywiro’r Ffurflen, yna Adfer fy atebion, yn y porwr y gwnaethoch anfon y Ffurflen ohono.",
+      hidden: "Mae […] yn rhif nad ydym yn ei roi mewn e-byst. Dewiswch “Gweld y ffeilio” i ddarllen rheswm CThEF yn llawn.",
       correct: "Cywiro’r Ffurflen",
     },
     "filing-no-answer": {
@@ -119,7 +129,7 @@ const COMPANIES_HOUSE_WORDS = {
       ],
       amendedSubject: "Companies House rejected your revised filing: {title}",
       reasons: "The reason Companies House gave",
-      hidden: "[…] is a number that we leave out of emails. Choose See the filing to read the reason with the number.",
+      hidden: "[…] is a number that we leave out of emails. Choose “See the filing” to read the reason with the number.",
       correct: "Correct the filing",
     },
     "filing-no-answer": {
@@ -156,7 +166,7 @@ const COMPANIES_HOUSE_WORDS = {
       ],
       amendedSubject: "Gwrthododd Tŷ’r Cwmnïau eich ffeilio diwygiedig: {title}",
       reasons: "Y rheswm a roddodd Tŷ’r Cwmnïau",
-      hidden: "Mae […] yn rhif nad ydym yn ei roi mewn e-byst. Dewiswch Gweld y ffeilio i ddarllen y rheswm gyda’r rhif.",
+      hidden: "Mae […] yn rhif nad ydym yn ei roi mewn e-byst. Dewiswch “Gweld y ffeilio” i ddarllen y rheswm gyda’r rhif.",
       correct: "Cywiro’r ffeilio",
     },
     "filing-no-answer": {
@@ -189,6 +199,7 @@ const SHARED_WORDS = {
 
 function paragraphsOf(words, data) {
   if (data.amended && words.amended) return words.amended;
+  if (data.acceptedForThePeriod && words.acceptedForThePeriod) return words.acceptedForThePeriod;
   if (data.outcomeUnknown && words.outcomeUnknown) return words.outcomeUnknown;
   return words.paragraphs;
 }
@@ -211,7 +222,10 @@ function actionsOf({ kind, data, words, shared, link }) {
   if (kind === "filing-refused") {
     const page = hmrc ? "fileCompanyTaxReturn.html" : (FORM_PAGES[data.activityId] ?? FORM_PAGES[data.filingKind] ?? "companySearch.html");
     const correct = { href: link(`companies-house/${page}`), text: words.correct };
-    return hmrc ? [correct] : [correct, status];
+    if (!hmrc) return [correct, status];
+    // The filing's page holds HMRC's reasons and says what to do next. A new return is never the way to amend one, or to
+    // replace one that HMRC has accepted.
+    return data.amended || data.acceptedForThePeriod ? [status] : [status, correct];
   }
   if (hmrc) return [{ href: HMRC_HELPDESK, text: words.ask }, status];
   const history = data.companyNumber

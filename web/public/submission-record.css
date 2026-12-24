@@ -224,6 +224,12 @@
   container-type: inline-size;
 }
 @container (max-width: 34rem) {
+  .customer-copy-sheet .submission-record table.statement th.figure {
+    white-space: normal;
+  }
+  .customer-copy-sheet .submission-record table.statement td.label:not(.text-value) {
+    overflow-wrap: break-word;
+  }
   .customer-copy-sheet .submission-record table.statement td.label:has(+ td.text-value),
   .customer-copy-sheet .submission-record table.statement td.text-value {
     display: block;

@@ -271,7 +271,9 @@ describe("System: hosted MCP endpoint through Express", () => {
     const [bookToml, linesJsonl] = ["book.toml", "lines.jsonl"].map((name) => readFileSync(join(FIXTURE_BOOK, name), "utf8"));
     const attached = await client.callTool({ name: "prepare_vat_return", arguments: { periodEnd: "2025-06-30", bookToml, linesJsonl } });
     const cardLink = attached._meta["diyaccounting/filingLink"];
-    expect(cardLink).toMatch(/\/ltd\.html\?view=file-vat&to=2025-06-30&.*#box5=1821\.00&book=[\w-]+$/);
+    expect(cardLink).toMatch(
+      /\/ltd\.html\?view=file-vat&to=2025-06-30&.*#boxes=5610\.00,0\.00,5610\.00,3789\.00,1821\.00,28050\.00,18945\.00,0\.00,0\.00&book=[\w-]+$/,
+    );
     const carried = cardLink.split("&book=")[1];
     for (const seen of [attached.content, attached.structuredContent]) {
       expect(JSON.stringify(seen)).not.toContain(carried.slice(0, 40));

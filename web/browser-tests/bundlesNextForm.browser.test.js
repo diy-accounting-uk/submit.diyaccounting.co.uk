@@ -10,6 +10,7 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
+import { openVatFormFromFixtureBook } from "../../behaviour-tests/helpers/vat-fixture-book.js";
 import { serveRealSite, declineConsent, SITE_ORIGIN } from "./serveRealSite.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -101,6 +102,31 @@ test.describe("from the VAT form to a bundle and back", () => {
     await expect(page.locator("#periodStart")).toHaveValue("2026-07-01");
     await expect(page.locator("#periodEnd")).toHaveValue("2026-09-30");
     await expect(page.locator("#vatNumber")).toHaveValue("123456789");
+  });
+
+  test("the figures of a link are still in the boxes after the purchase", async ({ page }) => {
+    const bundles = await serveAccount(page);
+    await page.goto(SITE_ORIGIN + FORM, { waitUntil: "load" });
+    await declineConsent(page);
+    await openVatFormFromFixtureBook(page, {
+      periodStart: "2026-07-01",
+      periodEnd: "2026-09-30",
+      boxes: { vatDueSales: 100, vatReclaimedCurrPeriod: 20, totalValueSalesExVAT: 500, totalValuePurchasesExVAT: 100 },
+    });
+    await page.getByRole("link", { name: "Get a pass" }).click();
+    await expect(page).toHaveURL(bundlesUrl(FORM));
+    const subscribe = page.locator('button[data-bundle-id="resident-pro"][data-interval="annual"]');
+    await expect(subscribe).toBeEnabled();
+    bundles.push(HELD("resident-pro", { stripeSubscriptionId: "sub_1" }));
+    await subscribe.click();
+    await continueLink(page).click();
+
+    await expect(page).toHaveURL(SITE_ORIGIN + FORM);
+    await expect(page.locator("#handoffArrival")).toContainText("VAT return for 1 July to 30 September 2026, £80.00 to pay.");
+    await expect(page.locator("#handoffArrival")).toContainText("Next, connect to HMRC");
+    await expect(page.locator("#vatDueSales")).toHaveValue("100.00");
+    await expect(page.locator("#vatReclaimedCurrPeriod")).toHaveValue("20.00");
+    await expect(page.locator("#netVatDue")).toHaveValue("80.00");
   });
 
   test("a bundle that does not open the form offers no way back", async ({ page }) => {

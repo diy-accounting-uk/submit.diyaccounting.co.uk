@@ -179,6 +179,20 @@ export async function readVatSource(bundle, bytes, fileName) {
   return flatRate ? { flatRate } : bundle.readBookSource(bytes, fileName);
 }
 
+const VAT_NUMBER = /^\d{9}$/;
+
+/** The 9 digits of the VAT registration number a DIYA-GL book gives, or undefined when it gives none. */
+function vatNumberOf(book) {
+  const digits = String(book?.entityInformation?.["diya-gl:vatNumber"] ?? "")
+    .replace(/\s/g, "")
+    .replace(/^GB/i, "");
+  return VAT_NUMBER.test(digits) ? digits : undefined;
+}
+
+function fillVatNumber(vatNumber, page) {
+  if (vatNumber && document.getElementById("vatNumber") && !page.fieldValue("vatNumber")) page.setField("vatNumber", vatNumber);
+}
+
 // The DIYA-GL product name of the person's spreadsheet, or undefined for a DIYA-GL book. The refused records of the VAT Flat
 // Rate Scheme have no book, and their VAT workbook's name is the product's.
 function spreadsheetProductOf({ flatRate, kind, book }) {
@@ -202,7 +216,8 @@ export function bookFillSource({ bundle, source, fileName, fileSha256 }, { perio
 
 /**
  * Fills the boxes from a book the card read, for the period end on the form.
- * @returns {Promise<{message: string, fillSource: object, product?: string}>} product: the book's DIYA-GL product name
+ * @returns {Promise<{message: string, fillSource: object, product?: string, vatNumber?: string}>} product: the book's DIYA-GL
+ *   product name; vatNumber: the VAT registration number a DIYA-GL book gives
  */
 export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, page) {
   const periodEnd = page.fieldValue("periodEnd");
@@ -234,19 +249,22 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
   // The period goes in before the boxes: a period that is not the last fill's empties them.
   if (!periodStart) page.setField("periodStart", derived.periodStart);
   page.boxes.forEach((id) => page.setField(id, page.figureText(derived.hmrc[id])));
-  const vatNumberField = document.getElementById("vatNumber");
-  if (vatNumberField && !vatNumberField.value.trim() && /^\d{9}$/.test(derived.vatRegistrationNumber || "")) {
-    page.setField("vatNumber", derived.vatRegistrationNumber);
-  }
+  const vatNumber = vatNumberOf(source.book);
+  fillVatNumber(vatNumber, page);
   const fillSource = bookFillSource({ bundle, source, fileName, fileSha256 }, derived, keptBookId);
   const product = source.book.entityInformation?.["diya-gl:product"];
-  return { message: filledMessage(fileName, derived.periodStart, derived.periodEnd), fillSource, product };
+  return {
+    message: filledMessage(fileName, derived.periodStart, derived.periodEnd),
+    fillSource,
+    product,
+    vatNumber: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? undefined : vatNumber,
+  };
 }
 
 /**
- * Fills the boxes and the period from figures a DIYA-GL page or an assistant's link sent, and keeps
- * the book the hand-off carries.
- * @returns {Promise<{message: string, fillSource: object}>}
+ * Fills the boxes, the period and the VAT registration number from what a DIYA-GL page or an assistant's link sent, and
+ * keeps the book the hand-off carries.
+ * @returns {Promise<{message: string, fillSource: object, vatNumber?: string}>}
  */
 export async function applyVatHandoff(handoff, page) {
   const { bookId, product, book } = await validBookFields(handoff.carried);
@@ -261,6 +279,8 @@ export async function applyVatHandoff(handoff, page) {
   page.setField("periodStart", handoff.period.periodStart);
   page.setField("periodEnd", handoff.period.periodEnd);
   page.boxes.forEach((id) => page.setField(id, page.figureText(handoff.figures[id])));
+  const vatNumber = vatNumberOf(book?.book);
+  fillVatNumber(vatNumber, page);
   const fillSource = withoutEmptyFields({
     route: handoff.route,
     fileName: handoff.sourceFileName,
@@ -272,5 +292,5 @@ export async function applyVatHandoff(handoff, page) {
     bookId: keptBookId,
     product,
   });
-  return { message: filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd), fillSource };
+  return { message: filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd), fillSource, vatNumber };
 }

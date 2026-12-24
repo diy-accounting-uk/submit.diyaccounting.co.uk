@@ -411,7 +411,7 @@ const HOSTED_TOOL_DEFINITIONS = {
       "diya-gl.co.uk. Say what instruction says. Use this when the person asks to file, submit or send their VAT return " +
       "or their MTD VAT for a quarter. It never files anything and does not contact HMRC: the person checks the figures " +
       "and files in their browser. The records can come in the call instead of the open book (bookToml with linesJsonl, or " +
-      "base64 of a DIYA-GL book zip, a package zip or a workbook): they are worked out in memory and nothing is saved.",
+      "base64 of a DIYA-GL book zip, a package zip or a workbook): they are worked out in memory and nothing is saved in the account.",
     handler: withAttachedRecords(prepareVatFilingLink((session) => openBookLink(session))),
   },
 };

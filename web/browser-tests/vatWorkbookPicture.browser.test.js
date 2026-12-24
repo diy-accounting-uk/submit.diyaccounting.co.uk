@@ -165,7 +165,11 @@ test.describe("the picture beside the VAT load button", () => {
   test("switches to the product of a loaded spreadsheet", async ({ page }) => {
     await openVatPage(page);
     await page.evaluate(() =>
-      window.booksImport.restoreVatFill({ route: "spreadsheet", fileName: "Company.zip", periodEnd: "2027-05-31" }, {}, "Company"),
+      window.booksImport.restoreVatFill(
+        { route: "spreadsheet", fileName: "Company.zip", periodEnd: "2027-05-31" },
+        {},
+        { product: "Company" },
+      ),
     );
     await page.locator("#vatChangeSourceButton").click();
     await expect(page.getByRole("button", { name: "Company" })).toHaveAttribute("aria-pressed", "true");
@@ -173,7 +177,9 @@ test.describe("the picture beside the VAT load button", () => {
 
     // A DIYA-GL book's fill leaves the picture as it is.
     await page.getByRole("button", { name: "Self Employed" }).click();
-    await page.evaluate(() => window.booksImport.restoreVatFill({ route: "diya-gl-book", fileName: "book.diya-gl.zip" }, {}, "Company"));
+    await page.evaluate(() =>
+      window.booksImport.restoreVatFill({ route: "diya-gl-book", fileName: "book.diya-gl.zip" }, {}, { product: "Company" }),
+    );
     await expect(page.locator("#vatBoxes")).toHaveAttribute("data-fill-route", "diya-gl-book");
     await expect(page.locator("#vatWorkbookPicture")).toHaveAttribute("data-product", "se");
   });

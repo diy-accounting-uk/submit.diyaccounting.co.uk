@@ -37,6 +37,7 @@
 import { basename } from "node:path";
 import { mapIxbrlAccounts } from "@diy-accounting-uk/diya-gl/dist/app/lib/ixbrl-accounts.js";
 import { SAMPLE_FIELD } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-sample-book.js";
+import { businessOf } from "./book-tools.js";
 import { deriveVatReturn } from "./vat-tools.js";
 
 function baseUrl() {
@@ -322,18 +323,22 @@ const VAT_RETURN_BOX_FIELDS = [
   "totalAcquisitionsExVAT",
 ];
 
+// A form refuses a hand-off whose source name is longer (MAX_HANDOFF_TEXT in handoff-arrival.js), and the API
+// a filing's (app/services/vatFillSource.js).
+export const SOURCE_NAME_LIMIT = 200;
+
 /**
  * The name a filing gives the open DIYA-GL book: its file's name, or the business's name for a book
- * read from the person's account.
+ * read from the person's account. A name over SOURCE_NAME_LIMIT characters is cut, with "…" at its end.
  * @param {Object} session
  * @returns {string}
  */
 export function bookSourceName(session) {
-  return session.sourcePath ? basename(session.sourcePath) : session.book.entityInformation?.organizationDescription || "book";
+  const name = session.sourcePath ? basename(session.sourcePath) : businessOf(session.book) || "book";
+  if (name.length <= SOURCE_NAME_LIMIT) return name;
+  // A cut inside a character of two halves would leave the first half.
+  return `${name.slice(0, SOURCE_NAME_LIMIT - 1).replace(/[\uD800-\uDBFF]$/, "")}…`;
 }
-
-// The fillSource fields are bounded by the API (app/services/vatFillSource.js).
-const FILL_FILE_NAME_LIMIT = 255;
 
 export const NO_OPEN_BOOK_SENTENCE =
   "submit_vat_return files the nine boxes from the open DIYA-GL book, and no book is open. Call list_books, then " +
@@ -390,7 +395,7 @@ export async function submitVatReturn(session, params = {}) {
   if (govTestScenario) headers["Gov-Test-Scenario"] = govTestScenario;
   const fillSource = {
     route: "diya-gl-book",
-    fileName: bookSourceName(session).slice(0, FILL_FILE_NAME_LIMIT),
+    fileName: bookSourceName(session),
     periodStart: derived.periodStart,
     periodEnd: derived.periodEnd,
     ...(session.cloud?.bookId ? { bookId: session.cloud.bookId } : {}),

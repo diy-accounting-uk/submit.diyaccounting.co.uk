@@ -29,6 +29,13 @@ export const ADJUSTMENT_FIELDS = [
   "expenses.travelCosts",
 ];
 
+// HMRC takes no adjustment of the residential finance costs from this tax year.
+const RESIDENTIAL_COST = "expenses.residentialFinancialCost";
+const FIRST_YEAR_WITHOUT_RESIDENTIAL_COST = "2026-27";
+
+const isAdjustable = (name, taxYear) =>
+  ADJUSTMENT_FIELDS.includes(name) && !(name === RESIDENTIAL_COST && taxYear >= FIRST_YEAR_WITHOUT_RESIDENTIAL_COST);
+
 function propertyFieldsOf(book) {
   const accounts = Object.values(book.accounts ?? {}).flatMap((chart) => Object.entries(chart));
   return new Map(accounts.filter(([, account]) => account[PROPERTY_FIELD]).map(([id, account]) => [id, account[PROPERTY_FIELD]]));
@@ -48,11 +55,12 @@ function penceOf(field, { amount, debitCreditCode }) {
 /**
  * @param {object} book
  * @param {object[]} lines
- * @param {{periodStart: string, periodEnd: string}} period - both ends inclusive, as YYYY-MM-DD
+ * @param {{periodStart: string, periodEnd: string, taxYear: string}} period - both ends inclusive, as YYYY-MM-DD, and the
+ *   tax year of the summary, as 2025-26
  * @returns {{adjustments: Object<string, number>, notAdjustable: string[]}} the adjustments by HMRC's dotted
  *   name, with the ones that come to nil left out, and the fields with a journal that the summary does not take
  */
-export function adjustmentsFromJournals(book, lines, { periodStart, periodEnd }) {
+export function adjustmentsFromJournals(book, lines, { periodStart, periodEnd, taxYear }) {
   const fields = propertyFieldsOf(book);
   const totals = new Map();
   const notAdjustable = new Set();
@@ -61,7 +69,7 @@ export function adjustmentsFromJournals(book, lines, { periodStart, periodEnd })
     const day = String(line.postingDate).slice(0, 10);
     if (!field || day < periodStart || day > periodEnd) continue;
     const name = ADJUSTMENT_NAMES[field] ?? field;
-    if (ADJUSTMENT_FIELDS.includes(name)) totals.set(name, (totals.get(name) ?? 0) + penceOf(field, line));
+    if (isAdjustable(name, taxYear)) totals.set(name, (totals.get(name) ?? 0) + penceOf(field, line));
     else notAdjustable.add(field);
   }
   const changed = ADJUSTMENT_FIELDS.filter((name) => totals.get(name));

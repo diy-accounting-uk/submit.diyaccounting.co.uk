@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/country-codes.js
-// The ISO 3166-1 alpha-3 country and territory codes for foreign property, with English names.
+// The ISO 3166-1 alpha-3 country and territory codes for foreign property, with English and Welsh names.
 // GBR is not in the list: UK property goes on the UK property journey. Jersey, Guernsey and the
 // Isle of Man are in the list, because HMRC treats them as foreign. HMRC checks the code and
 // answers RULE_COUNTRY_CODE for one it does not take.
@@ -261,20 +261,145 @@
     ["ZWE", "Zimbabwe"],
   ].map(([code, name]) => ({ code, name }));
 
+  // The Welsh names that differ from the English ones, from the Unicode CLDR. A browser may carry no
+  // Welsh names of its own.
+  const WELSH_NAMES = new Map([
+    ["ALA", "Ynysoedd Åland"],
+    ["ARE", "Emiradau Arabaidd Unedig"],
+    ["ARG", "Yr Ariannin"],
+    ["ASM", "Samoa America"],
+    ["ATF", "Tiroedd Deheuol ac Antarctig Ffrainc"],
+    ["ATG", "Antigua a Barbuda"],
+    ["AUS", "Awstralia"],
+    ["AUT", "Awstria"],
+    ["AZE", "Aserbaijan"],
+    ["BEL", "Gwlad Belg"],
+    ["BES", "Bonaire, Sint Eustatius a Saba"],
+    ["BGR", "Bwlgaria"],
+    ["BHS", "Y Bahamas"],
+    ["BIH", "Bosnia a Herzegovina"],
+    ["BLR", "Belarws"],
+    ["BOL", "Bolifia"],
+    ["BRA", "Brasil"],
+    ["BVT", "Ynys Bouvet"],
+    ["CAF", "Gweriniaeth Canolbarth Affrica"],
+    ["CCK", "Ynysoedd Cocos (Keeling)"],
+    ["CHE", "Y Swistir"],
+    ["CHN", "Tsieina"],
+    ["CIV", "Côte d’Ivoire"],
+    ["CMR", "Camerŵn"],
+    ["COD", "Congo (Gweriniaeth Ddemocrataidd)"],
+    ["COK", "Ynysoedd Cook"],
+    ["CUB", "Ciwba"],
+    ["CXR", "Ynys y Nadolig"],
+    ["CYM", "Ynysoedd Cayman"],
+    ["CZE", "Tsiecia"],
+    ["DEU", "Yr Almaen"],
+    ["DNK", "Denmarc"],
+    ["DOM", "Gweriniaeth Dominica"],
+    ["EGY", "Yr Aifft"],
+    ["ESH", "Gorllewin Sahara"],
+    ["ESP", "Sbaen"],
+    ["FIN", "Y Ffindir"],
+    ["FLK", "Ynysoedd y Falkland"],
+    ["FRA", "Ffrainc"],
+    ["FRO", "Ynysoedd Ffaro"],
+    ["GGY", "Ynys y Garn"],
+    ["GIN", "Gini"],
+    ["GNB", "Guiné-Bissau"],
+    ["GNQ", "Gini Gyhydeddol"],
+    ["GRC", "Gwlad Groeg"],
+    ["GRL", "Yr Ynys Las"],
+    ["GUF", "Guyane Ffrengig"],
+    ["HMD", "Ynys Heard ac Ynysoedd McDonald"],
+    ["HUN", "Hwngari"],
+    ["IMN", "Ynys Manaw"],
+    ["IOT", "Tiriogaeth Brydeinig Cefnfor India"],
+    ["IRL", "Iwerddon"],
+    ["IRQ", "Irac"],
+    ["ISL", "Gwlad yr Iâ"],
+    ["ITA", "Yr Eidal"],
+    ["JOR", "Gwlad Iorddonen"],
+    ["KNA", "Saint Kitts a Nevis"],
+    ["KOR", "De Corea"],
+    ["LBN", "Libanus"],
+    ["LTU", "Lithwania"],
+    ["LUX", "Lwcsembwrg"],
+    ["LVA", "Latfia"],
+    ["MAC", "Macau"],
+    ["MAF", "Saint Martin"],
+    ["MAR", "Moroco"],
+    ["MDA", "Moldofa"],
+    ["MDV", "Y Maldives"],
+    ["MEX", "Mecsico"],
+    ["MHL", "Ynysoedd Marshall"],
+    ["MKD", "Gogledd Macedonia"],
+    ["MNP", "Ynysoedd Gogledd Mariana"],
+    ["NCL", "Caledonia Newydd"],
+    ["NFK", "Ynys Norfolk"],
+    ["NLD", "Yr Iseldiroedd"],
+    ["NOR", "Norwy"],
+    ["NZL", "Seland Newydd"],
+    ["PAK", "Pacistan"],
+    ["PCN", "Ynysoedd Pitcairn"],
+    ["PER", "Periw"],
+    ["PHL", "Y Philipinau"],
+    ["PNG", "Papua Guinea Newydd"],
+    ["POL", "Gwlad Pwyl"],
+    ["PRK", "Gogledd Corea"],
+    ["PRT", "Portiwgal"],
+    ["PSE", "Palesteina"],
+    ["PYF", "Polynesia Ffrengig"],
+    ["ROU", "Rwmania"],
+    ["RUS", "Rwsia"],
+    ["SDN", "Swdan"],
+    ["SGS", "De Georgia ac Ynysoedd Sandwich y De"],
+    ["SHN", "Saint Helena, Ynys y Dyrchafael a Tristan da Cunha"],
+    ["SJM", "Svalbard a Jan Mayen"],
+    ["SLB", "Ynysoedd Solomon"],
+    ["SPM", "Saint-Pierre-et-Miquelon"],
+    ["SSD", "De Swdan"],
+    ["STP", "São Tomé a Príncipe"],
+    ["SVK", "Slofacia"],
+    ["SVN", "Slofenia"],
+    ["SXM", "Sint Maarten"],
+    ["TCA", "Ynysoedd Turks a Caicos"],
+    ["TCD", "Tsiad"],
+    ["THA", "Gwlad Thai"],
+    ["TJK", "Tajicistan"],
+    ["TKM", "Tyrcmenistan"],
+    ["TTO", "Trinidad a Tobago"],
+    ["TUN", "Tiwnisia"],
+    ["TUR", "Twrci"],
+    ["UKR", "Wcráin"],
+    ["UMI", "Ynysoedd Pellennig UDA"],
+    ["USA", "Yr Unol Daleithiau"],
+    ["VAT", "Y Fatican"],
+    ["VCT", "Saint Vincent a’r Grenadines"],
+    ["VGB", "Ynysoedd Gwyryf Prydain"],
+    ["VIR", "Ynysoedd Gwyryf yr Unol Daleithiau"],
+    ["VNM", "Fietnam"],
+    ["WLF", "Wallis a Futuna"],
+    ["ZAF", "De Affrica"],
+  ]);
+
   const NAME_BY_CODE = new Map(COUNTRIES.map((country) => [country.code, country.name]));
-  const BY_NAME = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+
+  const pageIsWelsh = () => globalThis.document?.documentElement.lang === "cy";
 
   function isCountryCode(code) {
     return NAME_BY_CODE.has(code);
   }
 
+  // The name in the page's language.
   function countryName(code) {
-    return NAME_BY_CODE.get(code) ?? code;
+    return (pageIsWelsh() && WELSH_NAMES.get(code)) || (NAME_BY_CODE.get(code) ?? code);
   }
 
-  // The countries sorted by name, for a select.
+  // The countries sorted by their names in the page's language, for a select.
   function countriesByName() {
-    return BY_NAME;
+    const locale = pageIsWelsh() ? "cy" : "en-GB";
+    return COUNTRIES.map(({ code }) => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name, locale));
   }
 
   const api = { COUNTRIES, isCountryCode, countryName, countriesByName };

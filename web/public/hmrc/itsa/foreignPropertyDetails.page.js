@@ -81,10 +81,11 @@ function taxYearProblem(taxYear) {
 
 function statusText(property) {
   if (!property.endDate) return siteText("itsa-fp-details.letting", "Letting");
+  const date = window.HmrcDisplayFormat.dateText(new Date(property.endDate), { utc: true });
   const reason = END_REASON_TEXT[property.endReason] || property.endReason;
   return reason
-    ? siteText("itsa-fp-details.ended-reason", "Ended on {date} ({reason})", { date: property.endDate, reason })
-    : siteText("itsa-fp-details.ended", "Ended on {date}", { date: property.endDate });
+    ? siteText("itsa-fp-details.ended-reason", "Ended on {date} ({reason})", { date, reason })
+    : siteText("itsa-fp-details.ended", "Ended on {date}", { date });
 }
 
 function showPropertyList() {

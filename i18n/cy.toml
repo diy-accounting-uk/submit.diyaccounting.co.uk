@@ -272,14 +272,6 @@ cy = '''Methu llwytho’r gweithgareddau. Rhowch gynnig arall arni nes ymlaen.''
 hash = "0a27925b850c"
 cy = '''Dim digon o gredyd'''
 
-[strings."index.rt-no-tokens-available"]
-hash = "3a0a9447135c"
-cy = '''Dim credyd ar gael'''
-
-[strings."index.rt-no-tokens"]
-hash = "b8235d8cf82d"
-cy = '''Dim credyd'''
-
 [strings."index.rt-expired"]
 hash = "424a2551d356"
 cy = '''Wedi dod i ben'''
@@ -4977,7 +4969,7 @@ cy = '''Ystyr pob blwch'''
 
 [strings."widget.yes"]
 hash = "85a39ab345d6"
-cy = '''Iawn'''
+cy = '''Ie'''
 
 [strings."widget.no"]
 hash = "1ea442a134b2"
@@ -9959,10 +9951,6 @@ cy = '''Crynodeb diwedd blwyddyn'''
 hash = "16f39a8b98f6"
 cy = '''Cyflwyno addasiad'''
 
-[strings."itsa-fp-adjustments.change-a-figure-if-hmrc-s-d0b1c1"]
-hash = "d0b1c1027c30"
-cy = '''Newidiwch ffigur os yw cyfrifiad CThEF yn anghywir, neu cadarnhewch nad oes angen newid. Mae’r ffigurau hyn yn addasu’r crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.'''
-
 [strings."itsa-fp-adjustments.submit-adjustment-22f47f"]
 hash = "22f47f24d536"
 cy = '''Cyflwyno’r addasiad'''
@@ -9991,10 +9979,6 @@ cy = '''Treuliau fel un cyfanswm'''
 hash = "b686a7651c02"
 cy = '''Ni anfonodd CThEF unrhyw wlad nac eiddo i’w haddasu. Dewiswch Dim byd i’w addasu i gadarnhau’r crynodeb fel y mae.'''
 
-[strings."itsa.itemised-or-total"]
-hash = "75f72dca6a9a"
-cy = '''Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.'''
-
 [strings."itsa-fp-adjustments.fhl-hint"]
 hash = "b708117bc31c"
 cy = '''Ar gyfer blynyddoedd treth hyd at 2024-25 yn unig. Gadewch yn wag os nad oedd gennych un.'''
@@ -10010,10 +9994,6 @@ cy = '''Elw neu golled net'''
 [strings."itsa-fp-adjustments.hmrc-calculated"]
 hash = "0690a7a71213"
 cy = '''Cyfrifwyd gan CThEF'''
-
-[strings."itsa-fp-adjustments.now-held"]
-hash = "5d9c82ea4bf8"
-cy = '''A gedwir nawr'''
 
 [strings."itsa-fp-adjustments.confirmed-as-is"]
 hash = "5d7926ac12e2"
@@ -11005,10 +10985,6 @@ cy = '''Eich ffeilio - DIY Accounting Submit'''
 [strings."ch-filings.your-copy-of-a-filing-40a891"]
 hash = "40a891991051"
 cy = '''Eich copi o ffeilio'''
-
-[strings."ch-filings.the-accounts-or-company-tax-return-8bc7ec"]
-hash = "8bc7ec2f4ed5"
-cy = '''Y cyfrifon neu’r Ffurflen Dreth y Cwmni fel y gwnaethoch eu ffeilio'''
 
 [strings."ch-filings.print-or-save-as-pdf-24d7db"]
 hash = "24d7db5d4830"
@@ -38946,8 +38922,8 @@ hash = "d86cc43387f5"
 cy = '''Nid yw crynodeb CThEF yn cymryd addasiad i’r meysydd hyn, sydd â dyddlyfrau hefyd: {fields}.'''
 
 [strings."itsa-fp-adjustments.itemised-or-total"]
-hash = "5c6792619f38"
-cy = '''Nodwch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.'''
+hash = "559b6becb8c2"
+cy = '''Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau. Gall costau ariannol eiddo preswyl fynd gyda’r naill neu’r llall.'''
 
 [strings."itsa.fp-total-replaces-itemised"]
 hash = "8847a2c22257"
@@ -39190,3 +39166,149 @@ cy = '''Mae cyfrifon {accounts} y llyfr DIYA-GL hwn yn gyfrifon masnach â marc 
 [strings."records.change-properties"]
 hash = "4b6afb4e91c5"
 cy = '''Y rhestr o eiddo wedi’i newid gan gynorthwyydd'''
+
+[strings."widget.arrival-vat-checking"]
+hash = "3d805d472f42"
+cy = '''Yn gwirio beth sydd ei angen nesaf ar y Ffurflen hon.'''
+
+[strings."widget.arrival-vat-lines"]
+hash = "f4112a147d68"
+cy = '''I weld y llinellau y tu ôl i’r ffigurau hyn, agorwch eich llyfr DIYA-GL neu’ch taenlen ar {site}.'''
+
+[strings."widget.arrival-vat-wait"]
+hash = "80d29713d169"
+cy = '''Mae’ch ffigurau’n aros yn y tab hwn wrth i chi fewngofnodi.'''
+
+[strings."vat-submit.off-not-expected"]
+hash = "dae27a5d2ce1"
+cy = '''Ni allwch gyflwyno: nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer y cyfnod hwn.'''
+
+[strings."vat-submit.off-none-open"]
+hash = "1c1799539777"
+cy = '''Ni allwch gyflwyno: nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn.'''
+
+[strings."vat-submit.not-expected-links"]
+hash = "7bbb459bdfb9"
+cy = '''Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Dewiswch un i weld ei ffigurau o’ch llyfr DIYA-GL:'''
+
+[strings."vat-submit.not-expected"]
+hash = "9e60bba13ceb"
+cy = '''Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Llwythwch eich cofnodion ar gyfer un ohonynt:'''
+
+[strings."vat-submit.connect-to-hmrc"]
+hash = "ec46caeb49ee"
+cy = '''Cysylltu â CThEF'''
+
+[strings."vat-submit.arrival-pass"]
+hash = "96c877a32c97"
+cy = '''Mae angen tocyn arnoch i’w chyflwyno. Mynnwch docyn diwrnod neu Bundle, a daw’r dudalen hon yn ôl gyda’ch ffigurau.'''
+
+[strings."vat-submit.get-a-pass"]
+hash = "8a67cf6ea173"
+cy = '''Cael tocyn'''
+
+[strings."vat-submit.arrival-connect"]
+hash = "7175cfb4a727"
+cy = '''Nesaf, cysylltwch â CThEF i wirio ei fod yn disgwyl y Ffurflen hon. Byddwch yn dod yn ôl i’r dudalen hon.'''
+
+[strings."vat-submit.arrival-number"]
+hash = "64ff5d9da2f0"
+cy = '''Nodwch eich rhif cofrestru TAW yn y ffurflen isod. Yna bydd y dudalen hon yn gwirio bod CThEF yn disgwyl y Ffurflen hon.'''
+
+[strings."vat-submit.arrival-expected"]
+hash = "450d1b72211f"
+cy = '''Mae CThEF yn disgwyl y Ffurflen hon. Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.'''
+
+[strings."vat-submit.none-open"]
+hash = "edc5a31943af"
+cy = '''Nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn, felly ni ellir ffeilio’r Ffurflen hon nawr. Efallai ei bod wedi’i ffeilio eisoes.'''
+
+[strings."vat-submit.see-vat-returns"]
+hash = "7fb22bd58245"
+cy = '''Gweld eich Ffurflenni TAW'''
+
+[strings."vat-submit.number-differs"]
+hash = "8625c3a4251d"
+cy = '''Y rhif cofrestru TAW yn eich llyfr DIYA-GL yw {book}, a’r rhif ar y ffurflen hon yw {form}. Gwiriwch ar gyfer pa fusnes y mae’r Ffurflen hon.'''
+
+[strings."vat-submit.number-from-book"]
+hash = "6edc009db7b0"
+cy = '''O’ch llyfr DIYA-GL.'''
+
+[strings."help.if-you-opened-the-link-inside-6e6bf7"]
+hash = "6e6bf7f89fc9"
+cy = '''Os agoroch y ddolen y tu mewn i ap Claude neu ChatGPT ac nad yw’r dudalen fewngofnodi yn agor yno, ewch yn ôl i’r Ffurflen TAW, pwyswch “Copy the link”, ac agorwch hi yn Safari, Chrome neu borwr arall.'''
+
+# == The line under the heading of a filing's page ==
+
+[strings."ch-filings.your-copy-of-a-filing-or-440ac7"]
+hash = "440ac7329e27"
+cy = '''Eich copi o ffeilio, neu ble mae’r ffeilio nawr'''
+
+[strings."ch.filing.subtitle-copy"]
+hash = "8bc7ec2f4ed5"
+cy = '''Y cyfrifon neu’r Ffurflen Dreth y Cwmni fel y gwnaethoch eu ffeilio'''
+
+[strings."ch.filing.subtitle-waiting"]
+hash = "43b261c6eb25"
+cy = '''Ble mae’r ffeilio hwn nawr'''
+
+[strings."ch.filing.subtitle-ch-accepted"]
+hash = "8666b9fbf60b"
+cy = '''Derbyniodd Tŷ’r Cwmnïau y ffeilio hwn'''
+
+[strings."ch.filing.subtitle-ch-rejected"]
+hash = "cf0b217f0aad"
+cy = '''Pam y gwrthododd Tŷ’r Cwmnïau y ffeilio hwn'''
+
+[strings."ch.filing.subtitle-ch-not-received"]
+hash = "54b8890f3710"
+cy = '''Ni chafodd Tŷ’r Cwmnïau y ffeilio hwn'''
+
+[strings."ch.filing.subtitle-ct-accepted"]
+hash = "527f15be51f0"
+cy = '''Derbyniodd CThEF y Ffurflen hon'''
+
+[strings."ch.filing.subtitle-ct-rejected"]
+hash = "c18bd3c4fdd9"
+cy = '''Pam y gwrthododd CThEF y Ffurflen hon, a beth i’w wneud nesaf'''
+
+[strings."ch.filing.subtitle-ct-no-answer"]
+hash = "4df2b27d439f"
+cy = '''Ni roddodd CThEF ateb terfynol am y Ffurflen hon'''
+
+[strings."ch.filing.subtitle-ct-amendment-rejected"]
+hash = "8cc0800ce429"
+cy = '''Pam y gwrthododd CThEF y diwygiad hwn, a beth i’w wneud nesaf'''
+
+[strings."itsa-fp-adjustments.where-a-figure-in-hmrc-s-472980"]
+hash = "4729803bd40e"
+cy = '''Lle mae ffigur yng nghrynodeb CThEF yn anghywir, nodwch y newid iddo: os oes gan CThEF £250 ac mai £200 y dylai fod, nodwch -50. Mae CThEF yn ychwanegu pob newid at ei ffigur ei hun. Gadewch y blychau eraill yn wag, neu dewiswch Dim byd i’w addasu os yw pob ffigur yn gywir. Mae hyn yn newid y crynodeb diwedd blwyddyn uchod, nid eich diweddariadau chwarterol. Mae’r symiau mewn punnoedd sterling; trosiwch ar gyfradd y dydd neu gyfradd gyfartalog.'''
+
+[strings."itsa-fp-adjustments.change-example"]
+hash = "f5f3f49c2306"
+cy = '''Y newid: er enghraifft, 50 i ychwanegu £50 neu -50 i dynnu £50.'''
+
+[strings."itsa-fp-adjustments.residential-left-out"]
+hash = "6061aaa3f8f1"
+cy = '''Mae CThEF yn gadael y ffigur hwn allan o’r crynodeb diwedd blwyddyn, felly mae eich cyfansymiau’n aros yr un fath.'''
+
+[strings."itsa-fp-adjustments.adjust-itemised-or-total"]
+hash = "a59a2e362aab"
+cy = '''Addaswch y treuliau wedi’u rhestru neu un cyfanswm, nid y ddau.'''
+
+[strings."itsa-fp-adjustments.your-adjustment"]
+hash = "2bb6c55f0da7"
+cy = '''Eich addasiad'''
+
+[strings."itsa-fp-adjustments.after-adjustment"]
+hash = "93ccc6c341ee"
+cy = '''Ar ôl yr addasiad'''
+
+[strings."itsa-fp-adjustments.property-in-country"]
+hash = "53bc5f3709d7"
+cy = '''Eiddo {id} ({country})'''
+
+[strings."itsa.fp-country-n"]
+hash = "2152a7b01d2b"
+cy = '''Gwlad {n}'''

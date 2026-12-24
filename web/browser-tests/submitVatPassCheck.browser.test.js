@@ -198,6 +198,52 @@ test.describe("VAT return period check after the HMRC sign-in", () => {
   });
 });
 
+test.describe("VAT return checks before the declaration, for figures that no link brought", () => {
+  const QUARTER = { periodKey: "26C3", start: "2026-07-01", end: "2026-09-30", due: "2026-11-07", status: "O" };
+  const LATER = { ...QUARTER, periodKey: "26C4", start: "2026-08-01", end: "2026-10-31", due: "2026-12-07" };
+  const DRAFT = { vatNumber: STORED_RETURN.vatNumber, periodStart: STORED_RETURN.periodStart, periodEnd: STORED_RETURN.periodEnd };
+
+  const openWithPeriods = (page, answer) =>
+    openSubmitVat(page, {
+      bundles: HELD_DAY_PASS,
+      obligation: answer,
+      session: grantSession({ vat_form_draft: JSON.stringify(DRAFT) }),
+    });
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-27T12:00:00Z"));
+  });
+
+  test("a period HMRC does not expect is named beside the period, and choosing an open one turns the button on", async ({ page }) => {
+    await openWithPeriods(page, { status: 200, body: { obligations: [LATER] } });
+    const status = page.locator("#obligationStatus");
+    await expect(status).toContainText("HMRC is not expecting a return for 1 July to 30 September 2026.");
+    await expect(status.locator("li")).toHaveText(["1 August to 31 October 2026"]);
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toContainText("HMRC is not expecting a return for this period.");
+    await page.selectOption("#obligationChoice", "0");
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    await expect(status).toHaveText("");
+    await expect(page.locator("#submitOffReason")).toHaveText("");
+  });
+
+  test("a period HMRC expects says nothing more, and the button is on", async ({ page }) => {
+    await openWithPeriods(page, { status: 200, body: { obligations: [QUARTER] } });
+    await expect(page.locator("#obligationChoice")).toBeVisible();
+    await expect(page.locator("#obligationStatus")).toHaveText("");
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+  });
+
+  test("a number that HMRC's sign-in does not hold is named beside the period, with the way to connect again", async ({ page }) => {
+    await openWithPeriods(page, {
+      status: 403,
+      body: { message: "m", hmrcResponseCode: 403, responseBody: { code: "CLIENT_OR_AGENT_NOT_AUTHORISED" } },
+    });
+    await expect(page.locator("#obligationStatus")).toContainText("does not hold VAT number 123456789");
+    await expect(page.locator("#connectHmrcBtn")).toBeVisible();
+  });
+});
+
 test.describe("VAT return pass check", () => {
   test("with no pass, the submit sends nothing, leaves for no HMRC sign-in and offers a day pass", async ({ page }) => {
     const hmrcRequests = await openSubmitVat(page);

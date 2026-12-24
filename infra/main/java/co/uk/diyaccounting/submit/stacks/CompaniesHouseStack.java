@@ -1450,7 +1450,7 @@ public class CompaniesHouseStack extends Stack {
         grantCompaniesHouseLambdaAccess(
                 this.hmrcCtReturnStatusCheckLambda, bundlesTable, region, account, props, activityBusArn, false);
         codesSealKeySecret.grantRead(this.hmrcCtReturnStatusCheckLambda);
-        receiptsTable.grant(this.hmrcCtReturnStatusCheckLambda, "dynamodb:PutItem");
+        receiptsTable.grant(this.hmrcCtReturnStatusCheckLambda, "dynamodb:PutItem", "dynamodb:Query");
         grantTokenCharge(this.hmrcCtReturnStatusCheckLambda, bundlesTable);
         // Reads and writes the filer's request and the marker by key.
         companiesHouseAccountsAsyncRequestsTable.grant(

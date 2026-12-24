@@ -196,6 +196,15 @@ const ITEMISED_ENTRY = {
   },
 };
 
+const PROPERTY_TOTAL = {
+  fromDate: "2026-04-06",
+  toDate: "2026-07-05",
+  foreignProperty: [
+    { propertyId: "FP1", income: { rentIncome: { rentAmount: 900 } }, expenses: { repairsAndMaintenance: 80 } },
+    { propertyId: "FP2", income: { rentIncome: { rentAmount: 640 } }, expenses: { repairsAndMaintenance: 30 } },
+  ],
+};
+
 test.describe("foreign property quarterly update: countries", () => {
   test("sends every field of each country in a cumulative year", async ({ page }) => {
     await openPage(page, "foreignPropertyPeriod.html");
@@ -567,6 +576,22 @@ test.describe("foreign property period list", () => {
     await shoot(page, "periods-cumulative");
   });
 
+  test("names each property as the person did in the current total of 2026-27, and by its id when HMRC gives no names", async ({
+    page,
+  }) => {
+    await openPage(page, "foreignPropertyPeriods.html", { summary: PROPERTY_TOTAL });
+    await fillIdentity(page, "2026-27");
+    await page.locator("#retrieveBtn").click();
+    const names = page.locator("#periodsTable tbody tr td:first-child");
+    await expect(names).toHaveText(["Lyon apartment (France)", "Malaga villa (Spain)"]);
+    await page.evaluate(() => {
+      window.getForeignPropertyDetails = () => Promise.reject(new Error("HMRC is not available"));
+    });
+    await page.locator("#toggleSearchCriteriaBtn").evaluate((button) => button.click());
+    await page.locator("#retrieveBtn").click();
+    await expect(names).toHaveText(["Property FP1", "Property FP2"]);
+  });
+
   test("says HMRC has no total when it holds none", async ({ page }) => {
     await openPage(page, "foreignPropertyPeriods.html");
     await fillIdentity(page, "2025-26");
@@ -590,6 +615,37 @@ test.describe("foreign property period view", () => {
     await expect(page.locator("#period-2-expenses-consolidatedExpenses")).toHaveText("800.00");
     expect(text).not.toMatch(/undefined|NaN|null|\[object/);
     await shoot(page, "view-cumulative");
+  });
+
+  test("heads each table of 2026-27 with the name of the property", async ({ page }) => {
+    await openPage(page, "foreignPropertyPeriodView.html", { summary: PROPERTY_TOTAL });
+    await fillIdentity(page, "2026-27");
+    await page.locator("#retrieveBtn").click();
+    await expect(page.locator("#periodDetails")).toContainText("Lyon apartment (France): income");
+    await expect(page.locator("#periodDetails")).toContainText("Malaga villa (Spain): expenses");
+  });
+
+  test("keeps the words and the figures of a statement whole on a 320 pixel screen", async ({ page }) => {
+    await openPage(page, "foreignPropertyPeriodView.html", { summary: CUMULATIVE_SUMMARY, synthetic: true });
+    await page.setViewportSize({ width: 320, height: 900 });
+    await fillIdentity(page, "2025-26");
+    await page.locator("#retrieveBtn").click();
+    const table = page.locator("#periodDetails table.statement").first();
+    await expect(table).toBeVisible();
+    const fits = await table.evaluate((node) => {
+      node.querySelector("th.figure").textContent = "6 Ebrill 2025 hyd at 5 Gorffennaf 2025";
+      const label = node.querySelector("tbody td.label");
+      label.textContent = "Atgyweiriadau";
+      const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      return {
+        lines: Math.round(text.getBoundingClientRect().height / lineHeight),
+        over: node.scrollWidth - node.parentElement.clientWidth,
+      };
+    });
+    expect(fits.lines).toBe(1);
+    expect(fits.over).toBeLessThanOrEqual(0);
   });
 
   test("shows the FHL section and the countries of a dated period", async ({ page }) => {

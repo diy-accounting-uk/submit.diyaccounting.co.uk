@@ -84,6 +84,19 @@
     return Boolean(fill.figuresOnly) && isSamePeriod(fill, period);
   }
 
+  /**
+   * What HMRC's open periods say of a return for a period: "expected", "not-expected", "none-open", or "not-covered"
+   * when HMRC was not asked about its dates. An older period can still be open, and a later one is not listed yet.
+   * @param {Array} obligations - open obligations, from openObligations()
+   * @param {{from: string, to: string}} searched - the dates HMRC was asked about
+   * @param {{periodStart: string, periodEnd: string}} period
+   */
+  function expectationOf(obligations, searched, { periodStart, periodEnd }) {
+    if (findCloseObligation(obligations, periodStart, periodEnd)) return "expected";
+    if (!periodStart || !periodEnd || periodStart < searched.from || periodEnd > searched.to) return "not-covered";
+    return obligations.length === 0 ? "none-open" : "not-expected";
+  }
+
   // HMRC allows a search window of at most 366 days; the window ends today.
   function obligationSearchWindow(today) {
     const to = new Date(today);
@@ -193,6 +206,7 @@
     findMatchingObligation,
     findCloseObligation,
     isFillForPeriod,
+    expectationOf,
     obligationSearchWindow,
     bindChoice,
     chosenObligation,

@@ -621,6 +621,20 @@ details.form-fold > summary > h4.form-fold__title {
   background: var(--c-paper);
 }
 
+/* The line under the VAT registration number says where it came from; one that differs from the DIYA-GL book's is a note. */
+.vat-number-note {
+  margin: var(--space-2) 0 0;
+}
+
+.vat-number-note.vat-note:not(:empty) {
+  margin: var(--space-3) 0 0;
+}
+
+.vat-number-note.vat-note:not(:empty),
+#submitOffReason:not(:empty) {
+  border-left-color: var(--c-warn);
+}
+
 /* A note is a live region, so it stays in the page while it is empty and then takes no room. */
 .vat-note {
   margin: 0;

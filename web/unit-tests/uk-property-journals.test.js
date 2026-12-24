@@ -13,7 +13,7 @@ const BOOK = {
     purchases: { 5000: { [FIELD]: "expenses.repairsAndMaintenance" } },
   },
 };
-const PERIOD = { periodStart: "2025-04-06", periodEnd: "2026-04-05" };
+const PERIOD = { periodStart: "2025-04-06", periodEnd: "2026-04-05", taxYear: "2025-26" };
 const line = (accountMainID, amount, debitCreditCode, extra = {}) => ({
   sourceJournalID: "journal",
   postingDate: "2026-04-05",
@@ -47,6 +47,16 @@ describe("the year-end adjustments from a book's journals", () => {
       line("5000", 1, "D"),
     ];
     expect(adjust(lines)).toEqual({ adjustments: {}, notAdjustable: [] });
+  });
+
+  test.each([
+    ["2025-26", "2026-04-05", { "expenses.residentialFinancialCost": 30 }, []],
+    ["2026-27", "2027-04-05", {}, ["expenses.residentialFinancialCost"]],
+  ])("the residential finance costs in %s", (taxYear, periodEnd, adjustments, notAdjustable) => {
+    const book = { accounts: { purchases: { 6503: { [FIELD]: "expenses.residentialFinancialCost" } } } };
+    const period = { periodStart: `${taxYear.slice(0, 4)}-04-06`, periodEnd, taxYear };
+    const lines = [line("6503", 30, "D", { postingDate: periodEnd })];
+    expect(adjustmentsFromJournals(book, lines, period)).toEqual({ adjustments, notAdjustable });
   });
 
   test("names a field with a journal that HMRC's summary does not take", () => {
