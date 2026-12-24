@@ -77,6 +77,7 @@ import { ct600RecordHtml } from "../lib/filing-record.js";
 import { addSectionVideos } from "../lib/section-video.js";
 import { isKnownNotFiled } from "../lib/filing-failure.js";
 import { companyTaxFailure } from "../lib/company-tax-failure.js";
+import { canSendAgain, isSettled, noAnswerText, returnWaitText } from "../lib/company-tax-wait.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
 import { SECTION_413_URL, followedTerms } from "../lib/advance-terms.js";
@@ -122,10 +123,14 @@ const RETURN_TO_REVIEW = siteText("ch.ct.return-to-review", "Return to the revie
 const PREVIEW_THE_RETURN = siteText("ch.ct.preview-the-return", "Preview the return");
 const VIEW_HASH = { companyView: "company", formView: "form", previewView: "review", resultView: "result" };
 
+// The form kept in this tab while its person goes to the Bundles page and back.
+const bundleTrip = import("../lib/bundle-trip.js");
+
 let company = null;
 let previewRequest = null;
 let reviewedValues = null;
 const DECLARATION_ID = "declarationAccepted";
+const STATEMENT_IDS = [...STATEMENT_FIELDS.map(({ id }) => id), MICRO_STATEMENT_FIELD.id];
 let reviewedPreview = null;
 let currentView = "companyView";
 let reviewReached = false;
@@ -2391,10 +2396,37 @@ function handleFormChange(event) {
 
 // --- The company and the card -------------------------------------------
 
+const lookUpCompany = () => element("companyForm").requestSubmit();
+
+// A practice's return for a client, an amendment and a return already sent are not kept: the way back names none of them.
+function companyToKeep() {
+  return company && !agentClient && !sending.amendment && !readSavedJoint() ? company.companyNumber : null;
+}
+
+// Puts back the form that this person left for the Bundles page, but for the statements and declaration of its return.
+async function returnFromBundles() {
+  const { keptDraft, dropDraft, askForStatementsAgain } = await bundleTrip;
+  const draft = keptDraft();
+  if (draft?.companyNumber !== company.companyNumber) return;
+  state.workingSheet = draft.workingSheet;
+  fillValues({ ...draft.values, ...Object.fromEntries(STATEMENT_IDS.map((id) => [id, false])) });
+  setDefaults();
+  refresh();
+  askForStatementsAgain(element("returnForm"));
+  dropDraft();
+  element("draftRestore")?.remove();
+  window.showStatus(
+    siteText("ch.ct.back-from-bundles", "Your answers are back. Check them, tick the statements and the declaration, then preview."),
+    "info",
+  );
+}
+
 function mountBooksCard() {
   window.booksImport.mount(element("booksImport"), {
     kind: "ct600",
     clientId: () => agentClient?.clientId,
+    lookUpCompany,
+    filingUnderWay: () => Boolean(readSavedJoint()),
     onFilled: (workingSheet) => {
       state.workingSheet = workingSheet;
       refresh();
@@ -2542,6 +2574,7 @@ async function handleCompanySubmit(event) {
     renderDraftPanel();
     const filedReceipts = await window.booksImport.showFilingsFor(company.companyNumber, agentClient?.clientId);
     await offerLastYear(filedReceipts);
+    await returnFromBundles();
     window.booksImport.applyPendingHandoff();
   } catch (error) {
     const { showCompanyLookupFailure } = await import("../lib/company-lookup-failure.js");
@@ -2999,50 +3032,11 @@ function returnStatusWord(statusCode) {
   return siteText("ch.ct.status-pending", "waiting to be checked");
 }
 
-// What the reader does while HMRC checks a return: nothing. The words stand apart from the line that each check writes
-// again, so a screen reader hears them once. While the first of two returns waits, the second is not sent yet.
 function showReturnWait(correlationId, { stopped }) {
   const secondNotSent = longQueue().length > 1;
-  const first = [];
-  if (stopped) first.push(siteText("ch.ct.wait-stopped", "This page has stopped checking."));
-  first.push(
-    secondNotSent
-      ? siteText("ch.ct.wait-has-return-one", "HMRC has return 1 of 2. Do not send it again.")
-      : siteText("ch.ct.wait-has-return", "HMRC has your return. Do not send it again."),
+  element("returnWait").replaceChildren(
+    ...returnWaitText({ correlationId, stopped, secondNotSent, clientId: previewRequest?.clientId, create, paragraph }),
   );
-  const paragraphs = [
-    paragraph(first.join(" ")),
-    paragraph(
-      siteText(
-        "ch.ct.wait-submit-asks",
-        "Submit asks HMRC for its answer every 15 minutes, for up to 30 days. We email you the receipt when HMRC accepts the return, or the reason if HMRC refuses it.",
-      ),
-    ),
-  ];
-  if (secondNotSent) {
-    paragraphs.push(
-      paragraph(
-        stopped
-          ? siteText("ch.ct.wait-two-stopped", "Return 2 of 2 has not been sent. You send it after HMRC accepts return 1 of 2.")
-          : siteText("ch.ct.wait-two", "Keep this page open. Return 2 of 2 goes to HMRC when HMRC accepts return 1 of 2."),
-      ),
-    );
-  } else if (!stopped) paragraphs.push(paragraph(siteText("ch.ct.wait-may-close", "You can close this page.")));
-  if (stopped) {
-    const query = new URLSearchParams({
-      filing: correlationId,
-      kind: "ct600",
-      ...(previewRequest?.clientId ? { clientId: previewRequest.clientId } : {}),
-    });
-    paragraphs.push(
-      create(
-        "p",
-        {},
-        create("a", { id: "returnWaitLink", href: `filings.html?${query}` }, siteText("ch.ct.wait-see-return", "See where the return is")),
-      ),
-    );
-  }
-  element("returnWait").replaceChildren(...paragraphs);
 }
 
 async function pollUntilSettled(correlationId, firstWaitSeconds, extraHeaders) {
@@ -3054,7 +3048,7 @@ async function pollUntilSettled(correlationId, firstWaitSeconds, extraHeaders) {
     element("returnWait").replaceChildren();
     throw error;
   }
-  if (result.statusCode === "ACCEPT" || result.statusCode === "REJECT") element("returnWait").replaceChildren();
+  if (isSettled(result)) element("returnWait").replaceChildren();
   else showReturnWait(correlationId, { stopped: true });
   return result;
 }
@@ -3066,7 +3060,7 @@ async function checkUntilSettled(correlationId, firstWaitSeconds, extraHeaders) 
   for (let attempt = 0; attempt < MAX_POLLS; attempt++) {
     await waitSeconds(waitFor);
     result = await window.pollCtReturn(correlationId, extraHeaders, previewRequest?.clientId);
-    if (result.statusCode === "ACCEPT" || result.statusCode === "REJECT") return result;
+    if (isSettled(result)) return result;
     element("returnResult").replaceChildren(
       paragraph(
         siteText("ch.ct.return-word", "Return "),
@@ -3116,6 +3110,12 @@ async function renderReturnRecord(outcome) {
   });
   const parsed = new DOMParser().parseFromString(html, "text/html");
   element("returnRecord").replaceChildren(...parsed.body.childNodes);
+}
+
+function offerSendAgain() {
+  element("tryAgainBtn").style.display = "inline-block";
+  sending.taxReturnSent = false;
+  persistJoint();
 }
 
 async function showOutcome(outcome) {
@@ -3175,12 +3175,15 @@ async function showOutcome(outcome) {
       ),
     );
     renderErrors(outcome);
-    element("tryAgainBtn").style.display = "inline-block";
-    sending.taxReturnSent = false;
-    persistJoint();
+    offerSendAgain();
     return;
   }
   setOutcome();
+  if (canSendAgain(outcome)) {
+    element("returnResult").replaceChildren(...noAnswerText({ ...outcome, paragraph }));
+    offerSendAgain();
+    return;
+  }
   element("returnResult").replaceChildren(
     paragraph(
       siteText("ch.ct.not-settled", "HMRC has not settled the return yet. Return "),
@@ -3436,7 +3439,7 @@ function taxReturnRequest(gatewayUserId, gatewayPassword, part) {
 function accountsControls() {
   return [
     ...element("section-accounts").querySelectorAll("input, textarea"),
-    ...[...STATEMENT_FIELDS.map(({ id }) => id), MICRO_STATEMENT_FIELD.id, "periodStart", "periodEnd"].map(element),
+    ...[...STATEMENT_IDS, "periodStart", "periodEnd"].map(element),
     ...document.querySelectorAll('input[name="sendTo"], input[name="companiesHouseCopy"]'),
   ];
 }
@@ -3795,12 +3798,12 @@ async function resumeLongReturns() {
   showJointResult();
   if (sending.mode === "both") renderCompaniesHouse();
   renderLongOutcome();
-  const pending = [1, 2].find((part) => parts[part - 1] && !["ACCEPT", "REJECT"].includes(parts[part - 1].statusCode));
+  const pending = [1, 2].find((part) => parts[part - 1] && !isSettled(parts[part - 1]));
   if (pending) {
     const outcome = await pollUntilSettled(parts[pending - 1].correlationId, 1, scenarioHeaders());
     if (!(await settleLongReturn(pending, outcome))) return;
   }
-  if (parts.some((entry) => entry?.statusCode === "REJECT")) {
+  if (parts.some((entry) => entry && canSendAgain(entry))) {
     element("tryAgainBtn").style.display = "inline-block";
     return;
   }
@@ -4056,14 +4059,14 @@ async function settleLongReturn(part, outcome) {
     filedLongBoxes[part - 1] = reviewedPreview.returns[part - 1].boxes;
     sending.amendment?.done.push(part);
     longErrors[part - 1] = null;
-  } else if (outcome.statusCode === "REJECT") {
-    longErrors[part - 1] = outcome;
+  } else if (canSendAgain(outcome)) {
+    longErrors[part - 1] = outcome.statusCode === "REJECT" ? outcome : null;
     sending.taxReturnSent = false;
   }
   const finished = outcome.statusCode === "ACCEPT" && longQueue().length === 0;
   sending.taxReturnAccepted = finished;
   renderLongOutcome();
-  if (outcome.statusCode === "REJECT") element("tryAgainBtn").style.display = "inline-block";
+  if (canSendAgain(outcome)) element("tryAgainBtn").style.display = "inline-block";
   if (outcome.statusCode === "ACCEPT") await renderLongRecords();
   if (sending.mode === "both") renderCompaniesHouse();
   if (finished && (!sending.companiesHouse || companiesHouseAccepted())) {
@@ -4131,6 +4134,8 @@ function renderLongOutcome() {
           ),
         ),
       );
+    } else if (entry.statusCode === "NO_ANSWER") {
+      blocks.push(...noAnswerText({ ...entry, part, secondNotSent: longQueue().length > 1, paragraph }));
     } else {
       blocks.push(
         paragraph(
@@ -4622,6 +4627,10 @@ const changeCompany = window.changeCompany.followLink(
 );
 
 const amendReceiptName = new URLSearchParams(window.location.search).get("amend");
+bundleTrip.then(({ keepOnTheWayToBundles, resumeDraft }) => {
+  keepOnTheWayToBundles(companyToKeep, () => ({ values: readValues(), workingSheet: state.workingSheet }));
+  if (!amendReceiptName && !readSavedJoint()) resumeDraft(lookUpCompany);
+});
 if (!amendReceiptName) {
   resumeJoint();
 } else if (window.__submitReady__) {

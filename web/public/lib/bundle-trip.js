@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/public/lib/bundle-trip.js
-// An accounts form kept in this tab while the person goes to the Bundles page for a bundle that files it, so that
+// A company's form kept in this tab while the person goes to the Bundles page for a bundle that files it, so that
 // they come back to the form as they left it, through the sign-in and Stripe. The draft stays in session
 // storage: it goes in no address and to no server. It holds the form's own answers and the company's number, and
 // never the authentication code or the presenter's details, which stand outside the form.
@@ -60,18 +60,18 @@ const isChoice = (control) => control.type === "checkbox" || control.type === "r
 const rowCounts = () =>
   ROW_LISTS.map(({ lists, rows }) => Array.from(document.querySelectorAll(lists), (list) => list.querySelectorAll(rows).length));
 
-/**
- * Keeps the form in this tab.
- * @param {string} companyNumber - the company the form is for
- */
-export function keepDraft(companyNumber) {
+// What the accounts forms keep: their rows and every answer.
+function accountsForm() {
   const answers = answersOf(formOf()).map(({ name, control }) => [
     name,
     isChoice(control) ? control.checked : control.value,
     ...PRIOR_YEAR_MARKS.map((mark) => control.dataset[mark] ?? null),
   ]);
-  const draft = { page: pageName(), person: signedInAs(), companyNumber, rows: rowCounts(), answers };
-  sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  return { rows: rowCounts(), answers };
+}
+
+function keepDraft(companyNumber, held) {
+  sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...held, page: pageName(), person: signedInAs(), companyNumber }));
 }
 
 // The Welsh copy of a form is the same form.
@@ -79,7 +79,7 @@ const pageName = () => window.location.pathname.split("/").at(-1);
 
 /**
  * The draft kept for this form and this person, or null.
- * @returns {{companyNumber: string, rows: number[][], answers: Array}|null}
+ * @returns {{companyNumber: string}|null} the company's number and what the page kept of its form
  */
 export function keptDraft() {
   try {
@@ -97,15 +97,16 @@ export function dropDraft() {
 /**
  * Keeps the form when the person follows a link to the Bundles page that carries the way back.
  * @param {() => (string|null)} companyNumber - the company of the form, or null while there is nothing to keep
+ * @param {() => object} [heldByForm] - what the page needs to fill its form again; the accounts forms give their answers
  */
-export function keepOnTheWayToBundles(companyNumber) {
+export function keepOnTheWayToBundles(companyNumber, heldByForm = accountsForm) {
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.("a[href]");
     if (!link) return;
     const { pathname, searchParams } = new URL(link.href, window.location.href);
     if (!/\/bundles\.html$/.test(pathname) || !searchParams.has("next")) return;
     const number = companyNumber();
-    if (number) keepDraft(number);
+    if (number) keepDraft(number, heldByForm());
   });
 }
 
@@ -126,8 +127,11 @@ export function resumeDraft(lookUp) {
 // page-chrome.js gives the text in the reader's language; without it the English stands.
 const siteText = (id, english) => (globalThis.siteText ? globalThis.siteText(id, english) : english);
 
-// Says above the statements why they are to be ticked again, and with each of them for a screen reader.
-function askForStatementsAgain(form) {
+/**
+ * Says above the statements why they are to be ticked again, and with each of them for a screen reader.
+ * @param {HTMLFormElement} form
+ */
+export function askForStatementsAgain(form) {
   const statements = Array.from(form.elements).filter((control) => control.type === "checkbox" && isStatement(control));
   const note = Object.assign(document.createElement("p"), {
     id: "statementsAgain",
@@ -156,7 +160,8 @@ function addKeptRows(counts) {
 }
 
 /**
- * Puts a kept draft back in the form, but for the statements, and drops it. The choices go first, because each opens or closes a part of the form.
+ * Puts a kept draft back in an accounts form, but for the statements, and drops it. The choices go first, because each
+ * opens or closes a part of the form.
  * @param {{rows: number[][], answers: Array}} draft
  */
 export function restoreDraft(draft) {

@@ -1098,6 +1098,8 @@ window.WELSH_TEXT = {
   "ch.ct.amount-released-hint": "Gadewch hwn yn wag pan na ryddhawyd na dileu dim",
   "ch.ct.amount-repaid": "Y swm a ad-dalwyd",
   "ch.ct.amount-repaid-hint": "Gadewch hwn yn wag pan na ad-dalwyd dim",
+  "ch.ct.back-from-bundles":
+    "Mae eich atebion yn ôl. Gwiriwch nhw, ticiwch bob datganiad, gan gynnwys yr un o dan “Datganiad”, yna gwelwch ragolwg o’r Ffurflen.",
   "ch.ct.balance-sheet": "Mantolen",
   "ch.ct.box-4-none": "Nid yw’n un o’r mathau a restrir",
   "ch.ct.box-label": "Blwch {box}: {label}",
@@ -1302,6 +1304,8 @@ window.WELSH_TEXT = {
   "ch.ct.micro-note": "Mae Tŷ’r Cwmnïau yn cael mantolen a nodiadau’r micro-endid. Mae’r cyfrif elw a cholled yn mynd i CThEF yn unig.",
   "ch.ct.micro-profit-hint": "Mae’r elw cyn treth a’r elw am y flwyddyn yn cael eu cyfrifo o’r llinellau hyn.",
   "ch.ct.no": "Na",
+  "ch.ct.no-answer-part":
+    "Ni roddodd CThEF ateb terfynol i Ffurflen {part} o 2, ag ID cydberthyniad {id}, yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei hanfon eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.",
   "ch.ct.no-tokens-hmrc":
     "Dim credydau (tokens) ar ôl. Mae eich lwfans credydau wedi’i ddefnyddio, felly ni anfonwyd dim at CThEF. Mae credydau’n adnewyddu ar ddechrau’r cyfnod nesaf. Ewch i’r dudalen Bundles am fwy o ddewisiadau.",
   "ch.ct.no-tokens-none":

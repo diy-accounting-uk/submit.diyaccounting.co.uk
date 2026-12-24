@@ -38784,3 +38784,11 @@ cy = '''Mae’r rhestr hon yn dangos y rhai yn eich cyfrif.'''
 [strings."accounting.browser-unread-why"]
 hash = "e143c0e6b659"
 cy = '''Gall ffenestr breifat, neu osodiad sy’n rhwystro data gwefannau, achosi hyn.'''
+
+[strings."ch.ct.back-from-bundles"]
+hash = "aac135731a57"
+cy = '''Mae eich atebion yn ôl. Gwiriwch nhw, ticiwch bob datganiad, gan gynnwys yr un o dan “Datganiad”, yna gwelwch ragolwg o’r Ffurflen.'''
+
+[strings."ch.ct.no-answer-part"]
+hash = "1e76760521dc"
+cy = '''Ni roddodd CThEF ateb terfynol i Ffurflen {part} o 2, ag ID cydberthyniad {id}, yn ystod y 30 diwrnod ar ôl ei hanfon, felly mae Submit wedi rhoi’r gorau i ofyn. Cyn i chi ei hanfon eto, gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF a yw’r Ffurflen ganddi.'''

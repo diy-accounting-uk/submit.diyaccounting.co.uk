@@ -62,7 +62,8 @@
 // The three company kinds also take a link that holds the DIYA-GL book and no figures (lib/book-handoff.js):
 //   { kind, sourceFileName, packageVersion, period { periodStart, periodEnd }, bookId, product, bookDeflated? }
 // The form then fills as it does from a file, and the page's hook { lookUpCompany: () => void } looks up the
-// book's company. A micro-entity-accounts link goes on to the small company form when the company is over the limits.
+// book's company. While its hook { filingUnderWay: () => boolean } answers true, the book waits for the next form.
+// A micro-entity-accounts link goes on to the small company form when the company is over the limits.
 // A hand-off from a sample DIYA-GL book carries the book's "diya-gl:sample" marker; the card fills
 // the form from it only in a test account's synthetic mode and refuses it otherwise.
 //   kind "vat"             period { periodStart, periodEnd }
@@ -467,6 +468,7 @@
     } catch (error) {
       throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
     }
+    refuseLargerCompany(companySizes.sizeOfBookCompany(microAccounts), fileName);
     const { formEntriesFromBook, applyFormEntries } = await import("../lib/ct600-fields.js");
     const filled = applyFormEntries(formEntriesFromBook(figures, accounts, microAccounts));
     hooks.onFilled(figures.workingSheet);
@@ -1155,8 +1157,7 @@
   }
 
   // The forms that name a company: figures sent to one fill once the company is looked up.
-  const ACCOUNTS_KINDS = new Set(["micro-entity-accounts", "small-company-accounts"]);
-  const COMPANY_KINDS = new Set(["ct600", ...ACCOUNTS_KINDS]);
+  const COMPANY_KINDS = new Set(["ct600", "micro-entity-accounts", "small-company-accounts"]);
 
   // Only a test account's synthetic mode files from a sample DIYA-GL book. A page without
   // developer-mode.js has no account to ask, so it is not in synthetic mode.
@@ -1539,7 +1540,6 @@
     // Before the lookup and before anything fills: a larger company's book is refused, and the book of a company over the
     // micro-entity limits goes on to the small company form.
     async function goesToSmallCompanyForm(bundle, { book, lines }, fileName) {
-      if (!ACCOUNTS_KINDS.has(kind)) return false;
       let size;
       try {
         size = companySizes.sizeOfBookCompany(await bundle.microEntityAccountsFromBook(book, lines));
@@ -1547,7 +1547,7 @@
         throw new Refusal(`${withoutFinalStop(error.message)}. Nothing filled.`);
       }
       refuseLargerCompany(size, fileName);
-      if (kind === "small-company-accounts" || size === "micro") return false;
+      if (kind !== "micro-entity-accounts" || size === "micro") return false;
       const { HANDOFF_KEY } = window.handoffArrival;
       const { text } = JSON.parse(sessionStorage.getItem(HANDOFF_KEY));
       const sentOn = { text: JSON.stringify({ ...JSON.parse(text), kind: "small-company-accounts" }), sentOn: true };
@@ -1579,12 +1579,12 @@
       stopIfReplaced();
       refuseOtherPeriodThanLink(handoff.period, linkedBook.book);
       if (await goesToSmallCompanyForm(bundle, linkedBook, fileName)) return false;
-      if (!formHasCompany()) {
+      if (!formHasCompany() || options.filingUnderWay?.()) {
         const isBookCompany = offerBookCompany(linkedBook.book);
         say(
           siteText("widget.books-handoff-company", "Look up the company and the figures from {file} fill this form.", { file: fileName }),
         );
-        return isBookCompany && Boolean(options.lookUpCompany);
+        return isBookCompany && !formHasCompany() && Boolean(options.lookUpCompany);
       }
       loaded = { source: linkedBook, fileName };
       const status = await fillFromLoaded();

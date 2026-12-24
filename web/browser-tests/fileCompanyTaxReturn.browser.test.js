@@ -2051,6 +2051,52 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return 1 of 2");
   });
 
+  for (const [part, reload] of [
+    [1, true],
+    [2, true],
+    [1, false],
+  ]) {
+    test(`HMRC's silence on return ${part} of 2 ends the wait${reload ? " when the filing is opened again" : ""}, and says what to do`, async ({
+      page,
+    }) => {
+      const submission = longSubmission();
+      const accepted = submission.poll;
+      const polls = [];
+      let answer = reload ? "PENDING" : "NO_ANSWER";
+      submission.poll = (correlationId) => {
+        polls.push(correlationId);
+        return correlationId === `CORR000${part}` ? { statusCode: answer, correlationId, pollIntervalSeconds: 1 } : accepted(correlationId);
+      };
+      await reachLongReview(page, submission);
+      await sendBoth(page);
+      const result = page.locator("#returnResult");
+      if (reload) {
+        await expect(result).toContainText(`CORR000${part} is waiting to be checked.`, { timeout: 30_000 });
+        answer = "NO_ANSWER";
+        await page.reload({ waitUntil: "domcontentloaded" });
+      }
+      const words = `HMRC gave no final answer to return ${part} of 2, with correlation ID CORR000${part}, in the 30 days after it was sent, so Submit has stopped asking. Before you send it again, ask HMRC's Online Services Helpdesk whether it has the return.`;
+      await expect(result).toContainText(words, { timeout: 30_000 });
+      await expect(result).not.toContainText("waiting to be checked");
+      await expect(page.locator("#returnWait")).toBeEmpty();
+      const second = "Return 2 of 2 has not been sent. You send it after HMRC accepts return 1 of 2.";
+      if (part === 1) await expect(result).toContainText(second);
+      else await expect(result).toContainText("HMRC accepted the Company Tax Return 1 of 2");
+      await expect(page.locator("#tryAgainBtn")).toBeVisible();
+      const asked = polls.length;
+      await page.waitForTimeout(2500);
+      expect(polls).toHaveLength(asked);
+
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await expect(result).toContainText(words, { timeout: 30_000 });
+      await expect(page.locator("#tryAgainBtn")).toBeVisible();
+      expect(polls).toHaveLength(asked);
+      expect(submission.requests).toHaveLength(part);
+      await page.locator("#tryAgainBtn").click();
+      await expect(page.locator("#submitReturnBtn")).toHaveText(part === 1 ? /1 of 2, then .*2 of 2/ : /2 of 2 to HMRC/);
+    });
+  }
+
   test("after a reload between the sends, return 2 waits for the declaration to be ticked again", async ({ page }) => {
     const submission = longSubmission({ secondPostStatus: 502 });
     await reachLongReview(page, submission);

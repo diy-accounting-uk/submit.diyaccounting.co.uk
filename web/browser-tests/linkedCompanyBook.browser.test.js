@@ -2,7 +2,7 @@
 // Copyright (C) 2006-2026 DIY Accounting Limited
 
 // web/browser-tests/linkedCompanyBook.browser.test.js
-// A link that brings a company's DIYA-GL book, and no figures, to an accounts form: the form fills as it does from the
+// A link that brings a company's DIYA-GL book, and no figures, to an accounts form or the Company Tax form: the form fills as it does from the
 // same book as a file, a long book is found by its id, a book of a later format fills nothing, the company's size
 // picks the form, and a person with no bundle goes to the Bundles page and comes back to the same form.
 
@@ -136,7 +136,7 @@ const filled = (page) => expect(page.locator("#booksImportStatus")).toContainTex
 const answers = (page) =>
   page.evaluate(() =>
     Object.fromEntries(
-      Array.from(document.getElementById("accountsForm").elements)
+      Array.from((document.getElementById("accountsForm") ?? document.getElementById("returnForm")).elements)
         .filter((control) => control.id && control.tagName !== "BUTTON")
         .map((control) => [control.id, /checkbox|radio/.test(control.type) ? control.checked : control.value]),
     ),
@@ -152,20 +152,38 @@ async function axeViolations(page) {
 }
 
 test.describe("a link that holds a company's DIYA-GL book", () => {
-  for (const form of [MICRO, SMALL]) {
+  for (const [form, summary, next, figure] of [
+    [
+      MICRO,
+      "Micro-entity accounts for 1 April 2025 to 31 March 2026, company 87654321.",
+      "Check them in the form below, then file them.",
+      ["currentFixedAssets", "10800"],
+    ],
+    [
+      SMALL,
+      "Small company accounts for 1 April 2025 to 31 March 2026, company 87654321.",
+      "Check them in the form below, then file them.",
+      ["currentFixedAssets", "10800"],
+    ],
+    [
+      CT600,
+      "Company Tax Return for 1 April 2025 to 31 March 2026, company 87654321.",
+      "Check it in the form below, then file it.",
+      ["microCurrentFixedAssets", "10800"],
+    ],
+  ]) {
     test(`${form} opens filled, with every figure that the same book gives as a file`, async ({ page, context }) => {
       await serveAccount(page);
       await page.goto(linkTo(form, { document: bookDocument() }));
       await expect(page.locator("#formView")).toBeVisible({ timeout: 60_000 });
       await filled(page);
       await expect(page.locator("#formCompanyNumber")).toHaveText(COMPANY_NUMBER);
-      await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toContainText(
-        "ccounts for 1 April 2025 to 31 March 2026, company 87654321.",
-      );
-      await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText("Check them in the form below, then file them.");
+      await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toHaveText(summary);
+      await expect(page.locator("#handoffArrival .handoff-arrival-next")).toHaveText(next);
       expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).toBeNull();
       const fromLink = await answers(page);
-      expect(fromLink.currentFixedAssets).toBe("10800");
+      expect(fromLink[figure[0]]).toBe(figure[1]);
+      if (form === CT600) expect(fromLink).toMatchObject({ declarationAccepted: false, statementDirectorsResponsibilities: false });
 
       const filePage = await context.newPage();
       await serveAccount(filePage);
@@ -250,17 +268,62 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
     });
   }
 
-  test("the Company Tax form fills from the book once its company is looked up", async ({ page }) => {
+  test("the Company Tax form splits a company's year of 15 months into its two returns, as it does from a file", async ({
+    page,
+    context,
+  }) => {
+    const period = { periodStart: "2025-04-01", periodEnd: "2026-06-30" };
+    const document = bookDocument(({ book }) => {
+      book.documentInfo.periodCoveredEnd = period.periodEnd;
+    });
+    const splits = async (at) => {
+      await filled(at);
+      await expect(at.locator("#periodEnd")).toHaveValue(period.periodEnd);
+      await expect(at.locator("#longPeriodPanel")).toContainText("This period of account files as two returns");
+      await expect(at.locator("#workedTax").getByRole("heading", { name: /Return 1 of 2/ })).toBeVisible();
+      await expect(at.locator("#workedTax").getByRole("heading", { name: /Return 2 of 2/ })).toBeVisible();
+      return { held: await answers(at), panel: await at.locator("#longPeriodPanel").innerText() };
+    };
     await serveAccount(page);
+    await page.goto(linkTo(CT600, { document, period }));
+    const fromLink = await splits(page);
+    await expect(page.locator("#handoffArrival .handoff-arrival-summary")).toContainText("1 April 2025 to 30 June 2026");
+
+    const filePage = await context.newPage();
+    await serveAccount(filePage);
+    await filePage.goto(SITE_ORIGIN + CT600);
+    await filePage.locator("#companyNumber").fill(COMPANY_NUMBER);
+    await filePage.locator("#companyLookupBtn").click();
+    await expect(filePage.locator("#formView")).toBeVisible();
+    await filePage.locator("#booksImportFile").setInputFiles({
+      name: FILE_NAME,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(document)),
+    });
+    expect(fromLink).toEqual(await splits(filePage));
+  });
+
+  test("a book waits while a Company Tax filing that a reload brought back is under way", async ({ page }) => {
+    await serveAccount(page);
+    await page.goto(SITE_ORIGIN + CT600);
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "jointFiling",
+        JSON.stringify({
+          company: { companyNumber: "11223344", companyName: "ANOTHER LTD" },
+          values: { periodStart: "2024-04-01", periodEnd: "2025-03-31" },
+          sending: { mode: "both", companiesHouse: { statusCode: "PENDING", submissionNumber: "000001" } },
+        }),
+      ),
+    );
+    await page.goto("about:blank");
     await page.goto(linkTo(CT600, { document: bookDocument() }));
     await expect(page.locator("#booksImportStatus")).toHaveText(`Look up the company and the figures from ${FILE_NAME} fill this form.`, {
       timeout: 60_000,
     });
-    await expect(page.locator("#companyNumber")).toHaveValue(COMPANY_NUMBER);
-    await page.locator("#companyLookupBtn").click();
-    await filled(page);
-    await expect(page.locator("#periodEnd")).toHaveValue(PERIOD.periodEnd);
-    await expect(page.locator("#regimeMicro")).toBeChecked();
+    await expect(page.locator("#formCompanyNumber")).toHaveText("11223344");
+    await expect(page.locator("#periodEnd")).toHaveValue("2025-03-31");
+    expect(await page.evaluate(() => sessionStorage.getItem("booksHandoff"))).not.toBeNull();
   });
 
   for (const [language, prefix, waiting, ready] of [
@@ -309,6 +372,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
   for (const [language, form, prefix] of [
     ["en", MICRO, ""],
     ["en", SMALL, ""],
+    ["en", CT600, ""],
     ["cy", MICRO, "/cy"],
   ]) {
     test(`${prefix}${form} refuses a company over the small company limits before the lookup, and as a file (${language})`, async ({
@@ -322,7 +386,7 @@ test.describe("a link that holds a company's DIYA-GL book", () => {
       const document = bookDocument(saleOf(20_000_000));
       await page.goto(linkTo(form, { document }).replace(form, prefix + form));
       await expect(page.locator("#handoffArrival")).toContainText(words, { timeout: 60_000 });
-      await expect(page).toHaveURL(SITE_ORIGIN + prefix + form);
+      expect(new URL(page.url()).pathname).toBe(prefix + form);
       await expect(page.locator("#companyView")).toBeVisible();
 
       await page.locator("#companyNumber").fill(COMPANY_NUMBER);
@@ -525,6 +589,46 @@ test.describe("the way to a bundle and back", () => {
     });
   }
 
+  test("the Company Tax form comes back from Bundles as it was, with the statements and the declaration to tick again", async ({
+    page,
+  }) => {
+    const { requests, bundles } = await serveAccount(page, { held: [] });
+    const link = linkTo(CT600, { document: bookDocument() });
+    await page.goto(link);
+    await filled(page);
+    await expect(page.locator("#handoffArrival")).toContainText("Your account has no bundle that files this.");
+    await page.locator("#utr").fill("8596148860");
+    await page.locator("#microCurrentFixedAssets").fill("10801");
+    await page.locator("#loansMadeYes").check();
+    await page.locator("#loanName1").fill("Mike Brown");
+    await page.locator("#loanAmount1").fill("15000");
+    await page.locator("#statementDirectorsResponsibilities").check();
+    await page.locator("#declarationAccepted").check();
+    const worked = await page.locator("#workedTax").innerText();
+    const left = { ...(await answers(page)), statementDirectorsResponsibilities: false, declarationAccepted: false };
+
+    await seeBundles(page).click();
+    await expect(page).toHaveURL(`${SITE_ORIGIN}/bundles.html?next=${encodeURIComponent(CT600)}`);
+    await expect(page.locator("#nextFormNeeds")).toBeVisible();
+    const subscribe = page.locator('button[data-bundle-id="resident-ltd"][data-interval="annual"]');
+    await expect(subscribe).toBeEnabled();
+    bundles.push(HELD("resident-ltd", { stripeSubscriptionId: "sub_1" }));
+    await subscribe.click();
+    await page.locator("#continueToFormLink").click();
+
+    await expect(page.locator("#statusMessagesContainer")).toContainText(
+      "Your answers are back. Check them, tick the statements and the declaration, then preview.",
+      { timeout: 60_000 },
+    );
+    expect(await answers(page)).toEqual(left);
+    expect(await page.locator("#workedTax").innerText()).toBe(worked);
+    await expect(page.locator("#statementsAgain")).toBeVisible();
+    await expect(page.locator("#draftRestore")).toHaveCount(0);
+    expect(await page.evaluate(() => sessionStorage.getItem("bundleTripForm"))).toBeNull();
+    const carried = new URL(link).hash.slice(7, 200);
+    expect(requests.filter((request) => request.includes("bookDeflated") || request.includes(carried))).toEqual([]);
+  });
+
   test("a person who is not signed in signs in, and the form then fills", async ({ page }) => {
     await serveAccount(page, { signedIn: false });
     await page.goto(linkTo(MICRO, { document: bookDocument() }));
@@ -581,6 +685,16 @@ test.describe("the way to a bundle and back", () => {
           await expect(page.locator("#handoffArrival")).toBeVisible({ timeout: 60_000 });
           await expect(page.locator("#handoffArrival .handoff-arrival-next")).toBeVisible();
           await look("larger");
+          await page.goto("about:blank");
+          await page.goto(linkTo(CT600, { document: bookDocument() }).replace(CT600, prefix + CT600));
+          await expect(page.locator("#handoffArrivalBundles")).toBeVisible({ timeout: 60_000 });
+          await look("tax");
+          await page.locator("#handoffArrivalBundles").click();
+          await expect(page.locator("#nextFormNeeds")).toBeVisible();
+          await page.goto(SITE_ORIGIN + prefix + CT600);
+          await expect(page.locator("#statementsAgain")).toBeVisible({ timeout: 60_000 });
+          await look("tax-back");
+          await look("tax-statements", "statementsAgain");
         });
       }
     }
