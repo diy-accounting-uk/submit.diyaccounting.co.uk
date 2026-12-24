@@ -804,7 +804,11 @@
               <td>30 days</td>
             </tr>
             <tr>
-              <td>CloudFront/WAF logs</td>
+              <td>CloudFront request logs</td>
+              <td>400 days</td>
+            </tr>
+            <tr>
+              <td>WAF logs of blocked requests</td>
               <td>30 days</td>
             </tr>
             <tr>
@@ -813,7 +817,7 @@
             </tr>
             <tr>
               <td>CloudTrail audit logs</td>
-              <td>90 days (configurable)</td>
+              <td>Until we delete them, with no set end date. The copies that our security checks read stay 7 days</td>
             </tr>
             <tr>
               <td>Outbound API call records (masked)</td>
@@ -1317,7 +1321,7 @@
             <li><strong>User account data</strong>: Duration of account plus 30 days</li>
             <li><strong>Subscription records</strong>: 180 days after the subscription ends</li>
             <li><strong>Records made by our own tests</strong>: 2 days</li>
-            <li><strong>Audit logs</strong>: 30-90 days</li>
+            <li><strong>HMRC API audit logs</strong>: 28 days</li>
             <li><strong>Google Analytics data</strong>: 14 months</li>
             <li><strong>RUM data</strong>: 30 days (raw)</li>
           </ul>

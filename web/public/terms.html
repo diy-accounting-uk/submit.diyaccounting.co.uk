@@ -235,12 +235,15 @@
             <strong>HMRC submission receipts:</strong> Retained for 7 years in line with UK tax record-keeping requirements (HMRC
             requirement under VAT regulations)
           </li>
-          <li><strong>HMRC API audit logs:</strong> Retained for 30 days for compliance and troubleshooting; sensitive data is masked</li>
+          <li><strong>HMRC API audit logs:</strong> Retained for 28 days for compliance and troubleshooting; sensitive data is masked</li>
           <li>
             <strong>Authentication data:</strong> OAuth tokens expire per HMRC policy; refresh tokens deleted on sign-out or revocation
           </li>
           <li><strong>Performance monitoring data:</strong> Raw events retained for 30 days; aggregated metrics (anonymised) longer</li>
-          <li><strong>Infrastructure logs:</strong> Retained for 7 to 90 days for security and operational purposes</li>
+          <li>
+            <strong>Infrastructure logs:</strong> Retained for 7 to 400 days for security and operational purposes; CloudTrail audit logs
+            until we delete them
+          </li>
         </ul>
       </section>
 

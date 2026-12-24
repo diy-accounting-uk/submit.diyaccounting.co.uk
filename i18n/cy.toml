@@ -20060,10 +20060,6 @@ cy = '''30 diwrnod (crai), yn hwy ar gyfer metrigau cyfanredol'''
 hash = "c38b9ef5e46d"
 cy = '''Logiau mynediad API Gateway'''
 
-[strings."privacy.cloudfront-waf-logs-ccb492"]
-hash = "ccb492761c0d"
-cy = '''Logiau CloudFront/WAF'''
-
 [strings."privacy.30-days-ffd728"]
 hash = "ffd7280513ce"
 cy = '''30 diwrnod'''
@@ -20075,10 +20071,6 @@ cy = '''Logiau gweithredu Lambda'''
 [strings."privacy.cloudtrail-audit-logs-5a8212"]
 hash = "5a8212db0464"
 cy = '''Logiau archwilio CloudTrail'''
-
-[strings."privacy.90-days-configurable-98cbac"]
-hash = "98cbac36d975"
-cy = '''90 diwrnod (gellir ei ffurfweddu)'''
 
 [strings."privacy.outbound-api-call-records-masked-ab368e"]
 hash = "ab368e38cf1a"
@@ -20716,10 +20708,6 @@ cy = '''<strong>Cofnodion tanysgrifio</strong>: 180 diwrnod ar ôl i’r tanysgr
 hash = "7195b2e7e676"
 cy = '''<strong>Cofnodion a wneir gan ein profion ein hunain</strong>: 2 ddiwrnod'''
 
-[strings."privacy.audit-logs-30-90-days-40ac98"]
-hash = "40ac98495bdb"
-cy = '''<strong>Logiau archwilio</strong>: 30-90 diwrnod'''
-
 [strings."privacy.google-analytics-data-14-months-18a896"]
 hash = "18a89657f02e"
 cy = '''<strong>Data Google Analytics</strong>: 14 mis'''
@@ -21153,10 +21141,6 @@ cy = '''<strong>Bundles defnyddwyr:</strong> Yn cael eu cadw tra bo’ch cyfrif 
 [strings."terms.hmrc-submission-receipts-retained-for-7-c39bcc"]
 hash = "c39bcc317bc3"
 cy = '''<strong>Derbynebau cyflwyniadau CThEF:</strong> Yn cael eu cadw am 7 mlynedd yn unol â gofynion cadw cofnodion treth y DU (gofyniad CThEF o dan y rheoliadau TAW)'''
-
-[strings."terms.hmrc-api-audit-logs-retained-for-0394f1"]
-hash = "0394f13a2598"
-cy = '''<strong>Logiau archwilio API CThEF:</strong> Yn cael eu cadw am 30 diwrnod at ddibenion cydymffurfio a datrys problemau; mae data sensitif yn cael eu cuddio'''
 
 [strings."terms.authentication-data-oauth-tokens-expire-per-f6941e"]
 hash = "f6941e24a1b0"
@@ -39653,10 +39637,6 @@ cy = '''7 diwrnod, neu 30 diwrnod ar gyfer y swyddogaethau sy’n dilyn taliadau
 hash = "f98dff40b34e"
 cy = '''Diweddarwyd ddiwethaf: 24 Rhagfyr 2026'''
 
-[strings."terms.infrastructure-logs-retained-for-7-to-2936ce"]
-hash = "2936cef3789c"
-cy = '''<strong>Logiau seilwaith:</strong> Yn cael eu cadw am 7 i 90 diwrnod at ddibenion diogelwch a gweithredol'''
-
 # == How return 2 of a long period stands, and how long a Companies House filing is kept ==
 
 [strings."privacy.companies-house-filing-in-progress-or-5d1172"]
@@ -39782,3 +39762,33 @@ cy = '''Ewch i’r datganiad terfynol'''
 [strings."itsa.result-part-of-tax-return"]
 hash = "b841f56ef41d"
 cy = '''Mae hyn yn un rhan o’ch Ffurflen Dreth ar gyfer {year}. Bydd y Ffurflen Dreth gan CThEF pan fyddwch yn gwneud eich datganiad terfynol, erbyn {date}.'''
+
+# == How long the logs stay, on the privacy page and in the terms ==
+
+[strings."privacy.cloudfront-request-logs-4d6cac"]
+hash = "4d6cacc603ec"
+cy = '''Logiau ceisiadau CloudFront'''
+
+[strings."privacy.400-days-b38409"]
+hash = "b384092d3dfc"
+cy = '''400 diwrnod'''
+
+[strings."privacy.waf-logs-of-blocked-requests-4ca0f8"]
+hash = "4ca0f8c9f627"
+cy = '''Logiau WAF o geisiadau a rwystrwyd'''
+
+[strings."privacy.until-we-delete-them-with-no-ba3b80"]
+hash = "ba3b8016c31c"
+cy = '''Hyd nes i ni eu dileu, heb ddyddiad gorffen penodol. Mae’r copïau y mae ein gwiriadau diogelwch yn eu darllen yn aros am 7 diwrnod'''
+
+[strings."privacy.hmrc-api-audit-logs-28-days-be9fa4"]
+hash = "be9fa4a74f31"
+cy = '''<strong>Logiau archwilio API CThEF</strong>: 28 diwrnod'''
+
+[strings."terms.hmrc-api-audit-logs-retained-for-1e56b2"]
+hash = "1e56b29d9ad7"
+cy = '''<strong>Logiau archwilio API CThEF:</strong> Yn cael eu cadw am 28 diwrnod at ddibenion cydymffurfio a datrys problemau; mae data sensitif yn cael eu cuddio'''
+
+[strings."terms.infrastructure-logs-retained-for-7-to-a7888e"]
+hash = "a7888e07e073"
+cy = '''<strong>Logiau seilwaith:</strong> Yn cael eu cadw am 7 i 400 diwrnod at ddibenion diogelwch a gweithredol; logiau archwilio CloudTrail hyd nes i ni eu dileu'''
