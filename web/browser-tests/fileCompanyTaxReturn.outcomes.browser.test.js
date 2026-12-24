@@ -42,9 +42,9 @@ test.describe("File Company Tax Return outcomes", () => {
   test("HMRC refusing the Government Gateway credentials says what to check, after the server's own words", async ({ page }) => {
     const body = {
       message: "HMRC did not acknowledge the Company Tax Return",
-      error: { errors: [{ number: "1046", text: "Authentication Failure" }] },
+      errors: [{ number: "1046", text: "Authentication Failure" }],
     };
-    const panel = await fileAndFail(page, { status: 502, body });
+    const panel = await fileAndFail(page, { status: 422, body });
     await expect(panel).toHaveAttribute("data-kind", "your-credentials");
     await expect(panel.locator("[data-part=sent]")).toHaveText("HMRC did not acknowledge the Company Tax Return");
     await expect(panel.locator("[data-part=kind]")).toContainText("Government Gateway user ID or password");

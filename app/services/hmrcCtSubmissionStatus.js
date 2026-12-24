@@ -42,7 +42,7 @@ import {
 } from "../data/dynamoDbAsyncRequestRepository.js";
 import { getUnrecordedCtReturn } from "../data/ctPendingReturnMarker.js";
 import { recordFiledReceipt } from "./filedReceipt.js";
-import { publishActivityEvent, resolveActorClass } from "../lib/activityAlert.js";
+import { publishActivityEvent, publishActivityFailureEvent, resolveActorClass } from "../lib/activityAlert.js";
 import { jointFilingFields, longPeriodFields, amendedFields, formRequestFields } from "./jointFiling.js";
 import { chargeTokenOnSuccess } from "./tokenEnforcement.js";
 import { clientAuthorisationMessage } from "./ctClientScope.js";
@@ -51,6 +51,41 @@ const logger = createLogger({ source: "app/services/hmrcCtSubmissionStatus.js" }
 
 const DEFAULT_POLL_INTERVAL_SECONDS = 10;
 export const CT_RETURN_ACTIVITY_ID = "file-company-tax-return";
+
+// HMRC's number for a Government Gateway user ID or password it did not accept.
+const GATEWAY_DETAILS_REFUSED = "1046";
+const REFUSAL_TEXT_LIMIT = 120;
+
+/**
+ * What HMRC's errors on a return say about whose fault the refusal is, and the reason in HMRC's words.
+ * @param {{number?: string, text?: string}[]} errors - the Transaction Engine's own errors, which quote no figure of the return
+ * @returns {{filersOwnDetails: boolean, reason: string}} filersOwnDetails is true when HMRC did not accept the
+ *   Government Gateway details that the filer typed
+ */
+export function describeCtRefusal(errors) {
+  const refused = errors.find((error) => error.number === GATEWAY_DETAILS_REFUSED);
+  const { number, text } = refused ?? errors[0] ?? {};
+  const words = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, REFUSAL_TEXT_LIMIT);
+  const reason = [number && `error ${number}`, words].filter(Boolean).join(": ") || "no reason given";
+  return { filersOwnDetails: Boolean(refused), reason };
+}
+
+/** The activity event's failure class and line for a return that HMRC refused. */
+export function ctRefusalEvent(errors) {
+  const { filersOwnDetails, reason } = describeCtRefusal(errors);
+  return filersOwnDetails
+    ? {
+        failure: "government-gateway-details-refused",
+        summary: `HMRC refused the filer's Government Gateway details for a Company Tax Return (${reason})`,
+      }
+    : {
+        failure: "transaction-engine-rejected-submission",
+        summary: `HMRC Company Tax Return rejected by the Transaction Engine (${reason})`,
+      };
+}
 
 function secondsUntil(isoTime, now) {
   return Math.max(Math.ceil((Date.parse(isoTime) - now) / 1000), 0);
@@ -414,7 +449,17 @@ export async function pollCtSubmission({ userSub, correlationId, govTestScenario
       errors: parsed.errors,
       businessErrors: parsed.businessErrors,
     };
+    const refusal = ctRefusalEvent(parsed.errors);
+    logger.warn({ message: "HMRC refused a Company Tax Return", hmrcCorrelationId: correlationId, failure: refusal.failure });
     await putAsyncRequest(userSub, correlationId, "failed", failure, asyncRequestsTableName);
+    await publishActivityFailureEvent({
+      event: "hmrc-ct-return-failed",
+      ...refusal,
+      userSub,
+      clientId: pending.clientId,
+      actor: resolveActorClass(),
+      detail: { activityId: CT_RETURN_ACTIVITY_ID, correlationId, errorNumbers: parsed.errors.map((error) => error.number) },
+    });
     await settleReturnLock({ userSub, correlationId, pending, accepted: false, asyncRequestsTableName });
     await settleDelete({
       userSub,

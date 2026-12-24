@@ -16,6 +16,7 @@ import {
   http200OkResponse,
   http201CreatedResponse,
   http409ConflictResponse,
+  http422UnprocessableEntityResponse,
   http500ServerErrorResponse,
   http502BadGatewayResponse,
   getHeader,
@@ -46,6 +47,8 @@ import {
   findHeldCtSubmission,
   ctPendingRetention,
   ctPendingLockUntil,
+  ctRefusalEvent,
+  describeCtRefusal,
   CT_RETURN_ACTIVITY_ID,
 } from "../../services/hmrcCtSubmissionStatus.js";
 import {
@@ -145,6 +148,27 @@ async function recordSubmissionFailure({ failure, summary, userSub, detail = {},
     clientId,
     actor: resolveActorClass(),
     detail,
+  });
+}
+
+// HMRC answered the send with its errors. The filer's own Government Gateway details are theirs to correct, so their
+// refusal is a 422; any other refusal is a 502.
+async function answerRefusedSubmission({ parsed, transactionId, userSub, clientId, request, responseHeaders }) {
+  const errors = [...parsed.errors, ...parsed.businessErrors];
+  await recordSubmissionFailure({ ...ctRefusalEvent(parsed.errors), userSub, clientId, detail: { errors } });
+  const message = (clientId && clientAuthorisationMessage(errors)) || "HMRC did not acknowledge the Company Tax Return";
+  if (describeCtRefusal(parsed.errors).filersOwnDetails) {
+    return http422UnprocessableEntityResponse({
+      request,
+      headers: { ...responseHeaders },
+      data: { message, transactionId, errors },
+    });
+  }
+  return http502BadGatewayResponse({
+    request,
+    headers: { ...responseHeaders },
+    message,
+    error: { transactionId, errors },
   });
 }
 
@@ -438,20 +462,7 @@ async function fileCtReturn(event, lock) {
       pollUrl = submissionUrl;
     } else if (!acknowledged) {
       lock.outcomeUnknown = false;
-      const errors = [...parsed.errors, ...parsed.businessErrors];
-      await recordSubmissionFailure({
-        failure: "transaction-engine-rejected-submission",
-        summary: "HMRC Company Tax Return rejected by the Transaction Engine",
-        userSub,
-        clientId,
-        detail: { errors },
-      });
-      return http502BadGatewayResponse({
-        request,
-        headers: { ...responseHeaders },
-        message: (clientId && clientAuthorisationMessage(errors)) || "HMRC did not acknowledge the Company Tax Return",
-        error: { transactionId, errors },
-      });
+      return answerRefusedSubmission({ parsed, transactionId, userSub, clientId, request, responseHeaders });
     }
 
     context.set("hmrcCorrelationId", correlationId);

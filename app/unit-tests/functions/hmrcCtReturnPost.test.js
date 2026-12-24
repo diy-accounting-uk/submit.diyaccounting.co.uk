@@ -110,12 +110,17 @@ vi.mock("@app/services/productCatalog.js", async (importOriginal) => {
 });
 
 const mockLogs = [];
+const mockErrorLogs = [];
 vi.mock("@app/lib/logger.js", async (importOriginal) => {
   const actual = await importOriginal();
   const record = (obj) => mockLogs.push(JSON.stringify(obj));
+  const recordError = (obj) => {
+    record(obj);
+    mockErrorLogs.push(JSON.stringify(obj));
+  };
   return {
     ...actual,
-    createLogger: () => ({ info: record, warn: record, error: record, debug: record, trace: record, fatal: record }),
+    createLogger: () => ({ info: record, warn: record, error: recordError, debug: record, trace: record, fatal: recordError }),
   };
 });
 
@@ -184,6 +189,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     delete process.env.HMRC_TRANSACTION_ENGINE_URL;
     vi.clearAllMocks();
     mockLogs.length = 0;
+    mockErrorLogs.length = 0;
     jointActivityOverride = undefined;
     revisedActivityOverride = undefined;
     mockEventBridgeSend.mockResolvedValue({});
@@ -389,13 +395,41 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     expect(logged).toContain("***");
   });
 
-  test("answers 502 with HMRC's errors when the Transaction Engine does not acknowledge", async () => {
+  const failureEvents = () =>
+    mockEventBridgeSend.mock.calls
+      .flatMap(([command]) => command.input.Entries.map((entry) => JSON.parse(entry.Detail)))
+      .filter((detail) => detail.event === "hmrc-ct-return-failed");
+
+  test("answers 422 with HMRC's number and text, and logs no error, when HMRC refuses the filer's Government Gateway details", async () => {
     mockPostToTransactionEngine.mockResolvedValue({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
     const response = await hmrcCtReturnPostHandler(buildEvent());
-    expect(response.statusCode).toBe(502);
+    expect(response.statusCode).toBe(422);
     expect(parseResponseBody(response).errors[0]).toMatchObject({ number: "1046", text: "Authentication Failure" });
+    expect(mockErrorLogs).toEqual([]);
+    expect(failureEvents()).toHaveLength(1);
+    expect(failureEvents()[0]).toMatchObject({
+      failure: "government-gateway-details-refused",
+      summary: "HMRC refused the filer's Government Gateway details for a Company Tax Return (error 1046: Authentication Failure)",
+    });
+    expect(JSON.stringify(failureEvents())).not.toContain(PASSWORD);
+    expect(JSON.stringify(failureEvents())).not.toContain(USER_ID);
     const lib = await import("@aws-sdk/lib-dynamodb");
     expect(requestUpdates(lib).length > 0).toBe(false);
+  });
+
+  test("answers 502 and logs an error when HMRC refuses Submit's own vendor ID", async () => {
+    const xml = GATEWAY_ERROR_XML.replace("<Number>1046</Number>", "<Number>1020</Number>").replace(
+      "Authentication Failure",
+      "The vendor ID is not recognised",
+    );
+    mockPostToTransactionEngine.mockResolvedValue({ ok: true, status: 200, data: xml, headers: {}, duration: 1 });
+    const response = await hmrcCtReturnPostHandler(buildEvent());
+    expect(response.statusCode).toBe(502);
+    expect(mockErrorLogs.join("\n")).toContain("Responding");
+    expect(failureEvents()[0]).toMatchObject({
+      failure: "transaction-engine-rejected-submission",
+      summary: "HMRC Company Tax Return rejected by the Transaction Engine (error 1020: The vendor ID is not recognised)",
+    });
   });
 
   describe("when the submission reply never comes", () => {
@@ -1002,7 +1036,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
 
     test("a send HMRC does not acknowledge gives the lock back, so the corrected return can go", async () => {
       mockPostToTransactionEngine.mockResolvedValueOnce({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
-      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(502);
+      expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(422);
       expect(lockOf().lockedUntil).toBe("1970-01-01T00:00:00.000Z");
 
       expect((await hmrcCtReturnPostHandler(buildEvent())).statusCode).toBe(201);
@@ -1176,7 +1210,7 @@ describe("hmrcCtReturnPost ingestHandler", () => {
     test("explains error 1046 as a missing company authorisation", async () => {
       mockPostToTransactionEngine.mockResolvedValue({ ok: true, status: 200, data: GATEWAY_ERROR_XML, headers: {}, duration: 1 });
       const response = await hmrcCtReturnPostHandler(clientEvent());
-      expect(response.statusCode).toBe(502);
+      expect(response.statusCode).toBe(422);
       expect(parseResponseBody(response).message).toContain("form 64-8 or online");
       expect(parseResponseBody(response).message).toContain("72 hours");
     });

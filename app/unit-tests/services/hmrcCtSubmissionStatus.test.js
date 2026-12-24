@@ -27,6 +27,7 @@ vi.mock("@app/lib/customerEmailRequest.js", () => ({ requestCustomerEmail: (...a
 
 vi.mock("@app/lib/activityAlert.js", () => ({
   publishActivityEvent: vi.fn().mockResolvedValue(undefined),
+  publishActivityFailureEvent: vi.fn().mockResolvedValue(undefined),
   resolveActorClass: () => "test",
 }));
 vi.mock("@app/services/tokenEnforcement.js", () => ({ chargeTokenOnSuccess: vi.fn() }));
@@ -47,7 +48,7 @@ import { pollCtSubmission, findHeldCtSubmission, ctPendingRetention } from "@app
 import { TRANSACTION_ENGINE_TEST_SUBMISSION_URL } from "@app/services/hmrcTransactionEngine.js";
 import { CT_RETURN_KIND } from "@app/services/ctReturnKind.js";
 import { chargeTokenOnSuccess } from "@app/services/tokenEnforcement.js";
-import { publishActivityEvent } from "@app/lib/activityAlert.js";
+import { publishActivityEvent, publishActivityFailureEvent } from "@app/lib/activityAlert.js";
 
 const CORRELATION_ID = "46DCD4CC7E194088B99857931C185829";
 // base64 of 20 bytes 0x00..0x13 and the same bytes in base32
@@ -152,6 +153,33 @@ describe("pollCtSubmission", () => {
       expect(data.statusCode).toBe("REJECT");
       expect(statusWrites()).toEqual(["failed"]);
       expect(deleteCalls()).toHaveLength(1);
+    });
+  });
+
+  describe("a refusal's log line and event", () => {
+    test.each([
+      [
+        "1046",
+        "government-gateway-details-refused",
+        "HMRC refused the filer's Government Gateway details for a Company Tax Return (error 1046: x)",
+      ],
+      ["3001", "transaction-engine-rejected-submission", "HMRC Company Tax Return rejected by the Transaction Engine (error 3001: x)"],
+    ])("error %s is logged below error level and named once", async (number, failure, summary) => {
+      mockPost.mockResolvedValueOnce(gatewayError(number)).mockResolvedValueOnce(deleteResponse());
+      const { data } = await pollCtSubmission({ userSub: "u", correlationId: CORRELATION_ID });
+      expect(data.errors[0]).toMatchObject({ number, text: "x" });
+      expect(mockLogger.error).not.toHaveBeenCalled();
+      expect(mockLogger.warn).toHaveBeenCalledWith(expect.objectContaining({ failure }));
+      expect(publishActivityFailureEvent.mock.calls).toEqual([
+        [
+          expect.objectContaining({
+            event: "hmrc-ct-return-failed",
+            failure,
+            summary,
+            detail: { activityId: "file-company-tax-return", correlationId: CORRELATION_ID, errorNumbers: [number] },
+          }),
+        ],
+      ]);
     });
   });
 

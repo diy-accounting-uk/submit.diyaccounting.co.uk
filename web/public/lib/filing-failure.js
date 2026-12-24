@@ -6,7 +6,7 @@
 // person does next. Six kinds: a fault in Submit; Submit's own HMRC or Companies House credentials
 // refused; the person's own credentials or account refused; a business error HMRC or Companies
 // House answered; HMRC unable to take the request; Companies House not answering when Submit read
-// the company, before anything was sent. A 502 that carries their errors is their answer and takes
+// the company, before anything was sent. An answer that carries their errors is their answer and takes
 // its kind by its error numbers; an MTD API's answer takes it by HMRC's status and codes. A request
 // that the site's firewall blocked is a kind of its own. A Stripe journey adds no answer from Submit at all.
 

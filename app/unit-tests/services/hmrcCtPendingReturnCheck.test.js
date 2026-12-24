@@ -58,6 +58,7 @@ const mockRequestCustomerEmail = vi.fn();
 vi.mock("@app/lib/customerEmailRequest.js", () => ({ requestCustomerEmail: (...args) => mockRequestCustomerEmail(...args) }));
 vi.mock("@app/lib/activityAlert.js", () => ({
   publishActivityEvent: vi.fn().mockResolvedValue(undefined),
+  publishActivityFailureEvent: vi.fn().mockResolvedValue(undefined),
   resolveActorClass: () => "customer",
 }));
 vi.mock("@app/services/tokenEnforcement.js", () => ({ chargeTokenOnSuccess: vi.fn() }));
