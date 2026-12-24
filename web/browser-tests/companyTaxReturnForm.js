@@ -239,9 +239,9 @@ export async function serveRealSite(page, previewRequests = [], submission = { r
   });
 }
 
-export async function openForm(page, previewRequests, submission) {
+export async function openForm(page, previewRequests, submission, { pageUrl = PAGE_URL } = {}) {
   await serveRealSite(page, previewRequests, submission);
-  await page.goto(PAGE_URL, { waitUntil: "domcontentloaded" });
+  await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
   await page.locator("#companyNumber").fill("00000007");
   await page.locator("#companyLookupBtn").click();
   await expect(page.locator("#formView")).toBeVisible();
@@ -255,7 +255,7 @@ export async function dropBook(page, { regime = "small", directory = BOOK_DIRECT
     mimeType: "application/zip",
     buffer: await zippedPrecisionCodeBook(directory),
   });
-  await expect(page.locator("#booksImportStatus")).toContainText("Filled", { timeout: 60_000 });
+  await expect(page.locator("#booksImportStatus")).toContainText(/Filled|Llenwyd/, { timeout: 60_000 });
   await page.locator(regime === "micro" ? "#regimeMicro" : "#regimeSmall").check();
 }
 

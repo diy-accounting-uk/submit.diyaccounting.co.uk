@@ -5,7 +5,7 @@
 // What the Company Tax Return page says for each way that a send, a check or a preview can end.
 
 import { test, expect } from "@playwright/test";
-import { ACCEPTED_RETURN, openForm, dropBook, completeTheAnswersTheBookLeaves, savedDraft } from "./companyTaxReturnForm.js";
+import { ACCEPTED_RETURN, PAGE_URL, openForm, dropBook, completeTheAnswersTheBookLeaves, savedDraft } from "./companyTaxReturnForm.js";
 
 test.describe("File Company Tax Return outcomes", () => {
   async function fileAndFail(page, reply) {
@@ -256,4 +256,86 @@ test.describe("File Company Tax Return outcomes", () => {
     await expect(page.locator("#failureDetail")).not.toContainText("refused before anything was sent");
     await expect(page.locator("#failureDetail")).not.toContainText("already has");
   });
+
+  // The wait for HMRC, while the page still checks and once it has stopped, as a reader sees it.
+  const WAIT_WORDS = {
+    en: {
+      checking: "HMRC has your return. Do not send it again.",
+      stopped: "This page has stopped checking.",
+      asks: "Submit asks HMRC for its answer every 15 minutes, for up to 30 days.",
+      link: "See where the return is",
+    },
+    cy: {
+      checking: "Mae eich Ffurflen gan CThEF. Peidiwch â’i hanfon eto.",
+      stopped: "Mae’r dudalen hon wedi rhoi’r gorau i wirio.",
+      asks: "Mae Submit yn gofyn i CThEF am ei ateb bob 15 munud, am hyd at 30 diwrnod.",
+      link: "Gweld ble mae’r Ffurflen",
+    },
+  };
+  for (const language of ["en", "cy"])
+    for (const colorScheme of ["light", "dark"])
+      for (const width of [1440, 390, 320])
+        test(`the wait for HMRC fits and passes axe at ${width} px in ${colorScheme}, ${language}`, async ({ page }) => {
+          const words = WAIT_WORDS[language];
+          await page.setViewportSize({ width, height: 900 });
+          await page.emulateMedia({ colorScheme });
+          await page.addInitScript((choice) => localStorage.setItem("siteLanguage", choice), language);
+          await page.addInitScript(() => {
+            const setTimeoutAsAsked = window.setTimeout;
+            window.setTimeout = (callback, delay, ...rest) =>
+              setTimeoutAsAsked(callback, window.checkWithoutWaiting ? Math.min(delay ?? 0, 5) : delay, ...rest);
+          });
+          const correlationId = "46DCD4CC7E194088B99857931C185829";
+          const submission = {
+            requests: [],
+            status: 200,
+            body: { correlationId, irmark: "IRMARK", pollIntervalSeconds: 0 },
+            pollBody: { statusCode: "PENDING", correlationId, pollIntervalSeconds: 2 },
+          };
+          const pageUrl = language === "cy" ? PAGE_URL.replace("/companies-house/", "/cy/companies-house/") : PAGE_URL;
+          await openForm(page, [], submission, { pageUrl });
+          await dropBook(page);
+          await completeTheAnswersTheBookLeaves(page);
+          await page.locator("#previewBtn").click();
+          await expect(page.locator("#previewView")).toBeVisible();
+          await page.locator("#gatewayUserId").fill("gateway-user");
+          await page.locator("#gatewayPassword").fill("gateway-password");
+          await page.locator("#submitReturnBtn").click();
+
+          await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+          const fitsAndPasses = async (state) => {
+            const violations = await page.evaluate(async () => {
+              const results = await window.axe.run(document.querySelector("#resultView"), {
+                runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
+              });
+              return results.violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
+            });
+            expect(violations).toEqual([]);
+            const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            expect(overflow).toBeLessThanOrEqual(0);
+            const outsideItsBox = await page.locator("#returnOutcome").evaluate((box) => {
+              const { right } = box.getBoundingClientRect();
+              return [...box.querySelectorAll("*")]
+                .filter((node) => node.getBoundingClientRect().right > right)
+                .map((node) => node.textContent);
+            });
+            expect(outsideItsBox).toEqual([]);
+            await page.locator("#resultView").scrollIntoViewIfNeeded();
+            await page.screenshot({ path: `target/screenshots/ct-return-wait/${state}-${language}-${colorScheme}-${width}.png` });
+          };
+
+          const wait = page.locator("#returnWait");
+          await expect(page.locator("#returnResult")).toContainText(language === "cy" ? "Yn gwirio eto" : "Checking again", {
+            timeout: 30_000,
+          });
+          await expect(wait).toContainText(words.checking);
+          await expect(wait).toContainText(words.asks);
+          await fitsAndPasses("checking");
+
+          await page.evaluate(() => (window.checkWithoutWaiting = true));
+          await expect(wait).toContainText(words.stopped, { timeout: 30_000 });
+          await expect(wait).toContainText(words.checking);
+          await expect(wait.getByRole("link", { name: words.link })).toBeVisible();
+          await fitsAndPasses("stopped");
+        });
 });

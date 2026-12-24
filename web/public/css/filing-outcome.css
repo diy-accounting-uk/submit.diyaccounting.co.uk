@@ -9,6 +9,8 @@
    ============================================ */
 
 .outcome {
+  /* A correlation ID is one long word: it breaks before it leaves the box. */
+  overflow-wrap: anywhere;
   padding: var(--space-4) var(--space-5);
   border-left: 6px solid var(--c-info);
   background: var(--c-info-tint);

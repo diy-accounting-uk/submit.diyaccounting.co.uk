@@ -38354,3 +38354,37 @@ cy = '''Mae 1 llyfr DIYA-GL bellach yn eich cyfrif'''
 [strings."accounting.saved-count"]
 hash = "81e3af7f52b5"
 cy = '''Mae {count} llyfr DIYA-GL bellach yn eich cyfrif'''
+
+# == The wait for HMRC's answer to a Company Tax Return ==
+
+[strings."ch.ct.wait-stopped"]
+hash = "285a8d3a395e"
+cy = '''Mae’r dudalen hon wedi rhoi’r gorau i wirio.'''
+
+[strings."ch.ct.wait-has-return-one"]
+hash = "0d9fbc57f434"
+cy = '''Mae Ffurflen 1 o 2 gan CThEF. Peidiwch â’i hanfon eto.'''
+
+[strings."ch.ct.wait-has-return"]
+hash = "a8efffa10bca"
+cy = '''Mae eich Ffurflen gan CThEF. Peidiwch â’i hanfon eto.'''
+
+[strings."ch.ct.wait-submit-asks"]
+hash = "61b8cbe51018"
+cy = '''Mae Submit yn gofyn i CThEF am ei ateb bob 15 munud, am hyd at 30 diwrnod. Byddwn yn anfon y dderbynneb atoch drwy e-bost pan fydd CThEF yn derbyn y Ffurflen, neu’r rheswm os bydd CThEF yn ei gwrthod.'''
+
+[strings."ch.ct.wait-two-stopped"]
+hash = "f66487999ec9"
+cy = '''Nid yw Ffurflen 2 o 2 wedi’i hanfon. Byddwch yn ei hanfon ar ôl i CThEF dderbyn Ffurflen 1 o 2.'''
+
+[strings."ch.ct.wait-two"]
+hash = "d2b4d6ca1937"
+cy = '''Cadwch y dudalen hon ar agor. Bydd Ffurflen 2 o 2 yn mynd i CThEF pan fydd CThEF yn derbyn Ffurflen 1 o 2.'''
+
+[strings."ch.ct.wait-may-close"]
+hash = "bb8fb09fbaf5"
+cy = '''Gallwch gau’r dudalen hon.'''
+
+[strings."ch.ct.wait-see-return"]
+hash = "5bfc4b9940b2"
+cy = '''Gweld ble mae’r Ffurflen'''

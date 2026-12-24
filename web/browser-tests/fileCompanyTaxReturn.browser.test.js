@@ -164,6 +164,13 @@ test.describe("File Company Tax Return entry form", () => {
     const result = page.locator("#returnResult");
     await expect(result).toContainText("Return CORRPEND is waiting to be checked. Checking again...", { timeout: 30_000 });
     await expect(result).not.toContainText("PENDING");
+    const wait = page.locator("#returnWait");
+    await expect(wait).toHaveRole("status");
+    await expect(wait.locator("p")).toHaveText([
+      "HMRC has your return. Do not send it again.",
+      "Submit asks HMRC for its answer every 15 minutes, for up to 30 days. We email you the receipt when HMRC accepts the return, or the reason if HMRC refuses it.",
+      "You can close this page.",
+    ]);
   });
 
   test("a double press of Send files one Company Tax Return", async ({ page }) => {
@@ -1070,6 +1077,13 @@ test.describe("File Company Tax Return entry form", () => {
     await expect(result).toHaveText("HMRC has not settled the return yet. Return CORRPEND is still waiting to be checked.", {
       timeout: 30_000,
     });
+    const wait = page.locator("#returnWait");
+    await expect(wait.locator("p")).toHaveText([
+      "This page has stopped checking. HMRC has your return. Do not send it again.",
+      "Submit asks HMRC for its answer every 15 minutes, for up to 30 days. We email you the receipt when HMRC accepts the return, or the reason if HMRC refuses it.",
+      "See where the return is",
+    ]);
+    await expect(wait.locator("a")).toHaveAttribute("href", "filings.html?filing=CORRPEND&kind=ct600");
   });
 
   for (const [statusCode, word] of [
@@ -1799,6 +1813,10 @@ test.describe("File Company Tax Return entry form", () => {
     const result = page.locator("#returnResult");
     await expect(result).toContainText("Return 1 of 2 CORR0001 is waiting to be checked. Checking again...", { timeout: 30_000 });
     await expect(result).not.toContainText("PENDING");
+    const wait = page.locator("#returnWait");
+    await expect(wait).toContainText("HMRC has return 1 of 2. Do not send it again.");
+    await expect(wait).toContainText("Keep this page open. Return 2 of 2 goes to HMRC when HMRC accepts return 1 of 2.");
+    await expect(wait).not.toContainText("You can close this page");
   });
 
   test("the long period panel shows at 12 months and a day and not at 12 months", async ({ page }) => {

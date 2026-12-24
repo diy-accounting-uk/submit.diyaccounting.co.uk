@@ -2999,7 +2999,67 @@ function returnStatusWord(statusCode) {
   return siteText("ch.ct.status-pending", "waiting to be checked");
 }
 
+// What the reader does while HMRC checks a return: nothing. The words stand apart from the line that each check writes
+// again, so a screen reader hears them once. While the first of two returns waits, the second is not sent yet.
+function showReturnWait(correlationId, { stopped }) {
+  const secondNotSent = longQueue().length > 1;
+  const first = [];
+  if (stopped) first.push(siteText("ch.ct.wait-stopped", "This page has stopped checking."));
+  first.push(
+    secondNotSent
+      ? siteText("ch.ct.wait-has-return-one", "HMRC has return 1 of 2. Do not send it again.")
+      : siteText("ch.ct.wait-has-return", "HMRC has your return. Do not send it again."),
+  );
+  const paragraphs = [
+    paragraph(first.join(" ")),
+    paragraph(
+      siteText(
+        "ch.ct.wait-submit-asks",
+        "Submit asks HMRC for its answer every 15 minutes, for up to 30 days. We email you the receipt when HMRC accepts the return, or the reason if HMRC refuses it.",
+      ),
+    ),
+  ];
+  if (secondNotSent) {
+    paragraphs.push(
+      paragraph(
+        stopped
+          ? siteText("ch.ct.wait-two-stopped", "Return 2 of 2 has not been sent. You send it after HMRC accepts return 1 of 2.")
+          : siteText("ch.ct.wait-two", "Keep this page open. Return 2 of 2 goes to HMRC when HMRC accepts return 1 of 2."),
+      ),
+    );
+  } else if (!stopped) paragraphs.push(paragraph(siteText("ch.ct.wait-may-close", "You can close this page.")));
+  if (stopped) {
+    const query = new URLSearchParams({
+      filing: correlationId,
+      kind: "ct600",
+      ...(previewRequest?.clientId ? { clientId: previewRequest.clientId } : {}),
+    });
+    paragraphs.push(
+      create(
+        "p",
+        {},
+        create("a", { id: "returnWaitLink", href: `filings.html?${query}` }, siteText("ch.ct.wait-see-return", "See where the return is")),
+      ),
+    );
+  }
+  element("returnWait").replaceChildren(...paragraphs);
+}
+
 async function pollUntilSettled(correlationId, firstWaitSeconds, extraHeaders) {
+  showReturnWait(correlationId, { stopped: false });
+  let result;
+  try {
+    result = await checkUntilSettled(correlationId, firstWaitSeconds, extraHeaders);
+  } catch (error) {
+    element("returnWait").replaceChildren();
+    throw error;
+  }
+  if (result.statusCode === "ACCEPT" || result.statusCode === "REJECT") element("returnWait").replaceChildren();
+  else showReturnWait(correlationId, { stopped: true });
+  return result;
+}
+
+async function checkUntilSettled(correlationId, firstWaitSeconds, extraHeaders) {
   window.narrateStage(siteText("ct.narrate-waiting-hmrc", "Waiting for HMRC's answer..."));
   let waitFor = firstWaitSeconds;
   let result;
