@@ -225,10 +225,11 @@ export function bundlePassSummary(bundle, language) {
   return (language === "cy" && bundle.passSummaryCy) || bundle.passSummary;
 }
 
-/** The token cost shown beside a button, e.g. " (2 tokens)". */
-export function tokenCostLabel(tokenCost, language) {
-  if (language === "cy") return ` (credyd: ${tokenCost})`;
-  return ` (${tokenCost} token${tokenCost !== 1 ? "s" : ""})`;
+/** The token cost shown beside an activity's button, e.g. " (2 tokens)", or " (1 or 2 tokens)" when what the person sends decides. */
+export function tokenCostLabel({ tokenCost, maxTokenCost = tokenCost }, language) {
+  const costs = maxTokenCost > tokenCost ? [tokenCost, maxTokenCost] : [tokenCost];
+  if (language === "cy") return ` (credyd: ${costs.join(" neu ")})`;
+  return ` (${costs.join(" or ")} token${maxTokenCost !== 1 ? "s" : ""})`;
 }
 
 /** The most an activity's `[[activities.prices]]` rows charge for one filing, e.g. "£61.35"; "" when it charges no fee. */

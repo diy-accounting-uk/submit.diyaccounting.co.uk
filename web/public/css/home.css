@@ -34,6 +34,10 @@
   margin: var(--space-2) 0;
 }
 
+.activity-item .btn {
+  text-wrap: balance;
+}
+
 .btn.activity-secondary {
   background-color: var(--c-paper);
   color: var(--c-brand);

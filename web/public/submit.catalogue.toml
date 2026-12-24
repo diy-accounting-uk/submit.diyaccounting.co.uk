@@ -797,11 +797,13 @@ environments = ["local", "test", "simulator", "proxy", "ci", "prod"]
 
 [[activities]]
 id = "file-company-tax-return"
-name = "File Company Tax Return (HMRC)"
-nameCy = "Ffeilio Ffurflen Dreth Cwmni (CThEF)"
+name = "File Company Tax Return and Accounts (HMRC+Companies House)"
+nameCy = "Ffeilio Ffurflen Dreth Cwmni a chyfrifon (CThEF+Tŷ'r Cwmnïau)"
 display = "on-entitlement"
 bundles = ["resident-ltd"]
 tokenCost = 1
+# The accounts cost a second token when the page sends them to Companies House with the return.
+maxTokenCost = 2
 metered = true
 paths = ["companies-house/fileCompanyTaxReturn.html", "^/api/v1/hmrc/ct/return.*", "^/api/v1/companies-house/company/[^/]+$"]
 environments = ["local", "test", "simulator", "proxy", "ci", "prod"]

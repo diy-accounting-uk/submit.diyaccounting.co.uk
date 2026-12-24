@@ -13,6 +13,7 @@ import {
   isJointFilingOffered,
   isRevisedAccountsOffered,
   isBundleShown,
+  tokenCostLabel,
   activityPagePath,
   activityArea,
   areaName,
@@ -394,5 +395,22 @@ describe("the fee beside an activity's name", () => {
   it("is empty for an activity that charges no fee", () => {
     expect(filingFeeText(activity("submit-vat"))).toBe("");
     expect(filingFeeLabel(activity("submit-vat"), "cy")).toBe("");
+  });
+});
+
+describe("tokenCostLabel", () => {
+  it("names one cost, in English and Welsh", () => {
+    expect(tokenCostLabel({ tokenCost: 1 })).toBe(" (1 token)");
+    expect(tokenCostLabel({ tokenCost: 2 })).toBe(" (2 tokens)");
+    expect(tokenCostLabel({ tokenCost: 1 }, "cy")).toBe(" (credyd: 1)");
+  });
+
+  it("names both costs of the Company Tax Return, which can take the accounts with it", () => {
+    const catalogue = parseToml(readFileSync("web/public/submit.catalogue.toml", "utf-8"));
+    const cost = (id) => catalogue.activities.find((entry) => entry.id === id);
+    const taxReturn = cost("file-company-tax-return");
+    expect(taxReturn.maxTokenCost).toBe(taxReturn.tokenCost + cost("file-micro-entity-accounts").tokenCost);
+    expect(tokenCostLabel(taxReturn, "en")).toBe(" (1 or 2 tokens)");
+    expect(tokenCostLabel(taxReturn, "cy")).toBe(" (credyd: 1 neu 2)");
   });
 });

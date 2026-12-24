@@ -318,7 +318,7 @@ async function renderDynamicActivities() {
         // User has access OR display="always" - show active button
         const tokenCost = activity.tokenCost || 0;
         const isMetered = activity.metered === true;
-        const tokenLabel = isMetered && tokenCost > 0 ? window.tokenCostLabel(tokenCost, language) : "";
+        const tokenLabel = isMetered && tokenCost > 0 ? window.tokenCostLabel(activity, language) : "";
         const name = window.activityName(activity, language);
         const feeLabel = window.filingFeeLabel(activity, language);
         const insufficientText = window.pageText("insufficient", "Insufficient tokens");

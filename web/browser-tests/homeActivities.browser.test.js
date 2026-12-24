@@ -263,3 +263,47 @@ test.describe("The fee on the confirmation statement's button", () => {
     }
   }
 });
+
+test.describe("The Company Tax Return's button", () => {
+  const LANGUAGES = [
+    { language: "en", address: "/", label: "File Company Tax Return and Accounts (HMRC+Companies House)", cost: " (1 or 2 tokens)" },
+    {
+      language: "cy",
+      address: "/cy/index.html",
+      label: "Ffeilio Ffurflen Dreth Cwmni a chyfrifon (CThEF+Tŷ'r Cwmnïau)",
+      cost: " (credyd: 1 neu 2)",
+    },
+  ];
+  const account = (tokensRemaining) => ({
+    bundles: [{ bundleId: "resident-ltd", allocated: true, subscriptionStatus: "active", tokensGranted: 100 }],
+    tokensRemaining,
+  });
+
+  for (const { language, address, label, cost } of LANGUAGES) {
+    for (const width of [1440, 390, 320]) {
+      test(`names both filings and both costs at ${width} wide, in ${language === "cy" ? "Welsh" : "English"}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await serveHomeForResident(page, "prod", { status: 200, body: account(1) });
+        await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+
+        const button = page.locator("#dynamicActivities").getByRole("button", { name: `${label}${cost}`, exact: true });
+        await expect(button).toBeEnabled();
+        const box = await button.evaluate((element) => ({
+          isWhole: element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight,
+          pageWidth: document.documentElement.scrollWidth,
+        }));
+        expect(box).toEqual({ isWhole: true, pageWidth: width });
+        if (SCREENSHOT_DIR) await button.screenshot({ path: path.join(SCREENSHOT_DIR, `tax-return-${language}-${width}.png`) });
+      });
+    }
+
+    test(`is disabled only when no token is left, in ${language === "cy" ? "Welsh" : "English"}`, async ({ page }) => {
+      await serveHomeForResident(page, "prod", { status: 200, body: account(0) });
+      await page.goto(`http://localhost:3000${address}`, { waitUntil: "networkidle" });
+
+      const button = page.locator("#dynamicActivities").getByRole("button", { name: label });
+      await expect(button).toBeDisabled();
+      await expect(button).not.toContainText(cost);
+    });
+  }
+});

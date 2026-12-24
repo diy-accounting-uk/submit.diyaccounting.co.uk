@@ -213,7 +213,7 @@ export function homeActivities(catalog, environmentName, language) {
       const page = activityPagePath(activity);
       if (!page) return [];
       const isMetered = activity.metered === true && activity.tokenCost > 0;
-      const tokenLabel = activity.display === "always" && isMetered ? tokenCostLabel(activity.tokenCost, language) : "";
+      const tokenLabel = activity.display === "always" && isMetered ? tokenCostLabel(activity, language) : "";
       return [
         {
           area: activityArea(activity),

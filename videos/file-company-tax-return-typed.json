@@ -144,7 +144,7 @@
         },
         {
           "action": "await",
-          "until": "button:has-text('File Company Tax Return (HMRC)')",
+          "until": "button:has-text('File Company Tax Return and Accounts (HMRC+Companies House)')",
           "label": "Waiting for the subscription to unlock the activity"
         },
         {
@@ -163,19 +163,19 @@
           "action": "point",
           "target": {
             "role": "button",
-            "name": "File Company Tax Return (HMRC)"
+            "name": "File Company Tax Return and Accounts (HMRC+Companies House)"
           },
-          "caption": "Open File Company Tax Return to find the company.",
+          "caption": "Open File Company Tax Return and Accounts to find the company.",
           "headline": "Find the company",
           "keyWord": "company",
-          "instruction": "Choose File Company Tax Return (HMRC) on the activities page.",
+          "instruction": "Choose File Company Tax Return and Accounts (HMRC+Companies House) on the activities page.",
           "dwellMs": 500
         },
         {
           "action": "click",
           "target": {
             "role": "button",
-            "name": "File Company Tax Return (HMRC)"
+            "name": "File Company Tax Return and Accounts (HMRC+Companies House)"
           },
           "expectsNavigation": true
         },
