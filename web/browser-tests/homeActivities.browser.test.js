@@ -226,7 +226,7 @@ test.describe("The fee on the confirmation statement's button", () => {
     {
       state: "a signed-in person without the bundle",
       bundles: { bundles: [], tokensRemaining: 0 },
-      note: { en: /^Requires: /, cy: /^Angen: / },
+      note: { en: "Requires: Resident Ltd or Resident Pro", cy: "Angen: Resident Ltd neu Resident Pro" },
     },
     { state: "a signed-out visitor", signedOut: true, note: {} },
   ];
@@ -306,4 +306,30 @@ test.describe("The Company Tax Return's button", () => {
       await expect(button).not.toContainText(cost);
     });
   }
+});
+
+test.describe("The bundles an activity's note names", () => {
+  const noteUnder = (page, name) =>
+    page.locator("#dynamicActivities .activity-item", { has: page.getByRole("button", { name, exact: true }) }).locator(".activity-note");
+  const LTD_HOLDER = { bundles: [{ bundleId: "resident-ltd", allocated: true, tokensGranted: 100 }], tokensRemaining: 100 };
+
+  test("are the ones on offer, so a Resident Ltd holder reads which other bundle files VAT", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: LTD_HOLDER });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(noteUnder(page, "Submit VAT (HMRC)")).toHaveText("Requires: Day pass, Resident VAT or Resident Pro");
+  });
+
+  test("read in Welsh on the Welsh page", async ({ page }) => {
+    await serveHomeForResident(page, "prod", { status: 200, body: LTD_HOLDER });
+    await page.goto("http://localhost:3000/cy/index.html", { waitUntil: "networkidle" });
+    await expect(noteUnder(page, "Cyflwyno TAW (CThEF)")).toHaveText("Angen: Tocyn diwrnod, Resident VAT neu Resident Pro");
+  });
+
+  test("include the practice bundle where the catalogue lists it", async ({ page }) => {
+    await serveHomeForResident(page, "ci", { status: 200, body: { bundles: [], tokensRemaining: 0 } });
+    await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+    await expect(noteUnder(page, "File Micro-entity Accounts (Companies House)")).toHaveText(
+      "Requires: Resident Ltd, Resident Pro or Resident Tax Agent",
+    );
+  });
 });
