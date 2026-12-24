@@ -94,7 +94,7 @@ State: ACW3 landed (956a4992e); ACW11's app part building (dynamo).
 |---|---|---|---|
 | look | `visual-review` of the app in its column and expanded, the table at each width and the File buttons, at 1440, 935, 801, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
-State: pending.
+State: its three musts have landed (41157a7d6); mistral corrects the smaller points.
 
 ### submit
 
@@ -134,7 +134,7 @@ It starts after `places` and the accounts half of `forms`. State: landed 2026-12
 |---|---|---|---|
 | copies | ACW12 | Opus | `lib/account-save.js`, `accounting.page.js`, the behaviour tests of the storage journey |
 
-State: building since 2026-12-24 04:00Z (anvil).
+State: landed 2026-12-24 (fcb15f074, 4d5a8596c); its remainder is building (anvil).
 
 **W5 (look wave)**
 
@@ -142,7 +142,7 @@ State: building since 2026-12-24 04:00Z (anvil).
 |---|---|---|---|
 | look | the DIYA-GL brand in the blue of its live pages (`npm run marketing:build` on the laptop, then `-- images`: `tokens.css` aliases Submit's `--c-` tokens, which the cards must load; `marketing-site.test.js` fails two tests beside the sibling checkout until then); the guide and site screenshots of the changed pages, and the 386 guide pictures of 52 other videos that show the old menu (listed in bugle's 1ed90f166); `visual-review` of the list, Bundles, the filled accounts forms and the Company Tax Return page's wait, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
-The 386 pictures ride a light publish of their own when they are not ready with the set. State: Bundles, the Resident Pro dialog and the filing emails are under review since 2026-12-24 04:05Z (cyclone); the rest follows ACW4 and ACW12.
+The 386 pictures ride a light publish of their own when they are not ready with the set. State: Bundles, the Resident Pro dialog and the filing emails are reviewed and corrected (bd409c935, 51109dd61); the accounts forms are under review (cyclone); the list and the Company Tax Return page follow ACW4 and ACW12.
 
 ## Gates
 
