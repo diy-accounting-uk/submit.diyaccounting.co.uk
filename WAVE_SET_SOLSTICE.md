@@ -71,7 +71,7 @@ From 2026-12-23 04:10Z four workers change `public/shell.js` at the same time, e
 | packages | BMN15 | Sonnet | `app/templates/` with the Basic Sole Trader guides, `app/lib/calculators/se.js`, `se-derivations.js`, `bst.js`, `app/lib/diya-gl-new-book.js`, `app/lib/book-checks/se.js`, `app/lib/package-builder.js`, `app/lib/guide.js` |
 | help | BMN3, BMN4 | Sonnet | `app/lib/manual.js`, `app/lib/help-page.js`, `app/lib/product-pages.js`, `app/bin/build-manuals.js`, `spreadsheets.css`, the new landing pages |
 
-State: lines (DGU4 to DGU6) and help (BMN3, BMN4) are queued on 2026-12-23 01:22Z behind their workers' W1 tasks, apex and kelp, each on its own branch; the integrator joins them. packages is pending.
+State: on prod (PR #268).
 
 **W3**
 
@@ -81,7 +81,7 @@ State: lines (DGU4 to DGU6) and help (BMN3, BMN4) are queued on 2026-12-23 01:22
 | labels | NMK24's part | Sonnet | `public/summary-entry.js`, `public/filing-link.js`, `public/products/se.js`, `se-forms.js`, `ltd-forms.js` |
 | search | BMN16, then BMN12 | Sonnet | `app/bin/build-knowledge-base.js`, `app/data/knowledge-base-search.toml`, `app/lib/knowledge-base.js`, `lib/kb-search.js`, the articles, `app/lib/help-page.js`, the guides, the deploy step that writes the example zips |
 
-DGU12 also takes the rest of F11 (two slices named "Other", the ring of an empty book, the month chart's scale) and the hidden chart table that makes the taxi Summary 353 px wide at 320. State: pending.
+DGU12 also takes the rest of F11 (two slices named "Other", the ring of an empty book, the month chart's scale) and the hidden chart table that makes the taxi Summary 353 px wide at 320. State: on prod (PR #268).
 
 **W4**
 
@@ -98,7 +98,7 @@ BMN5 captures with Submit's tooling (`scripts/collabora-sheet-host.js`) from the
 |---|---|---|---|
 | forms | DGU15, DGU17, then DGU22 | Sonnet, then Opus | `public/shell.js`, `public/products/*.js`, `edits.js`, `submit-handoff.js`, `app/lib/diya-gl-new-book.js`, `diya-gl.css` |
 
-State: pending.
+State: on prod (PR #268).
 
 **W6**
 
@@ -114,7 +114,7 @@ Two faults of the VAT quick entry, which DGU23's worker found, ride in words: a 
 |---|---|---|---|
 | look | DGU20; `visual-review` of both modes, the manuals, the ladder and the download pages at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
-State: pending.
+State: on prod (PR #268). DGU20 is open for its last 86 pictures (`NEXT.md`).
 
 ### submit
 
@@ -149,7 +149,7 @@ NMK24's two halves take their labels from one table that both briefs carry. BMN8
 |---|---|---|---|
 | look | the guide and site screenshots, the marketing pictures; `visual-review` of the VAT form, Bundles, the VAT page, the Spreadsheets page and the header, English and Welsh; `ui-ux-pro-max` | Sonnet | the guide's pictures, the fixes that the review finds |
 
-State: pending.
+State: on prod (PR #1001 and PR #1005). The 86 pictures of the pages that thistle changes are left, as DGU20.
 
 **W4 (release wave, after spreadsheets is on prod and its diya-gl release is on npm)**
 
@@ -157,7 +157,7 @@ State: pending.
 |---|---|---|---|
 | release | TD73, to the version that this set released; then BMN7 | Sonnet | `package.json`, `mcp/package.json`, both lock files, the bundle, `rates-data.js`, `mcp/lib/help-index.json`, `videos/fixtures/ladder/`, the tutor lesson |
 
-BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pages, so it cannot run before. State: pending.
+BMN7 runs `build-mcp-help-index.mjs --fetch`, which reads the published help pages, so it cannot run before. State: on prod (PR #1002).
 
 ## Gates
 

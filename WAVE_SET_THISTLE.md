@@ -17,7 +17,7 @@
 
 ## Status
 
-defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). W1 of both repositories has landed; the state of each wave is under "Waves". Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
+defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). Spreadsheets is on prod (PR #270). Every task of Submit's part has landed on its wave branch, and the last corrections are in work; the state of each wave is under "Waves". Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
 
 ## The goal
 
@@ -108,7 +108,7 @@ State: landed 2026-12-24 (41157a7d6, 69155f6b1).
 | ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
-State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java build, the unit, mcp and lint gates passed on that head. The rolling gate passed on 7e49cfd44 (kestrel), with its two test faults corrected. The landings since need the gate on the final head.
+State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java build, the unit, mcp and lint gates passed on that head. The rolling gate passed on 7e49cfd44 (kestrel), with its two test faults corrected. The whole gate passed on 20b366e1a too, and the docker build, the Java build and the three proxy suites on d197e297c. It runs on 876eb35f4, which holds `main`; the corrections after that head need their own tests.
 
 **W2**
 
@@ -142,7 +142,7 @@ State: landed 2026-12-24 (fcb15f074, 4d5a8596c, 50ec75251).
 |---|---|---|---|
 | look | the DIYA-GL brand in the blue of its live pages (`npm run marketing:build` on the laptop, then `-- images`: `tokens.css` aliases Submit's `--c-` tokens, which the cards must load; `marketing-site.test.js` fails two tests beside the sibling checkout until then); the guide and site screenshots of the changed pages, and the 386 guide pictures of 52 other videos that show the old menu (listed in bugle's 1ed90f166); `visual-review` of the list, Bundles, the filled accounts forms and the Company Tax Return page's wait, English and Welsh; `ui-ux-pro-max` | Sonnet | the pictures, the fixes that the review finds |
 
-The 386 pictures ride a light publish of their own when they are not ready with the set. State: Bundles, the Resident Pro dialog and the filing emails are reviewed and corrected (bd409c935, 51109dd61); the accounts forms are under review (cyclone); the list and the Company Tax Return page follow ACW4 and ACW12.
+The 386 pictures ride a light publish of their own when they are not ready with the set. State: Bundles, the Resident Pro dialog and the filing emails are reviewed and corrected (bd409c935, 51109dd61); so are the accounts forms (339c69bfd), the list (92961b3cb) and the Company Tax Return page (815426a5e). bugle takes the last 86 pictures again.
 
 ## Gates
 
