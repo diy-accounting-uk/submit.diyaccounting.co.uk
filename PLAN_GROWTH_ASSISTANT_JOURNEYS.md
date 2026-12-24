@@ -279,8 +279,8 @@ Today this need shows only on the period line or after the declaration. It moves
 | Next, connect to HMRC to check that it expects    |  | check that it expects     |
 | this return. You come back to this page.          |  | this return. You come ... |
 | [ Connect to HMRC ]                               |  | [ Connect to HMRC ]       |
-| VAT registration number  123456789                |  | VAT registration number   |
-|   From your DIYA-GL book.                         |  | 123456789                 |
+| VAT registration number  111222333                |  | VAT registration number   |
+|   From your DIYA-GL book.                         |  | 111222333                 |
 | (period and nine boxes, filled)                   |  | (period, nine boxes)      |
 +---------------------------------------------------+  +---------------------------+
 ```
@@ -295,7 +295,7 @@ The VAT registration number comes from the book. When the book holds none, the f
 | VAT return for 1 July to 30 September 2026, £2,485.60 to pay.  |
 | HMRC expects this return. Check it in the form below, then     |
 | file it.                                                       |
-| VAT registration number   123456789                            |
+| VAT registration number   111222333                            |
 | VAT period                [ 1 July to 30 September 2026  v ]   |
 | (nine boxes, read-only)                                        |
 | Your records for this return                                   |
@@ -318,8 +318,8 @@ The period does not match an open one:
 
 - Each period is a link to the DIYA-GL book on that period, which comes back to the form with its figures.
 - HMRC lists no open period: "HMRC lists no open VAT periods for this number, so this return cannot be filed now. It may be filed already. See your VAT returns" (a link to `web/public/hmrc/vat/vatObligations.html`). The button is off when HMRC's answer covers the period's dates. For an older period today's words stay.
-- The number is not the one that HMRC's sign-in holds: `vrnNotHeldCause` of `web/public/lib/filing-failure.js` ("The HMRC sign-in you used does not hold VAT number 123456789. ..."), shown when the periods are read. Today that read says "HMRC's list of open VAT periods could not be read."
-- The number on the form is not the book's: "Your DIYA-GL book has VAT registration number 123456789, and this form has 111222333. Check which business this return is for."
+- The number is not the one that HMRC's sign-in holds: `vrnNotHeldCause` of `web/public/lib/filing-failure.js` ("The HMRC sign-in you used does not hold VAT number 111222333. ..."), shown when the periods are read. Today that read says "HMRC's list of open VAT periods could not be read."
+- The number on the form is not the book's: "Your DIYA-GL book has VAT registration number 111222333, and this form has 239849510. Check which business this return is for."
 
 ##### V10. The receipt
 
