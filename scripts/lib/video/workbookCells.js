@@ -13,6 +13,8 @@
 //   {{day:L2/Sales.xlsx!Apr!A9}}      25 April
 //   {{text:L2/Sales.xlsx!Apr!B9}}     Lantern Tea Room
 //   {{capital:L2/Sales.xlsx!Apr!F9}}  A
+//   {{debits:L7/Financialaccounts.xlsx!TrialBalance!EF4:EF90}}   the total of the column's amounts above
+//                                     nil, and {{credits:...}} of those below it, as pounds
 // A map entry that is one .xlsx needs no file name: {{pounds:L1!SalesApr!F4}}. A cell that is empty,
 // or holds the wrong kind of value, fails the run, so a script and its workbooks cannot part.
 
@@ -21,6 +23,8 @@ import { readZipEntries, workbookEntries } from "./packageZip.js";
 import { workbookCellValues } from "./externalLinkCache.js";
 
 const CELL_PLACEHOLDER = /\{\{(pounds|percent|number|date|day|text|capital):([^{}]+)\}\}/g;
+const TOTAL_PLACEHOLDER = /\{\{(debits|credits):([^{}]+)\}\}/g;
+const COLUMN_BLOCK = /^(.+!)([A-Z]{1,3})([0-9]{1,7}):\2([0-9]{1,7})$/;
 const REFERENCE = /^([^/!]+)(?:\/([^!]+))?!(.+)!([A-Z]{1,3}[0-9]{1,7})$/;
 const DAY_MS = 86400000;
 const SPREADSHEET_EPOCH_MS = Date.UTC(1899, 11, 30);
@@ -36,8 +40,8 @@ function workbooksOf(file) {
   return cellsByFile.get(file);
 }
 
-/** The value a cell holds, { number } or { string }, for a reference such as L2/Sales.xlsx!Apr!G9. */
-export function readWorkbookCell(workbooks, reference) {
+// The workbook's sheet a reference names, with the reference's cell.
+function locateCell(workbooks, reference) {
   const match = REFERENCE.exec(reference);
   if (!match) throw new Error(`"${reference}" is not a cell of a workbook, like L2/Sales.xlsx!Apr!G9`);
   const [, key, workbookName = null, sheetName, cell] = match;
@@ -48,6 +52,12 @@ export function readWorkbookCell(workbooks, reference) {
   workbook.sheets ??= workbookCellValues(workbook.bytes);
   const sheet = workbook.sheets.get(sheetName);
   if (!sheet) throw new Error(`"${reference}": the workbook has no sheet "${sheetName}"`);
+  return { sheet, cell };
+}
+
+/** The value a cell holds, { number } or { string }, for a reference such as L2/Sales.xlsx!Apr!G9. */
+export function readWorkbookCell(workbooks, reference) {
+  const { sheet, cell } = locateCell(workbooks, reference);
   const value = sheet.get(cell);
   if (!value || ("string" in value && value.string.trim() === "")) throw new Error(`"${reference}" is an empty cell`);
   return value;
@@ -93,9 +103,26 @@ const FORMATS = {
   capital: (value, reference) => textIn(value, reference).toUpperCase(),
 };
 
+// A trial balance keeps each account's balance in one column, a debit above nil and a credit below it.
+function columnTotal(kind, workbooks, reference) {
+  const match = COLUMN_BLOCK.exec(reference);
+  if (!match) throw new Error(`"${reference}" is not one column of cells, like L7/Financialaccounts.xlsx!TrialBalance!EF4:EF90`);
+  const [, sheetReference, column, first, last] = match;
+  const { sheet } = locateCell(workbooks, `${sheetReference}${column}${first}`);
+  let total = 0;
+  for (let row = Number(first); row <= Number(last); row++) {
+    const amount = Number(sheet.get(`${column}${row}`)?.number ?? 0);
+    if (kind === "debits" ? amount > 0 : amount < 0) total += amount;
+  }
+  if (total === 0) throw new Error(`"${reference}" holds no ${kind}`);
+  return FORMATS.pounds({ number: total }, reference);
+}
+
 /** The text with every cell placeholder replaced by what its cell holds. */
 export function fillFromCells(text, workbooks) {
-  return text.replace(CELL_PLACEHOLDER, (_whole, format, reference) => FORMATS[format](readWorkbookCell(workbooks, reference), reference));
+  return text
+    .replace(TOTAL_PLACEHOLDER, (_whole, kind, reference) => columnTotal(kind, workbooks, reference))
+    .replace(CELL_PLACEHOLDER, (_whole, format, reference) => FORMATS[format](readWorkbookCell(workbooks, reference), reference));
 }
 
 /** The script with every string of its steps filled from its workbooks; a script with no "workbooks" is returned as it is. */
