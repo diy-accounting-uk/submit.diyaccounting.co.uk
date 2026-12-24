@@ -44,6 +44,9 @@
         margin: 0 0 2px;
         font-size: 17px;
       }
+      .period {
+        overflow-wrap: anywhere;
+      }
       .period,
       .note {
         margin: 0 0 12px;
@@ -141,6 +144,8 @@
 
         var OPENED = "Your VAT return is open in your browser. Check it and file it there.";
         var NOT_OPENED = "The link did not open. Press the button again, or ask for the link in the chat.";
+        var FIGURES_CHANGED = "The DIYA-GL book changed, so the figures above are new. Check them, then press the button again.";
+        var ANOTHER_BOOK = "Another DIYA-GL book is open in this chat now. Ask for this VAT return again in the chat.";
         var DOWNLOADED = "Your DIYA-GL book is downloaded.";
         var NOT_DOWNLOADED = "The DIYA-GL book did not download. Press the button again.";
 
@@ -251,7 +256,21 @@
           return { filing: null, form: answered, tooLarge: meta[BOOK_TOO_LARGE] === true };
         }
 
-        // A sealed link that has ended is replaced by asking the tool for the same return again.
+        function bookIdOf(link) {
+          return link && new URLSearchParams(new URL(link).hash.slice(1)).get("bookId");
+        }
+
+        function returnShown(result) {
+          return JSON.stringify([result.entity, result.period, result.figures]);
+        }
+
+        // The words for a link that is not opened, because the person has not seen what it shows.
+        function notSeen(words) {
+          return Object.assign(new Error(words), { words: words });
+        }
+
+        // A sealed link that has ended is replaced by asking the tool for the same return again. The tool
+        // answers from the DIYA-GL book that is open now, so the new link opens only for the return on the card.
         function withLiveLink() {
           if (!links.expiresAt || Date.now() < Date.parse(links.expiresAt)) return Promise.resolve();
           if (!toolArguments) return Promise.reject(new Error("The arguments of the call are not known."));
@@ -259,8 +278,12 @@
             .then(refuseError)
             .then(function (result) {
               if (!result || !result.structuredContent) throw new Error("The tool answered no return.");
+              var renewed = linksOf(result.structuredContent, result._meta || {});
+              if (!renewed.filing) throw new Error("The tool answered no link.");
+              if (bookIdOf(renewed.filing) !== bookIdOf(links.filing)) throw notSeen(ANOTHER_BOOK);
+              var before = returnShown(shown.result);
               render(result.structuredContent, result._meta);
-              if (!links.filing) throw new Error("The tool answered no link.");
+              if (returnShown(result.structuredContent) !== before) throw notSeen(FIGURES_CHANGED);
             });
         }
 
@@ -298,7 +321,8 @@
               function () {
                 return OPENED;
               },
-              function () {
+              function (error) {
+                if (error && error.words) return error.words;
                 offerForm();
                 return NOT_OPENED;
               },
@@ -395,7 +419,8 @@
           card.appendChild(element("h1", "VAT return to check"));
           var period = result.period || result;
           if (period.periodStart && period.periodEnd) {
-            card.appendChild(element("p", periodText(period.periodStart, period.periodEnd), "period"));
+            var business = typeof result.entity === "string" && result.entity ? result.entity + ", " : "";
+            card.appendChild(element("p", business + periodText(period.periodStart, period.periodEnd), "period"));
           }
           var table = document.createElement("table");
           var caption = element("caption", "The nine VAT boxes");

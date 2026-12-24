@@ -116,6 +116,7 @@ export async function prepareVatReturn(session, params = {}) {
   );
   return {
     link,
+    entity: derived.entity,
     period,
     figures,
     ratesNote: derived.ratesNote,

@@ -31,7 +31,8 @@ function lineForPerson(line) {
 
 /**
  * derive_vat_return: the nine boxes for the quarter ending on periodEnd,
- * from the session's loaded book.
+ * from the session's loaded book, with the business it belongs to: a person
+ * can have the books of several businesses open in several chats.
  * @param {Object} session
  * @param {{periodEnd: string, periodStart?: string, periodKey?: string}} params
  */
@@ -44,5 +45,5 @@ export async function deriveVatReturn(session, params = {}) {
   const derived = await deriveVatReturnFromBook(session.book, session.lines, params);
   delete derived.dueDate;
   const lines = Object.fromEntries(Object.entries(derived.lines).map(([box, boxLines]) => [box, boxLines.map(lineForPerson)]));
-  return { ...derived, lines, ratesNote: vatRatesNote() };
+  return { entity: session.book.entityInformation?.organizationIdentifier ?? null, ...derived, lines, ratesNote: vatRatesNote() };
 }

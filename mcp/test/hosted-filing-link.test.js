@@ -105,6 +105,7 @@ describe("prepare_vat_return on the hosted connector", () => {
       const address = `${DIYA_GL}/ltd.html?view=file-vat&to=2025-06-30&${campaign}&book=${encodeURIComponent(SEALED)}`;
       expect(answer.link).toBe(`${address}#bookId=${BOOK_ID}&box5=1821.00`);
       expect(answer.expiresAt).toBe(EXPIRES_AT);
+      expect(answer.entity).toBe("BrickWork Pro Ltd");
       expect(answer.instruction).toBe(
         "Open this link to see the nine boxes and the lines behind them, then press File with DIY Accounting Submit. " +
           "The link works for 15 minutes; ask again for a new one. Nothing has been filed.",

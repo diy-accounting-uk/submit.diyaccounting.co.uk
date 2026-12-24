@@ -132,7 +132,7 @@ describe("the review card page", () => {
       expect(rows[4][2]).toBe("£1,821.00");
       expect(rows[5][2]).toBe("£28,050");
       expect(rows[6][2]).toBe("£18,945");
-      expect(text(window, ".period")).toBe("1 April to 30 June 2025");
+      expect(text(window, ".period")).toBe("BrickWork Pro Ltd, 1 April to 30 June 2025");
       expect(window.document.querySelectorAll("button")).toHaveLength(0);
       expect(text(window, "#rates-note")).toBe(derived.ratesNote);
     });
@@ -149,6 +149,16 @@ describe("the review card page", () => {
       button.click();
       const open = posted.find((message) => message.method === "ui/open-link");
       expect(open.params.url).toBe(prepared.link);
+      expect(text(window, ".period")).toBe("BrickWork Pro Ltd, 1 April to 30 June 2025");
+    });
+
+    it("shows a business name that holds markup as text", () => {
+      const { window, deliver } = openCard();
+      const entity = '<img src=x onerror="alert(1)"><b>Cheese Shop Ltd</b>';
+      const structuredContent = { entity, boxes: { box1: 1 }, periodStart: "2026-07-01", periodEnd: "2026-09-30" };
+      deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent } });
+      expect(text(window, ".period")).toBe(`${entity}, 1 July to 30 September 2026`);
+      expect(window.document.querySelectorAll("#card img, #card b")).toHaveLength(0);
     });
 
     it("prints a repayment and a negative box with the minus before the pound sign, as the receipt does", () => {
@@ -267,22 +277,57 @@ describe("the review card page", () => {
       expect(labels(window)).not.toContain("Download the DIYA-GL book");
     });
 
-    it("ask the tool again for a sealed link that has ended, then open the new one over the new figures", async () => {
-      const toolArguments = { periodEnd: "2026-09-30" };
-      const result = preparedReturn({ link: SEALED_LINK, expiresAt: "2026-01-01T00:00:00.000Z" });
-      const { window, press, asked, answer } = await cardWith({ result, meta: { [FORM]: FORM_LINK }, toolArguments });
+    const endedCard = () =>
+      cardWith({
+        result: preparedReturn({ link: SEALED_LINK, expiresAt: "2026-01-01T00:00:00.000Z" }),
+        meta: { [FORM]: FORM_LINK },
+        toolArguments: { periodEnd: "2026-09-30" },
+      });
+
+    it("ask the tool again for a sealed link that has ended, then open the new one for the same return", async () => {
+      const { window, press, asked, answer } = await endedCard();
       await press("open-filing");
       expect(asked("ui/open-link")).toHaveLength(0);
-      expect(asked("tools/call")[0].params).toEqual({ name: "prepare_vat_return", arguments: toolArguments });
+      expect(asked("tools/call")[0].params).toEqual({ name: "prepare_vat_return", arguments: { periodEnd: "2026-09-30" } });
 
       const newLink = SEALED_LINK.replace("sealed-1", "sealed-2");
       const renewed = preparedReturn({ link: newLink, expiresAt: later() });
-      renewed.figures.vatDueSales = 4000;
       await answer("tools/call", { result: { structuredContent: renewed, _meta: { [FORM]: FORM_LINK } } });
       expect(asked("ui/open-link").at(-1).params.url).toBe(newLink);
-      expect(text(window, "tbody tr td.amount")).toBe("£4,000.00");
       await answer("ui/open-link", { result: {} });
       expect(text(window, "#status")).toMatch(/^Your VAT return is open/);
+    });
+
+    // Box 5 stays the same when a sale and a purchase move by the same VAT, so every figure counts.
+    it("show new figures and open nothing until the person presses again", async () => {
+      const { window, press, asked, answer } = await endedCard();
+      await press("open-filing");
+      const newLink = SEALED_LINK.replace("sealed-1", "sealed-2");
+      const renewed = preparedReturn({ link: newLink, expiresAt: later() });
+      renewed.figures.vatDueSales += 100;
+      renewed.figures.vatReclaimedCurrPeriod += 100;
+      await answer("tools/call", { result: { structuredContent: renewed, _meta: { [FORM]: FORM_LINK } } });
+
+      expect(asked("ui/open-link")).toHaveLength(0);
+      expect(text(window, "tbody tr td.amount")).toBe("£3,790.00");
+      expect(text(window, "#status")).toBe(
+        "The DIYA-GL book changed, so the figures above are new. Check them, then press the button again.",
+      );
+      expect(labels(window)).toEqual(["See your records and file"]);
+      await press("open-filing");
+      expect(asked("ui/open-link").at(-1).params.url).toBe(newLink);
+    });
+
+    it("keep the return on the card, and open nothing, when another DIYA-GL book is open in the chat", async () => {
+      const { window, press, asked, answer } = await endedCard();
+      await press("open-filing");
+      const renewed = preparedReturn({ link: SEALED_LINK.replace("bookId=b", "bookId=other"), expiresAt: later() });
+      renewed.figures.vatDueSales = 4000;
+      await answer("tools/call", { result: { structuredContent: renewed, _meta: { [FORM]: FORM_LINK } } });
+
+      expect(asked("ui/open-link")).toHaveLength(0);
+      expect(text(window, "tbody tr td.amount")).toBe("£3,690.00");
+      expect(text(window, "#status")).toBe("Another DIYA-GL book is open in this chat now. Ask for this VAT return again in the chat.");
     });
 
     it("say that the link did not open when the tool answers no new one", async () => {
