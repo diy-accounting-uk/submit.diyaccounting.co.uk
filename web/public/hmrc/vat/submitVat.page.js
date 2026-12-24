@@ -1408,9 +1408,17 @@ function showVatNumberNote() {
   const note = document.getElementById("vatNumberNote");
   const entered = document.getElementById("vatNumber").value.trim();
   const differs = vatNumberDiffers();
-  note.classList.toggle("vat-note", differs);
+  const { numberIsFor } = fillNotes;
+  const isUnsure = Boolean(numberIsFor && entered);
+  note.classList.toggle("vat-note", differs || isUnsure);
   if (differs) note.textContent = vatNumberDiffersText();
-  else note.textContent = entered && entered === bookVatNumber ? siteText("vat-submit.number-from-book", "From your DIYA-GL book.") : "";
+  else if (isUnsure) {
+    note.textContent = siteText(
+      "vat-submit.number-check",
+      "These figures came from {source}, which gives no VAT registration number. Check that {number} is the number of that business.",
+      { source: numberIsFor, number: entered },
+    );
+  } else note.textContent = entered && entered === bookVatNumber ? siteText("vat-submit.number-from-book", "From your DIYA-GL book.") : "";
   const useButton = document.getElementById("useBookVatNumber");
   useButton.hidden = !differs;
   useButton.textContent = differs ? siteText("vat-submit.use-book-number", "Use {book}", { book: bookVatNumber }) : "";
@@ -1690,7 +1698,11 @@ onDOMReady(async function () {
       // Only allow digits
       e.target.value = e.target.value.replace(/\D/g, "");
     });
-    vatNumberInput.addEventListener("input", showVatNumberNote);
+    // A number that the person enters is their answer to the note that asks them to check it.
+    vatNumberInput.addEventListener("input", () => {
+      delete fillNotes.numberIsFor;
+      showVatNumberNote();
+    });
     vatNumberInput.addEventListener("input", showNextStep);
     document.getElementById("useBookVatNumber").addEventListener("click", useBookVatNumber);
   }
@@ -1865,6 +1877,8 @@ onDOMReady(async function () {
           const { source, cells = {}, vatNumber, linkCheck: check, notes } = keptFill;
           sayEmptied({ fill: source, cells, boxes: draft, vatNumber, linkCheck: check, notes });
         }
+        // The number of the draft can go in after the figures of a link.
+        showVatNumberNote();
         console.log("Restored form draft from", draft._savedAt);
       }
       return restored;

@@ -5393,6 +5393,8 @@ window.WELSH_TEXT = {
     "Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Llwythwch eich cofnodion ar gyfer un ohonynt:",
   "vat-submit.not-expected-links":
     "Nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer {period}. Mae’n disgwyl y rhain. Dewiswch un i weld ei ffigurau o’ch llyfr DIYA-GL:",
+  "vat-submit.number-check":
+    "Daeth y ffigurau hyn o {source}, nad yw’n rhoi rhif cofrestru TAW. Gwiriwch mai {number} yw rhif y busnes hwnnw.",
   "vat-submit.number-differs":
     "Y rhif cofrestru TAW yn eich llyfr DIYA-GL yw {book}, a’r rhif ar y ffurflen hon yw {form}. Gwiriwch ar gyfer pa fusnes y mae’r Ffurflen hon.",
   "vat-submit.number-from-book": "O’ch llyfr DIYA-GL.",

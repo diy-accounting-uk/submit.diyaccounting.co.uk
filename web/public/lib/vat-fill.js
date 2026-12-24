@@ -190,6 +190,8 @@ function vatNumberOf(book) {
   return VAT_NUMBER.test(digits) ? digits : undefined;
 }
 
+const businessNameOf = (book) => String(book?.entityInformation?.organizationIdentifier ?? "").trim();
+
 // The number of these records goes in an empty field, or in place of the number that the records before them put there. A
 // number that the person typed stays, and the page says when it is not the book's.
 function fillVatNumber(vatNumber, page) {
@@ -227,7 +229,8 @@ export function bookFillSource({ bundle, source, fileName, fileSha256 }, { perio
  * when nilDeclaredFor is that period: until the person says that there was nothing, the refusal's nilPeriod names it. A book
  * that does not say enough for the whole return is refused with a question, until answers has the person's answer.
  * @returns {Promise<{message: string, fillSource: object, product?: string, vatNumber?: string, notes: object}>} product: the
- *   book's DIYA-GL product name; vatNumber: the VAT registration number a DIYA-GL book gives; notes: what stands beside the boxes
+ *   book's DIYA-GL product name; vatNumber: the VAT registration number a DIYA-GL book gives; notes: what stands beside the
+ *   boxes, and numberIsFor, whose records they are when these give no VAT registration number
  */
 export async function fillVat({ bundle, source, fileName, fileSha256, bookId, nilDeclaredFor, answers }, page) {
   const periodEnd = page.fieldValue("periodEnd");
@@ -282,7 +285,7 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId, ni
     fillSource,
     product,
     vatNumber: SPREADSHEET_SOURCE_KINDS.has(source.kind) ? undefined : bookNumber,
-    notes: notesOf(whole),
+    notes: { ...notesOf(whole), numberIsFor: isSpreadsheet || bookNumber ? undefined : businessNameOf(source.book) || fileName },
   };
 }
 
@@ -350,6 +353,7 @@ export async function applyVatHandoff(handoff, page, answers) {
   const keptBookId = book && product ? await keep({ bookId: bookId ?? newBookId(), product, book, source: "handoff" }) : bookId;
   page.boxes.forEach((id) => page.setField(id, page.figureText(figures[id])));
   const vatNumber = vatNumberOf(book?.book);
+  const notes = { ...notesOf(whole), numberIsFor: vatNumber ? undefined : businessNameOf(book?.book) || handoff.sourceFileName };
   fillVatNumber(vatNumber, page);
   const fillSource = withoutEmptyFields({
     route: handoff.route,
@@ -364,5 +368,5 @@ export async function applyVatHandoff(handoff, page, answers) {
     ...whole.said,
   });
   const message = filledMessage(handoff.sourceFileName, handoff.period.periodStart, handoff.period.periodEnd);
-  return { message, fillSource, vatNumber, figures, linkCheck, notes: notesOf(whole) };
+  return { message, fillSource, vatNumber, figures, linkCheck, notes };
 }

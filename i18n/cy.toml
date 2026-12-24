@@ -39976,3 +39976,7 @@ cy = '''Gwnaed y llyfr DIYA-GL hwn gyda fersiwn mwy newydd o DIYA-GL nag y mae�
 [strings."vat.statement-link-refused"]
 hash = "f62e727adba9"
 cy = '''Roedd gan y ffurflen ffigurau o {file}. Ni lenwodd y ddolen ddim, felly mae’r blychau bellach yn wag: llwythwch eich cofnodion eto.'''
+
+[strings."vat-submit.number-check"]
+hash = "1a91d0aae8cd"
+cy = '''Daeth y ffigurau hyn o {source}, nad yw’n rhoi rhif cofrestru TAW. Gwiriwch mai {number} yw rhif y busnes hwnnw.'''

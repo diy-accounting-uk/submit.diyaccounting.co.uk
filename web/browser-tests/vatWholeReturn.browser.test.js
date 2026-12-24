@@ -395,4 +395,19 @@ test.describe("a link that arrives over a return that the form kept", () => {
     await expect(page.locator(".error-summary, #errorSummary").first()).toBeVisible();
     expect(sent).toEqual([]);
   });
+
+  test("and has no VAT registration number asks the person to check the one that the form has", async ({ page }) => {
+    await openVatForm(page);
+    await keepAReturn(page);
+    await expect(page.locator("#vatNumber")).toHaveValue("376543219");
+    await open(page, linkOf(figuresLink({ period: INSIDE_THE_YEAR })));
+    const words = (number) =>
+      `These figures came from Harbour, which gives no VAT registration number. Check that ${number} is the number of that business.`;
+    await expect(page.locator("#totalValueSalesExVAT")).toHaveValue("1,000");
+    await expect(page.locator("#vatNumberNote")).toHaveText(words("376543219"));
+    await page.reload({ waitUntil: "load" });
+    await expect(page.locator("#vatNumberNote")).toHaveText(words("376543219"));
+    await page.fill("#vatNumber", "239849510");
+    await expect(page.locator("#vatNumberNote")).toHaveText("");
+  });
 });
