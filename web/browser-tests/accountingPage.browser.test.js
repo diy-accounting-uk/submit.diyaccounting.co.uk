@@ -5,14 +5,14 @@
 // The Accounting page lists the signed-in person's DIYA-GL books from the account, from Submit's store in
 // this browser and from the DIYA-GL pages' store in it, one row for each book. A row opens its book and
 // deletes it from the places the person chooses, and shows the time left of a copy that the account will
-// delete. A new book starts from the form or from a file. The DIYA-GL pages' script is a small copy here.
+// delete. Its tag says where the book is, and a book that the account does not hold is saved to it. A new book starts from the form or from a file. The DIYA-GL pages' script is a small copy here.
 
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import JSZip from "jszip";
 import { buildNewBook } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-new-book.js";
-import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
+import { writeBookJson, writeDiyaGlZip } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 import { loadTaxDataForBook, savePackageZip, saveWorkbook } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { serveRealSite, SITE_ORIGIN } from "./serveRealSite.js";
@@ -51,6 +51,8 @@ const CAFE_IN_ACCOUNT = {
   retention: "resident",
   expiresAt: null,
   updatedAt: "2026-12-18T09:30:00.000Z",
+  latestVersion: 3,
+  latestETag: "cafe-etag-3",
 };
 const CARPENTER_IN_ACCOUNT = {
   bookId: CARPENTER_ID,
@@ -69,6 +71,11 @@ function documentOf(name, start, end) {
   return { documentInfo: { periodCoveredStart: start, periodCoveredEnd: end }, entityInformation: { organizationIdentifier: name } };
 }
 
+const noted = (fingerprint, version, savedAt = "2026-12-18T09:30:00.000Z") => ({
+  account: { fingerprint, version, savedAt },
+  download: null,
+});
+
 const CAFE_IN_SUBMIT_STORE = {
   bookId: CAFE_ID,
   product: "ltd",
@@ -83,9 +90,12 @@ const TAXI_IN_DIYA_GL_STORE = {
   savedAt: "2026-12-20T12:00:00.000Z",
 };
 
-// The calls that the page makes of the DIYA-GL pages' autosave.js, over the records given.
-function autosaveCopy(records, { keepsBooks = false } = {}) {
-  return `(function (records) {
+// The calls that the page makes of the DIYA-GL pages' autosave.js, over the records given. A copy's fingerprint here
+// is its business's name with its number of lines. notes: by book id, what the browser noted. isOlder: the script
+// before it kept notes for the list.
+function autosaveCopy(records, { keepsBooks = false, notes = {}, isOlder = false } = {}) {
+  return `(function (records, notes) {
+    window.notedInAccount = [];
     window.DiyaGlAutosave = {
       listBooks: () => Promise.resolve(records.map((record) => ({
         bookId: record.bookId,
@@ -100,16 +110,35 @@ function autosaveCopy(records, { keepsBooks = false } = {}) {
         return Promise.resolve(${!keepsBooks});
       },
     };
-  })(${JSON.stringify(records)});`;
+    if (${isOlder}) return;
+    const fingerprintOf = async ({ book, lines }) => book.entityInformation.organizationIdentifier + "/" + lines.length;
+    Object.assign(window.DiyaGlAutosave, {
+      fingerprintOf,
+      noteOf: (bookId) => notes[bookId] ?? { account: null, download: null },
+      noteInAccount: async (bookId, copy, { version, savedAt }) => {
+        window.notedInAccount.push([bookId, version]);
+        notes[bookId] = { download: null, ...notes[bookId], account: { fingerprint: await fingerprintOf(copy), version, savedAt } };
+      },
+    });
+  })(${JSON.stringify(records)}, ${JSON.stringify(notes)});`;
+}
+
+// The page's time stands at now. The Date class stays the browser's own, because the reader of DIYA-GL books tells a
+// date by it.
+function fixTime(now) {
+  window.Date = new Proxy(Date, {
+    construct: (date, given, asked) => Reflect.construct(date, given.length ? given : [now], asked),
+    get: (date, name) => (name === "now" ? () => now : Reflect.get(date, name)),
+  });
 }
 
 async function openAccounting(page, options = {}) {
   const { signedIn = true, entitlement = RESIDENT, account = [], submitStore = [], diyaGlStore = [], welsh = false } = options;
   if (options.runningClock) await page.clock.install({ time: options.runningClock });
-  else if (!options.ownClock) await page.clock.setFixedTime(TODAY);
+  else await page.addInitScript(fixTime, TODAY.getTime());
   await serveRealSite(page, {
     signedIn,
-    apiHandler: (url) => (url.pathname === "/api/v1/diya-gl" ? { entitlement, books: account } : undefined),
+    apiHandler: (url) => (url.pathname === "/api/v1/diya-gl" ? { entitlement, books: options.accountNow?.() ?? account } : undefined),
   });
   await page.addInitScript(
     ({ language }) => {
@@ -131,13 +160,31 @@ async function openAccounting(page, options = {}) {
   await page.route(/\/accounting\/(se|ltd|bst|taxi)\.html/, (route) =>
     route.fulfill({ contentType: "text/html", body: "<title>DIYA-GL</title>" }),
   );
+  if (options.accountWaits) {
+    await page.route("**/api/v1/diya-gl", async (route) => {
+      await options.accountWaits;
+      return route.fulfill({ json: { entitlement, books: account } });
+    });
+  }
   if (options.accountStatus) {
     await page.route("**/api/v1/diya-gl", (route) => route.fulfill({ status: options.accountStatus, json: { message: "storage-error" } }));
   }
   // The account's answers to a delete, in order; an answer of null does not come back.
   const deleteAnswers = [...(options.deleteAnswers ?? [])];
   const deletes = [];
-  await page.route(/\/api\/v1\/diya-gl\/[^/]+$/, (route) => {
+  const puts = [];
+  await page.route(/\/api\/v1\/diya-gl\/[^/]+\/versions\/latest$/, (route) => {
+    const bookId = new URL(route.request().url()).pathname.split("/").at(-3);
+    const zipBase64 = options.accountZips?.[bookId];
+    return zipBase64 ? route.fulfill({ json: { zipBase64 } }) : route.fulfill({ status: 500, json: { message: "storage-error" } });
+  });
+  await page.route(/\/api\/v1\/diya-gl\/[^/]+$/, async (route) => {
+    if (route.request().method() === "PUT") {
+      const bookId = new URL(route.request().url()).pathname.split("/").at(-1);
+      puts.push({ bookId, ifMatch: route.request().headers()["if-match"], body: route.request().postDataJSON() });
+      await options.putWaits;
+      return route.fulfill(options.putAnswer(puts.at(-1)));
+    }
     const { pathname, search } = new URL(route.request().url());
     deletes.push(`${route.request().method()} ${pathname}${search}`);
     const answer = deleteAnswers.length > 0 ? deleteAnswers.shift() : { status: 200, json: { deletedObjects: 2 } };
@@ -151,11 +198,14 @@ async function openAccounting(page, options = {}) {
     }, submitStore);
   }
   await page.goto(`${SITE_ORIGIN}${welsh ? "/cy/accounting/index.html" : "/accounting/"}`, { waitUntil: "load" });
-  if (signedIn) await expect(page.locator("#booksStatus")).toBeEmpty();
-  return { deletes };
+  if (signedIn && !options.isPending) await expect(page.locator("#booksStatus")).toBeEmpty({ timeout: 30_000 });
+  return { deletes, puts };
 }
 
 const row = (page, bookId) => page.locator(`#booksTable tr[data-book-id="${bookId}"]`);
+
+const tagOf = (page, bookId) => row(page, bookId).locator(".accounting-tag");
+const lineOf = (page, bookId) => row(page, bookId).locator(".accounting-tag + .accounting-detail");
 
 // The table's text as it reads on screen, one array for each row.
 function visibleRows(page) {
@@ -172,22 +222,18 @@ function visibleRows(page) {
 }
 
 test.describe("the DIYA-GL books listed", () => {
-  test("a book in the account shows its name, company, type, period, place and links", async ({ page }) => {
+  test("a book in the account shows its name, company, type, period, place and actions", async ({ page }) => {
     await openAccounting(page, { account: [CAFE_IN_ACCOUNT, CARPENTER_IN_ACCOUNT] });
 
     expect(await visibleRows(page)).toEqual([
       [
-        "Café year two / Harbour Café Ltd / Limited company",
-        "1 Apr 2026 to 31 Mar 2027",
-        "Your account / Saved by your assistant / Kept until you delete it",
-        "18 Dec 2026",
+        "Café year two / Harbour Café Ltd / Limited company / 1 Apr 2026 to 31 Mar 2027",
+        "In your account / Saved 18 Dec 2026. Not in this browser.",
         "Open / Delete",
       ],
       [
-        "Holt Carpentry / Self Employed",
-        "6 Apr 2026 to 5 Apr 2027",
-        "Your account / Saved on diya-gl.co.uk / Kept until you delete it",
-        "2 Nov 2026",
+        "Holt Carpentry / Self Employed / 6 Apr 2026 to 5 Apr 2027",
+        "In your account / Saved 2 Nov 2026. Not in this browser.",
         "Open / Delete",
       ],
     ]);
@@ -199,26 +245,20 @@ test.describe("the DIYA-GL books listed", () => {
     await expect(page.locator("#noBooks")).toBeHidden();
   });
 
-  test("a book in the account and in this browser is one row that names both places", async ({ page }) => {
-    await openAccounting(page, { account: [CAFE_IN_ACCOUNT], submitStore: [CAFE_IN_SUBMIT_STORE] });
+  test("a book in the account and in this browser is one row", async ({ page }) => {
+    await openAccounting(page, {
+      account: [CAFE_IN_ACCOUNT],
+      submitStore: [CAFE_IN_SUBMIT_STORE],
+      notes: { [CAFE_ID]: noted("Harbour Café Ltd/0", 3) },
+    });
 
     await expect(page.locator("#booksTable tbody tr")).toHaveCount(1);
-    expect((await visibleRows(page))[0][0]).toBe("Café year two / Harbour Café Ltd / Limited company");
-    await expect(row(page, CAFE_ID).locator(".accounting-places > li")).toHaveText([/^Your account/, /^This browser/]);
+    expect((await visibleRows(page))[0].slice(0, 2)).toEqual([
+      "Café year two / Harbour Café Ltd / Limited company / 1 Apr 2026 to 31 Mar 2027",
+      "In your account / Saved 18 Dec 2026. This browser has the same copy.",
+    ]);
     await expect(page.locator("#browserCopyNote")).toBeHidden();
-  });
-
-  test("the site a book was saved on stays on one line, and so does each period's date", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openAccounting(page, { account: [CAFE_IN_ACCOUNT, CARPENTER_IN_ACCOUNT] });
-
-    const address = row(page, CARPENTER_ID).getByText("diya-gl.co.uk", { exact: true });
-    expect(await address.evaluate((element) => element.getClientRects().length)).toBe(1);
-    const period = row(page, CARPENTER_ID).locator("td").nth(1).locator("div");
-    const lines = await period.evaluate(
-      (element) => element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight),
-    );
-    expect(Math.round(lines)).toBeLessThanOrEqual(2);
+    await expect(page.locator("#allSaved")).toHaveText("Your DIYA-GL book is in your account.");
   });
 
   test("the books of both browser stores show, with the warning that a browser can delete its copy", async ({ page }) => {
@@ -229,13 +269,20 @@ test.describe("the DIYA-GL books listed", () => {
     });
 
     const rows = await visibleRows(page);
-    expect(rows.map((cells) => cells.slice(0, 3))).toEqual([
-      ["Harbour Café Ltd / Limited company", "1 Apr 2026 to 31 Mar 2027", "This browser / Kept until this browser's data is cleared"],
-      ["Marsh Cabs / Taxi Driver", "6 Apr 2026 to 5 Apr 2027", "This browser / Kept until this browser's data is cleared"],
+    expect(rows.map((cells) => cells.slice(0, 2))).toEqual([
+      [
+        "Harbour Café Ltd / Limited company / 1 Apr 2026 to 31 Mar 2027",
+        expect.stringMatching(
+          /^Only in this browser \/ Last changed .+\. Not in your account\. If this browser's data is cleared, it is gone\.$/,
+        ),
+      ],
+      [
+        "Marsh Cabs / Taxi Driver / 6 Apr 2026 to 5 Apr 2027",
+        "Only in this browser / Last changed 20 Dec 2026. Not in your account. If this browser's data is cleared, it is gone.",
+      ],
     ]);
-    await expect(page.locator("#browserCopyNote")).toContainText("can be deleted by the browser");
-    await expect(page.locator("#residentProLine")).toContainText("Resident Pro keeps your DIYA-GL books in your account");
-    await expect(page.locator("#residentProLine a")).toHaveAttribute("href", "../bundles.html");
+    await expect(page.locator("#browserCopyNote")).toContainText("A browser can delete what a site keeps in it.");
+    await expect(page.locator("#residentProLine")).toBeHidden();
   });
 
   test("a book the account keeps for a time after a subscription ends says until when", async ({ page }) => {
@@ -253,10 +300,9 @@ test.describe("the DIYA-GL books listed", () => {
       account: [{ bookId: CAFE_ID, title: "Old book", product: "bst", updatedAt: "2026-05-01T09:00:00.000Z" }],
     });
 
-    expect((await visibleRows(page))[0].slice(0, 3)).toEqual([
+    expect((await visibleRows(page))[0].slice(0, 2)).toEqual([
       "Old book / Basic Sole Trader",
-      "",
-      "Your account / Kept until you delete it",
+      "In your account / Saved 1 May 2026. Not in this browser.",
     ]);
     await expect(page.getByRole("link", { name: "Open: Old book" })).toHaveAttribute("href", `/accounting/bst.html?open=${CAFE_ID}`);
   });
@@ -390,7 +436,11 @@ const dialog = (page) => page.getByRole("dialog");
 const inSubmitStore = (page) =>
   page.evaluate(async () => (await (await import("/lib/book-store.js")).listBooks()).map(({ bookId }) => bookId));
 const inPagesStoreDeleted = (page) => page.evaluate(() => window.deletedFromPagesStore ?? []);
-const CAFE_IN_BOTH = { account: [CAFE_IN_ACCOUNT, CARPENTER_IN_ACCOUNT], submitStore: [CAFE_IN_SUBMIT_STORE] };
+const CAFE_IN_BOTH = {
+  account: [CAFE_IN_ACCOUNT, CARPENTER_IN_ACCOUNT],
+  submitStore: [CAFE_IN_SUBMIT_STORE],
+  notes: { [CAFE_ID]: noted("Harbour Café Ltd/0", 3) },
+};
 
 async function askToDelete(page, name) {
   await page.getByRole("button", { name: `Delete: ${name}` }).click();
@@ -427,7 +477,8 @@ test.describe("a delete from the list", () => {
     await pressDelete(page);
 
     await expect(page.locator("#booksMessage")).toHaveText("Café year two is deleted from this browser.");
-    await expect(row(page, CAFE_ID).locator(".accounting-places > li")).toHaveText([/^Your account/]);
+    await expect(tagOf(page, CAFE_ID)).toHaveText("In your account");
+    await expect(lineOf(page, CAFE_ID)).toHaveText("Saved 18 Dec 2026. Not in this browser.");
     await expect(page.getByRole("link", { name: "Open: Café year two" })).toBeFocused();
     expect(deletes).toEqual([]);
     expect(await inSubmitStore(page)).toEqual([]);
@@ -441,7 +492,7 @@ test.describe("a delete from the list", () => {
     await pressDelete(page);
 
     await expect(page.locator("#booksMessage")).toHaveText("Café year two is deleted from your account.");
-    await expect(page.locator(`#booksTable tr[data-book-id="${CAFE_ID}"] .accounting-places > li`)).toHaveText([/^This browser/]);
+    await expect(tagOf(page, CAFE_ID)).toHaveText("Only in this browser");
     expect(deletes).toHaveLength(1);
     expect(await inSubmitStore(page)).toEqual([CAFE_ID]);
     expect(await inPagesStoreDeleted(page)).toEqual([]);
@@ -514,7 +565,7 @@ test.describe("a delete from the list", () => {
   });
 
   test("a book the law says to keep shows the account's warning, and nothing is deleted until the second answer", async ({ page }) => {
-    const refusal = { status: 409, json: { message: EARLY_WARNING, error: { code: "early-delete", keepUntil: "2033-03-31" } } };
+    const refusal = { status: 409, json: { message: EARLY_WARNING, code: "early-delete", keepUntil: "2033-03-31" } };
     const { deletes } = await openAccounting(page, { ...CAFE_IN_BOTH, deleteAnswers: [refusal, refusal] });
 
     await askToDelete(page, "Café year two");
@@ -526,7 +577,7 @@ test.describe("a delete from the list", () => {
     expect(await inPagesStoreDeleted(page)).toEqual([]);
 
     await dialog(page).getByRole("button", { name: "Keep the DIYA-GL book" }).click();
-    await expect(row(page, CAFE_ID).locator(".accounting-places > li")).toHaveCount(2);
+    await expect(tagOf(page, CAFE_ID)).toHaveText("In your account");
 
     await askToDelete(page, "Café year two");
     await expect(page.locator("#deleteEarly")).toBeHidden();
@@ -555,7 +606,7 @@ test.describe("a delete from the list", () => {
       );
       expect(await inSubmitStore(page)).toEqual([CAFE_ID]);
       expect(await inPagesStoreDeleted(page)).toEqual([]);
-      await expect(row(page, CAFE_ID).locator(".accounting-places > li")).toHaveCount(2);
+      await expect(tagOf(page, CAFE_ID)).toHaveText("In your account");
       await pressDelete(page);
       await expect(row(page, CAFE_ID)).toHaveCount(0);
     });
@@ -589,10 +640,346 @@ test.describe("a delete from the list", () => {
   });
 });
 
+// Two real DIYA-GL books, so that a save makes a real zip of them.
+const [SHOP_ID, PHOTO_ID] = ["1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a"];
+const TAX_DATA = await loadTaxDataForBook(buildNewBook({ product: "se", businessName: "Any", yearEnd: "2027-04-05" }));
+function bookOf(product, businessName, yearEnd) {
+  const book = buildNewBook({ product, businessName, yearEnd }, TAX_DATA);
+  const [account] = Object.keys(book.accounts.sales);
+  const sale = { postingDate: "2026-05-04", sourceJournalID: "sales", accountMainID: account, amount: 210, amountCurrency: "GBP" };
+  return { book, lines: [{ entryNumber: "S1", ...sale, detailComment: "Takings" }] };
+}
+const pagesRecord = (bookId, product, content, savedAt) => ({ bookId, source: { product }, ...content, savedAt });
+const accountRecord = (bookId, product, title, savedAt, version) => ({
+  bookId,
+  title,
+  product,
+  companyName: title,
+  periodCoveredStart: "2026-04-06",
+  periodCoveredEnd: "2027-04-05",
+  savedFrom: "mcp",
+  retention: "resident",
+  expiresAt: null,
+  updatedAt: savedAt,
+  latestVersion: version,
+  latestETag: `etag-${version}`,
+});
+const zipOf = async ({ book, lines }) =>
+  Buffer.from(await writeDiyaGlZip({ book, lines, report: { schemaVersion: "1", product: "se", results: {} } })).toString("base64");
+const SHOP = bookOf("se", "Pennine Cycle Repairs", "2027-04-05");
+const PHOTO = bookOf("se", "Marlow Street Photography", "2027-04-05");
+const SHOP_NOW = { book: SHOP.book, lines: [...SHOP.lines, { ...SHOP.lines[0], entryNumber: "S2" }] };
+const SHOP_THEIRS = { book: SHOP.book, lines: [...SHOP_NOW.lines, { ...SHOP.lines[0], entryNumber: "S3" }] };
+const SHOP_IN_BROWSER = pagesRecord(SHOP_ID, "se", SHOP_NOW, "2026-12-22T08:05:00.000Z");
+const PHOTO_IN_BROWSER = pagesRecord(PHOTO_ID, "se", PHOTO, "2026-12-20T12:00:00.000Z");
+const SHOP_IN_ACCOUNT = accountRecord(SHOP_ID, "se", "Pennine Cycle Repairs", "2026-12-16T09:12:00.000Z", 4);
+const stored = ({ bookId, body }) => ({
+  json: { metadata: { ...accountRecord(bookId, body.product, body.title, "2026-12-22T10:00:00.000Z", 5) } },
+});
+
+test.describe("where each DIYA-GL book is", () => {
+  test.use({ timezoneId: "Europe/London" });
+  const inBoth = (notes, extra = {}) => ({
+    account: [SHOP_IN_ACCOUNT],
+    diyaGlStore: [SHOP_IN_BROWSER],
+    notes: { [SHOP_ID]: notes },
+    ...extra,
+  });
+
+  test("a change made here since the account took it is newer in this browser, and can be saved", async ({ page }) => {
+    await openAccounting(page, inBoth(noted("Pennine Cycle Repairs/1", 4)));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Newer in this browser");
+    await expect(lineOf(page, SHOP_ID)).toHaveText("Changed here today at 08:05. Your account has the copy of 16 Dec 2026.");
+    await expect(page.getByRole("button", { name: "Save to my account: Pennine Cycle Repairs" })).toBeVisible();
+  });
+
+  test("a later version in the account is newer there, and offers no save", async ({ page }) => {
+    await openAccounting(page, inBoth(noted("Pennine Cycle Repairs/2", 3, "2026-12-10T09:00:00.000Z")));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Newer in your account");
+    await expect(lineOf(page, SHOP_ID)).toHaveText(
+      "Saved by your assistant on 16 Dec 2026. This browser has the copy of 10 Dec 2026. Open gets the newer copy.",
+    );
+    await expect(row(page, SHOP_ID).getByRole("button", { name: /^Save/ })).toHaveCount(0);
+    await expect(page.locator("#saveBox")).toBeHidden();
+  });
+
+  test("two copies that both changed differ, and the row offers the choice", async ({ page }) => {
+    await openAccounting(page, inBoth(noted("Pennine Cycle Repairs/1", 3), { accountZips: { [SHOP_ID]: await zipOf(SHOP_THEIRS) } }));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Two copies differ");
+    await expect(lineOf(page, SHOP_ID)).toHaveText("Changed here today at 08:05, and in your account on 16 Dec 2026.");
+    await expect(page.getByRole("link", { name: "Choose a copy: Pennine Cycle Repairs" })).toHaveAttribute(
+      "href",
+      `/accounting/se.html?open=${SHOP_ID}`,
+    );
+    await expect(row(page, SHOP_ID).getByRole("button", { name: /^Save/ })).toHaveCount(0);
+  });
+
+  test("with nothing noted, the same content is in the account, and it is noted for the next visit", async ({ page }) => {
+    await openAccounting(page, inBoth(undefined, { accountZips: { [SHOP_ID]: await zipOf(SHOP_NOW) } }));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("In your account");
+    expect(await page.evaluate(() => window.notedInAccount)).toEqual([[SHOP_ID, 4]]);
+  });
+
+  test("with nothing noted, different contents say no more than their dates", async ({ page }) => {
+    await openAccounting(page, inBoth(undefined, { accountZips: { [SHOP_ID]: await zipOf(SHOP_THEIRS) } }));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Two copies differ");
+    await expect(lineOf(page, SHOP_ID)).toHaveText("This browser's copy is from today at 08:05, and your account's is from 16 Dec 2026.");
+    expect(await page.evaluate(() => window.notedInAccount)).toEqual([]);
+  });
+
+  for (const [what, options] of [
+    ["an account copy that cannot be read", inBoth(undefined)],
+    ["the DIYA-GL pages' earlier script", inBoth(undefined, { isOlder: true })],
+  ])
+    test(`${what} leaves the two copies uncompared, and claims neither saved nor not saved`, async ({ page }) => {
+      await openAccounting(page, options);
+
+      await expect(tagOf(page, SHOP_ID)).toHaveText("In your account and this browser");
+      await expect(lineOf(page, SHOP_ID)).toHaveText(
+        "Saved in your account 16 Dec 2026. This page could not compare it with this browser's copy.",
+      );
+      await expect(row(page, SHOP_ID).getByRole("button", { name: /^Save/ })).toHaveCount(0);
+      await expect(page.locator("#allSaved")).toBeHidden();
+    });
+
+  test("a download is named, and said to be of this copy or of an earlier one", async ({ page }) => {
+    const download = (fingerprint) => ({ account: null, download: { fingerprint, format: "diya-gl-zip", at: "2026-12-18T10:00:00.000Z" } });
+    await openAccounting(page, {
+      diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER],
+      notes: { [SHOP_ID]: download("Pennine Cycle Repairs/1"), [PHOTO_ID]: download("Marlow Street Photography/1") },
+    });
+
+    await expect(lineOf(page, SHOP_ID)).toHaveText(
+      "Last changed today at 08:05. You downloaded a copy on 18 Dec 2026, before the last change.",
+    );
+    await expect(lineOf(page, PHOTO_ID)).toHaveText("Last changed 20 Dec 2026. You downloaded this copy on 18 Dec 2026.");
+  });
+
+  test("an account that does not answer leaves no claim about it and no save", async ({ page }) => {
+    await openAccounting(page, {
+      accountStatus: 500,
+      diyaGlStore: [SHOP_IN_BROWSER],
+      notes: { [SHOP_ID]: noted("Pennine Cycle Repairs/2", 4) },
+    });
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("In this browser");
+    await expect(lineOf(page, SHOP_ID)).toHaveText("In this browser, last changed today at 08:05.");
+    await expect(row(page, SHOP_ID).getByRole("button", { name: /^Save/ })).toHaveCount(0);
+    await expect(page.locator("#saveBox")).toBeHidden();
+  });
+
+  test("this browser's books show before the account answers", async ({ page }) => {
+    let answer;
+    const waiting = new Promise((resolve) => (answer = resolve));
+    await openAccounting(page, { signedIn: true, accountWaits: waiting, isPending: true, diyaGlStore: [SHOP_IN_BROWSER] });
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Checking your account…");
+    await expect(row(page, SHOP_ID).getByRole("button", { name: /^Save/ })).toHaveCount(0);
+    answer();
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Only in this browser");
+  });
+
+  test("the DIYA-GL pages' copy is the row's when Submit keeps one too", async ({ page }) => {
+    const older = { bookId: SHOP_ID, product: "se", source: "handoff", book: { format: "diya-gl", version: 1, product: "se", ...SHOP } };
+    await openAccounting(page, inBoth(noted("Pennine Cycle Repairs/2", 4), { submitStore: [older] }));
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("In your account");
+  });
+
+  test("a copy with a deletion date keeps its date in the tag and says how the browser's copy stands", async ({ page }) => {
+    const lapsing = { ...SHOP_IN_ACCOUNT, retention: "sandbox", expiresAt: "2027-01-12T09:30:05.000Z" };
+    await openAccounting(page, { ...inBoth(noted("Pennine Cycle Repairs/1", 4)), entitlement: LAPSED, account: [lapsing] });
+
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Kept until 12 Jan 2027");
+    await expect(lineOf(page, SHOP_ID)).toHaveText("Changed here today at 08:05. Your account has the copy of 16 Dec 2026.");
+    await expect(row(page, SHOP_ID).locator(".accounting-clock")).toBeVisible();
+  });
+});
+
+test.describe("a save to the account from the list", () => {
+  test("a row's save sends the copy with If-Match, says so, and leaves the focus on its Open", async ({ page }) => {
+    const { puts } = await openAccounting(page, {
+      account: [SHOP_IN_ACCOUNT],
+      diyaGlStore: [SHOP_IN_BROWSER],
+      notes: { [SHOP_ID]: noted("Pennine Cycle Repairs/1", 4) },
+      putAnswer: stored,
+    });
+
+    await page.getByRole("button", { name: "Save to my account: Pennine Cycle Repairs" }).click();
+    await expect(page.locator("#booksMessage")).toHaveText("Pennine Cycle Repairs is in your account", { timeout: 30_000 });
+    await expect(tagOf(page, SHOP_ID)).toHaveText("In your account");
+    await expect(page.getByRole("link", { name: "Open: Pennine Cycle Repairs" })).toBeFocused();
+    expect(puts).toHaveLength(1);
+    expect(puts[0]).toMatchObject({ bookId: SHOP_ID, ifMatch: '"etag-4"', body: { product: "se", title: "Pennine Cycle Repairs" } });
+    const sent = await JSZip.loadAsync(Buffer.from(puts[0].body.zipBase64, "base64"));
+    expect((await sent.file("lines.jsonl").async("string")).trim().split("\n")).toHaveLength(2);
+    expect(await page.evaluate(() => window.notedInAccount)).toEqual([[SHOP_ID, 5]]);
+  });
+
+  test("while a save runs the button says so, and a second press sends nothing", async ({ page }) => {
+    let answer;
+    const waiting = new Promise((resolve) => (answer = resolve));
+    const { puts } = await openAccounting(page, { diyaGlStore: [SHOP_IN_BROWSER], putAnswer: stored, putWaits: waiting });
+
+    const save = page.getByRole("button", { name: /^(Save to my account|Saving…): Pennine Cycle Repairs$/ });
+    await save.click();
+    await expect(save).toHaveText("Saving…");
+    await expect(save).toHaveAttribute("aria-busy", "true");
+    await expect(save).toBeFocused();
+    await save.click({ force: true });
+    answer();
+    await expect(tagOf(page, SHOP_ID)).toHaveText("In your account", { timeout: 30_000 });
+    expect(puts).toHaveLength(1);
+    expect(puts[0].ifMatch).toBeUndefined();
+  });
+
+  test("an account copy that changed meanwhile is not covered, and the row says that two copies differ", async ({ page }) => {
+    let isChanged = false;
+    const { puts } = await openAccounting(page, {
+      diyaGlStore: [SHOP_IN_BROWSER],
+      notes: { [SHOP_ID]: noted("Pennine Cycle Repairs/1", 4) },
+      accountNow: () => [isChanged ? { ...SHOP_IN_ACCOUNT, latestVersion: 5, latestETag: "etag-5" } : SHOP_IN_ACCOUNT],
+      accountZips: { [SHOP_ID]: await zipOf(SHOP_THEIRS) },
+      putAnswer: () => {
+        isChanged = true;
+        return { status: 412, json: { message: "etag-mismatch", code: "etag-mismatch", latestETag: "etag-5", latestVersion: 5 } };
+      },
+    });
+
+    await page.getByRole("button", { name: "Save to my account: Pennine Cycle Repairs" }).click();
+    await expect(page.locator("#booksProblem")).toHaveText(
+      "Pennine Cycle Repairs was not saved, because your account's copy has changed too. Two copies differ.",
+      { timeout: 30_000 },
+    );
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Two copies differ");
+    expect(puts).toHaveLength(1);
+    expect(await page.evaluate(() => window.notedInAccount)).toEqual([]);
+  });
+
+  for (const [what, putAnswer, problem] of [
+    [
+      "fails",
+      () => ({ status: 500, json: { message: "storage-error" } }),
+      "Pennine Cycle Repairs was not saved to your account. It is still in this browser. Try again.",
+    ],
+    [
+      "is full",
+      () => ({ status: 403, json: { message: "book-limit-reached", code: "book-limit-reached" } }),
+      "Pennine Cycle Repairs was not saved: your account holds 20 DIYA-GL books, the most that it keeps. Delete one, then save again.",
+    ],
+  ])
+    test(`an account that ${what} leaves the row as it was, and says why`, async ({ page }) => {
+      await openAccounting(page, { diyaGlStore: [SHOP_IN_BROWSER], putAnswer });
+
+      await page.getByRole("button", { name: "Save to my account: Pennine Cycle Repairs" }).click();
+      await expect(page.locator("#booksProblem")).toHaveText(problem, { timeout: 30_000 });
+      await expect(tagOf(page, SHOP_ID)).toHaveText("Only in this browser");
+      await expect(page.locator("#booksMessage")).toBeEmpty();
+    });
+
+  test("the box counts the unsaved books, and its dialog saves the ones left ticked", async ({ page }) => {
+    const { puts } = await openAccounting(page, {
+      account: [SHOP_IN_ACCOUNT, accountRecord(CAFE_ID, "ltd", "Harbour Café Ltd", "2026-12-18T09:30:00.000Z", 7)],
+      submitStore: [CAFE_IN_SUBMIT_STORE],
+      diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER],
+      notes: { [SHOP_ID]: noted("Pennine Cycle Repairs/1", 4), [CAFE_ID]: noted("Harbour Café Ltd/9", 3) },
+      accountZips: { [CAFE_ID]: await zipOf(bookOf("ltd", "Harbour Café Ltd", "2027-03-31")) },
+      putAnswer: stored,
+    });
+
+    await expect(page.locator("#saveBoxHeading")).toHaveText("2 DIYA-GL books have changes that are not in your account");
+    await expect(page.locator("#saveBoxText")).toHaveText(
+      "Pennine Cycle Repairs and Marlow Street Photography. This browser holds the changes.",
+    );
+    await page.getByRole("button", { name: "Save both to my account" }).click();
+    await expect(dialog(page)).toHaveAccessibleName("Save 2 DIYA-GL books to your account");
+    await expect(page.locator("#saveAllHeading")).toBeFocused();
+    await expect(dialog(page)).toContainText("Your account has the copy of 16 Dec 2026, which stays as an earlier version.");
+    await expect(dialog(page)).toContainText("Not in your account yet.");
+    await expect(dialog(page)).toContainText(
+      "Harbour Café Ltd is left out, because its two copies differ. Choose between them on its row.",
+    );
+    await expect(page.locator("#saveAllLimit")).toBeHidden();
+
+    await page.getByRole("checkbox", { name: "Pennine Cycle Repairs" }).uncheck();
+    await page.getByRole("checkbox", { name: "Marlow Street Photography" }).uncheck();
+    await dialog(page).getByRole("button", { name: "Save 0 to my account" }).click();
+    await expect(page.locator("#saveAllProblem")).toHaveText("Choose a DIYA-GL book to save");
+    await page.getByRole("checkbox", { name: "Pennine Cycle Repairs" }).check();
+    await page.getByRole("checkbox", { name: "Marlow Street Photography" }).check();
+    await dialog(page).getByRole("button", { name: "Save 2 to my account" }).click();
+    await expect(page.locator("#booksMessage")).toHaveText("2 DIYA-GL books are now in your account", { timeout: 30_000 });
+    expect(puts.map(({ bookId, ifMatch }) => [bookId, ifMatch])).toEqual([
+      [SHOP_ID, '"etag-4"'],
+      [PHOTO_ID, undefined],
+    ]);
+    await expect(page.locator("#saveBox")).toBeHidden();
+  });
+
+  test("a save of all where one is refused names it, and the others are saved", async ({ page }) => {
+    await openAccounting(page, {
+      diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER],
+      putAnswer: (put) => (put.bookId === SHOP_ID ? { status: 500, json: {} } : stored(put)),
+    });
+
+    await page.locator("#saveBoxButton").click();
+    await page.locator("#saveAllConfirm").click();
+    await expect(page.locator("#booksProblem")).toHaveText(
+      "Pennine Cycle Repairs was not saved to your account. It is still in this browser. Try again.",
+      { timeout: 30_000 },
+    );
+    await expect(page.locator("#booksMessage")).toHaveText("1 DIYA-GL book is now in your account");
+    await expect(tagOf(page, PHOTO_ID)).toHaveText("In your account");
+    await expect(tagOf(page, SHOP_ID)).toHaveText("Only in this browser");
+  });
+
+  test("an account near its limit says how many it holds", async ({ page }) => {
+    const held = Array.from({ length: 18 }, (_each, index) =>
+      accountRecord(`3e4f5a6b-7c8d-4e9f-8a0b-${String(index).padStart(12, "0")}`, "se", `Business ${index}`, "2026-11-01T09:00:00.000Z", 1),
+    );
+    await openAccounting(page, { account: held, diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER] });
+
+    await page.locator("#saveBoxButton").click();
+    await expect(page.locator("#saveAllLimit")).toHaveText("Your account holds 18 of the 20 DIYA-GL books that it keeps.");
+  });
+
+  test("without Resident Pro the box and the row lead to Bundles, with the price", async ({ page }) => {
+    const { puts } = await openAccounting(page, { entitlement: NOT_RESIDENT, diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER] });
+
+    await expect(page.locator("#saveBoxHeading")).toHaveText("Your 2 DIYA-GL books are in this browser only");
+    await expect(page.locator("#saveBox")).toContainText("for £39.99 a year or £3.99 a month");
+    await expect(page.locator("#saveBoxButton")).toBeHidden();
+    await expect(page.getByRole("link", { name: "Save both to my account" })).toHaveAttribute("href", "../bundles.html");
+    await expect(page.getByRole("link", { name: "Save to my account: Pennine Cycle Repairs" })).toHaveAttribute("href", "/bundles.html");
+    await expect(page.locator("#residentProLine")).toBeHidden();
+    expect(puts).toEqual([]);
+  });
+
+  test("a book under an id that the account does not take offers no save", async ({ page }) => {
+    const old = { ...SHOP_IN_BROWSER, bookId: "Zm9vYmFyYmF6cXV4" };
+    await openAccounting(page, { diyaGlStore: [old] });
+
+    await expect(tagOf(page, old.bookId)).toHaveText("Only in this browser");
+    await expect(row(page, old.bookId).getByRole("button", { name: /^Save/ })).toHaveCount(0);
+  });
+
+  test("a browser that keeps what the site stores says so", async ({ page }) => {
+    await page.addInitScript(() => (navigator.storage.persisted = async () => true));
+    await openAccounting(page, { diyaGlStore: [SHOP_IN_BROWSER] });
+
+    await expect(page.locator("#browserCopyNote")).toHaveText("This browser keeps what this site stores until you clear its site data.");
+  });
+});
+
 // The taxi driver's book as each kind of file a person can bring.
 async function taxiFiles() {
   const marshCabs = { product: "taxi", businessName: "Marsh Cabs", yearEnd: "2027-04-05" };
-  const book = buildNewBook(marshCabs, await loadTaxDataForBook(buildNewBook(marshCabs)));
+  const book = buildNewBook(marshCabs, TAX_DATA);
   const [account] = Object.keys(book.accounts.sales);
   const takings = { entryNumber: "S1", postingDate: "2026-05-04", sourceJournalID: "sales", accountMainID: account, amount: 210 };
   const lines = [takings, { ...takings, entryNumber: "S2", postingDate: "2026-05-05", amount: 185.5 }].map((line) => ({
@@ -617,13 +1004,12 @@ async function companyBookZip() {
 const chooseFile = (page, { name, buffer }) =>
   page.locator("#fromFileInput").setInputFiles({ name, mimeType: "application/octet-stream", buffer });
 
-// The reader of workbooks tells a date by its class, which a fixed clock replaces, so these run on the browser's own.
 test.describe("a DIYA-GL book started from a file", () => {
   for (const kind of ["workbook", "packageZip", "book"])
     test(`a ${kind} is read in the browser, named, and opened`, async ({ page }) => {
       const sent = [];
       page.on("request", (request) => request.method() !== "GET" && sent.push(new URL(request.url()).pathname));
-      await openAccounting(page, { ownClock: true });
+      await openAccounting(page);
 
       await chooseFile(page, (await taxiFiles())[kind]);
       await expect(page.locator("#fromFileName")).toHaveText("Marsh Cabs", { timeout: 30_000 });
@@ -642,7 +1028,7 @@ test.describe("a DIYA-GL book started from a file", () => {
     });
 
   test("a company's DIYA-GL book zip opens the company's page", async ({ page }) => {
-    await openAccounting(page, { ownClock: true });
+    await openAccounting(page);
 
     await chooseFile(page, await companyBookZip());
     await expect(page.locator("#fromFileDetails")).toContainText("Limited company", { timeout: 30_000 });
@@ -652,7 +1038,7 @@ test.describe("a DIYA-GL book started from a file", () => {
   });
 
   test("a file that holds no book is said by name, and the next file is read", async ({ page }) => {
-    await openAccounting(page, { ownClock: true });
+    await openAccounting(page);
 
     await chooseFile(page, { name: "holiday.zip", buffer: Buffer.from("not a zip") });
     await expect(page.locator("#fromFileProblem")).toContainText("holiday.zip was not read:", { timeout: 30_000 });
@@ -665,7 +1051,7 @@ test.describe("a DIYA-GL book started from a file", () => {
   });
 
   test("a browser that keeps nothing says so and opens nothing", async ({ page }) => {
-    await openAccounting(page, { ownClock: true });
+    await openAccounting(page);
     await chooseFile(page, (await taxiFiles()).book);
     await expect(page.locator("#fromFileName")).toHaveText("Marsh Cabs", { timeout: 30_000 });
     await page.evaluate(() => {
@@ -762,13 +1148,13 @@ test.describe("the page's place on the site", () => {
     await expect(page.locator("h1")).toHaveText("Eich llyfrau DIYA-GL");
     await expect(row(page, CAFE_ID)).toContainText("Cwmni cyfyngedig");
     await expect(row(page, CAFE_ID)).toContainText("1 Ebr 2026 hyd at 31 Maw 2027");
-    await expect(row(page, CAFE_ID).locator(".accounting-places > li")).toHaveText([/^Eich cyfrif/, /^Y porwr hwn/]);
+    await expect(tagOf(page, CAFE_ID)).toHaveText("Yn eich cyfrif a’r porwr hwn");
     await expect(page.locator('.main-nav a[aria-current="page"]')).toHaveText(["Cyfrifyddu"]);
     await expect(row(page, CAFE_ID).getByRole("link").first()).toHaveAttribute("href", `/accounting/ltd.html?open=${CAFE_ID}`);
   });
 
   test("in Welsh the delete, its warning, the time left and the file read in Welsh", async ({ page }) => {
-    const refusal = { status: 409, json: { message: EARLY_WARNING, error: { code: "early-delete", keepUntil: "2033-03-31" } } };
+    const refusal = { status: 409, json: { message: EARLY_WARNING, code: "early-delete", keepUntil: "2033-03-31" } };
     await openAccounting(page, {
       welsh: true,
       account: [CAFE_IN_ACCOUNT, LAPSING_SOON],
@@ -797,12 +1183,26 @@ test.describe("each state of the page fits the screen and passes axe-core", () =
     account: [CAFE_IN_ACCOUNT, CARPENTER_IN_ACCOUNT],
     submitStore: [CAFE_IN_SUBMIT_STORE],
     diyaGlStore: [TAXI_IN_DIYA_GL_STORE],
+    notes: { [CAFE_ID]: noted("Harbour Café Ltd/0", 3) },
+  };
+  const EVERY_TAG = {
+    account: [SHOP_IN_ACCOUNT, CARPENTER_IN_ACCOUNT, { ...CAFE_IN_ACCOUNT, latestVersion: 4 }],
+    submitStore: [CAFE_IN_SUBMIT_STORE],
+    diyaGlStore: [SHOP_IN_BROWSER, PHOTO_IN_BROWSER, { ...TAXI_IN_DIYA_GL_STORE, bookId: CARPENTER_ID }],
+    notes: {
+      [SHOP_ID]: noted("Pennine Cycle Repairs/1", 4),
+      [CAFE_ID]: noted("Harbour Café Ltd/0", 3),
+    },
+  };
+  const askToSaveBoth = async (page) => {
+    await page.locator("#saveBoxButton").click();
+    await expect(dialog(page)).toBeVisible();
   };
   const ENDED = {
     entitlement: LAPSED,
     account: [LAPSING_SOON, { ...CAFE_IN_ACCOUNT, retention: "sandbox", expiresAt: LAPSING.expiresAt }],
   };
-  const refusal = { status: 409, json: { message: EARLY_WARNING, error: { code: "early-delete", keepUntil: "2033-03-31" } } };
+  const refusal = { status: 409, json: { message: EARLY_WARNING, code: "early-delete", keepUntil: "2033-03-31" } };
   const askAboutCafe = async (page) => {
     await row(page, CAFE_ID).locator(".accounting-delete").click();
     await expect(dialog(page)).toBeVisible();
@@ -823,6 +1223,8 @@ test.describe("each state of the page fits the screen and passes axe-core", () =
   const STATES = {
     "no-books": { entitlement: NOT_RESIDENT },
     "resident-pro": EVERY_PLACE,
+    "every-tag": { ...EVERY_TAG, differs: CARPENTER_ID },
+    "save-all": { ...EVERY_TAG, differs: CARPENTER_ID, act: askToSaveBoth },
     "long-name": { account: [LONG_NAME, CAFE_IN_ACCOUNT] },
     "browser-only": { entitlement: NOT_RESIDENT, submitStore: [CAFE_IN_SUBMIT_STORE], diyaGlStore: [TAXI_IN_DIYA_GL_STORE] },
     "ended": ENDED,
@@ -830,15 +1232,16 @@ test.describe("each state of the page fits the screen and passes axe-core", () =
     "signed-out": { signedIn: false },
     "delete": { ...EVERY_PLACE, act: askAboutCafe },
     "delete-early": { ...EVERY_PLACE, deleteAnswers: [refusal], act: askTwice },
-    "file-found": { ownClock: true, act: readTaxi },
-    "file-refused": { ownClock: true, act: readNothing },
+    "file-found": { act: readTaxi },
+    "file-refused": { act: readNothing },
   };
   for (const [state, { act, ...options }] of Object.entries(STATES))
     for (const welsh of [false, true])
       for (const width of WIDTHS)
         test(`${state} at ${width}px in ${welsh ? "Welsh" : "English"}`, async ({ page }) => {
           await page.setViewportSize({ width, height: 900 });
-          await openAccounting(page, { ...options, welsh });
+          const accountZips = options.differs ? { [options.differs]: await zipOf(PHOTO) } : undefined;
+          await openAccounting(page, { ...options, accountZips, welsh });
           await act?.(page);
 
           const { scrollWidth, clientWidth } = await page.evaluate(() => document.documentElement);

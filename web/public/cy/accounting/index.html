@@ -98,13 +98,21 @@
           Nid oedd modd darllen rhai o’r llyfrau DIYA-GL a gedwir yn y porwr hwn, felly efallai fod llyfr ar goll yma. Ail-lwythwch y
           dudalen i roi cynnig arall arni.
         </p>
+        <p id="allSaved" class="accounting-all-saved" hidden></p>
+        <section id="saveBox" class="accounting-save-box" aria-labelledby="saveBoxHeading" hidden>
+          <h2 id="saveBoxHeading"></h2>
+          <p id="saveBoxText"></p>
+          <p data-i18n="accounting.resident-pro-saves-them-to-your-e2adc2" id="saveBoxOffer">
+            Mae Resident Pro yn eu cadw yn eich cyfrif, am £39.99 y flwyddyn neu £3.99 y mis.
+          </p>
+          <a id="saveBoxLink" class="btn" href="../bundles.html"></a>
+          <button type="button" id="saveBoxButton" class="btn"></button>
+        </section>
         <table id="booksTable" class="results-table accounting-books" hidden>
           <thead>
             <tr>
-              <th data-i18n="accounting.name-and-type-445404" scope="col">Enw a math</th>
-              <th data-i18n="accounting.period-6e795d" scope="col">Cyfnod</th>
-              <th data-i18n="accounting.kept-in-d02f21" scope="col">Cedwir yn</th>
-              <th data-i18n="accounting.last-saved-304ad2" scope="col">Cadwyd ddiwethaf</th>
+              <th data-i18n="accounting.diya-gl-book-1e9ee2" scope="col">Llyfr DIYA-GL</th>
+              <th data-i18n="accounting.where-it-is-kept-98b5ea" scope="col">Ble mae’n cael ei gadw</th>
               <th data-i18n="accounting.actions-ff8059" scope="col">Gweithredoedd</th>
             </tr>
           </thead>
@@ -127,6 +135,9 @@
         <p data-i18n="accounting.resident-pro-keeps-your-diya-gl-2bf322" id="residentProLine" class="hint" hidden>
           Mae Resident Pro yn cadw eich llyfrau DIYA-GL yn eich cyfrif, fel y gallwch eu hagor ar unrhyw ddyfais.
           <a href="../bundles.html">Cael Resident Pro</a>
+        </p>
+        <p data-i18n="accounting.your-account-keeps-a-diya-gl-dbe393" id="accountKeepsNote" class="hint" hidden>
+          Mae eich cyfrif yn cadw llyfr DIYA-GL nes i chi ei ddileu.
         </p>
         <p id="browserCopyNote" class="hint" hidden></p>
 
@@ -196,6 +207,21 @@
             </button>
           </div>
         </section>
+
+        <dialog id="saveAllDialog" class="accounting-dialog" aria-labelledby="saveAllHeading" aria-describedby="saveAllAbout">
+          <h2 id="saveAllHeading" tabindex="-1"></h2>
+          <p data-i18n="accounting.each-is-saved-as-it-is-d8ae3e" id="saveAllAbout">
+            Mae pob un yn cael ei gadw fel y mae yn y porwr hwn nawr.
+          </p>
+          <div id="saveAllBooks" role="group" aria-labelledby="saveAllHeading"></div>
+          <div id="saveAllLeftOut"></div>
+          <p id="saveAllLimit" class="hint" hidden></p>
+          <p id="saveAllProblem" class="status-message status-error" role="alert" hidden></p>
+          <div class="accounting-buttons">
+            <button type="button" id="saveAllConfirm" class="btn"></button>
+            <button data-i18n="accounting.cancel-19766e" type="button" id="saveAllCancel" class="btn btn-outline">Canslo</button>
+          </div>
+        </dialog>
 
         <dialog id="deleteDialog" class="accounting-dialog" aria-labelledby="deleteHeading" aria-describedby="deleteAbout">
           <h2 id="deleteHeading" tabindex="-1"></h2>

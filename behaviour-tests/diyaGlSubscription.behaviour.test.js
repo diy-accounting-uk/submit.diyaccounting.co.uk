@@ -125,12 +125,12 @@ test("a DIYA-GL book is refused a place in the account until the person has Resi
     await goToAccountingPage(page, baseUrl, screenshotPath);
     await expect(page.getByRole("link", { name: "Get Resident Pro" })).toBeHidden();
     const row = accountingRow(page, businessName);
-    await expect(row).toContainText("This browser");
+    await expect(row).toContainText("Only in this browser");
     await row.getByRole("link", { name: `Open: ${businessName}` }).click();
     await saveBookToAccount(page, businessName, screenshotPath);
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
-    await expect(accountingRow(page, businessName)).toContainText("Your account");
+    await expect(accountingRow(page, businessName)).toContainText("In your account");
   } finally {
     await deleteEveryAccountBook(page);
   }

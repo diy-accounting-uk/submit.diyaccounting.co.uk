@@ -72,13 +72,19 @@
         <p id="browserUnread" class="status-message status-warning" role="alert" hidden>
           Some of the DIYA-GL books kept in this browser could not be read, so a book may be missing here. Reload the page to try again.
         </p>
+        <p id="allSaved" class="accounting-all-saved" hidden></p>
+        <section id="saveBox" class="accounting-save-box" aria-labelledby="saveBoxHeading" hidden>
+          <h2 id="saveBoxHeading"></h2>
+          <p id="saveBoxText"></p>
+          <p id="saveBoxOffer">Resident Pro saves them to your account, for £39.99 a year or £3.99 a month.</p>
+          <a id="saveBoxLink" class="btn" href="../bundles.html"></a>
+          <button type="button" id="saveBoxButton" class="btn"></button>
+        </section>
         <table id="booksTable" class="results-table accounting-books" hidden>
           <thead>
             <tr>
-              <th scope="col">Name and type</th>
-              <th scope="col">Period</th>
-              <th scope="col">Kept in</th>
-              <th scope="col">Last saved</th>
+              <th scope="col">DIYA-GL book</th>
+              <th scope="col">Where it is kept</th>
               <th scope="col">Actions</th>
             </tr>
           </thead>
@@ -96,6 +102,7 @@
           Resident Pro keeps your DIYA-GL books in your account, so you can open them on any device.
           <a href="../bundles.html">Get Resident Pro</a>
         </p>
+        <p id="accountKeepsNote" class="hint" hidden>Your account keeps a DIYA-GL book until you delete it.</p>
         <p id="browserCopyNote" class="hint" hidden></p>
 
         <section class="accounting-new-book" aria-labelledby="newBookHeading">
@@ -148,6 +155,19 @@
             <button type="button" id="fromFileOpen" class="btn">Open this DIYA-GL book</button>
           </div>
         </section>
+
+        <dialog id="saveAllDialog" class="accounting-dialog" aria-labelledby="saveAllHeading" aria-describedby="saveAllAbout">
+          <h2 id="saveAllHeading" tabindex="-1"></h2>
+          <p id="saveAllAbout">Each is saved as it is in this browser now.</p>
+          <div id="saveAllBooks" role="group" aria-labelledby="saveAllHeading"></div>
+          <div id="saveAllLeftOut"></div>
+          <p id="saveAllLimit" class="hint" hidden></p>
+          <p id="saveAllProblem" class="status-message status-error" role="alert" hidden></p>
+          <div class="accounting-buttons">
+            <button type="button" id="saveAllConfirm" class="btn"></button>
+            <button type="button" id="saveAllCancel" class="btn btn-outline">Cancel</button>
+          </div>
+        </dialog>
 
         <dialog id="deleteDialog" class="accounting-dialog" aria-labelledby="deleteHeading" aria-describedby="deleteAbout">
           <h2 id="deleteHeading" tabindex="-1"></h2>

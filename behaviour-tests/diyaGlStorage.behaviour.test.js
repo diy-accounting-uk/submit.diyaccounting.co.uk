@@ -119,7 +119,7 @@ test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Ac
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
     const row = accountingRow(page, businessName);
-    await expect(row).toContainText("Your account");
+    await expect(row).toContainText("In your account");
     await expect(row).toContainText("Basic Sole Trader");
     await expect(row.getByRole("button", { name: `Delete: ${businessName}` })).toBeVisible();
 
@@ -127,7 +127,7 @@ test("a signed-in person saves, lists, opens and deletes a DIYA-GL book under Ac
     await deleteBookFromAccount(page, businessName, screenshotPath);
 
     await goToAccountingPage(page, baseUrl, screenshotPath);
-    await expect(page.getByRole("row").filter({ hasText: "Your account" })).toHaveCount(0);
+    await expect(page.getByRole("row").filter({ hasText: "In your account" })).toHaveCount(0);
   } finally {
     await deleteEveryAccountBook(page);
   }

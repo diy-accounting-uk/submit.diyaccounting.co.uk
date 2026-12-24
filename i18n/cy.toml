@@ -37503,22 +37503,6 @@ cy = '''Nid oedd modd darllen y llyfrau DIYA-GL yn eich cyfrif. Ail-lwythwch y d
 hash = "b9424d0febc9"
 cy = '''Nid oedd modd darllen rhai o’r llyfrau DIYA-GL a gedwir yn y porwr hwn, felly efallai fod llyfr ar goll yma. Ail-lwythwch y dudalen i roi cynnig arall arni.'''
 
-[strings."accounting.name-and-type-445404"]
-hash = "445404c8b2c9"
-cy = '''Enw a math'''
-
-[strings."accounting.period-6e795d"]
-hash = "6e795d4d3cc2"
-cy = '''Cyfnod'''
-
-[strings."accounting.kept-in-d02f21"]
-hash = "d02f21a02a8e"
-cy = '''Cedwir yn'''
-
-[strings."accounting.last-saved-304ad2"]
-hash = "304ad2c03e59"
-cy = '''Cadwyd ddiwethaf'''
-
 [strings."accounting.resident-pro-keeps-your-diya-gl-2bf322"]
 hash = "2bf322ca7402"
 cy = '''Mae Resident Pro yn cadw eich llyfrau DIYA-GL yn eich cyfrif, fel y gallwch eu hagor ar unrhyw ddyfais. <a href="../bundles.html">Cael Resident Pro</a>'''
@@ -37591,17 +37575,9 @@ cy = '''Cadwyd gan eich cynorthwyydd'''
 hash = "cd3210f2a004"
 cy = '''Cadwyd ar DIY Accounting Submit'''
 
-[strings."accounting.place-account"]
-hash = "dbb5f6371b6a"
-cy = '''Eich cyfrif'''
-
 [strings."accounting.kept-until"]
 hash = "0fa43c343c6c"
 cy = '''Cedwir tan {date}'''
-
-[strings."accounting.place-browser"]
-hash = "101f4d95374a"
-cy = '''Y porwr hwn'''
 
 [strings."accounting.open"]
 hash = "ed077f3d8125"
@@ -37987,14 +37963,6 @@ cy = '''Amser ar ôl cyn dileu'''
 hash = "55dc7a927e57"
 cy = '''Bydd eich cyfrif yn dileu’r copi hwn yn fuan. Lawrlwythwch gopi i’w gadw.'''
 
-[strings."accounting.kept-until-deleted"]
-hash = "29d344f488fb"
-cy = '''Cedwir nes i chi ei ddileu'''
-
-[strings."accounting.kept-until-cleared"]
-hash = "28fdb3ca2f53"
-cy = '''Cedwir nes i ddata’r porwr hwn gael ei glirio'''
-
 [strings."accounting.delete"]
 hash = "e2d0a54968ea"
 cy = '''Dileu'''
@@ -38142,3 +38110,247 @@ cy = '''Gweld y bwndel sy’n ffeilio hyn'''
 [strings."widget.arrival-no-bundle"]
 hash = "985ede271c4b"
 cy = '''Nid oes gan eich cyfrif fwndel sy’n ffeilio hyn. Mae’r hyn sydd yn y ffurflen yn aros yma nes i chi ddod yn ôl.'''
+
+[strings."accounting.resident-pro-saves-them-to-your-e2adc2"]
+hash = "e2adc2f5a0bb"
+cy = '''Mae Resident Pro yn eu cadw yn eich cyfrif, am £39.99 y flwyddyn neu £3.99 y mis.'''
+
+[strings."accounting.diya-gl-book-1e9ee2"]
+hash = "1e9ee27dca2c"
+cy = '''Llyfr DIYA-GL'''
+
+[strings."accounting.where-it-is-kept-98b5ea"]
+hash = "98b5ea2f8a64"
+cy = '''Ble mae’n cael ei gadw'''
+
+[strings."accounting.your-account-keeps-a-diya-gl-dbe393"]
+hash = "dbe3938bd0a6"
+cy = '''Mae eich cyfrif yn cadw llyfr DIYA-GL nes i chi ei ddileu.'''
+
+[strings."accounting.each-is-saved-as-it-is-d8ae3e"]
+hash = "d8ae3ed15050"
+cy = '''Mae pob un yn cael ei gadw fel y mae yn y porwr hwn nawr.'''
+
+[strings."accounting.cancel-19766e"]
+hash = "19766ed6ccb2"
+cy = '''Canslo'''
+
+[strings."accounting.today-at"]
+hash = "0c5739e85f80"
+cy = '''heddiw am {time}'''
+
+[strings."accounting.tag-account"]
+hash = "88129a7fb22a"
+cy = '''Yn eich cyfrif'''
+
+[strings."accounting.tag-browser"]
+hash = "c50d0fbec677"
+cy = '''Yn y porwr hwn yn unig'''
+
+[strings."accounting.tag-newer-browser"]
+hash = "a0d12337e163"
+cy = '''Yn fwy newydd yn y porwr hwn'''
+
+[strings."accounting.tag-newer-account"]
+hash = "f93560d7e7a0"
+cy = '''Yn fwy newydd yn eich cyfrif'''
+
+[strings."accounting.tag-differ"]
+hash = "0ea24c2fedfd"
+cy = '''Mae dau gopi yn wahanol'''
+
+[strings."accounting.tag-in-browser"]
+hash = "81d985062c52"
+cy = '''Yn y porwr hwn'''
+
+[strings."accounting.tag-both"]
+hash = "14f19d41e945"
+cy = '''Yn eich cyfrif a’r porwr hwn'''
+
+[strings."accounting.tag-checking"]
+hash = "caea68eeb986"
+cy = '''Wrthi’n gwirio eich cyfrif…'''
+
+[strings."accounting.line-browser"]
+hash = "b4409f0db364"
+cy = '''Newidiwyd ddiwethaf {when}. Nid yw yn eich cyfrif. Os caiff data’r porwr hwn ei glirio, bydd wedi mynd.'''
+
+[strings."accounting.line-downloaded"]
+hash = "4318df906dfa"
+cy = '''Newidiwyd ddiwethaf {when}. Lawrlwythoch y copi hwn ar {date}.'''
+
+[strings."accounting.line-downloaded-before"]
+hash = "110c7dc524e8"
+cy = '''Newidiwyd ddiwethaf {when}. Lawrlwythoch gopi ar {date}, cyn y newid diwethaf.'''
+
+[strings."accounting.line-account-same"]
+hash = "5c2d49954062"
+cy = '''Cadwyd {when}. Mae’r un copi gan y porwr hwn.'''
+
+[strings."accounting.line-account"]
+hash = "7d7f289e86af"
+cy = '''Cadwyd {when}.'''
+
+[strings."accounting.line-account-only"]
+hash = "a0da4ac520cd"
+cy = '''Cadwyd {when}. Nid yw yn y porwr hwn.'''
+
+[strings."accounting.line-newer-browser"]
+hash = "f729a0dc87f4"
+cy = '''Newidiwyd yma {when}. Mae copi {date} yn eich cyfrif.'''
+
+[strings."accounting.line-newer-account"]
+hash = "1031b08a83d6"
+cy = '''{saved} ar {date}. Mae copi {copy} gan y porwr hwn. Mae Agor yn rhoi’r copi mwy newydd.'''
+
+[strings."accounting.saved"]
+hash = "b5c120b316c2"
+cy = '''Cadwyd'''
+
+[strings."accounting.line-differ"]
+hash = "92f924c431b2"
+cy = '''Newidiwyd yma {when}, ac yn eich cyfrif ar {date}.'''
+
+[strings."accounting.line-differ-unknown"]
+hash = "31b80de47bcf"
+cy = '''Mae copi’r porwr hwn o {when}, ac mae copi eich cyfrif o {date}.'''
+
+[strings."accounting.line-unknown"]
+hash = "e37c146007f1"
+cy = '''Cadwyd yn eich cyfrif {when}. Ni allai’r dudalen hon ei gymharu â chopi’r porwr hwn.'''
+
+[strings."accounting.line-checking"]
+hash = "453eb8d715fb"
+cy = '''Yn y porwr hwn, newidiwyd ddiwethaf {when}.'''
+
+[strings."accounting.save"]
+hash = "fafdd5721f16"
+cy = '''Cadw yn fy nghyfrif'''
+
+[strings."accounting.saving"]
+hash = "23e39291d613"
+cy = '''Wrthi’n cadw…'''
+
+[strings."accounting.choose-copy"]
+hash = "57709b5d727a"
+cy = '''Dewis copi (yn Saesneg)'''
+
+[strings."accounting.names-and"]
+hash = "0fdab97e5adf"
+cy = '''{names} a hefyd {last}'''
+
+[strings."accounting.box-browser-one"]
+hash = "692b89d2e3e1"
+cy = '''Dim ond yn y porwr hwn y mae eich llyfr DIYA-GL'''
+
+[strings."accounting.box-browser-all"]
+hash = "a0bdc728099b"
+cy = '''Dim ond yn y porwr hwn y mae eich {count} llyfr DIYA-GL'''
+
+[strings."accounting.box-browser-one-of"]
+hash = "af2c241e63a5"
+cy = '''Mae 1 o’ch llyfrau DIYA-GL yn y porwr hwn yn unig'''
+
+[strings."accounting.box-browser-some"]
+hash = "a23efae907dd"
+cy = '''Mae {count} o’ch llyfrau DIYA-GL yn y porwr hwn yn unig'''
+
+[strings."accounting.save-both"]
+hash = "29a2c226552f"
+cy = '''Cadw’r ddau yn fy nghyfrif'''
+
+[strings."accounting.save-all"]
+hash = "7ada566c4c67"
+cy = '''Cadw pob un o’r {count} yn fy nghyfrif'''
+
+[strings."accounting.all-saved-one"]
+hash = "e061d044f500"
+cy = '''Mae eich llyfr DIYA-GL yn eich cyfrif.'''
+
+[strings."accounting.all-saved-two"]
+hash = "df87f331c5c1"
+cy = '''Mae’r ddau lyfr DIYA-GL yn eich cyfrif.'''
+
+[strings."accounting.all-saved"]
+hash = "9bb385cb7eae"
+cy = '''Mae pob un o’r {count} llyfr DIYA-GL yn eich cyfrif.'''
+
+[strings."accounting.box-browser-text"]
+hash = "4332f7803cef"
+cy = '''I gadw copi o un, agorwch ef a dewiswch File, yna Download a copy.'''
+
+[strings."accounting.box-unsaved-one"]
+hash = "887d1e7442b3"
+cy = '''Mae gan 1 llyfr DIYA-GL newidiadau nad ydynt yn eich cyfrif'''
+
+[strings."accounting.box-unsaved"]
+hash = "cce6f46e625f"
+cy = '''Mae gan {count} llyfr DIYA-GL newidiadau nad ydynt yn eich cyfrif'''
+
+[strings."accounting.box-unsaved-text"]
+hash = "04210a2cb11d"
+cy = '''{names}. Y porwr hwn sy’n dal y newidiadau.'''
+
+[strings."accounting.browser-keeps"]
+hash = "559b054b7a75"
+cy = '''Mae’r porwr hwn yn cadw’r hyn y mae’r wefan hon yn ei storio nes i chi glirio data’r wefan.'''
+
+[strings."accounting.browser-can-delete"]
+hash = "ea434bb0ec81"
+cy = '''Gall porwr ddileu’r hyn y mae gwefan yn ei gadw ynddo. Mae Safari yn gwneud hynny ar ôl 7 diwrnod o ddefnydd heb ymweliad â’r wefan hon. Mae pob porwr yn gwneud hynny pan fyddwch yn clirio data’r wefan.'''
+
+[strings."accounting.not-saved"]
+hash = "c3ef77df66b1"
+cy = '''Ni chadwyd {name} yn eich cyfrif. Mae’n dal yn y porwr hwn. Rhowch gynnig arall arni.'''
+
+[strings."accounting.not-saved-differ"]
+hash = "09250ee7e23b"
+cy = '''Ni chadwyd {name}, oherwydd bod copi eich cyfrif wedi newid hefyd. Mae dau gopi yn wahanol.'''
+
+[strings."accounting.not-saved-resident-pro"]
+hash = "d9f0583266e3"
+cy = '''Ni chadwyd {name}: mae angen Resident Pro i gadw yn eich cyfrif.'''
+
+[strings."accounting.not-saved-limit"]
+hash = "129b5c17ea33"
+cy = '''Ni chadwyd {name}: mae eich cyfrif yn dal {limit} llyfr DIYA-GL, y nifer mwyaf y mae’n ei gadw. Dilëwch un, yna cadwch eto.'''
+
+[strings."accounting.saved-one"]
+hash = "c169ca3dd0ba"
+cy = '''Mae {name} yn eich cyfrif'''
+
+[strings."accounting.save-count"]
+hash = "d87315e4df4d"
+cy = '''Cadw {count} yn fy nghyfrif'''
+
+[strings."accounting.save-earlier-version"]
+hash = "9295bbfb0bee"
+cy = '''Mae copi {date} yn eich cyfrif, ac mae’n aros fel fersiwn gynharach.'''
+
+[strings."accounting.save-not-yet"]
+hash = "02856e280def"
+cy = '''Nid yw yn eich cyfrif eto.'''
+
+[strings."accounting.save-all-heading"]
+hash = "c7da1efac3eb"
+cy = '''Cadw {count} llyfr DIYA-GL yn eich cyfrif'''
+
+[strings."accounting.save-left-out"]
+hash = "5879b400a207"
+cy = '''Mae {name} wedi’i adael allan, oherwydd bod ei ddau gopi yn wahanol. Dewiswch rhyngddynt ar ei res.'''
+
+[strings."accounting.save-limit"]
+hash = "00c15f106e80"
+cy = '''Mae eich cyfrif yn dal {held} o’r {limit} llyfr DIYA-GL y mae’n eu cadw.'''
+
+[strings."accounting.save-choose"]
+hash = "591352b4f6a7"
+cy = '''Dewiswch lyfr DIYA-GL i’w gadw'''
+
+[strings."accounting.saved-count-one"]
+hash = "fbb7d7a37e54"
+cy = '''Mae 1 llyfr DIYA-GL bellach yn eich cyfrif'''
+
+[strings."accounting.saved-count"]
+hash = "81e3af7f52b5"
+cy = '''Mae {count} llyfr DIYA-GL bellach yn eich cyfrif'''

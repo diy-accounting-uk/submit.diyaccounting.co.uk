@@ -9,10 +9,12 @@
 // never make one. Opening, downloading and starting a book are links to the DIYA-GL pages, which
 // answer every other address under /accounting/. A book deletes from the places the person chooses, the
 // account first: a book that the account refuses to delete stays in the browser too. A file is read here,
-// in the browser, and opens as a new book of Submit's store.
+// in the browser, and opens as a new book of Submit's store. Each row has one tag that says where its book
+// is (lib/book-places.js), and a book that the account does not hold is saved to it from here (lib/account-save.js).
 
 import { BOOK_PRODUCTS, deleteBook, listBooks, newBookId, readBookFile, saveBook } from "./lib/book-store.js";
-import { browserCopySentence } from "./lib/receipt-book.js";
+import { ACCOUNT_BOOK_LIMIT, bookOfZip, isAccountBookId, saveToAccount } from "./lib/account-save.js";
+import { isUnsaved, placeOf } from "./lib/book-places.js";
 import { fetchWithIdToken } from "./lib/services/api-client.js";
 import { normaliseCompanyNumber } from "./lib/services/companies-house-service.js";
 
@@ -53,39 +55,52 @@ function accountCopy(book) {
     periodStart: isoDay(book.periodCoveredStart),
     periodEnd: isoDay(book.periodCoveredEnd),
     savedAt: book.updatedAt,
-    account: { savedFrom: book.savedFrom, keptUntil: book.retention === "sandbox" ? book.expiresAt : null },
+    savedFrom: book.savedFrom,
+    keptUntil: book.retention === "sandbox" ? book.expiresAt : null,
+    version: book.latestVersion,
+    etag: book.latestETag,
   };
 }
 
 // The name a browser copy holds is the business's own; label is for a book that states none.
-function browserCopy({ bookId, product, savedAt, label, document }) {
-  const company = document?.entityInformation?.organizationIdentifier;
+function browserCopy({ bookId, product, savedAt, label, content }) {
+  const { entityInformation, documentInfo } = content?.book ?? {};
+  const company = entityInformation?.organizationIdentifier;
   return {
     bookId,
     product,
     name: company ? "" : label,
     company,
-    periodStart: isoDay(document?.documentInfo?.periodCoveredStart),
-    periodEnd: isoDay(document?.documentInfo?.periodCoveredEnd),
+    periodStart: isoDay(documentInfo?.periodCoveredStart),
+    periodEnd: isoDay(documentInfo?.periodCoveredEnd),
     savedAt,
-    browser: true,
+    content,
   };
 }
 
+const ROW_FIELDS = ["bookId", "product", "name", "company", "periodStart", "periodEnd", "savedAt"];
+
 /**
- * One row for each book id, latest save first. A field comes from the copy saved last that holds it.
- * @param {object[]} copies
+ * One row for each book id, latest save first. A field comes from the copy saved last that holds it. Of two copies in
+ * this browser the DIYA-GL pages' own is the one that opens, so it is the row's.
+ * @param {{account?: object[]|null, submitStore?: object[]|null, diyaGl?: object[]|null}} places
  * @returns {object[]}
  */
-export function rowsOf(copies) {
-  const latestFirst = [...copies].sort((a, b) => (Date.parse(b.savedAt) || 0) - (Date.parse(a.savedAt) || 0));
+export function rowsOf({ account, submitStore, diyaGl }) {
+  const copies = [...(account ?? []), ...(diyaGl ?? []), ...(submitStore ?? [])];
+  const latestFirst = copies.sort((a, b) => (Date.parse(b.savedAt) || 0) - (Date.parse(a.savedAt) || 0));
   const rows = new Map();
   for (const copy of latestFirst) {
     const row = rows.get(copy.bookId) ?? {};
-    for (const [field, value] of Object.entries(copy)) if (!row[field]) row[field] = value;
+    for (const field of ROW_FIELDS) if (!row[field]) row[field] = copy[field];
     rows.set(copy.bookId, row);
   }
-  return [...rows.values()];
+  const copyIn = (place, bookId) => place?.find((copy) => copy.bookId === bookId);
+  return [...rows.values()].map((row) => ({
+    ...row,
+    account: copyIn(account, row.bookId),
+    browser: copyIn(diyaGl, row.bookId) ?? copyIn(submitStore, row.bookId),
+  }));
 }
 
 async function accountBooks() {
@@ -98,7 +113,7 @@ async function accountBooks() {
 async function submitStoreBooks() {
   const records = await listBooks();
   return records.map(({ bookId, product, book, receivedAt }) =>
-    browserCopy({ bookId, product, savedAt: receivedAt, document: book?.book }),
+    browserCopy({ bookId, product, savedAt: receivedAt, content: book && { book: book.book, lines: book.lines } }),
   );
 }
 
@@ -123,7 +138,7 @@ async function diyaGlStoreBooks() {
   return Promise.all(
     summaries.map(async ({ bookId, product, name, savedAt }) => {
       const record = await store.loadBook(bookId);
-      return browserCopy({ bookId, product, savedAt, label: name, document: record?.book });
+      return browserCopy({ bookId, product, savedAt, label: name, content: record && { book: record.book, lines: record.lines } });
     }),
   );
 }
@@ -132,15 +147,23 @@ function bookName(row) {
   return row.name || row.company || siteText("accounting.no-name", "DIYA-GL book with no name");
 }
 
+// A site's address and the format's name do not break at the hyphen.
+function setWords(element, text) {
+  const parts = text.split(/(diya-gl\.co\.uk|DIYA-GL)/).filter(Boolean);
+  element.replaceChildren(
+    ...parts.map((part) => {
+      const words = document.createElement("span");
+      if (/^diya-gl/i.test(part)) words.className = "accounting-address";
+      words.textContent = part;
+      return words;
+    }),
+  );
+}
+
 function detailLine(text) {
   const line = document.createElement("span");
   line.className = "accounting-detail";
-  for (const part of text.split(/(diya-gl\.co\.uk)/)) {
-    const words = document.createElement("span");
-    if (part === "diya-gl.co.uk") words.className = "accounting-address";
-    words.textContent = part;
-    line.append(words);
-  }
+  setWords(line, text);
   return line;
 }
 
@@ -148,7 +171,8 @@ function nameCell(row) {
   const name = document.createElement("strong");
   name.textContent = bookName(row);
   const company = bookName(row).includes(row.company) ? "" : row.company;
-  return [name, ...[company, productName(row.product)].filter(Boolean).map(detailLine)];
+  const details = [company, productName(row.product), periodText(row.periodStart, row.periodEnd)];
+  return [name, ...details.filter(Boolean).map(detailLine)];
 }
 
 // A date stays on one line.
@@ -158,6 +182,14 @@ function periodText(start, end) {
   if (start && end) return siteText("widget.date-range", "{start} to {end}", { start: dateText(start), end: dateText(end) });
   if (end) return siteText("accounting.year-to", "Year to {date}", { date: dateText(end) });
   return "";
+}
+
+// "today at 14:05" on the same day, else "21 Dec 2026".
+function whenText(value) {
+  const date = new Date(value);
+  if (date.toDateString() !== new Date().toDateString()) return dateText(value);
+  const time = [date.getHours(), date.getMinutes()].map(twoDigits).join(":");
+  return siteText("accounting.today-at", "today at {time}", { time }).replaceAll(" ", "\u00a0");
 }
 
 function savedFromText(savedFrom) {
@@ -252,31 +284,99 @@ function runCountdowns() {
   countdownTimer = setInterval(() => document.querySelectorAll(".accounting-countdown").forEach(drawCountdown), SECOND_MS);
 }
 
+function tagText({ tag, account }) {
+  if (account?.keptUntil && tag !== "differ")
+    return siteText("accounting.kept-until", "Kept until {date}", { date: dateText(account.keptUntil) });
+  switch (tag) {
+    case "account":
+      return siteText("accounting.tag-account", "In your account");
+    case "browser":
+      return siteText("accounting.tag-browser", "Only in this browser");
+    case "newer-browser":
+      return siteText("accounting.tag-newer-browser", "Newer in this browser");
+    case "newer-account":
+      return siteText("accounting.tag-newer-account", "Newer in your account");
+    case "differ":
+      return siteText("accounting.tag-differ", "Two copies differ");
+    case "unread-account":
+      return siteText("accounting.tag-in-browser", "In this browser");
+    case "unknown":
+      return siteText("accounting.tag-both", "In your account and this browser");
+    default:
+      return siteText("accounting.tag-checking", "Checking your account…");
+  }
+}
+
+function browserOnlyText({ browser, note }) {
+  const when = whenText(browser.savedAt);
+  const { download } = note ?? {};
+  if (!download?.at)
+    return siteText("accounting.line-browser", "Last changed {when}. Not in your account. If this browser's data is cleared, it is gone.", {
+      when,
+    });
+  const date = dateText(download.at);
+  return download.fingerprint && download.fingerprint === browser.fingerprint
+    ? siteText("accounting.line-downloaded", "Last changed {when}. You downloaded this copy on {date}.", { when, date })
+    : siteText("accounting.line-downloaded-before", "Last changed {when}. You downloaded a copy on {date}, before the last change.", {
+        when,
+        date,
+      });
+}
+
+function accountText({ account, browser }) {
+  const when = whenText(account.savedAt);
+  if (browser) return siteText("accounting.line-account-same", "Saved {when}. This browser has the same copy.", { when });
+  if (!isBrowserRead()) return siteText("accounting.line-account", "Saved {when}.", { when });
+  return siteText("accounting.line-account-only", "Saved {when}. Not in this browser.", { when });
+}
+
+function lineText(row) {
+  const { tag, account, browser, note } = row;
+  switch (tag) {
+    case "account":
+      return accountText(row);
+    case "browser":
+      return browserOnlyText(row);
+    case "newer-browser":
+      return siteText("accounting.line-newer-browser", "Changed here {when}. Your account has the copy of {date}.", {
+        when: whenText(browser.savedAt),
+        date: dateText(account.savedAt),
+      });
+    case "newer-account":
+      return siteText(
+        "accounting.line-newer-account",
+        "{saved} on {date}. This browser has the copy of {copy}. Open gets the newer copy.",
+        {
+          saved: savedFromText(account.savedFrom) || siteText("accounting.saved", "Saved"),
+          date: dateText(account.savedAt),
+          copy: dateText(note?.account?.savedAt ?? browser.savedAt),
+        },
+      );
+    case "differ":
+      return note?.account?.fingerprint
+        ? siteText("accounting.line-differ", "Changed here {when}, and in your account on {date}.", {
+            when: whenText(browser.savedAt),
+            date: dateText(account.savedAt),
+          })
+        : siteText("accounting.line-differ-unknown", "This browser's copy is from {when}, and your account's is from {date}.", {
+            when: whenText(browser.savedAt),
+            date: dateText(account.savedAt),
+          });
+    case "unknown":
+      return siteText("accounting.line-unknown", "Saved in your account {when}. This page could not compare it with this browser's copy.", {
+        when: whenText(account.savedAt),
+      });
+    default:
+      return siteText("accounting.line-checking", "In this browser, last changed {when}.", { when: whenText(browser.savedAt) });
+  }
+}
+
 function placesCell(row) {
-  const places = document.createElement("ul");
-  places.className = "accounting-places";
-  if (row.account) {
-    const place = document.createElement("li");
-    place.append(siteText("accounting.place-account", "Your account"));
-    const details = [
-      savedFromText(row.account.savedFrom),
-      row.account.keptUntil
-        ? siteText("accounting.kept-until", "Kept until {date}", { date: dateText(row.account.keptUntil) })
-        : siteText("accounting.kept-until-deleted", "Kept until you delete it"),
-    ];
-    place.append(...details.filter(Boolean).map(detailLine));
-    if (row.account.keptUntil) place.append(countdown(row.account.keptUntil));
-    places.append(place);
-  }
-  if (row.browser) {
-    const place = document.createElement("li");
-    place.append(
-      siteText("accounting.place-browser", "This browser"),
-      detailLine(siteText("accounting.kept-until-cleared", "Kept until this browser's data is cleared")),
-    );
-    places.append(place);
-  }
-  return [places];
+  const tag = document.createElement("span");
+  tag.className = "accounting-tag";
+  tag.dataset.tag = row.account?.keptUntil && row.tag !== "differ" ? "dated" : row.tag;
+  tag.textContent = tagText(row);
+  return [tag, detailLine(lineText(row)), ...(row.account?.keptUntil ? [countdown(row.account.keptUntil)] : [])];
 }
 
 function actionLink(row, text, parameters) {
@@ -285,6 +385,30 @@ function actionLink(row, text, parameters) {
   link.href = accountingHref(row.product, parameters);
   link.textContent = text;
   return link;
+}
+
+const saveText = () => siteText("accounting.save", "Save to my account");
+
+// Without Resident Pro the account takes no book, so the save leads to the page that sells it.
+function saveAction(row) {
+  if (needsResidentPro) {
+    const link = document.createElement("a");
+    link.className = "secondary-button";
+    link.href = window.siteLanguage?.chrome?.() === "cy" ? "/cy/bundles.html" : "/bundles.html";
+    link.textContent = saveText();
+    return link;
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary-button";
+  const isSaving = saving.has(row.bookId);
+  button.textContent = isSaving ? siteText("accounting.saving", "Saving…") : saveText();
+  if (isSaving) button.setAttribute("aria-busy", "true");
+  button.setAttribute("aria-disabled", String(isSaving));
+  button.addEventListener("click", () => {
+    if (!saving.has(row.bookId)) saveRow(row);
+  });
+  return button;
 }
 
 function deleteButton(row) {
@@ -300,8 +424,11 @@ function actionsCell(row) {
   const { bookId } = row;
   // Only a DIYA-GL page for the book's type can open it.
   const opens = BOOK_PRODUCTS.includes(row.product);
+  const open = row.tag === "differ" ? siteText("accounting.choose-copy", "Choose a copy") : siteText("accounting.open", "Open");
   const actions = [
-    opens && actionLink(row, siteText("accounting.open", "Open"), { open: bookId }),
+    // The DIYA-GL page asks which of two copies to open.
+    opens && actionLink(row, open, { open: bookId }),
+    isSavable(row) && saveAction(row),
     opens &&
       row.account?.keptUntil &&
       actionLink(row, siteText("accounting.download-copy", "Download a copy"), { open: bookId, download: "book" }),
@@ -320,19 +447,12 @@ function actionsCell(row) {
 
 function rowElement(row) {
   const headings = byId("booksTable").querySelectorAll("thead th");
-  const cells = [
-    nameCell(row),
-    [periodText(row.periodStart, row.periodEnd)],
-    placesCell(row),
-    [row.savedAt ? dateText(row.savedAt) : ""],
-    actionsCell(row),
-  ];
+  const cells = [nameCell(row), placesCell(row), actionsCell(row)];
   const element = document.createElement("tr");
   element.dataset.bookId = row.bookId;
   cells.forEach((content, column) => {
     const cell = document.createElement("td");
     cell.dataset.label = headings[column].textContent;
-    if (column === 3) cell.className = "accounting-saved";
     const value = document.createElement("div");
     value.append(...content);
     cell.append(value);
@@ -341,40 +461,380 @@ function rowElement(row) {
   return element;
 }
 
-// What each place last answered, or null for a place that was not read, and the DIYA-GL pages' own store.
-const places = { account: null, submitStore: null, diyaGl: null };
+// What each place last answered: null for a place that was not read, undefined for one that has not answered yet.
+// Then the DIYA-GL pages' own store.
+const places = { account: undefined, submitStore: undefined, diyaGl: undefined };
 let needsResidentPro = false;
 let pagesStore = null;
+// By book id: the account's copy read to compare it ({ etag, fingerprint }, no fingerprint when it could not be read).
+const compared = new Map();
+const saving = new Set();
 
 const isBrowserRead = () => Boolean(places.submitStore && places.diyaGl);
 
+function accountState() {
+  if (places.account === undefined) return "pending";
+  return places.account ? "read" : "unread";
+}
+
+// An earlier copy of the DIYA-GL pages' script notes nothing and gives no fingerprint.
+const noteOf = (bookId) => pagesStore?.noteOf?.(bookId) ?? null;
+
+function taggedRows() {
+  return rowsOf(places).map((row) => {
+    const note = noteOf(row.bookId);
+    const comparison = row.account && compared.get(row.bookId)?.etag === row.account.etag ? compared.get(row.bookId) : null;
+    const tag = placeOf({
+      account: row.account,
+      accountState: accountState(),
+      browser: row.browser,
+      note: note?.account,
+      fingerprint: row.browser?.fingerprint,
+      accountFingerprint: comparison?.fingerprint,
+      comparison: comparison && (comparison.fingerprint ? "done" : "failed"),
+    });
+    return { ...row, note, tag };
+  });
+}
+
+const isSavable = (row) =>
+  isUnsaved(row.tag) && BOOK_PRODUCTS.includes(row.product) && isAccountBookId(row.bookId) && Boolean(row.browser.content);
+
+const loadBundle = () => import("./lib/books-bundle.js");
+
+async function addFingerprints(copies) {
+  if (!pagesStore?.fingerprintOf) return;
+  await Promise.all(
+    copies.map(async (copy) => {
+      if (copy.content) copy.fingerprint = await pagesStore.fingerprintOf(copy.content);
+    }),
+  );
+}
+
+// Reads the account's copy of each book that the notes cannot place. A copy with the browser's own content is noted, so
+// that the next visit reads nothing.
+async function compareCopies() {
+  const rows = taggedRows().filter(({ tag }) => tag === "compare");
+  await Promise.all(
+    rows.map(async ({ bookId, account, browser }) => {
+      let fingerprint = null;
+      try {
+        const response = await fetchWithIdToken(`/api/v1/diya-gl/${encodeURIComponent(bookId)}/versions/latest`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const { zipBase64 } = await response.json();
+        fingerprint = await pagesStore.fingerprintOf(await bookOfZip(await loadBundle(), zipBase64));
+        if (fingerprint === browser.fingerprint)
+          await pagesStore.noteInAccount(bookId, browser.content, { version: account.version, savedAt: account.savedAt });
+      } catch (error) {
+        console.error("Accounting: the account's copy was not read to compare it:", error);
+      }
+      compared.set(bookId, { etag: account.etag, fingerprint });
+    }),
+  );
+}
+
+const focusedAction = () => {
+  const { activeElement } = document;
+  const bookId = activeElement?.closest("#booksTable tr")?.dataset.bookId;
+  return bookId ? { bookId, index: [...activeElement.closest("ul").querySelectorAll("a, button")].indexOf(activeElement) } : null;
+};
+
+const rowOnPage = (bookId) => byId("booksTable").querySelector(`tr[data-book-id="${CSS.escape(bookId)}"]`);
+
 function drawBooks() {
-  const rows = rowsOf(Object.values(places).flatMap((copies) => copies ?? []));
+  const rows = taggedRows();
+  const focused = focusedAction();
   byId("booksTable")
     .querySelector("tbody")
     .replaceChildren(...rows.map(rowElement));
+  if (focused) rowOnPage(focused.bookId)?.querySelectorAll(".accounting-actions a, .accounting-actions button")[focused.index]?.focus();
   byId("booksTable").hidden = rows.length === 0;
   byId("noBooks").hidden = rows.length > 0 || !places.account || !isBrowserRead();
-  byId("residentProLine").hidden = !needsResidentPro;
-  byId("browserCopyNote").textContent = browserCopySentence();
-  byId("browserCopyNote").hidden = !rows.some((row) => row.browser && !row.account);
+  drawSaveBox(rows);
+  byId("residentProLine").hidden = !needsResidentPro || !byId("saveBox").hidden;
+  byId("accountKeepsNote").hidden = !rows.some(({ account }) => account && !account.keptUntil);
+  byId("browserCopyNote").hidden = !rows.some(({ tag }) => tag === "browser");
   runCountdowns();
+}
+
+const listText = (names) =>
+  names.length < 2
+    ? names.join("")
+    : siteText("accounting.names-and", "{names} and {last}", { names: names.slice(0, -1).join(", "), last: names.at(-1) });
+
+function browserOnlyTitle(count, all) {
+  if (count === 1 && all === 1) return siteText("accounting.box-browser-one", "Your DIYA-GL book is in this browser only");
+  if (count === all) return siteText("accounting.box-browser-all", "Your {count} DIYA-GL books are in this browser only", { count });
+  return count === 1
+    ? siteText("accounting.box-browser-one-of", "1 of your DIYA-GL books is in this browser only")
+    : siteText("accounting.box-browser-some", "{count} of your DIYA-GL books are in this browser only", { count });
+}
+
+function saveAllText(count) {
+  if (count === 1) return saveText();
+  if (count === 2) return siteText("accounting.save-both", "Save both to my account");
+  return siteText("accounting.save-all", "Save all {count} to my account", { count });
+}
+
+function allSavedText(count) {
+  if (count === 1) return siteText("accounting.all-saved-one", "Your DIYA-GL book is in your account.");
+  if (count === 2) return siteText("accounting.all-saved-two", "Both DIYA-GL books are in your account.");
+  return siteText("accounting.all-saved", "All {count} DIYA-GL books are in your account.", { count });
+}
+
+function drawSaveBox(rows) {
+  const isKnown = accountState() === "read" && isBrowserRead() && !rows.some(({ tag }) => tag === "compare");
+  const isAllSaved = rows.length > 0 && rows.every(({ tag, account }) => ["account", "newer-account"].includes(tag) && !account.keptUntil);
+  byId("allSaved").hidden = !isKnown || !isAllSaved;
+  byId("allSaved").textContent = allSavedText(rows.length);
+
+  const browserOnly = rows.filter(({ tag }) => tag === "browser");
+  const unsaved = needsResidentPro ? browserOnly : rows.filter(isSavable);
+  byId("saveBox").hidden = accountState() !== "read" || unsaved.length === 0;
+  if (byId("saveBox").hidden) return;
+  byId("saveBoxOffer").hidden = !needsResidentPro;
+  byId("saveBoxLink").hidden = !needsResidentPro;
+  byId("saveBoxButton").hidden = needsResidentPro;
+  const button = needsResidentPro ? byId("saveBoxLink") : byId("saveBoxButton");
+  button.textContent = saveAllText(unsaved.length);
+  if (needsResidentPro) {
+    setWords(byId("saveBoxHeading"), browserOnlyTitle(browserOnly.length, rows.length));
+    byId("saveBoxText").textContent = siteText(
+      "accounting.box-browser-text",
+      "To keep a copy of one, open it and choose File, then Download a copy.",
+    );
+    return;
+  }
+  setWords(
+    byId("saveBoxHeading"),
+    unsaved.length === 1
+      ? siteText("accounting.box-unsaved-one", "1 DIYA-GL book has changes that are not in your account")
+      : siteText("accounting.box-unsaved", "{count} DIYA-GL books have changes that are not in your account", { count: unsaved.length }),
+  );
+  byId("saveBoxText").textContent = siteText("accounting.box-unsaved-text", "{names}. This browser holds the changes.", {
+    names: listText(unsaved.map(bookName)),
+  });
+}
+
+async function readAccount() {
+  const account = await accountBooks().catch((error) => {
+    console.error("Accounting: DIYA-GL books not read:", error);
+    return null;
+  });
+  places.account = account?.copies ?? null;
+  if (account) needsResidentPro = account.needsResidentPro;
+  byId("accountUnread").hidden = Boolean(places.account);
+}
+
+// What this site stores goes with the browser's own rules, or stays until the person clears it when the browser said so.
+async function drawBrowserNote() {
+  const isPersisted = await navigator.storage?.persisted?.().catch(() => false);
+  byId("browserCopyNote").textContent = isPersisted
+    ? siteText("accounting.browser-keeps", "This browser keeps what this site stores until you clear its site data.")
+    : siteText(
+        "accounting.browser-can-delete",
+        "A browser can delete what a site keeps in it. Safari does after 7 days of use with no visit to this site. Every browser does when you clear its site data.",
+      );
+}
+
+async function readBrowser() {
+  const [submitStore, diyaGl] = await Promise.allSettled([submitStoreBooks(), diyaGlStoreBooks()]);
+  for (const { status, reason } of [submitStore, diyaGl])
+    if (status === "rejected") console.error("Accounting: DIYA-GL books not read:", reason);
+  places.submitStore = submitStore.value ?? null;
+  places.diyaGl = diyaGl.value ?? null;
+  await addFingerprints([...(places.submitStore ?? []), ...(places.diyaGl ?? [])]);
+  byId("browserUnread").hidden = isBrowserRead();
 }
 
 async function showBooks() {
   byId("booksStatus").textContent = siteText("accounting.loading", "Finding your DIYA-GL books…");
-  const [account, submitStore, diyaGl] = await Promise.allSettled([accountBooks(), submitStoreBooks(), diyaGlStoreBooks()]);
-  byId("booksStatus").textContent = "";
-
-  const unread = [account, submitStore, diyaGl].filter(({ status }) => status === "rejected");
-  for (const { reason } of unread) console.error("Accounting: DIYA-GL books not read:", reason);
-  places.account = account.value?.copies ?? null;
-  places.submitStore = submitStore.value ?? null;
-  places.diyaGl = diyaGl.value ?? null;
-  needsResidentPro = Boolean(account.value?.needsResidentPro);
-  byId("accountUnread").hidden = Boolean(places.account);
-  byId("browserUnread").hidden = isBrowserRead();
+  drawBrowserNote();
+  const account = readAccount();
+  // This browser's books show at once; the account's come when it answers.
+  await readBrowser();
   drawBooks();
+  await account;
+  drawBooks();
+  await compareCopies();
+  drawBooks();
+  byId("booksStatus").textContent = "";
+}
+
+const notSavedText = (name) =>
+  siteText("accounting.not-saved", "{name} was not saved to your account. It is still in this browser. Try again.", { name });
+
+/**
+ * Saves one row's browser copy and notes it.
+ * @returns {Promise<string>} "" when it is in the account, else what to say
+ */
+async function saveOne(row) {
+  const { bookId, account, browser } = row;
+  const name = bookName(row);
+  try {
+    const { result, metadata } = await saveToAccount(await loadBundle(), {
+      bookId,
+      copy: { product: row.product, ...browser.content },
+      title: account?.name ?? browser.name,
+      etag: account?.etag,
+    });
+    switch (result) {
+      case "saved":
+        places.account = [...places.account.filter((copy) => copy.bookId !== bookId), accountCopy(metadata)];
+        if (browser.fingerprint) compared.set(bookId, { etag: metadata.latestETag, fingerprint: browser.fingerprint });
+        await pagesStore?.noteInAccount?.(bookId, browser.content, { version: metadata.latestVersion, savedAt: metadata.updatedAt });
+        return "";
+      case "changed-there":
+        await readAccount();
+        await compareCopies();
+        return siteText(
+          "accounting.not-saved-differ",
+          "{name} was not saved, because your account's copy has changed too. Two copies differ.",
+          {
+            name,
+          },
+        );
+      case "needs-resident-pro":
+        needsResidentPro = true;
+        return siteText("accounting.not-saved-resident-pro", "{name} was not saved: saving to your account needs Resident Pro.", { name });
+      default:
+        return siteText(
+          "accounting.not-saved-limit",
+          "{name} was not saved: your account holds {limit} DIYA-GL books, the most that it keeps. Delete one, then save again.",
+          { name, limit: ACCOUNT_BOOK_LIMIT },
+        );
+    }
+  } catch (error) {
+    console.error("Accounting: the DIYA-GL book was not saved:", error);
+    return notSavedText(name);
+  }
+}
+
+function sayOutcome(message, problem) {
+  byId("booksMessage").textContent = message;
+  showProblem(byId("booksProblem"), problem);
+}
+
+async function saveRow(row) {
+  sayOutcome("", "");
+  saving.add(row.bookId);
+  drawBooks();
+  const problem = await saveOne(row);
+  saving.delete(row.bookId);
+  drawBooks();
+  if (!document.activeElement || document.activeElement === document.body || document.activeElement.closest("#booksTable"))
+    rowOnPage(row.bookId)?.querySelector(".accounting-actions a, .accounting-actions button")?.focus();
+  sayOutcome(problem ? "" : siteText("accounting.saved-one", "{name} is in your account", { name: bookName(row) }), problem);
+}
+
+const chosenToSave = () => [...byId("saveAllBooks").querySelectorAll("input:checked")].map(({ value }) => value);
+
+function drawSaveAllButton() {
+  byId("saveAllConfirm").textContent = siteText("accounting.save-count", "Save {count} to my account", { count: chosenToSave().length });
+}
+
+function saveChoice(row, index) {
+  const choice = document.createElement("div");
+  choice.className = "accounting-choice";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.id = `saveBook${index}`;
+  input.value = row.bookId;
+  input.checked = true;
+  input.setAttribute("aria-describedby", `saveBook${index}Details`);
+  const words = document.createElement("div");
+  const label = document.createElement("label");
+  label.htmlFor = input.id;
+  label.textContent = bookName(row);
+  const details = document.createElement("div");
+  details.id = `saveBook${index}Details`;
+  const about = [productName(row.product), periodText(row.periodStart, row.periodEnd)].filter(Boolean).join(", ");
+  const inAccount = row.account
+    ? siteText("accounting.save-earlier-version", "Your account has the copy of {date}, which stays as an earlier version.", {
+        date: dateText(row.account.savedAt),
+      })
+    : siteText("accounting.save-not-yet", "Not in your account yet.");
+  details.append(...[about, inAccount].filter(Boolean).map(detailLine));
+  words.append(label, details);
+  choice.append(input, words);
+  return choice;
+}
+
+function askToSaveAll() {
+  const rows = taggedRows();
+  const unsaved = rows.filter(isSavable);
+  if (unsaved.length === 1) {
+    saveRow(unsaved[0]);
+    return;
+  }
+  setWords(
+    byId("saveAllHeading"),
+    siteText("accounting.save-all-heading", "Save {count} DIYA-GL books to your account", {
+      count: unsaved.length,
+    }),
+  );
+  byId("saveAllBooks").replaceChildren(...unsaved.map(saveChoice));
+  const leftOut = rows
+    .filter(({ tag }) => tag === "differ")
+    .map((row) =>
+      detailLine(
+        siteText("accounting.save-left-out", "{name} is left out, because its two copies differ. Choose between them on its row.", {
+          name: bookName(row),
+        }),
+      ),
+    );
+  byId("saveAllLeftOut").replaceChildren(...leftOut);
+  const held = places.account.length;
+  byId("saveAllLimit").hidden = held + unsaved.filter(({ account }) => !account).length < ACCOUNT_BOOK_LIMIT - 1;
+  byId("saveAllLimit").textContent = siteText(
+    "accounting.save-limit",
+    "Your account holds {held} of the {limit} DIYA-GL books that it keeps.",
+    {
+      held,
+      limit: ACCOUNT_BOOK_LIMIT,
+    },
+  );
+  showProblem(byId("saveAllProblem"), "");
+  drawSaveAllButton();
+  byId("saveAllDialog").showModal();
+  byId("saveAllHeading").focus();
+}
+
+async function saveChosen() {
+  const chosen = new Set(chosenToSave());
+  if (chosen.size === 0) {
+    showProblem(byId("saveAllProblem"), siteText("accounting.save-choose", "Choose a DIYA-GL book to save"));
+    return;
+  }
+  const rows = taggedRows().filter(({ bookId }) => chosen.has(bookId));
+  byId("saveAllDialog").close();
+  sayOutcome("", "");
+  rows.forEach(({ bookId }) => saving.add(bookId));
+  drawBooks();
+  const problems = [];
+  let savedCount = 0;
+  // One after the other, so that each answer is the account's latest.
+  for (const row of rows) {
+    const problem = await saveOne(row);
+    saving.delete(row.bookId);
+    if (problem) problems.push(problem);
+    else savedCount += 1;
+    drawBooks();
+  }
+  if (!document.activeElement || document.activeElement === document.body)
+    rowOnPage(rows[0].bookId)?.querySelector(".accounting-actions a, .accounting-actions button")?.focus();
+  const message =
+    savedCount === 1
+      ? siteText("accounting.saved-count-one", "1 DIYA-GL book is now in your account")
+      : siteText("accounting.saved-count", "{count} DIYA-GL books are now in your account", { count: savedCount });
+  sayOutcome(savedCount > 0 ? message : "", problems.join(" "));
+}
+
+function prepareSave() {
+  byId("saveBoxButton").addEventListener("click", askToSaveAll);
+  byId("saveAllBooks").addEventListener("change", drawSaveAllButton);
+  byId("saveAllConfirm").addEventListener("click", saveChosen);
+  byId("saveAllCancel").addEventListener("click", () => byId("saveAllDialog").close());
 }
 
 const bothPlaces = () => siteText("accounting.both-places", "your account and this browser");
@@ -401,7 +861,7 @@ async function deleteFromAccount(bookId, { early }) {
   // A book that another tab deleted is gone, which is what the person asked for.
   if (response.ok || response.status === 404) return null;
   const body = await response.json().catch(() => ({}));
-  if (response.status === 409 && body.error?.code === "early-delete") return { warning: body.message };
+  if (response.status === 409 && body.code === "early-delete") return { warning: body.message };
   throw new Error(`HTTP ${response.status}`);
 }
 
@@ -588,7 +1048,7 @@ function prepareFile() {
       if (!BOOK_PRODUCTS.includes(product))
         throw new Error(siteText("accounting.file-no-book", "This file holds no DIYA-GL book that this site opens."));
       const document = JSON.parse(bundle.writeBookJson(book, lines));
-      const copy = browserCopy({ product, label: file.name, document: document.book });
+      const copy = browserCopy({ product, label: file.name, content: document });
       found = { product, book: document, source: SPREADSHEET_KINDS.has(kind) ? "package" : "book-file" };
       byId("fromFileName").textContent = bookName(copy);
       byId("fromFileDetails").textContent = [productName(product), periodText(copy.periodStart, copy.periodEnd), linesText(lines.length)]
@@ -702,5 +1162,6 @@ if (typeof document !== "undefined" && byId("booksTable") && signedIn()) {
   prepareNewBook();
   prepareFile();
   prepareDelete();
+  prepareSave();
   showBooks();
 }
