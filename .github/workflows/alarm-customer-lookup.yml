@@ -130,27 +130,51 @@ jobs:
           repositories: private.diyaccounting.co.uk
           permission-contents: write
 
+      # The private repository accepts signed commits only, and GitHub signs a commit made through its
+      # API. The script and git name private commits, so their output stays out of the log, except the
+      # script's line with the refused call, its HTTP status and the error's type. The commit is
+      # refused when main moved after the clone: the step takes the new main under the file and tries
+      # once more.
       - name: Commit the file to the private repository
         if: steps.key.outputs.configured == 'true'
         id: private-commit
         env:
-          PRIVATE_REPO_TOKEN: ${{ steps.private-token.outputs.token }}
+          GH_TOKEN: ${{ steps.private-token.outputs.token }}
         run: |
           set -euo pipefail
-          git clone --depth 1 "https://x-access-token:${PRIVATE_REPO_TOKEN}@github.com/${PRIVATE_REPO}.git" "$RUNNER_TEMP/private"
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${PRIVATE_REPO}.git" "$RUNNER_TEMP/private"
           FILE_PATH="support/alarms/${ISSUE_NUMBER}-${ALARM_NAME}.md"
           mkdir -p "$RUNNER_TEMP/private/support/alarms"
           cp "$RUNNER_TEMP/alarm-lookup.md" "$RUNNER_TEMP/private/${FILE_PATH}"
           cd "$RUNNER_TEMP/private"
-          git config user.name "submit-alarm-lookup"
-          git config user.email "submit-alarm-lookup@users.noreply.github.com"
-          git add "$FILE_PATH"
-          git commit -m "Alarm lookup for #${ISSUE_NUMBER}: ${ALARM_NAME}"
-          for ATTEMPT in 1 2 3; do
-            if git push origin HEAD:main; then break; fi
-            if [ "$ATTEMPT" = 3 ]; then exit 1; fi
-            git pull --rebase origin main
-          done
+          MESSAGE_FILE="$RUNNER_TEMP/commit-message.txt"
+          ERROR_FILE="$RUNNER_TEMP/commit-error.txt"
+          printf 'Alarm lookup for #%s: %s\n' "$ISSUE_NUMBER" "$ALARM_NAME" > "$MESSAGE_FILE"
+          commit_file() {
+            "$GITHUB_WORKSPACE/scripts/github-api-commit.sh" --repo "$PRIVATE_REPO" --branch main \
+              --base-sha "$(git rev-parse HEAD)" --message-file "$MESSAGE_FILE" > /dev/null 2> "$ERROR_FILE"
+          }
+          print_refused_call() {
+            grep -E '^github-api-commit: call=[A-Za-z-]+ http-status=([0-9]{3}|none) type=[A-Za-z_-]+$' "$ERROR_FILE" ||
+              echo "github-api-commit: stopped outside its API calls"
+          }
+          if ! commit_file; then
+            if ! git fetch origin main > /dev/null 2>&1; then
+              print_refused_call
+              echo "::error::The commit was refused and main could not be fetched."
+              exit 1
+            fi
+            if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)" ]; then
+              print_refused_call
+              echo "::error::The commit was refused and main has not moved."
+              exit 1
+            fi
+            if ! git reset --keep FETCH_HEAD > /dev/null 2>&1 || ! commit_file; then
+              print_refused_call
+              echo "::error::The commit was refused again after main moved."
+              exit 1
+            fi
+          fi
           echo "file-path=${FILE_PATH}" | tee -a "$GITHUB_OUTPUT"
 
       - name: Tell the operator on Telegram
