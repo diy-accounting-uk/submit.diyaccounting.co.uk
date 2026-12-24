@@ -123,6 +123,55 @@ async function showFiling(receiptName) {
   await mountFilingCopy(element("filingContent"), receipt, receiptName, amendHref);
   showAmendLink(amendHref);
   element("filingActions").style.display = "flex";
+  if (receipt.longPeriod?.part === 1 && receipt.statusCode === "ACCEPT") await showSecondReturnLeft(receiptName, receipt);
+}
+
+// Return 1 of a long period is on this page and HMRC has not accepted return 2: the page says how return 2 stands, with the
+// one next step.
+async function showSecondReturnLeft(receiptName, { longPeriod, clientId }) {
+  const { listedReturns, secondReturnHref, secondReturnOf } = await import("../lib/second-return-standing.js");
+  const listed = await listedReturns(clientId);
+  if (!listed) return;
+  const { first, state, second } = secondReturnOf(longPeriod.filingId, listed);
+  if (!first || state === "accepted") return;
+  const notice = (text, link) => {
+    element("filingNotice").replaceChildren(text, " ", link);
+    element("filingNotice").style.display = "block";
+  };
+  if (state === "waiting" || state === "no-answer") {
+    const query = new URLSearchParams({ filing: second.correlationId, kind: CT600_KIND, ...(clientId ? { clientId } : {}) });
+    notice(
+      state === "waiting"
+        ? window.siteText(
+            "ch.filing.ct-second-waits",
+            "HMRC has return 2 of 2 of this filing and has not answered it yet. Do not send it again.",
+          )
+        : window.siteText("ch.filing.ct-second-unanswered", "HMRC gave no final answer to return 2 of 2 of this filing."),
+      create(
+        "a",
+        { href: `filings.html?${query}`, id: "secondReturnStatusLink" },
+        state === "waiting"
+          ? window.siteText("ch.filing.ct-second-see", "See where return 2 of 2 is")
+          : window.siteText("ch.filing.ct-second-what-next", "See what to do about return 2 of 2"),
+      ),
+    );
+    return;
+  }
+  notice(
+    state === "refused"
+      ? window.siteText(
+          "ch.filing.ct-second-refused",
+          "HMRC refused return 2 of 2 of this filing, so it is not filed. Correct it and send it alone.",
+        )
+      : window.siteText("ch.filing.ct-second-left", "Return 2 of 2 of this filing is not filed with HMRC."),
+    create(
+      "a",
+      { href: secondReturnHref(first.name, clientId), id: "sendSecondReturnLink" },
+      state === "refused"
+        ? window.siteText("ch.filing.ct-refused-correct-second", "Correct return 2 of 2")
+        : window.siteText("ch.filing.ct-send-second", "Send return 2 of 2"),
+    ),
+  );
 }
 
 // --- A filing Companies House has not decided yet ------------------------------------------------
@@ -471,7 +520,7 @@ const CT_REFUSAL_KEPT_DAYS = 30;
 
 // What the reader does after a refusal. Nothing is asked for again that HMRC has accepted, or still checks: the reader can
 // have sent the return again since.
-function ctRefusalNext(filing, { accepted, amends, waiting, unanswered }) {
+function ctRefusalNext(filing, { accepted, amends, waiting, unanswered }, secondHref) {
   const next = (text, link) => create("p", { id: "filingStatusNext" }, text, " ", link);
   const statusHref = ({ correlationId, clientId }) =>
     `filings.html?${new URLSearchParams({ filing: correlationId, kind: CT600_KIND, ...(clientId ? { clientId } : {}) })}`;
@@ -536,6 +585,19 @@ function ctRefusalNext(filing, { accepted, amends, waiting, unanswered }) {
       create("a", { href: "../hmrc/receipt/receipts.html" }, window.siteText("ch.ct.your-receipts", "Your receipts")),
     );
   }
+  if (secondHref) {
+    return next(
+      window.siteText(
+        "ch.filing.ct-refused-second",
+        "HMRC accepted return 1 of 2 of this filing, and return 2 of 2 is not filed. Correct return 2 and send it alone.",
+      ),
+      create(
+        "a",
+        { href: secondHref, id: "filingStatusSecondLink" },
+        window.siteText("ch.filing.ct-refused-correct-second", "Correct return 2 of 2"),
+      ),
+    );
+  }
   return next(
     window.siteText("ch.filing.ct-refused-send-again", "The return is not filed. Correct it and send it again."),
     create(
@@ -544,6 +606,15 @@ function ctRefusalNext(filing, { accepted, amends, waiting, unanswered }) {
       window.siteText("ch.filing.ct-refused-correct", "Correct the return"),
     ),
   );
+}
+
+// The form that sends return 2 of a long period alone, for a return 2 that HMRC did not accept after it accepted return 1;
+// null for any other return.
+async function secondReturnLink({ longPeriod, clientId }, { receipts, returnsInProgress }) {
+  if (longPeriod?.part !== 2) return null;
+  const { secondReturnHref, secondReturnOf } = await import("../lib/second-return-standing.js");
+  const { first, state } = secondReturnOf(longPeriod.filingId, { receipts, companyTaxReturnsInProgress: returnsInProgress });
+  return first && ["refused", "no-answer"].includes(state) ? secondReturnHref(first.name, clientId) : null;
 }
 
 async function showCtRefusal(result, filing, listed) {
@@ -555,7 +626,7 @@ async function showCtRefusal(result, filing, listed) {
     window.siteText("ch.filing.ct-status-rejected", "HMRC rejected the return with correlation ID {id}:", { id: filing.correlationId });
   const reasons = ctErrorList(result);
   answer.after(reasons);
-  reasons.after(ctRefusalNext(filing, otherReturnsForThePeriod(filing, listed)));
+  reasons.after(ctRefusalNext(filing, otherReturnsForThePeriod(filing, listed), await secondReturnLink(filing, listed)));
   if (result.answeredAt) {
     const until = new Date(result.answeredAt);
     until.setUTCDate(until.getUTCDate() + CT_REFUSAL_KEPT_DAYS);
@@ -565,6 +636,15 @@ async function showCtRefusal(result, filing, listed) {
       { date: longDateText(until.toISOString().slice(0, 10)) },
     );
   } else element("filingStatusHow").hidden = true;
+}
+
+// HMRC keeps its copy of a refused return until Submit's delete reaches it. A read of the return's status sends a delete
+// that is still owed; the reasons on the page are the list's, so the page does not wait for it.
+function sendOwedDelete({ correlationId, clientId, deleteOwed }) {
+  if (!deleteOwed) return;
+  window.fetchWithIdToken(ctReturnStatusPath(correlationId, clientId), { method: "GET" }).catch((error) => {
+    console.warn("The delete of the refused return at HMRC is still owed; the next read sends it:", error);
+  });
 }
 
 async function showCtDecision(result, filing, listed) {
@@ -617,6 +697,16 @@ async function showCtDecision(result, filing, listed) {
         "HMRC gave no final answer to the return with correlation ID {id} in the 30 days after it was sent, so Submit has stopped asking. Before you file it again, ask HMRC's Online Services Helpdesk whether it has the return.",
         { id: correlationId },
       );
+      const secondHref = await secondReturnLink(filing, listed);
+      if (secondHref) {
+        const text = window.siteText(
+          "ch.filing.ct-no-answer-second-after",
+          "If the helpdesk says that HMRC does not have the return, send return 2 of 2 again.",
+        );
+        const link = { href: secondHref, id: "filingStatusSecondLink" };
+        const open = create("a", link, window.siteText("ch.filing.ct-open-second-form", "Open the form for return 2 of 2"));
+        answer.after(create("p", { id: "filingStatusNext" }, text, " ", open));
+      }
     }
     element("filingStatusWarning").hidden = true;
     element("filingStatusHow").hidden = true;
@@ -750,7 +840,10 @@ async function showCtReturnStatus(correlationId, clientId) {
   showSubtitle(window.siteText("ch.filing.subtitle-waiting", "Where this filing is now"));
   element("checkNowBtn").addEventListener("click", () => checkCtNow(filing, filing.clientId ?? clientId, listed));
   if (filing.status === "no-answer") await showCtDecision({ statusCode: "NO_ANSWER" }, filing, listed);
-  if (filing.status === "rejected") await showCtDecision({ ...filing, statusCode: "REJECT" }, filing, listed);
+  if (filing.status === "rejected") {
+    await showCtDecision({ ...filing, statusCode: "REJECT" }, filing, listed);
+    sendOwedDelete(filing);
+  }
   panel.hidden = false;
 }
 

@@ -903,6 +903,44 @@ export async function fixASecondColumnFieldAndPreview(page, { fieldId, value }, 
   });
 }
 
+export async function openReturnTwoFromItsRefusal(page, baseUrl, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user has left the form, opens the refused return 2 from the receipts, and the form opens for return 2 alone", async () => {
+    await page.goto(`${baseUrl}hmrc/receipt/receipts.html`);
+    const row = page.locator('#receiptsTable tbody tr[data-status="rejected"]', { hasText: "Company Tax Return" }).first();
+    await expect(row).toBeVisible({ timeout: 30000 });
+    await row.getByRole("link", { name: /correlation ID/ }).click();
+    await expect(page.locator("#filingStatusNext")).toContainText("HMRC accepted return 1 of 2 of this filing", { timeout: 30000 });
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-04-second-return-refused.png`, readerView: true });
+    await loggedClick(page, "#filingStatusSecondLink", "Correcting return 2 of 2", { screenshotPath });
+    await expect(page.locator("#firstReturnPanel")).toContainText("HMRC accepted return 1 of 2", { timeout: 60000 });
+    await expect(page.locator("#firstReturnPanel")).toContainText("£19,273.46");
+    await expect(page.locator("#currentTurnover")).toBeDisabled();
+    await expect(page.locator("#mainPoolAllowancesAp2")).toHaveValue("363");
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-05-second-return-form.png`, readerView: true });
+  });
+}
+
+export async function correctReturnTwoAndReview(page, { fieldId, value }, screenshotPath = defaultScreenshotPath) {
+  await test.step(`The user corrects ${fieldId}, makes the declaration again and reviews return 2 of 2`, async () => {
+    await openFoldsAround(page, fieldId);
+    await loggedFill(page, `#${fieldId}`, value, fieldId);
+    await page.check("#declarationAccepted");
+    await loggedClick(page, "#previewBtn", "Going to the review", { screenshotPath });
+    await expect(page.locator("#previewView")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator("#sendStepHeading")).toHaveText("Send return 2 of 2 to HMRC");
+    await expect(page.locator("#submissionCost")).toContainText("Return 2 of 2 costs no token.");
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-06-second-return-review.png`, readerView: true });
+  });
+}
+
+export async function verifyReturnTwoAcceptedAlone(page, screenshotPath = defaultScreenshotPath) {
+  await test.step("The user sees HMRC accept return 2 of 2, with the copy of return 2 alone", async () => {
+    await expect(page.locator("#returnResult")).toContainText("HMRC accepted the Company Tax Return 2 of 2", { timeout: 90000 });
+    await expect(page.locator("#returnRecord .customer-copy-title")).toHaveText([/^Your copy of the Company Tax Return .*2 of 2$/]);
+    await takeScreenshot(page, { path: `${screenshotPath}/${timestamp()}-07-second-return-accepted.png`, readerView: true });
+  });
+}
+
 export async function verifyBothReceiptsOnTheReceiptsPage(page, baseUrl, screenshotPath = defaultScreenshotPath) {
   await test.step("The user opens the receipts page and sees both returns' receipts under one filing", async () => {
     await page.goto(`${baseUrl}hmrc/receipt/receipts.html`);

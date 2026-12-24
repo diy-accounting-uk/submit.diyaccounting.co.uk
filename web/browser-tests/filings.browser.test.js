@@ -70,17 +70,21 @@ const LIBRARIES = [
   "accounts-revision.js",
   "first-accounts.js",
   "accounts-notes-check.js",
+  "second-return-standing.js",
 ];
 
 test.describe("Filings page - customer copy", () => {
   const html = fs.readFileSync(path.join(PUBLIC_DIR, "companies-house/filings.html"), "utf-8");
 
-  async function openFiling(page, name, receipt, { width = 1280, styled = true, revisionOffered = false } = {}) {
+  async function openFiling(page, name, receipt, { width = 1280, styled = true, revisionOffered = false, listed = {} } = {}) {
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript((receiptBody) => {
-      localStorage.setItem("cognitoIdToken", "token");
-      window.fetchWithIdToken = async () => ({ ok: true, json: async () => receiptBody });
-    }, receipt);
+    await page.addInitScript(
+      ([receiptBody, list]) => {
+        localStorage.setItem("cognitoIdToken", "token");
+        window.fetchWithIdToken = async (url) => ({ ok: true, json: async () => (url === "/api/v1/hmrc/receipt" ? list : receiptBody) });
+      },
+      [receipt, listed],
+    );
     await page.route("**/*.js", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
     for (const library of LIBRARIES) {
       await page.route(`**/lib/${library}`, (route) =>
@@ -154,6 +158,61 @@ test.describe("Filings page - customer copy", () => {
     const text = await page.locator("#filingContent").innerText();
     expect(text).not.toContain("undefined");
     expect(text).not.toContain("NaN");
+  });
+
+  const SECOND = `fileCompanyTaxReturn.html?${new URLSearchParams({ second: CT_RECEIPT_NAME })}`;
+  const statusOf = (correlationId) => `filings.html?filing=${correlationId}&kind=ct600`;
+  const entry = (correlationId, status, submittedAt) => ({ correlationId, status, submittedAt });
+  for (const [what, sent, says, href] of [
+    ["was never sent", [], "Return 2 of 2 of this filing is not filed with HMRC. Send return 2 of 2", SECOND],
+    [
+      "HMRC refused",
+      [entry("R2", "rejected", "2026-11-14")],
+      "HMRC refused return 2 of 2 of this filing, so it is not filed. Correct it and send it alone. Correct return 2 of 2",
+      SECOND,
+    ],
+    [
+      "HMRC refused twice",
+      [entry("R2", "rejected", "2026-11-14"), entry("R3", "rejected", "2026-11-15")],
+      "HMRC refused return 2 of 2 of this filing, so it is not filed. Correct it and send it alone. Correct return 2 of 2",
+      SECOND,
+    ],
+    [
+      "waits for HMRC, sent again after a refusal",
+      [entry("R2", "rejected", "2026-11-14"), entry("R3", "pending", "2026-11-15")],
+      "HMRC has return 2 of 2 of this filing and has not answered it yet. Do not send it again. See where return 2 of 2 is",
+      statusOf("R3"),
+    ],
+    [
+      "got no answer, before a refused one",
+      [entry("R2", "no-answer", "2026-10-14"), entry("R3", "rejected", "2026-11-15")],
+      "HMRC gave no final answer to return 2 of 2 of this filing. See what to do about return 2 of 2",
+      statusOf("R2"),
+    ],
+  ])
+    test(`return 1 of a long period says how a return 2 that ${what} stands, with one next step`, async ({ page }) => {
+      const longPeriod = (part) => ({ filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part, parts: 2 });
+      const receipt = { ...CT_RECEIPT, statusCode: "ACCEPT", longPeriod: longPeriod(1) };
+      const listed = {
+        receipts: [{ name: CT_RECEIPT_NAME, kind: "company-tax-return", longPeriod: longPeriod(1) }],
+        companyTaxReturnsInProgress: sent.map((ctReturn) => ({ ...ctReturn, longPeriod: longPeriod(2) })),
+      };
+      await openFiling(page, CT_RECEIPT_NAME, receipt, { listed });
+      const notice = page.locator("#filingNotice");
+      await expect(notice).toHaveText(says);
+      await expect(notice.getByRole("link")).toHaveCount(1);
+      await expect(notice.getByRole("link")).toHaveAttribute("href", href);
+    });
+
+  test("return 1 of a long period says nothing of a return 2 that HMRC accepted", async ({ page }) => {
+    const longPeriod = (part) => ({ filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part, parts: 2 });
+    const receipts = [
+      { name: "2.json", kind: "company-tax-return", longPeriod: longPeriod(2) },
+      { name: CT_RECEIPT_NAME, kind: "company-tax-return", longPeriod: longPeriod(1) },
+    ];
+    await openFiling(page, CT_RECEIPT_NAME, { ...CT_RECEIPT, longPeriod: longPeriod(1) }, { listed: { receipts } });
+    await expect(page.locator("#filingActions")).toBeVisible();
+    await expect(page.locator("#filingNotice")).toBeHidden();
   });
 
   test("shows the CT600 boxes, both filed documents, and the IRmark receipt", async ({ page }) => {
@@ -762,6 +821,7 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       "lib/presenter-poll-schedule.js",
       "lib/long-period.js",
       "lib/refused-tax-return.js",
+      "lib/second-return-standing.js",
       "companies-house/filings.page.js",
     ]) {
       await page.route(`**/${file}`, (route) =>
@@ -980,6 +1040,85 @@ test.describe("Filings page - a Company Tax Return HMRC has not answered", () =>
       );
       await openCtStatus(page, { companyTaxReturnsInProgress: [CT_REFUSED], receipts: [second] });
       await expect(page.locator("#filingStatusCorrectLink")).toBeVisible();
+    });
+
+    test("a refused return whose delete at HMRC is still owed reads its status once, which sends it, and keeps its reasons", async ({
+      page,
+    }) => {
+      const owed = { ...CT_REFUSED, clientId: "client-1", deleteOwed: true };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [owed], statusAnswers: [{ httpStatus: 502 }] });
+      await expect(page.locator("#filingStatusReasons li")).toHaveCount(2);
+      await expect
+        .poll(() => page.evaluate(() => window.requestedUrls))
+        .toEqual(["/api/v1/hmrc/receipt", `/api/v1/hmrc/ct/return/${owed.correlationId}?clientId=client-1`]);
+      await expect(next(page)).toContainText("The return is not filed.");
+    });
+
+    test("a refused return 2 of a long period opens the form for return 2 alone, once HMRC has return 1", async ({ page }) => {
+      const longPeriod = (part) => ({ filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part, parts: 2 });
+      const refused = { ...CT_REFUSED, longPeriod: longPeriod(2) };
+      const first = { name: "1.json", kind: "company-tax-return", companyNumber: "1", longPeriod: longPeriod(1) };
+      Object.assign(first, { accountingPeriod: { start: "2024-04-01", end: "2025-03-31" } });
+      await openCtStatus(page, { companyTaxReturnsInProgress: [refused], receipts: [first] });
+      await expect(next(page)).toHaveText(
+        "HMRC accepted return 1 of 2 of this filing, and return 2 of 2 is not filed. Correct return 2 and send it alone. Correct return 2 of 2",
+      );
+      await expect(page.locator("#filingStatusSecondLink")).toHaveAttribute("href", "fileCompanyTaxReturn.html?second=1.json");
+      await openCtStatus(page, { companyTaxReturnsInProgress: [refused], receipts: [] });
+      await expect(page.locator("#filingStatusCorrectLink")).toBeVisible();
+    });
+
+    test("a return 2 with no answer links the form only as the step after the helpdesk", async ({ page }) => {
+      const longPeriod = (part) => ({ filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part, parts: 2 });
+      const unanswered = { ...CT_PENDING, status: "no-answer", clientId: "client-1", longPeriod: longPeriod(2) };
+      const first = { name: "1.json", kind: "company-tax-return", longPeriod: longPeriod(1) };
+      await openCtStatus(page, { companyTaxReturnsInProgress: [unanswered], receipts: [first] });
+      await expect(page.locator("#filingStatusAnswer")).toContainText("ask HMRC's Online Services Helpdesk whether it has the return");
+      await expect(next(page)).toHaveText(
+        "If the helpdesk says that HMRC does not have the return, send return 2 of 2 again. Open the form for return 2 of 2",
+      );
+      const href = "fileCompanyTaxReturn.html?second=1.json&clientId=client-1";
+      await expect(page.locator("#filingStatusSecondLink")).toHaveAttribute("href", href);
+    });
+
+    test("a refused return 2 beside another send of it has the one next step of that send", async ({ page }) => {
+      const longPeriod = (part) => ({ filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part, parts: 2 });
+      const refused = { ...CT_REFUSED, longPeriod: longPeriod(2) };
+      const first = { name: "1.json", kind: "company-tax-return", companyNumber: "1", longPeriod: longPeriod(1) };
+      const second = { ...ACCEPTED, name: "2.json", longPeriod: longPeriod(2) };
+      const other = (status) => ({ ...CT_PENDING, correlationId: "AAA4", status, longPeriod: longPeriod(2) });
+      for (const [returns, receipts, says, href] of [
+        [[refused], [second, first], "so do not send this one again.", "filings.html?receipt=2.json"],
+        [[refused, other("pending")], [first], "Wait for that answer before you send one again.", "filings.html?filing=AAA4&kind=ct600"],
+        [[refused, other("no-answer")], [first], "Ask HMRC's Online Services Helpdesk", "filings.html?filing=AAA4&kind=ct600"],
+        [
+          [refused, { ...refused, correlationId: "AAA4" }],
+          [first],
+          "Correct return 2 and send it alone.",
+          "fileCompanyTaxReturn.html?second=1.json",
+        ],
+      ]) {
+        await openCtStatus(page, { companyTaxReturnsInProgress: returns, receipts });
+        await expect(next(page)).toContainText(says);
+        await expect(next(page).getByRole("link")).toHaveCount(1);
+        await expect(next(page).getByRole("link")).toHaveAttribute("href", href);
+      }
+    });
+
+    test("a return 2 with no answer, accepted or waiting since, is not to be sent again", async ({ page }) => {
+      const longPeriod = (part) => ({ filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part, parts: 2 });
+      const unanswered = { ...CT_PENDING, status: "no-answer", longPeriod: longPeriod(2) };
+      const first = { name: "1.json", kind: "company-tax-return", companyNumber: "1", longPeriod: longPeriod(1) };
+      const waiting = { ...CT_PENDING, correlationId: "AAA4", longPeriod: longPeriod(2) };
+      for (const [returns, receipts, says] of [
+        [[unanswered], [{ ...ACCEPTED, longPeriod: longPeriod(2) }, first], "so do not send this one again."],
+        [[unanswered, waiting], [first], "Wait for that answer before you send one again."],
+      ]) {
+        await openCtStatus(page, { companyTaxReturnsInProgress: returns, receipts });
+        await expect(next(page)).toContainText(says);
+        await expect(page.locator("#filingStatusSecondLink")).toHaveCount(0);
+        expect(await page.locator("#filingStatus").innerText()).not.toContain("Before you file it again");
+      }
     });
 
     test("a refused amendment beside the return it amends is not said to be accepted, until a later one is", async ({ page }) => {

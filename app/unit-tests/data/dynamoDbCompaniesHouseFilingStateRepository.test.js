@@ -390,13 +390,15 @@ describe("dynamoDbCompaniesHouseFilingStateRepository", () => {
       statusCode: "REJECT",
       answeredAt: "2026-11-25T11:00:00.000Z",
       amended: true,
+      deleteOwed: { gatewayTest: false, messageClass: "HMRC-CT-CT600" },
+      longPeriod: { filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part: 2, parts: 2 },
       errors,
       businessErrors,
       formRequest: { company: { companyName: "EXAMPLE LIMITED", companyNumber: "00000001" } },
       filed: { boxes: { 30: "2025-04-01", 35: "2026-03-31" } },
     };
     mockSend.mockResolvedValue({ Items: [{ requestId: "AAA3", status: "failed", createdAt: "2026-11-25T10:00:00.000Z", data }] });
-    expect(await listCompanyTaxReturnsInProgress("filer-sub-1")).toEqual([
+    expect(await listCompanyTaxReturnsInProgress("filer-sub-1", undefined, { now: new Date("2026-12-01T00:00:00.000Z") })).toEqual([
       {
         correlationId: "AAA3",
         status: "rejected",
@@ -407,11 +409,23 @@ describe("dynamoDbCompaniesHouseFilingStateRepository", () => {
         periodEnd: "2026-03-31",
         clientId: null,
         amended: true,
+        longPeriod: { filingId: "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10", part: 2, parts: 2 },
         answeredAt: "2026-11-25T11:00:00.000Z",
         errors,
         businessErrors,
+        deleteOwed: true,
       },
     ]);
+  });
+
+  test("leaves out a refused return 30 days after HMRC's answer, though DynamoDB still holds it", async () => {
+    const data = { statusCode: "REJECT", answeredAt: "2026-11-25T11:00:00.000Z" };
+    const unanswered = { requestId: "NOANSWER", status: "failed", data: { statusCode: "NO_ANSWER" } };
+    mockSend.mockResolvedValue({ Items: [{ requestId: "REFUSED", status: "failed", data }, unanswered] });
+    const listedAt = async (now) =>
+      (await listCompanyTaxReturnsInProgress("filer-sub-1", undefined, { now: new Date(now) })).map(({ correlationId }) => correlationId);
+    expect(await listedAt("2026-12-25T10:59:59.000Z")).toEqual(["REFUSED", "NOANSWER"]);
+    expect(await listedAt("2026-12-25T11:00:00.000Z")).toEqual(["NOANSWER"]);
   });
 
   test("answers a practice client's Company Tax Returns in progress for its id, and the returns made for no client without one", async () => {

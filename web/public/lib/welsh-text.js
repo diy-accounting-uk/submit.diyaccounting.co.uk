@@ -1401,11 +1401,11 @@ window.WELSH_TEXT = {
   "ch.ct.refuse-kind":
     "Nid yw’r dderbynneb honno yn ffeilio cyfrifon nac yn Ffurflen Dreth y Cwmni, felly ni ellir ei diwygio. Agorwch y ffeilio o’ch derbynebau.",
   "ch.ct.refuse-load": "Ni allem lwytho’r dderbynneb honno, felly nid oes dim i’w ddiwygio. Agorwch hi eto o’ch derbynebau.",
+  "ch.ct.refuse-no-first-receipt":
+    "Nid oes derbynneb a dderbyniwyd ar gyfer Ffurflen 1 y ffeiliad hwn yma, felly ni ellir diwygio ei Ffurflenni yma.",
   "ch.ct.refuse-not-accepted": "Ni chafodd y ffeilio hwnnw ei dderbyn, felly nid oes dim i’w ddiwygio. Ffeiliwch ef eto o’r dechrau.",
   "ch.ct.refuse-old":
     "Gwnaed y ffeilio hwn cyn ei bod yn bosibl diwygio o dderbynneb, felly ni chadwyd ei atebion. Ffeiliwch y Ffurflen ddiwygiedig o’r dechrau.",
-  "ch.ct.refuse-one-receipt":
-    "Dim ond un o ddwy Ffurflen y ffeilio hwn sydd â derbynneb wedi’i derbyn. Anfonwch y Ffurflen arall yn gyntaf, yna diwygiwch o’i derbynneb.",
   "ch.ct.remove-loan": "Dileu’r benthyciad hwn",
   "ch.ct.remove-repayment": "Dileu’r ad-daliad hwn",
   "ch.ct.repayment-date-hint": "Diwrnod yr ad-daliad, y rhyddhad neu’r dileu. Mae’n penderfynu a yw’n mynd ar ran 2 neu ran 3 o’r CT600A.",
@@ -1437,6 +1437,29 @@ window.WELSH_TEXT = {
   "ch.ct.review-record-title": "Ffurflen Dreth y Cwmni (CT600)",
   "ch.ct.say-amendments": "Dywedwch beth mae’r cyfrifon diwygiedig yn ei newid",
   "ch.ct.say-non-compliance": "Dywedwch beth oedd o’i le ar y cyfrifon gwreiddiol",
+  "ch.ct.second-accepted": "Mae CThEF wedi derbyn dwy Ffurflen y ffeiliad hwn, felly nid oes dim mwy i’w anfon.",
+  "ch.ct.second-accepted-on": "Derbyniwyd",
+  "ch.ct.second-amend": "Diwygio Ffurflen 1",
+  "ch.ct.second-changes-first":
+    "Mae’r atebion hyn yn newid Ffurflen 1, a dderbyniodd CThEF ar {date} (blwch {boxes}). Dim ond gyda Ffurflen 1 fel y mae gan CThEF y mae Ffurflen 2 yn mynd, felly nid oes dim wedi’i anfon. Tynnwch y newid allan, neu diwygiwch Ffurflen 1 yn gyntaf ac yna anfonwch Ffurflen 2.",
+  "ch.ct.second-changes-first-title": "Mae’r atebion hyn yn newid Ffurflen 1",
+  "ch.ct.second-closed":
+    "Rydych yn anfon Ffurflen 2 ar ei phen ei hun. Mae’r cyfrifon ac atebion Ffurflen 1 ar gau, oherwydd bod Ffurflen 1 gan CThEF fel y’i gwnaed ohonynt. I newid un ohonynt, diwygiwch Ffurflen 1 yn gyntaf, yna anfonwch Ffurflen 2.",
+  "ch.ct.second-copy": "Gweld eich copi o Ffurflen 1",
+  "ch.ct.second-heading": "Derbyniodd CThEF Ffurflen 1 o 2",
+  "ch.ct.second-load-failed": "Ni allem lwytho Ffurflen 1 y ffeiliad hwn. Agorwch hi eto o’ch derbynebau.",
+  "ch.ct.second-no-answer":
+    "Ni roddodd CThEF ateb terfynol i Ffurflen 2 o 2. Anfonwch hi eto dim ond pan fydd Desg Gymorth Gwasanaethau Ar-lein CThEF yn dweud nad yw’r Ffurflen ag ID cydberthyniad {id} ganddi.",
+  "ch.ct.second-not-long":
+    "Nid yw’r dderbynneb honno ar gyfer Ffurflen 1 cyfnod cyfrif o dros 12 mis, felly nid oes Ffurflen 2 yn ei dilyn.",
+  "ch.ct.second-not-sent":
+    "Nid oes gan Submit ateb gan CThEF i Ffurflen 2 o 2. Os anfonoch hi, a bod Submit wedi dweud na allai gadarnhau a gafodd CThEF hi, cysylltwch â’r tîm cymorth cyn i chi ei hanfon.",
+  "ch.ct.second-open-accepted": "Agor Ffurflen 2 o 2",
+  "ch.ct.second-refused": "Gwrthododd CThEF Ffurflen 2 o 2. Cywirwch hi isod, a’i hanfon ar ei phen ei hun.",
+  "ch.ct.second-refused-title": "Ni ellir anfon Ffurflen 2 o’r fan hon",
+  "ch.ct.second-see-status": "Gweld sefyllfa Ffurflen 2 o 2",
+  "ch.ct.second-waiting":
+    "Mae Ffurflen 2 o 2 gan CThEF, gyda’r ID cydberthyniad {id}, ac nid yw wedi rhoi ei ateb terfynol. Peidiwch â’i hanfon eto. Byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.",
   "ch.ct.see-copy": "Gweld eich copi",
   "ch.ct.send-again-no-answer": "Nid yw hi gan CThEF: gwirio’r Ffurflen a’i hanfon eto",
   "ch.ct.send-amended-heading": "Anfon y Ffurflen ddiwygiedig i CThEF",
@@ -1462,6 +1485,8 @@ window.WELSH_TEXT = {
   "ch.ct.sent-no-answer":
     "Rydych wedi anfon y Ffurflen hon, ac ni roddodd CThEF ateb terfynol iddi. Anfonwch hi eto dim ond pan fydd Desg Gymorth Gwasanaethau Ar-lein CThEF yn dweud nad yw’r Ffurflen gydag ID cydberthyniad {id} ganddo.",
   "ch.ct.sent-one-of-two": "Derbyniodd CThEF Ffurflen 1 o 2. Nid yw Ffurflen 2 o 2 wedi’i hanfon eto.",
+  "ch.ct.sent-second-refused":
+    "Derbyniodd CThEF Ffurflen 1 o 2 a gwrthododd Ffurflen 2 o 2. Nid yw’r Ffurflen 2 wedi’i chywiro wedi’i hanfon eto.",
   "ch.ct.sent-with-hmrc":
     "Mae’r Ffurflen hon gan CThEF, gydag ID cydberthyniad {id}, ac nid yw wedi rhoi ei ateb terfynol. Peidiwch â’i hanfon eto. Byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.",
   "ch.ct.start-again-pending":
@@ -2132,11 +2157,14 @@ window.WELSH_TEXT = {
   "ch.email.type-not-covered": "Nid yw’r ffeilio hwn yn cynnwys y math hwn o gwmni.",
   "ch.failure-service-fault": "Atebodd Tŷ’r Cwmnïau gyda nam ar ei ochr ei hun.",
   "ch.filing.choose": "Dewiswch ffeilio o’ch derbynebau i weld eich copi ohono.",
+  "ch.filing.ct-no-answer-second-after": "Os yw’r ddesg gymorth yn dweud nad yw’r Ffurflen gan CThEF, anfonwch Ffurflen 2 o 2 eto.",
+  "ch.filing.ct-open-second-form": "Agor y ffurflen ar gyfer Ffurflen 2 o 2",
   "ch.filing.ct-refused-amended":
     "Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, agorwch y Ffurflen a dderbyniwyd o’ch derbynebau a’i diwygio.",
   "ch.filing.ct-refused-amended-beside":
     "Nid yw’r diwygiad wedi’i ffeilio, ac mae’r Ffurflen a dderbyniodd CThEF o’r blaen yn dal i sefyll. I anfon y diwygiad eto, diwygiwch y Ffurflen a dderbyniwyd.",
   "ch.filing.ct-refused-correct": "Cywiro’r Ffurflen",
+  "ch.filing.ct-refused-correct-second": "Cywiro Ffurflen 2 o 2",
   "ch.filing.ct-refused-open-accepted": "Agor y Ffurflen a dderbyniwyd",
   "ch.filing.ct-refused-open-unanswered": "Gweld y Ffurflen heb ateb",
   "ch.filing.ct-refused-open-waiting": "Gweld y Ffurflen sy’n aros",
@@ -2146,8 +2174,18 @@ window.WELSH_TEXT = {
     "Ni roddodd CThEF ateb i Ffurflen arall a anfonoch ar gyfer y cwmni a’r cyfnod hwn, felly gall fod y Ffurflen honno ganddo. Gofynnwch i Ddesg Gymorth Gwasanaethau Ar-lein CThEF cyn i chi anfon un eto.",
   "ch.filing.ct-refused-other-waiting":
     "Rydych wedi anfon Ffurflen arall ar gyfer y cwmni a’r cyfnod hwn, ac nid yw CThEF wedi’i hateb eto. Arhoswch am yr ateb hwnnw cyn i chi anfon un eto.",
+  "ch.filing.ct-refused-second":
+    "Derbyniodd CThEF Ffurflen 1 o 2 y ffeiliad hwn, ac nid yw Ffurflen 2 o 2 wedi’i ffeilio. Cywirwch Ffurflen 2 a’i hanfon ar ei phen ei hun.",
   "ch.filing.ct-refused-send-again": "Nid yw’r Ffurflen wedi’i ffeilio. Cywirwch hi a’i hanfon eto.",
   "ch.filing.ct-refused-until": "Mae rhesymau CThEF yn aros ar y dudalen hon ac yn eich derbynebau tan {date}.",
+  "ch.filing.ct-second-left": "Nid yw Ffurflen 2 o 2 y ffeiliad hwn wedi’i ffeilio gyda CThEF.",
+  "ch.filing.ct-second-refused":
+    "Gwrthododd CThEF Ffurflen 2 o 2 y ffeiliad hwn, felly nid yw wedi’i ffeilio. Cywirwch hi a’i hanfon ar ei phen ei hun.",
+  "ch.filing.ct-second-see": "Gweld ble mae Ffurflen 2 o 2",
+  "ch.filing.ct-second-unanswered": "Ni roddodd CThEF ateb terfynol i Ffurflen 2 o 2 y ffeiliad hwn.",
+  "ch.filing.ct-second-waits": "Mae Ffurflen 2 o 2 y ffeiliad hwn gan CThEF ac nid yw wedi’i hateb eto. Peidiwch â’i hanfon eto.",
+  "ch.filing.ct-second-what-next": "Gweld beth i’w wneud am Ffurflen 2 o 2",
+  "ch.filing.ct-send-second": "Anfon Ffurflen 2 o 2",
   "ch.filing.ct-status-accepted": "Derbyniodd CThEF y Ffurflen. Agorwch ",
   "ch.filing.ct-status-answered": "Atebodd CThEF",
   "ch.filing.ct-status-check-failed": "Ni allai Submit ofyn i CThEF ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig funudau.",

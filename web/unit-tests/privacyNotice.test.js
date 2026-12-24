@@ -8,6 +8,7 @@
 import { describe, test, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { IP_DETECTION_SERVICES } from "../public/lib/services/hmrc-service.js";
+import { FILING_STATE_RETENTION } from "@app/data/dynamoDbCompaniesHouseFilingStateRepository.js";
 
 function read(file) {
   return readFileSync(file, "utf8");
@@ -119,6 +120,16 @@ describe("the privacy notice", () => {
     expect(notice).toContain("never sending the filing twice");
     expect(notice).not.toContain("are held for up to one hour");
     expect(pageText("web/public/cy/privacy.html")).toContain("hyd at 31 diwrnod");
+  });
+
+  test("says how long a Companies House filing in progress or refused is kept, as the code keeps it, in English and Welsh", () => {
+    const { days } = FILING_STATE_RETENTION;
+    expect(notice).toContain(`${days} days from when you send it, or from when Submit learns that Companies House did not receive it.`);
+    expect(notice).toContain(`Companies House's reasons for ${days} days from the refusal`);
+    const [, welshRow] = /Ffeilio Tŷ’r Cwmnïau sydd ar y gweill neu wedi’i wrthod([\s\S]*?)Ffeilio TAW neu Dreth Incwm/.exec(
+      pageText("web/public/cy/privacy.html"),
+    );
+    expect(welshRow.match(/\d+ (?:diwrnod|o ddiwrnodau)/g)).toEqual([`${days} diwrnod`, `${days} diwrnod`]);
   });
 
   test("names exactly the IP detection services the browser calls", () => {

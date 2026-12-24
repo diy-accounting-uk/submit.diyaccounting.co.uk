@@ -48,7 +48,7 @@ async function serveRealSite(page) {
 
 const legalPages = [
   ["privacy.html", "24 December 2026"],
-  ["terms.html", "22 November 2026"],
+  ["terms.html", "24 December 2026"],
   ["accessibility.html", "1 December 2026"],
   ["security.html", "1 December 2026"],
 ];

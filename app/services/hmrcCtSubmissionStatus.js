@@ -22,7 +22,7 @@ import {
   isTransientPollError,
   irmarkReceiptMatches,
 } from "./hmrcTransactionEngine.js";
-import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSED_STATUS_CODE } from "./ctReturnKind.js";
+import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSAL_KEPT_DAYS, CT_REFUSED_STATUS_CODE } from "./ctReturnKind.js";
 import {
   verifyReceiptSignature,
   parseTrustedFingerprints,
@@ -166,13 +166,12 @@ const CT_PENDING_RETENTION_DAYS = CT_ANSWER_WAIT_DAYS + 1;
 // A no-answer record stays this long after it is written, so the receipts list and the status page
 // show it.
 const CT_NO_ANSWER_RETENTION = { days: CT_ANSWER_WAIT_DAYS };
-const CT_REFUSAL_RETENTION_DAYS = 30;
 
-// A refused return stays CT_REFUSAL_RETENTION_DAYS from HMRC's answer, so the person can read HMRC's reasons later.
+// A refused return stays CT_REFUSAL_KEPT_DAYS from HMRC's answer, so the person can read HMRC's reasons later.
 // Undefined, which is the retention of a finished request, for any other record.
 function ctRefusalRetention({ statusCode, answeredAt }) {
   if (statusCode !== CT_REFUSED_STATUS_CODE || !answeredAt) return undefined;
-  return { days: CT_REFUSAL_RETENTION_DAYS, from: new Date(answeredAt) };
+  return { days: CT_REFUSAL_KEPT_DAYS, from: new Date(answeredAt) };
 }
 
 /**

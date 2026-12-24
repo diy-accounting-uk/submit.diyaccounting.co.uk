@@ -15510,10 +15510,6 @@ cy = '''Mae’r cyfrifon wedi’u ffeilio gyda Thŷ’r Cwmnïau. {message}'''
 hash = "89b31cce1dd4"
 cy = '''Methwyd â ffeilio gyda CThEF.'''
 
-[strings."ch.ct.refuse-one-receipt"]
-hash = "80b7fa3d3e32"
-cy = '''Dim ond un o ddwy Ffurflen y ffeilio hwn sydd â derbynneb wedi’i derbyn. Anfonwch y Ffurflen arall yn gyntaf, yna diwygiwch o’i derbynneb.'''
-
 [strings."ch.ct.refuse-load"]
 hash = "ea3485f0571b"
 cy = '''Ni allem lwytho’r dderbynneb honno, felly nid oes dim i’w ddiwygio. Agorwch hi eto o’ch derbynebau.'''
@@ -20064,10 +20060,6 @@ cy = '''30 diwrnod (crai), yn hwy ar gyfer metrigau cyfanredol'''
 hash = "c38b9ef5e46d"
 cy = '''Logiau mynediad API Gateway'''
 
-[strings."privacy.30-90-days-configurable-per-environment-5a033f"]
-hash = "5a033f524155"
-cy = '''30-90 diwrnod (gellir ei ffurfweddu fesul amgylchedd)'''
-
 [strings."privacy.cloudfront-waf-logs-ccb492"]
 hash = "ccb492761c0d"
 cy = '''Logiau CloudFront/WAF'''
@@ -20079,10 +20071,6 @@ cy = '''30 diwrnod'''
 [strings."privacy.lambda-execution-logs-820859"]
 hash = "820859370395"
 cy = '''Logiau gweithredu Lambda'''
-
-[strings."privacy.30-90-days-7a689f"]
-hash = "7a689f0d318f"
-cy = '''30-90 diwrnod'''
 
 [strings."privacy.cloudtrail-audit-logs-5a8212"]
 hash = "5a8212db0464"
@@ -20910,10 +20898,6 @@ cy = '''Telerau defnyddio - DIY Accounting Submit'''
 hash = "8c45a486e4b1"
 cy = '''Telerau defnyddio (<span lang="en-GB">terms of use</span>)'''
 
-[strings."terms.last-updated-22-november-2026-83c508"]
-hash = "83c508914894"
-cy = '''Diweddarwyd ddiwethaf: 22 Tachwedd 2026'''
-
 [strings."terms.contents-437aea"]
 hash = "437aea62a5bd"
 cy = '''Cynnwys'''
@@ -21181,10 +21165,6 @@ cy = '''<strong>Data dilysu:</strong> Mae tocynnau OAuth yn dod i ben yn unol â
 [strings."terms.performance-monitoring-data-raw-events-retained-ee2d68"]
 hash = "ee2d684fc404"
 cy = '''<strong>Data monitro perfformiad:</strong> Mae digwyddiadau crai’n cael eu cadw am 30 diwrnod; mae metrigau cyfanredol (dienw) yn cael eu cadw’n hirach'''
-
-[strings."terms.infrastructure-logs-retained-for-30-90-0caab9"]
-hash = "0caab969a228"
-cy = '''<strong>Logiau seilwaith:</strong> Yn cael eu cadw am 30-90 diwrnod at ddibenion diogelwch a gweithredol'''
 
 [strings."terms.7-fraud-prevention-headers-035b9f"]
 hash = "035b9ff4984c"
@@ -39480,6 +39460,152 @@ cy = '''Ni roddodd CThEF ateb terfynol i’r Ffurflen ag ID cydberthyniad {id} y
 [strings."ch.filing.subtitle-not-waiting"]
 hash = "a9982a930ba7"
 cy = '''Nid yw’r ffeilio hwn yn aros am ateb mwyach'''
+
+[strings."ch.ct.refuse-no-first-receipt"]
+hash = "f896660b714c"
+cy = '''Nid oes derbynneb a dderbyniwyd ar gyfer Ffurflen 1 y ffeiliad hwn yma, felly ni ellir diwygio ei Ffurflenni yma.'''
+
+[strings."ch.ct.second-changes-first-title"]
+hash = "7dc9e40cbae0"
+cy = '''Mae’r atebion hyn yn newid Ffurflen 1'''
+
+[strings."ch.ct.second-refused-title"]
+hash = "a245b0707a32"
+cy = '''Ni ellir anfon Ffurflen 2 o’r fan hon'''
+
+[strings."ch.filing.ct-second-left"]
+hash = "d21d1908db52"
+cy = '''Nid yw Ffurflen 2 o 2 y ffeiliad hwn wedi’i ffeilio gyda CThEF.'''
+
+[strings."ch.filing.ct-send-second"]
+hash = "7ebd004fd993"
+cy = '''Anfon Ffurflen 2 o 2'''
+
+[strings."ch.filing.ct-refused-second"]
+hash = "de6bb1fb05e8"
+cy = '''Derbyniodd CThEF Ffurflen 1 o 2 y ffeiliad hwn, ac nid yw Ffurflen 2 o 2 wedi’i ffeilio. Cywirwch Ffurflen 2 a’i hanfon ar ei phen ei hun.'''
+
+[strings."ch.filing.ct-refused-correct-second"]
+hash = "d6eae476db6f"
+cy = '''Cywiro Ffurflen 2 o 2'''
+
+[strings."ch.ct.second-load-failed"]
+hash = "a50cdbe8d8bb"
+cy = '''Ni allem lwytho Ffurflen 1 y ffeiliad hwn. Agorwch hi eto o’ch derbynebau.'''
+
+[strings."ch.ct.second-accepted"]
+hash = "7d168a8c1d55"
+cy = '''Mae CThEF wedi derbyn dwy Ffurflen y ffeiliad hwn, felly nid oes dim mwy i’w anfon.'''
+
+[strings."ch.ct.second-open-accepted"]
+hash = "d66dc5143061"
+cy = '''Agor Ffurflen 2 o 2'''
+
+[strings."ch.ct.second-waiting"]
+hash = "78785311cf84"
+cy = '''Mae Ffurflen 2 o 2 gan CThEF, gyda’r ID cydberthyniad {id}, ac nid yw wedi rhoi ei ateb terfynol. Peidiwch â’i hanfon eto. Byddwn yn anfon e-bost atoch pan fydd CThEF yn ateb.'''
+
+[strings."ch.ct.second-see-status"]
+hash = "50ff2614f129"
+cy = '''Gweld sefyllfa Ffurflen 2 o 2'''
+
+[strings."ch.ct.second-not-long"]
+hash = "37ecc7524c3c"
+cy = '''Nid yw’r dderbynneb honno ar gyfer Ffurflen 1 cyfnod cyfrif o dros 12 mis, felly nid oes Ffurflen 2 yn ei dilyn.'''
+
+[strings."ch.ct.second-refused"]
+hash = "85069542ba0a"
+cy = '''Gwrthododd CThEF Ffurflen 2 o 2. Cywirwch hi isod, a’i hanfon ar ei phen ei hun.'''
+
+[strings."ch.ct.second-no-answer"]
+hash = "0a7699a6d150"
+cy = '''Ni roddodd CThEF ateb terfynol i Ffurflen 2 o 2. Anfonwch hi eto dim ond pan fydd Desg Gymorth Gwasanaethau Ar-lein CThEF yn dweud nad yw’r Ffurflen ag ID cydberthyniad {id} ganddi.'''
+
+[strings."ch.ct.second-not-sent"]
+hash = "3bfea667423a"
+cy = '''Nid oes gan Submit ateb gan CThEF i Ffurflen 2 o 2. Os anfonoch hi, a bod Submit wedi dweud na allai gadarnhau a gafodd CThEF hi, cysylltwch â’r tîm cymorth cyn i chi ei hanfon.'''
+
+[strings."ch.ct.second-heading"]
+hash = "1f4fc4bfea61"
+cy = '''Derbyniodd CThEF Ffurflen 1 o 2'''
+
+[strings."ch.ct.second-accepted-on"]
+hash = "a00fb0c50741"
+cy = '''Derbyniwyd'''
+
+[strings."ch.ct.second-copy"]
+hash = "40589436267f"
+cy = '''Gweld eich copi o Ffurflen 1'''
+
+[strings."ch.ct.second-closed"]
+hash = "e884f1f513bc"
+cy = '''Rydych yn anfon Ffurflen 2 ar ei phen ei hun. Mae’r cyfrifon ac atebion Ffurflen 1 ar gau, oherwydd bod Ffurflen 1 gan CThEF fel y’i gwnaed ohonynt. I newid un ohonynt, diwygiwch Ffurflen 1 yn gyntaf, yna anfonwch Ffurflen 2.'''
+
+[strings."ch.ct.second-amend"]
+hash = "20ee98b764bf"
+cy = '''Diwygio Ffurflen 1'''
+
+[strings."ch.ct.second-changes-first"]
+hash = "2c7fcdd484e8"
+cy = '''Mae’r atebion hyn yn newid Ffurflen 1, a dderbyniodd CThEF ar {date} (blwch {boxes}). Dim ond gyda Ffurflen 1 fel y mae gan CThEF y mae Ffurflen 2 yn mynd, felly nid oes dim wedi’i anfon. Tynnwch y newid allan, neu diwygiwch Ffurflen 1 yn gyntaf ac yna anfonwch Ffurflen 2.'''
+
+[strings."ch.ct.sent-second-refused"]
+hash = "5f432643b88e"
+cy = '''Derbyniodd CThEF Ffurflen 1 o 2 a gwrthododd Ffurflen 2 o 2. Nid yw’r Ffurflen 2 wedi’i chywiro wedi’i hanfon eto.'''
+
+[strings."privacy.7-days-or-30-days-for-7f4dd6"]
+hash = "7f4dd60c097f"
+cy = '''7 diwrnod, neu 30 diwrnod ar gyfer y swyddogaethau sy’n dilyn taliadau a thanysgrifiadau'''
+
+[strings."terms.last-updated-24-december-2026-f98dff"]
+hash = "f98dff40b34e"
+cy = '''Diweddarwyd ddiwethaf: 24 Rhagfyr 2026'''
+
+[strings."terms.infrastructure-logs-retained-for-7-to-2936ce"]
+hash = "2936cef3789c"
+cy = '''<strong>Logiau seilwaith:</strong> Yn cael eu cadw am 7 i 90 diwrnod at ddibenion diogelwch a gweithredol'''
+
+# == How return 2 of a long period stands, and how long a Companies House filing is kept ==
+
+[strings."privacy.companies-house-filing-in-progress-or-5d1172"]
+hash = "5d1172a92a9c"
+cy = '''Ffeilio Tŷ’r Cwmnïau sydd ar y gweill neu wedi’i wrthod (rhif y cwmni, y cyfrifon neu fanylion y ffurflen)'''
+
+[strings."privacy.100-days-from-when-you-send-c40907"]
+hash = "c40907b54406"
+cy = '''100 diwrnod o’r adeg y byddwch yn ei anfon, neu o’r adeg y bydd Submit yn dysgu na chafodd Tŷ’r Cwmnïau ef. Ar ôl i Dŷ’r Cwmnïau ei wrthod, rhif y cwmni, y cyfnod, y math o ffurflen, rhif y cyflwyniad a rhesymau Tŷ’r Cwmnïau am 100 diwrnod o’r gwrthodiad'''
+
+[strings."privacy.finding-the-outcome-when-companies-house-d33e28"]
+hash = "d33e280d6b2c"
+cy = '''Dod o hyd i’r canlyniad pan ddaw ateb Tŷ’r Cwmnïau yn hwyrach, a dangos i chi pam y gwrthododd y ffeilio'''
+
+[strings."ch.filing.ct-second-waits"]
+hash = "1d9be7996559"
+cy = '''Mae Ffurflen 2 o 2 y ffeiliad hwn gan CThEF ac nid yw wedi’i hateb eto. Peidiwch â’i hanfon eto.'''
+
+[strings."ch.filing.ct-second-unanswered"]
+hash = "6b9dfff4179a"
+cy = '''Ni roddodd CThEF ateb terfynol i Ffurflen 2 o 2 y ffeiliad hwn.'''
+
+[strings."ch.filing.ct-second-see"]
+hash = "ff5900ae67a2"
+cy = '''Gweld ble mae Ffurflen 2 o 2'''
+
+[strings."ch.filing.ct-second-what-next"]
+hash = "5179b7cb0731"
+cy = '''Gweld beth i’w wneud am Ffurflen 2 o 2'''
+
+[strings."ch.filing.ct-second-refused"]
+hash = "fc832a0155d5"
+cy = '''Gwrthododd CThEF Ffurflen 2 o 2 y ffeiliad hwn, felly nid yw wedi’i ffeilio. Cywirwch hi a’i hanfon ar ei phen ei hun.'''
+
+[strings."ch.filing.ct-no-answer-second-after"]
+hash = "ff18a08165f0"
+cy = '''Os yw’r ddesg gymorth yn dweud nad yw’r Ffurflen gan CThEF, anfonwch Ffurflen 2 o 2 eto.'''
+
+[strings."ch.filing.ct-open-second-form"]
+hash = "59dc0ef6d98d"
+cy = '''Agor y ffurflen ar gyfer Ffurflen 2 o 2'''
 
 [strings."itsa-fp-adjustments.sum-after-change"]
 hash = "0c617774493d"

@@ -15,7 +15,7 @@ const siteText = (id, english, values) =>
 
 /**
  * What the review says of a return that the person sent before in this visit, so that they do not send it twice.
- * @param {{status: "with-hmrc"|"may-have"|"no-answer"|"accepted"|"one-of-two", correlationId?: string}|null} sent
+ * @param {{status: "with-hmrc"|"may-have"|"no-answer"|"accepted"|"one-of-two"|"second-refused", correlationId?: string}|null} sent
  * @returns {string} "" when nothing of the return has gone to HMRC
  */
 function alreadySentText(sent) {
@@ -39,6 +39,11 @@ function alreadySentText(sent) {
       return siteText("ch.ct.sent-accepted", "HMRC accepted this return, so there is nothing more to send.");
     case "one-of-two":
       return siteText("ch.ct.sent-one-of-two", "HMRC accepted return 1 of 2. Return 2 of 2 has not been sent yet.");
+    case "second-refused":
+      return siteText(
+        "ch.ct.sent-second-refused",
+        "HMRC accepted return 1 of 2 and refused return 2 of 2. The corrected return 2 has not been sent yet.",
+      );
     default:
       return "";
   }
@@ -83,7 +88,8 @@ export function companyTaxSent({ sending, reviewedPeriod, longQueue, create, ele
     if (unanswered) return { status: "no-answer", correlationId: unanswered.correlationId };
     if (!sent.some(({ statusCode }) => statusCode === "ACCEPT")) return null;
     if (longQueue().length === 0) return { status: "accepted" };
-    return sending.amendment ? null : { status: "one-of-two" };
+    if (sending.amendment) return null;
+    return { status: sent.some(({ statusCode }) => statusCode === "REJECT") ? "second-refused" : "one-of-two" };
   }
 
   function sentBefore() {

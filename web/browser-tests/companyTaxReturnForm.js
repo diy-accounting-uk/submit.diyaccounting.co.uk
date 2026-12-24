@@ -203,7 +203,11 @@ export async function serveRealSite(page, previewRequests = [], submission = { r
     }
     if (url.pathname === "/api/v1/hmrc/receipt" && submission.receiptList) {
       submission.receiptListSearches = [...(submission.receiptListSearches ?? []), url.search];
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ receipts: submission.receiptList }) });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ receipts: submission.receiptList, companyTaxReturnsInProgress: submission.returnsInProgress ?? [] }),
+      });
       return;
     }
     if (url.pathname.startsWith("/api/v1/hmrc/receipt/") && (submission.receipt || submission.receiptsByName)) {
@@ -279,4 +283,21 @@ const DRAFT_KEY = "formDraft.ct600.user1.00000007";
 /** The answers that the page saved in this browser, or null. */
 export async function savedDraft(page) {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), DRAFT_KEY);
+}
+
+// The answers on the form, as the page reads them to send and a receipt keeps them.
+export async function formValuesOnThePage(page) {
+  return page.evaluate(() => {
+    const values = {};
+    for (const control of document.getElementById("returnForm").querySelectorAll("input, textarea")) {
+      if (control.type === "radio") {
+        if (control.checked) values[control.name] = control.value;
+      } else if (control.type === "checkbox") {
+        values[control.id] = control.checked;
+      } else {
+        values[control.id] = control.value;
+      }
+    }
+    return values;
+  });
 }

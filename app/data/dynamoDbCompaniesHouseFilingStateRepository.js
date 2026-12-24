@@ -22,7 +22,7 @@ import { executeDynamoDbCommand } from "../lib/dynamoDbClient.js";
 import { calculateTtl } from "../lib/dateUtils.js";
 import { hashSub } from "../services/subHasher.js";
 import { COMPANIES_HOUSE_FORM_KINDS } from "../../web/public/lib/companies-house-forms.js";
-import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSED_STATUS_CODE } from "../services/ctReturnKind.js";
+import { CT_RETURN_KIND, CT_NO_ANSWER_STATUS_CODE, CT_REFUSAL_KEPT_DAYS, CT_REFUSED_STATUS_CODE } from "../services/ctReturnKind.js";
 
 const logger = createLogger({ source: "app/data/dynamoDbCompaniesHouseFilingStateRepository.js" });
 
@@ -320,11 +320,23 @@ function ctReturnStatus({ status, data }) {
   return data?.statusCode === CT_REFUSED_STATUS_CODE ? "rejected" : "no-answer";
 }
 
+// DynamoDB deletes an item some time after its time to live, so a refusal past its end can still be read.
+function isPastItsEnd({ data }, now) {
+  if (data?.statusCode !== CT_REFUSED_STATUS_CODE || !data.answeredAt) return false;
+  return now.getTime() >= Date.parse(data.answeredAt) + CT_REFUSAL_KEPT_DAYS * 24 * 60 * 60 * 1000;
+}
+
 // When HMRC refused a return, and its reasons.
 function refusalOf({ data }) {
   if (data?.statusCode !== CT_REFUSED_STATUS_CODE) return {};
-  const { answeredAt, message, errors = [], businessErrors = [] } = data;
-  return { ...(answeredAt ? { answeredAt } : {}), ...(message ? { message } : {}), errors, businessErrors };
+  const { answeredAt, message, errors = [], businessErrors = [], deleteOwed } = data;
+  return {
+    ...(answeredAt ? { answeredAt } : {}),
+    ...(message ? { message } : {}),
+    errors,
+    businessErrors,
+    ...(deleteOwed ? { deleteOwed: true } : {}),
+  };
 }
 
 /**
@@ -336,9 +348,9 @@ function refusalOf({ data }) {
  * client otherwise. The filed documents are not read.
  * @param {string} userSub
  * @param {string} [clientId] - one of the practice's clients
- * @returns {Promise<Array<{correlationId: string, status: "pending"|"no-answer"|"rejected", submittedAt: string|undefined, lastCheckedAt: string|undefined, utr: string|undefined, companyName: string|undefined, companyNumber: string|undefined, periodStart: string|undefined, periodEnd: string|undefined, clientId: string|null, amended?: true, answeredAt?: string, message?: string, errors?: Array, businessErrors?: Array}>>}
+ * @returns {Promise<Array<{correlationId: string, status: "pending"|"no-answer"|"rejected", submittedAt: string|undefined, lastCheckedAt: string|undefined, utr: string|undefined, companyName: string|undefined, companyNumber: string|undefined, periodStart: string|undefined, periodEnd: string|undefined, clientId: string|null, amended?: true, longPeriod?: {filingId: string, part: 1|2}, answeredAt?: string, message?: string, errors?: Array, businessErrors?: Array, deleteOwed?: true}>>}
  */
-export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
+export async function listCompanyTaxReturnsInProgress(userSub, clientId, { now = new Date() } = {}) {
   const hashedSub = hashSub(userSub);
   const returns = [];
   let startKey;
@@ -353,7 +365,7 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
             "#data.#kind = :ctReturn AND (#status = :pending OR (#status = :failed AND #data.#statusCode IN (:noAnswer, :refused)))",
           ProjectionExpression:
             "requestId, #status, createdAt, #data.#clientId, #data.#utr, #data.#lastCheckedAt, #data.#statusCode, " +
-            "#data.#amended, #data.#answeredAt, #data.#message, #data.#errors, #data.#businessErrors, " +
+            "#data.#amended, #data.#longPeriod, #data.#answeredAt, #data.#message, #data.#errors, #data.#businessErrors, #data.#deleteOwed, " +
             "#data.#formRequest.#company.#companyName, #data.#formRequest.#company.#companyNumber, " +
             "#data.#filed.#boxes.#periodStart, #data.#filed.#boxes.#periodEnd",
           ExpressionAttributeNames: {
@@ -365,10 +377,12 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
             "#lastCheckedAt": "lastCheckedAt",
             "#statusCode": "statusCode",
             "#amended": "amended",
+            "#longPeriod": "longPeriod",
             "#answeredAt": "answeredAt",
             "#message": "message",
             "#errors": "errors",
             "#businessErrors": "businessErrors",
+            "#deleteOwed": "deleteOwed",
             "#formRequest": "formRequest",
             "#company": "company",
             "#companyName": "companyName",
@@ -393,6 +407,7 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
     for (const item of response.Items ?? []) {
       const returnClientId = item.data?.clientId || null;
       if (clientId ? returnClientId !== clientId : returnClientId) continue;
+      if (isPastItsEnd(item, now)) continue;
       const company = item.data?.formRequest?.company;
       const boxes = item.data?.filed?.boxes;
       returns.push({
@@ -407,6 +422,7 @@ export async function listCompanyTaxReturnsInProgress(userSub, clientId) {
         periodEnd: boxes?.["35"],
         clientId: returnClientId,
         ...(item.data?.amended === true ? { amended: true } : {}),
+        ...(item.data?.longPeriod ? { longPeriod: item.data.longPeriod } : {}),
         ...refusalOf(item),
       });
     }

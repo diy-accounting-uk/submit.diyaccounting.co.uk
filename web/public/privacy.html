@@ -707,6 +707,15 @@
               </td>
             </tr>
             <tr>
+              <td>Companies House filing in progress or refused (company number, the accounts or the form's details)</td>
+              <td>
+                100 days from when you send it, or from when Submit learns that Companies House did not receive it. After Companies House
+                refuses it, the company number, the period, the type of form, its submission number and Companies House's reasons for 100
+                days from the refusal
+              </td>
+              <td>Finding the outcome when Companies House's answer comes later, and showing you why it refused the filing</td>
+            </tr>
+            <tr>
               <td>VAT or Income Tax filing in progress (VAT number or National Insurance number, figures, HMRC's answer)</td>
               <td>1 hour after HMRC's answer, or up to 15 days when no answer arrives</td>
               <td>Finding the outcome when HMRC's answer does not arrive, and never sending the filing twice</td>
@@ -792,7 +801,7 @@
             </tr>
             <tr>
               <td>API Gateway access logs</td>
-              <td>30-90 days (configurable per environment)</td>
+              <td>30 days</td>
             </tr>
             <tr>
               <td>CloudFront/WAF logs</td>
@@ -800,7 +809,7 @@
             </tr>
             <tr>
               <td>Lambda execution logs</td>
-              <td>30-90 days</td>
+              <td>7 days, or 30 days for the functions that follow payments and subscriptions</td>
             </tr>
             <tr>
               <td>CloudTrail audit logs</td>

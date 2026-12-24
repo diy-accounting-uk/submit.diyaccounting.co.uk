@@ -112,3 +112,76 @@ for (const language of ["en", "cy"])
         await expect(panel).not.toContainText(words.sendAgain);
         await fitsAndPasses(page, "#filingStatus", picture("filing-accepted-since"));
       });
+
+const FILING_ID = "0b8f3a52-6f1e-4c8e-9a47-5d2f7c1e4b10";
+const longPeriod = (part) => ({
+  filingId: FILING_ID,
+  part,
+  parts: 2,
+  periodOfAccountStart: "2025-01-01",
+  periodOfAccountEnd: "2026-03-31",
+});
+const FIRST_RETURN = {
+  ...ACCEPTED,
+  periodStart: "2025-01-01",
+  periodEnd: "2025-12-31",
+  longPeriod: longPeriod(1),
+};
+const SECOND_RETURN = { ...REFUSED, periodStart: "2026-01-01", periodEnd: "2026-03-31", longPeriod: longPeriod(2) };
+const FIRST_RECEIPT = {
+  kind: "company-tax-return",
+  receiptKind: "ct-return",
+  statusCode: "ACCEPT",
+  correlationId: ACCEPTED.formBundleNumber,
+  utr: "8596148860",
+  irmark: "RB3VJQ7ATMNZ7DXZRD3GVKMWDFPAYR5S",
+  longPeriod: longPeriod(1),
+  filed: { boxes: { 1: "EXAMPLE TRADING LIMITED", 2: "00000003", 3: "8596148860", 30: "2025-01-01", 35: "2025-12-31", 145: 10000 } },
+};
+const SECOND_WORDS = {
+  en: { onFirst: "Correct return 2 of 2", refused: "Correct return 2 and send it alone.", unanswered: "Open the form for return 2 of 2" },
+  cy: {
+    onFirst: "Cywiro Ffurflen 2 o 2",
+    refused: "Cywirwch Ffurflen 2 a’i hanfon",
+    unanswered: "Agor y ffurflen ar gyfer Ffurflen 2 o 2",
+  },
+};
+
+for (const language of ["en", "cy"])
+  for (const [colorScheme, width] of [
+    ["light", 1440],
+    ["dark", 390],
+    ["light", 320],
+  ])
+    test(`return 2 of a long period reads whole on its page and on return 1's at ${width} px in ${colorScheme}, ${language}`, async ({
+      page,
+    }) => {
+      const words = SECOND_WORDS[language];
+      const site = `http://localhost:3000/${language === "cy" ? "cy/" : ""}companies-house/filings.html`;
+      let returns = [SECOND_RETURN];
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme });
+      await serveRealSite(page);
+      await page.addInitScript((choice) => localStorage.setItem("siteLanguage", choice), language);
+      await page.route("**/api/v1/hmrc/receipt**", (route) => {
+        const one = new URL(route.request().url()).pathname !== "/api/v1/hmrc/receipt";
+        const body = one ? FIRST_RECEIPT : { receipts: [FIRST_RETURN], filingsInProgress: [], companyTaxReturnsInProgress: returns };
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      });
+      const picture = (name) => `${name}-${language}-${colorScheme}-${width}`;
+
+      await page.goto(`${site}?receipt=${encodeURIComponent(FIRST_RETURN.name)}`, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("#filingNotice")).toContainText(words.onFirst);
+      await fitsAndPasses(page, "#filingNotice", picture("first-second-refused"));
+
+      const second = `${site}?filing=${CORRELATION_ID}&kind=ct600`;
+      await page.goto(second, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("#filingStatusNext")).toContainText(words.refused);
+      await fitsAndPasses(page, "#filingStatus", picture("second-refused"));
+
+      const { errors: _errors, businessErrors: _business, answeredAt: _answered, ...sent } = SECOND_RETURN;
+      returns = [{ ...sent, status: "no-answer", utr: "8596148860" }];
+      await page.goto(second, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("#filingStatusNext")).toContainText(words.unanswered);
+      await fitsAndPasses(page, "#filingStatus", picture("second-no-answer"));
+    });

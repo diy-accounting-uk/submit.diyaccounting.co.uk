@@ -77,8 +77,16 @@ import { ct600RecordHtml } from "../lib/filing-record.js";
 import { changeLink, fieldToChange, focusField } from "../lib/review-change.js";
 import { addSectionVideos } from "../lib/section-video.js";
 import { isKnownNotFiled } from "../lib/filing-failure.js";
+import { amendingText, filedBoxesOfLongPeriod, originalReturnOf } from "../lib/company-tax-amendment.js";
 import { companyTaxFailure } from "../lib/company-tax-failure.js";
 import { companyTaxSent } from "../lib/company-tax-sent.js";
+import {
+  LOCKED_LONG_FIELDS,
+  changedFirstReturn,
+  firstReturnPanel,
+  readSecondReturn,
+  showSecondReturnFailure,
+} from "../lib/company-tax-second-return.js";
 import { canSendAgain, isSettled, noAnswerText, returnStatusWord, returnWaitText } from "../lib/company-tax-wait.js";
 import { noTokensText } from "../lib/accounts-filing-failure.js";
 import { longDateText, returnDueDate, taxDueDate } from "../lib/long-period.js";
@@ -165,6 +173,8 @@ const sending = {
   acceptedReturn: null,
   // A period of account over 12 months: the filing id both returns share and what each return has reached.
   longPeriod: null,
+  // Set while the form sends return 2 of a long period alone: what HMRC accepted for return 1, and how return 2 stands.
+  secondAlone: null,
   lastSend: null,
 };
 
@@ -2399,7 +2409,7 @@ const lookUpCompany = () => element("companyForm").requestSubmit();
 
 // A practice's return for a client, an amendment and a return already sent are not kept: the way back names none of them.
 function companyToKeep() {
-  return company && !agentClient && !sending.amendment && !readSavedJoint() ? company.companyNumber : null;
+  return company && !agentClient && !sending.amendment && !sending.secondAlone && !readSavedJoint() ? company.companyNumber : null;
 }
 
 // Puts back answers this browser kept, but for the statements and the declaration, which go with one return.
@@ -2930,7 +2940,7 @@ async function handleReturnFormSubmit(event) {
     reviewedValues = values;
     window.narrateStage(siteText("ct.narrate-checking", "Checking your answers..."));
     const preview = await window.previewCtReturn(previewRequest);
-    if (Array.isArray(preview.returns) && !chooseAmendedReturns(preview)) return;
+    if (Array.isArray(preview.returns) && (refuseChangedFirstReturn(preview) || !chooseAmendedReturns(preview))) return;
     renderReview(preview);
     reviewedPreview = preview;
     reviewReached = true;
@@ -2939,6 +2949,7 @@ async function handleReturnFormSubmit(event) {
     clearSendCredentials();
     element("previewBtn").textContent = RETURN_TO_REVIEW;
     showView("previewView");
+    if (sending.secondAlone) persistJoint();
     if (changing) {
       focusReviewRow(changing);
       changing = null;
@@ -3195,6 +3206,7 @@ function companiesHouseAccepted() {
 // the choice is fixed, so a later review keeps it. A period of account over 12 months names its two
 // returns with one filing id, which is the joint filing id when the accounts go to Companies House.
 function chooseSending(values) {
+  if (sending.secondAlone) return;
   if (!sending.companiesHouse) {
     sending.mode = sendToOf(values);
     sending.copy = copyOf(values);
@@ -3474,9 +3486,10 @@ function chooseAmendedReturns(preview) {
   if (!sending.amendment || !sending.longPeriod) return true;
   const changed = [1, 2].filter(
     (part) =>
-      sending.amendment.accounts ||
-      sending.amendment.attachedAccounts ||
-      boxesDiffer(filedLongBoxes[part - 1], preview.returns[part - 1].boxes),
+      filedLongBoxes[part - 1] &&
+      (sending.amendment.accounts ||
+        sending.amendment.attachedAccounts ||
+        boxesDiffer(filedLongBoxes[part - 1], preview.returns[part - 1].boxes)),
   );
   if (changed.length === 0) {
     window.showStatus(
@@ -3521,39 +3534,9 @@ function lastAcceptedReturn() {
   return accepted ? originalReturnOf(accepted.receiptId, accepted.correlationId) : null;
 }
 
-// A receipt id starts with the time the acceptance was recorded: <ISO time>-<correlation id>.
-function originalReturnOf(receiptId, correlationId) {
-  const id = String(receiptId ?? "").replace(/\.json$/, "");
-  return { acceptedOn: /^\d{4}-\d{2}-\d{2}T/.test(id) ? id.slice(0, 10) : null, reference: correlationId || id || null };
-}
-
-function amendingText() {
-  const original = sending.amendment?.original;
-  if (!original?.reference) {
-    return siteText("ch.ct.amending-plain", "You are amending a Company Tax Return HMRC accepted. HMRC replaces it with this one.");
-  }
-  if (!original.acceptedOn) {
-    return siteText(
-      "ch.ct.amending-undated",
-      "You are amending the Company Tax Return HMRC accepted ({reference}). HMRC replaces it with this one.",
-      {
-        reference: original.reference,
-      },
-    );
-  }
-  return siteText(
-    "ch.ct.amending",
-    "You are amending the Company Tax Return accepted on {date} ({reference}). HMRC replaces it with this one.",
-    {
-      date: longDateText(original.acceptedOn),
-      reference: original.reference,
-    },
-  );
-}
-
 // An amendment says so at the top of the form and of the review, naming the return it replaces.
 function showAmendingNotices() {
-  const text = sending.amendment ? amendingText() : "";
+  const text = sending.amendment ? amendingText(sending.amendment.original) : "";
   for (const id of ["amendingNotice", "amendingReviewNotice"]) {
     element(id).textContent = text;
     element(id).style.display = text ? "" : "none";
@@ -3710,6 +3693,7 @@ async function resumeJoint() {
     company = saved.company;
     Object.assign(sending, saved.sending);
     showAmendingNotices();
+    showFirstReturnPanel();
     element("formCompanyName").textContent = company.companyName;
     element("formCompanyNumber").textContent = company.companyNumber;
     fillValues(saved.values);
@@ -3782,7 +3766,7 @@ async function resumeLongReturns() {
     sending.taxReturnAccepted = true;
     if (!sending.companiesHouse || companiesHouseAccepted()) forgetSavedAnswers();
     await renderLongRecords();
-    showAmendPanel();
+    if (!sending.secondAlone) showAmendPanel();
     return;
   }
   showView("previewView", { push: false });
@@ -4047,7 +4031,7 @@ async function settleLongReturn(part, outcome) {
     forgetSavedAnswers();
   } else persistJoint();
   if (parts[0]?.statusCode === "ACCEPT" && !sending.amendment && !finished) lockFirstReturn();
-  if (finished) showAmendPanel();
+  if (finished && !sending.secondAlone) showAmendPanel();
   return outcome.statusCode === "ACCEPT";
 }
 
@@ -4160,7 +4144,7 @@ async function renderLongRecords() {
   const records = [];
   for (const part of [1, 2]) {
     const entry = sending.longPeriod.parts[part - 1];
-    if (entry?.statusCode !== "ACCEPT" || !reviewedPreview?.returns) continue;
+    if (entry?.statusCode !== "ACCEPT" || !reviewedPreview?.returns || (part === 1 && sending.secondAlone)) continue;
     const filed = reviewedPreview.returns[part - 1];
     const html = ctResultCopyHtml({
       company,
@@ -4183,23 +4167,6 @@ async function renderLongRecords() {
   element("returnRecord").replaceChildren(...records);
 }
 
-// Return 1 is filed with HMRC, so the accounts, the 15-month figures and the first column no longer change here.
-const LOCKED_LONG_FIELDS = [
-  "periodStart",
-  "periodEnd",
-  FIRST_PERIOD_START_FIELD,
-  "nonTradingLoanRelationshipCredits",
-  "depreciation",
-  "amortisation",
-  "entertaining",
-  "donations",
-  "lossOutsideUk",
-  "lossesBroughtForward",
-  "priorPeriodChargeableProfits",
-  "tradeName",
-  "sendTo",
-];
-
 function firstColumnControls() {
   const firstColumnIds = new Set([...PER_PERIOD_FIELD_IDS, DONATIONS_PAID_FIELD.id, ...PER_PERIOD_LOAN_QUESTION_IDS]);
   const named = [...element("returnForm").querySelectorAll("input, select, button")].filter((control) => {
@@ -4219,6 +4186,7 @@ function lockFirstReturn() {
   for (const control of firstColumnControls()) control.disabled = true;
   element("booksImport").hidden = true;
   element("firstReturnLockNote")?.remove();
+  if (sending.secondAlone) return;
   element("formSections").prepend(create("p", { id: "firstReturnLockNote", class: "hint", role: "status" }, FIRST_RETURN_LOCK_NOTE));
 }
 
@@ -4408,9 +4376,11 @@ function startAgain({ client = null } = {}) {
     revision: null,
     acceptedReturn: null,
     longPeriod: null,
+    secondAlone: null,
     lastSend: null,
   });
   showAmendingNotices();
+  showFirstReturnPanel();
   filedLongBoxes = [null, null];
   longErrors = [null, null];
   forgetJoint();
@@ -4449,33 +4419,29 @@ function refuseAmendment(text) {
   window.showStatus(text, "error");
 }
 
-// An amendment of a long period compares each return with the boxes HMRC holds for it, so it reads the
-// latest accepted receipt of both returns of the filing.
+// An amendment of a long period compares each return with the boxes HMRC holds for it. Return 2 can still be left to send.
 async function loadFiledLongReturns(receipt) {
-  const list = await window.fetchWithIdToken("/api/v1/hmrc/receipt?receiptKind=company-tax-return", {});
-  const { receipts = [] } = list.ok ? await list.json() : {};
-  const filed = [null, null];
-  for (const part of [1, 2]) {
-    const entry = receipts.find(
-      (candidate) =>
-        candidate.kind === "company-tax-return" &&
-        candidate.longPeriod?.filingId === receipt.longPeriod.filingId &&
-        candidate.longPeriod.part === part,
-    );
-    const detail = entry ? await window.fetchWithIdToken(`/api/v1/hmrc/receipt/${encodeURIComponent(entry.name)}`, {}) : null;
-    filed[part - 1] = detail?.ok ? ((await detail.json()).filed?.boxes ?? null) : null;
-  }
-  if (!filed[0] || !filed[1]) {
-    refuseAmendment(
-      siteText(
-        "ch.ct.refuse-one-receipt",
-        "Only one of the two returns of this filing has an accepted receipt. Send the other return first, then amend from its receipt.",
-      ),
-    );
-    return false;
-  }
-  filedLongBoxes = filed;
-  return true;
+  filedLongBoxes = await filedBoxesOfLongPeriod(receipt.longPeriod.filingId);
+  if (filedLongBoxes[0]) return true;
+  refuseAmendment(
+    siteText(
+      "ch.ct.refuse-no-first-receipt",
+      "Return 1 of this filing has no accepted receipt here, so its returns cannot be amended here.",
+    ),
+  );
+  return false;
+}
+
+async function fillFromReceipt({ formRequest }, values = formRequest.values) {
+  // The register says whether the filed accounts were the company's first; the receipt does not.
+  const profile = await window.getCompanyProfile(formRequest.company.companyNumber);
+  const { dateOfCreation, accountsLastPeriodStart } = companyFromProfile(profile);
+  company = { ...formRequest.company, dateOfCreation, accountsLastPeriodStart };
+  element("formCompanyName").textContent = company.companyName;
+  element("formCompanyNumber").textContent = company.companyNumber;
+  fillValues(values);
+  await ensureBundle();
+  refresh();
 }
 
 // The receipt holds the answers the filing was made from. The form refills from them, the amended
@@ -4543,15 +4509,7 @@ async function loadAmendment(receiptName) {
       return;
     }
     if (receipt.longPeriod && !(await loadFiledLongReturns(receipt))) return;
-    // The register says whether the filed accounts were the company's first; the receipt does not.
-    const profile = await window.getCompanyProfile(receipt.formRequest.company.companyNumber);
-    const { dateOfCreation, accountsLastPeriodStart } = companyFromProfile(profile);
-    company = { ...receipt.formRequest.company, dateOfCreation, accountsLastPeriodStart };
-    element("formCompanyName").textContent = company.companyName;
-    element("formCompanyNumber").textContent = company.companyNumber;
-    fillValues(receipt.formRequest.values);
-    await ensureBundle();
-    refresh();
+    await fillFromReceipt(receipt);
     Object.assign(sending, {
       mode: receipt.jointFilingId ? "both" : "hmrc",
       copy: copyOf(receipt.formRequest.values),
@@ -4562,6 +4520,52 @@ async function loadAmendment(receiptName) {
   } catch (error) {
     console.error("Failed to load the filing to amend:", error);
     refuseAmendment(error.message || siteText("ch.ct.amend-load-failed", "Failed to load the filing to amend."));
+  } finally {
+    window.hideLoading();
+  }
+}
+
+// --- Sending return 2 of a long period alone ---------------------------------------------------
+
+function showFirstReturnPanel() {
+  element("firstReturnPanel")?.remove();
+  if (sending.secondAlone) element("returnForm").before(firstReturnPanel(sending.secondAlone, { create }));
+}
+
+function refuseChangedFirstReturn(preview) {
+  if (!sending.secondAlone) return false;
+  const failure = changedFirstReturn(sending.secondAlone, filedLongBoxes[0], preview.returns[0].boxes);
+  if (failure) showSecondReturnFailure(failure, siteText("ch.ct.second-changes-first-title", "These answers change return 1"));
+  return failure !== null;
+}
+
+// The accounts went with return 1, and to Companies House when the filing was a joint one, so only return 2 is left to send.
+async function loadSecondReturn(receiptName, clientId) {
+  window.showLoading();
+  window.hideStatus();
+  try {
+    const read = await readSecondReturn(receiptName, clientId);
+    if (clientId) await loadPracticeClients();
+    if (read.refusal) {
+      showSecondReturnFailure(read.refusal, siteText("ch.ct.second-refused-title", "Return 2 cannot be sent from here"));
+      return;
+    }
+    const { receipt, longPeriod, secondAlone } = read;
+    const saved = readSavedJoint();
+    const ofThisFiling = saved?.sending.longPeriod?.filingId === longPeriod.filingId ? saved : null;
+    if (clientId) chooseClient(clientId);
+    await fillFromReceipt(receipt, ofThisFiling?.values);
+    if (agentClient) applyClientToForm();
+    element("sendToHmrc").checked = true;
+    const lastSend = ofThisFiling?.sending.lastSend ?? null;
+    Object.assign(sending, { mode: "hmrc", jointFilingId: receipt.jointFilingId ?? null, longPeriod, secondAlone, lastSend });
+    filedLongBoxes = [receipt.filed.boxes, null];
+    lockFirstReturn();
+    showFirstReturnPanel();
+    showView("formView");
+  } catch (error) {
+    console.error("Failed to open return 2 of the filing:", error);
+    window.showStatus(error.message || siteText("ch.ct.resume-failed", "Failed to resume the filing."), "error");
   } finally {
     window.hideLoading();
   }
@@ -4614,15 +4618,20 @@ const changeCompany = window.changeCompany.followLink(
   (options) => (answersSaver.flush(), startAgain(options)),
 );
 
-const amendReceiptName = new URLSearchParams(window.location.search).get("amend");
+const openedWith = new URLSearchParams(window.location.search);
+const amendReceiptName = openedWith.get("amend");
+const secondReceiptName = openedWith.get("second");
+const loadOpened = secondReceiptName
+  ? () => loadSecondReturn(secondReceiptName, openedWith.get("clientId"))
+  : amendReceiptName && (() => loadAmendment(amendReceiptName));
 bundleTrip.then(({ keepOnTheWayToBundles, resumeDraft }) => {
   keepOnTheWayToBundles(companyToKeep, () => ({ values: readValues(), workingSheet: state.workingSheet }));
-  if (!amendReceiptName && !readSavedJoint()) resumeDraft(lookUpCompany);
+  if (!loadOpened && !readSavedJoint()) resumeDraft(lookUpCompany);
 });
-if (!amendReceiptName) {
+if (!loadOpened) {
   resumeJoint();
 } else if (window.__submitReady__) {
-  loadAmendment(amendReceiptName);
+  loadOpened();
 } else {
-  document.addEventListener("submit-ready", () => loadAmendment(amendReceiptName), { once: true });
+  document.addEventListener("submit-ready", loadOpened, { once: true });
 }
