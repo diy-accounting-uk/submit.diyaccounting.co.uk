@@ -225,8 +225,8 @@
       "catalogueActivity": "submit-vat",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50831791613,
+      "pipelineVersion": 11,
+      "sourceRun": 51463601603,
       "sourceArtifact": "video-submit-return-simulator",
       "videoFile": "target/videos/video-submit-return-simulator/submit-return.mp4",
       "captionFile": "target/videos/video-submit-return-simulator/submit-return.vtt",
@@ -664,7 +664,7 @@
       "sections": {
         "vatBoxes": 77
       },
-      "videoId": "KV7VBPcqkMo"
+      "videoId": "4uy7TRmWahQ"
     },
     {
       "id": "view-return",
@@ -5695,11 +5695,11 @@
       "id": "mcp-docker",
       "group": "account",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 39094040061,
-      "sourceArtifact": "video-mcp-docker-",
-      "videoFile": "target/videos/video-mcp-docker-/mcp-docker.mp4",
-      "captionFile": "target/videos/video-mcp-docker-/mcp-docker.vtt",
+      "pipelineVersion": 11,
+      "sourceRun": 51455246390,
+      "sourceArtifact": "video-mcp-docker-ci",
+      "videoFile": "target/videos/video-mcp-docker-ci/mcp-docker.mp4",
+      "captionFile": "target/videos/video-mcp-docker-ci/mcp-docker.vtt",
       "title": "MCP server for UK tax filing: the submission MCP in Docker, inspected | DIY Accounting Submit",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/mcp-docker\n\nThe DIY Accounting Submit MCP server also runs as a Docker image, with a folder of DIYA-GL books mounted into it. This video shows a developer tool, MCP Inspector, connecting to the container, opening an example book and working out its VAT return boxes. It is a real recording. Try DIY Accounting Submit at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
       "landingPath": "/mcp.html",
@@ -5731,7 +5731,7 @@
       },
       "tags": ["DIY Accounting", "MCP server", "Docker", "Model Context Protocol", "AI tax filing"],
       "categoryId": "27",
-      "videoId": "8dfs9PfeJQs",
+      "videoId": "HFU_yXaeBtE",
       "walkthrough": [
         {
           "scene": "connect",
@@ -6576,11 +6576,11 @@
       "id": "mcp-cli",
       "group": "account",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 39093643392,
-      "sourceArtifact": "video-mcp-cli-",
-      "videoFile": "target/videos/video-mcp-cli-/mcp-cli.mp4",
-      "captionFile": "target/videos/video-mcp-cli-/mcp-cli.vtt",
+      "pipelineVersion": 11,
+      "sourceRun": 51455241549,
+      "sourceArtifact": "video-mcp-cli-ci",
+      "videoFile": "target/videos/video-mcp-cli-ci/mcp-cli.mp4",
+      "captionFile": "target/videos/video-mcp-cli-ci/mcp-cli.vtt",
       "title": "MCP server for UK tax filing: the submission MCP from npm, inspected | DIY Accounting Submit",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/mcp-cli\n\nThe DIY Accounting Submit MCP server runs from npm with one command. This video shows a developer tool, MCP Inspector, connecting to it, opening an example book and working out its VAT return boxes. It is a real recording. Try DIY Accounting Submit at https://submit.diyaccounting.co.uk/?utm_source=youtube&utm_medium=video.",
       "landingPath": "/mcp.html",
@@ -6612,7 +6612,7 @@
       },
       "tags": ["DIY Accounting", "MCP server", "npm", "Model Context Protocol", "AI tax filing"],
       "categoryId": "27",
-      "videoId": "laUarnsdkNw",
+      "videoId": "W2dT9SFBx6U",
       "walkthrough": [
         {
           "scene": "connect",
@@ -8043,8 +8043,8 @@
       "id": "vat-from-books",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50714538448,
+      "pipelineVersion": 11,
+      "sourceRun": 51463843593,
       "sourceArtifact": "video-vat-from-books-ci",
       "videoFile": "target/videos/video-vat-from-books-ci/vat-from-books.mp4",
       "captionFile": "target/videos/video-vat-from-books-ci/vat-from-books.vtt",
@@ -8343,7 +8343,7 @@
       "sections": {
         "vatBoxes": 44
       },
-      "videoId": "eManICcGCfA"
+      "videoId": "GJXkgDAiTAk"
     },
     {
       "id": "vat-hmrc-assist",
@@ -8351,7 +8351,7 @@
       "group": "vat",
       "publish": true,
       "pipelineVersion": 11,
-      "sourceRun": null,
+      "sourceRun": 51463606763,
       "sourceArtifact": "video-vat-hmrc-assist-simulator",
       "videoFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.mp4",
       "captionFile": "target/videos/video-vat-hmrc-assist-simulator/vat-hmrc-assist.vtt",
@@ -8670,7 +8670,7 @@
       "sections": {
         "vatBoxes": 33
       },
-      "videoId": "eRBa7InYP6U"
+      "videoId": "FZ1t_59ydxw"
     },
     {
       "id": "itsa-quarterly-from-books",
@@ -9365,10 +9365,10 @@
       "id": "accounting-diya-gl-profit",
       "group": "accounting",
       "publish": true,
-      "sourceRun": 46391209349,
-      "sourceArtifact": "video-accounting-diya-gl-profit-",
-      "videoFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/vid-resolution/target/videos/video-accounting-diya-gl-profit-/accounting-diya-gl-profit.mp4",
-      "captionFile": "/Users/antony/projects/diy-accounting-limited/submit.diyaccounting.co.uk/.claude/worktrees/vid-resolution/target/videos/video-accounting-diya-gl-profit-/accounting-diya-gl-profit.vtt",
+      "sourceRun": 51465384785,
+      "sourceArtifact": "video-accounting-diya-gl-profit-ci",
+      "videoFile": "target/videos/video-accounting-diya-gl-profit-ci/accounting-diya-gl-profit.mp4",
+      "captionFile": "target/videos/video-accounting-diya-gl-profit-ci/accounting-diya-gl-profit.vtt",
       "title": "Record sales and purchases and see your profit, DIYA-GL bookkeeping | DIY Accounting",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/accounting-diya-gl-profit\n\nThe first video in a how-to series on doing your own accounts. A sole trader opens the example book in diya-gl, DIY Accounting's free bookkeeping tool that runs in your browser. They enter three sales and two purchases over April and May, each with a date, a description and an amount. The book adds up as they go, and the year total and the profit and loss account both show £265,988 of profit. It's a real recording of the live tool, not a mockup or a design draft. Try it yourself at https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video.",
       "landingPath": "/accounting/bst.html",
@@ -9400,8 +9400,8 @@
       },
       "tags": ["DIY Accounting", "bookkeeping", "DIYA-GL", "profit and loss", "sole trader"],
       "categoryId": "27",
-      "videoId": "Y9-trm-x0bo",
-      "pipelineVersion": 10,
+      "videoId": "1cGaOT-Xwwk",
+      "pipelineVersion": 11,
       "walkthrough": [
         {
           "scene": "open-book",
@@ -12095,8 +12095,8 @@
       "catalogueActivity": "submit-vat",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50837048213,
+      "pipelineVersion": 11,
+      "sourceRun": 51465773440,
       "sourceArtifact": "video-short-submit-return-simulator",
       "videoFile": "target/videos/video-short-submit-return-simulator/short-submit-return.mp4",
       "captionFile": "target/videos/video-short-submit-return-simulator/short-submit-return.vtt",
@@ -12330,7 +12330,7 @@
       "sections": {
         "vatBoxes": 35
       },
-      "videoId": "41GgVsFkugA"
+      "videoId": "ZLhE8MASnJA"
     },
     {
       "id": "short-file-micro-entity-accounts",
@@ -12755,11 +12755,11 @@
       "id": "short-diya-gl-books",
       "group": "accounting",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50849448696,
-      "sourceArtifact": "video-short-diya-gl-books-prod",
-      "videoFile": "target/videos/video-short-diya-gl-books-prod/short-diya-gl-books.mp4",
-      "captionFile": "target/videos/video-short-diya-gl-books-prod/short-diya-gl-books.vtt",
+      "pipelineVersion": 11,
+      "sourceRun": 51470655828,
+      "sourceArtifact": "video-short-diya-gl-books-ci",
+      "videoFile": "target/videos/video-short-diya-gl-books-ci/short-diya-gl-books.mp4",
+      "captionFile": "target/videos/video-short-diya-gl-books-ci/short-diya-gl-books.vtt",
       "title": "Start a DIYA-GL book, add a sale and a purchase, see your profit | DIY Accounting",
       "description": "Do this now: https://submit.diyaccounting.co.uk/go/short-diya-gl-books\n\nA sole trader starts a new Basic Sole Trader book in diya-gl, DIY Accounting's free bookkeeping tool that runs in your browser. They enter one sale and one purchase, and read the profit from the month and the profit and loss account, in under two minutes. It is a real recording of the live tool, not a mockup or a design draft. Try it yourself at https://submit.diyaccounting.co.uk/accounting/bst.html?utm_source=youtube&utm_medium=video.",
       "landingPath": "/accounting/bst.html",
@@ -12833,7 +12833,7 @@
           "instruction": "Read Net profit at the foot of the profit and loss account."
         }
       ],
-      "videoId": "IdoDfPQLFUM",
+      "videoId": "I7Lzqa8FS70",
       "awaitingRecording": true
     },
     {
@@ -13483,8 +13483,8 @@
       "id": "vat-from-excel-self-employed",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50707722755,
+      "pipelineVersion": 11,
+      "sourceRun": 51467546064,
       "sourceArtifact": "video-vat-from-excel-self-employed-simulator",
       "videoFile": "target/videos/video-vat-from-excel-self-employed-simulator/vat-from-excel-self-employed.mp4",
       "captionFile": "target/videos/video-vat-from-excel-self-employed-simulator/vat-from-excel-self-employed.vtt",
@@ -13944,14 +13944,14 @@
       "sections": {
         "vatBoxes": 189
       },
-      "videoId": "7UVVMSwuTyE"
+      "videoId": "TsO-EU3nIMk"
     },
     {
       "id": "vat-from-excel-company",
       "group": "vat",
       "publish": true,
-      "pipelineVersion": 10,
-      "sourceRun": 50707725659,
+      "pipelineVersion": 11,
+      "sourceRun": 51468375959,
       "sourceArtifact": "video-vat-from-excel-company-simulator",
       "videoFile": "target/videos/video-vat-from-excel-company-simulator/vat-from-excel-company.mp4",
       "captionFile": "target/videos/video-vat-from-excel-company-simulator/vat-from-excel-company.vtt",
@@ -14422,7 +14422,7 @@
       "sections": {
         "vatBoxes": 188
       },
-      "videoId": "JP2YiRIN0p4"
+      "videoId": "_9gSnw3F9KY"
     },
     {
       "id": "itsa-quarterly-from-excel-sole-trader",
