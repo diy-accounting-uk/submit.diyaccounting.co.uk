@@ -44,6 +44,11 @@
 // waiting. Once a run's only remaining job is that queued call, it can't race whatever this run
 // is about to do either - it hasn't started, and can't until the group lets it - so waiting for
 // it serves no purpose and only risks this deadlock.
+//
+// 'older' mode leaves out an older video-capture.yml run that records the simulator or prod, because it
+// uses no ci set and can take longer than the ceiling. The API gives no inputs for a run, and "(auto)" as
+// the input would not say; the name of the run's own capture job gives the environment it resolved. A run
+// whose capture job is not listed yet still counts, so the wait asks again at the next poll.
 
 const DEFAULT_WORKFLOWS = ["deploy.yml", "destroy-ci.yml", "video-capture.yml"];
 const UNFINISHED = new Set(["in_progress", "queued", "pending", "waiting", "requested"]);
@@ -68,6 +73,17 @@ export function isDestroyCiCallerJobName(name) {
 export function blockedOnlyByDestroyCiCallerJobs(jobs) {
   const unfinishedJobs = (jobs || []).filter((job) => UNFINISHED.has(job.status));
   return unfinishedJobs.length > 0 && unfinishedJobs.every((job) => isDestroyCiCallerJobName(job.name));
+}
+
+const VIDEO_CAPTURE_PATH = ".github/workflows/video-capture.yml";
+// video-capture.yml names both of its recording jobs 'capture <script>-<environment>'.
+const CAPTURE_JOB_NAME = /^capture .+-(ci|prod|simulator)$/;
+
+// True when a run is a recording that its capture job's name places on the simulator or prod.
+export function recordsOutsideCi(run, jobs) {
+  if (run.path !== VIDEO_CAPTURE_PATH) return false;
+  const environments = (jobs || []).map((job) => CAPTURE_JOB_NAME.exec(job.name || "")?.[1]).filter(Boolean);
+  return environments.length > 0 && !environments.includes("ci");
 }
 
 const token = process.env.GH_TOKEN;
@@ -142,6 +158,7 @@ export async function olderUnfinishedRuns(runs, currentCreatedAt, currentId) {
   for (const run of candidates) {
     const jobs = await fetchJobs(run.id);
     if (blockedOnlyByDestroyCiCallerJobs(jobs)) continue;
+    if (recordsOutsideCi(run, jobs)) continue;
     stillBlocking.push(`${run.name}#${run.id} (${run.head_branch}, created ${run.created_at})`);
   }
   return stillBlocking;

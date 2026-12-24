@@ -3,6 +3,8 @@
 
 // app/unit-tests/actions/waitForCiDeploys.test.js
 
+import { readFileSync } from "node:fs";
+import { load } from "js-yaml";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 
 // wait-for-ci-deploys.mjs reads these from process.env once, at import time.
@@ -109,6 +111,47 @@ describe("olderUnfinishedRuns", () => {
     const runs = [run({ id: 2 })];
     const result = await olderUnfinishedRuns(runs, currentCreatedAt, currentId);
     expect(result).toEqual(["deploy.yml#2 (claude/example, created 2026-09-27T06:53:00Z)"]);
+  });
+
+  describe("an older recording", () => {
+    const recording = (overrides) => run({ id: 5, name: "video-capture", path: ".github/workflows/video-capture.yml", ...overrides });
+    const waitsFor = async (olderRun, jobs) => {
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ jobs }) });
+      return (await olderUnfinishedRuns([olderRun], currentCreatedAt, currentId)).length === 1;
+    };
+    const params = { name: "params", status: "completed" };
+
+    test.each([
+      ["ci", true],
+      ["simulator", false],
+      ["prod", false],
+    ])("on %s holds the wait: %s", async (environment, expected) => {
+      const capture = { name: `capture itsa-year-part-${environment}`, status: "in_progress" };
+      expect(await waitsFor(recording(), [params, capture])).toBe(expected);
+    });
+
+    test("still holds the wait before its capture job is listed, or while that job's name is not resolved", async () => {
+      expect(await waitsFor(recording(), [{ name: "params", status: "in_progress" }])).toBe(true);
+      const unresolved = {
+        name: "capture ${{ needs.params.outputs.script }}-${{ needs.params.outputs.environment-name }}",
+        status: "queued",
+      };
+      expect(await waitsFor(recording(), [params, unresolved])).toBe(true);
+    });
+
+    test("is known by its workflow, so another workflow's job of the same name still holds the wait", async () => {
+      const jobs = [{ name: "capture tour-simulator", status: "in_progress" }];
+      expect(await waitsFor(recording({ path: ".github/workflows/deploy.yml" }), jobs)).toBe(true);
+    });
+
+    test("carries its environment at the end of every capture job's name in video-capture.yml", () => {
+      const { jobs } = load(readFileSync(".github/workflows/video-capture.yml", "utf8"));
+      const captures = Object.entries(jobs).filter(([id]) => id.startsWith("capture"));
+      expect(captures.map(([id]) => id)).toEqual(["capture", "capture-docker"]);
+      for (const [id, { name }] of captures) {
+        expect(name, id).toMatch(/^capture \$\{\{ [^}]*outputs\.script \}\}-\$\{\{ [^}]*needs\.params\.outputs\.environment-name \}\}$/);
+      }
+    });
   });
 
   test("excludes main, self and newer runs without fetching their jobs", async () => {
