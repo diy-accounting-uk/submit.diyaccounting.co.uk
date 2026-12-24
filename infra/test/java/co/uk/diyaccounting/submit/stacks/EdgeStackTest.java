@@ -1043,7 +1043,7 @@ class EdgeStackTest {
     }
 
     @Test
-    void mcpToolCallsWithNoAuthorizationHeaderAreBlockedPastThreeHundredInFiveMinutesPerAddress() {
+    void mcpToolCallsWithNoAuthorizationHeaderHoweverEscapedAreBlockedPastThreeHundredInFiveMinutesPerAddress() {
         Template template = Template.fromStack(synthEdgeStack());
         Map<String, Object> mcpEndpointOnly = Map.of(
                 "ByteMatchStatement",
@@ -1075,7 +1075,9 @@ class EdgeStackTest {
                         "PositionalConstraint",
                         "CONTAINS",
                         "SearchString",
-                        "\"tools/call\"")));
+                        "\"tools/call\"",
+                        "TextTransformations",
+                        List.of(Map.of("Priority", 0, "Type", "JS_DECODE_EXT")))));
         Map<String, Object> rateStatement = Map.of(
                 "Limit",
                 300,

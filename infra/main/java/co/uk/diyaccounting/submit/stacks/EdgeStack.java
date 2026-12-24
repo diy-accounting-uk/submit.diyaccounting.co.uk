@@ -1500,7 +1500,7 @@ public class EdgeStack extends Stack {
                                                 .name("AWSManagedRulesCommonRuleSet")
                                                 .vendorName("AWS")
                                                 // SizeRestrictions_BODY counts instead of blocking, because it
-                                                // blocks any body CloudFront cannot fully inspect - 8KB - and a
+                                                // blocks any body over 8KB, and a
                                                 // DIYA-GL book write carries a zip up to DIYA_GL_MAX_BYTES (2MB).
                                                 // Every other route keeps the same 8KB block through
                                                 // OversizedBodyOutsideBookWrite below; a book write's real size
@@ -1600,14 +1600,14 @@ public class EdgeStack extends Stack {
                                 .build(),
                         // Replaces SizeRestrictions_BODY everywhere except a DIYA-GL book write, a large
                         // form and a hosted MCP call.
-                        // oversizeHandling MATCH means "the body is larger than CloudFront let WAF
-                        // see", which is the same 8KB the managed rule enforced, so no other route
-                        // loses that protection. A PUT under /api/v1/diya-gl/* or its permanent
+                        // The size is the same 8KB the managed rule enforced, so no other route loses that
+                        // protection. oversizeHandling MATCH blocks a body past the first 16KB, which is all
+                        // that CloudFront lets WAF see. A PUT under /api/v1/diya-gl/* or its permanent
                         // second path /api/v1/books/* is the one request shape that legitimately
                         // carries megabytes, and it is authenticated by the books JWT authoriser
                         // before diyaGlPut.js checks the decoded size against DIYA_GL_MAX_BYTES.
                         // The forms that LargeFormRoutes names carry lists, notes or a letter past 8KB. The managed
-                        // rules still inspect the first 8KB of each.
+                        // rules still inspect the first 16KB of each.
                         // A POST to /mcp is a JSON-RPC message, and a tool call that attaches a
                         // person's records (book.toml with lines.jsonl, or a file in base64) carries
                         // them in its body, past 8KB for any real book. mcpHttp.js refuses a body over

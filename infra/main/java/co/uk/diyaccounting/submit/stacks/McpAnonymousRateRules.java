@@ -86,9 +86,11 @@ final class McpAnonymousRateRules {
     }
 
     /**
-     * Matches a body that names the JSON-RPC method tools/call. WAF sees the first 16 KB of a body
-     * here. A longer one matches whatever it holds, so padding before the method hides no call: no
-     * anonymous message to the MCP endpoint is near that size.
+     * Matches a body that names the JSON-RPC method tools/call. JSON also lets a client write it as
+     * tools\/call or with unicode escapes, so WAF decodes the body first. JS_DECODE_EXT is the
+     * decoder that AWS documents for both forms; JS_DECODE names only the unicode one. WAF sees the
+     * first 16 KB of a body here. A longer one matches whatever it holds, so padding before the
+     * method hides no call: no anonymous message to the MCP endpoint is near that size.
      */
     private static CfnWebACL.StatementProperty toolCallBodyStatement() {
         return CfnWebACL.StatementProperty.builder()
@@ -102,7 +104,7 @@ final class McpAnonymousRateRules {
                         .searchString("\"tools/call\"")
                         .textTransformations(List.of(CfnWebACL.TextTransformationProperty.builder()
                                 .priority(0)
-                                .type("NONE")
+                                .type("JS_DECODE_EXT")
                                 .build()))
                         .build())
                 .build();
