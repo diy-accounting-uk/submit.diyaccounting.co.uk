@@ -25,6 +25,9 @@
 # the change without a local `git commit`. Prints `commit-oid=<oid>` and `commit-url=<url>` on
 # their own lines; a caller inside a GitHub Actions step redirects that into $GITHUB_OUTPUT.
 #
+# When GitHub refuses a call, stderr gets one line and the script ends with 1:
+#   github-api-commit: call=<read-branch|create-branch|createCommitOnBranch> http-status=<NNN|none> type=<type|none>
+#
 # --dry-run builds and prints the GraphQL request body without creating the ref, calling the
 # API, or touching the local branch - for proving the payload shape offline.
 
@@ -111,7 +114,7 @@ while IFS= read -r -d '' STATUS && IFS= read -r -d '' PATH_NAME; do
       jq -n --arg path "$PATH_NAME" '{path: $path}' >> "$WORK_DIR/deletions.jsonl"
       ;;
     *)
-      echo "unhandled git diff status '$STATUS' for $PATH_NAME" >&2
+      echo "unhandled git diff status '$STATUS'" >&2
       exit 1
       ;;
   esac
@@ -153,25 +156,50 @@ if [ "$DRY_RUN" = true ]; then
   exit 0
 fi
 
-# A new branch is created at base-sha so createCommitOnBranch has something to commit onto. A
-# rerun, or a caller that commits to a branch the remote holds, finds the ref already there,
-# which is not an error - the mutation below still applies as long as expectedHeadOid matches.
-if ! gh api "repos/${REPO}/git/refs" -f ref="refs/heads/${BRANCH}" -f sha="${BASE_SHA}" >/dev/null 2>"$WORK_DIR/ref-create.log"; then
-  if ! grep -q "Reference already exists" "$WORK_DIR/ref-create.log"; then
-    cat "$WORK_DIR/ref-create.log" >&2
-    exit 1
-  fi
-fi
+# Calls the GitHub API and keeps the answer, its status line first, in the file that the second
+# argument names. gh's own error text goes nowhere, because it can quote a path or a rule.
+call_api() {
+  local ANSWER="$1"
+  shift
+  gh api --include "$@" >"$ANSWER" 2>/dev/null
+}
 
-RESPONSE=$(gh api graphql --input "$WORK_DIR/body.json")
+http_status() {
+  local STATUS
+  STATUS=$(sed -n '1s/^HTTP\/[0-9.]* \([0-9][0-9][0-9]\).*/\1/p' "$1")
+  echo "${STATUS:-none}"
+}
 
-if echo "$RESPONSE" | jq -e '.errors' >/dev/null 2>&1; then
-  echo "$RESPONSE" | jq '.errors' >&2
+answer_body() {
+  tr -d '\r' <"$1" | sed '1,/^$/d'
+}
+
+# The one line that a caller may print from a refused commit: the call, its HTTP status and the
+# error's type. GitHub's message is left out.
+stop_on_refusal() {
+  local CALL="$1" ANSWER="$2" TYPE
+  TYPE=$(answer_body "$ANSWER" | jq -r '[.errors[]? | objects | .type // .code // empty | strings][0] // empty' 2>/dev/null |
+    tr -cd 'A-Za-z_-') || true
+  echo "github-api-commit: call=${CALL} http-status=$(http_status "$ANSWER") type=${TYPE:-none}" >&2
   exit 1
+}
+
+# createCommitOnBranch needs a branch to commit onto, so a missing one is created at base-sha. The
+# branch is read first: a repository's rules can refuse the creation of a branch that it holds.
+if ! call_api "$WORK_DIR/read-branch.txt" "repos/${REPO}/git/ref/heads/${BRANCH}"; then
+  if [ "$(http_status "$WORK_DIR/read-branch.txt")" != 404 ]; then
+    stop_on_refusal read-branch "$WORK_DIR/read-branch.txt"
+  fi
+  call_api "$WORK_DIR/create-branch.txt" "repos/${REPO}/git/refs" -f ref="refs/heads/${BRANCH}" -f sha="${BASE_SHA}" ||
+    stop_on_refusal create-branch "$WORK_DIR/create-branch.txt"
 fi
 
-COMMIT_OID=$(echo "$RESPONSE" | jq -r '.data.createCommitOnBranch.commit.oid')
-COMMIT_URL=$(echo "$RESPONSE" | jq -r '.data.createCommitOnBranch.commit.url')
+call_api "$WORK_DIR/commit.txt" graphql --input "$WORK_DIR/body.json" ||
+  stop_on_refusal createCommitOnBranch "$WORK_DIR/commit.txt"
+
+COMMIT_OID=$(answer_body "$WORK_DIR/commit.txt" | jq -er '.data.createCommitOnBranch.commit.oid') ||
+  stop_on_refusal createCommitOnBranch "$WORK_DIR/commit.txt"
+COMMIT_URL=$(answer_body "$WORK_DIR/commit.txt" | jq -r '.data.createCommitOnBranch.commit.url')
 
 # Advance the local branch to the commit the API just made, so a caller's later `git diff
 # main HEAD` (or any other local read) sees it without ever running `git commit`. The caller is
