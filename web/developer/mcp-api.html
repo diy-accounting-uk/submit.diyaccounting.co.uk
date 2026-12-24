@@ -394,7 +394,7 @@
           <tbody>
             <tr><td><code>periodEnd</code></td><td>string</td><td>yes</td><td>The obligation's period end, YYYY-MM-DD; must be a month end the book's VAT interface carries</td></tr>
             <tr><td><code>periodStart</code></td><td>string</td><td>no</td><td>The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd</td></tr>
-            <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key, echoed back for the submit call</td></tr>
+            <tr><td><code>periodKey</code></td><td>string</td><td>no</td><td>The obligation's period key, echoed back in the answer</td></tr>
           </tbody>
         </table>
         <details>
@@ -411,7 +411,7 @@
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;periodKey&quot;: {
-      &quot;description&quot;: &quot;The obligation's period key, echoed back for the submit call&quot;,
+      &quot;description&quot;: &quot;The obligation's period key, echoed back in the answer&quot;,
       &quot;type&quot;: &quot;string&quot;
     }
   },
@@ -573,7 +573,7 @@
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
-            <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The receipt file name, including .json (submit_vat_return answers receiptId without the suffix)</td></tr>
+            <tr><td><code>name</code></td><td>string</td><td>yes</td><td>The receipt file name, including .json, which list_vat_receipts gives</td></tr>
             <tr><td><code>clientId</code></td><td>string</td><td>no</td><td>A practice client's id, to check the receipt belongs to that client</td></tr>
           </tbody>
         </table>
@@ -584,7 +584,7 @@
   &quot;properties&quot;: {
     &quot;name&quot;: {
       &quot;type&quot;: &quot;string&quot;,
-      &quot;description&quot;: &quot;The receipt file name, including .json (submit_vat_return answers receiptId without the suffix)&quot;
+      &quot;description&quot;: &quot;The receipt file name, including .json, which list_vat_receipts gives&quot;
     },
     &quot;clientId&quot;: {
       &quot;description&quot;: &quot;A practice client's id, to check the receipt belongs to that client&quot;,
@@ -895,7 +895,7 @@
       </details>
       <details class="tool" id="tool-list_accounts_receipts">
         <summary><code>list_accounts_receipts</code> <span class="tag">hosted, production</span></summary>
-        <p>Lists the accounts filings of the signed-in account, newest first. Each accepted filing gives the receipt name that revision.revisesReceipt takes, the company number, the period, the type of accounts, whether it is itself revised accounts, whether it went with a Company Tax Return, and revisable. A rejected filing gives its submission number and Companies House's reasons. A receipt that cannot be read gives problem with the reason. It lists the newest 25 filings and answers more true when there are older ones. clientId narrows the list to one of a practice's clients. Use this when the person asks which accounts they have filed, whether Companies House accepted or rejected them, or before revising accounts already filed. It does not file, change or revise anything.</p>
+        <p>Lists the accounts filings of the signed-in account, newest first. Each accepted filing gives the receipt name (a tool that files revised accounts takes it as revision.revisesReceipt), the company number, the period, the type of accounts, whether it is itself revised accounts, whether it went with a Company Tax Return, and revisable. A rejected filing gives its submission number and Companies House's reasons. A receipt that cannot be read gives problem with the reason. It lists the newest 25 filings and answers more true when there are older ones. clientId narrows the list to one of a practice's clients. Use this when the person asks which accounts they have filed, whether Companies House accepted or rejected them, or before revising accounts already filed. It does not file, change or revise anything.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
@@ -1295,13 +1295,13 @@
       </details>
       <details class="tool" id="tool-new_book_from_companies_house">
         <summary><code>new_book_from_companies_house</code> <span class="tag">hosted, production</span></summary>
-        <p>Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package to a path. Use this when the person starts a company's records for its next year. It does not file anything and does not save the DIYA-GL book in the person's account.</p>
+        <p>Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. Where the connector lists request_companies_house_codes, the codesEntryId it answers (kind confirmation-statement-data) also writes in the statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package to a path. Use this when the person starts a company's records for its next year. It does not file anything and does not save the DIYA-GL book in the person's account.</p>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Meaning</th></tr></thead>
           <tbody>
             <tr><td><code>companyNumber</code></td><td>string</td><td>yes</td><td>The company number, 8 characters, such as 00006400 or SC123456</td></tr>
             <tr><td><code>periodEnd</code></td><td>string</td><td>no</td><td>The year end chosen, YYYY-MM-DD, on or after the register's next period end</td></tr>
-            <tr><td><code>codesEntryId</code></td><td>string</td><td>no</td><td>An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders</td></tr>
+            <tr><td><code>codesEntryId</code></td><td>string</td><td>no</td><td>An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders</td></tr>
             <tr><td><code>madeUpDate</code></td><td>string</td><td>no</td><td>The date the shareholdings are read as at, YYYY-MM-DD; today by default</td></tr>
           </tbody>
         </table>
@@ -1319,7 +1319,7 @@
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;codesEntryId&quot;: {
-      &quot;description&quot;: &quot;An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders&quot;,
+      &quot;description&quot;: &quot;An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders&quot;,
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;madeUpDate&quot;: {

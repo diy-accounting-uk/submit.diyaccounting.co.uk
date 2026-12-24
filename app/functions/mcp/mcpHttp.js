@@ -47,7 +47,7 @@ import { getSourceConsent } from "../../data/dynamoDbSourceConsentRepository.js"
 import { handleMcpRequest } from "../../../mcp/lib/http.js";
 import { ANONYMOUS_TOOL_NAMES, OAUTH_SCOPES, hostedInstructions, hostedToolNames } from "../../../mcp/lib/hosted-tools.js";
 import { clientKindOf, clientNameForLog } from "../../../mcp/lib/client-kind.js";
-import { createSession, restoreCloudBook } from "../../../mcp/lib/book-tools.js";
+import { createSession, holdsNewerVersion, markNewerVersionRead, restoreCloudBook } from "../../../mcp/lib/book-tools.js";
 import { MCP_VENDOR_VERSION } from "../../../mcp/lib/client-headers.js";
 
 const logger = createLogger({ source: "app/functions/mcp/mcpHttp.js" });
@@ -258,7 +258,19 @@ function pointerKey(hashedSub, pointer) {
 
 function samePointer(a, b) {
   if (!a || !b) return a === b;
-  return a.bookId === b.bookId && (a.clientId ?? null) === (b.clientId ?? null) && a.etag === b.etag;
+  return (
+    a.bookId === b.bookId &&
+    (a.clientId ?? null) === (b.clientId ?? null) &&
+    a.etag === b.etag &&
+    Boolean(a.newerVersionRead) === Boolean(b.newerVersionRead)
+  );
+}
+
+// What a session stores of its open book: which version it holds, and whether the person has still to be told
+// that it is newer than the one they opened.
+function pointerOf(session) {
+  if (!session.cloud) return null;
+  return holdsNewerVersion(session) ? { ...session.cloud, newerVersionRead: true } : session.cloud;
 }
 
 function rememberBook(key, session) {
@@ -280,10 +292,12 @@ async function loadStoredBook(session, hashedSub, pointer) {
   const cached = restoredBooks.get(key);
   if (cached) {
     Object.assign(session, cached);
-    return;
+  } else {
+    await restoreCloudBook(session, pointer);
+    rememberBook(key, session);
   }
-  await restoreCloudBook(session, pointer);
-  rememberBook(key, session);
+  // The account answers its latest version only, which is newer than the pointer's after a save elsewhere.
+  if (pointer.newerVersionRead || session.cloud.etag !== pointer.etag) markNewerVersionRead(session);
 }
 
 // A client that does not send back the Mcp-Session-Id starts a new session on every call, so a
@@ -425,12 +439,13 @@ export async function ingestHandler(event) {
   });
   const result = await mapResponse(response, extraHeaders);
 
-  if (stored && session.cloud && !samePointer(session.cloud, stored.cloud)) {
-    rememberBook(pointerKey(hashedSub, session.cloud), session);
-    await updateMcpSessionCloud(stored.sessionId, session.cloud);
+  const pointer = pointerOf(session);
+  if (stored && pointer && !samePointer(pointer, stored.cloud)) {
+    rememberBook(pointerKey(hashedSub, pointer), session);
+    await updateMcpSessionCloud(stored.sessionId, pointer);
   }
-  if (session.cloud && !samePointer(session.cloud, startingPointer)) {
-    await putMcpUserBook(hashedSub, session.cloud);
+  if (pointer && !samePointer(pointer, startingPointer)) {
+    await putMcpUserBook(hashedSub, pointer);
   }
   if (stored && (session.hmrcGrant?.grantId ?? null) !== (stored.hmrcGrant?.grantId ?? null)) {
     await updateMcpSessionHmrcGrant(stored.sessionId, session.hmrcGrant);

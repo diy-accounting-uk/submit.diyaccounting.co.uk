@@ -245,9 +245,9 @@ export const HOSTED_ACCOUNTS_OVERRIDES = {
     description:
       "Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, " +
       "its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when " +
-      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a " +
-      "codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the " +
-      "statement of capital and the shareholders by name. Answers its period, the opening balance sheet, the " +
+      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. Where the " +
+      "connector lists request_companies_house_codes, the codesEntryId it answers (kind confirmation-statement-data) also " +
+      "writes in the statement of capital and the shareholders by name. Answers its period, the opening balance sheet, the " +
       "differences between the register and the DIYA-GL book, and a link that opens it in the DIYA-GL app, where the " +
       "person saves it or downloads it as a spreadsheet package. Use this when the person starts a company's records " +
       "for its next year. It does not file anything and does not save the DIYA-GL book in the person's account.",
@@ -258,7 +258,7 @@ export const HOSTED_ACCOUNTS_OVERRIDES = {
         .string()
         .optional()
         .describe(
-          "An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders",
+          "An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders",
         ),
       madeUpDate: z.string().optional().describe("The date the shareholdings are read as at, YYYY-MM-DD; today by default"),
     },

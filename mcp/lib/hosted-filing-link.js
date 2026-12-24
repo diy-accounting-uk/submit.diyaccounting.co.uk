@@ -21,7 +21,7 @@ import { writeBookJson } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-i
 import { productOf } from "@diy-accounting-uk/diya-gl/dist/app/lib/product-workbook.js";
 
 import { diyaGlBaseUrl } from "./accounts-tools.js";
-import { newCloudBookId, restoreCloudBook } from "./book-tools.js";
+import { markNewerVersionRead, newCloudBookId, restoreCloudBook, takeNewerVersionNotice } from "./book-tools.js";
 import { instructionFor, prepareVatReturn } from "./handoff-tools.js";
 
 const FILING_VIEW = "file-vat";
@@ -37,7 +37,6 @@ export const BOOK_TOO_LARGE_META = "diyaccounting/bookTooLarge";
 const SAVED_BOOK_SENTENCE =
   "Open this link to see the nine boxes and the lines behind them, then press File with DIY Accounting Submit. " +
   "The link works for 15 minutes; ask again for a new one. Nothing has been filed.";
-const NEWER_BOOK_SENTENCE = "The DIYA-GL book changed in your account since it was opened. These figures are from the version saved now.";
 const LINES_FROM_A_FILE_SENTENCE =
   "To see the lines, open your own file on diya-gl.co.uk, or a zip of the records' book.toml and lines.jsonl. " +
   "Nothing is saved, and nothing has been filed.";
@@ -64,18 +63,17 @@ function filingViewAddress(page, session, { periodEnd, query = {}, fragment }) {
 
 // The sealed link and the session's book, both of the version the account holds now.
 async function linkToStoredVersion(session, openBookLink) {
-  let reread = false;
   for (let attempt = 1; attempt <= STORED_VERSION_ATTEMPTS; attempt++) {
     const sealed = await openBookLink(session);
-    if (sealed.etag === session.cloud.etag) return { sealed, reread };
+    if (sealed.etag === session.cloud.etag) return sealed;
     await restoreCloudBook(session, session.cloud);
-    reread = true;
+    markNewerVersionRead(session);
   }
   throw new Error("The DIYA-GL book is being changed in your account. Ask for the VAT return again when the change is saved.");
 }
 
 async function linkSavedBook(session, params, openBookLink) {
-  const { sealed, reread } = await linkToStoredVersion(session, openBookLink);
+  const sealed = await linkToStoredVersion(session, openBookLink);
   const prepared = await prepareVatReturn(session, params);
   const page = new URL(sealed.openUrl);
   const link = filingViewAddress(page.origin + page.pathname, session, {
@@ -83,7 +81,7 @@ async function linkSavedBook(session, params, openBookLink) {
     query: { book: sealed.url },
     fragment: { bookId: session.cloud.bookId, box5: box5Of(prepared.figures) },
   });
-  const sentence = reread ? `${NEWER_BOOK_SENTENCE} ${SAVED_BOOK_SENTENCE}` : SAVED_BOOK_SENTENCE;
+  const sentence = [takeNewerVersionNotice(session), SAVED_BOOK_SENTENCE].filter(Boolean).join(" ");
   return {
     ...prepared,
     link,

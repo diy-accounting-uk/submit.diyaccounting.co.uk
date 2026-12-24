@@ -358,7 +358,7 @@ describe("the hosted tool set", () => {
     it("the initialize result says how a return is filed and what to show from a derived return", async () => {
       const { result } = await initialize(hostedInstructions("prod"));
 
-      expect(result.instructions).toContain("after a form link, say that nothing has been filed");
+      expect(result.instructions).toContain("after a link to file, say that nothing has been filed");
       expect(result.instructions).toMatch(/After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4/);
     });
 

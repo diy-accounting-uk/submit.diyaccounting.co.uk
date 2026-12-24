@@ -9,8 +9,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createSession } from "../lib/book-tools.js";
-import { hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
+import { HOSTED_TOOL_NAMES, hostedInstructions, hostedToolNames } from "../lib/hosted-tools.js";
 import { handleMcpRequest } from "../lib/http.js";
+import { TOOLS } from "../lib/server.js";
 
 const GOLDEN = JSON.parse(readFileSync(new URL("./fixtures/golden-prompts.json", import.meta.url), "utf8"));
 const PROD_TOOLS = hostedToolNames("prod");
@@ -56,6 +57,18 @@ describe("the descriptions prod's tools/list answers", () => {
       expect(description, name).toMatch(/^[A-Z][a-z]+s /);
       expect(description, name).toContain("Use this when");
       expect(description, name).toMatch(/(does not|never) /);
+    }
+  });
+
+  it("names a tool that prod leaves out only for a connector that lists it", async () => {
+    const leftOut = [...new Set([...HOSTED_TOOL_NAMES, ...Object.keys(TOOLS)])].filter((name) => !PROD_TOOLS.includes(name));
+    for (const tool of await prodTools()) {
+      const fields = Object.values(tool.inputSchema.properties ?? {}).map((field) => field.description ?? "");
+      for (const text of [tool.description, ...fields]) {
+        for (const name of leftOut) {
+          if (new RegExp(`\\b${name}\\b`).test(text)) expect(text, `${tool.name}: ${name}`).toMatch(/where the connector lists/i);
+        }
+      }
     }
   });
 

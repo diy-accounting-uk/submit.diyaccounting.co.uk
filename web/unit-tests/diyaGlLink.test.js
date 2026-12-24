@@ -7,14 +7,14 @@ import { inflateRawSync } from "node:zlib";
 import { decodeBookFragment } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-link.js";
 import {
   bookFragment,
-  bookFragmentMaxLength,
+  BOOK_FRAGMENT_MAX_LENGTH,
   bookTexts,
   deflatedJson,
   diyaGlBookAddress,
   inflatedJson,
   keptBookAddress,
 } from "../public/lib/diya-gl-link.js";
-import { ACCOUNTING_SITE, DIYA_GL_SITE, readersSite, savedBookAddress } from "../public/lib/diya-gl-site.js";
+import { readersSite, savedBookAddress } from "../public/lib/diya-gl-site.js";
 
 const signIn = () => vi.stubGlobal("localStorage", { getItem: (key) => (key === "cognitoIdToken" ? "token" : null) });
 afterEach(() => vi.unstubAllGlobals());
@@ -77,21 +77,22 @@ describe("diya-gl-link", () => {
     expect(await inflatedJson(payload)).toEqual(KEPT);
   });
 
-  test("a kept book still over the cap after compression gets no address", async () => {
-    const lines = Array.from({ length: 200 }, () => ({ lineItemComment: randomBytes(200).toString("hex") }));
-    expect(await keptBookAddress({ ...KEPT, book: { ...KEPT.book, lines } })).toBeNull();
-    expect((await deflatedJson({ ...KEPT, book: { ...KEPT.book, lines } })).length).toBeGreaterThan(bookFragmentMaxLength(DIYA_GL_SITE));
-  });
+  const linesOf = (count) => Array.from({ length: count }, () => ({ lineItemComment: randomBytes(200).toString("hex") }));
 
-  test("a book too long for diya-gl.co.uk opens whole in the Accounting area, up to 1,000,000 characters", async () => {
-    const linesOf = (count) => Array.from({ length: count }, () => ({ lineItemComment: randomBytes(200).toString("hex") }));
-    signIn();
-    const big = { ...KEPT, book: { ...KEPT.book, lines: linesOf(200) } };
-    const address = await keptBookAddress(big);
-    expect(address.startsWith("/accounting/ltd.html#book=")).toBe(true);
-    expect(await inflatedJson(address.split("#book=")[1])).toEqual(big);
-    expect(bookFragmentMaxLength(ACCOUNTING_SITE)).toBe(1000000);
-    expect(await keptBookAddress({ ...KEPT, book: { ...KEPT.book, lines: linesOf(4000) } })).toBeNull();
+  test.each([
+    ["signed-out", "https://diya-gl.co.uk/", () => {}],
+    ["signed-in", "/accounting/", signIn],
+  ])("a %s reader's address carries a book of more than 32,768 characters whole, up to 1,000,000", async (_reader, site, enter) => {
+    enter();
+    const long = { ...KEPT, book: { ...KEPT.book, lines: linesOf(200) } };
+    const [page, payload] = (await keptBookAddress(long)).split("#book=");
+    expect(page).toBe(`${site}ltd.html`);
+    expect(payload.length).toBeGreaterThan(32768);
+    expect(await inflatedJson(payload)).toEqual(long);
+
+    const tooLong = { ...KEPT, book: { ...KEPT.book, lines: linesOf(4000) } };
+    expect((await deflatedJson(tooLong)).length).toBeGreaterThan(BOOK_FRAGMENT_MAX_LENGTH);
+    expect(await keptBookAddress(tooLong)).toBeNull();
   });
 
   test("a signed-in reader gets the Accounting area and anyone else diya-gl.co.uk", async () => {

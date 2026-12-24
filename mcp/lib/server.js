@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
-import { createSession, listBooks, openBook, saveBook, SAVE_FORMATS } from "./book-tools.js";
+import { createSession, listBooks, openBook, saveBook, SAVE_FORMATS, withNewerVersionNotice } from "./book-tools.js";
 import { signIn, signOut } from "./auth.js";
 import { writeFinancePackage } from "./finance/package-writer.js";
 import {
@@ -724,7 +724,7 @@ export const TOOLS = {
         .string()
         .optional()
         .describe("The obligation's period start, YYYY-MM-DD; refused unless it opens the quarter ending periodEnd"),
-      periodKey: z.string().optional().describe("The obligation's period key, echoed back for the submit call"),
+      periodKey: z.string().optional().describe("The obligation's period key, echoed back in the answer"),
     },
     handler: deriveVatReturn,
   },
@@ -946,7 +946,7 @@ export const TOOLS = {
       "Use this when the person asks for the HMRC receipt of a VAT return, its form bundle number, or whether HMRC " +
       "accepted a return they filed. It does not file, change or resend anything.",
     inputSchema: {
-      name: z.string().describe("The receipt file name, including .json (submit_vat_return answers receiptId without the suffix)"),
+      name: z.string().describe("The receipt file name, including .json, which list_vat_receipts gives"),
       clientId: z.string().optional().describe("A practice client's id, to check the receipt belongs to that client"),
     },
     handler: getVatReceipt,
@@ -1005,9 +1005,9 @@ export const TOOLS = {
     description:
       "Starts the DIYA-GL book of a company's next accounting period from what Companies House holds: the company, " +
       "its registered office, its directors and secretaries, and the roll forward of its newest filed accounts when " +
-      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. With a " +
-      "codesEntryId from request_companies_house_codes (kind confirmation-statement-data) it also writes in the " +
-      "statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers " +
+      "Companies House holds them as iXBRL, so the opening balance sheet equals the filed closing one. Where the " +
+      "connector lists request_companies_house_codes, the codesEntryId it answers (kind confirmation-statement-data) also " +
+      "writes in the statement of capital and the shareholders by name. Loads the DIYA-GL book as the session's book and answers " +
       "its period, the opening balance sheet, the differences between the register and the DIYA-GL book, and a link " +
       "that opens it in the DIYA-GL app; save_book then writes the DIYA-GL zip, the JSON, the workbook or the package " +
       "to a path. Use this when the person starts a company's records for its next year. It does not file anything " +
@@ -1019,7 +1019,7 @@ export const TOOLS = {
         .string()
         .optional()
         .describe(
-          "An entry request_companies_house_codes answered (kind confirmation-statement-data), to add the capital and the shareholders",
+          "An entry of request_companies_house_codes, where the connector lists it (kind confirmation-statement-data), to add the capital and the shareholders",
         ),
       madeUpDate: z.string().optional().describe("The date the shareholdings are read as at, YYYY-MM-DD; today by default"),
     },
@@ -1030,7 +1030,7 @@ export const TOOLS = {
     annotations: READS,
     description:
       "Lists the accounts filings of the signed-in account, newest first. Each accepted filing gives the receipt name " +
-      "that revision.revisesReceipt takes, the company number, the period, the type of accounts, whether it is itself " +
+      "(a tool that files revised accounts takes it as revision.revisesReceipt), the company number, the period, the type of accounts, whether it is itself " +
       "revised accounts, whether it went with a Company Tax Return, and revisable. A rejected filing gives its " +
       "submission number and Companies House's reasons. A receipt that cannot be read gives problem with the reason. " +
       "It lists the newest 25 filings and answers more true when there are older ones. clientId narrows the list to " +
@@ -1404,6 +1404,12 @@ export const TOOLS = {
   },
 };
 
+// The tools whose answers are figures worked out from the open DIYA-GL book.
+const FIGURE_TOOL_NAMES = new Set([
+  ...Object.keys(TOOLS).filter((name) => name.startsWith("derive_") || name.startsWith("prepare_")),
+  ...["report", "trial_balance", "checks", "lines", "ledger", "directors_loan", "dividend_reserves", "month_end_status", "pack"],
+]);
+
 /**
  * An McpServer with the tools registered against one session. Connect it to
  * whichever transport the surface uses. toolNames limits the registration to
@@ -1424,7 +1430,8 @@ export function createServer(session = createSession(), { toolNames, overrides =
   for (const name of names) {
     const tool = overrides[name] ?? known[name];
     if (!tool) throw new Error(`Unknown tool: ${name}`);
-    const handler = withSources && RULE_FACTS_BY_TOOL[name] ? withRuleSources(name, tool.handler) : tool.handler;
+    const sourced = withSources && RULE_FACTS_BY_TOOL[name] ? withRuleSources(name, tool.handler) : tool.handler;
+    const handler = FIGURE_TOOL_NAMES.has(name) ? withNewerVersionNotice(sourced) : sourced;
     server.registerTool(
       name,
       {

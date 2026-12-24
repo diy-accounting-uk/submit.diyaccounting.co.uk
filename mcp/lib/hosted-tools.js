@@ -210,7 +210,7 @@ const PROD_HOSTED_INSTRUCTIONS =
   "This connector keeps and reads the person's records, works out figures from them, and answers links to the forms on " +
   "submit.diyaccounting.co.uk with the figures filled in and to the VAT return on diya-gl.co.uk. company_filing_deadlines and mtd_start_date need no sign-in; " +
   "every other tool does. No tool files a return or accounts, or pays HMRC or anyone " +
-  "else: the person checks the figures and files in their browser, so after a form link, say that nothing has been " +
+  "else: the person checks the figures and files in their browser, so after a link to file, say that nothing has been " +
   "filed. After derive_vat_return, show the nine boxes and the largest lines behind boxes 1 and 4. Records attached to a " +
   "tool that takes them are worked out and not saved; a saved DIYA-GL book needs Resident Pro. When list_books answers " +
   "no DIYA-GL book, say that no DIYA-GL book is saved in the account and give the link " +
@@ -401,13 +401,13 @@ const HOSTED_TOOL_DEFINITIONS = {
     description:
       "Works out the VAT return for the quarter ending on periodEnd from the open DIYA-GL book, as derive_vat_return " +
       "does, and answers the link to give the person. For a DIYA-GL book saved in the account the link opens the return " +
-      "on diya-gl.co.uk, with the nine boxes, the lines behind them and a button that goes on to the VAT form on DIY " +
-      "Accounting Submit; it stops working at expiresAt, fifteen minutes on. For records given in the call the link " +
-      "opens the VAT form with the figures filled in, and the VAT return card opens the records on diya-gl.co.uk. Say " +
-      "what instruction says. Use this when the person asks to file, submit or send their VAT return or their MTD VAT " +
-      "for a quarter. It never files anything and does not contact HMRC: the person checks the figures and files in " +
-      "their browser. The records can come in the call instead of the open book (bookToml with linesJsonl, or base64 of " +
-      "a DIYA-GL book zip, a package zip or a workbook): they are worked out in memory and nothing is saved.",
+      "on diya-gl.co.uk, with the nine boxes, the lines behind them and a button on to the VAT form on DIY Accounting " +
+      "Submit; it stops working at expiresAt, fifteen minutes on. For records given in the call the link opens the VAT " +
+      "form with the figures filled in; the VAT return card, in an app that shows one, opens the records on " +
+      "diya-gl.co.uk. Say what instruction says. Use this when the person asks to file, submit or send their VAT return " +
+      "or their MTD VAT for a quarter. It never files anything and does not contact HMRC: the person checks the figures " +
+      "and files in their browser. The records can come in the call instead of the open book (bookToml with linesJsonl, or " +
+      "base64 of a DIYA-GL book zip, a package zip or a workbook): they are worked out in memory and nothing is saved.",
     handler: withAttachedRecords(prepareVatFilingLink((session) => openBookLink(session))),
   },
 };

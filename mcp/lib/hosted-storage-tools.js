@@ -14,7 +14,7 @@ import { parseDiyaGlData } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl
 import { readBookSource } from "@diy-accounting-uk/diya-gl/dist/app/lib/diya-gl-interchange.js";
 
 import { flatRateWorkbookOf, withFlatRateScheme } from "../../app/services/vatFlatRate.js";
-import { baseUrl } from "./book-tools.js";
+import { attachedRecordsGiven, baseUrl } from "./book-tools.js";
 import { publicBaseUrl } from "./handoff-tools.js";
 import { TOOLS } from "./server.js";
 
@@ -106,10 +106,6 @@ export const ATTACHED_RECORDS_INPUT = {
   base64: z.string().optional().describe("The records as a file in base64: a DIYA-GL book zip, a package zip or a spreadsheet workbook"),
   fileName: z.string().optional().describe("The file's name, such as accounts.xlsx; it helps tell the format"),
 };
-
-function attachedRecordsGiven(params) {
-  return Boolean(params.bookToml || params.linesJsonl || params.base64);
-}
 
 function refuseOverTheLimit(params) {
   const characters = [params.bookToml, params.linesJsonl, params.base64].reduce((sum, text) => sum + (text?.length ?? 0), 0);
