@@ -1065,7 +1065,7 @@
         {
           "action": "sheetCell",
           "cell": "Jun!A6",
-          "caption": "Finish the quarter's entries before you work out the VAT return.",
+          "caption": "The shop is a company now. First, finish the quarter's entries.",
           "headline": "Finish the quarter first",
           "keyWord": "quarter",
           "crop": {
@@ -1645,7 +1645,7 @@
         {
           "action": "sheetCell",
           "cell": "Jun!M61",
-          "caption": "A pay run starts with gross pay, and works down to net pay.",
+          "caption": "This is the shop before it was a company. Pay runs from gross to net.",
           "headline": "From gross pay to net pay",
           "keyWord": "gross",
           "instruction": "Enter the pay run in the monthly payroll on the Jun sheet in Payslips.xlsx.",
