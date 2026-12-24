@@ -19,7 +19,7 @@ The operator's answer on property income (2026-12-23): "Yes, add the four (Recom
 
 ## Status
 
-defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered its first 18 tasks. CSF1, CTB1, BMN10 and CT55 joined on 2026-12-24 (operator), refined the same day. The whole set was refined again on 2026-12-24, after thistle, against submit 80f3e9ce5 and spreadsheets 77cfba73b. Held until the operator starts it. Its order is after `thistle`, whose files it changes further.
+defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered its first 18 tasks. CSF1, CTB1, BMN10 and CT55 joined on 2026-12-24 (operator), refined the same day. The whole set was refined again on 2026-12-24, after thistle, against submit 80f3e9ce5 and spreadsheets 77cfba73b. approved 2026-12-24 (operator, `/collab-loop ukulele`); building wave 1 of each repository since 17:20Z. Its order is after `thistle`, whose files it changes further. BMN10 left the set at the start, because BMN9 waits for YouTube's quota (2026-12-25 08:00Z).
 
 ## The goal
 
@@ -29,17 +29,17 @@ Estimate: about 20 to 22 hours from the start to Submit on prod. The basis is so
 
 ## The set
 
-22 tasks. The briefs are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (NMK), `PLAN_PRODUCT_JOURNAL_CODES.md` (JNL3, JNL4), `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AFJ) and the private property accounts plan (PRA); NMK26, CSF1, CTB1, CT55 and BMN10 have theirs on `NEXT.md`.
+21 tasks. The briefs are in `PLAN_PRODUCT_SE_NO_MANUAL_KEYING.md` (NMK), `PLAN_PRODUCT_JOURNAL_CODES.md` (JNL3, JNL4), `PLAN_GROWTH_ASSISTANT_JOURNEYS.md` (AFJ) and the private property accounts plan (PRA); NMK26, CSF1, CTB1 and CT55 have theirs on `NEXT.md`.
 
 | Where | Whole tasks | Parts of tasks |
 |---|---|---|
-| spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3, BMN10 (5) | NMK10, NMK13, AFJ2 |
+| spreadsheets, one pull request | PRA1, PRA2, PRA3, JNL3 (4) | NMK10, NMK13, AFJ2 |
 | submit, one pull request | JNL4, PRA6, NMK10, NMK11, NMK12, NMK13, NMK15, NMK21, NMK26, AFJ2, CSF1, CTB1, CT55 (13) | none |
 | After the deploy | NMK14, AFJ3, AFJ4, AFJ5 (4) | none |
 
-CSF1, CTB1, CT55 and BMN10 run beside the chain that sets the time. BMN10 starts when BMN9 has the last of the 27 video ids; when BMN9 is still open at the start, BMN10 leaves the set and holds nothing.
+CSF1, CTB1 and CT55 run beside the chain that sets the time.
 
-Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry. JNL1, JNL2 and JNL5 to JNL15 are the later journal set.
+Not in the set: BMN10 (it waits for BMN9, on `NEXT.md`); PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the package leaves property lines out and does not name them; without PRA5 a landlord starts from the quick entry. JNL1, JNL2 and JNL5 to JNL15 are the later journal set.
 
 ## The pages ask Submit what it takes
 
@@ -64,7 +64,6 @@ Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the
 - NMK11 also takes the form hints that NMK14 names, so that NMK14 changes video files alone.
 - **The Class 2 rate.** `extractTaxDataFromBook` (`app/lib/diya-gl-loader.js:1243`) takes each rate that a book does not state from the book's year, and throws for Class 2 (line 1252). A new sole trader's or taxi driver's book states none, so `buildFileReportDocument` fails in diya-gl's own command line and MCP server. Batch `library` corrects it, with a test on a new book of each product. Submit works round it in `app/services/bookReport.js` (`bookWithRates`, `withoutAddedRates`): JNL4 removes both, and their use in `mcp/lib/hosted-write-tools.js`, `book-read-tools.js` and `hosted-tools.js`, when the release holds the correction.
 - **Scripts that thistle left in `target/thistle/`**, for this set to use again: `dispatch.sh` (it takes the task file by its full path), `land.sh` (it adds the trailers), `run-diyagl-ci.sh`, `autosave-ci.sh` and `ciproof/`. `/clean` can remove them. `ciproof/proof.mjs` makes about 550 requests, and three runs in five minutes on prod pass the web ACL's limit and block this network: on prod use `prod-light.sh`, `link-run.mjs prod` and `site-buttons.mjs prod`.
-- **BMN10's index is generated.** `app/bin/build-course-pages.js` writes the course pages and `bookkeeping.index.json`, and `courseSidecar` (`app/lib/course-pages.js:330`) writes `videos: []` for each lesson. The ids go into a source file that it reads, never into the index by hand. A spreadsheets worker cannot read Submit: its brief carries the 27 ids.
 
 ## Waves
 
@@ -78,9 +77,8 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 |---|---|---|---|
 | library | PRA1 with NMK10's field and the Class 2 correction, then JNL3 | Opus | `app/lib/property-accounts.js`, `account-codes.js`, `journal-codes.js` (all new), `account-classes.js`, `app-resources.js`, `diya-gl-canonical.js`, `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js`, `diya-gl-new-book.js`, `xlsx-exporter.js`, `book-checks.js`, the v4 and v5 schemas |
 | journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `submit-filings.js`, `diya-gl.css`, `ltd.html`, `se.html` |
-| courses | BMN10 | Sonnet | `app/lib/course-pages.js`, `app/lib/course-videos.js` (new), `coursesSection` of `app/lib/help-page.js`, and the pages that they build |
 
-State: pending.
+State: building since 2026-12-24 17:20Z. Queues: `library` on worker `dynamo` (pra1, jnl3, then W2's pra2 and pra3 in the same queue); `journey` on `mistral` (afj2-diyagl). Integrator: `everest`.
 
 **W2**
 
@@ -102,7 +100,7 @@ State: pending.
 
 | Batch | Tasks in order | Model | Files the batch owns |
 |---|---|---|---|
-| look | `visual-review` of the quick entries, the filing view and the course pages, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
+| look | `visual-review` of the quick entries and the filing view, at 1440, 390 and 320, light and dark; `ui-ux-pro-max` | Sonnet | the fixes that the review finds |
 
 State: pending.
 
@@ -118,7 +116,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: pending.
+State: building since 2026-12-24 17:20Z. Queues: `journey` on worker `cyclone` (afj2-connector, afj2-form); `buttons` on `bugle` (csf1, ctb1); `refusals` on `harbour` (ct55). Integrator: `anvil`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -154,7 +152,7 @@ State: pending.
 
 ## The push
 
-1. **spreadsheets.** One pull request. ci proofs: the filing view from a link; each quick entry; a lesson's video plays on each course page. `/auto-merge`. Prod proofs: the same, and that no property or Income Tax entry shows.
+1. **spreadsheets.** One pull request. ci proofs: the filing view from a link; each quick entry. `/auto-merge`. Prod proofs: the same, and that no property or Income Tax entry shows.
 2. All four generators run, because the set changes `app/lib/`. Then a `deploy.yml` dispatch. **The Excel sweep:** first compare each workbook inside the new packages with the one that the last sweep opened (`main` at 0b0ce70bf). The set changes no template, so the workbooks can be the same bytes, and the `excel-sweep` status then names that comparison. A workbook that differs is swept: that needs the operator's Mac unlocked for about 25 minutes and closes every open workbook, so the operator hears of it at the start of the push. Then `publish-diya-gl.yml`. Wait until npm serves the version.
 3. **submit**, with the pin moved from the packed file to npm. ci proofs: `submitVatBehaviour-ci`, `mcpHostedBehaviour-ci`, `diyaGlBehaviour-ci`; the assistant's link from the tool to the receipt; a `diya-gl/5` book opened, saved, handed over by a link and saved from the browser's copy.
 4. `/auto-merge`. Prod proofs: the assistant's link opens the filing view and the filled VAT form; the public file names no Income Tax kind.

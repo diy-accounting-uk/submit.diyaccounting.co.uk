@@ -91,8 +91,6 @@ last_setup_sha() { branches "$1" | sed -n "s|^claude/$1-setup-||p" | while read 
 
 cmd_setup_needed() {
   local cn=${1:?codename} s changed line
-  source_ready
-  git -C "$SOURCE_ROOT" fetch -q origin main 2>/dev/null
   s=$(last_setup_sha "$cn")
   if [ -z "$s" ]; then echo "$cn: no setup branch yet"; return 0; fi
   # shellcheck disable=SC2086
@@ -105,35 +103,43 @@ cmd_setup_needed() {
 landed() {
   local cn=$1 br=$2 base=$3 ref files
   ref="refs/remotes/cloud-$cn/$br"
-  git -C "$SOURCE_ROOT" fetch -q "$(url_of "$cn")" "+refs/heads/$br:$ref" 2>/dev/null || { echo "?"; return; }
+  git -C "$SOURCE_ROOT" fetch -q --no-write-fetch-head "$(url_of "$cn")" "+refs/heads/$br:$ref" 2>/dev/null || { echo "?"; return; }
   files=$(git -C "$SOURCE_ROOT" diff --name-only "$(git -C "$SOURCE_ROOT" merge-base "$ref" "$base")" "$ref" -- . ':!.collab' 2>/dev/null)
   [ -z "$files" ] && { echo "empty"; return; }
   # shellcheck disable=SC2086
   if git -C "$SOURCE_ROOT" diff --quiet "$ref" "$base" -- $files; then echo "yes"; else echo "no"; fi
 }
 
+worker_state() {
+  local cn=$1 base=$2 now=$3 task br ts st setup age land
+  if cmd_setup_needed "$cn" >/dev/null; then setup="needed"; else setup="current"; fi
+  task=$(current_task "$cn")
+  if [ -z "$task" ]; then printf '%-8s %-14s %-22s %-18s %-9s %s\n' "$cn" "$setup" "-" "-" "idle" "-"; return; fi
+  br="claude/$cn-$task"
+  st=$(tip_status "$cn" "$br")
+  land="-"
+  if [ -z "$st" ]; then
+    ts=$(task_time "$cn"); age=$(( (now - ts) / 60 ))
+    if [ "$age" -ge "$STALE_MINUTES" ]; then st="- stale(${age}m)"; else st="- busy(${age}m)"; fi
+  elif [ -n "$base" ]; then
+    land=$(landed "$cn" "$br" "$base")
+  fi
+  printf '%-8s %-14s %-22s %-18s %-9s %s\n' "$cn" "$setup" "$task" "${st%% *}" "${st#* }" "$land"
+}
+
+# Each worker is read in its own process, because one worker takes several seconds of GitHub calls.
 cmd_state() {
-  local base="" cn task br ts now st setup age land
+  local base="" cn now out
   while [ $# -gt 0 ]; do case $1 in --base) base=$2; shift 2 ;; *) die "unknown argument $1" ;; esac; done
   now=$(date +%s)
   source_ready
   git -C "$SOURCE_ROOT" fetch -q origin main 2>/dev/null
+  out=$(mktemp -d) || die "no temporary folder"
+  for cn in $(pool); do worker_state "$cn" "$base" "$now" >"$out/$cn" & done
+  wait
   printf '%-8s %-14s %-22s %-18s %-9s %s\n' worker setup task branch status landed
-  for cn in $(pool); do
-    if cmd_setup_needed "$cn" >/dev/null; then setup="needed"; else setup="current"; fi
-    task=$(current_task "$cn")
-    if [ -z "$task" ]; then printf '%-8s %-14s %-22s %-18s %-9s %s\n' "$cn" "$setup" "-" "-" "idle" "-"; continue; fi
-    br="claude/$cn-$task"
-    st=$(tip_status "$cn" "$br")
-    ts=$(task_time "$cn"); age=$(( (now - ts) / 60 ))
-    if [ -z "$st" ]; then
-      if [ "$age" -ge "$STALE_MINUTES" ]; then st="- stale(${age}m)"; else st="- busy(${age}m)"; fi
-      land="-"
-    else
-      land="-"; [ -n "$base" ] && land=$(landed "$cn" "$br" "$base")
-    fi
-    printf '%-8s %-14s %-22s %-18s %-9s %s\n' "$cn" "$setup" "$task" "${st%% *}" "${st#* }" "$land"
-  done
+  for cn in $(pool); do cat "$out/$cn"; done
+  rm -rf "$out"
 }
 
 cmd_sync() {
@@ -167,7 +173,7 @@ cmd_load() {
 
 case ${1:-} in
   state) shift; cmd_state "$@" ;;
-  setup-needed) shift; cmd_setup_needed "$@" ;;
+  setup-needed) shift; source_ready; git -C "$SOURCE_ROOT" fetch -q origin main 2>/dev/null; cmd_setup_needed "$@" ;;
   sync) shift; cmd_sync "$@" ;;
   fetch) shift; cmd_fetch "$@" ;;
   load) shift; cmd_load "$@" ;;
