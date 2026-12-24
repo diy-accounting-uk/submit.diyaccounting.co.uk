@@ -9,7 +9,7 @@
 // - **Does:** CompaniesHouseStack.java creates all thirteen Companies House Lambda functions as ApiLambda origins. It wires each function's API Gateway route.
 // - **Run:** no command; see Does and Entry
 // - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java`
-// - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStackTest.java
+// - **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseSubmissionStatusPoll.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStackTest.java
 // - **Keywords:** cdk, companies house, lambda, api gateway, infrastructure, stack, ApiLambda
 // - **Related:** CH-08, CH-09
 // @end-capability
@@ -42,7 +42,6 @@ import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.services.apigatewayv2.HttpMethod;
 import software.amazon.awscdk.services.dynamodb.ITable;
 import software.amazon.awscdk.services.dynamodb.Table;
-import software.amazon.awscdk.services.events.CronOptions;
 import software.amazon.awscdk.services.events.Rule;
 import software.amazon.awscdk.services.events.Schedule;
 import software.amazon.awscdk.services.events.targets.LambdaFunction;
@@ -74,7 +73,6 @@ public class CompaniesHouseStack extends Stack {
     // The async-requests partition that holds a marker per Company Tax Return waiting for HMRC's
     // answer (app/data/dynamoDbCtPendingReturnRepository.js).
     private static final String CT_PENDING_PARTITION = "hmrc-ct-pending";
-    private static final String XML_GATEWAY_PARTITION = "companies-house-xmlgw";
     private static final String XML_GATEWAY_LIVE_ENV_NAME = "prod";
     private static final String XML_GATEWAY_TEST_PACKAGE_REFERENCE = "0012";
     private static final String XML_GATEWAY_LIVE_PACKAGE_REFERENCE = "4326";
@@ -139,8 +137,6 @@ public class CompaniesHouseStack extends Stack {
     public ILogGroup companiesHouseAccountsGetLambdaLogGroup;
 
     public Function companiesHouseSubmissionStatusPollLambda;
-    public ILogGroup companiesHouseSubmissionStatusPollLambdaLogGroup;
-    public Rule companiesHouseSubmissionStatusPollSchedule;
 
     public AbstractApiLambdaProps hmrcCtReturnPreviewPostLambdaProps;
     public Function hmrcCtReturnPreviewPostLambda;
@@ -3242,95 +3238,18 @@ public class CompaniesHouseStack extends Stack {
         // Seals the filer's sub into the filing state the presenter poll reads.
         codesSealKeySecret.grantRead(this.companiesHouseAllotmentOfSharesPostLambda);
 
-        // The scheduled presenter poll: asks the XML Gateway for every submission of our presenter
-        // that Companies House has accepted or rejected, records each against its filing as the page
-        // poll does, then acknowledges the poll (GetSubmissionStatus option 2, then GetStatusAck).
-        var companiesHouseSubmissionStatusPollLambdaEnv = xmlGatewayFilingLambdaEnv(props)
-                .with("RECEIPTS_DYNAMODB_TABLE_NAME", receiptsTable.getTableName())
-                .with("ACTIVITY_CHARGES_DYNAMODB_TABLE_NAME", activityChargesTable.getTableName())
-                .with(
-                        "COMPANIES_HOUSE_ACCOUNTS_ASYNC_REQUESTS_TABLE_NAME",
-                        companiesHouseAccountsAsyncRequestsTable.getTableName())
-                .with("COMPANIES_HOUSE_GATEWAY_TEST", gatewayTestFlag(props));
-        withPresenterSecretArns(companiesHouseSubmissionStatusPollLambdaEnv, props);
-        withFilerSealKeyEnv(companiesHouseSubmissionStatusPollLambdaEnv, codesSealKeySecret);
-        var companiesHouseSubmissionStatusPollLambdaConstruct = new Lambda(
+        var submissionStatusPoll = new CompaniesHouseSubmissionStatusPoll(
                 this,
-                LambdaProps.builder()
-                        .idPrefix(
-                                props.sharedNames().companiesHouse.companiesHouseSubmissionStatusPollLambdaFunctionName)
-                        .baseImageTag(props.baseImageTag())
-                        .ecrRepositoryName(props.sharedNames().ecr.ecrRepositoryName)
-                        .ecrRepositoryArn(props.sharedNames().ecr.ecrRepositoryArn)
-                        .ingestFunctionName(
-                                props.sharedNames().companiesHouse.companiesHouseSubmissionStatusPollLambdaFunctionName)
-                        .ingestHandler(
-                                props.sharedNames().companiesHouse.companiesHouseSubmissionStatusPollLambdaHandler)
-                        .ingestLambdaArn(props.sharedNames().companiesHouse.companiesHouseSubmissionStatusPollLambdaArn)
-                        .ingestProvisionedConcurrencyAliasArn(props.sharedNames()
-                                .companiesHouse
-                                .companiesHouseSubmissionStatusPollProvisionedConcurrencyLambdaAliasArn)
-                        .ingestProvisionedConcurrency(0)
-                        .ingestMemorySize(256)
-                        .ingestLambdaTimeout(Duration.minutes(2))
-                        .provisionedConcurrencyAliasName(props.sharedNames().provisionedConcurrencyAliasName)
-                        .environment(companiesHouseSubmissionStatusPollLambdaEnv)
-                        .build());
-        this.companiesHouseSubmissionStatusPollLambda = companiesHouseSubmissionStatusPollLambdaConstruct.ingestLambda;
-        this.companiesHouseSubmissionStatusPollLambdaLogGroup =
-                companiesHouseSubmissionStatusPollLambdaConstruct.logGroup;
-        // The salt to hash the filer's sub, PutEvents for the accepted event and the receipt email
-        // request, and the bundles Query the token charge reads the filer's bundles with.
-        grantCompaniesHouseLambdaAccess(
-                this.companiesHouseSubmissionStatusPollLambda,
+                props,
                 bundlesTable,
+                receiptsTable,
+                activityChargesTable,
+                companiesHouseAccountsAsyncRequestsTable,
+                codesSealKeySecret,
                 region,
                 account,
-                props,
-                activityBusArn,
-                false);
-        grantCompaniesHousePresenterSecretsAccess(this.companiesHouseSubmissionStatusPollLambda, props);
-        codesSealKeySecret.grantRead(this.companiesHouseSubmissionStatusPollLambda);
-        receiptsTable.grant(
-                this.companiesHouseSubmissionStatusPollLambda,
-                "dynamodb:PutItem",
-                "dynamodb:Query",
-                "dynamodb:UpdateItem");
-        activityChargesTable.grant(this.companiesHouseSubmissionStatusPollLambda, "dynamodb:UpdateItem");
-        grantTokenCharge(this.companiesHouseSubmissionStatusPollLambda, bundlesTable);
-        // Reads the filing state and the filer's request by key, and writes them.
-        companiesHouseAccountsAsyncRequestsTable.grant(
-                this.companiesHouseSubmissionStatusPollLambda, "dynamodb:GetItem", "dynamodb:UpdateItem");
-        // Finds the filings that owe their filer an email: the gateway's own partition, and no user's. No Scan.
-        this.companiesHouseSubmissionStatusPollLambda.addToRolePolicy(PolicyStatement.Builder.create()
-                .effect(Effect.ALLOW)
-                .actions(List.of("dynamodb:Query"))
-                .resources(List.of(companiesHouseAccountsAsyncRequestsTable.getTableArn()))
-                .conditions(Map.of(
-                        "ForAllValues:StringEquals", Map.of("dynamodb:LeadingKeys", List.of(XML_GATEWAY_PARTITION))))
-                .build());
-        // Every 15 minutes from 07:00 to 18:45 UTC on weekdays: Companies House checks filings by hand
-        // in office hours only, and this window covers office hours in GMT and in BST. The poll slot
-        // in the async-requests table keeps the presenter at one poll per 10 minutes or more, however
-        // many deployments of the environment share this schedule.
-        this.companiesHouseSubmissionStatusPollSchedule = Rule.Builder.create(
-                        this,
-                        props.sharedNames().companiesHouse.companiesHouseSubmissionStatusPollLambdaFunctionName
-                                + "-Schedule")
-                .ruleName(props.sharedNames().companiesHouse.companiesHouseSubmissionStatusPollLambdaFunctionName
-                        + "-schedule")
-                .description("Poll Companies House for filings it has accepted or rejected, in office hours")
-                .schedule(Schedule.cron(CronOptions.builder()
-                        .minute("0/15")
-                        .hour("7-18")
-                        .weekDay("MON-FRI")
-                        .build()))
-                .targets(List.of(LambdaFunction.Builder.create(this.companiesHouseSubmissionStatusPollLambda)
-                        .build()))
-                .build();
-        infof(
-                "Created Lambda %s for the Companies House presenter poll with an office-hours schedule",
-                this.companiesHouseSubmissionStatusPollLambda.getNode().getId());
+                activityBusArn);
+        this.companiesHouseSubmissionStatusPollLambda = submissionStatusPoll.construct.ingestLambda;
 
         // A poll that records an accepted filing drops the company's cached register answers and marks
         // the acceptance (companiesHouseCacheDrop.js): dynamodb:Query for listCacheKeys,
@@ -3448,7 +3367,7 @@ public class CompaniesHouseStack extends Stack {
                         companiesHousePscVerificationStatementGetLambdaUrlOrigin,
                         companiesHousePscCessationPostLambdaUrlOrigin,
                         companiesHouseFormStatusGetLambdaUrlOrigin,
-                        companiesHouseSubmissionStatusPollLambdaConstruct,
+                        submissionStatusPoll.construct,
                         companiesHousePscChangeDetailsPostLambdaUrlOrigin,
                         companiesHouseAccountingReferenceDatePostLambdaUrlOrigin,
                         companiesHouseOfficerResignationPostLambdaUrlOrigin,
@@ -3593,7 +3512,7 @@ public class CompaniesHouseStack extends Stack {
     // secretsmanager:GetSecretValue on the API key ARN even though the stack-level prop is set for
     // the two read routes that need it. Only the registered office address read (the seventh
     // filing route) passes true, matching the two lookup Lambdas above.
-    private static void grantCompaniesHouseLambdaAccess(
+    static void grantCompaniesHouseLambdaAccess(
             Function fn,
             ITable bundlesTable,
             String region,
@@ -3634,13 +3553,13 @@ public class CompaniesHouseStack extends Stack {
 
     // The key that seals the filer's sub into a Companies House filing state: the submit Lambdas seal
     // it, the presenter poll opens it.
-    private static void withFilerSealKeyEnv(PopulatedMap<String, String> env, ISecret codesSealKeySecret) {
+    static void withFilerSealKeyEnv(PopulatedMap<String, String> env, ISecret codesSealKeySecret) {
         env.with("MCP_OAUTH_BLOB_KEY_SECRET_ARN", codesSealKeySecret.getSecretArn());
     }
 
     // chargeTokenOnSuccess reads the filer's bundle and decrements its tokens with a conditional
     // UpdateItem on the bundles table.
-    private static void grantTokenCharge(Function fn, ITable bundlesTable) {
+    static void grantTokenCharge(Function fn, ITable bundlesTable) {
         bundlesTable.grant(fn, "dynamodb:GetItem", "dynamodb:UpdateItem");
     }
 
@@ -3738,7 +3657,7 @@ public class CompaniesHouseStack extends Stack {
     // Lambda carries, plus the XML Gateway URI, blank until B34.6b's sandbox proof lands (and, for
     // prod, until the ci-only gate lifts) - PopulatedMap rejects a blank value outright, so it is
     // set only when configured.
-    private static PopulatedMap<String, String> xmlGatewayFilingLambdaEnv(CompaniesHouseStackProps props) {
+    static PopulatedMap<String, String> xmlGatewayFilingLambdaEnv(CompaniesHouseStackProps props) {
         var env = new PopulatedMap<String, String>()
                 .with("BUNDLE_DYNAMODB_TABLE_NAME", props.sharedNames().data.bundlesTableName)
                 .with("ACTIVITY_BUS_NAME", props.sharedNames().activity.activityBusName)
@@ -3767,7 +3686,7 @@ public class CompaniesHouseStack extends Stack {
     // statement filing data/submit/poll) sets GatewayTest on it while deployed to ci, the only
     // environment that talks to the XML Gateway's test service; every other environment reaches
     // the live gateway and must not set it.
-    private static String gatewayTestFlag(CompaniesHouseStackProps props) {
+    static String gatewayTestFlag(CompaniesHouseStackProps props) {
         return XML_GATEWAY_TEST_ENV_NAME.equals(props.envName()) ? "true" : "false";
     }
 
@@ -3781,7 +3700,7 @@ public class CompaniesHouseStack extends Stack {
     // statement filing data/submit/poll) calls grantCompaniesHousePresenterSecretsAccess: the two
     // render Lambdas render their form body and never reach the gateway, so neither must carry
     // secretsmanager:GetSecretValue on either presenter secret.
-    private static void grantCompaniesHousePresenterSecretsAccess(Function fn, CompaniesHouseStackProps props) {
+    static void grantCompaniesHousePresenterSecretsAccess(Function fn, CompaniesHouseStackProps props) {
         grantWildcardSecretAccess(fn, props.companiesHousePresenterIdArn());
         grantWildcardSecretAccess(fn, props.companiesHousePresenterCodeArn());
     }
@@ -3790,7 +3709,7 @@ public class CompaniesHouseStack extends Stack {
     // COMPANIES_HOUSE_PRESENTER_ID_ARN and COMPANIES_HOUSE_PRESENTER_CODE_ARN; without these the
     // IAM grant above is unreachable. PopulatedMap rejects a blank value outright, so each is set
     // only when configured.
-    private static void withPresenterSecretArns(PopulatedMap<String, String> env, CompaniesHouseStackProps props) {
+    static void withPresenterSecretArns(PopulatedMap<String, String> env, CompaniesHouseStackProps props) {
         if (StringUtils.isNotBlank(props.companiesHousePresenterIdArn())) {
             env.with("COMPANIES_HOUSE_PRESENTER_ID_ARN", props.companiesHousePresenterIdArn());
         }

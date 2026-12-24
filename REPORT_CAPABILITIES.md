@@ -2111,7 +2111,7 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 - **Does:** CompaniesHouseStack.java creates all thirteen Companies House Lambda functions as ApiLambda origins. It wires each function's API Gateway route.
 - **Run:** no command; see Does and Entry
 - **Entry:** `infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java`
-- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStackTest.java
+- **Files:** infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStack.java, infra/main/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseSubmissionStatusPoll.java, infra/test/java/co/uk/diyaccounting/submit/stacks/CompaniesHouseStackTest.java
 - **Keywords:** cdk, companies house, lambda, api gateway, infrastructure, stack, ApiLambda
 - **Related:** CH-08, CH-09
 
