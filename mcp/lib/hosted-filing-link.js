@@ -12,8 +12,9 @@
 // @end-capability
 
 // hosted-filing-link.js -- the hosted handler of prepare_vat_return. The link opens the filing view of
-// one VAT period on diya-gl.co.uk, which works out the boxes from the DIYA-GL book itself; box5 in the
-// fragment is the figure the chat showed, so the view can tell when the two differ.
+// one VAT period on diya-gl.co.uk, which works out the boxes from the DIYA-GL book itself; boxes in the
+// fragment are the nine figures the chat showed, so the view can tell when the two differ. clientId in the
+// fragment names the practice's client whose DIYA-GL book it is.
 
 import { deflateRawSync } from "node:zlib";
 
@@ -39,7 +40,7 @@ const SAVED_BOOK_SENTENCE =
   "The link works for 15 minutes; ask again for a new one. Nothing has been filed.";
 const LINES_FROM_A_FILE_SENTENCE =
   "To see the lines, open your own file on diya-gl.co.uk, or a zip of the records' book.toml and lines.jsonl. " +
-  "Nothing is saved, and nothing has been filed.";
+  "Nothing is saved in your account, and nothing has been filed.";
 const CHAT_BOOK_SENTENCE =
   "If a VAT return card shows, press See your records and file on it: it opens the DIYA-GL book on diya-gl.co.uk. " +
   `If no card shows, open this link: it fills the VAT form with the figures, without the lines. ${LINES_FROM_A_FILE_SENTENCE}`;
@@ -52,13 +53,30 @@ function campaignOf(session) {
   return { utm_source: session.client, utm_medium: "mcp" };
 }
 
-function box5Of({ vatDueSales, vatDueAcquisitions, vatReclaimedCurrPeriod }) {
-  return (Math.round((vatDueSales + vatDueAcquisitions - vatReclaimedCurrPeriod) * 100) / 100).toFixed(2);
+const pence = (amount) => Math.round(amount * 100) / 100;
+
+// The nine boxes in order, each with two decimals and its sign: box 5 is less than nothing on a reclaim.
+function boxesOf(figures) {
+  const totalVatDue = pence(figures.vatDueSales + figures.vatDueAcquisitions);
+  return [
+    figures.vatDueSales,
+    figures.vatDueAcquisitions,
+    totalVatDue,
+    figures.vatReclaimedCurrPeriod,
+    pence(totalVatDue - figures.vatReclaimedCurrPeriod),
+    figures.totalValueSalesExVAT,
+    figures.totalValuePurchasesExVAT,
+    figures.totalValueGoodsSuppliedExVAT,
+    figures.totalAcquisitionsExVAT,
+  ]
+    .map((amount) => amount.toFixed(2))
+    .join(",");
 }
 
 function filingViewAddress(page, session, { periodEnd, query = {}, fragment }) {
   const search = new URLSearchParams({ view: FILING_VIEW, to: periodEnd, ...campaignOf(session), ...query });
-  return `${page}?${search}#${new URLSearchParams(fragment)}`;
+  // The view reads the boxes with commas between them, which an address may hold as they are.
+  return `${page}?${search}#${new URLSearchParams(fragment).toString().replaceAll("%2C", ",")}`;
 }
 
 // The sealed link and the session's book, both of the version the account holds now.
@@ -76,10 +94,11 @@ async function linkSavedBook(session, params, openBookLink) {
   const sealed = await linkToStoredVersion(session, openBookLink);
   const prepared = await prepareVatReturn(session, params);
   const page = new URL(sealed.openUrl);
+  const { bookId, clientId } = session.cloud;
   const link = filingViewAddress(page.origin + page.pathname, session, {
     periodEnd: prepared.period.periodEnd,
     query: { book: sealed.url },
-    fragment: { bookId: session.cloud.bookId, box5: box5Of(prepared.figures) },
+    fragment: { bookId, ...(clientId ? { clientId } : {}), boxes: boxesOf(prepared.figures) },
   });
   const sentence = [takeNewerVersionNotice(session), SAVED_BOOK_SENTENCE].filter(Boolean).join(" ");
   return {
@@ -97,7 +116,7 @@ function wholeBookLink(session, { period, figures }) {
   const book = deflateRawSync(Buffer.from(JSON.stringify(carried), "utf8"), { level: 9 }).toString("base64url");
   return filingViewAddress(`${diyaGlBaseUrl()}/${product}.html`, session, {
     periodEnd: period.periodEnd,
-    fragment: { box5: box5Of(figures), book },
+    fragment: { boxes: boxesOf(figures), book },
   });
 }
 

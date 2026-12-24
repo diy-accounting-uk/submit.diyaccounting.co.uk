@@ -96,6 +96,11 @@ export function createSession({
   };
 }
 
+/** The name of the business a book belongs to, or null for a book that names none. */
+export function businessOf(book) {
+  return book.entityInformation?.organizationIdentifier || null;
+}
+
 function requireLoaded(session) {
   if (!session.book || !session.lines) {
     throw new Error("No book is loaded. Call open_book first.");
@@ -193,10 +198,9 @@ async function summarise(session) {
   const { book, lines, product } = session;
   const analysis = await bookAnalysis(book, lines);
   const info = book.documentInfo ?? {};
-  const entity = book.entityInformation ?? {};
   return {
     product,
-    entity: entity.organizationIdentifier ?? null,
+    entity: businessOf(book),
     period: { start: isoDate(info.periodCoveredStart), end: isoDate(info.periodCoveredEnd) },
     lineCount: lines.length,
     bookChecks: analysis.bookChecks.summary,
@@ -511,7 +515,6 @@ async function saveCloudBook(session, { bookId, clientId, change, newBook = fals
   if (!bookId) throw new Error("save_book with cloud: true requires bookId");
   const { book, lines } = session;
   const info = book.documentInfo ?? {};
-  const entity = book.entityInformation ?? {};
 
   const zipBytes = await diyaGlZipOf(book, lines);
   const ifMatch = !newBook && session.cloud?.bookId === bookId ? session.cloud.etag : undefined;
@@ -519,7 +522,7 @@ async function saveCloudBook(session, { bookId, clientId, change, newBook = fals
     bookId,
     clientId,
     zipBytes,
-    title: entity.organizationIdentifier || bookId,
+    title: businessOf(book) || bookId,
     product: session.product,
     periodCoveredStart: isoDateOrNull(info.periodCoveredStart),
     periodCoveredEnd: isoDateOrNull(info.periodCoveredEnd),

@@ -13,7 +13,7 @@
 // link that opens the book in the DIYA-GL app.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { basename, dirname, resolve as resolvePath } from "node:path";
+import { dirname, resolve as resolvePath } from "node:path";
 
 import { z } from "zod";
 
@@ -28,9 +28,9 @@ import { loadTaxDataForBook, productOf } from "@diy-accounting-uk/diya-gl/dist/a
 import { PRODUCTS } from "@diy-accounting-uk/diya-gl/dist/app/lib/products.js";
 
 import { ct600FiguresFromResults } from "../../app/services/ct600Figures.js";
-import { loadedBookSummary } from "./book-tools.js";
+import { businessOf, loadedBookSummary } from "./book-tools.js";
 import { registerInput } from "./register-input.js";
-import { callSubmitApi, getConfirmationStatementData } from "./submit-tools.js";
+import { bookSourceName, callSubmitApi, getConfirmationStatementData } from "./submit-tools.js";
 import { READS_OUTSIDE } from "./tool-annotations.js";
 
 export {
@@ -50,7 +50,7 @@ export { deriveSmallCompanyAccounts } from "../../app/services/smallCompanyAccou
  * loaded Company book, wrapped as the file the web card's Company Tax Return kind reads:
  * { kind: "ct600", sourceFileName, packageVersion, period, figures }. The profit and loss account
  * is the book's published one; the balance sheet and the rest of the accounts stay with the form.
- * With a path, the answer is also written there as JSON.
+ * The answer names the business as entity. With a path, the file is also written there as JSON.
  * @param {Object} session
  * @param {{path?: string}} params
  */
@@ -60,17 +60,18 @@ export async function deriveCompanyTaxReturn(session, { path } = {}) {
   const taxData = await loadTaxDataForBook(book);
   const results = calculatedResultsFor(book, lines, taxData);
   const figures = ct600FiguresFromResults(results, { profitAndLoss: {} });
-  const answer = {
+  const file = {
     kind: "ct600",
-    sourceFileName: session.sourcePath ? basename(session.sourcePath) : book.entityInformation?.organizationDescription || "book",
+    sourceFileName: bookSourceName(session),
     packageVersion: await packageVersion(),
     period: { periodStart: figures.periodStart, periodEnd: figures.periodEnd },
     figures,
   };
+  const answer = { entity: businessOf(book), ...file };
   if (path) {
     const resolved = resolvePath(path);
     mkdirSync(dirname(resolved), { recursive: true });
-    writeFileSync(resolved, JSON.stringify(answer, null, 2) + "\n");
+    writeFileSync(resolved, JSON.stringify(file, null, 2) + "\n");
     answer.path = resolved;
   }
   return answer;

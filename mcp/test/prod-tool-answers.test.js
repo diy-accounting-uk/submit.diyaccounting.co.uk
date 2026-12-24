@@ -278,6 +278,7 @@ const ANSWER_FIELDS = {
   ],
   derive_company_tax_return: [
     ...RULE_SOURCE_FIELDS,
+    "entity",
     "figures.amortisation",
     "figures.annualInvestmentAllowance",
     "figures.depreciation",

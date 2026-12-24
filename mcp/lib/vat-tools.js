@@ -18,6 +18,7 @@
 
 import { deriveVatReturn as deriveVatReturnFromBook } from "@diy-accounting-uk/diya-gl";
 
+import { businessOf } from "./book-tools.js";
 import { declaresFlatRateScheme, flatRateRecordsOfBook, flatRateRefusal, vatRatesNote } from "../../app/services/vatFlatRate.js";
 
 // The fields of a journal line behind a box. The engine also answers the line's entry and line
@@ -45,5 +46,5 @@ export async function deriveVatReturn(session, params = {}) {
   const derived = await deriveVatReturnFromBook(session.book, session.lines, params);
   delete derived.dueDate;
   const lines = Object.fromEntries(Object.entries(derived.lines).map(([box, boxLines]) => [box, boxLines.map(lineForPerson)]));
-  return { entity: session.book.entityInformation?.organizationIdentifier ?? null, ...derived, lines, ratesNote: vatRatesNote() };
+  return { entity: businessOf(session.book), ...derived, lines, ratesNote: vatRatesNote() };
 }

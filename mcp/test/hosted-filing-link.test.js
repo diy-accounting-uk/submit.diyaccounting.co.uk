@@ -29,6 +29,7 @@ const BOOK_ID = "6f1c1f0a-3b52-4c6e-9a41-1d0c5e7a2b01";
 const SEALED = `${SITE}/api/v1/book-links/v1.a.b.c`;
 const EXPIRES_AT = "2026-12-24T10:15:00.000Z";
 const PERIOD = { periodEnd: "2025-06-30" };
+const BOXES = "5610.00,0.00,5610.00,3789.00,1821.00,28050.00,18945.00,0.00,0.00";
 
 const credentials = { accessToken: async () => "bearer", idToken: async () => null };
 const newSession = () => createSession({ credentials, client: "claude" });
@@ -103,7 +104,7 @@ describe("prepare_vat_return on the hosted connector", () => {
 
       const campaign = "utm_source=claude&utm_medium=mcp";
       const address = `${DIYA_GL}/ltd.html?view=file-vat&to=2025-06-30&${campaign}&book=${encodeURIComponent(SEALED)}`;
-      expect(answer.link).toBe(`${address}#bookId=${BOOK_ID}&box5=1821.00`);
+      expect(answer.link).toBe(`${address}#bookId=${BOOK_ID}&boxes=${BOXES}`);
       expect(answer.expiresAt).toBe(EXPIRES_AT);
       expect(answer.entity).toBe("BrickWork Pro Ltd");
       expect(answer.instruction).toBe(
@@ -113,6 +114,17 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(new URL(answer._meta[FORM_LINK_META]).pathname).toBe("/hmrc/vat/submitVat.html");
       expect(answer._meta).not.toHaveProperty([FILING_LINK_META]);
       expect(store.linked).toEqual([`/api/v1/books/${BOOK_ID}/versions/latest/link`]);
+    });
+
+    it("names the client whose DIYA-GL book it is, for a practice's client only", async () => {
+      storage();
+      await saveVersion();
+      const session = newSession();
+      await openBook(session, { cloud: true, bookId: BOOK_ID, clientId: "client-1" });
+      expect((await prepare(session)).link).toMatch(new RegExp(`#bookId=${BOOK_ID}&clientId=client-1&boxes=[\\d.,]+$`));
+
+      await openBook(session, { cloud: true, bookId: BOOK_ID });
+      expect((await prepare(session)).link).not.toContain("clientId");
     });
 
     it("works out the version the account holds now when a newer one was saved elsewhere, and says so", async () => {
@@ -126,7 +138,7 @@ describe("prepare_vat_return on the hosted connector", () => {
       const answer = await prepare(session);
 
       expect(answer.figures.vatDueSales).toBe(before.figures.vatDueSales * 2);
-      expect(answer.link).toContain(`box5=${(before.figures.vatDueSales * 2 - before.figures.vatReclaimedCurrPeriod).toFixed(2)}`);
+      expect(answer.link).toMatch(/&boxes=11220\.00,0\.00,11220\.00,3789\.00,7431\.00,56100\.00,18945\.00,0\.00,0\.00$/);
       expect(answer.instruction).toMatch(
         /^The DIYA-GL book changed in your account since it was opened\. These figures are from the version saved now\. Open this link/,
       );
@@ -166,12 +178,27 @@ describe("prepare_vat_return on the hosted connector", () => {
       expect(new URL(answer.link).pathname).toBe("/hmrc/vat/submitVat.html");
       expect(answer).not.toHaveProperty("expiresAt");
       expect(answer.instruction).toMatch(/^If a VAT return card shows, press See your records and file on it/);
-      expect(answer.instruction).toMatch(/Nothing is saved, and nothing has been filed\.$/);
+      expect(answer.instruction).toMatch(/Nothing is saved in your account, and nothing has been filed\.$/);
       expect(Object.keys(answer._meta)).toEqual([FILING_LINK_META]);
       const link = answer._meta[FILING_LINK_META];
       expect(link).toMatch(
-        /^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html\?view=file-vat&to=2025-06-30&utm_source=claude&utm_medium=mcp#box5=1821\.00&book=[\w-]+$/,
+        /^https:\/\/ci\.diya-gl\.co\.uk\/ltd\.html\?view=file-vat&to=2025-06-30&utm_source=claude&utm_medium=mcp#boxes=5610\.00,0\.00,5610\.00,3789\.00,1821\.00,28050\.00,18945\.00,0\.00,0\.00&book=[\w-]+$/,
       );
+    });
+
+    it("gives box 5 of a reclaim with a minus sign", async () => {
+      const reclaim = LINES_JSONL.trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line))
+        .map((line) => (line.sourceJournalID === "purchases" ? { ...line, amount: line.amount * 2 } : line));
+      const linesJsonl = reclaim.map((line) => JSON.stringify(line)).join("\n");
+      const answer = await prepare(newSession(), { ...attached, linesJsonl });
+      const { vatDueSales, vatReclaimedCurrPeriod } = answer.figures;
+      const boxes = new URLSearchParams(new URL(answer._meta[FILING_LINK_META]).hash.slice(1)).get("boxes").split(",");
+      expect(vatReclaimedCurrPeriod).toBeGreaterThan(vatDueSales);
+      expect(boxes[4]).toBe(`-${(vatReclaimedCurrPeriod - vatDueSales).toFixed(2)}`);
+      expect(boxes).toHaveLength(9);
+      for (const box of boxes) expect(box).toMatch(/^-?\d+\.\d{2}$/);
     });
 
     it("carries the same DIYA-GL book, under a new id each time", async () => {
@@ -203,7 +230,7 @@ describe("prepare_vat_return on the hosted connector", () => {
       for (const seen of [JSON.stringify(result.content), JSON.stringify(result.structuredContent)]) {
         expect(seen).not.toContain("_meta");
         expect(seen).not.toContain("diyaccounting/");
-        expect(seen).not.toContain("#box5=");
+        expect(seen).not.toContain("#boxes=");
         expect(seen).not.toContain(link.split("book=")[1].slice(0, 40));
         expect(seen).not.toContain(bookId);
       }

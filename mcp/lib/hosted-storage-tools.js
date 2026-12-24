@@ -163,7 +163,7 @@ export function withAttachedRecords(handler) {
 
 const ATTACHED_RECORDS_SENTENCE =
   " The records can come in the call instead of the open book (bookToml with linesJsonl, or base64 of a DIYA-GL " +
-  "book zip, a package zip or a workbook): they are worked out in memory and nothing is saved.";
+  "book zip, a package zip or a workbook): they are worked out in memory and nothing is saved in the account.";
 
 function withRecordsInTheCall(name) {
   const tool = TOOLS[name];

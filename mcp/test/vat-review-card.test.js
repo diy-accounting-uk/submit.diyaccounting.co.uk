@@ -198,11 +198,12 @@ describe("the review card page", () => {
     const FILING = "diyaccounting/filingLink";
     const FORM = "diyaccounting/formLink";
     const FORM_LINK = "https://submit.diyaccounting.co.uk/hmrc/vat/submitVat.html?utm_source=claude&utm_medium=mcp#books=abc";
-    const SEALED_LINK = "https://diya-gl.co.uk/ltd.html?view=file-vat&to=2026-09-30&book=sealed-1#bookId=b&box5=2485.60";
+    const SEALED_LINK =
+      "https://diya-gl.co.uk/ltd.html?view=file-vat&to=2026-09-30&book=sealed-1#bookId=b&boxes=3690.00,0.00,3690.00,1204.40,2485.60,18450.00,6022.00,0.00,0.00";
     const NOT_OPENED = "The link did not open. Press the button again, or ask for the link in the chat.";
     const BOOK = { format: "diya-gl", book: { entityInformation: { organizationIdentifier: "Cheese Shop Ltd" } }, lines: [{ amount: 1 }] };
     const CARRIED = deflateRawSync(JSON.stringify({ bookId: "id-1", product: "ltd", book: BOOK })).toString("base64url");
-    const BOOK_LINK = `https://diya-gl.co.uk/ltd.html?view=file-vat&to=2026-09-30#box5=2485.60&book=${CARRIED}`;
+    const BOOK_LINK = `https://diya-gl.co.uk/ltd.html?view=file-vat&to=2026-09-30#boxes=3690.00,0.00,3690.00,1204.40,2485.60,18450.00,6022.00,0.00,0.00&book=${CARRIED}`;
     const later = () => new Date(Date.now() + 60_000).toISOString();
     const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
     const labels = (window) => [...window.document.querySelectorAll("button")].map((button) => button.textContent);
