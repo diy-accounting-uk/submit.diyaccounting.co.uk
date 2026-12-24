@@ -17,7 +17,7 @@
 
 ## Status
 
-defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). Spreadsheets is on prod (PR #270). Every task of Submit's part has landed on its wave branch, and the last corrections are in work; the state of each wave is under "Waves". Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
+defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). Spreadsheets is on prod (PR #270). Submit's part is pull request #1008 (`claude/thistle-set`, e258ae4e5, pushed 2026-12-24 09:53Z) with its gate passed; the ci proofs of step 2 come next. Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
 
 ## The goal
 
@@ -108,7 +108,7 @@ State: landed 2026-12-24 (41157a7d6, 69155f6b1).
 | ct-wait | AL198, CT54, then CT53 | Opus; AL198 and CT53 Sonnet | `app/functions/hmrc/hmrcCtReturnPost.js`, `app/services/hmrcCtSubmissionStatus.js`, `hmrcCtPendingReturnCheck.js`, `companiesHousePresenterPoll.js`, `app/lib/customerEmailRequest.js`, `customerEmailTemplates.js`, `app/functions/email/customerEmailSend.js`, `companies-house/fileCompanyTaxReturn.page.js` |
 | list | ACW5, then ACW11's API part | Opus | `web/public/accounting.page.js`, `accounting/index.html`, `lib/book-store.js`, `lib/books-bundle.js`, `app/functions/diyaGl/diyaGlPut.js` |
 
-State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java build, the unit, mcp and lint gates passed on that head. The rolling gate passed on 7e49cfd44 (kestrel), with its two test faults corrected. The whole gate passed on 20b366e1a too, and the docker build, the Java build and the three proxy suites on d197e297c. It runs on 876eb35f4, which holds `main`; the corrections after that head need their own tests.
+State: landed 2026-12-24 (0b4a988c8), with W2's `counts` and `places`. The Java build, the unit, mcp and lint gates passed on that head. The rolling gate passed on 7e49cfd44 (kestrel), with its two test faults corrected. The whole gate passed on 20b366e1a too, and the docker build, the Java build and the three proxy suites on d197e297c. It passed on 876eb35f4, which holds `main` (4,531 browser tests), and the three corrections after it passed their own tests on e258ae4e5.
 
 **W2**
 

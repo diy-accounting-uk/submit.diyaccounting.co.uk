@@ -41,6 +41,7 @@ Not in the set: PRA4, PRA5, PRA7 and PRA8 (held in their plan). Without PRA4 the
 
 ## Facts for the briefs
 
+- **The local server refuses a page when the checkout is under a folder whose name starts with a dot.** `res.sendFile` in `app/bin/server.js` (the company page and the page router) gives 500 in `.claude/worktrees/`, so two tests of `localServerLoggedPath.test.js` fail there. Give both calls the `{ dotfiles: "allow" }` that `login-mock-addon.js` has. It rides the first Submit batch.
 - **AFJ1 is done** (2026-12-24, ahead of the set). Submit holds no copy of a book (operator, 2026-12-24). A saved book opens by the sealed link that `open_book_link` makes now. A book of the chat goes in the link's `#book=` part, which diya-gl.co.uk reads now, and the review card's button opens it. Whether claude.ai keeps the link of a tool result's `_meta` from the model is read on ci after the push: if the model sees it, nothing breaks and the answer is longer. Income Tax is not in AFJ2: it is AFJ6 of `PLAN_PRODUCT_ITSA_APPROVAL.md`.
 - `public/` is `web/diya-gl.co.uk/public/` in spreadsheets. "Where the briefs' lines are now" has the current lines, before thistle.
 - **One long code, one meaning, for property too.** JNL3's tables cover PRA1's accounts. Their long codes take the prefix `uk-property-` or `foreign-property-` and the account's name, such as `uk-property-repairs-and-maintenance`.
