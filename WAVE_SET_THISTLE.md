@@ -17,7 +17,7 @@
 
 ## Status
 
-defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). W1 of both repositories is with the workers. Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
+defined 2026-12-23, corrected from anvil's review, refined and cut to 21 tasks on 2026-12-24, approved 2026-12-24 (the operator's `/collab-loop thistle`). W1 of both repositories has landed; the state of each wave is under "Waves". Submit's wave branch starts from pull request #1003's head (1c7f2e34f), which is solstice's last. The other 18 tasks are wave set `ukulele` (`WAVE_SET_UKULELE.md`).
 
 ## The goal
 
