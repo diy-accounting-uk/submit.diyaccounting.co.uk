@@ -17,6 +17,8 @@ The operator's yes to "Shall I add this to ukulele as a new task, with refusal r
 
 The operator's answer on property income (2026-12-23): "Yes, add the four (Recommended)". PRA1, PRA2, PRA3 and PRA6 of `../private.diyaccounting.co.uk/strategy/PLAN_PRODUCT_DIYA_GL_PROPERTY_ACCOUNTS.md` are in the set, with that plan's recommended decisions.
 
+> are we maxxing usage of cloud sessions? - we should be. (operator, 2026-12-24)
+
 ## Status
 
 defined 2026-12-24, from the part that left `thistle`; anvil's review and the refine of 2026-12-24 covered its first 18 tasks. CSF1, CTB1, BMN10 and CT55 joined on 2026-12-24 (operator), refined the same day. The whole set was refined again on 2026-12-24, after thistle, against submit 80f3e9ce5 and spreadsheets 77cfba73b. approved 2026-12-24 (operator, `/collab-loop ukulele`); building wave 1 of each repository since 17:20Z. Its order is after `thistle`, whose files it changes further. BMN10 left the set at the start, because BMN9 waits for YouTube's quota (2026-12-25 08:00Z).
@@ -78,7 +80,7 @@ A browser test belongs to the batch whose task names it. Batches that append to 
 | library | PRA1 with NMK10's field and the Class 2 correction, then JNL3 | Opus | `app/lib/property-accounts.js`, `account-codes.js`, `journal-codes.js` (all new), `account-classes.js`, `app-resources.js`, `diya-gl-canonical.js`, `diya-gl-loader.js`, `diya-gl-interchange.js`, `diya-gl-roll-forward.js`, `diya-gl-new-book.js`, `xlsx-exporter.js`, `book-checks.js`, the v4 and v5 schemas |
 | journey | AFJ2's DIYA-GL half | Opus | `public/filing-view.js` (new), `shell.js`, `submit-handoff.js`, `submit-filings.js`, `diya-gl.css`, `ltd.html`, `se.html` |
 
-State: building since 2026-12-24 17:20Z. Queues: `library` on worker `dynamo` (pra1, jnl3, then W2's pra2 and pra3 in the same queue); `journey` on `mistral` (afj2-diyagl). Integrator: `everest`.
+State: building since 2026-12-24 17:20Z. Queues: `library` on worker `dynamo` (pra1, jnl3); `journey` on `mistral` (afj2-diyagl). Started early from W2 and W3, because their files are apart: `husky` (nmk10-library), `linden` (nmk10-entry), `everest` (nmk21-pictures, then the integrator); `kelp` (pra2) and `fusion` (pra3) start from pra1's first push.
 
 **W2**
 
@@ -116,7 +118,7 @@ State: pending.
 
 The batches `journey` and `buttons` change the text that `mcp/lib/help-index.json` is built from: the integrator builds it again (`npm run build:mcp-help-index`).
 
-State: building since 2026-12-24 17:20Z. Queues: `journey` on worker `cyclone` (afj2-connector, afj2-form); `buttons` on `bugle` (csf1, ctb1); `refusals` on `harbour` (ct55). Integrator: `anvil`.
+State: building since 2026-12-24 17:20Z. Queues: `journey` on workers `cyclone` (afj2-connector) and `flint` (afj2-form); `buttons` on `bugle` (csf1, ctb1); `refusals` on `harbour` (ct55); `pipeline` on `kestrel` (TD77, TD78: two failed workflows, which ride as fixes). Started early from W2, against the library of today: `indigo` (nmk11-se), `jasper` (nmk11-uk-property), `garnet` (nmk13-rules). What waits for the release is in each report. Integrator: `anvil`.
 
 **W2** (after spreadsheets W3; the pin is a packed diya-gl of that wave until npm has the release)
 
@@ -144,6 +146,7 @@ State: pending.
 
 ## Gates
 
+- **The gates run split across the idle workers** (operator, 2026-12-24: use the cloud sessions to the full), one part to a worker, on the integrator's newest head.
 - Each spreadsheets wave branch: `npm test` with a `PASS` verdict, split by tier, and the browser tier by `--shard`.
 - **No workbook differs from `main`**, by a comparison of every file of `app/templates/`. JNL3 writes byte for byte what the release before wrote, the version stamp apart.
 - Each submit wave branch: `scripts/batch-check.sh` without the docker build, the Welsh proof, and the simulator suites that the wave reaches. W1 also runs `companyTaxReturnBehaviour` and the confirmation statement suite. W2 and W3 run the 14 Income Tax suites.
