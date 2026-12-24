@@ -14,14 +14,29 @@ let bundles;
 let records;
 let subscriptions;
 let invoices;
+let balanceTransactions;
+// The paid invoices of a subscription, newest first, the charge of each payment and the disputes of each charge.
+let payments;
+let charges;
+let disputes;
 // A test that stops the function once, before the bundle update that this matches.
 let stopBefore;
+// Work that another delivery does just before this one writes the grant.
+let beforeGrant;
 const stripe = {
   webhooks: { constructEvent: (body) => JSON.parse(body) },
-  invoices: { retrieve: vi.fn(async (id) => invoices[id]) },
+  invoices: {
+    retrieve: vi.fn(async (id) => invoices[id]),
+    list: vi.fn(async ({ subscription }) => ({ data: payments[subscription] ?? [] })),
+  },
+  invoicePayments: {
+    list: vi.fn(async ({ invoice }) => ({ data: [{ payment: { type: "payment_intent", payment_intent: `pi_${invoice}` } }] })),
+  },
+  paymentIntents: { retrieve: vi.fn(async (id) => ({ id, latest_charge: charges[id] ?? null })) },
+  disputes: { list: vi.fn(async ({ charge }) => ({ data: disputes[charge] ?? [] })) },
   checkout: { sessions: { create: vi.fn() } },
   billingPortal: { sessions: { create: vi.fn() } },
-  customers: { createBalanceTransaction: vi.fn() },
+  customers: { createBalanceTransaction: vi.fn(), listBalanceTransactions: vi.fn() },
   subscriptions: { retrieve: vi.fn(), update: vi.fn(), cancel: vi.fn() },
 };
 vi.mock("@app/lib/stripeClient.js", () => ({ getStripeClient: async () => stripe }));
@@ -31,7 +46,11 @@ vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
   BUNDLE_MISSING: "bundle-missing",
   getUserBundles: async () => bundles,
   getBundlesByHashedSub: async () => bundles.map((b) => ({ ...b })),
-  putBundleByHashedSub: async (hashedSub, bundle) => {
+  putBundleByHashedSub: async (hashedSub, bundle, { unlessGrantedBy } = {}) => {
+    const other = beforeGrant;
+    beforeGrant = null;
+    await other?.();
+    if (unlessGrantedBy && stored(bundle.bundleId)?.stripeSubscriptionId === unlessGrantedBy) return { stored: false };
     bundles = [...bundles.filter((b) => b.bundleId !== bundle.bundleId), { createdAt: new Date().toISOString(), ...bundle }];
   },
   updateBundleSubscriptionFields: async (hashedSub, bundleId, fields) => {
@@ -53,8 +72,10 @@ vi.mock("@app/data/dynamoDbSubscriptionRepository.js", () => ({
   putSubscription: async (record) => {
     records[record.pk] = record;
   },
-  updateSubscription: async (pk, fields) => {
+  updateSubscription: async (pk, fields, { whileBundleId } = {}) => {
+    if (whileBundleId && records[pk]?.bundleId !== whileBundleId) return { updated: false };
     records[pk] = { ...records[pk], ...fields };
+    return { updated: true };
   },
 }));
 vi.mock("@app/services/diyaGlLapse.js", () => ({
@@ -118,6 +139,9 @@ function holds(bundleId, id, bundleFields = {}, subscriptionFields = {}) {
   subscriptions[id] = subscriptionOf(id, bundleId, subscriptionFields);
 }
 
+const move = async (customer, transaction) => {
+  balanceTransactions.unshift({ customer, ...transaction });
+};
 const send = (type, object) => webhook(buildWebhookEvent({ id: "evt_1", type, livemode: true, data: { object } }));
 const invoiceFor = (id, reason) => ({ id: "in_change", billing_reason: reason, parent: { subscription_details: { subscription: id } } });
 const buy = (body) =>
@@ -132,6 +156,15 @@ beforeEach(() => {
   records = {};
   subscriptions = {};
   invoices = {};
+  beforeGrant = null;
+  balanceTransactions = [];
+  payments = {};
+  charges = {};
+  disputes = {};
+  stripe.customers.createBalanceTransaction.mockReset().mockImplementation(move);
+  stripe.customers.listBalanceTransactions.mockImplementation(async (customer) => ({
+    data: balanceTransactions.filter((transaction) => transaction.customer === customer),
+  }));
   stopBefore = null;
   portal = { test: "bpc_test", live: "bpc_live" };
   stripe.subscriptions.retrieve.mockImplementation(async (id) => structuredClone(subscriptions[id]));
@@ -200,6 +233,65 @@ describe("the purchase of a bundle that includes one the person pays for", () =>
     expect(JSON.parse(result.body).code).toBe("included-subscription-unpaid");
     expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
     expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+  });
+
+  describe("whose payment for the included bundle", () => {
+    const PERIOD_START = 1800000000;
+    const YEAR = 365 * 24 * 60 * 60;
+    const paid = (invoiceId, created, charge) => {
+      (payments.sub_vat ??= []).push({ id: invoiceId, created, amount_paid: 999 });
+      charges[`pi_${invoiceId}`] = { id: `ch_${invoiceId}`, amount_refunded: 0, disputed: false, ...charge };
+    };
+    beforeEach(() => holds("resident-vat", "sub_vat"));
+
+    test.each([
+      ["was refunded", { refunded: true, amount_refunded: 999 }, []],
+      ["was refunded in part", { amount_refunded: 200 }, []],
+      ["is disputed", { disputed: true }, [{ status: "needs_response" }]],
+      ["was lost to a dispute", { disputed: true }, [{ status: "lost" }]],
+    ])("%s is refused, so that Stripe does not credit it as well", async (name, charge, itsDisputes) => {
+      paid("in_1", PERIOD_START, charge);
+      disputes.ch_in_1 = itsDisputes;
+      const result = await buy({ bundleId: "resident-pro" });
+      expect(result.statusCode).toBe(409);
+      expect(JSON.parse(result.body).code).toBe("included-payment-returned");
+      expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+      expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      ["was disputed and Submit kept it", () => paid("in_1", PERIOD_START, { disputed: true }), [{ status: "won" }]],
+      [
+        "was refunded in an earlier period, and a new one is paid",
+        () => {
+          paid("in_2", PERIOD_START, {});
+          paid("in_1", PERIOD_START - YEAR, { refunded: true, amount_refunded: 999 });
+        },
+        [],
+      ],
+    ])("%s opens the change", async (name, pay, itsDisputes) => {
+      pay();
+      disputes.ch_in_1 = itsDisputes;
+      expect(JSON.parse((await buy({ bundleId: "resident-pro" })).body).checkoutUrl).toBe("https://billing.stripe.com/change");
+    });
+
+    test("was refunded, and whose period began with a change that charged nothing, is refused", async () => {
+      paid("in_1", PERIOD_START - YEAR / 2, { refunded: true, amount_refunded: 999 });
+      payments.sub_vat.unshift({ id: "in_2", created: PERIOD_START, amount_paid: 0 });
+      expect(JSON.parse((await buy({ bundleId: "resident-pro" })).body).code).toBe("included-payment-returned");
+    });
+
+    test("is refunded while Stripe's page is open still moves the person, and no second subscription is credited", async () => {
+      holds("resident-ltd", "sub_ltd");
+      payments.sub_ltd = [{ id: "in_ltd", created: PERIOD_START, amount_paid: 999 }];
+      charges.pi_in_ltd = { id: "ch_in_ltd", refunded: true, amount_refunded: 999 };
+      invoices.in_final_sub_ltd = { total: 999, currency: "gbp" };
+      subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+      expect((await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat))).statusCode).toBe(200);
+      expect(stripe.subscriptions.cancel).toHaveBeenCalledWith("sub_ltd", {}, { idempotencyKey: "bundle-change-cancel:sub_ltd" });
+      expect(balanceTransactions).toEqual([]);
+      expect(hasAccess("resident-ltd")).toBe(false);
+    });
   });
 
   test("opens the change of a subscription that is set to end, and treats an error from Stripe as any other", async () => {
@@ -348,6 +440,31 @@ describe("the events after a change that is paid", () => {
     expect(changesPublished()).toHaveLength(1);
   });
 
+  describe("a paid renewal", () => {
+    const now = () => Math.floor(Date.now() / 1000);
+    const renewal = (created) => ({ ...invoiceFor("sub_vat", "subscription_cycle"), id: `in_${created}`, created, amount_paid: 999 });
+    beforeEach(async () => {
+      holds("resident-vat", "sub_vat");
+      await send("customer.subscription.updated", changed());
+      stored("resident-pro").tokensConsumed = 30;
+    });
+
+    test("from before the change leaves the used tokens used", async () => {
+      expect((await send("invoice.paid", renewal(now() - 86400))).statusCode).toBe(200);
+      expect(stored("resident-pro").tokensConsumed).toBe(30);
+      expect(stored("resident-pro").renewedAt).toBeTruthy();
+    });
+
+    test("after the change gives new tokens, and once when it is repeated", async () => {
+      const next = renewal(now() + 86400);
+      await send("invoice.paid", next);
+      expect(stored("resident-pro").tokensConsumed).toBe(0);
+      stored("resident-pro").tokensConsumed = 12;
+      await send("invoice.paid", next);
+      expect(stored("resident-pro").tokensConsumed).toBe(12);
+    });
+  });
+
   test("an older event that still names the old price does not bring the old bundle back", async () => {
     holds("resident-vat", "sub_vat");
     const older = structuredClone(subscriptions.sub_vat);
@@ -372,6 +489,59 @@ describe("the events after a change that is paid", () => {
 
     expect(records["stripe#sub_vat"].bundleId).toBe("resident-pro");
     expect(hasAccess("resident-vat")).toBe(false);
+  });
+
+  test("two events at once grant once and are announced once: a token used between the two stays used", async () => {
+    holds("resident-vat", "sub_vat");
+    const event = changed();
+    beforeGrant = async () => {
+      expect((await send("invoice.paid", invoiceFor("sub_vat", "subscription_update"))).statusCode).toBe(200);
+      stored("resident-pro").tokensConsumed = 4;
+    };
+
+    expect((await send("customer.subscription.updated", event)).statusCode).toBe(200);
+
+    expect(stored("resident-pro").tokensConsumed).toBe(4);
+    expect(changesPublished()).toHaveLength(1);
+    expect(hasAccess("resident-vat")).toBe(false);
+  });
+
+  describe("the first checkout's event, repeated", () => {
+    const repeatCheckout = () => {
+      const metadata = { hashedSub: "person", bundleId: "resident-vat" };
+      return send("checkout.session.completed", buildCheckoutSessionPayload({ subscription: "sub_vat", metadata }).data.object);
+    };
+
+    test("between the change and its event ends the old bundle, and the change's event finds nothing to do", async () => {
+      holds("resident-vat", "sub_vat", { createdAt: "2026-01-05T00:00:00.000Z" });
+      const event = changed();
+
+      expect((await repeatCheckout()).statusCode).toBe(200);
+      await send("customer.subscription.updated", event);
+
+      expect(hasAccess("resident-pro")).toBe(true);
+      expect(hasAccess("resident-vat")).toBe(false);
+      expect(stored("resident-pro").createdAt).toBe("2026-01-05T00:00:00.000Z");
+      expect(changesPublished()).toHaveLength(1);
+      expect(requestCustomerEmail).not.toHaveBeenCalled();
+    });
+
+    test("while the payment for the change is due grants nothing", async () => {
+      holds("resident-vat", "sub_vat");
+      changed({ status: "past_due" });
+      await repeatCheckout();
+      expect(stored("resident-pro")).toBeUndefined();
+      expect(hasAccess("resident-vat")).toBe(true);
+    });
+
+    test("after the change leaves the used tokens used", async () => {
+      holds("resident-vat", "sub_vat");
+      await send("customer.subscription.updated", changed());
+      stored("resident-pro").tokensConsumed = 9;
+      await repeatCheckout();
+      expect(stored("resident-pro").tokensConsumed).toBe(9);
+      expect(records["stripe#sub_vat"].previousBundleId).toBe("resident-vat");
+    });
   });
 
   test("a delivery that stopped part-way is finished by the next one", async () => {
@@ -469,6 +639,59 @@ describe("a person with two included subscriptions", () => {
     expect(mockPublish.mock.calls.map(([event]) => event.event)).not.toContain("subscription-renewed");
   });
 
+  test.each([
+    ["after both sides of the credit moved", () => {}],
+    [
+      "between the two sides",
+      () => stripe.customers.createBalanceTransaction.mockImplementationOnce(move).mockRejectedValueOnce(new Error("stopped")),
+    ],
+  ])("the credit moves once when the function stops %s and the event comes again after Stripe forgets its keys", async (name, stop) => {
+    holds("resident-vat", "sub_vat");
+    holds("resident-ltd", "sub_ltd");
+    invoices.in_final_sub_ltd = { total: -640, currency: "gbp" };
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+    const event = structuredClone(subscriptions.sub_vat);
+    stop();
+    stopBefore = (bundleId) => bundleId === "resident-ltd";
+    expect((await send("customer.subscription.updated", event)).statusCode).toBe(500);
+    stopBefore = null;
+
+    expect((await send("customer.subscription.updated", event)).statusCode).toBe(200);
+
+    expect(balanceTransactions.map(({ customer, amount }) => [customer, amount])).toEqual([
+      ["cus_sub_ltd", 640],
+      ["cus_sub_vat", -640],
+    ]);
+    expect(hasAccess("resident-ltd")).toBe(false);
+  });
+
+  describe("one of which Stripe cannot give", () => {
+    const failing = (error) => {
+      holds("resident-vat", "sub_vat");
+      holds("resident-ltd", "sub_ltd");
+      subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+      stripe.subscriptions.retrieve.mockImplementation(async (id) => {
+        if (id === "sub_ltd") throw error;
+        return structuredClone(subscriptions[id]);
+      });
+      return structuredClone(subscriptions.sub_vat);
+    };
+
+    test("moves the person all the same when Stripe has no such subscription, and later renewals work", async () => {
+      const event = failing(Object.assign(new Error("No such subscription"), { code: "resource_missing" }));
+      expect((await send("customer.subscription.updated", event)).statusCode).toBe(200);
+      expect(records["stripe#sub_vat"].bundleId).toBe("resident-pro");
+      expect(hasAccess("resident-ltd")).toBe(false);
+      expect((await send("invoice.paid", invoiceFor("sub_vat", "subscription_cycle"))).statusCode).toBe(200);
+    });
+
+    test("waits for the next delivery when Stripe is away, so that no subscription goes on unseen", async () => {
+      const event = failing(new Error("Stripe is away"));
+      expect((await send("customer.subscription.updated", event)).statusCode).toBe(500);
+      expect(stored("resident-ltd").stripeSubscriptionId).toBe("sub_ltd");
+    });
+  });
+
   test("a payment for an ended subscription still gives the period that it paid for", async () => {
     holds("resident-ltd", "sub_ltd", { expiry: "2026-01-01T00:00:00.000Z" }, { status: "canceled" });
     await send("invoice.paid", { ...invoiceFor("sub_ltd", "subscription_cycle"), total: 999, amount_paid: 999 });
@@ -551,8 +774,20 @@ describe("a payment for the change that fails", () => {
     });
   });
 
-  test("still marks a failed renewal as past due", async () => {
+  test("a failed renewal that was paid before the change does not mark the new bundle past due", async () => {
     holds("resident-vat", "sub_vat");
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+    await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat));
+
+    expect((await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_cycle"))).statusCode).toBe(200);
+
+    expect(stored("resident-pro").subscriptionStatus).toBe("active");
+    expect(records["stripe#sub_vat"].status).toBe("active");
+    expect(mockPublish.mock.calls.map(([event]) => event.event)).not.toContain("payment-failed");
+  });
+
+  test("still marks a failed renewal as past due", async () => {
+    holds("resident-vat", "sub_vat", {}, { status: "past_due" });
     await send("invoice.payment_failed", invoiceFor("sub_vat", "subscription_cycle"));
     expect(stored("resident-vat").subscriptionStatus).toBe("past_due");
   });

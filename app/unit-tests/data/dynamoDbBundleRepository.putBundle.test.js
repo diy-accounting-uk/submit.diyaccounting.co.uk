@@ -133,6 +133,6 @@ describe("data/dynamoDbBundleRepository - putBundle", () => {
     overtaken.name = "ConditionalCheckFailedException";
     mockSend.mockResolvedValueOnce({ Attributes: { createdAt: "2026-01-02T03:04:05.000Z" } }).mockRejectedValueOnce(overtaken);
 
-    await expect(putBundleByHashedSub("hashed-sub", { bundleId: "resident-ltd", expiry: "2099-01-01" })).resolves.toBeUndefined();
+    await expect(putBundleByHashedSub("hashed-sub", { bundleId: "resident-ltd", expiry: "2099-01-01" })).resolves.toEqual({ stored: true });
   });
 });

@@ -165,6 +165,18 @@ test.describe("a change to a bundle that includes one the person pays for", () =
     await expect(page.locator("main")).not.toContainText("The fee for this filing is already paid");
   });
 
+  test("a change refused for a payment that was refunded or is disputed says when it can be made", async ({ page }) => {
+    await openBundles(page, {
+      bundles: [paidBundle("resident-vat")],
+      checkout: { status: 409, body: { message: "included-payment-returned", code: "included-payment-returned" } },
+    });
+    await card(page, "resident-pro").locator('button[data-interval="annual"]').click();
+    await expect(page.locator("main")).toContainText(
+      "You can change it after your next payment for it. To change it sooner, write to support.",
+    );
+    await expect(page.locator("main").getByRole("link", { name: "Help" }).first()).toHaveAttribute("href", "/help.html");
+  });
+
   test("a change refused for a payment that is due says how to pay it", async ({ page }) => {
     await openBundles(page, {
       bundles: [paidBundle("resident-vat")],

@@ -216,7 +216,8 @@ async function followBundleChange({ stripe, subscription, subRecord, test }) {
   const granted = bundles.some((b) => b.bundleId === bundleId && b.stripeSubscriptionId === current.id);
   if (!granted) {
     const customerId = idOf(current.customer);
-    await putBundleByHashedSub(hashedSub, {
+    // Another delivery of the change can have granted the bundle since it was read, and tokens can be used since.
+    const grant = {
       ...buildSubscriptionBundleRecord({
         bundleId,
         expiry: currentPeriodEnd,
@@ -231,7 +232,8 @@ async function followBundleChange({ stripe, subscription, subRecord, test }) {
       ...(previous?.renewedAt ? { renewedAt: previous.renewedAt } : {}),
       ...(previous?.acquisition ? { acquisition: previous.acquisition } : {}),
       ...(previous?.disputed ? { disputed: previous.disputed } : {}),
-    });
+    };
+    await putBundleByHashedSub(hashedSub, grant, { unlessGrantedBy: current.id });
   }
   // The filing fee gate counts from the start of the subscription, which is still the same one. A delivery
   // that stopped after the grant left the grant's own time here.
@@ -255,8 +257,18 @@ async function followBundleChange({ stripe, subscription, subRecord, test }) {
 
   await stripe.subscriptions.update(current.id, { metadata: { bundleId } });
   const cancelAtPeriodEnd = cancelsAtPeriodEnd(current);
-  const changes = { bundleId, previousBundleId: heldId, status: current.status, currentPeriodEnd, cancelAtPeriodEnd };
-  await updateSubscription(`stripe#${current.id}`, changes, { test });
+  const changes = {
+    bundleId,
+    previousBundleId: heldId,
+    status: current.status,
+    currentPeriodEnd,
+    cancelAtPeriodEnd,
+    tokensGrantedAt: new Date().toISOString(),
+  };
+  const moved = { subscription: current, subRecord: { ...subRecord, ...changes } };
+  const { updated } = await updateSubscription(`stripe#${current.id}`, changes, { test, whileBundleId: heldId });
+  // Another delivery finished the change first, and said so.
+  if (!updated) return moved;
   const endedBundleIds = replaced.map((b) => b.bundleId);
   logger.info({ message: "Subscription moved to another bundle", hashedSub, bundleId, endedBundleIds, subscriptionId: current.id });
   await publishActivityEvent({
@@ -267,7 +279,7 @@ async function followBundleChange({ stripe, subscription, subRecord, test }) {
     flow: "user-journey",
     detail: { bundleId, previousBundleId: heldId, endedBundleIds, subscriptionId: current.id, hashedSub },
   });
-  return { subscription: current, subRecord: { ...subRecord, ...changes } };
+  return moved;
 }
 
 async function handleCheckoutComplete(session, { test = false } = {}) {
@@ -299,10 +311,12 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
   let currentPeriodEnd = null;
   let currentPeriodStart = null;
   let subscriptionFingerprint = null;
+  let subscription = null;
+  const storedRecord = subscriptionId ? await getSubscription(`stripe#${subscriptionId}`) : null;
   if (subscriptionId) {
     try {
       const stripe = await getStripeClient({ test });
-      const subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["default_payment_method"] });
+      subscription = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["default_payment_method"] });
       const period = subscriptionPeriod(subscription);
       currentPeriodEnd = period.end ? new Date(period.end * 1000).toISOString() : null;
       currentPeriodStart = period.start ? new Date(period.start * 1000).toISOString() : null;
@@ -312,8 +326,15 @@ async function handleCheckoutComplete(session, { test = false } = {}) {
       bundleId = bundleIdOfSubscription(loadCatalogFromRoot(), subscription) ?? bundleId;
     } catch (error) {
       logger.warn({ message: "Failed to retrieve subscription details", subscriptionId, error: error.message });
-      bundleId = (await getSubscription(`stripe#${subscriptionId}`))?.bundleId ?? bundleId;
+      bundleId = storedRecord?.bundleId ?? bundleId;
     }
+  }
+
+  // The first checkout's event, repeated once its subscription sells another bundle: the change is what is left to do.
+  if (storedRecord && (storedRecord.previousBundleId || storedRecord.bundleId !== bundleId)) {
+    logger.info({ message: "Checkout event repeated after a bundle change, no new grant", hashedSub, bundleId, subscriptionId });
+    if (subscription) await followBundleChange({ stripe: await getStripeClient({ test }), subscription, subRecord: storedRecord, test });
+    return;
   }
 
   // Grant bundle using hashedSub directly (webhook doesn't know the original user sub)
@@ -741,6 +762,9 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
   // item that earlier updates created alone, or that DynamoDB deleted, gets its link back here.
   // A paid renewal seasons the subscriber for filing fees.
   const renewedAt = invoice.billing_reason === "subscription_cycle" ? new Date().toISOString() : null;
+  // An invoice made before the present tokens were granted paid for tokens that are gone.
+  const invoicedAt = invoice.created ? new Date(invoice.created * 1000).toISOString() : null;
+  const isBeforeGrant = Boolean(invoicedAt && subRecord.tokensGrantedAt && invoicedAt <= subRecord.tokensGrantedAt);
   const renewal = await updateBundleSubscriptionFields(hashedSub, bundleId, {
     currentPeriodEnd,
     expiry: currentPeriodEnd,
@@ -768,7 +792,7 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
       }),
       ...(renewedAt ? { renewedAt } : {}),
     });
-  } else if (invoice.billing_reason !== "subscription_update" && !isUnlimitedTokenGrant(tokensGranted)) {
+  } else if (invoice.billing_reason !== "subscription_update" && !isUnlimitedTokenGrant(tokensGranted) && !isBeforeGrant) {
     // Reset tokens for the new billing period - an unlimited grant (the resident-tax-agent practice
     // licence) carries no count, so there is nothing to reset. The grant of a changed bundle set its tokens.
     warnWhenBundleMissing(await resetTokensByHashedSub(hashedSub, bundleId, tokensGranted, nextTokenResetAt(bundleId, currentPeriodEnd)), {
@@ -785,11 +809,12 @@ async function handleInvoicePaid(invoice, { test = false } = {}) {
     {
       currentPeriodEnd,
       status: "active",
+      ...(invoicedAt && !isBeforeGrant ? { tokensGrantedAt: invoicedAt } : {}),
     },
     { test },
   );
 
-  logger.info({ message: "Tokens refreshed on invoice.paid", hashedSub, bundleId, tokensGranted });
+  logger.info({ message: "Renewal recorded on invoice.paid", hashedSub, bundleId, tokensGranted, isBeforeGrant });
 
   await publishActivityEvent({
     event: "subscription-renewed",
@@ -975,6 +1000,19 @@ async function handlePaymentFailed(invoice, { test = false } = {}) {
       actor: subRecord.actor || (test ? "test-user" : "customer"),
       flow: "user-journey",
       detail: { bundleId, subscriptionId, hashedSub, billingReason: invoice.billing_reason },
+    });
+    return;
+  }
+
+  // Stripe sends an event again for three days, so the payment may have been made since.
+  const { status } = await (await getStripeClient({ test })).subscriptions.retrieve(subscriptionId);
+  if (isPaidUp({ status }) || isOver({ status })) {
+    logger.info({
+      message: "invoice.payment_failed is out of date, the bundle stays as it is",
+      hashedSub,
+      bundleId,
+      subscriptionId,
+      status,
     });
     return;
   }

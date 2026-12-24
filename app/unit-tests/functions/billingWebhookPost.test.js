@@ -1362,6 +1362,7 @@ describe("billingWebhookPost", () => {
   });
 
   test("invoice.payment_failed updates bundle and subscription status to past_due", async () => {
+    mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", status: "past_due" });
     mockGetSubscription.mockResolvedValue({
       pk: "stripe#sub_test_456",
       hashedSub: "hashed_sub_value",
@@ -1388,6 +1389,7 @@ describe("billingWebhookPost", () => {
   });
 
   test("invoice.payment_failed updates bundle when the subscription is an expanded object", async () => {
+    mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", status: "past_due" });
     mockGetSubscription.mockResolvedValue({
       pk: "stripe#sub_test_456",
       hashedSub: "hashed_sub_value",
@@ -2349,6 +2351,7 @@ describe("billingWebhookPost", () => {
   });
 
   test("invoice.payment_failed publishes payment-failed with hashedSub in detail", async () => {
+    mockSubscriptionsRetrieve.mockResolvedValue({ id: "sub_test_456", status: "past_due" });
     mockGetSubscription.mockResolvedValue({
       pk: "stripe#sub_test_456",
       hashedSub: "hashed_sub_value",

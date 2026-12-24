@@ -552,6 +552,18 @@ export function classifyStripeFailure(error) {
       ...reference,
     };
   }
+  if (error.reason === "included-payment-returned") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-included-returned",
+        "The last payment for the bundle that you have now was refunded or is disputed, so that bundle cannot be changed yet. You can change it after your next payment for it. To change it sooner, write to support.",
+      ),
+      next: helpNext(),
+      ...reference,
+    };
+  }
   if (error.reason === "included-subscription-unpaid") {
     return {
       kind: FAILURE_KINDS.businessError,

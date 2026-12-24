@@ -4800,6 +4800,8 @@ window.WELSH_TEXT = {
   "stripe.failure-connection": "Ni atebodd Submit, felly ni ofynnwyd i Stripe. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
   "stripe.failure-firewall":
     "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn cyn iddo gyrraedd Stripe. Rhowch gynnig arall arni yn nes ymlaen.",
+  "stripe.failure-included-returned":
+    "Cafodd y taliad diwethaf am y bwndel sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y bwndel hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.",
   "stripe.failure-included-unpaid":
     "Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.",
   "stripe.failure-no-answer":

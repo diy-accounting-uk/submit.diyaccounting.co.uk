@@ -37871,6 +37871,10 @@ cy = '''Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch �
 hash = "86ddf482000b"
 cy = '''Mae gennych danysgrifiad ar gyfer y bwndel hwn yn barod. Llwythwch y dudalen hon eto, yna dewiswch “Rheoli’r tanysgrifiad”.'''
 
+[strings."stripe.failure-included-returned"]
+hash = "3230ed866bcc"
+cy = '''Cafodd y taliad diwethaf am y bwndel sydd gennych nawr ei ad-dalu, neu mae anghydfod yn ei gylch, felly ni ellir newid y bwndel hwnnw eto. Gallwch ei newid ar ôl eich taliad nesaf amdano. I’w newid yn gynt, ysgrifennwch at y tîm cymorth.'''
+
 [strings."accounting.actions-ff8059"]
 hash = "ff8059dc6752"
 cy = '''Gweithredoedd'''

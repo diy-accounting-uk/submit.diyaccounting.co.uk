@@ -50,9 +50,11 @@ export async function getSubscription(pk) {
  *
  * @param {string} pk
  * @param {Record<string, unknown>} updates
- * @param {{test?: boolean}} [mode] - test is true only when the Stripe event has livemode false
+ * @param {{test?: boolean, whileBundleId?: string}} [mode] - test is true only when the Stripe event has livemode
+ *   false; whileBundleId makes the update only while the row still names that bundle
+ * @returns {Promise<{updated: boolean}>} not updated: the row names another bundle than whileBundleId
  */
-export async function updateSubscription(pk, updates, { test = false } = {}) {
+export async function updateSubscription(pk, updates, { test = false, whileBundleId } = {}) {
   logger.info({ message: `updateSubscription [table: ${getResourceName("SUBSCRIPTIONS_DYNAMODB_TABLE_NAME")}]`, pk });
 
   const tableName = getResourceName("SUBSCRIPTIONS_DYNAMODB_TABLE_NAME");
@@ -79,16 +81,29 @@ export async function updateSubscription(pk, updates, { test = false } = {}) {
     values[":testActor"] = "test-user";
   }
 
-  await executeDynamoDbCommand(
-    (module) =>
-      new module.UpdateCommand({
-        TableName: tableName,
-        Key: { pk },
-        UpdateExpression: "SET " + expressions.join(", "),
-        ExpressionAttributeNames: names,
-        ExpressionAttributeValues: values,
-      }),
-  );
+  if (whileBundleId) {
+    names["#bundleId"] = "bundleId";
+    values[":whileBundleId"] = whileBundleId;
+  }
+
+  try {
+    await executeDynamoDbCommand(
+      (module) =>
+        new module.UpdateCommand({
+          TableName: tableName,
+          Key: { pk },
+          UpdateExpression: "SET " + expressions.join(", "),
+          ...(whileBundleId ? { ConditionExpression: "#bundleId = :whileBundleId" } : {}),
+          ExpressionAttributeNames: names,
+          ExpressionAttributeValues: values,
+        }),
+    );
+  } catch (error) {
+    if (!whileBundleId || error.name !== "ConditionalCheckFailedException") throw error;
+    logger.info({ message: "Subscription not updated: it names another bundle now", pk, whileBundleId });
+    return { updated: false };
+  }
 
   logger.info({ message: "Subscription updated", pk });
+  return { updated: true };
 }
