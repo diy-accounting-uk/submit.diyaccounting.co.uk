@@ -126,7 +126,7 @@ Each batch starts when the W1 batches whose files it takes have landed, and not 
 |---|---|---|---|
 | offer | ACW10 | Opus | `widgets/save-to-account-dialog.js` (new), `bundles.page.js`, `lib/next-form.js`, `submit.catalogue.toml`, `widgets/signed-out-panel.js`, `accounting.page.js` |
 
-It starts after `places` and the accounts half of `forms`. State: building since 2026-12-24 03:25Z (garnet).
+It starts after `places` and the accounts half of `forms`. State: landed 2026-12-24 (5e7c712a4).
 
 **W4**
 
@@ -134,7 +134,7 @@ It starts after `places` and the accounts half of `forms`. State: building since
 |---|---|---|---|
 | copies | ACW12 | Opus | `lib/account-save.js`, `accounting.page.js`, the behaviour tests of the storage journey |
 
-State: pending.
+State: building since 2026-12-24 04:00Z (anvil).
 
 **W5 (look wave)**
 
