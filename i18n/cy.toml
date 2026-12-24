@@ -39496,3 +39496,39 @@ cy = '''Y dderbynneb isod yw prawf y cwmni ei fod wedi ffeilio Ffurflen {part} o
 [strings."itsa.check-annual-not-tax-return"]
 hash = "1d57bd978936"
 cy = '''Mae hwn yn un rhan o’ch ffurflen dreth. Rydych yn dal i wneud y ffurflen dreth ei hun, ar ôl i’r flwyddyn dreth ddod i ben.'''
+
+[strings."vat.statement-replaced"]
+hash = "d56246eb1ea2"
+cy = '''Roedd y blychau’n dal y ffigurau o {file}. Ni lenwodd {refused} ddim, felly mae’r blychau nawr yn wag: llwythwch eich cofnodion eto.'''
+
+[strings."widget.books-earlier-out"]
+hash = "76c2e112c285"
+cy = '''Ni lenwodd {refused} ddim, felly mae’r ffigurau o {file} wedi mynd hefyd: mae’r ffurflen fel yr oedd cyn y ffeil honno.'''
+
+[strings."vat.statement-after-filing"]
+hash = "940eefdd7e87"
+cy = '''Mae eich Ffurflen ar gyfer {period} wedi’i ffeilio, felly mae’r blychau’n wag. Dewiswch y cyfnod TAW nesaf, yna llwythwch eich cofnodion ar ei gyfer.'''
+
+[strings."vat-submit.off-number-differs"]
+hash = "c99c0719e9d3"
+cy = '''Ni allwch gyflwyno: daw’r ffigurau hyn o lyfr DIYA-GL y rhif cofrestru TAW {book}, ac mae gan y ffurflen hon {form}. Rhowch {book}, neu agorwch lyfr DIYA-GL {form}.'''
+
+[strings."vat-submit.arrival-no-answer"]
+hash = "c40e521e7e13"
+cy = '''Ni roddodd CThEF ateb am y cyfnod hwn. Gwiriwch yn eich cyfrif TAW ei fod yn disgwyl y Ffurflen hon, yna gwiriwch y ffurflen isod a’i ffeilio.'''
+
+[strings."vat-submit.use-book-number"]
+hash = "b4dbb790d53d"
+cy = '''Defnyddiwch {book}'''
+
+[strings."vat.books-nothing-in-period"]
+hash = "a5a0ac2b6b73"
+cy = '''Nid oes gan {file} unrhyw werthiannau na phryniannau ar gyfer y cyfnod {start} i {end}. Ni lenwyd dim. Os nad y rhain yw eich cofnodion ar gyfer y cyfnod hwnnw, llwythwch y rhai cywir. Os nad oedd gennych ddim i’w ddatgan, dywedwch hynny isod a bydd y naw blwch yn llenwi â dim.'''
+
+[strings."vat.books-nothing-to-declare"]
+hash = "41aa37b7c352"
+cy = '''Nid oedd gennyf ddim i’w ddatgan ar gyfer {start} i {end}'''
+
+[strings."vat.statement-nil"]
+hash = "83bf655c99e6"
+cy = '''Mae pob un o’r naw blwch yn ddim. Anfonwch y Ffurflen hon dim ond os nad oedd gennych ddim i’w ddatgan ar gyfer {period}. Os oedd gennych, llwythwch y cofnodion sy’n ei ddal.'''

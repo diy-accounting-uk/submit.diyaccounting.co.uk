@@ -199,6 +199,7 @@ test.describe("VAT return sent once", () => {
   test("Submit is disabled from the press until the return has been sent", async ({ page }) => {
     await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
 
     const disabledOnPress = await page.evaluate(() => {
       document.getElementById("vatSubmissionForm").requestSubmit();
@@ -212,6 +213,7 @@ test.describe("VAT return sent once", () => {
   test("two submissions started in the same moment send one return", async ({ page }) => {
     const hmrcRequests = await openSubmitVat(page, { bundles: HELD_DAY_PASS, returnAnswer: FILED, session: grantSession() });
     await fillReturn(page);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
 
     await page.evaluate(() => {
       const form = document.getElementById("vatSubmissionForm");

@@ -226,6 +226,7 @@
   }
   const VAT_PAGE = { boxes: VAT_BOX_FIELDS, fieldValue, setField, figureText, withoutFinalStop, refusal: (text) => new Refusal(text) };
   const loadVatFill = () => import("../lib/vat-fill.js");
+  const loadFilledFields = () => import("../lib/filled-fields.js");
 
   async function fillVat(loadedFile) {
     const filled = await (await loadVatFill()).fillVat(loadedFile, VAT_PAGE);
@@ -1320,7 +1321,8 @@
       filedReceiptsSelect,
       filedReceiptsUse,
     );
-    section.append(heading, hint, dropZone, savedBooks, filedReceipts, fileInput, statusLine, unplacedFacts);
+    const nilButton = element("button", { type: "button", id: "booksImportNil", class: "secondary-button", hidden: "" });
+    section.append(heading, hint, dropZone, savedBooks, filedReceipts, fileInput, statusLine, nilButton, unplacedFacts);
     container.replaceChildren(section);
     if (kind === "vat") {
       const recordFill = (...fill) => {
@@ -1329,7 +1331,12 @@
         window.handoffArrival.clear();
         recordVatFill(...fill);
       };
-      const ownPage = { fieldValue, setField, figureText, loadBundle, recordFill };
+      const onRefused = (fileName) => {
+        loaded = null;
+        say("");
+        options.onFileRefused?.(fileName);
+      };
+      const ownPage = { fieldValue, setField, figureText, loadBundle, recordFill, onRefused };
       import("../lib/vat-own-spreadsheet.js")
         .then((own) => own.mountOwnSpreadsheet(section, ownPage))
         .catch((error) => console.error("The own spreadsheet reader did not load", error));
@@ -1345,6 +1352,7 @@
     // facts a document holds that the form has no field for.
     function say(status) {
       statusSaid += 1;
+      nilButton.hidden = true;
       delete statusLine.dataset.nothingFilled;
       const { text, toType = [], next = "", unplaced = [] } = typeof status === "string" ? { text: status } : status;
       statusLine.textContent = toType.length > 0 || !next ? text : `${text} ${next}`;
@@ -1361,7 +1369,7 @@
     // The page opens a closed card first (options.onNothingFilled): a screen reader reads a line that shows before its text.
     // After a file is chosen or dropped the line comes onto the screen, because it stands under the page's picture. A
     // change of period says it too, and there the reader stays at the date.
-    async function sayNothingFilled(message, { bringIntoView = false, spreadsheetProduct } = {}) {
+    async function sayNothingFilled(message, { bringIntoView = false, spreadsheetProduct, nilPeriod } = {}) {
       const said = ++statusSaid;
       statusLine.dataset.nothingFilled = "true";
       options.onRefused?.();
@@ -1372,7 +1380,42 @@
       }
       say(message);
       statusLine.dataset.nothingFilled = "true";
+      if (nilPeriod) offerNil(nilPeriod);
       if (bringIntoView && options.onNothingFilled && message) window.handoffArrival.bringIntoView(statusLine);
+    }
+
+    // A company form remembers what a fill changes, for a later file that is refused.
+    async function fillForm(fileName, fill) {
+      if (!COMPANY_KINDS.has(kind)) return fill();
+      return (await loadFilledFields()).recordFill(fileName, fill);
+    }
+
+    // The person chose this file in place of the one before it, so a refusal of it leaves none of the figures of the one
+    // before ready to send. Answers what the person reads after the reason. A refusal with no text gives way to another fill.
+    async function takeOutEarlierFigures(refusedFile, { message }) {
+      if (!message) return "";
+      options.onFileRefused?.(refusedFile);
+      if (!COMPANY_KINDS.has(kind)) return "";
+      const file = (await loadFilledFields()).takeOutFill();
+      if (!file) return "";
+      options.onFilled?.(undefined);
+      window.handoffArrival.clear();
+      const values = { refused: refusedFile, file };
+      return ` ${siteText("widget.books-earlier-out", "{refused} filled nothing, so the figures from {file} are gone too: the form is as it was before that file.", values)}`;
+    }
+
+    // The person says that there was nothing to declare for the period, and the boxes then fill with nil.
+    function offerNil(period) {
+      nilButton.textContent = siteText("vat.books-nothing-to-declare", "I had nothing to declare for {start} to {end}", {
+        start: dayText(period.periodStart),
+        end: dayText(period.periodEnd),
+      });
+      nilButton.hidden = false;
+      nilButton.onclick = () => {
+        if (!loaded) return;
+        loaded.nilDeclaredFor = period;
+        refill();
+      };
     }
 
     // Every book the card reads (chosen, dropped, from Google Drive or saved in the account) fills from here.
@@ -1388,7 +1431,7 @@
       stopIfReplaced();
       statusSaid += 1;
       delete statusLine.dataset.nothingFilled;
-      const status = await filler.fill({ bundle, ...loaded, hooks: options });
+      const status = await fillForm(loaded.fileName, () => filler.fill({ bundle, ...loaded, hooks: options }));
       window.handoffArrival.clear();
       refillWaits = false;
       return status;
@@ -1418,7 +1461,7 @@
                 file: loaded.fileName,
                 reason: withoutFinalStop(error.message),
               }),
-          { spreadsheetProduct: error.spreadsheetProduct },
+          { spreadsheetProduct: error.spreadsheetProduct, nilPeriod: error.nilPeriod },
         );
       } finally {
         endWork();
@@ -1488,21 +1531,25 @@
         if (read.figures) {
           say(applyAnnualFigures(read.figures, file.name, options));
         } else if (read.ct600Figures) {
-          say(await applyCt600Figures(read.ct600Figures, file.name, options));
+          say(await fillForm(file.name, () => applyCt600Figures(read.ct600Figures, file.name, options)));
         } else {
           loaded = { source: read.source, fileName: file.name, fileSha256: await (await loadVatFill()).sha256OfOne(files) };
           say(await fillFromLoaded());
         }
       } catch (error) {
-        sayNothingFilled(
+        const earlier = await takeOutEarlierFigures(file.name, error);
+        const reason =
           error instanceof Refusal
             ? error.message
             : siteText("widget.books-could-not-import", "Could not import {file}: {reason}.", {
                 file: file.name,
                 reason: withoutFinalStop(error.message),
-              }),
-          { bringIntoView: true, spreadsheetProduct: error.spreadsheetProduct },
-        );
+              });
+        sayNothingFilled(reason + earlier, {
+          bringIntoView: true,
+          spreadsheetProduct: error.spreadsheetProduct,
+          nilPeriod: error.nilPeriod,
+        });
       } finally {
         fileInput.value = "";
         endWork();
@@ -1675,7 +1722,7 @@
           say(await fillFromLoaded());
           window.handoffArrival.show(kind, handoff);
         } else {
-          say(await filler.applyHandoff(handoff, options));
+          say(await fillForm(handoff.sourceFileName, () => filler.applyHandoff(handoff, options)));
         }
         sessionStorage.removeItem(HANDOFF_KEY);
       } catch (error) {
@@ -1742,11 +1789,12 @@
         say(await fillFromLoaded());
       } catch (error) {
         options.onRefused?.();
-        say(
+        const earlier = await takeOutEarlierFigures(savedBooksSelect.selectedOptions[0].textContent, error);
+        const reason =
           error instanceof Refusal
             ? error.message
-            : siteText("widget.books-saved-failed", "Could not use the saved book: {reason}.", { reason: withoutFinalStop(error.message) }),
-        );
+            : siteText("widget.books-saved-failed", "Could not use the saved book: {reason}.", { reason: withoutFinalStop(error.message) });
+        say(reason + earlier);
       } finally {
         working = false;
       }
@@ -1813,20 +1861,21 @@
         }
         const { formEntriesFromFiledBoxes, applyFormEntries } = await import("../lib/ct600-fields.js");
         stopIfReplaced();
-        const filledBoxes = applyFormEntries(formEntriesFromFiledBoxes(boxes));
+        const filledBoxes = await fillForm(fileName, () => applyFormEntries(formEntriesFromFiledBoxes(boxes)));
         const boxesSentence = siteText("widget.books-filed-boxes", "The return's own answers as filed fill {count}.", {
           count: fieldCount(filledBoxes),
         });
         say(typeof status === "string" ? `${status} ${boxesSentence}` : { ...status, text: `${status.text} ${boxesSentence}` });
       } catch (error) {
-        say(
+        const earlier = await takeOutEarlierFigures(fileName, error);
+        const reason =
           error instanceof Refusal
             ? error.message
             : siteText("widget.books-filed-failed", "Could not fill from {file}: {reason}. Choose Fill from this filing to try again.", {
                 file: fileName,
                 reason: withoutFinalStop(error.message),
-              }),
-        );
+              });
+        say(reason + earlier);
       } finally {
         working = false;
       }
@@ -1844,6 +1893,12 @@
       say("");
     };
     const card = { applyPendingHandoff, listSavedBooks, listFiledReceipts, forgetBook };
+    // A page mounts the card again for a form that starts again.
+    if (mountedCard && COMPANY_KINDS.has(kind)) {
+      loadFilledFields()
+        .then((fields) => fields.forgetFill())
+        .catch((error) => console.error("The record of the fields that a file filled did not load", error));
+    }
     mountedCard = card;
     const arrived = window.handoffArrival.storedHandoff();
     // A sample DIYA-GL book files only in a test account's synthetic mode; the panel says so before the fill does
@@ -1954,7 +2009,8 @@
     dropVatFill: () => (vatFill = TYPED_FILL),
     VAT_BOX_FIELDS,
     applyPendingHandoff,
-    forgetBook: () => mountedCard.forgetBook(),
+    // A return that is filed, or a change of business, leaves the file behind: the form does not fill from it again.
+    forgetBook: () => mountedCard?.forgetBook(),
     showSavedBooksFor,
     showFilingsFor,
     fillMicroEntityFormFromMapped,

@@ -171,6 +171,21 @@ describe("the review card page", () => {
       expect(amounts).toEqual(VAT_BOXES.map(({ box }) => vatBoxPounds(box, figures[box - 1])));
     });
 
+    it.each([
+      [100, 410, "£310.00", "£310.00 to reclaim from HMRC"],
+      [410, 100, "£310.00", "£310.00 to pay to HMRC"],
+      [0.3, 0.1 + 0.2, "£0.00", "Nothing to pay or reclaim"],
+    ])("says which way box 5 goes for box 3 at %d and box 4 at %d, from either tool", (due, reclaimed, amount, net) => {
+      const figures = { vatDueSales: due, vatDueAcquisitions: 0, vatReclaimedCurrPeriod: reclaimed };
+      const boxes = { box1: due, box2: 0, box3: due, box4: reclaimed, box5: Math.round((due - reclaimed) * 100) / 100 };
+      for (const structuredContent of [{ figures }, { boxes }]) {
+        const { window, deliver } = openCard();
+        deliver({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [], structuredContent } });
+        expect(text(window, ".net")).toBe(net);
+        expect(window.document.querySelectorAll("tbody tr")[4].lastElementChild.textContent).toBe(amount);
+      }
+    });
+
     it("ignores a message that does not come from its parent", async () => {
       const derived = await deriveVatReturn(session, { periodEnd: "2025-06-30" });
       const { window } = openCard();

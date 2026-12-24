@@ -21,10 +21,12 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { dotenvConfigIfNotBlank } from "@app/lib/env.js";
 import { createSession, openBook } from "../mcp/lib/book-tools.js";
 import { callHarnessTool } from "../mcp/lib/harness.js";
+import { FILING_LINK_META } from "../mcp/lib/hosted-filing-link.js";
 import { HOSTED_OVERRIDES } from "../mcp/lib/hosted-tools.js";
 import { createServer } from "../mcp/lib/server.js";
 import { installDiyaGlSubmitOrigin } from "../scripts/lib/video/diyaGlHandoff.js";
 import { vatBox, vatBoxFigure } from "../web/public/lib/vat-box-labels.js";
+import { filingViewHandoff } from "./helpers/filing-view-handoff.js";
 import {
   addOnPageLogging,
   createHmrcTestUser,
@@ -53,7 +55,6 @@ dotenvConfigIfNotBlank({ path: ".env" });
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BOOK_FIXTURE_DIRECTORY = path.join(__dirname, "../mcp/test/fixtures/brickwork-pro-ltd-vat");
 const PERIOD_END = "2025-09-30";
-const FILING_LINK_META = "diyaccounting/filingLink";
 const screenshotPath = "target/behaviour-test-results/screenshots/mcp-prepare-vat-return-behaviour-test";
 
 const originalEnv = { ...process.env };
@@ -73,6 +74,9 @@ const runDynamoDb = getEnvVarAndLog("runDynamoDb", "TEST_DYNAMODB", null);
 const bundleTableName = getEnvVarAndLog("bundleTableName", "BUNDLE_DYNAMODB_TABLE_NAME", null);
 const hmrcApiRequestsTableName = getEnvVarAndLog("hmrcApiRequestsTableName", "HMRC_API_REQUESTS_DYNAMODB_TABLE_NAME", null);
 const receiptsTableName = getEnvVarAndLog("receiptsTableName", "RECEIPTS_DYNAMODB_TABLE_NAME", null);
+// "run" goes through the filing view on the site of DIYA_GL_BASE_URL. Any other value stops at that site's page and goes on
+// from the hand-off that the view's File button makes, for a site that does not have the view yet.
+const usesFilingView = getEnvVarAndLog("usesFilingView", "TEST_DIYA_GL_FILING_VIEW", null) === "run";
 const diyaGlBaseUrl = getEnvVarAndLog("diyaGlBaseUrl", "DIYA_GL_BASE_URL", null);
 
 let mockOAuth2Process;
@@ -136,6 +140,14 @@ async function hmrcTestBusiness() {
   }
   const testUser = await createHmrcTestUser(hmrcClientId, hmrcClientSecret, { serviceNames: ["mtd-vat"] });
   return { username: testUser.userId, password: testUser.password, vatNumber: testUser.vrn };
+}
+
+/** The records of the test business: the example DIYA-GL book under the VAT registration number that HMRC gave it. */
+function recordsOf({ vatNumber }) {
+  const bookToml = readFileSync(path.join(BOOK_FIXTURE_DIRECTORY, "book.toml"), "utf8");
+  const named = bookToml.replace(/^"diya-gl:vatNumber" = "\d{9}"$/m, `"diya-gl:vatNumber" = "${vatNumber}"`);
+  expect(named).toContain(`"diya-gl:vatNumber" = "${vatNumber}"`);
+  return { bookToml: named, linesJsonl: readFileSync(path.join(BOOK_FIXTURE_DIRECTORY, "lines.jsonl"), "utf8") };
 }
 
 const nextStep = (page) => page.locator("#handoffArrival .handoff-arrival-next");
@@ -218,7 +230,7 @@ async function followTheNextSteps(page, prepared, derived, business) {
 test("the card's link opens the DIYA-GL book, and its File button leads to a filed return that links the book", async ({
   page,
   context,
-}) => {
+}, testInfo) => {
   addOnPageLogging(page);
   process.env.DIYA_SUBMIT_BASE_URL = baseUrl;
   await installDiyaGlSubmitOrigin(context, baseUrl);
@@ -230,8 +242,7 @@ test("the card's link opens the DIYA-GL book, and its File button leads to a fil
   const { result: prepared, link } = await test.step("The connector prepares the return from records in the call", async () => {
     const answer = await callHostedTool("prepare_vat_return", {
       periodEnd: PERIOD_END,
-      bookToml: readFileSync(path.join(BOOK_FIXTURE_DIRECTORY, "book.toml"), "utf8"),
-      linesJsonl: readFileSync(path.join(BOOK_FIXTURE_DIRECTORY, "lines.jsonl"), "utf8"),
+      ...recordsOf(business),
     });
     const filingLink = answer.meta[FILING_LINK_META];
     expect(filingLink, `the answer's _meta holds ${FILING_LINK_META} for the card`).toBeTruthy();
@@ -240,9 +251,22 @@ test("the card's link opens the DIYA-GL book, and its File button leads to a fil
     return { ...answer, link: filingLink };
   });
 
-  await test.step("The filing view shows the boxes and opens the VAT form", async () => {
+  await test.step("The card's link opens the DIYA-GL book on the DIYA-GL site", async () => {
     await page.goto(link);
-    await shoot(page, "filing-view-opened");
+    await expect(page.locator("body")).toContainText("BrickWork Pro Ltd", { timeout: 30_000 });
+    await shoot(page, "card-link-opened");
+  });
+
+  await test.step("The File button opens the VAT form", async () => {
+    if (!usesFilingView) {
+      const message =
+        `Stopped at ${new URL(diyaGlBaseUrl).origin}: the filing view is not on this site yet, so the test goes on from the ` +
+        "hand-off that its File button makes. Set TEST_DIYA_GL_FILING_VIEW=run to go through the view.";
+      console.log(message);
+      testInfo.annotations.push({ type: "filing view", description: message });
+      await page.goto((await filingViewHandoff(baseUrl, link)).link);
+      return;
+    }
     await expect(page.getByRole("heading", { name: "Check your VAT return" })).toBeVisible({ timeout: 30_000 });
     await shoot(page, "filing-view");
     await page.getByRole("button", { name: "File with DIY Accounting Submit" }).first().click();

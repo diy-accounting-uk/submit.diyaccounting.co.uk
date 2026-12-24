@@ -160,7 +160,7 @@ async function openForm(page) {
   const sent = await serveSite(page);
   await page.goto(VAT_URL, { waitUntil: "load" });
   await expect(page.locator("#booksImportFile")).toBeAttached();
-  await page.fill("#vatNumber", "123456789");
+  await page.fill("#vatNumber", "376543219");
   await page.fill("#periodEnd", QUARTER.periodEnd);
   return sent;
 }
@@ -244,7 +244,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
     expect(books).toHaveLength(1);
     expect(books[0].book).toEqual(renamed);
 
-    await page.fill("#vatNumber", "123456789");
+    await page.fill("#vatNumber", "376543219");
     expect(await submitReturn(page, sent)).toMatchObject({ route: "diya-gl-book", bookId: "brickwork_Book-01", product: "ltd" });
   });
 
@@ -299,7 +299,7 @@ test.describe("the DIYA-GL book travels with the VAT figures", () => {
 
     expect(await keptBooks(page)).toEqual([]);
     await expect(page.locator("#vatOpenFilledBookLink")).toHaveCount(0);
-    await page.fill("#vatNumber", "123456789");
+    await page.fill("#vatNumber", "376543219");
     const fillSource = await submitReturn(page, sent);
     expect(fillSource).not.toHaveProperty("bookId");
     expect(fillSource).not.toHaveProperty("product");

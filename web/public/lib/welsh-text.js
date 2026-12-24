@@ -5268,6 +5268,8 @@ window.WELSH_TEXT = {
   "vat-submit.already-filed-next": "Gweld eich rhwymedigaethau TAW",
   "vat-submit.arrival-connect": "Nesaf, cysylltwch â CThEF i wirio ei fod yn disgwyl y Ffurflen hon. Byddwch yn dod yn ôl i’r dudalen hon.",
   "vat-submit.arrival-expected": "Mae CThEF yn disgwyl y Ffurflen hon. Gwiriwch hi yn y ffurflen isod, yna ffeiliwch hi.",
+  "vat-submit.arrival-no-answer":
+    "Ni roddodd CThEF ateb am y cyfnod hwn. Gwiriwch yn eich cyfrif TAW ei fod yn disgwyl y Ffurflen hon, yna gwiriwch y ffurflen isod a’i ffeilio.",
   "vat-submit.arrival-number":
     "Nodwch eich rhif cofrestru TAW yn y ffurflen isod. Yna bydd y dudalen hon yn gwirio bod CThEF yn disgwyl y Ffurflen hon.",
   "vat-submit.arrival-pass":
@@ -5319,6 +5321,8 @@ window.WELSH_TEXT = {
   "vat-submit.number-from-book": "O’ch llyfr DIYA-GL.",
   "vat-submit.off-none-open": "Ni allwch gyflwyno: nid yw CThEF yn rhestru unrhyw gyfnodau TAW agored ar gyfer y rhif hwn.",
   "vat-submit.off-not-expected": "Ni allwch gyflwyno: nid yw CThEF yn disgwyl Ffurflen TAW ar gyfer y cyfnod hwn.",
+  "vat-submit.off-number-differs":
+    "Ni allwch gyflwyno: daw’r ffigurau hyn o lyfr DIYA-GL y rhif cofrestru TAW {book}, ac mae gan y ffurflen hon {form}. Rhowch {book}, neu agorwch lyfr DIYA-GL {form}.",
   "vat-submit.outcome-not-known": "Nid yw Submit yn gwybod eto a yw eich Ffurflen TAW gan CThEF",
   "vat-submit.outcome-not-known-cause": "Nid yw ateb CThEF wedi cyrraedd Submit.",
   "vat-submit.pass-needed-cause":
@@ -5343,6 +5347,7 @@ window.WELSH_TEXT = {
   "vat-submit.token-use": "Bydd y cyflwyniad hwn yn defnyddio 1 credyd (token) ({remaining} ar ôl)",
   "vat-submit.tokens-refresh": "Bydd y credydau’n cael eu hadnewyddu ar {date}.",
   "vat-submit.two-decimals": "Ni chaiff y swm ar gyfer {label} fod â mwy na 2 le degol",
+  "vat-submit.use-book-number": "Defnyddiwch {book}",
   "vat-submit.valid-number": "Nodwch rif dilys ar gyfer {label}",
   "vat-submit.whole-pounds": "Mae’n rhaid i’r swm ar gyfer {label} fod yn rhif cyfan heb geiniogau",
   "vat-view-return.copy-title": "Eich copi o Ffurflen TAW",
@@ -5384,6 +5389,9 @@ window.WELSH_TEXT = {
   "vat.books-not-a-quarter":
     "Mae DIYA-GL yn cyfrifo cyfnodau TAW o dri mis cyfan, ac nid yw {start} hyd at {end} yn un. Mae’r chwarter sy’n dod i ben ar {end} yn dechrau ar {quarter}",
   "vat.books-not-registered": "Nid yw’r llyfr yn dweud bod y busnes wedi’i gofrestru ar gyfer TAW, felly nid oes ffurflen TAW ynddo",
+  "vat.books-nothing-in-period":
+    "Nid oes gan {file} unrhyw werthiannau na phryniannau ar gyfer y cyfnod {start} i {end}. Ni lenwyd dim. Os nad y rhain yw eich cofnodion ar gyfer y cyfnod hwnnw, llwythwch y rhai cywir. Os nad oedd gennych ddim i’w ddatgan, dywedwch hynny isod a bydd y naw blwch yn llenwi â dim.",
+  "vat.books-nothing-to-declare": "Nid oedd gennyf ddim i’w ddatgan ar gyfer {start} i {end}",
   "vat.books-period-too-early":
     "Mae’r cyfnod sy’n dod i ben ar {end} cyn blwyddyn gyfrifyddu’r llyfr; mae’r chwarter cynharaf y mae’r llyfr hwn yn ei ateb yn dod i ben ar {earliest}",
   "vat.books-periods-ending": "cyfnodau TAW sy’n dod i ben ar ddiwedd mis, o {first} hyd at {last}",
@@ -5508,6 +5516,8 @@ window.WELSH_TEXT = {
     "Mae label y daenlen yn enwi swm i’w dalu. Blwch 5 CThEF yw’r gwahaniaeth rhwng blychau 3 a 4 y naill ffordd neu’r llall, i’w dalu neu i’w adhawlio.",
   "vat.source-first-quarter": "Chwarter cyntaf",
   "vat.source-later-quarters": "Mae taflenni VATQtr2 i VATQtr5 yn dal yr un gell ar gyfer y chwarteri wedyn.",
+  "vat.statement-after-filing":
+    "Mae eich Ffurflen ar gyfer {period} wedi’i ffeilio, felly mae’r blychau’n wag. Dewiswch y cyfnod TAW nesaf, yna llwythwch eich cofnodion ar ei gyfer.",
   "vat.statement-cell": "Cell {cell}",
   "vat.statement-change-book": "Newidiwch y ffigurau yn eich llyfr DIYA-GL",
   "vat.statement-choose-spreadsheet": "Dewiswch eich taenlen",
@@ -5524,6 +5534,8 @@ window.WELSH_TEXT = {
   "vat.statement-fill-first": "Llenwch y naw blwch o’ch cofnodion: dewiswch eich taenlen, neu rhowch eich ffigurau",
   "vat.statement-loaded-file": "Mae’r blychau wedi’u llenwi o {file}.",
   "vat.statement-loaded-totals": "Mae’r blychau wedi’u llenwi o’r cyfansymiau a roesoch ar gyfer y chwarter.",
+  "vat.statement-nil":
+    "Mae pob un o’r naw blwch yn ddim. Anfonwch y Ffurflen hon dim ond os nad oedd gennych ddim i’w ddatgan ar gyfer {period}. Os oedd gennych, llwythwch y cofnodion sy’n ei ddal.",
   "vat.statement-nothing-due": "Dim i’w dalu na’i adhawlio",
   "vat.statement-open-book": "Agorwch ef yn eich llyfr DIYA-GL",
   "vat.statement-other-period":
@@ -5533,6 +5545,8 @@ window.WELSH_TEXT = {
   "vat.statement-pending": "Yn llenwi o’ch cofnodion",
   "vat.statement-records-heading": "Eich cofnodion ar gyfer y Ffurflen hon",
   "vat.statement-repay": "Mae CThEF yn ad-dalu hwn i chi",
+  "vat.statement-replaced":
+    "Roedd y blychau’n dal y ffigurau o {file}. Ni lenwodd {refused} ddim, felly mae’r blychau nawr yn wag: llwythwch eich cofnodion eto.",
   "vat.statement-spreadsheet-heading": "Eich taenlen DIY Accounting",
   "vat.statement-unnamed-period": "cyfnod nad ydynt yn ei enwi",
   "vat.status-accepted": "Derbyniwyd gan CThEF",
@@ -5604,6 +5618,8 @@ window.WELSH_TEXT = {
     "Methu mewnforio {file}: Google Sheet yw hwn. Dewiswch y llyfr DIYA-GL, y gweithlyfr taenlen (.xlsx) neu’r zip pecyn yn lle hynny.",
   "widget.books-drive-waiting": "Yn aros am Google Drive...",
   "widget.books-drop": "Gollyngwch ffeil yma",
+  "widget.books-earlier-out":
+    "Ni lenwodd {refused} ddim, felly mae’r ffigurau o {file} wedi mynd hefyd: mae’r ffurflen fel yr oedd cyn y ffeil honno.",
   "widget.books-file-label": "Ffeil i’w mewnforio",
   "widget.books-filed-boxes": "Mae atebion y Ffurflen ei hun fel y’u ffeiliwyd yn llenwi {count}.",
   "widget.books-filed-failed": "Ni ellid llenwi o {file}: {reason}. Dewiswch Llenwi o’r ffeilio hwn i roi cynnig arall arni.",

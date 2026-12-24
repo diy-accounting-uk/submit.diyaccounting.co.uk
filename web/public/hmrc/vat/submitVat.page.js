@@ -369,7 +369,8 @@ async function validateAndSubmitForm(event) {
 
   const offReason = submitOffReason();
   if (offReason) {
-    const periodInput = document.getElementById(document.getElementById("periodDates").hidden ? "obligationChoice" : "periodEnd");
+    const periodInputId = document.getElementById("periodDates").hidden ? "obligationChoice" : "periodEnd";
+    const periodInput = document.getElementById(vatNumberDiffers() ? "vatNumber" : periodInputId);
     errors.push({ input: periodInput, message: offReason, passes: () => submitOffReason() === "" });
   }
 
@@ -723,17 +724,32 @@ function periodText({ periodStart, periodEnd }) {
 // A link's figures can be for dates a little away from the return's, and nothing on the page can say whether that
 // changes them, so the person reads both periods beside the boxes.
 function showPeriodNote() {
+  const text = [otherDatesText(), nilText()].filter(Boolean).join(" ");
+  vatStatement().then((statement) => statement.showPeriodNote(text));
+}
+
+// Figures of a link or of an own spreadsheet can be nil with nobody asked whether there was nothing to declare.
+function nilText() {
+  const isNil = STATEMENT_BOX_FIELDS.every((id) => Number(stripCommas(document.getElementById(id).value)) === 0);
+  if (window.booksImport.vatFillSource().route === "typed" || !isNil) return "";
+  return siteText(
+    "vat.statement-nil",
+    "All nine boxes are nil. Send this return only if you had nothing to declare for {period}. If you had, load the records that hold it.",
+    { period: periodText(formPeriod()) },
+  );
+}
+
+function otherDatesText() {
   const fill = window.booksImport.vatFillSource();
   const form = formPeriod();
   const differs = fill.figuresOnly && (fill.periodStart !== form.periodStart || fill.periodEnd !== form.periodEnd);
-  const text = differs
+  return differs
     ? siteText(
         "vat.statement-figures-other-dates",
         "These figures are for {filled}, and this return is for {form}. Before you send it, check that the figures hold everything dated in the return's period and nothing outside it.",
         { filled: periodText(fill), form: periodText(form) },
       )
     : "";
-  vatStatement().then((statement) => statement.showPeriodNote(text));
 }
 
 function emptiedMessage(fill, period) {
@@ -791,6 +807,12 @@ function emptyBoxesOfAnotherPeriod() {
     return;
   }
   const boxes = Object.fromEntries(STATEMENT_BOX_FIELDS.map((id) => [id, document.getElementById(id).value]));
+  emptyBoxes();
+  sayEmptied({ fill, cells: filledCells, boxes });
+  window.saveFormDraft?.();
+}
+
+function emptyBoxes() {
   window.booksImport.dropVatFill();
   window.handoffArrival.clear();
   bookVatNumber = null;
@@ -798,8 +820,48 @@ function emptyBoxesOfAnotherPeriod() {
   for (const id of [...STATEMENT_BOX_FIELDS, "totalVatDue", "netVatDue"]) document.getElementById(id).value = "";
   // Each card's line that a file filled the boxes is no longer so.
   for (const id of ["booksImportStatus", "ownSpreadsheetStatus", "ownSpreadsheetCells"]) document.getElementById(id)?.replaceChildren();
-  sayEmptied({ fill, cells: filledCells, boxes });
+}
+
+function emptyBoxesAndSay(message) {
+  emptyBoxes();
+  emptied = null;
+  showPeriodNote();
+  vatStatement().then((statement) => {
+    if (window.booksImport.vatFillSource().route === "typed") statement.showEmptied(message);
+  });
   window.saveFormDraft?.();
+}
+
+// The person chose other records than the ones in the boxes, so the figures of the first are not sent in their place.
+function emptyBoxesAfterRefusal(refusedFile) {
+  const fill = window.booksImport.vatFillSource();
+  if (fill.route === "typed") return;
+  emptyBoxesAndSay(
+    siteText(
+      "vat.statement-replaced",
+      "The boxes held the figures from {file}. {refused} filled nothing, so the boxes are now empty: load your records again.",
+      { file: fill.fileName, refused: refusedFile },
+    ),
+  );
+}
+
+// The form that comes back after a filed return is for the next one: it holds no figures and no ticked declaration.
+let periodFiled = "";
+function startNextReturn() {
+  if (!periodFiled) return;
+  window.booksImport.forgetBook();
+  document.getElementById("declaration").checked = false;
+  emptyBoxesAndSay(
+    siteText(
+      "vat.statement-after-filing",
+      "Your return for {period} is filed, so the boxes are empty. Choose the next VAT period, then load your records for it.",
+      { period: periodFiled },
+    ),
+  );
+  periodFiled = "";
+  // HMRC's list still has the period that is now filed.
+  obligationsLoadedForVrn = null;
+  loadOpenObligations();
 }
 
 function formatReceiptDate(isoDate) {
@@ -964,6 +1026,7 @@ function displayReceipt(response, filed) {
   setReceiptReference("formBundleNumber", receipt.formBundleNumber);
   setReceiptReference("chargeRefNumber", receipt.chargeRefNumber);
 
+  periodFiled = filed ? periodText(filed) : "";
   showFiledReturn(filed);
   showReceiptLink(response.receiptId);
   showReceiptMissing(response.receiptMissing === true, receipt);
@@ -1127,11 +1190,24 @@ function jsonOrNull(text) {
   }
 }
 
-async function answerFor(vrn) {
+// HMRC's list of periods decides whether the return can go, so Submit is off until it is read, for this long at the most.
+const PERIODS_WAIT_MS = 30_000;
+let isReadingPeriods = false;
+
+function notAnsweredInTime() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => reject(new Error("no answer in time")), PERIODS_WAIT_MS);
+  });
+}
+
+async function answerFor(vrn, read) {
   const state = await readinessForHmrc();
   if (state !== "connected" || !vrn) return { state, vrn };
+  if (read !== readsStarted) return { state, vrn };
+  isReadingPeriods = true;
+  showSubmitOff();
   try {
-    return await readOpenPeriods(vrn);
+    return await Promise.race([readOpenPeriods(vrn), notAnsweredInTime()]);
   } catch (error) {
     console.warn("Could not read open obligations:", error);
     return { state: "unreadable", vrn };
@@ -1162,8 +1238,10 @@ async function loadOpenObligations() {
   if (obligationsLoadedForVrn === vrn) return;
   obligationsLoadedForVrn = vrn;
   const read = ++readsStarted;
-  const answer = await answerFor(vrn);
+  isReadingPeriods = false;
+  const answer = await answerFor(vrn, read);
   if (read !== readsStarted) return;
+  isReadingPeriods = false;
   hmrcAnswer = answer;
   // An answer that can change with no new number is asked for again at the next event.
   if (vrn && answer.state !== "read") obligationsLoadedForVrn = null;
@@ -1181,6 +1259,14 @@ function periodExpectation() {
 }
 
 function submitOffReason() {
+  if (vatNumberDiffers()) {
+    return siteText(
+      "vat-submit.off-number-differs",
+      "You cannot submit: these figures are from the DIYA-GL book of VAT registration number {book}, and this form has {form}. Enter {book}, or open the DIYA-GL book of {form}.",
+      { book: bookVatNumber, form: document.getElementById("vatNumber").value.trim() },
+    );
+  }
+  if (isReadingPeriods) return siteText("widget.arrival-vat-checking", "Checking what this return needs next.");
   const expectation = periodExpectation();
   if (expectation === "not-expected") {
     return siteText("vat-submit.off-not-expected", "You cannot submit: HMRC is not expecting a return for this period.");
@@ -1192,12 +1278,14 @@ function submitOffReason() {
 }
 
 let submitIsOff = false;
-function setSubmitOff(reason) {
+function showSubmitOff() {
+  const reason = submitOffReason();
   document.getElementById("submitOffReason").textContent = reason;
   const off = reason !== "";
   if (off === submitIsOff) return;
   submitIsOff = off;
   document.getElementById("submitBtn").disabled = off;
+  vatStatement().then((statement) => statement.setPayByOff(submitIsOff, document.getElementById("periodEnd").value));
 }
 
 function isBookInReach(fill) {
@@ -1289,10 +1377,14 @@ async function nextStep() {
       ),
     };
   }
+  if (vatNumberDiffers()) return { text: vatNumberDiffersText() };
   if (state === "number-not-held") return { text: cause, action: connectStep(), besidePeriod: [cause] };
   if (state === "unreadable") {
     return {
-      text: checkAndFile(),
+      text: siteText(
+        "vat-submit.arrival-no-answer",
+        "HMRC gave no answer about this period. Check in your VAT account that it expects this return, then check the form below and file it.",
+      ),
       alwaysBesidePeriod: siteText(
         "vat-submit.periods-unreadable",
         "HMRC's list of open VAT periods could not be read. Enter the dates below.",
@@ -1301,7 +1393,6 @@ async function nextStep() {
   }
   const expectation = periodExpectation();
   if (expectation === "expected") {
-    if (vatNumberDiffers()) return { text: vatNumberDiffersText() };
     return { text: siteText("vat-submit.arrival-expected", "HMRC expects this return. Check it in the form below, then file it.") };
   }
   if (expectation === "not-expected") {
@@ -1346,7 +1437,7 @@ let stepsStarted = 0;
 async function showNextStep() {
   if (!hmrcAnswer) return;
   const started = ++stepsStarted;
-  setSubmitOff(submitOffReason());
+  showSubmitOff();
   const step = await nextStep();
   if (started !== stepsStarted) return;
   const arrived = Boolean(window.handoffArrival.shownFigures());
@@ -1388,6 +1479,20 @@ function showVatNumberNote() {
   note.classList.toggle("vat-note", differs);
   if (differs) note.textContent = vatNumberDiffersText();
   else note.textContent = entered && entered === bookVatNumber ? siteText("vat-submit.number-from-book", "From your DIYA-GL book.") : "";
+  const useButton = document.getElementById("useBookVatNumber");
+  useButton.hidden = !differs;
+  useButton.textContent = differs ? siteText("vat-submit.use-book-number", "Use {book}", { book: bookVatNumber }) : "";
+  showSubmitOff();
+}
+
+function useBookVatNumber() {
+  const input = document.getElementById("vatNumber");
+  input.value = bookVatNumber;
+  input.dataset.filledNumber = bookVatNumber;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  // The button goes, so the focus stays with the number it changed.
+  input.focus();
 }
 
 // The Assist check needs the write scope for VAT. A reader who only read their obligations holds a
@@ -1655,6 +1760,7 @@ onDOMReady(async function () {
     });
     vatNumberInput.addEventListener("input", showVatNumberNote);
     vatNumberInput.addEventListener("input", showNextStep);
+    document.getElementById("useBookVatNumber").addEventListener("click", useBookVatNumber);
   }
 
   // Auto-calculation event listeners for 9-box VAT return
@@ -1772,6 +1878,8 @@ onDOMReady(async function () {
     if (fill.route !== "typed") {
       draft._fill = { source: fill, cells: filledCells, vatNumber: bookVatNumber, arrived: window.handoffArrival.shownFigures() };
     }
+    const { filledNumber } = document.getElementById("vatNumber").dataset;
+    if (draft.vatNumber && draft.vatNumber === filledNumber) draft._numberFilled = true;
     if (Object.keys(draft).length > 0) {
       draft._savedAt = new Date().toISOString();
       sessionStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(draft));
@@ -1799,6 +1907,7 @@ onDOMReady(async function () {
           if (field && !field.value) {
             if (fieldId === "periodStart" || fieldId === "periodEnd") setPeriodDate(field, draft[fieldId]);
             else field.value = draft[fieldId];
+            if (fieldId === "vatNumber" && draft._numberFilled) field.dataset.filledNumber = draft.vatNumber;
             restored = true;
           }
         }
@@ -1854,6 +1963,7 @@ onDOMReady(async function () {
 
   // Toggle form button handler
   document.getElementById("toggleFormBtn")?.addEventListener("click", () => {
+    startNextReturn();
     showForm();
   });
 
@@ -1889,6 +1999,7 @@ onDOMReady(() => {
       window.saveFormDraft?.();
       if (readyForHmrc) loadOpenObligations().then(showNextStep);
     },
+    onFileRefused: emptyBoxesAfterRefusal,
     // The card's message says why nothing filled, so the cards open to show it.
     onNothingFilled: (spreadsheetProduct) => {
       if (spreadsheetProduct) workbookPicture.then((picture) => picture?.showProductOf(spreadsheetProduct));

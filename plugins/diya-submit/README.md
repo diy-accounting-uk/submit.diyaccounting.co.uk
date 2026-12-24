@@ -9,7 +9,7 @@ It is for a VAT-registered UK business that keeps its bookkeeping in DIY Account
 
 ## Use it
 
-Connect the DIY Accounting Submit connector and sign in. Ask Claude to work out your VAT return for a quarter. Claude opens the DIYA-GL book you name, shows the nine boxes with the lines behind them, and gives you a link that opens the return on diya-gl.co.uk. You check it there, press File with DIY Accounting Submit, and file the return yourself on the Submit page, where you tick the declaration. Ask Claude to read the receipt when you are done.
+Connect the DIY Accounting Submit connector and sign in. Ask Claude to work out your VAT return for a quarter. Claude opens the DIYA-GL book you name, shows the nine boxes with the lines behind them, and gives you a link that opens the return on diya-gl.co.uk. You check it there and press File with DIY Accounting Submit to go on to the VAT form. You file the return yourself on the VAT form, where you tick the declaration and press Submit VAT return. Ask Claude to read the receipt when you are done.
 
 ## Ask with no sign-in
 

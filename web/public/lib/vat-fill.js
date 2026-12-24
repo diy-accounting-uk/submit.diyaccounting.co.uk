@@ -189,8 +189,15 @@ function vatNumberOf(book) {
   return VAT_NUMBER.test(digits) ? digits : undefined;
 }
 
+// The number of these records goes in an empty field, or in place of the number that the records before them put there. A
+// number that the person typed stays, and the page says when it is not the book's.
 function fillVatNumber(vatNumber, page) {
-  if (vatNumber && document.getElementById("vatNumber") && !page.fieldValue("vatNumber")) page.setField("vatNumber", vatNumber);
+  const input = vatNumber && document.getElementById("vatNumber");
+  if (!input) return;
+  const held = page.fieldValue("vatNumber");
+  if (held && held !== input.dataset.filledNumber) return;
+  input.dataset.filledNumber = vatNumber;
+  if (held !== vatNumber) page.setField("vatNumber", vatNumber);
 }
 
 // The DIYA-GL product name of the person's spreadsheet, or undefined for a DIYA-GL book. The refused records of the VAT Flat
@@ -215,11 +222,12 @@ export function bookFillSource({ bundle, source, fileName, fileSha256 }, { perio
 }
 
 /**
- * Fills the boxes from a book the card read, for the period end on the form.
+ * Fills the boxes from a book the card read, for the period end on the form. A book with nothing in the period fills only
+ * when nilDeclaredFor is that period: until the person says that there was nothing, the refusal's nilPeriod names it.
  * @returns {Promise<{message: string, fillSource: object, product?: string, vatNumber?: string}>} product: the book's DIYA-GL
  *   product name; vatNumber: the VAT registration number a DIYA-GL book gives
  */
-export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, page) {
+export async function fillVat({ bundle, source, fileName, fileSha256, bookId, nilDeclaredFor }, page) {
   const periodEnd = page.fieldValue("periodEnd");
   const periodStart = page.fieldValue("periodStart");
   const flatRate = source.flatRate ?? flatRateRecordsOf(bundle, source.book);
@@ -242,6 +250,16 @@ export async function fillVat({ bundle, source, fileName, fileSha256, bookId }, 
     throw refusal(
       `${page.withoutFinalStop(refusalText(error.message))}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}${coveredSentence(covered)}`,
     );
+  }
+  const period = { periodStart: derived.periodStart, periodEnd: derived.periodEnd };
+  const isNil = Object.values(derived.lines).every((lines) => lines.length === 0);
+  if (isNil && !(nilDeclaredFor?.periodStart === period.periodStart && nilDeclaredFor?.periodEnd === period.periodEnd)) {
+    const text = siteText(
+      "vat.books-nothing-in-period",
+      "{file} has no sales or purchases for the period {start} to {end}. Nothing filled. If these are not your records for that period, load the ones that are. If you had nothing to declare, say so below and the nine boxes fill with nil.",
+      { file: fileName, start: dayText(period.periodStart), end: dayText(period.periodEnd) },
+    );
+    throw Object.assign(refusal(text), { nilPeriod: period });
   }
   const keptBookId = await keepReadBook(bundle, source, bookId);
   // The period can change while the book is read: these figures are then another period's, and the card fills again.

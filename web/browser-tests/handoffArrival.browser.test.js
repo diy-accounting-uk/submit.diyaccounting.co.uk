@@ -143,7 +143,7 @@ async function serveSite(page, { env, bundles = () => [], obligation = () => ({ 
         const held = bundles();
         answer = { body: { bundles: held, tokensRemaining: held.reduce((sum, bundle) => sum + bundle.tokensRemaining, 0) } };
       }
-      if (url.pathname === "/api/v1/hmrc/vat/obligation") answer = obligation(url);
+      if (url.pathname === "/api/v1/hmrc/vat/obligation") answer = await obligation(url);
       if (url.pathname === "/api/v1/hmrc/vat/return") answer = { body: { receipt: FILED } };
       await route.fulfill({ status: answer.status ?? 200, contentType: "application/json", body: JSON.stringify(answer.body) });
       return;
@@ -654,9 +654,53 @@ test.describe("the next step for a VAT return that arrived with its DIYA-GL book
       "Your DIYA-GL book has VAT registration number 376543219, and this form has 239849510. Check which business this return is for.",
     );
     await expect(page.locator(NEXT)).toContainText("Check which business this return is for.");
-    await page.fill("#vatNumber", BOOK_NUMBER);
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText(
+      "You cannot submit: these figures are from the DIYA-GL book of VAT registration number 376543219, and this form has 239849510. Enter 376543219, or open the DIYA-GL book of 239849510.",
+    );
+    await expect(page.locator("#vatPayBy")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Use 376543219" }).click();
+    await expect(page.locator("#vatNumber")).toHaveValue(BOOK_NUMBER);
+    await expect(page.locator("#vatNumber")).toBeFocused();
+    await expect(page.locator("#useBookVatNumber")).toBeHidden();
     await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
     await expect(page.locator(NEXT)).toHaveText(EXPECTED);
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("");
+    await expect(page.locator("#vatPayBy")).toHaveText("Pay HMRC by 7 November 2025");
+  });
+
+  test("the reason that Submit is off for two VAT numbers is in Welsh on the Welsh page", async ({ page }) => {
+    await arrive(page, { language: "cy" });
+    await page.fill("#vatNumber", OTHER_NUMBER);
+    await expect(page.locator("#submitOffReason")).toHaveText(
+      "Ni allwch gyflwyno: daw’r ffigurau hyn o lyfr DIYA-GL y rhif cofrestru TAW 376543219, ac mae gan y ffurflen hon 239849510. Rhowch 376543219, neu agorwch lyfr DIYA-GL 239849510.",
+    );
+  });
+
+  test("another business's DIYA-GL book replaces the number that the book before it filled, also after a reload", async ({ page }) => {
+    await arrive(page);
+    await expect(page.locator("#vatNumber")).toHaveValue(BOOK_NUMBER);
+    for (const number of [OTHER_NUMBER, BOOK_NUMBER]) {
+      await page.goto("about:blank");
+      await page.goto(SITE + FORM + linkFor({ vatNumber: number }), { waitUntil: "load" });
+      await expect(page.locator("#vatNumber")).toHaveValue(number);
+      await expect(page.locator("#vatNumberNote")).toHaveText("From your DIYA-GL book.");
+      await expect(page.locator("#submitBtn")).toBeEnabled();
+    }
+  });
+
+  test("Submit waits for HMRC's list of periods, and an answer of 500 is named in the panel", async ({ page }) => {
+    let answer;
+    const waits = new Promise((resolve) => (answer = resolve));
+    await arrive(page, { obligation: () => waits });
+    await expect(page.locator("#submitBtn")).toBeDisabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("Checking what this return needs next.");
+    answer({ status: 500, body: {} });
+    await expect(page.locator(NEXT)).toContainText("HMRC gave no answer about this period.");
+    await expect(page.locator("#submitBtn")).toBeEnabled();
+    await expect(page.locator("#submitOffReason")).toHaveText("");
   });
 
   test("a period HMRC does not expect turns the button off and lists the open ones as links to the DIYA-GL book", async ({ page }) => {
@@ -672,6 +716,7 @@ test.describe("the next step for a VAT return that arrived with its DIYA-GL book
     expect(address.hash).toMatch(/^#book=./);
     await expect(page.locator("#submitBtn")).toBeDisabled();
     await expect(page.locator("#submitOffReason")).toHaveText("You cannot submit: HMRC is not expecting a return for this period.");
+    await expect(page.locator("#vatPayBy")).toHaveCount(0);
   });
 
   test("figures that came with no DIYA-GL book list the open periods as text", async ({ page }) => {

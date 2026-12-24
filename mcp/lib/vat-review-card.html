@@ -53,6 +53,10 @@
         color: var(--muted);
         font-size: 13px;
       }
+      .net {
+        margin: 0 0 8px;
+        font-weight: 600;
+      }
       table {
         width: 100%;
         border-collapse: collapse;
@@ -175,10 +179,15 @@
           return Math.round(value * 100) / 100;
         }
 
-        // The derive tool answers the nine boxes. The prepare tool answers the seven figures the
-        // form takes, and the form works out boxes 3 and 5 from them.
+        // The derive tool answers the nine boxes, with a minus on box 5 for a return that reclaims. The prepare tool
+        // answers the seven figures the form takes, and the form works out boxes 3 and 5 from them. Box 5 is the
+        // difference without its sign, as on the form, and netText says which way it goes.
         function boxesOf(result) {
-          if (result.boxes && typeof result.boxes === "object") return result.boxes;
+          if (result.boxes && typeof result.boxes === "object") {
+            var answered = Object.assign({}, result.boxes);
+            if (typeof answered.box5 === "number") answered.box5 = Math.abs(answered.box5);
+            return answered;
+          }
           var figures = result.figures;
           if (!figures || typeof figures !== "object") return null;
           var box3 = pence(figures.vatDueSales + figures.vatDueAcquisitions);
@@ -193,6 +202,15 @@
             box8: figures.totalValueGoodsSuppliedExVAT,
             box9: figures.totalAcquisitionsExVAT,
           };
+        }
+
+        // The words of the filing view on diya-gl.co.uk for the same return.
+        function netText(boxes) {
+          if (typeof boxes.box3 !== "number" || typeof boxes.box4 !== "number") return "";
+          var net = pence(boxes.box3 - boxes.box4);
+          if (net > 0) return money(net, 2) + " to pay to HMRC";
+          if (net < 0) return money(-net, 2) + " to reclaim from HMRC";
+          return "Nothing to pay or reclaim";
         }
 
         function element(tag, text, className) {
@@ -422,6 +440,8 @@
             var business = typeof result.entity === "string" && result.entity ? result.entity + ", " : "";
             card.appendChild(element("p", business + periodText(period.periodStart, period.periodEnd), "period"));
           }
+          var net = netText(boxes);
+          if (net) card.appendChild(element("p", net, "net"));
           var table = document.createElement("table");
           var caption = element("caption", "The nine VAT boxes");
           caption.style.position = "absolute";

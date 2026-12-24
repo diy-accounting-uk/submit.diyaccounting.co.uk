@@ -1186,6 +1186,7 @@ test.describe("books import from Google Drive", () => {
 
 const MICRO_URL = "http://localhost:3000/companies-house/fileMicroEntityAccounts.html";
 const SMALL_URL = "http://localhost:3000/companies-house/fileSmallCompanyAccounts.html";
+const CT600_URL = "http://localhost:3000/companies-house/fileCompanyTaxReturn.html";
 
 async function zippedFixtureBook(directory) {
   const zip = new JSZip();
@@ -1222,6 +1223,54 @@ async function openAccountsPage(page, url, companyNumber, profile = {}, { synthe
   await page.locator("#companyLookupBtn").click();
   await expect(page.locator("#formView")).toBeVisible();
 }
+
+// What every field of the form that is filed holds, by its id.
+function formValues(page) {
+  return page.evaluate(() =>
+    Object.fromEntries(
+      [...document.querySelectorAll("#accountsForm, #returnForm")]
+        .flatMap((form) => [...form.querySelectorAll("input[id], select[id], textarea[id]")])
+        .filter(({ type }) => type !== "file")
+        .map((field) => [field.id, ["checkbox", "radio"].includes(field.type) ? field.checked : field.value]),
+    ),
+  );
+}
+
+test.describe("a file that is refused after another filled the form", () => {
+  const FILLED = "Filled";
+  for (const [form, url, typed] of [
+    ["micro-entity", MICRO_URL, ["averageEmployees", "7"]],
+    ["small company", SMALL_URL, ["principalActivity", "Joinery"]],
+    ["Company Tax Return", CT600_URL, ["utr", "8596148860"]],
+  ]) {
+    test(`leaves no figure of the first on the ${form} form, and names both files and the reason`, async ({ page }) => {
+      await openAccountsPage(page, url, PRECISION.number);
+      await page.locator(`#${typed[0]}`).fill(typed[1]);
+      await page.waitForTimeout(500);
+      const before = await formValues(page);
+      const status = page.locator("#booksImportStatus");
+      await chooseFile(page, "first.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
+      await expect(status).toContainText(FILLED, { timeout: 60_000 });
+      expect(await formValues(page)).not.toEqual(before);
+
+      await chooseFile(page, "second.diya-gl.zip", await zippedFixtureBook("dormant-ltd"));
+      await expect(status).toContainText(`second.diya-gl.zip is for company 87654321; this form is for company ${PRECISION.number}.`);
+      const gone =
+        "second.diya-gl.zip filled nothing, so the figures from first.diya-gl.zip are gone too: the form is as it was before that file.";
+      await expect(status).toContainText(gone);
+      expect(await formValues(page)).toEqual(before);
+      await expect(page.locator(".prior-year-source", { hasText: "first.diya-gl.zip" })).toHaveCount(0);
+
+      await chooseFile(page, "notes.zip", Buffer.from("notes"));
+      await expect(status).toContainText("Could not import notes.zip");
+      await expect(status).not.toContainText("are gone too");
+      expect(await formValues(page)).toEqual(before);
+
+      await chooseFile(page, "first.diya-gl.zip", await zippedFixtureBook("precision-code-ltd"));
+      await expect(status).toContainText(FILLED, { timeout: 60_000 });
+    });
+  }
+});
 
 test.describe("books import on the micro-entity accounts page", () => {
   test("fills the period, both balance sheets, the employees and the director from a dropped zip", async ({ page }) => {
@@ -2196,7 +2245,6 @@ test.describe("books import on an accounts form that revises filed accounts", ()
   }
 });
 
-const CT600_URL = "http://localhost:3000/companies-house/fileCompanyTaxReturn.html";
 const LINKED_BOOK = "precision-code-ltd-full";
 
 // The answer an assistant's prepare tool gives over the Precision Code book, its link aimed at this site.

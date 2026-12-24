@@ -15,10 +15,12 @@ const fixturesDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.ur
 
 /**
  * Write a fixture book (a directory of book.toml and lines.jsonl) as the single JSON file the
- * "Fill from your records" control reads, and return the file's path.
+ * "Fill from your records" control reads, and return the file's path. vatNumber is the number of the test business that
+ * files from it.
  */
-export function writeFixtureBookFile(fixtureName, outputDirectory) {
+export function writeFixtureBookFile(fixtureName, outputDirectory, { vatNumber } = {}) {
   const { book, lines } = loadDiyaGlData(path.join(fixturesDirectory, fixtureName));
+  if (vatNumber) book.entityInformation["diya-gl:vatNumber"] = vatNumber;
   fs.mkdirSync(outputDirectory, { recursive: true });
   const bookFile = path.join(outputDirectory, `${fixtureName}.json`);
   fs.writeFileSync(bookFile, writeBookJson(book, lines), "utf8");

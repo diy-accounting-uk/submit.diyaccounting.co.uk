@@ -105,7 +105,7 @@ export function fixtureBookText({ periodStart, periodEnd, figures }) {
     'organizationDescription = "Fixture Trading"',
     '"diya-gl:product" = "SelfEmployed"',
     '"diya-gl:vatRegistered" = true',
-    '"diya-gl:basisOfAccounting" = "accruals"',
+    '"diya-gl:basisOfAccounting" = "accrual"',
     "",
     '[accounts.sales."4000"]',
     'accountMainDescription = "Sales"',

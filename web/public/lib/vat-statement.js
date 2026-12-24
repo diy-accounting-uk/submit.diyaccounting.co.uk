@@ -216,6 +216,8 @@ function nameWorkbook({ product, fileName }) {
 
 // The pay-by line of the fill on show, drawn again when the form's period changes; null while the form is empty.
 let drawPayBy = null;
+// Off while the form cannot be submitted: a person pays only what a return asks for.
+let isPayByOff = false;
 
 // Counts the fills and empties drawn, so a book link that arrives late lands only on its own fill.
 let fillsShown = 0;
@@ -308,6 +310,7 @@ export async function showFilled(fillSource, cells, { periodStart, periodEnd, da
   nameWorkbook(fillSource);
   drawPayBy = (formPeriodEnd) => {
     document.getElementById("vatPayBy")?.remove();
+    if (isPayByOff) return;
     const line = payByLine(fillSource.periodEnd ?? formPeriodEnd, dateText);
     figureCell("netVatDue").append(element("p", { id: "vatPayBy", class: "vat-pay-by" }, line));
   };
@@ -330,6 +333,12 @@ export function showPeriod(periodStart, periodEnd) {
   drawPayBy?.(periodEnd);
   document.getElementById("vatQuickEntryLink").href = quickEntryHref("se", periodStart, periodEnd);
   document.getElementById("vatQuickEntryCompanyLink").href = quickEntryHref("ltd", periodStart, periodEnd);
+}
+
+/** Takes the pay-by line away while the form cannot be submitted, and puts it back after. */
+export function setPayByOff(isOff, periodEnd) {
+  isPayByOff = isOff;
+  drawPayBy?.(periodEnd);
 }
 
 /** The confirmation's links to the records the return was filed from. */
