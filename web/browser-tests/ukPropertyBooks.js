@@ -29,11 +29,12 @@ const LANDLORD = path.join(process.cwd(), "mcp/test/fixtures/landlord-uk-propert
  * @param {Object<string, number>} [options.figures] - HMRC's dotted field to the amount posted on day
  * @param {Array<{field: string, amount: number, side: "D"|"C", day?: string, reference?: string}>} [options.journals]
  * @param {string} options.day - the posting date, YYYY-MM-DD
+ * @param {{figures: Object<string, number>, day: string}} [options.later] - more figures, posted on another day
  * @param {string} [options.jointlyLet] - the name of a property that every line is for, its expenses counted at the year end
  * @param {string} [options.tradeAccount] - a sales account of the trade to mark for the rent as well
  * @returns {Buffer} the book as one JSON file
  */
-export function landlordBook({ figures = {}, journals = [], day, jointlyLet, tradeAccount }) {
+export function landlordBook({ figures = {}, journals = [], day, later, jointlyLet, tradeAccount }) {
   const { book } = loadDiyaGlData(LANDLORD);
   // The format asks for an account in each chart, so each keeps one that feeds no property field.
   const accounts = {
@@ -45,12 +46,15 @@ export function landlordBook({ figures = {}, journals = [], day, jointlyLet, tra
     const [id] = Object.entries(accounts[chart]).find(([, account]) => account["diya-gl:ukPropertyField"] === field);
     return { chart, id };
   };
-  const posted = Object.entries(figures).map(([field, amount], index) => {
+  const postings = [{ figures, day }, ...(later ? [later] : [])].flatMap((group) =>
+    Object.entries(group.figures).map(([field, amount]) => ({ field, amount, postingDate: group.day })),
+  );
+  const posted = postings.map(({ field, amount, postingDate }, index) => {
     const { chart, id } = idOf(field);
     return {
       entryNumber: `T-${index + 1}`,
       sourceJournalID: chart,
-      postingDate: day,
+      postingDate,
       accountMainID: id,
       amount,
       documentType: "invoice",

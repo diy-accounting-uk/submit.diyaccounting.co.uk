@@ -182,6 +182,19 @@
               </p>
             </div>
 
+            <div class="form-group">
+              <div class="choice">
+                <input type="checkbox" id="nilUpdate" name="nilUpdate" aria-describedby="nilUpdate-hint" /><label
+                  data-i18n="itsa-uk-period.i-had-no-rent-and-no-ee6894"
+                  for="nilUpdate"
+                  >Nid oedd gennyf rent na chostau eiddo o ddyddiad dechrau’r cyfnod hyd at ddyddiad gorffen y cyfnod</label
+                >
+              </div>
+              <p data-i18n="itsa-uk-period.hmrc-then-gets-0-load-your-ce3bd6" id="nilUpdate-hint" class="hint">
+                Mae CThEF wedyn yn cael £0. Llwythwch eich llyfr DIYA-GL os yw’n dal unrhyw rai.
+              </p>
+            </div>
+
             <p
               data-i18n="itsa-uk-period.this-tax-year-reports-a-running-f8bb15"
               id="cumulativeMoneyNote"
@@ -229,6 +242,10 @@
               </div>
             </div>
 
+            <p data-i18n="itsa-uk-period.if-you-have-made-year-end-dad4db" class="hint">
+              Os ydych wedi gwneud addasiadau diwedd blwyddyn ar gyfer y flwyddyn dreth hon, mae CThEF yn eu canslo pan fydd yn cael hwn.
+              Gwnewch nhw eto ar ei ôl.
+            </p>
             <div id="submissionCost" class="submission-cost"></div>
             <button data-i18n="itsa-uk-period.file-quarterly-update-18118f" type="submit" id="submitBtn" class="btn">
               Cyflwyno’r diweddariad chwarterol
@@ -290,6 +307,7 @@
     <script src="../../../lib/money-input.js"></script>
     <script src="../../../lib/self-employment-expenses.js"></script>
     <script src="../../../lib/money-format.js"></script>
+    <script src="../../../lib/records-fill-rules.js"></script>
     <script src="../../../lib/uk-property-records.js"></script>
     <script src="../../../lib/uk-property-period-fields.js"></script>
     <script src="../../../lib/form-errors.js"></script>

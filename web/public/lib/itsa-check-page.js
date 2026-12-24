@@ -32,14 +32,19 @@ const WORDS = {
         )
       : siteText("itsa.check-confirm-period", "These figures match my records for this period, and I want to send them to HMRC."),
   }),
-  amend: () => ({
+  amend: ({ yearSoFar }) => ({
     heading: siteText("itsa.check-heading-amend", "Check your amendment"),
     file: siteText("itsa.check-file-amend", "File amendment"),
     confirmHeading: siteText("itsa.check-confirm-heading-amend", "Confirm the change"),
-    confirm: siteText(
-      "itsa.check-confirm-amend",
-      "The corrected figures match my records, and I want HMRC to have them in place of the ones I sent before.",
-    ),
+    confirm: yearSoFar
+      ? siteText(
+          "itsa.check-confirm-amend-year-so-far",
+          "The corrected totals for the tax year so far match my records, and I want HMRC to have them in place of the ones I sent before.",
+        )
+      : siteText(
+          "itsa.check-confirm-amend",
+          "The corrected figures match my records, and I want HMRC to have them in place of the ones I sent before.",
+        ),
   }),
   annual: () => ({
     heading: siteText("itsa.check-heading-annual", "Check your annual submission"),
@@ -259,6 +264,18 @@ export function showItsaCheckPage(container, check) {
             "p",
             {},
             siteText("itsa.check-year-so-far", "Each figure is the total for the tax year so far, up to the end of the period."),
+          ),
+        ]
+      : []),
+    ...(check.kind === "annual"
+      ? [
+          create(
+            "p",
+            {},
+            siteText(
+              "itsa.check-part-of-tax-return",
+              "This is part of your tax return. The tax return itself is still to make, after the tax year ends.",
+            ),
           ),
         ]
       : []),

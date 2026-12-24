@@ -152,10 +152,11 @@ function handleOAuthCallback() {
 // (see ukPropertyAdjustments.html's retrieveSummary). A synthetic run with no explicit
 // test scenario needs a named success scenario; a live account must never carry one. This
 // button only shows for a cumulative tax year, so no isCumulative check is needed here.
-async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
+async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId, submissionId) {
   const hmrcAccount = await window.readHmrcAccount();
   const testScenario = window.resolveSyntheticTestScenario(null, hmrcAccount, "UK_PROPERTY_FULL_EXPENSES");
   const params = new URLSearchParams({ nino, businessId, taxYear });
+  if (submissionId) params.append("submissionId", submissionId);
   if (testScenario) params.append("Gov-Test-Scenario", testScenario);
   const govClientHeaders = await getGovClientHeaders();
 
@@ -190,7 +191,7 @@ async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
 
 function applyCurrentTotal(periodSummary) {
   const property = periodSummary?.ukProperty || {};
-  window.ukPropertyPeriodFields.applyLoaded(property, document.getElementById("taxYear").value.trim());
+  window.ukPropertyPeriodFields.applyLoaded(property, document.getElementById("taxYear").value.trim(), periodSummary);
   showStatus(
     siteText("itsa.uk-current-total-applied", "Loaded your current year-to-date total from HMRC. Load your records to replace it."),
     "info",
@@ -323,6 +324,7 @@ function readAmendData(source) {
     nino: (source.nino || "").replace(/\s+/g, "").toUpperCase(),
     businessId: (source.businessId || "").trim(),
     taxYear,
+    ...window.ukPropertyPeriodFields.sentDates(),
     submissionId: (source.submissionId || "").trim() || undefined,
   };
 
@@ -330,7 +332,6 @@ function readAmendData(source) {
   // onwards) carries one flat income/expenses pair rather than the dated model's
   // ukFhlProperty/ukNonFhlProperty split by the customer's chosen property type.
   if (isCumulative) {
-    Object.assign(amendData, window.ukPropertyPeriodFields.sentDates());
     amendData.income = income;
     amendData.expenses = expenses;
   } else {
@@ -338,6 +339,32 @@ function readAmendData(source) {
   }
   return amendData;
 }
+
+// Up to 2024-25 the submission ID chooses the period at HMRC and the dates choose the figures, so both must
+// name one period. HMRC's sandbox answers a canned period for any ID, so only a live account can tell.
+async function refuseDatesOfAnotherSubmission({ nino, businessId, taxYear, submissionId, fromDate, toDate }, hmrcGrantId) {
+  if (!submissionId || (await window.readHmrcAccount()) === "synthetic") return;
+  const dayText = window.longDate.dayText;
+  const held = await fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId, submissionId).catch((error) => {
+    throw Object.assign(error, { stoppedBeforeSend: true });
+  });
+  if (held.fromDate === fromDate && held.toDate === toDate) return;
+  if (!held.fromDate || !held.toDate) {
+    throw stoppedBeforeSend(
+      siteText("itsa.uk-amend-no-dates", "HMRC gives no dates for this submission ID. Nothing is sent. Check the submission ID."),
+    );
+  }
+  const values = { heldstart: dayText(held.fromDate), heldend: dayText(held.toDate), start: dayText(fromDate), end: dayText(toDate) };
+  throw stoppedBeforeSend(
+    siteText(
+      "itsa.uk-amend-other-period",
+      "The submission ID is for {heldstart} to {heldend}, and your figures are for {start} to {end}. Nothing is sent. Go back and change the dates or the submission ID.",
+      values,
+    ),
+  );
+}
+
+const stoppedBeforeSend = (message) => Object.assign(new Error(message), { stoppedBeforeSend: true });
 
 async function amendPeriod(amendData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId) {
   const govClientHeaders = await getGovClientHeaders();
@@ -405,6 +432,7 @@ async function continuePeriodAmend() {
     showLoading();
     hideStatus();
 
+    await refuseDatesOfAnotherSubmission(pendingRequest.amendData, hmrcGrantId);
     const result = await window.fileWithHmrc(amendFilingWords(), () =>
       amendPeriod(pendingRequest.amendData, pendingRequest.testScenario, pendingRequest.runFraudPreventionHeaderValidation, hmrcGrantId),
     );
@@ -427,6 +455,8 @@ async function continuePeriodAmend() {
     } else if (error.status === 403 && error.reason === "tokens_exhausted") {
       hideStatus();
       window.SubmissionCost?.refresh();
+    } else if (error.stoppedBeforeSend) {
+      showStatus(error.message, "error");
     } else {
       hideStatus();
     }
@@ -534,6 +564,7 @@ async function sendAmendment(amendData, testScenario, runFraudPreventionHeaderVa
       showLoading();
       hideStatus();
 
+      await refuseDatesOfAnotherSubmission(amendData, hmrcGrantId);
       const result = await window.fileWithHmrc(amendFilingWords(), () =>
         amendPeriod(amendData, testScenario, runFraudPreventionHeaderValidation, hmrcGrantId),
       );
@@ -552,6 +583,8 @@ async function sendAmendment(amendData, testScenario, runFraudPreventionHeaderVa
       } else if (error.status === 403 && error.reason === "tokens_exhausted") {
         hideStatus();
         window.SubmissionCost?.refresh();
+      } else if (error.stoppedBeforeSend) {
+        showStatus(error.message, "error");
       } else {
         hideStatus();
       }
@@ -602,6 +635,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaUkPropertyPeriodAmendForm");
   const resultsContainer = document.getElementById("periodAmendResults");
   form.reset();
+  window.booksImport.forgetBook();
   resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
@@ -627,4 +661,6 @@ document.addEventListener("DOMContentLoaded", function () {
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-period",
   period: window.ukPropertyPeriodFields.formPeriod,
+  periodProblem: window.ukPropertyPeriodFields.periodProblem,
+  onRefused: window.ukPropertyRecords.emptyAfterRefusal,
 });

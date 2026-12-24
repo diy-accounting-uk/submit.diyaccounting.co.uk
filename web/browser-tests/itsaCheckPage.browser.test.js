@@ -34,6 +34,8 @@ const WORDS = {
       file: "File amendment",
       confirmHeading: "Confirm the change",
       confirm: "The corrected figures match my records, and I want HMRC to have them in place of the ones I sent before.",
+      confirmYearSoFar:
+        "The corrected totals for the tax year so far match my records, and I want HMRC to have them in place of the ones I sent before.",
     },
     cy: { heading: "Gwiriwch eich diwygiad", file: "Cyflwyno’r diwygiad", confirmHeading: "Cadarnhau’r newid" },
   },

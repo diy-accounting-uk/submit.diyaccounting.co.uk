@@ -141,6 +141,15 @@
               <p id="reportsAnnually-hint" class="hint">HMRC then takes the tax year's total with no dates.</p>
             </div>
 
+            <div class="form-group">
+              <div class="choice">
+                <input type="checkbox" id="nilUpdate" name="nilUpdate" aria-describedby="nilUpdate-hint" /><label for="nilUpdate"
+                  >I had no rent and no property costs from the period start date to the period end date</label
+                >
+              </div>
+              <p id="nilUpdate-hint" class="hint">HMRC then gets £0. Load your DIYA-GL book if it holds any.</p>
+            </div>
+
             <p id="cumulativeMoneyNote" class="hint" style="display: none">
               This tax year reports a running total. Each figure below is the corrected total for the year so far, not just this quarter.
             </p>
@@ -169,6 +178,9 @@
               </div>
             </div>
 
+            <p class="hint">
+              If you have made year-end adjustments for this tax year, HMRC cancels them when it gets this. Make them again after it.
+            </p>
             <div id="submissionCost" class="submission-cost"></div>
             <button type="submit" id="submitBtn" class="btn">Amend period summary</button>
           </form>
@@ -199,6 +211,7 @@
     <script src="../../lib/money-input.js"></script>
     <script src="../../lib/self-employment-expenses.js"></script>
     <script src="../../lib/money-format.js"></script>
+    <script src="../../lib/records-fill-rules.js"></script>
     <script src="../../lib/uk-property-records.js"></script>
     <script src="../../lib/uk-property-period-fields.js"></script>
     <script src="../../lib/form-errors.js"></script>

@@ -82,6 +82,13 @@ const RECORDS_ALLOWANCE_IDS = [
 window.ukPropertyRecords.mount({
   figureIds: [...RECORDS_ADJUSTMENT_IDS, ...RECORDS_ALLOWANCE_IDS],
   statement: document.getElementById("recordsStatement"),
+  identity: () => ({ nino: loadedNino, businessId: loadedBusinessId }),
+  period: () => ({
+    taxYear: loadedTaxYear,
+    periodStart: `${loadedTaxYear.slice(0, 4)}-04-06`,
+    periodEnd: `${Number(loadedTaxYear.slice(0, 4)) + 1}-04-05`,
+  }),
+  isShown: (id) => !RECORDS_ALLOWANCE_IDS.includes(id) || document.getElementById("allowanceTypeItemised").checked,
 });
 
 function initializePage() {
@@ -120,6 +127,7 @@ function updateAllowanceFieldsEnabled() {
   itemisedFields.forEach((field) => (field.disabled = allowanceType !== "itemised"));
   structuredBuildingAllowance.setDisabled(allowanceType !== "itemised");
   enhancedStructuredBuildingAllowance.setDisabled(allowanceType !== "itemised");
+  window.ukPropertyRecords.redraw();
 }
 
 function numberOrUndefined(value) {
@@ -447,6 +455,11 @@ function checkSections({ adjustments, allowances }, { figureOf, labelOf }) {
 }
 
 async function handleSaveClick() {
+  const problems = window.ukPropertyRecords.problemsAfterRefusal();
+  if (problems.length > 0) {
+    window.formErrors.showFormErrors(problems);
+    return;
+  }
   if (window.formErrors.reportMoneyProblems()) return;
   const claimErrors = [...structuredBuildingAllowance.validate(), ...enhancedStructuredBuildingAllowance.validate()];
   if (claimErrors.length > 0 && document.querySelector('input[name="allowanceType"]:checked')?.value === "itemised") {
@@ -522,6 +535,8 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("loadCriteriaForm").style.display = "block";
   document.getElementById("annualEditForm").style.display = "none";
   document.getElementById("itsaAnnualLoadForm").reset();
+  window.booksImport.forgetBook();
+  window.ukPropertyRecords.empty();
   hideStatus();
 });
 
@@ -541,33 +556,21 @@ function setBookFigure(id, value) {
   field.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-// Puts the records' figures in place of the ones the form holds, so a figure that the records no
-// longer have goes. Answers the names that the form has no field for.
-function replaceFigures(group, ids, figures) {
-  ids.forEach((id) => setBookFigure(id, figures[id]));
-  return Object.keys(figures)
-    .filter((key) => !ids.includes(key) || typeof figures[key] !== "number")
-    .map((key) => `${group}.${key}`);
-}
-
-// Fills the adjustments and the itemised allowances. The property income allowance election, the
-// non-resident landlord box and the rent a room box stay as the customer set them; itemised
-// allowances from the book do not fill while the customer has chosen the property income allowance.
+// Puts the records' figures in place of the ones the form holds, so a figure that the records no longer
+// have goes. The property income allowance election and the two facts about the landlord stay as the
+// person set them; while that allowance is claimed the book's allowances wait, out of sight, for the choice.
 function fillFromBooks({ adjustments, allowances }) {
-  const names = [...Object.keys(adjustments), ...Object.keys(allowances)];
-  const unmapped = replaceFigures("adjustments", RECORDS_ADJUSTMENT_IDS, adjustments);
-  if (document.getElementById("allowanceTypePropertyIncome").checked) {
-    unmapped.push(...Object.keys(allowances).map((key) => `allowances.${key}`));
-  } else {
-    if (Object.keys(allowances).length > 0) document.getElementById("allowanceTypeItemised").checked = true;
-    updateAllowanceFieldsEnabled();
-    unmapped.push(...replaceFigures("allowances", RECORDS_ALLOWANCE_IDS, allowances));
-  }
-  return { imported: names.length - unmapped.length, unmapped };
+  RECORDS_ADJUSTMENT_IDS.forEach((id) => setBookFigure(id, adjustments[id]));
+  RECORDS_ALLOWANCE_IDS.forEach((id) => setBookFigure(id, allowances[id]));
+  const claimsIncomeAllowance = document.getElementById("allowanceTypePropertyIncome").checked;
+  if (!claimsIncomeAllowance && Object.keys(allowances).length > 0) document.getElementById("allowanceTypeItemised").checked = true;
+  updateAllowanceFieldsEnabled();
 }
 
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-annual",
   taxYear: () => loadedTaxYear,
   fill: fillFromBooks,
+  keepsAllowancesBack: () => document.getElementById("allowanceTypePropertyIncome").checked,
+  onRefused: window.ukPropertyRecords.emptyAfterRefusal,
 });

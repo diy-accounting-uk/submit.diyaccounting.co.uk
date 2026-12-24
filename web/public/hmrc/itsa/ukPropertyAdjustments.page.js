@@ -77,6 +77,8 @@ function mountAdjustmentFields() {
   ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).dataset.hmrcField = name));
   window.ukPropertyRecords.mount({
     figureIds: ADJUSTMENT_FIELDS.map(({ id }) => id),
+    identity: () => ({ nino: triggeredNino }),
+    period: () => ({ taxYear: triggeredTaxYear, ...triggeredPeriod }),
     onEmptied: showSums,
     statement: document.getElementById("recordsStatement"),
   });
@@ -193,7 +195,9 @@ async function displayResult(result, adjustDetails = {}) {
 }
 
 function displaySummary(bsas) {
-  summaryFigures = bsas?.adjustableSummaryCalculation ?? {};
+  const { income, expenses, deductions } = bsas?.adjustableSummaryCalculation ?? {};
+  // HMRC lists a property's expenses under deductions in some answers and under expenses in others.
+  summaryFigures = { income, expenses: { ...deductions, ...expenses } };
   HmrcFieldTable.mountFieldTable(
     document.getElementById("summaryDetails"),
     HmrcFieldTable.ukPropertySummaryRows(bsas?.adjustableSummaryCalculation),
@@ -497,6 +501,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   document.getElementById("adjustmentResults").style.display = "none";
   document.getElementById("triggerForm").style.display = "block";
   document.getElementById("itsaBsasTriggerForm").reset();
+  window.booksImport.forgetBook();
   hideStatus();
 });
 
@@ -512,6 +517,8 @@ document.addEventListener("DOMContentLoaded", function () {
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-adjustments",
   period: () => ({ ...triggeredPeriod, taxYear: triggeredTaxYear }),
+  holdsOneTotal: () => (summaryFigures.expenses?.consolidatedExpenses ?? null) !== null,
+  onRefused: window.ukPropertyRecords.emptyAfterRefusal,
   fill: (figures) => {
     ADJUSTMENT_FIELDS.forEach(({ id, name }) => (document.getElementById(id).value = figures[name] ?? ""));
     showSums();

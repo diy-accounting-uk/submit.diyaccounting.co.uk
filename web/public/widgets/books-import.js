@@ -13,10 +13,10 @@
 //   kind "itsa-annual"    fills allowances and adjustments through the page's own hooks:
 //                         { taxYear: () => string, fill: (figures) => { imported, unmapped } }
 //   kind "uk-property-period"  fills the rental income and expense fields for the period of the page's hook
-//                         { period: () => { periodStart, periodEnd } }
+//                         { period: () => { periodStart, periodEnd }, periodProblem: () => { message } | null }
 //   kind "uk-property-adjustments"  gives the page's fill the year-end adjustments that the journals of the
 //                         accounting period hold (lib/uk-property-journals.js), as text by HMRC's dotted name:
-//                         { period: () => { periodStart, periodEnd }, fill: (figures) => void }
+//                         { period: () => { periodStart, periodEnd }, holdsOneTotal: () => boolean, fill: (figures) => void }
 //   kinds "foreign-property", "foreign-property-amend", "foreign-property-annual" and
 //   "foreign-property-adjustments"  give the page the figures of each country or property, through its hooks
 //                         (lib/foreign-property-fill.js)
@@ -24,7 +24,7 @@
 //                         by tax month, from the book's sales lines (lib/cis-from-book.js):
 //                         { taxYear: () => string, fill: (contractors) => void }
 //   kind "uk-property-annual"  fills the adjustments and the itemised allowances through the page's own
-//                         hooks: { taxYear: () => string, fill: (figures) => { imported, unmapped } }.
+//                         hooks: { taxYear: () => string, fill: (figures) => void, keepsAllowancesBack: () => boolean }.
 //                         The elections and the landlord facts stay with the customer.
 //   kind "ct600"          fills the Company Tax Return form (period, computation figures, capital
 //                         allowances, reliefs and the accounts section, small and micro-entity, with
@@ -343,7 +343,6 @@
     upperFirst,
     withoutFinalStop,
     noAccounts,
-    applyAnnualFigures,
     refusal: (text) => new Refusal(text),
   };
   const foreignPropertyFill = (name) => async (loadedFile) =>

@@ -7,7 +7,7 @@
 // from the journals. Each fill keeps the book, so that the page links back to it, and answers the
 // card's line. The card gives its own helpers and its refusal in card.
 
-import { adjustmentsFromJournals } from "./uk-property-journals.js";
+import { adjustmentsFromJournals, annualJournalLines } from "./uk-property-journals.js";
 import { bookFillSource, keepReadBook } from "./vat-fill.js";
 
 // page-chrome.js gives the text in the chosen language; without it the English stands.
@@ -91,7 +91,7 @@ function taxYearAround(isoDate) {
 // Keeps the book for the link back to it, and answers the record of the fill.
 async function recordOfBookFill(loadedFile, period) {
   const bookId = await keepReadBook(loadedFile.bundle, loadedFile.source, loadedFile.bookId);
-  return bookFillSource(loadedFile, period, bookId);
+  return { ...bookFillSource(loadedFile, period, bookId), ...window.recordsFillRules.whoseBook(loadedFile.source.book) };
 }
 
 function setUkPropertyFigures(figures, card) {
@@ -114,6 +114,8 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
       siteText("itsa.uk-books-enter-dates", "Enter the period start and end dates and the figures fill from {file}.", { file: fileName }),
     );
   }
+  const periodProblem = hooks.periodProblem();
+  if (periodProblem) throw card.refusal(`${periodProblem.message}. ${siteText("widget.books-nothing-filled", "Nothing filled.")}`);
   const broughtForward = window.parseMoneyInput(card.fieldValue(BROUGHT_FORWARD.id));
   const period = {
     periodStartDate: periodStart,
@@ -125,6 +127,11 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
     derived = await bundle.deriveUkPropertyPeriod(source.book, source.lines, period);
   } catch (error) {
     throw refusalOf(error, loadedFile, card);
+  }
+  if (derived.lines.length === 0 && derived.heldToYearEnd.length === 0) {
+    const hasAccounts = accountsOf(source.book).some(([, account]) => account["diya-gl:ukPropertyField"]);
+    const days = { start: card.dayText(periodStart), end: card.dayText(periodEnd) };
+    throw card.refusal(window.recordsFillRules.emptyBookText({ fileName, hasAccounts, ...days }));
   }
   const entries = [...dottedFigures(derived.income, "income."), ...dottedFigures(derived.expenses, "expenses.")];
   const figures = new Map(entries);
@@ -161,29 +168,107 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
   return `${filledText}${lackingText}${warningText}`;
 }
 
+// The form's own words for the fields that a journal can post to and the year-end adjustment does not take.
+const FIELD_LABELS = {
+  "income.taxDeducted": siteText("itsa.field-tax-deducted", "Tax deducted from your income"),
+  "income.rentARoom.rentsReceived": siteText("itsa.field-rent-a-room-rents", "Rent a room: rents received"),
+  "expenses.residentialFinancialCost": siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
+  "adjustments.balancingCharge": siteText("itsa.field-balancing-charge", "Balancing charge"),
+  "adjustments.privateUseAdjustment": siteText("itsa.field-private-use-adjustment", "Private use adjustment"),
+  "adjustments.businessPremisesRenovationAllowanceBalancingCharges": siteText(
+    "itsa.field-business-premises-renovation-allowance-balancing-charges",
+    "Business premises renovation allowance balancing charges",
+  ),
+  "allowances.annualInvestmentAllowance": siteText("itsa.field-annual-investment-allowance", "Annual investment allowance"),
+  "allowances.businessPremisesRenovationAllowance": siteText(
+    "itsa.field-business-premises-renovation-allowance",
+    "Business premises renovation allowance",
+  ),
+  "allowances.otherCapitalAllowance": siteText("itsa.field-other-capital-allowance", "Other capital allowance"),
+  "allowances.costOfReplacingDomesticItems": siteText("itsa.field-cost-of-replacing-domestic-items", "Cost of replacing domestic items"),
+  "allowances.zeroEmissionsCarAllowance": siteText("itsa.field-zero-emissions-car-allowance", "Zero emissions car allowance"),
+};
+
+const nameOfAccount = (book, account) => accountsOf(book).find(([id]) => id === String(account))?.[1].accountMainDescription ?? account;
+
+// HMRC takes no allowance and no adjustment under nil. The credit note or the journal behind one is named.
+function refuseUnderNil(totals, lines, { source, fileName }, card) {
+  const under = [...totals].find(([, amount]) => amount < 0);
+  if (!under) return;
+  const [field, amount] = under;
+  const taking = lines.filter((line) => line.field === field && line.amount < 0);
+  throw card.refusal(
+    siteText(
+      "itsa.uk-annual-under-nil",
+      "{file} has {figure} at {amount} for the year, and HMRC takes none under nil. Check {entries}. Nothing imported.",
+      {
+        file: fileName,
+        figure: nameOfAccount(source.book, taking[0].account),
+        amount: `-${card.poundsText(-amount)}`,
+        entries: card.namedList(taking.map(({ reference, entryNumber, date }) => `${reference ?? entryNumber}, ${card.dayText(date)}`)),
+      },
+    ),
+  );
+}
+
+function totalsByField(lines) {
+  const pence = new Map();
+  lines.forEach(({ field, amount }) => pence.set(field, (pence.get(field) ?? 0) + Math.round(amount * 100)));
+  return new Map([...pence].map(([field, total]) => [field, total / 100]));
+}
+
 export async function fillUkPropertyAnnual(loadedFile, card) {
   const { bundle, source, fileName, hooks } = loadedFile;
   const taxYear = hooks.taxYear();
   if (!taxYear) throw card.refusal(`Load the annual submission for a tax year and the figures fill from ${fileName}.`);
+  const { periodStartDate, periodEndDate } = taxYearAround(`${taxYear.slice(0, 4)}-04-06`);
+  const year = { periodStart: periodStartDate, periodEnd: periodEndDate };
   let derived;
+  let quarters;
   try {
     derived = await bundle.deriveUkPropertyAnnual(source.book, source.lines, { taxYear });
+    quarters = await bundle.deriveUkPropertyPeriod(source.book, source.lines, { periodStartDate, periodEndDate });
   } catch (error) {
     const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
     if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-imported", "Nothing imported.")}`);
     throw card.refusal(`${card.withoutFinalStop(error.message)}. Nothing imported.`);
   }
-  const figures = { taxYear: derived.taxYear, allowances: derived.allowances, adjustments: derived.adjustments };
-  if (Object.keys(figures.allowances).length === 0 && Object.keys(figures.adjustments).length === 0) {
-    throw card.refusal(`${fileName} carries no allowances and no adjustments for ${derived.taxYear}. Nothing imported.`);
+  const lines = [...derived.lines, ...annualJournalLines(source.book, source.lines, year)];
+  const isBookOfYear = lines.length > 0 || quarters.lines.length > 0 || quarters.heldToYearEnd.length > 0;
+  if (!isBookOfYear) throw card.refusal(`${fileName} carries no allowances and no adjustments for ${derived.taxYear}. Nothing imported.`);
+
+  const totals = totalsByField(lines);
+  refuseUnderNil(totals, lines, loadedFile, card);
+  const figures = { adjustments: {}, allowances: {} };
+  [...totals]
+    .filter(([, amount]) => amount > 0)
+    .forEach(([field, amount]) => {
+      const [group, name] = field.split(".");
+      figures[group][name] = amount;
+    });
+  hooks.fill(figures);
+  const fieldIds = Object.fromEntries(lines.map(({ field }) => [field, field.split(".").at(-1)]));
+  window.ukPropertyRecords.showFill(await recordOfBookFill(loadedFile, year), { sources: sourcesOf(source.book, lines, fieldIds) });
+
+  const count = Object.keys(figures.adjustments).length + Object.keys(figures.allowances).length;
+  const values = { file: fileName, figures: card.figureCount(count), year: taxYear };
+  if (count === 0) {
+    return siteText("itsa.uk-annual-none", "{file} has no allowance and no adjustment for {year}, so the form holds none.", values);
   }
-  const status = card.applyAnnualFigures(figures, fileName, hooks);
-  const { periodStartDate, periodEndDate } = taxYearAround(`${taxYear.slice(0, 4)}-04-06`);
-  const fieldIds = Object.fromEntries(derived.lines.map(({ field }) => [field, field.split(".").at(-1)]));
-  window.ukPropertyRecords.showFill(await recordOfBookFill(loadedFile, { periodStart: periodStartDate, periodEnd: periodEndDate }), {
-    sources: sourcesOf(source.book, derived.lines, fieldIds),
-  });
-  return status;
+  const imported = siteText("itsa.uk-annual-imported", "Imported {figures} from {file} for {year}.", values);
+  if (!hooks.keepsAllowancesBack() || Object.keys(figures.allowances).length === 0) return imported;
+  const kept = siteText(
+    "itsa.uk-annual-allowances-wait",
+    "HMRC takes no other allowance beside the property income allowance. Choose Itemised allowances to send these in its place: {allowances}.",
+    {
+      allowances: card.namedList(
+        [...totals.keys()]
+          .filter((field) => field.startsWith("allowances."))
+          .map((field) => sourcesOf(source.book, lines, { [field]: "name" }).name),
+      ),
+    },
+  );
+  return `${imported} ${kept}`;
 }
 
 export async function fillUkPropertyAdjustments(loadedFile, card) {
@@ -198,21 +283,27 @@ export async function fillUkPropertyAdjustments(loadedFile, card) {
   } catch (error) {
     throw refusalOf(error, loadedFile, card);
   }
-  const { adjustments, notAdjustable } = adjustmentsFromJournals(source.book, source.lines, period);
+  const { adjustments, forAnnual, notTaken } = adjustmentsFromJournals(source.book, source.lines, period, {
+    oneTotal: hooks.holdsOneTotal(),
+  });
+  const labels = (fields) => card.namedList(fields.map((field) => FIELD_LABELS[field]));
+  const elsewhere = [
+    forAnnual.length > 0 &&
+      siteText(
+        "itsa.uk-journals-for-annual",
+        "Some journals belong to other fields. Load this book on the UK property annual submission page, which takes them: {fields}.",
+        { fields: labels(forAnnual) },
+      ),
+    notTaken.length > 0 &&
+      siteText("itsa.uk-books-not-adjustable", "HMRC's summary takes no adjustment to these fields, which have journals too: {fields}.", {
+        fields: labels(notTaken),
+      }),
+  ].filter(Boolean);
   const values = { file: fileName, start: card.dayText(period.periodStart), end: card.dayText(period.periodEnd) };
-  const left =
-    notAdjustable.length > 0 &&
-    siteText("itsa.uk-books-not-adjustable", "HMRC's summary takes no adjustment to these fields, which have journals too: {fields}.", {
-      fields: card.namedList(notAdjustable),
-    });
   if (Object.keys(adjustments).length === 0) {
-    const none = siteText(
-      "itsa.uk-books-no-journals",
-      "{file} has no journal dated {start} to {end} that changes a property income or expense. If HMRC's figures are right, press Nothing to adjust.",
-      values,
+    throw card.refusal(
+      `${[...elsewhere, ""].join(" ")}${siteText("itsa.uk-books-no-journals", "{file} has no journal dated {start} to {end} that changes a property income or expense. If HMRC's figures are right, press Nothing to adjust.", values)} ${siteText("widget.books-nothing-filled", "Nothing filled.")}`,
     );
-    const nothing = siteText("widget.books-nothing-filled", "Nothing filled.");
-    throw card.refusal([none, left, nothing].filter(Boolean).join(" "));
   }
   const fillSource = await recordOfBookFill(loadedFile, period);
   hooks.fill(Object.fromEntries(Object.entries(adjustments).map(([name, value]) => [name, card.figureText(value)])));
@@ -225,5 +316,5 @@ export async function fillUkPropertyAdjustments(loadedFile, card) {
       figures: card.figureCount(Object.keys(adjustments).length),
     },
   );
-  return left ? `${filledText} ${left}` : filledText;
+  return [filledText, ...elsewhere].join(" ");
 }

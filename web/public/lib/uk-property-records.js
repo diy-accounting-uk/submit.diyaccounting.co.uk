@@ -20,6 +20,8 @@
 
   // The figures that HMRC holds, loaded from HMRC, are nobody's typing either.
   const HMRC_ROUTE = "hmrc";
+  // The person says that the period had no rent and no cost, so no book stands behind the nils.
+  const NIL_ROUTE = "nil";
   const CLAIMS_PAGE = "https://www.gov.uk/guidance/use-making-tax-digital-for-income-tax/adjust-your-self-employment-and-property-income";
 
   let page = null;
@@ -28,6 +30,10 @@
   let sources = {};
   let held = [];
   let bookHref;
+  // What HMRC held when its figures were loaded, by field: a fill that lacks one of them takes it from HMRC.
+  let hmrcFigures = {};
+  // A file that filled nothing emptied the form, so nothing may go until another one fills it.
+  let refused = false;
   // Counts the fills shown, so a book link that arrives late lands only on its own fill.
   let shown = 0;
 
@@ -52,7 +58,7 @@
       const group = groupOf(id);
       group.classList.toggle("vat-boxes--empty", !fill);
       group.classList.toggle("vat-boxes--filled", Boolean(fill));
-      group.hidden = Boolean(fill) && !hasFigure(id);
+      group.hidden = Boolean(fill) && !(hasFigure(id) && page.isShown(id));
       const pending = group.querySelector(".vat-box-pending");
       if (fill) pending?.remove();
       else if (!pending)
@@ -103,22 +109,57 @@
     return box;
   }
 
+  function figureList(heading, items) {
+    const box = element("div", { id: "recordsHeldByHmrc" });
+    const list = element("ul", { class: "vat-records-links-list" });
+    items.forEach((text) => list.append(element("li", {}, text)));
+    box.append(element("p", {}, heading), list);
+    return box;
+  }
+
+  function labelOf(id) {
+    const label = document.querySelector(`label[for="${id}"]`);
+    return label.dataset.baseLabel ?? label.textContent.trim();
+  }
+
+  const amountsNow = () => Object.fromEntries(page.figureIds.map((id) => [id, window.parseMoneyInput(document.getElementById(id).value)]));
+
+  // The figures that HMRC holds and this fill does not, before the person sends the fill over them.
+  function lostAtHmrc() {
+    return window.recordsFillRules.heldByHmrcAlone(hmrcFigures, amountsNow()).filter(({ field }) => !page.isReplaced(field));
+  }
+
+  function withoutBookText() {
+    if (fill.route === NIL_ROUTE) {
+      const days = { start: dayText(fill.periodStart), end: dayText(fill.periodEnd) };
+      return siteText("itsa.uk-nil-source", "You say that there was no rent and no property cost from {start} to {end}.", days);
+    }
+    if (!fill.periodEnd) {
+      return siteText("itsa.uk-records-from-hmrc", "These are the figures HMRC holds. Load your records to replace them.");
+    }
+    return siteText("itsa.uk-records-from-hmrc-to", "These are the figures HMRC holds, to {end}. Load your records to replace them.", {
+      end: dayText(fill.periodEnd),
+    });
+  }
+
   async function drawSource() {
     const thisFill = ++shown;
     bookHref = undefined;
     page.source.replaceChildren();
     page.source.hidden = !fill;
     if (!fill) return;
-    if (fill.route === HMRC_ROUTE) {
-      const text = siteText("itsa.uk-records-from-hmrc", "These are the figures HMRC holds. Load your records to replace them.");
-      page.source.append(element("p", { id: "recordsSourceLine", class: "vat-source-line" }, text));
+    if (!isFromBook()) {
+      page.source.append(element("p", { id: "recordsSourceLine", class: "vat-source-line" }, withoutBookText()));
       return;
     }
     const [{ vatFillSourceText }, { bookLink }] = await Promise.all([import("./vat-return-record.js"), import("./vat-statement.js")]);
     if (thisFill !== shown) return;
     const links = element("ul", { class: "vat-records-links-list" });
     if (fill.route === "spreadsheet") links.append(spreadsheetLink());
-    page.source.append(element("p", { id: "recordsSourceLine", class: "vat-source-line" }, vatFillSourceText(fill, dayText)), links);
+    page.source.append(element("p", { id: "recordsSourceLine", class: "vat-source-line" }, vatFillSourceText(fill, dayText)));
+    page.source.append(element("p", { id: "recordsWhoseBook" }, window.recordsFillRules.whoseBookText(fill)), links);
+    const lost = lostAtHmrc().map(({ field, amount }) => `${labelOf(field)}: ${window.formatGbp(amount)}`);
+    if (lost.length > 0) page.source.append(figureList(window.recordsFillRules.heldByHmrcAloneText(), lost));
     if (held.length > 0) page.source.append(heldExpenses());
     const book = await bookLink(fill, { afterFiling: true });
     if (!book || thisFill !== shown) return;
@@ -131,8 +172,16 @@
     if (page.note.textContent !== message) page.note.textContent = message;
   }
 
+  const isFromBook = () => Boolean(fill) && fill.route !== HMRC_ROUTE && fill.route !== NIL_ROUTE;
+
+  // What the form names, which the figures are for: the person, the business, the tax year and the period.
+  const formNow = () => ({ ...page.identity(), ...page.period() });
+
+  // A later fill keeps the parts it knows itself; a fill put back after HMRC's sign-in knows them all.
   function show(fillSource, { message = "", sources: from = {}, held: waiting = [] } = {}) {
-    fill = fillSource;
+    fill = fillSource && { ...formNow(), ...fillSource };
+    refused = false;
+    if (fill?.route === HMRC_ROUTE) hmrcFigures = amountsNow();
     sources = from;
     held = waiting;
     drawFigures();
@@ -149,6 +198,9 @@
    * @param {string[]} [options.sectionIds] - the collapsible sections that hold some of them
    * @param {HTMLElement} options.statement - where the source line and the links go
    * @param {() => {taxYear?: string, periodStart?: string, periodEnd?: string}} [options.period] - what the form names now
+   * @param {() => {nino?: string, businessId?: string}} [options.identity] - whom the form names now
+   * @param {(id: string) => boolean} [options.isReplaced] - whether another figure of the fill stands for one that HMRC holds
+   * @param {(id: string) => boolean} [options.isShown] - whether the person's choices send a figure of the fill
    * @param {() => void} [options.onEmptied] - called when a change of period empties the figures
    * @param {() => object} [options.state] - what else the page needs to show its figures again
    * @param {(state: object) => void} [options.restoreState]
@@ -158,6 +210,9 @@
     sectionIds = [],
     statement,
     period = () => ({}),
+    identity = () => ({}),
+    isReplaced = () => false,
+    isShown = () => true,
     onEmptied = () => {},
     state = () => ({}),
     restoreState = () => {},
@@ -166,7 +221,7 @@
     const source = element("div", { id: "recordsSource", class: "vat-source" });
     statement.replaceChildren(note, source);
     const form = statement.closest(".form-container") ?? statement.parentElement;
-    page = { figureIds, sectionIds, period, onEmptied, state, restoreState, note, source, form };
+    page = { figureIds, sectionIds, period, identity, isReplaced, isShown, onEmptied, state, restoreState, note, source, form };
     figureIds.forEach((id) => {
       const input = document.getElementById(id);
       input.readOnly = true;
@@ -177,6 +232,11 @@
 
   /** Empties every figure that fills from records. */
   function empty(message) {
+    document.getElementById("booksImportStatus")?.replaceChildren();
+    emptyFigures(message);
+  }
+
+  function emptyFigures(message) {
     page.figureIds.forEach((id) => {
       document.getElementById(id).value = "";
     });
@@ -191,7 +251,7 @@
   function snapshot() {
     const fields = Array.from(page.form.querySelectorAll("input, select")).filter(isKept);
     const values = fields.map((field) => [field.id, isChoice(field) ? field.checked : field.value]);
-    return { values, fill, sources, held, state: page.state() };
+    return { values, fill, sources, held, hmrcFigures, state: page.state() };
   }
 
   /** Puts back the form that snapshot() kept. */
@@ -203,49 +263,87 @@
       else field.value = value;
     });
     page.restoreState(kept.state);
+    hmrcFigures = kept.hmrcFigures;
     return show(kept.fill, kept);
   }
 
   function sourceOf(id) {
     if (fill.route === HMRC_ROUTE) return siteText("itsa.uk-source-hmrc", "HMRC's own figure");
+    if (fill.route === NIL_ROUTE) return siteText("itsa.uk-source-nil", "You say there was none");
     return sources[id] ?? siteText("itsa.uk-source-none", "No record in this period");
   }
 
   /** The book or the spreadsheet behind the figures, for the check page; nothing when they are HMRC's own. */
   function recordsOfFill() {
-    if (!fill || fill.route === HMRC_ROUTE) return undefined;
+    if (!isFromBook()) return undefined;
     return { name: fill.fileName, href: bookHref };
   }
 
-  const isForForm = (filled, form) =>
-    ["taxYear", "periodStart", "periodEnd"].every((name) => filled[name] === undefined || (filled[name] || "") === (form[name] || ""));
+  const partsMoved = () => window.recordsFillRules.changedParts(filledFor(), formNow());
+  const filledFor = () => ({
+    nino: fill.nino,
+    businessId: fill.businessId,
+    taxYear: fill.taxYear,
+    periodStart: fill.periodStart,
+    periodEnd: fill.periodEnd,
+  });
 
-  // Runs on every change of the period: the figures are for the period they were filled for, and the
-  // form files them for no other. A book the card still holds fills them again after this.
-  function emptyFiguresOfAnotherPeriod() {
-    if (!fill || isForForm(fill, page.period())) return;
-    const filled = periodText(fill) || fill.taxYear;
+  // Runs on every change of what the form names: the figures are for the business and the period they
+  // were filled for, and the form files them for no other. A book the card still holds fills a changed
+  // period again after this; it fills no other business.
+  function emptyWhenFormMoves() {
+    if (!fill) return;
+    const moved = partsMoved();
+    if (moved.length === 0) {
+      fill = { ...fill, ...page.identity() };
+      return;
+    }
     window.handoffArrival?.clear();
-    document.getElementById("booksImportStatus")?.replaceChildren();
+    const isAnotherBusiness = moved.includes("businessId") || moved.includes("nino");
+    if (isAnotherBusiness || moved.includes("taxYear")) hmrcFigures = {};
+    if (isAnotherBusiness) {
+      window.booksImport.forgetBook();
+      empty(
+        siteText(
+          "itsa.uk-records-emptied-business",
+          "The figures were for another business or person. They are now empty: load the records of the one that the form names.",
+        ),
+      );
+      return;
+    }
     empty(
       siteText(
         "itsa.uk-records-emptied",
         "The figures were for {filled}, and the form has changed. They are now empty: load your records for this period.",
-        { filled },
+        { filled: periodText(fill) || fill.taxYear },
       ),
     );
   }
 
-  /** The line of the error summary that asks for a fill, or nothing once the figures are filled. */
+  /** Empties the figures of the file before, when a file fills nothing. The card's line says why. */
+  function emptyAfterRefusal() {
+    if (!fill) return;
+    emptyFigures(
+      siteText("itsa.uk-records-refused", "The last file filled nothing, so the figures from before it are gone. Load your records."),
+    );
+    refused = true;
+  }
+
+  const isReady = () => Boolean(fill) && partsMoved().length === 0;
+
+  function notReadyText() {
+    if (fill?.route !== HMRC_ROUTE)
+      return siteText("itsa.uk-records-fill-first", "Fill the figures from your records: choose your DIYA-GL book");
+    return siteText("itsa.uk-records-hmrc-other-date", "HMRC's figures are to {held}. Load your records for the figures to {end}", {
+      held: dayText(fill.periodEnd),
+      end: dayText(page.period().periodEnd),
+    });
+  }
+
+  /** The line of the error summary that asks for a fill, or nothing once the figures are the form's own. */
   function problems() {
-    if (fill) return [];
-    return [
-      {
-        input: document.getElementById("booksImportChoose"),
-        message: siteText("itsa.uk-records-fill-first", "Fill the figures from your records: choose your DIYA-GL book"),
-        passes: () => Boolean(fill),
-      },
-    ];
+    if (isReady()) return [];
+    return [{ input: document.getElementById("booksImportChoose"), message: notReadyText(), passes: isReady }];
   }
 
   /** Says under a typed figure that it is a claim, with the page of GOV.UK that lets a claim be typed. */
@@ -267,10 +365,18 @@
     restore,
     sourceOf,
     recordsOfFill,
-    empty: () => empty(""),
+    NIL_ROUTE,
+    empty: () => {
+      hmrcFigures = {};
+      empty("");
+    },
     redraw: drawFigures,
-    emptyFiguresOfAnotherPeriod,
+    emptyWhenFormMoves,
+    emptyAfterRefusal,
     problems,
+    // A form that may go with no fill still waits after a file that emptied it.
+    problemsAfterRefusal: () => (refused ? problems() : []),
+    businessOfFill: () => fill?.business,
     markClaim,
     recordsHint: () => siteText("itsa.uk-records-hint", "Pounds and pence, from your records."),
   };

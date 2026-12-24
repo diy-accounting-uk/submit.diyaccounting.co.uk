@@ -312,7 +312,7 @@ test.describe("UK property adjustments from the journals of a DIYA-GL book", () 
     const residential = { field: "expenses.residentialFinancialCost", amount: 30, side: "D" };
     await loadBook(page, landlordBook({ journals: [residential], day: "2027-04-05" }));
     await expect(page.locator("#booksImportStatus")).toContainText(
-      "takes no adjustment to these fields, which have journals too: expenses.residentialFinancialCost. Nothing filled.",
+      "takes no adjustment to these fields, which have journals too: Residential property finance costs.",
     );
 
     await fillFromLandlordBook(page, { journals: [residential, JOURNALS[1]], day: "2027-04-05" });

@@ -49,6 +49,7 @@ export const CASES = [
     kind: "quarterly",
     filed: "UK property quarterly update",
     filing: QUARTER,
+    yearSoFar: true,
     records: BOOK,
     sections: [
       {
@@ -65,6 +66,7 @@ export const CASES = [
     kind: "quarterly",
     filed: "Foreign property quarterly update",
     filing: QUARTER,
+    yearSoFar: true,
     records: BOOK,
     sections: [
       {
@@ -82,6 +84,7 @@ export const CASES = [
     kind: "amend",
     filed: "Self-employment quarterly update",
     filing: QUARTER,
+    yearSoFar: true,
     records: BOOK,
     sections: [{ figures: [{ label: turnover, reference: "SA103F box 15", amount: 15235, source: "Sales" }] }],
   },
@@ -90,6 +93,7 @@ export const CASES = [
     kind: "amend",
     filed: "UK property quarterly update",
     filing: QUARTER,
+    yearSoFar: true,
     records: BOOK,
     sections: [{ figures: [{ label: repairs, reference: "SA105 box 25", amount: 512.75, source: "Repairs" }] }],
   },
@@ -98,6 +102,7 @@ export const CASES = [
     kind: "amend",
     filed: "Foreign property quarterly update",
     filing: QUARTER,
+    yearSoFar: true,
     records: BOOK,
     sections: [{ title: "France", figures: [{ label: repairs, reference: "SA106 box 17", amount: 460, source: "Repairs, Annecy" }] }],
   },

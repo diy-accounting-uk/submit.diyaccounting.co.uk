@@ -52,6 +52,9 @@ const PENDING_REQUEST = {
   taxYear: "2025-26",
   periodId: "2025-04-06_2025-07-05",
   submissionId: "4557ecb5-fd32-48cc-81f5-e6acd1099f3c",
+  fromDate: "2025-04-06",
+  toDate: "2025-07-05",
+  amendData: {},
 };
 
 // The bundle read answers after the page's own scripts have run, as on a deployed site, so a page
@@ -181,7 +184,7 @@ async function startSignIn(page, formId, buttonId, request = PENDING_REQUEST) {
         field.value = value;
       }
       // The UK property pages send only figures that were filled for them.
-      window.ukPropertyPeriodFields?.applyLoaded({ income: { periodAmount: 100 } }, request.taxYear);
+      window.ukPropertyPeriodFields?.applyLoaded({ income: { periodAmount: 100 } }, request.taxYear, request);
       if (buttonId) document.getElementById(buttonId).click();
       else form.requestSubmit();
     },

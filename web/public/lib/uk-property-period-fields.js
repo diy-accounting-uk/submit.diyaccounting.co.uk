@@ -72,12 +72,6 @@
       label: siteText("itsa.field-costs-of-services-provided-including-wages", "Costs of services provided, including wages"),
     },
     { id: "travelCosts", key: "travelCosts", label: siteText("itsa.field-travel-costs", "Travel costs") },
-    {
-      id: "rentARoomAmountClaimed",
-      key: "amountClaimed",
-      rentARoom: true,
-      label: siteText("itsa.field-rent-a-room-claimed", "Rent a room: amount claimed"),
-    },
   ];
 
   const CONSOLIDATED_FIELD = {
@@ -90,20 +84,25 @@
     key: "residentialFinancialCost",
     label: siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
   };
+  const CLAIM_FIELD = {
+    id: "rentARoomAmountClaimed",
+    key: "amountClaimed",
+    rentARoom: true,
+    label: siteText("itsa.field-rent-a-room-claimed", "Rent a room: amount claimed"),
+  };
   const CARRIED_FORWARD_FIELD = {
     id: "residentialFinancialCostsCarriedForward",
     key: "residentialFinancialCostsCarriedForward",
     label: siteText("itsa.field-residential-finance-carried-forward", "Residential finance costs carried forward"),
   };
 
-  const CLAIM_ID = "rentARoomAmountClaimed";
-  const TYPED_IDS = [CLAIM_ID, CARRIED_FORWARD_FIELD.id];
+  const TYPED_IDS = [CLAIM_FIELD.id, CARRIED_FORWARD_FIELD.id];
   // HMRC's service guide offers the one total to a landlord whose property income for the year is under this.
   const TOTAL_EXPENSES_INCOME_LIMIT = 90000;
 
   const ALWAYS_SENT_IDS = ["periodAmount", "otherIncome", "repairsAndMaintenance", "otherExpenses"];
   const ITEMISED_IDS = ITEMISED_EXPENSE_FIELDS.map((field) => field.id);
-  const FINANCE_FIELDS = [RESIDENTIAL_FINANCE_FIELD, CARRIED_FORWARD_FIELD];
+  const FINANCE_FIELDS = [RESIDENTIAL_FINANCE_FIELD, CLAIM_FIELD, CARRIED_FORWARD_FIELD];
   const MONEY_FIELDS = [...INCOME_FIELDS, ...MORE_INCOME_FIELDS, ...ITEMISED_EXPENSE_FIELDS, CONSOLIDATED_FIELD, ...FINANCE_FIELDS];
   const MONEY_IDS = MONEY_FIELDS.map((field) => field.id);
   const RECORD_IDS = MONEY_IDS.filter((id) => !TYPED_IDS.includes(id));
@@ -156,7 +155,7 @@
       section(
         "moreExpenses",
         siteText("itsa.uk-more-expenses", "More itemised expenses"),
-        ITEMISED_EXPENSE_FIELDS.slice(2).map((field) => group(field, field.id === CLAIM_ID ? EXAMPLE_HINT : undefined)),
+        ITEMISED_EXPENSE_FIELDS.slice(2).map((field) => group(field)),
         false,
       ),
     ]);
@@ -171,12 +170,22 @@
       itemised,
       total,
       group(RESIDENTIAL_FINANCE_FIELD),
+      el("p", {
+        className: "hint",
+        id: "typedAgain-hint",
+        hidden: true,
+        textContent: siteText(
+          "itsa.uk-typed-again",
+          "HMRC keeps only the last update of the tax year. Type the two figures below in every update, or HMRC loses them.",
+        ),
+      }),
+      group(CLAIM_FIELD, EXAMPLE_HINT),
       group(
         CARRIED_FORWARD_FIELD,
         `${siteText("itsa.uk-not-from-records", "Not from your records: type it here.")} ${siteText("itsa.uk-brought-forward-hint", "Residential finance costs of an earlier year that no relief has used yet.")} ${EXAMPLE_HINT}`,
       ),
     );
-    window.ukPropertyRecords.markClaim(CLAIM_ID);
+    window.ukPropertyRecords.markClaim(CLAIM_FIELD.id);
     basis.addEventListener("change", () => {
       personChoseTotal = document.getElementById(BASIS_TOTAL).checked;
       drawExpenseBasis();
@@ -185,6 +194,12 @@
     window.ukPropertyRecords.mount({
       figureIds: RECORD_IDS,
       sectionIds: SECTION_IDS,
+      identity: formIdentity,
+      // One total stands for the single expenses, and they for it.
+      isReplaced: (id) =>
+        id === CONSOLIDATED_FIELD.id
+          ? ITEMISED_IDS.some((single) => isFilled(document.getElementById(single).value))
+          : ITEMISED_IDS.includes(id) && isFilled(document.getElementById(CONSOLIDATED_FIELD.id).value),
       onEmptied: forgetRecords,
       state: () => ({ filled, personChoseTotal }),
       restoreState: (kept) => {
@@ -209,8 +224,11 @@
   const amountIn = (id) => window.parseMoneyInput(document.getElementById(id).value) ?? 0;
   const sumOf = (ids) => Math.round(ids.reduce((sum, id) => sum + amountIn(id), 0) * 100) / 100;
 
+  const nilUpdate = () => document.getElementById("nilUpdate");
+
   function forgetRecords() {
     filled = null;
+    nilUpdate().checked = false;
     drawExpenseBasis();
   }
 
@@ -229,7 +247,7 @@
     document.getElementById(BASIS_TOTAL).disabled = !mayChooseTotal && !filled?.givesTotal;
     document.getElementById("expenseBasis-hint").textContent = basisHint();
     if (!filled || filled.givesTotal) return;
-    const sum = sumOf(ITEMISED_IDS.filter((id) => id !== CLAIM_ID));
+    const sum = sumOf(ITEMISED_IDS);
     const sumText = Number.isInteger(sum) ? String(sum) : sum.toFixed(2);
     document.getElementById(CONSOLIDATED_FIELD.id).value = total ? sumText : "";
   }
@@ -242,6 +260,7 @@
 
   /** Shows the figures now in the fields as a fill. offersTotal says whether the records' year may send one total of expenses. */
   function showFill(fillSource, { offersTotal = offersTotalForHeldIncome(), ...details } = {}) {
+    nilUpdate().checked = fillSource.route === window.ukPropertyRecords.NIL_ROUTE;
     filled = { givesTotal: isFilled(document.getElementById(CONSOLIDATED_FIELD.id).value), offersTotal };
     drawExpenseBasis();
     return window.ukPropertyRecords.showFill(fillSource, details);
@@ -301,7 +320,8 @@
   }
 
   // Sets the page from the ukProperty object that HMRC holds for the tax year.
-  function applyLoaded(property, taxYear) {
+  // dates are the ones HMRC holds the figures for; a business that reports annually has none there.
+  function applyLoaded(property, taxYear, { fromDate, toDate } = {}) {
     const values = { income: property?.income || {}, expenses: property?.expenses || {} };
     const source = (field, group) => (field.rentARoom ? values[group].rentARoom?.[field.key] : values[group][field.key]);
     [
@@ -315,15 +335,83 @@
         document.getElementById(field.id).value = value ?? "";
       });
     });
-    showFill({ route: window.ukPropertyRecords.HMRC_ROUTE, taxYear });
+    const wholeYear = taxYearDates(taxYear);
+    showFill({
+      route: window.ukPropertyRecords.HMRC_ROUTE,
+      taxYear,
+      periodStart: fromDate ?? wholeYear.periodStart,
+      periodEnd: toDate ?? wholeYear.periodEnd,
+    });
+  }
+
+  function taxYearDates(taxYear) {
+    const startYear = Number(taxYear.slice(0, 4));
+    return { periodStart: `${startYear}-04-06`, periodEnd: `${startYear + 1}-04-05` };
+  }
+
+  /** The person and the business the form names. */
+  function formIdentity() {
+    return { nino: document.getElementById("nino").value.trim(), businessId: document.getElementById("businessId").value.trim() };
+  }
+
+  /**
+   * What is wrong with the two dates for the tax year, for the error summary; null when they fit. A running
+   * total starts with the year: on 6 April, or on 1 April for calendar quarters.
+   */
+  function periodProblem() {
+    const { taxYear, periodStart, periodEnd } = formPeriod();
+    if (!taxYear || !periodStart || !periodEnd) return null;
+    const year = taxYearDates(taxYear);
+    const calendarStart = `${taxYear.slice(0, 4)}-04-01`;
+    const dayText = window.longDate.dayText;
+    if (periodStart < calendarStart || periodStart > year.periodEnd || periodEnd > year.periodEnd || periodEnd < periodStart) {
+      const outsideStart = periodStart < calendarStart || periodStart > year.periodEnd;
+      return {
+        id: outsideStart ? "fromDate" : "toDate",
+        message: siteText("itsa.uk-dates-outside-year", "Enter dates in the tax year {year}, from {start} to {end}", {
+          year: taxYear,
+          start: dayText(year.periodStart),
+          end: dayText(year.periodEnd),
+        }),
+      };
+    }
+    const isRunningTotal = window.itsaSubmissionModel.resolveItsaSubmissionModel(taxYear) === "cumulative";
+    if (!isRunningTotal || periodStart === year.periodStart || periodStart === calendarStart) return null;
+    return {
+      id: "fromDate",
+      message: siteText("itsa.uk-dates-running-total", "The figures are the total for the year so far, so the period starts on {start}", {
+        start: dayText(year.periodStart),
+      }),
+    };
+  }
+
+  // A period with nothing in it is the person's own statement, in the form's words, and no book gives it.
+  function drawNilUpdate() {
+    const isNil = nilUpdate().checked;
+    window.booksImport.forgetBook();
+    window.ukPropertyRecords.empty();
+    if (!isNil) return;
+    if (!requireDates()) return;
+    const { periodStart, periodEnd } = formPeriod();
+    document.getElementById("periodAmount").value = "0";
+    showFill({ route: window.ukPropertyRecords.NIL_ROUTE, periodStart, periodEnd });
+  }
+
+  function requireDates(otherIds = []) {
+    const dates = document.getElementById("reportsAnnually").checked ? [] : ["fromDate", "toDate"];
+    if (!window.formErrors.requireFields([...otherIds, ...dates])) return false;
+    const problem = periodProblem();
+    if (!problem) return true;
+    const input = document.getElementById(problem.id);
+    window.formErrors.showFormErrors([{ input, message: problem.message, passes: () => !periodProblem() }]);
+    return false;
   }
 
   /** The period the form names: its two dates, or the whole tax year for a business that reports annually. */
   function formPeriod() {
     const taxYear = document.getElementById("taxYear").value.trim();
     if (document.getElementById("reportsAnnually").checked) {
-      const startYear = Number(taxYear.slice(0, 4));
-      return { taxYear, periodStart: `${startYear}-04-06`, periodEnd: `${startYear + 1}-04-05` };
+      return { taxYear, ...taxYearDates(taxYear) };
     }
     return { taxYear, periodStart: document.getElementById("fromDate").value, periodEnd: document.getElementById("toDate").value };
   }
@@ -332,6 +420,7 @@
   function drawPeriod(isCumulative) {
     const annually = document.getElementById("reportsAnnually");
     document.getElementById("reportsAnnuallyGroup").hidden = !isCumulative;
+    document.getElementById("typedAgain-hint").hidden = !isCumulative;
     if (!isCumulative) annually.checked = false;
     ["fromDate", "toDate"].forEach((id) => {
       const input = document.getElementById(id);
@@ -349,13 +438,18 @@
     };
   }
 
-  /** Runs the page's own redraw on each change of the period, then empties figures that are for another one. */
+  /** Runs the page's own redraw on each change of the period, then empties figures that are for another period or business. */
   function watchPeriod(redraw) {
+    // A half-typed ID names no other business, so these two count once the person leaves the field.
+    ["nino", "businessId"].forEach((id) =>
+      document.getElementById(id).addEventListener("change", window.ukPropertyRecords.emptyWhenFormMoves),
+    );
+    nilUpdate().addEventListener("change", drawNilUpdate);
     ["taxYear", "fromDate", "toDate", "reportsAnnually"].forEach((id) => {
       ["input", "change"].forEach((type) =>
         document.getElementById(id).addEventListener(type, () => {
           redraw();
-          window.ukPropertyRecords.emptyFiguresOfAnotherPeriod();
+          window.ukPropertyRecords.emptyWhenFormMoves();
         }),
       );
     });
@@ -363,8 +457,7 @@
 
   /** Whether the form names its business, its period and figures from records; it says what is missing. */
   function requireFilled(ids) {
-    const dates = document.getElementById("reportsAnnually").checked ? [] : ["fromDate", "toDate"];
-    if (!window.formErrors.requireFields([...ids, ...dates])) return false;
+    if (!requireDates(ids)) return false;
     const problems = window.ukPropertyRecords.problems();
     if (problems.length > 0) window.formErrors.showFormErrors(problems);
     return problems.length === 0;
@@ -376,6 +469,8 @@
     CONSOLIDATED_FIELD,
     RECORD_IDS,
     formPeriod,
+    formIdentity,
+    periodProblem,
     drawPeriod,
     sentDates,
     watchPeriod,

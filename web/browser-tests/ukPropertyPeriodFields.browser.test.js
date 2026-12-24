@@ -130,7 +130,7 @@ test.describe("UK property quarterly update fields", () => {
     });
   });
 
-  test("the one total takes the sum of the expenses, beside the residential finance costs and the cost brought forward", async ({
+  test("the one total takes the sum of the expenses, beside the residential finance costs, the claim and the cost brought forward", async ({
     page,
   }) => {
     const sent = await openPage(page, "ukPropertyPeriod.html");
@@ -148,6 +148,7 @@ test.describe("UK property quarterly update fields", () => {
     expect((await sentBody(page, sent)).expenses).toEqual({
       consolidatedExpenses: 630,
       residentialFinancialCost: 130,
+      rentARoom: { amountClaimed: 140 },
       residentialFinancialCostsCarriedForward: 150,
     });
   });
@@ -192,8 +193,10 @@ test.describe("UK property quarterly update fields", () => {
 
   test("the income of the whole tax year decides whether one total is offered", async ({ page }) => {
     await openPage(page, "ukPropertyPeriod.html");
-    await fillIdentity(page, "2025-26", { fromDate: "2025-04-06", toDate: "2025-04-30" });
-    await fillFromLandlordBook(page, { figures: { "income.periodAmount": 90000 }, day: "2025-05-01" });
+    await fillIdentity(page, "2025-26", QUARTER);
+    // A year's income for a quarter in which the only line is an expense.
+    const quarter = { figures: { "expenses.repairsAndMaintenance": 60 }, day: "2025-05-01" };
+    await fillFromLandlordBook(page, { ...quarter, later: { figures: { "income.periodAmount": 90000 }, day: "2025-12-01" } });
     await expect(page.locator("#periodAmount")).toHaveValue("0");
     await expect(page.locator("#expenseBasisTotal")).toBeDisabled();
   });
@@ -248,9 +251,29 @@ test.describe("UK property quarterly update fields", () => {
     await fillIdentity(page, "2025-26", QUARTER);
     await fillFromLandlordBook(page, { figures: { "income.periodAmount": 800 }, day: "2025-05-01" });
 
+    await page.locator("#toDate").fill("2025-10-05");
+    await expect(page.locator("#recordsSourceLine")).toContainText("5 October 2025");
+    await expect(page.locator("#periodAmount")).toHaveValue("800");
+
     await page.locator("#toDate").fill("2025-04-30");
-    await expect(page.locator("#periodAmount")).toHaveValue("0");
-    await expect(page.locator("#recordsSourceLine")).toContainText("30 April 2025");
+    await expect(page.locator("#booksImportStatus")).toContainText("no line for these figures from 6 April 2025 to 30 April 2025");
+    await expect(page.locator("#periodAmount")).toHaveValue("");
+  });
+
+  test("a period with no rent and no cost goes when the person says so, and for that period alone", async ({ page }) => {
+    const sent = await openPage(page, "ukPropertyPeriod.html");
+    await fillIdentity(page, "2025-26", QUARTER);
+    await page.locator("#nilUpdate").check();
+    await expect(page.locator("#recordsSourceLine")).toHaveText(
+      "You say that there was no rent and no property cost from 6 April 2025 to 5 July 2025.",
+    );
+    await page.locator("#toDate").fill("2025-10-05");
+    await expect(page.locator("#nilUpdate")).not.toBeChecked();
+    await expect(page.locator("#recordsSourceLine")).toHaveCount(0);
+
+    await page.locator("#nilUpdate").check();
+    const body = await sentBody(page, sent);
+    expect(body).toMatchObject({ fromDate: "2025-04-06", toDate: "2025-10-05", income: { periodAmount: 0, otherIncome: 0 } });
   });
 
   test("a business that reports annually fills the whole tax year and sends no dates", async ({ page }) => {
@@ -300,9 +323,13 @@ test.describe("UK property period amend fields", () => {
           income: { periodAmount: 1, taxDeducted: 2, rentARoom: { rentsReceived: 3 } },
           expenses: { consolidatedExpenses: 4, residentialFinancialCost: 6, residentialFinancialCostsCarriedForward: 5 },
         },
+        fromDate: "2025-04-06",
+        toDate: "2025-07-05",
       }),
     );
-    await expect(page.locator("#recordsSourceLine")).toHaveText("These are the figures HMRC holds. Load your records to replace them.");
+    await expect(page.locator("#recordsSourceLine")).toHaveText(
+      "These are the figures HMRC holds, to 5 July 2025. Load your records to replace them.",
+    );
     await expect(page.locator("#taxDeducted")).toHaveValue("2");
     await expect(page.locator("#rentARoomRentsReceived")).toHaveValue("3");
     await expect(page.locator("#rentARoomRentsReceived")).not.toBeEditable();

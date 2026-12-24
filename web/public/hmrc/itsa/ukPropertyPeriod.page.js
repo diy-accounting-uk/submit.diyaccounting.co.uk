@@ -191,7 +191,7 @@ async function fetchCurrentTotal(nino, businessId, taxYear, hmrcGrantId) {
 
 function applyCurrentTotal(periodSummary) {
   const property = periodSummary?.ukProperty || {};
-  window.ukPropertyPeriodFields.applyLoaded(property, document.getElementById("taxYear").value.trim());
+  window.ukPropertyPeriodFields.applyLoaded(property, document.getElementById("taxYear").value.trim(), periodSummary);
   showStatus(
     siteText("itsa.uk-current-total-applied", "Loaded your current year-to-date total from HMRC. Load your records to replace it."),
     "info",
@@ -617,6 +617,7 @@ document.getElementById("newSearchBtn")?.addEventListener("click", () => {
   const form = document.getElementById("itsaUkPropertyPeriodForm");
   const resultsContainer = document.getElementById("ukPropertyPeriodResults");
   form.reset();
+  window.booksImport.forgetBook();
   resultsContainer.querySelector(".filing-result")?.remove();
   resultsContainer.style.display = "none";
   showSearchCriteria();
@@ -646,6 +647,8 @@ console.log("JS block finished loading.");
 window.booksImport.mount(document.getElementById("booksImport"), {
   kind: "uk-property-period",
   period: window.ukPropertyPeriodFields.formPeriod,
+  periodProblem: window.ukPropertyPeriodFields.periodProblem,
+  onRefused: window.ukPropertyRecords.emptyAfterRefusal,
 });
 
 document.getElementById("addTestDataLink").addEventListener("click", (event) => {

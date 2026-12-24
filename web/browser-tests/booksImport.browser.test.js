@@ -689,17 +689,17 @@ test.describe("books import on the UK property annual submission page", () => {
     await expect(page.locator("#rentARoomJointlyLet")).not.toBeChecked();
   });
 
-  test("allowances do not fill over a property income allowance election", async ({ page }) => {
+  test("the allowances of a book wait while the property income allowance is claimed", async ({ page }) => {
     await openEditForm(page, "2025-26");
     await page.locator("#allowanceTypePropertyIncome").check();
 
     await chooseFile(page, "landlord.diya-gl.zip", await zippedBook("landlord-uk-property"));
 
     await expect(page.locator("#booksImportStatus")).toHaveText(
-      "Imported 2 figures from landlord.diya-gl.zip for 2025-26. Some fields were not on this form.",
+      /^Imported 4 figures .* Choose Itemised allowances to send these in its place: New appliances, Boiler\.$/,
     );
     await expect(page.locator("#allowanceTypePropertyIncome")).toBeChecked();
-    await expect(page.locator("#annualInvestmentAllowance")).toHaveValue("");
+    await expect(page.locator("#annualInvestmentAllowance")).toBeHidden();
   });
 
   test("a company book is refused and nothing fills", async ({ page }) => {

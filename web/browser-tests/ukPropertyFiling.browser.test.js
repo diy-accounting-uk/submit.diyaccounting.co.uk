@@ -155,7 +155,10 @@ test.describe("the UK property pages' writes to HMRC", () => {
   });
 
   test("the amend says it is sending the amended update, then shows HMRC's refusal in the panel", async ({ page }) => {
-    await serveSite(page, { "PUT /api/v1/hmrc/itsa/uk-property/period": { status: 400, body: REFUSED } });
+    await serveSite(page, {
+      "GET /api/v1/hmrc/itsa/uk-property/period": { status: 200, body: { fromDate: "2024-04-06", toDate: "2024-07-05" } },
+      "PUT /api/v1/hmrc/itsa/uk-property/period": { status: 400, body: REFUSED },
+    });
     await page.goto(`${SITE}/hmrc/itsa/ukPropertyPeriodAmend.html`, { waitUntil: "domcontentloaded" });
     await fillIdentifiers(page);
     await page.locator("#submissionId").fill("4557ecb5-fd32-48cc-81f5-e6acd1099f3c");

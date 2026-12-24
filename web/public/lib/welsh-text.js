@@ -4256,6 +4256,8 @@ window.WELSH_TEXT = {
     "Mae’r newidiadau hyn yn cyd-fynd â’r dyddlyfrau yn fy nghofnodion, ac rwyf am i CThEF eu hychwanegu at ei grynodeb.",
   "itsa.check-confirm-amend":
     "Mae’r ffigurau wedi’u cywiro yn cyd-fynd â’m cofnodion, ac rwyf am i CThEF eu cael yn lle’r rhai a anfonais o’r blaen.",
+  "itsa.check-confirm-amend-year-so-far":
+    "Mae’r cyfansymiau wedi’u cywiro ar gyfer y flwyddyn dreth hyd yma yn cyd-fynd â’m cofnodion, ac rwyf am i CThEF eu cael yn lle’r rhai a anfonais o’r blaen.",
   "itsa.check-confirm-annual":
     "Dyma’r addasiadau a’r hawliadau rwyf am eu gwneud ar gyfer y flwyddyn dreth hon, ac rwyf am eu hanfon at CThEF.",
   "itsa.check-confirm-heading-adjustment": "Cadarnhau’r newidiadau",
@@ -4278,6 +4280,8 @@ window.WELSH_TEXT = {
   "itsa.check-heading-annual": "Gwiriwch eich cyflwyniad blynyddol",
   "itsa.check-heading-quarterly": "Gwiriwch eich diweddariad chwarterol",
   "itsa.check-not-sent": "Nid yw’r ffigurau hyn wedi’u hanfon eto. Bydd CThEF yn eu cael pan fyddwch yn cyflwyno.",
+  "itsa.check-part-of-tax-return":
+    "Mae hwn yn rhan o’ch Ffurflen Dreth. Mae’r Ffurflen Dreth ei hun yn dal i’w gwneud, ar ôl i’r flwyddyn dreth ddod i ben.",
   "itsa.check-records": "Wedi’i lenwi o’ch cofnodion:",
   "itsa.check-tag-claim": "Hawliad",
   "itsa.check-tag-other": "Nid o’ch cofnodion",
@@ -4838,6 +4842,16 @@ window.WELSH_TEXT = {
   "itsa.uk-adjustment-change": "{label}, newid",
   "itsa.uk-adjustment-hint": "Y newid i ffigur CThEF, o’ch cofnodion. Mae arwydd minws yn ei ostwng.",
   "itsa.uk-adjustment-sum": "Ffigur CThEF {held}, newid {change}, ffigur newydd {sum}",
+  "itsa.uk-amend-no-dates":
+    "Nid yw CThEF yn rhoi dyddiadau ar gyfer yr ID cyflwyniad hwn. Nid oes dim wedi’i anfon. Gwiriwch yr ID cyflwyniad.",
+  "itsa.uk-amend-other-period":
+    "Mae’r ID cyflwyniad ar gyfer {heldstart} hyd at {heldend}, ac mae’ch ffigurau ar gyfer {start} hyd at {end}. Nid oes dim wedi’i anfon. Ewch yn ôl a newidiwch y dyddiadau neu’r ID cyflwyniad.",
+  "itsa.uk-annual-allowances-wait":
+    "Nid yw CThEF yn cymryd lwfans arall ochr yn ochr â’r lwfans incwm o eiddo. Dewiswch Lwfansau wedi’u heitemeiddio i anfon y rhain yn ei le: {allowances}.",
+  "itsa.uk-annual-imported": "Mewnforiwyd {figures} o {file} ar gyfer {year}.",
+  "itsa.uk-annual-none": "Nid oes gan {file} lwfans nac addasiad ar gyfer {year}, felly nid yw’r ffurflen yn dal yr un.",
+  "itsa.uk-annual-under-nil":
+    "Mae gan {file} {figure} ar {amount} am y flwyddyn, ac nid yw CThEF yn cymryd yr un o dan sero. Gwiriwch {entries}. Ni fewnforiwyd dim.",
   "itsa.uk-basis-from-records": "Mae’ch cofnodion yn dal un cyfanswm ar gyfer yr holl dreuliau.",
   "itsa.uk-basis-limit": "Gallwch anfon un cyfanswm pan fydd eich incwm o eiddo am y flwyddyn o dan £90,000.",
   "itsa.uk-books-enter-dates": "Nodwch ddyddiadau dechrau a gorffen y cyfnod ac mae’r ffigurau’n llenwi o {file}.",
@@ -4856,6 +4870,8 @@ window.WELSH_TEXT = {
     "Mae’ch cyfanswm presennol ar gyfer y flwyddyn hyd yma wedi’i lwytho gan CThEF. Llwythwch eich cofnodion i’w ddisodli.",
   "itsa.uk-current-total-none":
     "Nid oes gan CThEF gyfanswm ar ffeil eto ar gyfer y flwyddyn dreth hon. Llenwch y ffigurau ar gyfer y flwyddyn hyd yma o’ch cofnodion.",
+  "itsa.uk-dates-outside-year": "Nodwch ddyddiadau yn y flwyddyn dreth {year}, o {start} hyd at {end}",
+  "itsa.uk-dates-running-total": "Y ffigurau yw’r cyfanswm ar gyfer y flwyddyn hyd yma, felly mae’r cyfnod yn dechrau ar {start}",
   "itsa.uk-failure-answers-form": "Mae eich ffigurau yn dal yn y ffurflen.",
   "itsa.uk-failure-answers-trigger": "Mae eich atebion yn dal yn y ffurflen.",
   "itsa.uk-failure-not-sent-adjustment": "Nid yw CThEF wedi cael yr addasiad eiddo yn y DU.",
@@ -4867,6 +4883,8 @@ window.WELSH_TEXT = {
   "itsa.uk-held-expense": "{label}, {property}: {amount}",
   "itsa.uk-held-expenses":
     "Wedi’u cadw ar gyfer diweddariad olaf y flwyddyn dreth, oherwydd bod eich cofnodion yn cyfrif treuliau gosodiad ar y cyd ar ddiwedd y flwyddyn:",
+  "itsa.uk-journals-for-annual":
+    "Mae rhai dyddlyfrau’n perthyn i feysydd eraill. Llwythwch y llyfr hwn ar dudalen y cyflwyniad blynyddol ar gyfer eiddo yn y DU, sy’n eu cymryd: {fields}.",
   "itsa.uk-more-expenses": "Rhagor o dreuliau wedi’u rhestru",
   "itsa.uk-more-income": "Rhagor o incwm eiddo",
   "itsa.uk-narrate-sending-adjustment": "Wrthi’n anfon yr addasiad eiddo yn y DU at CThEF...",
@@ -4874,20 +4892,29 @@ window.WELSH_TEXT = {
   "itsa.uk-narrate-sending-annual": "Wrthi’n anfon cyflwyniad blynyddol eiddo yn y DU at CThEF...",
   "itsa.uk-narrate-sending-period": "Wrthi’n anfon y diweddariad eiddo yn y DU at CThEF...",
   "itsa.uk-narrate-sending-trigger": "Wrthi’n gofyn i CThEF am grynodeb diwedd blwyddyn eiddo yn y DU...",
+  "itsa.uk-nil-source": "Rydych yn dweud nad oedd rhent na chost eiddo o {start} hyd at {end}.",
   "itsa.uk-not-from-records": "Nid o’ch cofnodion: teipiwch ef yma.",
   "itsa.uk-period-dates-hint": "Mae CThEF yn adnabod y diweddariad hwn yn ôl ei ddyddiad dechrau a’i ddyddiad gorffen.",
   "itsa.uk-property": "Eiddo yn y DU",
   "itsa.uk-records-emptied":
     "Roedd y ffigurau ar gyfer {filled}, ac mae’r ffurflen wedi newid. Maent nawr yn wag: llwythwch eich cofnodion ar gyfer y cyfnod hwn.",
+  "itsa.uk-records-emptied-business":
+    "Roedd y ffigurau ar gyfer busnes neu berson arall. Maent nawr yn wag: llwythwch gofnodion yr un y mae’r ffurflen yn ei enwi.",
   "itsa.uk-records-fill-first": "Llenwch y ffigurau o’ch cofnodion: dewiswch eich llyfr DIYA-GL",
   "itsa.uk-records-from-hmrc": "Dyma’r ffigurau sydd gan CThEF. Llwythwch eich cofnodion i’w disodli.",
+  "itsa.uk-records-from-hmrc-to": "Dyma’r ffigurau sydd gan CThEF, hyd at {end}. Llwythwch eich cofnodion i’w disodli.",
   "itsa.uk-records-hint": "Punnoedd a cheiniogau, o’ch cofnodion.",
+  "itsa.uk-records-hmrc-other-date": "Mae ffigurau CThEF hyd at {held}. Llwythwch eich cofnodion ar gyfer y ffigurau hyd at {end}",
   "itsa.uk-records-income-hint": "Y rhent a gafwyd yn y cyfnod hwn, o’ch cofnodion.",
   "itsa.uk-records-income-hint-cumulative":
     "Y cyfanswm ar gyfer y flwyddyn dreth hyd yma, hyd at ddyddiad gorffen y cyfnod uchod, o’ch cofnodion.",
+  "itsa.uk-records-refused": "Ni lenwodd y ffeil ddiwethaf ddim, felly mae’r ffigurau o’i blaen wedi mynd. Llwythwch eich cofnodion.",
   "itsa.uk-source-hmrc": "Ffigur CThEF ei hun",
+  "itsa.uk-source-nil": "Rydych yn dweud nad oedd yr un",
   "itsa.uk-source-none": "Dim cofnod yn y cyfnod hwn",
   "itsa.uk-total-hint": "Swm y treuliau yn eich cofnodion, heb y costau ariannol eiddo preswyl.",
+  "itsa.uk-typed-again":
+    "Mae CThEF yn cadw diweddariad olaf y flwyddyn dreth yn unig. Teipiwch y ddau ffigur isod ym mhob diweddariad, neu bydd CThEF yn eu colli.",
   "itsa.use-this-period": "Defnyddio’r cyfnod hwn",
   "itsa.year-end-request-failed": "Methwyd â gofyn am y crynodeb diwedd blwyddyn: {reason}",
   "itsa.year-end-retrieving": "Wrthi’n adalw’r crynodeb diwedd blwyddyn...",

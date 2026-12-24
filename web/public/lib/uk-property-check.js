@@ -35,6 +35,7 @@ export function openCheckPage(check, openerId) {
   opener.focus();
   showItsaCheckPage(document.getElementById("checkPage"), {
     ...check,
+    filing: { ...check.filing, businessName: window.ukPropertyRecords.businessOfFill() },
     records: window.ukPropertyRecords.recordsOfFill(),
     onFile: async () => {
       const answer = await check.onFile();
