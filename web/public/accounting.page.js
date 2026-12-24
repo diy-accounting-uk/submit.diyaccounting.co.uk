@@ -138,7 +138,11 @@ async function accountBooks() {
   const response = await fetchWithIdToken("/api/v1/diya-gl");
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { entitlement, books } = await response.json();
-  return { ...residentProOf(entitlement), copies: books.map(accountCopy) };
+  const residentPro = residentProOf(entitlement);
+  const copies = books.map(accountCopy);
+  // A person who removed the bundle has none that ended, and the account deletes its copies all the same.
+  const hasEnded = residentPro.hasEnded || (residentPro.needsResidentPro && copies.some(({ keptUntil }) => keptUntil));
+  return { ...residentPro, hasEnded, copies };
 }
 
 async function submitStoreBooks() {
@@ -698,6 +702,25 @@ function drawEndedBox(rows) {
   byId("saveBoxButton").textContent = renewText();
 }
 
+// Books that the account never had are not changes to one that it has.
+function drawNewToAccount(unsaved, newToAccount, all) {
+  const names = listText(unsaved.map(bookName));
+  if (newToAccount === unsaved.length) {
+    setWords(byId("saveBoxHeading"), browserOnlyTitle(newToAccount, all));
+    byId("saveBoxText").textContent = siteText("accounting.box-new-text", "{names}. Your account has no copy.", { names });
+    return;
+  }
+  setWords(
+    byId("saveBoxHeading"),
+    siteText("accounting.box-new-and-changed", "{count} DIYA-GL books are not saved to your account as they are in this browser", {
+      count: unsaved.length,
+    }),
+  );
+  byId("saveBoxText").textContent = siteText("accounting.box-new-and-changed-text", "{names}. This browser has the newest copy of each.", {
+    names,
+  });
+}
+
 function drawSaveBox(rows) {
   const isKnown = accountState() === "read" && isBrowserRead() && !rows.some(({ tag }) => tag === "compare");
   const isAllSaved = rows.length > 0 && rows.every(({ tag, account }) => ["account", "newer-account"].includes(tag) && !account.keptUntil);
@@ -724,6 +747,11 @@ function drawSaveBox(rows) {
       unsaved.length === 1
         ? siteText("accounting.box-browser-text-one", "To keep a copy, open it and choose File, then Download a copy.")
         : siteText("accounting.box-browser-text", "To keep a copy of one, open it and choose File, then Download a copy.");
+    return;
+  }
+  const newToAccount = unsaved.filter(({ account }) => !account).length;
+  if (newToAccount > 0) {
+    drawNewToAccount(unsaved, newToAccount, rows.length);
     return;
   }
   setWords(
@@ -986,6 +1014,7 @@ async function finishPurchase() {
     }
     return;
   }
+  isAwaitingPayment = false;
   const { failures } = await saveInTurn(rows.filter(isSavable));
   // A book that the account did not take for a reason of its own is not tried again by the next visit.
   if (failures.every(({ row, problem }) => problem !== notSavedText(bookName(row)))) forgetBooksToSave();

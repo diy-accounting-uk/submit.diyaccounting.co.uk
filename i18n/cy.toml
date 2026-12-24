@@ -38319,6 +38319,18 @@ cy = '''Mae gan 1 llyfr DIYA-GL newidiadau nad ydynt yn eich cyfrif'''
 hash = "cce6f46e625f"
 cy = '''Mae gan {count} llyfr DIYA-GL newidiadau nad ydynt yn eich cyfrif'''
 
+[strings."accounting.box-new-text"]
+hash = "4eaf91df7c29"
+cy = '''{names}. Nid oes copi yn eich cyfrif.'''
+
+[strings."accounting.box-new-and-changed"]
+hash = "9ac2f7bef41a"
+cy = '''Nid yw {count} llyfr DIYA-GL wedi’u cadw yn eich cyfrif fel y maent yn y porwr hwn'''
+
+[strings."accounting.box-new-and-changed-text"]
+hash = "032142bef9c1"
+cy = '''{names}. Y porwr hwn sydd â’r copi mwyaf newydd o bob un.'''
+
 [strings."accounting.box-unsaved-text"]
 hash = "04210a2cb11d"
 cy = '''{names}. Y porwr hwn sy’n dal y newidiadau.'''

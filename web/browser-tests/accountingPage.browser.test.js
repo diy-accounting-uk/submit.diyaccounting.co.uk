@@ -936,9 +936,9 @@ test.describe("a save to the account from the list", () => {
       putAnswer: stored,
     });
 
-    await expect(page.locator("#saveBoxHeading")).toHaveText("2 DIYA-GL books have changes that are not in your account");
+    await expect(page.locator("#saveBoxHeading")).toHaveText("2 DIYA-GL books are not saved to your account as they are in this browser");
     await expect(page.locator("#saveBoxText")).toHaveText(
-      "Pennine Cycle Repairs and Marlow Street Photography. This browser holds the changes.",
+      "Pennine Cycle Repairs and Marlow Street Photography. This browser has the newest copy of each.",
     );
     await page.getByRole("button", { name: "Save both to my account" }).click();
     await expect(dialog(page)).toHaveAccessibleName("Save 2 DIYA-GL books to your account");

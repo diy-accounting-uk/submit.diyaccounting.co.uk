@@ -272,3 +272,91 @@ test.describe("an account that has not answered", () => {
     });
   }
 });
+
+const paidFor = (bookIds) => async (page) => {
+  await page.evaluate((ids) => {
+    const note = { bookIds: ids, person: "user1", at: Date.now(), isPaid: true };
+    sessionStorage.setItem("accountingSaveAfterPurchase", JSON.stringify(note));
+  }, bookIds);
+  await openAgain(page);
+  await expect(page.locator("#purchaseBox")).toBeVisible();
+};
+
+test("a purchase that is active at once saves the book asked for, and the others keep their way to save", async ({ page }) => {
+  const [asked, other] = [recordOf(idOf(1), "Fenwick & Rowe", 5), recordOf(idOf(2), "Harbour Lane Knits", 5)];
+  await openAccountingSite(page, { now: NOW, browser: [asked, other] });
+  await paidFor([asked.bookId])(page);
+
+  await expect(page.locator("#purchaseHeading")).toHaveText("Fenwick & Rowe is in your account");
+  await rowOf(page, other.bookId).getByRole("button", { name: "Save to my account: Harbour Lane Knits" }).click();
+  await expect(tagOf(page, other.bookId)).toHaveText("In your account");
+  await expect(page.locator("#saveBox")).toBeHidden();
+});
+
+for (const [language, heading, words, renew] of [
+  [
+    "en",
+    "Resident Pro is not active",
+    /^Your account keeps Fenwick & Rowe until 24.Jan.2027, then deletes it\. Renew Resident Pro/,
+    "Renew Resident Pro",
+  ],
+  ["cy", "Nid yw Resident Pro yn weithredol", /Fenwick & Rowe/, "Adnewyddu Resident Pro"],
+])
+  test(`a person who removed Resident Pro reads until when the account keeps the books (${language})`, async ({ page }) => {
+    const book = await accountBook(idOf(1), "Fenwick & Rowe", 5);
+    Object.assign(book, { retention: "sandbox", expiresAt: "2027-01-24T09:00:00.000Z" });
+    const changed = recordOf(book.bookId, "Fenwick & Rowe", 6);
+    await openAccountingSite(page, {
+      now: NOW,
+      entitlement: NOT_RESIDENT,
+      account: [book],
+      browser: [changed],
+      notes: { [book.bookId]: noteOf("Fenwick & Rowe", 5, 1) },
+      welsh: language === "cy",
+    });
+    await expect(page.locator("#saveBoxHeading")).toHaveText(heading);
+    await expect(page.locator("#saveBoxText")).toHaveText(words);
+    await expect(page.locator("#saveBoxButton")).toHaveText(renew);
+  });
+
+for (const [state, account, browser, heading, words] of [
+  [
+    "one that the account never had",
+    [],
+    ["Fenwick & Rowe"],
+    "Your DIYA-GL book is in this browser only",
+    "Fenwick & Rowe. Your account has no copy.",
+  ],
+  [
+    "two that the account never had, beside one that it holds",
+    ["Castle Row Cafe"],
+    ["Fenwick & Rowe", "Harbour Lane Knits"],
+    "2 of your DIYA-GL books are in this browser only",
+    "Fenwick & Rowe and Harbour Lane Knits. Your account has no copy.",
+  ],
+  [
+    "one that changed",
+    ["Fenwick & Rowe"],
+    ["Fenwick & Rowe"],
+    "1 DIYA-GL book has changes that are not in your account",
+    "Fenwick & Rowe. This browser holds the changes.",
+  ],
+  [
+    "one that changed and one that the account never had",
+    ["Fenwick & Rowe"],
+    ["Fenwick & Rowe", "Harbour Lane Knits"],
+    "2 DIYA-GL books are not saved to your account as they are in this browser",
+    "Fenwick & Rowe and Harbour Lane Knits. This browser has the newest copy of each.",
+  ],
+])
+  test(`the box says what is not in the account: ${state}`, async ({ page }) => {
+    const ids = { "Fenwick & Rowe": idOf(1), "Harbour Lane Knits": idOf(2), "Castle Row Cafe": idOf(3) };
+    await openAccountingSite(page, {
+      now: NOW,
+      account: await Promise.all(account.map((name) => accountBook(ids[name], name, 5))),
+      browser: browser.map((name) => recordOf(ids[name], name, 6)),
+      notes: Object.fromEntries(account.map((name) => [ids[name], noteOf(name, 5, 1)])),
+    });
+    await expect(page.locator("#saveBoxHeading")).toHaveText(heading);
+    await expect(page.locator("#saveBoxText")).toHaveText(words);
+  });
