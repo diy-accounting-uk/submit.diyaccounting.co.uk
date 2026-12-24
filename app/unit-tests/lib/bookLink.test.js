@@ -5,7 +5,12 @@ import { describe, test, expect, beforeEach } from "vitest";
 
 const { sealBookLink, openBookLink, bookLinkUrls, BOOK_LINK_TTL_SECONDS } = await import("@app/lib/bookLink.js");
 
-const BOOK = { ownerPrefix: "users/abc/clients/client-1", bookId: "11111111-2222-4333-8444-555555555555", version: 3 };
+const BOOK = {
+  ownerPrefix: "users/abc/clients/client-1",
+  bookId: "11111111-2222-4333-8444-555555555555",
+  bookCreatedAt: "2026-01-01T00:00:00.000Z",
+  version: 3,
+};
 const NOW = Date.parse("2026-12-09T10:00:00Z");
 
 describe("bookLink", () => {

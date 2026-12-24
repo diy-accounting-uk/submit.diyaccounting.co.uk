@@ -16,20 +16,24 @@ const TOKEN_PATTERN = /^v\d+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 const MAX_TOKEN_LENGTH = 2048;
 
 /**
- * @param {{ownerPrefix: string, bookId: string, version: number}} book - the stored version the link opens
+ * @param {{ownerPrefix: string, bookId: string, bookCreatedAt: string, version: number}} book - the stored version the
+ *   link opens; bookCreatedAt tells the book from a later one saved under the same id
  * @param {{now?: number, ttlSeconds?: number}} [options] - `now` in epoch milliseconds
  * @returns {Promise<{token: string, expiresAt: string}>}
  */
-export async function sealBookLink({ ownerPrefix, bookId, version }, { now = Date.now(), ttlSeconds = BOOK_LINK_TTL_SECONDS } = {}) {
+export async function sealBookLink(
+  { ownerPrefix, bookId, bookCreatedAt, version },
+  { now = Date.now(), ttlSeconds = BOOK_LINK_TTL_SECONDS } = {},
+) {
   const exp = Math.floor(now / 1000) + ttlSeconds;
-  const token = await sealFor(BOOK_LINK_PURPOSE, { ownerPrefix, bookId, version, exp }, BOOK_LINK_PURPOSE);
+  const token = await sealFor(BOOK_LINK_PURPOSE, { ownerPrefix, bookId, bookCreatedAt, version, exp }, BOOK_LINK_PURPOSE);
   return { token, expiresAt: new Date(exp * 1000).toISOString() };
 }
 
 /**
  * @param {unknown} token - as the link carries it
  * @param {{now?: number}} [options] - `now` in epoch milliseconds
- * @returns {Promise<{ok: true, book: {ownerPrefix: string, bookId: string, version: number}} | {ok: false, reason: "malformed"|"expired"}>}
+ * @returns {Promise<{ok: true, book: {ownerPrefix: string, bookId: string, bookCreatedAt: string, version: number}} | {ok: false, reason: "malformed"|"expired"}>}
  */
 export async function openBookLink(token, { now = Date.now() } = {}) {
   if (typeof token !== "string" || token.length > MAX_TOKEN_LENGTH || !TOKEN_PATTERN.test(token)) {
@@ -41,12 +45,13 @@ export async function openBookLink(token, { now = Date.now() } = {}) {
   } catch {
     return { ok: false, reason: "malformed" };
   }
-  const { ownerPrefix, bookId, version, exp } = fields ?? {};
-  if (typeof ownerPrefix !== "string" || typeof bookId !== "string" || !Number.isInteger(version) || !Number.isInteger(exp)) {
+  const { ownerPrefix, bookId, bookCreatedAt, version, exp } = fields ?? {};
+  const isNamed = [ownerPrefix, bookId, bookCreatedAt].every((value) => typeof value === "string");
+  if (!isNamed || !Number.isInteger(version) || !Number.isInteger(exp)) {
     return { ok: false, reason: "malformed" };
   }
   if (exp <= Math.floor(now / 1000)) return { ok: false, reason: "expired" };
-  return { ok: true, book: { ownerPrefix, bookId, version } };
+  return { ok: true, book: { ownerPrefix, bookId, bookCreatedAt, version } };
 }
 
 /**

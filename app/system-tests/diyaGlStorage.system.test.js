@@ -4,7 +4,7 @@
 // app/system-tests/diyaGlStorage.system.test.js
 //
 // Drives all four DIYA-GL storage handlers in sequence against an in-memory fake S3 that enforces
-// the same conditional-write semantics (IfMatch/IfNoneMatch -> PreconditionFailed) real S3 does,
+// the same conditional-write semantics (IfMatch/IfNoneMatch -> PreconditionFailed or NoSuchKey) real S3 does,
 // so the optimistic-concurrency path is exercised end to end rather than through per-call mocks.
 
 import { afterEach, describe, test, expect, beforeEach, vi } from "vitest";
@@ -56,7 +56,9 @@ class FakeBucket {
     this.beforePut?.(key);
     const existing = this.objects.get(key);
     if (ifNoneMatch === "*" && existing) throw new PreconditionFailedError();
-    if (ifMatch && (!existing || existing.etag !== ifMatch)) throw new PreconditionFailedError();
+    // S3 answers If-Match on a key that is not there with 404.
+    if (ifMatch && !existing) throw new NoSuchKeyError();
+    if (ifMatch && existing.etag !== ifMatch) throw new PreconditionFailedError();
     const etag = this.nextETag();
     this.objects.set(key, { body, etag, retention });
     return etag;
@@ -73,6 +75,8 @@ class FakeBucket {
 }
 
 const fakeBucket = new FakeBucket();
+// Work that another request does just before a request reaches the bucket.
+const elsewhere = { before: null, beforeGet: null };
 
 // The caller holds Resident Pro: only that keeps a book in the account.
 vi.mock("@app/data/dynamoDbBundleRepository.js", () => ({
@@ -92,6 +96,7 @@ vi.mock("@aws-sdk/client-s3", () => {
     async send(command) {
       const name = command.constructor.name;
       if (name === "GetObjectCommand") {
+        await elsewhere.beforeGet?.(command.input.Key);
         const object = fakeBucket.getObject(command.input.Key);
         return {
           ETag: `"${object.etag}"`,
@@ -102,6 +107,7 @@ vi.mock("@aws-sdk/client-s3", () => {
         };
       }
       if (name === "PutObjectCommand") {
+        await elsewhere.before?.(command.input.Key);
         const body = Buffer.isBuffer(command.input.Body) ? command.input.Body : Buffer.from(command.input.Body);
         const etag = fakeBucket.putObject(command.input.Key, body, {
           ifMatch: command.input.IfMatch,
@@ -171,6 +177,9 @@ const { ingestHandler: diyaGlListGet } = await import("../functions/diyaGl/diyaG
 const { ingestHandler: diyaGlVersionGet } = await import("../functions/diyaGl/diyaGlVersionGet.js");
 const { ingestHandler: diyaGlPut } = await import("../functions/diyaGl/diyaGlPut.js");
 const { ingestHandler: diyaGlDelete } = await import("../functions/diyaGl/diyaGlDelete.js");
+
+const { ingestHandler: diyaGlLinkPost } = await import("../functions/diyaGl/diyaGlLinkPost.js");
+const { ingestHandler: diyaGlBookLinkGet } = await import("../functions/diyaGl/diyaGlBookLinkGet.js");
 
 const BOOK_ID = "11111111-2222-4333-8444-555555555555";
 const SUB = "system-test-books-user";
@@ -309,6 +318,7 @@ describe("System: automatic saves of a DIYA-GL book", () => {
     delete process.env.DIYA_GL_VERSIONS_KEPT;
   });
   afterEach(() => {
+    Object.assign(elsewhere, { before: null, beforeGet: null });
     delete process.env.DIYA_GL_VERSIONS_KEPT;
     vi.useRealTimers();
   });
@@ -475,6 +485,184 @@ describe("System: automatic saves of a DIYA-GL book", () => {
       } finally {
         delete fakeBucket.putObject;
       }
+    });
+  });
+
+  // A save whose Lambda stops at this write: nothing after it runs.
+  async function saveThatDiesAtItsMetadata(options) {
+    fakeBucket.beforePut = (key) => {
+      if (key.endsWith("metadata.json")) throw new Error("the Lambda stopped");
+    };
+    expect((await saveItself(options)).status).toBe(500);
+    fakeBucket.beforePut = null;
+  }
+  const bookKey = (name) => [...fakeBucket.objects.keys()].find((key) => key.endsWith(".zip")).replace(/v\d+\.zip$/, name);
+  const zipBytes = (version) => fakeBucket.getObject(bookKey(`v${version}.zip`));
+
+  describe("after a save that stopped between its zip and its metadata", () => {
+    test.each([
+      ["a person's save", save],
+      ["an automatic save", saveItself],
+    ])("%s goes on, above the zip that no version names", async (_kind, nextSave) => {
+      const first = await save();
+      await saveThatDiesAtItsMetadata({ etag: first.etag });
+      const left = zipBytes(2);
+      const next = await nextSave({ etag: first.etag });
+      expect(next.status).toBe(200);
+      expect(next.answer.metadata.versions.map(({ version }) => version)).toEqual([1, 3]);
+      expect(zipBytes(2)).toBe(left);
+      expect(await readLatest()).toMatchObject({ status: 200, etag: next.etag });
+      expect((await nextSave({ etag: next.etag })).status).toBe(200);
+    });
+
+    test("a book with several such zips saves at the first try, and so does the save after it", async () => {
+      const first = await save();
+      for (const version of [2, 3, 11]) fakeBucket.putObject(bookKey(`v${version}.zip`), Buffer.from("left"));
+      const next = await save({ etag: first.etag });
+      expect(next.answer.metadata.latestVersion).toBe(12);
+      expect((await save({ etag: next.etag })).answer.metadata.latestVersion).toBe(13);
+    });
+
+    test("a new book whose first save stopped is saved by the next", async () => {
+      fakeBucket.beforePut = (key) => {
+        if (key.endsWith("metadata.json")) throw new Error("the Lambda stopped");
+      };
+      expect((await save()).status).toBe(500);
+      fakeBucket.beforePut = null;
+      const next = await save();
+      expect(next.status).toBe(200);
+      expect(versionsOf(next)).toEqual(["2"]);
+    });
+  });
+
+  describe("a save that meets another between its zip and its metadata", () => {
+    // Runs the other save, once, just before the first save writes its metadata.
+    function atItsMetadata(other) {
+      let ran = null;
+      elsewhere.before = async (key) => {
+        if (!key.endsWith("metadata.json") || ran) return;
+        ran = true;
+        ran = await other();
+      };
+      return { result: () => ran };
+    }
+    test("two people's saves both stay, each with its own bytes", async () => {
+      const first = await save();
+      const other = atItsMetadata(() => save({ etag: first.etag, title: "The other save" }));
+      const slow = await save({ etag: first.etag, title: "The slow save" });
+      expect(other.result().status).toBe(200);
+      expect(slow.status).toBe(200);
+      const versions = slow.answer.metadata.versions;
+      expect(versions).toHaveLength(3);
+      for (const { version, etag } of versions) expect(zipBytes(version).etag).toBe(etag);
+      expect(zipsStored()).toEqual(versions.map(({ version }) => version));
+    });
+
+    test("the save that writes its metadata first keeps its zip, and the slow automatic one gets 412 and leaves nothing", async () => {
+      const first = await save();
+      const other = atItsMetadata(() => saveItself({ etag: first.etag }));
+      const slow = await saveItself({ etag: first.etag });
+      expect(other.result().status).toBe(200);
+      expect(slow.status).toBe(412);
+      expect(await readLatest()).toMatchObject({ status: 200, etag: other.result().etag });
+      expect(zipsStored()).toEqual([1, other.result().answer.metadata.latestVersion]);
+    });
+
+    test("a save of a book that is deleted under it does not bring the book back", async () => {
+      const first = await save();
+      atItsMetadata(async () => {
+        await diyaGlDelete(buildEvent({ method: "DELETE", path: `/api/v1/books/${BOOK_ID}`, pathParameters: { bookId: BOOK_ID } }));
+        return true;
+      });
+      expect((await save({ etag: first.etag })).status).toBe(412);
+      expect([...fakeBucket.objects.keys()]).toEqual([]);
+    });
+
+    test("S3's answer that another write is under way costs one retry", async () => {
+      const first = await save();
+      let asked = false;
+      fakeBucket.beforePut = (key) => {
+        if (!key.endsWith(".zip") || asked) return;
+        asked = true;
+        throw Object.assign(new Error("A conflicting operation is under way"), { name: "ConditionalRequestConflict" });
+      };
+      const saved = await save({ etag: first.etag });
+      expect(saved.status).toBe(200);
+      expect(zipsStored()).toEqual([1, 2]);
+    });
+  });
+
+  describe("a link to one version", () => {
+    async function linkToLatest() {
+      process.env.DIY_SUBMIT_BASE_URL = "https://submit.test.example/";
+      process.env.DIYA_GL_BASE_URL = "https://gl.test.example/";
+      process.env.MCP_OAUTH_BLOB_KEY = "system-test-blob-key-0123456789abcdef";
+      const made = await diyaGlLinkPost(
+        buildEvent({
+          method: "POST",
+          path: `/api/v1/books/${BOOK_ID}/versions/latest/link`,
+          pathParameters: { bookId: BOOK_ID, version: "latest" },
+        }),
+      );
+      return decodeURIComponent(new URL(JSON.parse(made.body).url).pathname.split("/").pop());
+    }
+    // What the link opens: the version whose bytes it answers, or the refusal's code.
+    async function opened(token) {
+      const { statusCode, body } = await diyaGlBookLinkGet(
+        buildEvent({ method: "GET", path: `/api/v1/book-links/${token}`, pathParameters: { token } }),
+      );
+      return statusCode === 200 ? Buffer.from(body, "base64").toString("utf8") : JSON.parse(body).code;
+    }
+    const markZip = (version) => {
+      fakeBucket.getObject(bookKey(`v${version}.zip`)).body = Buffer.from(`version ${version}`);
+    };
+
+    test("opens the version that took its place, however many saves later", async () => {
+      const first = await save();
+      let last = await saveItself({ etag: first.etag });
+      const token = await linkToLatest();
+      markZip(2);
+      expect(await opened(token)).toBe("version 2");
+      last = await saveItself({ etag: last.etag });
+      last = await saveItself({ etag: last.etag });
+      markZip(4);
+      expect(await opened(token)).toBe("version 4");
+      last = await save({ etag: last.etag });
+      expect(await opened(token)).toBe("version 4");
+    });
+
+    test("opens it also when the save comes while the link opens", async () => {
+      const first = await save();
+      const second = await saveItself({ etag: first.etag });
+      const token = await linkToLatest();
+      let saved = false;
+      elsewhere.beforeGet = async (key) => {
+        if (!key.endsWith("v2.zip") || saved) return;
+        saved = true;
+        await saveItself({ etag: second.etag });
+        markZip(3);
+      };
+      expect(await opened(token)).toBe("version 3");
+    });
+
+    test("answers not found for a version dropped over the number kept", async () => {
+      process.env.DIYA_GL_VERSIONS_KEPT = "2";
+      let last = await save();
+      const token = await linkToLatest();
+      last = await save({ etag: last.etag });
+      await save({ etag: last.etag });
+      expect(await opened(token)).toBe("book-not-found");
+    });
+
+    test("answers not found once the person deletes the book, also when they save a new one under its id", async () => {
+      const first = await save();
+      await saveItself({ etag: first.etag });
+      const token = await linkToLatest();
+      await diyaGlDelete(buildEvent({ method: "DELETE", path: `/api/v1/books/${BOOK_ID}`, pathParameters: { bookId: BOOK_ID } }));
+      expect(await opened(token)).toBe("book-not-found");
+      const again = await save({ at: "2026-12-24T09:12:00.000Z" });
+      await saveItself({ etag: again.etag });
+      expect(await opened(token)).toBe("book-not-found");
     });
   });
 

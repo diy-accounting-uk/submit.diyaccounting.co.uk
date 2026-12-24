@@ -43,6 +43,7 @@ function metadata(overrides = {}) {
   return {
     bookId: BOOK_ID,
     title: "Precision Code Ltd",
+    createdAt: "2026-01-01T00:00:00.000Z",
     product: "ltd",
     latestVersion: 2,
     versions: [{ version: 1 }, { version: 2 }],
@@ -161,7 +162,7 @@ describe("book links", () => {
   test("an expired, altered or unknown link answers 404 as JSON with CORS", async () => {
     storeHolding(metadata());
     const { token: expired } = await sealBookLink(
-      { ownerPrefix: hashSub("test-sub"), bookId: BOOK_ID, version: 2 },
+      { ownerPrefix: hashSub("test-sub"), bookId: BOOK_ID, bookCreatedAt: "2026-01-01T00:00:00.000Z", version: 2 },
       { now: Date.now() - 16 * 60 * 1000 },
     );
 

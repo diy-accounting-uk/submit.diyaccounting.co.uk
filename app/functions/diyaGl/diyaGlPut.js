@@ -45,6 +45,7 @@ import {
   readMetadata,
   writeMetadata,
   putVersion,
+  highestStoredVersion,
   deleteVersion,
   listBooks,
   tagObject,
@@ -263,8 +264,10 @@ function validatePutBody(body) {
   };
 }
 
-function isPreconditionFailed(error) {
-  return error?.name === "PreconditionFailed";
+// S3 refuses a conditional write with 412 when its condition does not hold, and with 409 when another
+// write or delete of the same key is under way.
+function isConditionRefused(error) {
+  return error?.name === "PreconditionFailed" || error?.name === "ConditionalRequestConflict";
 }
 
 // The metadata no longer names these versions, so one that does not delete leaves an unused object and no harm.
@@ -279,20 +282,30 @@ async function deleteDroppedVersions(ownerPrefix, bookId, dropped) {
 }
 
 /**
- * Writes the next version's zip and metadata in one attempt, then deletes the versions the metadata no
- * longer names: the automatic one that this save replaces, and those over the number kept. Throws
- * WriteRaceError when an S3 conditional write loses a race, for the caller to retry once from a fresh
- * metadata read.
+ * Writes the zip under the version number given and then the metadata that names it, in one attempt, and
+ * then deletes the versions the metadata no longer names: the automatic one that this save replaces, and
+ * those over the number kept. Throws WriteRaceError when an S3 conditional write loses a race, for the
+ * caller to retry once from a fresh metadata read.
  */
-async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, savedFrom, decodedBytes, entitlement, versionsKept }) {
-  const nextVersion = existing ? existing.metadata.latestVersion + 1 : 1;
+async function attemptWrite({
+  ownerPrefix,
+  bookId,
+  existing,
+  nextVersion,
+  fields,
+  stated,
+  savedFrom,
+  decodedBytes,
+  entitlement,
+  versionsKept,
+}) {
   const retention = entitlement.retention;
 
   let zipETag;
   try {
     zipETag = await putVersion({ ownerPrefix, bookId, version: nextVersion, bytes: decodedBytes, retention });
   } catch (error) {
-    if (isPreconditionFailed(error)) {
+    if (isConditionRefused(error)) {
       throw new WriteRaceError("Zip version write raced with another writer");
     }
     throw error;
@@ -301,7 +314,7 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
   const now = new Date().toISOString();
   const versions = existing ? [...existing.metadata.versions] : [];
   const dropped = fields.automatic && isReplacedByAutomaticSave(versions.at(-1), now) ? [versions.pop()] : [];
-  const isReplacement = dropped.length > 0;
+  const [replaced] = dropped;
   versions.push({
     version: nextVersion,
     etag: zipETag,
@@ -309,6 +322,8 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
     createdAt: now,
     ...(fields.change ? { change: fields.change } : {}),
     ...(fields.automatic ? { automatic: true } : {}),
+    // The first number that this version stands for, so a link to a version it replaced still opens the book.
+    ...(replaced ? { replacesFrom: replaced.replacesFrom ?? replaced.version } : {}),
   });
   dropped.push(...versions.splice(0, Math.max(0, versions.length - versionsKept)));
 
@@ -342,7 +357,8 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
       ...(existing ? { ifMatch: existing.metaETag } : { ifNoneMatch: "*" }),
     });
   } catch (error) {
-    if (isPreconditionFailed(error)) {
+    // S3 answers If-Match with 404 when the metadata is gone: the book was deleted during the save.
+    if (isConditionRefused(error) || (existing && error?.name === "NoSuchKey")) {
       throw new WriteRaceError("Metadata write raced with another writer", { version: nextVersion, etag: zipETag });
     }
     throw error;
@@ -356,7 +372,7 @@ async function attemptWrite({ ownerPrefix, bookId, existing, fields, stated, sav
     await tagObject(metadataKey(ownerPrefix, bookId), retention);
   }
 
-  return { metadata, isReplacement };
+  return { metadata, isReplacement: Boolean(replaced) };
 }
 
 // The S3 client sends a request again when its answer does not arrive, and the second one then fails its
@@ -380,32 +396,36 @@ function writeConflict({ request, corsHeaders }) {
 }
 
 /**
- * Writes the version, and once more from a fresh metadata read when another write came between. An
- * automatic save that lost to another saved version stops there, so that it neither covers nor replaces it.
+ * Writes the version, and once more from a fresh metadata read when another write came between. The
+ * second attempt takes a number above every zip stored, so it never waits on a zip that the metadata does
+ * not name: a save that stopped can have left it, or a save that is still running can be about to name it.
+ * Such a zip is never deleted here. Of two running saves, the metadata's own condition lets one through.
+ * An attempt that lost deletes only the zip that it wrote itself.
+ *
+ * An automatic save that lost to another saved version stops there, so that it neither covers nor
+ * replaces it, and no save brings back a book that was deleted during it.
  * @returns {Promise<{saved?: {metadata: object, isReplacement: boolean}, conflict?: Function}>} conflict makes the refusal
  */
 async function writeWithOneRetry({ ifMatchHeader, existing, ...write }) {
-  try {
-    return { saved: await attemptWrite({ ...write, existing }) };
-  } catch (error) {
-    if (!(error instanceof WriteRaceError)) throw error;
-    const { ownerPrefix, bookId, fields } = write;
-    logger.warn({ message: "Write race detected, retrying once", bookId, error: error.message });
-    const reread = await readMetadata(ownerPrefix, bookId);
-    if (fields.automatic) {
+  const { ownerPrefix, bookId, fields } = write;
+  let current = existing;
+  let nextVersion = (existing?.metadata.latestVersion ?? 0) + 1;
+  for (const isRetry of [false, true]) {
+    try {
+      return { saved: await attemptWrite({ ...write, existing: current, nextVersion }) };
+    } catch (error) {
+      if (!(error instanceof WriteRaceError)) throw error;
+      logger.warn({ message: "Write race detected", bookId, isRetry, error: error.message });
+      const reread = await readMetadata(ownerPrefix, bookId);
       if (isWriteInMetadata(error.written, reread)) return { saved: { metadata: reread.metadata, isReplacement: false } };
       if (error.written) await deleteDroppedVersions(ownerPrefix, bookId, [error.written]);
-      if (reread?.metadata.latestETag !== ifMatchHeader) {
-        return { conflict: (answer) => etagMismatch({ ...answer, existing: reread }) };
-      }
+      const isOvertaken = fields.automatic && reread?.metadata.latestETag !== ifMatchHeader;
+      if (isOvertaken || (existing && !reread)) return { conflict: (answer) => etagMismatch({ ...answer, existing: reread }) };
+      current = reread;
     }
-    try {
-      return { saved: await attemptWrite({ ...write, existing: reread }) };
-    } catch (retryError) {
-      if (retryError instanceof WriteRaceError) return { conflict: writeConflict };
-      throw retryError;
-    }
+    nextVersion = Math.max(current?.metadata.latestVersion ?? 0, await highestStoredVersion(ownerPrefix, bookId)) + 1;
   }
+  return { conflict: writeConflict };
 }
 
 /**
@@ -482,8 +502,10 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
     const appClient = await resolveAppClient(user.appClientId);
     const now = new Date().toISOString();
     const versions = [];
+    // An import that stopped part-way leaves zips that no metadata names; this one starts above them.
+    const firstVersion = (await highestStoredVersion(ownerPrefix, bookId)) + 1;
     for (const [index, version] of stored.entries()) {
-      const number = index + 1;
+      const number = firstVersion + index;
       const etag = await putVersion({ ownerPrefix, bookId, version: number, bytes: version.bytes, retention });
       versions.push({
         version: number,
@@ -501,7 +523,7 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
       bookId,
       product: latest.product,
       title: body.title.trim(),
-      latestVersion: versions.length,
+      latestVersion: versions.at(-1).version,
       latestETag: versions.at(-1).etag,
       latestSize: versions.at(-1).size,
       versions,
@@ -528,7 +550,7 @@ async function importVersionsFile({ event, request, corsHeaders, user, bookId, b
     });
     return http200OkResponse({ request, headers: { ...corsHeaders, ETag: `"${metadata.latestETag}"` }, data: { metadata } });
   } catch (error) {
-    if (isPreconditionFailed(error)) {
+    if (isConditionRefused(error)) {
       return http409ConflictResponse({ request, headers: corsHeaders, message: "write-conflict", error: { code: "write-conflict" } });
     }
     logger.error({ message: "Failed to import a versions file", error: error.message, stack: error.stack, bookId });

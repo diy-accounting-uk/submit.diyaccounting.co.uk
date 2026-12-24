@@ -733,6 +733,7 @@ describe("diyaGlPut", () => {
     const metaKey = metadataKeyFor("test-sub", BOOK_ID);
     const v1Key = versionKeyFor("test-sub", BOOK_ID, 1);
     const v2Key = versionKeyFor("test-sub", BOOK_ID, 2);
+    const v3Key = versionKeyFor("test-sub", BOOK_ID, 3);
     let getCallCount = 0;
     let metaPutCallCount = 0;
 
@@ -741,7 +742,7 @@ describe("diyaGlPut", () => {
         getCallCount += 1;
         // Calls 1 and 2 are resolveOwnerPrefix's own existence probe and the handler's initial
         // read, both before any write is attempted: the book truly doesn't exist yet. Call 3 is
-        // the retry's re-read after the race, by which point another writer has created v1.
+        // the retry's re-read after the race, by which point another writer has created v2.
         if (getCallCount <= 2) {
           const error = new Error("not found");
           error.name = "NoSuchKey";
@@ -751,21 +752,24 @@ describe("diyaGlPut", () => {
           ETag: '"meta-etag-after-race"',
           Body: jsonBody({
             bookId: BOOK_ID,
-            latestVersion: 1,
-            latestETag: "zip-v1-etag",
-            versions: [{ version: 1, etag: "zip-v1-etag", size: 5, createdAt: "2026-01-01T00:00:00.000Z" }],
+            latestVersion: 2,
+            latestETag: "zip-v2-etag",
+            versions: [{ version: 2, etag: "zip-v2-etag", size: 5, createdAt: "2026-01-01T00:00:00.000Z" }],
             createdAt: "2026-01-01T00:00:00.000Z",
           }),
         };
       }
       if (command.kind === "list") {
-        return { CommonPrefixes: [] };
+        return { CommonPrefixes: [], Contents: [{ Key: v2Key }] };
+      }
+      if (command.kind === "delete" && command.input.Key === v1Key) {
+        return {};
       }
       if (command.kind === "put" && command.input.Key === v1Key) {
         return { ETag: '"zip-v1-etag"' };
       }
-      if (command.kind === "put" && command.input.Key === v2Key) {
-        return { ETag: '"zip-v2-etag"' };
+      if (command.kind === "put" && command.input.Key === v3Key) {
+        return { ETag: '"zip-v3-etag"' };
       }
       if (command.kind === "put" && command.input.Key === metaKey) {
         metaPutCallCount += 1;
@@ -783,7 +787,7 @@ describe("diyaGlPut", () => {
 
     expect(result.statusCode).toBe(200);
     const body = JSON.parse(result.body);
-    expect(body.metadata.latestVersion).toBe(2);
+    expect(body.metadata.latestVersion).toBe(3);
   });
 
   test("gives up with 409 write-conflict when both attempts race", async () => {

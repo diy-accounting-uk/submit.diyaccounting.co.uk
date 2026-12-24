@@ -96,7 +96,10 @@ function inMemoryS3(command) {
     for (const stored of objects.keys()) {
       if (stored.startsWith(command.input.Prefix)) prefixes.add(stored.slice(0, stored.indexOf("/", command.input.Prefix.length) + 1));
     }
-    return { CommonPrefixes: [...prefixes].map((Prefix) => ({ Prefix })) };
+    return {
+      CommonPrefixes: [...prefixes].map((Prefix) => ({ Prefix })),
+      Contents: [...objects.keys()].filter((stored) => stored.startsWith(command.input.Prefix)).map((Key) => ({ Key })),
+    };
   }
   throw new Error(`Unexpected command ${command.kind}`);
 }
@@ -168,6 +171,16 @@ describe("a book PUT carrying a versions file", () => {
     expect(mockPublishActivityEvent).toHaveBeenCalledWith(
       expect.objectContaining({ event: "book-saved", detail: expect.objectContaining({ change: { tool: "import" } }) }),
     );
+  });
+
+  test("saves the file above the zips that an import which stopped part-way left", async () => {
+    const bookPrefix = `users/${hashSub("test-sub")}/books/${BOOK_ID}/`;
+    objects.set(`${bookPrefix}v1.zip`, Buffer.from("left"));
+    const response = await bookPut(putEvent({ title: "Precision Code Ltd", versionsFile: versionsFile() }));
+    expect(response.statusCode).toBe(200);
+    expect(metadataOf().versions.map(({ version }) => version)).toEqual([2, 3]);
+    expect(metadataOf().latestVersion).toBe(3);
+    expect(objects.get(`${bookPrefix}v1.zip`).toString()).toBe("left");
   });
 
   test("refuses a book id already in use and leaves that book as it was", async () => {

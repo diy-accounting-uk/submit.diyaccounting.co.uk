@@ -92,7 +92,7 @@ export async function ingestHandler(event) {
         });
       }
 
-      const { token, expiresAt } = await sealBookLink({ ownerPrefix, bookId, version });
+      const { token, expiresAt } = await sealBookLink({ ownerPrefix, bookId, bookCreatedAt: metadata.createdAt, version });
       const { url, openUrl } = bookLinkUrls({
         submitBaseUrl: process.env.DIY_SUBMIT_BASE_URL,
         diyaGlBaseUrl: process.env.DIYA_GL_BASE_URL,
