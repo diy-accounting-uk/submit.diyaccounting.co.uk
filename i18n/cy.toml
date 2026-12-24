@@ -39792,3 +39792,15 @@ cy = '''<strong>Logiau archwilio API CThEF:</strong> Yn cael eu cadw am 28 diwrn
 [strings."terms.infrastructure-logs-retained-for-7-to-a7888e"]
 hash = "a7888e07e073"
 cy = '''<strong>Logiau seilwaith:</strong> Yn cael eu cadw am 7 i 400 diwrnod at ddibenion diogelwch a gweithredol; logiau archwilio CloudTrail hyd nes i ni eu dileu'''
+
+[strings."itsa.fill-entry"]
+hash = "b43dd0ea61e8"
+cy = '''{entry} ar {day}'''
+
+[strings."itsa.fill-entry-reference"]
+hash = "ff6526d51c05"
+cy = '''{entry} ({reference} ar {day})'''
+
+[strings."itsa.fill-figure-place"]
+hash = "945ce4e4ad24"
+cy = '''{figure}, {place}'''

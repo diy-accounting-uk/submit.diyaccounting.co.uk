@@ -39,10 +39,13 @@ const BROUGHT_FORWARD = { name: "expenses.residentialFinancialCostsCarriedForwar
 
 const accountsOf = (book) => Object.values(book.accounts ?? {}).flatMap((chart) => Object.entries(chart));
 
+const inFormWords = (sentence, { lines }) =>
+  window.recordsFillRules.inFormWords(sentence, { lines, labelOf: (field) => FIELD_LABELS[field] });
+
 // A trade account with a property mark would count its lines twice; the words say what to do in the book.
 function refusalOf(error, { bundle, source }, card) {
   const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
-  if (!markRefusal) return card.noAccounts(error);
+  if (!markRefusal) return card.noAccounts({ message: inFormWords(error.message, source) });
   return card.refusal(`${markRefusal} ${siteText("itsa.nothing-filled", "Nothing filled.")}`);
 }
 
@@ -86,6 +89,15 @@ function dottedFigures(figures, prefix = "") {
 function taxYearAround(isoDate) {
   const startYear = Number(isoDate.slice(0, 4)) - (isoDate.slice(5) < "04-06" ? 1 : 0);
   return { periodStartDate: `${startYear}-04-06`, periodEndDate: `${startYear + 1}-04-05` };
+}
+
+// The days of a tax year in a book: a book whose year ends on 31 March to 4 April counts from 1 April to 31 March.
+function yearInBook(book, taxYear) {
+  const startYear = Number(taxYear.slice(0, 4));
+  const bookEnd = String(book.documentInfo?.periodCoveredEnd ?? "").slice(5, 10);
+  if (bookEnd >= "03-31" && bookEnd <= "04-04") return { periodStart: `${startYear}-04-01`, periodEnd: `${startYear + 1}-03-31` };
+  const { periodStartDate, periodEndDate } = taxYearAround(`${startYear}-04-06`);
+  return { periodStart: periodStartDate, periodEnd: periodEndDate };
 }
 
 // Keeps the book for the link back to it, and answers the record of the fill.
@@ -154,7 +166,9 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
     .filter(([name, value]) => !(name in UK_PROPERTY_PERIOD_FIELDS) && name !== BROUGHT_FORWARD.name && typeof value === "number")
     .map(([name, value]) => `${name} ${card.poundsText(value)}`);
   const lackingText = lacking.length ? ` The form has no field for these figures from the book: ${card.namedList(lacking)}.` : "";
-  const warningText = derived.warnings.map((warning) => ` ${card.upperFirst(card.withoutFinalStop(warning))}.`).join("");
+  const warningText = derived.warnings
+    .map((warning) => ` ${card.upperFirst(card.withoutFinalStop(inFormWords(warning, source)))}.`)
+    .join("");
   const filledText = siteText(
     "itsa.books-filled-period",
     "Filled {figures} from {file} for the period {start} to {end}. Check them, then submit.",
@@ -168,8 +182,26 @@ export async function fillUkPropertyPeriod(loadedFile, card) {
   return `${filledText}${lackingText}${warningText}`;
 }
 
-// The form's own words for the fields that a journal can post to and the year-end adjustment does not take.
+// The form's own words for each of HMRC's fields that a property account can name.
 const FIELD_LABELS = {
+  "income.periodAmount": siteText("itsa.field-rental-income", "Rental income"),
+  "income.otherIncome": siteText("itsa.field-other-property-income", "Other property income"),
+  "income.premiumsOfLeaseGrant": siteText("itsa.field-premiums-for-the-grant-of-a", "Premiums for the grant of a lease"),
+  "income.reversePremiums": siteText("itsa.field-reverse-premiums", "Reverse premiums"),
+  "expenses.premisesRunningCosts": siteText("itsa.field-rent-rates-insurance-and-ground-rents", "Rent, rates, insurance and ground rents"),
+  "expenses.repairsAndMaintenance": siteText("itsa.field-repairs-and-maintenance", "Repairs and maintenance"),
+  "expenses.financialCosts": siteText("itsa.field-loan-interest-and-other-financial-costs", "Loan interest and other financial costs"),
+  "expenses.professionalFees": siteText(
+    "itsa.field-legal-management-and-other-professional-fees",
+    "Legal, management and other professional fees",
+  ),
+  "expenses.costOfServices": siteText(
+    "itsa.field-costs-of-services-provided-including-wages",
+    "Costs of services provided, including wages",
+  ),
+  "expenses.other": siteText("itsa.field-other-property-expenses", "Other property expenses"),
+  "expenses.travelCosts": siteText("itsa.field-travel-costs", "Travel costs"),
+  "expenses.consolidatedExpenses": siteText("itsa.field-total-expenses", "Total expenses"),
   "income.taxDeducted": siteText("itsa.field-tax-deducted", "Tax deducted from your income"),
   "income.rentARoom.rentsReceived": siteText("itsa.field-rent-a-room-rents", "Rent a room: rents received"),
   "expenses.residentialFinancialCost": siteText("itsa.field-residential-property-finance-costs", "Residential property finance costs"),
@@ -231,9 +263,9 @@ export async function fillUkPropertyAnnual(loadedFile, card) {
   } catch (error) {
     const markRefusal = bundle.propertyMarkRefusal(error, source.book, "uk");
     if (markRefusal) throw card.refusal(`${markRefusal} ${siteText("itsa.nothing-imported", "Nothing imported.")}`);
-    throw card.refusal(`${card.withoutFinalStop(error.message)}. Nothing imported.`);
+    throw card.refusal(`${card.withoutFinalStop(inFormWords(error.message, source))}. Nothing imported.`);
   }
-  const lines = [...derived.lines, ...annualJournalLines(source.book, source.lines, year)];
+  const lines = [...derived.lines, ...annualJournalLines(source.book, source.lines, yearInBook(source.book, taxYear))];
   const isBookOfYear = lines.length > 0 || quarters.lines.length > 0 || quarters.heldToYearEnd.length > 0;
   if (!isBookOfYear) throw card.refusal(`${fileName} carries no allowances and no adjustments for ${derived.taxYear}. Nothing imported.`);
 

@@ -4495,6 +4495,9 @@ window.WELSH_TEXT = {
   "itsa.field-zero-emissions-goods-vehicle-allowance": "Lwfans ar gyfer cerbyd di-allyriadau sy’n cario nwyddau",
   "itsa.fill-business": "Mae’r llyfr ar gyfer {business}.",
   "itsa.fill-business-properties": "Mae’r llyfr ar gyfer {business}, gyda {properties}.",
+  "itsa.fill-entry": "{entry} ar {day}",
+  "itsa.fill-entry-reference": "{entry} ({reference} ar {day})",
+  "itsa.fill-figure-place": "{figure}, {place}",
   "itsa.fill-held-by-hmrc": "Mae CThEF yn dal y ffigurau hyn ac nid yw’ch cofnodion. Maent yn mynd pan anfonwch y ffurflen hon:",
   "itsa.fill-no-accounts":
     "Nid oes gan {file} gyfrif ar gyfer y ffigurau hyn, felly nid yw’n dweud dim amdanynt. Llwythwch y llyfr DIYA-GL sy’n eu dal. Ni lenwyd dim.",

@@ -4,7 +4,7 @@
 // web/public/lib/records-fill-rules.js
 // When the figures of an Income Tax form may stay, and what the page says when they may not: whose
 // DIYA-GL book filled them, a form that has changed to another business or period, a book with nothing
-// for the period, and the figures that HMRC holds and the book does not.
+// for the period, the figures that HMRC holds and the book does not, and the library's own sentences.
 // Each function takes data and answers data or a sentence; the page draws and empties.
 //
 // The books card (widgets/books-import.js) does its part with two things:
@@ -93,5 +93,47 @@
     return siteText("itsa.fill-held-by-hmrc", "HMRC holds these figures and your records do not. They go when you send this form:");
   }
 
-  window.recordsFillRules = { whoseBook, whoseBookText, changedParts, emptyBookText, heldByHmrcAlone, heldByHmrcAloneText };
+  const HMRC_PATH = String.raw`\b(?:income|expenses|adjustments|allowances)(?:\.\w+)+`;
+  const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function entryText({ entryNumber, documentReference, postingDate }) {
+    const day = window.longDate.dayText(String(postingDate).slice(0, 10));
+    if (!documentReference || documentReference === entryNumber) {
+      return siteText("itsa.fill-entry", "{entry} of {day}", { entry: entryNumber, day });
+    }
+    return siteText("itsa.fill-entry-reference", "{entry} ({reference} of {day})", {
+      entry: entryNumber,
+      reference: documentReference,
+      day,
+    });
+  }
+
+  /**
+   * A sentence of the library in the form's words: HMRC's path of a field becomes the form's label, the
+   * country code or HMRC property ID before it becomes the property, and each entry number in a list gets its
+   * reference and its day.
+   * @param {string} sentence - a refusal's message or a warning
+   * @param {object} words
+   * @param {object[]} words.lines - the book's lines
+   * @param {(field: string) => string|undefined} words.labelOf - the form's label of HMRC's dotted name
+   * @param {Object<string, string>} [words.places] - the property or the country, by the ID that HMRC has for it
+   * @returns {string}
+   */
+  function inFormWords(sentence, { lines, labelOf, places = {} }) {
+    const ids = Object.keys(places).map(escaped).join("|");
+    const placedPath = new RegExp(ids ? `(?:(${ids}) )?(${HMRC_PATH})` : `()(${HMRC_PATH})`, "g");
+    const labelled = sentence.replace(placedPath, (whole, id, field) => {
+      const label = labelOf(field);
+      if (!label) return whole;
+      return id ? siteText("itsa.fill-figure-place", "{figure}, {place}", { figure: label, place: places[id] }) : label;
+    });
+    const named = new Map(lines.map((line) => [String(line.entryNumber), line]).filter(([entry]) => labelled.includes(entry)));
+    if (named.size === 0) return labelled;
+    // An entry number stands in a list: after a bracket, a colon or a comma, and before the next sign of the list.
+    const numbers = [...named.keys()].sort((one, other) => other.length - one.length).map(escaped);
+    const inList = new RegExp(`(?<=[(:,] ?)(?:${numbers.join("|")})(?=[,).]|$| \\()`, "g");
+    return labelled.replace(inList, (entry) => entryText(named.get(entry)));
+  }
+
+  window.recordsFillRules = { whoseBook, whoseBookText, changedParts, emptyBookText, heldByHmrcAlone, heldByHmrcAloneText, inFormWords };
 })();
