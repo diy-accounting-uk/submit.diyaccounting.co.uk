@@ -10,7 +10,7 @@ import { deflateRawSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Window } from "happy-dom";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createSession, openBook } from "../lib/book-tools.js";
 import { createServer } from "../lib/server.js";
@@ -322,7 +322,10 @@ describe("the review card page", () => {
       expect(labels((await cardWith({ meta: { [FILING]: BOOK_LINK } })).window)).not.toContain("Download the DIYA-GL book");
 
       const { window, press, asked, answer } = await cardWith({ meta: { [FILING]: BOOK_LINK }, capabilities: { downloadFile: {} } });
+      // The card unzips the book before it asks the host, which takes longer than a press waits on a busy machine.
+      const downloadAsked = (times) => vi.waitFor(() => expect(asked("ui/download-file")).toHaveLength(times));
       await press("download-book");
+      await downloadAsked(1);
       const [{ params }] = asked("ui/download-file");
       expect(params.contents).toHaveLength(1);
       expect(params.contents[0]).toMatchObject({
@@ -333,6 +336,7 @@ describe("the review card page", () => {
       await answer("ui/download-file", { result: { isError: true } });
       expect(text(window, "#status")).toMatch(/did not download/);
       await press("download-book");
+      await downloadAsked(2);
       await answer("ui/download-file", { result: {} });
       expect(text(window, "#status")).toBe("Your DIYA-GL book is downloaded.");
     });
