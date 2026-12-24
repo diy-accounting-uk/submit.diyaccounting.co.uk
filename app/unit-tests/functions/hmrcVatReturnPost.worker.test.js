@@ -182,7 +182,9 @@ describe("hmrcVatReturnPost workerHandler", () => {
     mockHmrcError(mockFetch, 400, { code: "INVALID_REQUEST", message: "Invalid request" });
     await hmrcVatReturnPostWorker({ Records: [buildSubmissionRecord({ requestId: "worker-test-refused" })] });
     expect(lockReleases()).toEqual([
-      expect.objectContaining({ ExpressionAttributeValues: { ":released": "1970-01-01T00:00:00.000Z", ":owner": "worker-test-refused" } }),
+      expect.objectContaining({
+        ExpressionAttributeValues: expect.objectContaining({ ":released": "1970-01-01T00:00:00.000Z", ":owner": "worker-test-refused" }),
+      }),
     ]);
   });
 

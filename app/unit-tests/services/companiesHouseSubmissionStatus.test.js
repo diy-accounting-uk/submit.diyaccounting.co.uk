@@ -268,7 +268,7 @@ describe("pollSubmission", () => {
           ],
         });
         await pollSubmission({ userSub: "user-1", submissionNumber: "00001A", kind: "confirmation-statement" });
-        expect(await lockReleases()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": "00001A" }]);
+        expect(await lockReleases()).toEqual([expect.objectContaining({ ":released": "1970-01-01T00:00:00.000Z", ":owner": "00001A" })]);
       },
     );
 

@@ -265,14 +265,14 @@ describe("hmrcCtReturnGet ingestHandler", () => {
       storedRecord = pendingRecord({ data: { ...filed, gatewayTest: true } });
       engineReturns(SUCCESS, DELETE_RESPONSE);
       await hmrcCtReturnGetHandler(buildEvent());
-      expect(await lockWrites()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID }]);
+      expect(await lockWrites()).toEqual([expect.objectContaining({ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID })]);
     });
 
     test("a rejected return gives it back, so the corrected return can go", async () => {
       storedRecord = pendingRecord({ data: { ...filed, gatewayTest: false } });
       engineReturns(IRMARK_ERROR, DELETE_RESPONSE);
       expect(parseResponseBody(await hmrcCtReturnGetHandler(buildEvent())).statusCode).toBe("REJECT");
-      expect(await lockWrites()).toEqual([{ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID }]);
+      expect(await lockWrites()).toEqual([expect.objectContaining({ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID })]);
     });
 
     test("a poll takes the hold that could not be stored when the return was sent, from the claim of the send", async () => {
@@ -287,7 +287,7 @@ describe("hmrcCtReturnGet ingestHandler", () => {
 
     describe("of an amended return, which has a lock of its own", () => {
       const amended = { ...filed, gatewayTest: false, amended: true };
-      const RELEASE = { ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID };
+      const RELEASE = expect.objectContaining({ ":released": "1970-01-01T00:00:00.000Z", ":owner": CORRELATION_ID });
 
       test.each([
         ["ACCEPT", SUCCESS],

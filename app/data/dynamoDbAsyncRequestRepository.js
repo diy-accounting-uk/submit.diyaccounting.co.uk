@@ -437,23 +437,30 @@ export async function takeOverSubmissionLock(userId, lockId, fromOwnerRequestId,
 
 /**
  * Give a filing's lock back once its answer is final, if this request still holds it: its hold
- * ends at once, so the next claim takes it.
+ * ends at once, so the next claim takes it. The item then goes within the hour, because its key can hold
+ * a company's UTR or VAT number; a claim in that time gives it a new time to live.
  * @param {string} userId - The user ID
  * @param {string} lockId
  * @param {string} ownerRequestId
  * @param {string} tableName
  */
 export async function releaseSubmissionLock(userId, lockId, ownerRequestId, tableName) {
+  const { ttl, ttl_datestamp: ttlDatestamp } = calculateTtl(new Date(), { hours: 1 });
   try {
     await executeDynamoDbCommand(
       (module) =>
         new module.UpdateCommand({
           TableName: tableName,
           Key: { hashedSub: hashSub(userId), requestId: lockId },
-          UpdateExpression: "SET #lockedUntil = :released",
+          UpdateExpression: "SET #lockedUntil = :released, #ttl = :ttl, #ttl_datestamp = :ttlDatestamp",
           ConditionExpression: "#ownerRequestId = :owner",
-          ExpressionAttributeNames: { "#lockedUntil": "lockedUntil", "#ownerRequestId": "ownerRequestId" },
-          ExpressionAttributeValues: { ":released": RELEASED, ":owner": ownerRequestId },
+          ExpressionAttributeNames: {
+            "#lockedUntil": "lockedUntil",
+            "#ownerRequestId": "ownerRequestId",
+            "#ttl": "ttl",
+            "#ttl_datestamp": "ttl_datestamp",
+          },
+          ExpressionAttributeValues: { ":released": RELEASED, ":owner": ownerRequestId, ":ttl": ttl, ":ttlDatestamp": ttlDatestamp },
         }),
     );
   } catch (error) {
