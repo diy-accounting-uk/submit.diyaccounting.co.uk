@@ -4,7 +4,7 @@
 
 // @capability OPS-138 Check every public video is embedded on the site
 // - **Use when:** a video was published, replaced or deleted, or a new `publish.json` shipped, and every public channel video must still play from a page linked off videos.html.
-// - **Does:** video-embed-check.js lists the YouTube channel's public uploads, loads the site's videos.html with Playwright, follows its area-page links and collects the embedded video ids. It reads the site's catalogue and environment name and applies the pages' listing rule, so a video whose activity the environment does not list is not expected on its pages. It fails, one line per problem, when a public channel video or a listed publish.json video is embedded nowhere, a group with a listed video has no linked area page, or oEmbed does not answer 200 for an embedded id. A public channel video that the environment holds back is a note, not a problem.
+// - **Does:** video-embed-check.js lists the YouTube channel's public uploads, loads the site's videos.html with Playwright, follows its area-page links and collects the embedded video ids. It reads the site's catalogue and environment name and applies the pages' listing rule, so a video whose activity the environment does not list is not expected on its pages. It fails, one line per problem, when a public channel video or a listed publish.json video is embedded nowhere, a group with a listed video has no linked area page, or oEmbed does not answer 200 for an embedded id. A public channel video that the environment holds back is a note, not a problem. So is an earlier recording: a video that an older commit of videos/publish.json gives to an entry that now names another one. The check reads that history from the clone it runs in, and fails when the clone is shallow.
 // - **Run:** `AWS_PROFILE=diya-submit-prod npm run video:embed-check`; `AWS_PROFILE=diya-submit-prod npm run video:embed-check -- --base <url>`
 // - **Entry:** `scripts/video-embed-check.js`
 // - **Files:** scripts/video-embed-check.js, app/unit-tests/scripts/videoEmbedCheck.test.js, scripts/youtube-upload.js, web/public/videos.html
@@ -20,14 +20,21 @@
 // environment lists its catalogue activity (listedVideos in publish-content.mjs, the rule of the
 // page scripts), so a video of an activity still in preview elsewhere is held back on purpose.
 //
+// A new recording is a new YouTube video, and the old one stays public until someone makes it unlisted.
+// The git history of videos/publish.json says which entry each earlier video was the recording of.
+//
 // Usage: AWS_PROFILE=diya-submit-prod node scripts/video-embed-check.js [--base <url>]
 
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "url";
 import { parseCatalog } from "../app/services/productCatalog.js";
 import { listedVideos } from "./publish-content.mjs";
 import { obtainAccessToken, resolveQuotaProject } from "./youtube-upload.js";
 
 export const DEFAULT_BASE_URL = "https://submit.diyaccounting.co.uk/";
+const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const MANIFEST_PATH = "videos/publish.json";
 const API = "https://www.googleapis.com/youtube/v3";
 const OEMBED = "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=";
 
@@ -76,10 +83,12 @@ export function extractPageVideoIds({ iframeSrcs, facadeIds }) {
  *   oembedStatus: Map<string, number>,
  *   listedIds: Set<string>,
  *   environmentName: string,
- * }} input listedIds holds the manifest ids the site's environment lists
+ *   recordedIds: Map<string, string>,
+ * }} input listedIds holds the manifest ids the site's environment lists; recordedIds is what
+ *   readRecordedIds answers
  * @returns {{rows: {id: string, videoId: string, page: string|null, ok: boolean}[], problems: string[], notes: string[]}}
  */
-export function compareEmbeds({ channelVideos, manifestVideos, areaPages, embeds, oembedStatus, listedIds, environmentName }) {
+export function compareEmbeds({ channelVideos, manifestVideos, areaPages, embeds, oembedStatus, listedIds, environmentName, recordedIds }) {
   const problems = [];
   const notes = [];
   const rows = [];
@@ -96,9 +105,11 @@ export function compareEmbeds({ channelVideos, manifestVideos, areaPages, embeds
       );
       continue;
     }
-    const successor = listed.find((each) => !entry && each.title && each.title === video.title);
+    const successor = entry ? undefined : manifestVideos.find((each) => each.videoId && each.id === recordedIds.get(video.videoId));
     if (successor) {
-      notes.push(`public channel video ${video.videoId} is an earlier recording of ${successor.id}: make it unlisted`);
+      notes.push(
+        `public channel video ${video.videoId} is an earlier recording of ${successor.id}, now ${successor.videoId}: make it unlisted`,
+      );
     } else {
       problems.push(`public channel video ${video.videoId} (${video.title ?? "untitled"}) is embedded on no page`);
     }
@@ -142,6 +153,36 @@ export function formatReport({ rows, problems, notes = [] }) {
   const okCount = rows.filter((r) => r.ok).length;
   lines.push(`${rows.length} videos, ${okCount} embedded and playable, ${problems.length} problems`);
   return lines.join("\n");
+}
+
+/**
+ * The manifest id of every video that a commit of videos/publish.json has named, from the history of the
+ * checked-out commit. Throws when that history cannot be read in full: an earlier recording would then look
+ * like a video that no list ever held.
+ * @returns {Map<string, string>} video id to the manifest id it was last the recording of
+ */
+export function readRecordedIds(repositoryRoot = REPOSITORY_ROOT) {
+  const git = (...args) => execFileSync("git", ["-C", repositoryRoot, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const recordedIds = new Map();
+  try {
+    if (git("rev-parse", "--is-shallow-repository").trim() !== "false") {
+      throw new Error("this clone is shallow (git fetch --unshallow gets the rest)");
+    }
+    const commits = git("log", "--reverse", "--full-history", "--format=%H", '-G"videoId"', "--", MANIFEST_PATH)
+      .split("\n")
+      .filter(Boolean);
+    if (commits.length === 0) throw new Error("no commit holds it");
+    for (const commit of commits) {
+      for (const { id, videoId } of JSON.parse(git("show", `${commit}:${MANIFEST_PATH}`)).videos) {
+        if (videoId) recordedIds.set(videoId, id);
+      }
+    }
+  } catch (error) {
+    throw new Error(`Could not read the history of ${MANIFEST_PATH}, which names the earlier recordings: ${error.message}`, {
+      cause: error,
+    });
+  }
+  return recordedIds;
 }
 
 async function getJson(url, { accessToken, quotaProject, fetchImpl }) {
@@ -219,6 +260,7 @@ export async function fetchOembedStatuses({ videoIds, fetchImpl = fetch }) {
 
 export async function main(argv = process.argv.slice(2)) {
   const { base } = parseArgs(argv);
+  const recordedIds = readRecordedIds();
   const { chromium } = await import("playwright");
   const accessToken = await obtainAccessToken({});
   const quotaProject = resolveQuotaProject();
@@ -230,7 +272,16 @@ export async function main(argv = process.argv.slice(2)) {
   const { environmentName, listedIds } = await fetchListing({ base, manifest });
   const { areaPages, embeds } = await collectSiteEmbeds({ base, chromium });
   const oembedStatus = await fetchOembedStatuses({ videoIds: [...embeds.keys()] });
-  const result = compareEmbeds({ channelVideos, manifestVideos, areaPages, embeds, oembedStatus, listedIds, environmentName });
+  const result = compareEmbeds({
+    channelVideos,
+    manifestVideos,
+    areaPages,
+    embeds,
+    oembedStatus,
+    listedIds,
+    environmentName,
+    recordedIds,
+  });
   console.log(formatReport(result));
   if (result.problems.length > 0) process.exit(1);
 }
