@@ -195,7 +195,7 @@ export async function ingestHandler(event) {
       cancelUrl: `${returnPage}?checkout=canceled`,
     });
     if (change?.refusedCode) {
-      logger.warn({ message: "Bundle change refused: the included subscription has an unpaid invoice", hashedSub, bundleId });
+      logger.warn({ message: "Bundle change refused", hashedSub, bundleId, code: change.refusedCode, reason: change.reason });
       return http409ConflictResponse({
         request,
         headers: responseHeaders,

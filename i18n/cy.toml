@@ -38098,3 +38098,11 @@ cy = '''Ni ddarllenwyd {file}: {reason}'''
 [strings."accounting.file-not-kept"]
 hash = "5645cc6536ff"
 cy = '''Ni allai’r porwr hwn gadw’r llyfr DIYA-GL, felly ni all agor. Gall ffenestr breifat, neu osodiad sy’n rhwystro data gwefannau, achosi hyn.'''
+
+[strings."bundles.change-set-to-end"]
+hash = "9940e9ce07e8"
+cy = '''Mae {held} i fod i ddod i ben ar {date}, felly bydd {name} yn dod i ben ar y dyddiad hwnnw hefyd oni bai eich bod yn adnewyddu. I adnewyddu, dewiswch “Rheoli’r tanysgrifiad”, yna adnewyddwch yn Stripe.'''
+
+[strings."stripe.failure-included-ending"]
+hash = "69016c89a45b"
+cy = '''Mae’r bwndel sydd gennych nawr i fod i ddod i ben, a dim ond ar ôl i chi ei adnewyddu y bydd Stripe yn ei newid. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, adnewyddwch ef yn Stripe, yna newidiwch eich bwndel.'''

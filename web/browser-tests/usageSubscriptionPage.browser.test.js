@@ -97,7 +97,7 @@ async function openUsage(page, { portal, holds = {}, bundles = SUBSCRIBED, token
     return route.fulfill({ status: 404, contentType: "text/plain", body: "Not found" });
   });
   await page.goto("http://localhost:3000/usage.html", { waitUntil: "load" });
-  await expect(page.locator("#manageSubscriptionBtn")).toBeVisible();
+  await expect(page.locator("[data-manage-subscription]").first()).toBeVisible();
 }
 
 async function shoot(page, name) {
@@ -128,15 +128,29 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const holds = { portal: hold() };
     await openUsage(page, { holds });
-    await page.locator("#manageSubscriptionBtn").click();
+    await page.locator("[data-manage-subscription]").click();
     await holds.portal.arrived;
     await expect(stage(page)).toHaveText(["Asking Stripe for your subscription page..."]);
-    await expect(page.locator("#manageSubscriptionBtn")).toBeDisabled();
+    await expect(page.locator("[data-manage-subscription]")).toBeDisabled();
     await shoot(page, "usage-portal-asking");
     holds.portal.open();
     await page.waitForURL("**/stripe-stub.html");
     const stages = JSON.parse(await page.evaluate(() => sessionStorage.getItem("test.stages")));
     expect(stages.slice(-2)).toEqual(["Asking Stripe for your subscription page...", "Taking you to your subscription page at Stripe..."]);
+  });
+
+  test(`a person with two subscriptions has a button for each, which opens that one's page, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const second = { ...SUBSCRIBED[0], bundleId: "resident-ltd", stripeSubscriptionId: "sub_test_2", stripeCustomerId: "cus_test_2" };
+    await openUsage(page, { bundles: [...SUBSCRIBED, second] });
+    const buttons = page.locator("[data-manage-subscription]");
+    await expect(buttons).toHaveText(["Manage subscription: Resident VAT", "Manage subscription: Resident Ltd"]);
+    const [first, next] = await buttons.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    expect(next.top >= first.bottom ? next.top - first.bottom : next.left - first.right).toBeGreaterThanOrEqual(8);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    const asked = page.waitForRequest("**/api/v1/billing/portal?*");
+    await buttons.nth(1).click();
+    expect(new URL((await asked).url()).searchParams.get("bundleId")).toBe("resident-ltd");
   });
 
   test(`a subscription page Stripe could not open shows the failure panel and gives the button back, at ${width}px`, async ({ page }) => {
@@ -149,7 +163,7 @@ for (const width of [1280, 390]) {
         body: JSON.stringify({ message: "Failed to create billing portal session" }),
       },
     });
-    await page.locator("#manageSubscriptionBtn").click();
+    await page.locator("[data-manage-subscription]").click();
     const panel = page.locator("#statusMessagesContainer + #failureDetail");
     await expect(panel).toHaveAttribute("data-kind", "submit-fault");
     await expect(stage(page)).toHaveCount(0);
@@ -159,8 +173,8 @@ for (const width of [1280, 390]) {
       "Submit did not get a page to open from Stripe. This is a fault in Submit or at Stripe, not in your account. Try again later.",
     );
     await expect(panel.locator("[data-part=next]")).toContainText("6f1c2a9e-7b3d-4e2a-9c61-2d8f0b5e7a13");
-    await expect(page.locator("#manageSubscriptionBtn")).toBeEnabled();
-    await expect(page.locator("#manageSubscriptionBtn")).toHaveText("Manage subscription");
+    await expect(page.locator("[data-manage-subscription]")).toBeEnabled();
+    await expect(page.locator("[data-manage-subscription]")).toHaveText("Manage subscription");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await panel.scrollIntoViewIfNeeded();
     await shoot(page, "usage-portal-failed");

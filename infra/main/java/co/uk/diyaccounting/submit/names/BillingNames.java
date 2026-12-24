@@ -186,8 +186,13 @@ public class BillingNames {
                 this.billingPortalGetLambdaHttpMethod,
                 this.billingPortalGetLambdaUrlPath,
                 "Get billing portal URL",
-                "Creates a Stripe billing portal session URL",
-                "getBillingPortal"));
+                "Creates a Stripe billing portal session URL for the subscription of one bundle",
+                "getBillingPortal",
+                List.of(new ApiParameter(
+                        "bundleId",
+                        "query",
+                        false,
+                        "The bundle whose subscription to manage; required for a caller with more than one subscription"))));
 
         // Billing Recover POST Lambda (JWT auth)
         this.billingRecoverPostLambdaHttpMethod = HttpMethod.POST;

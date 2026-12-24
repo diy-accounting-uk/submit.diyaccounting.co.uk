@@ -2514,8 +2514,8 @@ Each entry has the same fields: Use when, Does, Run, Entry, Files, Keywords, Rel
 #### BILL-26 Open the Stripe customer billing portal
 
 - **Use when:** a subscriber must manage or cancel their subscription in the Stripe-hosted portal.
-- **Does:** The billingPortalGet.js ingestHandler creates a Stripe billing-portal session for the caller's Stripe customer id, read from their stored bundle. It redirects to it, using the same allow-listed return URL as checkout.
-- **Run:** `GET /api/v1/billing/portal`
+- **Does:** The billingPortalGet.js ingestHandler creates a Stripe billing-portal session for the caller's Stripe customer id, read from the stored bundle that the bundleId parameter names. A call that names none works only for a caller with one customer id. It redirects to it, using the same allow-listed return URL as checkout.
+- **Run:** `GET /api/v1/billing/portal?bundleId=resident-vat`
 - **Entry:** `app/functions/billing/billingPortalGet.js:ingestHandler`
 - **Files:** app/functions/billing/billingPortalGet.js, app/unit-tests/functions/billingPortalGet.test.js
 - **Keywords:** stripe, billing portal, manage subscription, customer portal, cancel subscription

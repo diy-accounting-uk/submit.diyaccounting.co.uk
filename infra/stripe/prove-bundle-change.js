@@ -5,10 +5,10 @@
 // infra/stripe/prove-bundle-change.js
 //
 // Proves in Stripe's test mode what the portal does with a change from Resident VAT to Resident
-// Pro: a yearly one, a monthly one, and one whose payment fails. The portal's confirm button is
+// Pro: a yearly one, a monthly one, one whose payment fails, and one of a subscription that is set to end. The portal's confirm button is
 // pressed by a person, so the proof has three steps, with its state in target/.
 //
-//   node infra/stripe/prove-bundle-change.js prepare   makes the customers and prints three pages to confirm
+//   node infra/stripe/prove-bundle-change.js prepare   makes the customers and prints the pages to confirm
 //   node infra/stripe/prove-bundle-change.js check     reads the subscriptions and prints PASS or FAIL for each
 //   node infra/stripe/prove-bundle-change.js cleanup   deletes the test customers, which cancels their subscriptions
 //
@@ -22,6 +22,7 @@ import Stripe from "stripe";
 
 import { loadCatalogFromRoot } from "../../app/services/productCatalog.js";
 import { openBundleChange } from "../../app/functions/billing/bundleChange.js";
+import { cancelsAtPeriodEnd, subscriptionPeriod } from "../../app/lib/stripeSubscriptionPeriod.js";
 import { getSecretValue, loadConfigFromRoot } from "./stripe-sync.js";
 
 const STATE_PATH = "target/bundle-change-proof.json";
@@ -30,19 +31,24 @@ const CASES = [
   { name: "yearly", interval: "YEAR", fails: false },
   { name: "monthly", interval: "MONTH", fails: false },
   { name: "failed payment", interval: "YEAR", fails: true },
+  { name: "set to end", interval: "YEAR", fails: false, ending: true },
 ];
 
 /**
  * Compares a subscription after its change was confirmed with what the case expects.
  * @returns {string[]} what is wrong; empty when the case passes
  */
-export function faultsOf({ fails, fromPrice, toPrice }, subscription, updateInvoice) {
+export function faultsOf({ fails, refused = false, endsAt = null, fromPrice, toPrice }, subscription, updateInvoice) {
   const faults = [];
   const price = subscription.items.data[0].price.id;
-  const expected = fails ? fromPrice : toPrice;
+  const expected = fails || refused ? fromPrice : toPrice;
   if (price !== expected) faults.push(`the price is ${price}, not ${expected}`);
   if (subscription.items.data.length !== 1) faults.push(`the subscription has ${subscription.items.data.length} items`);
   if (subscription.status !== "active") faults.push(`the status is ${subscription.status}, not active`);
+  if (endsAt && !cancelsAtPeriodEnd(subscription)) faults.push("the subscription is no longer set to end");
+  const { end } = subscriptionPeriod(subscription);
+  if (endsAt && end !== endsAt) faults.push(`the subscription now ends at ${end}, not ${endsAt}`);
+  if (refused) return faults;
   if (!updateInvoice) return fails ? faults : [...faults, "there is no invoice for the change"];
   if (!fails && updateInvoice.status !== "paid") faults.push(`the invoice for the change is ${updateInvoice.status}, not paid`);
   if (fails && updateInvoice.status === "paid") faults.push("the invoice for the change is paid");
@@ -52,7 +58,7 @@ export function faultsOf({ fails, fromPrice, toPrice }, subscription, updateInvo
 
 async function prepare(stripe, env, catalog) {
   const state = [];
-  for (const { name, interval, fails } of CASES) {
+  for (const { name, interval, fails, ending = false } of CASES) {
     const fromPrice = env[`STRIPE_TEST_PRICE_ID_RESIDENT_VAT_${interval}`];
     const toPrice = env[`STRIPE_TEST_PRICE_ID_RESIDENT_PRO_${interval}`];
     const customer = await stripe.customers.create({
@@ -60,12 +66,16 @@ async function prepare(stripe, env, catalog) {
       payment_method: "pm_card_visa",
       invoice_settings: { default_payment_method: "pm_card_visa" },
     });
-    const subscription = await stripe.subscriptions.create({ customer: customer.id, items: [{ price: fromPrice }] });
+    const subscription = await stripe.subscriptions.create({
+      customer: customer.id,
+      items: [{ price: fromPrice }],
+      cancel_at_period_end: ending,
+    });
     if (fails) {
       const card = await stripe.paymentMethods.attach("pm_card_chargeCustomerFail", { customer: customer.id });
       await stripe.customers.update(customer.id, { invoice_settings: { default_payment_method: card.id } });
     }
-    const { url } = await openBundleChange({
+    const { url, refusedCode, reason } = await openBundleChange({
       stripe,
       catalog,
       bundleId: "resident-pro",
@@ -75,8 +85,12 @@ async function prepare(stripe, env, catalog) {
       successUrl: `${RETURN_PAGE}?checkout=success`,
       cancelUrl: `${RETURN_PAGE}?checkout=canceled`,
     });
-    state.push({ name, fails, fromPrice, toPrice, customerId: customer.id, subscriptionId: subscription.id });
-    console.log(`\n${name}: open this page, read the credit and the charge, and confirm the change\n${url}`);
+    const endsAt = ending ? subscriptionPeriod(subscription).end : null;
+    const refused = Boolean(refusedCode);
+    state.push({ name, fails, refused, endsAt, fromPrice, toPrice, customerId: customer.id, subscriptionId: subscription.id });
+    if (refused)
+      console.log(`\n${name}: Stripe opens no page (${reason}). The Bundles page asks the person to renew first (${refusedCode}).`);
+    else console.log(`\n${name}: open this page, read the credit and the charge, and confirm the change\n${url}`);
   }
   fs.mkdirSync(path.dirname(STATE_PATH), { recursive: true });
   fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
@@ -93,6 +107,7 @@ async function check(stripe, state) {
     if (faults.length > 0) failed += 1;
     console.log([`${faults.length === 0 ? "PASS" : "FAIL"} ${proof.name}`, ...faults].join("\n  "));
     console.log(`  status ${subscription.status}, pending update ${subscription.pending_update ? "yes" : "no"}`);
+    if (proof.endsAt) console.log(`  Stripe ${proof.refused ? "refused the change" : "opened the change"}`);
     console.log("  invoice for the change:", updateInvoice?.status ?? "none", "total", updateInvoice?.total ?? "none");
   }
   if (failed > 0) throw new Error(`${failed} of ${state.length} cases failed`);

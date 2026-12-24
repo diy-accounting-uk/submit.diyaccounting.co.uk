@@ -234,7 +234,7 @@ test.describe("Bundles page trips to Stripe", () => {
         );
       }
       if (url.pathname === "/api/v1/billing/portal") {
-        requests.push({ path: url.pathname, method: request.method() });
+        requests.push({ path: url.pathname + url.search, method: request.method() });
         await holds.portal?.pass();
         return route.fulfill(
           portal ?? {
@@ -392,7 +392,7 @@ test.describe("Bundles page trips to Stripe", () => {
       holds.portal.open();
       await page.waitForURL("**/stripe-stub.html");
       expect((await recordedStages(page)).slice(-2)).toEqual([words.askingPortal, words.goingPortal]);
-      expect(requests).toEqual([{ path: "/api/v1/billing/portal", method: "GET" }]);
+      expect(requests).toEqual([{ path: "/api/v1/billing/portal?bundleId=resident-vat", method: "GET" }]);
     });
 
     test(`a subscription page Stripe has none for shows the failure panel with a link to the bundles, in ${language}`, async ({ page }) => {

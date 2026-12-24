@@ -186,6 +186,8 @@ window.WELSH_TEXT = {
     "Mae {name} yn cynnwys {held}. Pan fydd eich taliad am {name} yn mynd drwodd, bydd {held} yn dod i ben, a chaiff y rhan nas defnyddiwyd ei chredydu tuag at {name}.",
   "bundles.change-ends-too": "Bydd {held} yn dod i ben hefyd. Caiff y rhan nas defnyddiwyd ei thynnu o’ch taliad nesaf am {name}.",
   "bundles.change-failed": "Os nad yw’r taliad yn mynd drwodd, bydd eich bwndeli yn aros fel y maent.",
+  "bundles.change-set-to-end":
+    "Mae {held} i fod i ddod i ben ar {date}, felly bydd {name} yn dod i ben ar y dyddiad hwnnw hefyd oni bai eich bod yn adnewyddu. I adnewyddu, dewiswch “Rheoli’r tanysgrifiad”, yna adnewyddwch yn Stripe.",
   "bundles.change-stripe-shows": "Cyn i chi dalu, mae Stripe yn dangos y credyd a’r swm a godir arnoch nawr.",
   "bundles.change-year": "Newid i {name}, {price} y flwyddyn",
   "bundles.checkout-canceled": "Cafodd y taliad ei ganslo. Gallwch roi cynnig arall arni pan fyddwch yn barod.",
@@ -4727,6 +4729,8 @@ window.WELSH_TEXT = {
   "stripe.failure-connection": "Ni atebodd Submit, felly ni ofynnwyd i Stripe. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
   "stripe.failure-firewall":
     "Gwnaeth mur gwarchod y wefan rwystro’r cais hwn cyn iddo gyrraedd Stripe. Rhowch gynnig arall arni yn nes ymlaen.",
+  "stripe.failure-included-ending":
+    "Mae’r bwndel sydd gennych nawr i fod i ddod i ben, a dim ond ar ôl i chi ei adnewyddu y bydd Stripe yn ei newid. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, adnewyddwch ef yn Stripe, yna newidiwch eich bwndel.",
   "stripe.failure-included-unpaid":
     "Mae taliad am y bwndel sydd gennych nawr yn dal yn ddyledus. Dewiswch “Rheoli’r tanysgrifiad” ar gyfer y bwndel hwnnw, talwch ef yn Stripe, yna newidiwch eich bwndel.",
   "stripe.failure-no-answer":

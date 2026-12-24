@@ -70,6 +70,8 @@ vi.mock("@app/services/productCatalog.js", async (importOriginal) => {
 });
 
 import { ingestHandler as checkout } from "@app/functions/billing/billingCheckoutPost.js";
+import { subscriptionStanding } from "@app/services/filingFeeGate.js";
+import { feeGateSettings } from "@app/services/filingFeeSettings.js";
 import { ingestHandler as webhook } from "@app/functions/billing/billingWebhookPost.js";
 
 dotenvConfigIfNotBlank({ path: ".env.test" });
@@ -192,6 +194,21 @@ describe("the purchase of a bundle that includes one the person pays for", () =>
     expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
   });
 
+  test("asks the person to renew first when Stripe will not change a subscription that is set to end", async () => {
+    holds("resident-vat", "sub_vat", {}, { cancel_at_period_end: true });
+    stripe.billingPortal.sessions.create.mockRejectedValue(Object.assign(new Error("no"), { type: "StripeInvalidRequestError" }));
+    const result = await buy({ bundleId: "resident-pro" });
+    expect(result.statusCode).toBe(409);
+    expect(JSON.parse(result.body).code).toBe("included-subscription-ending");
+    expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  test("blames nothing on the end date when Stripe refuses the change of a subscription that goes on", async () => {
+    holds("resident-vat", "sub_vat");
+    stripe.billingPortal.sessions.create.mockRejectedValue(Object.assign(new Error("no"), { type: "StripeInvalidRequestError" }));
+    expect((await buy({ bundleId: "resident-pro" })).statusCode).toBe(500);
+  });
+
   test("never falls back to a second subscription when the portal has no configuration", async () => {
     portal = { test: "", live: "" };
     holds("resident-vat", "sub_vat");
@@ -235,6 +252,13 @@ describe("the events after a change that is paid", () => {
     expect(stored("resident-vat")).toMatchObject({ subscriptionStatus: "canceled", stripeSubscriptionId: null });
     expect(records["stripe#sub_vat"]).toMatchObject({ bundleId: "resident-pro", previousBundleId: "resident-vat" });
     expect(stripe.subscriptions.update).toHaveBeenCalledWith("sub_vat", { metadata: { bundleId: "resident-pro" } });
+  });
+
+  test("keep the end date of a subscription that was set to end", async () => {
+    holds("resident-vat", "sub_vat", { cancelAtPeriodEnd: true }, { cancel_at_period_end: true });
+    await send("customer.subscription.updated", changed({ cancel_at_period_end: true }));
+    expect(stored("resident-pro")).toMatchObject({ cancelAtPeriodEnd: true, currentPeriodEnd: new Date(PERIOD_END * 1000).toISOString() });
+    expect(stripe.subscriptions.update.mock.calls).toEqual([["sub_vat", { metadata: { bundleId: "resident-pro" } }]]);
   });
 
   test("move the end of the period back as well as forward, for a change from a year to a month", async () => {
@@ -315,6 +339,29 @@ describe("the events after a change that is paid", () => {
 
     expect(records["stripe#sub_vat"].bundleId).toBe("resident-pro");
     expect(stored("resident-pro").tokensConsumed).toBe(5);
+  });
+});
+
+describe("a changed bundle in the filing fee gate", () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const daysAgo = (days) => new Date(Date.now() - days * DAY_MS).toISOString();
+  const { seasonedDays } = feeGateSettings();
+
+  test.each([
+    ["seasoned by its age", { createdAt: daysAgo(seasonedDays + 1) }, true],
+    ["seasoned by a renewal", { createdAt: daysAgo(1), renewedAt: daysAgo(0) }, true],
+    ["still in its first days", { createdAt: daysAgo(seasonedDays - 1) }, false],
+  ])("keeps the place of the old one: %s", async (name, dates, seasoned) => {
+    holds("resident-vat", "sub_vat", dates);
+    expect(subscriptionStanding(bundles)).toMatchObject({ subscribed: true, seasoned });
+    subscriptions.sub_vat = subscriptionOf("sub_vat", "resident-pro");
+
+    await send("customer.subscription.updated", structuredClone(subscriptions.sub_vat));
+
+    const standing = subscriptionStanding(bundles);
+    expect(standing).toMatchObject({ subscribed: true, seasoned, subscriptionId: "sub_vat" });
+    // The cooling-off runs from the bundle's own start, so a change neither ends it nor starts it again.
+    expect(standing.bundle).toMatchObject({ bundleId: "resident-pro", createdAt: dates.createdAt });
   });
 });
 

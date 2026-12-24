@@ -115,8 +115,18 @@
     "/billing/portal" : {
       "get" : {
         "summary" : "Get billing portal URL",
-        "description" : "Creates a Stripe billing portal session URL",
-        "operationId" : "getBillingPortal"
+        "description" : "Creates a Stripe billing portal session URL for the subscription of one bundle",
+        "operationId" : "getBillingPortal",
+        "parameters" : [ {
+          "name" : "bundleId",
+          "in" : "query",
+          "required" : false,
+          "description" : "The bundle whose subscription to manage; required for a caller with more than one subscription",
+          "schema" : {
+            "type" : "string",
+            "example" : "test"
+          }
+        } ]
       }
     },
     "/billing/recover" : {

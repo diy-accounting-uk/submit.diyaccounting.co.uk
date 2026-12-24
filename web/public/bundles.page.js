@@ -491,12 +491,13 @@ const cardEl = (b) => {
   // subscription, and any other one ends. Stripe alone knows the figures, and shows them before the payment.
   const replacedBundleNotes = () => {
     if (!__aggregates || !__catalogueData) return null;
-    const paidFor = __aggregates
+    const paidForIds = __aggregates
       .includedBundleIds(__catalogueData, b.id)
-      .filter((id) => __fullBundleData.some((fb) => fb.bundleId === id && fb.allocated && fb.stripeSubscriptionId))
-      .map((id) => __catalogueData.bundles.find((cb) => cb.id === id)?.name || id);
-    if (paidFor.length === 0) return null;
+      .filter((id) => __fullBundleData.some((fb) => fb.bundleId === id && fb.allocated && fb.stripeSubscriptionId));
+    if (paidForIds.length === 0) return null;
+    const paidFor = paidForIds.map((id) => __catalogueData.bundles.find((cb) => cb.id === id)?.name || id);
     const [first, ...others] = paidFor;
+    const changed = __fullBundleData.find((fb) => fb.bundleId === paidForIds[0]);
     const values = { held: first, name };
     return domEl(
       "div",
@@ -515,6 +516,16 @@ const cardEl = (b) => {
           siteText("bundles.change-ends-too", "{held} ends too. Its unused part comes off your next payment for {name}.", { held, name }),
         ),
       ),
+      changed.cancelAtPeriodEnd && changed.currentPeriodEnd
+        ? noteEl(
+            "info",
+            siteText(
+              "bundles.change-set-to-end",
+              "{held} is set to end on {date}, so {name} ends on that date too unless you renew. To renew, choose Manage Subscription, then renew at Stripe.",
+              { ...values, date: dateInReaderLanguage(new Date(changed.currentPeriodEnd)) },
+            ),
+          )
+        : null,
       noteEl("info", siteText("bundles.change-stripe-shows", "Before you pay, Stripe shows you the credit and what you are charged now.")),
       noteEl("info", siteText("bundles.change-failed", "If the payment does not go through, your bundles stay as they are.")),
     );
@@ -747,7 +758,7 @@ document.addEventListener("click", async (e) => {
 
   btn.disabled = true;
   const { goToStripe } = await import("/lib/stripe-checkout.js");
-  if (!(await goToStripe("subscriptionPage"))) btn.disabled = false;
+  if (!(await goToStripe("subscriptionPage", { query: { bundleId: btn.getAttribute("data-bundle-id") } }))) btn.disabled = false;
 });
 
 // --- reflect previously granted

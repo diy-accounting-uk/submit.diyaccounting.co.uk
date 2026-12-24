@@ -552,6 +552,18 @@ export function classifyStripeFailure(error) {
       ...reference,
     };
   }
+  if (error.reason === "included-subscription-ending") {
+    return {
+      kind: FAILURE_KINDS.businessError,
+      service: "stripe",
+      cause: siteText(
+        "stripe.failure-included-ending",
+        "The bundle that you have now is set to end, and Stripe changes it only after you renew it. Choose Manage Subscription for that bundle, renew it at Stripe, then change your bundle.",
+      ),
+      next: null,
+      ...reference,
+    };
+  }
   if (status === 409 || error.reason === "already-paid") {
     return {
       kind: FAILURE_KINDS.businessError,

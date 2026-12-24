@@ -32,6 +32,8 @@ const paidBundle = (bundleId) => ({
   expiry: "2027-06-01T00:00:00.000Z",
 });
 
+const ENDING_VAT = { ...paidBundle("resident-vat"), cancelAtPeriodEnd: true, currentPeriodEnd: "2027-06-01T12:00:00.000Z" };
+
 async function openBundles(page, { bundles, prefix = "", checkout = { status: 200, body: {} } }) {
   const asked = [];
   await page.route("**/*", async (route) => {
@@ -113,6 +115,28 @@ test.describe("a change to a bundle that includes one the person pays for", () =
     await expect(page.locator("#currentBundles")).not.toContainText("Resident VAT");
   });
 
+  for (const [prefix, words] of [
+    [
+      "",
+      "Resident VAT is set to end on 1 June 2027, so Resident Pro ends on that date too unless you renew. To renew, choose Manage Subscription, then renew at Stripe.",
+    ],
+    ["/cy", "Mae Resident VAT i fod i ddod i ben ar 1 Mehefin 2027, felly bydd Resident Pro yn dod i ben ar y dyddiad hwnnw hefyd"],
+  ]) {
+    test(`the card says that the new bundle ends with a subscription that is set to end (${prefix || "en"})`, async ({ page }) => {
+      await openBundles(page, { bundles: [ENDING_VAT], prefix });
+      await expect(card(page, "resident-pro").locator(".bundle-change p").nth(1)).toContainText(words);
+    });
+  }
+
+  test("a change that Stripe makes only after a renewal says how to renew", async ({ page }) => {
+    await openBundles(page, {
+      bundles: [paidBundle("resident-vat")],
+      checkout: { status: 409, body: { message: "included-subscription-ending", code: "included-subscription-ending" } },
+    });
+    await card(page, "resident-pro").locator('button[data-interval="annual"]').click();
+    await expect(page.locator("main")).toContainText("renew it at Stripe, then change your bundle.");
+  });
+
   test("a change refused for a payment that is due says how to pay it", async ({ page }) => {
     await openBundles(page, {
       bundles: [paidBundle("resident-vat")],
@@ -132,7 +156,7 @@ test.describe("a change to a bundle that includes one the person pays for", () =
         test(`the card reads in ${language}, fits and passes axe at ${width} pixels in ${colorScheme}`, async ({ page }) => {
           await page.emulateMedia({ colorScheme });
           await page.setViewportSize({ width, height: 900 });
-          await openBundles(page, { bundles: [paidBundle("resident-vat"), paidBundle("resident-ltd")], prefix });
+          await openBundles(page, { bundles: [ENDING_VAT, paidBundle("resident-ltd")], prefix });
           const pro = card(page, "resident-pro");
           await expect(pro).toContainText(words);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);

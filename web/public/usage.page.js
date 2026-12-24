@@ -149,23 +149,31 @@ async function loadUsage() {
   if (!data) return;
   renderTokenSources(data.bundles || [], catalogue, data.tokensRemaining);
   renderTokenConsumption(data.bundles || [], catalogue);
-  renderSubscriptionManagement(data.bundles || []);
+  renderSubscriptionManagement(data.bundles || [], catalogue);
 }
 
-function renderSubscriptionManagement(bundles) {
-  const section = document.getElementById("subscriptionManagement");
-  const hasSubscription = (bundles || []).some(function (b) {
-    return b.allocated && b.stripeSubscriptionId;
+// One button for each subscription, because each has its own page at Stripe.
+function renderSubscriptionManagement(bundles, catalogue) {
+  const paid = bundles.filter((b) => b.allocated && b.stripeSubscriptionId);
+  const buttons = paid.map(function (b) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-secondary btn-small";
+    btn.dataset.manageSubscription = b.bundleId;
+    const name = catalogue?.bundles?.find((cb) => cb.id === b.bundleId)?.name || b.bundleId;
+    btn.textContent = paid.length > 1 ? `Manage subscription: ${name}` : "Manage subscription";
+    btn.addEventListener("click", () => openSubscriptionPage(btn));
+    return btn;
   });
-  section.hidden = !hasSubscription;
+  document.getElementById("manageSubscriptionButtons").replaceChildren(...buttons);
+  document.getElementById("subscriptionManagement").hidden = paid.length === 0;
 }
 
-document.getElementById("manageSubscriptionBtn").addEventListener("click", async function () {
-  const btn = document.getElementById("manageSubscriptionBtn");
+async function openSubscriptionPage(btn) {
   btn.disabled = true;
   const { goToStripe } = await import("/lib/stripe-checkout.js");
-  if (!(await goToStripe("subscriptionPage"))) btn.disabled = false;
-});
+  if (!(await goToStripe("subscriptionPage", { query: { bundleId: btn.dataset.manageSubscription } }))) btn.disabled = false;
+}
 
 document.getElementById("refreshUsageBtn").addEventListener("click", function () {
   if (__rc && typeof __rc.invalidate === "function") {

@@ -59,6 +59,18 @@ describe("prove-bundle-change", () => {
     expect(faultsOf(stays, subscription("vat"), { status: "open", lines: { data: [] } })).toEqual([]);
   });
 
+  test("passes a subscription set to end that keeps its date, changed or refused, and fails one that lost it", () => {
+    const ending = (price, end = 1830000000) => {
+      const item = { price: { id: price }, current_period_end: end };
+      return { status: "active", cancel_at_period_end: true, items: { data: [item] } };
+    };
+    const ends = { ...moves, endsAt: 1830000000 };
+    expect(faultsOf(ends, ending("pro"), paid)).toEqual([]);
+    expect(faultsOf({ ...ends, refused: true }, ending("vat"), undefined)).toEqual([]);
+    expect(faultsOf(ends, ending("pro", 1840000000), paid)).toEqual(["the subscription now ends at 1840000000, not 1830000000"]);
+    expect(faultsOf(ends, { ...ending("pro"), cancel_at_period_end: false }, paid)).toEqual(["the subscription is no longer set to end"]);
+  });
+
   test("fails a change that nobody confirmed, one with no credit, and one that Stripe made unpaid", () => {
     expect(faultsOf(moves, subscription("vat"), undefined)).toHaveLength(2);
     expect(faultsOf(moves, subscription("pro"), { status: "paid", lines: { data: [{ amount: 3999 }] } })).toEqual([
